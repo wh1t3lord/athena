@@ -140,6 +140,9 @@
 	#include FT_GLYPH_H
 #endif
 
+// html5 parser
+#include <gumbo.h>
+
 #ifndef NDEBUG
 	#include <assert.h>
 #endif

@@ -8,7 +8,6 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 find_package(Freetype)
 find_package(OpenGL)
 find_package(glfw3)
-find_package(gumbo)
 
 if (Freetype_FOUND)
 	message("${PROJECT_NAME}: Freetype was found!")
@@ -25,14 +24,45 @@ else()
 	set(ATHENA_GL_IMPLEMENTATION "")
 endif()
 
-if (gumbo_FOUND)
-	message("${PROJECT_NAME}: HTLM5 parser is found!")
-	list(APPEND ATHENA_OUTPUT_FLAGS -DATHENA_GUMBO)
-endif()
+include_directories("html5")
+include_directories("css3")
+
+set(ATHENA_GUMBO
+	"html5/attribute.h"
+	"html5/attribute.c"
+	"html5/char_ref.h"
+	"html5/char_ref.c"
+	"html5/error.h"
+	"html5/error.c"
+	"html5/gumbo.h"
+	"html5/insertion_mode.h"
+	"html5/parser.h"
+	"html5/parser.c"
+	"html5/string_buffer.h"
+	"html5/string_buffer.c"
+	"html5/string_piece.h"
+	"html5/string_piece.c"
+	"html5/tag_enum.h"
+	"html5/tag_strings.h"
+	"html5/tag.c"
+	"html5/token_type.h"
+	"html5/tokenizer_states.h"
+	"html5/tokenizer.c"
+	"html5/tokenizer.h"
+	"html5/utf8.h"
+	"html5/utf8.c"
+	"html5/util.h"
+	"html5/util.c"
+	"html5/vector.h"
+	"html5/vector.c")
+
+set(ATHENA_LIBCSS
+	"")
 
 add_executable(${PROJECT_NAME} 
 	"athena.h"
-	${ATHENA_GL_IMPLEMENTATION})
+	${ATHENA_GL_IMPLEMENTATION}
+	${ATHENA_GUMBO})
 
 target_compile_definitions(${PROJECT_NAME} PUBLIC ${ATHENA_OUTPUT_FLAGS})
 

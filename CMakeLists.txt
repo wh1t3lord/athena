@@ -8,6 +8,7 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 find_package(Freetype)
 find_package(OpenGL)
 find_package(glfw3)
+find_package(gumbo)
 
 if (Freetype_FOUND)
 	message("${PROJECT_NAME}: Freetype was found!")
@@ -15,8 +16,6 @@ if (Freetype_FOUND)
 endif()
 
 if (OpenGL_FOUND)
-
-
 	if (glfw3_FOUND)
 		message("${PROJECT_NAME}: OpenGL example is added!")
 
@@ -24,6 +23,11 @@ if (OpenGL_FOUND)
 	endif()
 else()
 	set(ATHENA_GL_IMPLEMENTATION "")
+endif()
+
+if (gumbo_FOUND)
+	message("${PROJECT_NAME}: HTLM5 parser is found!")
+	list(APPEND ATHENA_OUTPUT_FLAGS -DATHENA_GUMBO)
 endif()
 
 add_executable(${PROJECT_NAME} 

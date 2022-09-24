@@ -175,6 +175,7 @@ typedef struct athena_library_t
 } athena_library_t;
 
 athena_library_t* athena_initialize_library();
+
 void athena_shutdown_library(athena_library_t* p_library);
 
 void athena_load_font_from_file(
@@ -182,9 +183,11 @@ void athena_load_font_from_file(
 
 void* _athena_filesystem_load_file(
 	athena_library_t* p_library, const char* p_full_path_to_your_file);
+
 void _athena_filesystem_shutdown(athena_library_t* p_library);
 
 void _athena_freetype_initialize_library(athena_library_t* p_library);
+
 void _athena_freetype_shutdown_library(athena_library_t* p_library);
 
 /// IMPLEMENTATION ///

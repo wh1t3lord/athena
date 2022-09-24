@@ -51,4 +51,5 @@ If you still don't understand how to install that stuff my library has 'examples
 
 ## Dependencies
 
-- [gumbo-parser](https://github.com/google/gumbo-parser) this library uses for implementing parsing with full standard of html5, but it is integrated in athena header for keeping project as 'header-only';
+- [gumbo-parser](https://github.com/google/gumbo-parser) this library uses for implementing parsing with full standard of HTML5
+- [libcss](https://github.com/netsurf-browser/libcss) this library uses for implementing parsing with full standard of CSS3 (potentially)

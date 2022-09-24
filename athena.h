@@ -140,7 +140,10 @@
 	#include FT_GLYPH_H
 #endif
 
-// html5 parser
+// css parser
+#include <libcss/libcss.h>
+
+// html parser
 #include <gumbo.h>
 
 #ifndef NDEBUG
@@ -151,7 +154,6 @@
 // with files and how it loads otherwise athena will provide a such
 // functionality by using standard fopen and fclose things
 #define ATHENA_USE_FILESYSTEM
-#include <stdio.h>
 
 #define athena_nullptr_t 0
 

@@ -1,11 +1,11 @@
 # athena
-Header-only UI library written in C99 with minimal dependencies.
+UI library written in C99 with minimal dependencies.
 
 ## Motivation
 
 Gamedev has a bad times with UI libraries. They are legacy or they're commercial, but there's no good library that will be:
 
-- Minimalistic (e.g. header-only);
+- Minimalistic (parsers for html and css are dependencies);
 - Simple integration;
 - Has rich animation implementations;
 - HTLM5 support;
@@ -53,3 +53,4 @@ If you still don't understand how to install that stuff my library has 'examples
 
 - [gumbo-parser](https://github.com/google/gumbo-parser) this library uses for implementing parsing with full standard of HTML5
 - [libcss](https://github.com/netsurf-browser/libcss) this library uses for implementing parsing with full standard of CSS3 (potentially)
+- [LibWapcaplet](https://www.netsurf-browser.org/projects/libwapcaplet/) for compiling libcss

@@ -25,15 +25,15 @@
     #include FT_GLYPH_H
 #endif
 
-struct athena_library_t
+typedef struct athena_library_t
 {
     #ifdef ATHENA_USE_FREETYPE
         FT_Library m_freetype_library;
     #endif
-};
+} athena_library_t;
 
 athena_library_t* athena_initialize_library();
-void athena_shutdown_library(athena_library_t* p_library);AthenaLibrary
+void athena_shutdown_library(athena_library_t* p_library);
 
 void athena_initialize_library_freetype(athena_library_t* p_library);
 void athena_shutdown_library_freetype(athena_library_t* p_library);
@@ -42,7 +42,7 @@ void athena_shutdown_library_freetype(athena_library_t* p_library);
 
 athena_library_t* athena_initialize_library()
 {
-    athena_library_t* p_result = malloc(sizeof(struct athena_library_t));
+    athena_library_t* p_result = malloc(sizeof(athena_library_t));
 
     athena_initialize_library_freetype(p_result);
 

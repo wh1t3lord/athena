@@ -7,6 +7,7 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 
 find_package(Freetype)
 find_package(OpenGL)
+find_package(glfw3)
 
 if (Freetype_FOUND)
 	message("${PROJECT_NAME}: Freetype was found!")
@@ -14,10 +15,12 @@ if (Freetype_FOUND)
 endif()
 
 if (OpenGL_FOUND)
-	message("${PROJECT_NAME}: OpenGL example is added!")
 
-	if (UNIX)
-		set(ATHENA_GL_IMPLEMENTATION "examples/athena_gl_linux.c")
+
+	if (glfw3_FOUND)
+		message("${PROJECT_NAME}: OpenGL example is added!")
+
+		set(ATHENA_GL_IMPLEMENTATION "examples/athena_gl.c")
 	endif()
 else()
 	set(ATHENA_GL_IMPLEMENTATION "")
@@ -28,7 +31,15 @@ add_executable(${PROJECT_NAME}
 	${ATHENA_GL_IMPLEMENTATION})
 
 target_compile_definitions(${PROJECT_NAME} PUBLIC ${ATHENA_OUTPUT_FLAGS})
-target_include_directories(${PROJECT_NAME} PUBLIC ${FREETYPE_INCLUDE_DIRS})
-target_link_libraries(${PROJECT_NAME} PUBLIC 
-	${FREETYPE_LIBRARIES}
-	OpenGL::OpenGL)
+
+if (Freetype_FOUND)
+	target_link_libraries(${PROJECT_NAME} PUBLIC Freetype::Freetype)
+endif()
+
+if (glfw3_FOUND)
+	target_link_libraries(${PROJECT_NAME} PUBLIC glfw)
+endif()
+
+if (OpenGL_FOUND)
+	target_link_libraries(${PROJECT_NAME} PUBLIC OpenGL::OpenGL)
+endif()

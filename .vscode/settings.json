@@ -2,6 +2,7 @@
     "files.associations": {
         "assert.h": "c",
         "stdio.h": "c",
-        "gumbo.h": "c"
+        "gumbo.h": "c",
+        "stdint.h": "c"
     }
 }

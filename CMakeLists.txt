@@ -7,7 +7,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Freetype)
 find_package(unofficial-gumbo)
-find_package(unofficial-yoga)
 
 if (Freetype_FOUND)
 	message("${PROJECT_NAME}: Freetype was found!")
@@ -21,13 +20,6 @@ if (unofficial-gumbo_FOUND)
 	list(APPEND ATHENA_OUTPUT_FLAGS -DATHENA_HTML_PARSER)
 else()
 	message("${PROJECT_NAME}: ! can't find gumbo-parser")
-endif()
-
-if (unofficial-yoga_FOUND)
-	message("${PROJECT_NAME}: yoga (layout engine) was found!")
-	list(APPEND ATHENA_OUTPUT_FLAGS -DATHENA_LAYOUT_ENGINE)
-else()
-	message("${PROJECT_NAME}: ! can't find yoga (layout engine)")
 endif()
 
 if ("${ATHENA_FILESYSTEM}" STREQUAL "")
@@ -58,8 +50,4 @@ endif()
 
 if (unofficial-gumbo_FOUND)
 	target_link_libraries(${PROJECT_NAME} PUBLIC unofficial::gumbo::gumbo)
-endif()
-
-if (unofficial-yoga_FOUND)
-	target_link_libraries(${PROJECT_NAME} PUBLIC unofficial::yoga::yogacore)
 endif()

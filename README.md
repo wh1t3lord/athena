@@ -5,13 +5,13 @@ UI library written in C++11 with minimal dependencies. Supports HTML5, CSS3 and 
 
 Gamedev has a bad times with UI libraries. They are legacy or they're commercial, but there's no good library that will be:
 
-- Minimalistic (parsers for html and css are dependencies);
+- Minimalistic (compare with CEF for example);
 - Simple integration;
 - Has rich animation implementations;
 - HTLM5 support;
 - CSS3 support;
 - Layout based on flex;
-- Modular system that will not crush your CMake (or similar tools) and will not break your compilation process if you forgot to define/add something;
+- Accurate written system that will not crush your CMake (or similar tools) and will not break your compilation process if you forgot to define/add something;
 - Updated documentation in many languages (I hope community will translate on other languages, but currently it translates in Russian and English using Doxygen).
 
 For that case I started to implement a such project. I hope many people will use it in their game engines or any other stuff that required to use UI.
@@ -31,14 +31,13 @@ Finish this section.
 4. .\vcpkg\bootstrap-vcpkg.bat
 5. .\vcpkg\vcpkg install gumbo:x64-windows
 6. .\vcpkg\vcpkg install freetype:x64-windows
-7. .\vcpkg\vcpkg install yoga:x64-windows
+7. .\vcpkg\vcpkg install icu:x64-windows
 
 ### Linux
 4. ./vcpkg/bootstrap-vcpkg.sh
 5. ./vcpkg/vcpkg install gumbo:x64-linux
 6. ./vcpkg/vcpkg install freetype:x64-linux
-7. ./vcpkg/vcpkg install yoga:x64-linux
-
+7. ./vcpkg/vcpkg install icu:x64-linux
 
 #### Generating Solution - Library
 
@@ -63,5 +62,4 @@ cmake -B build_examples -S ./examples "-DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/b
 - [freetype](https://github.com/freetype/freetype) this library uses for text rendering
 - [glfw3](https://github.com/glfw/glfw) this library for implementing window management for examples
 - [ICU](https://github.com/unicode-org/icu) this library for unicode management in project
-- [yoga](https://github.com/facebook/yoga) this library for layout management in project
 - [FFmpeg](https://github.com/FFmpeg/FFmpeg) this library for video executing

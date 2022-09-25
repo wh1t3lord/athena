@@ -2,7 +2,6 @@
  * \~russian @file athena.h
  * @author wh1t3lord (@wh1t3lord twitter)
  * @brief Библиотека пользовательского интерфейса (встраиваемая) Athena (Афина)
- * представленная в виде одного заголовочного файла
  * @version 0.1
  * @date 2022-09-24
  *
@@ -12,7 +11,7 @@
  *
  * \~english @file athena.h
  * @author wh1t3lord (@wh1t3lord twitter)
- * @brief header-only UI library Athena
+ * @brief UI library Athena
  * @version 0.1
  * @date 2022-09-24
  *
@@ -155,11 +154,9 @@
 // functionality by using standard fopen and fclose things
 #define ATHENA_USE_FILESYSTEM
 
+#define ATHENA_USE_CACHE_FONT_TO_SIZE 96
+
 #define athena_nullptr_t 0
-
-#define ATHENA_CACHE_FONT_TO_SIZE 96
-
-#include <string.h>
 
 typedef struct athena_library_t
 {

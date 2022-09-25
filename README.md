@@ -1,5 +1,5 @@
 # athena
-UI library written in C++11 with minimal dependencies.
+UI library written in C++11 with minimal dependencies. Supports HTML5, CSS3 and based on Flexbox layout.
 
 ## Motivation
 
@@ -28,34 +28,40 @@ Finish this section.
 
 
 ### Windows
-.\vcpkg\bootstrap-vcpkg.bat
-.\vcpkg\vcpkg install gumbo:x64-windows
-.\vcpkg\vcpkg install freetype:x64-windows
-.\vcpkg\vcpkg install yoga:x64-windows
+4. .\vcpkg\bootstrap-vcpkg.bat
+5. .\vcpkg\vcpkg install gumbo:x64-windows
+6. .\vcpkg\vcpkg install freetype:x64-windows
+7. .\vcpkg\vcpkg install yoga:x64-windows
 
 ### Linux
-./vcpkg/bootstrap-vcpkg.sh
-./vcpkg/vcpkg install gumbo:x64-linux
-./vcpkg/vcpkg install freetype:x64-linux
-./vcpkg/vcpkg install yoga:x64-linux
+4. ./vcpkg/bootstrap-vcpkg.sh
+5. ./vcpkg/vcpkg install gumbo:x64-linux
+6. ./vcpkg/vcpkg install freetype:x64-linux
+7. ./vcpkg/vcpkg install yoga:x64-linux
 
 
-#### Library
+#### Generating Solution - Library
 
 cmake -B build -S . "-DCMAKE_TOOLCHAIN_FILE=vcpkg/scripts/buildsystems/vcpkg.cmake"
 
-#### Examples
+#### Generating Solution - Examples
 
-Writing these commands you will compile the examples
+> You need to install glfw3 package to vcpkg before generating solution
 
 ##### Windows
-.\vcpkg\vcpkg install glfw3:x64-windows
+
+- .\vcpkg\vcpkg install glfw3:x64-windows
 
 ##### Linux
-./vcpkg/vcpkg install glfw3:x64-linux
+- ./vcpkg/vcpkg install glfw3:x64-linux
 
 cmake -B build_examples -S ./examples "-DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/buildsystems/vcpkg.cmake"
 
 ## Dependencies
 
 - [gumbo-parser](https://github.com/google/gumbo-parser) this library uses for implementing parsing with full standard of HTML5
+- [freetype](https://github.com/freetype/freetype) this library uses for text rendering
+- [glfw3](https://github.com/glfw/glfw) this library for implementing window management for examples
+- [ICU](https://github.com/unicode-org/icu) this library for unicode management in project
+- [yoga](https://github.com/facebook/yoga) this library for layout management in project
+- [FFmpeg](https://github.com/FFmpeg/FFmpeg) this library for video executing

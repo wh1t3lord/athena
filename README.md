@@ -40,21 +40,21 @@ Finish this section.
 ./vcpkg/vcpkg install yoga:x64-linux
 
 
-### Library
+#### Library
 
-Writing these commands you will compile the library, but it is not the examples
+cmake -B build -S . "-DCMAKE_TOOLCHAIN_FILE=vcpkg/scripts/buildsystems/vcpkg.cmake"
 
-8. mkdir build
-9. cd build
-10. cmake ..
-
-### Examples
+#### Examples
 
 Writing these commands you will compile the examples
 
-8. mkdir build_examples
-9. cd build_examples
-10. cmake ../examples/
+##### Windows
+.\vcpkg\vcpkg install glfw3:x64-windows
+
+##### Linux
+./vcpkg/vcpkg install glfw3:x64-linux
+
+cmake -B build_examples -S ./examples "-DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/buildsystems/vcpkg.cmake"
 
 ## Dependencies
 

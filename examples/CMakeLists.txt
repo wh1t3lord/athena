@@ -30,5 +30,5 @@ if (glfw3_FOUND)
 endif()
 
 if (OpenGL_FOUND)
-	target_link_libraries(${PROJECT_NAME} PUBLIC OpenGL::OpenGL)
+	target_link_libraries(${PROJECT_NAME} PUBLIC OpenGL::GL)
 endif()

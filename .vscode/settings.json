@@ -3,6 +3,8 @@
         "assert.h": "c",
         "stdio.h": "c",
         "gumbo.h": "c",
-        "stdint.h": "c"
+        "stdint.h": "c",
+        "regex.h": "c",
+        "athena_core.h": "c"
     }
 }

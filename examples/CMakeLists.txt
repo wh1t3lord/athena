@@ -32,3 +32,5 @@ endif()
 if (OpenGL_FOUND)
 	target_link_libraries(${PROJECT_NAME} PUBLIC OpenGL::GL)
 endif()
+
+target_link_libraries(${PROJECT_NAME} PUBLIC athena)

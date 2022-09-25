@@ -22,7 +22,39 @@ Finish this section.
 
 ## Installation
 
-Finish this section.
+1. git clone https://github.com/wh1t3lord/athena.git
+2. cd athena
+3. git clone https://github.com/microsoft/vcpkg
+
+
+### Windows
+.\vcpkg\bootstrap-vcpkg.bat
+.\vcpkg\vcpkg install gumbo:x64-windows
+.\vcpkg\vcpkg install freetype:x64-windows
+.\vcpkg\vcpkg install yoga:x64-windows
+
+### Linux
+./vcpkg/bootstrap-vcpkg.sh
+./vcpkg/vcpkg install gumbo:x64-linux
+./vcpkg/vcpkg install freetype:x64-linux
+./vcpkg/vcpkg install yoga:x64-linux
+
+
+### Library
+
+Writing these commands you will compile the library, but it is not the examples
+
+8. mkdir build
+9. cd build
+10. cmake ..
+
+### Examples
+
+Writing these commands you will compile the examples
+
+8. mkdir build_examples
+9. cd build_examples
+10. cmake ../examples/
 
 ## Dependencies
 

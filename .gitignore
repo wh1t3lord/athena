@@ -51,5 +51,6 @@ Module.symvers
 Mkfile.old
 dkms.conf
 [B-b]uild*/
+vcpkg/
 documentation/*
 !documentation/Doxyfile

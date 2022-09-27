@@ -1,0 +1,4 @@
+#ifndef _ATHENA_STRING_INCLUDE_GUARD_
+#define _ATHENA_STRING_INCLUDE_GUARD_
+
+#endif

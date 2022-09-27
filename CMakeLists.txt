@@ -33,6 +33,8 @@ endif()
 
 add_library(${PROJECT_NAME} STATIC
 	"athena.h"
+	"athena/core/include/std/athena_fstream.h"
+	"athena/core/include/std/athena_string.h"
 	"athena/core/include/athena_core.h"
 	"athena/core/include/athena_filesystem.h"
 	"athena/core/include/athena_freetype.h"

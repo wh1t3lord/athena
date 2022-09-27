@@ -7,10 +7,7 @@
 
 #ifdef ATHENA_USE_FILESYSTEM
 #include <filesystem>
-#include <fstream>
-
-using athena_fstream = std::fstream;
-
+#include "std/athena_fstream.h"
 #endif
 
 class athena_filesystem_t

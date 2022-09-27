@@ -6,7 +6,7 @@
 #endif
 
 #ifdef ATHENA_USE_FILESYSTEM
-#include <filesystem>
+#include "std/athena_filesystem_path.h"
 #include "std/athena_fstream.h"
 #endif
 

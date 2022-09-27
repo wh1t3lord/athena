@@ -2,11 +2,12 @@ cmake_minimum_required(VERSION 3.19.3)
 
 project(athena VERSION 0.1 LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Freetype)
 find_package(unofficial-gumbo)
+find_package(ICU COMPONENTS uc)
 
 if (Freetype_FOUND)
 	message("${PROJECT_NAME}: Freetype was found!")
@@ -22,8 +23,19 @@ else()
 	message("${PROJECT_NAME}: ! can't find gumbo-parser")
 endif()
 
+if (ICU_FOUND)
+	message("${PROJECT_NAME}: ICU was found!")
+	list(APPEND ATHENA_OUTPUT_FLAGS -DATHENA_ICU)
+else()
+	message("${PROJECT_NAME}: ! can't find ICU")
+endif()
+
 if ("${ATHENA_FILESYSTEM}" STREQUAL "")
 	set(ATHENA_FILESYSTEM "ON")
+endif()
+
+if ("${ATHENA_LOG}" STREQUAL "ON")
+	list(APPEND ATHENA_OUTPUT_FLAGS -DATHENA_LOG)
 endif()
 
 if ("${ATHENA_FILESYSTEM}" STREQUAL "ON")
@@ -35,14 +47,22 @@ add_library(${PROJECT_NAME} STATIC
 	"athena.h"
 	"athena/core/include/std/athena_fstream.h"
 	"athena/core/include/std/athena_string.h"
+	"athena/core/include/std/athena_log.h"
+	"athena/core/include/std/athena_filesystem_path.h"
+	"athena/core/include/std/athena_unordered_map.h"
 	"athena/core/include/athena_core.h"
 	"athena/core/include/athena_filesystem.h"
 	"athena/core/include/athena_freetype.h"
 	"athena/core/include/athena_context.h"
 	"athena/core/include/athena_preprocessor.h"
+	"athena/core/include/athena_session.h"
+	"athena/core/include/athena_document.h"
 	"athena/core/src/athena_filesystem.cpp"
 	"athena/core/src/athena_freetype.cpp"
-	"athena/core/src/athena_context.cpp")
+	"athena/core/src/athena_context.cpp"
+	"athena/core/src/athena_session.cpp"
+	"athena/core/src/athena_document.cpp"
+)
 
 target_compile_definitions(${PROJECT_NAME} PUBLIC ${ATHENA_OUTPUT_FLAGS})
 
@@ -52,4 +72,8 @@ endif()
 
 if (unofficial-gumbo_FOUND)
 	target_link_libraries(${PROJECT_NAME} PUBLIC unofficial::gumbo::gumbo)
+endif()
+
+if (ICU_FOUND)
+	target_link_libraries(${PROJECT_NAME} PUBLIC ICU::uc)
 endif()

@@ -5,5 +5,10 @@
 
 // TODO: add cmake overload thing or just add posibility for disabling it
 #define ATHENA_CPP_KEYWORD_NOEXCEPT noexcept
+#define ATHENA_CPP_KEYWORD_OVERRIDE override
+
+#ifdef ATHENA_ANTLR4
+	#define ATHENA_USE_ANTLR4
+#endif
 
 #endif

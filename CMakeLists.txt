@@ -53,6 +53,14 @@ endif()
 
 add_library(${PROJECT_NAME} STATIC
 	"athena.h"
+	"athena/parser.css3/include/css3BaseListener.h"
+	"athena/parser.css3/include/css3Lexer.h"
+	"athena/parser.css3/include/css3Listener.h"
+	"athena/parser.css3/include/css3Parser.h"
+	"athena/parser.css3/src/css3BaseListener.cpp"
+	"athena/parser.css3/src/css3Lexer.cpp"
+	"athena/parser.css3/src/css3Listener.cpp"
+	"athena/parser.css3/src/css3Parser.cpp"
 	"athena/core/include/std/athena_fstream.h"
 	"athena/core/include/std/athena_string.h"
 	"athena/core/include/std/athena_log.h"

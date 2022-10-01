@@ -4,7 +4,7 @@
 #ifndef _ATHENA_CSS3_LEXER_INCLUDE_GUARD_
 #define _ATHENA_CSS3_LEXER_INCLUDE_GUARD_
 
-#include "antlr4-runtime.h"
+#include <antlr4-runtime.h>
 
 class css3Lexer : public antlr4::Lexer
 {

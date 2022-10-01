@@ -4,7 +4,7 @@
 #ifndef _ATHENA_CSS3_PARSER_INCLUDE_GUARD_
 #define _ATHENA_CSS3_PARSER_INCLUDE_GUARD_
 
-#include <antlr4-runtime.h>
+#include <antlr4-runtime/antlr4-runtime.h>
 
 class css3Parser : public antlr4::Parser
 {
@@ -163,7 +163,7 @@ public:
 
 	virtual std::string getGrammarFileName() const override;
 	virtual const antlr4::atn::ATN& getATN() const override { return _atn; };
-	virtual const std::vector<std::string>& getTokenNames() const override
+	virtual const std::vector<std::string>& getTokenNames() const
 	{
 		return _tokenNames;
 	}; // deprecated: use vocabulary instead.

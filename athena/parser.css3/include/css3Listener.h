@@ -4,7 +4,7 @@
 #ifndef _ATHENA_CSS3_LISTENER_INCLUDE_GUARD_
 #define _ATHENA_CSS3_LISTENER_INCLUDE_GUARD_
 
-#include <antlr4-runtime.h>
+#include <antlr4-runtime/antlr4-runtime.h>
 #include "css3Parser.h"
 
 /**

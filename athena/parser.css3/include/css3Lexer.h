@@ -4,7 +4,7 @@
 #ifndef _ATHENA_CSS3_LEXER_INCLUDE_GUARD_
 #define _ATHENA_CSS3_LEXER_INCLUDE_GUARD_
 
-#include <antlr4-runtime.h>
+#include <antlr4-runtime/antlr4-runtime.h>
 
 class css3Lexer : public antlr4::Lexer
 {
@@ -84,10 +84,10 @@ public:
 	virtual const std::vector<std::string>& getChannelNames() const override;
 	virtual const std::vector<std::string>& getModeNames() const override;
 	virtual const std::vector<std::string>&
-	getTokenNames() const override; // deprecated, use vocabulary instead
+	getTokenNames() const; // deprecated, use vocabulary instead
 	virtual antlr4::dfa::Vocabulary& getVocabulary() const override;
 
-	virtual const std::vector<uint16_t> getSerializedATN() const override;
+	virtual const std::vector<uint16_t> getSerializedATN() const;
 	virtual const antlr4::atn::ATN& getATN() const override;
 
 private:

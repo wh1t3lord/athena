@@ -64,50 +64,50 @@ atn::PredictionContextCache css3Lexer::_sharedContextCache;
 atn::ATN css3Lexer::_atn;
 std::vector<uint16_t> css3Lexer::_serializedATN;
 
-std::vector<std::string> css3Lexer::_ruleNames = {u8"T__0", u8"T__1", u8"T__2",
-	u8"T__3", u8"T__4", u8"T__5", u8"T__6", u8"T__7", u8"T__8", u8"T__9",
-	u8"T__10", u8"T__11", u8"T__12", u8"T__13", u8"T__14", u8"Hex",
-	u8"NewlineOrSpace", u8"Unicode", u8"Escape", u8"Nmstart", u8"Nmchar",
-	u8"Comment", u8"Name", u8"Url", u8"Space", u8"Whitespace", u8"Newline",
-	u8"ZeroToFourZeros", u8"A", u8"B", u8"C", u8"D", u8"E", u8"F", u8"G", u8"H",
-	u8"I", u8"K", u8"L", u8"M", u8"N", u8"O", u8"P", u8"Q", u8"R", u8"S", u8"T",
-	u8"U", u8"V", u8"W", u8"X", u8"Y", u8"Z", u8"DashChar", u8"Cdo", u8"Cdc",
-	u8"Includes", u8"DashMatch", u8"Hash", u8"Import", u8"Page", u8"Media",
-	u8"Namespace", u8"AtKeyword", u8"Charset", u8"Important", u8"FontRelative",
-	u8"ViewportRelative", u8"AbsLength", u8"Angle", u8"Time", u8"Freq",
-	u8"Percentage", u8"Uri", u8"UnicodeRange", u8"MediaOnly", u8"Not", u8"And",
-	u8"Resolution", u8"Length", u8"Dimension", u8"UnknownDimension",
-	u8"Nonascii", u8"Plus", u8"Minus", u8"Greater", u8"Comma", u8"Tilde",
-	u8"PseudoNot", u8"Number", u8"String_", u8"PrefixMatch", u8"SuffixMatch",
-	u8"SubstringMatch", u8"FontFace", u8"Supports", u8"Or", u8"VendorPrefix",
-	u8"Keyframes", u8"From", u8"To", u8"Calc", u8"Viewport", u8"CounterStyle",
-	u8"FontFeatureValues", u8"DxImageTransform", u8"Variable", u8"Var",
-	u8"Ident", u8"Function_"};
+std::vector<std::string> css3Lexer::_ruleNames = {"T__0", "T__1", "T__2",
+	"T__3", "T__4", "T__5", "T__6", "T__7", "T__8", "T__9",
+	"T__10", "T__11", "T__12", "T__13", "T__14", "Hex",
+	"NewlineOrSpace", "Unicode", "Escape", "Nmstart", "Nmchar",
+	"Comment", "Name", "Url", "Space", "Whitespace", "Newline",
+	"ZeroToFourZeros", "A", "B", "C", "D", "E", "F", "G", "H",
+	"I", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T",
+	"U", "V", "W", "X", "Y", "Z", "DashChar", "Cdo", "Cdc",
+	"Includes", "DashMatch", "Hash", "Import", "Page", "Media",
+	"Namespace", "AtKeyword", "Charset", "Important", "FontRelative",
+	"ViewportRelative", "AbsLength", "Angle", "Time", "Freq",
+	"Percentage", "Uri", "UnicodeRange", "MediaOnly", "Not", "And",
+	"Resolution", "Length", "Dimension", "UnknownDimension",
+	"Nonascii", "Plus", "Minus", "Greater", "Comma", "Tilde",
+	"PseudoNot", "Number", "String_", "PrefixMatch", "SuffixMatch",
+	"SubstringMatch", "FontFace", "Supports", "Or", "VendorPrefix",
+	"Keyframes", "From", "To", "Calc", "Viewport", "CounterStyle",
+	"FontFeatureValues", "DxImageTransform", "Variable", "Var",
+	"Ident", "Function_"};
 
 std::vector<std::string> css3Lexer::_channelNames = {
 	"DEFAULT_TOKEN_CHANNEL", "HIDDEN"};
 
-std::vector<std::string> css3Lexer::_modeNames = {u8"DEFAULT_MODE"};
+std::vector<std::string> css3Lexer::_modeNames = {"DEFAULT_MODE"};
 
-std::vector<std::string> css3Lexer::_literalNames = {"", u8"';'", u8"'('",
-	u8"':'", u8"')'", u8"'{'", u8"'}'", u8"'*'", u8"'|'", u8"'.'", u8"'['",
-	u8"'='", u8"']'", u8"'/'", u8"'_'", u8"'@'", "", "", u8"'<!--'", u8"'-->'",
-	u8"'~='", u8"'|='", "", "", "", "", "", u8"'@charset '", "", "", "", "", "",
-	"", "", "", "", u8"'+'", u8"'-'", u8"'>'", u8"','", u8"'~'", "", "", "",
-	u8"'^='", u8"'$='", u8"'*='", "", "", "", "", "", "", u8"'calc('", "", "",
-	"", "", "", u8"'var('"};
+std::vector<std::string> css3Lexer::_literalNames = {"", "';'", "'('",
+	"':'", "')'", "'{'", "'}'", "'*'", "'|'", "'.'", "'['",
+	"'='", "']'", "'/'", "'_'", "'@'", "", "", "'<!--'", "'-->'",
+	"'~='", "'|='", "", "", "", "", "", "'@charset '", "", "", "", "", "",
+	"", "", "", "", "'+'", "'-'", "'>'", "','", "'~'", "", "", "",
+	"'^='", "'$='", "'*='", "", "", "", "", "", "", "'calc('", "", "",
+	"", "", "", "'var('"};
 
 std::vector<std::string> css3Lexer::_symbolicNames = {"", "", "", "", "", "",
-	"", "", "", "", "", "", "", "", "", "", u8"Comment", u8"Space", u8"Cdo",
-	u8"Cdc", u8"Includes", u8"DashMatch", u8"Hash", u8"Import", u8"Page",
-	u8"Media", u8"Namespace", u8"Charset", u8"Important", u8"Percentage",
-	u8"Uri", u8"UnicodeRange", u8"MediaOnly", u8"Not", u8"And", u8"Dimension",
-	u8"UnknownDimension", u8"Plus", u8"Minus", u8"Greater", u8"Comma",
-	u8"Tilde", u8"PseudoNot", u8"Number", u8"String_", u8"PrefixMatch",
-	u8"SuffixMatch", u8"SubstringMatch", u8"FontFace", u8"Supports", u8"Or",
-	u8"Keyframes", u8"From", u8"To", u8"Calc", u8"Viewport", u8"CounterStyle",
-	u8"FontFeatureValues", u8"DxImageTransform", u8"Variable", u8"Var",
-	u8"Ident", u8"Function_"};
+	"", "", "", "", "", "", "", "", "", "", "Comment", "Space", "Cdo",
+	"Cdc", "Includes", "DashMatch", "Hash", "Import", "Page",
+	"Media", "Namespace", "Charset", "Important", "Percentage",
+	"Uri", "UnicodeRange", "MediaOnly", "Not", "And", "Dimension",
+	"UnknownDimension", "Plus", "Minus", "Greater", "Comma",
+	"Tilde", "PseudoNot", "Number", "String_", "PrefixMatch",
+	"SuffixMatch", "SubstringMatch", "FontFace", "Supports", "Or",
+	"Keyframes", "From", "To", "Calc", "Viewport", "CounterStyle",
+	"FontFeatureValues", "DxImageTransform", "Variable", "Var",
+	"Ident", "Function_"};
 
 dfa::Vocabulary css3Lexer::_vocabulary(_literalNames, _symbolicNames);
 
@@ -119,7 +119,7 @@ css3Lexer::Initializer::Initializer()
 	// access to private class members from there.
 	for (size_t i = 0; i < _symbolicNames.size(); ++i)
 	{
-		std::string name = _vocabulary.getLiteralName(i);
+		std::string name = _vocabulary.getLiteralName(i).data();
 		if (name.empty())
 		{
 			name = _vocabulary.getSymbolicName(i);
@@ -12848,7 +12848,7 @@ css3Lexer::Initializer::Initializer()
 	};
 
 	atn::ATNDeserializer deserializer;
-	_atn = deserializer.deserialize(_serializedATN);
+	_atn = deserializer.deserialize({_serializedATN.data(), _serializedATN.size()});
 
 	size_t count = _atn.getNumberOfDecisions();
 	_decisionToDFA.reserve(count);

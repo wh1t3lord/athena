@@ -32,12 +32,14 @@ Finish this section.
 5. .\vcpkg\vcpkg install gumbo:x64-windows
 6. .\vcpkg\vcpkg install freetype:x64-windows
 7. .\vcpkg\vcpkg install icu:x64-windows
+8. .\vcpkg\vcpkg install antlr4:x64-windows
 
 ### Linux
 4. ./vcpkg/bootstrap-vcpkg.sh
 5. ./vcpkg/vcpkg install gumbo:x64-linux
 6. ./vcpkg/vcpkg install freetype:x64-linux
 7. ./vcpkg/vcpkg install icu:x64-linux
+8. ./vcpkg/vcpkg install antlr4:x64-linux
 
 #### Generating Solution - Library
 
@@ -63,3 +65,4 @@ cmake -B build_examples -S ./examples "-DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/b
 - [glfw3](https://github.com/glfw/glfw) this library for implementing window management for examples
 - [ICU](https://github.com/unicode-org/icu) this library for unicode management in project
 - [FFmpeg](https://github.com/FFmpeg/FFmpeg) this library for video executing
+- [ANTLR4](https://github.com/antlr/antlr4) this library for executing CSS3 parser.

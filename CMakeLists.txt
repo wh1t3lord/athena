@@ -8,6 +8,14 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(Freetype)
 find_package(unofficial-gumbo)
 find_package(ICU COMPONENTS uc)
+find_package(antlr4-runtime)
+
+if (antlr4-runtime_FOUND)
+	message("${PROJECT_NAME}: ANTL4 was found!")
+	list(APPEND ATHENA_OUTPUT_FLAGS -DATHENA_ANTLR4)
+else()
+	message("${PROJECT_NAME}: ! can't find ANTLR4! (css3 parser is not accessible)")
+endif()
 
 if (Freetype_FOUND)
 	message("${PROJECT_NAME}: Freetype was found!")
@@ -76,4 +84,8 @@ endif()
 
 if (ICU_FOUND)
 	target_link_libraries(${PROJECT_NAME} PUBLIC ICU::uc)
+endif()
+
+if (antlr4-runtime_FOUND)
+	target_link_libraries(${PROJECT_NAME} PUBLIC antlr4_static)
 endif()

@@ -3,11 +3,11 @@
 
 #include "std/athena_string.h"
 
-struct athena_handle_t
+typedef struct athena_handle_t
 {
-	void* m_p_data = 0;
-	int m_type = -1;
-};
+	void* m_p_data;
+	int m_type;
+} athena_handle_t;
 
 #ifdef __cplusplus
 extern "C"

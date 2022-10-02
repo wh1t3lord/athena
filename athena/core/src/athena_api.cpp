@@ -5,7 +5,15 @@
 
 #include <assert.h>
 
-void* athena_initialize_library()
+enum class eAthenaType : int
+{
+	kAthenaType_Context,
+	kAthenaType_Session,
+	kAthenaType_Document,
+	kAthenaType_Invalid = -1
+};
+
+athena_handle_t athena_initialize_library()
 {
 	athena_context_t* p_context = new athena_context_t();
 
@@ -15,16 +23,20 @@ void* athena_initialize_library()
 	p_context->set_manager_freetype(p_freetype);
 #endif
 
-	return p_context;
+	return {p_context, static_cast<int>(eAthenaType::kAthenaType_Context)};
 }
 
-void athena_shutdown_library(void* p_library)
+void athena_shutdown_library(athena_handle_t handle)
 {
-	assert(p_library &&
+	assert(handle.m_p_data &&
 		"you must pass a valid pointer of athena_context_t. Context wasn't "
 		"initialized or it was deleted!");
+	assert(
+		handle.m_type == static_cast<int>(eAthenaType::kAthenaType_Context) &&
+		"you must pass a handle that contains athena_context_t!!!!");
 
-	athena_context_t* p_context = static_cast<athena_context_t*>(p_library);
+	athena_context_t* p_context =
+		static_cast<athena_context_t*>(handle.m_p_data);
 
 #ifdef ATHENA_USE_FREETYPE
 	athena_freetype_t* p_freetype = p_context->get_manager_freetype();
@@ -36,40 +48,53 @@ void athena_shutdown_library(void* p_library)
 	delete p_context;
 }
 
-bool athena_context_create_session(void* p_context, athena_string session_name)
+bool athena_context_create_session(
+	athena_handle_t context, athena_string session_name)
 {
-	assert(p_context && "you can't pass an invalid context here");
+	assert(context.m_p_data && "you can't pass an invalid context here");
 
-	athena_context_t* p_ctx = static_cast<athena_context_t*>(p_context);
+	assert(
+		context.m_type == static_cast<int>(eAthenaType::kAthenaType_Context) &&
+		"you must pass a handle that contains athena_context_t!!!!");
 
-	auto* p_result = p_ctx->create_session(session_name);
+	athena_context_t* p_context = static_cast<athena_context_t*>(context.m_p_data);
+
+	auto* p_result = p_context->create_session(session_name);
 
 	return !!(p_result);
 }
 
-void* athena_context_get_session(void* p_context, athena_string session_name)
+athena_handle_t athena_context_get_session(
+	athena_handle_t context, athena_string session_name)
 {
-	assert(p_context && "you can't pass an invalid context here");
+	assert(context.m_p_data && "you can't pass an invalid context here");
+	assert(
+		context.m_type == static_cast<int>(eAthenaType::kAthenaType_Context) &&
+		"you must pass a handle that contains athena_context_t!!!!");
 
 	athena_session_t* p_result{};
 
-	athena_context_t* p_ctx = static_cast<athena_context_t*>(p_context);
+	athena_context_t* p_context = static_cast<athena_context_t*>(context.m_p_data);
 
-	p_result = p_ctx->get_session(session_name);
+	p_result = p_context->get_session(session_name);
 
-	return p_result;
+	return {p_result, static_cast<int>(eAthenaType::kAthenaType_Session)};
 }
 
-void athena_context_destroy_session(void* p_context, athena_string session_name)
+void athena_context_destroy_session(
+	athena_handle_t p_context, athena_string session_name)
 {
 }
 
 bool athena_session_create_document(
-	void* session, athena_string document_name)
+	athena_handle_t session, athena_string document_name)
 {
-	assert(session && "you must pass a valid pointer of session");
+	assert(session.m_p_data && "you must pass a valid pointer of session");
+	assert(
+		session.m_type == static_cast<int>(eAthenaType::kAthenaType_Session) &&
+		"you must pass a handle that contains athena_session_t!!!");
 
-	athena_session_t* p_session = static_cast<athena_session_t*>(session);
+	athena_session_t* p_session = static_cast<athena_session_t*>(session.m_p_data);
 
 	bool status = p_session->create_document(document_name);
 
@@ -77,11 +102,14 @@ bool athena_session_create_document(
 }
 
 bool athena_session_load_document(
-	void* session, const athena_char_t* p_string_full_path_to_file)
+	athena_handle_t session, const athena_char_t* p_string_full_path_to_file)
 {
-	assert(session && "you must pass a valid pointer of session");
+	assert(session.m_p_data && "you must pass a valid pointer of session");
+	assert(
+		session.m_type == static_cast<int>(eAthenaType::kAthenaType_Session) &&
+		"you must pass a handle that contains athena_session_t!!!");
 
-	athena_session_t* p_session = static_cast<athena_session_t*>(session);
+	athena_session_t* p_session = static_cast<athena_session_t*>(session.m_p_data);
 
 	bool status = p_session->load_document(p_string_full_path_to_file);
 
@@ -89,6 +117,12 @@ bool athena_session_load_document(
 }
 
 void athena_session_delete_document(
-	void* p_session, athena_string document_name)
+	athena_handle_t session, athena_string document_name)
 {
+	assert(session.m_p_data &&
+		"you must pass a valid pointer of athena_session_t!");
+
+	assert(
+		session.m_type == static_cast<int>(eAthenaType::kAthenaType_Session) &&
+		"you must pass a handle that contains athena_session_t!");
 }

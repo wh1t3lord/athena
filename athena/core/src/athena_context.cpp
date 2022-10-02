@@ -8,9 +8,9 @@ athena_context_t::athena_context_t(void) : m_p_manager_freetype{} {}
 
 athena_context_t::~athena_context_t(void)
 {
-	for (const auto& [string_hash_code, session_instance] : this->m_sessions)
+	for (const auto& [string_hash_code, p_session] : this->m_sessions)
 	{
-		delete session_instance;
+		delete p_session;
 	}
 }
 

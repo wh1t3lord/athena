@@ -27,7 +27,8 @@ bool athena_session_t::create_document(
 #ifdef ATHENA_USE_ICU
 	icu::UnicodeString documentname = document_name;
 
-	assert(documentname.isEmpty() && "you can't pass an empty string here");
+	assert(documentname.isEmpty() == false &&
+		"you can't pass an empty string here");
 
 	int32_t hash = documentname.hashCode();
 

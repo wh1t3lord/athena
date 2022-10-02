@@ -17,6 +17,7 @@ athena_context_t::~athena_context_t(void)
 void athena_context_t::set_manager_freetype(
 	athena_freetype_t* p_manager) ATHENA_CPP_KEYWORD_NOEXCEPT
 {
+	this->m_p_manager_freetype = p_manager;
 }
 
 athena_freetype_t* athena_context_t::get_manager_freetype(

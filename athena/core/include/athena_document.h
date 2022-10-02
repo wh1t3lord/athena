@@ -14,7 +14,7 @@ public:
 	void set_document_name(
 		const athena_string& document_name) ATHENA_CPP_KEYWORD_NOEXCEPT;
 
-	const UChar* get_document_name(void) const ATHENA_CPP_KEYWORD_NOEXCEPT;
+	const athena_char_t* get_document_name(void) const ATHENA_CPP_KEYWORD_NOEXCEPT;
 
 	void set_file_path_name(
 		const athena_path& full_path_to_file_name) ATHENA_CPP_KEYWORD_NOEXCEPT;

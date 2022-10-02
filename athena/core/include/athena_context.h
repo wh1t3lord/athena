@@ -18,17 +18,14 @@ public:
 	athena_freetype_t* get_manager_freetype(void) const ATHENA_CPP_KEYWORD_NOEXCEPT;
 
 	athena_session_t* create_session(
-		const athena_string& session_name) ATHENA_CPP_KEYWORD_NOEXCEPT;
+		athena_string session_name) ATHENA_CPP_KEYWORD_NOEXCEPT;
 	athena_session_t* get_session(
-		const athena_string& session_name) ATHENA_CPP_KEYWORD_NOEXCEPT;
+		athena_string session_name) ATHENA_CPP_KEYWORD_NOEXCEPT;
 
 
 private:
 	athena_freetype_t* m_p_manager_freetype;
 	athena_unordered_map<int32_t, athena_session_t*> m_sessions;
 };
-
-athena_context_t* athena_initialize_library();
-void athena_shutdown_library(athena_context_t* p_library);
 
 #endif

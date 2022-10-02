@@ -4,12 +4,16 @@
 #ifdef ATHENA_ICU
 
 	#define ATHENA_USE_ICU
+	#include <unicode/ustring.h>
+	#include <unicode/utypes.h>
+
 	#include <unicode/unistr.h>
 
-using athena_string = icu::UnicodeString;
+typedef UChar athena_string[256];
+typedef UChar athena_char_t;
 #else
-#include <string>
-using athena_string = std::string;
+typedef char athena_string[256];
+typedef char athena_char_t;
 #endif
 
 #endif

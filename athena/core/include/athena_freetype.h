@@ -1,12 +1,9 @@
 #ifndef _ATHENA_FREETYPE_INCLUDE_GUARD_
 #define _ATHENA_FREETYPE_INCLUDE_GUARD_
 
-#ifdef ATHENA_FREETYPE
-	#define ATHENA_USE_FREETYPE
+#include "athena_preprocessor.h"
 
-	// TODO: make configuratiable from cmake
-	#define ATHENA_USE_FREETYPE_FACE_COUNT 3
-
+#ifdef ATHENA_USE_FREETYPE
 	#include <ft2build.h>
 	#include FT_FREETYPE_H
 	#include FT_GLYPH_H

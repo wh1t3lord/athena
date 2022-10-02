@@ -8,14 +8,31 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(Freetype)
 find_package(unofficial-gumbo)
 find_package(ICU COMPONENTS uc)
-find_package(antlr4-runtime)
 
-if (antlr4-runtime_FOUND)
-	message("${PROJECT_NAME}: ANTL4 was found!")
-	list(APPEND ATHENA_OUTPUT_FLAGS -DATHENA_ANTLR4)
+if ("${ATHENA_ANTLR4_ENABLE}" STREQUAL "" OR "${ATHENA_ANTLR4_ENABLE}" STREQUAL "ON")
+	find_package(antlr4-runtime)
+
+	if (antlr4-runtime_FOUND)
+		message("${PROJECT_NAME}: ANTL4 was found!")
+		list(APPEND ATHENA_OUTPUT_FLAGS -DATHENA_ANTLR4)
+		set(ATHENA_CSS_PARSER 
+		"athena/parser.css3/include/css3BaseListener.h"
+		"athena/parser.css3/include/css3Lexer.h"
+		"athena/parser.css3/include/css3Listener.h"
+		"athena/parser.css3/include/css3Parser.h"
+		"athena/parser.css3/src/css3BaseListener.cpp"
+		"athena/parser.css3/src/css3Lexer.cpp"
+		"athena/parser.css3/src/css3Listener.cpp"
+		"athena/parser.css3/src/css3Parser.cpp")
+	else()
+		message("${PROJECT_NAME}: ! can't find ANTLR4! (css3 parser is not accessible)")
+		set(ATHENA_CSS_PARSER "")
+	endif()
 else()
-	message("${PROJECT_NAME}: ! can't find ANTLR4! (css3 parser is not accessible)")
+	message("${PROJECT_NAME}: ! disabled antlr4")
 endif()
+
+
 
 if (Freetype_FOUND)
 	message("${PROJECT_NAME}: Freetype was found!")
@@ -53,14 +70,7 @@ endif()
 
 add_library(${PROJECT_NAME} STATIC
 	"athena.h"
-	"athena/parser.css3/include/css3BaseListener.h"
-	"athena/parser.css3/include/css3Lexer.h"
-	"athena/parser.css3/include/css3Listener.h"
-	"athena/parser.css3/include/css3Parser.h"
-	"athena/parser.css3/src/css3BaseListener.cpp"
-	"athena/parser.css3/src/css3Lexer.cpp"
-	"athena/parser.css3/src/css3Listener.cpp"
-	"athena/parser.css3/src/css3Parser.cpp"
+	${ATHENA_CSS_PARSER}
 	"athena/core/include/std/athena_fstream.h"
 	"athena/core/include/std/athena_string.h"
 	"athena/core/include/std/athena_log.h"
@@ -73,11 +83,13 @@ add_library(${PROJECT_NAME} STATIC
 	"athena/core/include/athena_preprocessor.h"
 	"athena/core/include/athena_session.h"
 	"athena/core/include/athena_document.h"
+	"athena/core/include/athena_api.h"
 	"athena/core/src/athena_filesystem.cpp"
 	"athena/core/src/athena_freetype.cpp"
 	"athena/core/src/athena_context.cpp"
 	"athena/core/src/athena_session.cpp"
 	"athena/core/src/athena_document.cpp"
+	"athena/core/src/athena_api.cpp"
 )
 
 target_compile_definitions(${PROJECT_NAME} PUBLIC ${ATHENA_OUTPUT_FLAGS})

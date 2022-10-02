@@ -7,6 +7,13 @@
 #define ATHENA_CPP_KEYWORD_NOEXCEPT noexcept
 #define ATHENA_CPP_KEYWORD_OVERRIDE override
 
+#ifdef ATHENA_FREETYPE
+	#define ATHENA_USE_FREETYPE
+
+	// TODO: make configuratiable from cmake
+	#define ATHENA_USE_FREETYPE_FACE_COUNT 3
+#endif
+
 #ifdef ATHENA_ANTLR4
 	#define ATHENA_USE_ANTLR4
 #endif

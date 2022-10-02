@@ -9,19 +9,20 @@ find_package(OpenGL)
 find_package(glfw3)
 
 add_subdirectory(../ athena)
+add_subdirectory(./c-api)
 
 if (OpenGL_FOUND)
 	if (glfw3_FOUND)
 		message("${PROJECT_NAME}: OpenGL example is added!")
 
-		set(ATHENA_GL_IMPLEMENTATION "examples/athena_gl.cpp")
+		set(ATHENA_GL_IMPLEMENTATION "c-api/athena_gl.c")
 	endif()
 else()
 	set(ATHENA_GL_IMPLEMENTATION "")
 endif()
 
 add_executable(${PROJECT_NAME}
-    "athena_gl.cpp")
+    ${ATHENA_GL_IMPLEMENTATION})
 
 target_compile_definitions(${PROJECT_NAME} PUBLIC ${ATHENA_OUTPUT_FLAGS})
 

@@ -1,0 +1,34 @@
+cmake_minimum_required(VERSION 3.19.3)
+
+project(athena.examples.c VERSION 0.1 LANGUAGES C)
+
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+
+find_package(OpenGL)
+find_package(glfw3)
+
+if (OpenGL_FOUND)
+	if (glfw3_FOUND)
+		message("${PROJECT_NAME}: OpenGL example is added!")
+
+		set(ATHENA_GL_IMPLEMENTATION "athena_gl.c")
+	endif()
+else()
+	set(ATHENA_GL_IMPLEMENTATION "")
+endif()
+
+add_executable(${PROJECT_NAME}
+    ${ATHENA_GL_IMPLEMENTATION})
+
+target_compile_definitions(${PROJECT_NAME} PUBLIC ${ATHENA_OUTPUT_FLAGS})
+
+if (glfw3_FOUND)
+	target_link_libraries(${PROJECT_NAME} PUBLIC glfw)
+endif()
+
+if (OpenGL_FOUND)
+	target_link_libraries(${PROJECT_NAME} PUBLIC OpenGL::GL)
+endif()
+
+target_link_libraries(${PROJECT_NAME} PUBLIC athena)

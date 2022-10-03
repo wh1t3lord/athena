@@ -9,7 +9,8 @@ Gamedev has a bad times with UI libraries. They are legacy or they're commercial
 - Has rich animation implementations;
 - Accurate written system that will not crush your CMake (or similar tools) and will not break your compilation process if you forgot to define/add something;
 - Updated documentation in many languages (I hope community will translate on other languages, but currently it translates in Russian and English using Doxygen);
-- Free for commercial using.
+- Free for commercial using;
+- It doesn't want to be a web-browser it just has HTML5 and CSS3 for making your 'page'.
 
 For that case I started to implement a such project. I hope many people will use it in their game engines or any other stuff that required to use UI.
 

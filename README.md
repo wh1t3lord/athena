@@ -108,5 +108,5 @@ cmake -B build_examples -S ./examples "-DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/b
 
 <details>
 	<summary>License</summary>
-	The license is <a src="https://github.com/wh1t3lord/athena/blob/main/LICENSE">Apache License 2.0</a>
+	The license is <a href="https://github.com/wh1t3lord/athena/blob/main/LICENSE">Apache License 2.0</a>
 </details>

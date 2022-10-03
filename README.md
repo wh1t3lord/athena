@@ -56,7 +56,11 @@ cmake -B build -S . "-DCMAKE_TOOLCHAIN_FILE=vcpkg/scripts/buildsystems/vcpkg.cma
 ##### Linux
 - ./vcpkg/vcpkg install glfw3:x64-linux
 
+#### Final comand
 cmake -B build_examples -S ./examples "-DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/buildsystems/vcpkg.cmake"
+
+##### In case when ATNLR4 doesn't work well
+cmake -B build_examples -S ./examples "-DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/buildsystems/vcpkg.cmake" -DATHENA_ANTLR4_ENABLE=OFF
 
 ## Dependencies
 

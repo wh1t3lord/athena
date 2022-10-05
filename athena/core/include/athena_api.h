@@ -26,6 +26,7 @@ extern "C"
 	bool athena_session_create_document(
 		athena_handle_t session, athena_string document_name);
 	bool athena_session_load_document(athena_handle_t session,
+		athena_string document_name,
 		const athena_char_t* p_string_full_path_to_file);
 	void athena_session_delete_document(
 		athena_handle_t session, athena_string document_name);

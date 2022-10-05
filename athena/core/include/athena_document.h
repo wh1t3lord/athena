@@ -5,6 +5,11 @@
 #include "std/athena_filesystem_path.h"
 #include "athena_preprocessor.h"
 
+
+#ifdef ATHENA_USE_HTLM_PARSER
+	#include <gumbo.h>
+#endif
+
 class athena_document_t
 {
 public:
@@ -14,18 +19,30 @@ public:
 	void set_document_name(
 		const athena_string& document_name) ATHENA_CPP_KEYWORD_NOEXCEPT;
 
-	const athena_char_t* get_document_name(void) const ATHENA_CPP_KEYWORD_NOEXCEPT;
+	const athena_char_t* get_document_name(
+		void) const ATHENA_CPP_KEYWORD_NOEXCEPT;
 
 	void set_file_path_name(
 		const athena_path& full_path_to_file_name) ATHENA_CPP_KEYWORD_NOEXCEPT;
 	const athena_path& get_file_path_name(
 		void) const ATHENA_CPP_KEYWORD_NOEXCEPT;
 
+	bool load_htlm(
+		const athena_path& full_path_to_file) ATHENA_CPP_KEYWORD_NOEXCEPT;
+
 private:
+	void reset(void) ATHENA_CPP_KEYWORD_NOEXCEPT;
+
+private:
+#ifdef ATHENA_USE_HTLM_PARSER
+	GumboOutput* m_p_gumbo;
+#endif
 	athena_path m_file_path_name;
 
 #ifdef ATHENA_USE_ICU
 	icu::UnicodeString m_document_name;
+#else
+	std::string m_document_name;
 #endif
 };
 

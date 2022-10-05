@@ -14,6 +14,10 @@
 	#define ATHENA_USE_FREETYPE_FACE_COUNT 3
 #endif
 
+#ifdef ATHENA_HTML_PARSER
+	#define ATHENA_USE_HTLM_PARSER
+#endif
+
 #ifdef ATHENA_ANTLR4
 	#define ATHENA_USE_ANTLR4
 #endif

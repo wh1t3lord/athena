@@ -1,5 +1,6 @@
 #include "../include/athena_session.h"
 #include "../include/athena_document.h"
+#include "../include/std/athena_log.h"
 
 #include <assert.h>
 
@@ -46,10 +47,78 @@ bool athena_session_t::create_document(
 	return true;
 }
 
-bool athena_session_t::load_document(
+bool athena_session_t::load_document(athena_string documentname,
 	const athena_path& full_path_to_file) ATHENA_CPP_KEYWORD_NOEXCEPT
 {
-	return true;
+	bool status{};
+	athena_document_t* p_document{};
+
+	assert(full_path_to_file.empty() == false &&
+		"you can't pass an empty file path here");
+
+#ifdef ATHENA_USE_ICU
+	icu::UnicodeString document_name = documentname;
+
+	assert(document_name.isEmpty() == false &&
+		"you must pass a not empty document indentifier (your document name "
+		"string is empty)!");
+
+	assert(this->m_documents.find(document_name.hashCode()) !=
+			this->m_documents.end() &&
+		"you must have a registered (created) document by name");
+
+	p_document = this->m_documents.at(document_name.hashCode());
+#else
+	std::string document_name = documentname;
+
+	assert(document_name.empty() == false &&
+		"you must pass a not empty string here (document_name)");
+
+	assert(this->m_documents.find(document_name) != this->m_documents.end() &&
+		"you must have a registered (created) document by name");
+
+	p_document = this->m_documents.at(document_name);
+#endif
+
+	assert(p_document &&
+		"you must have a valid pointer to athena_document_t (probably "
+		"corrupted data)!");
+
+	if (full_path_to_file.is_relative())
+	{
+		status = std::filesystem::exists(
+			std::filesystem::absolute(full_path_to_file));
+	}
+	else
+	{
+		status = std::filesystem::exists(full_path_to_file);
+	}
+
+	if (status == false)
+	{
+		ATHENA_MESSAGE(
+			ATHENA_TEXT("! failed to load document by the following path: {}"),
+			full_path_to_file);
+		return status;
+	}
+
+	status = std::filesystem::is_directory(full_path_to_file);
+
+	if (status)
+	{
+		ATHENA_MESSAGE(
+			ATHENA_TEXT("! failed to load document because your path specifies "
+						"the directory : {}"),
+			full_path_to_file);
+
+		status = false;
+
+		return status;
+	}
+
+	status = p_document->load_htlm(full_path_to_file);
+
+	return status;
 }
 
 const athena_char_t* athena_session_t::get_session_name(

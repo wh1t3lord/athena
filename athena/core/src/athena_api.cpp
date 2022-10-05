@@ -57,7 +57,8 @@ bool athena_context_create_session(
 		context.m_type == static_cast<int>(eAthenaType::kAthenaType_Context) &&
 		"you must pass a handle that contains athena_context_t!!!!");
 
-	athena_context_t* p_context = static_cast<athena_context_t*>(context.m_p_data);
+	athena_context_t* p_context =
+		static_cast<athena_context_t*>(context.m_p_data);
 
 	auto* p_result = p_context->create_session(session_name);
 
@@ -74,7 +75,8 @@ athena_handle_t athena_context_get_session(
 
 	athena_session_t* p_result{};
 
-	athena_context_t* p_context = static_cast<athena_context_t*>(context.m_p_data);
+	athena_context_t* p_context =
+		static_cast<athena_context_t*>(context.m_p_data);
 
 	p_result = p_context->get_session(session_name);
 
@@ -94,24 +96,28 @@ bool athena_session_create_document(
 		session.m_type == static_cast<int>(eAthenaType::kAthenaType_Session) &&
 		"you must pass a handle that contains athena_session_t!!!");
 
-	athena_session_t* p_session = static_cast<athena_session_t*>(session.m_p_data);
+	athena_session_t* p_session =
+		static_cast<athena_session_t*>(session.m_p_data);
 
 	bool status = p_session->create_document(document_name);
 
 	return status;
 }
 
-bool athena_session_load_document(
-	athena_handle_t session, const athena_char_t* p_string_full_path_to_file)
+bool athena_session_load_document(athena_handle_t session,
+	athena_string document_name,
+	const athena_char_t* p_string_full_path_to_file)
 {
 	assert(session.m_p_data && "you must pass a valid pointer of session");
 	assert(
 		session.m_type == static_cast<int>(eAthenaType::kAthenaType_Session) &&
 		"you must pass a handle that contains athena_session_t!!!");
 
-	athena_session_t* p_session = static_cast<athena_session_t*>(session.m_p_data);
+	athena_session_t* p_session =
+		static_cast<athena_session_t*>(session.m_p_data);
 
-	bool status = p_session->load_document(p_string_full_path_to_file);
+	bool status =
+		p_session->load_document(document_name, p_string_full_path_to_file);
 
 	return status;
 }

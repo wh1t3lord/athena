@@ -95,11 +95,7 @@ void athena_document_t::reset(void) ATHENA_CPP_KEYWORD_NOEXCEPT
 {
 	if (this->m_p_gumbo)
 	{
-		GumboOptions options{};
-		options.max_errors = 10;
-		options.stop_on_first_error = true;
-
-		gumbo_destroy_output(&options, this->m_p_gumbo);
+		gumbo_destroy_output(&kGumboDefaultOptions, this->m_p_gumbo);
 
 		this->m_p_gumbo = nullptr;
 	}

@@ -32,3 +32,4 @@ if (OpenGL_FOUND)
 endif()
 
 target_link_libraries(${PROJECT_NAME} PUBLIC athena)
+set_property(TARGET ${PROJECT_NAME} PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/c-api/)

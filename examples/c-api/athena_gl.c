@@ -15,7 +15,13 @@ int main()
 		session,
 		ATHENA_TEXT("test"));
 
-	athena_session_load_document(session, ATHENA_TEXT("test"), ATHENA_TEXT("../data/simple.html"));
+	// suppose that user has own file system and own file management in his engine/game engine/editor and other application that operates with pathes in this case we just use really trivial pathes
+	bool status = athena_session_load_document(session, ATHENA_TEXT("test"), ATHENA_TEXT("../data/simple.html"));
+
+	if (status)
+	{
+		
+	}
 
 	athena_shutdown_library(context);
 

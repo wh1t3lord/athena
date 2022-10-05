@@ -68,9 +68,14 @@ if ("${ATHENA_FILESYSTEM}" STREQUAL "ON")
 	list(APPEND ATHENA_OUTPUT_FLAGS -DATHENA_FILESYSTEM)
 endif()
 
+set(ATHENA_ECS_FILES 
+"athena/core/include/athena_ecs_components_css.h"
+"athena/core/include/athena_ecs_components_css.cpp")
+
 add_library(${PROJECT_NAME} STATIC
 	"athena.h"
 	${ATHENA_CSS_PARSER}
+	${ATHENA_ECS_FILES}
 	"athena/core/include/std/athena_fstream.h"
 	"athena/core/include/std/athena_string.h"
 	"athena/core/include/std/athena_log.h"

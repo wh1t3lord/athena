@@ -106,7 +106,7 @@ add_library(${PROJECT_NAME} STATIC
 	${ATHENA_CSS1_PARSER_FILES}
 	${ATHENA_CSS2_PARSER_FILES}
 	${ATHENA_CSS3_PARSER_FILES}
-	${ATHENA_ECS_FILES}
+	${ATHENA_ECS_COMPONENTS_FILES}
 	${ATHENA_STD_FILES}
 	"athena/core/include/athena_core.h"
 	"athena/core/include/athena_filesystem.h"

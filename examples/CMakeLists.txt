@@ -22,7 +22,7 @@ else()
 endif()
 
 if ("${CMAKE_BUILD_TYPE}" STREQUAL "" OR "${CMAKE_BUILD_TYPE}" STREQUAL "Debug")
-	add_subdirectory(../tests)
+	add_subdirectory(./tests)
 else()
 	message("${PROJECT_NAME}: tests will be ignored!")
 endif()

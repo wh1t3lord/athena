@@ -110,13 +110,11 @@ add_library(${PROJECT_NAME} STATIC
 	${ATHENA_STD_FILES}
 	"athena/core/include/athena_core.h"
 	"athena/core/include/athena_filesystem.h"
-	"athena/core/include/athena_freetype.h"
 	"athena/core/include/athena_context.h"
 	"athena/core/include/athena_preprocessor.h"
 	"athena/core/include/athena_session.h"
 	"athena/core/include/athena_document.h"
 	"athena/core/include/athena_api.h"
-	"athena/core/src/athena_filesystem.cpp"
 	"athena/core/src/athena_freetype.cpp"
 	"athena/core/src/athena_context.cpp"
 	"athena/core/src/athena_session.cpp"

@@ -22,6 +22,10 @@
 	#define ATHENA_USE_ANTLR4
 #endif
 
+#ifdef ATHENA_FILESYSTEM
+	#define ATHENA_USE_FILESYSTEM
+#endif
+
 #ifdef ATHENA_BOOST_SPIRIT
 	#define ATHENA_USE_BOOST_SPIRIT
 #endif

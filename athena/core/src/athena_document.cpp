@@ -50,11 +50,13 @@ bool athena_document_t::load_htlm(
 #ifdef ATHENA_USE_HTLM_PARSER
 	this->reset();
 
+	#ifdef ATHENA_USE_FILESYSTEM
 	status = std::filesystem::exists(full_path_to_file);
 
 	if (status == false)
 	{
-		ATHENA_MESSAGE(ATHENA_TEXT("! failed to load document by the following path: {}"),
+		ATHENA_MESSAGE(
+			ATHENA_TEXT("! failed to load document by the following path: {}"),
 			full_path_to_file);
 		return status;
 	}
@@ -63,8 +65,9 @@ bool athena_document_t::load_htlm(
 
 	if (status)
 	{
-		ATHENA_MESSAGE(ATHENA_TEXT("! failed to load document because your path specifies "
-					   "the directory : {}"),
+		ATHENA_MESSAGE(
+			ATHENA_TEXT("! failed to load document because your path specifies "
+						"the directory : {}"),
 			full_path_to_file);
 
 		status = false;
@@ -84,11 +87,27 @@ bool athena_document_t::load_htlm(
 
 	content.assign(
 		std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
+	#else
 
-	this->m_p_gumbo = gumbo_parse(content.c_str());
+	std::string content = full_path_to_file.string();
+
+	#endif
+
+	this->load_html(content);
+
 #endif
 
 	return status;
+}
+
+void athena_document_t::load_html(
+	const std::string& content) ATHENA_CPP_KEYWORD_NOEXCEPT
+{
+	assert(content.empty() == false && "you can't pass an empty string here");
+	assert(this->m_p_gumbo == nullptr &&
+		"you forgot to delete gumbo before loading!");
+
+	this->m_p_gumbo = gumbo_parse(content.c_str());
 }
 
 void athena_document_t::reset(void) ATHENA_CPP_KEYWORD_NOEXCEPT

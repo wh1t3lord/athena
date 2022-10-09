@@ -27,7 +27,8 @@ extern "C"
 		athena_handle_t session, athena_string document_name);
 	bool athena_session_load_document(athena_handle_t session,
 		athena_string document_name,
-		const athena_char_t* p_string_full_path_to_file);
+		const athena_char_t*
+			p_string_full_path_to_file_or_document_string_loaded_from_file_by_user);
 	void athena_session_delete_document(
 		athena_handle_t session, athena_string document_name);
 #ifdef __cplusplus

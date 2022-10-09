@@ -5,7 +5,6 @@
 #include "std/athena_filesystem_path.h"
 #include "athena_preprocessor.h"
 
-
 #ifdef ATHENA_USE_HTLM_PARSER
 	#include <gumbo.h>
 #endif
@@ -32,6 +31,8 @@ public:
 
 private:
 	void reset(void) ATHENA_CPP_KEYWORD_NOEXCEPT;
+
+	void load_html(const std::string& content) ATHENA_CPP_KEYWORD_NOEXCEPT;
 
 private:
 #ifdef ATHENA_USE_HTLM_PARSER

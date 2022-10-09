@@ -84,6 +84,7 @@ bool athena_session_t::load_document(athena_string documentname,
 		"you must have a valid pointer to athena_document_t (probably "
 		"corrupted data)!");
 
+#ifdef ATHENA_USE_FILESYSTEM
 	if (full_path_to_file.is_relative())
 	{
 		status = std::filesystem::exists(
@@ -115,6 +116,7 @@ bool athena_session_t::load_document(athena_string documentname,
 
 		return status;
 	}
+#endif
 
 	status = p_document->load_htlm(full_path_to_file);
 

@@ -108,6 +108,8 @@ bool athena_session_load_document(athena_handle_t session,
 	athena_string document_name,
 	const athena_char_t* p_string_full_path_to_file)
 {
+	bool status{};
+
 	assert(session.m_p_data && "you must pass a valid pointer of session");
 	assert(
 		session.m_type == static_cast<int>(eAthenaType::kAthenaType_Session) &&
@@ -116,7 +118,7 @@ bool athena_session_load_document(athena_handle_t session,
 	athena_session_t* p_session =
 		static_cast<athena_session_t*>(session.m_p_data);
 
-	bool status =
+	status =
 		p_session->load_document(document_name, p_string_full_path_to_file);
 
 	return status;

@@ -109,7 +109,7 @@ add_library(${PROJECT_NAME} STATIC
 	${ATHENA_ECS_COMPONENTS_FILES}
 	${ATHENA_STD_FILES}
 	"athena/core/include/athena_core.h"
-	"athena/core/include/athena_filesystem.h"
+	"athena/core/include/athena_freetype.h"
 	"athena/core/include/athena_context.h"
 	"athena/core/include/athena_preprocessor.h"
 	"athena/core/include/athena_session.h"

@@ -15,7 +15,7 @@ if ("${ATHENA_ANTLR4_ENABLE}" STREQUAL "" OR "${ATHENA_ANTLR4_ENABLE}" STREQUAL 
 	if (antlr4-runtime_FOUND)
 		message("${PROJECT_NAME}: ANTL4 was found!")
 		list(APPEND ATHENA_OUTPUT_FLAGS -DATHENA_ANTLR4)
-		set(ATHENA_CSS_PARSER 
+		list(APPEND ATHENA_CSS3_PARSER_FILES 
 		"athena/parser.css3/include/css3BaseListener.h"
 		"athena/parser.css3/include/css3Lexer.h"
 		"athena/parser.css3/include/css3Listener.h"
@@ -26,13 +26,36 @@ if ("${ATHENA_ANTLR4_ENABLE}" STREQUAL "" OR "${ATHENA_ANTLR4_ENABLE}" STREQUAL 
 		"athena/parser.css3/src/css3Parser.cpp")
 	else()
 		message("${PROJECT_NAME}: ! can't find ANTLR4! (css3 parser is not accessible)")
-		set(ATHENA_CSS_PARSER "")
 	endif()
 else()
 	message("${PROJECT_NAME}: ! disabled antlr4")
 endif()
 
+if ("${ATHENA_BOOST_SPIRIT_ENABLE}" STREQUAL "" OR "${ATHENA_ANTLR4_ENABLE}" STREQUAL "OFF" OR "${ATHENA_BOOST_SPIRIT_ENABLE}" STREQUAL "ON")
+	find_package(Boost)
 
+	if (Boost_FOUND)
+		message("${PROJECT_NAME}: Boost.Spirit was found!")
+
+		list(APPEND ATHENA_OUTPUT_FLAGS -DATHENA_BOOST_SPIRIT)
+	else()
+		message("${PROJECT_NAME}: ! can't find Boost.Spirit package")
+	endif()
+else()
+	message("${PROJECT_NAME}: ! you must define library for CSS parsing. Boost spirit is not enabled.")
+endif()
+
+list(APPEND ATHENA_CSS3_PARSER_FILES 
+	"athena/parser.css3/include/athena_css_parser.h"
+	"athena/parser.css3/src/athena_css_parser.cpp")
+
+list(APPEND ATHENA_CSS2_PARSER_FILES 
+	"athena/parser.css2/include/athena_css_parser.h"
+	"athena/parser.css2/src/athena_css_parser.cpp")
+
+list(APPEND ATHENA_CSS1_PARSER_FILES 
+	"athena/parser.css1/include/athena_css_parser.h"
+	"athena/parser.css1/src/athena_css_parser.cpp")
 
 if (Freetype_FOUND)
 	message("${PROJECT_NAME}: Freetype was found!")
@@ -68,19 +91,23 @@ if ("${ATHENA_FILESYSTEM}" STREQUAL "ON")
 	list(APPEND ATHENA_OUTPUT_FLAGS -DATHENA_FILESYSTEM)
 endif()
 
-set(ATHENA_ECS_FILES 
-"athena/core/include/athena_ecs_components_css.h"
-"athena/core/include/athena_ecs_components_css.cpp")
+set(ATHENA_ECS_COMPONENTS_FILES 
+	"athena/core/include/athena_ecs_components_css.h")
 
-add_library(${PROJECT_NAME} STATIC
-	"athena.h"
-	${ATHENA_CSS_PARSER}
-	${ATHENA_ECS_FILES}
+set(ATHENA_STD_FILES 
 	"athena/core/include/std/athena_fstream.h"
 	"athena/core/include/std/athena_string.h"
 	"athena/core/include/std/athena_log.h"
 	"athena/core/include/std/athena_filesystem_path.h"
-	"athena/core/include/std/athena_unordered_map.h"
+	"athena/core/include/std/athena_unordered_map.h")
+
+add_library(${PROJECT_NAME} STATIC
+	"athena.h"
+	${ATHENA_CSS1_PARSER_FILES}
+	${ATHENA_CSS2_PARSER_FILES}
+	${ATHENA_CSS3_PARSER_FILES}
+	${ATHENA_ECS_FILES}
+	${ATHENA_STD_FILES}
 	"athena/core/include/athena_core.h"
 	"athena/core/include/athena_filesystem.h"
 	"athena/core/include/athena_freetype.h"
@@ -96,6 +123,12 @@ add_library(${PROJECT_NAME} STATIC
 	"athena/core/src/athena_document.cpp"
 	"athena/core/src/athena_api.cpp"
 )
+
+source_group("Parsers/CSS1" FILES ${ATHENA_CSS1_PARSER_FILES})
+source_group("Parsers/CSS2" FILES ${ATHENA_CSS2_PARSER_FILES})
+source_group("Parsers/CSS3" FILES ${ATHENA_CSS3_PARSER_FILES})
+source_group("ECS/Components/CSS" FILES ${ATHENA_ECS_COMPONENTS_FILES})
+source_group("Standard containers" FILES ${ATHENA_STD_FILES})
 
 target_compile_definitions(${PROJECT_NAME} PUBLIC ${ATHENA_OUTPUT_FLAGS})
 
@@ -117,4 +150,8 @@ if (antlr4-runtime_FOUND)
 	else()
 		target_link_libraries(${PROJECT_NAME} PUBLIC antlr4_static)
 	endif()
+endif()
+
+if (Boost_FOUND)
+	target_link_libraries(${PROJECT_NAME} PUBLIC Boost::boost)
 endif()

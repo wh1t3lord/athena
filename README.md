@@ -68,14 +68,36 @@ For this section I suggest you to visit documentation for detailed description.
 5. .\vcpkg\vcpkg install gumbo:x64-windows
 6. .\vcpkg\vcpkg install freetype:x64-windows
 7. .\vcpkg\vcpkg install icu:x64-windows
+
+#### CSS Parser library
+
+##### ANTLR4
+If you want you can use the ANTLR4 OR...
+
 8. .\vcpkg\vcpkg install antlr4:x64-windows
+
+##### Boost.Spirit
+You can install boost.spirit
+
+8. .\vcpkg\vcpkg install boost-spirit:x64-windows
 
 ### Linux
 4. ./vcpkg/bootstrap-vcpkg.sh
 5. ./vcpkg/vcpkg install gumbo:x64-linux
 6. ./vcpkg/vcpkg install freetype:x64-linux
 7. ./vcpkg/vcpkg install icu:x64-linux
-8. ./vcpkg/vcpkg install antlr4:x64-linux
+
+#### CSS Parser library
+
+##### ANTLR4
+If you want you can use the ANTLR4 OR...
+
+8. ./vcpkg/vcpkg install antlr4:x64-windows
+
+##### Boost.Spirit
+You can install boost.spirit
+
+8. ./vcpkg/vcpkg install boost-spirit:x64-windows
 
 #### Generating Solution - Library
 
@@ -94,9 +116,6 @@ cmake -B build -S . "-DCMAKE_TOOLCHAIN_FILE=vcpkg/scripts/buildsystems/vcpkg.cma
 
 #### Final comand
 cmake -B build_examples -S ./examples "-DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/buildsystems/vcpkg.cmake"
-
-##### In case when ATNLR4 doesn't work well
-cmake -B build_examples -S ./examples "-DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/buildsystems/vcpkg.cmake" -DATHENA_ANTLR4_ENABLE=OFF
 
 ## Dependencies
 

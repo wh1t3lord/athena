@@ -102,7 +102,7 @@ set(ATHENA_STD_FILES
 	"athena/core/include/std/athena_unordered_map.h")
 
 add_library(${PROJECT_NAME} STATIC
-	"athena.h"
+	"athena/athena.h"
 	${ATHENA_CSS1_PARSER_FILES}
 	${ATHENA_CSS2_PARSER_FILES}
 	${ATHENA_CSS3_PARSER_FILES}

@@ -60,7 +60,11 @@ struct std::formatter<athena_string, wchar_t>
 };
 		#endif
 
+	#else
+		#define ATHENA_MESSAGE(format_string, ...)
 	#endif
+#else
+	#define ATHENA_MESSAGE(format_string, ...)
 #endif
 
 #endif

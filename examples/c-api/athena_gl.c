@@ -1,4 +1,4 @@
-#include "../../athena.h"
+#include "../../athena/athena.h"
 
 #include <GLFW/glfw3.h>
 

@@ -21,6 +21,6 @@
 #ifndef _ATHENA_INCLUDE_GUARD_
 #define _ATHENA_INCLUDE_GUARD_
 
-#include "athena/core/include/athena_api.h"
+#include "core/include/athena_api.h"
 
 #endif

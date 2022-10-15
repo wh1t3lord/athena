@@ -18,9 +18,9 @@ public:
 	athena_freetype_t* get_manager_freetype(void) const ATHENA_CPP_KEYWORD_NOEXCEPT;
 
 	athena_session_t* create_session(
-		athena_string session_name) ATHENA_CPP_KEYWORD_NOEXCEPT;
+		const athena_string session_name) ATHENA_CPP_KEYWORD_NOEXCEPT;
 	athena_session_t* get_session(
-		athena_string session_name) ATHENA_CPP_KEYWORD_NOEXCEPT;
+		const athena_string session_name) ATHENA_CPP_KEYWORD_NOEXCEPT;
 
 
 private:

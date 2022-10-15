@@ -12,7 +12,7 @@
 class athena_document_t
 {
 public:
-	athena_document_t(athena_string document_name);
+	athena_document_t(const athena_string document_name);
 	~athena_document_t();
 
 	void set_document_name(

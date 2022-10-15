@@ -17,20 +17,20 @@ extern "C"
 	void athena_shutdown_library(athena_handle_t library);
 
 	bool athena_context_create_session(
-		athena_handle_t context, athena_string session_name);
+		athena_handle_t context, const athena_string session_name);
 	athena_handle_t athena_context_get_session(
-		athena_handle_t context, athena_string session_name);
+		athena_handle_t context, const athena_string session_name);
 	void athena_context_destroy_session(
-		athena_handle_t context, athena_string session_name);
+		athena_handle_t context, const athena_string session_name);
 
 	bool athena_session_create_document(
-		athena_handle_t session, athena_string document_name);
+		athena_handle_t session, const athena_string document_name);
 	bool athena_session_load_document(athena_handle_t session,
-		athena_string document_name,
+		const athena_string document_name,
 		const athena_char_t*
 			p_string_full_path_to_file_or_document_string_loaded_from_file_by_user);
 	void athena_session_delete_document(
-		athena_handle_t session, athena_string document_name);
+		athena_handle_t session, const athena_string document_name);
 #ifdef __cplusplus
 }
 #endif

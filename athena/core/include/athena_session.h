@@ -11,17 +11,17 @@ class athena_document_t;
 class athena_session_t
 {
 public:
-	athena_session_t(athena_string session_name);
+	athena_session_t(const athena_string session_name);
 	~athena_session_t(void);
 
 	bool create_document(
-		athena_string document_name) ATHENA_CPP_KEYWORD_NOEXCEPT;
+		const athena_string document_name) ATHENA_CPP_KEYWORD_NOEXCEPT;
 
-	bool load_document(athena_string document_name,
+	bool load_document(const athena_string document_name,
 		const athena_path& full_path_to_file) ATHENA_CPP_KEYWORD_NOEXCEPT;
 
 	void delete_document(
-		athena_string document_name) ATHENA_CPP_KEYWORD_NOEXCEPT;
+		const athena_string document_name) ATHENA_CPP_KEYWORD_NOEXCEPT;
 
 	const athena_char_t* get_session_name(
 		void) const ATHENA_CPP_KEYWORD_NOEXCEPT;

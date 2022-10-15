@@ -11,7 +11,7 @@ find_package(glfw3)
 if (OpenGL_FOUND)
 	if (glfw3_FOUND)
 		message("${PROJECT_NAME}: OpenGL example is added!")
-
+		configure_file("./athena_gl.cpp" "./athena_gl.c" COPYONLY)
 		set(ATHENA_GL_IMPLEMENTATION "athena_gl.c")
 	endif()
 else()

@@ -9,7 +9,11 @@
 
 	#include <unicode/unistr.h>
 
-	#define ATHENA_TEXT(text) L##text
+	#ifdef __cplusplus
+		#define ATHENA_TEXT(text) u##text
+	#else
+		#define ATHENA_TEXT(text) text
+	#endif
 
 typedef UChar athena_string[256];
 typedef UChar athena_char_t;

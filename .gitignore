@@ -54,3 +54,4 @@ dkms.conf
 vcpkg/
 documentation/*
 !documentation/Doxyfile
+examples/*.c

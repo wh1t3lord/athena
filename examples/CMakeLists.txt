@@ -15,7 +15,7 @@ if (OpenGL_FOUND)
 	if (glfw3_FOUND)
 		message("${PROJECT_NAME}: OpenGL example is added!")
 
-		set(ATHENA_GL_IMPLEMENTATION "c-api/athena_gl.c")
+		set(ATHENA_GL_IMPLEMENTATION "c-api/athena_gl.cpp")
 	endif()
 else()
 	set(ATHENA_GL_IMPLEMENTATION "")

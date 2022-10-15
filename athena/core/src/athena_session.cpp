@@ -4,7 +4,7 @@
 
 #include <assert.h>
 
-athena_session_t::athena_session_t(athena_string session_name) :
+athena_session_t::athena_session_t(const athena_string session_name) :
 	m_session_name{session_name}
 {
 }
@@ -23,7 +23,7 @@ athena_session_t::~athena_session_t(void)
 }
 
 bool athena_session_t::create_document(
-	athena_string document_name) ATHENA_CPP_KEYWORD_NOEXCEPT
+	const athena_string document_name) ATHENA_CPP_KEYWORD_NOEXCEPT
 {
 #ifdef ATHENA_USE_ICU
 	icu::UnicodeString documentname = document_name;
@@ -47,7 +47,7 @@ bool athena_session_t::create_document(
 	return true;
 }
 
-bool athena_session_t::load_document(athena_string documentname,
+bool athena_session_t::load_document(const athena_string documentname,
 	const athena_path& full_path_to_file) ATHENA_CPP_KEYWORD_NOEXCEPT
 {
 	bool status{};
@@ -97,8 +97,7 @@ bool athena_session_t::load_document(athena_string documentname,
 
 	if (status == false)
 	{
-		ATHENA_MESSAGE(
-			ATHENA_TEXT("! failed to load document by the following path: {}"),
+		ATHENA_MESSAGE(L"! failed to load document by the following path: {}",
 			full_path_to_file);
 		return status;
 	}
@@ -107,9 +106,8 @@ bool athena_session_t::load_document(athena_string documentname,
 
 	if (status)
 	{
-		ATHENA_MESSAGE(
-			ATHENA_TEXT("! failed to load document because your path specifies "
-						"the directory : {}"),
+		ATHENA_MESSAGE(L"! failed to load document because your path specifies "
+					   "the directory : {}",
 			full_path_to_file);
 
 		status = false;

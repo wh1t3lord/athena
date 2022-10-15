@@ -49,7 +49,7 @@ void athena_shutdown_library(athena_handle_t handle)
 }
 
 bool athena_context_create_session(
-	athena_handle_t context, athena_string session_name)
+	athena_handle_t context, const athena_string session_name)
 {
 	assert(context.m_p_data && "you can't pass an invalid context here");
 
@@ -66,7 +66,7 @@ bool athena_context_create_session(
 }
 
 athena_handle_t athena_context_get_session(
-	athena_handle_t context, athena_string session_name)
+	athena_handle_t context, const athena_string session_name)
 {
 	assert(context.m_p_data && "you can't pass an invalid context here");
 	assert(
@@ -84,12 +84,12 @@ athena_handle_t athena_context_get_session(
 }
 
 void athena_context_destroy_session(
-	athena_handle_t p_context, athena_string session_name)
+	athena_handle_t p_context, const athena_string session_name)
 {
 }
 
 bool athena_session_create_document(
-	athena_handle_t session, athena_string document_name)
+	athena_handle_t session, const athena_string document_name)
 {
 	assert(session.m_p_data && "you must pass a valid pointer of session");
 	assert(
@@ -105,7 +105,7 @@ bool athena_session_create_document(
 }
 
 bool athena_session_load_document(athena_handle_t session,
-	athena_string document_name,
+	const athena_string document_name,
 	const athena_char_t* p_string_full_path_to_file)
 {
 	bool status{};
@@ -125,7 +125,7 @@ bool athena_session_load_document(athena_handle_t session,
 }
 
 void athena_session_delete_document(
-	athena_handle_t session, athena_string document_name)
+	athena_handle_t session, const athena_string document_name)
 {
 	assert(session.m_p_data &&
 		"you must pass a valid pointer of athena_session_t!");

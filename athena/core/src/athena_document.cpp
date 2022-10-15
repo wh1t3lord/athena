@@ -5,7 +5,7 @@
 #include <string>
 #include <assert.h>
 
-athena_document_t::athena_document_t(athena_string document_name) :
+athena_document_t::athena_document_t(const athena_string document_name) :
 	m_p_gumbo{}, m_file_path_name{}, m_document_name{document_name}
 {
 }
@@ -55,8 +55,7 @@ bool athena_document_t::load_htlm(
 
 	if (status == false)
 	{
-		ATHENA_MESSAGE(
-			ATHENA_TEXT("! failed to load document by the following path: {}"),
+		ATHENA_MESSAGE(L"! failed to load document by the following path: {}",
 			full_path_to_file);
 		return status;
 	}
@@ -65,9 +64,8 @@ bool athena_document_t::load_htlm(
 
 	if (status)
 	{
-		ATHENA_MESSAGE(
-			ATHENA_TEXT("! failed to load document because your path specifies "
-						"the directory : {}"),
+		ATHENA_MESSAGE(L"! failed to load document because your path specifies "
+					   "the directory : {}",
 			full_path_to_file);
 
 		status = false;

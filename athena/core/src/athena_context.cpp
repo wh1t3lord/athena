@@ -27,7 +27,7 @@ athena_freetype_t* athena_context_t::get_manager_freetype(
 }
 
 athena_session_t* athena_context_t::create_session(
-	athena_string session_name) ATHENA_CPP_KEYWORD_NOEXCEPT
+	const athena_string session_name) ATHENA_CPP_KEYWORD_NOEXCEPT
 {
 	athena_session_t* p_result{};
 
@@ -51,7 +51,7 @@ athena_session_t* athena_context_t::create_session(
 }
 
 athena_session_t* athena_context_t::get_session(
-	athena_string session_name) ATHENA_CPP_KEYWORD_NOEXCEPT
+	const athena_string session_name) ATHENA_CPP_KEYWORD_NOEXCEPT
 {
 	athena_session_t* p_result{};
 

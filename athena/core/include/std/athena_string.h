@@ -12,7 +12,7 @@
 	#ifdef __cplusplus
 		#define ATHENA_TEXT(text) u##text
 	#else
-		#define ATHENA_TEXT(text) text
+		#define ATHENA_TEXT(text) L##text
 	#endif
 
 typedef UChar athena_string[256];

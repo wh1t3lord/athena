@@ -16,14 +16,14 @@ if ("${ATHENA_ANTLR4_ENABLE}" STREQUAL "" OR "${ATHENA_ANTLR4_ENABLE}" STREQUAL 
 		message("${PROJECT_NAME}: ANTL4 was found!")
 		list(APPEND ATHENA_OUTPUT_FLAGS -DATHENA_ANTLR4)
 		list(APPEND ATHENA_CSS_PARSER_FILES	 
-		"athena/include/css3BaseListener.h"
-		"athena/include/css3Lexer.h"
-		"athena/include/css3Listener.h"
-		"athena/include/css3Parser.h"
-		"athena/src/css3BaseListener.cpp"
-		"athena/src/css3Lexer.cpp"
-		"athena/src/css3Listener.cpp"
-		"athena/src/css3Parser.cpp")
+		"athena/core/include/css3BaseListener.h"
+		"athena/core/include/css3Lexer.h"
+		"athena/core/include/css3Listener.h"
+		"athena/core/include/css3Parser.h"
+		"athena/core/src/css3BaseListener.cpp"
+		"athena/core/src/css3Lexer.cpp"
+		"athena/core/src/css3Listener.cpp"
+		"athena/core/src/css3Parser.cpp")
 	else()
 		message("${PROJECT_NAME}: ! can't find ANTLR4! (css3 parser is not accessible)")
 	endif()

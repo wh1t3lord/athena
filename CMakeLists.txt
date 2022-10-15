@@ -31,10 +31,6 @@ else()
 	message("${PROJECT_NAME}: ! disabled antlr4")
 endif()
 
-list(APPEND ATHENA_CSS_PARSER_FILES 
-	"athena/parser.css1/include/athena_css_parser.h"
-	"athena/parser.css1/src/athena_css_parser.cpp")
-
 if (Freetype_FOUND)
 	message("${PROJECT_NAME}: Freetype was found!")
 	list(APPEND ATHENA_OUTPUT_FLAGS -DATHENA_FREETYPE)

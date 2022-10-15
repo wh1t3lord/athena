@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.19.3)
 
 project(athena VERSION 0.1 LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Freetype)
@@ -15,15 +15,15 @@ if ("${ATHENA_ANTLR4_ENABLE}" STREQUAL "" OR "${ATHENA_ANTLR4_ENABLE}" STREQUAL 
 	if (antlr4-runtime_FOUND)
 		message("${PROJECT_NAME}: ANTL4 was found!")
 		list(APPEND ATHENA_OUTPUT_FLAGS -DATHENA_ANTLR4)
-		list(APPEND ATHENA_CSS3_PARSER_FILES 
-		"athena/parser.css3/include/css3BaseListener.h"
-		"athena/parser.css3/include/css3Lexer.h"
-		"athena/parser.css3/include/css3Listener.h"
-		"athena/parser.css3/include/css3Parser.h"
-		"athena/parser.css3/src/css3BaseListener.cpp"
-		"athena/parser.css3/src/css3Lexer.cpp"
-		"athena/parser.css3/src/css3Listener.cpp"
-		"athena/parser.css3/src/css3Parser.cpp")
+		list(APPEND ATHENA_CSS_PARSER_FILES	 
+		"athena/include/css3BaseListener.h"
+		"athena/include/css3Lexer.h"
+		"athena/include/css3Listener.h"
+		"athena/include/css3Parser.h"
+		"athena/src/css3BaseListener.cpp"
+		"athena/src/css3Lexer.cpp"
+		"athena/src/css3Listener.cpp"
+		"athena/src/css3Parser.cpp")
 	else()
 		message("${PROJECT_NAME}: ! can't find ANTLR4! (css3 parser is not accessible)")
 	endif()
@@ -31,29 +31,7 @@ else()
 	message("${PROJECT_NAME}: ! disabled antlr4")
 endif()
 
-if ("${ATHENA_BOOST_SPIRIT_ENABLE}" STREQUAL "" OR ("${ATHENA_ANTLR4_ENABLE}" STREQUAL "OFF" AND "${ATHENA_BOOST_SPIRIT_ENABLE}" STREQUAL "ON"))
-	find_package(Boost)
-
-	if (Boost_FOUND)
-		message("${PROJECT_NAME}: Boost.Spirit was found!")
-
-		list(APPEND ATHENA_OUTPUT_FLAGS -DATHENA_BOOST_SPIRIT)
-	else()
-		message("${PROJECT_NAME}: ! can't find Boost.Spirit package")
-	endif()
-else()
-	message("${PROJECT_NAME}: ! you must define library for CSS parsing. Boost spirit is not enabled.")
-endif()
-
-list(APPEND ATHENA_CSS3_PARSER_FILES 
-	"athena/parser.css3/include/athena_css_parser.h"
-	"athena/parser.css3/src/athena_css_parser.cpp")
-
-list(APPEND ATHENA_CSS2_PARSER_FILES 
-	"athena/parser.css2/include/athena_css_parser.h"
-	"athena/parser.css2/src/athena_css_parser.cpp")
-
-list(APPEND ATHENA_CSS1_PARSER_FILES 
+list(APPEND ATHENA_CSS_PARSER_FILES 
 	"athena/parser.css1/include/athena_css_parser.h"
 	"athena/parser.css1/src/athena_css_parser.cpp")
 
@@ -103,9 +81,7 @@ set(ATHENA_STD_FILES
 
 add_library(${PROJECT_NAME} STATIC
 	"athena/athena.h"
-	${ATHENA_CSS1_PARSER_FILES}
-	${ATHENA_CSS2_PARSER_FILES}
-	${ATHENA_CSS3_PARSER_FILES}
+	${ATHENA_CSS_PARSER_FILES}
 	${ATHENA_ECS_COMPONENTS_FILES}
 	${ATHENA_STD_FILES}
 	"athena/core/include/athena_core.h"
@@ -122,9 +98,7 @@ add_library(${PROJECT_NAME} STATIC
 	"athena/core/src/athena_api.cpp"
 )
 
-source_group("Parsers/CSS1" FILES ${ATHENA_CSS1_PARSER_FILES})
-source_group("Parsers/CSS2" FILES ${ATHENA_CSS2_PARSER_FILES})
-source_group("Parsers/CSS3" FILES ${ATHENA_CSS3_PARSER_FILES})
+source_group("Parsers/CSS" FILES ${ATHENA_CSS_PARSER_FILES})
 source_group("ECS/Components/CSS" FILES ${ATHENA_ECS_COMPONENTS_FILES})
 source_group("Standard containers" FILES ${ATHENA_STD_FILES})
 
@@ -148,8 +122,4 @@ if (antlr4-runtime_FOUND)
 	else()
 		target_link_libraries(${PROJECT_NAME} PUBLIC antlr4_static)
 	endif()
-endif()
-
-if (Boost_FOUND)
-	target_link_libraries(${PROJECT_NAME} PUBLIC Boost::boost)
 endif()

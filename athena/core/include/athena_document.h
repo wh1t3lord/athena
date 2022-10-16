@@ -3,6 +3,7 @@
 
 #include "std/athena_string.h"
 #include "std/athena_filesystem_path.h"
+#include "std/athena_unordered_map.h"
 #include "athena_preprocessor.h"
 
 #ifdef ATHENA_USE_HTLM_PARSER

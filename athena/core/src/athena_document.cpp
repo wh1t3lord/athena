@@ -1,9 +1,10 @@
-#include "../include/athena_document.h"
+﻿#include "../include/athena_document.h"
 #include "../include/std/athena_log.h"
 
 #include <fstream>
 #include <string>
 #include <assert.h>
+#include <Windows.h>
 
 athena_document_t::athena_document_t(const athena_string document_name) :
 	m_p_gumbo{}, m_file_path_name{}, m_document_name{document_name}
@@ -128,6 +129,7 @@ bool athena_document_t::load_htlm(
 		return status;
 	}
 
+	this->m_file_path_name = full_path_to_file;
 	std::ifstream file(full_path_to_file);
 
 	assert(file.good() && "failed to open file");
@@ -165,20 +167,104 @@ bool athena_document_t::load_css() ATHENA_CPP_KEYWORD_NOEXCEPT
 		const auto& links =
 			this->get_elements_from_children(p_node, GUMBO_TAG_LINK);
 
+		std::filesystem::path file_path;
+		std::string file_format_name;
+
+		bool is_found_file_name{};
+		bool is_stylesheet_link{};
+
+		if (links.empty() == false)
+			status = true;
+
 		for (auto* p_link : links)
 		{
+			is_stylesheet_link = false;
+
 			auto attributes = p_link->v.element.attributes;
 
 			for (int i = 0; i < attributes.length; ++i)
 			{
 				GumboAttribute* p_attribute = static_cast<GumboAttribute*>(attributes.data[i]);
 
-				icu::UnicodeString test = p_attribute->value;
-				
-				athena_path path = test.getTerminatedBuffer();
+				if (strcmp(p_attribute->name, "rel") == 0)
+				{
+					if (strcmp(p_attribute->value, "stylesheet") != 0)
+					{
+						break;
+					}
+					else
+					{
+						is_stylesheet_link = true;
+					}
+				}
 
-				std::wcout << path.wstring() << std::endl;
+				if (strcmp(p_attribute->name, "type") == 0)
+				{
+					std::string_view temp = p_attribute->value;
+
+					if (temp.find('/') != std::string_view::npos)
+					{
+						file_format_name = temp.substr(temp.find('/') + 1);
+						std::cout
+							<< "User suggested a format: " << file_format_name
+							<< std::endl;
+					}
+					else
+					{
+						std::cout << "can't deduce the MIME type: " << temp << std::endl;
+						file_format_name = temp;
+					}
+				}
+
+				if (strcmp(p_attribute->name, "href") == 0)
+				{
+					std::string temp = p_attribute->value;
+
+					if (temp.empty())
+					{
+						std::cout << "! You have an empty href attribute for "
+									 "link at line "
+								  << p_link->v.element.start_pos.line
+								  << " and at column "
+								  << p_link->v.element.start_pos.column
+								  << std::endl;
+					}
+					else
+					{
+						file_path = temp;
+
+						if (!file_path.has_extension())
+						{
+							if (file_format_name.empty())
+							{
+								file_path.replace_extension("css");
+							}
+							else
+							{
+								file_path.replace_extension(file_format_name);
+							}
+						}
+
+						auto path_to_file =
+							this->m_file_path_name.parent_path();
+
+						path_to_file /= file_path;
+
+						file_path = path_to_file;
+						is_found_file_name = true;
+					}
+				}
 			}
+
+			if (!is_found_file_name && is_stylesheet_link)
+			{
+				std::cout << "! file name wasn't found for a link at line "
+						  << p_link->v.element.start_pos.line << " and column "
+						  << p_link->v.element.start_pos.column << std::endl;
+				status = false;
+			}
+
+			std::cout << "loading css: " << file_path.string() << std::endl;
 		}
 	}
 

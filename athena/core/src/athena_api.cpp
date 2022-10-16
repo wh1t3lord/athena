@@ -6,6 +6,10 @@
 
 #include <assert.h>
 
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
 enum class eAthenaType : int
 {
 	kAthenaType_Context,
@@ -22,6 +26,10 @@ athena_handle_t athena_initialize_library()
 	athena_freetype_t* p_freetype = new athena_freetype_t();
 	p_freetype->initialize();
 	p_context->set_manager_freetype(p_freetype);
+#endif
+
+#ifdef _WIN32
+	SetConsoleOutputCP(65001);
 #endif
 
 	return {p_context, static_cast<int>(eAthenaType::kAthenaType_Context)};

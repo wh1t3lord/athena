@@ -4,8 +4,7 @@
 #pragma once
 
 
-#include "antlr4-runtime.h"
-
+#include <antlr4-runtime/antlr4-runtime.h>
 
 
 
@@ -33,10 +32,10 @@ public:
 
   virtual const std::vector<std::string>& getChannelNames() const override;
   virtual const std::vector<std::string>& getModeNames() const override;
-  virtual const std::vector<std::string>& getTokenNames() const override; // deprecated, use vocabulary instead
+  virtual const std::vector<std::string>& getTokenNames() const; // deprecated, use vocabulary instead
   virtual antlr4::dfa::Vocabulary& getVocabulary() const override;
 
-  virtual const std::vector<uint16_t> getSerializedATN() const override;
+  antlr4::atn::SerializedATNView getSerializedATN() const;
   virtual const antlr4::atn::ATN& getATN() const override;
 
 private:
@@ -50,8 +49,8 @@ private:
   static std::vector<std::string> _literalNames;
   static std::vector<std::string> _symbolicNames;
   static antlr4::dfa::Vocabulary _vocabulary;
-  static antlr4::atn::ATN _atn;
-  static std::vector<uint16_t> _serializedATN;
+  static std::unique_ptr<antlr4::atn::ATN> _atn;
+  static std::vector<int32_t> _serializedATN;
 
 
   // Individual action functions triggered by action() above.

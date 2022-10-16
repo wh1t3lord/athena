@@ -2,14 +2,14 @@
 // Generated from css3.g4 by ANTLR 4.7.2
 
 
-#include "css3Lexer.h"
+#include "../include/css3Lexer.h"
 
 
 using namespace antlr4;
 
 
 css3Lexer::css3Lexer(CharStream *input) : Lexer(input) {
-  _interpreter = new atn::LexerATNSimulator(this, _atn, _decisionToDFA, _sharedContextCache);
+  _interpreter = new atn::LexerATNSimulator(this, *_atn.get(), _decisionToDFA, _sharedContextCache);
 }
 
 css3Lexer::~css3Lexer() {
@@ -40,12 +40,13 @@ dfa::Vocabulary& css3Lexer::getVocabulary() const {
   return _vocabulary;
 }
 
-const std::vector<uint16_t> css3Lexer::getSerializedATN() const {
-  return _serializedATN;
+atn::SerializedATNView css3Lexer::getSerializedATN() const
+{
+	return _serializedATN;
 }
 
 const atn::ATN& css3Lexer::getATN() const {
-  return _atn;
+	return *(_atn.get());
 }
 
 
@@ -56,8 +57,8 @@ std::vector<dfa::DFA> css3Lexer::_decisionToDFA;
 atn::PredictionContextCache css3Lexer::_sharedContextCache;
 
 // We own the ATN which in turn owns the ATN states.
-atn::ATN css3Lexer::_atn;
-std::vector<uint16_t> css3Lexer::_serializedATN;
+std::unique_ptr<atn::ATN> css3Lexer::_atn;
+std::vector<int32_t> css3Lexer::_serializedATN;
 
 std::vector<std::string> css3Lexer::_ruleNames = {
   u8"T__0", u8"T__1", u8"T__2", u8"T__3", u8"T__4", u8"T__5", u8"T__6", 
@@ -115,7 +116,7 @@ std::vector<std::string> css3Lexer::_tokenNames;
 css3Lexer::Initializer::Initializer() {
   // This code could be in a static initializer lambda, but VS doesn't allow access to private class members from there.
 	for (size_t i = 0; i < _symbolicNames.size(); ++i) {
-		std::string name = _vocabulary.getLiteralName(i);
+		auto name = _vocabulary.getLiteralName(i);
 		if (name.empty()) {
 			name = _vocabulary.getSymbolicName(i);
 		}
@@ -123,7 +124,7 @@ css3Lexer::Initializer::Initializer() {
 		if (name.empty()) {
 			_tokenNames.push_back("<INVALID>");
 		} else {
-      _tokenNames.push_back(name);
+      _tokenNames.push_back(name.data());
     }
 	}
 
@@ -1165,10 +1166,10 @@ css3Lexer::Initializer::Initializer() {
   atn::ATNDeserializer deserializer;
   _atn = deserializer.deserialize(_serializedATN);
 
-  size_t count = _atn.getNumberOfDecisions();
+  size_t count = _atn->getNumberOfDecisions();
   _decisionToDFA.reserve(count);
   for (size_t i = 0; i < count; i++) { 
-    _decisionToDFA.emplace_back(_atn.getDecisionState(i), i);
+    _decisionToDFA.emplace_back(_atn->getDecisionState(i), i);
   }
 }
 

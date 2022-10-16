@@ -85,38 +85,47 @@ bool athena_session_t::load_document(const athena_string documentname,
 		"corrupted data)!");
 
 #ifdef ATHENA_USE_FILESYSTEM
-	if (full_path_to_file.is_relative())
-	{
-		status = std::filesystem::exists(
-			std::filesystem::absolute(full_path_to_file));
-	}
-	else
-	{
-		status = std::filesystem::exists(full_path_to_file);
-	}
-
-	if (status == false)
-	{
-		ATHENA_MESSAGE(L"! failed to load document by the following path: {}",
-			full_path_to_file);
-		return status;
-	}
-
 	status = std::filesystem::is_directory(full_path_to_file);
 
 	if (status)
 	{
-		ATHENA_MESSAGE(L"! failed to load document because your path specifies "
-					   "the directory : {}",
+		ATHENA_MESSAGE("! failed to load document because your path specifies "
+					   "the directory: {}",
 			full_path_to_file);
-
 		status = false;
-
 		return status;
 	}
-#endif
 
+	if (full_path_to_file.is_relative())
+	{
+		status = std::filesystem::exists(
+			std::filesystem::absolute(full_path_to_file));
+
+		if (status)
+		{
+			status = p_document->load_htlm(
+				std::filesystem::absolute(full_path_to_file));
+		}
+	}
+	else
+	{
+		status = std::filesystem::exists(full_path_to_file);
+
+		if (status)
+		{
+			status = p_document->load_htlm(full_path_to_file);
+		}
+	}
+
+	if (status == false)
+	{
+		ATHENA_MESSAGE("! failed to load document by the following path: {}",
+			full_path_to_file);
+		return status;
+	}
+#else
 	status = p_document->load_htlm(full_path_to_file);
+#endif
 
 	return status;
 }
@@ -129,4 +138,35 @@ const athena_char_t* athena_session_t::get_session_name(
 #else
 	return "enable_icu_library_for_working_this_method";
 #endif
+}
+
+athena_document_t* athena_session_t::get_document(
+	const athena_string documentname) const ATHENA_CPP_KEYWORD_NOEXCEPT
+{
+	athena_document_t* result{};
+
+#ifdef ATHENA_USE_ICU
+	icu::UnicodeString document_name = documentname;
+
+	assert(document_name.isEmpty() == false &&
+		"you pass an empty document name. Session can't find a such document "
+	    "without name!");
+
+	assert(this->m_documents.find(document_name.hashCode()) !=
+			this->m_documents.end() &&
+		"can't find a document by name");
+
+	result = this->m_documents.at(document_name.hashCode());
+#else
+	std::string document_name = documentname;
+
+	assert(
+		document_name.empty() == false && "you passed an empty document name.");
+	assert(this->m_documnets.find(document_name) != this->m_documents.end() &&
+		"can't find a document by name");
+
+	result = this->m_documents.at(document_name);
+#endif
+
+	return result;
 }

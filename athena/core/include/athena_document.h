@@ -11,6 +11,17 @@
 
 class athena_document_t
 {
+private:
+	class athena_node_t
+	{
+	public:
+		athena_node_t(GumboNode* p_node) {}
+		~athena_node_t(void) {}
+
+	private:
+		GumboNode* m_p_node;
+	};
+
 public:
 	athena_document_t(const athena_string document_name);
 	~athena_document_t();
@@ -26,8 +37,30 @@ public:
 	const athena_path& get_file_path_name(
 		void) const ATHENA_CPP_KEYWORD_NOEXCEPT;
 
+	/// \~english @brief loads specified file (html) by absolute path. If user
+	/// disabled ATHENA_FILESYSTEM it means he must resolve the question with
+	/// passing those absolute files to athena
+	/// @param full_path_to_file absolute path to file for loading file
+	/// \~russian @brief загружает файл (html) по указаному пути, путь должен
+	/// быть абсолютным, а не относительным. Если ATHENA_FILESYSTEM отключено,
+	/// то пользователь обязан разрешить вопрос с передачей абсолютного пути
+	/// @param full_path_to_file абсолютный путь, который пользователь должен
+	/// передавать чтобы загрузить файл
 	bool load_htlm(
 		const athena_path& full_path_to_file) ATHENA_CPP_KEYWORD_NOEXCEPT;
+
+	/// \~english @brief loads all css that htlm contains for loading
+	/// \~russian @brief загружает все css файлы которые указаны для загрузки в
+	/// html
+	bool load_css() ATHENA_CPP_KEYWORD_NOEXCEPT;
+
+	GumboNode* get_element_by_tag(GumboTag tag);
+	
+	GumboNode* get_element_by_tag_and_attribute(
+		GumboTag tag, const athena_string attribute_name);
+
+	std::vector<GumboNode*> get_elements_from_children(
+		GumboNode* p_node, GumboTag tag);
 
 private:
 	void reset(void) ATHENA_CPP_KEYWORD_NOEXCEPT;

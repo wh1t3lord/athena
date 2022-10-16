@@ -4,7 +4,7 @@
 #pragma once
 
 
-#include "antlr4-runtime.h"
+#include <antlr4-runtime/antlr4-runtime.h>
 
 
 
@@ -54,8 +54,8 @@ public:
   ~css3Parser();
 
   virtual std::string getGrammarFileName() const override;
-  virtual const antlr4::atn::ATN& getATN() const override { return _atn; };
-  virtual const std::vector<std::string>& getTokenNames() const override { return _tokenNames; }; // deprecated: use vocabulary instead.
+  virtual const antlr4::atn::ATN& getATN() const override { return *_atn.get(); };
+  virtual const std::vector<std::string>& getTokenNames() const { return _tokenNames; }; // deprecated: use vocabulary instead.
   virtual const std::vector<std::string>& getRuleNames() const override;
   virtual antlr4::dfa::Vocabulary& getVocabulary() const override;
 
@@ -1740,8 +1740,8 @@ private:
   static std::vector<std::string> _literalNames;
   static std::vector<std::string> _symbolicNames;
   static antlr4::dfa::Vocabulary _vocabulary;
-  static antlr4::atn::ATN _atn;
-  static std::vector<uint16_t> _serializedATN;
+  static std::unique_ptr<antlr4::atn::ATN> _atn;
+  static std::vector<int32_t> _serializedATN;
 
 
   struct Initializer {

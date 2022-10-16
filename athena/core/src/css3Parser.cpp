@@ -2,16 +2,16 @@
 // Generated from css3.g4 by ANTLR 4.7.2
 
 
-#include "css3Listener.h"
+#include "../include/css3Listener.h"
 
-#include "css3Parser.h"
+#include "../include/css3Parser.h"
 
 
 using namespace antlrcpp;
 using namespace antlr4;
 
 css3Parser::css3Parser(TokenStream *input) : Parser(input) {
-  _interpreter = new atn::ParserATNSimulator(this, _atn, _decisionToDFA, _sharedContextCache);
+  _interpreter = new atn::ParserATNSimulator(this, *_atn.get(), _decisionToDFA, _sharedContextCache);
 }
 
 css3Parser::~css3Parser() {
@@ -8883,8 +8883,8 @@ std::vector<dfa::DFA> css3Parser::_decisionToDFA;
 atn::PredictionContextCache css3Parser::_sharedContextCache;
 
 // We own the ATN which in turn owns the ATN states.
-atn::ATN css3Parser::_atn;
-std::vector<uint16_t> css3Parser::_serializedATN;
+std::unique_ptr<atn::ATN> css3Parser::_atn;
+std::vector<int32_t> css3Parser::_serializedATN;
 
 std::vector<std::string> css3Parser::_ruleNames = {
   "stylesheet", "charset", "imports", "namespace_", "namespacePrefix", "media", 
@@ -8930,7 +8930,7 @@ std::vector<std::string> css3Parser::_tokenNames;
 
 css3Parser::Initializer::Initializer() {
 	for (size_t i = 0; i < _symbolicNames.size(); ++i) {
-		std::string name = _vocabulary.getLiteralName(i);
+		auto name = _vocabulary.getLiteralName(i);
 		if (name.empty()) {
 			name = _vocabulary.getSymbolicName(i);
 		}
@@ -8938,7 +8938,7 @@ css3Parser::Initializer::Initializer() {
 		if (name.empty()) {
 			_tokenNames.push_back("<INVALID>");
 		} else {
-      _tokenNames.push_back(name);
+      _tokenNames.push_back(name.data());
     }
 	}
 
@@ -9748,10 +9748,10 @@ css3Parser::Initializer::Initializer() {
   atn::ATNDeserializer deserializer;
   _atn = deserializer.deserialize(_serializedATN);
 
-  size_t count = _atn.getNumberOfDecisions();
+  size_t count = _atn->getNumberOfDecisions();
   _decisionToDFA.reserve(count);
   for (size_t i = 0; i < count; i++) { 
-    _decisionToDFA.emplace_back(_atn.getDecisionState(i), i);
+    _decisionToDFA.emplace_back(_atn->getDecisionState(i), i);
   }
 }
 

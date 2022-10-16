@@ -26,6 +26,9 @@ public:
 	const athena_char_t* get_session_name(
 		void) const ATHENA_CPP_KEYWORD_NOEXCEPT;
 
+	athena_document_t* get_document(
+		const athena_string document_name) const ATHENA_CPP_KEYWORD_NOEXCEPT;
+
 private:
 #ifdef ATHENA_USE_ICU
 	athena_unordered_map<int32_t, athena_document_t*> m_documents;

@@ -29,6 +29,10 @@ int main()
 
 	if (status)
 	{
+		athena_handle_t document =
+			athena_session_get_document(session, ATHENA_TEXT("test"));
+
+		status = athena_document_load_css(document);
 	}
 
 	athena_shutdown_library(context);

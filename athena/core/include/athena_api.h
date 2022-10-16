@@ -31,6 +31,10 @@ extern "C"
 			p_string_full_path_to_file_or_document_string_loaded_from_file_by_user);
 	void athena_session_delete_document(
 		athena_handle_t session, const athena_string document_name);
+	athena_handle_t athena_session_get_document(
+		athena_handle_t session, const athena_string document_name);
+
+	bool athena_document_load_css(athena_handle_t document);
 #ifdef __cplusplus
 }
 #endif

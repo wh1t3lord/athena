@@ -15,6 +15,61 @@ athena_document_t::~athena_document_t()
 	this->reset();
 }
 
+GumboNode* athena_document_t::get_element_by_tag(GumboTag tag)
+{
+	GumboNode* p_result{};
+
+	if (!this->m_p_gumbo)
+		return p_result;
+
+	GumboNode* iter = this->m_p_gumbo->root;
+
+	auto childs = iter->v.element.children;
+
+	for (int i = 0; i < childs.length; ++i)
+	{
+		GumboNode* p_child = static_cast<GumboNode*>(childs.data[i]);
+
+		if (p_child->type == GUMBO_NODE_ELEMENT &&
+			p_child->v.element.tag == tag)
+		{
+			p_result = p_child;
+			break;
+		}
+	}
+
+	return p_result;
+}
+
+std::vector<GumboNode*> athena_document_t::get_elements_from_children(
+	GumboNode* p_node, GumboTag tag)
+{
+	std::vector<GumboNode*> result;
+
+	if (p_node == nullptr)
+		return result;
+
+	if (tag == GUMBO_TAG_UNKNOWN)
+		return result;
+
+	if (p_node->v.element.children.length <= 0)
+		return result;
+
+	auto childs = p_node->v.element.children;
+	for (int i = 0; i < childs.length; ++i)
+	{
+		GumboNode* p_child = static_cast<GumboNode*>(childs.data[i]);
+
+		if (p_child->type == GUMBO_NODE_ELEMENT &&
+			p_child->v.element.tag == tag)
+		{
+			result.push_back(p_child);
+		}
+	}
+
+	return result;
+}
+
 void athena_document_t::set_document_name(
 	const athena_string& document_name) ATHENA_CPP_KEYWORD_NOEXCEPT
 {
@@ -55,7 +110,7 @@ bool athena_document_t::load_htlm(
 
 	if (status == false)
 	{
-		ATHENA_MESSAGE(L"! failed to load document by the following path: {}",
+		ATHENA_MESSAGE("! failed to load document by the following path: {}",
 			full_path_to_file);
 		return status;
 	}
@@ -64,7 +119,7 @@ bool athena_document_t::load_htlm(
 
 	if (status)
 	{
-		ATHENA_MESSAGE(L"! failed to load document because your path specifies "
+		ATHENA_MESSAGE("! failed to load document because your path specifies "
 					   "the directory : {}",
 			full_path_to_file);
 
@@ -94,6 +149,38 @@ bool athena_document_t::load_htlm(
 	this->load_html(content);
 
 #endif
+
+	status = true;
+	return status;
+}
+
+bool athena_document_t::load_css() ATHENA_CPP_KEYWORD_NOEXCEPT
+{
+	bool status{};
+
+	auto* p_node = this->get_element_by_tag(GUMBO_TAG_HEAD);
+
+	if (p_node)
+	{
+		const auto& links =
+			this->get_elements_from_children(p_node, GUMBO_TAG_LINK);
+
+		for (auto* p_link : links)
+		{
+			auto attributes = p_link->v.element.attributes;
+
+			for (int i = 0; i < attributes.length; ++i)
+			{
+				GumboAttribute* p_attribute = static_cast<GumboAttribute*>(attributes.data[i]);
+
+				icu::UnicodeString test = p_attribute->value;
+				
+				athena_path path = test.getTerminatedBuffer();
+
+				std::wcout << path.wstring() << std::endl;
+			}
+		}
+	}
 
 	return status;
 }

@@ -2,6 +2,7 @@
 #include "../include/athena_context.h"
 #include "../include/athena_freetype.h"
 #include "../include/athena_session.h"
+#include "../include/athena_document.h"
 
 #include <assert.h>
 
@@ -114,6 +115,8 @@ bool athena_session_load_document(athena_handle_t session,
 	assert(
 		session.m_type == static_cast<int>(eAthenaType::kAthenaType_Session) &&
 		"you must pass a handle that contains athena_session_t!!!");
+	assert(p_string_full_path_to_file != nullptr &&
+		"you must pass a not empty string!");
 
 	athena_session_t* p_session =
 		static_cast<athena_session_t*>(session.m_p_data);
@@ -133,4 +136,42 @@ void athena_session_delete_document(
 	assert(
 		session.m_type == static_cast<int>(eAthenaType::kAthenaType_Session) &&
 		"you must pass a handle that contains athena_session_t!");
+}
+
+athena_handle_t athena_session_get_document(
+	athena_handle_t session, const athena_string document_name)
+{
+	assert(session.m_p_data != nullptr &&
+		"you must pass a valid pointer of athena_session_t!");
+	assert(
+		session.m_type == static_cast<int>(eAthenaType::kAthenaType_Session) &&
+		"you must pass a handle that contains athena_session_t!");
+
+	athena_session_t* p_session =
+		static_cast<athena_session_t*>(session.m_p_data);
+
+	athena_document_t* p_document = p_session->get_document(document_name);
+
+	assert(
+		p_document && "you must pass a valid name of document what you loaded");
+
+	return {p_document, static_cast<int>(eAthenaType::kAthenaType_Document)};
+}
+
+bool athena_document_load_css(athena_handle_t document)
+{
+	bool result{};
+
+	assert(document.m_p_data != nullptr &&
+		"you must pass a valid pointer of athena_document_t");
+	assert(document.m_type ==
+			static_cast<int>(eAthenaType::kAthenaType_Document) &&
+		"you must pass a handle that contains athena_document_t!");
+
+	athena_document_t* p_document =
+		static_cast<athena_document_t*>(document.m_p_data);
+
+	result = p_document->load_css();
+
+	return result;
 }

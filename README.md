@@ -1,5 +1,5 @@
 # athena
-UI library written in C++14 with minimal dependencies. Supports HTML5, CSS3, Flexbox and other features.
+UI library written in C++20 with minimal dependencies. Supports HTML5, CSS3, Flexbox and other features.
 
 ## Motivation
 
@@ -17,7 +17,7 @@ For that case I started to implement a such project. I hope many people will use
 
 ## Overview
 
-The library is written in C++ with 14 standard, but it is designed for C language usage (e.g. C API). 
+The library is written in C++ with 20 standard, but it is designed for C language usage (e.g. C API). 
 
 It was created because of following reasons:
 

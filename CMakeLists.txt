@@ -7,7 +7,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Freetype)
 find_package(unofficial-gumbo)
-find_package(ICU COMPONENTS uc)
 
 if ("${ATHENA_ANTLR4_ENABLE}" STREQUAL "" OR "${ATHENA_ANTLR4_ENABLE}" STREQUAL "ON")
 	find_package(antlr4-runtime)
@@ -43,13 +42,6 @@ if (unofficial-gumbo_FOUND)
 	list(APPEND ATHENA_OUTPUT_FLAGS -DATHENA_HTML_PARSER)
 else()
 	message("${PROJECT_NAME}: ! can't find gumbo-parser")
-endif()
-
-if (ICU_FOUND)
-	message("${PROJECT_NAME}: ICU was found!")
-	list(APPEND ATHENA_OUTPUT_FLAGS -DATHENA_ICU)
-else()
-	message("${PROJECT_NAME}: ! can't find ICU")
 endif()
 
 if ("${ATHENA_FILESYSTEM}" STREQUAL "")
@@ -106,10 +98,6 @@ endif()
 
 if (unofficial-gumbo_FOUND)
 	target_link_libraries(${PROJECT_NAME} PUBLIC unofficial::gumbo::gumbo)
-endif()
-
-if (ICU_FOUND)
-	target_link_libraries(${PROJECT_NAME} PUBLIC ICU::uc)
 endif()
 
 if (antlr4-runtime_FOUND)

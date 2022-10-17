@@ -6,10 +6,10 @@ set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
 find_package(OpenGL)
-find_package(glfw3)
+find_package(SDL2)
 
 if (OpenGL_FOUND)
-	if (glfw3_FOUND)
+	if (SDL2_FOUND)
 		message("${PROJECT_NAME}: OpenGL example is added!")
 		configure_file("./athena_gl.cpp" "./athena_gl.c" COPYONLY)
 		set(ATHENA_GL_IMPLEMENTATION "athena_gl.c")
@@ -23,8 +23,8 @@ add_executable(${PROJECT_NAME}
 
 target_compile_definitions(${PROJECT_NAME} PUBLIC ${ATHENA_OUTPUT_FLAGS})
 
-if (glfw3_FOUND)
-	target_link_libraries(${PROJECT_NAME} PUBLIC glfw)
+if (SDL2_FOUND)
+	target_link_libraries(${PROJECT_NAME} PUBLIC SDL2::SDL2 SDL2::main)
 endif()
 
 if (OpenGL_FOUND)

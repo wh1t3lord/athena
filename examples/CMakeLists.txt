@@ -6,13 +6,13 @@ set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(OpenGL)
-find_package(glfw3)
+find_package(SDL2)
 
 add_subdirectory(../ athena)
 add_subdirectory(./c-api)
 
 if (OpenGL_FOUND)
-	if (glfw3_FOUND)
+	if (SDL2_FOUND)
 		message("${PROJECT_NAME}: OpenGL example is added!")
 
 		set(ATHENA_GL_IMPLEMENTATION "c-api/athena_gl.cpp")
@@ -32,7 +32,7 @@ add_executable(${PROJECT_NAME}
 
 target_compile_definitions(${PROJECT_NAME} PUBLIC ${ATHENA_OUTPUT_FLAGS})
 
-if (glfw3_FOUND)
+if (SDL2_FOUND)
 	target_link_libraries(${PROJECT_NAME} PUBLIC glfw)
 endif()
 

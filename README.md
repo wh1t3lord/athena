@@ -27,7 +27,7 @@ It was created because of following reasons:
 4. There's no legacy from HTML side like how will you pass your data or bind it, do you need to touch HTML and use some custom attributes?;
 5. Support for video rendering (at least mp4);
 6. And people who wrote their (game) engines in C can use library and provide their 'scripting' logic in pure C too;
-7. Library **aims** to provide kewl (cool) animation features for user by default.
+7. Library **aims** to provide cool animation features for user by default.
 
 So the features are:
 
@@ -109,18 +109,12 @@ Read carefully each step, if you don't understand how to install, try to read it
 	<summary>Result of step 6 (Windows NT)</summary>
 </details>
 
-7. .\vcpkg\vcpkg install icu:x64-windows
-
-<details>
-	<summary>Result of step 7 (Windows NT)</summary>
-</details>
-
 #### CSS Parser library
 
 ##### ANTLR4
 If you want you can use the ANTLR4 OR...
 
-8. .\vcpkg\vcpkg install antlr4:x64-windows
+7. .\vcpkg\vcpkg install antlr4:x64-windows
 
 <details>
 	<summary>Result of step 8 (Windows NT, ANTLR)</summary>
@@ -145,18 +139,12 @@ If you want you can use the ANTLR4 OR...
 	<summary>Result of step 6 (Linux)</summary>
 </details>
 
-7. ./vcpkg/vcpkg install icu:x64-linux
-
-<details>
-	<summary>Result of step 7 (Linux)</summary>
-</details>
-
 #### CSS Parser library
 
 ##### ANTLR4
 If you want you can use the ANTLR4 OR...
 
-8. ./vcpkg/vcpkg install antlr4:x64-windows
+7. ./vcpkg/vcpkg install antlr4:x64-windows
 
 #### Generating Solution - Library
 
@@ -181,7 +169,6 @@ cmake -B build_examples -S ./examples "-DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/b
 - [gumbo-parser](https://github.com/google/gumbo-parser) this library uses for implementing parsing with full standard of HTML5;
 - [freetype](https://github.com/freetype/freetype) this library uses for text rendering;
 - [SDL2](https://github.com/libsdl-org/SDL) this library for implementing window management for examples and we wanted to have emscripten example too!;
-- [ICU](https://github.com/unicode-org/icu) this library for unicode management in project;
 - [dav1d](https://code.videolan.org/videolan/dav1d) this library for video executing;
 - [ANTLR4](https://github.com/antlr/antlr4) this library for executing CSS3 parser;
 

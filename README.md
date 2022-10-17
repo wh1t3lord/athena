@@ -109,15 +109,10 @@ Read carefully each step, if you don't understand how to install, try to read it
 	<summary>Result of step 6 (Windows NT)</summary>
 </details>
 
-#### CSS Parser library
-
-##### ANTLR4
-If you want you can use the ANTLR4 OR...
-
 7. .\vcpkg\vcpkg install antlr4:x64-windows
 
 <details>
-	<summary>Result of step 8 (Windows NT, ANTLR)</summary>
+	<summary>Result of step 7 (Windows NT)</summary>
 </details>
 
 ### Linux
@@ -139,12 +134,11 @@ If you want you can use the ANTLR4 OR...
 	<summary>Result of step 6 (Linux)</summary>
 </details>
 
-#### CSS Parser library
+7. ./vcpkg/vcpkg install antlr4:x64-linux
 
-##### ANTLR4
-If you want you can use the ANTLR4 OR...
-
-7. ./vcpkg/vcpkg install antlr4:x64-windows
+<details>
+	<summary>Result of step 7 (Linux)</summary>
+</details>
 
 #### Generating Solution - Library
 

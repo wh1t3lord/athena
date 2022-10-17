@@ -24,7 +24,7 @@ add_executable(${PROJECT_NAME}
 target_compile_definitions(${PROJECT_NAME} PUBLIC ${ATHENA_OUTPUT_FLAGS})
 
 if (SDL2_FOUND)
-	target_link_libraries(${PROJECT_NAME} PUBLIC SDL2::SDL2 SDL2::main)
+	target_link_libraries(${PROJECT_NAME} PUBLIC SDL2::SDL2 SDL2::SDL2main)
 endif()
 
 if (OpenGL_FOUND)

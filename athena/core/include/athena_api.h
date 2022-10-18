@@ -22,16 +22,18 @@ extern "C"
 	athena_handle_t athena_initialize_library();
 	void athena_shutdown_library(athena_handle_t library);
 
-	/// \~english @brief This method is required to be called, but user can pass his own
-	/// callback. But the functionality of callback depends on flag. If the flag
-	/// (need_to_add_standard_components_from_athena_library) is true it means
-	/// that library will add standard components and implementations of
-	/// everything features what library has (and implemented). So every
+	/// \~english @brief This method is required to be called, but user can pass
+	/// his own callback. But the functionality of callback depends on flag. If
+	/// the flag (need_to_add_standard_components_from_athena_library) is true
+	/// it means that library will add standard components and implementations
+	/// of everything features what library has (and implemented). So every
 	/// component of library will be accessed and valid. Also user can add new
 	/// components and systems or override them, just like overwrite them and
 	/// replace with his implementations. If the flag is false it means that
 	/// user can specify his own components, systems that will be used for
 	/// execution.
+	/// @param context This handle must contain valid instance of
+	/// athena_context_t and its validator int id must represent that type
 	/// @param p_callback the user callback, this value can be NULL (e.g.
 	/// nullptr if it is C++) or user can pass a callback. The content of
 	/// callback depends of flag. If flag true it means that user try to add NEW
@@ -44,9 +46,10 @@ extern "C"
 	/// replace some existed, otherwise user sets to false and all standard
 	/// components and systems that library provides will not be added by
 	/// default.
-	/// 
-	/// \~russian 
-	void athena_initialize_ecs(athena_callback_user_initialize_ecs p_callback,
+	///
+	/// \~russian
+	void athena_initialize_ecs(athena_handle_t context,
+		athena_callback_user_initialize_ecs p_callback,
 		bool need_to_add_standard_components_from_athena_library);
 
 	bool athena_context_create_session(

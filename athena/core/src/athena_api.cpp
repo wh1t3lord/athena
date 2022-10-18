@@ -7,7 +7,7 @@
 #include <assert.h>
 
 #ifdef _WIN32
-#include <windows.h>
+	#include <windows.h>
 #endif
 
 enum class eAthenaType : int
@@ -55,6 +55,29 @@ void athena_shutdown_library(athena_handle_t handle)
 #endif
 
 	delete p_context;
+}
+
+void athena_initialize_ecs(athena_handle_t context,
+	athena_callback_user_initialize_ecs p_callback,
+	bool need_to_add_standard_components_from_athena_library)
+{
+	assert(context.m_p_data &&
+		"you need to pass a valid handle that will contain a valid pointer of "
+		"athena_library_t instance!");
+	assert(
+		context.m_type == static_cast<int>(eAthenaType::kAthenaType_Context) &&
+		"the m_type field doesn't represent athena_context_t type!");
+
+	if (need_to_add_standard_components_from_athena_library == true)
+	{
+
+	}
+	else
+	{
+		assert(p_callback &&
+			"user must pass a valid instance of "
+			"athena_callback_user_initialize_ecs!");
+	}
 }
 
 bool athena_context_create_session(

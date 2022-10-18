@@ -15,6 +15,7 @@ typedef long long athena_entity_t;
 
 typedef void* (*athena_callback_add_component)(void);
 typedef void (*athena_callback_delete_component)(void*);
+typedef void (*athena_callback_user_initialize_ecs)(void);
 
 enum eECSComponentID
 {

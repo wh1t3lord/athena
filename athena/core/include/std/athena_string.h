@@ -33,20 +33,25 @@
 #ifdef __cplusplus
 	#define ATHENA_TEXT(text) reinterpret_cast<const char*>(u8##text)
 #else
-	#define ATHENA_TEXT(text) text
+	#define ATHENA_TEXT(text) u8##text
 #endif
+
+/// \~english @brief This type is for being char compatiable and UTF-8 strings
+/// in C++20 environment. Because gumbo doesn't have any kind of unsigned char
+/// (types) for writting this solution in pure char8_t type. If you want you can
+/// change this on your own, but be careful ATHENA_TEXT doesn't change anything
+/// in order to be compatiable with your changed type
+/// \~russian @brief данный тип используется чтобы поддерживать старые версии
+/// стандарта как и сам С99, а для этого идет преобразование из u8"" строки
+/// (C++20 возможность языка) в
+typedef char athena_char_t;
 
 // just simple reminder for users you can pass u8"string" and cast as
 // reinterpret_cast<const char*>() and all be fine so our project based on const
 // char* strings only for better explanation see:
 // https://stackoverflow.com/a/57453713
-typedef char athena_string[256];
+typedef athena_char_t athena_string[256];
 
-/// \~english @brief This type is for being char compatiable and UTF-8 strings
-/// in C++20 environment. Because gumbo doesn't have any kind of unsigned char (types)
-/// for writting this solution in pure char8_t type. If you want you can change
-/// this on your own, but be careful ATHENA_TEXT doesn't change anything in order to be compatiable with your changed type
-/// \~russian @brief данный тип используется чтобы поддерживать старые версии стандарта как и сам С99, а для этого идет преобразование из u8"" строки (C++20 возможность языка) в  
-typedef char athena_char_t;
+
 
 #endif

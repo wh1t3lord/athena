@@ -2,6 +2,7 @@
 #define _ATHENA_API_INCLUDE_GUARD_
 
 #include "std/athena_string.h"
+#include "athena_ecs.h"
 
 #ifndef __cplusplus
 	#include <stdbool.h>

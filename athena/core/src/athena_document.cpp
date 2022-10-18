@@ -4,8 +4,8 @@
 #include <fstream>
 #include <assert.h>
 
-athena_document_t::athena_document_t(const athena_string document_name) :
-	m_p_gumbo{}, m_file_path_name{}, m_document_name{document_name}
+athena_document_t::athena_document_t(const athena_string document_name, athena_entity_t id) :
+	m_id{id}, m_p_gumbo{}, m_file_path_name{}, m_document_name{document_name}
 {
 }
 
@@ -86,10 +86,16 @@ void athena_document_t::set_file_path_name(
 {
 	this->m_file_path_name = full_path_to_file_name;
 }
+
 const athena_path& athena_document_t::get_file_path_name(
 	void) const ATHENA_CPP_KEYWORD_NOEXCEPT
 {
 	return this->m_file_path_name;
+}
+
+athena_entity_t athena_document_t::get_id(void) const ATHENA_CPP_KEYWORD_NOEXCEPT 
+{
+	return this->m_id;
 }
 
 bool athena_document_t::load_htlm(

@@ -5,6 +5,7 @@
 #include "std/athena_filesystem_path.h"
 #include "std/athena_unordered_map.h"
 #include "athena_preprocessor.h"
+#include "athena_ecs.h"
 
 #ifdef ATHENA_USE_HTLM_PARSER
 	#include <gumbo.h>
@@ -24,7 +25,7 @@ private:
 	};
 
 public:
-	athena_document_t(const athena_string document_name);
+	athena_document_t(const athena_string document_name, athena_entity_t id);
 	~athena_document_t();
 
 	void set_document_name(
@@ -37,6 +38,10 @@ public:
 		const athena_path& full_path_to_file_name) ATHENA_CPP_KEYWORD_NOEXCEPT;
 	const athena_path& get_file_path_name(
 		void) const ATHENA_CPP_KEYWORD_NOEXCEPT;
+
+	athena_entity_t get_id(void) const ATHENA_CPP_KEYWORD_NOEXCEPT;
+
+	/* LOADERS */
 
 	/// \~english @brief loads specified file (html) by absolute path. If user
 	/// disabled ATHENA_FILESYSTEM it means he must resolve the question with
@@ -54,7 +59,8 @@ public:
 	/// \~russian @brief загружает все css файлы которые указаны для загрузки в
 	/// html
 	bool load_css() ATHENA_CPP_KEYWORD_NOEXCEPT;
-
+	
+	/* WORKING WITH HTML TREE */		
 	GumboNode* get_element_by_tag(GumboTag tag);
 	
 	GumboNode* get_element_by_tag_and_attribute(
@@ -69,6 +75,7 @@ private:
 	void load_html(const std::string& content) ATHENA_CPP_KEYWORD_NOEXCEPT;
 
 private:
+	athena_entity_t m_id;
 #ifdef ATHENA_USE_HTLM_PARSER
 	GumboOutput* m_p_gumbo;
 #endif

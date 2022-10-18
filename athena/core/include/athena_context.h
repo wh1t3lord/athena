@@ -3,11 +3,62 @@
 
 #include "std/athena_string.h"
 #include "std/athena_unordered_map.h"
+#include "std/athena_unordered_set.h"
+#include "athena_ecs_components_css.h"
 #include "athena_preprocessor.h"
 #include "athena_ecs.h"
 
+#include <functional>
+
 class athena_freetype_t;
 class athena_session_t;
+
+template <typename component_type, size_t size>
+class athena_component_allocator_t
+{
+public:
+	athena_component_allocator_t()
+	{
+		for (size_t i = 0; i < size; ++i)
+			this->m_free_indecies.insert(i);
+	}
+
+	~athena_component_allocator_t() {}
+
+	void* allocate(void) ATHENA_CPP_KEYWORD_NOEXCEPT
+	{
+		component_type* p_result{};
+
+		if (this->m_used_indecies.size() == size)
+			return p_result;
+
+		if (this->m_free_indecies.empty() == false)
+		{
+			size_t index = *this->m_free_indecies.begin();
+
+			p_result = &this->m_storage[index];
+			this->m_free_indecies.erase(index);
+			this->m_used_indecies.insert(index);
+		}
+
+		return p_result;
+	}
+
+	void deallocate(void) ATHENA_CPP_KEYWORD_NOEXCEPT 
+	{
+		if (this->m_used_indecies.empty() == false)
+		{
+			size_t index = *this->m_used_indecies.begin();
+			this->m_used_indecies.erase(index);
+			this->m_free_indecies.insert(index);
+		}
+	}
+
+private:
+	component_type m_storage[size];
+	athena_unordered_set<size_t> m_free_indecies;
+	athena_unordered_set<size_t> m_used_indecies;
+};
 
 class athena_context_t
 {
@@ -33,8 +84,13 @@ private:
 
 private:
 	athena_freetype_t* m_p_manager_freetype;
+
+	athena_component_css_standard_1_0 m_shared_component_css_standard_1_0;
+	athena_component_css_standard_2_1 m_shared_component_css_standard_2_1;
+	athena_component_css_standard_3_0 m_shared_component_css_standard_3_0;
+
 	athena_unordered_map<std::string, athena_session_t*> m_sessions;
-	athena_unordered_map<athena_entity_t, athena_callback_add_component>
+	athena_unordered_map<athena_entity_t, std::function<void*(void)>>
 		m_callbacks_for_adding_components;
 	athena_unordered_map<athena_entity_t, athena_callback_delete_component>
 		m_callbacks_for_deleting_components;

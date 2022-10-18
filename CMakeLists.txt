@@ -66,7 +66,9 @@ set(ATHENA_STD_FILES
 	"athena/core/include/std/athena_string.h"
 	"athena/core/include/std/athena_log.h"
 	"athena/core/include/std/athena_filesystem_path.h"
-	"athena/core/include/std/athena_unordered_map.h")
+	"athena/core/include/std/athena_unordered_map.h"
+	"athena/core/include/std/athena_queue.h"
+	"athena/core/include/std/athena_unordered_set.h")
 
 add_library(${PROJECT_NAME} STATIC
 	"athena/athena.h"

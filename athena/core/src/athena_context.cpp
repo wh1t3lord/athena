@@ -62,7 +62,64 @@ athena_session_t* athena_context_t::get_session(
 
 	assert(p_result &&
 		"you got an nullptr from m_sessions, can't be, some data is "
-	    "corrupted!");
+		"corrupted!");
 
 	return p_result;
+}
+
+void athena_context_t::register_default_ecs(void) ATHENA_CPP_KEYWORD_NOEXCEPT
+{
+	this->register_default_components();
+	this->register_default_systems();
+}
+
+void athena_context_t::register_default_components(
+	void) ATHENA_CPP_KEYWORD_NOEXCEPT
+{
+	this->m_shared_component_css_standard_1_0.m_ecs_enum_id =
+		eAthenaECSComponentIDForDocument::kComponent_CSS_Standard_1_0;
+
+	void* pointer_to_component_css_standard_1_0 =
+		&this->m_shared_component_css_standard_1_0;
+
+	auto p_callback_add_component_css_standard_1_0 =
+		[pointer_to_component_css_standard_1_0](void) -> void*
+	{ return pointer_to_component_css_standard_1_0; };
+
+	this->m_callbacks_for_adding_components
+		[eAthenaECSComponentIDForDocument::kComponent_CSS_Standard_1_0] =
+		p_callback_add_component_css_standard_1_0;
+
+	this->m_shared_component_css_standard_2_1.m_ecs_enum_id =
+		eAthenaECSComponentIDForDocument::kComponent_CSS_Standard_2_1;
+
+	void* pointer_to_component_css_standard_2_1 =
+		&this->m_shared_component_css_standard_2_1;
+
+	auto p_callback_add_component_css_standard_2_1 =
+		[pointer_to_component_css_standard_2_1](void) -> void*
+	{ return pointer_to_component_css_standard_2_1; };
+
+	this->m_callbacks_for_adding_components
+		[eAthenaECSComponentIDForDocument::kComponent_CSS_Standard_2_1] =
+		p_callback_add_component_css_standard_2_1;
+
+	this->m_shared_component_css_standard_3_0.m_ecs_enum_id =
+		eAthenaECSComponentIDForDocument::kComponent_CSS_Standard_3_0;
+
+	void* pointer_to_component_css_standard_3_0 =
+		&this->m_shared_component_css_standard_3_0;
+
+	auto p_callback_add_component_css_standard_3_0 =
+		[pointer_to_component_css_standard_3_0](void) -> void*
+	{ return pointer_to_component_css_standard_3_0; };
+
+	this->m_callbacks_for_adding_components
+		[eAthenaECSComponentIDForDocument::kComponent_CSS_Standard_3_0] =
+		p_callback_add_component_css_standard_3_0;
+}
+
+void athena_context_t::register_default_systems(
+	void) ATHENA_CPP_KEYWORD_NOEXCEPT
+{
 }

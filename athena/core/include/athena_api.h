@@ -52,6 +52,14 @@ extern "C"
 		athena_callback_user_initialize_ecs p_callback,
 		bool need_to_add_standard_components_from_athena_library);
 
+	void athena_ecs_add_component_to_document(athena_handle_t document,
+		enum eAthenaECSComponentIDForDocument component_id);
+	void athena_ecs_delete_component_to_document(athena_handle_t document,
+		enum eAthenaECSComponentIDForDocument component_id);
+
+	void athena_ecs_add_component_to_document_tag(
+		athena_handle_t tag, enum eAthenaECSComponentIDForDocumentElement component_id);
+
 	bool athena_context_create_session(
 		athena_handle_t context, const athena_string session_name);
 	athena_handle_t athena_context_get_session(

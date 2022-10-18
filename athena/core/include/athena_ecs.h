@@ -17,11 +17,15 @@ typedef void* (*athena_callback_add_component)(void);
 typedef void (*athena_callback_delete_component)(void*);
 typedef void (*athena_callback_user_initialize_ecs)(void);
 
-enum eECSComponentID
+enum eAthenaECSComponentIDForDocument
 {
 	kComponent_CSS_Standard_1_0,
 	kComponent_CSS_Standard_2_1,
 	kComponent_CSS_Standard_3_0
+};
+
+enum eAthenaECSComponentIDForDocumentElement
+{
 };
 
 #endif

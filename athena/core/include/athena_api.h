@@ -3,6 +3,7 @@
 
 #include "std/athena_string.h"
 #include "athena_ecs.h"
+#include "athena_ecs_components_css.h"
 
 #ifndef __cplusplus
 	#include <stdbool.h>
@@ -40,6 +41,8 @@ extern "C"
 		athena_handle_t session, const athena_string document_name);
 
 	bool athena_document_load_css(athena_handle_t document);
+
+
 #ifdef __cplusplus
 }
 #endif

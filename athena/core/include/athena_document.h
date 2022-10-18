@@ -79,6 +79,7 @@ private:
 #ifdef ATHENA_USE_HTLM_PARSER
 	GumboOutput* m_p_gumbo;
 #endif
+	athena_unordered_map<athena_entity_t, void*> m_component_storage;
 	athena_path m_file_path_name;
 	std::string m_document_name;
 };

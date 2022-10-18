@@ -11,6 +11,6 @@
 /// athena_document_t::get_id. Для полного понимания как построена система ECS в
 /// данной библиотеке следует обратиться к соответствующему разделу в
 /// документации.
-typedef int athena_entity_t;
+typedef long long athena_entity_t;
 
 #endif

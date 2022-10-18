@@ -23,26 +23,23 @@ athena_session_t::~athena_session_t(void)
 }
 
 bool athena_session_t::create_document(
-	const athena_string document_name) ATHENA_CPP_KEYWORD_NOEXCEPT
+	const athena_string documentname) ATHENA_CPP_KEYWORD_NOEXCEPT
 {
-#ifdef ATHENA_USE_ICU
-	icu::UnicodeString documentname = document_name;
+	std::string_view document_name = documentname;
 
-	assert(documentname.isEmpty() == false &&
-		"you can't pass an empty string here");
+	assert(document_name.empty() == false &&
+		"you can't pass an empty string as documentname in "
+		"athena_session_t::create_document. Pass a not empty string for "
+		"resolving this assert.");
 
-	int32_t hash = documentname.hashCode();
-
-	if (this->m_documents.find(hash) == this->m_documents.end())
+	if (this->m_documents.find(documentname) == this->m_documents.end())
 	{
-		this->m_documents[hash] = new athena_document_t(document_name);
+		this->m_documents[documentname] = new athena_document_t(documentname);
 	}
 	else
 	{
 		return false;
 	}
-
-#endif
 
 	return true;
 }
@@ -56,29 +53,15 @@ bool athena_session_t::load_document(const athena_string documentname,
 	assert(full_path_to_file.empty() == false &&
 		"you can't pass an empty file path here");
 
-#ifdef ATHENA_USE_ICU
-	icu::UnicodeString document_name = documentname;
-
-	assert(document_name.isEmpty() == false &&
-		"you must pass a not empty document indentifier (your document name "
-		"string is empty)!");
-
-	assert(this->m_documents.find(document_name.hashCode()) !=
-			this->m_documents.end() &&
-		"you must have a registered (created) document by name");
-
-	p_document = this->m_documents.at(document_name.hashCode());
-#else
-	std::string document_name = documentname;
+	std::string_view document_name = documentname;
 
 	assert(document_name.empty() == false &&
 		"you must pass a not empty string here (document_name)");
 
-	assert(this->m_documents.find(document_name) != this->m_documents.end() &&
+	assert(this->m_documents.find(documentname) != this->m_documents.end() &&
 		"you must have a registered (created) document by name");
 
-	p_document = this->m_documents.at(document_name);
-#endif
+	p_document = this->m_documents.at(documentname);
 
 	assert(p_document &&
 		"you must have a valid pointer to athena_document_t (probably "
@@ -133,11 +116,7 @@ bool athena_session_t::load_document(const athena_string documentname,
 const athena_char_t* athena_session_t::get_session_name(
 	void) const ATHENA_CPP_KEYWORD_NOEXCEPT
 {
-#ifdef ATHENA_USE_ICU
-	return this->m_session_name.getBuffer();
-#else
-	return "enable_icu_library_for_working_this_method";
-#endif
+	return this->m_session_name.c_str();
 }
 
 athena_document_t* athena_session_t::get_document(
@@ -145,28 +124,14 @@ athena_document_t* athena_session_t::get_document(
 {
 	athena_document_t* result{};
 
-#ifdef ATHENA_USE_ICU
-	icu::UnicodeString document_name = documentname;
-
-	assert(document_name.isEmpty() == false &&
-		"you pass an empty document name. Session can't find a such document "
-	    "without name!");
-
-	assert(this->m_documents.find(document_name.hashCode()) !=
-			this->m_documents.end() &&
-		"can't find a document by name");
-
-	result = this->m_documents.at(document_name.hashCode());
-#else
-	std::string document_name = documentname;
+	std::string_view document_name = documentname;
 
 	assert(
 		document_name.empty() == false && "you passed an empty document name.");
-	assert(this->m_documnets.find(document_name) != this->m_documents.end() &&
+	assert(this->m_documents.find(documentname) != this->m_documents.end() &&
 		"can't find a document by name");
 
-	result = this->m_documents.at(document_name);
-#endif
+	result = this->m_documents.at(documentname);
 
 	return result;
 }

@@ -73,12 +73,7 @@ private:
 	GumboOutput* m_p_gumbo;
 #endif
 	athena_path m_file_path_name;
-
-#ifdef ATHENA_USE_ICU
-	icu::UnicodeString m_document_name;
-#else
 	std::string m_document_name;
-#endif
 };
 
 #endif

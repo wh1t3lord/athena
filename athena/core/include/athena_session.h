@@ -30,13 +30,8 @@ public:
 		const athena_string document_name) const ATHENA_CPP_KEYWORD_NOEXCEPT;
 
 private:
-#ifdef ATHENA_USE_ICU
-	athena_unordered_map<int32_t, athena_document_t*> m_documents;
-	icu::UnicodeString m_session_name;
-#else
 	athena_unordered_map<std::string, athena_document_t*> m_documents;
 	std::string m_session_name;
-#endif
 };
 
 #endif

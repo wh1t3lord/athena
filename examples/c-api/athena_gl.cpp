@@ -1,10 +1,12 @@
 #include "../../athena/athena.h"
 
-#include <GLFW/glfw3.h>
+#include <SDL2/SDL.h>
 
 #ifdef __cplusplus
 	#include <iostream>
 #endif
+
+#undef main
 
 int main()
 {

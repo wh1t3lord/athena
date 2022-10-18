@@ -3,6 +3,10 @@
 
 #include "std/athena_string.h"
 
+#ifndef __cplusplus
+	#include <stdbool.h>
+#endif
+
 typedef struct athena_handle_t
 {
 	void* m_p_data;

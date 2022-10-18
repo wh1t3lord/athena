@@ -31,44 +31,38 @@ athena_session_t* athena_context_t::create_session(
 {
 	athena_session_t* p_result{};
 
-#ifdef ATHENA_USE_ICU
-	icu::UnicodeString real_session_name = session_name;
-
-	int32_t hash = real_session_name.hashCode();
-	if (this->m_sessions.find(hash) == this->m_sessions.end())
+	if (this->m_sessions.find(session_name) == this->m_sessions.end())
 	{
 		p_result = new athena_session_t(session_name);
-		this->m_sessions[hash] = p_result;
+		this->m_sessions[session_name] = p_result;
 	}
 	else
 	{
-		p_result = this->m_sessions.at(hash);
+		p_result = this->m_sessions.at(session_name);
 		assert(p_result && "you can't store an invalid session here");
 	}
-#endif
 
 	return p_result;
 }
 
 athena_session_t* athena_context_t::get_session(
-	const athena_string session_name) ATHENA_CPP_KEYWORD_NOEXCEPT
+	const athena_string sessionname) ATHENA_CPP_KEYWORD_NOEXCEPT
 {
 	athena_session_t* p_result{};
 
-#ifdef ATHENA_USE_ICU
-	icu::UnicodeString real_session_name = session_name;
+	std::string_view session_name = sessionname;
 
-	if (real_session_name.isEmpty())
+	if (session_name.empty())
 		return p_result;
 
-	int32_t hash = real_session_name.hashCode();
-	if (this->m_sessions.find(hash) == this->m_sessions.end())
+	if (this->m_sessions.find(sessionname) == this->m_sessions.end())
 		return p_result;
 
-	p_result = this->m_sessions.at(hash);
+	p_result = this->m_sessions.at(sessionname);
 
-	assert(p_result && "you can't have an invalid pointer here!!!!");
-#endif
+	assert(p_result &&
+		"you got an nullptr from m_sessions, can't be, some data is "
+	    "corrupted!");
 
 	return p_result;
 }

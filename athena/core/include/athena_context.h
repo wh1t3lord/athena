@@ -25,7 +25,7 @@ public:
 
 private:
 	athena_freetype_t* m_p_manager_freetype;
-	athena_unordered_map<int32_t, athena_session_t*> m_sessions;
+	athena_unordered_map<std::string, athena_session_t*> m_sessions;
 };
 
 #endif

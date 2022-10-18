@@ -2,9 +2,7 @@
 #include "../include/std/athena_log.h"
 
 #include <fstream>
-#include <string>
 #include <assert.h>
-#include <Windows.h>
 
 athena_document_t::athena_document_t(const athena_string document_name) :
 	m_p_gumbo{}, m_file_path_name{}, m_document_name{document_name}
@@ -80,11 +78,7 @@ void athena_document_t::set_document_name(
 const athena_char_t* athena_document_t::get_document_name(
 	void) const ATHENA_CPP_KEYWORD_NOEXCEPT
 {
-#ifdef ATHENA_USE_ICU
-	return this->m_document_name.getBuffer();
-#else
 	return this->m_document_name.c_str();
-#endif
 }
 
 void athena_document_t::set_file_path_name(
@@ -184,7 +178,8 @@ bool athena_document_t::load_css() ATHENA_CPP_KEYWORD_NOEXCEPT
 
 			for (int i = 0; i < attributes.length; ++i)
 			{
-				GumboAttribute* p_attribute = static_cast<GumboAttribute*>(attributes.data[i]);
+				GumboAttribute* p_attribute =
+					static_cast<GumboAttribute*>(attributes.data[i]);
 
 				if (strcmp(p_attribute->name, "rel") == 0)
 				{
@@ -211,7 +206,8 @@ bool athena_document_t::load_css() ATHENA_CPP_KEYWORD_NOEXCEPT
 					}
 					else
 					{
-						std::cout << "can't deduce the MIME type: " << temp << std::endl;
+						std::cout << "can't deduce the MIME type: " << temp
+								  << std::endl;
 						file_format_name = temp;
 					}
 				}

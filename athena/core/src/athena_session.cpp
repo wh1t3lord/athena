@@ -5,7 +5,7 @@
 #include <assert.h>
 
 athena_session_t::athena_session_t(const athena_string session_name) :
-	m_session_name{session_name}
+	m_number_of_documents{}, m_session_name{session_name}
 {
 }
 
@@ -34,7 +34,8 @@ bool athena_session_t::create_document(
 
 	if (this->m_documents.find(documentname) == this->m_documents.end())
 	{
-		this->m_documents[documentname] = new athena_document_t(documentname);
+		++this->m_number_of_documents;
+		this->m_documents[documentname] = new athena_document_t(documentname, this->m_number_of_documents);
 	}
 	else
 	{

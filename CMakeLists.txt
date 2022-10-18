@@ -58,7 +58,8 @@ if ("${ATHENA_FILESYSTEM}" STREQUAL "ON")
 endif()
 
 set(ATHENA_ECS_COMPONENTS_FILES 
-	"athena/core/include/athena_ecs_components_css.h")
+	"athena/core/include/athena_ecs_components_css.h"
+	"athena/core/include/athena_ecs.h")
 
 set(ATHENA_STD_FILES 
 	"athena/core/include/std/athena_fstream.h"

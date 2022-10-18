@@ -5,6 +5,7 @@
 #include "std/athena_filesystem_path.h"
 #include "std/athena_unordered_map.h"
 #include "athena_preprocessor.h"
+#include "athena_ecs.h"
 
 class athena_document_t;
 
@@ -30,6 +31,7 @@ public:
 		const athena_string document_name) const ATHENA_CPP_KEYWORD_NOEXCEPT;
 
 private:
+	athena_entity_t m_number_of_documents;
 	athena_unordered_map<std::string, athena_document_t*> m_documents;
 	std::string m_session_name;
 };

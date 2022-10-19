@@ -44,7 +44,7 @@ public:
 		return p_result;
 	}
 
-	void deallocate(void) ATHENA_CPP_KEYWORD_NOEXCEPT 
+	void deallocate(void) ATHENA_CPP_KEYWORD_NOEXCEPT
 	{
 		if (this->m_used_indecies.empty() == false)
 		{
@@ -78,6 +78,11 @@ public:
 
 	void register_default_ecs(void) ATHENA_CPP_KEYWORD_NOEXCEPT;
 
+	void* create_component(
+		eAthenaECSComponentID id) ATHENA_CPP_KEYWORD_NOEXCEPT;
+
+	void delete_component(eAthenaECSComponentID id, void* p_component) ATHENA_CPP_KEYWORD_NOEXCEPT;
+
 private:
 	void register_default_components(void) ATHENA_CPP_KEYWORD_NOEXCEPT;
 	void register_default_systems(void) ATHENA_CPP_KEYWORD_NOEXCEPT;
@@ -92,7 +97,7 @@ private:
 	athena_unordered_map<std::string, athena_session_t*> m_sessions;
 	athena_unordered_map<athena_entity_t, std::function<void*(void)>>
 		m_callbacks_for_adding_components;
-	athena_unordered_map<athena_entity_t, athena_callback_delete_component>
+	athena_unordered_map<athena_entity_t, std::function<void(void*)>>
 		m_callbacks_for_deleting_components;
 };
 

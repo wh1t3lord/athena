@@ -39,7 +39,15 @@ public:
 	const athena_path& get_file_path_name(
 		void) const ATHENA_CPP_KEYWORD_NOEXCEPT;
 
-	athena_entity_t get_id(void) const ATHENA_CPP_KEYWORD_NOEXCEPT;
+	athena_entity_t get_id() const ATHENA_CPP_KEYWORD_NOEXCEPT;
+
+	/* ECS */
+	void add_component(void* p_component) ATHENA_CPP_KEYWORD_NOEXCEPT;
+	void* get_component(eAthenaECSComponentID id) ATHENA_CPP_KEYWORD_NOEXCEPT;
+
+	/// @brief be careful this is a local deleter function for map, it will not
+	/// deallocate your allocated memory!
+	void delete_component(eAthenaECSComponentID id) ATHENA_CPP_KEYWORD_NOEXCEPT;
 
 	/* LOADERS */
 
@@ -59,10 +67,10 @@ public:
 	/// \~russian @brief загружает все css файлы которые указаны для загрузки в
 	/// html
 	bool load_css() ATHENA_CPP_KEYWORD_NOEXCEPT;
-	
-	/* WORKING WITH HTML TREE */		
+
+	/* WORKING WITH HTML TREE */
 	GumboNode* get_element_by_tag(GumboTag tag);
-	
+
 	GumboNode* get_element_by_tag_and_attribute(
 		GumboTag tag, const athena_string attribute_name);
 

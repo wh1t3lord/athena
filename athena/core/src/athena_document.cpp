@@ -4,8 +4,10 @@
 #include <fstream>
 #include <assert.h>
 
-athena_document_t::athena_document_t(const athena_string document_name, athena_entity_t id) :
-	m_id{id}, m_p_gumbo{}, m_file_path_name{}, m_document_name{document_name}
+athena_document_t::athena_document_t(
+	const athena_string document_name, athena_entity_t id) :
+	m_id{id},
+	m_p_gumbo{}, m_file_path_name{}, m_document_name{document_name}
 {
 }
 
@@ -93,9 +95,58 @@ const athena_path& athena_document_t::get_file_path_name(
 	return this->m_file_path_name;
 }
 
-athena_entity_t athena_document_t::get_id(void) const ATHENA_CPP_KEYWORD_NOEXCEPT 
+athena_entity_t athena_document_t::get_id(
+	void) const ATHENA_CPP_KEYWORD_NOEXCEPT
 {
 	return this->m_id;
+}
+
+void athena_document_t::add_component(
+	void* p_component) ATHENA_CPP_KEYWORD_NOEXCEPT
+{
+	assert(p_component && "you must pass a valid component");
+
+	athena_entity_t component_id = kInvalidEntityID;
+
+	memcpy_s(&component_id, sizeof(athena_entity_t), p_component,
+		sizeof(athena_entity_t));
+
+	assert(this->m_component_storage.find(component_id) ==
+			this->m_component_storage.end() &&
+		"found duplicate in map!");
+
+	this->m_component_storage[component_id] = p_component;
+}
+
+void* athena_document_t::get_component(
+	eAthenaECSComponentID id) ATHENA_CPP_KEYWORD_NOEXCEPT
+{
+	void* p_result{};
+	if (this->m_component_storage.find(id) == this->m_component_storage.end())
+		return p_result;
+
+	p_result = this->m_component_storage.at(id);
+
+	athena_entity_t validation = kInvalidEntityID;
+
+	memcpy_s(&validation, sizeof(athena_entity_t), p_result,
+		sizeof(athena_entity_t));
+
+	assert(validation == id &&
+		"your passed component id doesn't equal to id what the component has!");
+
+	return p_result;
+}
+
+/// @brief be careful this is a local deleter function for map, it will not
+/// deallocate your allocated memory!
+void athena_document_t::delete_component(
+	eAthenaECSComponentID id) ATHENA_CPP_KEYWORD_NOEXCEPT
+{
+	if (this->m_component_storage.find(id) != this->m_component_storage.end())
+	{
+		this->m_component_storage.erase(id);
+	}
 }
 
 bool athena_document_t::load_htlm(

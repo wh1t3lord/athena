@@ -70,7 +70,6 @@ void athena_initialize_ecs(athena_handle_t context,
 
 	if (need_to_add_standard_components_from_athena_library == true)
 	{
-
 	}
 	else
 	{
@@ -78,6 +77,82 @@ void athena_initialize_ecs(athena_handle_t context,
 			"user must pass a valid instance of "
 			"athena_callback_user_initialize_ecs!");
 	}
+}
+
+void* athena_ecs_get_component_from_document(
+	athena_handle_t document, eAthenaECSComponentID component_id)
+{
+	assert(document.m_p_data &&
+		"you must pass a valid pointer of athena_document_t!");
+	assert(document.m_type ==
+			static_cast<int>(eAthenaType::kAthenaType_Document) &&
+		"you must pass a handle that represents a type of athena_document_t!");
+
+	athena_document_t* p_document =
+		static_cast<athena_document_t*>(document.m_p_data);
+
+	void* p_result = p_document->get_component(component_id);
+
+	return p_result;
+}
+
+bool athena_ecs_delete_component_to_document(athena_handle_t context,
+	athena_handle_t document, eAthenaECSComponentID component_id)
+{
+	assert(context.m_p_data &&
+		"you must pass a valid pointer of athena_context_t!");
+	assert(
+		context.m_type == static_cast<int>(eAthenaType::kAthenaType_Context) &&
+		"you must pass a type that represents an athena_context_t instance");
+
+	assert(document.m_p_data &&
+		"you must pass a valid pointer of athena_documen_t!");
+	assert(document.m_type ==
+			static_cast<int>(eAthenaType::kAthenaType_Document) &&
+		"you must pass a type that represents an athena_document_t instance");
+
+	athena_context_t* p_context =
+		static_cast<athena_context_t*>(context.m_p_data);
+
+	athena_document_t* p_document =
+		static_cast<athena_document_t*>(document.m_p_data);
+
+	p_context->delete_component(
+		component_id, p_document->get_component(component_id));
+	p_document->delete_component(component_id);
+
+	return true;
+}
+
+bool athena_ecs_add_component_to_document(athena_handle_t context,
+	athena_handle_t document, eAthenaECSComponentID component_id)
+{
+	assert(context.m_p_data &&
+		"you must pass a valid pointer of athena_context_t!");
+	assert(
+		context.m_type == static_cast<int>(eAthenaType::kAthenaType_Context) &&
+		"you must pass a type that represents an athena_context_t instance");
+
+	assert(document.m_p_data &&
+		"you must pass a valid pointer of athena_documen_t!");
+	assert(document.m_type ==
+			static_cast<int>(eAthenaType::kAthenaType_Document) &&
+		"you must pass a type that represents an athena_document_t instance");
+
+	athena_context_t* p_context =
+		static_cast<athena_context_t*>(context.m_p_data);
+
+	athena_document_t* p_document =
+		static_cast<athena_document_t*>(document.m_p_data);
+
+	void* p_component = p_context->create_component(component_id);
+
+	if (p_component == nullptr)
+		return false;
+
+	p_document->add_component(p_component);
+
+	return true;
 }
 
 bool athena_context_create_session(

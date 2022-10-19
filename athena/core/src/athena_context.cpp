@@ -73,11 +73,55 @@ void athena_context_t::register_default_ecs(void) ATHENA_CPP_KEYWORD_NOEXCEPT
 	this->register_default_systems();
 }
 
+void* athena_context_t::create_component(
+	eAthenaECSComponentID id) ATHENA_CPP_KEYWORD_NOEXCEPT
+{
+	void* p_result{};
+
+	if (this->m_callbacks_for_adding_components.find(id) ==
+		this->m_callbacks_for_adding_components.end())
+		return p_result;
+
+	p_result = this->m_callbacks_for_adding_components.at(id)();
+
+	athena_entity_t validation = kInvalidEntityID;
+
+	memcpy_s(&validation, sizeof(athena_entity_t), p_result,
+		sizeof(athena_entity_t));
+
+	assert(validation == id &&
+		"the created component doesn't represent your passed component id. IDs "
+		"are not equal!");
+
+	return p_result;
+}
+
+void athena_context_t::delete_component(
+	eAthenaECSComponentID id, void* p_component) ATHENA_CPP_KEYWORD_NOEXCEPT
+{
+	assert(p_component && "you can't pass an invalid pointer of component");
+
+	athena_entity_t validation = kInvalidEntityID;
+
+	memcpy_s(&validation, sizeof(athena_entity_t), p_component,
+		sizeof(athena_entity_t));
+
+	assert(validation == id &&
+		"you must have a valid type that represents your component. Your "
+		"passed id doesn't equal to component's id");
+
+	assert(this->m_callbacks_for_deleting_components.find(id) !=
+			this->m_callbacks_for_deleting_components.end() &&
+		"you must register callback for deleting your component");
+
+	this->m_callbacks_for_deleting_components.at(id)(p_component);
+}
+
 void athena_context_t::register_default_components(
 	void) ATHENA_CPP_KEYWORD_NOEXCEPT
 {
 	this->m_shared_component_css_standard_1_0.m_ecs_enum_id =
-		eAthenaECSComponentIDForDocument::kComponent_CSS_Standard_1_0;
+		eAthenaECSComponentID::kComponent_CSS_Standard_1_0;
 
 	void* pointer_to_component_css_standard_1_0 =
 		&this->m_shared_component_css_standard_1_0;
@@ -86,12 +130,19 @@ void athena_context_t::register_default_components(
 		[pointer_to_component_css_standard_1_0](void) -> void*
 	{ return pointer_to_component_css_standard_1_0; };
 
+	// nothing here but we must provide a deleter function (callback) by our
+	// standard
+	auto p_callback_delete_component_css_standard_1_0 = [](void*) -> void {};
+
 	this->m_callbacks_for_adding_components
-		[eAthenaECSComponentIDForDocument::kComponent_CSS_Standard_1_0] =
+		[eAthenaECSComponentID::kComponent_CSS_Standard_1_0] =
 		p_callback_add_component_css_standard_1_0;
+	this->m_callbacks_for_deleting_components
+		[eAthenaECSComponentID::kComponent_CSS_Standard_1_0] =
+		p_callback_delete_component_css_standard_1_0;
 
 	this->m_shared_component_css_standard_2_1.m_ecs_enum_id =
-		eAthenaECSComponentIDForDocument::kComponent_CSS_Standard_2_1;
+		eAthenaECSComponentID::kComponent_CSS_Standard_2_1;
 
 	void* pointer_to_component_css_standard_2_1 =
 		&this->m_shared_component_css_standard_2_1;
@@ -100,12 +151,17 @@ void athena_context_t::register_default_components(
 		[pointer_to_component_css_standard_2_1](void) -> void*
 	{ return pointer_to_component_css_standard_2_1; };
 
+	auto p_callback_delete_component_css_standard_2_1 = [](void*) -> void {};
+
 	this->m_callbacks_for_adding_components
-		[eAthenaECSComponentIDForDocument::kComponent_CSS_Standard_2_1] =
+		[eAthenaECSComponentID::kComponent_CSS_Standard_2_1] =
 		p_callback_add_component_css_standard_2_1;
+	this->m_callbacks_for_deleting_components
+		[eAthenaECSComponentID::kComponent_CSS_Standard_2_1] =
+		p_callback_delete_component_css_standard_2_1;
 
 	this->m_shared_component_css_standard_3_0.m_ecs_enum_id =
-		eAthenaECSComponentIDForDocument::kComponent_CSS_Standard_3_0;
+		eAthenaECSComponentID::kComponent_CSS_Standard_3_0;
 
 	void* pointer_to_component_css_standard_3_0 =
 		&this->m_shared_component_css_standard_3_0;
@@ -114,9 +170,14 @@ void athena_context_t::register_default_components(
 		[pointer_to_component_css_standard_3_0](void) -> void*
 	{ return pointer_to_component_css_standard_3_0; };
 
+	auto p_callback_delete_component_css_standard_3_0 = [](void*) -> void {};
+
 	this->m_callbacks_for_adding_components
-		[eAthenaECSComponentIDForDocument::kComponent_CSS_Standard_3_0] =
+		[eAthenaECSComponentID::kComponent_CSS_Standard_3_0] =
 		p_callback_add_component_css_standard_3_0;
+	this->m_callbacks_for_deleting_components
+		[eAthenaECSComponentID::kComponent_CSS_Standard_3_0] =
+		p_callback_delete_component_css_standard_3_0;
 }
 
 void athena_context_t::register_default_systems(

@@ -306,5 +306,19 @@ cmake -B build_examples -S ./examples "-DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/b
 
 <details>
 	<summary>License</summary>
-	The license is <a href="https://github.com/wh1t3lord/athena/blob/main/LICENSE">Apache License 2.0</a>
+	<p align="center">
+		<table>
+			<tr>
+				<td>
+					<img src="./documentation/images/asf-estd-1999-logo.jpg" title="Apache logo">
+				</td>
+			</tr>
+			<tr>
+				<td align="center">
+					The license is <a href="https://github.com/wh1t3lord/athena/blob/main/LICENSE">Apache License 2.0</a>
+				</td>
+			</tr>
+		</table>
+	</p>
+	
 </details>

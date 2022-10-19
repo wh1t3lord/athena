@@ -75,6 +75,20 @@ Read carefully each step, if you don't understand how to install, try to read it
 
 <details>
 	<summary>Result of step 1</summary>
+	<p align="center">
+		<table>
+			<tr>
+				<td>
+					<img src="./documentation/images/wiki/installation/step_1.png" title="Step 1 of installing dependencies">
+				</td>
+			</tr>
+			<tr>
+				<td>
+					Picture 1. Demonstation of Step 1.
+				</td>
+			</tr>
+		</table>
+	</p>
 </details>
 
 2. cd athena

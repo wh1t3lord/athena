@@ -83,7 +83,7 @@ Read carefully each step, if you don't understand how to install, try to read it
 				</td>
 			</tr>
 			<tr>
-				<td style="text-align: center; vertical-align: middle;">
+				<td align="center">
 					Picture 1. Demonstation of Step 1.
 				</td>
 			</tr>

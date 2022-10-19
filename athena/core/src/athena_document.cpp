@@ -7,68 +7,13 @@
 athena_document_t::athena_document_t(
 	const athena_string document_name, athena_entity_t id) :
 	m_id{id},
-	m_p_gumbo{}, m_file_path_name{}, m_document_name{document_name}
+	m_file_path_name{}, m_document_name{document_name}
 {
 }
 
 athena_document_t::~athena_document_t()
 {
 	this->reset();
-}
-
-GumboNode* athena_document_t::get_element_by_tag(GumboTag tag)
-{
-	GumboNode* p_result{};
-
-	if (!this->m_p_gumbo)
-		return p_result;
-
-	GumboNode* iter = this->m_p_gumbo->root;
-
-	auto childs = iter->v.element.children;
-
-	for (int i = 0; i < childs.length; ++i)
-	{
-		GumboNode* p_child = static_cast<GumboNode*>(childs.data[i]);
-
-		if (p_child->type == GUMBO_NODE_ELEMENT &&
-			p_child->v.element.tag == tag)
-		{
-			p_result = p_child;
-			break;
-		}
-	}
-
-	return p_result;
-}
-
-std::vector<GumboNode*> athena_document_t::get_elements_from_children(
-	GumboNode* p_node, GumboTag tag)
-{
-	std::vector<GumboNode*> result;
-
-	if (p_node == nullptr)
-		return result;
-
-	if (tag == GUMBO_TAG_UNKNOWN)
-		return result;
-
-	if (p_node->v.element.children.length <= 0)
-		return result;
-
-	auto childs = p_node->v.element.children;
-	for (int i = 0; i < childs.length; ++i)
-	{
-		GumboNode* p_child = static_cast<GumboNode*>(childs.data[i]);
-
-		if (p_child->type == GUMBO_NODE_ELEMENT &&
-			p_child->v.element.tag == tag)
-		{
-			result.push_back(p_child);
-		}
-	}
-
-	return result;
 }
 
 void athena_document_t::set_document_name(
@@ -211,6 +156,7 @@ bool athena_document_t::load_css() ATHENA_CPP_KEYWORD_NOEXCEPT
 {
 	bool status{};
 
+	/*
 	auto* p_node = this->get_element_by_tag(GUMBO_TAG_HEAD);
 
 	if (p_node)
@@ -319,7 +265,7 @@ bool athena_document_t::load_css() ATHENA_CPP_KEYWORD_NOEXCEPT
 
 			std::cout << "loading css: " << file_path.string() << std::endl;
 		}
-	}
+	}*/
 
 	return status;
 }
@@ -328,18 +274,6 @@ void athena_document_t::load_html(
 	const std::string& content) ATHENA_CPP_KEYWORD_NOEXCEPT
 {
 	assert(content.empty() == false && "you can't pass an empty string here");
-	assert(this->m_p_gumbo == nullptr &&
-		"you forgot to delete gumbo before loading!");
-
-	this->m_p_gumbo = gumbo_parse(content.c_str());
 }
 
-void athena_document_t::reset(void) ATHENA_CPP_KEYWORD_NOEXCEPT
-{
-	if (this->m_p_gumbo)
-	{
-		gumbo_destroy_output(&kGumboDefaultOptions, this->m_p_gumbo);
-
-		this->m_p_gumbo = nullptr;
-	}
-}
+void athena_document_t::reset(void) ATHENA_CPP_KEYWORD_NOEXCEPT {}

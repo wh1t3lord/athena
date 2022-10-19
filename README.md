@@ -45,7 +45,7 @@ If you wanted the full list of features proceed to documentation.
 
 ### HTML5 
 
-Full support of HTML5 or what google's gumbo library provides.
+Full support of HTML5 and DOM implementation for manipulating with tree.
 
 
 ### CSS3 
@@ -160,7 +160,7 @@ cmake -B build_examples -S ./examples "-DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/b
 
 ## Dependencies
 
-- [gumbo-parser](https://github.com/google/gumbo-parser) this library uses for implementing parsing with full standard of HTML5;
+- [The Apache Xerces™](https://xerces.apache.org/) this library uses for implementing parsing with full standard of HTML5;
 - [freetype](https://github.com/freetype/freetype) this library uses for text rendering;
 - [SDL2](https://github.com/libsdl-org/SDL) this library for implementing window management for examples and we wanted to have emscripten example too!;
 - [dav1d](https://code.videolan.org/videolan/dav1d) this library for video executing;

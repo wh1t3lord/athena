@@ -7,23 +7,8 @@
 #include "athena_preprocessor.h"
 #include "athena_ecs.h"
 
-#ifdef ATHENA_USE_HTLM_PARSER
-	#include <gumbo.h>
-#endif
-
 class athena_document_t
 {
-private:
-	class athena_node_t
-	{
-	public:
-		athena_node_t(GumboNode* p_node) {}
-		~athena_node_t(void) {}
-
-	private:
-		GumboNode* m_p_node;
-	};
-
 public:
 	athena_document_t(const athena_string document_name, athena_entity_t id);
 	~athena_document_t();
@@ -68,15 +53,6 @@ public:
 	/// html
 	bool load_css() ATHENA_CPP_KEYWORD_NOEXCEPT;
 
-	/* WORKING WITH HTML TREE */
-	GumboNode* get_element_by_tag(GumboTag tag);
-
-	GumboNode* get_element_by_tag_and_attribute(
-		GumboTag tag, const athena_string attribute_name);
-
-	std::vector<GumboNode*> get_elements_from_children(
-		GumboNode* p_node, GumboTag tag);
-
 private:
 	void reset(void) ATHENA_CPP_KEYWORD_NOEXCEPT;
 
@@ -84,9 +60,6 @@ private:
 
 private:
 	athena_entity_t m_id;
-#ifdef ATHENA_USE_HTLM_PARSER
-	GumboOutput* m_p_gumbo;
-#endif
 	athena_unordered_map<athena_entity_t, void*> m_component_storage;
 	athena_path m_file_path_name;
 	std::string m_document_name;

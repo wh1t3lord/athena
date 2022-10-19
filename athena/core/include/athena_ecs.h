@@ -19,11 +19,11 @@ typedef void (*athena_callback_user_initialize_ecs)(void);
 
 const athena_entity_t kInvalidEntityID = -1;
 
-enum eAthenaECSComponentID
+typedef enum
 {
 	kComponent_CSS_Standard_1_0,
 	kComponent_CSS_Standard_2_1,
 	kComponent_CSS_Standard_3_0
-};
+} eAthenaECSComponentID;
 
 #endif

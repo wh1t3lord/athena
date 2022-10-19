@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Freetype)
-find_package(unofficial-gumbo)
+find_package(XercesC)
 
 if ("${ATHENA_ANTLR4_ENABLE}" STREQUAL "" OR "${ATHENA_ANTLR4_ENABLE}" STREQUAL "ON")
 	find_package(antlr4-runtime)
@@ -37,7 +37,7 @@ else()
 	message("${PROJECT_NAME}: ! can't find freetype library!")
 endif()
 
-if (unofficial-gumbo_FOUND)
+if (XercesC_FOUND)
 	message("${PROJECT_NAME}: gumbo-parser (html parser) was found!")
 	list(APPEND ATHENA_OUTPUT_FLAGS -DATHENA_HTML_PARSER)
 else()
@@ -99,8 +99,8 @@ if (Freetype_FOUND)
 	target_link_libraries(${PROJECT_NAME} PUBLIC Freetype::Freetype)
 endif()
 
-if (unofficial-gumbo_FOUND)
-	target_link_libraries(${PROJECT_NAME} PUBLIC unofficial::gumbo::gumbo)
+if (XercesC_FOUND)
+	target_link_libraries(${PROJECT_NAME} PUBLIC XercesC::XercesC)
 endif()
 
 if (antlr4-runtime_FOUND)

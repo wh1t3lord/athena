@@ -79,7 +79,7 @@ Read carefully each step, if you don't understand how to install, try to read it
 		<table>
 			<tr>
 				<td>
-					<img src="./documentation/images/wiki/installation/step_1.png" title="Step 1 of installing dependencies">
+					<img src="./documentation/images/wiki/installation/windows/step_1.png" title="Step 1 of installing dependencies">
 				</td>
 			</tr>
 			<tr>

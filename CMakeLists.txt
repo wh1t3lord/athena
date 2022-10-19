@@ -38,10 +38,10 @@ else()
 endif()
 
 if (XercesC_FOUND)
-	message("${PROJECT_NAME}: gumbo-parser (html parser) was found!")
+	message("${PROJECT_NAME}: xerces (html parser) was found!")
 	list(APPEND ATHENA_OUTPUT_FLAGS -DATHENA_HTML_PARSER)
 else()
-	message("${PROJECT_NAME}: ! can't find gumbo-parser")
+	message("${PROJECT_NAME}: ! can't find xerces")
 endif()
 
 if ("${ATHENA_FILESYSTEM}" STREQUAL "")

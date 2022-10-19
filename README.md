@@ -45,7 +45,7 @@ If you wanted the full list of features proceed to documentation.
 
 ### HTML5 
 
-Full support of HTML5 and DOM implementation for manipulating with tree.
+Full support of HTML5 and DOM implementation for manipulating with tree based on Xerces library.
 
 
 ### CSS3 
@@ -97,7 +97,7 @@ Read carefully each step, if you don't understand how to install, try to read it
 	<summary>Result of step 4 (Windows NT)</summary>
 </details>
 
-5. .\vcpkg\vcpkg install gumbo:x64-windows
+5. .\vcpkg\vcpkg install xerces-c:x64-windows
 
 <details>
 	<summary>Result of step 5 (Windows NT)</summary>
@@ -122,7 +122,7 @@ Read carefully each step, if you don't understand how to install, try to read it
 	<summary>Result of step 4 (Linux)</summary>
 </details>
 
-5. ./vcpkg/vcpkg install gumbo:x64-linux
+5. ./vcpkg/vcpkg install xerces-c:x64-linux
 
 <details>
 	<summary>Result of step 5 (Linux)</summary>

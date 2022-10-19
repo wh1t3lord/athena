@@ -53,5 +53,6 @@ dkms.conf
 [B-b]uild*/
 vcpkg/
 documentation/*
+!documentation/images
 !documentation/Doxyfile
 examples/*.c

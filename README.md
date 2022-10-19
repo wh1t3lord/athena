@@ -95,12 +95,40 @@ Read carefully each step, if you don't understand how to install, try to read it
 
 <details>
 	<summary>Result of step 2</summary>
+	<p align="center">
+		<table>
+			<tr>
+				<td>
+					<img src="./documentation/images/wiki/installation/windows/step_2.png" title="Step 2 of installing dependencies">
+				</td>
+			</tr>
+			<tr>
+				<td align="center">
+					Picture 2. Demonstation of Step 2.
+				</td>
+			</tr>
+		</table>
+	</p>
 </details>
 
 3. git clone https://github.com/microsoft/vcpkg
 
 <details>
 	<summary>Result of step 3</summary>
+	<p align="center">
+		<table>
+			<tr>
+				<td>
+					<img src="./documentation/images/wiki/installation/windows/step_3.png" title="Step 3 of installing dependencies">
+				</td>
+			</tr>
+			<tr>
+				<td align="center">
+					Picture 3. Demonstation of Step 3.
+				</td>
+			</tr>
+		</table>
+	</p>
 </details>
 
 
@@ -109,24 +137,80 @@ Read carefully each step, if you don't understand how to install, try to read it
 
 <details>
 	<summary>Result of step 4 (Windows NT)</summary>
+	<p align="center">
+		<table>
+			<tr>
+				<td>
+					<img src="./documentation/images/wiki/installation/windows/step_4.png" title="Step 4 of installing dependencies">
+				</td>
+			</tr>
+			<tr>
+				<td align="center">
+					Picture 4. Demonstation of Step 4.
+				</td>
+			</tr>
+		</table>
+	</p>
 </details>
 
 5. .\vcpkg\vcpkg install xerces-c:x64-windows
 
 <details>
 	<summary>Result of step 5 (Windows NT)</summary>
+	<p align="center">
+		<table>
+			<tr>
+				<td>
+					<img src="./documentation/images/wiki/installation/windows/step_5.png" title="Step 5 of installing dependencies">
+				</td>
+			</tr>
+			<tr>
+				<td align="center">
+					Picture 5. Demonstation of Step 5.
+				</td>
+			</tr>
+		</table>
+	</p>
 </details>
 
 6. .\vcpkg\vcpkg install freetype:x64-windows
 
 <details>
 	<summary>Result of step 6 (Windows NT)</summary>
+	<p align="center">
+		<table>
+			<tr>
+				<td>
+					<img src="./documentation/images/wiki/installation/windows/step_6.png" title="Step 6 of installing dependencies">
+				</td>
+			</tr>
+			<tr>
+				<td align="center">
+					Picture 6. Demonstation of Step 6.
+				</td>
+			</tr>
+		</table>
+	</p>
 </details>
 
 7. .\vcpkg\vcpkg install antlr4:x64-windows
 
 <details>
 	<summary>Result of step 7 (Windows NT)</summary>
+	<p align="center">
+		<table>
+			<tr>
+				<td>
+					<img src="./documentation/images/wiki/installation/windows/step_7.png" title="Step 7 of installing dependencies">
+				</td>
+			</tr>
+			<tr>
+				<td align="center">
+					Picture 7. Demonstation of Step 7.
+				</td>
+			</tr>
+		</table>
+	</p>
 </details>
 
 ### Linux
@@ -166,11 +250,48 @@ cmake -B build -S . "-DCMAKE_TOOLCHAIN_FILE=vcpkg/scripts/buildsystems/vcpkg.cma
 
 - .\vcpkg\vcpkg install sdl2:x64-windows
 
+<details>
+	<summary>Result of install window management library (SDL2)</summary>
+	<p align="center">
+		<table>
+			<tr>
+				<td>
+					<img src="./documentation/images/wiki/installation/windows/step_8.png" title="Step 8 of installing dependencies">
+				</td>
+			</tr>
+			<tr>
+				<td align="center">
+					Picture 8. Demonstation of Step 8.
+				</td>
+			</tr>
+		</table>
+	</p>
+</details>
+
+
 ##### Linux
 - ./vcpkg/vcpkg install sdl2:x64-linux
 
 #### Final comand
 cmake -B build_examples -S ./examples "-DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/buildsystems/vcpkg.cmake"
+
+<details>
+	<summary>Result of generating full solution using CMake command</summary>
+	<p align="center">
+		<table>
+			<tr>
+				<td>
+					<img src="./documentation/images/wiki/installation/windows/step_9.png" title="Step 9 - generating all solution">
+				</td>
+			</tr>
+			<tr>
+				<td align="center">
+					Picture 9. Demonstation of Step 9.
+				</td>
+			</tr>
+		</table>
+	</p>
+</details>
 
 ## Dependencies
 

@@ -68,14 +68,23 @@ void athena_initialize_ecs(athena_handle_t context,
 		context.m_type == static_cast<int>(eAthenaType::kAthenaType_Context) &&
 		"the m_type field doesn't represent athena_context_t type!");
 
+	athena_context_t* p_context =
+		static_cast<athena_context_t*>(context.m_p_data);
+
 	if (need_to_add_standard_components_from_athena_library == true)
 	{
+		p_context->register_default_ecs();
 	}
 	else
 	{
 		assert(p_callback &&
 			"user must pass a valid instance of "
 			"athena_callback_user_initialize_ecs!");
+	}
+
+	if (p_callback)
+	{
+		p_callback();
 	}
 }
 

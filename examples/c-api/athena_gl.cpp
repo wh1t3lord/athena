@@ -23,6 +23,8 @@ int main()
 #endif
 
 	athena_context_create_session(context, ATHENA_TEXT("Αθηνά"));
+	
+	athena_initialize_ecs(context, 0, true);
 
 	athena_handle_t session =
 		athena_context_get_session(context, ATHENA_TEXT("Αθηνά"));
@@ -41,6 +43,9 @@ int main()
 	{
 		athena_handle_t document = athena_session_get_document(session,
 			ATHENA_TEXT("sünnipäevanädalalõpupeopärastlõunaväsimatus"));
+
+		athena_ecs_add_component_to_document(context, document,
+			eAthenaECSComponentID::kComponent_CSS_Standard_1_0);
 
 		status = athena_document_load_css(document);
 	}

@@ -52,6 +52,8 @@ extern "C"
 		athena_callback_user_initialize_ecs p_callback,
 		bool need_to_add_standard_components_from_athena_library);
 
+
+
 	bool athena_ecs_add_component_to_document(athena_handle_t context,
 		athena_handle_t document, enum eAthenaECSComponentID component_id);
 	void* athena_ecs_get_component_from_document(

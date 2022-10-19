@@ -71,7 +71,7 @@ Read carefully each step, if you don't understand how to install, try to read it
 
 (P.S. I provide pictures of each step what I did on Windows NT and Linux).
 
-1. git clone https://github.com/wh1t3lord/athena.git
+> git clone https://github.com/wh1t3lord/athena.git
 
 <details>
 	<summary>Result of step 1</summary>
@@ -91,7 +91,7 @@ Read carefully each step, if you don't understand how to install, try to read it
 	</p>
 </details>
 
-2. cd athena
+> cd athena
 
 <details>
 	<summary>Result of step 2</summary>
@@ -111,7 +111,7 @@ Read carefully each step, if you don't understand how to install, try to read it
 	</p>
 </details>
 
-3. git clone https://github.com/microsoft/vcpkg
+> git clone https://github.com/microsoft/vcpkg
 
 <details>
 	<summary>Result of step 3</summary>
@@ -133,7 +133,7 @@ Read carefully each step, if you don't understand how to install, try to read it
 
 
 ### Windows
-4. .\vcpkg\bootstrap-vcpkg.bat
+> .\vcpkg\bootstrap-vcpkg.bat
 
 <details>
 	<summary>Result of step 4 (Windows NT)</summary>
@@ -153,7 +153,7 @@ Read carefully each step, if you don't understand how to install, try to read it
 	</p>
 </details>
 
-5. .\vcpkg\vcpkg install xerces-c:x64-windows
+> .\vcpkg\vcpkg install xerces-c:x64-windows
 
 <details>
 	<summary>Result of step 5 (Windows NT)</summary>
@@ -173,7 +173,7 @@ Read carefully each step, if you don't understand how to install, try to read it
 	</p>
 </details>
 
-6. .\vcpkg\vcpkg install freetype:x64-windows
+> .\vcpkg\vcpkg install freetype:x64-windows
 
 <details>
 	<summary>Result of step 6 (Windows NT)</summary>
@@ -193,7 +193,7 @@ Read carefully each step, if you don't understand how to install, try to read it
 	</p>
 </details>
 
-7. .\vcpkg\vcpkg install antlr4:x64-windows
+> .\vcpkg\vcpkg install antlr4:x64-windows
 
 <details>
 	<summary>Result of step 7 (Windows NT)</summary>
@@ -214,25 +214,25 @@ Read carefully each step, if you don't understand how to install, try to read it
 </details>
 
 ### Linux
-4. ./vcpkg/bootstrap-vcpkg.sh
+> ./vcpkg/bootstrap-vcpkg.sh
 
 <details>
 	<summary>Result of step 4 (Linux)</summary>
 </details>
 
-5. ./vcpkg/vcpkg install xerces-c:x64-linux
+> ./vcpkg/vcpkg install xerces-c:x64-linux
 
 <details>
 	<summary>Result of step 5 (Linux)</summary>
 </details>
 
-6. ./vcpkg/vcpkg install freetype:x64-linux
+> ./vcpkg/vcpkg install freetype:x64-linux
 
 <details>
 	<summary>Result of step 6 (Linux)</summary>
 </details>
 
-7. ./vcpkg/vcpkg install antlr4:x64-linux
+> ./vcpkg/vcpkg install antlr4:x64-linux
 
 <details>
 	<summary>Result of step 7 (Linux)</summary>
@@ -244,7 +244,7 @@ cmake -B build -S . "-DCMAKE_TOOLCHAIN_FILE=vcpkg/scripts/buildsystems/vcpkg.cma
 
 #### Generating Solution - Examples
 
-> You need to install sdl2 package to vcpkg before generating solution
+<div color="red">You need to install sdl2 package to vcpkg before generating solution</div>
 
 ##### Windows
 

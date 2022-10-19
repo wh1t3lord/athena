@@ -244,7 +244,10 @@ cmake -B build -S . "-DCMAKE_TOOLCHAIN_FILE=vcpkg/scripts/buildsystems/vcpkg.cma
 
 #### Generating Solution - Examples
 
-<div color="red">You need to install sdl2 package to vcpkg before generating solution</div>
+```diff
+- !!! You NEED to install SDL2 package to vcpkg before GENERATING solution with EXAMPLES !!!
+@@ P.S. Also git doesn't provide a feature for making accent on text...@@
+```
 
 ##### Windows
 

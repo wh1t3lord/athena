@@ -71,7 +71,7 @@ Read carefully each step, if you don't understand how to install, try to read it
 
 (P.S. I provide pictures of each step what I did on Windows NT and Linux).
 
-> git clone https://github.com/wh1t3lord/athena.git
+``` git clone https://github.com/wh1t3lord/athena.git ```
 
 <details>
 	<summary>Result of step 1</summary>

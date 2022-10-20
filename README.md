@@ -93,7 +93,9 @@ git clone https://github.com/wh1t3lord/athena.git
 	</p>
 </details>
 
-> cd athena
+```cmd
+cd athena
+```
 
 <details>
 	<summary>Result of step 2</summary>
@@ -113,7 +115,9 @@ git clone https://github.com/wh1t3lord/athena.git
 	</p>
 </details>
 
-> git clone https://github.com/microsoft/vcpkg
+```cmd
+git clone https://github.com/microsoft/vcpkg
+```
 
 <details>
 	<summary>Result of step 3</summary>
@@ -135,7 +139,9 @@ git clone https://github.com/wh1t3lord/athena.git
 
 
 ### Windows
+```
 > .\vcpkg\bootstrap-vcpkg.bat
+```
 
 <details>
 	<summary>Result of step 4 (Windows NT)</summary>
@@ -155,7 +161,9 @@ git clone https://github.com/wh1t3lord/athena.git
 	</p>
 </details>
 
-> .\vcpkg\vcpkg install xerces-c:x64-windows
+```
+.\vcpkg\vcpkg install xerces-c:x64-windows
+```
 
 <details>
 	<summary>Result of step 5 (Windows NT)</summary>
@@ -175,7 +183,9 @@ git clone https://github.com/wh1t3lord/athena.git
 	</p>
 </details>
 
-> .\vcpkg\vcpkg install freetype:x64-windows
+```
+.\vcpkg\vcpkg install freetype:x64-windows
+```
 
 <details>
 	<summary>Result of step 6 (Windows NT)</summary>
@@ -195,7 +205,9 @@ git clone https://github.com/wh1t3lord/athena.git
 	</p>
 </details>
 
-> .\vcpkg\vcpkg install antlr4:x64-windows
+```
+.\vcpkg\vcpkg install antlr4:x64-windows
+```
 
 <details>
 	<summary>Result of step 7 (Windows NT)</summary>
@@ -256,8 +268,9 @@ git clone https://github.com/wh1t3lord/athena.git
 
 ##### Windows
 
-- .\vcpkg\vcpkg install sdl2:x64-windows
-
+```
+.\vcpkg\vcpkg install sdl2:x64-windows
+```
 <details>
 	<summary>Result of install window management library (SDL2)</summary>
 	<p align="center">
@@ -281,7 +294,9 @@ git clone https://github.com/wh1t3lord/athena.git
 - ./vcpkg/vcpkg install sdl2:x64-linux
 
 #### Final comand
+```
 cmake -B build_examples -S ./examples "-DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/buildsystems/vcpkg.cmake"
+```
 
 <details>
 	<summary>Result of generating full solution using CMake command</summary>

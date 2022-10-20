@@ -238,9 +238,12 @@ Read carefully each step, if you don't understand how to install, try to read it
 	<summary>Result of step 7 (Linux)</summary>
 </details>
 
-#### Generating Solution - Library
-
-cmake -B build -S . "-DCMAKE_TOOLCHAIN_FILE=vcpkg/scripts/buildsystems/vcpkg.cmake"
+<details>
+	<summary>You don't need this command, but I put it anyway</summary>
+	In order to generate solution without any examples and tests you just need to write:
+	
+	cmake -B build -S . "-DCMAKE_TOOLCHAIN_FILE=vcpkg/scripts/buildsystems/vcpkg.cmake"
+</details>
 
 #### Generating Solution - Examples
 

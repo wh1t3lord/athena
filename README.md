@@ -262,8 +262,7 @@ git clone https://github.com/microsoft/vcpkg
 #### Generating Solution - Examples
 
 ```diff
-- !!! You NEED to install SDL2 package to vcpkg before GENERATING solution with EXAMPLES !!!
-@@ P.S. Also git doesn't provide a feature for making accent on text...@@
+- !!! AUCHTUNG You NEED to install SDL2 package to vcpkg before GENERATING solution with EXAMPLES AUCHTUNG !!!
 ```
 
 ##### Windows

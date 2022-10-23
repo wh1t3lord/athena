@@ -274,6 +274,8 @@ void athena_document_t::load_html(
 	const std::string& content) ATHENA_CPP_KEYWORD_NOEXCEPT
 {
 	assert(content.empty() == false && "you can't pass an empty string here");
+
+
 }
 
 void athena_document_t::reset(void) ATHENA_CPP_KEYWORD_NOEXCEPT {}

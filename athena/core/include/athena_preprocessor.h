@@ -15,7 +15,7 @@
 #endif
 
 #ifdef ATHENA_HTML_PARSER
-	#define ATHENA_USE_HTLM_PARSER
+	#define ATHENA_USE_HTML_PARSER
 #endif
 
 #ifdef ATHENA_ANTLR4
@@ -24,6 +24,10 @@
 
 #ifdef ATHENA_FILESYSTEM
 	#define ATHENA_USE_FILESYSTEM
+#endif
+
+#ifndef NDEBUG
+	#define ATHENA_DEBUG
 #endif
 
 #endif

@@ -7,6 +7,13 @@
 #include "athena_preprocessor.h"
 #include "athena_ecs.h"
 
+#ifdef ATHENA_USE_HTML_PARSER
+	#include <xercesc/parsers/XercesDOMParser.hpp>
+	#include <xercesc/framework/MemBufInputSource.hpp>
+	#include <xercesc/sax/HandlerBase.hpp>
+#endif
+
+
 class athena_document_t
 {
 public:
@@ -54,11 +61,12 @@ public:
 	bool load_css() ATHENA_CPP_KEYWORD_NOEXCEPT;
 
 private:
-	void reset(void) ATHENA_CPP_KEYWORD_NOEXCEPT;
-
 	void load_html(const std::string& content) ATHENA_CPP_KEYWORD_NOEXCEPT;
 
 private:
+#ifdef ATHENA_USE_HTML_PARSER
+	xercesc::XercesDOMParser* m_p_dom;
+#endif
 	athena_entity_t m_id;
 	athena_unordered_map<athena_entity_t, void*> m_component_storage;
 	athena_path m_file_path_name;

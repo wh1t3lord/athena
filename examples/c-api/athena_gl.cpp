@@ -37,7 +37,13 @@ int main()
 	// in this case we just use really trivial pathes
 	bool status = athena_session_load_document(session,
 		ATHENA_TEXT("sünnipäevanädalalõpupeopärastlõunaväsimatus"),
-		ATHENA_TEXT("../data/simple.html"));
+
+		#ifdef __cplusplus
+		ATHENA_TEXT("data/simple.html")
+		#else
+		ATHENA_TEXT("../data/simple.html")
+		#endif
+	);
 
 	if (status)
 	{

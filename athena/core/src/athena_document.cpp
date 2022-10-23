@@ -6,14 +6,40 @@
 
 athena_document_t::athena_document_t(
 	const athena_string document_name, athena_entity_t id) :
-	m_id{id},
-	m_file_path_name{}, m_document_name{document_name}
+#ifdef ATHENA_USE_HTML_PARSER
+	m_p_dom{},
+#endif
+	m_id{id}, m_file_path_name{}, m_document_name{document_name}
 {
+#ifdef ATHENA_USE_HTML_PARSER
+	this->m_p_dom = new xercesc::XercesDOMParser();
+	this->m_p_dom->setValidationScheme(xercesc::XercesDOMParser::Val_Always);
+	this->m_p_dom->setDoNamespaces(true);
+
+	#ifdef ATHENA_DEBUG
+	xercesc::ErrorHandler* p_error_handler = new xercesc::HandlerBase();
+	this->m_p_dom->setErrorHandler(p_error_handler);
+	#endif
+#endif
 }
 
 athena_document_t::~athena_document_t()
 {
-	this->reset();
+#ifdef ATHENA_USE_HTML_PARSER
+	if (this->m_p_dom)
+	{
+	#ifdef ATHENA_DEBUG
+		if (this->m_p_dom->getErrorHandler())
+		{
+			xercesc::ErrorHandler* p_handler = this->m_p_dom->getErrorHandler();
+			delete p_handler;
+		}
+	#endif
+
+		delete m_p_dom;
+		this->m_p_dom = nullptr;
+	}
+#endif
 }
 
 void athena_document_t::set_document_name(
@@ -99,9 +125,7 @@ bool athena_document_t::load_htlm(
 {
 	bool status{};
 
-#ifdef ATHENA_USE_HTLM_PARSER
-	this->reset();
-
+#ifdef ATHENA_USE_HTML_PARSER
 	#ifdef ATHENA_USE_FILESYSTEM
 	status = std::filesystem::exists(full_path_to_file);
 
@@ -161,110 +185,110 @@ bool athena_document_t::load_css() ATHENA_CPP_KEYWORD_NOEXCEPT
 
 	if (p_node)
 	{
-		const auto& links =
-			this->get_elements_from_children(p_node, GUMBO_TAG_LINK);
+	    const auto& links =
+	        this->get_elements_from_children(p_node, GUMBO_TAG_LINK);
 
-		std::filesystem::path file_path;
-		std::string file_format_name;
+	    std::filesystem::path file_path;
+	    std::string file_format_name;
 
-		bool is_found_file_name{};
-		bool is_stylesheet_link{};
+	    bool is_found_file_name{};
+	    bool is_stylesheet_link{};
 
-		if (links.empty() == false)
-			status = true;
+	    if (links.empty() == false)
+	        status = true;
 
-		for (auto* p_link : links)
-		{
-			is_stylesheet_link = false;
+	    for (auto* p_link : links)
+	    {
+	        is_stylesheet_link = false;
 
-			auto attributes = p_link->v.element.attributes;
+	        auto attributes = p_link->v.element.attributes;
 
-			for (int i = 0; i < attributes.length; ++i)
-			{
-				GumboAttribute* p_attribute =
-					static_cast<GumboAttribute*>(attributes.data[i]);
+	        for (int i = 0; i < attributes.length; ++i)
+	        {
+	            GumboAttribute* p_attribute =
+	                static_cast<GumboAttribute*>(attributes.data[i]);
 
-				if (strcmp(p_attribute->name, "rel") == 0)
-				{
-					if (strcmp(p_attribute->value, "stylesheet") != 0)
-					{
-						break;
-					}
-					else
-					{
-						is_stylesheet_link = true;
-					}
-				}
+	            if (strcmp(p_attribute->name, "rel") == 0)
+	            {
+	                if (strcmp(p_attribute->value, "stylesheet") != 0)
+	                {
+	                    break;
+	                }
+	                else
+	                {
+	                    is_stylesheet_link = true;
+	                }
+	            }
 
-				if (strcmp(p_attribute->name, "type") == 0)
-				{
-					std::string_view temp = p_attribute->value;
+	            if (strcmp(p_attribute->name, "type") == 0)
+	            {
+	                std::string_view temp = p_attribute->value;
 
-					if (temp.find('/') != std::string_view::npos)
-					{
-						file_format_name = temp.substr(temp.find('/') + 1);
-						std::cout
-							<< "User suggested a format: " << file_format_name
-							<< std::endl;
-					}
-					else
-					{
-						std::cout << "can't deduce the MIME type: " << temp
-								  << std::endl;
-						file_format_name = temp;
-					}
-				}
+	                if (temp.find('/') != std::string_view::npos)
+	                {
+	                    file_format_name = temp.substr(temp.find('/') + 1);
+	                    std::cout
+	                        << "User suggested a format: " << file_format_name
+	                        << std::endl;
+	                }
+	                else
+	                {
+	                    std::cout << "can't deduce the MIME type: " << temp
+	                              << std::endl;
+	                    file_format_name = temp;
+	                }
+	            }
 
-				if (strcmp(p_attribute->name, "href") == 0)
-				{
-					std::string temp = p_attribute->value;
+	            if (strcmp(p_attribute->name, "href") == 0)
+	            {
+	                std::string temp = p_attribute->value;
 
-					if (temp.empty())
-					{
-						std::cout << "! You have an empty href attribute for "
-									 "link at line "
-								  << p_link->v.element.start_pos.line
-								  << " and at column "
-								  << p_link->v.element.start_pos.column
-								  << std::endl;
-					}
-					else
-					{
-						file_path = temp;
+	                if (temp.empty())
+	                {
+	                    std::cout << "! You have an empty href attribute for "
+	                                 "link at line "
+	                              << p_link->v.element.start_pos.line
+	                              << " and at column "
+	                              << p_link->v.element.start_pos.column
+	                              << std::endl;
+	                }
+	                else
+	                {
+	                    file_path = temp;
 
-						if (!file_path.has_extension())
-						{
-							if (file_format_name.empty())
-							{
-								file_path.replace_extension("css");
-							}
-							else
-							{
-								file_path.replace_extension(file_format_name);
-							}
-						}
+	                    if (!file_path.has_extension())
+	                    {
+	                        if (file_format_name.empty())
+	                        {
+	                            file_path.replace_extension("css");
+	                        }
+	                        else
+	                        {
+	                            file_path.replace_extension(file_format_name);
+	                        }
+	                    }
 
-						auto path_to_file =
-							this->m_file_path_name.parent_path();
+	                    auto path_to_file =
+	                        this->m_file_path_name.parent_path();
 
-						path_to_file /= file_path;
+	                    path_to_file /= file_path;
 
-						file_path = path_to_file;
-						is_found_file_name = true;
-					}
-				}
-			}
+	                    file_path = path_to_file;
+	                    is_found_file_name = true;
+	                }
+	            }
+	        }
 
-			if (!is_found_file_name && is_stylesheet_link)
-			{
-				std::cout << "! file name wasn't found for a link at line "
-						  << p_link->v.element.start_pos.line << " and column "
-						  << p_link->v.element.start_pos.column << std::endl;
-				status = false;
-			}
+	        if (!is_found_file_name && is_stylesheet_link)
+	        {
+	            std::cout << "! file name wasn't found for a link at line "
+	                      << p_link->v.element.start_pos.line << " and column "
+	                      << p_link->v.element.start_pos.column << std::endl;
+	            status = false;
+	        }
 
-			std::cout << "loading css: " << file_path.string() << std::endl;
-		}
+	        std::cout << "loading css: " << file_path.string() << std::endl;
+	    }
 	}*/
 
 	return status;
@@ -275,7 +299,10 @@ void athena_document_t::load_html(
 {
 	assert(content.empty() == false && "you can't pass an empty string here");
 
+#ifdef ATHENA_USE_HTML_PARSER
+	xercesc::MemBufInputSource buffer(
+		(const XMLByte*)content.c_str(), content.size(), "raw content of html");
 
+	this->m_p_dom->parse(buffer);
+#endif
 }
-
-void athena_document_t::reset(void) ATHENA_CPP_KEYWORD_NOEXCEPT {}

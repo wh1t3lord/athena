@@ -2,10 +2,6 @@
 #include "../include/athena_freetype.h"
 #include "../include/athena_session.h"
 
-#ifdef ATHENA_USE_HTLM_PARSER
-	#include <xercesc/util/PlatformUtils.hpp>
-#endif
-
 #include <assert.h>
 
 athena_context_t::athena_context_t(void) : m_p_manager_freetype{} {}

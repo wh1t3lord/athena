@@ -10,6 +10,10 @@
 	#include <windows.h>
 #endif
 
+#ifdef ATHENA_USE_HTML_PARSER
+	#include <xercesc/util/PlatformUtils.hpp>
+#endif
+
 enum class eAthenaType : int
 {
 	kAthenaType_Context,
@@ -30,6 +34,10 @@ athena_handle_t athena_initialize_library()
 
 #ifdef _WIN32
 	SetConsoleOutputCP(65001);
+#endif
+
+#ifdef ATHENA_USE_HTML_PARSER
+	xercesc::XMLPlatformUtils::Initialize();
 #endif
 
 	return {p_context, static_cast<int>(eAthenaType::kAthenaType_Context)};
@@ -55,6 +63,10 @@ void athena_shutdown_library(athena_handle_t handle)
 #endif
 
 	delete p_context;
+
+#ifdef ATHENA_USE_HTML_PARSER
+	xercesc::XMLPlatformUtils::Terminate();
+#endif
 }
 
 void athena_initialize_ecs(athena_handle_t context,

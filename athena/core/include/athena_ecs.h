@@ -17,13 +17,32 @@ typedef void* (*athena_callback_add_component)(void);
 typedef void (*athena_callback_delete_component)(void*);
 typedef void (*athena_callback_user_initialize_ecs)(void);
 
+/// \~english @brief library guarantees that first value is
+/// xercesc::DOMDocument*
+typedef void (*athena_callback_user_parser_tag)(void*);
+
+// TODO: think well about this callback signature for user
+typedef void (*athena_callback_user_loaders)(void*);
+
 const athena_entity_t kInvalidEntityID = -1;
 
 typedef enum
 {
 	kComponent_CSS_Standard_1_0,
 	kComponent_CSS_Standard_2_1,
-	kComponent_CSS_Standard_3_0
+	kComponent_CSS_Standard_3_0,
+
+	kParserTagLinkFor_CSS,
+	kParserTagLinkFor_Image_PNG,
+	kParserTagLinkFor_Video_AV1,
+	kParserTagLinkFor_Model_GLTF_JSON,
+	kParserTagLinkFor_Model_GLTF_Binary,
+
+	kLoaderFor_CSS,
+	kLoaderFor_Image_PNG,
+	kLoaderFor_Video_AV1,
+	kLoaderFor_Model_GLTF_JSON,
+	kLoaderFor_Model_GLTF_Binary
 } eAthenaECSComponentID;
 
 #endif

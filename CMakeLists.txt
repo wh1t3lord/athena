@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.19.3)
 
 project(athena VERSION 0.1 LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Freetype)
@@ -90,7 +90,7 @@ add_library(${PROJECT_NAME} STATIC
 )
 
 source_group("Parsers/CSS" FILES ${ATHENA_CSS_PARSER_FILES})
-source_group("ECS/Components/CSS" FILES ${ATHENA_ECS_COMPONENTS_FILES})
+source_group("ECS/Components" FILES ${ATHENA_ECS_COMPONENTS_FILES})
 source_group("Standard containers" FILES ${ATHENA_STD_FILES})
 
 target_compile_definitions(${PROJECT_NAME} PUBLIC ${ATHENA_OUTPUT_FLAGS})

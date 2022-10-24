@@ -7,9 +7,9 @@
 #ifndef NDEBUG
 	#if (_MSVC_LANG > 201703L || __cplusplus > 201703L)
 		#ifdef ATHENA_LOG
-			#define ATHENA_MESSAGE(format_string, ...)                  \
-				std::wcout << std::format(format_string, ##__VA_ARGS__) \
-						   << std::endl;
+			#define ATHENA_MESSAGE(format_string, ...)                 \
+				std::cout << std::format(format_string, ##__VA_ARGS__) \
+						  << std::endl;
 
 template <>
 struct std::formatter<athena_path

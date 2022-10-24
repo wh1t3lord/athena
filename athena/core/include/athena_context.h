@@ -81,11 +81,14 @@ public:
 	void* create_component(
 		eAthenaECSComponentID id) ATHENA_CPP_KEYWORD_NOEXCEPT;
 
-	void delete_component(eAthenaECSComponentID id, void* p_component) ATHENA_CPP_KEYWORD_NOEXCEPT;
+	void delete_component(eAthenaECSComponentID id,
+		void* p_component) ATHENA_CPP_KEYWORD_NOEXCEPT;
 
 private:
 	void register_default_components(void) ATHENA_CPP_KEYWORD_NOEXCEPT;
 	void register_default_systems(void) ATHENA_CPP_KEYWORD_NOEXCEPT;
+	void register_default_parsers(void) ATHENA_CPP_KEYWORD_NOEXCEPT;
+	void register_default_loaders(void) ATHENA_CPP_KEYWORD_NOEXCEPT;
 
 private:
 	athena_freetype_t* m_p_manager_freetype;
@@ -99,6 +102,8 @@ private:
 		m_callbacks_for_adding_components;
 	athena_unordered_map<athena_entity_t, std::function<void(void*)>>
 		m_callbacks_for_deleting_components;
+	athena_unordered_map<athena_entity_t, std::function<void(void*)>>
+		m_callbacks_for_parsers;
 };
 
 #endif

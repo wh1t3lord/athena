@@ -70,6 +70,8 @@ athena_session_t* athena_context_t::get_session(
 void athena_context_t::register_default_ecs(void) ATHENA_CPP_KEYWORD_NOEXCEPT
 {
 	this->register_default_components();
+	this->register_default_loaders();
+	this->register_default_parsers();
 	this->register_default_systems();
 }
 
@@ -181,6 +183,17 @@ void athena_context_t::register_default_components(
 }
 
 void athena_context_t::register_default_systems(
+	void) ATHENA_CPP_KEYWORD_NOEXCEPT
+{
+}
+
+void athena_context_t::register_default_parsers(
+	void) ATHENA_CPP_KEYWORD_NOEXCEPT
+{
+
+}
+
+void athena_context_t::register_default_loaders(
 	void) ATHENA_CPP_KEYWORD_NOEXCEPT
 {
 }

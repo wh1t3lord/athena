@@ -4,6 +4,13 @@
 #include <fstream>
 #include <assert.h>
 
+#ifdef ATHENA_USE_HTML_PARSER
+
+	#include <xercesc/dom/DOMNodeList.hpp>
+	#include <xercesc/dom/DOMNamedNodeMap.hpp>
+
+#endif
+
 athena_document_t::athena_document_t(
 	const athena_string document_name, athena_entity_t id) :
 #ifdef ATHENA_USE_HTML_PARSER
@@ -290,6 +297,96 @@ bool athena_document_t::load_css() ATHENA_CPP_KEYWORD_NOEXCEPT
 	        std::cout << "loading css: " << file_path.string() << std::endl;
 	    }
 	}*/
+
+#ifdef ATHENA_USE_HTML_PARSER
+	// TODO: add custom parser for this thing like ecs example
+	assert(
+		this->m_p_dom && "you must initialize DOM before calling this method!");
+
+	auto* p_document = this->m_p_dom->getDocument();
+
+	if (p_document)
+	{
+		auto* p_elements = p_document->getElementsByTagName(
+			xercesc::XMLString::transcode("link"));
+
+		if (p_elements)
+		{
+			size_t size = p_elements->getLength();
+
+			for (size_t i = 0; i < size; ++i)
+			{
+				auto* p_node = p_elements->item(size);
+
+				if (p_node)
+				{
+					auto* p_attributes = p_node->getAttributes();
+
+					if (p_attributes)
+					{
+						if (p_attributes->getLength() >= 2)
+						{
+							auto* p_rel = p_attributes->getNamedItem(
+								xercesc::XMLString::transcode("rel"));
+							auto* p_type = p_attributes->getNamedItem(
+								xercesc::XMLString::transcode("type"));
+							auto* p_href = p_attributes->getNamedItem(
+								xercesc::XMLString::transcode("href"));
+
+							if (p_rel)
+							{
+								const char* p_casted =
+									xercesc::XMLString::transcode(
+										p_rel->getNodeValue());
+
+								if (!strcmp(p_casted, "stylesheet"))
+								{
+									athena_string_std type;
+									if (p_type)
+									{
+										type = xercesc::XMLString::transcode(
+											p_type->getNodeValue());
+
+										if (type.empty() == false)
+										{
+											if (type.find('/') ==
+												athena_string_std::npos)
+											{
+												if (type == ATHENA_TEXT(""))
+												{
+												}
+											}
+										}
+									}
+								}
+								else
+								{
+									// ignored
+								}
+							}
+							else
+							{
+								// ignored
+							}
+						}
+						else
+						{
+							ATHENA_MESSAGE(
+								"! link is ignored for loading css, because the "
+								"attribute count is lower than 3. You must "
+								"specify rel, type, href");
+						}
+					}
+				}
+			}
+		}
+		else
+		{
+			// TODO: create a method for initialize without css
+		}
+	}
+
+#endif
 
 	return status;
 }

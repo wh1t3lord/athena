@@ -37,10 +37,7 @@
 #endif
 
 /// \~english @brief This type is for being char compatiable and UTF-8 strings
-/// in C++20 environment. Because gumbo doesn't have any kind of unsigned char
-/// (types) for writting this solution in pure char8_t type. If you want you can
-/// change this on your own, but be careful ATHENA_TEXT doesn't change anything
-/// in order to be compatiable with your changed type
+/// in C++20 environment.
 /// \~russian @brief данный тип используется чтобы поддерживать старые версии
 /// стандарта как и сам С99, а для этого идет преобразование из u8"" строки
 /// (C++20 возможность языка) в
@@ -52,6 +49,8 @@ typedef char athena_char_t;
 // https://stackoverflow.com/a/57453713
 typedef athena_char_t athena_string[256];
 
-
+#ifdef __cplusplus
+using athena_string_std = std::string;
+#endif
 
 #endif

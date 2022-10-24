@@ -51,7 +51,7 @@ int main()
 			ATHENA_TEXT("sünnipäevanädalalõpupeopärastlõunaväsimatus"));
 
 		athena_ecs_add_component_to_document(context, document,
-			eAthenaECSComponentID::kComponent_CSS_Standard_1_0);
+			kComponent_CSS_Standard_1_0);
 
 		status = athena_document_load_css(document);
 	}

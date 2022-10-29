@@ -14,10 +14,12 @@
 #endif
 
 
+class athena_context_t;
+
 class athena_document_t
 {
 public:
-	athena_document_t(const athena_string document_name, athena_entity_t id);
+	athena_document_t(athena_context_t* p_context, const athena_string document_name, athena_entity_t id);
 	~athena_document_t();
 
 	void set_document_name(
@@ -67,6 +69,7 @@ private:
 #ifdef ATHENA_USE_HTML_PARSER
 	xercesc::XercesDOMParser* m_p_dom;
 #endif
+	athena_context_t* m_p_context;
 	athena_entity_t m_id;
 	athena_unordered_map<athena_entity_t, void*> m_component_storage;
 	athena_path m_file_path_name;

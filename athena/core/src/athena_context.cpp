@@ -1,10 +1,22 @@
 #include "../include/athena_context.h"
 #include "../include/athena_freetype.h"
 #include "../include/athena_session.h"
-
+#include "../include/std/athena_log.h"
+#include "../include/std/athena_filesystem_path.h"
 #include <assert.h>
 
-athena_context_t::athena_context_t(void) : m_p_manager_freetype{} {}
+#ifdef ATHENA_USE_HTML_PARSER
+	#include <xercesc/parsers/XercesDOMParser.hpp>
+	#include <xercesc/framework/MemBufInputSource.hpp>
+	#include <xercesc/sax/HandlerBase.hpp>
+	#include <xercesc/dom/DOMNodeList.hpp>
+	#include <xercesc/dom/DOMNamedNodeMap.hpp>
+#endif
+
+athena_context_t::athena_context_t(void) : m_p_manager_freetype{}
+{
+	this->clear_href_string_for_parsing();
+}
 
 athena_context_t::~athena_context_t(void)
 {
@@ -33,7 +45,7 @@ athena_session_t* athena_context_t::create_session(
 
 	if (this->m_sessions.find(session_name) == this->m_sessions.end())
 	{
-		p_result = new athena_session_t(session_name);
+		p_result = new athena_session_t(this, session_name);
 		this->m_sessions[session_name] = p_result;
 	}
 	else
@@ -119,6 +131,16 @@ void athena_context_t::delete_component(
 	this->m_callbacks_for_deleting_components.at(id)(p_component);
 }
 
+std::function<void(void*, void*)> athena_context_t::get_callback_of_parsers(
+	athena_entity_t id) const ATHENA_CPP_KEYWORD_NOEXCEPT
+{
+	if (this->m_callbacks_for_parsers.find(id) ==
+		this->m_callbacks_for_parsers.end())
+		return nullptr;
+
+	return this->m_callbacks_for_parsers.at(id);
+}
+
 void athena_context_t::register_default_components(
 	void) ATHENA_CPP_KEYWORD_NOEXCEPT
 {
@@ -190,10 +212,143 @@ void athena_context_t::register_default_systems(
 void athena_context_t::register_default_parsers(
 	void) ATHENA_CPP_KEYWORD_NOEXCEPT
 {
+	auto p_callback_parser_tag_link_for_css = [this](void* p_xerces_document,
+												  void* p_return_data) -> void
+	{
+		xercesc::DOMDocument* p_document =
+			static_cast<xercesc::DOMDocument*>(p_xerces_document);
 
+		auto* p_elements = p_document->getElementsByTagName(
+			xercesc::XMLString::transcode("link"));
+		char* p_string_for_writing = static_cast<athena_char_t*>(p_return_data);
+
+		// TODO: support loading for multi documents but for current moment we
+		// support only one loading css file
+		if (p_elements)
+		{
+			size_t size = p_elements->getLength();
+
+			for (size_t i = 0; i < size; ++i)
+			{
+				auto* p_node = p_elements->item(i);
+
+				if (p_node)
+				{
+					auto* p_attributes = p_node->getAttributes();
+
+					if (p_attributes)
+					{
+						if (p_attributes->getLength())
+						{
+							auto* p_type = p_attributes->getNamedItem(
+								xercesc::XMLString::transcode("type"));
+							auto* p_href = p_attributes->getNamedItem(
+								xercesc::XMLString::transcode("href"));
+
+							athena_string_std format;
+							if (p_type)
+							{
+								format = xercesc::XMLString::transcode(
+									p_type->getNodeValue());
+
+								if (format.empty() == false)
+								{
+									if (format.find('/') ==
+										athena_string_std::npos)
+									{
+										ATHENA_MESSAGE(
+											"! there's no MIME type without / "
+											"if you know just create a pull "
+											"request/issue on repository: "
+											"https://github.com/russische-klub/"
+											"athena/pulls, "
+											"https://github.com/russische-klub/"
+											"athena/issues");
+									}
+									else
+									{
+										format =
+											format.substr(format.find('/') + 1);
+
+										ATHENA_MESSAGE(
+											"obtained format for loading: {}",
+											format.c_str());
+									}
+								}
+							}
+
+							if (p_href)
+							{
+								auto* href_raw_string =
+									xercesc::XMLString::transcode(
+										p_href->getNodeValue());
+
+								athena_string_std href_path(href_raw_string);
+
+								if (href_path.empty())
+								{
+									ATHENA_MESSAGE(
+										"! you passed an empty string, library "
+										"can't obtain file path to your file. "
+										"Specify some string in your href "
+										"attribute in tag link.");
+								}
+								else
+								{
+									memcpy_s(p_string_for_writing,
+										ATHENA_USE_HREF_STRING_LENGTH_FOR_PARSING,
+										href_raw_string, href_path.size());
+								}
+							}
+							else
+							{
+								ATHENA_MESSAGE(
+									"! you didn't specify href for loading "
+									"document, ignore link");
+							}
+						}
+						else
+						{
+							ATHENA_MESSAGE(
+								"! link is ignored for loading css, because "
+								"the "
+								"attribute count is lower than 3. You must "
+								"specify rel, type, href");
+						}
+					}
+				}
+			}
+		}
+		else
+		{
+			// TODO: create a method for initialize without css
+		}
+	};
+
+	this->m_callbacks_for_parsers[kParserTagLinkFor_CSS] =
+		p_callback_parser_tag_link_for_css;
 }
 
 void athena_context_t::register_default_loaders(
 	void) ATHENA_CPP_KEYWORD_NOEXCEPT
 {
+}
+
+athena_char_t* athena_context_t::get_href_string_for_writing(
+	void) ATHENA_CPP_KEYWORD_NOEXCEPT
+{
+	return this->m_href_string_for_parsing;
+}
+
+const athena_char_t* athena_context_t::get_href_string_for_reading(
+	void) const ATHENA_CPP_KEYWORD_NOEXCEPT
+{
+	return this->m_href_string_for_parsing;
+}
+
+void athena_context_t::clear_href_string_for_parsing(
+	void) ATHENA_CPP_KEYWORD_NOEXCEPT
+{
+	memset(this->m_href_string_for_parsing, 0,
+		ATHENA_USE_HREF_STRING_LENGTH_FOR_PARSING);
 }

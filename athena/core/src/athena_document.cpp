@@ -1,4 +1,5 @@
 ﻿#include "../include/athena_document.h"
+#include "../include/athena_context.h"
 #include "../include/std/athena_log.h"
 
 #include <fstream>
@@ -11,13 +12,18 @@
 
 #endif
 
-athena_document_t::athena_document_t(
+athena_document_t::athena_document_t(athena_context_t* p_context,
 	const athena_string document_name, athena_entity_t id) :
 #ifdef ATHENA_USE_HTML_PARSER
 	m_p_dom{},
 #endif
-	m_id{id}, m_file_path_name{}, m_document_name{document_name}
+	m_p_context{p_context}, m_id{id}, m_file_path_name{}, m_document_name{
+															  document_name}
 {
+	assert(this->m_p_context &&
+		"you must initialize athena_context_t* field with valid pointer "
+		"instance!");
+
 #ifdef ATHENA_USE_HTML_PARSER
 	this->m_p_dom = new xercesc::XercesDOMParser();
 	this->m_p_dom->setValidationScheme(xercesc::XercesDOMParser::Val_Always);
@@ -305,86 +311,18 @@ bool athena_document_t::load_css() ATHENA_CPP_KEYWORD_NOEXCEPT
 
 	auto* p_document = this->m_p_dom->getDocument();
 
-	if (p_document)
-	{
-		auto* p_elements = p_document->getElementsByTagName(
-			xercesc::XMLString::transcode("link"));
+	auto callback =
+		this->m_p_context->get_callback_of_parsers(kParserTagLinkFor_CSS);
 
-		if (p_elements)
-		{
-			size_t size = p_elements->getLength();
+	assert(callback != nullptr &&
+		"you must have a callback for parsing tag 'link' for CSS loading");
 
-			for (size_t i = 0; i < size; ++i)
-			{
-				auto* p_node = p_elements->item(size);
+	callback(p_document, this->m_p_context->get_href_string_for_writing());
 
-				if (p_node)
-				{
-					auto* p_attributes = p_node->getAttributes();
+	const athena_char_t* p_href =
+		this->m_p_context->get_href_string_for_reading();
 
-					if (p_attributes)
-					{
-						if (p_attributes->getLength() >= 2)
-						{
-							auto* p_rel = p_attributes->getNamedItem(
-								xercesc::XMLString::transcode("rel"));
-							auto* p_type = p_attributes->getNamedItem(
-								xercesc::XMLString::transcode("type"));
-							auto* p_href = p_attributes->getNamedItem(
-								xercesc::XMLString::transcode("href"));
-
-							if (p_rel)
-							{
-								const char* p_casted =
-									xercesc::XMLString::transcode(
-										p_rel->getNodeValue());
-
-								if (!strcmp(p_casted, "stylesheet"))
-								{
-									athena_string_std type;
-									if (p_type)
-									{
-										type = xercesc::XMLString::transcode(
-											p_type->getNodeValue());
-
-										if (type.empty() == false)
-										{
-											if (type.find('/') ==
-												athena_string_std::npos)
-											{
-												if (type == ATHENA_TEXT(""))
-												{
-												}
-											}
-										}
-									}
-								}
-								else
-								{
-									// ignored
-								}
-							}
-							else
-							{
-								// ignored
-							}
-						}
-						else
-						{
-							ATHENA_MESSAGE(
-								"! link is ignored for loading css, because the "
-								"attribute count is lower than 3. You must "
-								"specify rel, type, href");
-						}
-					}
-				}
-			}
-		}
-		else
-		{
-			// TODO: create a method for initialize without css
-		}
-	}
+	ATHENA_MESSAGE("[CSS] file for loading: {}", p_href);
 
 #endif
 

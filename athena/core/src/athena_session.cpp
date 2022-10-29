@@ -1,12 +1,17 @@
 #include "../include/athena_session.h"
 #include "../include/athena_document.h"
 #include "../include/std/athena_log.h"
+#include "../include/athena_context.h"
 
 #include <assert.h>
 
-athena_session_t::athena_session_t(const athena_string session_name) :
-	m_number_of_documents{}, m_session_name{session_name}
+athena_session_t::athena_session_t(
+	athena_context_t* p_context, const athena_string session_name) :
+	m_number_of_documents{},
+	m_p_context{p_context}, m_session_name{session_name}
 {
+	assert(this->m_p_context &&
+		"you can't pass an empty athena_contetx_t* instance");
 }
 
 athena_session_t::~athena_session_t(void)
@@ -35,7 +40,8 @@ bool athena_session_t::create_document(
 	if (this->m_documents.find(documentname) == this->m_documents.end())
 	{
 		++this->m_number_of_documents;
-		this->m_documents[documentname] = new athena_document_t(documentname, this->m_number_of_documents);
+		this->m_documents[documentname] = new athena_document_t(
+			this->m_p_context, documentname, this->m_number_of_documents);
 	}
 	else
 	{

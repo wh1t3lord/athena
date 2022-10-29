@@ -3,6 +3,9 @@
 
 #define ATHENA_USE_CACHE_FONT_TO_SIZE 108
 
+// TODO: move to cmake for generating
+#define ATHENA_USE_HREF_STRING_LENGTH_FOR_PARSING 2000
+
 // TODO: add cmake overload thing or just add posibility for disabling it
 #define ATHENA_CPP_KEYWORD_NOEXCEPT noexcept
 #define ATHENA_CPP_KEYWORD_OVERRIDE override

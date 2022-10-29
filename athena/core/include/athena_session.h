@@ -8,11 +8,13 @@
 #include "athena_ecs.h"
 
 class athena_document_t;
+class athena_context_t;
 
 class athena_session_t
 {
 public:
-	athena_session_t(const athena_string session_name);
+	athena_session_t(
+		athena_context_t* p_context, const athena_string session_name);
 	~athena_session_t(void);
 
 	bool create_document(
@@ -32,6 +34,7 @@ public:
 
 private:
 	athena_entity_t m_number_of_documents;
+	athena_context_t* m_p_context;
 	athena_unordered_map<std::string, athena_document_t*> m_documents;
 	std::string m_session_name;
 };

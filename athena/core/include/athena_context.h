@@ -84,6 +84,15 @@ public:
 	void delete_component(eAthenaECSComponentID id,
 		void* p_component) ATHENA_CPP_KEYWORD_NOEXCEPT;
 
+	std::function<void(void*, void*)> get_callback_of_parsers(
+		athena_entity_t id) const ATHENA_CPP_KEYWORD_NOEXCEPT;
+
+	athena_char_t* get_href_string_for_writing(
+		void) ATHENA_CPP_KEYWORD_NOEXCEPT;
+	const athena_char_t* get_href_string_for_reading(
+		void) const ATHENA_CPP_KEYWORD_NOEXCEPT;
+	void clear_href_string_for_parsing(void) ATHENA_CPP_KEYWORD_NOEXCEPT;
+
 private:
 	void register_default_components(void) ATHENA_CPP_KEYWORD_NOEXCEPT;
 	void register_default_systems(void) ATHENA_CPP_KEYWORD_NOEXCEPT;
@@ -102,8 +111,11 @@ private:
 		m_callbacks_for_adding_components;
 	athena_unordered_map<athena_entity_t, std::function<void(void*)>>
 		m_callbacks_for_deleting_components;
-	athena_unordered_map<athena_entity_t, std::function<void(void*)>>
+	athena_unordered_map<athena_entity_t, std::function<void(void*, void*)>>
 		m_callbacks_for_parsers;
+
+	athena_char_t
+		m_href_string_for_parsing[ATHENA_USE_HREF_STRING_LENGTH_FOR_PARSING];
 };
 
 #endif

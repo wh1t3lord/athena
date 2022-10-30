@@ -19,6 +19,7 @@
 
 #ifdef ATHENA_HTML_PARSER
 	#define ATHENA_USE_HTML_PARSER
+	#define ATHENA_TEXT_XERCES(text) u##text
 #endif
 
 #ifdef ATHENA_ANTLR4

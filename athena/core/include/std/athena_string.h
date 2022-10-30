@@ -3,6 +3,7 @@
 
 #ifdef __cplusplus
 	#include <string>
+	#include <locale>
 #endif
 
 /// \~english @brief this preprocessor converts your string for being const
@@ -54,13 +55,19 @@ using athena_string_std = std::string;
 #endif
 
 #ifdef __cplusplus
+	// this is only for athena and those projects who support C++20. But C++
+	// example is 14 standard.
+	#ifdef __cpp_char8_t
 // this is for xerces
-std::u8string convert_wide_to_utf8(const wchar_t* p_string)
+inline std::string convert_wide_to_utf8(const char16_t* p_string)
 {
-	std::wstring xerces_string(p_string);
+	std::wstring_convert<std::codecvt<char16_t, char, std::mbstate_t>,
+		char16_t>
+		conv;
 
-	return {xerces_string.begin(), xerces_string.end()};
+	return conv.to_bytes(p_string);
 }
+	#endif
 #endif
 
 #endif

@@ -316,8 +316,12 @@ bool athena_document_t::load_css() ATHENA_CPP_KEYWORD_NOEXCEPT
 
 	assert(callback != nullptr &&
 		"you must have a callback for parsing tag 'link' for CSS loading");
+	assert(this->m_file_path_name.empty() == false &&
+		"you must provide full path to loaded document!");
 
-	callback(p_document, this->m_p_context->get_href_string_for_writing());
+	callback(reinterpret_cast<const char*>(
+				 this->m_file_path_name.u8string().c_str()),
+		p_document, this->m_p_context->get_href_string_for_writing());
 
 	const athena_char_t* p_href =
 		this->m_p_context->get_href_string_for_reading();

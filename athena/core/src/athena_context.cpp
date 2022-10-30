@@ -131,7 +131,8 @@ void athena_context_t::delete_component(
 	this->m_callbacks_for_deleting_components.at(id)(p_component);
 }
 
-std::function<void(void*, void*)> athena_context_t::get_callback_of_parsers(
+std::function<void(const void*, void*, void*)>
+athena_context_t::get_callback_of_parsers(
 	athena_entity_t id) const ATHENA_CPP_KEYWORD_NOEXCEPT
 {
 	if (this->m_callbacks_for_parsers.find(id) ==
@@ -212,15 +213,19 @@ void athena_context_t::register_default_systems(
 void athena_context_t::register_default_parsers(
 	void) ATHENA_CPP_KEYWORD_NOEXCEPT
 {
-	auto p_callback_parser_tag_link_for_css = [this](void* p_xerces_document,
-												  void* p_return_data) -> void
+	auto p_callback_parser_tag_link_for_css =
+		[this](const void* p_full_path_of_document, void* p_xerces_document,
+			void* p_return_data) -> void
 	{
 		xercesc::DOMDocument* p_document =
 			static_cast<xercesc::DOMDocument*>(p_xerces_document);
 
-		auto* p_elements = p_document->getElementsByTagName(
-			xercesc::XMLString::transcode("link"));
+		auto* p_elements =
+			p_document->getElementsByTagName(ATHENA_TEXT_XERCES("link"));
 		char* p_string_for_writing = static_cast<athena_char_t*>(p_return_data);
+
+		const char* p_full_path_of_file =
+			static_cast<const char*>(p_full_path_of_document);
 
 		// TODO: support loading for multi documents but for current moment we
 		// support only one loading css file
@@ -241,9 +246,9 @@ void athena_context_t::register_default_parsers(
 						if (p_attributes->getLength())
 						{
 							auto* p_type = p_attributes->getNamedItem(
-								xercesc::XMLString::transcode("type"));
+								ATHENA_TEXT_XERCES("type"));
 							auto* p_href = p_attributes->getNamedItem(
-								xercesc::XMLString::transcode("href"));
+								ATHENA_TEXT_XERCES("href"));
 
 							athena_string_std format;
 							if (p_type)
@@ -279,11 +284,7 @@ void athena_context_t::register_default_parsers(
 
 							if (p_href)
 							{
-								auto* href_raw_string =
-									xercesc::XMLString::transcode(
-										p_href->getNodeValue());
-
-								athena_string_std href_path(href_raw_string);
+								athena_path href_path(p_href->getNodeValue());
 
 								if (href_path.empty())
 								{
@@ -295,16 +296,89 @@ void athena_context_t::register_default_parsers(
 								}
 								else
 								{
-									memcpy_s(p_string_for_writing,
-										ATHENA_USE_HREF_STRING_LENGTH_FOR_PARSING,
-										href_raw_string, href_path.size());
+									if (href_path.has_extension() == false)
+									{
+										if (format.empty())
+										{
+											ATHENA_MESSAGE(
+												"! We can't understand what "
+												"the file is because you "
+												"forgot to add type attribute "
+												"to link tag. It means that "
+												"your href contains some name "
+												"without extension, so we "
+												"can't build the path to your "
+												"file!");
+											continue;
+										}
+
+										href_path.replace_extension(format);
+									}
+
+									if (href_path.is_absolute())
+									{
+										if (std::filesystem::exists(
+												href_path) == false)
+										{
+											ATHENA_MESSAGE(
+												"! Your absolute path that was "
+												"written in href attribute of "
+												"link tag is not valid! [{}]",
+												reinterpret_cast<const char*>(
+													href_path.u8string()
+														.c_str()));
+											continue;
+										}
+
+										const auto& casted =
+											href_path.u8string();
+										memcpy_s(p_string_for_writing,
+											ATHENA_USE_HREF_STRING_LENGTH_FOR_PARSING,
+											reinterpret_cast<const char*>(
+												casted.c_str()),
+											casted.size());
+										break;
+									}
+									else
+									{
+										athena_path path_to_construct =
+											p_full_path_of_file;
+
+										path_to_construct =
+											path_to_construct.parent_path();
+
+										path_to_construct /= href_path;
+
+										if (std::filesystem::exists(
+												path_to_construct) == false)
+										{
+											ATHENA_MESSAGE(
+												"! something is wrong, the "
+												"constructed path is not "
+												"exist! [{}]",
+												reinterpret_cast<const char*>(
+													path_to_construct.u8string()
+														.c_str()));
+											continue;
+										}
+
+										const auto& casted =
+											path_to_construct.u8string();
+
+										memcpy_s(p_string_for_writing,
+											ATHENA_USE_HREF_STRING_LENGTH_FOR_PARSING,
+											reinterpret_cast<const char*>(
+												casted.c_str()),
+											casted.size());
+										break;
+									}
 								}
 							}
 							else
 							{
 								ATHENA_MESSAGE(
 									"! you didn't specify href for loading "
-									"document, ignore link");
+									"document, ingoring");
 							}
 						}
 						else
@@ -312,8 +386,10 @@ void athena_context_t::register_default_parsers(
 							ATHENA_MESSAGE(
 								"! link is ignored for loading css, because "
 								"the "
-								"attribute count is lower than 3. You must "
-								"specify rel, type, href");
+								"attribute count is lower than 1. You must "
+								"specify href with extension or href without "
+								"extension and type that specifies the "
+								"extension");
 						}
 					}
 				}
@@ -332,6 +408,9 @@ void athena_context_t::register_default_parsers(
 void athena_context_t::register_default_loaders(
 	void) ATHENA_CPP_KEYWORD_NOEXCEPT
 {
+	auto p_callback_loader_css = []() -> void {
+
+	};
 }
 
 athena_char_t* athena_context_t::get_href_string_for_writing(

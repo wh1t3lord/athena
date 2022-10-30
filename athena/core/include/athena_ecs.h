@@ -19,7 +19,7 @@ typedef void (*athena_callback_user_initialize_ecs)(void);
 
 /// \~english @brief library guarantees that first value is
 /// xercesc::DOMDocument*
-typedef void (*athena_callback_user_parser_tag)(void*);
+typedef void (*athena_callback_user_parser_tag)(const void*, void*, void*);
 
 // TODO: think well about this callback signature for user
 typedef void (*athena_callback_user_loaders)(void*);

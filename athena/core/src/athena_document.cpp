@@ -328,6 +328,7 @@ bool athena_document_t::load_css() ATHENA_CPP_KEYWORD_NOEXCEPT
 
 	ATHENA_MESSAGE("[CSS] file for loading: {}", p_href);
 
+	// TODO: finish css loading
 #endif
 
 	return status;
@@ -343,5 +344,74 @@ void athena_document_t::load_html(
 		(const XMLByte*)content.c_str(), content.size(), "raw content of html");
 
 	this->m_p_dom->parse(buffer);
+#endif
+}
+
+void athena_document_t::validate_by_html_2_0_standard(
+	void) ATHENA_CPP_KEYWORD_NOEXCEPT
+{
+#ifdef ATHENA_USE_HTML_PARSER
+	assert(this->m_p_dom &&
+		"you must initialize xerces DOM before calling this method");
+
+
+
+	auto* p_document = this->m_p_dom->getDocument();
+
+	assert(p_document &&
+		"xerces must return valid instance by calling getDocument method!");
+
+	auto* p_elements =
+		p_document->getElementsByTagName(ATHENA_TEXT_XERCES("head"));
+
+	assert(p_elements &&
+			"you enabled HTML 2.0 validation standard. You don't have HEAD "
+			"tag in your HTML document: [{}]",
+		(const char*)this->m_file_path_name.u8string().c_str());
+
+	assert(p_elements->getLength() == 1 &&
+		"you enabled HTML 2.0 validation standard. you must specify only on "
+		"HEAD tag");
+
+	if (p_elements)
+	{
+		auto* p_node = p_elements->item(0);
+
+		assert(p_node && "xerces must return a valid node!");
+
+		if (p_node)
+		{
+			auto* p_child_nodes = p_node->getChildNodes();
+
+			assert(p_child_nodes &&
+				"xerces must return a valid nodelist of HEAD tag. your HEAD "
+				"tag must contain at least one child node.");
+			assert(p_child_nodes->getLength() &&
+				"you enabled HTML 2.0 validation standard. your HEAD tag must "
+				"contain at least one child node.");
+
+			if (p_child_nodes)
+			{
+				bool is_title_found = false;
+				for (size_t i = 0; i < p_child_nodes->getLength(); ++i)
+				{
+					auto* p_node = p_child_nodes->item(i);
+
+					if (p_node)
+					{
+						std::u16string_view cmp(p_node->getNodeName());
+						if (cmp == ATHENA_TEXT_XERCES("title"))
+						{
+							is_title_found = true;
+						}
+					}
+				}
+
+				assert(is_title_found &&
+					"you enabled HTML 2.0 validation standard. you MUST have "
+					"TITLE tag in your HEAD tag.");
+			}
+		}
+	}
 #endif
 }

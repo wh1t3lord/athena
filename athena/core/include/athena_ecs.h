@@ -28,9 +28,19 @@ const athena_entity_t kInvalidEntityID = -1;
 
 typedef enum
 {
+	/// \~english @brief see https://www.w3.org/TR/CSS1
+	/// \~russian @brief смотреть https://www.w3.org/TR/CSS1
 	kComponent_CSS_Standard_1_0,
+
 	kComponent_CSS_Standard_2_1,
+
 	kComponent_CSS_Standard_3_0,
+
+	/// \~english @brief see
+	/// https://www.w3.org/MarkUp/html-spec/html-spec_toc.html
+	/// \~russian @brief смотреть
+	/// https://www.w3.org/MarkUp/html-spec/html-spec_toc.html
+	kComponent_Validation_HTML_2_0,
 
 	kParserTagLinkFor_CSS,
 	kParserTagLinkFor_Image_PNG,

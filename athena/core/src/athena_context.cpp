@@ -3,6 +3,8 @@
 #include "../include/athena_session.h"
 #include "../include/std/athena_log.h"
 #include "../include/std/athena_filesystem_path.h"
+#include "../include/std/athena_fstream.h"
+
 #include <assert.h>
 
 #ifdef ATHENA_USE_HTML_PARSER
@@ -142,6 +144,17 @@ athena_context_t::get_callback_of_parsers(
 	return this->m_callbacks_for_parsers.at(id);
 }
 
+std::function<void(const void*, void*)>
+athena_context_t::get_callback_of_loaders(
+	athena_entity_t id) const ATHENA_CPP_KEYWORD_NOEXCEPT
+{
+	if (this->m_callbacks_for_loaders.find(id) ==
+		this->m_callbacks_for_loaders.end())
+		return nullptr;
+
+	return this->m_callbacks_for_loaders.at(id);
+}
+
 void athena_context_t::register_default_components(
 	void) ATHENA_CPP_KEYWORD_NOEXCEPT
 {
@@ -203,6 +216,22 @@ void athena_context_t::register_default_components(
 	this->m_callbacks_for_deleting_components
 		[eAthenaECSComponentID::kComponent_CSS_Standard_3_0] =
 		p_callback_delete_component_css_standard_3_0;
+
+	void* pointer_to_component_html_2_0_validation =
+		&this->m_shared_component_html_standard_2_0_validation;
+
+	auto p_callback_add_component_html_2_0_validation =
+		[pointer_to_component_html_2_0_validation](void) -> void*
+	{ return pointer_to_component_html_2_0_validation; };
+
+	auto p_callback_delete_component_html_2_0_validation = [](void*) -> void {};
+
+	this->m_callbacks_for_adding_components
+		[eAthenaECSComponentID::kComponent_Validation_HTML_2_0] =
+		p_callback_add_component_html_2_0_validation;
+	this->m_callbacks_for_deleting_components
+		[eAthenaECSComponentID::kComponent_Validation_HTML_2_0] =
+		p_callback_delete_component_html_2_0_validation;
 }
 
 void athena_context_t::register_default_systems(
@@ -222,10 +251,12 @@ void athena_context_t::register_default_parsers(
 
 		auto* p_elements =
 			p_document->getElementsByTagName(ATHENA_TEXT_XERCES("link"));
-		char* p_string_for_writing = static_cast<athena_char_t*>(p_return_data);
 
-		const char* p_full_path_of_file =
-			static_cast<const char*>(p_full_path_of_document);
+		athena_char_t* p_string_for_writing =
+			static_cast<athena_char_t*>(p_return_data);
+
+		const athena_char_t* p_full_path_of_file =
+			static_cast<const athena_char_t*>(p_full_path_of_document);
 
 		// TODO: support loading for multi documents but for current moment we
 		// support only one loading css file
@@ -408,9 +439,32 @@ void athena_context_t::register_default_parsers(
 void athena_context_t::register_default_loaders(
 	void) ATHENA_CPP_KEYWORD_NOEXCEPT
 {
-	auto p_callback_loader_css = []() -> void {
+	auto p_callback_loader_css = [](const void* p_path_to_file_name,
+									 void* p_data_for_writing) -> void
+	{
+		const athena_char_t* path_to_file_name =
+			static_cast<const athena_char_t*>(p_path_to_file_name);
 
+		athena_string_std* p_string_for_writing =
+			static_cast<athena_string_std*>(p_data_for_writing);
+		athena_fstream file(path_to_file_name);
+
+		if (file.good())
+		{
+			athena_string_std temp(
+				(std::istreambuf_iterator<athena_char_t>(file)),
+				std::istreambuf_iterator<athena_char_t>());
+
+			*p_string_for_writing = temp;
+		}
+		else
+		{
+			ATHENA_MESSAGE("! something is wrong can't open file: [{}]",
+				path_to_file_name);
+		}
 	};
+
+	this->m_callbacks_for_loaders[kLoaderFor_CSS] = p_callback_loader_css;
 }
 
 athena_char_t* athena_context_t::get_href_string_for_writing(

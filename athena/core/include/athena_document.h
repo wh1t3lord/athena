@@ -13,13 +13,13 @@
 	#include <xercesc/sax/HandlerBase.hpp>
 #endif
 
-
 class athena_context_t;
 
 class athena_document_t
 {
 public:
-	athena_document_t(athena_context_t* p_context, const athena_string document_name, athena_entity_t id);
+	athena_document_t(athena_context_t* p_context,
+		const athena_string document_name, athena_entity_t id);
 	~athena_document_t();
 
 	void set_document_name(
@@ -64,6 +64,8 @@ public:
 
 private:
 	void load_html(const std::string& content) ATHENA_CPP_KEYWORD_NOEXCEPT;
+
+	void validate_by_html_2_0_standard(void) ATHENA_CPP_KEYWORD_NOEXCEPT;
 
 private:
 #ifdef ATHENA_USE_HTML_PARSER

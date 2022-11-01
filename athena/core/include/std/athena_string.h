@@ -51,7 +51,8 @@ typedef char athena_char_t;
 typedef athena_char_t athena_string[256];
 
 #ifdef __cplusplus
-using athena_string_std = std::string;
+using athena_string_std = std::basic_string<athena_char_t,
+	std::char_traits<athena_char_t>, std::allocator<athena_char_t>>;
 #endif
 
 #ifdef __cplusplus
@@ -61,8 +62,7 @@ using athena_string_std = std::string;
 // this is for xerces
 inline std::string convert_wide_to_utf8(const char16_t* p_string)
 {
-	std::wstring_convert<std::codecvt<char16_t, char, std::mbstate_t>,
-		char16_t>
+	std::wstring_convert<std::codecvt<char16_t, char, std::mbstate_t>, char16_t>
 		conv;
 
 	return conv.to_bytes(p_string);

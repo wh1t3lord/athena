@@ -23,7 +23,7 @@ int main()
 #endif
 
 	athena_context_create_session(context, ATHENA_TEXT("Αθηνά"));
-	
+
 	athena_initialize_ecs(context, 0, true);
 
 	athena_handle_t session =
@@ -35,14 +35,14 @@ int main()
 	// suppose that user has own file system and own file management in his
 	// engine/game engine/editor and other application that operates with pathes
 	// in this case we just use really trivial pathes
-	bool status = athena_session_load_document(session,
-		ATHENA_TEXT("sünnipäevanädalalõpupeopärastlõunaväsimatus"),
+	bool status = athena_session_load_document(
+		session, ATHENA_TEXT("sünnipäevanädalalõpupeopärastlõunaväsimatus"),
 
-		#ifdef __cplusplus
+#ifdef __cplusplus
 		ATHENA_TEXT("data/simple.html")
-		#else
+#else
 		ATHENA_TEXT("../data/simple.html")
-		#endif
+#endif
 	);
 
 	if (status)
@@ -50,8 +50,10 @@ int main()
 		athena_handle_t document = athena_session_get_document(session,
 			ATHENA_TEXT("sünnipäevanädalalõpupeopärastlõunaväsimatus"));
 
-		athena_ecs_add_component_to_document(context, document,
-			kComponent_CSS_Standard_1_0);
+		athena_ecs_add_component_to_document(
+			context, document, kComponent_CSS_Standard_1_0);
+		athena_ecs_add_component_to_document(
+			context, document, kComponent_Validation_HTML_2_0);
 
 		status = athena_document_load_css(document);
 	}

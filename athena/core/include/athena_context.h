@@ -86,6 +86,8 @@ public:
 
 	std::function<void(const void*, void*, void*)> get_callback_of_parsers(
 		athena_entity_t id) const ATHENA_CPP_KEYWORD_NOEXCEPT;
+	std::function<void(const void*, void*)> get_callback_of_loaders(
+		athena_entity_t id) const ATHENA_CPP_KEYWORD_NOEXCEPT;
 
 	athena_char_t* get_href_string_for_writing(
 		void) ATHENA_CPP_KEYWORD_NOEXCEPT;
@@ -105,6 +107,8 @@ private:
 	athena_component_css_standard_1_0 m_shared_component_css_standard_1_0;
 	athena_component_css_standard_2_1 m_shared_component_css_standard_2_1;
 	athena_component_css_standard_3_0 m_shared_component_css_standard_3_0;
+	athena_component_html_2_0_validation
+		m_shared_component_html_standard_2_0_validation;
 
 	athena_unordered_map<std::string, athena_session_t*> m_sessions;
 
@@ -113,11 +117,17 @@ private:
 
 	athena_unordered_map<athena_entity_t, std::function<void(void*)>>
 		m_callbacks_for_deleting_components;
-	
-	athena_unordered_map<athena_entity_t, std::function<void(const void*, void*, void*)>>
+
+	athena_unordered_map<athena_entity_t,
+		std::function<void(const void*, void*, void*)>>
 		m_callbacks_for_parsers;
-	
-	athena_unordered_map<athena_entity_t, std::function<void*(void*)>>
+
+	/// \~english @brief user manages resource allocation by own, the second
+	/// argument is only for writting to valid pointer! First argument is your
+	/// path obtained from parser callback Second argument is your data to what
+	/// the callback need to write There is no return type/value
+	athena_unordered_map<athena_entity_t,
+		std::function<void(const void*, void*)>>
 		m_callbacks_for_loaders;
 
 	athena_char_t

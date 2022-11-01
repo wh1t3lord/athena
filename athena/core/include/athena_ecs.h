@@ -29,7 +29,9 @@ const athena_entity_t kInvalidEntityID = -1;
 typedef enum
 {
 	/// \~english @brief see https://www.w3.org/TR/CSS1
+	/// https://docstore.mik.ua/orelly/web2/css/appb_01.htm
 	/// \~russian @brief смотреть https://www.w3.org/TR/CSS1
+	/// https://docstore.mik.ua/orelly/web2/css/appb_01.htm
 	kComponent_CSS_Standard_1_0,
 
 	kComponent_CSS_Standard_2_1,

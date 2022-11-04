@@ -302,3 +302,55 @@ bool athena_document_load_css(athena_handle_t document)
 
 	return result;
 }
+
+void athena_document_validate(athena_handle_t document)
+{
+	assert(document.m_p_data != nullptr &&
+		"you must pass a valid pointer of athena_document_t");
+	assert(document.m_type ==
+			static_cast<int>(eAthenaType::kAthenaType_Document) &&
+		"you must pass a handle that contains athena_document_t!");
+
+	athena_document_t* p_document =
+		static_cast<athena_document_t*>(document.m_p_data);
+
+	p_document->validate();
+}
+
+void athena_document_update(athena_handle_t document)
+{
+	assert(document.m_p_data != nullptr &&
+		"you must pass a valid pointer of athena_document_t");
+	assert(document.m_type ==
+			static_cast<int>(eAthenaType::kAthenaType_Document) &&
+		"you must pass a handle that contains athena_document_t!");
+
+	athena_document_t* p_document =
+		static_cast<athena_document_t*>(document.m_p_data);
+
+	p_document->update();
+}
+
+const athena_char_t* athena_translate_enum_athenaecscomponentid(
+	eAthenaECSComponentID id)
+{
+	switch (id)
+	{
+	case kComponent_CSS_Standard_1_0:
+	{
+		return ATHENA_TEXT("kComponent_CSS_Standard_1_0");
+	}
+	case kComponent_CSS_Standard_2_1:
+	{
+		return ATHENA_TEXT("kComponent_CSS_Standard_2_1");
+	}
+	case kComponent_CSS_Standard_3_0:
+	{
+		return ATHENA_TEXT("kComponent_CSS_Standard_3_0");
+	}
+	case kComponent_Validation_HTML_2_0:
+	{
+		return ATHENA_TEXT("kComponent_Validation_HTML_2_0");
+	}
+	}
+}

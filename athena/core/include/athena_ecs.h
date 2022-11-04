@@ -44,15 +44,33 @@ typedef enum
 	/// https://www.w3.org/MarkUp/html-spec/html-spec_toc.html
 	kComponent_Validation_HTML_2_0,
 
+	kComponent_CSS_Declaration_Margin,
+	kComponent_CSS_Declaration_Padding,
+	kComponent_CSS_Declaration_Display,
+
 	kParserTagLinkFor_CSS,
-	kParserTagLinkFor_Image_PNG,
-	kParserTagLinkFor_Video_AV1,
-	kParserTagLinkFor_Model_GLTF_JSON,
-	kParserTagLinkFor_Model_GLTF_Binary,
+	kParserTagLinkFor_Image,
+	kParserTagLinkFor_Video,
+	kParserTagLinkFor_Model,
 
 	kLoaderFor_CSS,
+
+	// TODO: add cmake thing for disabling/enabling image formats
+	kLoaderFor_Image_APNG,
 	kLoaderFor_Image_PNG,
+	kLoaderFor_Image_GIF,
+	kLoaderFor_Image_JPEG,
+	kLoaderFor_Image_SVG,
+	kLoaderFor_Image_WEBP,
+	kLoaderFor_Image_ICO,
+	kLoaderFor_Image_TIFF,
+	kLoaderFor_Image_BMP,
+	kLoaderFor_Image_XBM,
+
+	/// @brief synonym for AVIF
 	kLoaderFor_Video_AV1,
+	kLoaderFor_Video_AVIF,
+
 	kLoaderFor_Model_GLTF_JSON,
 	kLoaderFor_Model_GLTF_Binary
 } eAthenaECSComponentID;

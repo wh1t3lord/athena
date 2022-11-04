@@ -52,8 +52,6 @@ extern "C"
 		athena_callback_user_initialize_ecs p_callback,
 		bool need_to_add_standard_components_from_athena_library);
 
-
-
 	bool athena_ecs_add_component_to_document(athena_handle_t context,
 		athena_handle_t document, eAthenaECSComponentID component_id);
 	void* athena_ecs_get_component_from_document(
@@ -83,6 +81,11 @@ extern "C"
 		athena_handle_t session, const athena_string document_name);
 
 	bool athena_document_load_css(athena_handle_t document);
+	void athena_document_validate(athena_handle_t document);
+	void athena_document_update(athena_handle_t document);
+
+	const athena_char_t* athena_translate_enum_athenaecscomponentid(
+		eAthenaECSComponentID id);
 
 #ifdef __cplusplus
 }

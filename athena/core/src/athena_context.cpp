@@ -18,6 +18,7 @@
 athena_context_t::athena_context_t(void) : m_p_manager_freetype{}
 {
 	this->clear_href_string_for_parsing();
+	this->initialize_html_2_tag_storage();
 }
 
 athena_context_t::~athena_context_t(void)
@@ -216,6 +217,9 @@ void athena_context_t::register_default_components(
 	this->m_callbacks_for_deleting_components
 		[eAthenaECSComponentID::kComponent_CSS_Standard_3_0] =
 		p_callback_delete_component_css_standard_3_0;
+
+	this->m_shared_component_html_standard_2_0_validation.m_ecs_enum_id =
+		kComponent_Validation_HTML_2_0;
 
 	void* pointer_to_component_html_2_0_validation =
 		&this->m_shared_component_html_standard_2_0_validation;
@@ -484,4 +488,72 @@ void athena_context_t::clear_href_string_for_parsing(
 {
 	memset(this->m_href_string_for_parsing, 0,
 		ATHENA_USE_HREF_STRING_LENGTH_FOR_PARSING);
+}
+
+void athena_context_t::initialize_html_2_tag_storage(
+	void) ATHENA_CPP_KEYWORD_NOEXCEPT
+{
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("a"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("address"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("b"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("base"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("blockquote"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("body"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("br"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("cite"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("dd"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("dir"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("dl"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("em"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("form"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("h1"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("h2"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("h3"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("h4"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("h5"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("h6"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("head"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("hr"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("html"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("i"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("img"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("input"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("isindex"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("kbd"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("li"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("link"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("listing"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("menu"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("meta"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("nextid"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("ol"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("option"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("p"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("plaintext"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("pre"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("samp"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("select"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("strong"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("textarea"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("title"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("tt"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("ul"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("var"));
+	this->m_html_2_tags.insert(ATHENA_TEXT_XERCES("xmp"));
+}
+
+bool athena_context_t::is_tag_exist_for_html_2(
+	const char16_t* p_tag_name) ATHENA_CPP_KEYWORD_NOEXCEPT
+{
+	bool result{};
+
+	if (!p_tag_name)
+		return result;
+
+	if (this->m_html_2_tags.find(p_tag_name) == this->m_html_2_tags.end())
+		return result;
+
+	result = true;
+
+	return result;
 }

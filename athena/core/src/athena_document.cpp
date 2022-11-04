@@ -1,6 +1,7 @@
 ﻿#include "../include/athena_document.h"
 #include "../include/athena_context.h"
 #include "../include/std/athena_log.h"
+#include "../include/athena_document_css_engine.h"
 
 #include <fstream>
 #include <assert.h>
@@ -17,8 +18,8 @@ athena_document_t::athena_document_t(athena_context_t* p_context,
 #ifdef ATHENA_USE_HTML_PARSER
 	m_p_dom{},
 #endif
-	m_p_context{p_context}, m_id{id}, m_file_path_name{}, m_document_name{
-															  document_name}
+	m_p_context{p_context}, m_p_css_engine{}, m_id{id}, m_file_path_name{},
+	m_document_name{document_name}
 {
 	assert(this->m_p_context &&
 		"you must initialize athena_context_t* field with valid pointer "
@@ -34,6 +35,8 @@ athena_document_t::athena_document_t(athena_context_t* p_context,
 	this->m_p_dom->setErrorHandler(p_error_handler);
 	#endif
 #endif
+
+	this->m_p_css_engine = new athena_document_css_engine_t(this);
 }
 
 athena_document_t::~athena_document_t()
@@ -53,6 +56,24 @@ athena_document_t::~athena_document_t()
 		this->m_p_dom = nullptr;
 	}
 #endif
+
+	if (this->m_p_css_engine)
+	{
+		delete this->m_p_css_engine;
+		this->m_p_css_engine = nullptr;
+	}
+}
+
+void* athena_document_t::get_xerces_document(void) const
+{
+#ifdef ATHENA_USE_HTML_PARSER
+	if (this->m_p_dom)
+	{
+		return this->m_p_dom->getDocument();
+	}
+#endif
+
+	return nullptr;
 }
 
 void athena_document_t::set_document_name(
@@ -334,6 +355,11 @@ bool athena_document_t::load_css() ATHENA_CPP_KEYWORD_NOEXCEPT
 	return status;
 }
 
+void athena_document_t::validate(void) ATHENA_CPP_KEYWORD_NOEXCEPT
+{
+	this->validate_by_html_2_0_standard();
+}
+
 void athena_document_t::load_html(
 	const std::string& content) ATHENA_CPP_KEYWORD_NOEXCEPT
 {
@@ -350,11 +376,16 @@ void athena_document_t::load_html(
 void athena_document_t::validate_by_html_2_0_standard(
 	void) ATHENA_CPP_KEYWORD_NOEXCEPT
 {
+	if (this->get_component(kComponent_Validation_HTML_2_0) == nullptr)
+	{
+		ATHENA_MESSAGE("! can't validate document by HTLM 2.0, because you "
+					   "didn't add component kComponent_Validation_HTML_2_0");
+		return;
+	}
+
 #ifdef ATHENA_USE_HTML_PARSER
 	assert(this->m_p_dom &&
 		"you must initialize xerces DOM before calling this method");
-
-
 
 	auto* p_document = this->m_p_dom->getDocument();
 
@@ -364,10 +395,15 @@ void athena_document_t::validate_by_html_2_0_standard(
 	auto* p_elements =
 		p_document->getElementsByTagName(ATHENA_TEXT_XERCES("head"));
 
-	assert(p_elements &&
-			"you enabled HTML 2.0 validation standard. You don't have HEAD "
+	assert(p_elements);
+
+	if (p_elements == nullptr)
+	{
+		ATHENA_MESSAGE(
+			"! you enabled HTML 2.0 validation standard. You don't have HEAD "
 			"tag in your HTML document: [{}]",
-		(const char*)this->m_file_path_name.u8string().c_str());
+			(const char*)this->m_file_path_name.u8string().c_str());
+	}
 
 	assert(p_elements->getLength() == 1 &&
 		"you enabled HTML 2.0 validation standard. you must specify only on "
@@ -399,10 +435,15 @@ void athena_document_t::validate_by_html_2_0_standard(
 
 					if (p_node)
 					{
-						std::u16string_view cmp(p_node->getNodeName());
-						if (cmp == ATHENA_TEXT_XERCES("title"))
+						if (p_node->getNodeType() ==
+							xercesc::DOMNode::NodeType::ELEMENT_NODE)
 						{
-							is_title_found = true;
+							std::u16string_view cmp(p_node->getNodeName());
+							if (cmp == ATHENA_TEXT_XERCES("title"))
+							{
+								is_title_found = true;
+								break;
+							}
 						}
 					}
 				}
@@ -413,5 +454,51 @@ void athena_document_t::validate_by_html_2_0_standard(
 			}
 		}
 	}
+
+	auto* p_all_nodes =
+		p_document->getElementsByTagName(ATHENA_TEXT_XERCES("*"));
+
+	assert(p_all_nodes && "xercesc must return all nodes by '*'");
+
+	if (p_all_nodes)
+	{
+		bool is_exist{};
+		for (size_t i = 0; i < p_all_nodes->getLength(); ++i)
+		{
+			auto* p_node = p_all_nodes->item(i);
+
+			if (p_node)
+			{
+				if (p_node->getNodeType() ==
+					xercesc::DOMNode::NodeType::ELEMENT_NODE)
+				{
+					is_exist = this->m_p_context->is_tag_exist_for_html_2(
+						p_node->getNodeName());
+
+					if (!is_exist)
+					{
+						std::u16string_view view(p_node->getNodeName());
+						std::u8string casted(view.begin(), view.end());
+
+						ATHENA_MESSAGE(
+							"you enabled HTML 2.0 validation standard. the tag "
+							"doesn't exist in HTML 2.0 "
+							"standard: '{}'",
+							reinterpret_cast<const char*>(casted.c_str()));
+					}
+				}
+			}
+		}
+	}
+
+	ATHENA_MESSAGE("Validation HTML 2.0 is completed!");
 #endif
+}
+
+void athena_document_t::update(void) ATHENA_CPP_KEYWORD_NOEXCEPT
+{
+	if (this->m_p_css_engine)
+	{
+		this->m_p_css_engine->calculate();
+	}
 }

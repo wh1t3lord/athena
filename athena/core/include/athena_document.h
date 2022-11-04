@@ -14,6 +14,7 @@
 #endif
 
 class athena_context_t;
+class athena_document_css_engine_t;
 
 class athena_document_t
 {
@@ -62,6 +63,16 @@ public:
 	/// html
 	bool load_css() ATHENA_CPP_KEYWORD_NOEXCEPT;
 
+	void validate(void) ATHENA_CPP_KEYWORD_NOEXCEPT;
+
+	/// @brief This method returns xercesc::DOMDocument* if user doesn't install
+	/// XercesC dependency this method will return nullptr
+	/// @param void, nothing
+	/// @return void* but it is xercesc::DOMDocument*
+	void* get_xerces_document(void) const;
+
+	void update(void) ATHENA_CPP_KEYWORD_NOEXCEPT;
+
 private:
 	void load_html(const std::string& content) ATHENA_CPP_KEYWORD_NOEXCEPT;
 
@@ -72,6 +83,7 @@ private:
 	xercesc::XercesDOMParser* m_p_dom;
 #endif
 	athena_context_t* m_p_context;
+	athena_document_css_engine_t* m_p_css_engine;
 	athena_entity_t m_id;
 	athena_unordered_map<athena_entity_t, void*> m_component_storage;
 	athena_path m_file_path_name;

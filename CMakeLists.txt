@@ -82,11 +82,13 @@ add_library(${PROJECT_NAME} STATIC
 	"athena/core/include/athena_session.h"
 	"athena/core/include/athena_document.h"
 	"athena/core/include/athena_api.h"
+	"athena/core/include/athena_document_css_engine.h"
 	"athena/core/src/athena_freetype.cpp"
 	"athena/core/src/athena_context.cpp"
 	"athena/core/src/athena_session.cpp"
 	"athena/core/src/athena_document.cpp"
 	"athena/core/src/athena_api.cpp"
+	"athena/core/src/athena_document_css_engine.cpp"
 )
 
 source_group("Parsers/CSS" FILES ${ATHENA_CSS_PARSER_FILES})

@@ -36,7 +36,7 @@ athena_document_t::athena_document_t(athena_context_t* p_context,
 	#endif
 #endif
 
-	this->m_p_css_engine = new athena_document_css_engine_t(this);
+	this->m_p_css_engine = new athena_document_css_engine_t(p_context, this);
 }
 
 athena_document_t::~athena_document_t()

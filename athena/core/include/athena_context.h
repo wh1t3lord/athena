@@ -95,6 +95,7 @@ public:
 		void) const ATHENA_CPP_KEYWORD_NOEXCEPT;
 	void clear_href_string_for_parsing(void) ATHENA_CPP_KEYWORD_NOEXCEPT;
 
+	// TODO: don't hardcode char, add possibility for changing char for xercesc
 	void initialize_html_2_tag_storage(void) ATHENA_CPP_KEYWORD_NOEXCEPT;
 	bool is_tag_exist_for_html_2(
 		const char16_t* p_tag_name) ATHENA_CPP_KEYWORD_NOEXCEPT;
@@ -102,7 +103,7 @@ public:
 	void initialize_html_3_tag_storage(void) ATHENA_CPP_KEYWORD_NOEXCEPT;
 	bool is_tag_exist_for_html_3(
 		const char16_t* p_tag_name) ATHENA_CPP_KEYWORD_NOEXCEPT;
-
+ 
 private:
 	void register_default_components(void) ATHENA_CPP_KEYWORD_NOEXCEPT;
 	void register_default_systems(void) ATHENA_CPP_KEYWORD_NOEXCEPT;

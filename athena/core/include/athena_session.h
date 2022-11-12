@@ -32,6 +32,9 @@ public:
 	athena_document_t* get_document(
 		const athena_string document_name) const ATHENA_CPP_KEYWORD_NOEXCEPT;
 
+	athena_entity_t get_count_of_created_documents(
+		void) const ATHENA_CPP_KEYWORD_NOEXCEPT;
+
 private:
 	athena_entity_t m_number_of_documents;
 	athena_context_t* m_p_context;

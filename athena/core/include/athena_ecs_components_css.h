@@ -12,7 +12,7 @@ typedef struct athena_component_css_standard_1_0
 	athena_entity_t m_ecs_enum_id;
 } athena_component_css_standard_1_0;
 
-/// \~english @brief This component enables CSS 2.0/2.1 (but it is 2.1) standard
+/// \~english @brief This component enables CSS 2.0/+2 (but it is last of +2) standard
 /// for HTML document. There is no reason for implementing 2.0 standard. (for
 /// detailed description how CSS components work you need to see section )
 typedef struct athena_component_css_standard_2_1
@@ -80,21 +80,37 @@ typedef struct athena_component_css_declaration_display
 
 enum eAthenaCSSDeclarationColorKeyword
 {
+	/// @brief CSS 1.0 colors
 	kAqua,
+	/// @brief CSS 1.0 colors
 	kBlack,
+	/// @brief CSS 1.0 colors
 	kBlue,
+	/// @brief CSS 1.0 colors
 	kFuchsia,
+	/// @brief CSS 1.0 colors
 	kGray,
+	/// @brief CSS 1.0 colors
 	kGreen,
+	/// @brief CSS 1.0 colors
 	kLime,
+	/// @brief CSS 1.0 colors
 	kMaroon,
+	/// @brief CSS 1.0 colors
 	kNavy,
+	/// @brief CSS 1.0 colors
 	kOlive,
+	/// @brief CSS 1.0 colors
 	kPurple,
+	/// @brief CSS 1.0 colors
 	kRed,
+	/// @brief CSS 1.0 colors
 	kSilver,
+	/// @brief CSS 1.0 colors
 	kTeal,
+	/// @brief CSS 1.0 colors
 	kWhite,
+	/// @brief CSS 1.0 colors
 	kYellow
 };
 

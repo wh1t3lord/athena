@@ -4,13 +4,20 @@
 #include "std/athena_unordered_map.h"
 #include "athena_ecs.h"
 #include "athena_ecs_components_css.h"
+#include "athena_preprocessor.h"
 
 class athena_document_t;
+class athena_context_t;
+
+#ifdef ATHENA_USE_HTML_PARSER
+	#include <xercesc/dom/DOMNode.hpp>
+#endif
 
 class athena_document_css_engine_t
 {
 public:
-	athena_document_css_engine_t(athena_document_t* p_document);
+	athena_document_css_engine_t(
+		athena_context_t* p_context, athena_document_t* p_document);
 	~athena_document_css_engine_t(void);
 
 	void calculate(void);
@@ -20,11 +27,19 @@ private:
 	void apply_loaded_document(void);
 	void apply_inline_styles(void);
 
+#ifdef ATHENA_USE_HTML_PARSER
+	void apply_default_html_2(xercesc::DOMNode* p_node);
+	void apply_default_html_3(xercesc::DOMNode* p_node);
+	void apply_default_html_4(xercesc::DOMNode* p_node);
+	void apply_default_html_5(xercesc::DOMNode* p_node);
+#endif
+
 private:
 	athena_document_t* m_p_document;
-	athena_unordered_map<athena_entity_t, void*> m_tags;
-	athena_unordered_map<athena_entity_t, void*> m_class_tags;
-	athena_unordered_map<athena_entity_t, void*> m_id_tags;
+	athena_context_t* m_p_context;
+	athena_unordered_map<athena_string_std, void*> m_tags;
+	athena_unordered_map<athena_string_std, void*> m_class_tags;
+	athena_unordered_map<athena_string_std, void*> m_id_tags;
 };
 
 #endif

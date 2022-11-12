@@ -1,5 +1,6 @@
 #include "../include/athena_document_css_engine.h"
 #include "../include/athena_document.h"
+#include "../include/athena_context.h"
 #include "../include/std/athena_log.h"
 
 #ifdef ATHENA_USE_HTML_PARSER
@@ -10,8 +11,9 @@
 #endif
 
 athena_document_css_engine_t::athena_document_css_engine_t(
-	athena_document_t* p_document) :
-	m_p_document{p_document}
+	athena_context_t* p_context, athena_document_t* p_document) :
+	m_p_document{p_document},
+	m_p_context{p_context}
 {
 }
 
@@ -45,12 +47,12 @@ void athena_document_css_engine_t::apply_default(void)
 					ATHENA_MESSAGE("node name is: {}",
 						convert_wide_to_utf8(p_node->getNodeName()));
 
-					if (p_node->getNodeType() ==
-						xercesc::DOMNode::NodeType::TEXT_NODE)
-					{
-						ATHENA_MESSAGE("text node is: {}",
-							convert_wide_to_utf8(p_node->getNodeValue()));
-					}
+#ifdef ATHENA_USE_HTML_PARSER
+					this->apply_default_html_2(p_node);
+					this->apply_default_html_3(p_node);
+					this->apply_default_html_4(p_node);
+					this->apply_default_html_5(p_node);
+#endif
 				}
 			}
 		}
@@ -68,3 +70,25 @@ void athena_document_css_engine_t::apply_default(void)
 void athena_document_css_engine_t::apply_loaded_document(void) {}
 
 void athena_document_css_engine_t::apply_inline_styles(void) {}
+
+#ifdef ATHENA_USE_HTML_PARSER
+void athena_document_css_engine_t::apply_default_html_2(
+	xercesc::DOMNode* p_node)
+{
+}
+
+void athena_document_css_engine_t::apply_default_html_3(
+	xercesc::DOMNode* p_node)
+{
+}
+
+void athena_document_css_engine_t::apply_default_html_4(
+	xercesc::DOMNode* p_node)
+{
+}
+
+void athena_document_css_engine_t::apply_default_html_5(
+	xercesc::DOMNode* p_node)
+{
+}
+#endif

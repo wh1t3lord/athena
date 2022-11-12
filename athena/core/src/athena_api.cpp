@@ -285,6 +285,34 @@ athena_handle_t athena_session_get_document(
 	return {p_document, static_cast<int>(eAthenaType::kAthenaType_Document)};
 }
 
+void athena_session_set_width(athena_handle_t session, float width)
+{
+	assert(session.m_p_data != nullptr &&
+		"you must pass a valid pointer of athena_session_t!");
+	assert(
+		session.m_type == static_cast<int>(eAthenaType::kAthenaType_Session) &&
+		"you must pass a handle that contains athena_session_t!");
+
+	athena_session_t* p_session =
+		static_cast<athena_session_t*>(session.m_p_data);
+
+	p_session->set_width(width);
+}
+
+void athena_session_set_height(athena_handle_t session, float height)
+{
+	assert(session.m_p_data != nullptr &&
+		"you must pass a valid pointer of athena_session_t!");
+	assert(
+		session.m_type == static_cast<int>(eAthenaType::kAthenaType_Session) &&
+		"you must pass a handle that contains athena_session_t!");
+
+	athena_session_t* p_session =
+		static_cast<athena_session_t*>(session.m_p_data);
+
+	p_session->set_height(height);
+}
+
 bool athena_document_load_css(athena_handle_t document)
 {
 	bool result{};

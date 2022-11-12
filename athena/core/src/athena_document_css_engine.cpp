@@ -75,6 +75,51 @@ void athena_document_css_engine_t::apply_inline_styles(void) {}
 void athena_document_css_engine_t::apply_default_html_2(
 	xercesc::DOMNode* p_node)
 {
+	if (this->m_p_document)
+	{
+		void* p_is_present_html_2 =
+			this->m_p_document->get_component(kComponent_Validation_HTML_2_0);
+
+		if (p_is_present_html_2)
+		{
+			if (this->m_p_context)
+			{
+				if (this->m_p_context->is_tag_exist_for_html_2(
+						p_node->getNodeName()))
+				{
+					if (this->m_tags.find(p_node->getNodeName()) ==
+						this->m_tags.end())
+					{
+						athena_string_view_xercesc compare(
+							p_node->getNodeName());
+
+						if (compare == ATHENA_TEXT_XERCES("head") ||
+							compare == ATHENA_TEXT_XERCES("link") ||
+							compare == ATHENA_TEXT_XERCES("meta"))
+						{
+							athena_component_css_declaration_display*
+								p_component = static_cast<
+									athena_component_css_declaration_display*>(
+									this->m_p_context->create_component(
+										kComponent_CSS_Declaration_Display));
+
+							p_component->m_display_type =
+								eAthenaCSSDeclarationDisplayType::kNone;
+
+							this->m_tags[p_node->getNodeName()] = p_component;
+						}
+
+						if (compare == ATHENA_TEXT_XERCES("body"))
+						{
+
+						}
+
+
+					}
+				}
+			}
+		}
+	}
 }
 
 void athena_document_css_engine_t::apply_default_html_3(

@@ -37,9 +37,9 @@ private:
 private:
 	athena_document_t* m_p_document;
 	athena_context_t* m_p_context;
-	athena_unordered_map<athena_string_std, void*> m_tags;
-	athena_unordered_map<athena_string_std, void*> m_class_tags;
-	athena_unordered_map<athena_string_std, void*> m_id_tags;
+	athena_unordered_map<athena_string_xercesc, void*> m_tags;
+	athena_unordered_map<athena_string_xercesc, void*> m_class_tags;
+	athena_unordered_map<athena_string_xercesc, void*> m_id_tags;
 };
 
 #endif

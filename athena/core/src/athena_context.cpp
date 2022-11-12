@@ -236,6 +236,33 @@ void athena_context_t::register_default_components(
 	this->m_callbacks_for_deleting_components
 		[eAthenaECSComponentID::kComponent_Validation_HTML_2_0] =
 		p_callback_delete_component_html_2_0_validation;
+
+	auto p_callback_add_component_css_declaration_display = [](void) -> void*
+	{
+		athena_component_css_declaration_display* p_result =
+			new athena_component_css_declaration_display();
+
+		p_result->m_ecs_enum_id = kComponent_CSS_Declaration_Display;
+		p_result->m_display_type = eAthenaCSSDeclarationDisplayType::kBlock;
+
+		return p_result;
+	};
+
+	auto p_callback_delete_component_css_declaration_display =
+		[](void* p_component) -> void
+	{
+		if (p_component)
+		{
+			delete p_component;
+		}
+	};
+
+	this->m_callbacks_for_adding_components
+		[eAthenaECSComponentID::kComponent_CSS_Declaration_Display] =
+		p_callback_add_component_css_declaration_display;
+	this->m_callbacks_for_deleting_components
+		[eAthenaECSComponentID::kComponent_CSS_Declaration_Display] =
+		p_callback_delete_component_css_declaration_display;
 }
 
 void athena_context_t::register_default_systems(

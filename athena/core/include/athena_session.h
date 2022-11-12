@@ -35,7 +35,15 @@ public:
 	athena_entity_t get_count_of_created_documents(
 		void) const ATHENA_CPP_KEYWORD_NOEXCEPT;
 
+	void set_width(float width);
+	float get_width(void) const;
+
+	void set_height(float height);
+	float get_height(void) const;
+
 private:
+	float m_width; 
+	float m_height;
 	athena_entity_t m_number_of_documents;
 	athena_context_t* m_p_context;
 	athena_unordered_map<std::string, athena_document_t*> m_documents;

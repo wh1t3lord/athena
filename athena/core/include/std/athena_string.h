@@ -53,6 +53,9 @@ typedef athena_char_t athena_string[256];
 #ifdef __cplusplus
 using athena_string_std = std::basic_string<athena_char_t,
 	std::char_traits<athena_char_t>, std::allocator<athena_char_t>>;
+using athena_string_xercesc = std::basic_string<char16_t,
+	std::char_traits<char16_t>, std::allocator<char16_t>>;
+using athena_string_view_xercesc = std::u16string_view;
 #endif
 
 #ifdef __cplusplus

@@ -63,6 +63,11 @@ int main()
 	athena_session_create_document(
 		session, ATHENA_TEXT("sünnipäevanädalalõpupeopärastlõunaväsimatus"));
 
+	int width, height;
+	SDL_GetWindowSize(g_pWindow, &width, &height);
+	athena_session_set_width(session, width);
+	athena_session_set_height(session, height);
+
 	// suppose that user has own file system and own file management in his
 	// engine/game engine/editor and other application that operates with pathes
 	// in this case we just use really trivial pathes
@@ -101,7 +106,6 @@ int main()
 	SDL_Event event;
 	bool is_quit = false;
 
-
 	while (is_quit == false)
 	{
 		while (SDL_PollEvent(&event))
@@ -111,7 +115,7 @@ int main()
 				is_quit = true;
 			}
 		}
-	}	
+	}
 
 	athena_shutdown_library(context);
 

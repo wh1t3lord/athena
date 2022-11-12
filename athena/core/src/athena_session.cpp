@@ -27,6 +27,26 @@ athena_session_t::~athena_session_t(void)
 	this->m_documents.clear();
 }
 
+void athena_session_t::set_width(float width)
+{
+	this->m_width = width;
+}
+
+float athena_session_t::get_width(void) const
+{
+	return this->m_width;
+}
+
+void athena_session_t::set_height(float height)
+{
+	this->m_height = height;
+}
+
+float athena_session_t::get_height(void) const
+{
+	return this->m_height;
+}
+
 bool athena_session_t::create_document(
 	const athena_string documentname) ATHENA_CPP_KEYWORD_NOEXCEPT
 {

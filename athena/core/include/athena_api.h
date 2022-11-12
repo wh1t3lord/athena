@@ -79,6 +79,8 @@ extern "C"
 		athena_handle_t session, const athena_string document_name);
 	athena_handle_t athena_session_get_document(
 		athena_handle_t session, const athena_string document_name);
+	void athena_session_set_width(athena_handle_t session, float width);
+	void athena_session_set_height(athena_handle_t session, float height);
 
 	bool athena_document_load_css(athena_handle_t document);
 	void athena_document_validate(athena_handle_t document);

@@ -88,6 +88,8 @@ extern "C"
 
 	const athena_char_t* athena_translate_enum_athenaecscomponentid(
 		eAthenaECSComponentID id);
+	const athena_char_t* athena_translate_enum_athenacssdeclarationcolorkeyword(
+		eAthenaCSSDeclarationColorKeyword keyword);
 
 #ifdef __cplusplus
 }

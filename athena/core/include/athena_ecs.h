@@ -47,6 +47,10 @@ typedef enum
 	kComponent_CSS_Declaration_Margin,
 	kComponent_CSS_Declaration_Padding,
 	kComponent_CSS_Declaration_Display,
+	kComponent_CSS_Declaration_Color,
+	kComponent_CSS_Declaration_Background_Color,
+	kComponent_CSS_Declaration_Font_Family,
+	kComponent_CSS_Declaration_Line_Height,
 
 	kParserTagLinkFor_CSS,
 	kParserTagLinkFor_Image,

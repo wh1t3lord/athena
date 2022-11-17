@@ -34,12 +34,22 @@ private:
 	void apply_default_html_5(xercesc::DOMNode* p_node);
 #endif
 
+	void initialize_color_by_default_keyword(athena_component_css_declaration_color* p_component,
+		eAthenaCSSDeclarationColorKeyword default_color_name);
+	void initialize_color_by_rgb(athena_component_css_declaration_color* p_component, int red, int green, int blue);
+
 private:
 	athena_document_t* m_p_document;
 	athena_context_t* m_p_context;
-	athena_unordered_map<athena_string_xercesc, void*> m_tags;
-	athena_unordered_map<athena_string_xercesc, void*> m_class_tags;
-	athena_unordered_map<athena_string_xercesc, void*> m_id_tags;
+	athena_unordered_map<athena_string_xercesc,
+		athena_unordered_map<athena_entity_t, void*>>
+		m_tags;
+	athena_unordered_map<athena_string_xercesc,
+		athena_unordered_map<athena_entity_t, void*>>
+		m_class_tags;
+	athena_unordered_map<athena_string_xercesc,
+		athena_unordered_map<athena_entity_t, void*>>
+		m_id_tags;
 };
 
 #endif

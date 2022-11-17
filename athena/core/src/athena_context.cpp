@@ -263,6 +263,160 @@ void athena_context_t::register_default_components(
 	this->m_callbacks_for_deleting_components
 		[eAthenaECSComponentID::kComponent_CSS_Declaration_Display] =
 		p_callback_delete_component_css_declaration_display;
+
+	auto p_callback_add_component_css_declaration_color = [](void) -> void*
+	{
+		athena_component_css_declaration_color* p_result =
+			new athena_component_css_declaration_color();
+
+		// aka Half-life error-texture :)
+		p_result->m_ecs_enum_id = kComponent_CSS_Declaration_Color;
+		p_result->m_red = 1.0f;
+		p_result->m_green = 0.0f;
+		p_result->m_blue = 1.0f;
+
+		return p_result;
+	};
+
+	auto p_callback_delete_component_css_declaration_color =
+		[](void* p_component) -> void
+	{
+		if (p_component)
+		{
+			delete p_component;
+		}
+	};
+
+	this->m_callbacks_for_adding_components
+		[eAthenaECSComponentID::kComponent_CSS_Declaration_Color] =
+		p_callback_add_component_css_declaration_color;
+	this->m_callbacks_for_deleting_components
+		[eAthenaECSComponentID::kComponent_CSS_Declaration_Color] =
+		p_callback_delete_component_css_declaration_color;
+
+	auto p_callback_add_component_css_declaration_background_color =
+		[](void) -> void*
+	{
+		athena_component_css_declaration_background_color* p_result =
+			new athena_component_css_declaration_background_color();
+
+		p_result->m_ecs_enum_id = kComponent_CSS_Declaration_Background_Color;
+		p_result->m_color.m_ecs_enum_id = kComponent_CSS_Declaration_Color;
+		p_result->m_color.m_red = 1.0f;
+		p_result->m_color.m_green = 0.0f;
+		p_result->m_color.m_blue = 1.0f;
+
+		return p_result;
+	};
+
+	auto p_callback_delete_component_css_declaration_background_color =
+		[](void* p_component) -> void
+	{
+		if (p_component)
+		{
+			delete p_component;
+		}
+	};
+
+	this->m_callbacks_for_adding_components
+		[eAthenaECSComponentID::kComponent_CSS_Declaration_Background_Color] =
+		p_callback_add_component_css_declaration_background_color;
+	this->m_callbacks_for_deleting_components
+		[eAthenaECSComponentID::kComponent_CSS_Declaration_Background_Color] =
+		p_callback_delete_component_css_declaration_background_color;
+
+	auto p_callback_add_component_css_declaration_font_family =
+		[](void) -> void*
+	{
+		athena_component_css_declaration_font_family* p_result =
+			new athena_component_css_declaration_font_family();
+
+		p_result->m_ecs_enum_id = kComponent_CSS_Declaration_Font_Family;
+
+		for (size_t i = 0;
+			 i < ATHENA_USE_CSS_DECLARATION_FONT_FAMILY_STRING_AMOUNT; ++i)
+		{
+			memset(p_result->m_strings[i], 0,
+				sizeof(athena_char_t) *
+					ATHENA_USE_CSS_DECLARATION_FONT_FAMILY_STRING_LENGTH);
+		}
+
+		return p_result;
+	};
+
+	auto p_callback_delete_component_css_declaration_font_family =
+		[](void* p_component) -> void
+	{
+		if (p_component)
+		{
+			delete p_component;
+		}
+	};
+
+	this->m_callbacks_for_adding_components
+		[eAthenaECSComponentID::kComponent_CSS_Declaration_Font_Family] =
+		p_callback_add_component_css_declaration_font_family;
+	this->m_callbacks_for_deleting_components
+		[eAthenaECSComponentID::kComponent_CSS_Declaration_Font_Family] =
+		p_callback_delete_component_css_declaration_font_family;
+
+	auto p_callback_add_component_css_declaration_line_height =
+		[](void) -> void*
+	{
+		athena_component_css_declaration_line_height* p_result =
+			new athena_component_css_declaration_line_height();
+
+		p_result->m_ecs_enum_id = kComponent_CSS_Declaration_Line_Height;
+		p_result->m_height = 1.0f;
+
+		return p_result;
+	};
+
+	auto p_callback_delete_component_css_declaration_line_height =
+		[](void* p_component) -> void
+	{
+		if (p_component)
+		{
+			delete p_component;
+		}
+	};
+
+	this->m_callbacks_for_adding_components
+		[eAthenaECSComponentID::kComponent_CSS_Declaration_Line_Height] =
+		p_callback_add_component_css_declaration_line_height;
+	this->m_callbacks_for_deleting_components
+		[eAthenaECSComponentID::kComponent_CSS_Declaration_Line_Height] =
+		p_callback_delete_component_css_declaration_line_height;
+
+	auto p_callback_add_component_css_declaration_margin = [](void) -> void*
+	{
+		athena_component_css_declaration_margin* p_result =
+			new athena_component_css_declaration_margin();
+
+		p_result->m_ecs_enum_id = kComponent_CSS_Declaration_Margin;
+		p_result->m_margin_left = 0.0f;
+		p_result->m_margin_right = 0.0f;
+		p_result->m_margin_top = 0.0f;
+		p_result->m_margin_bottom = 0.0f;
+
+		return p_result;
+	};
+
+	auto p_callback_delete_component_css_declaration_margin =
+		[](void* p_component) -> void
+	{
+		if (p_component)
+		{
+			delete p_component;
+		}
+	};
+
+	this->m_callbacks_for_adding_components
+		[eAthenaECSComponentID::kComponent_CSS_Declaration_Margin] =
+		p_callback_add_component_css_declaration_margin;
+	this->m_callbacks_for_deleting_components
+		[eAthenaECSComponentID::kComponent_CSS_Declaration_Margin] =
+		p_callback_delete_component_css_declaration_margin;
 }
 
 void athena_context_t::register_default_systems(

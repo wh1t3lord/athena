@@ -380,5 +380,85 @@ const athena_char_t* athena_translate_enum_athenaecscomponentid(
 	{
 		return ATHENA_TEXT("kComponent_Validation_HTML_2_0");
 	}
+	default:
+	{
+		return ATHENA_TEXT("UNKNOWN_VALIDATION_HTML_VERSION");
+	}
+	}
+}
+
+const athena_char_t* athena_translate_enum_athenacssdeclarationcolorkeyword(
+	eAthenaCSSDeclarationColorKeyword keyword)
+{
+	switch (keyword)
+	{
+	case eAthenaCSSDeclarationColorKeyword::kAqua:
+	{
+		return ATHENA_TEXT("Aqua");
+	}
+	case eAthenaCSSDeclarationColorKeyword::kBlack:
+	{
+		return ATHENA_TEXT("Black");
+	}
+	case eAthenaCSSDeclarationColorKeyword::kBlue:
+	{
+		return ATHENA_TEXT("Blue");
+	}
+	case eAthenaCSSDeclarationColorKeyword::kFuchsia:
+	{
+		return ATHENA_TEXT("Fuchsia");
+	}
+	case eAthenaCSSDeclarationColorKeyword::kGray:
+	{
+		return ATHENA_TEXT("Gray");
+	}
+	case eAthenaCSSDeclarationColorKeyword::kGreen:
+	{
+		return ATHENA_TEXT("Green");
+	}
+	case eAthenaCSSDeclarationColorKeyword::kLime:
+	{
+		return ATHENA_TEXT("Lime");
+	}
+	case eAthenaCSSDeclarationColorKeyword::kMaroon:
+	{
+		return ATHENA_TEXT("Maroon");
+	}
+	case eAthenaCSSDeclarationColorKeyword::kNavy:
+	{
+		return ATHENA_TEXT("Navy");
+	}
+	case eAthenaCSSDeclarationColorKeyword::kOlive:
+	{
+		return ATHENA_TEXT("Olive");
+	}
+	case eAthenaCSSDeclarationColorKeyword::kPurple:
+	{
+		return ATHENA_TEXT("Purple");
+	}
+	case eAthenaCSSDeclarationColorKeyword::kRed:
+	{
+		return ATHENA_TEXT("Red");
+	}
+	case eAthenaCSSDeclarationColorKeyword::kSilver:
+	{
+		return ATHENA_TEXT("Silver");
+	}
+	case eAthenaCSSDeclarationColorKeyword::kTeal:
+	{
+		return ATHENA_TEXT("Teal");
+	}
+	case eAthenaCSSDeclarationColorKeyword::kWhite:
+	{
+		return ATHENA_TEXT("White");
+	}
+	case eAthenaCSSDeclarationColorKeyword::kYellow:
+	{
+		return ATHENA_TEXT("Yellow");
+	}
+	default:
+	{
+		return ATHENA_TEXT("UNKNOWN_COLOR_KEYWORD");
+	}
 	}
 }

@@ -215,11 +215,11 @@ float athena_document_css_engine_t::convert_from_pt_to_px(float pt)
 {
 	return 0.0f;
 }
-float athena_document_css_engine_t::ocnvert_from_pc_to_px(float px)
+float athena_document_css_engine_t::convert_from_pc_to_px(float px)
 {
 	return 0.0f;
 }
-}
+
 void athena_document_css_engine_t::initialize_color_by_default_keyword(
 	athena_component_css_declaration_color* p_component,
 	eAthenaCSSDeclarationColorKeyword default_color_name)

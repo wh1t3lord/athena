@@ -34,9 +34,17 @@ private:
 	void apply_default_html_5(xercesc::DOMNode* p_node);
 #endif
 
-	void initialize_color_by_default_keyword(athena_component_css_declaration_color* p_component,
+	void initialize_color_by_default_keyword(
+		athena_component_css_declaration_color* p_component,
 		eAthenaCSSDeclarationColorKeyword default_color_name);
-	void initialize_color_by_rgb(athena_component_css_declaration_color* p_component, int red, int green, int blue);
+	void initialize_color_by_rgb(
+		athena_component_css_declaration_color* p_component, int red, int green,
+		int blue);
+
+	float convert_from_mm_to_px(float milimeters);
+	float convert_from_cm_to_px(float centimeters);
+	float convert_from_pt_to_px(float pt);
+	float convert_from_pc_to_px(float px);
 
 private:
 	athena_document_t* m_p_document;

@@ -3,6 +3,7 @@
 
 #include "athena_ecs.h"
 #include "std/athena_string.h"
+#include "athena_preprocessor.h"
 
 /// \~english @brief This component enables CSS 1.0 standard for HTML document.
 /// (for detailed description how CSS components work you need to see section )
@@ -12,9 +13,10 @@ typedef struct athena_component_css_standard_1_0
 	athena_entity_t m_ecs_enum_id;
 } athena_component_css_standard_1_0;
 
-/// \~english @brief This component enables CSS 2.0/+2 (but it is last of +2) standard
-/// for HTML document. There is no reason for implementing 2.0 standard. (for
-/// detailed description how CSS components work you need to see section )
+/// \~english @brief This component enables CSS 2.0/+2 (but it is last of +2)
+/// standard for HTML document. There is no reason for implementing 2.0
+/// standard. (for detailed description how CSS components work you need to see
+/// section )
 typedef struct athena_component_css_standard_2_1
 {
 	athena_entity_t m_ecs_enum_id;
@@ -40,9 +42,13 @@ typedef struct athena_component_css_declaration_margin
 {
 	athena_entity_t m_ecs_enum_id;
 
+	/// \~english @brief from CSS 1.0
 	float m_margin_top;
+	/// \~english @brief from CSS 1.0
 	float m_margin_right;
+	/// \~english @brief from CSS 1.0
 	float m_margin_bottom;
+	/// \~english @brief from CSS 1.0
 	float m_margin_left;
 
 } athena_component_css_formatting;
@@ -67,7 +73,7 @@ enum eAthenaCSSDeclarationDisplayType
 	kListItem,
 
 	/// \~english @brief by our standard we specify every 'None' or 'Unknown'
-	/// state as -1
+	/// state as -1 (or any negative value)
 	kNone = -1
 };
 
@@ -78,41 +84,41 @@ typedef struct athena_component_css_declaration_display
 	int m_display_type;
 } athena_component_css_declaration_display;
 
-enum eAthenaCSSDeclarationColorKeyword
+typedef enum
 {
-	/// @brief CSS 1.0 colors
+	/// \~english @brief CSS 1.0 colors
 	kAqua,
-	/// @brief CSS 1.0 colors
+	/// \~english @brief CSS 1.0 colors
 	kBlack,
-	/// @brief CSS 1.0 colors
+	/// \~english @brief CSS 1.0 colors
 	kBlue,
-	/// @brief CSS 1.0 colors
+	/// \~english @brief CSS 1.0 colors
 	kFuchsia,
-	/// @brief CSS 1.0 colors
+	/// \~english @brief CSS 1.0 colors
 	kGray,
-	/// @brief CSS 1.0 colors
+	/// \~english @brief CSS 1.0 colors
 	kGreen,
-	/// @brief CSS 1.0 colors
+	/// \~english @brief CSS 1.0 colors
 	kLime,
-	/// @brief CSS 1.0 colors
+	/// \~english @brief CSS 1.0 colors
 	kMaroon,
-	/// @brief CSS 1.0 colors
+	/// \~english @brief CSS 1.0 colors
 	kNavy,
-	/// @brief CSS 1.0 colors
+	/// \~english @brief CSS 1.0 colors
 	kOlive,
-	/// @brief CSS 1.0 colors
+	/// \~english @brief CSS 1.0 colors
 	kPurple,
-	/// @brief CSS 1.0 colors
+	/// \~english @brief CSS 1.0 colors
 	kRed,
-	/// @brief CSS 1.0 colors
+	/// \~english @brief CSS 1.0 colors
 	kSilver,
-	/// @brief CSS 1.0 colors
+	/// \~english @brief CSS 1.0 colors
 	kTeal,
-	/// @brief CSS 1.0 colors
+	/// \~english @brief CSS 1.0 colors
 	kWhite,
-	/// @brief CSS 1.0 colors
+	/// \~english @brief CSS 1.0 colors
 	kYellow
-};
+} eAthenaCSSDeclarationColorKeyword;
 
 typedef struct athena_component_css_declaration_color
 {
@@ -136,13 +142,13 @@ typedef struct athena_component_css_declaration_background_image
 	athena_char_t m_url[260];
 } athena_component_css_declaration_background_image;
 
-enum eAthenaCSSDeclarationBackgroundRepeatType
+typedef enum
 {
 	kRepeat,
 	kRepeatX,
 	kRepeatY,
 	kNoRepeat
-};
+} eAthenaCSSDeclarationBackgroundRepeatType;
 
 typedef struct athena_component_css_declaration_background_repeat
 {
@@ -162,14 +168,14 @@ typedef struct athena_component_css_declaration_background_attachment
 	int m_attachment_type;
 } athena_component_css_declaration_background_attachment;
 
-enum eAthenaCSSDeclarationBackgroundPositionType
+typedef enum
 {
 	kTop,
 	kRight,
 	kBottom,
 	kLeft,
 	kCenter
-};
+} eAthenaCSSDeclarationBackgroundPositionType;
 
 typedef struct athena_component_css_declaration_background_position
 {
@@ -177,5 +183,22 @@ typedef struct athena_component_css_declaration_background_position
 	float m_background_width;
 	float m_background_height;
 } athena_component_css_declaration_background_position;
+
+typedef struct athena_component_css_declaration_font_family
+{
+	athena_entity_t m_ecs_enum_id;
+	// TODO: make configurable for user both values the amount of strings and
+	// the length of each string
+	athena_char_t
+		m_strings[ATHENA_USE_CSS_DECLARATION_FONT_FAMILY_STRING_AMOUNT]
+				 [ATHENA_USE_CSS_DECLARATION_FONT_FAMILY_STRING_LENGTH];
+} athena_component_css_declaration_font_family;
+
+typedef struct athena_component_css_declaration_line_height
+{
+	athena_entity_t m_ecs_enum_id;
+	/// \~english @brief from CSS 1.0
+	float m_height;
+} athena_component_css_declaration_line_height;
 
 #endif

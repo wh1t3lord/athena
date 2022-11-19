@@ -136,4 +136,20 @@ void athena_document_css_engine_t::apply_default_html_5(
 	xercesc::DOMNode* p_node)
 {
 }
+float athena_document_css_engine_t::convert_from_mm_to_px(float milimeters)
+{
+	return 0.0f;
+}
+float athena_document_css_engine_t::convert_from_cm_to_px(float centimeters)
+{
+	return 0.0f;
+}
+float athena_document_css_engine_t::convert_from_pt_to_px(float pt)
+{
+	return 0.0f;
+}
+float athena_document_css_engine_t::ocnvert_from_pc_to_px(float px)
+{
+	return 0.0f;
+}
 #endif

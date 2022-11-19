@@ -58,6 +58,7 @@ private:
 	athena_unordered_map<athena_string_xercesc,
 		athena_unordered_map<athena_entity_t, void*>>
 		m_id_tags;
+	athena_unordered_map<athena_string_xercesc, float*> m_tags_ems;
 };
 
 #endif

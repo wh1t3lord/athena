@@ -44,13 +44,46 @@ typedef enum
 	/// https://www.w3.org/MarkUp/html-spec/html-spec_toc.html
 	kComponent_Validation_HTML_2_0,
 
+	/// @brief from CSS 1.0
 	kComponent_CSS_Declaration_Margin,
+	/// @brief from CSS 1.0
 	kComponent_CSS_Declaration_Padding,
+	/// @brief from CSS 1.0
 	kComponent_CSS_Declaration_Display,
+	/// @brief from CSS 1.0
 	kComponent_CSS_Declaration_Color,
+	/// @brief from CSS 1.0
 	kComponent_CSS_Declaration_Background_Color,
+	/// @brief from CSS 1.0
 	kComponent_CSS_Declaration_Font_Family,
+	/// @brief from CSS 1.0
 	kComponent_CSS_Declaration_Line_Height,
+	/// @brief from CSS 1.0
+	kComponent_CSS_Declaration_Text_Align,
+	/// @brief from CSS 1.0
+	kComponent_CSS_Declaration_Font_Weight,
+	/// @brief from CSS 1.0
+	kComponent_CSS_Declaration_Font_Style,
+	/// @brief from CSS 1.0
+	kComponent_CSS_Declaration_Font_Size,
+	/// @brief from CSS 1.0
+	kComponent_CSS_Declaration_White_Space,
+	/// @brief from CSS 1.0
+	kComponent_CSS_Declaration_List_Style_Type,
+	/// @brief from CSS 1.0
+	kComponent_CSS_Declaration_List_Style_Position,
+	/// @brief from CSS 1.0
+	kComponent_CSS_Declaration_List_Style_Image,
+	/// @brief from CSS 1.0
+	kComponent_CSS_Declaration_List_Style,
+	/// @brief from CSS 1.0
+	kComponent_CSS_Declaration_Border,
+	/// @brief from CSS 1.0
+	kComponent_CSS_Declaration_Border_Width,
+	/// @brief from CSS 1.0
+	kComponent_CSS_Declaration_Border_Style,
+	/// @brief from CSS 1.0
+	kComponent_CSS_Declaration_Border_Color,
 
 	kParserTagLinkFor_CSS,
 	kParserTagLinkFor_Image,

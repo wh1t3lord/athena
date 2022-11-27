@@ -5,6 +5,83 @@
 #include "std/athena_string.h"
 #include "athena_preprocessor.h"
 
+typedef enum
+{
+	/// \~english @brief cm
+	kCentimeters,
+
+	/// \~english @brief mm
+	kMillimeters,
+
+	/// \~english @brief Q
+	kQuarterMillimeters,
+
+	/// \~english @brief in
+	kInches,
+
+	/// \~english @brief pc
+	kPicas,
+
+	/// \~english @brief pt
+	kPoints,
+
+	/// \~english @brief px
+	kPixels,
+
+	/// \~english @brief %
+	kPercentage,
+
+	/// \~english @brief em, Font size of the parent, in the case of
+	/// typographical properties like font-size, and font size of the element
+	/// itself, in the case of other properties like width.
+	kEM,
+	/// \~english @brief ex, x-height of the element's font.
+	kEX,
+	/// \~english @brief ch, The advance measure (width) of the glyph "0" of the
+	/// element's font.
+	kCH,
+	/// \~english @brief rem, Font size of the root element.
+	kREM,
+	/// \~english @brief lh, Line height of the element.
+	kLH,
+	/// \~english @brief rlh, Line height of the root element. When used on the
+	/// font-size or line-height properties of the root element, it refers to
+	/// the properties' initial value.
+	kRLH,
+	/// \~english @brief vw, 1% of the viewport's width.
+	kVW,
+	/// \~english @brief vh, 1% of the viewport's height.
+	kVH,
+	/// \~english @brief vmin, 1% of the viewport's smaller dimension.
+	kVMIN,
+	/// \~english @brief vmax, 1% of the viewport's larger dimension.
+	kVMAX,
+	/// \~english @brief vb, 1% of the size of the initial containing block in
+	/// the direction of the root element's block axis.
+	kVB,
+	/// \~english @brief vi, 1% of the size of the initial containing block in
+	/// the direction of the root element's inline axis.
+	kVI,
+	/// \~english @brief svw, 1% of the small viewport's width
+	kSVW,
+	/// \~english @brief svh, 1% of the small viewport's height
+	kSVH,
+	/// \~english @brief lvw, 1% of the large viewport's width
+	kLVW,
+	/// \~english @brief lvh, 1% of the large viewport's height
+	kLVH,
+	/// \~english @brief dvw, 1% of the dynamic viewport's width
+	kDVW,
+	/// \~english @brief dvh, 1% of the dynamic viewport's height
+	kDVH,
+	/// \~english @brief this value represents invalid state of initialized
+	/// field, it is our standard. For example, if you see a field in some
+	/// structure that contains a such type with following value like -1 or
+	/// kUnknown (or other enum interpretations of -1 value) it means that this
+	/// field is NOT initialized at all.
+	kUnknown = -1
+} eAthenaCSSLengthUnitType;
+
 /// \~english @brief This component enables CSS 1.0 standard for HTML document.
 /// (for detailed description how CSS components work you need to see section )
 /// \~russian @brief
@@ -41,6 +118,7 @@ typedef struct athena_component_html_2_0_validation
 typedef struct athena_component_css_declaration_margin
 {
 	athena_entity_t m_ecs_enum_id;
+	eAthenaCSSLengthUnitType m_unit_type;
 
 	/// \~english @brief from CSS 1.0
 	float m_margin_top;
@@ -57,9 +135,13 @@ typedef struct athena_component_css_declaration_padding
 {
 	athena_entity_t m_ecs_enum_id;
 
+	/// \~english @brief from CSS 1.0
 	float m_padding_top;
+	/// \~english @brief from CSS 1.0
 	float m_padding_right;
+	/// \~english @brief from CSS 1.0
 	float m_padding_bottom;
+	/// \~english @brief from CSS 1.0
 	float m_padding_left;
 } athena_component_css_declaration_padding;
 
@@ -200,5 +282,239 @@ typedef struct athena_component_css_declaration_line_height
 	/// \~english @brief from CSS 1.0
 	float m_height;
 } athena_component_css_declaration_line_height;
+
+typedef enum
+{
+	/// \~english @brief from CSS 1.0
+	kTextAlignRight,
+	/// \~english @brief from CSS 1.0
+	kTextAlignCenter,
+	/// \~english @brief from CSS 1.0
+	kTextAlignJustify
+} eAthenaCSSTextAlignType;
+
+typedef struct athena_component_css_declaration_text_align
+{
+	athena_entity_t m_ecs_enum_id;
+	eAthenaCSSTextAlignType m_text_align_type;
+} athena_component_css_declaration_text_align;
+
+typedef enum
+{
+	/// \~english @brief from CSS 1.0
+	kNormal,
+	/// \~english @brief from CSS 1.0
+	kBold,
+	/// \~english @brief from CSS 1.0
+	kBolder,
+	/// \~english @brief from CSS 1.0
+	kLighter,
+	/// \~english @brief from CSS 1.0, it is a reversed value in this enum
+	k100 = 100,
+	/// \~english @brief from CSS 1.0, it is a reversed value in this enum
+	k200 = 200,
+	/// \~english @brief from CSS 1.0, it is a reversed value in this enum
+	k300 = 300,
+	/// \~english @brief from CSS 1.0, it is a reversed value in this enum
+	k400 = 400,
+	/// \~english @brief from CSS 1.0, it is a reversed value in this enum
+	k500 = 500,
+	/// \~english @brief from CSS 1.0, it is a reversed value in this enum
+	k600 = 600,
+	/// \~english @brief from CSS 1.0, it is a reversed value in this enum
+	k700 = 700,
+	/// \~english @brief from CSS 1.0, it is a reversed value in this enum
+	k800 = 800,
+	/// \~english @brief from CSS 1.0, it is a reversed value in this enum
+	k900 = 900
+} eAthenaCSSFontWeight;
+
+typedef struct athena_component_css_declaration_font_weight
+{
+	athena_entity_t m_ecs_enum_id;
+	/// \~english @brief from CSS 1.0, accepts a value like (from 100 to 900) or
+	/// casted value through static_cast or reinterpret_cast to int and its enum
+	/// field of eAthenaCSSFontWeight
+	int m_font_weight;
+} athena_component_css_declaration_font_weight;
+
+typedef enum
+{
+	/// \~english @brief from CSS 1.0
+	kNormal,
+	/// \~english @brief from CSS 1.0
+	kItalic,
+	/// \~english @brief from CSS 1.0
+	kOblique
+} eAthenaCSSFontStyleType;
+
+typedef struct athena_component_css_declaration_font_style
+{
+	athena_entity_t m_ecs_enum_id;
+	eAthenaCSSFontStyleType m_style;
+} athena_component_css_declaration_font_style;
+
+typedef enum
+{
+	/// @brief xx-small from CSS 1.0
+	kXXSmall,
+	/// @brief x-small from CSS 1.0
+	kXSmall,
+	/// @brief small from CSS 1.0
+	kSmall,
+	/// @brief medium from CSS 1.0
+	kMedium,
+	/// @brief large from CSS 1.0
+	kLarge,
+	/// @brief x-large from CSS 1.0
+	kXLarge,
+	/// @brief xx-large from CSS 1.0
+	kXXLarge,
+	/// @brief larger from CSS 1.0
+	kLarger,
+	/// @brief smaller from CSS 1.0
+	kSmaller,
+	/// @brief this field represents an invalid state of field with a such type.
+	kUnknown = -1
+} eAthenaCSSFontSizeType;
+
+/// @brief this is a 'font-size' css declaration. If user doesn't define
+/// m_font_size_type field like it equals to -1 or kUnknown it means that user
+/// must initialize m_unit_type and m_font_size fields otherwise it is invalid
+/// structure. If m_font_size_type doesn't equal to -1 it means that fields
+/// m_font_size and m_unit_type are ignored. By default system initializes this
+/// structure in the following manner: m_ecs_enum_id =
+/// eAthenaECSComponentID::kComponent_CSS_Declaration_Font_Size;
+/// m_font_size_type = eAthenaCSSFontSizeType::kMedium; m_unit_type =
+/// eAthenaCSSLengthUnitType::kUnknown; m_font_size = 0;
+typedef struct athena_component_css_declaration_font_size
+{
+	athena_entity_t m_ecs_enum_id;
+	eAthenaCSSFontSizeType m_font_size_type;
+	eAthenaCSSLengthUnitType m_unit_type;
+	float m_font_size;
+} athena_component_css_declaration_font_size;
+
+typedef enum
+{
+	kNormal,
+	kPre,
+	kNoWrap
+} eAthenaCSSWhiteSpaceType;
+
+typedef struct athena_component_css_declaration_white_space
+{
+	athena_entity_t m_ecs_enum_id;
+	eAthenaCSSWhiteSpaceType m_white_space_type;
+} athena_component_css_declaration_white_space;
+
+typedef enum
+{
+	kDisc,
+	kCircle,
+	kSquare,
+	kDecimal,
+	kLowerRoman,
+	kUpperRoman,
+	kLowerAlpha,
+	kUpperAlpha,
+	kNone = -1
+} eAthenaCSSListStyleType;
+
+typedef struct athena_component_css_declaration_list_style_type
+{
+	athena_entity_t m_ecs_enum_id;
+	eAthenaCSSListStyleType m_list_style_type;
+} athena_component_css_declaration_list_style_type;
+
+typedef struct athena_component_css_declaration_list_style_image
+{
+	athena_entity_t m_ecs_enum_id;
+	// TODO: make for changable for user by preprocessor
+	athena_char_t m_url[260];
+} athena_component_css_declaration_list_style_image;
+
+typedef enum
+{
+	kInside,
+	kOutside,
+} eAthenaCSSStylePositionType;
+
+typedef struct athena_component_css_declaration_list_style_position
+{
+	athena_entity_t m_ecs_enum_id;
+	eAthenaCSSStylePositionType m_position_type;
+} athena_component_css_declaration_list_style_position;
+
+typedef struct athena_component_css_declaration_list_style
+{
+	athena_entity_t m_ecs_enum_id;
+	athena_component_css_declaration_list_style_type* m_p_list_style_type;
+	athena_component_css_declaration_list_style_position*
+		m_p_list_style_position;
+	athena_component_css_declaration_list_style_image* m_p_list_style_image;
+} athena_component_css_declaration_list_style;
+
+typedef enum
+{
+	kThin,
+	kMedium,
+	kThick,
+	kUnknown = -1
+} eAthenaCSSBorderWidthType;
+
+/// @brief if m_unit_type = -1, it means that values in top, right, bottom, left
+/// properties are eAthenaCSSBorderWidthType, otherwise it will not interpret as
+/// enum's fields. For example, if m_border_width_top = 1 but the same value
+/// represents kMedium field in eAthenaCSSBorderWidthType will be interpreted as
+/// kMedium if m_unit_type = -1 otherwise it is just 1 in terms of selected
+/// measurement see eAthenaCSSLengthUnitType. By default we initialize all
+/// fields with 0px
+typedef struct athena_component_css_declaration_border_width
+{
+	athena_entity_t m_ecs_enum_id;
+
+	float m_border_width_top;
+	float m_border_width_right;
+	float m_border_width_bottom;
+	float m_border_width_left;
+
+	eAthenaCSSLengthUnitType m_unit_type;
+} athena_component_css_declaration_border_width;
+
+typedef struct athena_component_css_declaration_border_color
+{
+	athena_entity_t m_ecs_enum_id;
+	athena_component_css_declaration_color* m_p_color;
+} athena_component_css_declaration_border_color;
+
+typedef enum
+{
+	kDotted,
+	kDashed,
+	kSolid,
+	kDouble,
+	kGroove,
+	kRidge,
+	kInset,
+	kOutset,
+
+	kNone = -1
+} eAthenaCSSBorderStyleType;
+
+/// @brief default value for m_border_style_type is kNone
+typedef struct athena_component_css_declaration_border_style
+{
+	athena_entity_t m_ecs_enum_id;
+	eAthenaCSSBorderStyleType m_border_style_type;
+} athena_component_css_declaration_border_style;
+
+typedef struct athena_component_css_declaration_border
+{
+	athena_entity_t m_ecs_enum_id;
+	athena_component_css_declaration_border_width* m_p_border_width;
+	athena_component_css_declaration_border_color* m_p_border_color;
+	athena_component_css_declaration_border_style* m_p_border_style;
+} athena_component_css_declaration_border;
 
 #endif

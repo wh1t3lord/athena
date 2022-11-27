@@ -394,6 +394,7 @@ void athena_context_t::register_default_components(
 			new athena_component_css_declaration_margin();
 
 		p_result->m_ecs_enum_id = kComponent_CSS_Declaration_Margin;
+		p_result->m_unit_type = kPixels;
 		p_result->m_margin_left = 0.0f;
 		p_result->m_margin_right = 0.0f;
 		p_result->m_margin_top = 0.0f;
@@ -417,6 +418,331 @@ void athena_context_t::register_default_components(
 	this->m_callbacks_for_deleting_components
 		[eAthenaECSComponentID::kComponent_CSS_Declaration_Margin] =
 		p_callback_delete_component_css_declaration_margin;
+
+	auto p_callback_add_component_css_declaration_text_align = [](void) -> void*
+	{
+		athena_component_css_declaration_text_align* p_result =
+			new athena_component_css_declaration_text_align();
+
+		p_result->m_ecs_enum_id = kComponent_CSS_Declaration_Text_Align;
+		p_result->m_text_align_type = kTextAlignCenter;
+
+		return p_result;
+	};
+
+	auto p_callback_delete_component_css_declaration_text_align =
+		[](void* p_component) -> void
+	{
+		if (p_component)
+		{
+			delete p_component;
+		}
+	};
+
+	this->m_callbacks_for_adding_components
+		[eAthenaECSComponentID::kComponent_CSS_Declaration_Text_Align] =
+		p_callback_add_component_css_declaration_text_align;
+	this->m_callbacks_for_deleting_components
+		[eAthenaECSComponentID::kComponent_CSS_Declaration_Text_Align] =
+		p_callback_delete_component_css_declaration_text_align;
+
+	auto p_callback_add_component_css_declaration_font_weight =
+		[](void) -> void*
+	{
+		athena_component_css_declaration_font_weight* p_result =
+			new athena_component_css_declaration_font_weight();
+
+		p_result->m_ecs_enum_id = kComponent_CSS_Declaration_Font_Weight;
+		p_result->m_font_weight = 100;
+
+		return p_result;
+	};
+
+	auto p_callback_delete_component_css_declaration_font_weight =
+		[](void* p_component) -> void
+	{
+		if (p_component)
+			delete p_component;
+	};
+
+	this->m_callbacks_for_adding_components
+		[eAthenaECSComponentID::kComponent_CSS_Declaration_Font_Weight] =
+		p_callback_add_component_css_declaration_font_weight;
+	this->m_callbacks_for_deleting_components
+		[eAthenaECSComponentID::kComponent_CSS_Declaration_Font_Weight] =
+		p_callback_delete_component_css_declaration_font_weight;
+
+	auto p_callback_add_component_css_declaration_font_style = [](void) -> void*
+	{
+		athena_component_css_declaration_font_style* p_result =
+			new athena_component_css_declaration_font_style();
+
+		p_result->m_ecs_enum_id = kComponent_CSS_Declaration_Font_Style;
+		p_result->m_style = eAthenaCSSFontStyleType::kNormal;
+
+		return p_result;
+	};
+
+	auto p_callback_delete_component_css_declaration_font_style =
+		[](void* p_component) -> void
+	{
+		if (p_component)
+			delete p_component;
+	};
+
+	this->m_callbacks_for_adding_components
+		[kComponent_CSS_Declaration_Font_Style] =
+		p_callback_add_component_css_declaration_font_style;
+
+	this->m_callbacks_for_deleting_components
+		[kComponent_CSS_Declaration_Font_Style] =
+		p_callback_delete_component_css_declaration_font_style;
+
+	auto p_callback_add_component_css_declaration_font_size = [](void) -> void*
+	{
+		athena_component_css_declaration_font_size* p_result =
+			new athena_component_css_declaration_font_size();
+
+		p_result->m_ecs_enum_id = kComponent_CSS_Declaration_Font_Size;
+		p_result->m_font_size_type = eAthenaCSSFontSizeType::kMedium;
+		p_result->m_unit_type = eAthenaCSSLengthUnitType::kUnknown;
+		p_result->m_font_size = 0.0f;
+
+		return p_result;
+	};
+
+	auto p_callback_delete_component_css_declaration_font_size =
+		[](void* p_component) -> void
+	{
+		if (p_component)
+		{
+			delete p_component;
+		}
+	};
+
+	this->m_callbacks_for_adding_components
+		[kComponent_CSS_Declaration_Font_Size] =
+		p_callback_add_component_css_declaration_font_size;
+	this->m_callbacks_for_deleting_components
+		[kComponent_CSS_Declaration_Font_Size] =
+		p_callback_delete_component_css_declaration_font_size;
+
+	auto p_callback_add_component_css_declaration_white_space =
+		[](void) -> void*
+	{
+		athena_component_css_declaration_white_space* p_result =
+			new athena_component_css_declaration_white_space();
+
+		p_result->m_ecs_enum_id = kComponent_CSS_Declaration_White_Space;
+		p_result->m_white_space_type = eAthenaCSSWhiteSpaceType::kNormal;
+
+		return p_result;
+	};
+
+	auto p_callback_delete_component_css_declaration_white_space =
+		[](void* p_component) -> void
+	{
+		if (p_component)
+		{
+			delete p_component;
+		}
+	};
+
+	this->m_callbacks_for_adding_components
+		[kComponent_CSS_Declaration_White_Space] =
+		p_callback_add_component_css_declaration_white_space;
+	this->m_callbacks_for_deleting_components
+		[kComponent_CSS_Declaration_White_Space] =
+		p_callback_delete_component_css_declaration_white_space;
+
+	auto p_callback_add_component_css_declaration_list_style_type =
+		[](void) -> void*
+	{
+		athena_component_css_declaration_list_style_type* p_result =
+			new athena_component_css_declaration_list_style_type();
+
+		p_result->m_ecs_enum_id = kComponent_CSS_Declaration_List_Style_Type;
+		p_result->m_list_style_type = eAthenaCSSListStyleType::kNone;
+
+		return p_result;
+	};
+
+	auto p_callback_delete_component_css_declaration_list_style_type =
+		[](void* p_component) -> void
+	{
+		if (p_component)
+			delete p_component;
+	};
+
+	this->m_callbacks_for_adding_components
+		[kComponent_CSS_Declaration_List_Style_Type] =
+		p_callback_add_component_css_declaration_list_style_type;
+	this->m_callbacks_for_deleting_components
+		[kComponent_CSS_Declaration_List_Style_Type] =
+		p_callback_delete_component_css_declaration_list_style_type;
+
+	auto p_callback_add_component_css_declaration_list_style_position =
+		[](void) -> void*
+	{
+		athena_component_css_declaration_list_style_position* p_result =
+			new athena_component_css_declaration_list_style_position();
+
+		p_result->m_ecs_enum_id =
+			kComponent_CSS_Declaration_List_Style_Position;
+		p_result->m_position_type = eAthenaCSSStylePositionType::kInside;
+
+		return p_result;
+	};
+
+	auto p_callback_delete_component_css_declaration_list_style_position =
+		[](void* p_component) -> void
+	{
+		if (p_component)
+			delete p_component;
+	};
+
+	this->m_callbacks_for_adding_components
+		[kComponent_CSS_Declaration_List_Style_Position] =
+		p_callback_add_component_css_declaration_list_style_position;
+	this->m_callbacks_for_deleting_components
+		[kComponent_CSS_Declaration_List_Style_Position] =
+		p_callback_delete_component_css_declaration_list_style_position;
+
+	auto p_callback_add_component_css_declaration_list_style_image =
+		[](void) -> void*
+	{
+		athena_component_css_declaration_list_style_image* p_result =
+			new athena_component_css_declaration_list_style_image();
+
+		p_result->m_ecs_enum_id = kComponent_CSS_Declaration_List_Style_Image;
+		memset(p_result->m_url, 0, sizeof(p_result->m_url));
+
+		return p_result;
+	};
+
+	auto p_callback_delete_component_css_declaration_list_style_image =
+		[](void* p_component) -> void
+	{
+		if (p_component)
+			delete p_component;
+	};
+
+	this->m_callbacks_for_adding_components
+		[kComponent_CSS_Declaration_List_Style_Image] =
+		p_callback_add_component_css_declaration_list_style_image;
+	this->m_callbacks_for_deleting_components
+		[kComponent_CSS_Declaration_List_Style_Image] =
+		p_callback_delete_component_css_declaration_list_style_image;
+
+	auto p_callback_add_component_css_declaration_list_style =
+		[p_callback_add_component_css_declaration_list_style_type,
+			p_callback_add_component_css_declaration_list_style_position,
+			p_callback_add_component_css_declaration_list_style_image](
+			void) -> void*
+	{
+		athena_component_css_declaration_list_style* p_result =
+			new athena_component_css_declaration_list_style();
+
+		p_result->m_p_list_style_type =
+			static_cast<athena_component_css_declaration_list_style_type*>(
+				p_callback_add_component_css_declaration_list_style_type());
+
+		p_result->m_p_list_style_position =
+			static_cast<athena_component_css_declaration_list_style_position*>(
+				p_callback_add_component_css_declaration_list_style_position());
+
+		p_result->m_p_list_style_image =
+			static_cast<athena_component_css_declaration_list_style_image*>(
+				p_callback_add_component_css_declaration_list_style_image());
+
+		return p_result;
+	};
+
+	auto p_callback_delete_component_css_declaration_list_style =
+		[p_callback_delete_component_css_declaration_list_style_type,
+			p_callback_delete_component_css_declaration_list_style_position,
+			p_callback_delete_component_css_declaration_list_style_image](
+			void* p_component) -> void
+	{
+		if (p_component)
+		{
+			athena_component_css_declaration_list_style* p_casted =
+				static_cast<athena_component_css_declaration_list_style*>(
+					p_component);
+			p_callback_delete_component_css_declaration_list_style_type(
+				p_casted->m_p_list_style_type);
+			p_callback_delete_component_css_declaration_list_style_image(
+				p_casted->m_p_list_style_image);
+			p_callback_delete_component_css_declaration_list_style_position(
+				p_casted->m_p_list_style_position);
+		}
+
+		if (p_component)
+			delete p_component;
+	};
+
+	this->m_callbacks_for_adding_components
+		[kComponent_CSS_Declaration_List_Style] =
+		p_callback_add_component_css_declaration_list_style;
+	this->m_callbacks_for_deleting_components
+		[kComponent_CSS_Declaration_List_Style] =
+		p_callback_delete_component_css_declaration_list_style;
+
+	auto p_callback_add_component_css_declaration_border_style =
+		[](void) -> void*
+	{
+		athena_component_css_declaration_border_style* p_result =
+			new athena_component_css_declaration_border_style();
+
+		p_result->m_ecs_enum_id = kComponent_CSS_Declaration_Border_Style;
+		p_result->m_border_style_type = eAthenaCSSBorderStyleType::kNone;
+
+		return p_result;
+	};
+
+	auto p_callback_delete_component_css_declaration_border_style =
+		[](void* p_component) -> void
+	{
+		if (p_component)
+			delete p_component;
+	};
+
+	this->m_callbacks_for_adding_components
+		[kComponent_CSS_Declaration_Border_Style] =
+		p_callback_add_component_css_declaration_border_style;
+	this->m_callbacks_for_deleting_components
+		[kComponent_CSS_Declaration_Border_Style] =
+		p_callback_delete_component_css_declaration_border_style;
+
+	auto p_callback_add_component_css_declaration_border_width =
+		[](void) -> void*
+	{
+		athena_component_css_declaration_border_width* p_result =
+			new athena_component_css_declaration_border_width();
+
+		p_result->m_ecs_enum_id = kComponent_CSS_Declaration_Border_Width;
+		p_result->m_border_width_bottom = 0.0f;
+		p_result->m_border_width_left = 0.0f;
+		p_result->m_border_width_right = 0.0f;
+		p_result->m_border_width_top = 0.0f;
+		p_result->m_unit_type = eAthenaCSSLengthUnitType::kPixels;
+
+		return p_result;
+	};
+
+	auto p_callback_delete_component_css_declaration_border_width =
+		[](void* p_component) -> void
+	{
+		if (p_component)
+			delete p_component;
+	};
+
+	this->m_callbacks_for_adding_components
+		[kComponent_CSS_Declaration_Border_Width] =
+		p_callback_add_component_css_declaration_border_width;
+	this->m_callbacks_for_deleting_components
+		[kComponent_CSS_Declaration_Border_Width] =
+		p_callback_delete_component_css_declaration_border_width;
 }
 
 void athena_context_t::register_default_systems(

@@ -28,10 +28,10 @@ private:
 	void apply_inline_styles(void);
 
 #ifdef ATHENA_USE_HTML_PARSER
-	void apply_default_html_2(xercesc::DOMNode* p_node);
-	void apply_default_html_3(xercesc::DOMNode* p_node);
-	void apply_default_html_4(xercesc::DOMNode* p_node);
-	void apply_default_html_5(xercesc::DOMNode* p_node);
+	void apply_default_style_from_html_2(xercesc::DOMNode* p_node);
+	void apply_default_style_from_html_3(xercesc::DOMNode* p_node);
+	void apply_default_style_from_html_4(xercesc::DOMNode* p_node);
+	void apply_default_style_from_html_5(xercesc::DOMNode* p_node);
 #endif
 
 	void initialize_color_by_default_keyword(
@@ -45,6 +45,9 @@ private:
 	float convert_from_cm_to_px(float centimeters);
 	float convert_from_pt_to_px(float pt);
 	float convert_from_pc_to_px(float px);
+
+	void register_component_for_tags(const char16_t* p_tag_name,
+		athena_component_css_declaration_list_style* p_component);
 
 private:
 	athena_document_t* m_p_document;

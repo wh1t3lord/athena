@@ -243,7 +243,7 @@ void athena_context_t::register_default_components(
 			new athena_component_css_declaration_display();
 
 		p_result->m_ecs_enum_id = kComponent_CSS_Declaration_Display;
-		p_result->m_display_type = eAthenaCSSDeclarationDisplayType::kBlock;
+		p_result->m_display_type = eAthenaCSSDeclarationDisplayType::kDisplay_Block;
 
 		return p_result;
 	};
@@ -394,7 +394,7 @@ void athena_context_t::register_default_components(
 			new athena_component_css_declaration_margin();
 
 		p_result->m_ecs_enum_id = kComponent_CSS_Declaration_Margin;
-		p_result->m_unit_type = kPixels;
+		p_result->m_unit_type = kLengthUnit_Pixels;
 		p_result->m_margin_left = 0.0f;
 		p_result->m_margin_right = 0.0f;
 		p_result->m_margin_top = 0.0f;
@@ -478,7 +478,7 @@ void athena_context_t::register_default_components(
 			new athena_component_css_declaration_font_style();
 
 		p_result->m_ecs_enum_id = kComponent_CSS_Declaration_Font_Style;
-		p_result->m_style = eAthenaCSSFontStyleType::kNormal;
+		p_result->m_style = eAthenaCSSFontStyleType::kFontStyle_Normal;
 
 		return p_result;
 	};
@@ -504,8 +504,8 @@ void athena_context_t::register_default_components(
 			new athena_component_css_declaration_font_size();
 
 		p_result->m_ecs_enum_id = kComponent_CSS_Declaration_Font_Size;
-		p_result->m_font_size_type = eAthenaCSSFontSizeType::kMedium;
-		p_result->m_unit_type = eAthenaCSSLengthUnitType::kUnknown;
+		p_result->m_font_size_type = eAthenaCSSFontSizeType::kFontSize_Medium;
+		p_result->m_unit_type = eAthenaCSSLengthUnitType::kLengthUnit_Unknown;
 		p_result->m_font_size = 0.0f;
 
 		return p_result;
@@ -534,7 +534,7 @@ void athena_context_t::register_default_components(
 			new athena_component_css_declaration_white_space();
 
 		p_result->m_ecs_enum_id = kComponent_CSS_Declaration_White_Space;
-		p_result->m_white_space_type = eAthenaCSSWhiteSpaceType::kNormal;
+		p_result->m_white_space_type = eAthenaCSSWhiteSpaceType::kWhiteSpace_Normal;
 
 		return p_result;
 	};
@@ -562,7 +562,7 @@ void athena_context_t::register_default_components(
 			new athena_component_css_declaration_list_style_type();
 
 		p_result->m_ecs_enum_id = kComponent_CSS_Declaration_List_Style_Type;
-		p_result->m_list_style_type = eAthenaCSSListStyleType::kNone;
+		p_result->m_list_style_type = eAthenaCSSListStyleType::kListStyle_None;
 
 		return p_result;
 	};
@@ -725,7 +725,7 @@ void athena_context_t::register_default_components(
 		p_result->m_border_width_left = 0.0f;
 		p_result->m_border_width_right = 0.0f;
 		p_result->m_border_width_top = 0.0f;
-		p_result->m_unit_type = eAthenaCSSLengthUnitType::kPixels;
+		p_result->m_unit_type = eAthenaCSSLengthUnitType::kLengthUnit_Pixels;
 
 		return p_result;
 	};

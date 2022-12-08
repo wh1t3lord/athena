@@ -8,78 +8,78 @@
 typedef enum
 {
 	/// \~english @brief cm
-	kCentimeters,
+	kLengthUnit_Centimeters,
 
 	/// \~english @brief mm
-	kMillimeters,
+	kLengthUnit_Millimeters,
 
 	/// \~english @brief Q
-	kQuarterMillimeters,
+	kLengthUnit_QuarterMillimeters,
 
 	/// \~english @brief in
-	kInches,
+	kLengthUnit_Inches,
 
 	/// \~english @brief pc
-	kPicas,
+	kLengthUnit_Picas,
 
 	/// \~english @brief pt
-	kPoints,
+	kLengthUnit_Points,
 
 	/// \~english @brief px
-	kPixels,
+	kLengthUnit_Pixels,
 
 	/// \~english @brief %
-	kPercentage,
+	kLengthUnit_Percentage,
 
 	/// \~english @brief em, Font size of the parent, in the case of
 	/// typographical properties like font-size, and font size of the element
 	/// itself, in the case of other properties like width.
-	kEM,
+	kLengthUnit_EM,
 	/// \~english @brief ex, x-height of the element's font.
-	kEX,
+	kLengthUnit_EX,
 	/// \~english @brief ch, The advance measure (width) of the glyph "0" of the
 	/// element's font.
-	kCH,
+	kLengthUnit_CH,
 	/// \~english @brief rem, Font size of the root element.
-	kREM,
+	kLengthUnit_REM,
 	/// \~english @brief lh, Line height of the element.
-	kLH,
+	kLengthUnit_LH,
 	/// \~english @brief rlh, Line height of the root element. When used on the
 	/// font-size or line-height properties of the root element, it refers to
 	/// the properties' initial value.
-	kRLH,
+	kLengthUnit_RLH,
 	/// \~english @brief vw, 1% of the viewport's width.
-	kVW,
+	kLengthUnit_VW,
 	/// \~english @brief vh, 1% of the viewport's height.
-	kVH,
+	kLengthUnit_VH,
 	/// \~english @brief vmin, 1% of the viewport's smaller dimension.
-	kVMIN,
+	kLengthUnit_VMIN,
 	/// \~english @brief vmax, 1% of the viewport's larger dimension.
-	kVMAX,
+	kLengthUnit_VMAX,
 	/// \~english @brief vb, 1% of the size of the initial containing block in
 	/// the direction of the root element's block axis.
-	kVB,
+	kLengthUnit_VB,
 	/// \~english @brief vi, 1% of the size of the initial containing block in
 	/// the direction of the root element's inline axis.
-	kVI,
+	kLengthUnit_VI,
 	/// \~english @brief svw, 1% of the small viewport's width
-	kSVW,
+	kLengthUnit_SVW,
 	/// \~english @brief svh, 1% of the small viewport's height
-	kSVH,
+	kLengthUnit_SVH,
 	/// \~english @brief lvw, 1% of the large viewport's width
-	kLVW,
+	kLengthUnit_LVW,
 	/// \~english @brief lvh, 1% of the large viewport's height
-	kLVH,
+	kLengthUnit_LVH,
 	/// \~english @brief dvw, 1% of the dynamic viewport's width
-	kDVW,
+	kLengthUnit_DVW,
 	/// \~english @brief dvh, 1% of the dynamic viewport's height
-	kDVH,
+	kLengthUnit_DVH,
 	/// \~english @brief this value represents invalid state of initialized
 	/// field, it is our standard. For example, if you see a field in some
 	/// structure that contains a such type with following value like -1 or
-	/// kUnknown (or other enum interpretations of -1 value) it means that this
+	/// kLengthUnit_Unknown (or other enum interpretations of -1 value) it means that this
 	/// field is NOT initialized at all.
-	kUnknown = -1
+	kLengthUnit_Unknown = -1
 } eAthenaCSSLengthUnitType;
 
 /// \~english @brief This component enables CSS 1.0 standard for HTML document.
@@ -145,19 +145,19 @@ typedef struct athena_component_css_declaration_padding
 	float m_padding_left;
 } athena_component_css_declaration_padding;
 
-enum eAthenaCSSDeclarationDisplayType
+typedef enum 
 {
 	/// \~english @brief this is from CSS 1.0
-	kBlock,
+	kDisplay_Block,
 	/// \~english @brief this is from CSS 1.0
-	kInline,
+	kDisplay_Inline,
 	/// \~english @brief this is from CSS 1.0
-	kListItem,
+	kDisplay_ListItem,
 
 	/// \~english @brief by our standard we specify every 'None' or 'Unknown'
 	/// state as -1 (or any negative value)
-	kNone = -1
-};
+	kDisplay_None = -1
+} eAthenaCSSDeclarationDisplayType;
 
 typedef struct athena_component_css_declaration_display
 {
@@ -302,31 +302,31 @@ typedef struct athena_component_css_declaration_text_align
 typedef enum
 {
 	/// \~english @brief from CSS 1.0
-	kNormal,
+	kFontWeight_Normal,
 	/// \~english @brief from CSS 1.0
-	kBold,
+	kFontWeight_Bold,
 	/// \~english @brief from CSS 1.0
-	kBolder,
+	kFontWeight_Bolder,
 	/// \~english @brief from CSS 1.0
-	kLighter,
+	kFontWeight_Lighter,
 	/// \~english @brief from CSS 1.0, it is a reversed value in this enum
-	k100 = 100,
+	kFontWeight_100 = 100,
 	/// \~english @brief from CSS 1.0, it is a reversed value in this enum
-	k200 = 200,
+	kFontWeight_200 = 200,
 	/// \~english @brief from CSS 1.0, it is a reversed value in this enum
-	k300 = 300,
+	kFontWeight_300 = 300,
 	/// \~english @brief from CSS 1.0, it is a reversed value in this enum
-	k400 = 400,
+	kFontWeight_400 = 400,
 	/// \~english @brief from CSS 1.0, it is a reversed value in this enum
-	k500 = 500,
+	kFontWeight_500 = 500,
 	/// \~english @brief from CSS 1.0, it is a reversed value in this enum
-	k600 = 600,
+	kFontWeight_600 = 600,
 	/// \~english @brief from CSS 1.0, it is a reversed value in this enum
-	k700 = 700,
+	kFontWeight_700 = 700,
 	/// \~english @brief from CSS 1.0, it is a reversed value in this enum
-	k800 = 800,
+	kFontWeight_800 = 800,
 	/// \~english @brief from CSS 1.0, it is a reversed value in this enum
-	k900 = 900
+	kFontWeight_900 = 900
 } eAthenaCSSFontWeight;
 
 typedef struct athena_component_css_declaration_font_weight
@@ -341,11 +341,11 @@ typedef struct athena_component_css_declaration_font_weight
 typedef enum
 {
 	/// \~english @brief from CSS 1.0
-	kNormal,
+	kFontStyle_Normal,
 	/// \~english @brief from CSS 1.0
-	kItalic,
+	kFontStyle_Italic,
 	/// \~english @brief from CSS 1.0
-	kOblique
+	kFontStyle_Oblique
 } eAthenaCSSFontStyleType;
 
 typedef struct athena_component_css_declaration_font_style
@@ -357,25 +357,25 @@ typedef struct athena_component_css_declaration_font_style
 typedef enum
 {
 	/// @brief xx-small from CSS 1.0
-	kXXSmall,
+	kFontSize_XXSmall,
 	/// @brief x-small from CSS 1.0
-	kXSmall,
+	kFontSize_XSmall,
 	/// @brief small from CSS 1.0
-	kSmall,
+	kFontSize_Small,
 	/// @brief medium from CSS 1.0
-	kMedium,
+	kFontSize_Medium,
 	/// @brief large from CSS 1.0
-	kLarge,
+	kFontSize_Large,
 	/// @brief x-large from CSS 1.0
-	kXLarge,
+	kFontSize_XLarge,
 	/// @brief xx-large from CSS 1.0
-	kXXLarge,
+	kFontSize_XXLarge,
 	/// @brief larger from CSS 1.0
-	kLarger,
+	kFontSize_Larger,
 	/// @brief smaller from CSS 1.0
-	kSmaller,
+	kFontSize_Smaller,
 	/// @brief this field represents an invalid state of field with a such type.
-	kUnknown = -1
+	kFontSize_Unknown = -1
 } eAthenaCSSFontSizeType;
 
 /// @brief this is a 'font-size' css declaration. If user doesn't define
@@ -397,9 +397,9 @@ typedef struct athena_component_css_declaration_font_size
 
 typedef enum
 {
-	kNormal,
-	kPre,
-	kNoWrap
+	kWhiteSpace_Normal,
+	kWhiteSpace_Pre,
+	kWhiteSpace_NoWrap
 } eAthenaCSSWhiteSpaceType;
 
 typedef struct athena_component_css_declaration_white_space
@@ -410,15 +410,15 @@ typedef struct athena_component_css_declaration_white_space
 
 typedef enum
 {
-	kDisc,
-	kCircle,
-	kSquare,
-	kDecimal,
-	kLowerRoman,
-	kUpperRoman,
-	kLowerAlpha,
-	kUpperAlpha,
-	kNone = -1
+	kListStyle_Disc,
+	kListStyle_Circle,
+	kListStyle_Square,
+	kListStyle_Decimal,
+	kListStyle_LowerRoman,
+	kListStyle_UpperRoman,
+	kListStyle_LowerAlpha,
+	kListStyle_UpperAlpha,
+	kListStyle_None = -1
 } eAthenaCSSListStyleType;
 
 typedef struct athena_component_css_declaration_list_style_type

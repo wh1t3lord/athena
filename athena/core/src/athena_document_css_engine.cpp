@@ -108,7 +108,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_component->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kNone;
+								eAthenaCSSDeclarationDisplayType::kDisplay_None;
 
 							this->m_tags[tag_name.data()]
 										[p_component->m_ecs_enum_id] =
@@ -177,7 +177,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Margin));
 
 							p_margin->m_unit_type =
-								eAthenaCSSLengthUnitType::kEM;
+								eAthenaCSSLengthUnitType::kLengthUnit_EM;
 
 							p_margin->m_margin_top = p_margin->m_margin_right =
 								p_margin->m_margin_left =
@@ -196,7 +196,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_display->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kBlock;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Block;
 
 							this->m_tags[tag_name.data()]
 										[p_display->m_ecs_enum_id] = p_display;
@@ -208,7 +208,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Margin));
 
 							p_margin->m_unit_type =
-								eAthenaCSSLengthUnitType::kEM;
+								eAthenaCSSLengthUnitType::kLengthUnit_EM;
 							p_margin->m_margin_top = p_margin->m_margin_bottom =
 								1.0f;
 
@@ -232,7 +232,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Font_Weight));
 
 							p_font_weight->m_font_weight =
-								eAthenaCSSFontWeight::kBold;
+								eAthenaCSSFontWeight::kFontWeight_Bold;
 
 							this->m_tags[tag_name.data()]
 										[p_font_weight->m_ecs_enum_id] =
@@ -245,7 +245,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Font_Size));
 
 							p_font_size->m_font_size_type =
-								eAthenaCSSFontSizeType::kXXLarge;
+								eAthenaCSSFontSizeType::kFontSize_XXLarge;
 
 							this->m_tags[tag_name.data()]
 										[p_font_size->m_ecs_enum_id] =
@@ -261,7 +261,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_display->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kBlock;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Block;
 
 							this->m_tags[tag_name.data()]
 										[p_display->m_ecs_enum_id] = p_display;
@@ -273,7 +273,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Margin));
 
 							p_margin->m_unit_type =
-								eAthenaCSSLengthUnitType::kEM;
+								eAthenaCSSLengthUnitType::kLengthUnit_EM;
 							p_margin->m_margin_top = p_margin->m_margin_bottom =
 								1.0f;
 
@@ -287,7 +287,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Font_Weight));
 
 							p_font_weight->m_font_weight =
-								eAthenaCSSFontWeight::kBold;
+								eAthenaCSSFontWeight::kFontWeight_Bold;
 
 							this->m_tags[tag_name.data()]
 										[p_font_weight->m_ecs_enum_id] =
@@ -300,7 +300,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Font_Size));
 
 							p_font_size->m_font_size_type =
-								eAthenaCSSFontSizeType::kXLarge;
+								eAthenaCSSFontSizeType::kFontSize_XLarge;
 
 							this->m_tags[tag_name.data()]
 										[p_font_size->m_ecs_enum_id] =
@@ -316,7 +316,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_display->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kBlock;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Block;
 
 							this->m_tags[tag_name.data()]
 										[p_display->m_ecs_enum_id] = p_display;
@@ -328,7 +328,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Margin));
 
 							p_margin->m_unit_type =
-								eAthenaCSSLengthUnitType::kEM;
+								eAthenaCSSLengthUnitType::kLengthUnit_EM;
 							p_margin->m_margin_top = p_margin->m_margin_bottom =
 								1.0f;
 
@@ -342,7 +342,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Font_Style));
 
 							p_font_style->m_style =
-								eAthenaCSSFontStyleType::kItalic;
+								eAthenaCSSFontStyleType::kFontStyle_Italic;
 
 							this->m_tags[tag_name.data()]
 										[p_font_style->m_ecs_enum_id] =
@@ -355,7 +355,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Font_Size));
 
 							p_font_size->m_font_size_type =
-								eAthenaCSSFontSizeType::kLarge;
+								eAthenaCSSFontSizeType::kFontSize_Large;
 
 							this->m_tags[tag_name.data()]
 										[p_font_size->m_ecs_enum_id] =
@@ -371,7 +371,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_display->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kBlock;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Block;
 
 							this->m_tags[tag_name.data()]
 										[p_display->m_ecs_enum_id] = p_display;
@@ -383,7 +383,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Margin));
 
 							p_margin->m_unit_type =
-								eAthenaCSSLengthUnitType::kEM;
+								eAthenaCSSLengthUnitType::kLengthUnit_EM;
 							p_margin->m_margin_top = p_margin->m_margin_bottom =
 								1.0f;
 
@@ -397,7 +397,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Font_Weight));
 
 							p_font_weight->m_font_weight =
-								eAthenaCSSFontWeight::kBold;
+								eAthenaCSSFontWeight::kFontWeight_Bold;
 
 							this->m_tags[tag_name.data()]
 										[p_font_weight->m_ecs_enum_id] =
@@ -413,7 +413,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_display->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kBlock;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Block;
 
 							this->m_tags[tag_name.data()]
 										[p_display->m_ecs_enum_id] = p_display;
@@ -425,7 +425,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Margin));
 
 							p_margin->m_unit_type =
-								eAthenaCSSLengthUnitType::kEM;
+								eAthenaCSSLengthUnitType::kLengthUnit_EM;
 							p_margin->m_margin_top = 1.0f;
 
 							this->m_tags[tag_name.data()]
@@ -438,7 +438,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Font_Style));
 
 							p_font_style->m_style =
-								eAthenaCSSFontStyleType::kItalic;
+								eAthenaCSSFontStyleType::kFontStyle_Italic;
 
 							this->m_tags[tag_name.data()]
 										[p_font_style->m_ecs_enum_id] =
@@ -454,7 +454,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_display->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kBlock;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Block;
 
 							this->m_tags[tag_name.data()]
 										[p_display->m_ecs_enum_id] = p_display;
@@ -466,7 +466,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Margin));
 
 							p_margin->m_unit_type =
-								eAthenaCSSLengthUnitType::kEM;
+								eAthenaCSSLengthUnitType::kLengthUnit_EM;
 							p_margin->m_margin_top = 1.0f;
 
 							this->m_tags[tag_name.data()]
@@ -479,7 +479,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Font_Weight));
 
 							p_font_weight->m_font_weight =
-								eAthenaCSSFontWeight::kBold;
+								eAthenaCSSFontWeight::kFontWeight_Bold;
 
 							this->m_tags[tag_name.data()]
 										[p_font_weight->m_ecs_enum_id] =
@@ -495,7 +495,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_component->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kBlock;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Block;
 
 							this->m_tags[tag_name.data()]
 										[p_component->m_ecs_enum_id] =
@@ -511,7 +511,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_component->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kBlock;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Block;
 
 							this->m_tags[tag_name.data()]
 										[p_component->m_ecs_enum_id] =
@@ -525,7 +525,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 
 							p_list_style->m_p_list_style_type
 								->m_list_style_type =
-								eAthenaCSSListStyleType::kDisc;
+								eAthenaCSSListStyleType::kListStyle_Disc;
 
 							this->register_component_for_tags(
 								tag_name.data(), p_list_style);
@@ -540,7 +540,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_component->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kBlock;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Block;
 
 							this->m_tags[tag_name.data()]
 										[p_component->m_ecs_enum_id] =
@@ -554,7 +554,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 
 							p_list_style->m_p_list_style_type
 								->m_list_style_type =
-								eAthenaCSSListStyleType::kDecimal;
+								eAthenaCSSListStyleType::kListStyle_Decimal;
 
 							this->register_component_for_tags(
 								tag_name.data(), p_list_style);
@@ -569,7 +569,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_component->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kBlock;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Block;
 
 							this->m_tags[tag_name.data()]
 										[p_component->m_ecs_enum_id] =
@@ -583,7 +583,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 
 							p_list_style->m_p_list_style_type
 								->m_list_style_type =
-								eAthenaCSSListStyleType::kDisc;
+								eAthenaCSSListStyleType::kListStyle_Disc;
 
 							this->register_component_for_tags(
 								tag_name.data(), p_list_style);
@@ -598,7 +598,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_component->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kBlock;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Block;
 
 							this->m_tags[tag_name.data()]
 										[p_component->m_ecs_enum_id] =
@@ -614,7 +614,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_component->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kBlock;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Block;
 
 							this->m_tags[tag_name.data()]
 										[p_component->m_ecs_enum_id] =
@@ -630,7 +630,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_component->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kBlock;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Block;
 
 							this->m_tags[tag_name.data()]
 										[p_component->m_ecs_enum_id] =
@@ -646,7 +646,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_component->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kBlock;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Block;
 
 							this->m_tags[tag_name.data()]
 										[p_component->m_ecs_enum_id] =
@@ -660,7 +660,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 
 							p_margin->m_margin_left = 3.0f;
 							p_margin->m_unit_type =
-								eAthenaCSSLengthUnitType::kEM;
+								eAthenaCSSLengthUnitType::kLengthUnit_EM;
 
 							this->m_tags[tag_name.data()]
 										[p_margin->m_ecs_enum_id] = p_margin;
@@ -675,7 +675,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_component->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kBlock;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Block;
 
 							this->m_tags[tag_name.data()]
 										[p_component->m_ecs_enum_id] =
@@ -688,7 +688,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Font_Style));
 
 							p_font_style->m_style =
-								eAthenaCSSFontStyleType::kItalic;
+								eAthenaCSSFontStyleType::kFontStyle_Italic;
 
 							this->m_tags[tag_name.data()]
 										[p_font_style->m_ecs_enum_id] =
@@ -702,7 +702,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 
 							p_margin->m_margin_left = 3.0f;
 							p_margin->m_unit_type =
-								eAthenaCSSLengthUnitType::kEM;
+								eAthenaCSSLengthUnitType::kLengthUnit_EM;
 
 							this->m_tags[tag_name.data()]
 										[p_margin->m_ecs_enum_id] = p_margin;
@@ -717,7 +717,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_component->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kBlock;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Block;
 
 							this->m_tags[tag_name.data()]
 										[p_component->m_ecs_enum_id] =
@@ -730,7 +730,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Font_Style));
 
 							p_font_style->m_style =
-								eAthenaCSSFontStyleType::kItalic;
+								eAthenaCSSFontStyleType::kFontStyle_Italic;
 
 							this->m_tags[tag_name.data()]
 										[p_font_style->m_ecs_enum_id] =
@@ -745,7 +745,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 							p_margin->m_margin_left = p_margin->m_margin_right =
 								3.0f;
 							p_margin->m_unit_type =
-								eAthenaCSSLengthUnitType::kEM;
+								eAthenaCSSLengthUnitType::kLengthUnit_EM;
 
 							this->m_tags[tag_name.data()]
 										[p_margin->m_ecs_enum_id] = p_margin;
@@ -760,7 +760,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_display->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kBlock;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Block;
 
 							this->m_tags[tag_name.data()]
 										[p_display->m_ecs_enum_id] = p_display;
@@ -788,7 +788,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_White_Space));
 
 							p_white_space->m_white_space_type =
-								eAthenaCSSWhiteSpaceType::kPre;
+								eAthenaCSSWhiteSpaceType::kWhiteSpace_Pre;
 
 							this->m_tags[tag_name.data()]
 										[p_white_space->m_ecs_enum_id] =
@@ -804,7 +804,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_component->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kBlock;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Block;
 
 							this->m_tags[tag_name.data()]
 										[p_component->m_ecs_enum_id] =
@@ -820,7 +820,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_component->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kBlock;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Block;
 
 							this->m_tags[tag_name.data()]
 										[p_component->m_ecs_enum_id] =
@@ -836,7 +836,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_component->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kBlock;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Block;
 
 							this->m_tags[tag_name.data()]
 										[p_component->m_ecs_enum_id] =
@@ -852,7 +852,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_component->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kBlock;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Block;
 
 							this->m_tags[tag_name.data()]
 										[p_component->m_ecs_enum_id] =
@@ -868,7 +868,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_display->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kInline;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Inline;
 
 							this->m_tags[tag_name.data()]
 										[p_display->m_ecs_enum_id] = p_display;
@@ -880,7 +880,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Font_Weight));
 
 							p_font_weight->m_font_weight =
-								eAthenaCSSFontWeight::kBolder;
+								eAthenaCSSFontWeight::kFontWeight_Bolder;
 
 							this->m_tags[tag_name.data()]
 										[p_font_weight->m_ecs_enum_id] =
@@ -896,7 +896,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_component->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kInline;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Inline;
 
 							this->m_tags[tag_name.data()]
 										[p_component->m_ecs_enum_id] =
@@ -909,7 +909,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Font_Weight));
 
 							p_font_weight->m_font_weight =
-								eAthenaCSSFontWeight::kBolder;
+								eAthenaCSSFontWeight::kFontWeight_Bolder;
 
 							this->m_tags[tag_name.data()]
 										[p_font_weight->m_ecs_enum_id] =
@@ -925,7 +925,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_display->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kInline;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Inline;
 
 							this->m_tags[tag_name.data()]
 										[p_display->m_ecs_enum_id] = p_display;
@@ -937,7 +937,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Font_Style));
 
 							p_font_style->m_style =
-								eAthenaCSSFontStyleType::kItalic;
+								eAthenaCSSFontStyleType::kFontStyle_Italic;
 
 							this->m_tags[tag_name.data()]
 										[p_font_style->m_ecs_enum_id] =
@@ -953,7 +953,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_component->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kInline;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Inline;
 
 							this->m_tags[tag_name.data()]
 										[p_component->m_ecs_enum_id] =
@@ -966,7 +966,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Font_Style));
 
 							p_font_style->m_style =
-								eAthenaCSSFontStyleType::kItalic;
+								eAthenaCSSFontStyleType::kFontStyle_Italic;
 
 							this->m_tags[tag_name.data()]
 										[p_font_style->m_ecs_enum_id] =
@@ -982,7 +982,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_component->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kInline;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Inline;
 
 							this->m_tags[tag_name.data()]
 										[p_component->m_ecs_enum_id] =
@@ -995,7 +995,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Font_Style));
 
 							p_font_style->m_style =
-								eAthenaCSSFontStyleType::kItalic;
+								eAthenaCSSFontStyleType::kFontStyle_Italic;
 
 							this->m_tags[tag_name.data()]
 										[p_font_style->m_ecs_enum_id] =
@@ -1011,7 +1011,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_component->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kInline;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Inline;
 
 							this->m_tags[tag_name.data()]
 										[p_component->m_ecs_enum_id] =
@@ -1024,7 +1024,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Font_Style));
 
 							p_font_style->m_style =
-								eAthenaCSSFontStyleType::kItalic;
+								eAthenaCSSFontStyleType::kFontStyle_Italic;
 
 							this->m_tags[tag_name.data()]
 										[p_font_style->m_ecs_enum_id] =
@@ -1040,7 +1040,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_component->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kInline;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Inline;
 
 							this->m_tags[tag_name.data()]
 										[p_component->m_ecs_enum_id] =
@@ -1072,7 +1072,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_component->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kInline;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Inline;
 
 							this->m_tags[tag_name.data()]
 										[p_component->m_ecs_enum_id] =
@@ -1104,7 +1104,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_component->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kInline;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Inline;
 
 							this->m_tags[tag_name.data()]
 										[p_component->m_ecs_enum_id] =
@@ -1136,7 +1136,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_component->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kInline;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Inline;
 
 							this->m_tags[tag_name.data()]
 										[p_component->m_ecs_enum_id] =
@@ -1168,7 +1168,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_component->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kInline;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Inline;
 
 							this->m_tags[tag_name.data()]
 										[p_component->m_ecs_enum_id] =
@@ -1184,7 +1184,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_component->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kInline;
+								eAthenaCSSDeclarationDisplayType::kDisplay_Inline;
 
 							this->m_tags[tag_name.data()]
 										[p_component->m_ecs_enum_id] =
@@ -1200,7 +1200,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 										kComponent_CSS_Declaration_Display));
 
 							p_component->m_display_type =
-								eAthenaCSSDeclarationDisplayType::kListItem;
+								eAthenaCSSDeclarationDisplayType::kDisplay_ListItem;
 
 							this->m_tags[tag_name.data()]
 										[p_component->m_ecs_enum_id] =
@@ -1214,7 +1214,7 @@ void athena_document_css_engine_t::apply_default_style_from_html_2(
 
 							p_margin->m_margin_left = 3.0f;
 							p_margin->m_unit_type =
-								eAthenaCSSLengthUnitType::kEM;
+								eAthenaCSSLengthUnitType::kLengthUnit_EM;
 
 							this->m_tags[tag_name.data()]
 										[p_margin->m_ecs_enum_id] = p_margin;

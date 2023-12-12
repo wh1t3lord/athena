@@ -1,4 +1,4 @@
-﻿#include "../../athena/athena.h"
+﻿#include "../../athena.h"
 
 #include <SDL2/SDL.h>
 
@@ -6,6 +6,10 @@
 	#include <iostream>
 #else
 	#include <stdio.h>
+#endif
+
+#ifdef _WIN32
+	#include <Windows.h>
 #endif
 
 #undef main
@@ -43,9 +47,13 @@ int main()
 	if (!init_sdl2())
 		return -1;
 
-	athena_handle_t context = athena_initialize_library();
+	athena_handle_t context = athena_initialize_context();
 
 	const char* p_utf8_live_example_string = ATHENA_TEXT("Hello Αθηνά!");
+
+#ifdef _WIN32
+	SetConsoleOutputCP(65001);
+#endif
 
 #ifdef __cplusplus
 	std::cout << p_utf8_live_example_string << std::endl;
@@ -53,15 +61,16 @@ int main()
 	printf("%s \n", p_utf8_live_example_string);
 #endif
 
+	/*
 	athena_context_create_session(context, ATHENA_TEXT("Αθηνά"));
 
 	athena_initialize_ecs(context, 0, true);
 
 	athena_handle_t session =
-		athena_context_get_session(context, ATHENA_TEXT("Αθηνά"));
+	    athena_context_get_session(context, ATHENA_TEXT("Αθηνά"));
 
 	athena_session_create_document(
-		session, ATHENA_TEXT("sünnipäevanädalalõpupeopärastlõunaväsimatus"));
+	    session, ATHENA_TEXT("sünnipäevanädalalõpupeopärastlõunaväsimatus"));
 
 	int width, height;
 	SDL_GetWindowSize(g_pWindow, &width, &height);
@@ -72,12 +81,12 @@ int main()
 	// engine/game engine/editor and other application that operates with pathes
 	// in this case we just use really trivial pathes
 	bool status = athena_session_load_document(
-		session, ATHENA_TEXT("sünnipäevanädalalõpupeopärastlõunaväsimatus"),
+	    session, ATHENA_TEXT("sünnipäevanädalalõpupeopärastlõunaväsimatus"),
 
 #ifdef __cplusplus
-		ATHENA_TEXT("data/simple.html")
+	    ATHENA_TEXT("data/simple.html")
 #else
-		ATHENA_TEXT("../data/simple.html")
+	    ATHENA_TEXT("../data/simple.html")
 #endif
 	);
 
@@ -85,22 +94,22 @@ int main()
 	// and other stuff
 	if (status)
 	{
-		athena_handle_t document = athena_session_get_document(session,
-			ATHENA_TEXT("sünnipäevanädalalõpupeopärastlõunaväsimatus"));
+	    athena_handle_t document = athena_session_get_document(session,
+	        ATHENA_TEXT("sünnipäevanädalalõpupeopärastlõunaväsimatus"));
 
-		athena_ecs_add_component_to_document(
-			context, document, kComponent_CSS_Standard_1_0);
-		athena_ecs_add_component_to_document(
-			context, document, kComponent_Validation_HTML_2_0);
+	    athena_ecs_add_component_to_document(
+	        context, document, kComponent_CSS_Standard_1_0);
+	    athena_ecs_add_component_to_document(
+	        context, document, kComponent_Validation_HTML_2_0);
 
-		athena_document_validate(document);
-		athena_document_update(document);
+	    athena_document_validate(document);
+	    athena_document_update(document);
 
-		// TODO: first you need to implement default CSS 1.0 for HTML 2.0 after
-		// that we need to test loading css and how it will apply to current
-		// document status = athena_document_load_css(document);
+	    // TODO: first you need to implement default CSS 1.0 for HTML 2.0 after
+	    // that we need to test loading css and how it will apply to current
+	    // document status = athena_document_load_css(document);
 	}
-
+	*/
 	// every game engine can have own "loop" so let's implement
 
 	SDL_Event event;
@@ -117,7 +126,7 @@ int main()
 		}
 	}
 
-	athena_shutdown_library(context);
+	athena_shutdown_context(context);
 
 	return 0;
 }

@@ -1,6 +1,3 @@
-#include "../../athena/athena.h"
-#include "../../athena/core/include/athena_context.h"
-
 #include <iostream>
 #include <string>
 

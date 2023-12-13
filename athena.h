@@ -65,9 +65,16 @@ extern "C"
 	void athena_shutdown_session(
 		athena_handle_t context, athena_handle_t session);
 
+	int athena_get_session_id(athena_handle_t context, athena_handle_t session);
+	athena_handle_t athena_get_session_by_id(int session_id);
+
 	int athena_get_html_parser_standard_from_session(
 		athena_handle_t context, athena_handle_t session);
 	int athena_get_css_parser_standard_from_session(
+		athena_handle_t context, athena_handle_t session);
+	const char* athena_get_html_filename_from_session(
+		athena_handle_t context, athena_handle_t session);
+	const char* athena_get_css_filename_from_session(
 		athena_handle_t context, athena_handle_t session);
 
 	bool athena_set_html_parser_for_session(athena_handle_t context,
@@ -75,18 +82,14 @@ extern "C"
 	bool athena_set_css_parser_for_session(athena_handle_t context,
 		athena_handle_t session, int css_standard_version);
 
-	const char* athena_get_html_filename_from_session(
-		athena_handle_t context, athena_handle_t session);
-	const char* athena_get_css_filename_from_session(
-		athena_handle_t context, athena_handle_t session);
-
 	int athena_load_html_file_for_session(athena_handle_t context,
 		athena_handle_t session, const char* p_path_to_file);
 	int athena_load_css_file_for_session(athena_handle_t context,
 		athena_handle_t session, const char* p_path_to_file);
 
 	void athena_shutdown_all_sessions(athena_handle_t context);
-	athena_handle_t* athena_get_all_active_sessions(athena_handle_t context, int* p_count);
+	athena_handle_t* athena_get_all_active_sessions(
+		athena_handle_t context, int* p_count);
 
 #ifdef __cplusplus
 }

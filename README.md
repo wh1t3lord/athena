@@ -8,26 +8,26 @@ Gamedev has a bad times with UI libraries. They are legacy or they're commercial
 - Simple integration;
 - Has rich animation implementations;
 - Accurate written system that will not crush your CMake (or similar tools) and will not break your compilation process if you forgot to define/add something;
-- Updated documentation in many languages (I hope community will translate on other languages, but currently it translates in Russian and English using Doxygen);
-- Free for commercial using;
-- Small;
+- Updated documentation in many languages (I hope community will translate on other languages, but currently it translates in Russian and English and German using Doxygen);
+- Free for commercial using (^-^ but i would like to receive a donation from you for my altruistic project ^-^);
 - It doesn't want to be a web-browser it just has HTML5 and CSS3 for making your 'page', but also supports video playing.
+- Takes a very small amount of memory;
+- Based on streaming and can load huge documents and render them fast;
+- Many render backends 'out of box' (written all by me);
+- Optimized by code (e.g. static containers, plain arrays, reduce dynamic allocations at maximum except for 3rd parties);
+- Optimized by graphics (e.g. using only strict amount of GPU memory and other resource things);
+- Just generally well optimized;
+- Written by Russian; (yeah-yeah I am out of any politics, so don't even try, otherwise if you feel any just literally any of disgust because I wrote the word Russian that means you are a NAZI, because blindly hating just by nation/color/mindset/eyes/etc/etc/etc/etc it is not about high IQ, it is not about 'high culture' thing, it is all about faint-heartedness and as I know that behaviour is always punished but not just by humans... I know that many of you are sane and can understand a such obvious 'irony', but still people can be too hysterical (and blind just turned their brains off) and can't see that it is just a guy who wrote this project without any political context, just a simple citizen so think twice before writing about anything related to me because of my ancestry. If you think about evil you will get punishment, so 'don't even try'. Yes, being a faint-hearted human being means being evil. And I can just say my origin ancestry without being oppressed, right (hello 40s?))
 
-For that case I started to implement a such project. I hope many people will use it in their game engines or any other stuff that required to use UI.
+So formally it would be great to make a such project in the USA, and make it in a truly capitalistic manner, become a greedy person, and make a subscription model and you know... But I am not American and I am not greedy so I choose this altruistic way, so yeah, maybe I will not receive my million of million dollars, maybe I will not get money at all, but at least I will show to others people and to C++/C and to gamedev communities what to be a person in the first iteration and in the second what to be a Russian (or European) (cuz many people says that my origin country is the biggest thus a citizen of such country must have a large soul, maybe it is true .-.).
+
+For that case I started to implement a such project. I hope many people will use it in their game engines or any other stuff that required to use 'modern' UI that based on HTML/CSS model. 
+
+Enjoy!
 
 ## Overview
 
 The library is written in C++ with 20 standard, but it is designed for C language usage (e.g. C API). 
-
-It was created because of following reasons:
-
-1. I wanted to find UI library for C++ that based on HTML5 and CSS3 but without any scripting language;
-2. It is absolutely free for commercial using (see License section);
-3. Supports SVG and Lottie animations;
-4. There's no legacy from HTML side like how will you pass your data or bind it, do you need to touch HTML and use some custom attributes?;
-5. Support for video rendering (at least mp4);
-6. And people who wrote their (game) engines in C can use library and provide their 'scripting' logic in pure C too;
-7. Library **aims** to provide cool animation features for user by default.
 
 So the features are:
 
@@ -39,7 +39,8 @@ So the features are:
 - Video executing;
 - GAPI independent (user provides own implementation for rendering);
 - C API support;
-- User doesn't operate with HTML somehow in order to 'bind' data you do it only on your client langauge side, it means if you write in C++ you write logic in C++ if you write in C you write your binding logic in C so all stuff is on your native language side there's no scripting or any intermediate thing, your HTML stores temporary data for designer because you need to understand how it will look like without any code execution, like your site prototype you write your empty-data for understanding of your concept what you wanted to design, but it will be replaced when the game starts;
+- *Super low memory consumption* in order to load and render ~web~-page;
+- GPU backend optimized by draw-call count and strict memory usage;
 
 If you wanted the full list of features proceed to documentation.
 
@@ -63,13 +64,13 @@ I just didn't understand what ffmpeg provides for Apache License 2.0's projects 
 
 I am not a law meticulous reader, so I can't take a such responsibility and analyze all things, and I just don't have enough time for this action. If some experienced people who can provide a nice explanation and what types of video (formats) we can support you can create a pull request, but only in case that it is compatiable with our license.
 
-But we use dav1d library (see 'Dependencies' section) as a standard implementation for video playing. Yes, it is a AV1 format (.avif), so if you want to play video you need to convert your video to that format.
+But I use dav1d library (see 'Dependencies' section) as a standard implementation for video playing. Yes, it is a AV1 format (.avif), so if you want to play video you need to convert your video to that format.
 
 ## Installation
 
-Read carefully each step, if you don't understand how to install, try to read it again. If you still don't understand and you don't know what to do, probably you need to educate yourself or ask experienced people who could help you, creating issues that contain a problem that YOU can't repeat steps what explained here it is only your problem, don't waste our/my time here please.
+Read carefully each step, if you don't understand how to install, try to read it again. If you still don't understand and you don't know what to do, probably you need to educate yourself or ask experienced people who could help you, creating issues that contain a problem because YOU can't repeat steps what explained here it is only *YOUR* problem, don't waste our (lol)/my time here please.
 
-(P.S. I provide pictures of each step what I did on Windows NT and Linux).
+(P.S. I provide pictures of each step what I did on Windows NT and Linux and console commands too!!!!!!).
 
 ```cmd
 git clone https://github.com/wh1t3lord/athena.git 
@@ -140,7 +141,7 @@ git clone https://github.com/microsoft/vcpkg
 
 ### Windows
 ```
-> .\vcpkg\bootstrap-vcpkg.bat
+.\vcpkg\bootstrap-vcpkg.bat
 ```
 
 <details>
@@ -228,44 +229,36 @@ git clone https://github.com/microsoft/vcpkg
 </details>
 
 ### Linux
-> ./vcpkg/bootstrap-vcpkg.sh
 
-<details>
-	<summary>Result of step 4 (Linux)</summary>
-</details>
+```
+./vcpkg/bootstrap-vcpkg.sh
+```
 
-> ./vcpkg/vcpkg install xerces-c:x64-linux
+ 
 
-<details>
-	<summary>Result of step 5 (Linux)</summary>
-</details>
+ 
 
 > ./vcpkg/vcpkg install freetype:x64-linux
-
-<details>
-	<summary>Result of step 6 (Linux)</summary>
-</details>
+ 
 
 > ./vcpkg/vcpkg install antlr4:x64-linux
 
-<details>
-	<summary>Result of step 7 (Linux)</summary>
-</details>
+ 
 
-<details>
-	<summary>You don't need this command, but I put it anyway</summary>
-	In order to generate solution without any examples and tests you just need to write:
+## CMake - Generating solution for your working IDE
+
+In order to generate solution without any examples and tests you just need to write:
 	
-	cmake -B build -S . "-DCMAKE_TOOLCHAIN_FILE=vcpkg/scripts/buildsystems/vcpkg.cmake"
-</details>
+cmake -B build -S . "-DCMAKE_TOOLCHAIN_FILE=vcpkg/scripts/buildsystems/vcpkg.cmake"
+ 
 
-#### Generating Solution - Examples
+### Generating project with examples (SDL2 + All implemented Renderers, C language integration example)
 
 ```diff
 - !!! AUCHTUNG You NEED to install SDL2 package to vcpkg before GENERATING solution with EXAMPLES AUCHTUNG !!!
 ```
 
-##### Windows
+### Windows
 
 ```
 .\vcpkg\vcpkg install sdl2:x64-windows
@@ -289,8 +282,10 @@ git clone https://github.com/microsoft/vcpkg
 </details>
 
 
-##### Linux
-- ./vcpkg/vcpkg install sdl2:x64-linux
+### Linux
+```
+./vcpkg/vcpkg install sdl2:x64-linux
+```
 
 #### Final comand
 ```
@@ -317,11 +312,11 @@ cmake -B build_examples -S ./examples "-DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/b
 
 ## Dependencies
 
-- [The Apache Xerces™](https://xerces.apache.org/) this library uses for implementing parsing with full standard of HTML5;
-- [freetype](https://github.com/freetype/freetype) this library uses for text rendering;
-- [SDL2](https://github.com/libsdl-org/SDL) this library for implementing window management for examples and we wanted to have emscripten example too!;
-- [dav1d](https://code.videolan.org/videolan/dav1d) this library for video executing;
-- [ANTLR4](https://github.com/antlr/antlr4) this library for executing CSS3 parser;
+- [freetype](https://github.com/freetype/freetype) thanks to the developers of this great library because I can: use for text rendering;
+- [SDL2](https://github.com/libsdl-org/SDL) thanks to the developers of this great library because I can: implementing window management for examples and we wanted to have emscripten example too!;
+- [dav1d](https://code.videolan.org/videolan/dav1d) thanks to the developers of this great library because I can: video playing;
+
+## License
 
 <details>
 	<summary>License</summary>

@@ -5,47 +5,52 @@
 	#include <stdbool.h>
 #endif
 
-#define ATHENA_DEF_STREAMING_STRING_SIZE 256
-#define ATHENA_DEF_STRING_STORAGE_LENGTH 32768
-#define ATHENA_DEF_STRING_STORAGE_SIZE 10
-#define ATHENA_DEF_SESSION_COUNT 10
-#define ATHENA_DEF_OS_PATH_LENGTH 260
-#define ATHENA_DEF_MAX_CSS_FILES_PER_SESSION 3
-#define ATHENA_DEF_HTML_MAX_TAG_LENGTH 32
-#define ATHENA_DEF_HTML_MAX_TAG_ATTRIBUTE_LENGTH 32
-#define ATHNEA_DEF_HTML_MAX_TAG_ATTRIBUTE_COUNT 10
-
 typedef struct athena_handle_t
 {
-	void* m_p_data;
-	int m_type;
+	void* data;
+	int type;
 } athena_handle_t;
 
-enum athena_html_parser_type_e
-{
-	kHTML_1_0,
-	kHTML_2_0,
-	kHTML_3_2,
-	kHMTL_4_0,
-	kHTML_5_0
-};
-
-enum athena_css_parser_type_e
-{
-	kCSS_1_0,
-	kCSS_2_0,
-	kCSS_3_0
-};
-
-enum athena_load_file_error_codes_e
+enum eAthenaStatusCodes
 {
 	kSuccess,
 	kInvalidPath,
 	kEmptyPath,
-	kFileWithCorruptedHTML,
 	kFileIsEmpty,
 	kFailed = -1
 };
+
+	enum class eAthenaTagType : int
+	{
+		kButton,
+		kTable,
+		kVideo,
+		kImageRaster,
+		kImageSVG,
+		kText,
+		kList,
+		kUnknown = -1
+	};
+
+	enum eAthenaTagBehaviour
+	{
+		kNone = 0
+		kClickable = 1 << 1,
+		kHoverable = 1 << 2,
+		kFocusable = 1 << 3,
+		kDraggable = 1 << 4,
+		kScrollable = 1 << 5,
+		kResizable = 1 << 6,
+		kSelectable = 1 << 7,
+		kEditable = 1 << 8
+	};
+
+#define ATHENA_SESSION_NAME_LENGTH 4 
+#define ATHENA_IMAGE_NAME_LENGTH 8
+#define ATHENA_MAX_SESSIONS_COUNT 1
+#define ATHENA_MAX_PAGES_COUNT 1
+#define ATHENA_MAX_TAG_COUNT_PER_PAGE 256
+#define ATHENA_SUPPORT_REALLOCATION 0
 
 #ifdef __cplusplus
 	#define ATHENA_TEXT(text) reinterpret_cast<const char*>(u8##text)
@@ -68,28 +73,7 @@ extern "C"
 	int athena_get_session_id(athena_handle_t context, athena_handle_t session);
 	athena_handle_t athena_get_session_by_id(int session_id);
 
-	int athena_get_html_parser_standard_from_session(
-		athena_handle_t context, athena_handle_t session);
-	int athena_get_css_parser_standard_from_session(
-		athena_handle_t context, athena_handle_t session);
-	const char* athena_get_html_filename_from_session(
-		athena_handle_t context, athena_handle_t session);
-	const char* athena_get_css_filename_from_session(
-		athena_handle_t context, athena_handle_t session);
-
-	bool athena_set_html_parser_for_session(athena_handle_t context,
-		athena_handle_t session, int html_standard_version);
-	bool athena_set_css_parser_for_session(athena_handle_t context,
-		athena_handle_t session, int css_standard_version);
-
-	int athena_load_html_file_for_session(athena_handle_t context,
-		athena_handle_t session, const char* p_path_to_file);
-	int athena_load_css_file_for_session(athena_handle_t context,
-		athena_handle_t session, const char* p_path_to_file);
-
-	void athena_shutdown_all_sessions(athena_handle_t context);
-	athena_handle_t* athena_get_all_active_sessions(
-		athena_handle_t context, int* p_count);
+	unsigned int athena_get_version();
 
 #ifdef __cplusplus
 }

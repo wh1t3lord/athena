@@ -1172,3 +1172,10 @@
 - Завершён пункт 2.3.
 - Semantic DOM/CSS image не подменяется source packaging и реализуется в пункте 2.7; HTML/CSS parsing и rendering не объявляются завершёнными.
 - Следующий пункт: 2.4, multi-document package, shared strings/styles/resources и cross-document IDs.
+
+
+## 2026-12-20 — Этап 2.3 hosted verification
+
+- Commit `d8eae4b`, GitHub Actions run `50549979310` завершился `completed / success`.
+- Все 11/11 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release, GCC / ASan+UBSan и Clang / ASan+UBSan.
+- Deterministic writer, C++20 `athena_bake`, source manifests и debug-only source maps опубликованы; этап 2.3 завершён.

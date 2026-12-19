@@ -28,6 +28,8 @@
 /*   16. C++ vector implementation                                            */
 /*   17. C++ inplace vector and span                                          */
 /*   18. C++ chunked vector                                                   */
+/*   19. Offset allocator declaration                                         */
+/*   20. Offset allocator implementation                                      */
 /* ========================================================================== */
 
 /* ========================================================================== */
@@ -144,6 +146,9 @@
 #endif
 #ifndef ATHENA_CONTAINER_COUNTERS_ENABLED
     #define ATHENA_CONTAINER_COUNTERS_ENABLED 0
+#endif
+#ifndef ATHENA_OFFSET_ALLOCATOR_ENABLED
+    #define ATHENA_OFFSET_ALLOCATOR_ENABLED 0
 #endif
 #ifndef ATHENA_RML_ENABLED
     #define ATHENA_RML_ENABLED 0
@@ -3345,6 +3350,1026 @@ namespace athena
 } // namespace athena
 
 /* ======================== END SECTION 18 ================================== */
+#endif
+
+#ifdef __cplusplus
+/* ========================================================================== */
+/* SECTION 19 — OFFSET ALLOCATOR DECLARATION                                  */
+/*                                                                            */
+/* Metadata is allocated once from an explicit resource. The allocator never  */
+/* owns the addressed byte range. 16-bit handles are generation checked.      */
+/* Bin lookup is O(1) on the regular path; a fragmented-size fallback scans   */
+/* one fitting bin and is bounded by the metadata budget. No compiler-specific
+ */
+/* bit intrinsics, exceptions, recursion, or mutable global state are used. */
+/*                                                                            */
+/* Algorithm adapted from sebbbi/OffsetAllocator, revision                    */
+/* 3610a7377088b1e8c8f1525f458c96038a4e6fc0.                              */
+/* https://github.com/sebbbi/OffsetAllocator                                 */
+/*                                                                            */
+/* MIT License                                                                */
+/* Copyright (c) 2023 Sebastian Aaltonen                                      */
+/*                                                                            */
+/* Permission is hereby granted, free of charge, to any person obtaining a    */
+/* copy of this software and associated documentation files (the "Software"), */
+/* to deal in the Software without restriction, including without limitation */
+/* the rights to use, copy, modify, merge, publish, distribute, sublicense,  */
+/* and/or sell copies of the Software, and to permit persons to whom the      */
+/* Software is furnished to do so, subject to the following conditions:       */
+/*                                                                            */
+/* The above copyright notice and this permission notice shall be included    */
+/* in all copies or substantial portions of the Software.                     */
+/*                                                                            */
+/* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR */
+/* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,  */
+/* FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL   */
+/* THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER */
+/* LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING    */
+/* FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER        */
+/* DEALINGS IN THE SOFTWARE.                                                  */
+/* ========================================================================== */
+
+namespace athena
+{
+	struct offset_allocation
+	{
+		uint32_t offset;
+		uint16_t metadata;
+		uint16_t generation;
+	};
+
+	struct offset_allocator_stats
+	{
+		uint32_t free_bytes;
+		uint32_t allocated_bytes;
+		uint32_t peak_allocated_bytes;
+		uint32_t allocations;
+		uint32_t deallocations;
+		uint32_t failures;
+		uint16_t active_allocations;
+		uint16_t free_metadata;
+	};
+
+	class offset_allocator
+	{
+	public:
+		offset_allocator() ATHENA_NOEXCEPT;
+		explicit offset_allocator(memory_resource& resource) ATHENA_NOEXCEPT;
+		offset_allocator(offset_allocator&& other) ATHENA_NOEXCEPT;
+		~offset_allocator() ATHENA_NOEXCEPT;
+
+		offset_allocator(const offset_allocator&) = delete;
+		offset_allocator& operator=(const offset_allocator&) = delete;
+		offset_allocator& operator=(offset_allocator&& other) ATHENA_NOEXCEPT;
+
+		athena_status_t init(memory_resource& resource, uint32_t capacity_bytes,
+			uint16_t max_allocations) ATHENA_NOEXCEPT;
+		athena_status_t init(
+			uint32_t capacity_bytes, uint16_t max_allocations) ATHENA_NOEXCEPT;
+		void clear() ATHENA_NOEXCEPT;
+		void release() ATHENA_NOEXCEPT;
+		athena_status_t set_enabled(uint8_t enabled) ATHENA_NOEXCEPT;
+		uint8_t enabled() const ATHENA_NOEXCEPT;
+
+		uint32_t capacity_bytes() const ATHENA_NOEXCEPT;
+		uint32_t metadata_size() const ATHENA_NOEXCEPT;
+		uint16_t max_allocations() const ATHENA_NOEXCEPT;
+		uint16_t metadata_capacity() const ATHENA_NOEXCEPT;
+		offset_allocator_stats stats() const ATHENA_NOEXCEPT;
+		uint32_t largest_free_region() const ATHENA_NOEXCEPT;
+
+		athena_status_t allocate(
+			uint32_t bytes, offset_allocation& allocation) ATHENA_NOEXCEPT;
+		athena_status_t free(
+			const offset_allocation& allocation) ATHENA_NOEXCEPT;
+		uint8_t is_valid(
+			const offset_allocation& allocation) const ATHENA_NOEXCEPT;
+		uint32_t allocation_size(
+			const offset_allocation& allocation) const ATHENA_NOEXCEPT;
+		uint8_t validate() const ATHENA_NOEXCEPT;
+
+		static uint32_t metadata_bytes(
+			uint16_t max_allocations) ATHENA_NOEXCEPT;
+
+	private:
+		struct node;
+		memory_resource* resource_;
+		uint8_t enabled_;
+
+	#if ATHENA_OFFSET_ALLOCATOR_ENABLED
+		enum
+		{
+			bin_count = 240,
+			bin_directory_size = 256
+		};
+
+		void initialize_empty() ATHENA_NOEXCEPT;
+		void move_from(offset_allocator& other) ATHENA_NOEXCEPT;
+		athena_status_t fail(offset_allocation& allocation,
+			athena_status_t status) ATHENA_NOEXCEPT;
+		void record_failure() ATHENA_NOEXCEPT;
+		uint16_t take_metadata() ATHENA_NOEXCEPT;
+		void recycle_metadata(uint16_t index) ATHENA_NOEXCEPT;
+		uint16_t insert_free(uint32_t offset, uint32_t bytes) ATHENA_NOEXCEPT;
+		void link_free(uint16_t index) ATHENA_NOEXCEPT;
+		void unlink_free(uint16_t index) ATHENA_NOEXCEPT;
+		uint16_t find_bin(uint32_t bytes) const ATHENA_NOEXCEPT;
+
+		node* nodes_;
+		uint16_t* free_indices_;
+		uint16_t metadata_capacity_;
+		uint16_t metadata_free_count_;
+		uint16_t max_allocations_;
+		uint16_t active_allocations_;
+		uint32_t metadata_size_;
+		uint32_t capacity_bytes_;
+		uint32_t free_bytes_;
+		uint32_t peak_allocated_bytes_;
+		uint32_t allocations_;
+		uint32_t deallocations_;
+		uint32_t failures_;
+		uint16_t bin_heads_[bin_directory_size];
+		uint8_t used_bins_[32];
+	#endif
+	};
+} // namespace athena
+
+/* ======================== END SECTION 19 ================================== */
+#endif
+
+#if defined(ATHENA_IMPLEMENTATION) && defined(__cplusplus)
+/* ========================================================================== */
+/* SECTION 20 — OFFSET ALLOCATOR IMPLEMENTATION                               */
+/* ========================================================================== */
+
+namespace athena
+{
+	#if ATHENA_OFFSET_ALLOCATOR_ENABLED
+	struct offset_allocator::node
+	{
+		uint32_t offset;
+		uint32_t size;
+		uint16_t bin_prev;
+		uint16_t bin_next;
+		uint16_t neighbor_prev;
+		uint16_t neighbor_next;
+		uint16_t generation;
+		uint8_t bin;
+		uint8_t used;
+	};
+
+	namespace detail
+	{
+		static const uint8_t offset_low_bit[16] = {
+			0xFFu, 0u, 1u, 0u, 2u, 0u, 1u, 0u, 3u, 0u, 1u, 0u, 2u, 0u, 1u, 0u};
+		static const uint8_t offset_high_bit[16] = {
+			0xFFu, 0u, 1u, 1u, 2u, 2u, 2u, 2u, 3u, 3u, 3u, 3u, 3u, 3u, 3u, 3u};
+
+		inline uint8_t offset_highest_bit(uint32_t value) ATHENA_NOEXCEPT
+		{
+			uint8_t base = 0u;
+			if ((value & 0xFFFF0000u) != 0u)
+			{
+				value >>= 16;
+				base = 16u;
+			}
+			if ((value & 0xFF00u) != 0u)
+			{
+				value >>= 8;
+				base = (uint8_t)(base + 8u);
+			}
+			if ((value & 0xF0u) != 0u)
+			{
+				value >>= 4;
+				base = (uint8_t)(base + 4u);
+			}
+			return (uint8_t)(base + offset_high_bit[value & 0xFu]);
+		}
+
+		inline uint8_t offset_lowest_bit(uint8_t value) ATHENA_NOEXCEPT
+		{
+			const uint8_t low = (uint8_t)(value & 0xFu);
+			return low != 0u ? offset_low_bit[low]
+							 : (uint8_t)(offset_low_bit[value >> 4] + 4u);
+		}
+
+		inline uint32_t offset_bin_size(uint16_t index) ATHENA_NOEXCEPT
+		{
+			if (index >= 240u)
+			{
+				return 0xFFFFFFFFu;
+			}
+			if (index < 8u)
+			{
+				return (uint32_t)index;
+			}
+			const uint16_t exponent = (uint16_t)((index >> 3) - 1u);
+			return ((uint32_t)(index & 7u) | 8u) << exponent;
+		}
+
+		inline uint16_t offset_bin_floor(uint32_t bytes) ATHENA_NOEXCEPT
+		{
+			if (bytes < 8u)
+			{
+				return (uint16_t)bytes;
+			}
+			const uint8_t highest = offset_highest_bit(bytes);
+			const uint8_t shift = (uint8_t)(highest - 3u);
+			const uint16_t exponent = (uint16_t)(highest - 2u);
+			return (uint16_t)((exponent << 3) | ((bytes >> shift) & 7u));
+		}
+
+		inline uint16_t offset_bin_round_up(uint32_t bytes) ATHENA_NOEXCEPT
+		{
+			uint16_t result = offset_bin_floor(bytes);
+			if ((result < 239u) && (offset_bin_size(result) < bytes))
+			{
+				++result;
+			}
+			return result;
+		}
+
+		inline uint16_t offset_next_generation(uint16_t value) ATHENA_NOEXCEPT
+		{
+			const uint16_t next = (uint16_t)(value + 1u);
+			return next != 0u ? next : 1u;
+		}
+	} // namespace detail
+
+	void offset_allocator::initialize_empty() ATHENA_NOEXCEPT
+	{
+		nodes_ = 0;
+		free_indices_ = 0;
+		metadata_capacity_ = 0u;
+		metadata_free_count_ = 0u;
+		max_allocations_ = 0u;
+		active_allocations_ = 0u;
+		metadata_size_ = 0u;
+		capacity_bytes_ = 0u;
+		free_bytes_ = 0u;
+		peak_allocated_bytes_ = 0u;
+		allocations_ = 0u;
+		deallocations_ = 0u;
+		failures_ = 0u;
+		enabled_ = 0u;
+		for (uint16_t index = 0u; index < bin_directory_size; ++index)
+		{
+			bin_heads_[index] = (uint16_t)ATHENA_INVALID_ID16;
+		}
+		memset(used_bins_, 0, sizeof(used_bins_));
+	}
+
+	void offset_allocator::move_from(offset_allocator& other) ATHENA_NOEXCEPT
+	{
+		nodes_ = other.nodes_;
+		free_indices_ = other.free_indices_;
+		metadata_capacity_ = other.metadata_capacity_;
+		metadata_free_count_ = other.metadata_free_count_;
+		max_allocations_ = other.max_allocations_;
+		active_allocations_ = other.active_allocations_;
+		metadata_size_ = other.metadata_size_;
+		capacity_bytes_ = other.capacity_bytes_;
+		free_bytes_ = other.free_bytes_;
+		peak_allocated_bytes_ = other.peak_allocated_bytes_;
+		allocations_ = other.allocations_;
+		deallocations_ = other.deallocations_;
+		failures_ = other.failures_;
+		enabled_ = other.enabled_;
+		memcpy(bin_heads_, other.bin_heads_, sizeof(bin_heads_));
+		memcpy(used_bins_, other.used_bins_, sizeof(used_bins_));
+		other.initialize_empty();
+	}
+
+	athena_status_t offset_allocator::fail(
+		offset_allocation& allocation, athena_status_t status) ATHENA_NOEXCEPT
+	{
+		record_failure();
+		allocation.offset = 0xFFFFFFFFu;
+		allocation.metadata = (uint16_t)ATHENA_INVALID_ID16;
+		allocation.generation = 0u;
+		return status;
+	}
+
+	void offset_allocator::record_failure() ATHENA_NOEXCEPT
+	{
+		if (failures_ != 0xFFFFFFFFu)
+		{
+			++failures_;
+		}
+	}
+
+	uint16_t offset_allocator::take_metadata() ATHENA_NOEXCEPT
+	{
+		if (metadata_free_count_ == 0u)
+		{
+			return (uint16_t)ATHENA_INVALID_ID16;
+		}
+		--metadata_free_count_;
+		return free_indices_[metadata_free_count_];
+	}
+
+	void offset_allocator::recycle_metadata(uint16_t index) ATHENA_NOEXCEPT
+	{
+		ATHENA_ASSERT(metadata_free_count_ < metadata_capacity_);
+		node& entry = nodes_[index];
+		entry.offset = 0u;
+		entry.size = 0u;
+		entry.bin_prev = (uint16_t)ATHENA_INVALID_ID16;
+		entry.bin_next = (uint16_t)ATHENA_INVALID_ID16;
+		entry.neighbor_prev = (uint16_t)ATHENA_INVALID_ID16;
+		entry.neighbor_next = (uint16_t)ATHENA_INVALID_ID16;
+		entry.bin = 0xFFu;
+		entry.used = 0u;
+		free_indices_[metadata_free_count_] = index;
+		++metadata_free_count_;
+	}
+
+	uint16_t offset_allocator::insert_free(
+		uint32_t offset, uint32_t bytes) ATHENA_NOEXCEPT
+	{
+		const uint16_t index = take_metadata();
+		if (index == (uint16_t)ATHENA_INVALID_ID16)
+		{
+			return index;
+		}
+		node& entry = nodes_[index];
+		entry.offset = offset;
+		entry.size = bytes;
+		entry.bin_prev = (uint16_t)ATHENA_INVALID_ID16;
+		entry.bin_next = (uint16_t)ATHENA_INVALID_ID16;
+		entry.neighbor_prev = (uint16_t)ATHENA_INVALID_ID16;
+		entry.neighbor_next = (uint16_t)ATHENA_INVALID_ID16;
+		entry.bin = 0xFFu;
+		entry.used = 0u;
+		link_free(index);
+		return index;
+	}
+
+	void offset_allocator::link_free(uint16_t index) ATHENA_NOEXCEPT
+	{
+		node& entry = nodes_[index];
+		const uint16_t bin = detail::offset_bin_floor(entry.size);
+		const uint16_t head = bin_heads_[bin];
+		entry.bin = (uint8_t)bin;
+		entry.bin_prev = (uint16_t)ATHENA_INVALID_ID16;
+		entry.bin_next = head;
+		if (head != (uint16_t)ATHENA_INVALID_ID16)
+		{
+			nodes_[head].bin_prev = index;
+		}
+		bin_heads_[bin] = index;
+		used_bins_[bin >> 3] =
+			(uint8_t)(used_bins_[bin >> 3] | (uint8_t)(1u << (bin & 7u)));
+		free_bytes_ += entry.size;
+	}
+
+	void offset_allocator::unlink_free(uint16_t index) ATHENA_NOEXCEPT
+	{
+		node& entry = nodes_[index];
+		const uint16_t bin = entry.bin;
+		ATHENA_ASSERT(bin < bin_count);
+		if (entry.bin_prev != (uint16_t)ATHENA_INVALID_ID16)
+		{
+			nodes_[entry.bin_prev].bin_next = entry.bin_next;
+		}
+		else
+		{
+			bin_heads_[bin] = entry.bin_next;
+		}
+		if (entry.bin_next != (uint16_t)ATHENA_INVALID_ID16)
+		{
+			nodes_[entry.bin_next].bin_prev = entry.bin_prev;
+		}
+		if (bin_heads_[bin] == (uint16_t)ATHENA_INVALID_ID16)
+		{
+			used_bins_[bin >> 3] = (uint8_t)(used_bins_[bin >> 3] &
+				(uint8_t)~(uint8_t)(1u << (bin & 7u)));
+		}
+		free_bytes_ -= entry.size;
+		entry.bin = 0xFFu;
+		entry.bin_prev = (uint16_t)ATHENA_INVALID_ID16;
+		entry.bin_next = (uint16_t)ATHENA_INVALID_ID16;
+	}
+
+	uint16_t offset_allocator::find_bin(uint32_t bytes) const ATHENA_NOEXCEPT
+	{
+		uint16_t candidate = detail::offset_bin_round_up(bytes);
+		uint16_t top = (uint16_t)(candidate >> 3);
+		uint8_t leaf = (uint8_t)(candidate & 7u);
+		while (top < 31u)
+		{
+			const uint8_t mask =
+				(uint8_t)(used_bins_[top] & (uint8_t)(0xFFu << leaf));
+			if (mask != 0u)
+			{
+				candidate =
+					(uint16_t)((top << 3) | detail::offset_lowest_bit(mask));
+				if (detail::offset_bin_size(candidate) >= bytes)
+				{
+					return candidate;
+				}
+				leaf = (uint8_t)((candidate & 7u) + 1u);
+			}
+			else
+			{
+				++top;
+				leaf = 0u;
+			}
+		}
+		return (uint16_t)ATHENA_INVALID_ID16;
+	}
+
+	offset_allocator::offset_allocator() ATHENA_NOEXCEPT : resource_(0)
+	{
+		initialize_empty();
+	}
+
+	offset_allocator::offset_allocator(
+		memory_resource& resource) ATHENA_NOEXCEPT : resource_(&resource)
+	{
+		initialize_empty();
+	}
+
+	offset_allocator::offset_allocator(offset_allocator&& other) ATHENA_NOEXCEPT
+		: resource_(other.resource_)
+	{
+		initialize_empty();
+		move_from(other);
+	}
+
+	offset_allocator::~offset_allocator() ATHENA_NOEXCEPT
+	{
+		release();
+	}
+
+	offset_allocator& offset_allocator::operator=(
+		offset_allocator&& other) ATHENA_NOEXCEPT
+	{
+		if (this != &other)
+		{
+			release();
+			resource_ = other.resource_;
+			move_from(other);
+		}
+		return *this;
+	}
+
+	athena_status_t offset_allocator::init(memory_resource& resource,
+		uint32_t capacity_bytes, uint16_t max_allocations) ATHENA_NOEXCEPT
+	{
+		release();
+		resource_ = &resource;
+		return init(capacity_bytes, max_allocations);
+	}
+
+	athena_status_t offset_allocator::init(
+		uint32_t capacity_bytes, uint16_t max_allocations) ATHENA_NOEXCEPT
+	{
+		release();
+		if ((resource_ == 0) || (capacity_bytes == 0u) ||
+			(capacity_bytes == 0xFFFFFFFFu) || (max_allocations == 0u) ||
+			(max_allocations > 32767u))
+		{
+			return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+		}
+		const uint32_t count = (uint32_t)max_allocations * 2u + 1u;
+		const uint32_t bytes = metadata_bytes(max_allocations);
+		void* memory = resource_->allocate(bytes, ATHENA_ALIGNOF(node));
+		if (memory == 0)
+		{
+			record_failure();
+			return (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
+		}
+		nodes_ = (node*)memory;
+		free_indices_ =
+			(uint16_t*)((uint8_t*)memory + (size_t)count * sizeof(node));
+		metadata_capacity_ = (uint16_t)count;
+		metadata_size_ = bytes;
+		max_allocations_ = max_allocations;
+		capacity_bytes_ = capacity_bytes;
+		clear();
+		return (athena_status_t)ATHENA_STATUS_SUCCESS;
+	}
+
+	void offset_allocator::clear() ATHENA_NOEXCEPT
+	{
+		if (nodes_ == 0)
+		{
+			initialize_empty();
+			return;
+		}
+		for (uint16_t index = 0u; index < bin_directory_size; ++index)
+		{
+			bin_heads_[index] = (uint16_t)ATHENA_INVALID_ID16;
+		}
+		memset(used_bins_, 0, sizeof(used_bins_));
+		for (uint16_t index = 0u; index < metadata_capacity_; ++index)
+		{
+			node& entry = nodes_[index];
+			entry.offset = 0u;
+			entry.size = 0u;
+			entry.bin_prev = (uint16_t)ATHENA_INVALID_ID16;
+			entry.bin_next = (uint16_t)ATHENA_INVALID_ID16;
+			entry.neighbor_prev = (uint16_t)ATHENA_INVALID_ID16;
+			entry.neighbor_next = (uint16_t)ATHENA_INVALID_ID16;
+			entry.generation = 1u;
+			entry.bin = 0xFFu;
+			entry.used = 0u;
+			free_indices_[index] = (uint16_t)(metadata_capacity_ - index - 1u);
+		}
+		metadata_free_count_ = metadata_capacity_;
+		active_allocations_ = 0u;
+		free_bytes_ = 0u;
+		peak_allocated_bytes_ = 0u;
+		allocations_ = 0u;
+		deallocations_ = 0u;
+		failures_ = 0u;
+		enabled_ = 1u;
+		const uint16_t initial = insert_free(0u, capacity_bytes_);
+		ATHENA_ASSERT(initial != (uint16_t)ATHENA_INVALID_ID16);
+		(void)initial;
+	}
+
+	void offset_allocator::release() ATHENA_NOEXCEPT
+	{
+		if ((nodes_ != 0) && (resource_ != 0))
+		{
+			resource_->deallocate(nodes_, metadata_size_, ATHENA_ALIGNOF(node));
+		}
+		initialize_empty();
+	}
+
+	athena_status_t offset_allocator::set_enabled(
+		uint8_t enabled) ATHENA_NOEXCEPT
+	{
+		if (enabled == 0u)
+		{
+			enabled_ = 0u;
+			return (athena_status_t)ATHENA_STATUS_SUCCESS;
+		}
+		if (nodes_ == 0)
+		{
+			return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+		}
+		enabled_ = 1u;
+		return (athena_status_t)ATHENA_STATUS_SUCCESS;
+	}
+
+	uint8_t offset_allocator::enabled() const ATHENA_NOEXCEPT
+	{
+		return enabled_;
+	}
+
+	uint32_t offset_allocator::capacity_bytes() const ATHENA_NOEXCEPT
+	{
+		return capacity_bytes_;
+	}
+
+	uint32_t offset_allocator::metadata_size() const ATHENA_NOEXCEPT
+	{
+		return metadata_size_;
+	}
+
+	uint16_t offset_allocator::max_allocations() const ATHENA_NOEXCEPT
+	{
+		return max_allocations_;
+	}
+
+	uint16_t offset_allocator::metadata_capacity() const ATHENA_NOEXCEPT
+	{
+		return metadata_capacity_;
+	}
+
+	offset_allocator_stats offset_allocator::stats() const ATHENA_NOEXCEPT
+	{
+		offset_allocator_stats result;
+		result.free_bytes = free_bytes_;
+		result.allocated_bytes = capacity_bytes_ - free_bytes_;
+		result.peak_allocated_bytes = peak_allocated_bytes_;
+		result.allocations = allocations_;
+		result.deallocations = deallocations_;
+		result.failures = failures_;
+		result.active_allocations = active_allocations_;
+		result.free_metadata = metadata_free_count_;
+		return result;
+	}
+
+	uint32_t offset_allocator::largest_free_region() const ATHENA_NOEXCEPT
+	{
+		uint32_t largest = 0u;
+		if (nodes_ != 0)
+		{
+			for (uint16_t bin = 0u; bin < bin_count; ++bin)
+			{
+				uint16_t index = bin_heads_[bin];
+				while (index != (uint16_t)ATHENA_INVALID_ID16)
+				{
+					if (nodes_[index].size > largest)
+					{
+						largest = nodes_[index].size;
+					}
+					index = nodes_[index].bin_next;
+				}
+			}
+		}
+		return largest;
+	}
+
+	athena_status_t offset_allocator::allocate(
+		uint32_t bytes, offset_allocation& allocation) ATHENA_NOEXCEPT
+	{
+		if (enabled_ == 0u)
+		{
+			return fail(
+				allocation, (athena_status_t)ATHENA_STATUS_INVALID_STATE);
+		}
+		if (bytes == 0u)
+		{
+			return fail(
+				allocation, (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT);
+		}
+		if ((active_allocations_ >= max_allocations_) || (bytes > free_bytes_))
+		{
+			return fail(
+				allocation, (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY);
+		}
+
+		uint16_t index = (uint16_t)ATHENA_INVALID_ID16;
+		const uint16_t bin = find_bin(bytes);
+		if (bin != (uint16_t)ATHENA_INVALID_ID16)
+		{
+			index = bin_heads_[bin];
+			unlink_free(index);
+		}
+		else
+		{
+			const uint16_t floor_bin = detail::offset_bin_floor(bytes);
+			uint16_t candidate = bin_heads_[floor_bin];
+			uint32_t best_size = 0xFFFFFFFFu;
+			while (candidate != (uint16_t)ATHENA_INVALID_ID16)
+			{
+				const node& entry = nodes_[candidate];
+				if ((entry.size >= bytes) && (entry.size < best_size))
+				{
+					index = candidate;
+					best_size = entry.size;
+				}
+				candidate = entry.bin_next;
+			}
+			if (index != (uint16_t)ATHENA_INVALID_ID16)
+			{
+				unlink_free(index);
+			}
+		}
+		if (index == (uint16_t)ATHENA_INVALID_ID16)
+		{
+			return fail(
+				allocation, (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY);
+		}
+
+		node& selected = nodes_[index];
+		const uint32_t total_size = selected.size;
+		if ((total_size > bytes) && (metadata_free_count_ == 0u))
+		{
+			link_free(index);
+			return fail(
+				allocation, (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY);
+		}
+		const uint16_t old_next = selected.neighbor_next;
+		selected.size = bytes;
+		selected.used = 1u;
+		selected.bin = 0xFFu;
+		selected.bin_prev = (uint16_t)ATHENA_INVALID_ID16;
+		selected.bin_next = (uint16_t)ATHENA_INVALID_ID16;
+		if (selected.generation == 0u)
+		{
+			selected.generation = 1u;
+		}
+		if (total_size > bytes)
+		{
+			const uint16_t remainder =
+				insert_free(selected.offset + bytes, total_size - bytes);
+			ATHENA_ASSERT(remainder != (uint16_t)ATHENA_INVALID_ID16);
+			nodes_[remainder].neighbor_prev = index;
+			nodes_[remainder].neighbor_next = old_next;
+			selected.neighbor_next = remainder;
+			if (old_next != (uint16_t)ATHENA_INVALID_ID16)
+			{
+				nodes_[old_next].neighbor_prev = remainder;
+			}
+		}
+		++active_allocations_;
+		if (allocations_ != 0xFFFFFFFFu)
+		{
+			++allocations_;
+		}
+		const uint32_t allocated = capacity_bytes_ - free_bytes_;
+		if (allocated > peak_allocated_bytes_)
+		{
+			peak_allocated_bytes_ = allocated;
+		}
+		allocation.offset = selected.offset;
+		allocation.metadata = index;
+		allocation.generation = selected.generation;
+		return (athena_status_t)ATHENA_STATUS_SUCCESS;
+	}
+
+	athena_status_t offset_allocator::free(
+		const offset_allocation& allocation) ATHENA_NOEXCEPT
+	{
+		if (enabled_ == 0u)
+		{
+			return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+		}
+		if (is_valid(allocation) == 0u)
+		{
+			record_failure();
+			return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+		}
+		const uint16_t index = allocation.metadata;
+		node& entry = nodes_[index];
+		entry.used = 0u;
+		entry.generation = detail::offset_next_generation(entry.generation);
+		if (active_allocations_ != 0u)
+		{
+			--active_allocations_;
+		}
+		if (deallocations_ != 0xFFFFFFFFu)
+		{
+			++deallocations_;
+		}
+
+		if ((entry.neighbor_prev != (uint16_t)ATHENA_INVALID_ID16) &&
+			(nodes_[entry.neighbor_prev].used == 0u))
+		{
+			const uint16_t previous = entry.neighbor_prev;
+			unlink_free(previous);
+			entry.offset = nodes_[previous].offset;
+			entry.size += nodes_[previous].size;
+			entry.neighbor_prev = nodes_[previous].neighbor_prev;
+			recycle_metadata(previous);
+		}
+		if ((entry.neighbor_next != (uint16_t)ATHENA_INVALID_ID16) &&
+			(nodes_[entry.neighbor_next].used == 0u))
+		{
+			const uint16_t next = entry.neighbor_next;
+			unlink_free(next);
+			entry.size += nodes_[next].size;
+			entry.neighbor_next = nodes_[next].neighbor_next;
+			recycle_metadata(next);
+		}
+		if (entry.neighbor_prev != (uint16_t)ATHENA_INVALID_ID16)
+		{
+			nodes_[entry.neighbor_prev].neighbor_next = index;
+		}
+		if (entry.neighbor_next != (uint16_t)ATHENA_INVALID_ID16)
+		{
+			nodes_[entry.neighbor_next].neighbor_prev = index;
+		}
+		link_free(index);
+		return (athena_status_t)ATHENA_STATUS_SUCCESS;
+	}
+
+	uint8_t offset_allocator::is_valid(
+		const offset_allocation& allocation) const ATHENA_NOEXCEPT
+	{
+		if ((nodes_ == 0) ||
+			(allocation.metadata == (uint16_t)ATHENA_INVALID_ID16) ||
+			(allocation.metadata >= metadata_capacity_) ||
+			(allocation.generation == 0u))
+		{
+			return 0u;
+		}
+		const node& entry = nodes_[allocation.metadata];
+		return ((entry.used != 0u) &&
+				   (entry.generation == allocation.generation) &&
+				   (entry.offset == allocation.offset))
+			? 1u
+			: 0u;
+	}
+
+	uint32_t offset_allocator::allocation_size(
+		const offset_allocation& allocation) const ATHENA_NOEXCEPT
+	{
+		return is_valid(allocation) != 0u ? nodes_[allocation.metadata].size
+										  : 0u;
+	}
+
+	uint8_t offset_allocator::validate() const ATHENA_NOEXCEPT
+	{
+		if (nodes_ == 0)
+		{
+			return (active_allocations_ == 0u) && (free_bytes_ == 0u) ? 1u : 0u;
+		}
+		uint32_t free_sum = 0u;
+		uint32_t used_sum = 0u;
+		uint16_t live = 0u;
+		uint16_t in_bins = 0u;
+		for (uint16_t index = 0u; index < metadata_capacity_; ++index)
+		{
+			const node& entry = nodes_[index];
+			if ((entry.size == 0u) || (entry.generation == 0u))
+			{
+				if ((entry.used != 0u) || (entry.bin != 0xFFu))
+				{
+					return 0u;
+				}
+			}
+			if (entry.used != 0u)
+			{
+				++live;
+				used_sum += entry.size;
+			}
+			else if (entry.bin != 0xFFu)
+			{
+				free_sum += entry.size;
+			}
+			if (entry.neighbor_next != (uint16_t)ATHENA_INVALID_ID16)
+			{
+				const uint16_t next = entry.neighbor_next;
+				if ((next >= metadata_capacity_) ||
+					(nodes_[next].neighbor_prev != index) ||
+					(entry.offset + entry.size != nodes_[next].offset) ||
+					((entry.used == 0u) && (nodes_[next].used == 0u)))
+				{
+					return 0u;
+				}
+			}
+		}
+		for (uint16_t index = 0u; index < metadata_free_count_; ++index)
+		{
+			if (free_indices_[index] >= metadata_capacity_)
+			{
+				return 0u;
+			}
+		}
+		for (uint16_t bin = 0u; bin < bin_directory_size; ++bin)
+		{
+			uint16_t index = bin_heads_[bin];
+			uint16_t previous = (uint16_t)ATHENA_INVALID_ID16;
+			uint16_t steps = 0u;
+			const uint8_t expected = index != (uint16_t)ATHENA_INVALID_ID16
+				? (uint8_t)(1u << (bin & 7u))
+				: 0u;
+			if (((bin >= bin_count) &&
+					(index != (uint16_t)ATHENA_INVALID_ID16)) ||
+				((used_bins_[bin >> 3] & (uint8_t)(1u << (bin & 7u))) !=
+					expected))
+			{
+				return 0u;
+			}
+			while (index != (uint16_t)ATHENA_INVALID_ID16)
+			{
+				if ((index >= metadata_capacity_) ||
+					(++steps > metadata_capacity_))
+				{
+					return 0u;
+				}
+				const node& entry = nodes_[index];
+				if ((entry.used != 0u) || (entry.bin != bin) ||
+					(entry.bin_prev != previous))
+				{
+					return 0u;
+				}
+				previous = index;
+				index = entry.bin_next;
+				++in_bins;
+			}
+		}
+		return ((live == active_allocations_) &&
+				   ((uint32_t)live + in_bins + metadata_free_count_ ==
+					   metadata_capacity_) &&
+				   (free_sum == free_bytes_) &&
+				   (used_sum + free_sum == capacity_bytes_))
+			? 1u
+			: 0u;
+	}
+
+	uint32_t offset_allocator::metadata_bytes(
+		uint16_t max_allocations) ATHENA_NOEXCEPT
+	{
+		if ((max_allocations == 0u) || (max_allocations > 32767u))
+		{
+			return 0u;
+		}
+		const uint32_t count = (uint32_t)max_allocations * 2u + 1u;
+		return count * ((uint32_t)sizeof(node) + (uint32_t)sizeof(uint16_t));
+	}
+	#else
+	offset_allocator::offset_allocator() ATHENA_NOEXCEPT : resource_(0),
+														   enabled_(0u)
+	{
+	}
+	offset_allocator::offset_allocator(
+		memory_resource& resource) ATHENA_NOEXCEPT : resource_(&resource),
+													 enabled_(0u)
+	{
+	}
+	offset_allocator::offset_allocator(offset_allocator&& other) ATHENA_NOEXCEPT
+		: resource_(other.resource_),
+		  enabled_(other.enabled_)
+	{
+		other.enabled_ = 0u;
+	}
+	offset_allocator::~offset_allocator() ATHENA_NOEXCEPT {}
+	offset_allocator& offset_allocator::operator=(
+		offset_allocator&& other) ATHENA_NOEXCEPT
+	{
+		if (this != &other)
+		{
+			resource_ = other.resource_;
+			enabled_ = other.enabled_;
+			other.enabled_ = 0u;
+		}
+		return *this;
+	}
+	athena_status_t offset_allocator::init(
+		memory_resource& resource, uint32_t, uint16_t) ATHENA_NOEXCEPT
+	{
+		resource_ = &resource;
+		return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+	}
+	athena_status_t offset_allocator::init(uint32_t, uint16_t) ATHENA_NOEXCEPT
+	{
+		return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+	}
+	void offset_allocator::clear() ATHENA_NOEXCEPT {}
+	void offset_allocator::release() ATHENA_NOEXCEPT
+	{
+		enabled_ = 0u;
+	}
+	athena_status_t offset_allocator::set_enabled(
+		uint8_t enabled) ATHENA_NOEXCEPT
+	{
+		enabled_ = 0u;
+		return enabled != 0u ? (athena_status_t)ATHENA_STATUS_NOT_COMPILED
+							 : (athena_status_t)ATHENA_STATUS_SUCCESS;
+	}
+	uint8_t offset_allocator::enabled() const ATHENA_NOEXCEPT
+	{
+		return 0u;
+	}
+	uint32_t offset_allocator::capacity_bytes() const ATHENA_NOEXCEPT
+	{
+		return 0u;
+	}
+	uint32_t offset_allocator::metadata_size() const ATHENA_NOEXCEPT
+	{
+		return 0u;
+	}
+	uint16_t offset_allocator::max_allocations() const ATHENA_NOEXCEPT
+	{
+		return 0u;
+	}
+	uint16_t offset_allocator::metadata_capacity() const ATHENA_NOEXCEPT
+	{
+		return 0u;
+	}
+	offset_allocator_stats offset_allocator::stats() const ATHENA_NOEXCEPT
+	{
+		offset_allocator_stats result;
+		memset(&result, 0, sizeof(result));
+		return result;
+	}
+	uint32_t offset_allocator::largest_free_region() const ATHENA_NOEXCEPT
+	{
+		return 0u;
+	}
+	athena_status_t offset_allocator::allocate(
+		uint32_t, offset_allocation& allocation) ATHENA_NOEXCEPT
+	{
+		allocation.offset = 0xFFFFFFFFu;
+		allocation.metadata = (uint16_t)ATHENA_INVALID_ID16;
+		allocation.generation = 0u;
+		return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+	}
+	athena_status_t offset_allocator::free(
+		const offset_allocation&) ATHENA_NOEXCEPT
+	{
+		return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+	}
+	uint8_t offset_allocator::is_valid(
+		const offset_allocation&) const ATHENA_NOEXCEPT
+	{
+		return 0u;
+	}
+	uint32_t offset_allocator::allocation_size(
+		const offset_allocation&) const ATHENA_NOEXCEPT
+	{
+		return 0u;
+	}
+	uint8_t offset_allocator::validate() const ATHENA_NOEXCEPT
+	{
+		return 0u;
+	}
+	uint32_t offset_allocator::metadata_bytes(uint16_t) ATHENA_NOEXCEPT
+	{
+		return 0u;
+	}
+	#endif
+} // namespace athena
+
+/* ======================== END SECTION 20 ================================== */
 #endif
 
 #endif

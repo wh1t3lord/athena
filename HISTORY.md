@@ -758,4 +758,72 @@
 - Commit `142e193`, GitHub Actions run `50527442281` завершился `completed / success`.
 - Все 11/11 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release, GCC / ASan+UBSan и Clang / ASan+UBSan.
 - Public CI подтвердил новую sanitizer matrix и работу всех 17 registered test cases на hosted platforms.
-- Этап 1 завершён; реализация и verification results опубликованы отдельными commits.
+- Этапы 1.1–1.5 завершены; реализация и verification results опубликованы отдельными commits.
+
+## 2026-12-19 — Этап 1.6: checked Offset Allocator
+
+### Реализовано
+
+1. **Upstream analysis и compatibility.**
+   - Зафиксированы upstream revision `3610a7377088b1e8c8f1525f458c96038a4e6fc0` и полный MIT notice в `athena.h`, SECTIONS 19–20.
+   - Изучены исходный allocator, PR #10/#11/#14/#15, discussions и reproduction case.
+   - PR #14 не перенесён: round-down при поиске может выбрать undersized node и создать overlap, что также подтверждено в discussion.
+   - PR #11 использован только как отправная точка для guarded floor-bin fallback: проверяется `dataSize >= request`, выбирается best fit, bin links/masks обновляются согласованно.
+   - PR #15 учтён устранением compiler intrinsics: portable nibble lookup одинаково работает на MSVC, clang-cl, GCC и Clang.
+
+2. **Bounded memory и ownership.**
+   - `ATHENA_OFFSET_ALLOCATOR_ENABLED` управляет физической реализацией; runtime `init` и `set_enabled` управляют использованием.
+   - Metadata выделяется одним block из явного Athena memory resource и освобождается через `release`.
+   - `2 * max_allocations + 1` metadata nodes покрывает worst-case чередование live allocations и free regions, включая initial free node.
+   - Поддерживаются до 32767 live allocations и 65535 metadata nodes; `metadata_bytes()` делает бюджет явным.
+   - Move constructor/assignment переносят metadata и live handles; source пуст и не освобождает перенесённую память.
+
+3. **Allocation и handles.**
+   - `offset_allocation` содержит `uint32_t offset`, `uint16_t metadata` и `uint16_t generation`.
+   - Free increment generation, stale/double free отклоняется, allocation size и validity проверяются по handle.
+   - Runtime disable сохраняет state, но возвращает `ATHENA_STATUS_INVALID_STATE` на mutations; re-enable не требует allocation.
+   - Explicit init/clear/release и disabled-feature stubs возвращают `ATHENA_STATUS_NOT_COMPILED`.
+
+4. **Bin lookup и coalescing.**
+   - Small-float bins сохраняют O(1) regular lookup; fragmented fallback сканирует только floor bin и ограничен metadata budget.
+   - Каждый free node содержит bin index, поэтому removal из head/middle/tail не требует поиска по размеру.
+   - Bin mask очищается только при фактически пустом bin.
+   - Максимальный bin для 32-bit sizes ограничен 239, исключены переполняющиеся shifts выше `0xF0000000`.
+   - Recycled metadata очищает offset/size и bin/neighbor links, сохраняя generation history.
+   - `validate()` проверяет bin membership/masks, neighbor links, coalescing, metadata и byte accounting без allocation/recursion.
+   - `largest_free_region()` возвращает фактический размер, а не приблизительный bin representative.
+
+5. **Tests и native integration.**
+   - `000018_offset_allocator`: PR regressions, 324/255/67 fitting, tail/middle removal, metadata limits, coalescing, generations, runtime switches, moves, huge offsets и upstream balance.
+   - `000019_offset_allocator_model`: 4096 deterministic operations, overlap checks, independent sorted-gap model, exact statistics/largest gap, false-OOM detection и invariant validation после каждой операции.
+   - `000010_fixed_memory_resources` дополнительно проверяет disabled offset feature.
+   - Manifest содержит 19 cases; VS2013/2017 — 15 projects, VS2019/2022/2026 — 21 project.
+
+### Исправленные в ходе проверки
+
+- Recycled nodes очищают старые neighbor links после coalescing.
+- Bin mask остаётся корректным после удаления tail/middle, а не только head.
+- Устранены bin-size shifts за пределами 32-bit диапазона.
+- В regression test исправлен live-allocation limit для трёх одновременно живых ranges.
+- Validator static declarations разрешает функции, сохраняя запрет mutable static variables.
+
+### Фактическая проверка
+
+| Toolchain | Tests | Результат |
+| --- | --- | --- |
+| VS2013 v120 | 4 configurations × 12 executables | 48/48 успешны |
+| VS2017 | 12 core executables | 12/12 успешны |
+| VS2019 | 17 core/application executables | 17/17 успешны |
+| VS2022 | 17 core/application executables | 17/17 успешны |
+| VS2026 | 17 core/application executables | 17/17 успешны |
+| WSL GCC | 17 CTest cases | 17/17 успешны |
+| WSL Clang | 17 CTest cases | 17/17 успешны |
+| WSL GCC ASan/UBSan | 17 CTest cases | 17/17 успешны |
+| WSL Clang ASan/UBSan | 17 CTest cases | 17/17 успешны |
+
+Итого: **179/179 successful invocations**. Manifest validator: 19 cases, 36/36 Level 3 modules, 5/5 committed solutions, source/sanitizer guards `PASS`.
+
+### Связанные задачи
+
+- Завершён `TASKS.md` 1.6.
+- Следующий пункт: 1.7, adaptive memory и CPU/GPU streaming policy.

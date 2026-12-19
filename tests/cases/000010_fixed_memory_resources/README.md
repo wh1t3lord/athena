@@ -8,7 +8,7 @@ Non-growing memory resources: fixed and temporary buffers, block pool, callback 
 
 - `athena.h`, SECTIONS 13–14.
 - `AGENTS.md`, memory, alignment, and no-global-state rules.
-- `ATHENA_REALLOCATION_ENABLED=0`.
+- `ATHENA_REALLOCATION_ENABLED=0` and `ATHENA_OFFSET_ALLOCATOR_ENABLED=0`.
 
 A browser reference is not applicable because this test validates memory management rather than rendering.
 
@@ -29,6 +29,7 @@ A browser reference is not applicable because this test validates memory managem
 - Callback allocation/deallocation is forwarded once and statistics return to zero after release.
 - System allocation is aligned and released correctly.
 - Enabling growth when it is not compiled returns `ATHENA_STATUS_NOT_COMPILED`; further allocation fails without growing.
+- Offset allocator initialization and allocation also return `ATHENA_STATUS_NOT_COMPILED` when that feature is absent, and its metadata size helper returns zero.
 - The application prints `athena fixed memory smoke: success` and exits with code 0.
 
 ## Pass criteria

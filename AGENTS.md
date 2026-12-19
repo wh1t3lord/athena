@@ -32,6 +32,9 @@
 - `inplace_vector` не выделяет heap memory; `span` не владеет данными; `chunked_vector` сохраняет stable chunk pointers и использует `{chunk_index, local_index}` вместо 32-bit flat element index.
 - Inline storage выбирает alignment через bounded compile-time specializations 1–128 bytes для совместимости с VS2013. Chunk append использует 16-bit cursor и амортизированную O(1) вставку; `clear` сбрасывает cursor для reuse.
 - Offset Allocator адаптируется из pinned upstream с MIT notice. PR fixes сначала подтверждаются regression/model tests: metadata off-by-one, bin-fit invariants, coalescing, clang-cl и ownership.
+- `ATHENA_OFFSET_ALLOCATOR_ENABLED` и runtime `init`/`set_enabled` управляют feature независимо. Metadata выделяется один раз; `2 * max_allocations + 1` nodes покрывает worst-case live/free alternation, max 32767 live allocations и 65535 metadata nodes.
+- Bin fast path O(1); fragmented fallback сканирует только floor bin, проверяет `dataSize >= request` и выбирает best fit. Он ограничен metadata budget и не допускает undersized allocation. Round-down patch из PR #14 запрещён.
+- Recycled nodes очищают bin/neighbor links и size, но сохраняют generation history. `validate()` и exact largest-free diagnostics не выделяют память и не используют рекурсию.
 - Disabled reallocation выбирает bounded streaming, а не отказ от oversized documents. Enabled reallocation использует adaptive residency: per-session high-water/EMA, sustained thresholds, hysteresis, capped headroom и large/sequential streaming bypass.
 - CPU/GPU streams имеют явные byte budgets, admission control, backpressure и zero steady-state growth. Pinned/in-flight data не вытесняется; GPU slots переиспользуются только после fence, без synchronous waits в frame loop.
 - Streaming compile/runtime flags независимы от growth flags. При невозможности выполнить операцию в budget возвращается явный status; hidden allocation или unbounded queue запрещены.

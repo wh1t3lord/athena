@@ -58,9 +58,10 @@
 - [done] **1.3. Inplace vector/span/chunks.** Stack storage, fixed strides, 16-bit local indexing и large-array chunking.
 - [done] **1.4. Invalidation counters.** Allocation/reallocation/high-water marks без mutable globals.
 - [done] **1.5. Stress и compatibility.** Exception-free builds, ASan/UBSan, fixed-pool exhaustion и multiple independent contexts.
-- [pending] **1.6. Offset allocator.** Адаптировать O(1) подход [sebbbi/OffsetAllocator](https://github.com/sebbbi/OffsetAllocator), pinned `3610a7377088b1e8c8f1525f458c96038a4e6fc0`, MIT notice, Athena resources и 16-bit handles.
+- [done] **1.6. Offset allocator.** Адаптировать O(1) подход [sebbbi/OffsetAllocator](https://github.com/sebbbi/OffsetAllocator), pinned `3610a7377088b1e8c8f1525f458c96038a4e6fc0`, MIT notice, Athena resources и 16-bit handles.
   - Исправить off-by-one из PR #10 и clang-cl intrinsic selection из PR #15.
   - Проверить взаимоисключающие bin-search исправления PR #14/#11 тестами `256+68 / allocate(255) / allocate(67)` и fuzz/model comparison; не переносить unverified patch без доказательства invariant.
+  - Metadata bound: `2 * max_allocations + 1`, max 32767 live allocations; bin fast path O(1), fragmented fallback только floor bin с best-fit и проверкой `dataSize >= request`.
   - Учесть include guards (#8), safe ownership/move (#5), явную инициализацию (#4); рекурсия, mutable globals, exceptions и скрытые allocations запрещены.
   - Добавить fragmentation, exhaustion, coalescing и generation-validation cases с отдельными README.
 - [pending] **1.7. Adaptive memory и streaming policy.** Уточнённый контракт: disabled reallocation не запрещает работу с большими документами, а выбирает bounded streaming вместо расширения pools.

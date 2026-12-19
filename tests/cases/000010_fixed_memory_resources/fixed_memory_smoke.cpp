@@ -112,6 +112,14 @@ int main()
     ATHENA_TEST_CHECK(disabled.allocate(64u, 16u) == 0);
     ATHENA_TEST_CHECK(disabled.stats().failures != 0u);
 
+    athena::offset_allocator disabled_offset;
+    athena::offset_allocation offset_handle;
+    ATHENA_TEST_CHECK(disabled_offset.init(64u, 2u) ==
+                      ATHENA_STATUS_NOT_COMPILED);
+    ATHENA_TEST_CHECK(disabled_offset.allocate(1u, offset_handle) ==
+                      ATHENA_STATUS_NOT_COMPILED);
+    ATHENA_TEST_CHECK(athena::offset_allocator::metadata_bytes(2u) == 0u);
+
     std::printf("athena fixed memory smoke: success\n");
     return 0;
 }

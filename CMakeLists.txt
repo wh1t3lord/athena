@@ -175,6 +175,33 @@ if(ATHENA_BUILD_TESTS)
     athena_configure_cxx(athena_memory_stress_smoke 11)
     add_test(NAME athena_memory_stress_smoke COMMAND athena_memory_stress_smoke)
 
+    add_library(athena_implementation_offset_cpp11 STATIC
+        tests/support/implementation_offset_cpp11.cpp
+    )
+    target_link_libraries(athena_implementation_offset_cpp11 PUBLIC athena)
+    athena_configure_cxx(athena_implementation_offset_cpp11 11)
+
+    add_executable(athena_offset_allocator_smoke
+        tests/cases/000018_offset_allocator/offset_allocator_smoke.cpp
+    )
+    target_link_libraries(athena_offset_allocator_smoke PRIVATE
+        athena_implementation_offset_cpp11
+    )
+    athena_configure_cxx(athena_offset_allocator_smoke 11)
+
+    add_executable(athena_offset_allocator_model_smoke
+        tests/cases/000019_offset_allocator_model/offset_allocator_model_smoke.cpp
+    )
+    target_link_libraries(athena_offset_allocator_model_smoke PRIVATE
+        athena_implementation_offset_cpp11
+    )
+    athena_configure_cxx(athena_offset_allocator_model_smoke 11)
+
+    add_test(NAME athena_offset_allocator_smoke COMMAND athena_offset_allocator_smoke)
+    add_test(NAME athena_offset_allocator_model_smoke
+        COMMAND athena_offset_allocator_model_smoke
+    )
+
     if(ATHENA_CPP20_AVAILABLE)
         add_library(athena_implementation_cpp20 STATIC
             tests/support/implementation_cpp20.cpp

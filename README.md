@@ -21,7 +21,7 @@ C99 API · C++11 implementation · C++20 integration · no external dependencies
 
 Athena is designed as a data-oriented UI library: linear DOM, layout, and paint structures, compact indices, bounded memory pools, precomputed binary packages, and batching for multiple graphics backends.
 
-**Infrastructure stage 0 and the memory/container stage are complete.** They provide the working single-header foundation, language interoperability, a versioned binary header, bounded memory resources and containers, native Visual Studio solutions, C++20 applications, manifests, and CI.
+**Infrastructure stage 0 and memory/container work through stage 1.6 are complete.** They provide the working single-header foundation, language interoperability, a versioned binary header, bounded memory resources and containers, a generation-checked offset allocator, native Visual Studio solutions, C++20 applications, manifests, and CI.
 
 > HTML and CSS parsing, DOM, the baker, layout, and graphics rendering belong to the next stages in [`TASKS.md`](TASKS.md). Full HTML/CSS support is not claimed yet.
 
@@ -30,13 +30,13 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | Area | Current implementation |
 | --- | --- |
 | Single header | `athena.h`, `ATHENA_IMPLEMENTATION`, no `athena.cpp` |
-| Memory and containers | Fixed/monotonic/pool resources, 16-bit vectors, aligned inline storage, spans, stable chunks, and opt-in counters |
+| Memory and containers | Fixed/monotonic/pool resources, 16-bit vectors, aligned inline storage, spans, stable chunks, opt-in counters, and offset allocation |
 | Languages | C99 declarations, C++11 implementation, C++20 consumers |
 | Unicode | UTF-8 views and validation, `char8_t`, `std::u8string` |
 | Binary contract | 64-byte header, format/ABI/directory versions, feature bitmaps |
 | Visual Studio | Ready-to-open solutions for VS2013–VS2026 and offline regeneration |
 | Applications | `athena_conformance`, `athena_stress`, `athena_profiler` |
-| Tests | 17 numbered cases with dedicated README files |
+| Tests | 19 numbered cases with dedicated README files |
 | Standards inventory | HTML/XHTML, 66 CSS records, 36/36 Level 3 modules, RML/RCSS |
 | CI | Windows, Linux, macOS; Debug/Release; hosted and legacy workflows |
 
@@ -98,17 +98,37 @@ int main()
 
 The C ABI carries only UTF-8 bytes and an explicit size. `char8_t` and STL types stay outside the ABI. For C99 and MSVC v120, non-ASCII data is passed through UTF-8 byte arrays or resources.
 
+### Optional offset allocator
+
+Enable `ATHENA_OFFSET_ALLOCATOR_ENABLED=1` consistently in the implementation and consumer translation units. The allocator owns only its metadata, allocated once from the selected resource; the addressed byte range can belong to a CPU buffer, GPU heap, or another owner.
+
+```cpp
+athena::system_memory_resource memory;
+athena::offset_allocator offsets(memory);
+if (offsets.init(4096u, 64u) == ATHENA_STATUS_SUCCESS)
+{
+    athena::offset_allocation range;
+    if (offsets.allocate(256u, range) == ATHENA_STATUS_SUCCESS)
+    {
+        offsets.free(range);
+    }
+    offsets.release();
+}
+```
+
+Regular bin lookup is O(1). Fragmented sizes use a metadata-bounded fitting-bin fallback with an explicit size check, avoiding undersized allocations.
+
 ## Ready-to-use Visual Studio solutions
 
 Open the required `athena.sln` directly. No CMake configuration is needed.
 
 | IDE | Toolset | Solution | Projects |
 | --- | --- | --- | --- |
-| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 12 core |
-| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 12 core |
-| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 18 core + apps |
-| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 18 core + apps |
-| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 18 core + apps |
+| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 15 core |
+| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 15 core |
+| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 21 core + apps |
+| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 21 core + apps |
+| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 21 core + apps |
 
 All projects use relative paths. Build output is written only to `build/ide/<version>`.
 
@@ -165,7 +185,7 @@ cmake --build build/vs17 --config Debug --parallel 2
 ctest --test-dir build/vs17 -C Debug --output-on-failure
 ```
 
-VS2013 and VS2017 validate the C++12 core. C++20 applications are created only on supporting toolchains.
+VS2013 and VS2017 validate the C++15 core. C++20 applications are created only on supporting toolchains.
 
 </details>
 

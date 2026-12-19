@@ -31,5 +31,7 @@ for %%P in (Win32 x64) do (
         "%ATHENA_BUILD%\out\%%P\%%C\athena_chunked_vector_smoke.exe" || exit /b 1
         "%ATHENA_BUILD%\out\%%P\%%C\athena_container_counters_smoke.exe" || exit /b 1
         "%ATHENA_BUILD%\out\%%P\%%C\athena_memory_stress_smoke.exe" || exit /b 1
+        "%ATHENA_BUILD%\out\%%P\%%C\athena_offset_allocator_smoke.exe" || exit /b 1
+        "%ATHENA_BUILD%\out\%%P\%%C\athena_offset_allocator_model_smoke.exe" || exit /b 1
     )
 )

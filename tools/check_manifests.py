@@ -149,11 +149,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 12),
-        "vs17": ("v141", 12),
-        "vs19": ("v142", 18),
-        "vs22": ("v143", 18),
-        "vs26": ("v145", 18),
+        "vs13": ("v120", 15),
+        "vs17": ("v141", 15),
+        "vs19": ("v142", 21),
+        "vs22": ("v143", 21),
+        "vs26": ("v145", 21),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -188,7 +188,7 @@ def validate_source_contracts():
     for number, line in enumerate(code.splitlines(), 1):
         if any(re.search(pattern, line) for pattern in forbidden):
             fail("athena.h:{}: exception construct is forbidden".format(number))
-        if re.match(r"\s*static\s+(?!const\b)(?!void\b)", line):
+        if re.match(r"\s*static\s+(?!const\b)(?!void\b)(?!.*\()", line):
             fail("athena.h:{}: mutable static declaration is forbidden".format(
                 number))
 

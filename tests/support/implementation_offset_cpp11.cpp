@@ -1,0 +1,3 @@
+#define ATHENA_OFFSET_ALLOCATOR_ENABLED 1
+#define ATHENA_IMPLEMENTATION
+#include "athena.h"

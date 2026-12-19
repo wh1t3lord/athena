@@ -142,6 +142,9 @@
 #ifndef ATHENA_VECTOR_GENERATIONS_ENABLED
     #define ATHENA_VECTOR_GENERATIONS_ENABLED 0
 #endif
+#ifndef ATHENA_CONTAINER_COUNTERS_ENABLED
+    #define ATHENA_CONTAINER_COUNTERS_ENABLED 0
+#endif
 #ifndef ATHENA_RML_ENABLED
     #define ATHENA_RML_ENABLED 0
 #endif
@@ -1629,6 +1632,14 @@ namespace athena
 
 namespace athena
 {
+    struct vector_counters
+    {
+        uint32_t reallocations;
+        uint32_t invalidations;
+        uint16_t peak_size;
+        uint8_t enabled;
+    };
+
     struct vector_handle
     {
         uint16_t index;
@@ -1808,6 +1819,11 @@ namespace athena
         uint32_t reallocation_count() const ATHENA_NOEXCEPT;
         uint8_t owns_data() const ATHENA_NOEXCEPT;
 
+        athena_status_t enable_counters(uint8_t enabled) ATHENA_NOEXCEPT;
+        uint8_t counters_enabled() const ATHENA_NOEXCEPT;
+        vector_counters counters() const ATHENA_NOEXCEPT;
+        void reset_counters() ATHENA_NOEXCEPT;
+
         athena_status_t enable_generations(uint8_t enabled) ATHENA_NOEXCEPT;
         uint8_t generations_enabled() const ATHENA_NOEXCEPT;
         vector_handle handle_at(uint16_t index) const ATHENA_NOEXCEPT;
@@ -1823,6 +1839,11 @@ namespace athena
         uint16_t* allocate_generations(uint16_t capacity) ATHENA_NOEXCEPT;
         void deallocate_generations() ATHENA_NOEXCEPT;
         uint16_t next_generation_value() ATHENA_NOEXCEPT;
+        void initialize_counters() ATHENA_NOEXCEPT;
+        void copy_counters_from(const vector& other) ATHENA_NOEXCEPT;
+        void swap_counters(vector& other) ATHENA_NOEXCEPT;
+        void record_invalidations(uint16_t count) ATHENA_NOEXCEPT;
+        void record_size() ATHENA_NOEXCEPT;
 
         T* data_;
         uint16_t size_;
@@ -1834,6 +1855,11 @@ namespace athena
         uint16_t* generations_;
         uint8_t generations_enabled_;
         uint16_t next_generation_;
+#if ATHENA_CONTAINER_COUNTERS_ENABLED
+        uint32_t invalidations_;
+        uint16_t peak_size_;
+        uint8_t counters_enabled_;
+#endif
     };
 }
 
@@ -1858,6 +1884,7 @@ namespace athena
           generations_enabled_(0u),
           next_generation_(1u)
     {
+        initialize_counters();
     }
 
     template <typename T>
@@ -1873,6 +1900,7 @@ namespace athena
           generations_enabled_(0u),
           next_generation_(1u)
     {
+        initialize_counters();
     }
 
     template <typename T>
@@ -1891,6 +1919,7 @@ namespace athena
           generations_enabled_(0u),
           next_generation_(1u)
     {
+        initialize_counters();
     }
 
     template <typename T>
@@ -1906,6 +1935,7 @@ namespace athena
           generations_enabled_(other.generations_enabled_),
           next_generation_(other.next_generation_)
     {
+        copy_counters_from(other);
         other.data_ = 0;
         other.size_ = 0u;
         other.capacity_ = 0u;
@@ -1916,46 +1946,49 @@ namespace athena
         other.generations_ = 0;
         other.generations_enabled_ = 0u;
         other.next_generation_ = 1u;
+        other.initialize_counters();
     }
 
-    template <typename T>
-    vector<T>::~vector() ATHENA_NOEXCEPT
-    {
-        release();
-    }
+	template <typename T>
+	vector<T>::~vector() ATHENA_NOEXCEPT
+	{
+		release();
+	}
 
-    template <typename T>
-    vector<T>& vector<T>::operator=(vector&& other) ATHENA_NOEXCEPT
-    {
-        if (this != &other)
-        {
-            release();
-            data_ = other.data_;
-            size_ = other.size_;
-            capacity_ = other.capacity_;
-            resource_ = other.resource_;
-            owns_data_ = other.owns_data_;
-            growth_enabled_ = other.growth_enabled_;
-            reallocations_ = other.reallocations_;
-            generations_ = other.generations_;
-            generations_enabled_ = other.generations_enabled_;
-            next_generation_ = other.next_generation_;
+	template <typename T>
+	vector<T>& vector<T>::operator=(vector&& other) ATHENA_NOEXCEPT
+	{
+		if (this != &other)
+		{
+			release();
+			data_ = other.data_;
+			size_ = other.size_;
+			capacity_ = other.capacity_;
+			resource_ = other.resource_;
+			owns_data_ = other.owns_data_;
+			growth_enabled_ = other.growth_enabled_;
+			reallocations_ = other.reallocations_;
+			generations_ = other.generations_;
+			generations_enabled_ = other.generations_enabled_;
+			next_generation_ = other.next_generation_;
+			copy_counters_from(other);
 
-            other.data_ = 0;
-            other.size_ = 0u;
-            other.capacity_ = 0u;
-            other.resource_ = 0;
-            other.owns_data_ = 0u;
-            other.growth_enabled_ = 0u;
-            other.reallocations_ = 0u;
-            other.generations_ = 0;
-            other.generations_enabled_ = 0u;
-            other.next_generation_ = 1u;
-        }
-        return *this;
-    }
+			other.data_ = 0;
+			other.size_ = 0u;
+			other.capacity_ = 0u;
+			other.resource_ = 0;
+			other.owns_data_ = 0u;
+			other.growth_enabled_ = 0u;
+			other.reallocations_ = 0u;
+			other.generations_ = 0;
+			other.generations_enabled_ = 0u;
+			other.next_generation_ = 1u;
+			other.initialize_counters();
+		}
+		return *this;
+	}
 
-    template <typename T>
+	template <typename T>
     uint16_t vector<T>::size() const ATHENA_NOEXCEPT
     {
         return size_;
@@ -2183,6 +2216,7 @@ namespace athena
 
         if (new_size < size_)
         {
+            record_invalidations((uint16_t)(size_ - new_size));
             for (uint16_t index = new_size; index < size_; ++index)
             {
                 data_[index].~T();
@@ -2208,6 +2242,7 @@ namespace athena
             }
         }
         size_ = new_size;
+        record_size();
         return (athena_status_t)ATHENA_STATUS_SUCCESS;
     }
 
@@ -2247,6 +2282,7 @@ namespace athena
         }
 #endif
         ++size_;
+        record_size();
     }
 
     template <typename T>
@@ -2256,6 +2292,7 @@ namespace athena
         {
             return;
         }
+        record_invalidations(1u);
         --size_;
         data_[size_].~T();
 #if ATHENA_VECTOR_GENERATIONS_ENABLED
@@ -2269,6 +2306,7 @@ namespace athena
     template <typename T>
     void vector<T>::clear() ATHENA_NOEXCEPT
     {
+        record_invalidations(size_);
         destroy_elements();
         size_ = 0u;
     }
@@ -2303,6 +2341,7 @@ namespace athena
         reallocations_ = 0u;
         generations_enabled_ = 0u;
         next_generation_ = 1u;
+        initialize_counters();
     }
 
     template <typename T>
@@ -2352,82 +2391,203 @@ namespace athena
         generations_enabled_ = other.generations_enabled_;
         next_generation_ = other.next_generation_;
 
-        other.data_ = data;
-        other.size_ = size;
-        other.capacity_ = capacity;
-        other.resource_ = resource;
-        other.owns_data_ = owns_data;
-        other.growth_enabled_ = growth_enabled;
-        other.reallocations_ = reallocations;
-        other.generations_ = generations;
-        other.generations_enabled_ = generations_enabled;
-        other.next_generation_ = next_generation;
-    }
+		other.data_ = data;
+		other.size_ = size;
+		other.capacity_ = capacity;
+		other.resource_ = resource;
+		other.owns_data_ = owns_data;
+		other.growth_enabled_ = growth_enabled;
+		other.reallocations_ = reallocations;
+		other.generations_ = generations;
+		other.generations_enabled_ = generations_enabled;
+		other.next_generation_ = next_generation;
+		swap_counters(other);
+	}
 
-    template <typename T>
-    uint32_t vector<T>::reallocation_count() const ATHENA_NOEXCEPT
-    {
-        return reallocations_;
-    }
+	template <typename T>
+	uint32_t vector<T>::reallocation_count() const ATHENA_NOEXCEPT
+	{
+		return reallocations_;
+	}
 
-    template <typename T>
-    uint8_t vector<T>::owns_data() const ATHENA_NOEXCEPT
-    {
-        return owns_data_;
-    }
+	template <typename T>
+	uint8_t vector<T>::owns_data() const ATHENA_NOEXCEPT
+	{
+		return owns_data_;
+	}
 
-    template <typename T>
-    athena_status_t vector<T>::enable_generations(uint8_t enabled)
-        ATHENA_NOEXCEPT
-    {
-#if ATHENA_VECTOR_GENERATIONS_ENABLED
-        if (enabled == 0u)
-        {
-            generations_enabled_ = 0u;
-            deallocate_generations();
-            return (athena_status_t)ATHENA_STATUS_SUCCESS;
-        }
-        if (generations_ != 0)
-        {
-            generations_enabled_ = 1u;
-            return (athena_status_t)ATHENA_STATUS_SUCCESS;
-        }
-        if (resource_ == 0)
-        {
-            return (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
-        }
-        if (capacity_ == 0u)
-        {
-            generations_enabled_ = 1u;
-            return (athena_status_t)ATHENA_STATUS_SUCCESS;
-        }
-        generations_ = allocate_generations(capacity_);
-        if (generations_ == 0)
-        {
-            return (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
-        }
-        generations_enabled_ = 1u;
-        for (uint16_t index = 0u; index < size_; ++index)
+	template <typename T>
+	athena_status_t vector<T>::enable_counters(uint8_t enabled) ATHENA_NOEXCEPT
+	{
+	#if ATHENA_CONTAINER_COUNTERS_ENABLED
+		counters_enabled_ = enabled != 0u ? 1u : 0u;
+		record_size();
+		return (athena_status_t)ATHENA_STATUS_SUCCESS;
+	#else
+		(void)enabled;
+		return enabled != 0u ? (athena_status_t)ATHENA_STATUS_NOT_COMPILED
+							 : (athena_status_t)ATHENA_STATUS_SUCCESS;
+	#endif
+	}
+
+	template <typename T>
+	uint8_t vector<T>::counters_enabled() const ATHENA_NOEXCEPT
+	{
+	#if ATHENA_CONTAINER_COUNTERS_ENABLED
+		return counters_enabled_;
+	#else
+		return 0u;
+	#endif
+	}
+
+	template <typename T>
+	vector_counters vector<T>::counters() const ATHENA_NOEXCEPT
+	{
+		vector_counters result;
+		result.reallocations = reallocations_;
+		result.invalidations = 0u;
+		result.peak_size = 0u;
+		result.enabled = 0u;
+	#if ATHENA_CONTAINER_COUNTERS_ENABLED
+		if (counters_enabled_ != 0u)
+		{
+			result.invalidations = invalidations_;
+			result.peak_size = peak_size_;
+			result.enabled = 1u;
+		}
+	#endif
+		return result;
+	}
+
+	template <typename T>
+	void vector<T>::reset_counters() ATHENA_NOEXCEPT
+	{
+		reallocations_ = 0u;
+	#if ATHENA_CONTAINER_COUNTERS_ENABLED
+		invalidations_ = 0u;
+		peak_size_ = size_;
+	#endif
+	}
+
+	template <typename T>
+	void vector<T>::initialize_counters() ATHENA_NOEXCEPT
+	{
+	#if ATHENA_CONTAINER_COUNTERS_ENABLED
+		invalidations_ = 0u;
+		peak_size_ = 0u;
+		counters_enabled_ = 0u;
+	#endif
+	}
+
+	template <typename T>
+	void vector<T>::copy_counters_from(const vector& other) ATHENA_NOEXCEPT
+	{
+	#if ATHENA_CONTAINER_COUNTERS_ENABLED
+		invalidations_ = other.invalidations_;
+		peak_size_ = other.peak_size_;
+		counters_enabled_ = other.counters_enabled_;
+	#else
+		(void)other;
+	#endif
+	}
+
+	template <typename T>
+	void vector<T>::swap_counters(vector& other) ATHENA_NOEXCEPT
+	{
+	#if ATHENA_CONTAINER_COUNTERS_ENABLED
+		const uint32_t invalidations = invalidations_;
+		const uint16_t peak_size = peak_size_;
+		const uint8_t enabled = counters_enabled_;
+		invalidations_ = other.invalidations_;
+		peak_size_ = other.peak_size_;
+		counters_enabled_ = other.counters_enabled_;
+		other.invalidations_ = invalidations;
+		other.peak_size_ = peak_size;
+		other.counters_enabled_ = enabled;
+	#else
+		(void)other;
+	#endif
+	}
+
+	template <typename T>
+	void vector<T>::record_invalidations(uint16_t count) ATHENA_NOEXCEPT
+	{
+	#if ATHENA_CONTAINER_COUNTERS_ENABLED
+		if (counters_enabled_ != 0u)
+		{
+			const uint32_t amount = (uint32_t)count;
+			invalidations_ = invalidations_ > 0xFFFFFFFFu - amount
+				? 0xFFFFFFFFu
+				: invalidations_ + amount;
+		}
+	#else
+		(void)count;
+	#endif
+	}
+
+	template <typename T>
+	void vector<T>::record_size() ATHENA_NOEXCEPT
+	{
+	#if ATHENA_CONTAINER_COUNTERS_ENABLED
+		if ((counters_enabled_ != 0u) && (size_ > peak_size_))
+		{
+			peak_size_ = size_;
+		}
+	#endif
+	}
+
+	template <typename T>
+	athena_status_t vector<T>::enable_generations(
+		uint8_t enabled) ATHENA_NOEXCEPT
+	{
+	#if ATHENA_VECTOR_GENERATIONS_ENABLED
+		if (enabled == 0u)
+		{
+			generations_enabled_ = 0u;
+			deallocate_generations();
+			return (athena_status_t)ATHENA_STATUS_SUCCESS;
+		}
+		if (generations_ != 0)
+		{
+			generations_enabled_ = 1u;
+			return (athena_status_t)ATHENA_STATUS_SUCCESS;
+		}
+		if (resource_ == 0)
+		{
+			return (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
+		}
+		if (capacity_ == 0u)
+		{
+			generations_enabled_ = 1u;
+			return (athena_status_t)ATHENA_STATUS_SUCCESS;
+		}
+		generations_ = allocate_generations(capacity_);
+		if (generations_ == 0)
+		{
+			return (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
+		}
+		generations_enabled_ = 1u;
+		for (uint16_t index = 0u; index < size_; ++index)
         {
             generations_[index] = next_generation_value();
         }
         return (athena_status_t)ATHENA_STATUS_SUCCESS;
-#else
+	#else
         (void)enabled;
         return enabled != 0u
                    ? (athena_status_t)ATHENA_STATUS_NOT_COMPILED
                    : (athena_status_t)ATHENA_STATUS_SUCCESS;
-#endif
-    }
+	#endif
+	}
 
-    template <typename T>
+	template <typename T>
     uint8_t vector<T>::generations_enabled() const ATHENA_NOEXCEPT
     {
-#if ATHENA_VECTOR_GENERATIONS_ENABLED
+	#if ATHENA_VECTOR_GENERATIONS_ENABLED
         return generations_enabled_;
-#else
+	#else
         return 0u;
-#endif
+	#endif
     }
 
     template <typename T>
@@ -2441,11 +2601,11 @@ namespace athena
             return handle;
         }
         handle.index = index;
-#if ATHENA_VECTOR_GENERATIONS_ENABLED
+	#if ATHENA_VECTOR_GENERATIONS_ENABLED
         handle.generation = generations_ != 0 ? generations_[index] : 0u;
-#else
+	#else
         handle.generation = 0u;
-#endif
+	#endif
         return handle;
     }
 
@@ -2457,7 +2617,7 @@ namespace athena
         {
             return 0u;
         }
-#if ATHENA_VECTOR_GENERATIONS_ENABLED
+	#if ATHENA_VECTOR_GENERATIONS_ENABLED
         if (generations_ != 0)
         {
 			return (handle.generation != 0u) &&
@@ -2921,6 +3081,15 @@ namespace athena
 		{
 			return chunks_.growth_enabled();
 		}
+		athena_status_t enable_counters(uint8_t enabled) ATHENA_NOEXCEPT
+		{
+			return chunks_.enable_counters(enabled);
+		}
+		vector_counters directory_counters() const ATHENA_NOEXCEPT
+		{
+			return chunks_.counters();
+		}
+		void reset_counters() ATHENA_NOEXCEPT { chunks_.reset_counters(); }
 		athena_status_t reserve_chunks(uint16_t count) ATHENA_NOEXCEPT
 		{
 			return chunks_.reserve(count);

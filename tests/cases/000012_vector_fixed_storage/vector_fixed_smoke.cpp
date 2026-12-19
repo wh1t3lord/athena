@@ -75,6 +75,9 @@ int main()
     ATHENA_TEST_CHECK(fixed.enable_growth(1u) == ATHENA_STATUS_NOT_COMPILED);
     ATHENA_TEST_CHECK(fixed.enable_generations(1u) ==
                       ATHENA_STATUS_NOT_COMPILED);
+    ATHENA_TEST_CHECK(fixed.enable_counters(1u) == ATHENA_STATUS_NOT_COMPILED);
+    ATHENA_TEST_CHECK(fixed.counters().enabled == 0u);
+    fixed.reset_counters();
 
     fixed.resize(2u);
     ATHENA_TEST_CHECK(fixed.size() == 2u);

@@ -40,6 +40,7 @@
 - Небольшие temporary calculations используют stack. Большие scratch buffers принадлежат session/context arena.
 - Скрытые allocations и unbounded caches запрещены. Каждый cache имеет явный budget и runtime policy.
 - `ATHENA_REALLOCATION_ENABLED` управляет физическим наличием growth-кода; runtime bitmap управляет его использованием.
+- `ATHENA_CONTAINER_COUNTERS_ENABLED` добавляет opt-in per-container invalidation/peak tracking; runtime `enable_counters` управляет сбором. Relocation count и resource allocation statistics доступны всегда. Counters принадлежат container/resource, move/swap переносят их вместе с ownership.
 
 ## 4. Глобальное состояние
 

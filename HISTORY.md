@@ -644,3 +644,53 @@
 
 - Завершён `TASKS.md` 1.3.
 - Следующий пункт: 1.4, per-container counters и high-water snapshots.
+
+## 2026-12-19 — Этап 1.3 hosted verification
+
+- Commit `ea6fb92`, GitHub Actions run `50525147558` завершился `completed / success`.
+- Все 9/9 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release.
+
+## 2026-12-19 — Этап 1.4: container counters и high-water snapshots
+
+### Реализовано
+
+1. **Opt-in container diagnostics.**
+   - `ATHENA_CONTAINER_COUNTERS_ENABLED` физически добавляет invalidation/peak state.
+   - Runtime `enable_counters` независимо включает сбор без allocation.
+   - `vector_counters` содержит relocations, invalidations, peak_size и enabled.
+   - Без compile-time feature `enable_counters(1)` возвращает `ATHENA_STATUS_NOT_COMPILED`; relocation/resource statistics остаются доступны.
+
+2. **Counter behavior и ownership.**
+   - Pop/shrink/clear учитывают число удалённых elements; saturating arithmetic предотвращает wraparound.
+   - Peak size обновляется при push/resize/enable; disable скрывает optional values и сохраняет историю для re-enable.
+   - `reset_counters` начинает новую epoch без освобождения storage; release сбрасывает container state.
+   - Move constructor/assignment и swap переносят counters вместе с ownership, source становится empty/disabled.
+
+3. **Chunk и resource statistics.**
+   - `chunked_vector::directory_counters()` использует counters своей directory; `release_chunks` показывает invalidation directory entries.
+   - Existing `allocation_stats` покрывает allocations/deallocations/failures, used/peak bytes и reset high-water behavior.
+   - Mutable globals, shared counters и скрытые allocations отсутствуют.
+
+4. **Tests и native solutions.**
+   - `000016_container_counters`: compile/runtime switches, invalidations, peaks, reset epochs, move/swap, directory counters и pool statistics.
+   - `000012_vector_fixed_storage` дополнительно проверяет physically disabled counters.
+   - Manifest содержит 16 cases; VS2013/2017 — 11 projects, VS2019/2022/2026 — 17 projects.
+
+### Фактическая проверка
+
+| Toolchain | Tests | Результат |
+| --- | --- | --- |
+| VS2013 v120 | 4 configurations × 9 executables | 36/36 успешны |
+| VS2017 | 9 core executables | 9/9 успешны |
+| VS2019 | 14 core/application executables | 14/14 успешны |
+| VS2022 | 14 core/application executables | 14/14 успешны |
+| VS2026 | 14 core/application executables | 14/14 успешны |
+| WSL GCC | 14 CTest cases | 14/14 успешны |
+| WSL Clang | 14 CTest cases | 14/14 успешны |
+
+Итого: **115/115 successful invocations**. Manifest validator: 16 cases, 36/36 Level 3 modules, 5/5 committed solutions.
+
+### Связанные задачи
+
+- Завершён `TASKS.md` 1.4.
+- Следующий пункт: 1.5, stress, sanitizers и compatibility acceptance.

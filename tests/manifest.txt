@@ -15,3 +15,4 @@
 000013|athena_growth_vector_smoke|000013_vector_growth|CPP11_REALLOCATION|vector relocation and generation handles
 000014|athena_inplace_span_smoke|000014_inplace_vector_span|CPP11_TO_CPP11|inline vector storage spans and fixed chunks
 000015|athena_chunked_vector_smoke|000015_chunked_vector_growth|CPP11_REALLOCATION|chunk-local indices and resource-owned chunks
+000016|athena_container_counters_smoke|000016_container_counters|CPP11_COUNTERS|per-container invalidations and high-water statistics

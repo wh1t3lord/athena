@@ -44,7 +44,8 @@ $tests = @(
     @{ Name = 'athena_fixed_vector_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_growth_vector_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_inplace_span_smoke.exe'; Arguments = @() },
-    @{ Name = 'athena_chunked_vector_smoke.exe'; Arguments = @() }
+    @{ Name = 'athena_chunked_vector_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_container_counters_smoke.exe'; Arguments = @() }
 )
 if ($IncludeCpp20) {
     $tests += @(

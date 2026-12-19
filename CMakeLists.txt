@@ -143,6 +143,17 @@ if(ATHENA_BUILD_TESTS)
     add_test(NAME athena_inplace_span_smoke COMMAND athena_inplace_span_smoke)
     add_test(NAME athena_chunked_vector_smoke COMMAND athena_chunked_vector_smoke)
 
+    add_executable(athena_container_counters_smoke
+        tests/cases/000016_container_counters/container_counters_smoke.cpp
+    )
+    target_link_libraries(athena_container_counters_smoke PRIVATE
+        athena_implementation_realloc_cpp11
+    )
+    athena_configure_cxx(athena_container_counters_smoke 11)
+    add_test(NAME athena_container_counters_smoke
+        COMMAND athena_container_counters_smoke
+    )
+
     if(ATHENA_CPP20_AVAILABLE)
         add_library(athena_implementation_cpp20 STATIC
             tests/support/implementation_cpp20.cpp

@@ -30,7 +30,7 @@ A browser reference is not applicable because this test validates memory managem
 - System allocation is aligned and released correctly.
 - Enabling growth when it is not compiled returns `ATHENA_STATUS_NOT_COMPILED`; further allocation fails without growing.
 - Offset allocator initialization and allocation also return `ATHENA_STATUS_NOT_COMPILED` when that feature is absent, and its metadata size helper returns zero.
-- CPU streaming feature validation, layout computation, stream initialization, and adaptive-policy initialization return `ATHENA_STATUS_NOT_COMPILED` when their compile-time support is absent.
+- CPU and GPU streaming feature validation, layout computation, stream initialization, and adaptive-policy initialization return `ATHENA_STATUS_NOT_COMPILED` when their compile-time support is absent.
 - The application prints `athena fixed memory smoke: success` and exits with code 0.
 
 ## Pass criteria

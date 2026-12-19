@@ -150,6 +150,25 @@ int main()
     ATHENA_TEST_CHECK(athena_cpu_stream_init(
         &cpu_stream, buffer, sizeof(buffer), &cpu_config, 0, 0) ==
                       ATHENA_STATUS_NOT_COMPILED);
+    athena_gpu_stream_config_t gpu_config;
+    memset(&gpu_config, 0, sizeof(gpu_config));
+    gpu_config.struct_size = (uint16_t)sizeof(gpu_config);
+    gpu_config.struct_version = (uint16_t)ATHENA_GPU_STREAM_CONFIG_VERSION;
+    gpu_config.resident_slots = 1u;
+    gpu_config.max_requests = 1u;
+    gpu_config.staging_slots = 1u;
+    gpu_config.page_bytes = 16u;
+    gpu_config.staging_bytes = 16u;
+    gpu_config.runtime_flags = ATHENA_STREAM_RUNTIME_GPU;
+    uint32_t gpu_layout_bytes = 0u;
+    uint16_t gpu_alignment = 0u;
+    ATHENA_TEST_CHECK(athena_gpu_stream_layout(
+        &gpu_config, &gpu_layout_bytes, &gpu_alignment) ==
+                      ATHENA_STATUS_NOT_COMPILED);
+    athena_gpu_stream_t gpu_stream;
+    ATHENA_TEST_CHECK(athena_gpu_stream_init(
+        &gpu_stream, buffer, sizeof(buffer), &gpu_config) ==
+                      ATHENA_STATUS_NOT_COMPILED);
 
     std::printf("athena fixed memory smoke: success\n");
     return 0;

@@ -64,7 +64,7 @@
   - Metadata bound: `2 * max_allocations + 1`, max 32767 live allocations; bin fast path O(1), fragmented fallback только floor bin с best-fit и проверкой `dataSize >= request`.
   - Учесть include guards (#8), safe ownership/move (#5), явную инициализацию (#4); рекурсия, mutable globals, exceptions и скрытые allocations запрещены.
   - Добавить fragmentation, exhaustion, coalescing и generation-validation cases с отдельными README.
-- [in progress] **1.7. Adaptive memory и streaming policy.** Уточнённый контракт: disabled reallocation не запрещает работу с большими документами, а выбирает bounded streaming вместо расширения pools.
+- [done] **1.7. Adaptive memory и streaming policy.** Уточнённый контракт: disabled reallocation не запрещает работу с большими документами, а выбирает bounded streaming вместо расширения pools.
   - Compile flags `ATHENA_CPU_STREAMING_ENABLED`/`ATHENA_GPU_STREAMING_ENABLED`, независимые runtime switches, byte budgets, resident windows и explicit resource hints.
   - Growth-only, streaming-only и adaptive modes; deterministic behavior и zero steady-state reallocations после warmup.
   - Собирать per-session high-water marks и sliding-window/EMA occupancy без mutable globals. Учитывать sustained thresholds и hysteresis, а не одиночный frame spike.
@@ -74,7 +74,7 @@
   - Тесты: fixed-budget oversized input, warmup plateau, spikes, oscillation, huge resource bypass, admission failure и repeatable memory ceiling.
   - [done] **1.7.1. C99 adaptive policy.** Fixed/growth/adaptive decisions, 16-sample window, EMA, sustained hysteresis и pinned reserve.
   - [done] **1.7.2. CPU streaming primitives.** Fixed-layout caller memory, bounded request/payload slots, chunk ranges, generation-cancel, I/O pump и double-buffered scratch.
-  - [in progress] **1.7.3. GPU lifecycle model.** Bounded staging ring, upload packets, fence-delayed reuse, backpressure и tests без synchronous waits; backend integration остаётся в 9.13.
+  - [done] **1.7.3. GPU lifecycle model.** Bounded staging ring, upload packets, fence-delayed reuse, backpressure и tests без synchronous waits; backend integration остаётся в 9.13.
 
 ## Этап 2 — бинарный package и baker
 

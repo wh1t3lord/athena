@@ -6,11 +6,11 @@ This directory contains **ready-to-open `.sln` and `.vcxproj` files**, plus gene
 
 | Directory | IDE/toolchain | Solution | Projects |
 | --- | --- | --- | --- |
-| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 18 core |
-| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 18 core |
-| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 24 core + applications |
-| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 24 core + applications |
-| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 24 core + applications |
+| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 19 core |
+| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 19 core |
+| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 25 core + applications |
+| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 25 core + applications |
+| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 25 core + applications |
 
 All projects use relative source and include paths. Object files, libraries, executables, and logs are written only to `build/ide/<version>`, never next to the sources.
 
@@ -35,7 +35,8 @@ VS2013 and VS2017 include:
 - `athena_offset_allocator_model_smoke` — deterministic fragmentation and model validation;
 - `athena_implementation_streaming_cpp11` — static library with CPU/GPU streaming policy enabled;
 - `athena_streaming_policy_smoke` — C99 adaptive policy, hysteresis, and admission tests;
-- `athena_cpu_stream_smoke` — bounded slots, chunk ranges, cancellation, and scratch tests.
+- `athena_cpu_stream_smoke` — bounded slots, chunk ranges, cancellation, and scratch tests;
+- `athena_gpu_stream_smoke` — staging ring, partial uploads, fences, and backpressure tests.
 
 VS2019, VS2022, and VS2026 additionally include:
 
@@ -99,9 +100,9 @@ To verify a committed solution without regenerating it, call `Invoke-NativeVerif
 
 Coverage:
 
-- VS2013: `Debug/Release × Win32/x64`, fourteen executables per configuration.
-- VS2017: x64 Debug, fourteen core executables.
-- VS2019/2022/2026: x64 Debug Rebuild and all nineteen core/application executables.
+- VS2013: `Debug/Release × Win32/x64`, fifteen executables per configuration.
+- VS2017: x64 Debug, fifteen core executables.
+- VS2019/2022/2026: x64 Debug Rebuild and all twenty core/application executables.
 
 ## Requirements
 

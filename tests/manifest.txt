@@ -21,3 +21,4 @@
 000019|athena_offset_allocator_model_smoke|000019_offset_allocator_model|CPP11_OFFSET_ALLOCATOR|deterministic overlap free-gap and metadata model validation
 000020|athena_streaming_policy_smoke|000020_adaptive_streaming_policy|C99_STREAMING_POLICY|adaptive growth hysteresis bypass and pinned admission
 000021|athena_cpu_stream_smoke|000021_cpu_streaming|CPP11_CPU_STREAMING|bounded slots ranges cancellation and double-buffered scratch
+000022|athena_gpu_stream_smoke|000022_gpu_streaming|CPP11_GPU_STREAMING|bounded staging partial uploads fences and backpressure

@@ -947,9 +947,70 @@
 | WSL GCC ASan/UBSan | 19 CTest cases | 19/19 успешны |
 | WSL Clang ASan/UBSan | 19 CTest cases | 19/19 успешны |
 
-Итого: **205/205 successful invocations**. Manifest validator: 21 cases, 36/36 Level 3 modules, 5/5 committed solutions, source/sanitizer guards `PASS`.
+Итого: **203/203 successful invocations**. Manifest validator: 21 cases, 36/36 Level 3 modules, 5/5 committed solutions, source/sanitizer guards `PASS`.
 
 ### Связанные задачи
 
 - Завершён подпункт 1.7.2.
 - Следующий пункт: 1.7.3, bounded GPU staging, fence lifecycle и backpressure.
+
+## 2026-12-20 — Этап 1.7.2 hosted verification
+
+- Commit `8f9ab61`, GitHub Actions run `50539001567` завершился `completed / success`.
+- Все 11/11 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release, GCC / ASan+UBSan и Clang / ASan+UBSan.
+
+## 2026-12-20 — Этап 1.7.3: GPU staging и fence lifecycle
+
+### Реализовано
+
+1. **Fixed-layout GPU model.**
+   - `athena_gpu_stream_config_t` задаёт resident pages, max requests, page size, staging slots и staging chunk size.
+   - Один aligned caller block содержит state и staging payload. GPU memory/contexts/queues остаются на стороне backend.
+   - `ATHENA_GPU_STREAMING_ENABLED` и runtime GPU flag независимы от CPU policy/stream switches; disabled configuration возвращает `NOT_COMPILED`.
+
+2. **Upload packets и ranges.**
+   - Пакеты содержат source offset, bytes, resident/staging slots, generation, priority и last-chunk flag.
+   - Caller записывает staging bytes и выполняет backend command до `submit`; библиотека не вызывает driver.
+   - `upload_begin` резервирует request и resident slot атомарно. Полные pools возвращают `BUSY` без роста или ожидания.
+   - Page-sized range helpers разбивают большие resources; BUSY не продвигает offset/remaining.
+
+3. **Partial submits и fences.**
+   - Staging slots получают per-slot fence на submit; `poll` обрабатывает только уже известный completed fence и никогда не ждёт GPU.
+   - Partial upload продолжается после освобождения соответствующих slots; resident readiness требует последнего submitted fence.
+   - Out-of-order fences освобождают только готовые staging slots и resources.
+   - Stats включают resident/staging budgets, peak staging, active/free slots, completions и cancellations по фактическим размерам pools.
+
+4. **Cancellation и lifetime.**
+   - Producer calls `next_packet`/`submit` сериализуются для каждого request; `cancel` и `poll` могут идти на других потоках.
+   - При `staged > 0` cancel не освобождает staging до `submit`/fence после завершения записи, поэтому caller не теряет активный staging pointer.
+   - Cancelled `submit` возвращает `ATHENA_STATUS_CANCELLED` и только помечает staging для reclaim; GPU command при этом не подразумевается.
+   - Немедленный reclaim возможен при `staged == 0` или ready resource. `release_request` инвалидирует generation перед reuse.
+   - Producer/cancel guards задерживают recycle во время создания пакета.
+
+5. **Tests и native integration.**
+   - `000022_gpu_streaming`: ring exhaustion, partial upload, per-slot fences, out-of-order completion, cancel/discard, ranges и statistics.
+   - `000010_fixed_memory_resources` дополнительно покрывает disabled GPU layout/init.
+   - Manifest содержит 22 cases; VS2013/2017 — 19 projects, VS2019/2022/2026 — 25 projects.
+   - Применён исправленный подсчёт этапа 1.7.2: **203/203** вместо ошибочно записанных 205; таблица конфигураций остаётся той же.
+
+### Фактическая проверка
+
+| Toolchain | Tests | Результат |
+| --- | --- | --- |
+| VS2013 v120 | 4 configurations × 15 executables | 60/60 успешны |
+| VS2017 | 15 core executables | 15/15 успешны |
+| VS2019 | 20 core/application executables | 20/20 успешны |
+| VS2022 | 20 core/application executables | 20/20 успешны |
+| VS2026 | 20 core/application executables | 20/20 успешны |
+| WSL GCC | 20 CTest cases | 20/20 успешны |
+| WSL Clang | 20 CTest cases | 20/20 успешны |
+| WSL GCC ASan/UBSan | 20 CTest cases | 20/20 успешны |
+| WSL Clang ASan/UBSan | 20 CTest cases | 20/20 успешны |
+
+Итого: **215/215 successful invocations**. Manifest validator: 22 cases, 36/36 Level 3 modules, 5/5 committed solutions, source/sanitizer guards `PASS`.
+
+### Этап 1.7 acceptance
+
+- Подпункты 1.7.1–1.7.3 реализованы, проверены и отмечены done.
+- Adaptive memory, bounded CPU streaming и backend-neutral GPU lifecycle опубликованы с independent compile/runtime switches.
+- Следующий этап: 2, versioned section directory и two-read binary package loader.

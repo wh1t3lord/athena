@@ -228,6 +228,15 @@ if(ATHENA_BUILD_TESTS)
     athena_configure_cxx(athena_cpu_stream_smoke 11)
     add_test(NAME athena_cpu_stream_smoke COMMAND athena_cpu_stream_smoke)
 
+    add_executable(athena_gpu_stream_smoke
+        tests/cases/000022_gpu_streaming/gpu_stream_smoke.cpp
+    )
+    target_link_libraries(athena_gpu_stream_smoke PRIVATE
+        athena_implementation_streaming_cpp11
+    )
+    athena_configure_cxx(athena_gpu_stream_smoke 11)
+    add_test(NAME athena_gpu_stream_smoke COMMAND athena_gpu_stream_smoke)
+
     if(ATHENA_CPP20_AVAILABLE)
         add_library(athena_implementation_cpp20 STATIC
             tests/support/implementation_cpp20.cpp

@@ -33,6 +33,8 @@
 /*   21. Adaptive memory and streaming policy                                 */
 /*   22. CPU streaming declaration                                            */
 /*   23. CPU streaming implementation                                         */
+/*   24. GPU streaming declaration                                            */
+/*   25. GPU streaming implementation                                         */
 /* ========================================================================== */
 
 /* ========================================================================== */
@@ -6053,6 +6055,1046 @@ athena_status_t athena_cpu_stream_get_stats(
 	#endif
 
 /* ======================== END SECTION 23 ================================== */
+#endif
+
+/* ========================================================================== */
+/* SECTION 24 — GPU STREAMING DECLARATION                                     */
+/*                                                                            */
+/* Fixed-layout metadata and staging memory model for backend upload packets. */
+/* The caller owns GPU contexts, command recording, and fence queries. Poll   */
+/* never waits. Staging pointers are valid until their submitted fence fires. */
+/* Producer packet/submit calls are serialized per request; cancel and poll   */
+/* may run on other threads. A cancelled submit only discards staging; it    */
+/* does not represent a GPU command and returns ATHENA_STATUS_CANCELLED.      */
+/* ========================================================================== */
+
+#define ATHENA_GPU_STREAM_CONFIG_VERSION 1u
+#define ATHENA_GPU_STREAM_HANDLE_VERSION 1u
+#define ATHENA_GPU_STREAM_MAX_REQUESTS 16u
+
+typedef struct athena_gpu_stream_config_t
+{
+	uint16_t struct_size;
+	uint16_t struct_version;
+	uint16_t resident_slots;
+	uint16_t max_requests;
+	uint16_t staging_slots;
+	uint16_t reserved;
+	uint32_t page_bytes;
+	uint32_t staging_bytes;
+	uint8_t runtime_flags;
+	uint8_t reserved_flags[3];
+} athena_gpu_stream_config_t;
+
+typedef struct athena_gpu_stream_t
+{
+	void* state;
+	uint32_t state_bytes;
+	uint16_t struct_size;
+	uint16_t struct_version;
+} athena_gpu_stream_t;
+
+typedef athena_cpu_stream_request_t athena_gpu_stream_request_t;
+
+typedef struct athena_gpu_stream_packet_t
+{
+	uint8_t* staging_data;
+	uint32_t source_offset;
+	uint32_t bytes;
+	uint16_t resource_id;
+	uint16_t resident_slot;
+	uint16_t staging_slot;
+	uint16_t generation;
+	uint8_t last_chunk;
+	uint8_t priority;
+	uint8_t reserved[2];
+} athena_gpu_stream_packet_t;
+
+typedef struct athena_gpu_stream_view_t
+{
+	uint32_t offset;
+	uint32_t bytes;
+	uint16_t resource_id;
+	uint16_t resident_slot;
+	uint16_t generation;
+	uint16_t flags;
+} athena_gpu_stream_view_t;
+
+typedef struct athena_gpu_stream_range_t
+{
+	uint32_t next_offset;
+	uint32_t remaining_bytes;
+	uint16_t resource_id;
+	uint8_t priority;
+	uint8_t hints;
+} athena_gpu_stream_range_t;
+
+typedef struct athena_gpu_stream_stats_t
+{
+	uint32_t resident_bytes;
+	uint32_t staging_bytes;
+	uint32_t peak_staging_bytes;
+	uint32_t completed;
+	uint32_t cancelled;
+	uint16_t active_requests;
+	uint16_t free_resident_slots;
+	uint16_t free_staging_slots;
+	uint16_t reserved;
+} athena_gpu_stream_stats_t;
+
+ATHENA_EXTERN_C_BEGIN
+athena_status_t athena_gpu_stream_layout(
+	const athena_gpu_stream_config_t* config, uint32_t* bytes,
+	uint16_t* alignment) ATHENA_NOEXCEPT;
+athena_status_t athena_gpu_stream_init(athena_gpu_stream_t* stream,
+	void* memory, uint32_t memory_bytes,
+	const athena_gpu_stream_config_t* config) ATHENA_NOEXCEPT;
+athena_status_t athena_gpu_stream_set_enabled(
+	athena_gpu_stream_t* stream, uint8_t enabled) ATHENA_NOEXCEPT;
+void athena_gpu_stream_release(athena_gpu_stream_t* stream) ATHENA_NOEXCEPT;
+athena_status_t athena_gpu_stream_upload_begin(athena_gpu_stream_t* stream,
+	uint16_t resource_id, uint32_t offset, uint32_t bytes, uint8_t priority,
+	uint8_t hints, athena_gpu_stream_request_t* request) ATHENA_NOEXCEPT;
+athena_status_t athena_gpu_stream_next_packet(athena_gpu_stream_t* stream,
+	athena_gpu_stream_request_t request,
+	athena_gpu_stream_packet_t* packet) ATHENA_NOEXCEPT;
+athena_status_t athena_gpu_stream_submit(athena_gpu_stream_t* stream,
+	athena_gpu_stream_request_t request, uint64_t fence) ATHENA_NOEXCEPT;
+athena_status_t athena_gpu_stream_poll(athena_gpu_stream_t* stream,
+	uint64_t completed_fence, uint16_t* reclaimed_staging,
+	uint16_t* ready_requests) ATHENA_NOEXCEPT;
+athena_status_t athena_gpu_stream_consume(athena_gpu_stream_t* stream,
+	athena_gpu_stream_request_t request,
+	athena_gpu_stream_view_t* view) ATHENA_NOEXCEPT;
+athena_status_t athena_gpu_stream_release_request(athena_gpu_stream_t* stream,
+	athena_gpu_stream_request_t request) ATHENA_NOEXCEPT;
+athena_status_t athena_gpu_stream_cancel(athena_gpu_stream_t* stream,
+	athena_gpu_stream_request_t request) ATHENA_NOEXCEPT;
+athena_status_t athena_gpu_stream_range_start(athena_gpu_stream_t* stream,
+	uint16_t resource_id, uint32_t offset, uint32_t total_bytes,
+	uint8_t priority, uint8_t hints,
+	athena_gpu_stream_range_t* range) ATHENA_NOEXCEPT;
+athena_status_t athena_gpu_stream_range_next(athena_gpu_stream_t* stream,
+	athena_gpu_stream_range_t* range,
+	athena_gpu_stream_request_t* request) ATHENA_NOEXCEPT;
+athena_status_t athena_gpu_stream_get_stats(const athena_gpu_stream_t* stream,
+	athena_gpu_stream_stats_t* stats) ATHENA_NOEXCEPT;
+ATHENA_EXTERN_C_END
+
+/* ======================== END SECTION 24 ================================== */
+
+#if defined(ATHENA_IMPLEMENTATION) && defined(__cplusplus)
+	/* ==========================================================================
+	 */
+	/* SECTION 25 — GPU STREAMING IMPLEMENTATION */
+	/* ==========================================================================
+	 */
+
+	#if ATHENA_GPU_STREAMING_ENABLED
+		#include <atomic>
+
+namespace athena
+{
+	namespace detail
+	{
+		enum gpu_request_state
+		{
+			gpu_request_free = 0,
+			gpu_request_staging = 1,
+			gpu_request_submitted = 2,
+			gpu_request_ready = 3,
+			gpu_request_in_use = 4,
+			gpu_request_cancelled = 5,
+			gpu_request_allocating = 6
+		};
+
+		enum gpu_staging_state
+		{
+			gpu_staging_free = 0,
+			gpu_staging_writing = 1,
+			gpu_staging_submitted = 2
+		};
+
+		struct gpu_request
+		{
+			std::atomic<uint16_t> state;
+			std::atomic<uint32_t> staged;
+			std::atomic<uint32_t> submitted;
+			std::atomic<uint64_t> max_fence;
+			uint16_t resident_slot;
+			uint16_t generation;
+			uint16_t resource_id;
+			uint32_t offset;
+			uint32_t size;
+			uint8_t priority;
+			uint8_t hints;
+		};
+
+		struct gpu_staging_slot
+		{
+			std::atomic<uint16_t> state;
+			std::atomic<uint16_t> owner;
+			std::atomic<uint16_t> generation;
+			std::atomic<uint64_t> fence;
+		};
+
+		struct gpu_stream_state
+		{
+			explicit gpu_stream_state(
+				const athena_gpu_stream_config_t& stream_config) :
+				config(stream_config), next_request(0u), next_staging(0u),
+				producers(0u), staging_in_use(0u), peak_staging(0u),
+				completed(0u), cancelled(0u),
+				enabled(stream_config.runtime_flags != 0u ? 1u : 0u)
+			{
+				for (uint16_t index = 0u;
+					index < ATHENA_GPU_STREAM_MAX_REQUESTS; ++index)
+				{
+					requests[index].state.store(gpu_request_free);
+					requests[index].staged.store(0u);
+					requests[index].submitted.store(0u);
+					requests[index].max_fence.store(0u);
+					requests[index].resident_slot = 0u;
+					requests[index].generation = 1u;
+					requests[index].resource_id = 0u;
+					requests[index].offset = 0u;
+					requests[index].size = 0u;
+					requests[index].priority = 0u;
+					requests[index].hints = 0u;
+					resident_owners[index].store((uint16_t)ATHENA_INVALID_ID16);
+					staging[index].state.store(gpu_staging_free);
+					staging[index].owner.store((uint16_t)ATHENA_INVALID_ID16);
+					staging[index].generation.store(0u);
+					staging[index].fence.store(0u);
+				}
+			}
+
+			athena_gpu_stream_config_t config;
+			gpu_request requests[ATHENA_GPU_STREAM_MAX_REQUESTS];
+			std::atomic<uint16_t>
+				resident_owners[ATHENA_GPU_STREAM_MAX_REQUESTS];
+			gpu_staging_slot staging[ATHENA_GPU_STREAM_MAX_REQUESTS];
+			std::atomic<uint16_t> next_request;
+			std::atomic<uint16_t> next_staging;
+			std::atomic<uint16_t> producers;
+			std::atomic<uint32_t> staging_in_use;
+			std::atomic<uint32_t> peak_staging;
+			std::atomic<uint32_t> completed;
+			std::atomic<uint32_t> cancelled;
+			std::atomic<uint8_t> enabled;
+		};
+
+		inline uint8_t athena_detail_gpu_stream_valid(
+			const athena_gpu_stream_t* stream)
+		{
+			return (stream != 0) && (stream->state != 0) &&
+				(stream->struct_size == sizeof(athena_gpu_stream_t)) &&
+				(stream->struct_version == ATHENA_GPU_STREAM_HANDLE_VERSION);
+		}
+
+		inline gpu_stream_state* athena_detail_gpu_state(
+			athena_gpu_stream_t* stream)
+		{
+			return (gpu_stream_state*)stream->state;
+		}
+
+		inline const gpu_stream_state* athena_detail_gpu_state(
+			const athena_gpu_stream_t* stream)
+		{
+			return (const gpu_stream_state*)stream->state;
+		}
+
+		inline uint8_t athena_detail_gpu_config_valid(
+			const athena_gpu_stream_config_t* config)
+		{
+			return (config != 0) &&
+				(config->struct_size == sizeof(athena_gpu_stream_config_t)) &&
+				(config->struct_version == ATHENA_GPU_STREAM_CONFIG_VERSION) &&
+				(config->resident_slots != 0u) &&
+				(config->max_requests >= config->resident_slots) &&
+				(config->max_requests <= ATHENA_GPU_STREAM_MAX_REQUESTS) &&
+				(config->staging_slots != 0u) &&
+				(config->staging_slots <= ATHENA_GPU_STREAM_MAX_REQUESTS) &&
+				(config->page_bytes != 0u) && (config->staging_bytes != 0u) &&
+				(config->staging_bytes <= config->page_bytes) &&
+				((config->runtime_flags &
+					 (uint8_t)~ATHENA_STREAM_RUNTIME_GPU) == 0u) &&
+				(config->reserved == 0u) && (config->reserved_flags[0] == 0u) &&
+				(config->reserved_flags[1] == 0u) &&
+				(config->reserved_flags[2] == 0u);
+		}
+
+		inline uint16_t athena_detail_gpu_generation(uint16_t value)
+		{
+			const uint16_t next = (uint16_t)(value + 1u);
+			return next != 0u ? next : 1u;
+		}
+
+		inline gpu_request* athena_detail_gpu_request(
+			gpu_stream_state* state, athena_gpu_stream_request_t request)
+		{
+			if ((request.index >= state->config.max_requests) ||
+				(request.generation == 0u) ||
+				(request.generation !=
+					state->requests[request.index].generation))
+			{
+				return 0;
+			}
+			return &state->requests[request.index];
+		}
+
+		inline void athena_detail_gpu_recycle(
+			gpu_stream_state* state, uint16_t index)
+		{
+			gpu_request& request = state->requests[index];
+			state->resident_owners[request.resident_slot].store(
+				(uint16_t)ATHENA_INVALID_ID16);
+			request.generation =
+				athena_detail_gpu_generation(request.generation);
+			request.state.store(gpu_request_free);
+		}
+
+		inline void athena_detail_gpu_free_staging(gpu_stream_state* state,
+			uint16_t request_index, uint16_t generation)
+		{
+			for (uint16_t index = 0u; index < state->config.staging_slots;
+				++index)
+			{
+				gpu_staging_slot& slot = state->staging[index];
+				if ((slot.state.load() != gpu_staging_free) &&
+					(slot.owner.load() == request_index) &&
+					(slot.generation.load() == generation))
+				{
+					slot.owner.store((uint16_t)ATHENA_INVALID_ID16);
+					slot.state.store(gpu_staging_free);
+					state->staging_in_use -= state->config.staging_bytes;
+				}
+			}
+		}
+
+		inline uint8_t athena_detail_gpu_producer_enter(gpu_stream_state* state,
+			uint16_t index, uint16_t generation, uint8_t allow_cancelled)
+		{
+			state->producers.fetch_add(1u);
+			const uint16_t current = state->requests[index].state.load();
+			if ((state->requests[index].generation != generation) ||
+				((current != gpu_request_staging) &&
+					((allow_cancelled == 0u) ||
+						(current != gpu_request_cancelled))))
+			{
+				state->producers.fetch_sub(1u);
+				return 0u;
+			}
+			return 1u;
+		}
+
+		inline void athena_detail_gpu_producer_leave(
+			gpu_stream_state* state, uint16_t index)
+		{
+			if ((state->producers.fetch_sub(1u) == 1u) &&
+				(state->requests[index].state.load() ==
+					gpu_request_cancelled) &&
+				(state->requests[index].staged.load() == 0u))
+			{
+				const uint16_t generation = state->requests[index].generation;
+				athena::detail::athena_detail_gpu_free_staging(
+					state, index, generation);
+				athena::detail::athena_detail_gpu_recycle(state, index);
+			}
+		}
+	} // namespace detail
+} // namespace athena
+
+athena_status_t athena_gpu_stream_layout(
+	const athena_gpu_stream_config_t* config, uint32_t* bytes,
+	uint16_t* alignment) ATHENA_NOEXCEPT
+{
+	if ((bytes == 0) || (alignment == 0) ||
+		!athena::detail::athena_detail_gpu_config_valid(config) ||
+		(config->page_bytes > 0xFFFFFFFFu / config->resident_slots) ||
+		(config->staging_bytes > 0xFFFFFFFFu / config->staging_slots))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	const size_t state_size =
+		(sizeof(athena::detail::gpu_stream_state) + 15u) & ~(size_t)15u;
+	const size_t payload =
+		(size_t)config->staging_slots * config->staging_bytes;
+	const size_t total = (state_size + payload + 15u) & ~(size_t)15u;
+	if (total > 0xFFFFFFFFu)
+	{
+		return (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
+	}
+	*bytes = (uint32_t)total;
+	*alignment = 16u;
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_gpu_stream_init(athena_gpu_stream_t* stream,
+	void* memory, uint32_t memory_bytes,
+	const athena_gpu_stream_config_t* config) ATHENA_NOEXCEPT
+{
+	if (stream == 0)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	memset(stream, 0, sizeof(*stream));
+	uint32_t layout_bytes = 0u;
+	uint16_t alignment = 0u;
+	const athena_status_t status =
+		athena_gpu_stream_layout(config, &layout_bytes, &alignment);
+	if (status != ATHENA_STATUS_SUCCESS)
+	{
+		return status;
+	}
+	if ((memory == 0) ||
+		(((uintptr_t)memory & (uintptr_t)(alignment - 1u)) != 0u) ||
+		(memory_bytes < layout_bytes))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	athena::detail::gpu_stream_state* state =
+		new (memory) athena::detail::gpu_stream_state(*config);
+	stream->state = state;
+	stream->state_bytes = layout_bytes;
+	stream->struct_size = (uint16_t)sizeof(*stream);
+	stream->struct_version = (uint16_t)ATHENA_GPU_STREAM_HANDLE_VERSION;
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_gpu_stream_set_enabled(
+	athena_gpu_stream_t* stream, uint8_t enabled) ATHENA_NOEXCEPT
+{
+	if (!athena::detail::athena_detail_gpu_stream_valid(stream))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+	}
+	athena::detail::athena_detail_gpu_state(stream)->enabled.store(
+		enabled != 0u ? 1u : 0u);
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+void athena_gpu_stream_release(athena_gpu_stream_t* stream) ATHENA_NOEXCEPT
+{
+	if (athena::detail::athena_detail_gpu_stream_valid(stream))
+	{
+		athena::detail::athena_detail_gpu_state(stream)->~gpu_stream_state();
+	}
+	if (stream != 0)
+	{
+		memset(stream, 0, sizeof(*stream));
+	}
+}
+
+athena_status_t athena_gpu_stream_upload_begin(athena_gpu_stream_t* stream,
+	uint16_t resource_id, uint32_t offset, uint32_t bytes, uint8_t priority,
+	uint8_t hints, athena_gpu_stream_request_t* request) ATHENA_NOEXCEPT
+{
+	if (request != 0)
+	{
+		request->index = (uint16_t)ATHENA_INVALID_ID16;
+		request->generation = 0u;
+	}
+	if (!athena::detail::athena_detail_gpu_stream_valid(stream) ||
+		(request == 0) || (bytes == 0u) || ((hints & 0xC0u) != 0u))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	athena::detail::gpu_stream_state* state =
+		athena::detail::athena_detail_gpu_state(stream);
+	if (state->enabled.load() == 0u)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+	}
+	if ((bytes > state->config.page_bytes) || (bytes > 0xFFFFFFFFu - offset))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	const uint16_t start =
+		state->next_request.fetch_add(1u) % state->config.max_requests;
+	for (uint16_t step = 0u; step < state->config.max_requests; ++step)
+	{
+		const uint16_t index =
+			(uint16_t)((start + step) % state->config.max_requests);
+		uint16_t expected = (uint16_t)athena::detail::gpu_request_free;
+		if (!state->requests[index].state.compare_exchange_strong(
+				expected, (uint16_t)athena::detail::gpu_request_allocating))
+		{
+			continue;
+		}
+		const uint16_t resident_start =
+			state->next_staging.fetch_add(1u) % state->config.resident_slots;
+		uint16_t resident = (uint16_t)ATHENA_INVALID_ID16;
+		for (uint16_t slot_step = 0u; slot_step < state->config.resident_slots;
+			++slot_step)
+		{
+			const uint16_t candidate = (uint16_t)((resident_start + slot_step) %
+				state->config.resident_slots);
+			uint16_t owner = (uint16_t)ATHENA_INVALID_ID16;
+			if (state->resident_owners[candidate].compare_exchange_strong(
+					owner, index))
+			{
+				resident = candidate;
+				break;
+			}
+		}
+		if (resident == (uint16_t)ATHENA_INVALID_ID16)
+		{
+			state->requests[index].state.store(
+				athena::detail::gpu_request_free);
+			return (athena_status_t)ATHENA_STATUS_BUSY;
+		}
+		athena::detail::gpu_request& entry = state->requests[index];
+		entry.resident_slot = resident;
+		entry.resource_id = resource_id;
+		entry.offset = offset;
+		entry.size = bytes;
+		entry.priority = priority;
+		entry.hints = hints;
+		entry.staged.store(0u);
+		entry.submitted.store(0u);
+		entry.max_fence.store(0u);
+		entry.state.store(athena::detail::gpu_request_staging);
+		request->index = index;
+		request->generation = entry.generation;
+		return (athena_status_t)ATHENA_STATUS_SUCCESS;
+	}
+	return (athena_status_t)ATHENA_STATUS_BUSY;
+}
+
+athena_status_t athena_gpu_stream_next_packet(athena_gpu_stream_t* stream,
+	athena_gpu_stream_request_t request,
+	athena_gpu_stream_packet_t* packet) ATHENA_NOEXCEPT
+{
+	if (!athena::detail::athena_detail_gpu_stream_valid(stream) ||
+		(packet == 0))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	memset(packet, 0, sizeof(*packet));
+	athena::detail::gpu_stream_state* state =
+		athena::detail::athena_detail_gpu_state(stream);
+	if (state->enabled.load() == 0u)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+	}
+	athena::detail::gpu_request* entry =
+		athena::detail::athena_detail_gpu_request(state, request);
+	if (entry == 0)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	if (entry->state.load() == athena::detail::gpu_request_cancelled)
+	{
+		return (athena_status_t)ATHENA_STATUS_CANCELLED;
+	}
+	if (entry->state.load() == athena::detail::gpu_request_in_use)
+	{
+		return (athena_status_t)ATHENA_STATUS_BUSY;
+	}
+	if (entry->state.load() != athena::detail::gpu_request_staging)
+	{
+		return (athena_status_t)ATHENA_STATUS_END_OF_STREAM;
+	}
+	if (!athena::detail::athena_detail_gpu_producer_enter(
+			state, request.index, request.generation, 0u))
+	{
+		return (athena_status_t)ATHENA_STATUS_CANCELLED;
+	}
+	const uint32_t staged = entry->staged.load();
+	if (staged == entry->size)
+	{
+		athena::detail::athena_detail_gpu_producer_leave(state, request.index);
+		return (athena_status_t)ATHENA_STATUS_END_OF_STREAM;
+	}
+	uint16_t selected = (uint16_t)ATHENA_INVALID_ID16;
+	for (uint16_t index = 0u; index < state->config.staging_slots; ++index)
+	{
+		uint16_t expected = (uint16_t)athena::detail::gpu_staging_free;
+		if (state->staging[index].state.compare_exchange_strong(
+				expected, (uint16_t)athena::detail::gpu_staging_writing))
+		{
+			selected = index;
+			break;
+		}
+	}
+	if (selected == (uint16_t)ATHENA_INVALID_ID16)
+	{
+		athena::detail::athena_detail_gpu_producer_leave(state, request.index);
+		return (athena_status_t)ATHENA_STATUS_BUSY;
+	}
+	athena::detail::gpu_staging_slot& slot = state->staging[selected];
+	slot.owner.store(request.index);
+	slot.generation.store(request.generation);
+	slot.fence.store(0u);
+	state->staging_in_use += state->config.staging_bytes;
+	const uint32_t in_use = state->staging_in_use.load();
+	if (in_use > state->peak_staging.load())
+	{
+		state->peak_staging.store(in_use);
+	}
+	const uint32_t chunk = entry->size - staged < state->config.staging_bytes
+		? entry->size - staged
+		: state->config.staging_bytes;
+	packet->staging_data = (uint8_t*)state +
+		((sizeof(athena::detail::gpu_stream_state) + 15u) & ~(size_t)15u) +
+		(size_t)selected * state->config.staging_bytes;
+	packet->source_offset = entry->offset + staged;
+	packet->bytes = chunk;
+	packet->resource_id = entry->resource_id;
+	packet->resident_slot = entry->resident_slot;
+	packet->staging_slot = selected;
+	packet->generation = request.generation;
+	packet->last_chunk = (uint8_t)(staged + chunk == entry->size ? 1u : 0u);
+	packet->priority = entry->priority;
+	entry->staged.fetch_add(chunk);
+	const uint16_t current = entry->state.load();
+	athena::detail::athena_detail_gpu_producer_leave(state, request.index);
+	return current == athena::detail::gpu_request_cancelled
+		? (athena_status_t)ATHENA_STATUS_CANCELLED
+		: (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_gpu_stream_submit(athena_gpu_stream_t* stream,
+	athena_gpu_stream_request_t request, uint64_t fence) ATHENA_NOEXCEPT
+{
+	if (!athena::detail::athena_detail_gpu_stream_valid(stream) ||
+		(fence == 0u))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	athena::detail::gpu_stream_state* state =
+		athena::detail::athena_detail_gpu_state(stream);
+	if (state->enabled.load() == 0u)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+	}
+	athena::detail::gpu_request* entry =
+		athena::detail::athena_detail_gpu_request(state, request);
+	if (entry == 0)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	if ((entry->state.load() == athena::detail::gpu_request_ready) ||
+		(entry->state.load() == athena::detail::gpu_request_in_use))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+	}
+	if (!athena::detail::athena_detail_gpu_producer_enter(
+			state, request.index, request.generation, 1u))
+	{
+		return (athena_status_t)ATHENA_STATUS_CANCELLED;
+	}
+	const uint32_t staged = entry->staged.load();
+	if (staged == entry->submitted.load())
+	{
+		athena::detail::athena_detail_gpu_producer_leave(state, request.index);
+		return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+	}
+	for (uint16_t index = 0u; index < state->config.staging_slots; ++index)
+	{
+		athena::detail::gpu_staging_slot& slot = state->staging[index];
+		if ((slot.state.load() == athena::detail::gpu_staging_writing) &&
+			(slot.owner.load() == request.index) &&
+			(slot.generation.load() == request.generation))
+		{
+			slot.fence.store(fence);
+			slot.state.store(athena::detail::gpu_staging_submitted);
+		}
+	}
+	if (fence > entry->max_fence.load())
+	{
+		entry->max_fence.store(fence);
+	}
+	entry->submitted.store(staged);
+	const uint16_t current = entry->state.load();
+	if ((staged == entry->size) &&
+		(current != athena::detail::gpu_request_cancelled))
+	{
+		entry->state.store(athena::detail::gpu_request_submitted);
+	}
+	athena::detail::athena_detail_gpu_producer_leave(state, request.index);
+	return current == athena::detail::gpu_request_cancelled
+		? (athena_status_t)ATHENA_STATUS_CANCELLED
+		: (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_gpu_stream_poll(athena_gpu_stream_t* stream,
+	uint64_t completed_fence, uint16_t* reclaimed_staging,
+	uint16_t* ready_requests) ATHENA_NOEXCEPT
+{
+	if (reclaimed_staging != 0)
+	{
+		*reclaimed_staging = 0u;
+	}
+	if (ready_requests != 0)
+	{
+		*ready_requests = 0u;
+	}
+	if (!athena::detail::athena_detail_gpu_stream_valid(stream) ||
+		(reclaimed_staging == 0) || (ready_requests == 0))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	athena::detail::gpu_stream_state* state =
+		athena::detail::athena_detail_gpu_state(stream);
+	for (uint16_t index = 0u; index < state->config.staging_slots; ++index)
+	{
+		athena::detail::gpu_staging_slot& slot = state->staging[index];
+		if ((slot.state.load() == athena::detail::gpu_staging_submitted) &&
+			(slot.fence.load() <= completed_fence))
+		{
+			slot.owner.store((uint16_t)ATHENA_INVALID_ID16);
+			slot.state.store(athena::detail::gpu_staging_free);
+			state->staging_in_use -= state->config.staging_bytes;
+			++(*reclaimed_staging);
+		}
+	}
+	for (uint16_t index = 0u; index < state->config.max_requests; ++index)
+	{
+		athena::detail::gpu_request& entry = state->requests[index];
+		const uint16_t current = entry.state.load();
+		if ((current == athena::detail::gpu_request_cancelled) &&
+			(state->producers.load() == 0u) &&
+			(entry.submitted.load() == entry.staged.load()) &&
+			(entry.max_fence.load() <= completed_fence))
+		{
+			athena::detail::athena_detail_gpu_free_staging(
+				state, index, entry.generation);
+			athena::detail::athena_detail_gpu_recycle(state, index);
+		}
+		else if ((current == athena::detail::gpu_request_submitted) &&
+			(entry.submitted.load() == entry.size) &&
+			(entry.max_fence.load() <= completed_fence))
+		{
+			uint16_t expected = (uint16_t)athena::detail::gpu_request_submitted;
+			if (entry.state.compare_exchange_strong(
+					expected, (uint16_t)athena::detail::gpu_request_ready))
+			{
+				++state->completed;
+				++(*ready_requests);
+			}
+		}
+	}
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_gpu_stream_consume(athena_gpu_stream_t* stream,
+	athena_gpu_stream_request_t request,
+	athena_gpu_stream_view_t* view) ATHENA_NOEXCEPT
+{
+	if (!athena::detail::athena_detail_gpu_stream_valid(stream) || (view == 0))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	memset(view, 0, sizeof(*view));
+	athena::detail::gpu_stream_state* state =
+		athena::detail::athena_detail_gpu_state(stream);
+	athena::detail::gpu_request* entry =
+		athena::detail::athena_detail_gpu_request(state, request);
+	if (entry == 0)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	const uint16_t current = entry->state.load();
+	if (current == athena::detail::gpu_request_ready)
+	{
+		uint16_t expected = (uint16_t)athena::detail::gpu_request_ready;
+		if (!entry->state.compare_exchange_strong(
+				expected, (uint16_t)athena::detail::gpu_request_in_use))
+		{
+			return (athena_status_t)ATHENA_STATUS_BUSY;
+		}
+		view->offset = entry->offset;
+		view->bytes = entry->size;
+		view->resource_id = entry->resource_id;
+		view->resident_slot = entry->resident_slot;
+		view->generation = entry->generation;
+		view->flags = entry->hints;
+		return (athena_status_t)ATHENA_STATUS_SUCCESS;
+	}
+	if (current == athena::detail::gpu_request_cancelled)
+	{
+		return (athena_status_t)ATHENA_STATUS_CANCELLED;
+	}
+	if (current == athena::detail::gpu_request_in_use)
+	{
+		return (athena_status_t)ATHENA_STATUS_BUSY;
+	}
+	if ((current == athena::detail::gpu_request_staging) ||
+		(current == athena::detail::gpu_request_submitted))
+	{
+		return (athena_status_t)ATHENA_STATUS_PENDING;
+	}
+	return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+}
+
+athena_status_t athena_gpu_stream_release_request(athena_gpu_stream_t* stream,
+	athena_gpu_stream_request_t request) ATHENA_NOEXCEPT
+{
+	if (!athena::detail::athena_detail_gpu_stream_valid(stream))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	athena::detail::gpu_stream_state* state =
+		athena::detail::athena_detail_gpu_state(stream);
+	athena::detail::gpu_request* entry =
+		athena::detail::athena_detail_gpu_request(state, request);
+	if (entry == 0)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	uint16_t expected = (uint16_t)athena::detail::gpu_request_in_use;
+	if (!entry->state.compare_exchange_strong(
+			expected, (uint16_t)athena::detail::gpu_request_cancelled))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+	}
+	athena::detail::athena_detail_gpu_recycle(state, request.index);
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_gpu_stream_cancel(athena_gpu_stream_t* stream,
+	athena_gpu_stream_request_t request) ATHENA_NOEXCEPT
+{
+	if (!athena::detail::athena_detail_gpu_stream_valid(stream))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	athena::detail::gpu_stream_state* state =
+		athena::detail::athena_detail_gpu_state(stream);
+	athena::detail::gpu_request* entry =
+		athena::detail::athena_detail_gpu_request(state, request);
+	if (entry == 0)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	uint16_t current = entry->state.load();
+	if (current == athena::detail::gpu_request_cancelled)
+	{
+		return (athena_status_t)ATHENA_STATUS_SUCCESS;
+	}
+	if (current == athena::detail::gpu_request_in_use)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+	}
+	if ((current != athena::detail::gpu_request_staging) &&
+		(current != athena::detail::gpu_request_submitted) &&
+		(current != athena::detail::gpu_request_ready))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	const uint8_t was_ready =
+		current == athena::detail::gpu_request_ready ? 1u : 0u;
+	entry->state.store(athena::detail::gpu_request_cancelled);
+	++state->cancelled;
+	if ((was_ready != 0u) ||
+		((state->producers.load() == 0u) && (entry->staged.load() == 0u)))
+	{
+		athena::detail::athena_detail_gpu_free_staging(
+			state, request.index, request.generation);
+		athena::detail::athena_detail_gpu_recycle(state, request.index);
+	}
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_gpu_stream_range_start(athena_gpu_stream_t* stream,
+	uint16_t resource_id, uint32_t offset, uint32_t total_bytes,
+	uint8_t priority, uint8_t hints,
+	athena_gpu_stream_range_t* range) ATHENA_NOEXCEPT
+{
+	if (range != 0)
+	{
+		memset(range, 0, sizeof(*range));
+	}
+	if (!athena::detail::athena_detail_gpu_stream_valid(stream) ||
+		(range == 0) || ((hints & 0xC0u) != 0u))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	if (athena::detail::athena_detail_gpu_state(stream)->enabled.load() == 0u)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+	}
+	if (total_bytes == 0u)
+	{
+		return (athena_status_t)ATHENA_STATUS_END_OF_STREAM;
+	}
+	if (total_bytes > 0xFFFFFFFFu - offset)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	range->resource_id = resource_id;
+	range->next_offset = offset;
+	range->remaining_bytes = total_bytes;
+	range->priority = priority;
+	range->hints = hints;
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_gpu_stream_range_next(athena_gpu_stream_t* stream,
+	athena_gpu_stream_range_t* range,
+	athena_gpu_stream_request_t* request) ATHENA_NOEXCEPT
+{
+	if (!athena::detail::athena_detail_gpu_stream_valid(stream) ||
+		(range == 0) || (request == 0))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	if (range->remaining_bytes == 0u)
+	{
+		return (athena_status_t)ATHENA_STATUS_END_OF_STREAM;
+	}
+	const athena::detail::gpu_stream_state* state =
+		athena::detail::athena_detail_gpu_state(stream);
+	const uint32_t chunk = range->remaining_bytes < state->config.page_bytes
+		? range->remaining_bytes
+		: state->config.page_bytes;
+	const athena_status_t status =
+		athena_gpu_stream_upload_begin(stream, range->resource_id,
+			range->next_offset, chunk, range->priority, range->hints, request);
+	if (status == ATHENA_STATUS_SUCCESS)
+	{
+		range->next_offset += chunk;
+		range->remaining_bytes -= chunk;
+	}
+	return status;
+}
+
+athena_status_t athena_gpu_stream_get_stats(const athena_gpu_stream_t* stream,
+	athena_gpu_stream_stats_t* stats) ATHENA_NOEXCEPT
+{
+	if (!athena::detail::athena_detail_gpu_stream_valid(stream) || (stats == 0))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	const athena::detail::gpu_stream_state* state =
+		athena::detail::athena_detail_gpu_state(stream);
+	memset(stats, 0, sizeof(*stats));
+	stats->resident_bytes =
+		(uint32_t)state->config.resident_slots * state->config.page_bytes;
+	stats->staging_bytes =
+		(uint32_t)state->config.staging_slots * state->config.staging_bytes;
+	stats->peak_staging_bytes = state->peak_staging.load();
+	stats->completed = state->completed.load();
+	stats->cancelled = state->cancelled.load();
+	for (uint16_t index = 0u; index < state->config.max_requests; ++index)
+	{
+		if (state->requests[index].state.load() !=
+			athena::detail::gpu_request_free)
+		{
+			++stats->active_requests;
+		}
+	}
+	for (uint16_t index = 0u; index < state->config.resident_slots; ++index)
+	{
+		if (state->resident_owners[index].load() ==
+			(uint16_t)ATHENA_INVALID_ID16)
+		{
+			++stats->free_resident_slots;
+		}
+	}
+	for (uint16_t index = 0u; index < state->config.staging_slots; ++index)
+	{
+		if (state->staging[index].state.load() ==
+			athena::detail::gpu_staging_free)
+		{
+			++stats->free_staging_slots;
+		}
+	}
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+	#else
+athena_status_t athena_gpu_stream_layout(const athena_gpu_stream_config_t*,
+	uint32_t* bytes, uint16_t* alignment) ATHENA_NOEXCEPT
+{
+	if (bytes != 0)
+	{
+		*bytes = 0u;
+	}
+	if (alignment != 0)
+	{
+		*alignment = 0u;
+	}
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_gpu_stream_init(athena_gpu_stream_t* stream, void*,
+	uint32_t, const athena_gpu_stream_config_t*) ATHENA_NOEXCEPT
+{
+	if (stream != 0)
+	{
+		memset(stream, 0, sizeof(*stream));
+	}
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_gpu_stream_set_enabled(
+	athena_gpu_stream_t*, uint8_t) ATHENA_NOEXCEPT
+{
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+void athena_gpu_stream_release(athena_gpu_stream_t* stream) ATHENA_NOEXCEPT
+{
+	if (stream != 0)
+	{
+		memset(stream, 0, sizeof(*stream));
+	}
+}
+athena_status_t athena_gpu_stream_upload_begin(athena_gpu_stream_t*, uint16_t,
+	uint32_t, uint32_t, uint8_t, uint8_t,
+	athena_gpu_stream_request_t*) ATHENA_NOEXCEPT
+{
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_gpu_stream_next_packet(athena_gpu_stream_t*,
+	athena_gpu_stream_request_t, athena_gpu_stream_packet_t*) ATHENA_NOEXCEPT
+{
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_gpu_stream_submit(
+	athena_gpu_stream_t*, athena_gpu_stream_request_t, uint64_t) ATHENA_NOEXCEPT
+{
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_gpu_stream_poll(
+	athena_gpu_stream_t*, uint64_t, uint16_t*, uint16_t*) ATHENA_NOEXCEPT
+{
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_gpu_stream_consume(athena_gpu_stream_t*,
+	athena_gpu_stream_request_t, athena_gpu_stream_view_t*) ATHENA_NOEXCEPT
+{
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_gpu_stream_release_request(
+	athena_gpu_stream_t*, athena_gpu_stream_request_t) ATHENA_NOEXCEPT
+{
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_gpu_stream_cancel(
+	athena_gpu_stream_t*, athena_gpu_stream_request_t) ATHENA_NOEXCEPT
+{
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_gpu_stream_range_start(athena_gpu_stream_t*, uint16_t,
+	uint32_t, uint32_t, uint8_t, uint8_t,
+	athena_gpu_stream_range_t*) ATHENA_NOEXCEPT
+{
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_gpu_stream_range_next(athena_gpu_stream_t*,
+	athena_gpu_stream_range_t*, athena_gpu_stream_request_t*) ATHENA_NOEXCEPT
+{
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_gpu_stream_get_stats(
+	const athena_gpu_stream_t*, athena_gpu_stream_stats_t*) ATHENA_NOEXCEPT
+{
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+	#endif
+
+/* ======================== END SECTION 25 ================================== */
 #endif
 
 #endif

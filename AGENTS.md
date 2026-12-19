@@ -43,6 +43,9 @@
 - `pump_io` вызывается явно на I/O thread и не ожидает на render thread. Cancel во время reading не освобождает slot до возврата callback. Перед stream release caller завершает I/O и views.
 - Scratch double buffering допускает writer и reader на разных buffers; lock mask атомарно исключает одновременный write/read одного buffer. Range BUSY не продвигает offset/remaining.
 - Streaming compile/runtime flags независимы от growth flags. При невозможности выполнить операцию в budget возвращается явный status; hidden allocation или unbounded queue запрещены.
+- `upload_begin`, `next_packet` и `submit` сериализуются producer-ом для каждого request; `cancel` и `poll` могут выполняться на других потоках. Staging pointer валиден только до соответствующего fence; resident readiness требует последнего submitted fence.
+- При `staged > 0` cancel не освобождает staging до `submit`/fence после завершения записи. Cancelled `submit` возвращает `CANCELLED` и только отмечает staging для reclaim, без GPU command. Немедленный reclaim разрешён при `staged == 0` или ready resource.
+- GPU lifecycle model возвращает metadata и upload packets, не вызывая driver. Реальные backend queue/fence интеграции обязательны в 9.13. Stats считаются по фактическим размерам resident/staging pools.
 - DOM, layout, paint и dependency graphs линейны и cache-friendly. Собственные tree traversals рекурсию не используют.
 - Данные организуются через vectors, static-size arrays, SoA, spans и lookup tables. Hot path не использует linked lists или unordered maps.
 - Небольшие temporary calculations используют stack. Большие scratch buffers принадлежат session/context arena.

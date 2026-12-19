@@ -1,0 +1,13 @@
+# Athena HTML/XHTML manifest v1
+# id|family|level|publication URL|source path|implementation status
+HTML_1_0|HTML|1.0 draft|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt|historical|PLANNED
+HTML_2_0|HTML|2.0|https://www.rfc-editor.org/rfc/rfc1866|historical|PLANNED
+HTML_3_2|HTML|3.2|https://www.w3.org/TR/REC-html32|historical|PLANNED
+HTML_4_01|HTML|4.01|https://www.w3.org/TR/1999/REC-html401-19991224|historical|PLANNED
+XHTML_1_0|XHTML|1.0 Second Edition|https://www.w3.org/TR/2002/REC-xhtml1-20020801|historical|PLANNED
+XHTML_1_1|XHTML|1.1 Second Edition|https://www.w3.org/TR/2010/REC-xhtml11-20101123|historical|PLANNED
+HTML_5_0|HTML|5.0|https://www.w3.org/TR/2014/REC-html5-20141028/|historical|PLANNED
+HTML_5_1|HTML|5.1|https://www.w3.org/TR/2016/REC-html51-20161101/|historical|PLANNED
+HTML_5_2|HTML|5.2|https://www.w3.org/TR/2017/REC-html52-20171214/|historical|PLANNED
+HTML_5_3|HTML|5.3 final note|https://www.w3.org/TR/2021/NOTE-html53-20210128/|historical|PLANNED
+WHATWG_HTML_ORACLE|HTML|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|https://html.spec.whatwg.org/|source|PLANNED

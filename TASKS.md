@@ -20,7 +20,7 @@
   - C99→C++11, C++11→C++11, C++20→C++11, implementation-as-C++20.
   - Отдельные numbered case directories и README для `000001–000004`.
   - Машинный `tests/manifest.txt`.
-- [pending] **0.4. Standards и test manifests.**
+- [done] **0.4. Standards и test manifests.**
   - Зафиксировать HTML/XHTML profiles и publication URLs.
   - Зафиксировать CSS1/2/2.1 и CSS Level 3 module inventory с revision URLs.
   - Отдельно перечислить Flexbox, Grid, Transforms, Animations, Transitions, Media Queries и RML/RCSS.

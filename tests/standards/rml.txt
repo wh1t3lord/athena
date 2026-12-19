@@ -1,0 +1,15 @@
+# Athena RML/RCSS manifest v1
+# RmlUi source commit: 8f7729032e65c6c805c13c432f8f8e27d492f1f8
+# id|family|level|publication URL|source path|implementation status
+RML_DOCUMENTS|RML document structure|RmlUi pinned|https://mikke89.github.io/RmlUiDoc/pages/rml/documents.html|Source/Rml|PLANNED
+RML_ELEMENTS|RML element inventory|RmlUi pinned|https://mikke89.github.io/RmlUiDoc/pages/rml/elements.html|Source/Rml|PLANNED
+RML_TEMPLATES|RML templates and includes|RmlUi pinned|https://mikke89.github.io/RmlUiDoc/pages/rml/templates.html|Source/Rml|PLANNED
+RML_CONTROLS|RML controls and events|RmlUi pinned|https://mikke89.github.io/RmlUiDoc/pages/rml/controls.html|Source/Rml|PLANNED
+RCSS_LANGUAGE|RCSS language and differences|RmlUi pinned|https://mikke89.github.io/RmlUiDoc/pages/rcss.html|Source/Rcss|PLANNED
+RCSS_PROPERTIES|RCSS property index|RmlUi pinned|https://mikke89.github.io/RmlUiDoc/pages/rcss/property_index.html|Source/Rcss|PLANNED
+RCSS_FLEXBOX|RCSS flexboxes and differences|RmlUi pinned|https://mikke89.github.io/RmlUiDoc/pages/rcss/flexboxes.html|Source/Rcss|PLANNED
+RCSS_ANIMATION|RCSS animations transitions transforms|RmlUi pinned|https://mikke89.github.io/RmlUiDoc/pages/rcss/animations.html|Source/Rcss|PLANNED
+RCSS_VARIABLES|RCSS custom properties and variables|RmlUi pinned|https://mikke89.github.io/RmlUiDoc/pages/rcss/custom_properties.html|Source/Rcss|PLANNED
+RCSS_MEDIA|RCSS media queries|RmlUi pinned|https://mikke89.github.io/RmlUiDoc/pages/rcss/media_queries.html|Source/Rcss|PLANNED
+RCSS_DECORATORS|RCSS decorators|RmlUi pinned|https://mikke89.github.io/RmlUiDoc/pages/rcss/decorators.html|Source/Rcss|PLANNED
+RCSS_FONT_EFFECTS|RCSS font effects|RmlUi pinned|https://mikke89.github.io/RmlUiDoc/pages/rcss/font_effects.html|Source/Rcss|PLANNED

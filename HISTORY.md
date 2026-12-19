@@ -81,3 +81,54 @@
 
 - Завершены `TASKS.md` 0.1, 0.2, 0.3.
 - Следующие пункты: 0.4 standards manifests, 0.5 applications, 0.6 VS generators, 0.7 CI.
+
+
+## 2026-12-19 — Этап 0.4: standards и test manifests
+
+### Реализовано
+
+1. **HTML/XHTML inventory (`tests/standards/html.txt`).**
+   - Зафиксированы HTML 1.0 draft, 2.0, 3.2, 4.01, XHTML 1.0/1.1 и HTML 5.0–5.3.
+   - Для каждого profile указана конкретная W3C/RFC publication.
+   - Современный WHATWG HTML oracle закреплён отдельно и не подменяет historical profiles.
+
+2. **CSS inventory (`tests/standards/css.txt`).**
+   - Добавлены maintained CSS1, original CSS2.0 и CSS2.1.
+   - Из root listing pinned `w3c/csswg-drafts` получены и включены все 36 Level 3 directories.
+   - Добавлены historical/abandoned Level 3 records: Marquee, Regions, Exclusions, Grid Positioning, Pagination Templates, Line Grid и historical Speech.
+   - Flexbox, Grid 1/2/3, Transforms 1/2, Animations, Transitions и Media Queries выделены явно.
+   - Для полноты CSS3-era и RCSS/SVG добавлены related Multi-column, Custom Properties, Compositing, Easing, Shapes, Masking, Filter Effects, Logical Properties, Will Change, Scroll Snap, Scrollbars, Speech и Containment.
+   - Modules Level 4+ не смешиваются с CSS Level 3 profile.
+
+3. **RML/RCSS inventory (`tests/standards/rml.txt`).**
+   - Добавлены documents, elements, templates, controls, RCSS language/property index, flexbox, animations, variables, media queries, decorators и font effects.
+   - Все записи связаны с pinned RmlUi source identity.
+
+4. **Immutable references (`tests/standards/references.txt`).**
+   - `w3c/csswg-drafts`: `fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a`.
+   - WHATWG HTML: `da2035843288f2058aadf19d7b9bba80e7bc2502`.
+   - WPT: `985fa51c79f7b1faa7f6140e8b6f7d9fbbc73a0d`.
+   - RmlUi: `8f7729032e65c6c805c13c432f8f8e27d492f1f8`.
+   - Локальный visual reference: Brave `1.101.67`, Chromium major 159, executable file version `159.1.101.67`.
+
+5. **Manifest contract (`tests/standards/README.md`).**
+   - Задан record format и статусы `PLANNED/IMPLEMENTING/PASS/FAIL/N/A/BLOCKED`.
+   - `PLANNED` явно не является заявлением о поддержке.
+   - Зафиксированы numbered cases, README requirements, historical spec goldens, browser comparison и обоснование `N/A`.
+
+### Проверка данных
+
+- Проверены уникальность test IDs/targets и наличие обязательных README sections.
+- Проверены record field counts для HTML/CSS/RML/references.
+- Результат inventory: 4 language cases, 11 HTML records, 66 CSS records, 12 RML records.
+- Level 3 repository coverage: **36/36 directories**, пропущенных modules нет.
+
+### Связанные задачи
+
+- Завершён `TASKS.md` 0.4.
+- Следующий пункт: 0.5, три C++20 smoke-приложения.
+
+
+### Повторная compiler/application verification
+
+После добавления manifests повторно выполнена вся локальная матрица: VS2013 (2/2), VS2017 (2/2), VS2019 (4/4), VS2022 (4/4), VS2026 (4/4), WSL GCC (4/4), WSL Clang (4/4). Все 24 invocations успешны.

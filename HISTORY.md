@@ -1244,3 +1244,10 @@
 - Завершён пункт 2.4.
 - Shared source relationships сформированы; semantic CSS tables, DOM и resource graph traversal относятся к следующим этапам и не объявляются реализованными.
 - Следующий пункт: 2.5, embedded/external-baked/external-runtime resources, content IDs, cycles и callback I/O.
+
+
+## 2026-12-20 — Этап 2.4 hosted verification
+
+- Commit `01e3d49`, GitHub Actions run `50553526093` завершился `completed / success`.
+- Все 11/11 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release, GCC / ASan+UBSan и Clang / ASan+UBSan.
+- Multi-document manifests, canonical IDs, shared sources и navigation lookup опубликованы; этап 2.4 завершён.

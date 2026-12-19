@@ -1,0 +1,57 @@
+name: Legacy Windows Toolchains
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  visual-studio:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - directory: vs13
+            name: VS2013
+          - directory: vs17
+            name: VS2017
+          - directory: vs19
+            name: VS2019
+          - directory: vs22
+            name: VS2022
+          - directory: vs26
+            name: VS2026
+    runs-on: [self-hosted, windows, athena-toolchain]
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate, build and run tests
+        shell: cmd
+        run: call ide\vs\${{ matrix.directory }}\verify.bat
+
+  wsl:
+    runs-on: [self-hosted, windows, athena-toolchain, wsl]
+    name: WSL GCC and Clang
+    steps:
+      - uses: actions/checkout@v4
+      - name: GCC build and tests
+        shell: bash
+        run: >-
+          wsl.exe bash -lc
+          'root=$(wslpath -a "${{ github.workspace }}")
+          && cmake -S "$root" -B "$root/build/ci-wsl-gcc"
+          -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++
+          && cmake --build "$root/build/ci-wsl-gcc" --parallel 2
+          && ctest --test-dir "$root/build/ci-wsl-gcc" --output-on-failure'
+      - name: Clang build and tests
+        shell: bash
+        run: >-
+          wsl.exe bash -lc
+          'root=$(wslpath -a "${{ github.workspace }}")
+          && cmake -S "$root" -B "$root/build/ci-wsl-clang"
+          -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+          && cmake --build "$root/build/ci-wsl-clang" --parallel 2
+          && ctest --test-dir "$root/build/ci-wsl-clang" --output-on-failure'

@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""Validate Athena test and standards manifests without external packages."""
+
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+REQUIRED_README_SECTIONS = (
+    "Что тестируется",
+    "Ожидаемое поведение",
+    "Критерии прохождения",
+    "Запуск",
+)
+EXPECTED_LEVEL3 = {
+    "css-align-3",
+    "css-backgrounds-3",
+    "css-block-3",
+    "css-box-3",
+    "css-break-3",
+    "css-cascade-3",
+    "css-color-3",
+    "css-conditional-3",
+    "css-contain-3",
+    "css-content-3",
+    "css-counter-styles-3",
+    "css-display-3",
+    "css-floats-3",
+    "css-font-loading-3",
+    "css-fonts-3",
+    "css-gcpm-3",
+    "css-grid-3",
+    "css-images-3",
+    "css-inline-3",
+    "css-lists-3",
+    "css-namespaces-3",
+    "css-overflow-3",
+    "css-page-3",
+    "css-page-floats-3",
+    "css-position-3",
+    "css-sizing-3",
+    "css-syntax-3",
+    "css-tables-3",
+    "css-text-3",
+    "css-text-decor-3",
+    "css-ui-3",
+    "css-values-3",
+    "css-writing-modes-3",
+    "fill-stroke-3",
+    "mediaqueries-3",
+    "selectors-3",
+}
+
+
+def fail(message):
+    raise ValueError(message)
+
+
+def rows(path, field_count):
+    result = []
+    if not path.is_file():
+        fail("missing file: {}".format(path))
+    for number, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = [part.strip() for part in line.split("|")]
+        if len(parts) != field_count:
+            fail("{}:{}: expected {} fields, got {}".format(
+                path, number, field_count, len(parts)))
+        result.append(parts)
+    return result
+
+
+def validate_cases():
+    entries = rows(ROOT / "tests/manifest.txt", 5)
+    if not entries:
+        fail("test manifest is empty")
+    ids = [entry[0] for entry in entries]
+    targets = [entry[1] for entry in entries]
+    if len(ids) != len(set(ids)):
+        fail("duplicate test ID")
+    if len(targets) != len(set(targets)):
+        fail("duplicate test target")
+
+    registered = set()
+    for test_id, target, directory, mode, purpose in entries:
+        if not re.fullmatch(r"[0-9]{6}", test_id):
+            fail("invalid test ID: " + test_id)
+        if not re.fullmatch(r"[A-Za-z0-9_]+", target):
+            fail("invalid target name: " + target)
+        if not directory.startswith(test_id + "_"):
+            fail("case directory does not match ID: " + directory)
+        if not mode or not purpose:
+            fail("empty mode or purpose: " + test_id)
+        case = ROOT / "tests/cases" / directory
+        if not case.is_dir():
+            fail("missing case directory: " + str(case))
+        readme = case / "README.md"
+        if not readme.is_file():
+            fail("missing README: " + str(readme))
+        text = readme.read_text(encoding="utf-8")
+        if not text.startswith("# " + test_id):
+            fail("README title does not match ID: " + str(readme))
+        for section in REQUIRED_README_SECTIONS:
+            if section not in text:
+                fail("{}: missing section {}".format(readme, section))
+        registered.add(directory)
+
+    for case in (ROOT / "tests/cases").iterdir():
+        if case.is_dir() and re.match(r"^[0-9]{6}_", case.name):
+            if case.name not in registered:
+                fail("unregistered case: " + case.name)
+    return entries
+
+
+def validate_standards():
+    result = {}
+    for name in ("html", "css", "rml"):
+        entries = rows(ROOT / "tests/standards" / (name + ".txt"), 6)
+        ids = [entry[0] for entry in entries]
+        if len(ids) != len(set(ids)):
+            fail("duplicate " + name + " ID")
+        for entry in entries:
+            if not entry[3].startswith("https://"):
+                fail("invalid publication URL: " + entry[3])
+            if not entry[5].startswith((
+                    "PLANNED", "IMPLEMENTING", "PASS", "FAIL",
+                    "N/A:", "BLOCKED:")):
+                fail("invalid implementation status: " + entry[5])
+        result[name] = entries
+
+    css_sources = {entry[4] for entry in result["css"]}
+    missing = EXPECTED_LEVEL3 - css_sources
+    if missing:
+        fail("missing Level 3 modules: " + ", ".join(sorted(missing)))
+
+    references = rows(ROOT / "tests/standards/references.txt", 4)
+    reference_ids = {entry[0] for entry in references}
+    for required in ("CSSWG_DRAFTS", "WHATWG_HTML", "WPT", "RMLUI"):
+        if required not in reference_ids:
+            fail("missing reference: " + required)
+    for entry in references:
+        if entry[0] in ("CSSWG_DRAFTS", "WHATWG_HTML", "WPT", "RMLUI"):
+            if not re.fullmatch(r"[0-9a-f]{40}", entry[1]):
+                fail("invalid source commit: " + entry[0])
+    return result
+
+
+def main():
+    try:
+        cases = validate_cases()
+        standards = validate_standards()
+    except (OSError, ValueError) as error:
+        print("manifest validation failed: {}".format(error), file=sys.stderr)
+        return 1
+    print("manifest validation: {} cases, {} HTML, {} CSS, {} RML records".format(
+        len(cases), len(standards["html"]), len(standards["css"]),
+        len(standards["rml"])))
+    print("Level 3 repository coverage: {}/{}".format(
+        len(EXPECTED_LEVEL3), len(EXPECTED_LEVEL3)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

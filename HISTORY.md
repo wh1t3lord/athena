@@ -250,3 +250,41 @@
 ### Дополнительная WSL verification
 
 После изменения generator scripts повторно пройдены WSL GCC 7/7 и WSL Clang 7/7 tests. Общий результат данного среза: **45/45 successful invocations** на Windows и WSL.
+
+
+## 2026-12-19 — Этап 0.7: CI/CD и manifest validation
+
+### Реализовано
+
+1. **Dependency-free manifest validator.**
+   - `tools/check_manifests.py` использует только Python standard library.
+   - Проверяет record fields, test IDs/targets, directory registration, README titles/sections, standards statuses и immutable commit hashes.
+   - Содержит ожидаемый список всех 36 Level 3 directories и сообщает о пропущенных modules.
+   - Добавлен numbered case `000009_ci_manifest_validation`.
+
+2. **Hosted CI (`.github/workflows/ci.yml`).**
+   - Push, pull request и manual dispatch.
+   - Отдельный manifests job с Python validation и `git diff --check`.
+   - Debug/Release matrix: MSVC Windows, GCC Linux, Clang Linux и AppleClang macOS.
+   - Для каждого entry выполняются configure, build, CTest и отдельная applications-only configuration/build.
+   - Используются только preinstalled compiler/CMake/Python tools и repository code.
+
+3. **Legacy Windows workflow (`.github/workflows/legacy-windows.yml`).**
+   - Manual dispatch на self-hosted runner с labels `windows`, `athena-toolchain`.
+   - Отдельные jobs для VS2013, VS2017, VS2019, VS2022 и VS2026 через проверенные offline generators.
+   - Отдельный WSL GCC/Clang job с преобразованием GitHub Windows workspace через `wslpath`.
+   - Workflow не запускается автоматически при отсутствии legacy runner и не оставляет обычные CI runs ожидающими назначения.
+
+### Локальная проверка
+
+- Validator: `9 cases, 11 HTML, 66 CSS, 12 RML records`, Level 3 coverage `36/36`.
+- Оба YAML workflows распарсены PyYAML; jobs обнаружены корректно.
+- VS2022 Release: 7/7 tests успешны.
+- WSL GCC Release: 7/7 tests успешны.
+- WSL Clang Release: 7/7 tests успешны.
+- VS2013 Release и все остальные Debug configurations проверены на предыдущем generator slice.
+
+### Текущий статус
+
+- `TASKS.md` 0.7 остаётся `in progress` до подтверждения фактического hosted GitHub Actions run.
+- После успешного hosted run результат будет добавлен отдельной записью, а статус изменён на `done`.

@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Validate manifests and numbered cases
+        run: python3 tools/check_manifests.py
+      - name: Check patch whitespace
+        run: git diff --check
+
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        configuration: [Debug, Release]
+        include:
+          - os: windows-latest
+            compiler: MSVC
+            generator: Visual Studio 17 2022
+            generator_args: -A x64
+          - os: ubuntu-latest
+            compiler: GCC
+            generator: Unix Makefiles
+            generator_args: ''
+            cc: gcc
+            cxx: g++
+          - os: ubuntu-latest
+            compiler: Clang
+            generator: Unix Makefiles
+            generator_args: ''
+            cc: clang
+            cxx: clang++
+          - os: macos-latest
+            compiler: AppleClang
+            generator: Unix Makefiles
+            generator_args: ''
+            cc: clang
+            cxx: clang++
+    runs-on: ${{ matrix.os }}
+    name: ${{ matrix.compiler }} / ${{ matrix.configuration }}
+    env:
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate manifests
+        run: python3 tools/check_manifests.py
+      - name: Configure
+        run: >-
+          cmake -S . -B build
+          -G "${{ matrix.generator }}"
+          ${{ matrix.generator_args }}
+          -DCMAKE_BUILD_TYPE=${{ matrix.configuration }}
+      - name: Build
+        run: cmake --build build --config ${{ matrix.configuration }} --parallel 2
+      - name: Test
+        run: ctest --test-dir build -C ${{ matrix.configuration }} --output-on-failure
+      - name: Configure applications only
+        run: >-
+          cmake -S . -B build-apps-only
+          -G "${{ matrix.generator }}"
+          ${{ matrix.generator_args }}
+          -DCMAKE_BUILD_TYPE=${{ matrix.configuration }}
+          -DATHENA_BUILD_TESTS=OFF
+      - name: Build applications only
+        run: cmake --build build-apps-only --config ${{ matrix.configuration }} --parallel 2

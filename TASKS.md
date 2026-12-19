@@ -35,7 +35,7 @@
   - VS2013 native project generation для toolset v120 без зависимости от removed CMake generator.
   - VS2017/2019/2022/2026 CMake wrappers с platform/config options.
   - Проверить генерацию, сборку и tests каждой конфигурации.
-- [pending] **0.7. CI/CD.**
+- [in progress] **0.7. CI/CD.**
   - Windows/Linux/macOS builds для C99, C++11 и C++20.
   - MSVC/GCC/Clang matrix и warnings-as-errors.
   - Проверка test folders/README/manifest и `git diff --check`.

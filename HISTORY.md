@@ -341,3 +341,12 @@
 
 - Локальный acceptance завершён.
 - `TASKS.md` 0.8 остаётся `in progress` только до проверки полного hosted matrix после push исправления.
+
+
+## 2026-12-19 — CI hosted MSVC generator fix
+
+- Run `50512748479` подтвердил создание всех девяти jobs, однако MSVC Debug/Release завершились на Configure.
+- Для устранения зависимости от VS generator на меняющемся `windows-latest` image MSVC jobs переведены на `NMake Makefiles` через `ilammy/msvc-dev-cmd` с `arch: x64`.
+- Action закреплён по commit `0b201ec74fa43914dc39ae48a89fd1d8cb592756` (`v1`).
+- Локальная идентичная NMake configuration собрана через VS2022 `vcvars64.bat`: все 7/7 tests успешны, включая три applications.
+- YAML после изменения успешно распарсен.

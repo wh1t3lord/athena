@@ -29,13 +29,13 @@ jobs:
           - os: windows-latest
             compiler: MSVC
             configuration: Debug
-            generator: Visual Studio 17 2022
-            generator_args: -A x64
+            generator: NMake Makefiles
+            generator_args: ''
           - os: windows-latest
             compiler: MSVC
             configuration: Release
-            generator: Visual Studio 17 2022
-            generator_args: -A x64
+            generator: NMake Makefiles
+            generator_args: ''
           - os: ubuntu-latest
             compiler: GCC
             configuration: Debug
@@ -85,6 +85,11 @@ jobs:
       CXX: ${{ matrix.cxx }}
     steps:
       - uses: actions/checkout@v4
+      - name: Setup MSVC developer environment
+        if: matrix.compiler == 'MSVC'
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1
+        with:
+          arch: x64
       - name: Validate manifests
         run: python3 tools/check_manifests.py
       - name: Configure

@@ -1095,3 +1095,10 @@
 - Завершены пункты 2.1 и 2.2.
 - SOTA-правила mapped heap, typed shader pointers, bindless resources и work-based barriers зафиксированы в `AGENTS.md` и roadmap 9.14–9.17; реальные graphics backends относятся к этапу 9 и не объявляются реализованными.
 - Следующий пункт: 2.3, deterministic `athena_bake`, source manifest, profiles и debug-only source maps.
+
+
+## 2026-12-20 — Этап 2.1–2.2 hosted verification
+
+- Commit `fcc5ef6`, GitHub Actions run `50545096391` завершился `completed / success`.
+- Все 11/11 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release, GCC / ASan+UBSan и Clang / ASan+UBSan.
+- Section directory, two-read loader и SOTA backend architecture rules опубликованы; этап 2.1–2.2 завершён.

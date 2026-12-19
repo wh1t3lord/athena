@@ -149,11 +149,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 11),
-        "vs17": ("v141", 11),
-        "vs19": ("v142", 17),
-        "vs22": ("v143", 17),
-        "vs26": ("v145", 17),
+        "vs13": ("v120", 12),
+        "vs17": ("v141", 12),
+        "vs19": ("v142", 18),
+        "vs22": ("v143", 18),
+        "vs26": ("v145", 18),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -180,11 +180,36 @@ def validate_ide_solutions():
     return len(expected)
 
 
+def validate_source_contracts():
+    header = (ROOT / "athena.h").read_text(encoding="utf-8")
+    code = re.sub(r"/\*.*?\*/", "", header, flags=re.DOTALL)
+    code = re.sub(r"//[^\n]*", "", code)
+    forbidden = (r"\btry\s*\{", r"\bcatch\s*\(", r"\bthrow\s+")
+    for number, line in enumerate(code.splitlines(), 1):
+        if any(re.search(pattern, line) for pattern in forbidden):
+            fail("athena.h:{}: exception construct is forbidden".format(number))
+        if re.match(r"\s*static\s+(?!const\b)(?!void\b)", line):
+            fail("athena.h:{}: mutable static declaration is forbidden".format(
+                number))
+
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    for required in ("ATHENA_ENABLE_SANITIZERS", "-fsanitize=address,undefined",
+                     "-fno-sanitize-recover=all"):
+        if required not in cmake:
+            fail("missing sanitizer option in CMake: " + required)
+    for required in ("ATHENA_ENABLE_SANITIZERS=ON", "ASAN_OPTIONS: detect_leaks=1",
+                     "UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1"):
+        if required not in workflow:
+            fail("missing sanitizer CI contract: " + required)
+
+
 def main():
     try:
         cases = validate_cases()
         standards = validate_standards()
         solutions = validate_ide_solutions()
+        validate_source_contracts()
     except (OSError, ValueError) as error:
         print("manifest validation failed: {}".format(error), file=sys.stderr)
         return 1
@@ -195,6 +220,7 @@ def main():
         len(EXPECTED_LEVEL3), len(EXPECTED_LEVEL3)))
     print("Committed Visual Studio solutions: {}/{}".format(
         solutions, solutions))
+    print("Source and sanitizer contract guards: PASS")
     return 0
 
 

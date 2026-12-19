@@ -21,7 +21,7 @@ C99 API · C++11 implementation · C++20 integration · no external dependencies
 
 Athena is designed as a data-oriented UI library: linear DOM, layout, and paint structures, compact indices, bounded memory pools, precomputed binary packages, and batching for multiple graphics backends.
 
-**Infrastructure stage 0 is complete.** It provides the working single-header foundation, language interoperability, a versioned binary header, native Visual Studio solutions, C++20 applications, manifests, and CI.
+**Infrastructure stage 0 and the memory/container stage are complete.** They provide the working single-header foundation, language interoperability, a versioned binary header, bounded memory resources and containers, native Visual Studio solutions, C++20 applications, manifests, and CI.
 
 > HTML and CSS parsing, DOM, the baker, layout, and graphics rendering belong to the next stages in [`TASKS.md`](TASKS.md). Full HTML/CSS support is not claimed yet.
 
@@ -36,7 +36,7 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | Binary contract | 64-byte header, format/ABI/directory versions, feature bitmaps |
 | Visual Studio | Ready-to-open solutions for VS2013–VS2026 and offline regeneration |
 | Applications | `athena_conformance`, `athena_stress`, `athena_profiler` |
-| Tests | 16 numbered cases with dedicated README files |
+| Tests | 17 numbered cases with dedicated README files |
 | Standards inventory | HTML/XHTML, 66 CSS records, 36/36 Level 3 modules, RML/RCSS |
 | CI | Windows, Linux, macOS; Debug/Release; hosted and legacy workflows |
 
@@ -104,11 +104,11 @@ Open the required `athena.sln` directly. No CMake configuration is needed.
 
 | IDE | Toolset | Solution | Projects |
 | --- | --- | --- | --- |
-| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 11 core |
-| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 11 core |
-| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 17 core + apps |
-| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 17 core + apps |
-| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 17 core + apps |
+| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 12 core |
+| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 12 core |
+| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 18 core + apps |
+| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 18 core + apps |
+| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 18 core + apps |
 
 All projects use relative paths. Build output is written only to `build/ide/<version>`.
 
@@ -140,6 +140,7 @@ Two independent options are available:
 ```text
 ATHENA_BUILD_TESTS         ON/OFF, default ON
 ATHENA_BUILD_APPLICATIONS  ON/OFF, default ON
+ATHENA_ENABLE_SANITIZERS   ON/OFF, default OFF; GCC/Clang ASan+UBSan
 ```
 
 <details>
@@ -164,7 +165,7 @@ cmake --build build/vs17 --config Debug --parallel 2
 ctest --test-dir build/vs17 -C Debug --output-on-failure
 ```
 
-VS2013 and VS2017 validate the C++11 core. C++20 applications are created only on supporting toolchains.
+VS2013 and VS2017 validate the C++12 core. C++20 applications are created only on supporting toolchains.
 
 </details>
 
@@ -254,7 +255,7 @@ The memory roadmap includes bounded CPU/GPU streaming, adaptive residency with h
 
 ### Hosted matrix
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) contains a dedicated manifests job and eight build jobs:
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) contains a dedicated manifests job, eight build jobs, and two sanitizer jobs:
 
 | OS | Compiler | Configurations |
 | --- | --- | --- |
@@ -263,7 +264,7 @@ The memory roadmap includes bounded CPU/GPU streaming, adaptive residency with h
 | Ubuntu | Clang | Debug, Release |
 | macOS | AppleClang | Debug, Release |
 
-Every job performs configure, build, CTest, and an applications-only build.
+Every platform job performs configure, build, CTest, and an applications-only build. GCC and Clang sanitizer jobs additionally run the complete CTest suite with AddressSanitizer, UndefinedBehaviorSanitizer, and leak detection.
 
 ### Legacy toolchains
 

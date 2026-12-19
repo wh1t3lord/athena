@@ -694,3 +694,61 @@
 
 - Завершён `TASKS.md` 1.4.
 - Следующий пункт: 1.5, stress, sanitizers и compatibility acceptance.
+
+## 2026-12-19 — Этап 1.4 hosted verification
+
+- Commit `595c188`, GitHub Actions run `50526458994` завершился `completed / success`.
+- Все 9/9 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release.
+
+## 2026-12-19 — Этап 1.5: stress, sanitizers и compatibility acceptance
+
+### Реализовано
+
+1. **Deterministic memory stress (`000017_memory_stress`).**
+   - Eight-block pool с начальным exhaustion и 2048 deterministic allocate/free choices.
+   - Generation-enabled vector сравнивается с bounded stack model на 4096 mutations и periodic shrinking.
+   - Проверяются values/size, stale handles, invalidation counters, alignment, allocation/deallocation balance и upstream release.
+
+2. **Budget и independent contexts.**
+   - 512-byte fixed buffer прекращает growth на budget; failed append сохраняет elements и peak size.
+   - Два system resources и vectors имеют независимые pointers, allocation peaks, failure counts и release behavior.
+   - Исправлено ожидание test: cumulative high-water первого resource равен 24 bytes (8 + 16 живых allocations).
+
+3. **ASan/UBSan toolchain support.**
+   - `ATHENA_ENABLE_SANITIZERS=ON` добавляет address/undefined instrumentation, frame pointers и `-fno-sanitize-recover=all` на GCC/Clang.
+   - Отдельные local build trees `build/wsl-gcc-asan` и `build/wsl-clang-asan`.
+   - CTest запускается с `ASAN_OPTIONS=detect_leaks=1` и `UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1`.
+   - Hosted CI получил два новых jobs: GCC / ASan+UBSan и Clang / ASan+UBSan; каждый выполняет весь suite.
+
+4. **Source contract guards.**
+   - Validator отклоняет try/catch/throw constructs и mutable static declarations в `athena.h`.
+   - Проверяются CMake sanitizer flags и hosted ASan/UBSan environment.
+   - Guards дополняют фактические disabled-exception/RTTI builds и runtime tests.
+
+5. **Integration и документация.**
+   - Manifest содержит 17 cases с English README; VS2013/2017 — 12 projects, VS2019/2022/2026 — 18 projects.
+   - `athena_conformance`, `athena_stress` и `athena_profiler` проходят как в обычных, так и sanitizer builds.
+   - Root README обновлён: memory/container stage и sanitizer CI задокументированы.
+
+### Фактическая проверка
+
+| Toolchain | Tests | Результат |
+| --- | --- | --- |
+| VS2013 v120 | 4 configurations × 10 executables | 40/40 успешны |
+| VS2017 | 10 core executables | 10/10 успешны |
+| VS2019 | 15 core/application executables | 15/15 успешны |
+| VS2022 | 15 core/application executables | 15/15 успешны |
+| VS2026 | 15 core/application executables | 15/15 успешны |
+| WSL GCC | 15 CTest cases | 15/15 успешны |
+| WSL Clang | 15 CTest cases | 15/15 успешны |
+| WSL GCC ASan/UBSan | 15 CTest cases | 15/15 успешны |
+| WSL Clang ASan/UBSan | 15 CTest cases | 15/15 успешны |
+
+Итого: **155/155 successful invocations**. Manifest validator: 17 cases, 36/36 Level 3 modules, 5/5 committed solutions, source/sanitizer guards `PASS`.
+
+### Этап 1 acceptance
+
+- Пункты `TASKS.md` 1.1–1.5 реализованы, проверены и отмечены done.
+- Memory resources, vectors, inline storage, spans, chunks и counters работают с compile/runtime fixed/growth policies.
+- Mutable global state и exception constructs в Athena implementation отсутствуют.
+- Следующие roadmap items: 1.6 Offset Allocator и 1.7 adaptive memory/streaming policy.

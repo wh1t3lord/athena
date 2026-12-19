@@ -130,6 +130,8 @@
 
 - Warnings как ошибки: `/W4 /WX` и `-Wall -Wextra -Wpedantic -Werror`.
 - Core implementation проверяется с disabled exceptions и RTTI там, где compiler поддерживает flags.
+- `ATHENA_ENABLE_SANITIZERS=ON` включает ASan/UBSan на GCC/Clang и `-fno-sanitize-recover=all`; CTest запускается с leak detection и `UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1`.
+- Manifest validator проверяет exception constructs, mutable static declarations и наличие sanitizer hooks; это source guard, дополняющий реальные compiler/runtime tests.
 - Каждый изменённый target собирается и запускается на всех применимых compilers.
 - Недоступный toolchain или dependency явно записывается в verification notes; успешная проверка не заявляется.
 - GitHub Actions покрывает hosted Windows/Linux/macOS. Старые MSVC и точные hardware performance tests требуют self-hosted runners.

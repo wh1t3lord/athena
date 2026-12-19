@@ -111,3 +111,33 @@ jobs:
           -DATHENA_BUILD_TESTS=OFF
       - name: Build applications only
         run: cmake --build build-apps-only --config ${{ matrix.configuration }} --parallel 2
+
+  sanitizers:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - compiler: GCC
+            cc: gcc
+            cxx: g++
+          - compiler: Clang
+            cc: clang
+            cxx: clang++
+    runs-on: ubuntu-latest
+    name: ${{ matrix.compiler }} / ASan+UBSan
+    env:
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
+      ASAN_OPTIONS: detect_leaks=1
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: >-
+          cmake -S . -B build -G "Unix Makefiles"
+          -DCMAKE_BUILD_TYPE=Debug
+          -DATHENA_ENABLE_SANITIZERS=ON
+      - name: Build
+        run: cmake --build build --parallel 2
+      - name: Test with ASan and UBSan
+        run: ctest --test-dir build --output-on-failure

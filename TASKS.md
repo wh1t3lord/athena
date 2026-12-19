@@ -57,7 +57,7 @@
 - [done] **1.2. Vector.** C++11 PMR-like resource support, external storage, growth/no-growth и generation-safe indices.
 - [done] **1.3. Inplace vector/span/chunks.** Stack storage, fixed strides, 16-bit local indexing и large-array chunking.
 - [done] **1.4. Invalidation counters.** Allocation/reallocation/high-water marks без mutable globals.
-- [in progress] **1.5. Stress и compatibility.** Exception-free builds, ASan/UBSan, fixed-pool exhaustion и multiple independent contexts.
+- [done] **1.5. Stress и compatibility.** Exception-free builds, ASan/UBSan, fixed-pool exhaustion и multiple independent contexts.
 - [pending] **1.6. Offset allocator.** Адаптировать O(1) подход [sebbbi/OffsetAllocator](https://github.com/sebbbi/OffsetAllocator), pinned `3610a7377088b1e8c8f1525f458c96038a4e6fc0`, MIT notice, Athena resources и 16-bit handles.
   - Исправить off-by-one из PR #10 и clang-cl intrinsic selection из PR #15.
   - Проверить взаимоисключающие bin-search исправления PR #14/#11 тестами `256+68 / allocate(255) / allocate(67)` и fuzz/model comparison; не переносить unverified patch без доказательства invariant.

@@ -9,6 +9,18 @@ endif()
 
 option(ATHENA_BUILD_TESTS "Build Athena smoke and conformance tests" ON)
 option(ATHENA_BUILD_APPLICATIONS "Build Athena C++20 applications" ON)
+option(ATHENA_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+
+if(ATHENA_ENABLE_SANITIZERS)
+    if(MSVC)
+        message(FATAL_ERROR "ATHENA_ENABLE_SANITIZERS requires GCC or Clang")
+    endif()
+    add_compile_options(
+        -fsanitize=address,undefined -fno-omit-frame-pointer
+        -fno-sanitize-recover=all
+    )
+    add_link_options(-fsanitize=address,undefined -fno-sanitize-recover=all)
+endif()
 
 add_library(athena INTERFACE)
 target_include_directories(athena INTERFACE
@@ -153,6 +165,15 @@ if(ATHENA_BUILD_TESTS)
     add_test(NAME athena_container_counters_smoke
         COMMAND athena_container_counters_smoke
     )
+
+    add_executable(athena_memory_stress_smoke
+        tests/cases/000017_memory_stress/memory_stress_smoke.cpp
+    )
+    target_link_libraries(athena_memory_stress_smoke PRIVATE
+        athena_implementation_realloc_cpp11
+    )
+    athena_configure_cxx(athena_memory_stress_smoke 11)
+    add_test(NAME athena_memory_stress_smoke COMMAND athena_memory_stress_smoke)
 
     if(ATHENA_CPP20_AVAILABLE)
         add_library(athena_implementation_cpp20 STATIC

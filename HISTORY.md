@@ -827,3 +827,9 @@
 
 - Завершён `TASKS.md` 1.6.
 - Следующий пункт: 1.7, adaptive memory и CPU/GPU streaming policy.
+
+## 2026-12-19 — Этап 1.6 hosted verification
+
+- Commit `73797ca`, GitHub Actions run `50532738517` завершился `completed / success`.
+- Все 11/11 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release, GCC / ASan+UBSan и Clang / ASan+UBSan.
+- Public CI подтвердил оба новых offset allocator cases и все 19 registered tests на hosted platforms.

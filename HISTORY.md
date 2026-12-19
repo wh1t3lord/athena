@@ -1014,3 +1014,9 @@
 - Подпункты 1.7.1–1.7.3 реализованы, проверены и отмечены done.
 - Adaptive memory, bounded CPU streaming и backend-neutral GPU lifecycle опубликованы с independent compile/runtime switches.
 - Следующий этап: 2, versioned section directory и two-read binary package loader.
+
+## 2026-12-20 — Этап 1.7 hosted verification
+
+- Commit `eeff852`, GitHub Actions run `50541778531` завершился `completed / success`.
+- Все 11/11 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release, GCC / ASan+UBSan и Clang / ASan+UBSan.
+- Этап 1.7 завершён и опубликован.

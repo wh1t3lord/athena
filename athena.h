@@ -30,6 +30,7 @@
 /*   18. C++ chunked vector                                                   */
 /*   19. Offset allocator declaration                                         */
 /*   20. Offset allocator implementation                                      */
+/*   21. Adaptive memory and streaming policy                                 */
 /* ========================================================================== */
 
 /* ========================================================================== */
@@ -150,6 +151,15 @@
 #ifndef ATHENA_OFFSET_ALLOCATOR_ENABLED
     #define ATHENA_OFFSET_ALLOCATOR_ENABLED 0
 #endif
+#ifndef ATHENA_STREAMING_POLICY_ENABLED
+    #define ATHENA_STREAMING_POLICY_ENABLED 0
+#endif
+#ifndef ATHENA_CPU_STREAMING_ENABLED
+    #define ATHENA_CPU_STREAMING_ENABLED 0
+#endif
+#ifndef ATHENA_GPU_STREAMING_ENABLED
+    #define ATHENA_GPU_STREAMING_ENABLED 0
+#endif
 #ifndef ATHENA_RML_ENABLED
     #define ATHENA_RML_ENABLED 0
 #endif
@@ -267,7 +277,10 @@ enum
     ATHENA_FEATURE_BACKEND_VULKAN = 16,
     ATHENA_FEATURE_BACKEND_NRI = 17,
     ATHENA_FEATURE_BACKEND_BGFX = 18,
-    ATHENA_FEATURE_BACKEND_SOKOL = 19
+    ATHENA_FEATURE_BACKEND_SOKOL = 19,
+    ATHENA_FEATURE_CPU_STREAMING = 20,
+    ATHENA_FEATURE_GPU_STREAMING = 21,
+    ATHENA_FEATURE_STREAMING_POLICY = 22
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -288,6 +301,129 @@ typedef struct athena_config_t
     uint32_t memory_size;
     uint32_t reserved[2];
 } athena_config_t;
+
+/* Streaming policy state is fixed-size and owned by the caller. Budgets and  */
+/* offsets use uint32_t; small controls and window indices use uint8_t/uint16_t.*/
+#define ATHENA_STREAMING_CONFIG_VERSION 1u
+#define ATHENA_STREAMING_POLICY_VERSION 1u
+#define ATHENA_STREAMING_WINDOW_CAPACITY 16u
+
+typedef uint8_t athena_stream_domain_t;
+enum
+{
+    ATHENA_STREAM_DOMAIN_CPU = 0,
+    ATHENA_STREAM_DOMAIN_GPU = 1
+};
+
+enum
+{
+    ATHENA_STREAM_RUNTIME_CPU = 0x01,
+    ATHENA_STREAM_RUNTIME_GPU = 0x02
+};
+
+typedef uint8_t athena_stream_mode_t;
+enum
+{
+    ATHENA_STREAM_MODE_FIXED = 0,
+    ATHENA_STREAM_MODE_GROWTH = 1,
+    ATHENA_STREAM_MODE_ADAPTIVE = 2
+};
+
+enum
+{
+    ATHENA_STREAM_HINT_SEQUENTIAL = 0x01,
+    ATHENA_STREAM_HINT_TRANSIENT = 0x02,
+    ATHENA_STREAM_HINT_PERSISTENT = 0x04,
+    ATHENA_STREAM_HINT_PREFETCH = 0x08,
+    ATHENA_STREAM_HINT_PINNED = 0x10,
+    ATHENA_STREAM_HINT_IN_FLIGHT = 0x20
+};
+
+typedef struct athena_streaming_config_t
+{
+    uint16_t struct_size;
+    uint16_t struct_version;
+    uint16_t warmup_frames;
+    uint16_t reserved;
+    uint32_t budget_bytes;
+    uint32_t reserve_bytes;
+    uint32_t initial_capacity_bytes;
+    uint32_t large_request_bytes;
+    uint32_t stream_chunk_bytes;
+    athena_stream_mode_t mode;
+    uint8_t runtime_flags;
+    uint8_t window_size;
+    uint8_t sustain_samples;
+    uint8_t high_threshold;
+    uint8_t low_threshold;
+    uint8_t ema_alpha;
+    uint8_t headroom_percent;
+} athena_streaming_config_t;
+
+typedef uint8_t athena_stream_action_t;
+enum
+{
+    ATHENA_STREAM_ACTION_RESIDENT = 0,
+    ATHENA_STREAM_ACTION_GROW = 1,
+    ATHENA_STREAM_ACTION_STREAM = 2,
+    ATHENA_STREAM_ACTION_REJECT = 3
+};
+
+enum
+{
+    ATHENA_STREAM_DECISION_BYPASS = 0x01,
+    ATHENA_STREAM_DECISION_EVICT = 0x02,
+    ATHENA_STREAM_DECISION_USES_RESERVE = 0x04,
+    ATHENA_STREAM_DECISION_CAPACITY_LIMITED = 0x08
+};
+
+typedef struct athena_stream_decision_t
+{
+    athena_stream_action_t action;
+    uint8_t flags;
+    uint16_t reserved;
+    uint32_t target_capacity_bytes;
+    uint32_t chunk_bytes;
+} athena_stream_decision_t;
+
+typedef struct athena_streaming_stats_t
+{
+    uint32_t high_water_bytes;
+    uint32_t ema_bytes;
+    uint32_t window_peak_bytes;
+    uint32_t target_capacity_bytes;
+    uint32_t recommended_capacity_bytes;
+    uint32_t growth_count;
+    uint16_t frame_count;
+    uint16_t ema_percent;
+    uint8_t sample_count;
+    uint8_t high_pressure;
+    uint8_t runtime_flags;
+    uint8_t reserved;
+} athena_streaming_stats_t;
+
+typedef struct athena_streaming_policy_t
+{
+    athena_streaming_config_t config;
+    uint32_t samples[ATHENA_STREAMING_WINDOW_CAPACITY];
+    uint32_t target_capacity_bytes;
+    uint32_t recommended_capacity_bytes;
+    uint32_t ema_bytes;
+    uint32_t window_peak_bytes;
+    uint32_t high_water_bytes;
+    uint32_t growth_count;
+    uint32_t regular_bytes;
+    uint32_t reserved_bytes;
+    uint16_t struct_size;
+    uint16_t struct_version;
+    uint16_t frame_count;
+    uint16_t ema_percent;
+    uint16_t domain;
+    uint8_t sample_index;
+    uint8_t sample_count;
+    uint8_t high_pressure;
+    uint8_t initialized;
+} athena_streaming_policy_t;
 
 /* ======================== END SECTION 05 ================================== */
 
@@ -407,6 +543,28 @@ athena_status_t athena_config_set_feature(
     uint8_t enabled) ATHENA_NOEXCEPT;
 athena_status_t athena_config_validate(
     const athena_config_t* config) ATHENA_NOEXCEPT;
+
+/* Initializes a caller-owned policy. Runtime streaming is opt-in per domain. */
+athena_streaming_config_t athena_streaming_config_create(void) ATHENA_NOEXCEPT;
+athena_status_t athena_streaming_policy_init(
+    athena_streaming_policy_t* policy,
+    const athena_streaming_config_t* config,
+    athena_stream_domain_t domain) ATHENA_NOEXCEPT;
+athena_status_t athena_streaming_policy_set_runtime(
+    athena_streaming_policy_t* policy,
+    uint8_t runtime_flags) ATHENA_NOEXCEPT;
+athena_status_t athena_streaming_policy_frame(
+    athena_streaming_policy_t* policy,
+    uint32_t regular_bytes,
+    uint32_t reserved_bytes) ATHENA_NOEXCEPT;
+athena_status_t athena_streaming_policy_admit(
+    athena_streaming_policy_t* policy,
+    uint32_t bytes,
+    uint8_t hints,
+    athena_stream_decision_t* decision) ATHENA_NOEXCEPT;
+athena_status_t athena_streaming_policy_snapshot(
+    const athena_streaming_policy_t* policy,
+    athena_streaming_stats_t* stats) ATHENA_NOEXCEPT;
 
 athena_text_view_t athena_text_view_make(
     const char* data, uint32_t size) ATHENA_NOEXCEPT;
@@ -720,6 +878,21 @@ const char* athena_status_string(athena_status_t status) ATHENA_NOEXCEPT
 athena_feature_set_t athena_get_compiled_features(void) ATHENA_NOEXCEPT
 {
     athena_feature_set_t set = {{0u, 0u, 0u, 0u}};
+#if ATHENA_CPU_STREAMING_ENABLED
+    set.words[ATHENA_FEATURE_CPU_STREAMING / ATHENA_FEATURE_BITS_PER_WORD] |=
+        (uint16_t)((uint16_t)1u <<
+                   (ATHENA_FEATURE_CPU_STREAMING % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_GPU_STREAMING_ENABLED
+    set.words[ATHENA_FEATURE_GPU_STREAMING / ATHENA_FEATURE_BITS_PER_WORD] |=
+        (uint16_t)((uint16_t)1u <<
+                   (ATHENA_FEATURE_GPU_STREAMING % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_STREAMING_POLICY_ENABLED
+    set.words[ATHENA_FEATURE_STREAMING_POLICY / ATHENA_FEATURE_BITS_PER_WORD] |=
+        (uint16_t)((uint16_t)1u <<
+                   (ATHENA_FEATURE_STREAMING_POLICY % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
     return set;
 }
 
@@ -4370,6 +4543,497 @@ namespace athena
 } // namespace athena
 
 /* ======================== END SECTION 20 ================================== */
+#endif
+
+#ifdef ATHENA_IMPLEMENTATION
+/* ========================================================================== */
+/* SECTION 21 — ADAPTIVE MEMORY AND STREAMING POLICY                          */
+/*                                                                            */
+/* The policy is deterministic and allocation-free. Callers apply decisions   */
+/* to their own pools. Occupancy arrives through frame calls; admit never     */
+/* modifies residency except for an approved logical growth target.           */
+/* ========================================================================== */
+
+athena_streaming_config_t athena_streaming_config_create(void) ATHENA_NOEXCEPT
+{
+	athena_streaming_config_t config;
+	memset(&config, 0, sizeof(config));
+	config.struct_size = (uint16_t)sizeof(config);
+	config.struct_version = (uint16_t)ATHENA_STREAMING_CONFIG_VERSION;
+	config.warmup_frames = 8u;
+	config.budget_bytes = 1024u * 1024u;
+	config.reserve_bytes = 64u * 1024u;
+	config.initial_capacity_bytes = 64u * 1024u;
+	config.large_request_bytes = 256u * 1024u;
+	config.stream_chunk_bytes = 64u * 1024u;
+	config.mode = (athena_stream_mode_t)ATHENA_STREAM_MODE_ADAPTIVE;
+	config.runtime_flags = 0u;
+	config.window_size = 8u;
+	config.sustain_samples = 3u;
+	config.high_threshold = 85u;
+	config.low_threshold = 60u;
+	config.ema_alpha = 32u;
+	config.headroom_percent = 25u;
+	return config;
+}
+
+	#if ATHENA_STREAMING_POLICY_ENABLED
+static uint32_t athena_detail_regular_budget(
+	const athena_streaming_policy_t* policy) ATHENA_NOEXCEPT
+{
+	return policy->config.budget_bytes - policy->config.reserve_bytes;
+}
+
+static uint8_t athena_detail_policy_valid(
+	const athena_streaming_policy_t* policy) ATHENA_NOEXCEPT
+{
+	return (policy != 0) && (policy->initialized != 0u) &&
+		(policy->struct_size == sizeof(athena_streaming_policy_t)) &&
+		(policy->struct_version == ATHENA_STREAMING_POLICY_VERSION);
+}
+
+static uint8_t athena_detail_runtime_enabled(
+	const athena_streaming_policy_t* policy) ATHENA_NOEXCEPT
+{
+	if (policy->domain == ATHENA_STREAM_DOMAIN_CPU)
+	{
+		#if ATHENA_CPU_STREAMING_ENABLED
+		return (policy->config.runtime_flags & ATHENA_STREAM_RUNTIME_CPU) != 0u
+			? 1u
+			: 0u;
+		#else
+		return 0u;
+		#endif
+	}
+		#if ATHENA_GPU_STREAMING_ENABLED
+	return (policy->config.runtime_flags & ATHENA_STREAM_RUNTIME_GPU) != 0u
+		? 1u
+		: 0u;
+		#else
+	return 0u;
+		#endif
+}
+
+static uint16_t athena_detail_percent(
+	const athena_streaming_policy_t* policy, uint32_t bytes) ATHENA_NOEXCEPT
+{
+	const uint32_t budget = athena_detail_regular_budget(policy);
+	const uint32_t quantum = budget / 100u;
+	if (quantum == 0u)
+	{
+		return (uint16_t)((bytes * 100u) / budget);
+	}
+	const uint32_t result = bytes / quantum;
+	return (uint16_t)(result > 100u ? 100u : result);
+}
+
+static uint32_t athena_detail_ema(
+	uint32_t previous, uint32_t sample, uint8_t alpha) ATHENA_NOEXCEPT
+{
+	if (sample >= previous)
+	{
+		const uint32_t delta = sample - previous;
+		return previous + (delta / 256u) * alpha +
+			((delta % 256u) * alpha) / 256u;
+	}
+	const uint32_t delta = previous - sample;
+	return previous -
+		((delta / 256u) * alpha + ((delta % 256u) * alpha) / 256u);
+}
+
+static uint32_t athena_detail_headroom(
+	uint32_t value, uint8_t percent, uint32_t cap) ATHENA_NOEXCEPT
+{
+	const uint32_t extra =
+		(value / 100u) * percent + ((value % 100u) * percent) / 100u;
+	return value > cap - extra ? cap : value + extra;
+}
+
+static uint8_t athena_detail_sustained(
+	const athena_streaming_policy_t* policy, uint8_t high) ATHENA_NOEXCEPT
+{
+	if (policy->sample_count < policy->config.sustain_samples)
+	{
+		return 0u;
+	}
+	for (uint8_t index = 0u; index < policy->config.sustain_samples; ++index)
+	{
+		const uint8_t sample_index =
+			(uint8_t)((policy->sample_index + policy->config.window_size -
+						  index - 1u) %
+				policy->config.window_size);
+		const uint16_t percent =
+			athena_detail_percent(policy, policy->samples[sample_index]);
+		if ((high != 0u) && (percent < policy->config.high_threshold))
+		{
+			return 0u;
+		}
+		if ((high == 0u) && (percent > policy->config.low_threshold))
+		{
+			return 0u;
+		}
+	}
+	return 1u;
+}
+
+static uint32_t athena_detail_recommended(
+	const athena_streaming_policy_t* policy, uint32_t incoming) ATHENA_NOEXCEPT
+{
+	const uint32_t budget = athena_detail_regular_budget(policy);
+	if (incoming > budget - policy->window_peak_bytes)
+	{
+		return budget;
+	}
+	return athena_detail_headroom(policy->window_peak_bytes + incoming,
+		policy->config.headroom_percent, budget);
+}
+
+static athena_status_t athena_detail_stream_decision(
+	athena_streaming_policy_t* policy, uint32_t bytes, uint8_t flags,
+	athena_stream_decision_t* decision) ATHENA_NOEXCEPT
+{
+	decision->action = (athena_stream_action_t)ATHENA_STREAM_ACTION_STREAM;
+	decision->flags = flags;
+	decision->target_capacity_bytes = policy->target_capacity_bytes;
+	decision->chunk_bytes = bytes < policy->config.stream_chunk_bytes
+		? bytes
+		: policy->config.stream_chunk_bytes;
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_grow_decision(
+	athena_streaming_policy_t* policy, uint32_t bytes, uint32_t target,
+	athena_stream_decision_t* decision) ATHENA_NOEXCEPT
+{
+	policy->target_capacity_bytes = target;
+	if (policy->growth_count != 0xFFFFFFFFu)
+	{
+		++policy->growth_count;
+	}
+	decision->action = (athena_stream_action_t)ATHENA_STREAM_ACTION_GROW;
+	decision->flags = (uint8_t)ATHENA_STREAM_DECISION_CAPACITY_LIMITED;
+	decision->target_capacity_bytes = target;
+	decision->chunk_bytes = 0u;
+	(void)bytes;
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_reject_decision(
+	const athena_streaming_policy_t* policy,
+	athena_stream_decision_t* decision) ATHENA_NOEXCEPT
+{
+	decision->action = (athena_stream_action_t)ATHENA_STREAM_ACTION_REJECT;
+	decision->flags = 0u;
+	decision->target_capacity_bytes = policy->target_capacity_bytes;
+	decision->chunk_bytes = 0u;
+	return (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
+}
+	#endif
+
+athena_status_t athena_streaming_policy_init(athena_streaming_policy_t* policy,
+	const athena_streaming_config_t* config,
+	athena_stream_domain_t domain) ATHENA_NOEXCEPT
+{
+	#if ATHENA_STREAMING_POLICY_ENABLED
+	if (policy == 0)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	memset(policy, 0, sizeof(*policy));
+	if ((config == 0) || (config->struct_size < sizeof(*config)) ||
+		(config->struct_version != ATHENA_STREAMING_CONFIG_VERSION) ||
+		(config->reserved != 0u) || (domain > ATHENA_STREAM_DOMAIN_GPU) ||
+		(config->mode > ATHENA_STREAM_MODE_ADAPTIVE) ||
+		(config->budget_bytes == 0u) ||
+		(config->reserve_bytes >= config->budget_bytes) ||
+		(config->initial_capacity_bytes >
+			config->budget_bytes - config->reserve_bytes) ||
+		(config->stream_chunk_bytes == 0u) ||
+		(config->stream_chunk_bytes >
+			config->budget_bytes - config->reserve_bytes) ||
+		(config->window_size == 0u) ||
+		(config->window_size > ATHENA_STREAMING_WINDOW_CAPACITY) ||
+		(config->sustain_samples == 0u) ||
+		(config->sustain_samples > config->window_size) ||
+		(config->warmup_frames < config->sustain_samples) ||
+		(config->high_threshold == 0u) || (config->high_threshold > 100u) ||
+		(config->low_threshold >= config->high_threshold) ||
+		(config->ema_alpha == 0u) || (config->headroom_percent > 50u))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	const uint8_t domain_flag = domain == ATHENA_STREAM_DOMAIN_CPU
+		? (uint8_t)ATHENA_STREAM_RUNTIME_CPU
+		: (uint8_t)ATHENA_STREAM_RUNTIME_GPU;
+	if ((config->runtime_flags & (uint8_t)~domain_flag) != 0u)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	if (domain == ATHENA_STREAM_DOMAIN_CPU)
+	{
+		#if !ATHENA_CPU_STREAMING_ENABLED
+		if ((config->runtime_flags & ATHENA_STREAM_RUNTIME_CPU) != 0u)
+		{
+			return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+		}
+		#endif
+	}
+	else
+	{
+		#if !ATHENA_GPU_STREAMING_ENABLED
+		if ((config->runtime_flags & ATHENA_STREAM_RUNTIME_GPU) != 0u)
+		{
+			return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+		}
+		#endif
+	}
+	policy->config = *config;
+	policy->target_capacity_bytes = config->initial_capacity_bytes;
+	policy->recommended_capacity_bytes = config->initial_capacity_bytes;
+	policy->struct_size = (uint16_t)sizeof(*policy);
+	policy->struct_version = (uint16_t)ATHENA_STREAMING_POLICY_VERSION;
+	policy->domain = domain;
+	policy->initialized = 1u;
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+	#else
+	(void)policy;
+	(void)config;
+	(void)domain;
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+	#endif
+}
+
+athena_status_t athena_streaming_policy_set_runtime(
+	athena_streaming_policy_t* policy, uint8_t runtime_flags) ATHENA_NOEXCEPT
+{
+	#if ATHENA_STREAMING_POLICY_ENABLED
+	if (!athena_detail_policy_valid(policy))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+	}
+	const uint8_t domain_flag = policy->domain == ATHENA_STREAM_DOMAIN_CPU
+		? (uint8_t)ATHENA_STREAM_RUNTIME_CPU
+		: (uint8_t)ATHENA_STREAM_RUNTIME_GPU;
+	if ((runtime_flags & (uint8_t)~domain_flag) != 0u)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	if (policy->domain == ATHENA_STREAM_DOMAIN_CPU)
+	{
+		#if !ATHENA_CPU_STREAMING_ENABLED
+		if ((runtime_flags & ATHENA_STREAM_RUNTIME_CPU) != 0u)
+		{
+			return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+		}
+		#endif
+	}
+	else
+	{
+		#if !ATHENA_GPU_STREAMING_ENABLED
+		if ((runtime_flags & ATHENA_STREAM_RUNTIME_GPU) != 0u)
+		{
+			return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+		}
+		#endif
+	}
+	policy->config.runtime_flags = runtime_flags;
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+	#else
+	(void)policy;
+	(void)runtime_flags;
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+	#endif
+}
+
+athena_status_t athena_streaming_policy_frame(athena_streaming_policy_t* policy,
+	uint32_t regular_bytes, uint32_t reserved_bytes) ATHENA_NOEXCEPT
+{
+	#if ATHENA_STREAMING_POLICY_ENABLED
+	if (!athena_detail_policy_valid(policy))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+	}
+	if ((regular_bytes > athena_detail_regular_budget(policy)) ||
+		(reserved_bytes > policy->config.reserve_bytes))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	const uint8_t had_samples = policy->sample_count;
+	policy->regular_bytes = regular_bytes;
+	policy->reserved_bytes = reserved_bytes;
+	const uint32_t total = regular_bytes + reserved_bytes;
+	if (total > policy->high_water_bytes)
+	{
+		policy->high_water_bytes = total;
+	}
+	if (policy->frame_count < policy->config.warmup_frames)
+	{
+		++policy->frame_count;
+	}
+	policy->samples[policy->sample_index] = regular_bytes;
+	policy->sample_index =
+		(uint8_t)((policy->sample_index + 1u) % policy->config.window_size);
+	if (policy->sample_count < policy->config.window_size)
+	{
+		++policy->sample_count;
+	}
+	policy->ema_bytes = had_samples == 0u
+		? regular_bytes
+		: athena_detail_ema(
+			  policy->ema_bytes, regular_bytes, policy->config.ema_alpha);
+	policy->ema_percent = athena_detail_percent(policy, policy->ema_bytes);
+	policy->window_peak_bytes = 0u;
+	for (uint8_t index = 0u; index < policy->sample_count; ++index)
+	{
+		if (policy->samples[index] > policy->window_peak_bytes)
+		{
+			policy->window_peak_bytes = policy->samples[index];
+		}
+	}
+	policy->recommended_capacity_bytes = athena_detail_headroom(
+		policy->window_peak_bytes, policy->config.headroom_percent,
+		athena_detail_regular_budget(policy));
+	if (athena_detail_sustained(policy, 1u) != 0u)
+	{
+		policy->high_pressure = 1u;
+	}
+	else if (athena_detail_sustained(policy, 0u) != 0u)
+	{
+		policy->high_pressure = 0u;
+	}
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+	#else
+	(void)policy;
+	(void)regular_bytes;
+	(void)reserved_bytes;
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+	#endif
+}
+
+athena_status_t athena_streaming_policy_admit(athena_streaming_policy_t* policy,
+	uint32_t bytes, uint8_t hints,
+	athena_stream_decision_t* decision) ATHENA_NOEXCEPT
+{
+	#if ATHENA_STREAMING_POLICY_ENABLED
+	if (decision != 0)
+	{
+		memset(decision, 0, sizeof(*decision));
+	}
+	if (!athena_detail_policy_valid(policy) || (decision == 0) ||
+		(bytes == 0u) || ((hints & 0xC0u) != 0u))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	decision->target_capacity_bytes = policy->target_capacity_bytes;
+	const uint32_t budget = athena_detail_regular_budget(policy);
+	if ((hints & (ATHENA_STREAM_HINT_PINNED | ATHENA_STREAM_HINT_IN_FLIGHT)) !=
+		0u)
+	{
+		if ((policy->reserved_bytes > policy->config.reserve_bytes) ||
+			(bytes > policy->config.reserve_bytes - policy->reserved_bytes))
+		{
+			return athena_detail_reject_decision(policy, decision);
+		}
+		decision->action =
+			(athena_stream_action_t)ATHENA_STREAM_ACTION_RESIDENT;
+		decision->flags = (uint8_t)ATHENA_STREAM_DECISION_USES_RESERVE;
+		return (athena_status_t)ATHENA_STATUS_SUCCESS;
+	}
+	if ((bytes > budget) || (policy->regular_bytes > budget - bytes))
+	{
+		if (athena_detail_runtime_enabled(policy) != 0u)
+		{
+			const uint8_t flags = (uint8_t)(ATHENA_STREAM_DECISION_BYPASS |
+				(policy->regular_bytes != 0u
+						? (uint8_t)ATHENA_STREAM_DECISION_EVICT
+						: (uint8_t)0u));
+			return athena_detail_stream_decision(
+				policy, bytes, flags, decision);
+		}
+		return athena_detail_reject_decision(policy, decision);
+	}
+	const uint32_t needed = policy->regular_bytes + bytes;
+	const uint8_t size_bypass = (policy->config.large_request_bytes != 0u) &&
+		(bytes >= policy->config.large_request_bytes) &&
+		((hints & ATHENA_STREAM_HINT_PERSISTENT) == 0u);
+	if ((athena_detail_runtime_enabled(policy) != 0u) &&
+		(((hints &
+			  (ATHENA_STREAM_HINT_SEQUENTIAL | ATHENA_STREAM_HINT_TRANSIENT)) !=
+			 0u) ||
+			(size_bypass != 0u)))
+	{
+		return athena_detail_stream_decision(
+			policy, bytes, (uint8_t)ATHENA_STREAM_DECISION_BYPASS, decision);
+	}
+	if (needed <= policy->target_capacity_bytes)
+	{
+		decision->action =
+			(athena_stream_action_t)ATHENA_STREAM_ACTION_RESIDENT;
+		return (athena_status_t)ATHENA_STATUS_SUCCESS;
+	}
+
+	uint8_t can_grow =
+		policy->config.mode == ATHENA_STREAM_MODE_GROWTH ? 1u : 0u;
+	if ((policy->config.mode == ATHENA_STREAM_MODE_ADAPTIVE) &&
+		(policy->high_pressure != 0u) &&
+		(policy->frame_count >= policy->config.warmup_frames))
+	{
+		can_grow = 1u;
+	}
+	if (can_grow != 0u)
+	{
+		const uint32_t target = policy->config.mode == ATHENA_STREAM_MODE_GROWTH
+			? needed
+			: athena_detail_recommended(policy, bytes);
+		return athena_detail_grow_decision(policy, bytes, target, decision);
+	}
+	if (athena_detail_runtime_enabled(policy) != 0u)
+	{
+		const uint8_t flags = policy->regular_bytes != 0u
+			? (uint8_t)ATHENA_STREAM_DECISION_EVICT
+			: 0u;
+		return athena_detail_stream_decision(policy, bytes, flags, decision);
+	}
+	return athena_detail_reject_decision(policy, decision);
+	#else
+	(void)policy;
+	(void)bytes;
+	(void)hints;
+	(void)decision;
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+	#endif
+}
+
+athena_status_t athena_streaming_policy_snapshot(
+	const athena_streaming_policy_t* policy,
+	athena_streaming_stats_t* stats) ATHENA_NOEXCEPT
+{
+	#if ATHENA_STREAMING_POLICY_ENABLED
+	if (!athena_detail_policy_valid(policy) || (stats == 0))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	memset(stats, 0, sizeof(*stats));
+	stats->high_water_bytes = policy->high_water_bytes;
+	stats->ema_bytes = policy->ema_bytes;
+	stats->window_peak_bytes = policy->window_peak_bytes;
+	stats->target_capacity_bytes = policy->target_capacity_bytes;
+	stats->recommended_capacity_bytes = policy->recommended_capacity_bytes;
+	stats->growth_count = policy->growth_count;
+	stats->frame_count = policy->frame_count;
+	stats->ema_percent = policy->ema_percent;
+	stats->sample_count = policy->sample_count;
+	stats->high_pressure = policy->high_pressure;
+	stats->runtime_flags = policy->config.runtime_flags;
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+	#else
+	(void)policy;
+	(void)stats;
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+	#endif
+}
+
+/* ======================== END SECTION 21 ================================== */
 #endif
 
 #endif

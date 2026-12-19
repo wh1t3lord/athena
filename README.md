@@ -30,13 +30,13 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | Area | Current implementation |
 | --- | --- |
 | Single header | `athena.h`, `ATHENA_IMPLEMENTATION`, no `athena.cpp` |
-| Memory and containers | Fixed/monotonic/pool resources, 16-bit vectors, aligned inline storage, spans, stable chunks, opt-in counters, and offset allocation |
+| Memory and containers | Fixed/monotonic/pool resources, 16-bit vectors, aligned inline storage, spans, stable chunks, opt-in counters, offset allocation, and adaptive streaming policy |
 | Languages | C99 declarations, C++11 implementation, C++20 consumers |
 | Unicode | UTF-8 views and validation, `char8_t`, `std::u8string` |
 | Binary contract | 64-byte header, format/ABI/directory versions, feature bitmaps |
 | Visual Studio | Ready-to-open solutions for VS2013–VS2026 and offline regeneration |
 | Applications | `athena_conformance`, `athena_stress`, `athena_profiler` |
-| Tests | 19 numbered cases with dedicated README files |
+| Tests | 20 numbered cases with dedicated README files |
 | Standards inventory | HTML/XHTML, 66 CSS records, 36/36 Level 3 modules, RML/RCSS |
 | CI | Windows, Linux, macOS; Debug/Release; hosted and legacy workflows |
 
@@ -118,17 +118,34 @@ if (offsets.init(4096u, 64u) == ATHENA_STATUS_SUCCESS)
 
 Regular bin lookup is O(1). Fragmented sizes use a metadata-bounded fitting-bin fallback with an explicit size check, avoiding undersized allocations.
 
+### Adaptive streaming policy
+
+The C99 policy is caller-owned and allocation-free. It tracks occupancy through `frame` calls and returns resident, growth, stream, or rejection decisions without growing a pool behind the caller's back.
+
+```c
+athena_streaming_config_t config = athena_streaming_config_create();
+athena_streaming_policy_t policy;
+athena_stream_decision_t decision;
+athena_streaming_policy_init(&policy, &config, ATHENA_STREAM_DOMAIN_CPU);
+athena_streaming_policy_set_runtime(&policy, ATHENA_STREAM_RUNTIME_CPU);
+athena_streaming_policy_frame(&policy, 48u, 16u);
+athena_streaming_policy_admit(&policy, 256u,
+    ATHENA_STREAM_HINT_SEQUENTIAL, &decision);
+```
+
+Enable `ATHENA_STREAMING_POLICY_ENABLED` and the required CPU/GPU streaming macros in the implementation translation unit. Runtime streaming remains independently opt-in.
+
 ## Ready-to-use Visual Studio solutions
 
 Open the required `athena.sln` directly. No CMake configuration is needed.
 
 | IDE | Toolset | Solution | Projects |
 | --- | --- | --- | --- |
-| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 15 core |
-| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 15 core |
-| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 21 core + apps |
-| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 21 core + apps |
-| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 21 core + apps |
+| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 17 core |
+| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 17 core |
+| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 23 core + apps |
+| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 23 core + apps |
+| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 23 core + apps |
 
 All projects use relative paths. Build output is written only to `build/ide/<version>`.
 
@@ -185,7 +202,7 @@ cmake --build build/vs17 --config Debug --parallel 2
 ctest --test-dir build/vs17 -C Debug --output-on-failure
 ```
 
-VS2013 and VS2017 validate the C++15 core. C++20 applications are created only on supporting toolchains.
+VS2013 and VS2017 validate the C++17 core. C++20 applications are created only on supporting toolchains.
 
 </details>
 

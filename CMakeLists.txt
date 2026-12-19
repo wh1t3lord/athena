@@ -202,6 +202,22 @@ if(ATHENA_BUILD_TESTS)
         COMMAND athena_offset_allocator_model_smoke
     )
 
+    add_library(athena_implementation_streaming_cpp11 STATIC
+        tests/support/implementation_streaming_cpp11.cpp
+    )
+    target_link_libraries(athena_implementation_streaming_cpp11 PUBLIC athena)
+    athena_configure_cxx(athena_implementation_streaming_cpp11 11)
+
+    add_executable(athena_streaming_policy_smoke
+        tests/cases/000020_adaptive_streaming_policy/streaming_policy_smoke.c
+    )
+    target_link_libraries(athena_streaming_policy_smoke PRIVATE
+        athena_implementation_streaming_cpp11
+    )
+    athena_configure_c(athena_streaming_policy_smoke)
+    set_target_properties(athena_streaming_policy_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_streaming_policy_smoke COMMAND athena_streaming_policy_smoke)
+
     if(ATHENA_CPP20_AVAILABLE)
         add_library(athena_implementation_cpp20 STATIC
             tests/support/implementation_cpp20.cpp

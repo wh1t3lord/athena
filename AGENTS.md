@@ -36,6 +36,8 @@
 - Bin fast path O(1); fragmented fallback сканирует только floor bin, проверяет `dataSize >= request` и выбирает best fit. Он ограничен metadata budget и не допускает undersized allocation. Round-down patch из PR #14 запрещён.
 - Recycled nodes очищают bin/neighbor links и size, но сохраняют generation history. `validate()` и exact largest-free diagnostics не выделяют память и не используют рекурсию.
 - Disabled reallocation выбирает bounded streaming, а не отказ от oversized documents. Enabled reallocation использует adaptive residency: per-session high-water/EMA, sustained thresholds, hysteresis, capped headroom и large/sequential streaming bypass.
+- Adaptive policy — fixed-size caller-owned C99 state без allocations. Window максимум 16 samples, ring operations используют configured window size. Occupancy приходит через `frame`; `admit` меняет только logical growth target и не выполняет скрытое pool growth.
+- Pinned/in-flight bytes учитываются из отдельного reserve и не вытесняются. Persistent hints подавляют size bypass; sequential/transient и oversized requests используют bounded stream chunks. Growth требует sustained pressure и warmup, steady-state не растёт.
 - CPU/GPU streams имеют явные byte budgets, admission control, backpressure и zero steady-state growth. Pinned/in-flight data не вытесняется; GPU slots переиспользуются только после fence, без synchronous waits в frame loop.
 - Streaming compile/runtime flags независимы от growth flags. При невозможности выполнить операцию в budget возвращается явный status; hidden allocation или unbounded queue запрещены.
 - DOM, layout, paint и dependency graphs линейны и cache-friendly. Собственные tree traversals рекурсию не используют.

@@ -833,3 +833,62 @@
 - Commit `73797ca`, GitHub Actions run `50532738517` завершился `completed / success`.
 - Все 11/11 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release, GCC / ASan+UBSan и Clang / ASan+UBSan.
 - Public CI подтвердил оба новых offset allocator cases и все 19 registered tests на hosted platforms.
+
+## 2026-12-19 — Этап 1.7.1: adaptive streaming policy
+
+### Реализовано
+
+1. **C99 fixed-size policy.**
+   - `athena_streaming_config_t`, `athena_streaming_policy_t`, decisions и stats имеют собственные versioned layouts; binary header не изменён.
+   - Caller-owned state без allocations, mutable globals, exceptions или скрытого pool growth.
+   - `ATHENA_STREAMING_POLICY_ENABLED`, `ATHENA_CPU_STREAMING_ENABLED` и `ATHENA_GPU_STREAMING_ENABLED` независимы друг от друга и от runtime flags.
+
+2. **Fixed/growth/adaptive decisions.**
+   - Fixed mode выбирает resident/stream без изменения capacity.
+   - Growth mode увеличивает target только до требуемого bounded значения и возвращает OOM на исчерпании budget.
+   - Adaptive mode разрешает growth только после warmup и sustained high pressure; steady-state admissions не вызывают повторный рост.
+   - Large/sequential/transient requests используют bounded stream chunks; persistent hint подавляет size bypass, но pressure fallback остаётся доступен.
+
+3. **SOTA occupancy heuristics.**
+   - До 16 regular-occupancy samples в ring, операции используют configured window size.
+   - Integer EMA без переполнения, high-water diagnostics и window peak.
+   - Sustained high/low thresholds реализуют hysteresis; одиночный spike и high/low oscillation не вызывают growth.
+   - Recommended capacity ограничен window working set + capped headroom и никогда не превышает regular budget.
+
+4. **Admission и reserved memory.**
+   - Pinned/in-flight requests используют отдельный reserve и не вытесняются.
+   - Обычные requests не могут занять reserve; превышение budget возвращает явный OOM или bounded stream.
+   - Decisions содержат action, target capacity, chunk size и bypass/evict/reserve/capacity flags.
+   - CPU/GPU domains имеют независимые runtime switches и validation.
+
+5. **Tests.**
+   - `000020_adaptive_streaming_policy`: C99 ABI, warmup/plateau, spike, oscillation, growth-only, fixed streaming, huge bypass, pinned reserve и GPU independence.
+   - `000010_fixed_memory_resources` дополнительно проверяет disabled feature configuration/init.
+   - Manifest содержит 20 cases; VS2013/2017 — 17 projects, VS2019/2022/2026 — 23 projects.
+
+### Исправленные в ходе проверки
+
+- Ring читает последние samples по configured window size, а не по физической ёмкости массива.
+- Enum ternary получили явные uint8 casts для GCC.
+- Hints mask заменён на `0xC0`, устранив VS2013 C4310.
+
+### Фактическая проверка
+
+| Toolchain | Tests | Результат |
+| --- | --- | --- |
+| VS2013 v120 | 4 configurations × 13 executables | 52/52 успешны |
+| VS2017 | 13 core executables | 13/13 успешны |
+| VS2019 | 18 core/application executables | 18/18 успешны |
+| VS2022 | 18 core/application executables | 18/18 успешны |
+| VS2026 | 18 core/application executables | 18/18 успешны |
+| WSL GCC | 18 CTest cases | 18/18 успешны |
+| WSL Clang | 18 CTest cases | 18/18 успешны |
+| WSL GCC ASan/UBSan | 18 CTest cases | 18/18 успешны |
+| WSL Clang ASan/UBSan | 18 CTest cases | 18/18 успешны |
+
+Итого: **191/191 successful invocations**. Manifest validator: 20 cases, 36/36 Level 3 modules, 5/5 committed solutions, source/sanitizer guards `PASS`.
+
+### Связанные задачи
+
+- Завершён подпункт 1.7.1.
+- Следующий пункт: 1.7.2, bounded CPU streaming и double-buffered scratch.

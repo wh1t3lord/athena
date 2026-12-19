@@ -120,6 +120,18 @@ int main()
                       ATHENA_STATUS_NOT_COMPILED);
     ATHENA_TEST_CHECK(athena::offset_allocator::metadata_bytes(2u) == 0u);
 
+    athena_config_t feature_config = athena_config_create();
+    ATHENA_TEST_CHECK(athena_config_set_feature(
+        &feature_config, ATHENA_FEATURE_CPU_STREAMING, 1u) == ATHENA_STATUS_SUCCESS);
+    ATHENA_TEST_CHECK(athena_config_validate(&feature_config) ==
+                      ATHENA_STATUS_NOT_COMPILED);
+    athena_streaming_config_t streaming_config = athena_streaming_config_create();
+    streaming_config.runtime_flags = ATHENA_STREAM_RUNTIME_CPU;
+    athena_streaming_policy_t streaming_policy;
+    ATHENA_TEST_CHECK(athena_streaming_policy_init(
+        &streaming_policy, &streaming_config, ATHENA_STREAM_DOMAIN_CPU) ==
+                      ATHENA_STATUS_NOT_COMPILED);
+
     std::printf("athena fixed memory smoke: success\n");
     return 0;
 }

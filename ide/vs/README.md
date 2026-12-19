@@ -6,11 +6,11 @@ This directory contains **ready-to-open `.sln` and `.vcxproj` files**, plus gene
 
 | Directory | IDE/toolchain | Solution | Projects |
 | --- | --- | --- | --- |
-| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 15 core |
-| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 15 core |
-| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 21 core + applications |
-| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 21 core + applications |
-| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 21 core + applications |
+| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 17 core |
+| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 17 core |
+| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 23 core + applications |
+| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 23 core + applications |
+| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 23 core + applications |
 
 All projects use relative source and include paths. Object files, libraries, executables, and logs are written only to `build/ide/<version>`, never next to the sources.
 
@@ -32,7 +32,9 @@ VS2013 and VS2017 include:
 - `athena_memory_stress_smoke` — deterministic pool/vector stress and independent resources;
 - `athena_implementation_offset_cpp11` — static library with the offset allocator enabled;
 - `athena_offset_allocator_smoke` — offset allocation, coalescing, generations, and PR regressions;
-- `athena_offset_allocator_model_smoke` — deterministic fragmentation and model validation.
+- `athena_offset_allocator_model_smoke` — deterministic fragmentation and model validation;
+- `athena_implementation_streaming_cpp11` — static library with CPU/GPU streaming policy enabled;
+- `athena_streaming_policy_smoke` — C99 adaptive policy, hysteresis, and admission tests.
 
 VS2019, VS2022, and VS2026 additionally include:
 
@@ -96,9 +98,9 @@ To verify a committed solution without regenerating it, call `Invoke-NativeVerif
 
 Coverage:
 
-- VS2013: `Debug/Release × Win32/x64`, twelve executables per configuration.
-- VS2017: x64 Debug, twelve core executables.
-- VS2019/2022/2026: x64 Debug Rebuild and all seventeen core/application executables.
+- VS2013: `Debug/Release × Win32/x64`, thirteen executables per configuration.
+- VS2017: x64 Debug, thirteen core executables.
+- VS2019/2022/2026: x64 Debug Rebuild and all eighteen core/application executables.
 
 ## Requirements
 

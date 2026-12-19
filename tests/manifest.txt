@@ -1,0 +1,6 @@
+# Athena test manifest v1
+# id|target|case directory|required language mode|purpose
+000001|athena_c99_smoke|000001_c99_cpp11_interop|C99_TO_CPP11|C ABI and base contracts
+000002|athena_cpp11_smoke|000002_cpp11_cpp11_interop|CPP11_TO_CPP11|UTF-8 and binary compatibility
+000003|athena_cpp20_smoke|000003_cpp20_cpp11_interop|CPP20_TO_CPP11|char8_t and mixed-standard linking
+000004|athena_cpp20_single_smoke|000004_cpp20_implementation|CPP20_IMPLEMENTATION|implementation compiled as C++20

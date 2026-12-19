@@ -1,0 +1,167 @@
+# Athena — задачи
+
+Статусы: `[pending]` — не начато, `[in progress]` — в работе, `[done]` — реализовано, проверено и опубликовано, `[blocked]` — внешняя блокировка с доказательствами.
+
+Каждый функциональный пункт завершается тестами, документацией, обновлением `HISTORY.md`, полной применимой compiler matrix и `git acp`.
+
+## Этап 0 — контракт и инфраструктура
+
+- [done] **0.1. Базовый single-header.**
+  - C99 declarations, C++11/C++20 implementation, `ATHENA_IMPLEMENTATION`.
+  - Human-readable section banners и table of contents.
+  - Version/status/feature bitmap/config APIs.
+  - Fixed 64-byte binary header с compatibility validation.
+  - UTF-8 views и C++20 `char8_t` adapters.
+  - Удалить `athena.cpp`.
+- [done] **0.2. Правила проекта.**
+  - Создать `AGENTS.md` со всеми согласованными ограничениями.
+  - Зафиксировать memory types, no-exceptions, no-global-state и commit checklist.
+- [done] **0.3. Language interoperability tests.**
+  - C99→C++11, C++11→C++11, C++20→C++11, implementation-as-C++20.
+  - Отдельные numbered case directories и README для `000001–000004`.
+  - Машинный `tests/manifest.txt`.
+- [pending] **0.4. Standards и test manifests.**
+  - Зафиксировать HTML/XHTML profiles и publication URLs.
+  - Зафиксировать CSS1/2/2.1 и CSS Level 3 module inventory с revision URLs.
+  - Отдельно перечислить Flexbox, Grid, Transforms, Animations, Transitions, Media Queries и RML/RCSS.
+  - Описать статусы `PASS/FAIL/N/A`, reference types и требования README.
+- [pending] **0.5. Три C++20 smoke-приложения.**
+  - `athena_conformance`: numbered case listing и Left/Right navigation с repeat.
+  - `athena_stress`: deterministic simulation/render/task smoke scenarios.
+  - `athena_profiler`: heavy-document placeholder manifest и in-app CPU/GPU panel smoke data.
+  - Автоматические non-interactive checks ожидаемого output и exit code.
+- [pending] **0.6. Offline Visual Studio generators.**
+  - `ide/vs/vs13`, `vs17`, `vs19`, `vs22`, `vs26`.
+  - VS2013 native project generation для toolset v120 без зависимости от removed CMake generator.
+  - VS2017/2019/2022/2026 CMake wrappers с platform/config options.
+  - Проверить генерацию, сборку и tests каждой конфигурации.
+- [pending] **0.7. CI/CD.**
+  - Windows/Linux/macOS builds для C99, C++11 и C++20.
+  - MSVC/GCC/Clang matrix и warnings-as-errors.
+  - Проверка test folders/README/manifest и `git diff --check`.
+  - Документировать self-hosted VS2013/VS2017 и hardware performance jobs.
+- [pending] **0.8. Этап 0 acceptance.**
+  - Обновить root README с актуальным integration и build workflow.
+  - Проверить все локальные compilers и applications.
+  - Проверить отсутствие generated files в Git и опубликовать итоговый commit этапа.
+
+## Этап 1 — память и containers
+
+- [pending] **1.1. Memory resources.** Fixed, monotonic, pool, temporary-buffer и user callbacks; alignment/overflow/OOM tests.
+- [pending] **1.2. Vector.** C++11 PMR-like resource support, external storage, growth/no-growth и generation-safe indices.
+- [pending] **1.3. Inplace vector/span/chunks.** Stack storage, fixed strides, 16-bit local indexing и large-array chunking.
+- [pending] **1.4. Invalidation counters.** Allocation/reallocation/high-water marks без mutable globals.
+- [pending] **1.5. Stress и compatibility.** Exception-free builds, ASan/UBSan, fixed-pool exhaustion и multiple independent contexts.
+
+## Этап 2 — бинарный package и baker
+
+- [pending] **2.1. Section directory.** Versioned records, required/optional flags, strides, chunks и relative offsets.
+- [pending] **2.2. Two-read loader.** Instrumented reader, aligned user memory, zero temporary copies и structural validation.
+- [pending] **2.3. `athena_bake`.** Deterministic output, source manifest, profiles и source maps только для debug.
+- [pending] **2.4. Multi-document package.** Shared strings/styles/resources, document manifest и cross-document IDs.
+- [pending] **2.5. Resource graph.** Embedded, external-baked, external-runtime, content IDs, cycles и callback I/O.
+- [pending] **2.6. Compatibility suite.** Golden binaries, MAJOR/MINOR/PATCH, unknown flags/sections и offline migration policy.
+- [pending] **2.7. Semantic image.** Linear DOM, interned strings, CSS tables и lookup acceleration без runtime DOM construction.
+
+## Этап 3 — первый сквозной rendering slice
+
+- [pending] **3.1. Минимальный HTML/CSS.** `html/head/body/div/span/p`, colors, basic block/inline layout и UTF-8 text.
+- [pending] **3.2. Display list и batching.** Rect/text/image primitives, paint order, clips и frame packet.
+- [pending] **3.3. Reference backend.** Offscreen output/readback и базовый GPU path.
+- [pending] **3.4. End-to-end test.** Source → bake → two reads → matched render snapshot → Chromium comparison.
+- [pending] **3.5. Conformance application.** Первый визуальный case, reference/diff views и held-key navigation.
+
+## Этап 4 — HTML/XHTML по профилям
+
+Для каждого profile реализовать tokenizer/tree construction, default behavior, DOM API, bake/runtime behavior и последовательные rendering tests с README.
+
+- [pending] **4.1. HTML 1.0 draft.** Historical element inventory и spec-derived goldens.
+- [pending] **4.2. HTML 2.0.** Forms и базовая document structure.
+- [pending] **4.3. HTML 3.2.** Tables и legacy presentation behavior.
+- [pending] **4.4. HTML 4.01.** Strict/Transitional/Frameset и quirks-related rules.
+- [pending] **4.5. XHTML 1.0/1.1.** XML parsing, namespaces, well-formedness и XML-specific errors.
+- [pending] **4.6. HTML 5.0.** Tokenization, tree construction, semantics, forms и media elements в UI scope.
+- [pending] **4.7. HTML 5.1.** Delta behavior и applicable tests.
+- [pending] **4.8. HTML 5.2.** Delta behavior и applicable tests.
+- [pending] **4.9. HTML 5.3.** Закреплённая W3C publication, delta behavior и applicable tests.
+- [pending] **4.10. DOM mutations.** C99 API, events/forms, dirty ranges, generation-safe handles и dynamic tables.
+- [pending] **4.11. Test corpora.** html5lib tests, applicable WPT и spec goldens без скрытых skips.
+
+## Этап 5 — CSS по профилям и манифесту
+
+Каждое property/behavior проходит parser → cascade → bake → layout → paint → Chromium/spec comparison. Для каждого модуля сначала фиксируются exact spec revision и feature IDs.
+
+- [pending] **5.1. CSS1.** Все properties, selectors, cascade, inheritance, units и legacy behavior.
+- [pending] **5.2. CSS2.0.** Полный profile и отличия от CSS2.1.
+- [pending] **5.3. CSS2.1.** Box model, positioning, floats, tables, generated content и полный W3C suite.
+- [pending] **5.4. CSS Syntax/Values/Naming.** Tokenization, grammar, units, custom identifiers и error recovery.
+- [pending] **5.5. Cascade/Selectors/Conditional.** Origin, specificity, important, matching, media/supports и invalidation.
+- [pending] **5.6. Color/Backgrounds/Borders.** Color spaces профиля, images, gradients, corners и shadows.
+- [pending] **5.7. Fonts/Text/Text Decor.** Font selection, shaping inputs, spacing, line breaking и decorations.
+- [pending] **5.8. Box/Display/Inline/Positioning/Overflow.** Layout algorithms и fragmentation в выбранном UI scope.
+- [pending] **5.9. Tables/Lists/Counters/Content.** Все display types и generated behavior.
+- [pending] **5.10. Writing Modes/Ruby/Logical properties.** Direction, vertical modes и complex scripts.
+- [pending] **5.11. Flexbox.** Main/cross sizing, wrapping, alignment и min/max constraints.
+- [pending] **5.12. Grid.** Tracks, placement, spanning, alignment и intrinsic sizing.
+- [pending] **5.13. Transforms/Animations/Transitions.** 2D transforms, timing, interpolation и dirty paint paths.
+- [pending] **5.14. Media Queries и остальные Level 3 modules.** Реализовать инвентарь из standards manifest без неучтённых модулей.
+- [pending] **5.15. Render snapshot variants.** Viewport/DPR/media/font profiles и compact state deltas.
+
+## Этап 6 — RML/RCSS
+
+- [pending] **6.1. RML.** Documents, templates, includes, controls и events.
+- [pending] **6.2. RCSS.** Отличия от CSS2/CSS3 и property index.
+- [pending] **6.3. Decorators/font effects.** Images, ninepatch, gradients, shader hooks, outline/glow/shadow/blur.
+- [pending] **6.4. RmlUi conformance.** Сравнение behavior с pinned RmlUi и отдельные README cases.
+
+## Этап 7 — Текст и атласы
+
+- [pending] **7.1. HarfBuzz.** Shaping, script itemization, glyph runs и external callbacks.
+- [pending] **7.2. Unicode behavior.** UTF-8, BiDi, line breaking, combining marks и malformed input.
+- [pending] **7.3. FreeType.** User-provided backend, rasterization и bounded glyph atlases.
+- [pending] **7.4. Slug.** Offline curve/band generation, GPU shaders и FreeType-independent path.
+- [pending] **7.5. smol-atlas.** Allocator-compatible adaptation, removal/reuse и pressure tests.
+- [pending] **7.6. Text rendering comparisons.** Fixed fonts, Chromium screenshots и backend parity.
+
+## Этап 8 — SVG и GPU Lottie
+
+- [pending] **8.1. SVG core.** Paths, shapes, transforms, use/symbol и external references.
+- [pending] **8.2. SVG painting.** Gradients, patterns, markers, clipping, masking и text.
+- [pending] **8.3. SVG filters/animation.** Offscreen passes и declarative animation.
+- [pending] **8.4. SVG tests.** SVG 1.1/2 W3C/WPT suites и Chromium comparison.
+- [pending] **8.5. Lottie schema/runtime.** Layers, keyframes, shapes, masks/mattes, gradients и feature manifest.
+- [pending] **8.6. GPU vector path.** No per-frame CPU tessellation; shaders для всех поддерживаемых API families.
+- [pending] **8.7. Lottie expressions.** Baked values и user callbacks без обязательного JS.
+- [pending] **8.8. Lottie comparisons.** Fixed-time frames против pinned `lottie-web`.
+
+## Этап 9 — Render backends и threading
+
+Для каждого backend: precompiled shaders, real pipeline creation, direct/offscreen targets, batching, GPU resource lifetime, screenshots и README.
+
+- [pending] **9.1. D3D11 reference backend.**
+- [pending] **9.2. D3D9 и D3D10.** Shader models, atlas-page batching и capability fallbacks.
+- [pending] **9.3. D3D12.** Heaps, command lists, fences и parallel recording.
+- [pending] **9.4. Vulkan.** Query pools, synchronization, frames in flight и command tasks.
+- [pending] **9.5. NRI.** Native wrappers, explicit barriers и backend parity.
+- [pending] **9.6. BGFX.** Supported upstream compiler matrix и shader variants.
+- [pending] **9.7. Sokol.** `sokol-shdc` variants и capability-dependent profiling.
+- [pending] **9.8. Stress application.** Simulation/render threads, UI tasks, multiple sessions и TSan coverage.
+- [pending] **9.9. Profiling.** Async CPU/GPU events, in-app overlay и Tracy adapters без blocking GPU reads.
+
+## Этап 10 — Video и audio
+
+- [pending] **10.1. Dav1d.** AV1 IVF/Annex B, frame queue, play/pause/seek и timestamps.
+- [pending] **10.2. GPU video.** YUV upload/conversion и video texture commands.
+- [pending] **10.3. Miniaudio.** WAV/FLAC/MP3, PCM output и bounded audio queues.
+- [pending] **10.4. External media API.** Demux, Opus/Vorbis/AAC, FMOD/Wwise и user clocks.
+- [pending] **10.5. A/V sync/tests.** Long playback, drift, seek, external resources и deterministic frame checks.
+
+## Этап 11 — Полное acceptance и оптимизация
+
+- [pending] **11.1. Все conformance cases.** PASS/FAIL/N/A отчёты без скрытых exclusions.
+- [pending] **11.2. Backend parity.** Систематические screenshot/layout comparisons.
+- [pending] **11.3. Memory budgets.** Bytes/node/style/package, peak memory и zero steady-state allocations.
+- [pending] **11.4. Load performance.** Два reads, zero parser/DOM/fixup/layout counters для matched snapshot.
+- [pending] **11.5. Render performance.** Draw calls, batches, CPU/GPU percentiles и platform-specific baselines.
+- [pending] **11.6. Heavy profiler document.** Все load/invalidation/resource/threading scenarios и README.
+- [pending] **11.7. Финальная матрица.** VS2013–VS2026, WSL GCC/Clang, hosted CI и self-hosted/hardware jobs.

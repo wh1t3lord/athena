@@ -1,22 +1,96 @@
-cmake_minimum_required(VERSION 3.19.3)
+cmake_minimum_required(VERSION 3.19)
 
-project(athena VERSION 0.0.1 LANGUAGES CXX)
+project(athena VERSION 0.0.1 LANGUAGES C CXX)
 
-set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
-find_package(Freetype REQUIRED)
-
-if (Freetype_FOUND)
-	message(STATUS "[${PROJECT_NAME}]: Freetype was found!")
-else()
-	message(FATAL_ERROR "[${PROJECT_NAME}]: ! can't find freetype library!")
+if(MSVC)
+    string(REPLACE "/EHsc" "" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
+    string(REPLACE "/EHsc-" "" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
 endif()
 
-add_library(${PROJECT_NAME} STATIC
-	"athena.h"
-	"athena.cpp"
+option(ATHENA_BUILD_TESTS "Build Athena smoke and conformance tests" ON)
+
+add_library(athena INTERFACE)
+target_include_directories(athena INTERFACE
+    "${CMAKE_CURRENT_SOURCE_DIR}"
 )
 
-target_link_libraries(${PROJECT_NAME} PUBLIC Freetype::Freetype)
- 
+set(ATHENA_CPP20_AVAILABLE ON)
+if(MSVC AND MSVC_VERSION LESS 1920)
+    set(ATHENA_CPP20_AVAILABLE OFF)
+endif()
+
+function(athena_configure_cxx target standard)
+    set_target_properties(${target} PROPERTIES
+        CXX_STANDARD ${standard}
+        CXX_STANDARD_REQUIRED ON
+        CXX_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(${target} PRIVATE /W4 /WX /EHs-c-)
+        target_compile_definitions(${target} PRIVATE _HAS_EXCEPTIONS=0)
+    else()
+        target_compile_options(${target} PRIVATE
+            -Wall -Wextra -Wpedantic -Werror -fno-exceptions -fno-rtti
+        )
+    endif()
+endfunction()
+
+function(athena_configure_c target)
+    set_target_properties(${target} PROPERTIES
+        C_STANDARD 99
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(${target} PRIVATE /W4 /WX)
+    else()
+        target_compile_options(${target} PRIVATE
+            -Wall -Wextra -Wpedantic -Werror
+        )
+    endif()
+endfunction()
+
+if(ATHENA_BUILD_TESTS)
+    enable_testing()
+
+    add_library(athena_implementation_cpp11 STATIC
+        tests/support/implementation_cpp11.cpp
+    )
+    target_link_libraries(athena_implementation_cpp11 PUBLIC athena)
+    athena_configure_cxx(athena_implementation_cpp11 11)
+
+    add_executable(athena_c99_smoke tests/cases/000001_c99_cpp11_interop/c99_consumer.c)
+    target_link_libraries(athena_c99_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_c99_smoke)
+    set_target_properties(athena_c99_smoke PROPERTIES LINKER_LANGUAGE CXX)
+
+    add_executable(athena_cpp11_smoke tests/cases/000002_cpp11_cpp11_interop/cpp11_consumer.cpp)
+    target_link_libraries(athena_cpp11_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_cxx(athena_cpp11_smoke 11)
+
+    add_test(NAME athena_c99_smoke COMMAND athena_c99_smoke)
+    add_test(NAME athena_cpp11_smoke COMMAND athena_cpp11_smoke)
+
+    if(ATHENA_CPP20_AVAILABLE)
+        add_library(athena_implementation_cpp20 STATIC
+            tests/support/implementation_cpp20.cpp
+        )
+        target_link_libraries(athena_implementation_cpp20 PUBLIC athena)
+        athena_configure_cxx(athena_implementation_cpp20 20)
+
+        add_executable(athena_cpp20_smoke tests/cases/000003_cpp20_cpp11_interop/cpp20_consumer.cpp)
+        target_link_libraries(athena_cpp20_smoke PRIVATE
+            athena_implementation_cpp11
+        )
+        athena_configure_cxx(athena_cpp20_smoke 20)
+
+        add_executable(athena_cpp20_single_smoke tests/cases/000003_cpp20_cpp11_interop/cpp20_consumer.cpp)
+        target_link_libraries(athena_cpp20_single_smoke PRIVATE
+            athena_implementation_cpp20
+        )
+        athena_configure_cxx(athena_cpp20_single_smoke 20)
+
+        add_test(NAME athena_cpp20_smoke COMMAND athena_cpp20_smoke)
+        add_test(NAME athena_cpp20_single_smoke COMMAND athena_cpp20_single_smoke)
+    endif()
+endif()

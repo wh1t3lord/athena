@@ -25,26 +25,55 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        configuration: [Debug, Release]
         include:
           - os: windows-latest
             compiler: MSVC
+            configuration: Debug
+            generator: Visual Studio 17 2022
+            generator_args: -A x64
+          - os: windows-latest
+            compiler: MSVC
+            configuration: Release
             generator: Visual Studio 17 2022
             generator_args: -A x64
           - os: ubuntu-latest
             compiler: GCC
+            configuration: Debug
+            generator: Unix Makefiles
+            generator_args: ''
+            cc: gcc
+            cxx: g++
+          - os: ubuntu-latest
+            compiler: GCC
+            configuration: Release
             generator: Unix Makefiles
             generator_args: ''
             cc: gcc
             cxx: g++
           - os: ubuntu-latest
             compiler: Clang
+            configuration: Debug
+            generator: Unix Makefiles
+            generator_args: ''
+            cc: clang
+            cxx: clang++
+          - os: ubuntu-latest
+            compiler: Clang
+            configuration: Release
             generator: Unix Makefiles
             generator_args: ''
             cc: clang
             cxx: clang++
           - os: macos-latest
             compiler: AppleClang
+            configuration: Debug
+            generator: Unix Makefiles
+            generator_args: ''
+            cc: clang
+            cxx: clang++
+          - os: macos-latest
+            compiler: AppleClang
+            configuration: Release
             generator: Unix Makefiles
             generator_args: ''
             cc: clang

@@ -23,6 +23,7 @@ Browser reference не применяется: тест проверяет repos
 ## Ожидаемое поведение
 
 - Validator проверяет record field counts, IDs, targets, directories, README titles/sections, statuses и reference commit hashes.
+- Validator также проверяет пять committed solutions, counts projects, toolsets, относительные paths и output directories.
 - Все numbered directories зарегистрированы; отсутствуют unregistered cases.
 - Level 3 inventory покрывает все 36 modules из закреплённого CSSWG root.
 - Hosted CI выполняет configure/build/CTest и applications-only build для каждого matrix entry.

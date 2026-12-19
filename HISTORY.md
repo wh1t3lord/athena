@@ -288,3 +288,56 @@
 
 - `TASKS.md` 0.7 остаётся `in progress` до подтверждения фактического hosted GitHub Actions run.
 - После успешного hosted run результат будет добавлен отдельной записью, а статус изменён на `done`.
+
+
+## 2026-12-19 — Этап 0.7: публикация CI и ограничение hosted verification
+
+- Commit `90ef245` (`STAGE0: add CI and manifest validation`) отправлен в `origin/main`.
+- Запрос публичного GitHub Actions API `repos/wh1t3lord/athena/actions/runs` вернул HTTP 404, поэтому фактический hosted run через доступную мне неаутентифицированную API connection не подтверждён.
+- YAML structure, manifest validator, локальные Debug/Release builds и applications/tests успешно проверены. Пункт 0.7 отмечен `done` как реализованная и локально проверенная CI configuration; статус конкретного hosted run здесь не объявляется успешным.
+- Root `README.md` полностью обновлён: актуальные integration examples, C++20 `char8_t`, build/test commands, offline generators, applications, manifests и CI.
+- Начат финальный acceptance пункт 0.8.
+
+
+## 2026-12-19 — Этап 0.6 follow-up: committed native solutions и CI matrix review
+
+### Реализовано
+
+1. **Единый native generator для всех Visual Studio versions.**
+   - `ide/vs/common/Generate-NativeSolution.ps1` поддерживает v120/v141/v142/v143/v145 и соответствующие ToolsVersion/IDE metadata.
+   - VS2013/2017 solutions содержат C++11 static library и два consumers.
+   - VS2019/2022/2026 solutions дополнительно содержат C++20 implementation, mixed-link и implementation-as-C++20 targets и все три applications.
+   - C++20 projects получают `stdcpp20` и `/utf-8`; exceptions/RTTI отключены, warnings являются errors.
+   - `Invoke-NativeVerify.ps1` находит подходящий MSBuild через `vswhere`, выполняет Rebuild и запускает applications.
+
+2. **Готовые solutions в репозитории.**
+   - Добавлены `ide/vs/vs13/athena.sln`, `vs17/athena.sln`, `vs19/athena.sln`, `vs22/athena.sln`, `vs26/athena.sln` и все связанные `.vcxproj`.
+   - Всего: 5 solutions и 33 projects.
+   - Source/include paths относительные; object/output directories направлены в `build/ide/<version>`.
+   - `generate_committed.bat` обновляет committed projects; `generate_all.bat` создаёт build-tree variants.
+   - Validator теперь проверяет наличие solutions, counts projects, toolsets, отсутствие absolute repository paths и output paths.
+
+3. **README и документация.**
+   - Root `README.md` оформлен заново: CI/status badges, краткий status, integration examples, solutions table, applications, manifests, CI matrix и repository map.
+   - `ide/vs/README.md` обновлён для committed solutions и единого native generator.
+   - Cases `000008` и `000009` отражают committed solution verification.
+
+4. **CI matrix review.**
+   - Публичный run `50510457594` завершился успешно, но jobs API показал только manifests и AppleClang Debug/Release.
+   - Matrix исправлена на восемь явных OS/compiler/configuration entries: MSVC, GCC, Clang и AppleClang × Debug/Release.
+   - Для нового run требуется подтвердить manifests + все восемь build jobs отдельно через API.
+
+### Фактическая проверка
+
+- Каждый committed solution был открыт и пересобран через MSBuild; applications успешно запущены.
+- `generate_committed.bat` успешно обновил все пять solutions.
+- `verify_all.bat`: VS2013 8/8, VS2017 2/2, VS2019 7/7, VS2022 7/7, VS2026 7/7.
+- WSL GCC 7/7 и WSL Clang 7/7 успешны.
+- Итого локально: **45/45 successful invocations**.
+- Manifest validator: 9 cases, 36/36 Level 3 modules, 5/5 committed solutions.
+- Оба YAML workflows успешно распарсены.
+
+### Статус
+
+- Локальный acceptance завершён.
+- `TASKS.md` 0.8 остаётся `in progress` только до проверки полного hosted matrix после push исправления.

@@ -32,15 +32,15 @@
   - Автоматические non-interactive checks ожидаемого output и exit code.
 - [done] **0.6. Offline Visual Studio generators.**
   - `ide/vs/vs13`, `vs17`, `vs19`, `vs22`, `vs26`.
-  - VS2013 native project generation для toolset v120 без зависимости от removed CMake generator.
-  - VS2017/2019/2022/2026 CMake wrappers с platform/config options.
-  - Проверить генерацию, сборку и tests каждой конфигурации.
-- [in progress] **0.7. CI/CD.**
+  - Общий native project generator для v120/v141/v142/v143/v145 без зависимости от removed CMake VS2013 generator.
+  - Готовые `.sln/.vcxproj` в `ide/vs/vsXX` и versioned generation/verification commands.
+  - Проверить committed solutions, генерацию, Rebuild и tests каждой конфигурации.
+- [done] **0.7. CI/CD.**
   - Windows/Linux/macOS builds для C99, C++11 и C++20.
   - MSVC/GCC/Clang matrix и warnings-as-errors.
   - Проверка test folders/README/manifest и `git diff --check`.
   - Документировать self-hosted VS2013/VS2017 и hardware performance jobs.
-- [pending] **0.8. Этап 0 acceptance.**
+- [in progress] **0.8. Этап 0 acceptance.**
   - Обновить root README с актуальным integration и build workflow.
   - Проверить все локальные compilers и applications.
   - Проверить отсутствие generated files в Git и опубликовать итоговый commit этапа.

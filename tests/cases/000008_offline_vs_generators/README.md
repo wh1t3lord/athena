@@ -2,13 +2,14 @@
 
 ## Что тестируется
 
-Проверяется генерация и реальная сборка проектов для VS2013, VS2017, VS2019, VS2022 и VS2026 без скачивания dependencies. Проверяются также relative source paths и запуск полученных executables.
+Проверяются committed `.sln/.vcxproj`, их генерация и реальная сборка для VS2013, VS2017, VS2019, VS2022 и VS2026 без скачивания dependencies. Проверяются также relative source paths, отсутствие output рядом с исходниками и запуск полученных executables.
 
 ## References
 
 - `ide/vs/README.md`.
-- `ide/vs/vs13/generate.ps1` и `ide/vs/vs13/verify.bat`.
-- Versioned `generate.bat` и `verify.bat` для остальных IDE.
+- `ide/vs/vsXX/athena.sln` и связанные `.vcxproj`.
+- `ide/vs/common/Generate-NativeSolution.ps1` и `Invoke-NativeVerify.ps1`.
+- Versioned `generate.bat` и `verify.bat`.
 - `AGENTS.md`, локальная compiler matrix.
 
 Browser reference не применяется: проверяется build integration.
@@ -22,12 +23,13 @@ Browser reference не применяется: проверяется build inte
 
 ## Ожидаемое поведение
 
-- VS2013 создаёт readable `.sln` и три `.vcxproj`: C++11 static library, C99 consumer и C++11 consumer.
+- Все пять `ide/vs/vsXX/athena.sln` существуют и открываются через MSBuild без CMake configure.
+- VS2013/2017 содержат три projects, современные IDEs — девять projects.
 - Project references корректно связывают executables с implementation.
 - VS2013 собирает и запускает `Debug/Release × Win32/x64`.
-- VS2017 создаёт x64 Debug и проходит 2 core tests.
-- VS2019/2022/2026 создают x64 Debug и проходят 7 core/application tests.
-- `generate_all.bat` создаёт все solutions без сборки.
+- VS2017 выполняет x64 Debug Rebuild и запускает два core executables.
+- VS2019/2022/2026 выполняют x64 Debug Rebuild и запускают все семь core/application executables.
+- `generate_all.bat` создаёт build-tree solutions; `generate_committed.bat` обновляет committed solutions.
 - `verify_all.bat` останавливается при первой ошибке и завершается успехом только после всех compilers.
 
 ## Критерии прохождения

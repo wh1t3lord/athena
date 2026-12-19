@@ -1,0 +1,64 @@
+param(
+    [Parameter(Mandatory = $true)][string]$RootDir,
+    [Parameter(Mandatory = $true)][string]$SolutionDir,
+    [Parameter(Mandatory = $true)][string]$Version,
+    [Parameter(Mandatory = $true)][string]$VsWhereRange,
+    [switch]$IncludeCpp20
+)
+
+$ErrorActionPreference = 'Stop'
+$root = [IO.Path]::GetFullPath($RootDir)
+$solutionDir = [IO.Path]::GetFullPath($SolutionDir)
+$solution = Join-Path $solutionDir 'athena.sln'
+if (-not (Test-Path $solution)) {
+    throw "Solution not found: $solution"
+}
+
+$vswhereCandidates = @(
+    "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe",
+    "${env:ProgramFiles}\Microsoft Visual Studio\Installer\vswhere.exe"
+)
+$vswhere = $vswhereCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $vswhere) {
+    throw 'vswhere.exe was not found'
+}
+
+$msbuild = & $vswhere -version $VsWhereRange -products '*' `
+    -requires Microsoft.Component.MSBuild `
+    -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
+if (-not $msbuild -or -not (Test-Path $msbuild)) {
+    throw "MSBuild was not found for $VsWhereRange"
+}
+
+& $msbuild $solution /nologo /m:2 /t:Rebuild /p:Configuration=Debug /p:Platform=x64
+if ($LASTEXITCODE -ne 0) {
+    throw "MSBuild failed for $Version"
+}
+
+$executableDir = Join-Path $root "build\ide\$Version\out\x64\Debug"
+$tests = @(
+    @{ Name = 'athena_c99_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_cpp11_smoke.exe'; Arguments = @() }
+)
+if ($IncludeCpp20) {
+    $tests += @(
+        @{ Name = 'athena_cpp20_smoke.exe'; Arguments = @() },
+        @{ Name = 'athena_cpp20_single_smoke.exe'; Arguments = @() },
+        @{ Name = 'athena_conformance.exe'; Arguments = @('--root', $root, '--smoke') },
+        @{ Name = 'athena_stress.exe'; Arguments = @('--smoke') },
+        @{ Name = 'athena_profiler.exe'; Arguments = @('--smoke') }
+    )
+}
+
+foreach ($test in $tests) {
+    $executable = Join-Path $executableDir $test.Name
+    if (-not (Test-Path $executable)) {
+        throw "Test executable not found: $executable"
+    }
+    & $executable @($test.Arguments)
+    if ($LASTEXITCODE -ne 0) {
+        throw "Test failed: $executable"
+    }
+}
+
+Write-Output "Native solution verification passed: $Version"

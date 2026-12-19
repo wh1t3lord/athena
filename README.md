@@ -1,339 +1,297 @@
-# athena
-UI library written in C++20 with minimal dependencies. Supports HTML5, CSS3, Flexbox and other features.
+<div align="center">
 
-## Motivation
+# ATHENA
 
-Gamedev has a bad times with UI libraries. They are legacy or they're commercial, but there's no good library that will be:
+**Single-header UI infrastructure для линейных данных, ограниченной памяти и offline rendering.**
 
-- Simple integration;
-- Has rich animation implementations;
-- Accurate written system that will not crush your CMake (or similar tools) and will not break your compilation process if you forgot to define/add something;
-- Updated documentation in many languages (I hope community will translate on other languages, but currently it translates in Russian and English and German using Doxygen);
-- Free for commercial using ^-^ ;
-- Free for patenting (it is actual thing, because algorithms for browsers like texture packing and rendering techniques can be patented but idk how it implements in this system or library like mine but okay ¯\\_(ツ)_/¯);
-- It doesn't want to be a web-browser it just has HTML5 and CSS3 for making your 'page', but also supports video playing.
-- Takes a very small amount of memory;
-- Based on streaming and can load huge documents and render them fast;
-- Many render backends 'out of box' (written all by me);
-- Optimized by code (e.g. static containers, plain arrays, reduce dynamic allocations at maximum except for 3rd parties);
-- Optimized by graphics (e.g. using only strict amount of GPU memory and other resource things);
-- Just generally well optimized;
-- Written by Russian; (yeah-yeah I am out of any politics, so don't even try, otherwise if you feel any just literally any of disgust because I wrote the word Russian that means you are a NAZI, because blindly hating just by nation/color/mindset/eyes/etc/etc/etc/etc it is not about high IQ, it is not about 'high culture' thing, it is all about faint-heartedness and as I know that behaviour is always punished but not just by humans... I know that many of you are sane and can understand a such obvious 'irony', but still people can be too hysterical (and blind just turned their brains off) and can't see that it is just a guy who wrote this project without any political context, just a simple citizen so think twice before writing about anything related to me because of my ancestry. If you think about evil you will get punishment, so 'don't even try'. Yes, being a faint-hearted human being means being evil. And I can just say my origin ancestry without being oppressed, right (hello 40s?))
+C99 API · C++11 implementation · C++20 integration · без external dependencies в core
 
-So formally it would be great to make a such project in the USA, and make it in a truly capitalistic manner, become a greedy person, and make a subscription model and you know... But I am not American and I am not greedy so I choose this altruistic way, so yeah, maybe I will not receive my million of million dollars, maybe I will not get money at all, but at least I will show to others people and to C++/C and to gamedev communities what to be a person in the first iteration and in the second what to be a Russian (or European) (cuz many people says that my origin country is the biggest thus a citizen of such country must have a large soul, maybe it is true .-.).
+[![CI](https://github.com/wh1t3lord/athena/actions/workflows/ci.yml/badge.svg)](https://github.com/wh1t3lord/athena/actions/workflows/ci.yml)
+![C99](https://img.shields.io/badge/C-99-00599C?logo=c&logoColor=white)
+![C++](https://img.shields.io/badge/C%2B%2B-11%20%2F%2020-00599C?logo=cplusplus&logoColor=white)
+![MSVC](https://img.shields.io/badge/MSVC-2013--2026-68217A?logo=visualstudio&logoColor=white)
+![WSL](https://img.shields.io/badge/WSL-GCC%20%7C%20Clang-F05032?logo=linux&logoColor=white)
+[![License](https://img.shields.io/badge/license-Apache%202.0-3DA639)](LICENSE)
 
-For that case I started to implement a such project. I hope many people will use it in their game engines or any other stuff that required to use 'modern' UI that based on HTML/CSS model. 
+</div>
 
-Enjoy!
+---
 
-## Overview
+## Быстрый обзор
 
-The library is written in C++ with 20 standard, but it is designed for C language usage (e.g. C API). 
+Athena проектируется как data-oriented UI library: линейные DOM/layout/paint structures, компактные indices, ограниченные memory pools, precomputed binary packages и batching для разных GPU backends.
 
-So the features are:
+**Сейчас завершён infrastructure этап 0.** Он включает рабочий single-header, language interoperability, versioned binary header, native Visual Studio solutions, C++20 applications, manifests и CI.
 
-- HTML5 support;
-- CSS3 support;
-- Flexbox support;
-- SVG rendering;
-- Lottie animations rendering;
-- Video executing;
-- GAPI independent (user provides own implementation for rendering);
-- C API support;
-- *Super low memory consumption* in order to load and render ~web~-page;
-- GPU backend optimized by draw-call count and strict memory usage;
+> HTML/CSS parsing, DOM, baker, layout и graphics rendering находятся в следующих этапах [`TASKS.md`](TASKS.md). Полная поддержка HTML/CSS пока не заявляется.
 
-If you wanted the full list of features proceed to documentation.
+### Что уже работает
 
-### HTML5 
+| Область | Реализовано |
+| --- | --- |
+| Single header | `athena.h`, `ATHENA_IMPLEMENTATION`, удалённый `athena.cpp` |
+| Языки | C99 declarations, C++11 implementation, C++20 consumers |
+| Unicode | UTF-8 views/validation, `char8_t`, `std::u8string` |
+| Binary contract | 64-byte header, format/ABI/directory versions, feature bitmaps |
+| Visual Studio | Готовые solutions для VS2013–VS2026 и offline regeneration |
+| Applications | `athena_conformance`, `athena_stress`, `athena_profiler` |
+| Tests | 9 numbered cases с отдельными README |
+| Standards inventory | HTML/XHTML, 66 CSS records, 36/36 Level 3 modules, RML/RCSS |
+| CI | Windows, Linux, macOS; Debug/Release; hosted и legacy workflows |
 
-Full support of HTML5 and DOM implementation for manipulating with tree based on Xerces library.
+## Быстрый старт
 
+### 1. Подключите implementation
 
-### CSS3 
+В одном `.cpp` файле:
 
-Parser for CSS3 was generated by ANTLR4.
+```cpp
+#define ATHENA_IMPLEMENTATION
+#include "athena.h"
+```
 
+В остальных файлах достаточно:
 
-### Architecture
+```cpp
+#include "athena.h"
+```
 
-For this section I suggest you to visit documentation for detailed description.
+Core не требует Freetype, Boost, ANTLR или другие packages.
 
-### Video playing
+### 2. Используйте C99 API
 
-I just didn't understand what ffmpeg provides for Apache License 2.0's projects and will it be compatiable for commercial using?
+```c
+#include "athena.h"
 
-I am not a law meticulous reader, so I can't take a such responsibility and analyze all things, and I just don't have enough time for this action. If some experienced people who can provide a nice explanation and what types of video (formats) we can support you can create a pull request, but only in case that it is compatiable with our license.
+#include <stdio.h>
 
-But I use dav1d library (see 'Dependencies' section) as a standard implementation for video playing. Yes, it is a AV1 format (.avif), so if you want to play video you need to convert your video to that format.
+int main(void)
+{
+    const athena_version_t version = athena_get_version();
+    printf("Athena %u.%u.%u\n",
+           (unsigned)version.major,
+           (unsigned)version.minor,
+           (unsigned)version.patch);
+    return 0;
+}
+```
 
-## Installation
+C99 consumer может линковаться с implementation, собранной как C++11.
 
-Read carefully each step, if you don't understand how to install, try to read it again. If you still don't understand and you don't know what to do, probably you need to educate yourself or ask experienced people who could help you, creating issues that contain a problem because YOU can't repeat steps what explained here it is only *YOUR* problem, don't waste our (lol)/my time here please.
+### 3. Используйте C++20 и `char8_t`
 
-(P.S. I provide pictures of each step what I did on Windows NT and Linux and console commands too!!!!!!).
+```cpp
+#include "athena.h"
 
-```cmd
-git clone https://github.com/wh1t3lord/athena.git 
+#include <string>
+
+int main()
+{
+    const std::u8string text = u8"Привет, Athena \U0001F600";
+    const athena_text_view_t view = athena::make_text_view(
+        text.data(), static_cast<uint32_t>(text.size()));
+
+    return athena_text_view_is_valid_utf8(view) ? 0 : 1;
+}
+```
+
+C ABI передаёт только UTF-8 bytes и explicit size. `char8_t` и STL types не попадают в ABI. Для C99 и MSVC v120 non-ASCII данные передаются через UTF-8 byte arrays или resources.
+
+## Готовые Visual Studio solutions
+
+Откройте нужный `athena.sln` напрямую — CMake configure не требуется.
+
+| IDE | Toolset | Solution | Projects |
+| --- | --- | --- | --- |
+| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 3 core |
+| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 3 core |
+| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 9 core + apps |
+| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 9 core + apps |
+| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 9 core + apps |
+
+Все projects используют относительные пути. Build output записывается только в `build/ide/<version>`.
+
+### Offline workflow
+
+```bat
+rem Создать build-tree solutions для всех IDEs
+ide\vs\generate_all.bat
+
+rem Обновить committed .sln/.vcxproj
+ide\vs\generate_committed.bat
+
+rem Rebuild и запуск applications для всех toolchains
+ide\vs\verify_all.bat
+```
+
+VS2013 root при нестандартном расположении:
+
+```bat
+set ATHENA_VS13_ROOT=D:\Program Files (x86)\Microsoft Visual Studio 12.0
+```
+
+Подробности и команды для одной IDE: [`ide/vs/README.md`](ide/vs/README.md).
+
+## Сборка через CMake
+
+Доступны два независимых переключателя:
+
+```text
+ATHENA_BUILD_TESTS         ON/OFF, default ON
+ATHENA_BUILD_APPLICATIONS  ON/OFF, default ON
 ```
 
 <details>
-	<summary>Result of step 1</summary>
-	<p align="center">
-		<table>
-			<tr>
-				<td>
-					<img src="./documentation/images/wiki/installation/windows/step_1.png" title="Step 1 of installing dependencies">
-				</td>
-			</tr>
-			<tr>
-				<td align="center">
-					Picture 1. Demonstation of Step 1.
-				</td>
-			</tr>
-		</table>
-	</p>
-</details>
+<summary><strong>VS2022 / VS2019 / VS2026</strong></summary>
 
-```cmd
-cd athena
+```bat
+cmake -S . -B build/vs22 -G "Visual Studio 17 2022" -A x64
+cmake --build build/vs22 --config Debug --parallel 2
+ctest --test-dir build/vs22 -C Debug --output-on-failure
 ```
+
+Для VS2019/2026 используются `Visual Studio 16 2019` и `Visual Studio 18 2026`.
+
+</details>
 
 <details>
-	<summary>Result of step 2</summary>
-	<p align="center">
-		<table>
-			<tr>
-				<td>
-					<img src="./documentation/images/wiki/installation/windows/step_2.png" title="Step 2 of installing dependencies">
-				</td>
-			</tr>
-			<tr>
-				<td align="center">
-					Picture 2. Demonstation of Step 2.
-				</td>
-			</tr>
-		</table>
-	</p>
-</details>
+<summary><strong>VS2017</strong></summary>
 
-```cmd
-git clone https://github.com/microsoft/vcpkg
+```bat
+cmake -S . -B build/vs17 -G "Visual Studio 15 2017" -A x64
+cmake --build build/vs17 --config Debug --parallel 2
+ctest --test-dir build/vs17 -C Debug --output-on-failure
 ```
+
+VS2013/VS2017 проверяют C++11 core. C++20 applications создаются только на поддерживающих toolchains.
+
+</details>
 
 <details>
-	<summary>Result of step 3</summary>
-	<p align="center">
-		<table>
-			<tr>
-				<td>
-					<img src="./documentation/images/wiki/installation/windows/step_3.png" title="Step 3 of installing dependencies">
-				</td>
-			</tr>
-			<tr>
-				<td align="center">
-					Picture 3. Demonstation of Step 3.
-				</td>
-			</tr>
-		</table>
-	</p>
+<summary><strong>WSL GCC / Clang</strong></summary>
+
+```sh
+# GCC
+cmake -S /mnt/d/prj/cpp/athena \
+      -B /mnt/d/prj/cpp/athena/build/wsl-gcc \
+      -G Ninja -DCMAKE_BUILD_TYPE=Debug \
+      -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++
+cmake --build /mnt/d/prj/cpp/athena/build/wsl-gcc --parallel 2
+ctest --test-dir /mnt/d/prj/cpp/athena/build/wsl-gcc --output-on-failure
+
+# Clang: та же конфигурация с build/wsl-clang, clang и clang++
+```
+
 </details>
 
+## Applications
 
-### Windows
-```
-.\vcpkg\bootstrap-vcpkg.bat
-```
+### `athena_conformance`
 
-<details>
-	<summary>Result of step 4 (Windows NT)</summary>
-	<p align="center">
-		<table>
-			<tr>
-				<td>
-					<img src="./documentation/images/wiki/installation/windows/step_4.png" title="Step 4 of installing dependencies">
-				</td>
-			</tr>
-			<tr>
-				<td align="center">
-					Picture 4. Demonstation of Step 4.
-				</td>
-			</tr>
-		</table>
-	</p>
-</details>
-
-```
-.\vcpkg\vcpkg install xerces-c:x64-windows
+```sh
+athena_conformance --root . --list
+athena_conformance --root . --case 000005
+athena_conformance --root . --smoke
 ```
 
-<details>
-	<summary>Result of step 5 (Windows NT)</summary>
-	<p align="center">
-		<table>
-			<tr>
-				<td>
-					<img src="./documentation/images/wiki/installation/windows/step_5.png" title="Step 5 of installing dependencies">
-				</td>
-			</tr>
-			<tr>
-				<td align="center">
-					Picture 5. Demonstation of Step 5.
-				</td>
-			</tr>
-		</table>
-	</p>
-</details>
+Ordered manifest, README validation, выбор case, циклическая Left/Right navigation и held-key repeat с delay 350 ms и interval 90 ms.
 
-```
-.\vcpkg\vcpkg install freetype:x64-windows
+### `athena_stress`
+
+```sh
+athena_stress --smoke
+athena_stress --frames 32 --tasks 64 --mode simulation-render
+athena_stress --frames 32 --tasks 64 --mode tasks
 ```
 
-<details>
-	<summary>Result of step 6 (Windows NT)</summary>
-	<p align="center">
-		<table>
-			<tr>
-				<td>
-					<img src="./documentation/images/wiki/installation/windows/step_6.png" title="Step 6 of installing dependencies">
-				</td>
-			</tr>
-			<tr>
-				<td align="center">
-					Picture 6. Demonstation of Step 6.
-				</td>
-			</tr>
-		</table>
-	</p>
-</details>
+Render-thread, simulation/render и task-system modes сравниваются по одинаковому checksum, числу operations и frames.
 
-```
-.\vcpkg\vcpkg install antlr4:x64-windows
+### `athena_profiler`
+
+```sh
+athena_profiler --smoke
+athena_profiler --frames 16 --nodes 100000
 ```
 
-<details>
-	<summary>Result of step 7 (Windows NT)</summary>
-	<p align="center">
-		<table>
-			<tr>
-				<td>
-					<img src="./documentation/images/wiki/installation/windows/step_7.png" title="Step 7 of installing dependencies">
-				</td>
-			</tr>
-			<tr>
-				<td align="center">
-					Picture 7. Demonstation of Step 7.
-				</td>
-			</tr>
-		</table>
-	</p>
-</details>
+Heavy-document counters и integrated CPU/GPU overlay в том же output. На infrastructure этапе samples явно помечены `simulated`; hardware timestamps и Tracy transport добавляются на profiling/backend этапе.
 
-### Linux
+## Tests и спецификации
 
-```
-./vcpkg/bootstrap-vcpkg.sh
+Каждый тест имеет стабильный номер и собственную документацию:
+
+```text
+tests/cases/NNNNNN_slug/README.md
 ```
 
- 
+README содержит:
 
- 
+- что тестируется и normative references;
+- входные conditions и environment;
+- ожидаемое поведение;
+- pass criteria;
+- команды запуска и developer notes.
 
-> ./vcpkg/vcpkg install freetype:x64-linux
- 
+| Manifest | Назначение |
+| --- | --- |
+| [`tests/manifest.txt`](tests/manifest.txt) | Ordered test registry |
+| [`tests/standards/html.txt`](tests/standards/html.txt) | HTML 1.0–5.3 и XHTML profiles |
+| [`tests/standards/css.txt`](tests/standards/css.txt) | CSS1/2/2.1, Level 3 и related families |
+| [`tests/standards/rml.txt`](tests/standards/rml.txt) | RML/RCSS inventory |
+| [`tests/standards/references.txt`](tests/standards/references.txt) | Pinned specs, WPT и browser references |
 
-> ./vcpkg/vcpkg install antlr4:x64-linux
+Проверка metadata и committed solutions:
 
- 
-
-## CMake - Generating solution for your working IDE
-
-In order to generate solution without any examples and tests you just need to write:
-	
-cmake -B build -S . "-DCMAKE_TOOLCHAIN_FILE=vcpkg/scripts/buildsystems/vcpkg.cmake"
- 
-
-### Generating project with examples (SDL2 + All implemented Renderers, C language integration example)
-
-```diff
-- !!! AUCHTUNG You NEED to install SDL2 package to vcpkg before GENERATING solution with EXAMPLES AUCHTUNG !!!
+```sh
+python3 tools/check_manifests.py
 ```
 
-### Windows
+## CI/CD
 
+### Hosted matrix
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) содержит отдельный manifests job и восемь build jobs:
+
+| OS | Compiler | Configurations |
+| --- | --- | --- |
+| Windows | MSVC | Debug, Release |
+| Ubuntu | GCC | Debug, Release |
+| Ubuntu | Clang | Debug, Release |
+| macOS | AppleClang | Debug, Release |
+
+Каждая job выполняет configure, build, CTest и applications-only build.
+
+### Legacy toolchains
+
+[`.github/workflows/legacy-windows.yml`](.github/workflows/legacy-windows.yml) запускается вручную на self-hosted runner:
+
+- VS2013, VS2017, VS2019, VS2022, VS2026;
+- WSL GCC и Clang;
+- проверенные offline generators и native solutions.
+
+## Структура репозитория
+
+```text
+athena.h                 Single-header library
+apps/                    Три C++20 applications
+ide/vs/                  Committed solutions и native generators
+tests/cases/             Numbered tests + README
+tests/standards/         Pinned standards inventory
+tests/support/           Shared implementation translation units
+tools/check_manifests.py Metadata and solutions validator
+.github/workflows/       Hosted и legacy CI
+AGENTS.md                Правила разработки
+TASKS.md                 Этапы и статусы
+HISTORY.md               Изменения и verification
 ```
-.\vcpkg\vcpkg install sdl2:x64-windows
-```
-<details>
-	<summary>Result of install window management library (SDL2)</summary>
-	<p align="center">
-		<table>
-			<tr>
-				<td>
-					<img src="./documentation/images/wiki/installation/windows/step_8.png" title="Step 8 of installing dependencies">
-				</td>
-			</tr>
-			<tr>
-				<td align="center">
-					Picture 8. Demonstation of Step 8.
-				</td>
-			</tr>
-		</table>
-	</p>
-</details>
 
+## Разработка
 
-### Linux
-```
-./vcpkg/vcpkg install sdl2:x64-linux
-```
+- [`AGENTS.md`](AGENTS.md) — memory policy, ABI, no-exceptions, no-global-state, binary invariants и commit checklist.
+- [`TASKS.md`](TASKS.md) — roadmap по памяти, binary packages, HTML/CSS/RML, SVG, Lottie, video и backends.
+- [`HISTORY.md`](HISTORY.md) — фактически выполненная работа и результаты проверок.
 
-#### Final comand
-```
-cmake -B build_examples -S ./examples "-DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/buildsystems/vcpkg.cmake"
-```
+Перед каждым `git acp` выполняются применимые compiler checks и запускаются applications.
 
-<details>
-	<summary>Result of generating full solution using CMake command</summary>
-	<p align="center">
-		<table>
-			<tr>
-				<td>
-					<img src="./documentation/images/wiki/installation/windows/step_9.png" title="Step 9 - generating all solution">
-				</td>
-			</tr>
-			<tr>
-				<td align="center">
-					Picture 9. Demonstation of Step 9.
-				</td>
-			</tr>
-		</table>
-	</p>
-</details>
+## Лицензия
 
-## Dependencies
-
-- [freetype](https://github.com/freetype/freetype) thanks to the developers of this great library because I can: use for text rendering;
-- [SDL2](https://github.com/libsdl-org/SDL) thanks to the developers of this great library because I can: implementing window management for examples and we wanted to have emscripten example too!;
-- [dav1d](https://code.videolan.org/videolan/dav1d) thanks to the developers of this great library because I can: video playing;
-
-## License
-
-<details>
-	<summary>License</summary>
-	<p align="center">
-		<table>
-			<tr>
-				<td>
-					<img src="./documentation/images/asf-estd-1999-logo.jpg" title="Apache logo">
-				</td>
-			</tr>
-			<tr>
-				<td align="center">
-					The license is <a href="https://github.com/wh1t3lord/athena/blob/main/LICENSE">Apache License 2.0</a>
-				</td>
-			</tr>
-		</table>
-	</p>
-	
-</details>
+[Apache License 2.0](LICENSE).

@@ -147,10 +147,44 @@ def validate_standards():
     return result
 
 
+def validate_ide_solutions():
+    expected = {
+        "vs13": ("v120", 3),
+        "vs17": ("v141", 3),
+        "vs19": ("v142", 9),
+        "vs22": ("v143", 9),
+        "vs26": ("v145", 9),
+    }
+    absolute_posix = ROOT.as_posix()
+    absolute_windows = absolute_posix.replace("/", "\\")
+    for version, (toolset, project_count) in expected.items():
+        directory = ROOT / "ide" / "vs" / version
+        solution = directory / "athena.sln"
+        if not solution.is_file():
+            fail("missing committed solution: " + str(solution))
+        projects = list(directory.glob("*.vcxproj"))
+        if len(projects) != project_count:
+            fail("{}: expected {} projects, got {}".format(
+                version, project_count, len(projects)))
+        for path in projects + [solution]:
+            text = path.read_text(encoding="utf-8")
+            if absolute_posix in text or absolute_windows in text:
+                fail("absolute repository path in " + str(path))
+            if version != path.parent.name:
+                fail("solution directory mismatch: " + str(path))
+            if path.suffix == ".vcxproj":
+                if "<PlatformToolset>" + toolset + "</PlatformToolset>" not in text:
+                    fail("wrong toolset in " + str(path))
+                if "build\\ide\\" + version not in text:
+                    fail("build output is outside expected directory: " + str(path))
+    return len(expected)
+
+
 def main():
     try:
         cases = validate_cases()
         standards = validate_standards()
+        solutions = validate_ide_solutions()
     except (OSError, ValueError) as error:
         print("manifest validation failed: {}".format(error), file=sys.stderr)
         return 1
@@ -159,6 +193,8 @@ def main():
         len(standards["rml"])))
     print("Level 3 repository coverage: {}/{}".format(
         len(EXPECTED_LEVEL3), len(EXPECTED_LEVEL3)))
+    print("Committed Visual Studio solutions: {}/{}".format(
+        solutions, solutions))
     return 0
 
 

@@ -1,40 +1,40 @@
-# 000009 — CI и manifest validation
+# 000009 — CI and manifest validation
 
-## Что тестируется
+## What is tested
 
-Проверяются dependency-free validator `tools/check_manifests.py` и CI workflows для hosted Windows/Linux/macOS и self-hosted legacy Windows/WSL toolchains.
+The dependency-free validator in `tools/check_manifests.py` and the CI workflows for hosted Windows, Linux, and macOS, plus self-hosted legacy Windows and WSL toolchains.
 
 ## References
 
 - `.github/workflows/ci.yml`.
 - `.github/workflows/legacy-windows.yml`.
-- `tests/manifest.txt` и `tests/standards/`.
-- `AGENTS.md`, CI/CD и commit checklist.
+- `tests/manifest.txt` and `tests/standards/`.
+- `AGENTS.md`, CI/CD and commit checklist.
 
-Browser reference не применяется: тест проверяет repository metadata и build automation.
+A browser reference is not applicable because this test validates repository metadata and build automation.
 
-## Входные условия
+## Inputs and environment
 
-- Python 3 standard library; third-party packages не требуются.
-- Hosted MSVC Windows, GCC/Clang Linux и AppleClang macOS.
-- Debug и Release configurations.
-- Self-hosted runner labels `windows`, `athena-toolchain` и опционально `wsl` для legacy jobs.
+- Python 3 standard library only; no third-party packages.
+- Hosted MSVC on Windows, GCC/Clang on Linux, and AppleClang on macOS.
+- Debug and Release configurations.
+- Self-hosted runner labels `windows`, `athena-toolchain`, and optionally `wsl` for legacy jobs.
 
-## Ожидаемое поведение
+## Expected behavior
 
-- Validator проверяет record field counts, IDs, targets, directories, README titles/sections, statuses и reference commit hashes.
-- Validator также проверяет пять committed solutions, counts projects, toolsets, относительные paths и output directories.
-- Все numbered directories зарегистрированы; отсутствуют unregistered cases.
-- Level 3 inventory покрывает все 36 modules из закреплённого CSSWG root.
-- Hosted CI выполняет configure/build/CTest и applications-only build для каждого matrix entry.
-- Legacy workflow запускается вручную и вызывает проверенные offline VS/WSL generators.
-- Ошибка metadata или failed test приводит к nonzero exit.
+- The validator checks record field counts, IDs, targets, directories, README titles and sections, statuses, and reference commit hashes.
+- It also validates five committed solutions, project counts, toolsets, relative paths, and output directories.
+- Every numbered directory is registered; no unregistered case remains.
+- The Level 3 inventory covers all 36 modules from the pinned CSSWG root.
+- Hosted CI performs configure, build, CTest, and an applications-only build for every matrix entry.
+- The legacy workflow starts manually and invokes the verified offline VS/WSL generators.
+- Invalid metadata or a failed test produces a nonzero exit code.
 
-## Критерии прохождения
+## Pass criteria
 
-Локальный validator завершается с summary `9 cases` и `36/36`. YAML files имеют валидную структуру, а фактические CI runs завершаются успешно на доступных runners.
+The local validator prints a `9 cases` summary and `36/36` coverage. YAML files parse correctly, and actual CI runs complete successfully on available runners.
 
-## Запуск
+## Run
 
 ```sh
 python3 tools/check_manifests.py

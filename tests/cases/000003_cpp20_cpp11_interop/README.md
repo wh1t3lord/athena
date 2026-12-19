@@ -1,37 +1,37 @@
 # 000003 — C++20 consumer + C++11 implementation
 
-## Что тестируется
+## What is tested
 
-Проверяется интеграция C++20 application с отдельно скомпилированной C++11 implementation. Особое внимание уделяется `char8_t`, `std::u8string`, Cyrillic literals и `ATHENA_TEXT_VIEW`.
+Integration of a C++20 application with a separately compiled C++11 implementation. The test focuses on `char8_t`, `std::u8string`, Unicode literals, and `ATHENA_TEXT_VIEW`.
 
 ## References
 
 - ISO/IEC 14882:2020 (C++20).
 - `char8_t` proposal P0482R6: https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2018/p0482r6.html
-- `athena.h`, SECTIONS 01, 06 и 09.
+- `athena.h`, SECTIONS 01, 06, and 09.
 
-Browser reference не применяется: проверяются bytes и ABI, а не glyph rendering.
+A browser reference is not applicable because this test validates bytes and ABI behavior rather than glyph rendering.
 
-## Входные условия
+## Inputs and environment
 
-- Consumer: `cpp20_consumer.cpp`, C++20.
-- Implementation: `tests/support/implementation_cpp11.cpp`, C++11.
-- Toolchain поддерживает C++20. На VS2013/VS2017 target не создаётся.
-- Используются Cyrillic, `std::u8string`, emoji `U+1F600` и macro-created literal views.
+- Consumer: `cpp20_consumer.cpp`, compiled as C++20.
+- Implementation: `tests/support/implementation_cpp11.cpp`, compiled as C++11.
+- The toolchain must support C++20; this target is not created for VS2013 or VS2017.
+- Inputs include Unicode text, `std::u8string`, emoji `U+1F600`, and macro-created literal views.
 
-## Ожидаемое поведение
+## Expected behavior
 
-- `char8_t*` и `std::u8string::data()` принимаются C++ adapters без копирования.
-- Explicit byte size сохраняется.
-- Все корректные UTF-8 sequences проходят validation, включая four-byte emoji.
-- C++20 consumer успешно линкуется с C++11 implementation без STL в C ABI.
-- Приложение выводит `athena C++20 smoke: success (char8_t=1)` на конфигурациях с `char8_t` и возвращает exit code 0.
+- `char8_t*` and `std::u8string::data()` are accepted by the C++ adapters without copying.
+- The explicit byte size is preserved.
+- Valid UTF-8 sequences pass validation, including the four-byte emoji.
+- The C++20 consumer links successfully with the C++11 implementation without STL types in the C ABI.
+- The application prints `athena C++20 smoke: success (char8_t=1)` when `char8_t` is available and exits with code 0.
 
-## Критерии прохождения
+## Pass criteria
 
-Все checks успешны на VS2019/2022/2026 и WSL GCC/Clang. Compiler warnings отсутствуют.
+All checks succeed on VS2019/2022/2026 and WSL GCC/Clang without compiler warnings.
 
-## Запуск
+## Run
 
 ```sh
 ctest --test-dir build/<toolchain> -C Debug \

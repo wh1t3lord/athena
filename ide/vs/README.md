@@ -1,8 +1,8 @@
 # Offline Visual Studio solutions
 
-Здесь находятся **готовые `.sln` и `.vcxproj`**, а также generators для их обновления. Открытие solution в IDE не требует CMake configure или скачивания dependencies.
+This directory contains **ready-to-open `.sln` and `.vcxproj` files**, plus generators used to update them. Opening a solution in the IDE requires neither CMake configuration nor dependency downloads.
 
-## Открыть solution
+## Open a solution
 
 | Directory | IDE/toolchain | Solution | Projects |
 | --- | --- | --- | --- |
@@ -12,17 +12,17 @@
 | `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 9 core + applications |
 | `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 9 core + applications |
 
-Все projects используют относительные source/include paths. Object files, libraries, executables и logs записываются только в `build/ide/<version>`, а не рядом с исходниками.
+All projects use relative source and include paths. Object files, libraries, executables, and logs are written only to `build/ide/<version>`, never next to the sources.
 
-## Структура projects
+## Project structure
 
-VS2013/VS2017:
+VS2013 and VS2017 include:
 
 - `athena_implementation_cpp11` — static library;
 - `athena_c99_smoke` — C99 consumer;
 - `athena_cpp11_smoke` — C++11 consumer.
 
-VS2019/2022/2026 дополнительно содержат:
+VS2019, VS2022, and VS2026 additionally include:
 
 - `athena_implementation_cpp20`;
 - `athena_cpp20_smoke` — C++20 consumer + C++11 implementation;
@@ -31,46 +31,46 @@ VS2019/2022/2026 дополнительно содержат:
 - `athena_stress`;
 - `athena_profiler`.
 
-Project references связывают consumers с нужной implementation library.
+Project references connect each consumer to the appropriate implementation library.
 
-## Генерация в build directory
+## Generate into the build directory
 
 ```bat
-rem Создать build/ide/<version>/athena.sln для всех IDEs
+rem Generate build/ide/<version>/athena.sln for every IDE
 ide\vs\generate_all.bat
 ```
 
-Для одной IDE:
+For one IDE:
 
 ```bat
 ide\vs\vs22\generate.bat
 ```
 
-Можно указать другой solution directory:
+A custom solution directory is also supported:
 
 ```bat
 ide\vs\vs22\generate.bat D:\work\athena-vs22
 ```
 
-Независимо от solution directory, compiled output создаётся в repository `build/ide/vs22`.
+Regardless of the solution directory, compiled output is written to the repository's `build/ide/vs22` directory.
 
-## Обновление committed solutions
+## Regenerate committed solutions
 
 ```bat
 ide\vs\generate_committed.bat
 ```
 
-Эта команда перезаписывает `.sln/.vcxproj` в `ide/vs/vsXX`. Изменения затем нужно проверить сборкой и включить в commit.
+This command rewrites `.sln/.vcxproj` files under `ide/vs/vsXX`. Verify the resulting changes with a build before committing them.
 
-`ide/vs/common/Generate-NativeSolution.ps1` является единым generator для v120/v141/v142/v143/v145. VS2013 использует тот же native generator, поэтому отсутствие поддержки VS2013 в новых CMake versions не влияет на workflow.
+`ide/vs/common/Generate-NativeSolution.ps1` is the shared generator for v120/v141/v142/v143/v145. VS2013 uses the same native generator, so the absence of VS2013 support in newer CMake versions does not affect this workflow.
 
-## Generate + rebuild + applications
+## Generate, rebuild, and run applications
 
 ```bat
 ide\vs\verify_all.bat
 ```
 
-Или отдельно:
+Or run one IDE:
 
 ```bat
 ide\vs\vs13\verify.bat
@@ -80,26 +80,26 @@ ide\vs\vs22\verify.bat
 ide\vs\vs26\verify.bat
 ```
 
-Для проверки именно committed solution без повторной генерации можно вызвать `Invoke-NativeVerify.ps1` с `-SolutionDir ide\vs\<version>`.
+To verify a committed solution without regenerating it, call `Invoke-NativeVerify.ps1` with `-SolutionDir ide\vs\<version>`.
 
-Покрытие:
+Coverage:
 
-- VS2013: `Debug/Release × Win32/x64`, два executable в каждой конфигурации.
-- VS2017: x64 Debug, два core executable.
-- VS2019/2022/2026: x64 Debug Rebuild и все семь core/application executables.
+- VS2013: `Debug/Release × Win32/x64`, two executables per configuration.
+- VS2017: x64 Debug, two core executables.
+- VS2019/2022/2026: x64 Debug Rebuild and all seven core/application executables.
 
-## Требования
+## Requirements
 
-- Windows PowerShell для generation и native verify.
-- MSBuild, выбранный через `vswhere` для VS2017–VS2026.
-- VS2013 `vcvarsall.bat` для v120.
-- CMake не требуется для native solutions; корневой CMake workflow остаётся доступен отдельно.
+- Windows PowerShell for generation and native verification.
+- MSBuild, selected through `vswhere` for VS2017–VS2026.
+- VS2013 `vcvarsall.bat` for v120.
+- CMake is not required for native solutions; the root CMake workflow remains available independently.
 
-VS2013 root определяется через `VS120COMNTOOLS` или явно:
+The VS2013 root is detected through `VS120COMNTOOLS` or set explicitly:
 
 ```bat
 set ATHENA_VS13_ROOT=D:\Program Files (x86)\Microsoft Visual Studio 12.0
 ide\vs\vs13\verify.bat
 ```
 
-Generated object/output directories не коммитятся. Сами `.sln/.vcxproj` намеренно включены в репозиторий.
+Generated object and output directories are not committed. The `.sln/.vcxproj` files themselves are intentionally included in the repository.

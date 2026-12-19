@@ -1,40 +1,40 @@
 # 000005 — `athena_conformance` smoke
 
-## Что тестируется
+## What is tested
 
-Проверяется C++20 entry point conformance-приложения: чтение ordered manifest, уникальность IDs/targets, наличие README sections, выбор case, циклическая навигация Left/Right и held-key repeat.
+The C++20 conformance application entry point: ordered manifest parsing, unique IDs and targets, required README sections, case selection, cyclic Left/Right navigation, and held-key repeat.
 
 ## References
 
 - `tests/manifest.txt`.
-- `AGENTS.md`, правила numbered tests и `athena_conformance`.
+- `AGENTS.md`, numbered-test and `athena_conformance` rules.
 - `apps/common/navigation.hpp`.
 - `apps/conformance/main.cpp`.
 
-Browser reference не применяется: visual rendering ещё не вызывается этим smoke test.
+A browser reference is not applicable because this smoke test does not invoke visual rendering.
 
-## Входные условия
+## Inputs and environment
 
-- Application: `athena_conformance`, C++20.
-- `--root <repository>` задаёт корень исходников без абсолютных путей в binary.
-- Manifest содержит cases `000001–000009`.
-- Navigation repeat: delay 350 ms, interval 90 ms.
-- External dependencies отсутствуют.
+- Application: `athena_conformance`, compiled as C++20.
+- `--root <repository>` identifies the source root without embedding absolute paths in the binary.
+- The manifest contains cases `000001–000009`.
+- Navigation repeat uses a 350 ms delay and a 90 ms interval.
+- No external dependencies are used.
 
-## Ожидаемое поведение
+## Expected behavior
 
-- `--list` выводит все cases в manifest order.
-- `--case 000005` выводит только соответствующую запись; несуществующий ID возвращает ошибку.
-- README каждого case существует и содержит обязательные sections.
-- Right/Left переходят между cases, переход за границу выполняется циклически.
-- Первое направление применяется сразу; до 350 ms повторов нет; затем repeat срабатывает с периодом 90 ms и обрабатывает несколько elapsed intervals одним update.
-- `--smoke` выводит `9 cases, README validation and held-key repeat: success` и возвращает 0.
+- `--list` prints every case in manifest order.
+- `--case 000005` prints only the selected record; an unknown ID returns an error.
+- Every case README exists and contains the required sections.
+- Right and Left navigate between cases and wrap at the boundaries.
+- A new direction applies immediately; no repeats occur before 350 ms; repeats then run every 90 ms, including multiple elapsed intervals in one update.
+- `--smoke` prints `9 cases, README validation and held-key repeat: success` and exits with code 0.
 
-## Критерии прохождения
+## Pass criteria
 
-Приложение проходит на VS2019/2022/2026 и WSL GCC/Clang. Отсутствуют crashes, invalid reads, compiler warnings и неправильные index transitions.
+The application passes on VS2019/2022/2026 and WSL GCC/Clang. No crashes, invalid reads, compiler warnings, or incorrect index transitions occur.
 
-## Запуск
+## Run
 
 ```sh
 athena_conformance --root . --list
@@ -43,4 +43,4 @@ ctest --test-dir build/<toolchain> -C Debug \
   -R '^athena_conformance_smoke$' --output-on-failure
 ```
 
-Следующий rendering этап добавит graphical reference/diff views; текущий smoke проверяет только working CLI и navigation foundation.
+Graphical reference and diff views arrive with the rendering stage. This smoke test validates the working CLI and navigation foundation.

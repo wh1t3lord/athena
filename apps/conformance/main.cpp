@@ -135,10 +135,10 @@ namespace
                 (std::istreambuf_iterator<char>(readme)),
                 std::istreambuf_iterator<char>());
             const std::array<const char*, 4u> required = {
-                "Что тестируется",
-                "Ожидаемое поведение",
-                "Критерии прохождения",
-                "Запуск"};
+                "What is tested",
+                "Expected behavior",
+                "Pass criteria",
+                "Run"};
             for (const char* section : required)
             {
                 if (contents.find(section) == std::string::npos)

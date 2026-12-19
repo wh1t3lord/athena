@@ -45,6 +45,12 @@
   - Проверить все локальные compilers и applications.
   - Проверить отсутствие generated files в Git и опубликовать итоговый commit этапа.
 
+- [done] **0.9. Интернационализация документации.**
+  - Перевести root README, `ide/vs/README.md`, `tests/standards/README.md` и все case README на English.
+  - Сохранить `AGENTS.md`, `TASKS.md` и `HISTORY.md` на Russian.
+  - Обновить обязательные английские README sections в Python/C++ validators.
+  - Проверить отсутствие русского текста вне трёх разрешённых файлов и пройти compiler/application matrix.
+
 ## Этап 1 — память и containers
 
 - [pending] **1.1. Memory resources.** Fixed, monotonic, pool, temporary-buffer и user callbacks; alignment/overflow/OOM tests.

@@ -1,41 +1,41 @@
 # 000002 — C++11 consumer + C++11 implementation
 
-## Что тестируется
+## What is tested
 
-Проверяются C++11 literal adapters, explicit-size UTF-8 views и binary compatibility errors. Implementation и consumer компилируются как C++11.
+C++11 literal adapters, explicit-size UTF-8 views, and binary compatibility errors. Both the consumer and implementation are compiled as C++11.
 
 ## References
 
 - ISO/IEC 14882:2011 (C++11).
 - `athena.h`, SECTIONS 06–12.
-- `AGENTS.md`, правила UTF-8 и binary versioning.
+- `AGENTS.md`, UTF-8 and binary versioning rules.
 
-Browser reference не применяется: тест проверяет API и validation, а не rendering.
+A browser reference is not applicable because this test validates API behavior rather than rendering.
 
-## Входные условия
+## Inputs and environment
 
 - Consumer: `cpp11_consumer.cpp`.
 - Implementation: `tests/support/implementation_cpp11.cpp`.
-- Используются ASCII literals, embedded null, UTF-8 surrogate sequence и truncated four-byte sequence.
-- MSVC v120 использует ordinary literal только для ASCII, поскольку не поддерживает `u8` literals.
+- Inputs include ASCII literals, an embedded null, a UTF-8 surrogate sequence, and a truncated four-byte sequence.
+- MSVC v120 uses ordinary literals only for ASCII because it does not support `u8` literals.
 
-## Ожидаемое поведение
+## Expected behavior
 
-- `ATHENA_TEXT_VIEW("Athena")` содержит шесть bytes и совпадает с null-terminated view.
-- Embedded null сохраняется в explicit-size view и не делает UTF-8 invalid.
-- Surrogate sequence `ED A0 80` и truncated sequence отклоняются.
-- Default header принимается.
-- Новый major и serialization ABI отклоняются соответствующими status codes.
-- Более новый minor без required features совместим.
-- Required feature, отсутствующая в runtime, возвращает `ATHENA_STATUS_NOT_COMPILED`.
-- Некорректное alignment `3` отклоняется.
-- Приложение выводит `athena C++11 smoke: success` и возвращает exit code 0.
+- `ATHENA_TEXT_VIEW("Athena")` contains six bytes and equals the null-terminated view.
+- An embedded null is preserved in an explicit-size view and remains valid UTF-8.
+- Surrogate sequence `ED A0 80` and the truncated sequence are rejected.
+- The default header is accepted.
+- A newer major version and serialization ABI are rejected with their respective status codes.
+- A newer minor version without required features is compatible.
+- A required feature missing from the runtime returns `ATHENA_STATUS_NOT_COMPILED`.
+- Invalid alignment `3` is rejected.
+- The application prints `athena C++11 smoke: success` and exits with code 0.
 
-## Критерии прохождения
+## Pass criteria
 
-Все checks успешны на VS2013/2017/2019/2022/2026 и WSL GCC/Clang без compiler warnings.
+All checks succeed on VS2013/2017/2019/2022/2026 and WSL GCC/Clang without compiler warnings.
 
-## Запуск
+## Run
 
 ```sh
 ctest --test-dir build/<toolchain> -C Debug \

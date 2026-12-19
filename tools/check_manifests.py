@@ -7,10 +7,10 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_README_SECTIONS = (
-    "Что тестируется",
-    "Ожидаемое поведение",
-    "Критерии прохождения",
-    "Запуск",
+    "What is tested",
+    "Expected behavior",
+    "Pass criteria",
+    "Run",
 )
 EXPECTED_LEVEL3 = {
     "css-align-3",

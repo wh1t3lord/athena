@@ -1,49 +1,50 @@
 # 000008 — Offline Visual Studio generators
 
-## Что тестируется
+## What is tested
 
-Проверяются committed `.sln/.vcxproj`, их генерация и реальная сборка для VS2013, VS2017, VS2019, VS2022 и VS2026 без скачивания dependencies. Проверяются также relative source paths, отсутствие output рядом с исходниками и запуск полученных executables.
+Committed `.sln/.vcxproj` files, their generation, and real builds for VS2013, VS2017, VS2019, VS2022, and VS2026 without dependency downloads. The test also covers relative source paths, output isolation, and execution of the resulting applications.
 
 ## References
 
 - `ide/vs/README.md`.
-- `ide/vs/vsXX/athena.sln` и связанные `.vcxproj`.
-- `ide/vs/common/Generate-NativeSolution.ps1` и `Invoke-NativeVerify.ps1`.
-- Versioned `generate.bat` и `verify.bat`.
-- `AGENTS.md`, локальная compiler matrix.
+- `ide/vs/vsXX/athena.sln` and the related `.vcxproj` files.
+- `ide/vs/common/Generate-NativeSolution.ps1` and `Invoke-NativeVerify.ps1`.
+- Versioned `generate.bat` and `verify.bat` scripts.
+- `AGENTS.md`, local compiler matrix.
 
-Browser reference не применяется: проверяется build integration.
+A browser reference is not applicable because this test validates build integration.
 
-## Входные условия
+## Inputs and environment
 
-- Локальные VS2013 v120, VS2017, VS2019, VS2022 и VS2026.
-- CMake 4.3.2 и Windows PowerShell.
-- VS2013 root определяется через `VS120COMNTOOLS` или `ATHENA_VS13_ROOT`.
-- Output создаётся в `build/ide/<version>` и не включается в commit.
+- Local VS2013 v120, VS2017, VS2019, VS2022, and VS2026 installations.
+- CMake 4.3.2 and Windows PowerShell.
+- The VS2013 root is detected through `VS120COMNTOOLS` or `ATHENA_VS13_ROOT`.
+- Output is written to `build/ide/<version>` and excluded from commits.
 
-## Ожидаемое поведение
+## Expected behavior
 
-- Все пять `ide/vs/vsXX/athena.sln` существуют и открываются через MSBuild без CMake configure.
-- VS2013/2017 содержат три projects, современные IDEs — девять projects.
-- Project references корректно связывают executables с implementation.
-- VS2013 собирает и запускает `Debug/Release × Win32/x64`.
-- VS2017 выполняет x64 Debug Rebuild и запускает два core executables.
-- VS2019/2022/2026 выполняют x64 Debug Rebuild и запускают все семь core/application executables.
-- `generate_all.bat` создаёт build-tree solutions; `generate_committed.bat` обновляет committed solutions.
-- `verify_all.bat` останавливается при первой ошибке и завершается успехом только после всех compilers.
+- All five `ide/vs/vsXX/athena.sln` files exist and open through MSBuild without CMake configuration.
+- VS2013/2017 contain three projects; modern IDEs contain nine projects.
+- Project references connect executables to the correct implementation library.
+- VS2013 builds and runs `Debug/Release × Win32/x64`.
+- VS2017 performs an x64 Debug Rebuild and runs two core executables.
+- VS2019/2022/2026 perform an x64 Debug Rebuild and run all seven core/application executables.
+- `generate_all.bat` creates build-tree solutions; `generate_committed.bat` updates committed solutions.
+- `verify_all.bat` stops at the first error and succeeds only after every compiler passes.
 
-## Критерии прохождения
+## Pass criteria
 
-Все generators выполняются offline. Отсутствуют absolute source paths в generated VS2013 project files, MSBuild errors, compiler warnings, failed tests и crashes applications.
+All generators run offline. No absolute source paths appear in generated VS2013 project files, and no MSBuild errors, compiler warnings, failed tests, or application crashes occur.
 
-## Запуск
+## Run
 
 ```bat
 ide\vs\generate_all.bat
+ide\vs\generate_committed.bat
 ide\vs\verify_all.bat
 ```
 
-Для нестандартного VS2013 installation path:
+For a custom VS2013 installation path:
 
 ```bat
 set ATHENA_VS13_ROOT=D:\Program Files (x86)\Microsoft Visual Studio 12.0

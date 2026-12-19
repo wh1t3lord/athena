@@ -1,37 +1,37 @@
 # 000007 — `athena_profiler` integrated overlay smoke
 
-## Что тестируется
+## What is tested
 
-Проверяются bounded profiling history, средний FPS, GPU percentile, heavy-document counters и формирование CPU/GPU overlay непосредственно в output того же приложения.
+Bounded profiling history, average FPS, GPU percentiles, heavy-document counters, and generation of a CPU/GPU overlay directly in the application's output.
 
 ## References
 
 - `apps/common/profiling.hpp`.
 - `apps/profiler/main.cpp`.
-- `AGENTS.md`, profiling и no-global-state rules.
+- `AGENTS.md`, profiling and no-global-state rules.
 
-Browser reference не применяется: проверяется telemetry/overlay, а не correctness rendering.
+A browser reference is not applicable because this test checks telemetry and overlay behavior rather than rendering correctness.
 
-## Входные условия
+## Inputs and environment
 
-- Heavy document model: 24000 nodes, 96000 attributes, 72000 declarations и 4001 selectors по умолчанию.
-- Восемь deterministic profile samples.
-- Bounded history: 64 samples с ring overwrite.
-- CPU/GPU samples на этом этапе synthetic и обязаны быть явно помечены `simulated`.
+- Heavy-document model: 24,000 nodes, 96,000 attributes, 72,000 declarations, and 4,001 selectors by default.
+- Eight deterministic profile samples.
+- Bounded history of 64 samples with ring overwrite.
+- CPU/GPU samples are synthetic at this stage and must be labeled `simulated`.
 
-## Ожидаемое поведение
+## Expected behavior
 
-- History содержит требуемое число samples; average FPS и GPU p95 вычисляются.
-- Overlay содержит FPS, CPU/GPU milliseconds, nodes, draw calls и batches.
-- GPU section содержит MainUI bar; CPU section содержит DOM/Style/Layout/Paint bars.
-- Output явно содержит `CPU(simulated)` и `GPU(simulated)`, поэтому synthetic data не выдаётся за hardware measurement.
-- Приложение выводит `synthetic history and integrated overlay: success` и возвращает 0.
+- The history contains the required number of samples; average FPS and GPU p95 are computed.
+- The overlay includes FPS, CPU/GPU milliseconds, nodes, draw calls, and batches.
+- The GPU section contains a MainUI bar; the CPU section contains DOM, Style, Layout, and Paint bars.
+- Output explicitly includes `CPU(simulated)` and `GPU(simulated)`, so synthetic data is not presented as hardware measurement.
+- The application prints `synthetic history and integrated overlay: success` and exits with code 0.
 
-## Критерии прохождения
+## Pass criteria
 
-VS2019/2022/2026 и WSL GCC/Clang проходят smoke. Пустая history корректно обрабатывается; overlay labels присутствуют; crashes и compiler warnings отсутствуют.
+VS2019/2022/2026 and WSL GCC/Clang pass. Empty history is handled correctly, overlay labels are present, and no crashes or compiler warnings occur.
 
-## Запуск
+## Run
 
 ```sh
 athena_profiler --smoke
@@ -40,4 +40,4 @@ ctest --test-dir build/<toolchain> -C Debug \
   -R '^athena_profiler_smoke$' --output-on-failure
 ```
 
-GPU timestamp queries, Tracy transport и graphical timeline подключаются на profiling/backend этапе. Текущий тест проверяет работающий in-app data/display foundation.
+GPU timestamp queries, Tracy transport, and the graphical timeline arrive with the profiling/backend stage. This test validates the in-app data and display foundation.

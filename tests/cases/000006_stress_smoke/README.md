@@ -1,39 +1,39 @@
 # 000006 — `athena_stress` deterministic smoke
 
-## Что тестируется
+## What is tested
 
-Проверяются три execution modes C++20 stress-приложения: чистый render-thread, раздельные simulation/render threads с bounded SPSC queue и task-system с двумя workers.
+Three execution modes of the C++20 stress application: a pure render thread, separate simulation/render threads using a bounded SPSC queue, and a task system with two workers.
 
 ## References
 
 - `apps/common/workload.hpp`.
 - `apps/stress/main.cpp`.
-- `AGENTS.md`, threading и application verification rules.
+- `AGENTS.md`, threading and application verification rules.
 
-Browser reference не применяется: сравниваются deterministic workload results, а не изображения.
+A browser reference is not applicable because deterministic workload results are compared instead of images.
 
-## Входные условия
+## Inputs and environment
 
-- 16 frames, 64 tasks на frame.
-- Один и тот же deterministic `workload_value(frame, task)` во всех modes.
-- Simulation/render queue: четыре reusable frame packets, acquire/release publication.
-- Task system: два реальных `std::thread`, unique output slot для каждой task.
-- Аргументы frames/tasks проверяются без exception-based parsing.
+- 16 frames and 64 tasks per frame.
+- The same deterministic `workload_value(frame, task)` is used by every mode.
+- The simulation/render queue contains four reusable frame packets with acquire/release publication.
+- The task system uses two real `std::thread` workers and a unique output slot for each task.
+- Frame and task arguments are validated without exception-based parsing.
 
-## Ожидаемое поведение
+## Expected behavior
 
-- Все modes выполняют одинаковое число operations и frames.
-- Checksum всех modes совпадает с single-thread baseline.
-- Несоответствие checksum является failed test.
-- Приложение завершает все threads и не зависает при заполнении queue.
-- `--frames`, `--tasks` и `--mode` позволяют запускать отдельные scenarios.
-- Приложение выводит `deterministic modes: success` и возвращает 0.
+- Every mode executes the same operation and frame counts.
+- Every mode produces the same checksum as the single-thread baseline.
+- A checksum mismatch fails the test.
+- The application joins all threads and does not hang when the queue is full.
+- `--frames`, `--tasks`, and `--mode` allow individual scenarios.
+- The application prints `deterministic modes: success` and exits with code 0.
 
-## Критерии прохождения
+## Pass criteria
 
-Repeated runs дают одинаковый checksum. VS2019/2022/2026 и WSL GCC/Clang проходят smoke без crashes, data-race symptoms, warnings и thread leaks.
+Repeated runs produce the same checksum. VS2019/2022/2026 and WSL GCC/Clang pass without crashes, data-race symptoms, warnings, or thread leaks.
 
-## Запуск
+## Run
 
 ```sh
 athena_stress --smoke
@@ -43,4 +43,4 @@ ctest --test-dir build/<toolchain> -C Debug \
   -R '^athena_stress_smoke$' --output-on-failure
 ```
 
-Actual Athena rendering подключается на соответствующем backend этапе; текущий smoke проверяет execution architecture и determinism.
+Actual Athena rendering is added at the corresponding backend stage; this smoke test verifies the execution architecture and determinism.

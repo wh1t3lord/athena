@@ -2,9 +2,9 @@
 
 # ATHENA
 
-**Single-header UI infrastructure для линейных данных, ограниченной памяти и offline rendering.**
+**Single-header UI infrastructure for linear data, constrained memory, and offline rendering.**
 
-C99 API · C++11 implementation · C++20 integration · без external dependencies в core
+C99 API · C++11 implementation · C++20 integration · no external dependencies in core
 
 [![CI](https://github.com/wh1t3lord/athena/actions/workflows/ci.yml/badge.svg)](https://github.com/wh1t3lord/athena/actions/workflows/ci.yml)
 ![C99](https://img.shields.io/badge/C-99-00599C?logo=c&logoColor=white)
@@ -17,48 +17,48 @@ C99 API · C++11 implementation · C++20 integration · без external dependen
 
 ---
 
-## Быстрый обзор
+## Overview
 
-Athena проектируется как data-oriented UI library: линейные DOM/layout/paint structures, компактные indices, ограниченные memory pools, precomputed binary packages и batching для разных GPU backends.
+Athena is designed as a data-oriented UI library: linear DOM, layout, and paint structures, compact indices, bounded memory pools, precomputed binary packages, and batching for multiple graphics backends.
 
-**Сейчас завершён infrastructure этап 0.** Он включает рабочий single-header, language interoperability, versioned binary header, native Visual Studio solutions, C++20 applications, manifests и CI.
+**Infrastructure stage 0 is complete.** It provides the working single-header foundation, language interoperability, a versioned binary header, native Visual Studio solutions, C++20 applications, manifests, and CI.
 
-> HTML/CSS parsing, DOM, baker, layout и graphics rendering находятся в следующих этапах [`TASKS.md`](TASKS.md). Полная поддержка HTML/CSS пока не заявляется.
+> HTML and CSS parsing, DOM, the baker, layout, and graphics rendering belong to the next stages in [`TASKS.md`](TASKS.md). Full HTML/CSS support is not claimed yet.
 
-### Что уже работает
+### What works today
 
-| Область | Реализовано |
+| Area | Current implementation |
 | --- | --- |
-| Single header | `athena.h`, `ATHENA_IMPLEMENTATION`, удалённый `athena.cpp` |
-| Языки | C99 declarations, C++11 implementation, C++20 consumers |
-| Unicode | UTF-8 views/validation, `char8_t`, `std::u8string` |
+| Single header | `athena.h`, `ATHENA_IMPLEMENTATION`, no `athena.cpp` |
+| Languages | C99 declarations, C++11 implementation, C++20 consumers |
+| Unicode | UTF-8 views and validation, `char8_t`, `std::u8string` |
 | Binary contract | 64-byte header, format/ABI/directory versions, feature bitmaps |
-| Visual Studio | Готовые solutions для VS2013–VS2026 и offline regeneration |
+| Visual Studio | Ready-to-open solutions for VS2013–VS2026 and offline regeneration |
 | Applications | `athena_conformance`, `athena_stress`, `athena_profiler` |
-| Tests | 9 numbered cases с отдельными README |
+| Tests | 9 numbered cases with dedicated README files |
 | Standards inventory | HTML/XHTML, 66 CSS records, 36/36 Level 3 modules, RML/RCSS |
-| CI | Windows, Linux, macOS; Debug/Release; hosted и legacy workflows |
+| CI | Windows, Linux, macOS; Debug/Release; hosted and legacy workflows |
 
-## Быстрый старт
+## Quick start
 
-### 1. Подключите implementation
+### 1. Add the implementation
 
-В одном `.cpp` файле:
+In exactly one `.cpp` file:
 
 ```cpp
 #define ATHENA_IMPLEMENTATION
 #include "athena.h"
 ```
 
-В остальных файлах достаточно:
+In every other file:
 
 ```cpp
 #include "athena.h"
 ```
 
-Core не требует Freetype, Boost, ANTLR или другие packages.
+The core does not require FreeType, Boost, ANTLR, or any other package.
 
-### 2. Используйте C99 API
+### 2. Use the C99 API
 
 ```c
 #include "athena.h"
@@ -76,9 +76,9 @@ int main(void)
 }
 ```
 
-C99 consumer может линковаться с implementation, собранной как C++11.
+A C99 consumer can link against the implementation compiled as C++11.
 
-### 3. Используйте C++20 и `char8_t`
+### 3. Use C++20 and `char8_t`
 
 ```cpp
 #include "athena.h"
@@ -87,7 +87,7 @@ C99 consumer может линковаться с implementation, собранн
 
 int main()
 {
-    const std::u8string text = u8"Привет, Athena \U0001F600";
+    const std::u8string text = u8"Hello, Athena \U0001F600";
     const athena_text_view_t view = athena::make_text_view(
         text.data(), static_cast<uint32_t>(text.size()));
 
@@ -95,11 +95,11 @@ int main()
 }
 ```
 
-C ABI передаёт только UTF-8 bytes и explicit size. `char8_t` и STL types не попадают в ABI. Для C99 и MSVC v120 non-ASCII данные передаются через UTF-8 byte arrays или resources.
+The C ABI carries only UTF-8 bytes and an explicit size. `char8_t` and STL types stay outside the ABI. For C99 and MSVC v120, non-ASCII data is passed through UTF-8 byte arrays or resources.
 
-## Готовые Visual Studio solutions
+## Ready-to-use Visual Studio solutions
 
-Откройте нужный `athena.sln` напрямую — CMake configure не требуется.
+Open the required `athena.sln` directly. No CMake configuration is needed.
 
 | IDE | Toolset | Solution | Projects |
 | --- | --- | --- | --- |
@@ -109,32 +109,32 @@ C ABI передаёт только UTF-8 bytes и explicit size. `char8_t` и S
 | VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 9 core + apps |
 | VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 9 core + apps |
 
-Все projects используют относительные пути. Build output записывается только в `build/ide/<version>`.
+All projects use relative paths. Build output is written only to `build/ide/<version>`.
 
 ### Offline workflow
 
 ```bat
-rem Создать build-tree solutions для всех IDEs
+rem Generate build-tree solutions for every IDE
 ide\vs\generate_all.bat
 
-rem Обновить committed .sln/.vcxproj
+rem Regenerate committed .sln/.vcxproj files
 ide\vs\generate_committed.bat
 
-rem Rebuild и запуск applications для всех toolchains
+rem Rebuild and run applications for every toolchain
 ide\vs\verify_all.bat
 ```
 
-VS2013 root при нестандартном расположении:
+For a custom VS2013 installation path:
 
 ```bat
 set ATHENA_VS13_ROOT=D:\Program Files (x86)\Microsoft Visual Studio 12.0
 ```
 
-Подробности и команды для одной IDE: [`ide/vs/README.md`](ide/vs/README.md).
+See [`ide/vs/README.md`](ide/vs/README.md) for per-IDE commands.
 
-## Сборка через CMake
+## CMake builds
 
-Доступны два независимых переключателя:
+Two independent options are available:
 
 ```text
 ATHENA_BUILD_TESTS         ON/OFF, default ON
@@ -150,7 +150,7 @@ cmake --build build/vs22 --config Debug --parallel 2
 ctest --test-dir build/vs22 -C Debug --output-on-failure
 ```
 
-Для VS2019/2026 используются `Visual Studio 16 2019` и `Visual Studio 18 2026`.
+For VS2019 and VS2026, use `Visual Studio 16 2019` and `Visual Studio 18 2026`.
 
 </details>
 
@@ -163,7 +163,7 @@ cmake --build build/vs17 --config Debug --parallel 2
 ctest --test-dir build/vs17 -C Debug --output-on-failure
 ```
 
-VS2013/VS2017 проверяют C++11 core. C++20 applications создаются только на поддерживающих toolchains.
+VS2013 and VS2017 validate the C++11 core. C++20 applications are created only on supporting toolchains.
 
 </details>
 
@@ -179,7 +179,7 @@ cmake -S /mnt/d/prj/cpp/athena \
 cmake --build /mnt/d/prj/cpp/athena/build/wsl-gcc --parallel 2
 ctest --test-dir /mnt/d/prj/cpp/athena/build/wsl-gcc --output-on-failure
 
-# Clang: та же конфигурация с build/wsl-clang, clang и clang++
+# Clang: use build/wsl-clang, clang, and clang++ instead.
 ```
 
 </details>
@@ -194,7 +194,7 @@ athena_conformance --root . --case 000005
 athena_conformance --root . --smoke
 ```
 
-Ordered manifest, README validation, выбор case, циклическая Left/Right navigation и held-key repeat с delay 350 ms и interval 90 ms.
+Provides an ordered manifest, README validation, case selection, cyclic Left/Right navigation, and held-key repeat with a 350 ms delay and a 90 ms interval.
 
 ### `athena_stress`
 
@@ -204,7 +204,7 @@ athena_stress --frames 32 --tasks 64 --mode simulation-render
 athena_stress --frames 32 --tasks 64 --mode tasks
 ```
 
-Render-thread, simulation/render и task-system modes сравниваются по одинаковому checksum, числу operations и frames.
+Render-thread, simulation/render, and task-system modes are compared using the same checksum, operation count, and frame count.
 
 ### `athena_profiler`
 
@@ -213,33 +213,33 @@ athena_profiler --smoke
 athena_profiler --frames 16 --nodes 100000
 ```
 
-Heavy-document counters и integrated CPU/GPU overlay в том же output. На infrastructure этапе samples явно помечены `simulated`; hardware timestamps и Tracy transport добавляются на profiling/backend этапе.
+Displays heavy-document counters and an integrated CPU/GPU overlay in the same output. At the infrastructure stage, samples are explicitly labeled `simulated`; hardware timestamps and Tracy transport arrive with the profiling/backend stage.
 
-## Tests и спецификации
+## Tests and specifications
 
-Каждый тест имеет стабильный номер и собственную документацию:
+Every test has a stable number and dedicated documentation:
 
 ```text
 tests/cases/NNNNNN_slug/README.md
 ```
 
-README содержит:
+Each README describes:
 
-- что тестируется и normative references;
-- входные conditions и environment;
-- ожидаемое поведение;
+- the tested behavior and normative references;
+- inputs and environment;
+- expected behavior;
 - pass criteria;
-- команды запуска и developer notes.
+- run commands and developer notes.
 
-| Manifest | Назначение |
+| Manifest | Purpose |
 | --- | --- |
 | [`tests/manifest.txt`](tests/manifest.txt) | Ordered test registry |
-| [`tests/standards/html.txt`](tests/standards/html.txt) | HTML 1.0–5.3 и XHTML profiles |
-| [`tests/standards/css.txt`](tests/standards/css.txt) | CSS1/2/2.1, Level 3 и related families |
+| [`tests/standards/html.txt`](tests/standards/html.txt) | HTML 1.0–5.3 and XHTML profiles |
+| [`tests/standards/css.txt`](tests/standards/css.txt) | CSS1/2/2.1, Level 3, and related families |
 | [`tests/standards/rml.txt`](tests/standards/rml.txt) | RML/RCSS inventory |
-| [`tests/standards/references.txt`](tests/standards/references.txt) | Pinned specs, WPT и browser references |
+| [`tests/standards/references.txt`](tests/standards/references.txt) | Pinned specifications, WPT, and browser references |
 
-Проверка metadata и committed solutions:
+Validate metadata and committed solutions:
 
 ```sh
 python3 tools/check_manifests.py
@@ -249,7 +249,7 @@ python3 tools/check_manifests.py
 
 ### Hosted matrix
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) содержит отдельный manifests job и восемь build jobs:
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) contains a dedicated manifests job and eight build jobs:
 
 | OS | Compiler | Configurations |
 | --- | --- | --- |
@@ -258,40 +258,40 @@ python3 tools/check_manifests.py
 | Ubuntu | Clang | Debug, Release |
 | macOS | AppleClang | Debug, Release |
 
-Каждая job выполняет configure, build, CTest и applications-only build.
+Every job performs configure, build, CTest, and an applications-only build.
 
 ### Legacy toolchains
 
-[`.github/workflows/legacy-windows.yml`](.github/workflows/legacy-windows.yml) запускается вручную на self-hosted runner:
+[`.github/workflows/legacy-windows.yml`](.github/workflows/legacy-windows.yml) runs manually on a self-hosted runner:
 
 - VS2013, VS2017, VS2019, VS2022, VS2026;
-- WSL GCC и Clang;
-- проверенные offline generators и native solutions.
+- WSL GCC and Clang;
+- verified offline generators and native solutions.
 
-## Структура репозитория
+## Repository layout
 
 ```text
 athena.h                 Single-header library
-apps/                    Три C++20 applications
-ide/vs/                  Committed solutions и native generators
-tests/cases/             Numbered tests + README
+apps/                    Three C++20 applications
+ide/vs/                  Committed solutions and native generators
+tests/cases/             Numbered tests + README files
 tests/standards/         Pinned standards inventory
 tests/support/           Shared implementation translation units
 tools/check_manifests.py Metadata and solutions validator
-.github/workflows/       Hosted и legacy CI
-AGENTS.md                Правила разработки
-TASKS.md                 Этапы и статусы
-HISTORY.md               Изменения и verification
+.github/workflows/       Hosted and legacy CI
+AGENTS.md                Development rules (Russian)
+TASKS.md                 Roadmap and statuses (Russian)
+HISTORY.md               Changes and verification (Russian)
 ```
 
-## Разработка
+## Development
 
-- [`AGENTS.md`](AGENTS.md) — memory policy, ABI, no-exceptions, no-global-state, binary invariants и commit checklist.
-- [`TASKS.md`](TASKS.md) — roadmap по памяти, binary packages, HTML/CSS/RML, SVG, Lottie, video и backends.
-- [`HISTORY.md`](HISTORY.md) — фактически выполненная работа и результаты проверок.
+- [`AGENTS.md`](AGENTS.md) — memory policy, ABI, no-exceptions, no-global-state, binary invariants, and the commit checklist.
+- [`TASKS.md`](TASKS.md) — roadmap for memory, binary packages, HTML/CSS/RML, SVG, Lottie, video, and backends.
+- [`HISTORY.md`](HISTORY.md) — completed work and verification results.
 
-Перед каждым `git acp` выполняются применимые compiler checks и запускаются applications.
+Applicable compiler checks and application runs are required before every `git acp`.
 
-## Лицензия
+## License
 
 [Apache License 2.0](LICENSE).

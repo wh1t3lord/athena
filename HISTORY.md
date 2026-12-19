@@ -381,3 +381,36 @@
 - `TASKS.md` 0.1–0.8 отмечены `done`.
 
 Этап 0 завершён. Следующий этап: 1 — memory resources и containers.
+
+
+## 2026-12-19 — Этап 0.9: интернационализация документации
+
+### Реализовано
+
+1. **Вся пользовательская документация переведена на English:**
+   - root `README.md` с сохранением badges, integration examples, build commands, solutions table, applications, CI и repository map;
+   - `ide/vs/README.md`;
+   - `tests/standards/README.md`;
+   - все девять `tests/cases/NNNNNN_slug/README.md`.
+
+2. **Языковая политика.**
+   - `AGENTS.md` остаётся на Russian и теперь явно требует English для `README.md` и всей остальной документации.
+   - `TASKS.md` и `HISTORY.md` также сохранены на Russian по требованию пользователя.
+   - Документы сохраняют нормативные English terms для HTML/CSS/API/rendering.
+
+3. **Validators.**
+   - Обязательные README sections заменены на `What is tested`, `Expected behavior`, `Pass criteria`, `Run`.
+   - Изменения внесены одновременно в `tools/check_manifests.py` и `apps/conformance/main.cpp`.
+   - Manifest validator дополнительно подтвердил 9 cases, 36/36 Level 3 modules и 5/5 committed solutions.
+
+### Фактическая проверка
+
+- Поиск Cyrillic в Markdown: остались только разрешённые `AGENTS.md`, `TASKS.md`, `HISTORY.md`.
+- В `apps/` русские строки отсутствуют.
+- `athena_conformance --smoke`: 9 cases успешно проверены.
+- Native Visual Studio и WSL matrix: **45/45 successful invocations**.
+- `verify_all.bat` завершился `All Visual Studio generators and tests passed`.
+
+### Связанные задачи
+
+- Завершён `TASKS.md` 0.9.

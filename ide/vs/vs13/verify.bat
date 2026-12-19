@@ -23,5 +23,7 @@ for %%P in (Win32 x64) do (
         msbuild "%ATHENA_BUILD%\athena.sln" /nologo /m:2 /p:Configuration=%%C /p:Platform=%%P || exit /b 1
         "%ATHENA_BUILD%\out\%%P\%%C\athena_c99_smoke.exe" || exit /b 1
         "%ATHENA_BUILD%\out\%%P\%%C\athena_cpp11_smoke.exe" || exit /b 1
+        "%ATHENA_BUILD%\out\%%P\%%C\athena_fixed_memory_smoke.exe" || exit /b 1
+        "%ATHENA_BUILD%\out\%%P\%%C\athena_monotonic_memory_smoke.exe" || exit /b 1
     )
 )

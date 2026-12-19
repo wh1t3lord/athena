@@ -9,3 +9,5 @@
 000007|athena_profiler_smoke|000007_profiler_smoke|CPP20_APPLICATION|synthetic profiling history and integrated overlay
 000008|ide_vs_verify_all|000008_offline_vs_generators|NATIVE_BUILD_INTEGRATION|offline generation build and application checks
 000009|ci_manifest_validation|000009_ci_manifest_validation|CI_METADATA|manifest and CI workflow validation
+000010|athena_fixed_memory_smoke|000010_fixed_memory_resources|CPP11_TO_CPP11|fixed pool and non-growing memory resources
+000011|athena_monotonic_memory_smoke|000011_monotonic_memory_growth|CPP11_REALLOCATION|monotonic upstream growth and reset

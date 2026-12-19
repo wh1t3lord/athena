@@ -22,20 +22,29 @@
 /*   10. Implementation: versions, features and configuration                 */
 /*   11. Implementation: UTF-8                                                */
 /*   12. Implementation: binary package header                                */
+/*   13. C++ memory resources                                                 */
+/*   14. Implementation: memory resources                                     */
 /* ========================================================================== */
 
 /* ========================================================================== */
 /* SECTION 01 — LANGUAGE CONFIGURATION                                        */
 /* ========================================================================== */
 
+#include <assert.h>
 #include <stddef.h>
 #include <stdint.h>
+
+#ifndef ATHENA_ASSERT
+    #define ATHENA_ASSERT(expression) assert(expression)
+#endif
 
 #ifdef __cplusplus
     #if defined(_MSC_VER) && (_MSC_VER < 1900)
         #define ATHENA_NOEXCEPT throw()
+        #define ATHENA_ALIGNAS(alignment) __declspec(align(alignment))
     #else
         #define ATHENA_NOEXCEPT noexcept
+        #define ATHENA_ALIGNAS(alignment) alignas(alignment)
     #endif
     #define ATHENA_EXTERN_C_BEGIN extern "C" {
     #define ATHENA_EXTERN_C_END }
@@ -436,6 +445,194 @@ namespace athena
 /* ======================== END SECTION 09 ================================== */
 #endif
 
+#ifdef __cplusplus
+/* ========================================================================== */
+/* SECTION 13 — C++ MEMORY RESOURCES                                          */
+/*                                                                            */
+/* Resources never use mutable global state. Fixed buffers are non-owning.    */
+/* Growth is available only through an explicit upstream memory resource and  */
+/* is independently controlled by compile-time and runtime feature flags.     */
+/* ========================================================================== */
+
+namespace athena
+{
+    struct allocation_stats
+    {
+        uint32_t allocations;
+        uint32_t deallocations;
+        uint32_t failures;
+        uint32_t used_bytes;
+        uint32_t peak_bytes;
+    };
+
+    typedef void* (*allocate_callback_t)(
+        void* user_data, uint32_t bytes, uint16_t alignment);
+    typedef void (*deallocate_callback_t)(
+        void* user_data, void* pointer, uint32_t bytes, uint16_t alignment);
+
+    class memory_resource
+    {
+    public:
+        virtual ~memory_resource() ATHENA_NOEXCEPT;
+
+        virtual void* allocate(
+            uint32_t bytes, uint16_t alignment) ATHENA_NOEXCEPT = 0;
+        virtual void deallocate(
+            void* pointer, uint32_t bytes, uint16_t alignment)
+            ATHENA_NOEXCEPT = 0;
+        virtual bool is_equal(
+            const memory_resource& other) const ATHENA_NOEXCEPT;
+    };
+
+    class callback_memory_resource : public memory_resource
+    {
+    public:
+        callback_memory_resource(
+            allocate_callback_t allocate_callback,
+            deallocate_callback_t deallocate_callback,
+            void* user_data) ATHENA_NOEXCEPT;
+
+        void* allocate(
+            uint32_t bytes, uint16_t alignment) ATHENA_NOEXCEPT override;
+        void deallocate(
+            void* pointer, uint32_t bytes, uint16_t alignment)
+            ATHENA_NOEXCEPT override;
+
+        const allocation_stats& stats() const ATHENA_NOEXCEPT;
+
+    private:
+        allocate_callback_t allocate_callback_;
+        deallocate_callback_t deallocate_callback_;
+        void* user_data_;
+        allocation_stats stats_;
+    };
+
+    class system_memory_resource : public memory_resource
+    {
+    public:
+        system_memory_resource() ATHENA_NOEXCEPT;
+
+        void* allocate(
+            uint32_t bytes, uint16_t alignment) ATHENA_NOEXCEPT override;
+        void deallocate(
+            void* pointer, uint32_t bytes, uint16_t alignment)
+            ATHENA_NOEXCEPT override;
+
+        const allocation_stats& stats() const ATHENA_NOEXCEPT;
+
+    private:
+        allocation_stats stats_;
+    };
+
+    class fixed_buffer_resource : public memory_resource
+    {
+    public:
+        fixed_buffer_resource(
+            void* data,
+            uint32_t size,
+            uint16_t alignment = 16u) ATHENA_NOEXCEPT;
+
+        void* allocate(
+            uint32_t bytes, uint16_t alignment) ATHENA_NOEXCEPT override;
+        void deallocate(
+            void* pointer, uint32_t bytes, uint16_t alignment)
+            ATHENA_NOEXCEPT override;
+
+        void reset() ATHENA_NOEXCEPT;
+        const allocation_stats& stats() const ATHENA_NOEXCEPT;
+
+    private:
+        uint8_t* data_;
+        uint8_t* current_;
+        uint32_t capacity_;
+        uint32_t used_;
+        allocation_stats stats_;
+    };
+
+    typedef fixed_buffer_resource temporary_buffer_resource;
+
+    class monotonic_buffer_resource : public memory_resource
+    {
+    public:
+        monotonic_buffer_resource(
+            void* initial_data,
+            uint32_t initial_size,
+            memory_resource* upstream,
+            uint16_t initial_alignment = 16u) ATHENA_NOEXCEPT;
+        ~monotonic_buffer_resource() ATHENA_NOEXCEPT;
+
+        monotonic_buffer_resource(
+            const monotonic_buffer_resource&) = delete;
+        monotonic_buffer_resource& operator=(
+            const monotonic_buffer_resource&) = delete;
+
+        void* allocate(
+            uint32_t bytes, uint16_t alignment) ATHENA_NOEXCEPT override;
+        void deallocate(
+            void* pointer, uint32_t bytes, uint16_t alignment)
+            ATHENA_NOEXCEPT override;
+
+        athena_status_t enable_growth(uint8_t enabled) ATHENA_NOEXCEPT;
+        uint8_t growth_enabled() const ATHENA_NOEXCEPT;
+        uint16_t chunk_count() const ATHENA_NOEXCEPT;
+        void reset() ATHENA_NOEXCEPT;
+        const allocation_stats& stats() const ATHENA_NOEXCEPT;
+
+    private:
+        struct chunk_t
+        {
+            uint8_t* data;
+            uint32_t capacity;
+            uint32_t used;
+            uint16_t alignment;
+            uint8_t owned;
+        };
+
+        static const uint16_t max_chunks = 8u;
+        chunk_t chunks_[max_chunks];
+        uint16_t chunk_count_;
+        memory_resource* upstream_;
+        uint8_t growth_enabled_;
+        allocation_stats stats_;
+    };
+
+    class pool_resource : public memory_resource
+    {
+    public:
+        pool_resource(
+            void* data,
+            uint32_t size,
+            uint16_t block_bytes,
+            uint16_t block_alignment = 16u) ATHENA_NOEXCEPT;
+
+        void* allocate(
+            uint32_t bytes, uint16_t alignment) ATHENA_NOEXCEPT override;
+        void deallocate(
+            void* pointer, uint32_t bytes, uint16_t alignment)
+            ATHENA_NOEXCEPT override;
+
+        void reset() ATHENA_NOEXCEPT;
+        uint16_t block_count() const ATHENA_NOEXCEPT;
+        uint16_t free_count() const ATHENA_NOEXCEPT;
+        uint16_t block_bytes() const ATHENA_NOEXCEPT;
+        const allocation_stats& stats() const ATHENA_NOEXCEPT;
+
+    private:
+        static const uint16_t max_blocks = 64u;
+        uint8_t* data_;
+        uint16_t block_bytes_;
+        uint16_t block_alignment_;
+        uint16_t block_count_;
+        uint16_t free_count_;
+        uint16_t free_indices_[max_blocks];
+        uint8_t allocated_[max_blocks];
+        allocation_stats stats_;
+    };
+}
+
+/* ======================== END SECTION 13 ================================== */
+#endif
+
 #ifdef ATHENA_IMPLEMENTATION
 /* ========================================================================== */
 /* SECTION 10 — IMPLEMENTATION: VERSIONS, FEATURES AND CONFIGURATION          */
@@ -833,6 +1030,575 @@ athena_status_t athena_binary_header_validate(
 }
 
 /* ======================== END SECTION 12 ================================== */
+
+/* ========================================================================== */
+/* SECTION 14 — IMPLEMENTATION: MEMORY RESOURCES                              */
+/* ========================================================================== */
+
+#include <stdlib.h>
+#if defined(_MSC_VER)
+    #include <malloc.h>
+#endif
+
+namespace athena
+{
+    namespace detail
+    {
+        inline allocation_stats make_allocation_stats() ATHENA_NOEXCEPT
+        {
+            allocation_stats stats;
+            stats.allocations = 0u;
+            stats.deallocations = 0u;
+            stats.failures = 0u;
+            stats.used_bytes = 0u;
+            stats.peak_bytes = 0u;
+            return stats;
+        }
+
+        inline uint8_t is_valid_alignment(uint16_t alignment) ATHENA_NOEXCEPT
+        {
+            return (alignment != 0u) &&
+                   ((alignment & (alignment - 1u)) == 0u);
+        }
+
+        inline uintptr_t align_up(
+            uintptr_t value, uint16_t alignment) ATHENA_NOEXCEPT
+        {
+            const uintptr_t mask = (uintptr_t)(alignment - 1u);
+            if (value > (UINTPTR_MAX - mask))
+            {
+                return 0u;
+            }
+            return (value + mask) & ~mask;
+        }
+
+        inline void record_allocation(
+            allocation_stats& stats, uint32_t bytes) ATHENA_NOEXCEPT
+        {
+            ++stats.allocations;
+            stats.used_bytes += bytes;
+            if (stats.used_bytes > stats.peak_bytes)
+            {
+                stats.peak_bytes = stats.used_bytes;
+            }
+        }
+
+        inline void record_deallocation(
+            allocation_stats& stats, uint32_t bytes) ATHENA_NOEXCEPT
+        {
+            ++stats.deallocations;
+            stats.used_bytes =
+                stats.used_bytes >= bytes ? stats.used_bytes - bytes : 0u;
+        }
+
+        inline void record_failure(allocation_stats& stats) ATHENA_NOEXCEPT
+        {
+            ++stats.failures;
+        }
+    }
+
+    memory_resource::~memory_resource() ATHENA_NOEXCEPT
+    {
+    }
+
+    bool memory_resource::is_equal(
+        const memory_resource& other) const ATHENA_NOEXCEPT
+    {
+        return this == &other;
+    }
+
+    callback_memory_resource::callback_memory_resource(
+        allocate_callback_t allocate_callback,
+        deallocate_callback_t deallocate_callback,
+        void* user_data) ATHENA_NOEXCEPT
+        : allocate_callback_(allocate_callback),
+          deallocate_callback_(deallocate_callback),
+          user_data_(user_data),
+          stats_(detail::make_allocation_stats())
+    {
+    }
+
+    void* callback_memory_resource::allocate(
+        uint32_t bytes, uint16_t alignment) ATHENA_NOEXCEPT
+    {
+        if ((bytes == 0u) || !detail::is_valid_alignment(alignment) ||
+            (allocate_callback_ == 0))
+        {
+            detail::record_failure(stats_);
+            return 0;
+        }
+
+        void* pointer = allocate_callback_(user_data_, bytes, alignment);
+        if (pointer != 0)
+        {
+            detail::record_allocation(stats_, bytes);
+        }
+        else
+        {
+            detail::record_failure(stats_);
+        }
+        return pointer;
+    }
+
+    void callback_memory_resource::deallocate(
+        void* pointer, uint32_t bytes, uint16_t alignment) ATHENA_NOEXCEPT
+    {
+        if ((pointer == 0) || (deallocate_callback_ == 0))
+        {
+            return;
+        }
+        deallocate_callback_(user_data_, pointer, bytes, alignment);
+        detail::record_deallocation(stats_, bytes);
+    }
+
+    const allocation_stats& callback_memory_resource::stats() const
+        ATHENA_NOEXCEPT
+    {
+        return stats_;
+    }
+
+    system_memory_resource::system_memory_resource() ATHENA_NOEXCEPT
+        : stats_(detail::make_allocation_stats())
+    {
+    }
+
+    void* system_memory_resource::allocate(
+        uint32_t bytes, uint16_t alignment) ATHENA_NOEXCEPT
+    {
+        void* pointer = 0;
+        if ((bytes == 0u) || !detail::is_valid_alignment(alignment))
+        {
+            detail::record_failure(stats_);
+            return 0;
+        }
+        if (alignment < sizeof(void*))
+        {
+            alignment = (uint16_t)sizeof(void*);
+        }
+#if defined(_MSC_VER)
+        pointer = _aligned_malloc(bytes, alignment);
+#else
+        if (posix_memalign(&pointer, alignment, bytes) != 0)
+        {
+            pointer = 0;
+        }
+#endif
+        if (pointer != 0)
+        {
+            detail::record_allocation(stats_, bytes);
+        }
+        else
+        {
+            detail::record_failure(stats_);
+        }
+        return pointer;
+    }
+
+    void system_memory_resource::deallocate(
+        void* pointer, uint32_t bytes, uint16_t alignment) ATHENA_NOEXCEPT
+    {
+        if (pointer == 0)
+        {
+            return;
+        }
+#if defined(_MSC_VER)
+        _aligned_free(pointer);
+#else
+        free(pointer);
+#endif
+        (void)alignment;
+        detail::record_deallocation(stats_, bytes);
+    }
+
+    const allocation_stats& system_memory_resource::stats() const
+        ATHENA_NOEXCEPT
+    {
+        return stats_;
+    }
+
+    fixed_buffer_resource::fixed_buffer_resource(
+        void* data, uint32_t size, uint16_t alignment) ATHENA_NOEXCEPT
+        : data_(0),
+          current_(0),
+          capacity_(0u),
+          used_(0u),
+          stats_(detail::make_allocation_stats())
+    {
+        if ((data == 0) || !detail::is_valid_alignment(alignment))
+        {
+            return;
+        }
+        const uintptr_t raw = (uintptr_t)data;
+        const uintptr_t aligned = detail::align_up(raw, alignment);
+        if ((aligned == 0u) || (aligned - raw >= size))
+        {
+            return;
+        }
+        data_ = (uint8_t*)aligned;
+        current_ = data_;
+        capacity_ = size - (uint32_t)(aligned - raw);
+    }
+
+    void* fixed_buffer_resource::allocate(
+        uint32_t bytes, uint16_t alignment) ATHENA_NOEXCEPT
+    {
+        if ((bytes == 0u) || !detail::is_valid_alignment(alignment) ||
+            (current_ == 0))
+        {
+            detail::record_failure(stats_);
+            return 0;
+        }
+
+        const uintptr_t address = (uintptr_t)current_;
+        const uintptr_t aligned = detail::align_up(address, alignment);
+        if (aligned == 0u)
+        {
+            detail::record_failure(stats_);
+            return 0;
+        }
+        const uint32_t padding = (uint32_t)(aligned - address);
+        const uint32_t remaining = capacity_ - used_;
+        if ((padding > remaining) || (bytes > remaining - padding))
+        {
+            detail::record_failure(stats_);
+            return 0;
+        }
+
+        current_ = (uint8_t*)aligned + bytes;
+        used_ += padding + bytes;
+        detail::record_allocation(stats_, padding + bytes);
+        return (void*)aligned;
+    }
+
+    void fixed_buffer_resource::deallocate(
+        void* pointer, uint32_t bytes, uint16_t alignment) ATHENA_NOEXCEPT
+    {
+        (void)pointer;
+        (void)bytes;
+        (void)alignment;
+    }
+
+    void fixed_buffer_resource::reset() ATHENA_NOEXCEPT
+    {
+        current_ = data_;
+        used_ = 0u;
+        stats_.used_bytes = 0u;
+    }
+
+    const allocation_stats& fixed_buffer_resource::stats() const
+        ATHENA_NOEXCEPT
+    {
+        return stats_;
+    }
+
+    monotonic_buffer_resource::monotonic_buffer_resource(
+        void* initial_data,
+        uint32_t initial_size,
+        memory_resource* upstream,
+        uint16_t initial_alignment) ATHENA_NOEXCEPT
+        : chunk_count_(0u),
+          upstream_(upstream),
+          growth_enabled_(0u),
+          stats_(detail::make_allocation_stats())
+    {
+        uint16_t index;
+        for (index = 0u; index < max_chunks; ++index)
+        {
+            chunks_[index].data = 0;
+            chunks_[index].capacity = 0u;
+            chunks_[index].used = 0u;
+            chunks_[index].alignment = initial_alignment;
+            chunks_[index].owned = 0u;
+        }
+
+        if ((initial_data == 0) ||
+            !detail::is_valid_alignment(initial_alignment))
+        {
+            chunk_count_ = 1u;
+            return;
+        }
+
+        const uintptr_t raw = (uintptr_t)initial_data;
+        const uintptr_t aligned = detail::align_up(raw, initial_alignment);
+        if ((aligned != 0u) && (aligned - raw < initial_size))
+        {
+            chunks_[0].data = (uint8_t*)aligned;
+            chunks_[0].capacity =
+                initial_size - (uint32_t)(aligned - raw);
+        }
+        chunk_count_ = 1u;
+    }
+
+    monotonic_buffer_resource::~monotonic_buffer_resource() ATHENA_NOEXCEPT
+    {
+        reset();
+    }
+
+    athena_status_t monotonic_buffer_resource::enable_growth(
+        uint8_t enabled) ATHENA_NOEXCEPT
+    {
+#if ATHENA_REALLOCATION_ENABLED
+        growth_enabled_ = enabled != 0u ? 1u : 0u;
+        return (athena_status_t)ATHENA_STATUS_SUCCESS;
+#else
+        (void)enabled;
+        growth_enabled_ = 0u;
+        return enabled != 0u
+                   ? (athena_status_t)ATHENA_STATUS_NOT_COMPILED
+                   : (athena_status_t)ATHENA_STATUS_SUCCESS;
+#endif
+    }
+
+    uint8_t monotonic_buffer_resource::growth_enabled() const ATHENA_NOEXCEPT
+    {
+        return growth_enabled_;
+    }
+
+    uint16_t monotonic_buffer_resource::chunk_count() const ATHENA_NOEXCEPT
+    {
+        return chunk_count_;
+    }
+
+    void* monotonic_buffer_resource::allocate(
+        uint32_t bytes, uint16_t alignment) ATHENA_NOEXCEPT
+    {
+        if ((bytes == 0u) || !detail::is_valid_alignment(alignment) ||
+            (bytes > 0xFFFFFFFFu - alignment))
+        {
+            detail::record_failure(stats_);
+            return 0;
+        }
+
+        for (;;)
+        {
+            chunk_t& chunk = chunks_[chunk_count_ - 1u];
+            if (chunk.data != 0)
+            {
+                const uintptr_t address = (uintptr_t)chunk.data + chunk.used;
+                const uintptr_t aligned = detail::align_up(address, alignment);
+                if (aligned == 0u)
+                {
+                    detail::record_failure(stats_);
+                    return 0;
+                }
+                const uint32_t padding = (uint32_t)(aligned - address);
+                const uint32_t remaining = chunk.capacity - chunk.used;
+                if ((padding <= remaining) && (bytes <= remaining - padding))
+                {
+                    chunk.used += padding + bytes;
+                    detail::record_allocation(stats_, padding + bytes);
+                    return (void*)aligned;
+                }
+            }
+
+#if ATHENA_REALLOCATION_ENABLED
+            if ((growth_enabled_ == 0u) || (upstream_ == 0) ||
+                (chunk_count_ >= max_chunks))
+            {
+                detail::record_failure(stats_);
+                return 0;
+            }
+
+            uint32_t new_capacity = chunk.capacity;
+            if (new_capacity < 64u)
+            {
+                new_capacity = 64u;
+            }
+            if (new_capacity > 0xFFFFFFFFu / 2u)
+            {
+                new_capacity = bytes + alignment;
+            }
+            else
+            {
+                new_capacity *= 2u;
+            }
+            if (new_capacity < bytes + alignment)
+            {
+                new_capacity = bytes + alignment;
+            }
+
+            void* data = upstream_->allocate(new_capacity, alignment);
+            if (data == 0)
+            {
+                detail::record_failure(stats_);
+                return 0;
+            }
+            chunk_t& added = chunks_[chunk_count_];
+            added.data = (uint8_t*)data;
+            added.capacity = new_capacity;
+            added.used = 0u;
+            added.alignment = alignment;
+            added.owned = 1u;
+            ++chunk_count_;
+#else
+            detail::record_failure(stats_);
+            return 0;
+#endif
+        }
+    }
+
+    void monotonic_buffer_resource::deallocate(
+        void* pointer, uint32_t bytes, uint16_t alignment) ATHENA_NOEXCEPT
+    {
+        (void)pointer;
+        (void)bytes;
+        (void)alignment;
+    }
+
+    void monotonic_buffer_resource::reset() ATHENA_NOEXCEPT
+    {
+        uint16_t index;
+        chunk_t initial = chunks_[0];
+        for (index = 1u; index < chunk_count_; ++index)
+        {
+            if ((chunks_[index].owned != 0u) && (upstream_ != 0))
+            {
+                upstream_->deallocate(
+                    chunks_[index].data,
+                    chunks_[index].capacity,
+                    chunks_[index].alignment);
+            }
+            chunks_[index].data = 0;
+            chunks_[index].capacity = 0u;
+            chunks_[index].used = 0u;
+            chunks_[index].owned = 0u;
+        }
+        initial.used = 0u;
+        initial.owned = 0u;
+        chunks_[0] = initial;
+        chunk_count_ = 1u;
+        stats_.used_bytes = 0u;
+    }
+
+    const allocation_stats& monotonic_buffer_resource::stats() const
+        ATHENA_NOEXCEPT
+    {
+        return stats_;
+    }
+
+    pool_resource::pool_resource(
+        void* data,
+        uint32_t size,
+        uint16_t block_bytes,
+        uint16_t block_alignment) ATHENA_NOEXCEPT
+        : data_(0),
+          block_bytes_(block_bytes),
+          block_alignment_(block_alignment),
+          block_count_(0u),
+          free_count_(0u),
+          stats_(detail::make_allocation_stats())
+    {
+        if ((data == 0) || (block_bytes == 0u) ||
+            !detail::is_valid_alignment(block_alignment))
+        {
+            return;
+        }
+
+        const uintptr_t raw = (uintptr_t)data;
+        const uintptr_t aligned = detail::align_up(raw, block_alignment);
+        if ((aligned == 0u) || (aligned - raw >= size))
+        {
+            return;
+        }
+
+        const uint32_t available = size - (uint32_t)(aligned - raw);
+        uint16_t count = (uint16_t)(available / block_bytes);
+        if (count > max_blocks)
+        {
+            count = max_blocks;
+        }
+        data_ = (uint8_t*)aligned;
+        block_count_ = count;
+        free_count_ = count;
+        for (uint16_t index = 0u; index < count; ++index)
+        {
+            free_indices_[index] = (uint16_t)(count - index - 1u);
+            allocated_[index] = 0u;
+        }
+    }
+
+    void* pool_resource::allocate(
+        uint32_t bytes, uint16_t alignment) ATHENA_NOEXCEPT
+    {
+        if ((bytes == 0u) || (bytes > block_bytes_) ||
+            (alignment > block_alignment_) ||
+            !detail::is_valid_alignment(alignment) || (free_count_ == 0u))
+        {
+            detail::record_failure(stats_);
+            return 0;
+        }
+
+        const uint16_t index = free_indices_[free_count_ - 1u];
+        --free_count_;
+        allocated_[index] = 1u;
+        detail::record_allocation(stats_, block_bytes_);
+        return data_ + (uint32_t)index * block_bytes_;
+    }
+
+    void pool_resource::deallocate(
+        void* pointer, uint32_t bytes, uint16_t alignment) ATHENA_NOEXCEPT
+    {
+        (void)bytes;
+        (void)alignment;
+        if (pointer == 0)
+        {
+            return;
+        }
+
+        const uintptr_t address = (uintptr_t)pointer;
+        const uintptr_t base = (uintptr_t)data_;
+        const uintptr_t offset = address - base;
+        if ((address < base) || ((offset % block_bytes_) != 0u))
+        {
+            ATHENA_ASSERT(!"pointer does not belong to this pool");
+            return;
+        }
+        const uint16_t index = (uint16_t)(offset / block_bytes_);
+        if ((index >= block_count_) || (allocated_[index] == 0u))
+        {
+            ATHENA_ASSERT(!"invalid pool deallocation");
+            return;
+        }
+
+        allocated_[index] = 0u;
+        free_indices_[free_count_] = index;
+        ++free_count_;
+        detail::record_deallocation(stats_, block_bytes_);
+    }
+
+    void pool_resource::reset() ATHENA_NOEXCEPT
+    {
+        free_count_ = block_count_;
+        for (uint16_t index = 0u; index < block_count_; ++index)
+        {
+            allocated_[index] = 0u;
+            free_indices_[index] = (uint16_t)(block_count_ - index - 1u);
+        }
+        stats_.used_bytes = 0u;
+    }
+
+    uint16_t pool_resource::block_count() const ATHENA_NOEXCEPT
+    {
+        return block_count_;
+    }
+
+    uint16_t pool_resource::free_count() const ATHENA_NOEXCEPT
+    {
+        return free_count_;
+    }
+
+    uint16_t pool_resource::block_bytes() const ATHENA_NOEXCEPT
+    {
+        return block_bytes_;
+    }
+
+    const allocation_stats& pool_resource::stats() const ATHENA_NOEXCEPT
+    {
+        return stats_;
+    }
+}
+
+/* ======================== END SECTION 14 ================================== */
 #endif
 
 #endif

@@ -185,7 +185,10 @@ $reference
 $projects = @(
     @{ Name = 'athena_implementation_cpp11'; Guid = '{0D7A950B-C582-4B8C-9301-000000000001}'; Type = 'StaticLibrary'; Source = 'tests\support\implementation_cpp11.cpp'; ReferenceName = ''; ReferenceGuid = ''; Header = $true; Cpp20 = $false },
     @{ Name = 'athena_c99_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000002}'; Type = 'Application'; Source = 'tests\cases\000001_c99_cpp11_interop\c99_consumer.c'; ReferenceName = 'athena_implementation_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000001}'; Header = $false; Cpp20 = $false },
-    @{ Name = 'athena_cpp11_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000003}'; Type = 'Application'; Source = 'tests\cases\000002_cpp11_cpp11_interop\cpp11_consumer.cpp'; ReferenceName = 'athena_implementation_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000001}'; Header = $false; Cpp20 = $false }
+    @{ Name = 'athena_cpp11_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000003}'; Type = 'Application'; Source = 'tests\cases\000002_cpp11_cpp11_interop\cpp11_consumer.cpp'; ReferenceName = 'athena_implementation_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000001}'; Header = $false; Cpp20 = $false },
+    @{ Name = 'athena_fixed_memory_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000010}'; Type = 'Application'; Source = 'tests\cases\000010_fixed_memory_resources\fixed_memory_smoke.cpp'; ReferenceName = 'athena_implementation_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000001}'; Header = $false; Cpp20 = $false },
+    @{ Name = 'athena_implementation_realloc_cpp11'; Guid = '{0D7A950B-C582-4B8C-9301-000000000011}'; Type = 'StaticLibrary'; Source = 'tests\support\implementation_realloc_cpp11.cpp'; ReferenceName = ''; ReferenceGuid = ''; Header = $true; Cpp20 = $false },
+    @{ Name = 'athena_monotonic_memory_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000012}'; Type = 'Application'; Source = 'tests\cases\000011_monotonic_memory_growth\monotonic_memory_smoke.cpp'; ReferenceName = 'athena_implementation_realloc_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000011}'; Header = $false; Cpp20 = $false }
 )
 
 if ($IncludeCpp20) {

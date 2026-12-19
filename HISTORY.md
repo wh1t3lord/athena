@@ -423,3 +423,73 @@
 - Общий статус: `completed / success`.
 - Все 9/9 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release.
 - Валидаторы английских README sections прошли на всех hosted platforms.
+
+
+## 2026-12-19 — Этап 1.1: memory resources и allocation statistics
+
+### Реализовано
+
+1. **Общий resource contract (`athena.h`, SECTIONS 13–14).**
+   - `memory_resource` с allocate/deallocate/is_equal без exceptions и mutable global state.
+   - `allocation_stats` в каждом resource: allocations, deallocations, failures, used_bytes и peak_bytes.
+   - Alignment helpers проверяют power-of-two и overflow при выравнивании адресов.
+
+2. **Fixed и temporary buffers.**
+   - Non-owning storage с monotonic allocation и явным reset.
+   - Constructor учитывает alignment начального buffer и уменьшает доступную ёмкость.
+   - OOM возвращает null и увеличивает failure counter; reset сохраняет high-water mark.
+   - `temporary_buffer_resource` использует тот же non-owning contract.
+
+3. **Monotonic buffer с optional upstream growth.**
+   - Начальный non-owning chunk и максимум восемь chunks на resource.
+   - Рост доступен только при `ATHENA_REALLOCATION_ENABLED=1` и явно включённом runtime growth.
+   - Новые chunks выделяются через upstream resource с увеличением ёмкости и alignment checks.
+   - При выключенном macro возвращается `ATHENA_STATUS_NOT_COMPILED`.
+   - Reset и destructor освобождают только owned chunks и восстанавливают initial chunk.
+   - Ресурс non-copyable, поэтому owned chunks не освобождаются дважды.
+
+4. **Pool resource.**
+   - До 64 fixed-size blocks с выравниванием.
+   - Free indices и allocation bitmap хранятся в static arrays; linked list не используется.
+   - Pool возвращает null при exhaustion, поддерживает valid deallocation/reuse и reset.
+   - Invalid/double deallocation получает debug assertion.
+
+5. **Callback и system allocators.**
+   - Пользовательские allocate/deallocate callbacks с `user_data`.
+   - System allocation через `_aligned_malloc` на MSVC и `posix_memalign` на POSIX.
+   - Статистика callback/system allocations отслеживается независимо.
+
+6. **MSVC v120 compatibility.**
+   - `ATHENA_ALIGNAS` использует `__declspec(align)` для VS2013 и `alignas` для остальных compilers.
+   - Ранее добавленный `ATHENA_NOEXCEPT` сохраняет compatibility `throw()` для v120.
+
+7. **Tests и native projects.**
+   - Case `000010_fixed_memory_resources`: fixed/temporary/pool/callback/system resources, alignment, OOM, high-water, reuse и disabled growth.
+   - Case `000011_monotonic_memory_growth`: runtime growth, new chunks, peak usage, reset и upstream release counting.
+   - `tests/support/implementation_realloc_cpp11.cpp` предоставляет отдельную realloc implementation.
+   - Native solutions расширены до 6 projects на VS2013/2017 и 12 projects на VS2019/2022/2026.
+
+### Исправленные в ходе проверки
+
+- В callback test добавлено полное `athena::memory_resource` qualification.
+- Realloc feature macro явно задан в consumer test для согласованной конфигурации implementation и consumer.
+- `alignas` заменён на кросс-toolchain `ATHENA_ALIGNAS` после ошибки VS2013.
+
+### Фактическая проверка
+
+| Toolchain | Tests | Результат |
+| --- | --- | --- |
+| VS2013 v120 | 4 configurations × 4 executables | 16/16 успешны |
+| VS2017 | 4 core executables | 4/4 успешны |
+| VS2019 | 9 core/application executables | 9/9 успешны |
+| VS2022 | 9 core/application executables | 9/9 успешны |
+| VS2026 | 9 core/application executables | 9/9 успешны |
+| WSL GCC | 9 CTest cases | 9/9 успешны |
+| WSL Clang | 9 CTest cases | 9/9 успешны |
+
+Итого: **65/65 successful invocations**. Manifest validator: 11 cases, 36/36 Level 3 modules, 5/5 committed solutions.
+
+### Связанные задачи
+
+- Завершён `TASKS.md` 1.1.
+- Следующий пункт: 1.2, PMR-like vector и growth policies.

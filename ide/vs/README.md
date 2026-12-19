@@ -6,11 +6,11 @@ This directory contains **ready-to-open `.sln` and `.vcxproj` files**, plus gene
 
 | Directory | IDE/toolchain | Solution | Projects |
 | --- | --- | --- | --- |
-| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 3 core |
-| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 3 core |
-| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 9 core + applications |
-| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 9 core + applications |
-| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 9 core + applications |
+| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 6 core |
+| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 6 core |
+| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 12 core + applications |
+| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 12 core + applications |
+| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 12 core + applications |
 
 All projects use relative source and include paths. Object files, libraries, executables, and logs are written only to `build/ide/<version>`, never next to the sources.
 
@@ -20,7 +20,10 @@ VS2013 and VS2017 include:
 
 - `athena_implementation_cpp11` — static library;
 - `athena_c99_smoke` — C99 consumer;
-- `athena_cpp11_smoke` — C++11 consumer.
+- `athena_cpp11_smoke` — C++11 consumer;
+- `athena_fixed_memory_smoke` — fixed and pool resource tests;
+- `athena_implementation_realloc_cpp11` — static library with reallocation enabled;
+- `athena_monotonic_memory_smoke` — monotonic upstream growth tests.
 
 VS2019, VS2022, and VS2026 additionally include:
 
@@ -84,9 +87,9 @@ To verify a committed solution without regenerating it, call `Invoke-NativeVerif
 
 Coverage:
 
-- VS2013: `Debug/Release × Win32/x64`, two executables per configuration.
-- VS2017: x64 Debug, two core executables.
-- VS2019/2022/2026: x64 Debug Rebuild and all seven core/application executables.
+- VS2013: `Debug/Release × Win32/x64`, four executables per configuration.
+- VS2017: x64 Debug, four core executables.
+- VS2019/2022/2026: x64 Debug Rebuild and all nine core/application executables.
 
 ## Requirements
 

@@ -53,7 +53,7 @@
 
 ## Этап 1 — память и containers
 
-- [pending] **1.1. Memory resources.** Fixed, monotonic, pool, temporary-buffer и user callbacks; alignment/overflow/OOM tests.
+- [done] **1.1. Memory resources.** Fixed, monotonic, pool, temporary-buffer и user callbacks; alignment/overflow/OOM tests.
 - [pending] **1.2. Vector.** C++11 PMR-like resource support, external storage, growth/no-growth и generation-safe indices.
 - [pending] **1.3. Inplace vector/span/chunks.** Stack storage, fixed strides, 16-bit local indexing и large-array chunking.
 - [pending] **1.4. Invalidation counters.** Allocation/reallocation/high-water marks без mutable globals.

@@ -78,6 +78,33 @@ if(ATHENA_BUILD_TESTS)
     add_test(NAME athena_c99_smoke COMMAND athena_c99_smoke)
     add_test(NAME athena_cpp11_smoke COMMAND athena_cpp11_smoke)
 
+    add_library(athena_implementation_realloc_cpp11 STATIC
+        tests/support/implementation_realloc_cpp11.cpp
+    )
+    target_link_libraries(athena_implementation_realloc_cpp11 PUBLIC athena)
+    athena_configure_cxx(athena_implementation_realloc_cpp11 11)
+
+    add_executable(athena_fixed_memory_smoke
+        tests/cases/000010_fixed_memory_resources/fixed_memory_smoke.cpp
+    )
+    target_link_libraries(athena_fixed_memory_smoke PRIVATE
+        athena_implementation_cpp11
+    )
+    athena_configure_cxx(athena_fixed_memory_smoke 11)
+
+    add_executable(athena_monotonic_memory_smoke
+        tests/cases/000011_monotonic_memory_growth/monotonic_memory_smoke.cpp
+    )
+    target_link_libraries(athena_monotonic_memory_smoke PRIVATE
+        athena_implementation_realloc_cpp11
+    )
+    athena_configure_cxx(athena_monotonic_memory_smoke 11)
+
+    add_test(NAME athena_fixed_memory_smoke COMMAND athena_fixed_memory_smoke)
+    add_test(NAME athena_monotonic_memory_smoke
+        COMMAND athena_monotonic_memory_smoke
+    )
+
     if(ATHENA_CPP20_AVAILABLE)
         add_library(athena_implementation_cpp20 STATIC
             tests/support/implementation_cpp20.cpp

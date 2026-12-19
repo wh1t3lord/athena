@@ -17,7 +17,7 @@ A browser reference is not applicable because this smoke test does not invoke vi
 
 - Application: `athena_conformance`, compiled as C++20.
 - `--root <repository>` identifies the source root without embedding absolute paths in the binary.
-- The manifest contains cases `000001–000009`.
+- The manifest contains cases `000001–000011`.
 - Navigation repeat uses a 350 ms delay and a 90 ms interval.
 - No external dependencies are used.
 
@@ -28,7 +28,7 @@ A browser reference is not applicable because this smoke test does not invoke vi
 - Every case README exists and contains the required sections.
 - Right and Left navigate between cases and wrap at the boundaries.
 - A new direction applies immediately; no repeats occur before 350 ms; repeats then run every 90 ms, including multiple elapsed intervals in one update.
-- `--smoke` prints `9 cases, README validation and held-key repeat: success` and exits with code 0.
+- `--smoke` prints `11 cases, README validation and held-key repeat: success` and exits with code 0.
 
 ## Pass criteria
 

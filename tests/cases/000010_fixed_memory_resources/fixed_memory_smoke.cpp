@@ -1,0 +1,117 @@
+#include "athena.h"
+
+#include <cstdio>
+
+#define ATHENA_TEST_CHECK(expression)                                        \
+    if (!(expression))                                                       \
+    {                                                                        \
+        std::printf("fixed memory check failed at line %d\n", __LINE__);   \
+        return 1;                                                            \
+    }                                                                        \
+    else ((void)0)
+
+namespace
+{
+    bool is_aligned(const void* pointer, uint16_t alignment)
+    {
+        return ((uintptr_t)pointer & (uintptr_t)(alignment - 1u)) == 0u;
+    }
+
+    struct callback_state
+    {
+        athena::memory_resource* resource;
+        uint32_t allocations;
+        uint32_t deallocations;
+    };
+
+    void* allocate_callback(void* user_data, uint32_t bytes, uint16_t alignment)
+    {
+        callback_state* state = (callback_state*)user_data;
+        ++state->allocations;
+        return state->resource->allocate(bytes, alignment);
+    }
+
+    void deallocate_callback(
+        void* user_data, void* pointer, uint32_t bytes, uint16_t alignment)
+    {
+        callback_state* state = (callback_state*)user_data;
+        ++state->deallocations;
+        state->resource->deallocate(pointer, bytes, alignment);
+    }
+}
+
+int main()
+{
+    ATHENA_STATIC_ASSERT(
+        ATHENA_REALLOCATION_ENABLED == 0,
+        "fixed memory test must use the non-reallocating implementation");
+
+    ATHENA_ALIGNAS(64) uint8_t buffer[256];
+    athena::fixed_buffer_resource fixed(buffer, sizeof(buffer));
+    void* first = fixed.allocate(24u, 16u);
+    ATHENA_TEST_CHECK(first != 0);
+    ATHENA_TEST_CHECK(is_aligned(first, 16u));
+    void* second = fixed.allocate(8u, 64u);
+    ATHENA_TEST_CHECK(second != 0);
+    ATHENA_TEST_CHECK(is_aligned(second, 64u));
+    ATHENA_TEST_CHECK(fixed.stats().used_bytes >= 32u);
+    ATHENA_TEST_CHECK(fixed.stats().peak_bytes == fixed.stats().used_bytes);
+    ATHENA_TEST_CHECK(fixed.allocate(512u, 64u) == 0);
+    const uint32_t peak = fixed.stats().peak_bytes;
+    fixed.reset();
+    ATHENA_TEST_CHECK(fixed.stats().used_bytes == 0u);
+    ATHENA_TEST_CHECK(fixed.stats().peak_bytes == peak);
+
+    athena::temporary_buffer_resource temporary(buffer, sizeof(buffer));
+    ATHENA_TEST_CHECK(temporary.allocate(16u, 16u) != 0);
+
+    athena::pool_resource pool(buffer, sizeof(buffer), 32u, 32u);
+    void* blocks[8];
+    ATHENA_TEST_CHECK(pool.block_count() == 8u);
+    for (uint16_t index = 0u; index < 8u; ++index)
+    {
+        blocks[index] = pool.allocate(16u, 16u);
+        ATHENA_TEST_CHECK(blocks[index] != 0);
+        ATHENA_TEST_CHECK(is_aligned(blocks[index], 32u));
+    }
+    ATHENA_TEST_CHECK(pool.free_count() == 0u);
+    ATHENA_TEST_CHECK(pool.allocate(16u, 16u) == 0);
+    for (uint16_t index = 0u; index < 8u; ++index)
+    {
+        pool.deallocate(blocks[index], 16u, 16u);
+    }
+    ATHENA_TEST_CHECK(pool.free_count() == 8u);
+    ATHENA_TEST_CHECK(pool.stats().used_bytes == 0u);
+    ATHENA_TEST_CHECK(pool.allocate(16u, 16u) == blocks[7]);
+    pool.reset();
+    ATHENA_TEST_CHECK(pool.free_count() == 8u);
+    ATHENA_TEST_CHECK(pool.stats().used_bytes == 0u);
+
+    athena::fixed_buffer_resource upstream(buffer, sizeof(buffer));
+    callback_state state = {&upstream, 0u, 0u};
+    athena::callback_memory_resource callbacks(
+        allocate_callback, deallocate_callback, &state);
+    void* callback_pointer = callbacks.allocate(16u, 16u);
+    ATHENA_TEST_CHECK(callback_pointer != 0);
+    callbacks.deallocate(callback_pointer, 16u, 16u);
+    ATHENA_TEST_CHECK(state.allocations == 1u);
+    ATHENA_TEST_CHECK(state.deallocations == 1u);
+    ATHENA_TEST_CHECK(callbacks.stats().used_bytes == 0u);
+
+    athena::system_memory_resource system;
+    void* system_pointer = system.allocate(32u, 32u);
+    ATHENA_TEST_CHECK(system_pointer != 0);
+    ATHENA_TEST_CHECK(is_aligned(system_pointer, 32u));
+    system.deallocate(system_pointer, 32u, 32u);
+    ATHENA_TEST_CHECK(system.stats().used_bytes == 0u);
+
+    athena::monotonic_buffer_resource disabled(buffer, 64u, &upstream);
+    ATHENA_TEST_CHECK(disabled.enable_growth(1u) ==
+                      ATHENA_STATUS_NOT_COMPILED);
+    ATHENA_TEST_CHECK(disabled.allocate(32u, 16u) != 0);
+    ATHENA_TEST_CHECK(disabled.allocate(64u, 16u) == 0);
+    ATHENA_TEST_CHECK(disabled.stats().failures != 0u);
+
+    std::printf("athena fixed memory smoke: success\n");
+    return 0;
+}

@@ -1,0 +1,43 @@
+# 000010 — Fixed and pool memory resources
+
+## What is tested
+
+Non-growing memory resources: fixed and temporary buffers, block pool, callback and system allocators, statistics, alignment, OOM behavior, reuse, and the compile-time reallocation guard.
+
+## References
+
+- `athena.h`, SECTIONS 13–14.
+- `AGENTS.md`, memory, alignment, and no-global-state rules.
+- `ATHENA_REALLOCATION_ENABLED=0`.
+
+A browser reference is not applicable because this test validates memory management rather than rendering.
+
+## Inputs and environment
+
+- A 256-byte aligned buffer.
+- A fixed buffer and a temporary buffer.
+- Eight 32-byte pool blocks with 32-byte alignment.
+- Callback and system allocators.
+- A monotonic resource built with reallocation physically disabled.
+
+## Expected behavior
+
+- Allocations satisfy 16/32/64-byte alignment requirements.
+- `used_bytes` and `peak_bytes` reflect successful allocations; reset preserves the high-water mark and clears current usage.
+- Exhausted buffers return null and increment failure counters.
+- Pool exhaustion returns null; valid deallocations restore free blocks and permit reuse.
+- Callback allocation/deallocation is forwarded once and statistics return to zero after release.
+- System allocation is aligned and released correctly.
+- Enabling growth when it is not compiled returns `ATHENA_STATUS_NOT_COMPILED`; further allocation fails without growing.
+- The application prints `athena fixed memory smoke: success` and exits with code 0.
+
+## Pass criteria
+
+All checks pass on VS2013/2017/2019/2022/2026 and WSL GCC/Clang without warnings, invalid writes, double frees, or leaks.
+
+## Run
+
+```sh
+ctest --test-dir build/<toolchain> -C Debug \
+  -R '^athena_fixed_memory_smoke$' --output-on-failure
+```

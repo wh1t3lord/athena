@@ -22,3 +22,5 @@
 000020|athena_streaming_policy_smoke|000020_adaptive_streaming_policy|C99_STREAMING_POLICY|adaptive growth hysteresis bypass and pinned admission
 000021|athena_cpu_stream_smoke|000021_cpu_streaming|CPP11_CPU_STREAMING|bounded slots ranges cancellation and double-buffered scratch
 000022|athena_gpu_stream_smoke|000022_gpu_streaming|CPP11_GPU_STREAMING|bounded staging partial uploads fences and backpressure
+000023|athena_package_directory_smoke|000023_package_directory|C99_PACKAGE_DIRECTORY|versioned records relative ranges and malformed inputs
+000024|athena_package_loader_smoke|000024_two_read_loader|C99_TWO_READ_LOADER|instrumented two-read loading and early failures

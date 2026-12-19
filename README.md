@@ -33,10 +33,10 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | Memory and containers | Fixed/monotonic/pool resources, 16-bit vectors, aligned inline storage, spans, stable chunks, opt-in counters, offset allocation, adaptive policy, bounded CPU streaming, and a GPU fence-lifecycle model |
 | Languages | C99 declarations, C++11 implementation, C++20 consumers |
 | Unicode | UTF-8 views and validation, `char8_t`, `std::u8string` |
-| Binary contract | 64-byte header, format/ABI/directory versions, feature bitmaps |
+| Binary contract | 64-byte header, format/ABI/directory versions, 24-byte section records, two-read loading, and direct section views |
 | Visual Studio | Ready-to-open solutions for VS2013–VS2026 and offline regeneration |
 | Applications | `athena_conformance`, `athena_stress`, `athena_profiler` |
-| Tests | 22 numbered cases with dedicated README files |
+| Tests | 24 numbered cases with dedicated README files |
 | Standards inventory | HTML/XHTML, 66 CSS records, 36/36 Level 3 modules, RML/RCSS |
 | CI | Windows, Linux, macOS; Debug/Release; hosted and legacy workflows |
 
@@ -141,11 +141,11 @@ Open the required `athena.sln` directly. No CMake configuration is needed.
 
 | IDE | Toolset | Solution | Projects |
 | --- | --- | --- | --- |
-| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 19 core |
-| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 19 core |
-| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 25 core + apps |
-| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 25 core + apps |
-| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 25 core + apps |
+| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 22 core |
+| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 22 core |
+| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 28 core + apps |
+| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 28 core + apps |
+| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 28 core + apps |
 
 All projects use relative paths. Build output is written only to `build/ide/<version>`.
 
@@ -202,7 +202,7 @@ cmake --build build/vs17 --config Debug --parallel 2
 ctest --test-dir build/vs17 -C Debug --output-on-failure
 ```
 
-VS2013 and VS2017 validate the C++19 core. C++20 applications are created only on supporting toolchains.
+VS2013 and VS2017 validate the C++22 core. C++20 applications are created only on supporting toolchains.
 
 </details>
 
@@ -287,6 +287,8 @@ python3 tools/check_manifests.py
 ## Planned rendering backends
 
 The memory roadmap includes bounded CPU/GPU streaming, adaptive residency with hysteresis and capped headroom, and large-resource streaming bypass to prevent steady-state growth. The rendering roadmap includes D3D9/10/11/12, Vulkan, NRI, BGFX, Sokol, OpenGL 2/3 compatibility profiles, and wgpu-native. OpenGL integration will embed generated glad compatibility profiles without extensions, with compile-time support for user-provided glad headers and runtime loader callbacks. All backends consume the same batched frame packet and support direct and offscreen targets.
+
+The backend architecture uses mapped heaps partitioned by Athena's offset allocator: one region for vertex/index/root arguments, typed GPU addresses where supported, and offset-based fallback paths elsewhere. Native paths use shared C++/Slang declarations, bindless texture/sampler indices, root-argument pointers, and work-based global barriers. Pipeline keys exclude resource-binding and vertex layouts; viewport, scissor, and depth/stencil state remain independent. API-required native objects and layouts stay inside each adapter rather than leaking into the public allocation model.
 
 ## CI/CD
 

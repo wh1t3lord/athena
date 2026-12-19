@@ -24,11 +24,11 @@ A browser reference is not applicable because this test validates build integrat
 ## Expected behavior
 
 - All five `ide/vs/vsXX/athena.sln` files exist and open through MSBuild without CMake configuration.
-- VS2013/2017 contain nineteen projects; modern IDEs contain twenty-five projects.
+- VS2013/2017 contain twenty-two projects; modern IDEs contain twenty-eight projects.
 - Project references connect executables to the correct implementation library.
-- VS2013 builds and runs fifteen executables in every `Debug/Release × Win32/x64` configuration.
-- VS2017 performs an x64 Debug Rebuild and runs fifteen core executables.
-- VS2019/2022/2026 perform an x64 Debug Rebuild and run all twenty core/application executables.
+- VS2013 builds and runs seventeen executables in every `Debug/Release × Win32/x64` configuration.
+- VS2017 performs an x64 Debug Rebuild and runs seventeen core executables.
+- VS2019/2022/2026 perform an x64 Debug Rebuild and run all twenty-two core/application executables.
 - `generate_all.bat` creates build-tree solutions; `generate_committed.bat` updates committed solutions.
 - `verify_all.bat` stops at the first error and succeeds only after every compiler passes.
 

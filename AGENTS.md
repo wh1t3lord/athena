@@ -14,7 +14,8 @@
 - Публичные объявления совместимы с C99.
 - Реализация использует C++11 и обязана компилироваться также как C++20.
 - `ATHENA_IMPLEMENTATION` определяется ровно в одном C++ translation unit.
-- Для MSVC v120 используются `ATHENA_NOEXCEPT` (`throw()`), `ATHENA_ALIGNAS` (`__declspec(align)`) и `ATHENA_ALIGNOF` (`__alignof`), для остальных compilers — `noexcept`, `alignas` и `alignof`.
+- Для MSVC v120 используются `ATHENA_NOEXCEPT` (`throw()`), `ATHENA_ALIGNAS` (`__declspec(align)`) и `ATHENA_ALIGNOF` (`__alignof`), для остальных C++ compilers — `noexcept`, `alignas` и `alignof`.
+- Strict C99 использует `__declspec(align)` на MSVC и `__attribute__((aligned))` на GCC/Clang через `ATHENA_ALIGNAS`; `ATHENA_ALIGNOF` доступен во всех поддерживаемых language modes.
 - `athena_conformance`, `athena_stress`, `athena_profiler` и consumer tests используют C++20.
 - C++20 applications собираются только на поддерживающих их toolchain. VS2013/VS2017 проверяют C++11 core.
 - C ABI не содержит STL types, C++ objects, exceptions или ownership через C++ destructors.
@@ -87,6 +88,9 @@
 - Self-contained package загружается максимум двумя sequential reads: fixed header и весь payload в финальный aligned buffer.
 - Binary-only путь не выполняет HTML/CSS parsing, DOM construction, per-node pointer fixups или initial layout/paint для совпавшего render profile.
 - `athena_binary_header_t` остаётся фиксированными 64 bytes. Offsets в payload относительные; serialized pointers отсутствуют.
+- `reserved[0]` хранит directory bytes; `reserved[1]` остаётся zero. Section records имеют 24 bytes и собственную `ATHENA_PACKAGE_SECTION_VERSION`. Format MINOR 1 добавляет directory без изменения header size.
+- Section validation проверяет stride/count/alignment/range/chunks и duplicate IDs. Unknown required sections/features отклоняются, unknown optional sections игнорируются без остановки загрузки.
+- `athena_package_load` выполняет header read и payload read в финальный aligned caller buffer. Короткие reads, bad header, OOM и alignment errors останавливаются до следующего допустимого шага. Package возвращает фактическое число read calls.
 - Header содержит format/ABI/directory/baker/standards versions, profiles, required/optional feature bitmaps, payload size/alignment и document metadata.
 - Unknown optional sections игнорируются. Unknown required features/sections отклоняются до rendering.
 - Старые record strides и numeric IDs не меняются. Новые данные добавляются через parallel optional sections и новые operations.
@@ -110,6 +114,20 @@
 - Shader arrays и другие compile-time assets не являются mutable global state.
 - Embedded glad содержит только generated OpenGL 2/3 compatibility profiles без extensions. `ATHENA_OPENGL_EXTERNAL_GLAD` отключает embedded declarations и подключает user-provided glad до `athena.h`; runtime loader callback и external glad выбираются независимо.
 - OpenGL context/proc-address state принадлежит render context. wgpu-native adapter скрывает C++ types за C99 API и явно владеет surfaces, queues и synchronization objects.
+- Публичная resource model — allocations, а не отдельные buffer types. `athena_gpu_allocation_t` содержит `uint32_t offset/size`, mapped CPU pointer, `uint64_t` GPU address и 16-bit generation. `uint64_t` допускается только для native GPU addresses и fences.
+- Vertex/index/args одного draw packet размещаются в одном contiguous mapped heap region через `offset_allocator`; CPU пишет напрямую, GPU читает по адресам/offsets. Нет CPU→GPU staging copy там, где API допускает mapped heaps.
+- Heap metadata отделены от GPU heap; budget определяется adaptive policy. Allocations имеют generation/fence ownership и не переиспользуются во время CPU write или GPU in-flight.
+- `ATHENA_GPU_POINTER_ENABLED`, `ATHENA_BINDLESS_ENABLED` и `ATHENA_PERSISTENT_MAP_ENABLED` имеют compile/runtime switches и capability query. Запрошенная unavailable feature возвращает `ATHENA_STATUS_UNSUPPORTED_FEATURE`; `AUTO` выбирает документированный fallback.
+- Native typed-pointer path использует GPU virtual addresses и общие C++/Slang declarations: arbitrary structs, arrays, nested pointers и pointer arithmetic. Vertex/index shader fetch работает по pointers без vertex-layout declaration там, где GAPI это допускает.
+- Root args — GPU pointer/offset на shared structure с pointers, texture/sampler indices и constants. Минимальные API root signatures не меняются per material; resource-binding и vertex layouts не входят в pipeline key.
+- Pipeline key содержит только shader ID, blend, attachment formats и depth/stencil behavior. Viewport, scissor и depth/stencil state выставляются отдельно. Batching учитывает paint order, pipeline/atlas/clip и barrier boundaries.
+- Application владеет descriptor/atlas/sampler indices и передаёт их как material data. Bindless path не пересобирает descriptors per material; texture/sampler indices являются обычными 16-bit fields в shared args.
+- Fallback для D3D11/D3D10/D3D9/OpenGL/BGFX/Sokol/wgpu использует offsets, atlases, lookup tables и native API buffers внутри backend. Typed pointer ABI не эмулируется ложными GPU addresses; API-required layouts/bind groups остаются внутри соответствующего adapter.
+- D3D12 использует placed resources и GPU VA; Vulkan — buffer device address. Persistently mapped memory используется по capability; non-coherent flush/invalidate выполняются явно.
+- D3D11/older APIs получают offsets и structured/constant lookup или atlas emulation; OpenGL 2/3 остаются в core/compatibility без extensions. BGFX/Sokol/wgpu используют свои native update/map/bind-group модели внутри adapter.
+- Public barriers описывают producing/consuming work через stage/access bit flags, не resource list или image layouts. D3D12 использует enhanced barriers по capability или global UAV barriers, Vulkan — `synchronization2` global memory barriers. Offscreen images остаются GENERAL на протяжении rendering; неизбежный presentation boundary документируется отдельно.
+- Shader/shared-structure ABI имеет одинаковые C++/Slang declarations, offsets/alignment checks, source comment, target flags, revision и reproducible offline bytes. Shader pointer/offset paths являются отдельными variants, а не несовместимым layout.
+- Heap, descriptor indices, barrier state и per-frame allocations принадлежат render context и frame/thread state. Нет global pools, layouts или mutable pipeline registries.
 
 ## 9. Тесты и приложения
 

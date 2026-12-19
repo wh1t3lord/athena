@@ -36,5 +36,7 @@ for %%P in (Win32 x64) do (
         "%ATHENA_BUILD%\out\%%P\%%C\athena_streaming_policy_smoke.exe" || exit /b 1
         "%ATHENA_BUILD%\out\%%P\%%C\athena_cpu_stream_smoke.exe" || exit /b 1
         "%ATHENA_BUILD%\out\%%P\%%C\athena_gpu_stream_smoke.exe" || exit /b 1
+        "%ATHENA_BUILD%\out\%%P\%%C\athena_package_directory_smoke.exe" || exit /b 1
+        "%ATHENA_BUILD%\out\%%P\%%C\athena_package_loader_smoke.exe" || exit /b 1
     )
 )

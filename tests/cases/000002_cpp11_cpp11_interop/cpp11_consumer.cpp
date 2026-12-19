@@ -44,6 +44,10 @@ int main()
     header = athena_binary_header_create();
     header.format_minor++;
     ATHENA_TEST_CHECK(athena_binary_header_validate(&header) ==
+                      ATHENA_STATUS_UNSUPPORTED_FORMAT);
+    header = athena_binary_header_create();
+    header.format_minor = ATHENA_BINARY_FORMAT_MINOR;
+    ATHENA_TEST_CHECK(athena_binary_header_validate(&header) ==
                       ATHENA_STATUS_SUCCESS);
     header.required_features[0] = 1u;
     ATHENA_TEST_CHECK(athena_binary_header_validate(&header) ==

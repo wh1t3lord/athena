@@ -78,8 +78,8 @@
 
 ## Этап 2 — бинарный package и baker
 
-- [pending] **2.1. Section directory.** Versioned records, required/optional flags, strides, chunks и relative offsets.
-- [pending] **2.2. Two-read loader.** Instrumented reader, aligned user memory, zero temporary copies и structural validation.
+- [done] **2.1. Section directory.** Versioned records, required/optional flags, strides, chunks и relative offsets.
+- [done] **2.2. Two-read loader.** Instrumented reader, aligned user memory, zero temporary copies и structural validation.
 - [pending] **2.3. `athena_bake`.** Deterministic output, source manifest, profiles и source maps только для debug.
 - [pending] **2.4. Multi-document package.** Shared strings/styles/resources, document manifest и cross-document IDs.
 - [pending] **2.5. Resource graph.** Embedded, external-baked, external-runtime, content IDs, cycles и callback I/O.
@@ -180,6 +180,10 @@
   - Reuse slots без realloc; adaptive mode из 1.7 ограничивает capacity и направляет oversized/transient resources в streaming path.
   - Eviction/reuse только после GPU fence; no synchronous waits в обычном frame loop, no reuse in-flight bytes, backpressure при заполненном staging ring.
   - Проверить large textures/atlases, frame latency, fragmentation, partial uploads, cancellation, memory ceiling и отсутствие steady-state growth на всех applicable backends.
+- [pending] **9.14. Mapped heaps и offset allocations.** `athena_gpu_allocation_t` с offset/size, CPU pointer, 64-bit GPU address и generation. Один mapped vertex/index/args region на draw packet через `offset_allocator`, adaptive budget и fence ownership; no steady-state reallocations или staging copies на поддерживаемых API.
+- [pending] **9.15. Typed shader/root-args ABI.** Shared C++/Slang structs с 64-bit pointers и 32-bit offset variants, arrays/nested structs/pointer arithmetic и vertex/index fetch без vertex layout где поддерживается. Root args содержат pointers/indices/constants, минимальные API root signatures и pipeline keys только shader/blend/formats/depth.
+- [pending] **9.16. Bindless resources и fallbacks.** Application-owned descriptor/atlas/sampler indices как material data, без per-material descriptor rebuild. D3D12 VA и Vulkan buffer device address по capability; D3D11/older GL/BGFX/Sokol/wgpu — documented offsets, atlases, lookups и native objects только внутри adapters.
+- [pending] **9.17. Work-based global barriers.** Stage/access bit flags для producing/consuming work без public resource lists. D3D12 enhanced/global barriers, Vulkan synchronization2, persistent GENERAL offscreen images и явный presentation-only boundary. Проверить capability fallbacks, batching, invariants и real pipelines.
 
 ## Этап 10 — Video и audio
 

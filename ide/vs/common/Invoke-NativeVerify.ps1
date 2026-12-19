@@ -51,7 +51,9 @@ $tests = @(
     @{ Name = 'athena_offset_allocator_model_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_streaming_policy_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_cpu_stream_smoke.exe'; Arguments = @() },
-    @{ Name = 'athena_gpu_stream_smoke.exe'; Arguments = @() }
+    @{ Name = 'athena_gpu_stream_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_package_directory_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_package_loader_smoke.exe'; Arguments = @() }
 )
 if ($IncludeCpp20) {
     $tests += @(

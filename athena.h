@@ -35,6 +35,8 @@
 /*   23. CPU streaming implementation                                         */
 /*   24. GPU streaming declaration                                            */
 /*   25. GPU streaming implementation                                         */
+/*   26. Package directory implementation                                     */
+/*   27. Two-read package loader implementation                               */
 /* ========================================================================== */
 
 /* ========================================================================== */
@@ -74,6 +76,13 @@
     #define ATHENA_NOEXCEPT
     #define ATHENA_EXTERN_C_BEGIN
     #define ATHENA_EXTERN_C_END
+    #if defined(_MSC_VER)
+        #define ATHENA_ALIGNAS(alignment) __declspec(align(alignment))
+        #define ATHENA_ALIGNOF(type) __alignof(type)
+    #else
+        #define ATHENA_ALIGNAS(alignment) __attribute__((aligned(alignment)))
+        #define ATHENA_ALIGNOF(type) __alignof__(type)
+    #endif
     #define ATHENA_DETAIL_JOIN_IMPL(left, right) left##right
     #define ATHENA_DETAIL_JOIN(left, right)                                  \
         ATHENA_DETAIL_JOIN_IMPL(left, right)
@@ -164,6 +173,9 @@
 #ifndef ATHENA_GPU_STREAMING_ENABLED
     #define ATHENA_GPU_STREAMING_ENABLED 0
 #endif
+#ifndef ATHENA_PACKAGE_LOADER_ENABLED
+    #define ATHENA_PACKAGE_LOADER_ENABLED 0
+#endif
 #ifndef ATHENA_RML_ENABLED
     #define ATHENA_RML_ENABLED 0
 #endif
@@ -210,7 +222,7 @@
 #define ATHENA_VERSION_STRING "0.0.1"
 
 #define ATHENA_BINARY_FORMAT_MAJOR 1u
-#define ATHENA_BINARY_FORMAT_MINOR 0u
+#define ATHENA_BINARY_FORMAT_MINOR 1u
 #define ATHENA_BINARY_FORMAT_PATCH 0u
 #define ATHENA_BINARY_SERIALIZATION_ABI 1u
 #define ATHENA_BINARY_DIRECTORY_VERSION 1u
@@ -288,7 +300,8 @@ enum
     ATHENA_FEATURE_BACKEND_SOKOL = 19,
     ATHENA_FEATURE_CPU_STREAMING = 20,
     ATHENA_FEATURE_GPU_STREAMING = 21,
-    ATHENA_FEATURE_STREAMING_POLICY = 22
+    ATHENA_FEATURE_STREAMING_POLICY = 22,
+    ATHENA_FEATURE_PACKAGE_LOADER = 23
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -454,7 +467,8 @@ typedef struct athena_text_view_t
 /* SECTION 07 — BINARY PACKAGE HEADER                                         */
 /*                                                                            */
 /* The fixed 64-byte header is the first fread unit. All multi-byte fields    */
-/* use the serialization ABI declared by the header. Reserved bytes are zero. */
+/* use the serialization ABI declared by the header. reserved[0] stores the   */
+/* byte size of the section directory; reserved[1] remains zero.             */
 /* ========================================================================== */
 
 #define ATHENA_BINARY_HEADER_SIZE 64u
@@ -528,6 +542,82 @@ ATHENA_STATIC_ASSERT(
     offsetof(athena_binary_header_t, payload_size) == 52u,
     "athena_binary_header_t payload offset changed");
 
+#define ATHENA_PACKAGE_SECTION_RECORD_SIZE 24u
+#define ATHENA_PACKAGE_SECTION_VERSION 1u
+#define ATHENA_PACKAGE_RUNTIME_READ 0x01u
+
+enum
+{
+    ATHENA_PACKAGE_SECTION_REQUIRED = 0x0001,
+    ATHENA_PACKAGE_SECTION_CHUNKED = 0x0002,
+    ATHENA_PACKAGE_SECTION_EXTERNAL = 0x0004,
+    ATHENA_PACKAGE_SECTION_COMPRESSED = 0x0008,
+    ATHENA_PACKAGE_SECTION_RUNTIME_SOURCE = 0x0010
+};
+
+enum
+{
+    ATHENA_PACKAGE_SECTION_DOM = 1,
+    ATHENA_PACKAGE_SECTION_CSS = 2,
+    ATHENA_PACKAGE_SECTION_STRINGS = 3,
+    ATHENA_PACKAGE_SECTION_RESOURCES = 4,
+    ATHENA_PACKAGE_SECTION_LAYOUT = 5,
+    ATHENA_PACKAGE_SECTION_PAINT = 6,
+    ATHENA_PACKAGE_SECTION_USER = 0x8000
+};
+
+typedef struct athena_package_section_t
+{
+    uint16_t id;
+    uint16_t flags;
+    uint16_t version;
+    uint16_t stride;
+    uint32_t offset;
+    uint32_t size;
+    uint16_t count;
+    uint16_t chunk_count;
+    uint16_t alignment;
+    uint16_t reserved;
+} athena_package_section_t;
+
+ATHENA_STATIC_ASSERT(
+    sizeof(athena_package_section_t) == ATHENA_PACKAGE_SECTION_RECORD_SIZE,
+    "athena_package_section_t must remain exactly 24 bytes");
+
+typedef struct athena_package_section_view_t
+{
+    const uint8_t* data;
+    uint32_t size;
+    uint16_t count;
+    uint16_t chunk_count;
+    uint16_t stride;
+    uint16_t flags;
+    uint16_t version;
+    uint16_t reserved;
+} athena_package_section_view_t;
+
+typedef size_t (*athena_package_read_callback_t)(
+    void* user_data, void* destination, uint32_t bytes);
+
+typedef struct athena_package_reader_t
+{
+    void* memory;
+    uint32_t memory_size;
+    athena_package_read_callback_t read_callback;
+    void* user_data;
+    uint8_t runtime_flags;
+    uint8_t reserved[3];
+} athena_package_reader_t;
+
+typedef struct athena_package_t
+{
+    athena_binary_header_t header;
+    const uint8_t* payload;
+    uint32_t payload_size;
+    uint16_t read_calls;
+    uint16_t reserved;
+} athena_package_t;
+
 /* ======================== END SECTION 07 ================================== */
 
 /* ========================================================================== */
@@ -573,6 +663,25 @@ athena_status_t athena_streaming_policy_admit(
 athena_status_t athena_streaming_policy_snapshot(
     const athena_streaming_policy_t* policy,
     athena_streaming_stats_t* stats) ATHENA_NOEXCEPT;
+
+/* Validates and views a directory placed at the start of the payload. */
+athena_status_t athena_package_directory_validate(
+    const athena_binary_header_t* header,
+    const void* payload,
+    uint32_t payload_size) ATHENA_NOEXCEPT;
+uint8_t athena_package_section_find(
+    const athena_binary_header_t* header,
+    const void* payload,
+    uint16_t section_id,
+    athena_package_section_t* section) ATHENA_NOEXCEPT;
+athena_status_t athena_package_section_view(
+    const athena_binary_header_t* header,
+    const void* payload,
+    const athena_package_section_t* section,
+    athena_package_section_view_t* view) ATHENA_NOEXCEPT;
+athena_status_t athena_package_load(
+    athena_package_reader_t* reader,
+    athena_package_t* package) ATHENA_NOEXCEPT;
 
 athena_text_view_t athena_text_view_make(
     const char* data, uint32_t size) ATHENA_NOEXCEPT;
@@ -909,6 +1018,11 @@ athena_feature_set_t athena_get_compiled_features(void) ATHENA_NOEXCEPT
         (uint16_t)((uint16_t)1u <<
                    (ATHENA_FEATURE_STREAMING_POLICY % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
+#if ATHENA_PACKAGE_LOADER_ENABLED
+    set.words[ATHENA_FEATURE_PACKAGE_LOADER / ATHENA_FEATURE_BITS_PER_WORD] |=
+        (uint16_t)((uint16_t)1u <<
+                   (ATHENA_FEATURE_PACKAGE_LOADER % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
     return set;
 }
 
@@ -1209,6 +1323,7 @@ athena_status_t athena_binary_header_validate(
         return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_VERSION;
     }
     if ((header->format_major != ATHENA_BINARY_FORMAT_MAJOR) ||
+        (header->format_minor > ATHENA_BINARY_FORMAT_MINOR) ||
         (header->directory_version != ATHENA_BINARY_DIRECTORY_VERSION))
     {
         return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
@@ -1225,7 +1340,7 @@ athena_status_t athena_binary_header_validate(
     }
     if ((header->payload_alignment == 0u) ||
         ((header->payload_alignment & (header->payload_alignment - 1u)) != 0u) ||
-        (header->reserved[0] != 0u) || (header->reserved[1] != 0u))
+        (header->reserved[1] != 0u))
     {
         return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
     }
@@ -7095,6 +7210,313 @@ athena_status_t athena_gpu_stream_get_stats(
 	#endif
 
 /* ======================== END SECTION 25 ================================== */
+#endif
+
+#ifdef ATHENA_IMPLEMENTATION
+	/* ==========================================================================
+	 */
+	/* SECTION 26 — PACKAGE DIRECTORY IMPLEMENTATION */
+	/* ==========================================================================
+	 */
+
+	#if ATHENA_PACKAGE_LOADER_ENABLED
+static uint8_t athena_detail_known_section(uint16_t id) ATHENA_NOEXCEPT
+{
+	return (id >= ATHENA_PACKAGE_SECTION_DOM) &&
+		(id <= ATHENA_PACKAGE_SECTION_PAINT);
+}
+
+static athena_status_t athena_detail_section_validate(
+	const athena_binary_header_t* header,
+	const athena_package_section_t* record,
+	uint32_t payload_size) ATHENA_NOEXCEPT
+{
+	const uint16_t known_flags = ATHENA_PACKAGE_SECTION_REQUIRED |
+		ATHENA_PACKAGE_SECTION_CHUNKED | ATHENA_PACKAGE_SECTION_EXTERNAL |
+		ATHENA_PACKAGE_SECTION_COMPRESSED |
+		ATHENA_PACKAGE_SECTION_RUNTIME_SOURCE;
+	if ((record->flags & ATHENA_PACKAGE_SECTION_REQUIRED) != 0u)
+	{
+		if (!athena_detail_known_section(record->id))
+		{
+			return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_SECTION;
+		}
+		if ((record->flags & (uint16_t)~known_flags) != 0u)
+		{
+			return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+		}
+	}
+	if ((record->version != ATHENA_PACKAGE_SECTION_VERSION) ||
+		(record->reserved != 0u) || (record->stride == 0u) ||
+		(record->offset < header->reserved[0]) ||
+		(record->offset > payload_size) ||
+		(record->size > payload_size - record->offset))
+	{
+		return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+	}
+	if ((record->alignment == 0u) || (record->alignment > 64u) ||
+		(record->alignment > header->payload_alignment) ||
+		((record->alignment & (record->alignment - 1u)) != 0u) ||
+		((record->offset % record->alignment) != 0u))
+	{
+		return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+	}
+	if ((record->flags & ATHENA_PACKAGE_SECTION_COMPRESSED) != 0u)
+	{
+		if ((uint32_t)record->count * record->stride < record->size)
+		{
+			return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+		}
+	}
+	else if ((record->size % record->stride != 0u) ||
+		(record->size / record->stride != record->count))
+	{
+		return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+	}
+	if ((record->flags & ATHENA_PACKAGE_SECTION_CHUNKED) != 0u)
+	{
+		if ((record->chunk_count == 0u) ||
+			(record->chunk_count > record->count))
+		{
+			return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+		}
+	}
+	else if (record->chunk_count != (record->count != 0u ? 1u : 0u))
+	{
+		return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+	}
+	if ((record->flags & ATHENA_PACKAGE_SECTION_EXTERNAL) != 0u)
+	{
+		if ((header->package_flags & ATHENA_PACKAGE_SELF_CONTAINED) != 0u)
+		{
+			return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+		}
+		if ((header->package_flags & ATHENA_PACKAGE_HAS_EXTERNAL_RESOURCES) ==
+			0u)
+		{
+			return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+		}
+	}
+	if (((record->flags & ATHENA_PACKAGE_SECTION_RUNTIME_SOURCE) != 0u) &&
+		((header->package_flags & ATHENA_PACKAGE_HAS_RUNTIME_SOURCES) == 0u))
+	{
+		return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+	}
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+	#endif
+
+athena_status_t athena_package_directory_validate(
+	const athena_binary_header_t* header, const void* payload,
+	uint32_t payload_size) ATHENA_NOEXCEPT
+{
+	#if ATHENA_PACKAGE_LOADER_ENABLED
+	if ((header == 0) || ((payload_size != 0u) && (payload == 0)))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	const athena_status_t header_status = athena_binary_header_validate(header);
+	if (header_status != ATHENA_STATUS_SUCCESS)
+	{
+		return header_status;
+	}
+	if ((payload_size != header->payload_size) ||
+		(header->reserved[0] !=
+			(uint32_t)header->section_count *
+				ATHENA_PACKAGE_SECTION_RECORD_SIZE) ||
+		(header->reserved[0] > payload_size))
+	{
+		return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+	}
+	if ((payload_size != 0u) &&
+		(((uintptr_t)payload & (uintptr_t)(header->payload_alignment - 1u)) !=
+			0u))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	const uint8_t* bytes = (const uint8_t*)payload;
+	for (uint16_t index = 0u; index < header->section_count; ++index)
+	{
+		athena_package_section_t record;
+		memcpy(&record,
+			bytes + (size_t)index * ATHENA_PACKAGE_SECTION_RECORD_SIZE,
+			sizeof(record));
+		const athena_status_t status =
+			athena_detail_section_validate(header, &record, payload_size);
+		if (status != ATHENA_STATUS_SUCCESS)
+		{
+			return status;
+		}
+		for (uint16_t previous = 0u; previous < index; ++previous)
+		{
+			athena_package_section_t other;
+			memcpy(&other,
+				bytes + (size_t)previous * ATHENA_PACKAGE_SECTION_RECORD_SIZE,
+				sizeof(other));
+			if (other.id == record.id)
+			{
+				return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+			}
+		}
+	}
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+	#else
+	(void)header;
+	(void)payload;
+	(void)payload_size;
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+	#endif
+}
+
+uint8_t athena_package_section_find(const athena_binary_header_t* header,
+	const void* payload, uint16_t section_id,
+	athena_package_section_t* section) ATHENA_NOEXCEPT
+{
+	#if ATHENA_PACKAGE_LOADER_ENABLED
+	if ((header == 0) || (payload == 0) || (section == 0) ||
+		(header->reserved[0] !=
+			(uint32_t)header->section_count *
+				ATHENA_PACKAGE_SECTION_RECORD_SIZE) ||
+		(header->reserved[0] > header->payload_size))
+	{
+		return 0u;
+	}
+	const uint8_t* bytes = (const uint8_t*)payload;
+	for (uint16_t index = 0u; index < header->section_count; ++index)
+	{
+		athena_package_section_t record;
+		memcpy(&record,
+			bytes + (size_t)index * ATHENA_PACKAGE_SECTION_RECORD_SIZE,
+			sizeof(record));
+		if (record.id == section_id)
+		{
+			*section = record;
+			return 1u;
+		}
+	}
+	return 0u;
+	#else
+	(void)header;
+	(void)payload;
+	(void)section_id;
+	(void)section;
+	return 0u;
+	#endif
+}
+
+athena_status_t athena_package_section_view(
+	const athena_binary_header_t* header, const void* payload,
+	const athena_package_section_t* section,
+	athena_package_section_view_t* view) ATHENA_NOEXCEPT
+{
+	#if ATHENA_PACKAGE_LOADER_ENABLED
+	if ((header == 0) || (payload == 0) || (section == 0) || (view == 0))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	athena_package_section_t actual;
+	if (athena_package_section_find(header, payload, section->id, &actual) ==
+		0u)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	if (memcmp(&actual, section, sizeof(actual)) != 0)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	memset(view, 0, sizeof(*view));
+	view->data =
+		actual.size != 0u ? (const uint8_t*)payload + actual.offset : 0;
+	view->size = actual.size;
+	view->count = actual.count;
+	view->chunk_count = actual.chunk_count;
+	view->stride = actual.stride;
+	view->flags = actual.flags;
+	view->version = actual.version;
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+	#else
+	(void)header;
+	(void)payload;
+	(void)section;
+	(void)view;
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+	#endif
+}
+
+/* ======================== END SECTION 26 ================================== */
+#endif
+
+#ifdef ATHENA_IMPLEMENTATION
+/* ========================================================================== */
+/* SECTION 27 — TWO-READ PACKAGE LOADER IMPLEMENTATION                        */
+/* ========================================================================== */
+
+athena_status_t athena_package_load(
+	athena_package_reader_t* reader, athena_package_t* package) ATHENA_NOEXCEPT
+{
+	#if ATHENA_PACKAGE_LOADER_ENABLED
+	if (package == 0)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	memset(package, 0, sizeof(*package));
+	if ((reader == 0) || (reader->read_callback == 0))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	if (reader->runtime_flags != ATHENA_PACKAGE_RUNTIME_READ)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+	}
+	athena_binary_header_t header;
+	size_t bytes_read = reader->read_callback(
+		reader->user_data, &header, (uint32_t)sizeof(header));
+	package->read_calls = 1u;
+	if (bytes_read != sizeof(header))
+	{
+		return (athena_status_t)ATHENA_STATUS_IO_ERROR;
+	}
+	const athena_status_t header_status =
+		athena_binary_header_validate(&header);
+	if (header_status != ATHENA_STATUS_SUCCESS)
+	{
+		return header_status;
+	}
+	if (header.payload_size > reader->memory_size)
+	{
+		return (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
+	}
+	if (header.payload_size == 0u)
+	{
+		package->header = header;
+		return athena_package_directory_validate(&header, 0, 0u);
+	}
+	if ((reader->memory == 0) ||
+		(((uintptr_t)reader->memory &
+			 (uintptr_t)(header.payload_alignment - 1u)) != 0u))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	bytes_read = reader->read_callback(
+		reader->user_data, reader->memory, header.payload_size);
+	++package->read_calls;
+	if (bytes_read != header.payload_size)
+	{
+		return (athena_status_t)ATHENA_STATUS_IO_ERROR;
+	}
+	package->header = header;
+	package->payload = (const uint8_t*)reader->memory;
+	package->payload_size = header.payload_size;
+	return athena_package_directory_validate(
+		&package->header, package->payload, package->payload_size);
+	#else
+	(void)reader;
+	(void)package;
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+	#endif
+}
+
+/* ======================== END SECTION 27 ================================== */
 #endif
 
 #endif

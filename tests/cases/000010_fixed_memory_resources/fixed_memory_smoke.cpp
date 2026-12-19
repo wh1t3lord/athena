@@ -169,6 +169,17 @@ int main()
     ATHENA_TEST_CHECK(athena_gpu_stream_init(
         &gpu_stream, buffer, sizeof(buffer), &gpu_config) ==
                       ATHENA_STATUS_NOT_COMPILED);
+    feature_config = athena_config_create();
+    ATHENA_TEST_CHECK(athena_config_set_feature(
+        &feature_config, ATHENA_FEATURE_PACKAGE_LOADER, 1u) == ATHENA_STATUS_SUCCESS);
+    ATHENA_TEST_CHECK(athena_config_validate(&feature_config) ==
+                      ATHENA_STATUS_NOT_COMPILED);
+    athena_package_reader_t package_reader;
+    memset(&package_reader, 0, sizeof(package_reader));
+    package_reader.runtime_flags = ATHENA_PACKAGE_RUNTIME_READ;
+    athena_package_t package;
+    ATHENA_TEST_CHECK(athena_package_load(&package_reader, &package) ==
+                      ATHENA_STATUS_NOT_COMPILED);
 
     std::printf("athena fixed memory smoke: success\n");
     return 0;

@@ -237,6 +237,33 @@ if(ATHENA_BUILD_TESTS)
     athena_configure_cxx(athena_gpu_stream_smoke 11)
     add_test(NAME athena_gpu_stream_smoke COMMAND athena_gpu_stream_smoke)
 
+    add_library(athena_implementation_package_cpp11 STATIC
+        tests/support/implementation_package_cpp11.cpp
+    )
+    target_link_libraries(athena_implementation_package_cpp11 PUBLIC athena)
+    athena_configure_cxx(athena_implementation_package_cpp11 11)
+
+    add_executable(athena_package_directory_smoke
+        tests/cases/000023_package_directory/package_directory_smoke.c
+    )
+    target_link_libraries(athena_package_directory_smoke PRIVATE
+        athena_implementation_package_cpp11
+    )
+    athena_configure_c(athena_package_directory_smoke)
+    set_target_properties(athena_package_directory_smoke PROPERTIES LINKER_LANGUAGE CXX)
+
+    add_executable(athena_package_loader_smoke
+        tests/cases/000024_two_read_loader/package_loader_smoke.c
+    )
+    target_link_libraries(athena_package_loader_smoke PRIVATE
+        athena_implementation_package_cpp11
+    )
+    athena_configure_c(athena_package_loader_smoke)
+    set_target_properties(athena_package_loader_smoke PROPERTIES LINKER_LANGUAGE CXX)
+
+    add_test(NAME athena_package_directory_smoke COMMAND athena_package_directory_smoke)
+    add_test(NAME athena_package_loader_smoke COMMAND athena_package_loader_smoke)
+
     if(ATHENA_CPP20_AVAILABLE)
         add_library(athena_implementation_cpp20 STATIC
             tests/support/implementation_cpp20.cpp

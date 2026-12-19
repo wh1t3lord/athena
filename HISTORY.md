@@ -1020,3 +1020,78 @@
 - Commit `eeff852`, GitHub Actions run `50541778531` завершился `completed / success`.
 - Все 11/11 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release, GCC / ASan+UBSan и Clang / ASan+UBSan.
 - Этап 1.7 завершён и опубликован.
+
+## 2026-12-20 — SOTA backend architecture rules
+
+- В `AGENTS.md` зафиксирована allocation-only public resource model: `athena_gpu_allocation_t` содержит offset/size, mapped CPU pointer, `uint64_t` GPU address и 16-bit generation. Размерность 64 бит разрешена только для native GPU addresses и fences.
+- Vertex/index/root args одного draw packet размещаются в одном contiguous mapped heap region через `offset_allocator`; CPU пишет напрямую, GPU читает без staging copy там, где GAPI это допускает. Heap allocations получают generation/fence ownership и adaptive budget.
+- Typed-pointer path использует shared C++/Slang structures, arrays, nested pointers и pointer arithmetic. Root args — pointer/offset на structure с pointers, texture/sampler indices и constants; resource-binding и vertex layouts не входят в pipeline key.
+- Bindless resources передаются application-owned 16-bit descriptor/atlas/sampler indices как material data, без per-material descriptor rebuild.
+- D3D12 использует placed resources/GPU VA, Vulkan — buffer device address. Persistently mapped и non-coherent memory получает явный flush/invalidate contract.
+- Fallbacks не подменяют pointer ABI фиктивными адресами: D3D11/D3D10/D3D9/OpenGL/BGFX/Sokol/wgpu используют offsets, atlases, lookups и native objects только внутри adapters. OpenGL 2/3 сохраняют core/compatibility без extensions.
+- Public barriers описывают work через stage/access bit flags, не resource lists. D3D12 enhanced/global barriers и Vulkan synchronization2 выбираются по capability; offscreen images остаются GENERAL, а presentation boundary обрабатывается отдельно.
+- Pipeline key содержит только shader/blend/attachment formats/depth behavior; viewport, scissor и depth/stencil state независимы. Batching сохраняет paint order и учитывает pipeline/atlas/clip/barrier boundaries.
+- В roadmap добавлены пункты 9.14–9.17: mapped heaps, typed shader/root args, bindless resources/fallbacks и work-based global barriers с real pipeline tests.
+
+
+## 2026-12-20 — Этап 2.1–2.2: section directory и two-read binary loader
+
+### Реализовано
+
+1. **Совместимый fixed header.**
+   - `ATHENA_BINARY_FORMAT_MINOR` увеличен до 1; размер `athena_binary_header_t` сохранён равным 64 bytes.
+   - `reserved[0]` хранит размер section directory в bytes, `reserved[1]` остаётся нулевым.
+   - Будущие minor-версии отклоняются до чтения payload; совместимость C99/C++11/C++20 и strict C99 alignment проверяется compile-time assertions и interop tests.
+
+2. **Versioned section directory.**
+   - Добавлен 24-byte `athena_package_section_t`: `id`, bit flags, version, stride, relative offset, size, count, chunk count, alignment и reserved field.
+   - Serialized pointers отсутствуют; адреса section views вычисляются относительно начала caller-owned payload.
+   - Определены DOM, CSS, strings, resources, layout, paint и application/user numeric IDs. Существующие IDs не перенумеровываются.
+   - Bit flags различают required, chunked, external, compressed и runtime-source sections; неизвестные flag bits отклоняются у required records и не препятствуют forward-compatible optional records.
+
+3. **Structural validation.**
+   - `athena_package_directory_validate` проверяет directory bounds, record version, nonzero sizes/strides, stride/count consistency, overflow-safe ranges, power-of-two alignment и chunk metadata.
+   - Duplicate section IDs и unknown required sections/features отклоняются.
+   - Unknown optional sections пропускаются без интерпретации содержимого, что позволяет добавлять parallel optional sections без изменения старых readers.
+   - `athena_package_section_find` и `athena_package_section_view` не выделяют память и не создают промежуточные копии.
+
+4. **Instrumented two-read loader.**
+   - `athena_package_load` получает callback, caller-owned aligned buffer и `ATHENA_PACKAGE_RUNTIME_READ` permission flag. Required compiled features проверяются через header bitmap.
+   - Первый callback читает ровно 64-byte header. После валидации header и runtime features второй callback читает весь payload непосредственно в финальный aligned buffer.
+   - После второго read доступны header и прямые section views; per-record pointer fixups, HTML/CSS parsing, DOM construction и layout/paint не выполняются.
+   - Package сообщает фактическое число read calls. Короткий header/payload read, malformed directory, недостаточный buffer, invalid alignment и unavailable runtime features останавливают загрузку с явным status.
+   - Для self-contained package успешная загрузка использует ровно два sequential read calls; external/streamed resources сохраняют отдельный callback contract.
+
+5. **Compile-time и runtime feature switches.**
+   - `ATHENA_PACKAGE_LOADER_ENABLED` управляет физической компиляцией loader; `ATHENA_FEATURE_PACKAGE_LOADER` независимо разрешает его во время выполнения.
+   - Disabled configuration возвращает `ATHENA_STATUS_NOT_COMPILED`; отсутствие `ATHENA_PACKAGE_RUNTIME_READ` возвращает `ATHENA_STATUS_INVALID_STATE` до I/O.
+
+6. **Tests и native integrations.**
+   - `000023_package_directory` проверяет fixed layouts, flags, lookup, chunks, malformed records, duplicate IDs, unknown optional/required sections и version compatibility.
+   - `000024_two_read_loader` проверяет instrumented reads, final aligned storage, direct views, runtime-disabled loading, short reads, malformed headers/directories, undersized buffers и unknown required features.
+   - `000002_cpp11_cpp11_interop` дополнительно проверяет MINOR compatibility, `000010_fixed_memory_resources` — disabled package loader.
+   - Добавлен `athena_implementation_package_cpp11`; обновлены CMake и committed offline solutions для всех пяти Visual Studio versions.
+   - Manifest содержит 24 cases; VS2013/2017 — 22 projects и 17 executables, VS2019/2022/2026 — 28 projects и 22 executables.
+   - Исправлена документация executable counts для VS2013/VS2017: 17 вместо прежних ошибочных 16.
+
+### Фактическая проверка
+
+| Toolchain | Tests | Результат |
+| --- | --- | --- |
+| VS2013 v120 | 4 configurations × 17 executables | 68/68 успешны |
+| VS2017 | 17 core executables | 17/17 успешны |
+| VS2019 | 22 core/application executables | 22/22 успешны |
+| VS2022 | 22 core/application executables | 22/22 успешны |
+| VS2026 | 22 core/application executables | 22/22 успешны |
+| WSL GCC | 22 CTest cases | 22/22 успешны |
+| WSL Clang | 22 CTest cases | 22/22 успешны |
+| WSL GCC ASan/UBSan | 22 CTest cases | 22/22 успешны |
+| WSL Clang ASan/UBSan | 22 CTest cases | 22/22 успешны |
+
+Итого: **239/239 successful invocations**. Оба новых package tests успешно выполнены восемь раз в native Visual Studio matrix. Conformance, stress и profiler applications корректно завершились во всех применимых configurations. Manifest validator: 24 cases, 36/36 Level 3 modules, 5/5 committed solutions, source/sanitizer guards `PASS`. `git diff --check` успешен.
+
+### Связанные задачи
+
+- Завершены пункты 2.1 и 2.2.
+- SOTA-правила mapped heap, typed shader pointers, bindless resources и work-based barriers зафиксированы в `AGENTS.md` и roadmap 9.14–9.17; реальные graphics backends относятся к этапу 9 и не объявляются реализованными.
+- Следующий пункт: 2.3, deterministic `athena_bake`, source manifest, profiles и debug-only source maps.

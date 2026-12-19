@@ -8,6 +8,7 @@ if(MSVC)
 endif()
 
 option(ATHENA_BUILD_TESTS "Build Athena smoke and conformance tests" ON)
+option(ATHENA_BUILD_APPLICATIONS "Build Athena C++20 applications" ON)
 
 add_library(athena INTERFACE)
 target_include_directories(athena INTERFACE
@@ -27,6 +28,9 @@ function(athena_configure_cxx target standard)
     )
     if(MSVC)
         target_compile_options(${target} PRIVATE /W4 /WX /EHs-c-)
+        if(standard GREATER_EQUAL 20)
+            target_compile_options(${target} PRIVATE /utf-8)
+        endif()
         target_compile_definitions(${target} PRIVATE _HAS_EXCEPTIONS=0)
     else()
         target_compile_options(${target} PRIVATE
@@ -50,14 +54,17 @@ function(athena_configure_c target)
     endif()
 endfunction()
 
-if(ATHENA_BUILD_TESTS)
-    enable_testing()
-
+if(ATHENA_BUILD_TESTS OR
+   (ATHENA_BUILD_APPLICATIONS AND ATHENA_CPP20_AVAILABLE))
     add_library(athena_implementation_cpp11 STATIC
         tests/support/implementation_cpp11.cpp
     )
     target_link_libraries(athena_implementation_cpp11 PUBLIC athena)
     athena_configure_cxx(athena_implementation_cpp11 11)
+endif()
+
+if(ATHENA_BUILD_TESTS)
+    enable_testing()
 
     add_executable(athena_c99_smoke tests/cases/000001_c99_cpp11_interop/c99_consumer.c)
     target_link_libraries(athena_c99_smoke PRIVATE athena_implementation_cpp11)
@@ -92,5 +99,32 @@ if(ATHENA_BUILD_TESTS)
 
         add_test(NAME athena_cpp20_smoke COMMAND athena_cpp20_smoke)
         add_test(NAME athena_cpp20_single_smoke COMMAND athena_cpp20_single_smoke)
+    endif()
+endif()
+
+if(ATHENA_BUILD_APPLICATIONS AND ATHENA_CPP20_AVAILABLE)
+    find_package(Threads REQUIRED)
+
+    add_executable(athena_conformance apps/conformance/main.cpp)
+    target_link_libraries(athena_conformance PRIVATE athena_implementation_cpp11)
+    athena_configure_cxx(athena_conformance 20)
+
+    add_executable(athena_stress apps/stress/main.cpp)
+    target_link_libraries(athena_stress PRIVATE
+        athena_implementation_cpp11 Threads::Threads
+    )
+    athena_configure_cxx(athena_stress 20)
+
+    add_executable(athena_profiler apps/profiler/main.cpp)
+    target_link_libraries(athena_profiler PRIVATE athena_implementation_cpp11)
+    athena_configure_cxx(athena_profiler 20)
+
+    if(ATHENA_BUILD_TESTS)
+        add_test(NAME athena_conformance_smoke
+            COMMAND athena_conformance
+                --root "${CMAKE_CURRENT_SOURCE_DIR}" --smoke
+        )
+        add_test(NAME athena_stress_smoke COMMAND athena_stress --smoke)
+        add_test(NAME athena_profiler_smoke COMMAND athena_profiler --smoke)
     endif()
 endif()

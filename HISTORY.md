@@ -132,3 +132,70 @@
 ### Повторная compiler/application verification
 
 После добавления manifests повторно выполнена вся локальная матрица: VS2013 (2/2), VS2017 (2/2), VS2019 (4/4), VS2022 (4/4), VS2026 (4/4), WSL GCC (4/4), WSL Clang (4/4). Все 24 invocations успешны.
+
+
+## 2026-12-19 — Этап 0.5: три C++20 smoke-приложения
+
+### Реализовано
+
+1. **`athena_conformance`.**
+   - Читает `tests/manifest.txt` без hardcoded absolute source paths.
+   - Проверяет record shape, six-digit IDs, duplicate IDs/targets и обязательные README sections.
+   - Поддерживает `--root`, `--list`, `--case`, `--smoke`, `--help` и ошибки аргументов.
+   - Реализована циклическая Left/Right navigation и held-key repeat: delay 350 ms, interval 90 ms, обработка нескольких elapsed intervals одним update.
+   - Добавлен case `000005_conformance_smoke` с README.
+
+2. **`athena_stress`.**
+   - Render-thread single-thread baseline.
+   - Simulation/render режим с двумя реальными threads, bounded four-packet SPSC queue и acquire/release synchronization.
+   - Task-system режим с двумя worker threads, atomic task distribution и unique output slots.
+   - Numeric arguments обрабатываются без exception-based parsing; tasks ограничены размером fixed packet.
+   - Все modes сравниваются по checksum/operations/frames.
+   - Добавлен case `000006_stress_smoke` с README.
+
+3. **`athena_profiler`.**
+   - Bounded 64-sample profiling history с ring storage.
+   - Average FPS, GPU percentile, heavy-document nodes/attributes/declarations/selectors, draw calls и batches.
+   - Integrated CPU/GPU overlay в output того же приложения: GPU MainUI bar и CPU DOM/Style/Layout/Paint bars.
+   - Synthetic samples явно помечены `FPS/CPU/GPU(simulated)`, поэтому smoke data не выдаётся за hardware measurement.
+   - Добавлен case `000007_profiler_smoke` с README.
+
+4. **CMake.**
+   - Добавлен `ATHENA_BUILD_APPLICATIONS`.
+   - Applications-only и tests-only configurations независимы.
+   - C++20 applications создаются только на поддерживающих toolchain.
+   - MSVC C++20 targets используют `/utf-8`.
+   - `Threads::Threads` подключается только stress application, не core.
+   - Добавлены три новых CTest entries.
+
+### Исправленное в ходе проверки
+
+- В navigation smoke были исправлены ожидания количества repeat steps: после repeat в 1350 ms следующий interval наступает в 1440 ms, поэтому к 1530 ms выполняются два repeat steps. Реализация соответствует заданному contract.
+
+### Фактическая проверка
+
+| Toolchain | Tests | Результат |
+| --- | --- | --- |
+| VS2013 v120 | 2 core executables | 2/2 успешны |
+| VS2017 | 2 core tests | 2/2 успешны |
+| VS2019 | 4 core + 3 application tests | 7/7 успешны |
+| VS2022 | 4 core + 3 application tests | 7/7 успешны |
+| VS2026 | 4 core + 3 application tests | 7/7 успешны |
+| WSL GCC | 4 core + 3 application tests | 7/7 успешны |
+| WSL Clang | 4 core + 3 application tests | 7/7 успешны |
+
+Итого: **39/39 успешных invocations**.
+
+Дополнительно:
+
+- Applications-only VS2022 configuration собрана; все три приложения запущены напрямую.
+- Tests-only WSL configuration собрана; 4/4 tests успешны.
+- `athena_conformance --list` и `--case 000005` выдали ожидаемые семь records и выбранный case.
+- Stress checksum во всех modes: `2207944547019`, operations `1024`, frames `16`.
+- VS2022 stress повторён 20 раз подряд успешно; WSL GCC stress повторён 20 раз подряд успешно.
+- Profiler output вручную проверен: synthetic labels, heavy-document counters и CPU/GPU bars присутствуют.
+
+### Связанные задачи
+
+- Завершён `TASKS.md` 0.5.
+- Следующий пункт: 0.6, offline Visual Studio generators.

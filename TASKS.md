@@ -25,7 +25,7 @@
   - Зафиксировать CSS1/2/2.1 и CSS Level 3 module inventory с revision URLs.
   - Отдельно перечислить Flexbox, Grid, Transforms, Animations, Transitions, Media Queries и RML/RCSS.
   - Описать статусы `PASS/FAIL/N/A`, reference types и требования README.
-- [pending] **0.5. Три C++20 smoke-приложения.**
+- [done] **0.5. Три C++20 smoke-приложения.**
   - `athena_conformance`: numbered case listing и Left/Right navigation с repeat.
   - `athena_stress`: deterministic simulation/render/task smoke scenarios.
   - `athena_profiler`: heavy-document placeholder manifest и in-app CPU/GPU panel smoke data.

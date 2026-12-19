@@ -77,6 +77,7 @@ endif()
 
 if(ATHENA_BUILD_TESTS)
     enable_testing()
+    find_package(Threads REQUIRED)
 
     add_executable(athena_c99_smoke tests/cases/000001_c99_cpp11_interop/c99_consumer.c)
     target_link_libraries(athena_c99_smoke PRIVATE athena_implementation_cpp11)
@@ -217,6 +218,15 @@ if(ATHENA_BUILD_TESTS)
     athena_configure_c(athena_streaming_policy_smoke)
     set_target_properties(athena_streaming_policy_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_streaming_policy_smoke COMMAND athena_streaming_policy_smoke)
+
+    add_executable(athena_cpu_stream_smoke
+        tests/cases/000021_cpu_streaming/cpu_stream_smoke.cpp
+    )
+    target_link_libraries(athena_cpu_stream_smoke PRIVATE
+        athena_implementation_streaming_cpp11 Threads::Threads
+    )
+    athena_configure_cxx(athena_cpu_stream_smoke 11)
+    add_test(NAME athena_cpu_stream_smoke COMMAND athena_cpu_stream_smoke)
 
     if(ATHENA_CPP20_AVAILABLE)
         add_library(athena_implementation_cpp20 STATIC

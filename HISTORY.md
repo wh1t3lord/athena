@@ -892,3 +892,64 @@
 
 - Завершён подпункт 1.7.1.
 - Следующий пункт: 1.7.2, bounded CPU streaming и double-buffered scratch.
+
+## 2026-12-19 — Этап 1.7.1 hosted verification
+
+- Commit `e85cf81`, GitHub Actions run `50535756937` завершился `completed / success`.
+- Все 11/11 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release, GCC / ASan+UBSan и Clang / ASan+UBSan.
+
+## 2026-12-19 — Этап 1.7.2: bounded CPU streaming и double-buffered scratch
+
+### Реализовано
+
+1. **Fixed-layout caller memory.**
+   - `athena_cpu_stream_config_t` и `athena_cpu_stream_layout()` описывают state, request metadata, payload slots и два scratch buffers в одном aligned caller block.
+   - CPU runtime flag независим от policy/GPU switches. `ATHENA_CPU_STREAMING_ENABLED=0` предоставляет `NOT_COMPILED` stubs.
+   - Hidden C++ state использует atomics только внутри block; C99 ABI содержит opaque pointer, sizes и versions.
+
+2. **Requests и I/O lifecycle.**
+   - Atomic states: `ALLOCATING`, `PENDING`, `READING`, `READY`, `IN_USE`, `CANCELLED`, `FAILED`.
+   - `enqueue` атомарно резервирует request и slot, не допуская пересечения payload owners.
+   - Явный `pump_io` вызывает callback на выбранном пользователем I/O thread и поддерживает priority order.
+   - Ready views содержат data pointer, resource ID, offset, bytes и flags; payload нельзя переиспользовать до `release_request`.
+   - Generation проверяется на каждом consume/cancel/release; released handles отклоняются.
+
+3. **Cancellation и backpressure.**
+   - Полные slots возвращают `ATHENA_STATUS_BUSY`, без скрытого growth или unbounded queue.
+   - Pending/ready cancellation освобождает slot сразу; reading cancellation ждёт только завершения callback перед recycle.
+   - Failed reads возвращают `ATHENA_STATUS_IO_ERROR` и могут быть отменены без утечки.
+   - Перед stream release caller завершает I/O и views; release не освобождает caller buffer.
+
+4. **Chunked ranges и scratch.**
+   - Caller-owned range iterator делит большие resources на `slot_bytes` chunks без allocation.
+   - BUSY не продвигает `next_offset` или `remaining_bytes`; после освобождения slots продолжение идёт с того же места.
+   - Scratch double buffering имеет атомарную reader/writer mask, published index и запись на другом buffer при активном чтении.
+   - Перезапись buffer при активном reader возвращает BUSY, без ожидания или копирования.
+
+5. **Tests и compatibility.**
+   - `000021_cpu_streaming`: priority, pending/ready, generation reuse, large ranges, pending/in-flight cancel, failed reads и scratch transitions.
+   - Real worker callback отменяется во время active read; slot освобождается только после callback exit.
+   - VS2013 worker использует Win32 `CreateThread`, так как его `std::thread` несовместим с disabled exception semantics. Остальные toolchains используют `std::thread`.
+   - Callback typedef очищен от C++17-only exception specification; C++11/C++20 ABI совместимы.
+   - Manifest содержит 21 case; VS2013/2017 — 18 projects, VS2019/2022/2026 — 24 projects.
+
+### Фактическая проверка
+
+| Toolchain | Tests | Результат |
+| --- | --- | --- |
+| VS2013 v120 | 4 configurations × 14 executables | 56/56 успешны |
+| VS2017 | 14 core executables | 14/14 успешны |
+| VS2019 | 19 core/application executables | 19/19 успешны |
+| VS2022 | 19 core/application executables | 19/19 успешны |
+| VS2026 | 19 core/application executables | 19/19 успешны |
+| WSL GCC | 19 CTest cases | 19/19 успешны |
+| WSL Clang | 19 CTest cases | 19/19 успешны |
+| WSL GCC ASan/UBSan | 19 CTest cases | 19/19 успешны |
+| WSL Clang ASan/UBSan | 19 CTest cases | 19/19 успешны |
+
+Итого: **205/205 successful invocations**. Manifest validator: 21 cases, 36/36 Level 3 modules, 5/5 committed solutions, source/sanitizer guards `PASS`.
+
+### Связанные задачи
+
+- Завершён подпункт 1.7.2.
+- Следующий пункт: 1.7.3, bounded GPU staging, fence lifecycle и backpressure.

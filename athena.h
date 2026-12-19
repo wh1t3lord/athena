@@ -31,6 +31,8 @@
 /*   19. Offset allocator declaration                                         */
 /*   20. Offset allocator implementation                                      */
 /*   21. Adaptive memory and streaming policy                                 */
+/*   22. CPU streaming declaration                                            */
+/*   23. CPU streaming implementation                                         */
 /* ========================================================================== */
 
 /* ========================================================================== */
@@ -234,7 +236,11 @@ enum
     ATHENA_STATUS_BAD_MAGIC = 10,
     ATHENA_STATUS_IO_ERROR = 11,
     ATHENA_STATUS_SHADER_UNSUPPORTED = 12,
-    ATHENA_STATUS_INVALID_STATE = 13
+    ATHENA_STATUS_INVALID_STATE = 13,
+    ATHENA_STATUS_PENDING = 14,
+    ATHENA_STATUS_BUSY = 15,
+    ATHENA_STATUS_CANCELLED = 16,
+    ATHENA_STATUS_END_OF_STREAM = 17
 };
 
 /* ======================== END SECTION 03 ================================== */
@@ -870,6 +876,14 @@ const char* athena_status_string(athena_status_t status) ATHENA_NOEXCEPT
             return "shader unsupported";
         case ATHENA_STATUS_INVALID_STATE:
             return "invalid state";
+        case ATHENA_STATUS_PENDING:
+            return "pending";
+        case ATHENA_STATUS_BUSY:
+            return "busy";
+        case ATHENA_STATUS_CANCELLED:
+            return "cancelled";
+        case ATHENA_STATUS_END_OF_STREAM:
+            return "end of stream";
         default:
             return "unknown status";
     }
@@ -5034,6 +5048,1011 @@ athena_status_t athena_streaming_policy_snapshot(
 }
 
 /* ======================== END SECTION 21 ================================== */
+#endif
+
+/* ========================================================================== */
+/* SECTION 22 — CPU STREAMING DECLARATION                                     */
+/*                                                                            */
+/* Caller supplies one aligned fixed-layout block and its I/O callback. No    */
+/* allocation, file I/O, or waits happen implicitly. Request state is atomic. */
+/* Payload views are valid until release_request. Scratch uses two buffers.   */
+/* ========================================================================== */
+
+#define ATHENA_CPU_STREAM_CONFIG_VERSION 1u
+#define ATHENA_CPU_STREAM_HANDLE_VERSION 1u
+#define ATHENA_CPU_STREAM_MAX_REQUESTS 32u
+
+typedef struct athena_cpu_stream_config_t
+{
+    uint16_t struct_size;
+    uint16_t struct_version;
+    uint16_t slot_count;
+    uint16_t max_requests;
+    uint32_t slot_bytes;
+    uint32_t scratch_bytes;
+    uint8_t runtime_flags;
+    uint8_t reserved[3];
+} athena_cpu_stream_config_t;
+
+typedef struct athena_cpu_stream_t
+{
+    void* state;
+    uint32_t state_bytes;
+    uint16_t struct_size;
+    uint16_t struct_version;
+} athena_cpu_stream_t;
+
+typedef struct athena_cpu_stream_request_t
+{
+    uint16_t index;
+    uint16_t generation;
+} athena_cpu_stream_request_t;
+
+typedef athena_status_t (*athena_cpu_stream_read_callback_t)(void* user_data,
+	uint16_t resource_id, uint32_t offset, void* destination, uint32_t bytes);
+
+typedef struct athena_cpu_stream_view_t
+{
+	const uint8_t* data;
+	uint32_t offset;
+	uint32_t bytes;
+	uint16_t resource_id;
+	uint16_t flags;
+} athena_cpu_stream_view_t;
+
+typedef struct athena_cpu_stream_range_t
+{
+	uint32_t next_offset;
+	uint32_t remaining_bytes;
+	uint16_t resource_id;
+	uint8_t priority;
+	uint8_t hints;
+} athena_cpu_stream_range_t;
+
+typedef struct athena_cpu_stream_scratch_view_t
+{
+	uint8_t* data;
+	uint32_t bytes;
+	uint8_t index;
+	uint8_t reserved[3];
+} athena_cpu_stream_scratch_view_t;
+
+typedef struct athena_cpu_stream_stats_t
+{
+	uint32_t payload_bytes;
+	uint32_t scratch_bytes;
+	uint32_t completed;
+	uint32_t cancelled;
+	uint32_t failures;
+	uint16_t active_requests;
+	uint16_t free_slots;
+} athena_cpu_stream_stats_t;
+
+ATHENA_EXTERN_C_BEGIN
+athena_status_t athena_cpu_stream_layout(
+	const athena_cpu_stream_config_t* config, uint32_t* bytes,
+	uint16_t* alignment) ATHENA_NOEXCEPT;
+athena_status_t athena_cpu_stream_init(athena_cpu_stream_t* stream,
+	void* memory, uint32_t memory_bytes,
+	const athena_cpu_stream_config_t* config,
+	athena_cpu_stream_read_callback_t read_callback,
+	void* user_data) ATHENA_NOEXCEPT;
+athena_status_t athena_cpu_stream_set_enabled(
+	athena_cpu_stream_t* stream, uint8_t enabled) ATHENA_NOEXCEPT;
+void athena_cpu_stream_release(athena_cpu_stream_t* stream) ATHENA_NOEXCEPT;
+athena_status_t athena_cpu_stream_enqueue(athena_cpu_stream_t* stream,
+	uint16_t resource_id, uint32_t offset, uint32_t bytes, uint8_t priority,
+	uint8_t hints, athena_cpu_stream_request_t* request) ATHENA_NOEXCEPT;
+athena_status_t athena_cpu_stream_pump_io(athena_cpu_stream_t* stream,
+	uint16_t max_requests, uint16_t* completed) ATHENA_NOEXCEPT;
+athena_status_t athena_cpu_stream_consume(athena_cpu_stream_t* stream,
+	athena_cpu_stream_request_t request,
+	athena_cpu_stream_view_t* view) ATHENA_NOEXCEPT;
+athena_status_t athena_cpu_stream_cancel(athena_cpu_stream_t* stream,
+	athena_cpu_stream_request_t request) ATHENA_NOEXCEPT;
+athena_status_t athena_cpu_stream_release_request(athena_cpu_stream_t* stream,
+	athena_cpu_stream_request_t request) ATHENA_NOEXCEPT;
+athena_status_t athena_cpu_stream_range_start(athena_cpu_stream_t* stream,
+	uint16_t resource_id, uint32_t offset, uint32_t total_bytes,
+	uint8_t priority, uint8_t hints,
+	athena_cpu_stream_range_t* range) ATHENA_NOEXCEPT;
+athena_status_t athena_cpu_stream_range_next(athena_cpu_stream_t* stream,
+	athena_cpu_stream_range_t* range,
+	athena_cpu_stream_request_t* request) ATHENA_NOEXCEPT;
+athena_status_t athena_cpu_stream_scratch_begin_write(
+	athena_cpu_stream_t* stream,
+	athena_cpu_stream_scratch_view_t* view) ATHENA_NOEXCEPT;
+athena_status_t athena_cpu_stream_scratch_end_write(
+	athena_cpu_stream_t* stream, uint8_t index) ATHENA_NOEXCEPT;
+athena_status_t athena_cpu_stream_scratch_begin_read(
+	athena_cpu_stream_t* stream, uint8_t index,
+	athena_cpu_stream_scratch_view_t* view) ATHENA_NOEXCEPT;
+athena_status_t athena_cpu_stream_scratch_end_read(
+	athena_cpu_stream_t* stream, uint8_t index) ATHENA_NOEXCEPT;
+uint8_t athena_cpu_stream_scratch_published_index(
+	const athena_cpu_stream_t* stream) ATHENA_NOEXCEPT;
+athena_status_t athena_cpu_stream_get_stats(const athena_cpu_stream_t* stream,
+	athena_cpu_stream_stats_t* stats) ATHENA_NOEXCEPT;
+ATHENA_EXTERN_C_END
+
+/* ======================== END SECTION 22 ================================== */
+
+#if defined(ATHENA_IMPLEMENTATION) && defined(__cplusplus)
+	/* ==========================================================================
+	 */
+	/* SECTION 23 — CPU STREAMING IMPLEMENTATION */
+	/* ==========================================================================
+	 */
+
+	#if ATHENA_CPU_STREAMING_ENABLED
+		#include <atomic>
+
+namespace athena
+{
+	namespace detail
+	{
+		enum cpu_request_state
+		{
+			cpu_request_free = 0,
+			cpu_request_pending = 1,
+			cpu_request_reading = 2,
+			cpu_request_ready = 3,
+			cpu_request_in_use = 4,
+			cpu_request_cancelled = 5,
+			cpu_request_failed = 6,
+			cpu_request_allocating = 7
+		};
+
+		struct cpu_request
+		{
+			std::atomic<uint16_t> state;
+			uint16_t slot;
+			uint16_t generation;
+			uint16_t sequence;
+			uint16_t resource_id;
+			uint32_t offset;
+			uint32_t bytes;
+			uint8_t priority;
+			uint8_t hints;
+		};
+
+		struct cpu_stream_state
+		{
+			cpu_stream_state(const athena_cpu_stream_config_t& stream_config,
+				athena_cpu_stream_read_callback_t callback, void* user,
+				uint8_t* payload_data, uint8_t* scratch0, uint8_t* scratch1) :
+				config(stream_config), read_callback(callback), user_data(user),
+				payload(payload_data), next_request(0u), next_slot(0u),
+				sequence(0u), completed(0u), cancelled(0u), failures(0u),
+				scratch_sequence(0u),
+				enabled(stream_config.runtime_flags != 0u ? 1u : 0u),
+				next_write(0u), published(0u), scratch_lock(0u)
+			{
+				scratch[0] = scratch0;
+				scratch[1] = scratch1;
+				for (uint16_t index = 0u;
+					index < ATHENA_CPU_STREAM_MAX_REQUESTS; ++index)
+				{
+					requests[index].state.store(cpu_request_free);
+					requests[index].slot = 0u;
+					requests[index].generation = 1u;
+					requests[index].sequence = 0u;
+					requests[index].resource_id = 0u;
+					requests[index].offset = 0u;
+					requests[index].bytes = 0u;
+					requests[index].priority = 0u;
+					requests[index].hints = 0u;
+				}
+				for (uint16_t index = 0u; index < config.slot_count; ++index)
+				{
+					slot_owners[index].store((uint16_t)ATHENA_INVALID_ID16);
+				}
+			}
+
+			athena_cpu_stream_config_t config;
+			athena_cpu_stream_read_callback_t read_callback;
+			void* user_data;
+			uint8_t* payload;
+			uint8_t* scratch[2];
+			cpu_request requests[ATHENA_CPU_STREAM_MAX_REQUESTS];
+			std::atomic<uint16_t> slot_owners[ATHENA_CPU_STREAM_MAX_REQUESTS];
+			std::atomic<uint16_t> next_request;
+			std::atomic<uint16_t> next_slot;
+			std::atomic<uint16_t> sequence;
+			std::atomic<uint32_t> completed;
+			std::atomic<uint32_t> cancelled;
+			std::atomic<uint32_t> failures;
+			std::atomic<uint32_t> scratch_sequence;
+			std::atomic<uint8_t> enabled;
+			std::atomic<uint8_t> next_write;
+			std::atomic<uint8_t> published;
+			std::atomic<uint8_t> scratch_lock;
+		};
+
+		inline uint8_t athena_detail_cpu_stream_valid(
+			const athena_cpu_stream_t* stream)
+		{
+			return (stream != 0) && (stream->state != 0) &&
+				(stream->struct_size == sizeof(athena_cpu_stream_t)) &&
+				(stream->struct_version == ATHENA_CPU_STREAM_HANDLE_VERSION);
+		}
+
+		inline cpu_stream_state* athena_detail_cpu_state(
+			athena_cpu_stream_t* stream)
+		{
+			return (cpu_stream_state*)stream->state;
+		}
+
+		inline const cpu_stream_state* athena_detail_cpu_state(
+			const athena_cpu_stream_t* stream)
+		{
+			return (const cpu_stream_state*)stream->state;
+		}
+
+		inline uint8_t athena_detail_cpu_config_valid(
+			const athena_cpu_stream_config_t* config)
+		{
+			return (config != 0) &&
+				(config->struct_size == sizeof(athena_cpu_stream_config_t)) &&
+				(config->struct_version == ATHENA_CPU_STREAM_CONFIG_VERSION) &&
+				(config->slot_count != 0u) &&
+				(config->max_requests >= config->slot_count) &&
+				(config->max_requests <= ATHENA_CPU_STREAM_MAX_REQUESTS) &&
+				(config->slot_bytes != 0u) && (config->scratch_bytes != 0u) &&
+				((config->runtime_flags &
+					 (uint8_t)~ATHENA_STREAM_RUNTIME_CPU) == 0u) &&
+				(config->reserved[0] == 0u) && (config->reserved[1] == 0u) &&
+				(config->reserved[2] == 0u);
+		}
+
+		inline uint16_t athena_detail_cpu_generation(uint16_t value)
+		{
+			const uint16_t next = (uint16_t)(value + 1u);
+			return next != 0u ? next : 1u;
+		}
+
+		inline cpu_request* athena_detail_cpu_request(
+			cpu_stream_state* state, athena_cpu_stream_request_t request)
+		{
+			if ((request.index >= state->config.max_requests) ||
+				(request.generation == 0u) ||
+				(request.generation !=
+					state->requests[request.index].generation))
+			{
+				return 0;
+			}
+			return &state->requests[request.index];
+		}
+
+		inline void athena_detail_cpu_recycle(
+			cpu_stream_state* state, uint16_t index)
+		{
+			cpu_request& request = state->requests[index];
+			state->slot_owners[request.slot].store(
+				(uint16_t)ATHENA_INVALID_ID16);
+			request.generation =
+				athena_detail_cpu_generation(request.generation);
+			request.state.store(cpu_request_free);
+		}
+	} // namespace detail
+} // namespace athena
+
+athena_status_t athena_cpu_stream_layout(
+	const athena_cpu_stream_config_t* config, uint32_t* bytes,
+	uint16_t* alignment) ATHENA_NOEXCEPT
+{
+	if ((bytes == 0) || (alignment == 0) ||
+		!athena::detail::athena_detail_cpu_config_valid(config) ||
+		(config->slot_bytes > 0xFFFFFFFFu / config->slot_count) ||
+		(config->scratch_bytes > 0xFFFFFFFFu / 2u))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	*bytes = 0u;
+	*alignment = 0u;
+	size_t offset =
+		(sizeof(athena::detail::cpu_stream_state) + 15u) & ~(size_t)15u;
+	offset += (size_t)config->slot_count * config->slot_bytes;
+	if (offset > 0xFFFFFFFFu)
+	{
+		return (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
+	}
+	offset = (offset + 15u) & ~(size_t)15u;
+	offset += (size_t)config->scratch_bytes * 2u;
+	if (offset > 0xFFFFFFFFu)
+	{
+		return (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
+	}
+	*bytes = (uint32_t)((offset + 15u) & ~(size_t)15u);
+	*alignment = 16u;
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_cpu_stream_init(athena_cpu_stream_t* stream,
+	void* memory, uint32_t memory_bytes,
+	const athena_cpu_stream_config_t* config,
+	athena_cpu_stream_read_callback_t read_callback,
+	void* user_data) ATHENA_NOEXCEPT
+{
+	if (stream == 0)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	memset(stream, 0, sizeof(*stream));
+	uint32_t layout_bytes = 0u;
+	uint16_t alignment = 0u;
+	const athena_status_t layout_status =
+		athena_cpu_stream_layout(config, &layout_bytes, &alignment);
+	if (layout_status != ATHENA_STATUS_SUCCESS)
+	{
+		return layout_status;
+	}
+	if ((memory == 0) || (read_callback == 0) ||
+		(((uintptr_t)memory & (uintptr_t)(alignment - 1u)) != 0u) ||
+		(memory_bytes < layout_bytes))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	uint8_t* data = (uint8_t*)memory;
+	const size_t state_bytes =
+		(sizeof(athena::detail::cpu_stream_state) + 15u) & ~(size_t)15u;
+	uint8_t* payload = data + state_bytes;
+	uint8_t* scratch =
+		payload + (size_t)config->slot_count * config->slot_bytes;
+	scratch = (uint8_t*)(((uintptr_t)scratch + 15u) & ~(uintptr_t)15u);
+	athena::detail::cpu_stream_state* state =
+		new (memory) athena::detail::cpu_stream_state(*config, read_callback,
+			user_data, payload, scratch, scratch + config->scratch_bytes);
+	stream->state = state;
+	stream->state_bytes = layout_bytes;
+	stream->struct_size = (uint16_t)sizeof(*stream);
+	stream->struct_version = (uint16_t)ATHENA_CPU_STREAM_HANDLE_VERSION;
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_cpu_stream_set_enabled(
+	athena_cpu_stream_t* stream, uint8_t enabled) ATHENA_NOEXCEPT
+{
+	if (!athena::detail::athena_detail_cpu_stream_valid(stream))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+	}
+	athena::detail::athena_detail_cpu_state(stream)->enabled.store(
+		enabled != 0u ? 1u : 0u);
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+void athena_cpu_stream_release(athena_cpu_stream_t* stream) ATHENA_NOEXCEPT
+{
+	if (athena::detail::athena_detail_cpu_stream_valid(stream))
+	{
+		athena::detail::athena_detail_cpu_state(stream)->~cpu_stream_state();
+	}
+	if (stream != 0)
+	{
+		memset(stream, 0, sizeof(*stream));
+	}
+}
+
+athena_status_t athena_cpu_stream_enqueue(athena_cpu_stream_t* stream,
+	uint16_t resource_id, uint32_t offset, uint32_t bytes, uint8_t priority,
+	uint8_t hints, athena_cpu_stream_request_t* request) ATHENA_NOEXCEPT
+{
+	if (request != 0)
+	{
+		request->index = (uint16_t)ATHENA_INVALID_ID16;
+		request->generation = 0u;
+	}
+	if (!athena::detail::athena_detail_cpu_stream_valid(stream) ||
+		(request == 0) || (bytes == 0u) || ((hints & 0xC0u) != 0u))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	athena::detail::cpu_stream_state* state =
+		athena::detail::athena_detail_cpu_state(stream);
+	if (state->enabled.load() == 0u)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+	}
+	if ((bytes > state->config.slot_bytes) || (bytes > 0xFFFFFFFFu - offset))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	const uint16_t start =
+		state->next_request.fetch_add(1u) % state->config.max_requests;
+	for (uint16_t step = 0u; step < state->config.max_requests; ++step)
+	{
+		const uint16_t index =
+			(uint16_t)((start + step) % state->config.max_requests);
+		uint16_t expected = (uint16_t)athena::detail::cpu_request_free;
+		if (!state->requests[index].state.compare_exchange_strong(
+				expected, (uint16_t)athena::detail::cpu_request_allocating))
+		{
+			continue;
+		}
+		const uint16_t slot_start =
+			state->next_slot.fetch_add(1u) % state->config.slot_count;
+		uint16_t slot = (uint16_t)ATHENA_INVALID_ID16;
+		for (uint16_t slot_step = 0u; slot_step < state->config.slot_count;
+			++slot_step)
+		{
+			const uint16_t candidate =
+				(uint16_t)((slot_start + slot_step) % state->config.slot_count);
+			uint16_t owner = (uint16_t)ATHENA_INVALID_ID16;
+			if (state->slot_owners[candidate].compare_exchange_strong(
+					owner, index))
+			{
+				slot = candidate;
+				break;
+			}
+		}
+		if (slot == (uint16_t)ATHENA_INVALID_ID16)
+		{
+			state->requests[index].state.store(
+				athena::detail::cpu_request_free);
+			return (athena_status_t)ATHENA_STATUS_BUSY;
+		}
+		athena::detail::cpu_request& entry = state->requests[index];
+		entry.slot = slot;
+		entry.sequence = state->sequence.fetch_add(1u);
+		entry.resource_id = resource_id;
+		entry.offset = offset;
+		entry.bytes = bytes;
+		entry.priority = priority;
+		entry.hints = hints;
+		entry.state.store(athena::detail::cpu_request_pending);
+		request->index = index;
+		request->generation = entry.generation;
+		return (athena_status_t)ATHENA_STATUS_SUCCESS;
+	}
+	return (athena_status_t)ATHENA_STATUS_BUSY;
+}
+
+athena_status_t athena_cpu_stream_pump_io(athena_cpu_stream_t* stream,
+	uint16_t max_requests, uint16_t* completed) ATHENA_NOEXCEPT
+{
+	if (completed != 0)
+	{
+		*completed = 0u;
+	}
+	if (!athena::detail::athena_detail_cpu_stream_valid(stream) ||
+		(completed == 0))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	athena::detail::cpu_stream_state* state =
+		athena::detail::athena_detail_cpu_state(stream);
+	if (state->enabled.load() == 0u)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+	}
+	uint16_t processed = 0u;
+	while (processed < max_requests)
+	{
+		uint16_t selected = (uint16_t)ATHENA_INVALID_ID16;
+		uint8_t best_priority = 0u;
+		uint16_t best_sequence = 0xFFFFu;
+		for (uint16_t index = 0u; index < state->config.max_requests; ++index)
+		{
+			const athena::detail::cpu_request& entry = state->requests[index];
+			if ((entry.state.load() == athena::detail::cpu_request_pending) &&
+				((selected == (uint16_t)ATHENA_INVALID_ID16) ||
+					(entry.priority > best_priority) ||
+					((entry.priority == best_priority) &&
+						(entry.sequence < best_sequence))))
+			{
+				selected = index;
+				best_priority = entry.priority;
+				best_sequence = entry.sequence;
+			}
+		}
+		if (selected == (uint16_t)ATHENA_INVALID_ID16)
+		{
+			break;
+		}
+		athena::detail::cpu_request& entry = state->requests[selected];
+		uint16_t expected = (uint16_t)athena::detail::cpu_request_pending;
+		if (!entry.state.compare_exchange_strong(
+				expected, (uint16_t)athena::detail::cpu_request_reading))
+		{
+			continue;
+		}
+		const athena_status_t read_status = state->read_callback(
+			state->user_data, entry.resource_id, entry.offset,
+			state->payload + (size_t)entry.slot * state->config.slot_bytes,
+			entry.bytes);
+		const uint16_t current = entry.state.load();
+		if (current == athena::detail::cpu_request_cancelled)
+		{
+			++state->cancelled;
+			athena::detail::athena_detail_cpu_recycle(state, selected);
+		}
+		else if (read_status == ATHENA_STATUS_SUCCESS)
+		{
+			expected = (uint16_t)athena::detail::cpu_request_reading;
+			if (entry.state.compare_exchange_strong(
+					expected, (uint16_t)athena::detail::cpu_request_ready))
+			{
+				++state->completed;
+			}
+			else
+			{
+				++state->cancelled;
+				athena::detail::athena_detail_cpu_recycle(state, selected);
+			}
+		}
+		else
+		{
+			expected = (uint16_t)athena::detail::cpu_request_reading;
+			if (!entry.state.compare_exchange_strong(
+					expected, (uint16_t)athena::detail::cpu_request_failed))
+			{
+				++state->cancelled;
+				athena::detail::athena_detail_cpu_recycle(state, selected);
+			}
+			else
+			{
+				++state->failures;
+			}
+		}
+		++processed;
+	}
+	*completed = processed;
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_cpu_stream_consume(athena_cpu_stream_t* stream,
+	athena_cpu_stream_request_t request,
+	athena_cpu_stream_view_t* view) ATHENA_NOEXCEPT
+{
+	if (!athena::detail::athena_detail_cpu_stream_valid(stream) || (view == 0))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	memset(view, 0, sizeof(*view));
+	athena::detail::cpu_stream_state* state =
+		athena::detail::athena_detail_cpu_state(stream);
+	athena::detail::cpu_request* entry =
+		athena::detail::athena_detail_cpu_request(state, request);
+	if (entry == 0)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	const uint16_t current = entry->state.load();
+	if (current == athena::detail::cpu_request_ready)
+	{
+		uint16_t expected = (uint16_t)athena::detail::cpu_request_ready;
+		if (!entry->state.compare_exchange_strong(
+				expected, (uint16_t)athena::detail::cpu_request_in_use))
+		{
+			return (athena_status_t)ATHENA_STATUS_BUSY;
+		}
+		view->data =
+			state->payload + (size_t)entry->slot * state->config.slot_bytes;
+		view->offset = entry->offset;
+		view->bytes = entry->bytes;
+		view->resource_id = entry->resource_id;
+		view->flags = entry->hints;
+		return (athena_status_t)ATHENA_STATUS_SUCCESS;
+	}
+	if ((current == athena::detail::cpu_request_pending) ||
+		(current == athena::detail::cpu_request_reading))
+	{
+		return (athena_status_t)ATHENA_STATUS_PENDING;
+	}
+	if (current == athena::detail::cpu_request_cancelled)
+	{
+		return (athena_status_t)ATHENA_STATUS_CANCELLED;
+	}
+	if (current == athena::detail::cpu_request_failed)
+	{
+		return (athena_status_t)ATHENA_STATUS_IO_ERROR;
+	}
+	if (current == athena::detail::cpu_request_in_use)
+	{
+		return (athena_status_t)ATHENA_STATUS_BUSY;
+	}
+	return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+}
+
+athena_status_t athena_cpu_stream_cancel(athena_cpu_stream_t* stream,
+	athena_cpu_stream_request_t request) ATHENA_NOEXCEPT
+{
+	if (!athena::detail::athena_detail_cpu_stream_valid(stream))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	athena::detail::cpu_stream_state* state =
+		athena::detail::athena_detail_cpu_state(stream);
+	athena::detail::cpu_request* entry =
+		athena::detail::athena_detail_cpu_request(state, request);
+	if (entry == 0)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	uint16_t current = entry->state.load();
+	if (current == athena::detail::cpu_request_reading)
+	{
+		entry->state.store(athena::detail::cpu_request_cancelled);
+		return (athena_status_t)ATHENA_STATUS_SUCCESS;
+	}
+	if (current == athena::detail::cpu_request_in_use)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+	}
+	if (current == athena::detail::cpu_request_cancelled)
+	{
+		return (athena_status_t)ATHENA_STATUS_SUCCESS;
+	}
+	if ((current != athena::detail::cpu_request_pending) &&
+		(current != athena::detail::cpu_request_ready) &&
+		(current != athena::detail::cpu_request_failed))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	uint16_t expected = current;
+	if (!entry->state.compare_exchange_strong(
+			expected, (uint16_t)athena::detail::cpu_request_cancelled))
+	{
+		return (athena_status_t)ATHENA_STATUS_BUSY;
+	}
+	++state->cancelled;
+	athena::detail::athena_detail_cpu_recycle(state, request.index);
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_cpu_stream_release_request(athena_cpu_stream_t* stream,
+	athena_cpu_stream_request_t request) ATHENA_NOEXCEPT
+{
+	if (!athena::detail::athena_detail_cpu_stream_valid(stream))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	athena::detail::cpu_stream_state* state =
+		athena::detail::athena_detail_cpu_state(stream);
+	athena::detail::cpu_request* entry =
+		athena::detail::athena_detail_cpu_request(state, request);
+	if (entry == 0)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	uint16_t expected = (uint16_t)athena::detail::cpu_request_in_use;
+	if (!entry->state.compare_exchange_strong(
+			expected, (uint16_t)athena::detail::cpu_request_cancelled))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+	}
+	athena::detail::athena_detail_cpu_recycle(state, request.index);
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_cpu_stream_range_start(athena_cpu_stream_t* stream,
+	uint16_t resource_id, uint32_t offset, uint32_t total_bytes,
+	uint8_t priority, uint8_t hints,
+	athena_cpu_stream_range_t* range) ATHENA_NOEXCEPT
+{
+	if (range != 0)
+	{
+		memset(range, 0, sizeof(*range));
+	}
+	if (!athena::detail::athena_detail_cpu_stream_valid(stream) ||
+		(range == 0) || ((hints & 0xC0u) != 0u))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	if (athena::detail::athena_detail_cpu_state(stream)->enabled.load() == 0u)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+	}
+	if (total_bytes == 0u)
+	{
+		return (athena_status_t)ATHENA_STATUS_END_OF_STREAM;
+	}
+	if (total_bytes > 0xFFFFFFFFu - offset)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	range->resource_id = resource_id;
+	range->next_offset = offset;
+	range->remaining_bytes = total_bytes;
+	range->priority = priority;
+	range->hints = hints;
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_cpu_stream_range_next(athena_cpu_stream_t* stream,
+	athena_cpu_stream_range_t* range,
+	athena_cpu_stream_request_t* request) ATHENA_NOEXCEPT
+{
+	if (!athena::detail::athena_detail_cpu_stream_valid(stream) ||
+		(range == 0) || (request == 0))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	if (range->remaining_bytes == 0u)
+	{
+		return (athena_status_t)ATHENA_STATUS_END_OF_STREAM;
+	}
+	const athena::detail::cpu_stream_state* state =
+		athena::detail::athena_detail_cpu_state(stream);
+	const uint32_t chunk = range->remaining_bytes < state->config.slot_bytes
+		? range->remaining_bytes
+		: state->config.slot_bytes;
+	const athena_status_t status =
+		athena_cpu_stream_enqueue(stream, range->resource_id,
+			range->next_offset, chunk, range->priority, range->hints, request);
+	if (status == ATHENA_STATUS_SUCCESS)
+	{
+		range->next_offset += chunk;
+		range->remaining_bytes -= chunk;
+	}
+	return status;
+}
+
+athena_status_t athena_cpu_stream_scratch_begin_write(
+	athena_cpu_stream_t* stream,
+	athena_cpu_stream_scratch_view_t* view) ATHENA_NOEXCEPT
+{
+	if (!athena::detail::athena_detail_cpu_stream_valid(stream) || (view == 0))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	memset(view, 0, sizeof(*view));
+	athena::detail::cpu_stream_state* state =
+		athena::detail::athena_detail_cpu_state(stream);
+	if (state->enabled.load() == 0u)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+	}
+	const uint8_t index = state->next_write.load();
+	const uint8_t writer = (uint8_t)(1u << index);
+	const uint8_t reader = (uint8_t)(1u << (index + 2u));
+	uint8_t expected = state->scratch_lock.load();
+	for (;;)
+	{
+		if ((expected & (uint8_t)(0x03u | reader)) != 0u)
+		{
+			return (athena_status_t)ATHENA_STATUS_BUSY;
+		}
+		if (state->scratch_lock.compare_exchange_weak(
+				expected, (uint8_t)(expected | writer)))
+		{
+			break;
+		}
+	}
+	view->data = state->scratch[index];
+	view->bytes = state->config.scratch_bytes;
+	view->index = index;
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_cpu_stream_scratch_end_write(
+	athena_cpu_stream_t* stream, uint8_t index) ATHENA_NOEXCEPT
+{
+	if (!athena::detail::athena_detail_cpu_stream_valid(stream) || (index > 1u))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	athena::detail::cpu_stream_state* state =
+		athena::detail::athena_detail_cpu_state(stream);
+	const uint8_t writer = (uint8_t)(1u << index);
+	if ((state->scratch_lock.load() & writer) == 0u)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+	}
+	state->published.store(index);
+	state->next_write.store((uint8_t)(index ^ 1u));
+	state->scratch_lock.fetch_and((uint8_t)~writer);
+	++state->scratch_sequence;
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_cpu_stream_scratch_begin_read(
+	athena_cpu_stream_t* stream, uint8_t index,
+	athena_cpu_stream_scratch_view_t* view) ATHENA_NOEXCEPT
+{
+	if (!athena::detail::athena_detail_cpu_stream_valid(stream) ||
+		(view == 0) || (index > 1u))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	memset(view, 0, sizeof(*view));
+	athena::detail::cpu_stream_state* state =
+		athena::detail::athena_detail_cpu_state(stream);
+	const uint8_t writer = (uint8_t)(1u << index);
+	const uint8_t reader = (uint8_t)(1u << (index + 2u));
+	uint8_t expected = state->scratch_lock.load();
+	for (;;)
+	{
+		if ((expected & (writer | reader)) != 0u)
+		{
+			return (athena_status_t)ATHENA_STATUS_BUSY;
+		}
+		if (state->scratch_lock.compare_exchange_weak(
+				expected, (uint8_t)(expected | reader)))
+		{
+			break;
+		}
+	}
+	view->data = state->scratch[index];
+	view->bytes = state->config.scratch_bytes;
+	view->index = index;
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_cpu_stream_scratch_end_read(
+	athena_cpu_stream_t* stream, uint8_t index) ATHENA_NOEXCEPT
+{
+	if (!athena::detail::athena_detail_cpu_stream_valid(stream) || (index > 1u))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	athena::detail::cpu_stream_state* state =
+		athena::detail::athena_detail_cpu_state(stream);
+	const uint8_t reader = (uint8_t)(1u << (index + 2u));
+	if ((state->scratch_lock.load() & reader) == 0u)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+	}
+	state->scratch_lock.fetch_and((uint8_t)~reader);
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+uint8_t athena_cpu_stream_scratch_published_index(
+	const athena_cpu_stream_t* stream) ATHENA_NOEXCEPT
+{
+	if (!athena::detail::athena_detail_cpu_stream_valid(stream))
+	{
+		return 0xFFu;
+	}
+	return athena::detail::athena_detail_cpu_state(stream)->published.load();
+}
+
+athena_status_t athena_cpu_stream_get_stats(const athena_cpu_stream_t* stream,
+	athena_cpu_stream_stats_t* stats) ATHENA_NOEXCEPT
+{
+	if (!athena::detail::athena_detail_cpu_stream_valid(stream) || (stats == 0))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	const athena::detail::cpu_stream_state* state =
+		athena::detail::athena_detail_cpu_state(stream);
+	memset(stats, 0, sizeof(*stats));
+	stats->payload_bytes =
+		(uint32_t)state->config.slot_count * state->config.slot_bytes;
+	stats->scratch_bytes = state->config.scratch_bytes * 2u;
+	stats->completed = state->completed.load();
+	stats->cancelled = state->cancelled.load();
+	stats->failures = state->failures.load();
+	for (uint16_t index = 0u; index < state->config.max_requests; ++index)
+	{
+		if (state->requests[index].state.load() !=
+			athena::detail::cpu_request_free)
+		{
+			++stats->active_requests;
+		}
+	}
+	for (uint16_t index = 0u; index < state->config.slot_count; ++index)
+	{
+		if (state->slot_owners[index].load() == (uint16_t)ATHENA_INVALID_ID16)
+		{
+			++stats->free_slots;
+		}
+	}
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+	#else
+athena_status_t athena_cpu_stream_layout(const athena_cpu_stream_config_t*,
+	uint32_t* bytes, uint16_t* alignment) ATHENA_NOEXCEPT
+{
+	if (bytes != 0)
+	{
+		*bytes = 0u;
+	}
+	if (alignment != 0)
+	{
+		*alignment = 0u;
+	}
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_cpu_stream_init(athena_cpu_stream_t* stream, void*,
+	uint32_t, const athena_cpu_stream_config_t*,
+	athena_cpu_stream_read_callback_t, void*) ATHENA_NOEXCEPT
+{
+	if (stream != 0)
+	{
+		memset(stream, 0, sizeof(*stream));
+	}
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_cpu_stream_set_enabled(
+	athena_cpu_stream_t*, uint8_t) ATHENA_NOEXCEPT
+{
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+void athena_cpu_stream_release(athena_cpu_stream_t* stream) ATHENA_NOEXCEPT
+{
+	if (stream != 0)
+	{
+		memset(stream, 0, sizeof(*stream));
+	}
+}
+athena_status_t athena_cpu_stream_enqueue(athena_cpu_stream_t*, uint16_t,
+	uint32_t, uint32_t, uint8_t, uint8_t,
+	athena_cpu_stream_request_t* request) ATHENA_NOEXCEPT
+{
+	if (request != 0)
+	{
+		request->index = (uint16_t)ATHENA_INVALID_ID16;
+		request->generation = 0u;
+	}
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_cpu_stream_pump_io(
+	athena_cpu_stream_t*, uint16_t, uint16_t*) ATHENA_NOEXCEPT
+{
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_cpu_stream_consume(athena_cpu_stream_t*,
+	athena_cpu_stream_request_t, athena_cpu_stream_view_t*) ATHENA_NOEXCEPT
+{
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_cpu_stream_cancel(
+	athena_cpu_stream_t*, athena_cpu_stream_request_t) ATHENA_NOEXCEPT
+{
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_cpu_stream_release_request(
+	athena_cpu_stream_t*, athena_cpu_stream_request_t) ATHENA_NOEXCEPT
+{
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_cpu_stream_range_start(athena_cpu_stream_t*, uint16_t,
+	uint32_t, uint32_t, uint8_t, uint8_t,
+	athena_cpu_stream_range_t*) ATHENA_NOEXCEPT
+{
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_cpu_stream_range_next(athena_cpu_stream_t*,
+	athena_cpu_stream_range_t*, athena_cpu_stream_request_t*) ATHENA_NOEXCEPT
+{
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_cpu_stream_scratch_begin_write(
+	athena_cpu_stream_t*, athena_cpu_stream_scratch_view_t*) ATHENA_NOEXCEPT
+{
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_cpu_stream_scratch_end_write(
+	athena_cpu_stream_t*, uint8_t) ATHENA_NOEXCEPT
+{
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_cpu_stream_scratch_begin_read(athena_cpu_stream_t*,
+	uint8_t, athena_cpu_stream_scratch_view_t*) ATHENA_NOEXCEPT
+{
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_cpu_stream_scratch_end_read(
+	athena_cpu_stream_t*, uint8_t) ATHENA_NOEXCEPT
+{
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+uint8_t athena_cpu_stream_scratch_published_index(
+	const athena_cpu_stream_t*) ATHENA_NOEXCEPT
+{
+	return 0xFFu;
+}
+athena_status_t athena_cpu_stream_get_stats(
+	const athena_cpu_stream_t*, athena_cpu_stream_stats_t*) ATHENA_NOEXCEPT
+{
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+	#endif
+
+/* ======================== END SECTION 23 ================================== */
 #endif
 
 #endif

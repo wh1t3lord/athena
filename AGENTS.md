@@ -39,6 +39,9 @@
 - Adaptive policy — fixed-size caller-owned C99 state без allocations. Window максимум 16 samples, ring operations используют configured window size. Occupancy приходит через `frame`; `admit` меняет только logical growth target и не выполняет скрытое pool growth.
 - Pinned/in-flight bytes учитываются из отдельного reserve и не вытесняются. Persistent hints подавляют size bypass; sequential/transient и oversized requests используют bounded stream chunks. Growth требует sustained pressure и warmup, steady-state не растёт.
 - CPU/GPU streams имеют явные byte budgets, admission control, backpressure и zero steady-state growth. Pinned/in-flight data не вытесняется; GPU slots переиспользуются только после fence, без synchronous waits в frame loop.
+- CPU stream получает один aligned fixed-layout caller buffer. Requests проходят atomic states `ALLOCATING/PENDING/READING/READY/IN_USE`; payload живёт до `release_request`.
+- `pump_io` вызывается явно на I/O thread и не ожидает на render thread. Cancel во время reading не освобождает slot до возврата callback. Перед stream release caller завершает I/O и views.
+- Scratch double buffering допускает writer и reader на разных buffers; lock mask атомарно исключает одновременный write/read одного buffer. Range BUSY не продвигает offset/remaining.
 - Streaming compile/runtime flags независимы от growth flags. При невозможности выполнить операцию в budget возвращается явный status; hidden allocation или unbounded queue запрещены.
 - DOM, layout, paint и dependency graphs линейны и cache-friendly. Собственные tree traversals рекурсию не используют.
 - Данные организуются через vectors, static-size arrays, SoA, spans и lookup tables. Hot path не использует linked lists или unordered maps.

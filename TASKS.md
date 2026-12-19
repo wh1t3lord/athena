@@ -73,8 +73,8 @@
   - Admission control обязан сохранять место для pinned/in-flight data. При невозможности корректно представить операцию в budget возвращать явный status, не переполнять pool.
   - Тесты: fixed-budget oversized input, warmup plateau, spikes, oscillation, huge resource bypass, admission failure и repeatable memory ceiling.
   - [done] **1.7.1. C99 adaptive policy.** Fixed/growth/adaptive decisions, 16-sample window, EMA, sustained hysteresis и pinned reserve.
-  - [in progress] **1.7.2. CPU streaming primitives.** Fixed-layout caller memory, bounded request/payload slots, chunk ranges, generation-cancel, I/O pump и double-buffered scratch.
-  - [pending] **1.7.3. GPU lifecycle model.** Bounded staging ring, upload packets, fence-delayed reuse, backpressure и tests без synchronous waits; backend integration остаётся в 9.13.
+  - [done] **1.7.2. CPU streaming primitives.** Fixed-layout caller memory, bounded request/payload slots, chunk ranges, generation-cancel, I/O pump и double-buffered scratch.
+  - [in progress] **1.7.3. GPU lifecycle model.** Bounded staging ring, upload packets, fence-delayed reuse, backpressure и tests без synchronous waits; backend integration остаётся в 9.13.
 
 ## Этап 2 — бинарный package и baker
 

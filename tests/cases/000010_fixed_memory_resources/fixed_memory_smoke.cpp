@@ -132,6 +132,25 @@ int main()
         &streaming_policy, &streaming_config, ATHENA_STREAM_DOMAIN_CPU) ==
                       ATHENA_STATUS_NOT_COMPILED);
 
+    athena_cpu_stream_config_t cpu_config;
+    memset(&cpu_config, 0, sizeof(cpu_config));
+    cpu_config.struct_size = (uint16_t)sizeof(cpu_config);
+    cpu_config.struct_version = (uint16_t)ATHENA_CPU_STREAM_CONFIG_VERSION;
+    cpu_config.slot_count = 1u;
+    cpu_config.max_requests = 1u;
+    cpu_config.slot_bytes = 16u;
+    cpu_config.scratch_bytes = 16u;
+    cpu_config.runtime_flags = ATHENA_STREAM_RUNTIME_CPU;
+    uint32_t cpu_layout_bytes = 0u;
+    uint16_t cpu_alignment = 0u;
+    ATHENA_TEST_CHECK(athena_cpu_stream_layout(
+        &cpu_config, &cpu_layout_bytes, &cpu_alignment) ==
+                      ATHENA_STATUS_NOT_COMPILED);
+    athena_cpu_stream_t cpu_stream;
+    ATHENA_TEST_CHECK(athena_cpu_stream_init(
+        &cpu_stream, buffer, sizeof(buffer), &cpu_config, 0, 0) ==
+                      ATHENA_STATUS_NOT_COMPILED);
+
     std::printf("athena fixed memory smoke: success\n");
     return 0;
 }

@@ -1,0 +1,233 @@
+param(
+    [Parameter(Mandatory = $true)][string]$RootDir,
+    [Parameter(Mandatory = $true)][string]$OutputDir
+)
+
+$ErrorActionPreference = "Stop"
+$root = [IO.Path]::GetFullPath($RootDir).TrimEnd('\')
+$output = [IO.Path]::GetFullPath($OutputDir).TrimEnd('\')
+[IO.Directory]::CreateDirectory($output) | Out-Null
+
+function Get-RelativeRoot {
+    $base = New-Object Uri(($output + '\'))
+    $target = New-Object Uri(($root + '\'))
+    return $base.MakeRelativeUri($target).ToString().Replace('/', '\')
+}
+
+$relativeRoot = Get-RelativeRoot
+$utf8 = New-Object System.Text.UTF8Encoding($false)
+
+function Write-TextFile {
+    param([string]$Path, [string]$Content)
+    [IO.File]::WriteAllText($Path, $Content, $utf8)
+}
+
+function Xml([string]$Value) {
+    return [Security.SecurityElement]::Escape($Value)
+}
+
+$configurationMetadata = @()
+$projectPropertyGroups = @()
+$projectConfiguration = @()
+foreach ($platform in @('Win32', 'x64')) {
+    foreach ($configuration in @('Debug', 'Release')) {
+        $configurationMetadata += @"
+        <ProjectConfiguration Include="$configuration|$platform">
+            <Configuration>$configuration</Configuration>
+            <Platform>$platform</Platform>
+        </ProjectConfiguration>
+"@
+        $debugLibraries = if ($configuration -eq 'Debug') { 'true' } else { 'false' }
+        $projectPropertyGroups += @"
+    <PropertyGroup Condition="`'`$(Configuration)`|`$(Platform)`'=='$configuration|$platform'" Label="Configuration">
+        <ConfigurationType>__TYPE__</ConfigurationType>
+        <UseDebugLibraries>$debugLibraries</UseDebugLibraries>
+        <PlatformToolset>v120</PlatformToolset>
+        <CharacterSet>MultiByte</CharacterSet>
+    </PropertyGroup>
+"@
+        $projectConfiguration += @"
+        __GUID__.$configuration|$platform.ActiveCfg = $configuration|$platform
+        __GUID__.$configuration|$platform.Build.0 = $configuration|$platform
+"@
+    }
+}
+
+function Write-Project {
+    param(
+        [string]$Name,
+        [string]$Guid,
+        [string]$Type,
+        [string]$Source,
+        [string]$ReferenceName,
+        [string]$ReferenceGuid,
+        [switch]$IncludeHeader
+    )
+
+    $metadata = ($configurationMetadata -join "`n")
+    $propertyGroups = ($projectPropertyGroups -join "`n") -replace '__TYPE__', $Type
+
+    $definitionGroups = @()
+    foreach ($platform in @('Win32', 'x64')) {
+        foreach ($configuration in @('Debug', 'Release')) {
+            $debug = $configuration -eq 'Debug'
+            $runtime = if ($debug) { 'MultiThreadedDebug' } else { 'MultiThreaded' }
+            $optimization = if ($debug) { 'Disabled' } else { 'MaxSpeed' }
+            $debugLibs = if ($debug) { 'true' } else { 'false' }
+            $definitionGroups += @"
+    <ItemDefinitionGroup Condition="`'`$(Configuration)`|`$(Platform)`'=='$configuration|$platform'">
+        <ClCompile>
+            <WarningLevel>Level4</WarningLevel>
+            <TreatWarningAsError>true</TreatWarningAsError>
+            <Optimization>$optimization</Optimization>
+            <PreprocessorDefinitions>_HAS_EXCEPTIONS=0;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+            <AdditionalIncludeDirectories>`$(ProjectDir)$relativeRoot;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+            <RuntimeLibrary>$runtime</RuntimeLibrary>
+            <ExceptionHandling>false</ExceptionHandling>
+            <RuntimeTypeInfo>false</RuntimeTypeInfo>
+            <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+        </ClCompile>
+        <Link>
+            <SubSystem>Console</SubSystem>
+            <GenerateDebugInformation>true</GenerateDebugInformation>
+        </Link>
+    </ItemDefinitionGroup>
+"@
+        }
+    }
+
+    $outputGroups = @()
+    foreach ($platform in @('Win32', 'x64')) {
+        foreach ($configuration in @('Debug', 'Release')) {
+            $outputGroups += @"
+    <PropertyGroup Condition="`'`$(Configuration)`|`$(Platform)`'=='$configuration|$platform'">
+        <OutDir>`$(ProjectDir)out\$platform\$configuration\</OutDir>
+        <IntDir>`$(ProjectDir)obj\$Name\$platform\$configuration\</IntDir>
+        <TargetName>$Name</TargetName>
+    </PropertyGroup>
+"@
+        }
+    }
+
+    $reference = ''
+    if ($ReferenceName) {
+        $reference = @"
+    <ItemGroup>
+        <ProjectReference Include="`$(ProjectDir)$ReferenceName.vcxproj">
+            <Project>$ReferenceGuid</Project>
+            <LinkLibraryDependencies>true</LinkLibraryDependencies>
+        </ProjectReference>
+    </ItemGroup>
+"@
+    }
+
+    $header = ''
+    if ($IncludeHeader) {
+        $header = @"
+    <ItemGroup>
+        <ClInclude Include="${relativeRoot}athena.h" />
+    </ItemGroup>
+"@
+    }
+
+    $escapedSource = Xml ($relativeRoot + $Source)
+    $project = @"
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="12.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <ItemGroup Label="ProjectConfigurations">
+$metadata
+    </ItemGroup>
+    <PropertyGroup Label="Globals">
+        <ProjectGuid>$Guid</ProjectGuid>
+        <Keyword>Win32Proj</Keyword>
+        <RootNamespace>$Name</RootNamespace>
+        <ProjectName>$Name</ProjectName>
+    </PropertyGroup>
+    <Import Project="`$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+$propertyGroups
+    <Import Project="`$(VCTargetsPath)\Microsoft.Cpp.props" />
+    <ImportGroup Label="ExtensionSettings" />
+    <ImportGroup Label="PropertySheets">
+        <Import Project="`$(UserRootDir)\Microsoft.Cpp.`$(Platform).user.props" Condition="exists('`$(UserRootDir)\Microsoft.Cpp.`$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    </ImportGroup>
+    <PropertyGroup Label="UserMacros" />
+$($outputGroups -join "`n")
+$($definitionGroups -join "`n")
+    <ItemGroup>
+        <ClCompile Include="$escapedSource" />
+    </ItemGroup>
+$header
+$reference
+    <Import Project="`$(VCTargetsPath)\Microsoft.Cpp.targets" />
+    <ImportGroup Label="ExtensionTargets" />
+</Project>
+"@
+    Write-TextFile -Path (Join-Path $output "$Name.vcxproj") -Content $project
+}
+
+$projects = @(
+    @{ Name = 'athena_implementation_cpp11'; Guid = '{0D7A950B-C582-4B8C-9301-000000000001}'; Type = 'StaticLibrary'; Source = 'tests\support\implementation_cpp11.cpp'; ReferenceName = ''; ReferenceGuid = ''; Header = $true },
+    @{ Name = 'athena_c99_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000002}'; Type = 'Application'; Source = 'tests\cases\000001_c99_cpp11_interop\c99_consumer.c'; ReferenceName = 'athena_implementation_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000001}'; Header = $false },
+    @{ Name = 'athena_cpp11_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000003}'; Type = 'Application'; Source = 'tests\cases\000002_cpp11_cpp11_interop\cpp11_consumer.cpp'; ReferenceName = 'athena_implementation_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000001}'; Header = $false }
+)
+
+foreach ($project in $projects) {
+    Write-Project -Name $project.Name -Guid $project.Guid -Type $project.Type `
+        -Source $project.Source -ReferenceName $project.ReferenceName `
+        -ReferenceGuid $project.ReferenceGuid -IncludeHeader:$project.Header
+}
+
+$solutionProjects = @()
+$solutionConfigs = @()
+foreach ($project in $projects) {
+    $guid = $project.Guid
+    $name = $project.Name
+    $dependency = ''
+    if ($project.ReferenceName) {
+        $dependency = @"
+        ProjectSection(ProjectDependencies) = postProject
+            $($project.ReferenceGuid) = $($project.ReferenceGuid)
+        EndProjectSection
+"@
+    }
+    $solutionProjects += @"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "$name", "$name.vcxproj", "$guid"
+$dependency
+EndProject
+"@
+    $configs = ($projectConfiguration -join "`n") -replace '__NAME__', $name
+    $configs = $configs -replace '__GUID__', $guid
+    $solutionConfigs += $configs
+}
+
+$solutionConfigurationPlatforms = @()
+foreach ($platform in @('Win32', 'x64')) {
+    foreach ($configuration in @('Debug', 'Release')) {
+        $solutionConfigurationPlatforms += "        $configuration|$platform = $configuration|$platform"
+    }
+}
+
+$solution = @"
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 2013
+VisualStudioVersion = 12.0.40629.0
+MinimumVisualStudioVersion = 10.0.40219.1
+$($solutionProjects -join "`n")
+Global
+    GlobalSection(SolutionConfigurationPlatforms) = preSolution
+$($solutionConfigurationPlatforms -join "`n")
+    EndGlobalSection
+    GlobalSection(ProjectConfigurationPlatforms) = postSolution
+$($solutionConfigs -join "`n")
+    EndGlobalSection
+    GlobalSection(SolutionProperties) = preSolution
+        HideSolutionNode = FALSE
+    EndGlobalSection
+    GlobalSection(ExtensibilityGlobals) = postSolution
+        SolutionGuid = {0D7A950B-C582-4B8C-9301-000000000010}
+    EndGlobalSection
+EndGlobal
+"@
+
+Write-TextFile -Path (Join-Path $output 'athena.sln') -Content $solution
+Write-Output "Generated VS2013 solution: $(Join-Path $output 'athena.sln')"

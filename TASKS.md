@@ -30,7 +30,7 @@
   - `athena_stress`: deterministic simulation/render/task smoke scenarios.
   - `athena_profiler`: heavy-document placeholder manifest и in-app CPU/GPU panel smoke data.
   - Автоматические non-interactive checks ожидаемого output и exit code.
-- [pending] **0.6. Offline Visual Studio generators.**
+- [done] **0.6. Offline Visual Studio generators.**
   - `ide/vs/vs13`, `vs17`, `vs19`, `vs22`, `vs26`.
   - VS2013 native project generation для toolset v120 без зависимости от removed CMake generator.
   - VS2017/2019/2022/2026 CMake wrappers с platform/config options.

@@ -7,3 +7,4 @@
 000005|athena_conformance_smoke|000005_conformance_smoke|CPP20_APPLICATION|manifest navigation and README validation
 000006|athena_stress_smoke|000006_stress_smoke|CPP20_APPLICATION|deterministic simulation render and task modes
 000007|athena_profiler_smoke|000007_profiler_smoke|CPP20_APPLICATION|synthetic profiling history and integrated overlay
+000008|ide_vs_verify_all|000008_offline_vs_generators|NATIVE_BUILD_INTEGRATION|offline generation build and application checks

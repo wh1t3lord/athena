@@ -199,3 +199,54 @@
 
 - Завершён `TASKS.md` 0.5.
 - Следующий пункт: 0.6, offline Visual Studio generators.
+
+
+## 2026-12-19 — Этап 0.6: offline Visual Studio generators
+
+### Реализовано
+
+1. **VS2013 native generator.**
+   - `ide/vs/vs13/generate.ps1` создаёт `athena.sln` и три v120 projects без downloads и без зависимости от CMake VS2013 generator.
+   - `athena_implementation_cpp11` — static library; C99 и C++11 consumers имеют project references.
+   - Source/include paths относительные и вычисляются от output directory.
+   - Поддержаны Debug/Release и Win32/x64, warnings-as-errors, disabled exceptions/RTTI и отдельные object/output directories.
+   - `verify.bat` использует `VS120COMNTOOLS` или `ATHENA_VS13_ROOT`, вызывает `vcvarsall.bat`, собирает все четыре конфигурации и запускает оба executable в каждой.
+
+2. **VS2017–VS2026 generators.**
+   - Добавлены versioned `generate.bat` и `verify.bat` для CMake generators Visual Studio 15/16/17/18.
+   - Default outputs: `build/ide/vs17`, `vs19`, `vs22`, `vs26`.
+   - Индивидуальный output можно передать первым аргументом.
+   - Verify выполняет generate, Debug x64 build и все применимые CTest.
+
+3. **Общий workflow.**
+   - `ide/vs/generate_all.bat` создаёт все solutions в отдельных output directories.
+   - `ide/vs/verify_all.bat` последовательно проверяет все toolchains и останавливается при первой ошибке.
+   - `ide/vs/README.md` содержит mapping папок к реальным CMake generators, requirements, commands и VS2013 root override.
+   - Добавлен numbered case `000008_offline_vs_generators` с README и manifest entry.
+
+### Исправленные в ходе проверки
+
+- Исправлен solution project configuration format VS2013 (`GUID.Configuration.ActiveCfg = ...`), найденный ошибкой MSB5007.
+- Исправлено quoting `Condition` в generated project XML, найденное ошибкой MSB4025.
+- Общие wrappers используют отдельные default outputs и не перенаправляют один custom output во все IDEs.
+- README conformance case обновлён до восьми manifest cases.
+
+### Фактическая проверка
+
+- `generate_all.bat`: все пять solution configurations созданы успешно.
+- VS2013: `Debug/Release × Win32/x64`, оба applications успешны в каждой конфигурации — 8/8 invocations.
+- VS2017: 2/2 CTest успешны.
+- VS2019: 7/7 CTest успешны.
+- VS2022: 7/7 CTest успешны.
+- VS2026: 7/7 CTest успешны.
+- `verify_all.bat` завершился `All Visual Studio generators and tests passed`.
+
+### Связанные задачи
+
+- Завершён `TASKS.md` 0.6.
+- Следующий пункт: 0.7, CI/CD и manifest validation.
+
+
+### Дополнительная WSL verification
+
+После изменения generator scripts повторно пройдены WSL GCC 7/7 и WSL Clang 7/7 tests. Общий результат данного среза: **45/45 successful invocations** на Windows и WSL.

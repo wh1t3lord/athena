@@ -1,0 +1,27 @@
+@echo off
+setlocal
+for %%I in ("%~dp0..\..\..") do set "ATHENA_ROOT=%%~fI"
+call "%~dp0generate.bat" %* || exit /b 1
+set "ATHENA_BUILD=%ATHENA_ROOT%\build\ide\vs13"
+if not "%~1"=="" set "ATHENA_BUILD=%~f1"
+if not defined ATHENA_VS13_ROOT (
+    if defined VS120COMNTOOLS (
+        for %%I in ("%VS120COMNTOOLS%..\..") do set "ATHENA_VS13_ROOT=%%~fI"
+    ) else if exist "D:\Program Files (x86)\Microsoft Visual Studio 12.0\VC\vcvarsall.bat" (
+        set "ATHENA_VS13_ROOT=D:\Program Files (x86)\Microsoft Visual Studio 12.0"
+    ) else if exist "C:\Program Files (x86)\Microsoft Visual Studio 12.0\VC\vcvarsall.bat" (
+        set "ATHENA_VS13_ROOT=C:\Program Files (x86)\Microsoft Visual Studio 12.0"
+    )
+)
+if not defined ATHENA_VS13_ROOT (
+    echo VS2013 was not found. Set ATHENA_VS13_ROOT to its installation directory.>&2
+    exit /b 1
+)
+call "%ATHENA_VS13_ROOT%\VC\vcvarsall.bat" x86 || exit /b 1
+for %%P in (Win32 x64) do (
+    for %%C in (Debug Release) do (
+        msbuild "%ATHENA_BUILD%\athena.sln" /nologo /m:2 /p:Configuration=%%C /p:Platform=%%P || exit /b 1
+        "%ATHENA_BUILD%\out\%%P\%%C\athena_c99_smoke.exe" || exit /b 1
+        "%ATHENA_BUILD%\out\%%P\%%C\athena_cpp11_smoke.exe" || exit /b 1
+    )
+)

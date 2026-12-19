@@ -17,7 +17,7 @@ Browser reference не применяется: visual rendering ещё не вы
 
 - Application: `athena_conformance`, C++20.
 - `--root <repository>` задаёт корень исходников без абсолютных путей в binary.
-- Manifest содержит cases `000001–000007`.
+- Manifest содержит cases `000001–000008`.
 - Navigation repeat: delay 350 ms, interval 90 ms.
 - External dependencies отсутствуют.
 
@@ -28,7 +28,7 @@ Browser reference не применяется: visual rendering ещё не вы
 - README каждого case существует и содержит обязательные sections.
 - Right/Left переходят между cases, переход за границу выполняется циклически.
 - Первое направление применяется сразу; до 350 ms повторов нет; затем repeat срабатывает с периодом 90 ms и обрабатывает несколько elapsed intervals одним update.
-- `--smoke` выводит `7 cases, README validation and held-key repeat: success` и возвращает 0.
+- `--smoke` выводит `8 cases, README validation and held-key repeat: success` и возвращает 0.
 
 ## Критерии прохождения
 

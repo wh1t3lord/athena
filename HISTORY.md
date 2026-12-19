@@ -752,3 +752,10 @@
 - Memory resources, vectors, inline storage, spans, chunks и counters работают с compile/runtime fixed/growth policies.
 - Mutable global state и exception constructs в Athena implementation отсутствуют.
 - Следующие roadmap items: 1.6 Offset Allocator и 1.7 adaptive memory/streaming policy.
+
+## 2026-12-19 — Этап 1.5 hosted acceptance
+
+- Commit `142e193`, GitHub Actions run `50527442281` завершился `completed / success`.
+- Все 11/11 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release, GCC / ASan+UBSan и Clang / ASan+UBSan.
+- Public CI подтвердил новую sanitizer matrix и работу всех 17 registered test cases на hosted platforms.
+- Этап 1 завершён; реализация и verification results опубликованы отдельными commits.

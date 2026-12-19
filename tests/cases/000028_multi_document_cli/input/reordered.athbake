@@ -1,0 +1,14 @@
+css-profile css3
+html-profile html5.3
+document admin
+source resource admin.txt
+source css shared/site.css
+source html admin.html
+reference home
+document home
+source resource admin.txt
+source css home.css
+source html index.html
+source css shared/site.css
+reference admin
+default-document home

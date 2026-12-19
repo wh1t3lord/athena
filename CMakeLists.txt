@@ -284,6 +284,16 @@ if(ATHENA_BUILD_TESTS)
     set_target_properties(athena_bake_writer_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_bake_writer_smoke COMMAND athena_bake_writer_smoke)
 
+    add_executable(athena_document_manifest_smoke
+        tests/cases/000027_document_manifest/document_manifest_smoke.c
+    )
+    target_link_libraries(athena_document_manifest_smoke PRIVATE
+        athena_implementation_bake_cpp11
+    )
+    athena_configure_c(athena_document_manifest_smoke)
+    set_target_properties(athena_document_manifest_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_document_manifest_smoke COMMAND athena_document_manifest_smoke)
+
     if(ATHENA_CPP20_AVAILABLE)
         add_library(athena_implementation_cpp20 STATIC
             tests/support/implementation_cpp20.cpp
@@ -319,6 +329,20 @@ if(ATHENA_BUILD_TESTS)
                     $<TARGET_FILE:athena_bake>
                     "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000026_bake_cli/input"
                     "${CMAKE_CURRENT_BINARY_DIR}/bake-cli-work"
+            )
+
+            add_executable(athena_multi_document_cli_smoke
+                tests/cases/000028_multi_document_cli/multi_document_cli_smoke.cpp
+            )
+            target_link_libraries(athena_multi_document_cli_smoke PRIVATE
+                athena_implementation_bake_cpp11
+            )
+            athena_configure_cxx(athena_multi_document_cli_smoke 20)
+            add_test(NAME athena_multi_document_cli_smoke
+                COMMAND athena_multi_document_cli_smoke
+                    $<TARGET_FILE:athena_bake>
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000028_multi_document_cli/input"
+                    "${CMAKE_CURRENT_BINARY_DIR}/multi-document-cli-work"
             )
         endif()
     endif()

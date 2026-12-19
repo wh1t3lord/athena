@@ -193,6 +193,14 @@ int main()
     ATHENA_TEST_CHECK(athena_bake_write(&bake_plan, 0, buffer, sizeof(buffer)) ==
                       ATHENA_STATUS_NOT_COMPILED);
     ATHENA_TEST_CHECK(athena_bake_content_id("hello", 5u) == 0u);
+    athena_document_record_t document;
+    athena_document_reference_t reference;
+    athena_package_section_view_t document_sources;
+    ATHENA_TEST_CHECK(athena_package_document_find(&package, 0u, &document) == 0u);
+    ATHENA_TEST_CHECK(athena_package_document_navigate(&package, 0u, 1u,
+        &reference) == 0u);
+    ATHENA_TEST_CHECK(athena_package_document_sources(&package, &document,
+        &document_sources) == ATHENA_STATUS_NOT_COMPILED);
 
     std::printf("athena fixed memory smoke: success\n");
     return 0;

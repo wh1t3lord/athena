@@ -206,7 +206,8 @@ $projects = @(
     @{ Name = 'athena_package_directory_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000027}'; Type = 'Application'; Source = 'tests\cases\000023_package_directory\package_directory_smoke.c'; ReferenceName = 'athena_implementation_package_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000026}'; Header = $false; Cpp20 = $false },
     @{ Name = 'athena_package_loader_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000028}'; Type = 'Application'; Source = 'tests\cases\000024_two_read_loader\package_loader_smoke.c'; ReferenceName = 'athena_implementation_package_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000026}'; Header = $false; Cpp20 = $false },
     @{ Name = 'athena_implementation_bake_cpp11'; Guid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Type = 'StaticLibrary'; Source = 'tests\support\implementation_bake_cpp11.cpp'; ReferenceName = ''; ReferenceGuid = ''; Header = $true; Cpp20 = $false },
-    @{ Name = 'athena_bake_writer_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000030}'; Type = 'Application'; Source = 'tests\cases\000025_deterministic_bake\bake_writer_smoke.c'; ReferenceName = 'athena_implementation_bake_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Header = $false; Cpp20 = $false }
+    @{ Name = 'athena_bake_writer_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000030}'; Type = 'Application'; Source = 'tests\cases\000025_deterministic_bake\bake_writer_smoke.c'; ReferenceName = 'athena_implementation_bake_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Header = $false; Cpp20 = $false },
+    @{ Name = 'athena_document_manifest_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000033}'; Type = 'Application'; Source = 'tests\cases\000027_document_manifest\document_manifest_smoke.c'; ReferenceName = 'athena_implementation_bake_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Header = $false; Cpp20 = $false }
 )
 
 if ($IncludeCpp20) {
@@ -218,7 +219,8 @@ if ($IncludeCpp20) {
         @{ Name = 'athena_stress'; Guid = '{0D7A950B-C582-4B8C-9301-000000000008}'; Type = 'Application'; Source = 'apps\stress\main.cpp'; ReferenceName = 'athena_implementation_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000001}'; Header = $false; Cpp20 = $true },
         @{ Name = 'athena_profiler'; Guid = '{0D7A950B-C582-4B8C-9301-000000000009}'; Type = 'Application'; Source = 'apps\profiler\main.cpp'; ReferenceName = 'athena_implementation_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000001}'; Header = $false; Cpp20 = $true },
         @{ Name = 'athena_bake'; Guid = '{0D7A950B-C582-4B8C-9301-000000000031}'; Type = 'Application'; Source = 'tools\athena_bake.cpp'; ReferenceName = 'athena_implementation_bake_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Header = $false; Cpp20 = $true },
-        @{ Name = 'athena_bake_cli_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000032}'; Type = 'Application'; Source = 'tests\cases\000026_bake_cli\bake_cli_smoke.cpp'; ReferenceName = 'athena_implementation_bake_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Header = $false; Cpp20 = $true }
+        @{ Name = 'athena_bake_cli_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000032}'; Type = 'Application'; Source = 'tests\cases\000026_bake_cli\bake_cli_smoke.cpp'; ReferenceName = 'athena_implementation_bake_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Header = $false; Cpp20 = $true },
+        @{ Name = 'athena_multi_document_cli_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000034}'; Type = 'Application'; Source = 'tests\cases\000028_multi_document_cli\multi_document_cli_smoke.cpp'; ReferenceName = 'athena_implementation_bake_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Header = $false; Cpp20 = $true }
     )
 }
 

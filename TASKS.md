@@ -81,7 +81,7 @@
 - [done] **2.1. Section directory.** Versioned records, required/optional flags, strides, chunks и relative offsets.
 - [done] **2.2. Two-read loader.** Instrumented reader, aligned user memory, zero temporary copies и structural validation.
 - [done] **2.3. `athena_bake`.** Deterministic output, source manifest, profiles и source maps только для debug.
-- [pending] **2.4. Multi-document package.** Shared strings/styles/resources, document manifest и cross-document IDs.
+- [done] **2.4. Multi-document package.** Shared strings/styles/resources, document manifest и cross-document IDs.
 - [pending] **2.5. Resource graph.** Embedded, external-baked, external-runtime, content IDs, cycles и callback I/O.
 - [pending] **2.6. Compatibility suite.** Golden binaries, MAJOR/MINOR/PATCH, unknown flags/sections и offline migration policy.
 - [pending] **2.7. Semantic image.** Linear DOM, interned strings, CSS tables и lookup acceleration без runtime DOM construction.

@@ -573,6 +573,9 @@ enum
     ATHENA_PACKAGE_SECTION_SOURCE_STRINGS = 8,
     ATHENA_PACKAGE_SECTION_SOURCES = 9,
     ATHENA_PACKAGE_SECTION_SOURCE_MAPS = 10,
+    ATHENA_PACKAGE_SECTION_DOCUMENTS = 11,
+    ATHENA_PACKAGE_SECTION_DOCUMENT_REFERENCES = 12,
+    ATHENA_PACKAGE_SECTION_DOCUMENT_SOURCES = 13,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -651,7 +654,20 @@ enum
 enum
 {
     ATHENA_SOURCE_FLAG_EMBEDDED = 0x0001,
-    ATHENA_SOURCE_FLAG_RUNTIME = 0x0002
+    ATHENA_SOURCE_FLAG_RUNTIME = 0x0002,
+    ATHENA_SOURCE_FLAG_SHARED = 0x0004
+};
+
+enum
+{
+    ATHENA_DOCUMENT_FLAG_DEFAULT = 0x0001,
+    ATHENA_DOCUMENT_FLAG_SHARED_STYLES = 0x0002,
+    ATHENA_DOCUMENT_FLAG_SHARED_RESOURCES = 0x0004
+};
+
+enum
+{
+    ATHENA_DOCUMENT_RELATION_NAVIGATION = 0x0001
 };
 
 typedef struct athena_source_record_t
@@ -681,6 +697,44 @@ typedef struct athena_source_map_t
 
 ATHENA_STATIC_ASSERT(sizeof(athena_source_map_t) == 24u,
     "athena_source_map_t must remain exactly 24 bytes");
+
+typedef struct athena_document_record_t
+{
+    uint32_t name_offset;
+    uint16_t name_size;
+    uint16_t document_id;
+    uint16_t html_source_index;
+    uint16_t first_source_index;
+    uint16_t source_count;
+    uint16_t style_count;
+    uint16_t resource_count;
+    uint16_t flags;
+} athena_document_record_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_document_record_t) == 20u,
+    "athena_document_record_t must remain exactly 20 bytes");
+
+typedef struct athena_document_source_t
+{
+    uint16_t document_id;
+    uint16_t slot;
+    uint16_t source_index;
+    uint16_t kind;
+} athena_document_source_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_document_source_t) == 8u,
+    "athena_document_source_t must remain exactly 8 bytes");
+
+typedef struct athena_document_reference_t
+{
+    uint16_t source_document_id;
+    uint16_t target_document_id;
+    uint16_t relation;
+    uint16_t source_index;
+} athena_document_reference_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_document_reference_t) == 8u,
+    "athena_document_reference_t must remain exactly 8 bytes");
 
 typedef struct athena_bake_config_t
 {
@@ -778,6 +832,31 @@ athena_status_t athena_package_section_view(
 athena_status_t athena_package_load(
     athena_package_reader_t* reader,
     athena_package_t* package) ATHENA_NOEXCEPT;
+
+/** Finds a document by stable 16-bit ID using binary lookup in the canonical
+ * document section. package and all returned views remain caller-owned.
+ * Returns zero for an absent/malformed section or unknown ID. Since 0.0.1. */
+uint8_t athena_package_document_find(
+    const athena_package_t* package,
+    uint16_t document_id,
+    athena_document_record_t* document) ATHENA_NOEXCEPT;
+
+/** Returns a direct subview of one document's source mapping range. document
+ * must exactly match a record in package. No allocation or pointer fixup occurs.
+ * INVALID_ARGUMENT indicates stale, forged, or out-of-range metadata. */
+athena_status_t athena_package_document_sources(
+    const athena_package_t* package,
+    const athena_document_record_t* document,
+    athena_package_section_view_t* sources) ATHENA_NOEXCEPT;
+
+/** Finds a navigation reference by source/target document IDs using binary
+ * lookup. The returned source_index identifies the source document's HTML
+ * source in the global source manifest. */
+uint8_t athena_package_document_navigate(
+    const athena_package_t* package,
+    uint16_t source_document_id,
+    uint16_t target_document_id,
+    athena_document_reference_t* reference) ATHENA_NOEXCEPT;
 
 /** Creates a versioned bake configuration. The caller enables writing with
  * ATHENA_BAKE_RUNTIME_WRITE. No memory is allocated. Available since 0.0.1. */
@@ -7568,6 +7647,185 @@ athena_status_t athena_package_section_view(
 	(void)section;
 	(void)view;
 	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+	#endif
+}
+
+	#if ATHENA_PACKAGE_LOADER_ENABLED
+static uint8_t athena_detail_document_section(
+	const athena_package_t* package, uint16_t section_id, uint16_t stride,
+	athena_package_section_view_t* view) ATHENA_NOEXCEPT
+{
+	athena_package_section_t record;
+	if ((package == 0) || (view == 0) || (package->payload == 0))
+	{
+		return 0u;
+	}
+	if ((athena_package_section_find(&package->header, package->payload,
+			 section_id, &record) == 0u) ||
+		(athena_package_section_view(&package->header, package->payload,
+			 &record, view) != ATHENA_STATUS_SUCCESS))
+	{
+		return 0u;
+	}
+	if ((view->stride != stride) ||
+		(view->version != ATHENA_PACKAGE_SECTION_VERSION) ||
+		((view->count != 0u) && (view->data == 0)))
+	{
+		return 0u;
+	}
+	return 1u;
+}
+	#endif
+
+uint8_t athena_package_document_find(const athena_package_t* package,
+	uint16_t document_id, athena_document_record_t* document) ATHENA_NOEXCEPT
+{
+	#if ATHENA_PACKAGE_LOADER_ENABLED
+	athena_package_section_view_t view;
+	if (document == 0)
+	{
+		return 0u;
+	}
+	memset(document, 0, sizeof(*document));
+	if (athena_detail_document_section(package,
+			ATHENA_PACKAGE_SECTION_DOCUMENTS,
+			(uint16_t)sizeof(athena_document_record_t), &view) == 0u)
+	{
+		return 0u;
+	}
+	uint32_t left = 0u;
+	uint32_t right = view.count;
+	while (left < right)
+	{
+		const uint32_t middle = left + (right - left) / 2u;
+		athena_document_record_t current;
+		memcpy(&current, view.data + (size_t)middle * sizeof(current),
+			sizeof(current));
+		if (current.document_id < document_id)
+		{
+			left = middle + 1u;
+		}
+		else
+		{
+			right = middle;
+		}
+	}
+	if (left < view.count)
+	{
+		athena_document_record_t current;
+		memcpy(&current, view.data + (size_t)left * sizeof(current),
+			sizeof(current));
+		if (current.document_id == document_id)
+		{
+			*document = current;
+			return 1u;
+		}
+	}
+	return 0u;
+	#else
+	(void)package;
+	(void)document_id;
+	(void)document;
+	return 0u;
+	#endif
+}
+
+athena_status_t athena_package_document_sources(
+	const athena_package_t* package, const athena_document_record_t* document,
+	athena_package_section_view_t* sources) ATHENA_NOEXCEPT
+{
+	#if ATHENA_PACKAGE_LOADER_ENABLED
+	athena_document_record_t actual;
+	athena_package_section_view_t view;
+	if ((sources == 0) || (document == 0))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	memset(sources, 0, sizeof(*sources));
+	if ((athena_package_document_find(package, document->document_id, &actual) == 0u) ||
+		(memcmp(&actual, document, sizeof(actual)) != 0) ||
+		(athena_detail_document_section(package,
+			 ATHENA_PACKAGE_SECTION_DOCUMENT_SOURCES,
+			 (uint16_t)sizeof(athena_document_source_t), &view) == 0u) ||
+		(document->first_source_index > view.count) ||
+		(document->source_count > view.count - document->first_source_index))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	const uint32_t byte_offset =
+		(uint32_t)document->first_source_index * sizeof(athena_document_source_t);
+	sources->data = document->source_count != 0u ? view.data + byte_offset : 0;
+	sources->size = (uint32_t)document->source_count * sizeof(athena_document_source_t);
+	sources->count = document->source_count;
+	sources->chunk_count = document->source_count != 0u ? 1u : 0u;
+	sources->stride = view.stride;
+	sources->flags = view.flags;
+	sources->version = view.version;
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+	#else
+	(void)package;
+	(void)document;
+	(void)sources;
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+	#endif
+}
+
+uint8_t athena_package_document_navigate(const athena_package_t* package,
+	uint16_t source_document_id, uint16_t target_document_id,
+	athena_document_reference_t* reference) ATHENA_NOEXCEPT
+{
+	#if ATHENA_PACKAGE_LOADER_ENABLED
+	athena_package_section_view_t view;
+	if (reference == 0)
+	{
+		return 0u;
+	}
+	memset(reference, 0, sizeof(*reference));
+	if (athena_detail_document_section(package,
+			ATHENA_PACKAGE_SECTION_DOCUMENT_REFERENCES,
+			(uint16_t)sizeof(athena_document_reference_t), &view) == 0u)
+	{
+		return 0u;
+	}
+	uint32_t left = 0u;
+	uint32_t right = view.count;
+	while (left < right)
+	{
+		const uint32_t middle = left + (right - left) / 2u;
+		athena_document_reference_t current;
+		memcpy(&current, view.data + (size_t)middle * sizeof(current),
+			sizeof(current));
+		if ((current.source_document_id < source_document_id) ||
+			((current.source_document_id == source_document_id) &&
+				(current.target_document_id < target_document_id)))
+		{
+			left = middle + 1u;
+		}
+		else
+		{
+			right = middle;
+		}
+	}
+	if (left < view.count)
+	{
+		athena_document_reference_t current;
+		memcpy(&current, view.data + (size_t)left * sizeof(current),
+			sizeof(current));
+		if ((current.source_document_id == source_document_id) &&
+			(current.target_document_id == target_document_id) &&
+			((current.relation & ATHENA_DOCUMENT_RELATION_NAVIGATION) != 0u))
+		{
+			*reference = current;
+			return 1u;
+		}
+	}
+	return 0u;
+	#else
+	(void)package;
+	(void)source_document_id;
+	(void)target_document_id;
+	(void)reference;
+	return 0u;
 	#endif
 }
 

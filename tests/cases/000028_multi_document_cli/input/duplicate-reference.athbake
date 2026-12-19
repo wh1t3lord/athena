@@ -1,0 +1,6 @@
+document home
+source html index.html
+reference admin
+reference admin
+document admin
+source html admin.html

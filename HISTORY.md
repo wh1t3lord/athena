@@ -1179,3 +1179,68 @@
 - Commit `d8eae4b`, GitHub Actions run `50549979310` завершился `completed / success`.
 - Все 11/11 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release, GCC / ASan+UBSan и Clang / ASan+UBSan.
 - Deterministic writer, C++20 `athena_bake`, source manifests и debug-only source maps опубликованы; этап 2.3 завершён.
+
+
+## 2026-12-20 — Этап 2.4: multi-document package и shared sources
+
+### Реализовано
+
+1. **Versioned document metadata.**
+   - В optional ID space добавлены documents, document references и document sources (IDs 11–13). Старые records, header size и format MINOR сохранены.
+   - 20-byte `athena_document_record_t` содержит name offset/size, stable 16-bit document ID, HTML source index, first source index/counts и bit flags.
+   - 8-byte `athena_document_source_t` описывает document ID, local slot, global source index и kind.
+   - 8-byte `athena_document_reference_t` описывает source/target document IDs, relation bit и source HTML index. Serialized pointers отсутствуют.
+
+2. **Lookup APIs.**
+   - `athena_package_document_find` выполняет binary lookup по canonical document IDs.
+   - `athena_package_document_sources` проверяет точное совпадение document record и возвращает bounded direct subview общей mapping section без копирования.
+   - `athena_package_document_navigate` выполняет binary lookup по source/target IDs и возвращает global HTML source index.
+   - Unknown IDs, forged records и out-of-range subviews отклоняются; disabled loader сохраняет `NOT_COMPILED`/zero behavior.
+
+3. **Multi-document manifest.**
+   - Добавлены `document`, `default-document` и `reference` commands. Single-document input получает implicit scope без изменения прежнего `.athbake` формата.
+   - Разрешены forward references. Duplicate documents, HTML и references, missing default/reference targets и documents без HTML отклоняются до создания output.
+   - Global sources сортируются по unsigned UTF-8 path bytes, затем documents по имени; source/document remapping сохраняет корректность indices независимо от порядка declarations.
+   - Source mappings canonical сортируются по document ID, HTML/CSS/resource rank и path; references — по source/target/relation. Default document выбирается по имени после canonical sort.
+
+4. **Shared strings, styles и resources.**
+   - Одинаковый logical source может использоваться несколькими documents и хранится один раз в global source manifest, source payload и debug maps.
+   - Повторное использование в одном document отклоняется; использование разными documents является shared mapping, а не duplicate input.
+   - Shared sources получают `ATHENA_SOURCE_FLAG_SHARED`; documents получают shared-style/resource bit flags. Default flag независим.
+   - Document names intern в общий source string pool с relative offsets, включая повторное использование имени, совпадающего с source path.
+   - Bounded budgets: 256 global sources/documents и 4096 mappings/references, явный memory resource, bounded vector growth.
+
+5. **Tests и integrations.**
+   - `000027_document_manifest`: C99 writer→two-read-loader round trip, binary document lookup, direct mapping subviews, directed navigation и forged-range rejection.
+   - `000028_multi_document_cli`: два разных declaration orders дают byte-identical release/debug packages, shared CSS/resources, canonical IDs/default, forward/backward references и malformed-input rejection.
+   - `000026_bake_cli` подтверждает backward compatibility single-document input; `000010_fixed_memory_resources` покрывает disabled document APIs.
+   - Manifest содержит 28 cases. VS2013/2017 — 25 projects и 19 test executables; VS2019/2022/2026 — 34 projects и 26 test executables плюс `athena_bake`.
+   - CMake, committed offline solutions, CLI help, README и binary package rules обновлены.
+
+### Исправленные в ходе проверки
+
+- Conditional enum return разделён на явные validation branches для MSVC C4244.
+- Loop variable в reference serialization переименован для устранения MSVC C4456 shadowing.
+- Повторные CLI tests после fixes успешны на WSL GCC/Clang и ASan/UBSan.
+
+### Фактическая проверка
+
+| Toolchain | Tests | Результат |
+| --- | --- | --- |
+| VS2013 v120 | 4 configurations × 19 executables | 76/76 успешны |
+| VS2017 | 19 core executables | 19/19 успешны |
+| VS2019 | 26 core/tool/application test executables | 26/26 успешны |
+| VS2022 | 26 core/tool/application test executables | 26/26 успешны |
+| VS2026 | 26 core/tool/application test executables | 26/26 успешны |
+| WSL GCC | 26 CTest cases | 26/26 успешны |
+| WSL Clang | 26 CTest cases | 26/26 успешны |
+| WSL GCC ASan/UBSan | 26 CTest cases | 26/26 успешны |
+| WSL Clang ASan/UBSan | 26 CTest cases | 26/26 успешны |
+
+Итого: **277/277 successful invocations**. Дополнительно VS2022 Release успешно собрал baker и прошёл document manifest, single-document CLI и multi-document CLI tests. После финальных warning fixes оба затронутых CLI tests дополнительно прошли на всех четырёх WSL configurations. Conformance, stress и profiler корректно завершились; applications/tools-only build успешен. Manifest validator: 28 cases, 36/36 Level 3 modules, 5/5 committed solutions, source/sanitizer/null-byte guards `PASS`. `git diff --check` успешен.
+
+### Связанные задачи
+
+- Завершён пункт 2.4.
+- Shared source relationships сформированы; semantic CSS tables, DOM и resource graph traversal относятся к следующим этапам и не объявляются реализованными.
+- Следующий пункт: 2.5, embedded/external-baked/external-runtime resources, content IDs, cycles и callback I/O.

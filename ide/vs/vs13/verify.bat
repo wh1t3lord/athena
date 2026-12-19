@@ -25,5 +25,7 @@ for %%P in (Win32 x64) do (
         "%ATHENA_BUILD%\out\%%P\%%C\athena_cpp11_smoke.exe" || exit /b 1
         "%ATHENA_BUILD%\out\%%P\%%C\athena_fixed_memory_smoke.exe" || exit /b 1
         "%ATHENA_BUILD%\out\%%P\%%C\athena_monotonic_memory_smoke.exe" || exit /b 1
+        "%ATHENA_BUILD%\out\%%P\%%C\athena_fixed_vector_smoke.exe" || exit /b 1
+        "%ATHENA_BUILD%\out\%%P\%%C\athena_growth_vector_smoke.exe" || exit /b 1
     )
 )

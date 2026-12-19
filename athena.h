@@ -24,6 +24,8 @@
 /*   12. Implementation: binary package header                                */
 /*   13. C++ memory resources                                                 */
 /*   14. Implementation: memory resources                                     */
+/*   15. C++ vector declaration                                               */
+/*   16. C++ vector implementation                                            */
 /* ========================================================================== */
 
 /* ========================================================================== */
@@ -33,6 +35,13 @@
 #include <assert.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
+
+#ifdef __cplusplus
+    #include <new>
+    #include <type_traits>
+    #include <utility>
+#endif
 
 #ifndef ATHENA_ASSERT
     #define ATHENA_ASSERT(expression) assert(expression)
@@ -42,9 +51,11 @@
     #if defined(_MSC_VER) && (_MSC_VER < 1900)
         #define ATHENA_NOEXCEPT throw()
         #define ATHENA_ALIGNAS(alignment) __declspec(align(alignment))
+        #define ATHENA_ALIGNOF(type) __alignof(type)
     #else
         #define ATHENA_NOEXCEPT noexcept
         #define ATHENA_ALIGNAS(alignment) alignas(alignment)
+        #define ATHENA_ALIGNOF(type) alignof(type)
     #endif
     #define ATHENA_EXTERN_C_BEGIN extern "C" {
     #define ATHENA_EXTERN_C_END }
@@ -125,6 +136,9 @@
 #endif
 #ifndef ATHENA_LOTTIE_ENABLED
     #define ATHENA_LOTTIE_ENABLED 0
+#endif
+#ifndef ATHENA_VECTOR_GENERATIONS_ENABLED
+    #define ATHENA_VECTOR_GENERATIONS_ENABLED 0
 #endif
 #ifndef ATHENA_RML_ENABLED
     #define ATHENA_RML_ENABLED 0
@@ -1599,6 +1613,848 @@ namespace athena
 }
 
 /* ======================== END SECTION 14 ================================== */
+#endif
+
+#ifdef __cplusplus
+/* ========================================================================== */
+/* SECTION 15 — C++ VECTOR DECLARATION                                        */
+/*                                                                            */
+/* vector is move-only, uses 16-bit size/capacity and supports fixed external */
+/* storage or resource-backed growth. Optional generations validate handles.  */
+/* ========================================================================== */
+
+namespace athena
+{
+    struct vector_handle
+    {
+        uint16_t index;
+        uint16_t generation;
+    };
+
+    namespace detail
+    {
+        template <typename T>
+        struct vector_operations
+        {
+            static void move_construct_impl(
+                T* destination, const T* source, uint16_t count, std::true_type)
+            {
+                memcpy((void*)destination, (const void*)source, (size_t)count * sizeof(T));
+            }
+
+            static void move_construct_impl(
+                T* destination, const T* source, uint16_t count, std::false_type)
+            {
+                for (uint16_t index = 0u; index < count; ++index)
+                {
+                    new (destination + index) T(std::move(source[index]));
+                }
+            }
+
+            static void move_construct(
+                T* destination, const T* source, uint16_t count)
+            {
+                move_construct_impl(destination, source, count, std::is_scalar<T>());
+            }
+
+            static void destroy(T* data, uint16_t count)
+            {
+                (void)data;
+                for (uint16_t index = count; index != 0u; --index)
+                {
+                    data[index - 1u].~T();
+                }
+            }
+
+            static void copy_construct_impl(
+                T* destination, const T* source, uint16_t count, std::true_type)
+            {
+                memcpy((void*)destination, (const void*)source, (size_t)count * sizeof(T));
+            }
+
+            static void copy_construct_impl(
+                T* destination, const T* source, uint16_t count, std::false_type)
+            {
+                for (uint16_t index = 0u; index < count; ++index)
+                {
+                    new (destination + index) T(source[index]);
+                }
+            }
+
+            static void copy_construct(
+                T* destination, const T* source, uint16_t count)
+            {
+                copy_construct_impl(destination, source, count, std::is_scalar<T>());
+            }
+        };
+    }
+
+    template <typename T>
+    class vector
+    {
+    public:
+        typedef T value_type;
+        typedef T* iterator;
+        typedef const T* const_iterator;
+
+        vector() ATHENA_NOEXCEPT;
+        explicit vector(memory_resource& resource) ATHENA_NOEXCEPT;
+        vector(
+            void* external_storage,
+            uint16_t capacity,
+            memory_resource* resource = 0) ATHENA_NOEXCEPT;
+        vector(vector&& other) ATHENA_NOEXCEPT;
+        ~vector() ATHENA_NOEXCEPT;
+
+        vector(const vector&) = delete;
+        vector& operator=(const vector&) = delete;
+        vector& operator=(vector&& other) ATHENA_NOEXCEPT;
+
+        uint16_t size() const ATHENA_NOEXCEPT;
+        uint16_t capacity() const ATHENA_NOEXCEPT;
+        uint8_t empty() const ATHENA_NOEXCEPT;
+        T* data() ATHENA_NOEXCEPT;
+        const T* data() const ATHENA_NOEXCEPT;
+        iterator begin() ATHENA_NOEXCEPT;
+        iterator end() ATHENA_NOEXCEPT;
+        const_iterator begin() const ATHENA_NOEXCEPT;
+        const_iterator end() const ATHENA_NOEXCEPT;
+        T& operator[](uint16_t index) ATHENA_NOEXCEPT;
+        const T& operator[](uint16_t index) const ATHENA_NOEXCEPT;
+        T& front() ATHENA_NOEXCEPT;
+        T& back() ATHENA_NOEXCEPT;
+        const T& front() const ATHENA_NOEXCEPT;
+        const T& back() const ATHENA_NOEXCEPT;
+
+        athena_status_t enable_growth(uint8_t enabled) ATHENA_NOEXCEPT;
+        uint8_t growth_enabled() const ATHENA_NOEXCEPT;
+        athena_status_t reserve(uint16_t new_capacity) ATHENA_NOEXCEPT;
+        athena_status_t resize(uint16_t new_size) ATHENA_NOEXCEPT;
+        athena_status_t push_back(const T& value) ATHENA_NOEXCEPT;
+        athena_status_t push_back(T&& value) ATHENA_NOEXCEPT;
+
+        template <typename... Arguments>
+        athena_status_t emplace_back(Arguments&&... arguments)
+        {
+            const athena_status_t status = ensure_capacity_for_one();
+            if (status != ATHENA_STATUS_SUCCESS)
+            {
+                return status;
+            }
+            new (data_ + size_) T(std::forward<Arguments>(arguments)...);
+            finish_element_construction();
+            return (athena_status_t)ATHENA_STATUS_SUCCESS;
+        }
+
+        void pop_back() ATHENA_NOEXCEPT;
+        void clear() ATHENA_NOEXCEPT;
+        void release() ATHENA_NOEXCEPT;
+        void swap(vector& other) ATHENA_NOEXCEPT;
+
+        uint32_t reallocation_count() const ATHENA_NOEXCEPT;
+        uint8_t owns_data() const ATHENA_NOEXCEPT;
+
+        athena_status_t enable_generations(uint8_t enabled) ATHENA_NOEXCEPT;
+        uint8_t generations_enabled() const ATHENA_NOEXCEPT;
+        vector_handle handle_at(uint16_t index) const ATHENA_NOEXCEPT;
+        uint8_t is_valid(vector_handle handle) const ATHENA_NOEXCEPT;
+
+    private:
+        uint16_t next_growth_capacity() const ATHENA_NOEXCEPT;
+        athena_status_t ensure_capacity_for_one() ATHENA_NOEXCEPT;
+        void finish_element_construction() ATHENA_NOEXCEPT;
+        void destroy_elements() ATHENA_NOEXCEPT;
+        T* allocate_elements(uint16_t capacity) ATHENA_NOEXCEPT;
+        void deallocate_elements() ATHENA_NOEXCEPT;
+        uint16_t* allocate_generations(uint16_t capacity) ATHENA_NOEXCEPT;
+        void deallocate_generations() ATHENA_NOEXCEPT;
+        uint16_t next_generation_value() ATHENA_NOEXCEPT;
+
+        T* data_;
+        uint16_t size_;
+        uint16_t capacity_;
+        memory_resource* resource_;
+        uint8_t owns_data_;
+        uint8_t growth_enabled_;
+        uint32_t reallocations_;
+        uint16_t* generations_;
+        uint8_t generations_enabled_;
+        uint16_t next_generation_;
+    };
+}
+
+/* ======================== END SECTION 15 ================================== */
+
+/* ========================================================================== */
+/* SECTION 16 — C++ VECTOR IMPLEMENTATION                                     */
+/* ========================================================================== */
+
+namespace athena
+{
+    template <typename T>
+    vector<T>::vector() ATHENA_NOEXCEPT
+        : data_(0),
+          size_(0u),
+          capacity_(0u),
+          resource_(0),
+          owns_data_(0u),
+          growth_enabled_(0u),
+          reallocations_(0u),
+          generations_(0),
+          generations_enabled_(0u),
+          next_generation_(1u)
+    {
+    }
+
+    template <typename T>
+    vector<T>::vector(memory_resource& resource) ATHENA_NOEXCEPT
+        : data_(0),
+          size_(0u),
+          capacity_(0u),
+          resource_(&resource),
+          owns_data_(0u),
+          growth_enabled_(0u),
+          reallocations_(0u),
+          generations_(0),
+          generations_enabled_(0u),
+          next_generation_(1u)
+    {
+    }
+
+    template <typename T>
+    vector<T>::vector(
+        void* external_storage,
+        uint16_t capacity,
+        memory_resource* resource) ATHENA_NOEXCEPT
+        : data_((T*)external_storage),
+          size_(0u),
+          capacity_(external_storage != 0 ? capacity : 0u),
+          resource_(resource),
+          owns_data_(0u),
+          growth_enabled_(0u),
+          reallocations_(0u),
+          generations_(0),
+          generations_enabled_(0u),
+          next_generation_(1u)
+    {
+    }
+
+    template <typename T>
+    vector<T>::vector(vector&& other) ATHENA_NOEXCEPT
+        : data_(other.data_),
+          size_(other.size_),
+          capacity_(other.capacity_),
+          resource_(other.resource_),
+          owns_data_(other.owns_data_),
+          growth_enabled_(other.growth_enabled_),
+          reallocations_(other.reallocations_),
+          generations_(other.generations_),
+          generations_enabled_(other.generations_enabled_),
+          next_generation_(other.next_generation_)
+    {
+        other.data_ = 0;
+        other.size_ = 0u;
+        other.capacity_ = 0u;
+        other.resource_ = 0;
+        other.owns_data_ = 0u;
+        other.growth_enabled_ = 0u;
+        other.reallocations_ = 0u;
+        other.generations_ = 0;
+        other.generations_enabled_ = 0u;
+        other.next_generation_ = 1u;
+    }
+
+    template <typename T>
+    vector<T>::~vector() ATHENA_NOEXCEPT
+    {
+        release();
+    }
+
+    template <typename T>
+    vector<T>& vector<T>::operator=(vector&& other) ATHENA_NOEXCEPT
+    {
+        if (this != &other)
+        {
+            release();
+            data_ = other.data_;
+            size_ = other.size_;
+            capacity_ = other.capacity_;
+            resource_ = other.resource_;
+            owns_data_ = other.owns_data_;
+            growth_enabled_ = other.growth_enabled_;
+            reallocations_ = other.reallocations_;
+            generations_ = other.generations_;
+            generations_enabled_ = other.generations_enabled_;
+            next_generation_ = other.next_generation_;
+
+            other.data_ = 0;
+            other.size_ = 0u;
+            other.capacity_ = 0u;
+            other.resource_ = 0;
+            other.owns_data_ = 0u;
+            other.growth_enabled_ = 0u;
+            other.reallocations_ = 0u;
+            other.generations_ = 0;
+            other.next_generation_ = 1u;
+        }
+        return *this;
+    }
+
+    template <typename T>
+    uint16_t vector<T>::size() const ATHENA_NOEXCEPT
+    {
+        return size_;
+    }
+
+    template <typename T>
+    uint16_t vector<T>::capacity() const ATHENA_NOEXCEPT
+    {
+        return capacity_;
+    }
+
+    template <typename T>
+    uint8_t vector<T>::empty() const ATHENA_NOEXCEPT
+    {
+        return size_ == 0u ? 1u : 0u;
+    }
+
+    template <typename T>
+    T* vector<T>::data() ATHENA_NOEXCEPT
+    {
+        return data_;
+    }
+
+    template <typename T>
+    const T* vector<T>::data() const ATHENA_NOEXCEPT
+    {
+        return data_;
+    }
+
+    template <typename T>
+    typename vector<T>::iterator vector<T>::begin() ATHENA_NOEXCEPT
+    {
+        return data_;
+    }
+
+    template <typename T>
+    typename vector<T>::iterator vector<T>::end() ATHENA_NOEXCEPT
+    {
+        return size_ == 0u ? data_ : data_ + size_;
+    }
+
+    template <typename T>
+    typename vector<T>::const_iterator vector<T>::begin() const ATHENA_NOEXCEPT
+    {
+        return data_;
+    }
+
+    template <typename T>
+    typename vector<T>::const_iterator vector<T>::end() const ATHENA_NOEXCEPT
+    {
+        return size_ == 0u ? data_ : data_ + size_;
+    }
+
+    template <typename T>
+    T& vector<T>::operator[](uint16_t index) ATHENA_NOEXCEPT
+    {
+        ATHENA_ASSERT(index < size_);
+        return data_[index];
+    }
+
+    template <typename T>
+    const T& vector<T>::operator[](uint16_t index) const ATHENA_NOEXCEPT
+    {
+        ATHENA_ASSERT(index < size_);
+        return data_[index];
+    }
+
+    template <typename T>
+    T& vector<T>::front() ATHENA_NOEXCEPT
+    {
+        ATHENA_ASSERT(size_ != 0u);
+        return data_[0];
+    }
+
+    template <typename T>
+    T& vector<T>::back() ATHENA_NOEXCEPT
+    {
+        ATHENA_ASSERT(size_ != 0u);
+        return data_[size_ - 1u];
+    }
+
+    template <typename T>
+    const T& vector<T>::front() const ATHENA_NOEXCEPT
+    {
+        ATHENA_ASSERT(size_ != 0u);
+        return data_[0];
+    }
+
+    template <typename T>
+    const T& vector<T>::back() const ATHENA_NOEXCEPT
+    {
+        ATHENA_ASSERT(size_ != 0u);
+        return data_[size_ - 1u];
+    }
+
+    template <typename T>
+    athena_status_t vector<T>::enable_growth(uint8_t enabled) ATHENA_NOEXCEPT
+    {
+#if ATHENA_REALLOCATION_ENABLED
+        growth_enabled_ = enabled != 0u ? 1u : 0u;
+        return (athena_status_t)ATHENA_STATUS_SUCCESS;
+#else
+        (void)enabled;
+        growth_enabled_ = 0u;
+        return enabled != 0u
+                   ? (athena_status_t)ATHENA_STATUS_NOT_COMPILED
+                   : (athena_status_t)ATHENA_STATUS_SUCCESS;
+#endif
+    }
+
+    template <typename T>
+    uint8_t vector<T>::growth_enabled() const ATHENA_NOEXCEPT
+    {
+        return growth_enabled_;
+    }
+
+    template <typename T>
+    uint16_t vector<T>::next_growth_capacity() const ATHENA_NOEXCEPT
+    {
+        if (capacity_ == 0u)
+        {
+            return 4u;
+        }
+        if (capacity_ >= 32768u)
+        {
+            return 0xFFFFu;
+        }
+        return (uint16_t)(capacity_ * 2u);
+    }
+
+    template <typename T>
+    athena_status_t vector<T>::ensure_capacity_for_one() ATHENA_NOEXCEPT
+    {
+        if (size_ < capacity_)
+        {
+            return (athena_status_t)ATHENA_STATUS_SUCCESS;
+        }
+        if (size_ == 0xFFFFu)
+        {
+            return (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
+        }
+        return reserve(next_growth_capacity());
+    }
+
+    template <typename T>
+    athena_status_t vector<T>::reserve(uint16_t new_capacity) ATHENA_NOEXCEPT
+    {
+        if (new_capacity <= capacity_)
+        {
+            return (athena_status_t)ATHENA_STATUS_SUCCESS;
+        }
+        if ((growth_enabled_ == 0u) || (resource_ == 0))
+        {
+            return (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
+        }
+
+        const uint16_t old_capacity = capacity_;
+        (void)old_capacity;
+        T* new_data = allocate_elements(new_capacity);
+        if (new_data == 0)
+        {
+            return (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
+        }
+
+        uint16_t* new_generations = 0;
+#if ATHENA_VECTOR_GENERATIONS_ENABLED
+        if (generations_enabled_ != 0u)
+        {
+            new_generations = allocate_generations(new_capacity);
+            if (new_generations == 0)
+            {
+                resource_->deallocate(
+                    new_data, (uint32_t)new_capacity * sizeof(T), ATHENA_ALIGNOF(T));
+                return (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
+            }
+        }
+#endif
+
+        if (data_ != 0)
+        {
+            detail::vector_operations<T>::move_construct(
+                new_data, data_, size_);
+            detail::vector_operations<T>::destroy(data_, size_);
+        }
+        if (owns_data_ != 0u)
+        {
+            resource_->deallocate(data_, (uint32_t)capacity_ * sizeof(T), ATHENA_ALIGNOF(T));
+        }
+        data_ = new_data;
+        capacity_ = new_capacity;
+        owns_data_ = 1u;
+        ++reallocations_;
+
+#if ATHENA_VECTOR_GENERATIONS_ENABLED
+        if (generations_enabled_ != 0u)
+        {
+            if (generations_ != 0)
+            {
+                for (uint16_t index = 0u; index < size_; ++index)
+                {
+                    new_generations[index] = generations_[index];
+                }
+                resource_->deallocate(
+                    generations_, (uint32_t)old_capacity * sizeof(uint16_t), ATHENA_ALIGNOF(uint16_t));
+            }
+            generations_ = new_generations;
+        }
+#else
+        (void)new_generations;
+#endif
+        return (athena_status_t)ATHENA_STATUS_SUCCESS;
+    }
+
+    template <typename T>
+    athena_status_t vector<T>::resize(uint16_t new_size) ATHENA_NOEXCEPT
+    {
+        if (new_size > capacity_)
+        {
+            const athena_status_t status = reserve(new_size);
+            if (status != ATHENA_STATUS_SUCCESS)
+            {
+                return status;
+            }
+        }
+
+        if (new_size < size_)
+        {
+            for (uint16_t index = new_size; index < size_; ++index)
+            {
+                data_[index].~T();
+#if ATHENA_VECTOR_GENERATIONS_ENABLED
+                if (generations_ != 0)
+                {
+                    generations_[index] = 0u;
+                }
+#endif
+            }
+        }
+        else
+        {
+            for (uint16_t index = size_; index < new_size; ++index)
+            {
+                new (data_ + index) T();
+#if ATHENA_VECTOR_GENERATIONS_ENABLED
+                if (generations_ != 0)
+                {
+                    generations_[index] = next_generation_value();
+                }
+#endif
+            }
+        }
+        size_ = new_size;
+        return (athena_status_t)ATHENA_STATUS_SUCCESS;
+    }
+
+    template <typename T>
+    athena_status_t vector<T>::push_back(const T& value) ATHENA_NOEXCEPT
+    {
+        const athena_status_t status = ensure_capacity_for_one();
+        if (status != ATHENA_STATUS_SUCCESS)
+        {
+            return status;
+        }
+        new (data_ + size_) T(value);
+        finish_element_construction();
+        return (athena_status_t)ATHENA_STATUS_SUCCESS;
+    }
+
+    template <typename T>
+    athena_status_t vector<T>::push_back(T&& value) ATHENA_NOEXCEPT
+    {
+        const athena_status_t status = ensure_capacity_for_one();
+        if (status != ATHENA_STATUS_SUCCESS)
+        {
+            return status;
+        }
+        new (data_ + size_) T(std::move(value));
+        finish_element_construction();
+        return (athena_status_t)ATHENA_STATUS_SUCCESS;
+    }
+
+    template <typename T>
+    void vector<T>::finish_element_construction() ATHENA_NOEXCEPT
+    {
+#if ATHENA_VECTOR_GENERATIONS_ENABLED
+        if (generations_ != 0)
+        {
+            generations_[size_] = next_generation_value();
+        }
+#endif
+        ++size_;
+    }
+
+    template <typename T>
+    void vector<T>::pop_back() ATHENA_NOEXCEPT
+    {
+        if (size_ == 0u)
+        {
+            return;
+        }
+        --size_;
+        data_[size_].~T();
+#if ATHENA_VECTOR_GENERATIONS_ENABLED
+        if (generations_ != 0)
+        {
+            generations_[size_] = 0u;
+        }
+#endif
+    }
+
+    template <typename T>
+    void vector<T>::clear() ATHENA_NOEXCEPT
+    {
+        destroy_elements();
+        size_ = 0u;
+    }
+
+    template <typename T>
+    void vector<T>::destroy_elements() ATHENA_NOEXCEPT
+    {
+        detail::vector_operations<T>::destroy(data_, size_);
+#if ATHENA_VECTOR_GENERATIONS_ENABLED
+        if (generations_ != 0)
+        {
+            for (uint16_t index = 0u; index < size_; ++index)
+            {
+                generations_[index] = 0u;
+            }
+        }
+#endif
+    }
+
+    template <typename T>
+    void vector<T>::release() ATHENA_NOEXCEPT
+    {
+        destroy_elements();
+        deallocate_generations();
+        deallocate_elements();
+        data_ = 0;
+        size_ = 0u;
+        capacity_ = 0u;
+        resource_ = 0;
+        owns_data_ = 0u;
+        growth_enabled_ = 0u;
+        reallocations_ = 0u;
+        generations_enabled_ = 0u;
+        next_generation_ = 1u;
+    }
+
+    template <typename T>
+    void vector<T>::deallocate_elements() ATHENA_NOEXCEPT
+    {
+        if ((owns_data_ != 0u) && (resource_ != 0))
+        {
+            resource_->deallocate(data_, (uint32_t)capacity_ * sizeof(T), ATHENA_ALIGNOF(T));
+        }
+    }
+
+    template <typename T>
+    void vector<T>::deallocate_generations() ATHENA_NOEXCEPT
+    {
+#if ATHENA_VECTOR_GENERATIONS_ENABLED
+        if ((generations_ != 0) && (resource_ != 0))
+        {
+            resource_->deallocate(
+                generations_, (uint32_t)capacity_ * sizeof(uint16_t), ATHENA_ALIGNOF(uint16_t));
+        }
+#endif
+        generations_ = 0;
+    }
+
+    template <typename T>
+    void vector<T>::swap(vector& other) ATHENA_NOEXCEPT
+    {
+        T* data = data_;
+        uint16_t size = size_;
+        uint16_t capacity = capacity_;
+        memory_resource* resource = resource_;
+        uint8_t owns_data = owns_data_;
+        uint8_t growth_enabled = growth_enabled_;
+        uint32_t reallocations = reallocations_;
+        uint16_t* generations = generations_;
+        uint8_t generations_enabled = generations_enabled_;
+        uint16_t next_generation = next_generation_;
+
+        data_ = other.data_;
+        size_ = other.size_;
+        capacity_ = other.capacity_;
+        resource_ = other.resource_;
+        owns_data_ = other.owns_data_;
+        growth_enabled_ = other.growth_enabled_;
+        reallocations_ = other.reallocations_;
+        generations_ = other.generations_;
+        generations_enabled_ = other.generations_enabled_;
+        next_generation_ = other.next_generation_;
+
+        other.data_ = data;
+        other.size_ = size;
+        other.capacity_ = capacity;
+        other.resource_ = resource;
+        other.owns_data_ = owns_data;
+        other.growth_enabled_ = growth_enabled;
+        other.reallocations_ = reallocations;
+        other.generations_ = generations;
+        other.generations_enabled_ = generations_enabled;
+        other.next_generation_ = next_generation;
+    }
+
+    template <typename T>
+    uint32_t vector<T>::reallocation_count() const ATHENA_NOEXCEPT
+    {
+        return reallocations_;
+    }
+
+    template <typename T>
+    uint8_t vector<T>::owns_data() const ATHENA_NOEXCEPT
+    {
+        return owns_data_;
+    }
+
+    template <typename T>
+    athena_status_t vector<T>::enable_generations(uint8_t enabled)
+        ATHENA_NOEXCEPT
+    {
+#if ATHENA_VECTOR_GENERATIONS_ENABLED
+        if (enabled == 0u)
+        {
+            generations_enabled_ = 0u;
+            deallocate_generations();
+            return (athena_status_t)ATHENA_STATUS_SUCCESS;
+        }
+        if (generations_ != 0)
+        {
+            generations_enabled_ = 1u;
+            return (athena_status_t)ATHENA_STATUS_SUCCESS;
+        }
+        if (resource_ == 0)
+        {
+            return (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
+        }
+        if (capacity_ == 0u)
+        {
+            generations_enabled_ = 1u;
+            return (athena_status_t)ATHENA_STATUS_SUCCESS;
+        }
+        generations_ = allocate_generations(capacity_);
+        if (generations_ == 0)
+        {
+            return (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
+        }
+        generations_enabled_ = 1u;
+        for (uint16_t index = 0u; index < size_; ++index)
+        {
+            generations_[index] = next_generation_value();
+        }
+        return (athena_status_t)ATHENA_STATUS_SUCCESS;
+#else
+        (void)enabled;
+        return enabled != 0u
+                   ? (athena_status_t)ATHENA_STATUS_NOT_COMPILED
+                   : (athena_status_t)ATHENA_STATUS_SUCCESS;
+#endif
+    }
+
+    template <typename T>
+    uint8_t vector<T>::generations_enabled() const ATHENA_NOEXCEPT
+    {
+#if ATHENA_VECTOR_GENERATIONS_ENABLED
+        return generations_enabled_;
+#else
+        return 0u;
+#endif
+    }
+
+    template <typename T>
+    vector_handle vector<T>::handle_at(uint16_t index) const ATHENA_NOEXCEPT
+    {
+        vector_handle handle;
+        if (index >= size_)
+        {
+            handle.index = (uint16_t)ATHENA_INVALID_ID16;
+            handle.generation = 0u;
+            return handle;
+        }
+        handle.index = index;
+#if ATHENA_VECTOR_GENERATIONS_ENABLED
+        handle.generation = generations_ != 0 ? generations_[index] : 0u;
+#else
+        handle.generation = 0u;
+#endif
+        return handle;
+    }
+
+    template <typename T>
+    uint8_t vector<T>::is_valid(vector_handle handle) const ATHENA_NOEXCEPT
+    {
+        if ((handle.index == (uint16_t)ATHENA_INVALID_ID16) ||
+            (handle.index >= size_))
+        {
+            return 0u;
+        }
+#if ATHENA_VECTOR_GENERATIONS_ENABLED
+        if (generations_ != 0)
+        {
+            return (handle.generation != 0u) &&
+                   (handle.generation == generations_[handle.index]) ? 1u : 0u;
+        }
+#endif
+        (void)handle;
+        return 1u;
+    }
+
+    template <typename T>
+    T* vector<T>::allocate_elements(uint16_t capacity) ATHENA_NOEXCEPT
+    {
+        if ((resource_ == 0) || (capacity == 0u) ||
+            ((uint32_t)capacity > 0xFFFFFFFFu / sizeof(T)))
+        {
+            return 0;
+        }
+        return (T*)resource_->allocate((uint32_t)capacity * sizeof(T), ATHENA_ALIGNOF(T));
+    }
+
+    template <typename T>
+    uint16_t* vector<T>::allocate_generations(uint16_t capacity) ATHENA_NOEXCEPT
+    {
+#if ATHENA_VECTOR_GENERATIONS_ENABLED
+        if ((resource_ == 0) || (capacity == 0u) ||
+            ((uint32_t)capacity > 0xFFFFFFFFu / sizeof(uint16_t)))
+        {
+            return 0;
+        }
+        return (uint16_t*)resource_->allocate(
+            (uint32_t)capacity * sizeof(uint16_t), ATHENA_ALIGNOF(uint16_t));
+#else
+        (void)capacity;
+        return 0;
+#endif
+    }
+
+    template <typename T>
+    uint16_t vector<T>::next_generation_value() ATHENA_NOEXCEPT
+    {
+        const uint16_t result = next_generation_;
+        ++next_generation_;
+        if (next_generation_ == 0u)
+        {
+            next_generation_ = 1u;
+        }
+        return result;
+    }
+}
+
+/* ======================== END SECTION 16 ================================== */
 #endif
 
 #endif

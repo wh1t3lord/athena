@@ -493,3 +493,76 @@
 
 - Завершён `TASKS.md` 1.1.
 - Следующий пункт: 1.2, PMR-like vector и growth policies.
+
+
+## 2026-12-19 — Этап 1.1 hosted verification
+
+- GitHub Actions run `50517873851` завершился `completed / success`.
+- Все 9/9 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release.
+- Memory resources и tests прошли на всех hosted platforms.
+
+## 2026-12-19 — Этап 1.2: PMR-like vector и generation-safe handles
+
+### Реализовано
+
+1. **Move-only `athena::vector<T>` (SECTIONS 15–16).**
+   - 16-bit size/capacity с ограничением 65535 элементов.
+   - External non-owned storage и resource-backed owned storage.
+   - Runtime `enable_growth` отдельно от compile-time `ATHENA_REALLOCATION_ENABLED`.
+   - Move constructor/assignment и swap переносят ownership, resource и generation metadata.
+   - `release` освобождает только owned memory и не трогает external buffers.
+
+2. **Growth и allocation behavior.**
+   - Первая ёмкость 4 элемента, далее удвоение до 65535.
+   - `reserve` перемещает elements через placement move и освобождает старую owned memory.
+   - External-to-owned transition сохраняет исходный external buffer.
+   - `resize`, `clear`, `pop_back`, `push_back`, `emplace_back` возвращают status без exceptions.
+   - `reallocation_count` предоставляет counter для последующей diagnostics.
+
+3. **Generation-safe handles.**
+   - Optional parallel `uint16_t` generation array включается через `ATHENA_VECTOR_GENERATIONS_ENABLED` и runtime `enable_generations`.
+   - Каждый элемент получает уникальное generation value; zero reserved as invalid.
+   - Handles сохраняются при reallocation и swap.
+   - Удаление элемента invalidates только его handle; остальные handles остаются valid.
+   - `clear` invalidates все handles; следующие insertions получают новые generations.
+   - При выключенном macro возвращается `ATHENA_STATUS_NOT_COMPILED`.
+   - Пустой vector может включить generations заранее без pointer allocation.
+
+4. **Lifetime и optimization.**
+   - Scalar types перемещаются через `std::true_type` overload с `memcpy`; non-scalar types — через placement constructors.
+   - Non-trivial destructors вызываются ровно один раз на element.
+   - `end()` избегает pointer arithmetic на null для пустого vector.
+   - `ATHENA_ALIGNOF` добавлен для MSVC v120 (`__alignof`) и стандартного `alignof` остальных compilers.
+
+5. **Tests.**
+   - Case `000012_vector_fixed_storage`: OOM, external pointer identity, placement destruction, resize/pop/clear, move/swap и disabled features.
+   - Case `000013_vector_growth`: relocation, owned transition, generation handles, external storage и upstream memory balance.
+   - Native solutions расширены до 8 projects на VS2013/2017 и 14 projects на VS2019/2022/2026.
+
+### Исправленные в ходе проверки
+
+- Generation buffer теперь освобождается с ёмкостью старого, а не нового массива.
+- Отдельный flag разрешает включать generations на пустом vector.
+- `reserve/resize` получили отсутствующий `ATHENA_NOEXCEPT`.
+- Includes `<type_traits>`, `<utility>` и `<new>` размещены до template declarations.
+- Два vectors в fixed smoke получили независимые external arrays, устранив aliasing в ожиданиях теста.
+- Выбор memcpy переведён на overload по `std::true_type/false_type`, устранив VS2013 C4127 и C4100.
+
+### Фактическая проверка
+
+| Toolchain | Tests | Результат |
+| --- | --- | --- |
+| VS2013 v120 | 4 configurations × 6 executables | 24/24 успешны |
+| VS2017 | 6 core executables | 6/6 успешны |
+| VS2019 | 11 core/application executables | 11/11 успешны |
+| VS2022 | 11 core/application executables | 11/11 успешны |
+| VS2026 | 11 core/application executables | 11/11 успешны |
+| WSL GCC | 11 CTest cases | 11/11 успешны |
+| WSL Clang | 11 CTest cases | 11/11 успешны |
+
+Итого: **85/85 successful invocations**. Manifest validator: 13 cases, 36/36 Level 3 modules, 5/5 committed solutions.
+
+### Связанные задачи
+
+- Завершён `TASKS.md` 1.2.
+- Следующий пункт: 1.3, inplace vector, span и chunks.

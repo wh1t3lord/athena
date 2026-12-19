@@ -11,3 +11,5 @@
 000009|ci_manifest_validation|000009_ci_manifest_validation|CI_METADATA|manifest and CI workflow validation
 000010|athena_fixed_memory_smoke|000010_fixed_memory_resources|CPP11_TO_CPP11|fixed pool and non-growing memory resources
 000011|athena_monotonic_memory_smoke|000011_monotonic_memory_growth|CPP11_REALLOCATION|monotonic upstream growth and reset
+000012|athena_fixed_vector_smoke|000012_vector_fixed_storage|CPP11_TO_CPP11|fixed external vector storage and lifetime
+000013|athena_growth_vector_smoke|000013_vector_growth|CPP11_REALLOCATION|vector relocation and generation handles

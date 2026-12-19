@@ -14,7 +14,7 @@
 - Публичные объявления совместимы с C99.
 - Реализация использует C++11 и обязана компилироваться также как C++20.
 - `ATHENA_IMPLEMENTATION` определяется ровно в одном C++ translation unit.
-- Для MSVC v120 используются `ATHENA_NOEXCEPT` (`throw()`) и `ATHENA_ALIGNAS` (`__declspec(align)`), для остальных compilers — `noexcept` и `alignas`.
+- Для MSVC v120 используются `ATHENA_NOEXCEPT` (`throw()`), `ATHENA_ALIGNAS` (`__declspec(align)`) и `ATHENA_ALIGNOF` (`__alignof`), для остальных compilers — `noexcept`, `alignas` и `alignof`.
 - `athena_conformance`, `athena_stress`, `athena_profiler` и consumer tests используют C++20.
 - C++20 applications собираются только на поддерживающих их toolchain. VS2013/VS2017 проверяют C++11 core.
 - C ABI не содержит STL types, C++ objects, exceptions или ownership через C++ destructors.

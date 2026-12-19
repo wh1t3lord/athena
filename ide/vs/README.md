@@ -6,11 +6,11 @@ This directory contains **ready-to-open `.sln` and `.vcxproj` files**, plus gene
 
 | Directory | IDE/toolchain | Solution | Projects |
 | --- | --- | --- | --- |
-| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 22 core |
-| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 22 core |
-| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 28 core + applications |
-| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 28 core + applications |
-| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 28 core + applications |
+| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 24 core |
+| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 24 core |
+| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 32 core + tools/applications |
+| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 32 core + tools/applications |
+| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 32 core + tools/applications |
 
 All projects use relative source and include paths. Object files, libraries, executables, and logs are written only to `build/ide/<version>`, never next to the sources.
 
@@ -39,7 +39,9 @@ VS2013 and VS2017 include:
 - `athena_gpu_stream_smoke` — staging ring, partial uploads, fences, and backpressure tests;
 - `athena_implementation_package_cpp11` — static library with the binary package loader enabled;
 - `athena_package_directory_smoke` — section directory and malformed-input tests;
-- `athena_package_loader_smoke` — instrumented two-read loading and early-failure tests.
+- `athena_package_loader_smoke` — instrumented two-read loading and early-failure tests;
+- `athena_implementation_bake_cpp11` — static library with the deterministic writer and package loader enabled;
+- `athena_bake_writer_smoke` — canonical serialization and writer-loader round-trip tests.
 
 VS2019, VS2022, and VS2026 additionally include:
 
@@ -48,7 +50,9 @@ VS2019, VS2022, and VS2026 additionally include:
 - `athena_cpp20_single_smoke` — implementation-as-C++20;
 - `athena_conformance`;
 - `athena_stress`;
-- `athena_profiler`.
+- `athena_profiler`;
+- `athena_bake` — C++20 offline package builder;
+- `athena_bake_cli_smoke` — real CLI determinism and package integration tests.
 
 Project references connect each consumer to the appropriate implementation library.
 
@@ -103,9 +107,9 @@ To verify a committed solution without regenerating it, call `Invoke-NativeVerif
 
 Coverage:
 
-- VS2013: `Debug/Release × Win32/x64`, seventeen executables per configuration.
-- VS2017: x64 Debug, seventeen core executables.
-- VS2019/2022/2026: x64 Debug Rebuild and all twenty-two core/application executables.
+- VS2013: `Debug/Release × Win32/x64`, eighteen executables per configuration.
+- VS2017: x64 Debug, eighteen core executables.
+- VS2019/2022/2026: x64 Debug Rebuild and all twenty-four core/tool/application test executables. The `athena_bake` tool is also built and exercised by its integration test.
 
 ## Requirements
 

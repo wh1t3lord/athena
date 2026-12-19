@@ -21,9 +21,9 @@ C99 API · C++11 implementation · C++20 integration · no external dependencies
 
 Athena is designed as a data-oriented UI library: linear DOM, layout, and paint structures, compact indices, bounded memory pools, precomputed binary packages, and batching for multiple graphics backends.
 
-**Infrastructure stage 0 and the complete memory/streaming stage are complete.** They provide the working single-header foundation, language interoperability, a versioned binary header, bounded memory resources and containers, a generation-checked offset allocator, adaptive memory policy, bounded CPU streaming and a GPU fence-lifecycle model, native Visual Studio solutions, C++20 applications, manifests, and CI.
+**Infrastructure, memory/streaming, and the initial binary package stages are complete.** Athena now provides deterministic C99 package writing, a C++20 `athena_bake` CLI, source manifests, and debug source maps in addition to the bounded memory, streaming, and two-read loading foundations.
 
-> HTML and CSS parsing, DOM, the baker, layout, and graphics rendering belong to the next stages in [`TASKS.md`](TASKS.md). Full HTML/CSS support is not claimed yet.
+> HTML and CSS parsing, semantic DOM/CSS images, layout, and graphics rendering belong to the next stages in [`TASKS.md`](TASKS.md). The baker packages source inputs; full HTML/CSS support is not claimed yet.
 
 ### What works today
 
@@ -33,10 +33,11 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | Memory and containers | Fixed/monotonic/pool resources, 16-bit vectors, aligned inline storage, spans, stable chunks, opt-in counters, offset allocation, adaptive policy, bounded CPU streaming, and a GPU fence-lifecycle model |
 | Languages | C99 declarations, C++11 implementation, C++20 consumers |
 | Unicode | UTF-8 views and validation, `char8_t`, `std::u8string` |
-| Binary contract | 64-byte header, format/ABI/directory versions, 24-byte section records, two-read loading, and direct section views |
+| Binary contract | 64-byte header, 24-byte section records, deterministic caller-memory writing, source manifests, two-read loading, and direct section views |
+| Offline baker | C++20 `athena_bake`, normalized paths, content IDs, profile overrides, embedded sources, and debug-only source maps |
 | Visual Studio | Ready-to-open solutions for VS2013–VS2026 and offline regeneration |
 | Applications | `athena_conformance`, `athena_stress`, `athena_profiler` |
-| Tests | 24 numbered cases with dedicated README files |
+| Tests | 26 numbered cases with dedicated README files |
 | Standards inventory | HTML/XHTML, 66 CSS records, 36/36 Level 3 modules, RML/RCSS |
 | CI | Windows, Linux, macOS; Debug/Release; hosted and legacy workflows |
 
@@ -135,17 +136,40 @@ athena_streaming_policy_admit(&policy, 256u,
 
 Enable `ATHENA_STREAMING_POLICY_ENABLED` and the required CPU/GPU streaming macros in the implementation translation unit. Runtime streaming remains independently opt-in.
 
+### Deterministic offline baker
+
+Create a manifest with logical paths relative to the manifest file:
+
+```text
+html-profile html5.3
+css-profile css3
+source html index.html
+source css styles/site.css
+```
+
+Build a release package, a debug package with source maps, or a package with independently enabled runtime sources:
+
+```sh
+athena_bake --manifest site.athbake --output site.athb
+athena_bake --manifest site.athbake --output site-debug.athb --debug-source-maps
+athena_bake --manifest site.athbake --output site-runtime.athb --runtime-sources
+```
+
+Repeated inputs produce byte-identical files. Source paths are normalized to relative UTF-8 with `/`; absolute paths, parent traversal, duplicates, and missing inputs are rejected before output is created. The package contains a deterministic source manifest and FNV-1a content IDs. Debug maps are optional sections and do not affect release packages.
+
+The reusable C99 API exposes `athena_bake_measure` and `athena_bake_write` for canonical caller-memory serialization. Compile with `ATHENA_BAKER_ENABLED=1`, enable `ATHENA_BAKE_RUNTIME_WRITE` in the bake configuration, and provide sections sorted by unique ID. The writer performs no allocation; generated packages load through the two-read API.
+
 ## Ready-to-use Visual Studio solutions
 
 Open the required `athena.sln` directly. No CMake configuration is needed.
 
 | IDE | Toolset | Solution | Projects |
 | --- | --- | --- | --- |
-| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 22 core |
-| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 22 core |
-| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 28 core + apps |
-| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 28 core + apps |
-| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 28 core + apps |
+| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 24 core |
+| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 24 core |
+| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 32 core + tools/apps |
+| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 32 core + tools/apps |
+| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 32 core + tools/apps |
 
 All projects use relative paths. Build output is written only to `build/ide/<version>`.
 
@@ -172,11 +196,12 @@ See [`ide/vs/README.md`](ide/vs/README.md) for per-IDE commands.
 
 ## CMake builds
 
-Two independent options are available:
+Independent build options are available:
 
 ```text
 ATHENA_BUILD_TESTS         ON/OFF, default ON
 ATHENA_BUILD_APPLICATIONS  ON/OFF, default ON
+ATHENA_BUILD_TOOLS         ON/OFF, default ON; C++20 offline tools
 ATHENA_ENABLE_SANITIZERS   ON/OFF, default OFF; GCC/Clang ASan+UBSan
 ```
 
@@ -202,7 +227,7 @@ cmake --build build/vs17 --config Debug --parallel 2
 ctest --test-dir build/vs17 -C Debug --output-on-failure
 ```
 
-VS2013 and VS2017 validate the C++22 core. C++20 applications are created only on supporting toolchains.
+VS2013 and VS2017 validate the C++11 core. C++20 applications are created only on supporting toolchains.
 
 </details>
 

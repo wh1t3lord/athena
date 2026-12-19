@@ -24,3 +24,5 @@
 000022|athena_gpu_stream_smoke|000022_gpu_streaming|CPP11_GPU_STREAMING|bounded staging partial uploads fences and backpressure
 000023|athena_package_directory_smoke|000023_package_directory|C99_PACKAGE_DIRECTORY|versioned records relative ranges and malformed inputs
 000024|athena_package_loader_smoke|000024_two_read_loader|C99_TWO_READ_LOADER|instrumented two-read loading and early failures
+000025|athena_bake_writer_smoke|000025_deterministic_bake|C99_DETERMINISTIC_BAKE|canonical caller-memory serialization and writer-loader round trip
+000026|athena_bake_cli_smoke|000026_bake_cli|CPP20_BAKE_CLI|deterministic real-source CLI packages manifests and debug maps

@@ -96,6 +96,9 @@
 - Старые record strides и numeric IDs не меняются. Новые данные добавляются через parallel optional sections и новые operations.
 - MAJOR меняется при несовместимом format change, MINOR — при совместимом расширении, PATCH — при исправлении без layout change.
 - Runtime migration старых major formats не выполняется; используется offline converter или rebake.
+- `ATHENA_BAKER_ENABLED` и `ATHENA_BAKE_RUNTIME_WRITE` управляют writer независимо. Inputs заранее сортируются по unique section ID; `athena_bake_measure` вычисляет canonical aligned layout, а `athena_bake_write` линейно заполняет caller buffer без allocations и temporary payload copies.
+- Source manifest/source strings/source data/source maps используют optional section IDs 7–10, 20-byte source records и 24-byte map records. Logical paths нормализуются к relative UTF-8 с `/`; absolute paths и parent traversal не сериализуются. FNV-1a content ID предназначен для deterministic change detection, не для security.
+- `athena_bake` — C++20 offline CLI с явным memory resource, максимум 256 sources на текущем single-document manifest. Debug source maps включаются отдельным flag; runtime-source embedding имеет независимый flag. Semantic HTML/CSS parsing выполняется в следующих этапах.
 - Render snapshot связан с environment и layout/paint/shaping revisions. При mismatch выбирается другой snapshot, выполняется разрешённый relayout или возвращается profile error.
 - Package хранит весь resource dependency graph, включая external resources.
 - Resource modes: embedded, external-baked, external-runtime. Runtime HTML/CSS требует optional source loader.

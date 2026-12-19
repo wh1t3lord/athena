@@ -9,6 +9,7 @@ endif()
 
 option(ATHENA_BUILD_TESTS "Build Athena smoke and conformance tests" ON)
 option(ATHENA_BUILD_APPLICATIONS "Build Athena C++20 applications" ON)
+option(ATHENA_BUILD_TOOLS "Build the Athena C++20 offline tools" ON)
 option(ATHENA_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 
 if(ATHENA_ENABLE_SANITIZERS)
@@ -67,12 +68,21 @@ function(athena_configure_c target)
 endfunction()
 
 if(ATHENA_BUILD_TESTS OR
-   (ATHENA_BUILD_APPLICATIONS AND ATHENA_CPP20_AVAILABLE))
+   (ATHENA_BUILD_APPLICATIONS AND ATHENA_CPP20_AVAILABLE) OR
+   (ATHENA_BUILD_TOOLS AND ATHENA_CPP20_AVAILABLE))
     add_library(athena_implementation_cpp11 STATIC
         tests/support/implementation_cpp11.cpp
     )
     target_link_libraries(athena_implementation_cpp11 PUBLIC athena)
     athena_configure_cxx(athena_implementation_cpp11 11)
+
+    if(ATHENA_BUILD_TESTS OR ATHENA_BUILD_TOOLS)
+        add_library(athena_implementation_bake_cpp11 STATIC
+            tests/support/implementation_bake_cpp11.cpp
+        )
+        target_link_libraries(athena_implementation_bake_cpp11 PUBLIC athena)
+        athena_configure_cxx(athena_implementation_bake_cpp11 11)
+    endif()
 endif()
 
 if(ATHENA_BUILD_TESTS)
@@ -264,6 +274,16 @@ if(ATHENA_BUILD_TESTS)
     add_test(NAME athena_package_directory_smoke COMMAND athena_package_directory_smoke)
     add_test(NAME athena_package_loader_smoke COMMAND athena_package_loader_smoke)
 
+    add_executable(athena_bake_writer_smoke
+        tests/cases/000025_deterministic_bake/bake_writer_smoke.c
+    )
+    target_link_libraries(athena_bake_writer_smoke PRIVATE
+        athena_implementation_bake_cpp11
+    )
+    athena_configure_c(athena_bake_writer_smoke)
+    set_target_properties(athena_bake_writer_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_bake_writer_smoke COMMAND athena_bake_writer_smoke)
+
     if(ATHENA_CPP20_AVAILABLE)
         add_library(athena_implementation_cpp20 STATIC
             tests/support/implementation_cpp20.cpp
@@ -285,7 +305,29 @@ if(ATHENA_BUILD_TESTS)
 
         add_test(NAME athena_cpp20_smoke COMMAND athena_cpp20_smoke)
         add_test(NAME athena_cpp20_single_smoke COMMAND athena_cpp20_single_smoke)
+
+        if(ATHENA_BUILD_TOOLS)
+            add_executable(athena_bake_cli_smoke
+                tests/cases/000026_bake_cli/bake_cli_smoke.cpp
+            )
+            target_link_libraries(athena_bake_cli_smoke PRIVATE
+                athena_implementation_bake_cpp11
+            )
+            athena_configure_cxx(athena_bake_cli_smoke 20)
+            add_test(NAME athena_bake_cli_smoke
+                COMMAND athena_bake_cli_smoke
+                    $<TARGET_FILE:athena_bake>
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000026_bake_cli/input"
+                    "${CMAKE_CURRENT_BINARY_DIR}/bake-cli-work"
+            )
+        endif()
     endif()
+endif()
+
+if(ATHENA_BUILD_TOOLS AND ATHENA_CPP20_AVAILABLE)
+    add_executable(athena_bake tools/athena_bake.cpp)
+    target_link_libraries(athena_bake PRIVATE athena_implementation_bake_cpp11)
+    athena_configure_cxx(athena_bake 20)
 endif()
 
 if(ATHENA_BUILD_APPLICATIONS AND ATHENA_CPP20_AVAILABLE)

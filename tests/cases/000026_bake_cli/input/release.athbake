@@ -1,0 +1,5 @@
+# Paths are logical, relative to this manifest, and serialized with '/'.
+html-profile html5.3
+css-profile css3
+source css styles/site.css
+source html ./index.html

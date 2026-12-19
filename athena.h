@@ -17,6 +17,7 @@
 /*   05. Runtime configuration                                                */
 /*   06. UTF-8 text views                                                     */
 /*   07. Binary package header                                                */
+/*   07A. Deterministic baking types                                          */
 /*   08. Public API                                                           */
 /*   09. C++ convenience API                                                  */
 /*   10. Implementation: versions, features and configuration                 */
@@ -37,6 +38,7 @@
 /*   25. GPU streaming implementation                                         */
 /*   26. Package directory implementation                                     */
 /*   27. Two-read package loader implementation                               */
+/*   28. Deterministic package writer implementation                          */
 /* ========================================================================== */
 
 /* ========================================================================== */
@@ -176,6 +178,9 @@
 #ifndef ATHENA_PACKAGE_LOADER_ENABLED
     #define ATHENA_PACKAGE_LOADER_ENABLED 0
 #endif
+#ifndef ATHENA_BAKER_ENABLED
+    #define ATHENA_BAKER_ENABLED 0
+#endif
 #ifndef ATHENA_RML_ENABLED
     #define ATHENA_RML_ENABLED 0
 #endif
@@ -301,7 +306,8 @@ enum
     ATHENA_FEATURE_CPU_STREAMING = 20,
     ATHENA_FEATURE_GPU_STREAMING = 21,
     ATHENA_FEATURE_STREAMING_POLICY = 22,
-    ATHENA_FEATURE_PACKAGE_LOADER = 23
+    ATHENA_FEATURE_PACKAGE_LOADER = 23,
+    ATHENA_FEATURE_BAKER = 24
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -563,6 +569,10 @@ enum
     ATHENA_PACKAGE_SECTION_RESOURCES = 4,
     ATHENA_PACKAGE_SECTION_LAYOUT = 5,
     ATHENA_PACKAGE_SECTION_PAINT = 6,
+    ATHENA_PACKAGE_SECTION_SOURCE_MANIFEST = 7,
+    ATHENA_PACKAGE_SECTION_SOURCE_STRINGS = 8,
+    ATHENA_PACKAGE_SECTION_SOURCES = 9,
+    ATHENA_PACKAGE_SECTION_SOURCE_MAPS = 10,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -618,7 +628,93 @@ typedef struct athena_package_t
     uint16_t reserved;
 } athena_package_t;
 
-/* ======================== END SECTION 07 ================================== */
+/* ========================================================================== */
+/* SECTION 07A — DETERMINISTIC BAKING TYPES                                   */
+/*                                                                            */
+/* Source records contain only offsets into their corresponding sections.    */
+/* Baking inputs and plans are host-side structures and are never serialized. */
+/* ========================================================================== */
+
+#define ATHENA_BAKE_CONFIG_VERSION 1u
+#define ATHENA_BAKE_PLAN_VERSION 1u
+#define ATHENA_BAKE_RUNTIME_WRITE 0x01u
+
+enum
+{
+    ATHENA_SOURCE_KIND_HTML = 1,
+    ATHENA_SOURCE_KIND_CSS = 2,
+    ATHENA_SOURCE_KIND_RESOURCE = 3,
+    ATHENA_SOURCE_KIND_RML = 4,
+    ATHENA_SOURCE_KIND_RCSS = 5
+};
+
+enum
+{
+    ATHENA_SOURCE_FLAG_EMBEDDED = 0x0001,
+    ATHENA_SOURCE_FLAG_RUNTIME = 0x0002
+};
+
+typedef struct athena_source_record_t
+{
+    uint32_t content_id;
+    uint32_t path_offset;
+    uint32_t source_offset;
+    uint32_t source_size;
+    uint16_t path_size;
+    uint8_t kind;
+    uint8_t flags;
+} athena_source_record_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_source_record_t) == 20u,
+    "athena_source_record_t must remain exactly 20 bytes");
+
+typedef struct athena_source_map_t
+{
+    uint32_t content_id;
+    uint32_t target_offset;
+    uint32_t source_offset;
+    uint32_t line;
+    uint32_t column;
+    uint16_t target_section_id;
+    uint16_t source_index;
+} athena_source_map_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_source_map_t) == 24u,
+    "athena_source_map_t must remain exactly 24 bytes");
+
+typedef struct athena_bake_config_t
+{
+    uint16_t struct_size;
+    uint16_t struct_version;
+    uint16_t html_profile;
+    uint16_t css_profile;
+    uint16_t required_features[ATHENA_FEATURE_WORD_COUNT];
+    uint16_t optional_features[ATHENA_FEATURE_WORD_COUNT];
+    uint16_t document_count;
+    uint16_t default_document_id;
+    uint16_t payload_alignment;
+    uint16_t environment_profile;
+    uint16_t package_flags;
+    uint8_t runtime_flags;
+    uint8_t reserved[3];
+} athena_bake_config_t;
+
+typedef struct athena_bake_section_input_t
+{
+    athena_package_section_t section;
+    const void* data;
+} athena_bake_section_input_t;
+
+typedef struct athena_bake_plan_t
+{
+    athena_binary_header_t header;
+    uint32_t output_size;
+    uint16_t struct_version;
+    uint8_t initialized;
+    uint8_t reserved;
+} athena_bake_plan_t;
+
+/* ======================== END SECTION 07A ================================= */
 
 /* ========================================================================== */
 /* SECTION 08 — PUBLIC API                                                    */
@@ -682,6 +778,33 @@ athena_status_t athena_package_section_view(
 athena_status_t athena_package_load(
     athena_package_reader_t* reader,
     athena_package_t* package) ATHENA_NOEXCEPT;
+
+/** Creates a versioned bake configuration. The caller enables writing with
+ * ATHENA_BAKE_RUNTIME_WRITE. No memory is allocated. Available since 0.0.1. */
+athena_bake_config_t athena_bake_config_create(void) ATHENA_NOEXCEPT;
+
+/** Computes a canonical package layout. inputs must be sorted by unique section
+ * ID and remain caller-owned. plan receives the fixed header and exact output
+ * size. Returns INVALID_ARGUMENT, UNSUPPORTED_FORMAT, OUT_OF_MEMORY or
+ * NOT_COMPILED on failure. Thread-safe when inputs do not alias mutable state. */
+athena_status_t athena_bake_measure(
+    const athena_bake_config_t* config,
+    const athena_bake_section_input_t* inputs,
+    uint16_t section_count,
+    athena_bake_plan_t* plan) ATHENA_NOEXCEPT;
+
+/** Writes header and payload into caller-owned aligned output memory. output
+ * must have plan.output_size bytes and plan.header.payload_alignment alignment.
+ * No allocations, recursion or serialized pointers are used. */
+athena_status_t athena_bake_write(
+    const athena_bake_plan_t* plan,
+    const athena_bake_section_input_t* inputs,
+    void* output,
+    uint32_t output_size) ATHENA_NOEXCEPT;
+
+/** Returns the deterministic 32-bit FNV-1a content ID, or zero when the baker
+ * feature is not compiled. data may be null only when size is zero. */
+uint32_t athena_bake_content_id(const void* data, uint32_t size) ATHENA_NOEXCEPT;
 
 athena_text_view_t athena_text_view_make(
     const char* data, uint32_t size) ATHENA_NOEXCEPT;
@@ -1022,6 +1145,11 @@ athena_feature_set_t athena_get_compiled_features(void) ATHENA_NOEXCEPT
     set.words[ATHENA_FEATURE_PACKAGE_LOADER / ATHENA_FEATURE_BITS_PER_WORD] |=
         (uint16_t)((uint16_t)1u <<
                    (ATHENA_FEATURE_PACKAGE_LOADER % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_BAKER_ENABLED
+    set.words[ATHENA_FEATURE_BAKER / ATHENA_FEATURE_BITS_PER_WORD] |=
+        (uint16_t)((uint16_t)1u <<
+                   (ATHENA_FEATURE_BAKER % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
     return set;
 }
@@ -7219,7 +7347,7 @@ athena_status_t athena_gpu_stream_get_stats(
 	/* ==========================================================================
 	 */
 
-	#if ATHENA_PACKAGE_LOADER_ENABLED
+	#if ATHENA_PACKAGE_LOADER_ENABLED || ATHENA_BAKER_ENABLED
 static uint8_t athena_detail_known_section(uint16_t id) ATHENA_NOEXCEPT
 {
 	return (id >= ATHENA_PACKAGE_SECTION_DOM) &&
@@ -7517,6 +7645,263 @@ athena_status_t athena_package_load(
 }
 
 /* ======================== END SECTION 27 ================================== */
+#endif
+
+#ifdef ATHENA_IMPLEMENTATION
+/* ========================================================================== */
+/* SECTION 28 — DETERMINISTIC PACKAGE WRITER IMPLEMENTATION                    */
+/*                                                                            */
+/* Inputs are canonicalized by the caller. Writing is a bounded linear pass   */
+/* with no allocations, temporary payload copies or host pointers in output.  */
+/* ========================================================================== */
+
+athena_bake_config_t athena_bake_config_create(void) ATHENA_NOEXCEPT
+{
+	athena_bake_config_t config;
+	memset(&config, 0, sizeof(config));
+	config.struct_size = (uint16_t)sizeof(config);
+	config.struct_version = (uint16_t)ATHENA_BAKE_CONFIG_VERSION;
+	config.html_profile = (uint16_t)ATHENA_HTML_PROFILE_HTML_5_3;
+	config.css_profile = (uint16_t)ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST;
+	config.document_count = 1u;
+	config.default_document_id = 0u;
+	config.payload_alignment = 64u;
+	config.package_flags = (uint16_t)ATHENA_PACKAGE_SELF_CONTAINED;
+	return config;
+}
+
+	#if ATHENA_BAKER_ENABLED
+static athena_status_t athena_detail_bake_align(
+	uint32_t value, uint16_t alignment, uint32_t* aligned) ATHENA_NOEXCEPT
+{
+	const uint32_t mask = (uint32_t)alignment - 1u;
+	const uint32_t remainder = value & mask;
+	const uint32_t padding = remainder != 0u ? (uint32_t)alignment - remainder : 0u;
+	if ((aligned == 0) || (alignment == 0u) ||
+		((alignment & (uint16_t)(alignment - 1u)) != 0u) ||
+		(value > 0xFFFFFFFFu - padding))
+	{
+		return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+	}
+	*aligned = value + padding;
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_bake_layout(
+	const athena_binary_header_t* header,
+	const athena_bake_section_input_t* inputs, uint32_t* payload_size)
+	ATHENA_NOEXCEPT
+{
+	uint32_t cursor;
+	uint16_t index;
+	athena_status_t status;
+	if ((header == 0) || (payload_size == 0) ||
+		((header->section_count != 0u) && (inputs == 0)))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	cursor = header->reserved[0];
+	for (index = 0u; index < header->section_count; ++index)
+	{
+		athena_package_section_t record = inputs[index].section;
+		if ((record.offset != 0u) ||
+			((index != 0u) && (inputs[index - 1u].section.id >= record.id)) ||
+			((record.size != 0u) && (inputs[index].data == 0)))
+		{
+			return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+		}
+		if ((record.alignment == 0u) ||
+			((record.alignment & (uint16_t)(record.alignment - 1u)) != 0u))
+		{
+			return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+		}
+		status = athena_detail_bake_align(cursor, record.alignment, &cursor);
+		if (status != ATHENA_STATUS_SUCCESS)
+		{
+			return status;
+		}
+		record.offset = cursor;
+		status = athena_detail_section_validate(header, &record, 0xFFFFFFFFu);
+		if (status != ATHENA_STATUS_SUCCESS)
+		{
+			return status;
+		}
+		if (record.size > 0xFFFFFFFFu - cursor)
+		{
+			return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+		}
+		cursor += record.size;
+	}
+	status = athena_detail_bake_align(cursor, header->payload_alignment, &cursor);
+	if (status != ATHENA_STATUS_SUCCESS)
+	{
+		return status;
+	}
+	*payload_size = cursor;
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+	#endif
+
+athena_status_t athena_bake_measure(const athena_bake_config_t* config,
+	const athena_bake_section_input_t* inputs, uint16_t section_count,
+	athena_bake_plan_t* plan) ATHENA_NOEXCEPT
+{
+	#if ATHENA_BAKER_ENABLED
+	athena_binary_header_t header;
+	uint16_t index;
+	athena_status_t status;
+	if (plan == 0)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	memset(plan, 0, sizeof(*plan));
+	if ((config == 0) ||
+		(config->struct_size != sizeof(athena_bake_config_t)) ||
+		(config->struct_version != ATHENA_BAKE_CONFIG_VERSION) ||
+		(config->runtime_flags != ATHENA_BAKE_RUNTIME_WRITE) ||
+		(config->reserved[0] != 0u) || (config->reserved[1] != 0u) ||
+		(config->reserved[2] != 0u) || ((section_count != 0u) && (inputs == 0)))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	if ((config->html_profile > ATHENA_HTML_PROFILE_RML) ||
+		(config->css_profile > ATHENA_CSS_PROFILE_RCSS) ||
+		(config->payload_alignment == 0u) || (config->payload_alignment > 64u) ||
+		((config->payload_alignment & (uint16_t)(config->payload_alignment - 1u)) != 0u) ||
+		((config->package_flags & (uint16_t)0xFFE0u) != 0u) ||
+		((config->document_count == 0u) &&
+			(config->default_document_id != ATHENA_INVALID_ID16)) ||
+		((config->document_count != 0u) &&
+			(config->default_document_id >= config->document_count)))
+	{
+		return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+	}
+	header = athena_binary_header_create();
+	header.html_profile = config->html_profile;
+	header.css_profile = config->css_profile;
+	for (index = 0u; index < ATHENA_FEATURE_WORD_COUNT; ++index)
+	{
+		header.required_features[index] = config->required_features[index];
+		header.optional_features[index] = config->optional_features[index];
+	}
+	header.section_count = section_count;
+	header.document_count = config->document_count;
+	header.default_document_id = config->default_document_id;
+	header.payload_alignment = config->payload_alignment;
+	header.environment_profile = config->environment_profile;
+	header.package_flags = config->package_flags;
+	header.reserved[0] =
+		(uint32_t)section_count * ATHENA_PACKAGE_SECTION_RECORD_SIZE;
+	status = athena_detail_bake_layout(&header, inputs, &header.payload_size);
+	if (status != ATHENA_STATUS_SUCCESS)
+	{
+		return status;
+	}
+	if (header.payload_size > 0xFFFFFFFFu - ATHENA_BINARY_HEADER_SIZE)
+	{
+		return (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
+	}
+	plan->header = header;
+	plan->output_size = ATHENA_BINARY_HEADER_SIZE + header.payload_size;
+	plan->struct_version = (uint16_t)ATHENA_BAKE_PLAN_VERSION;
+	plan->initialized = 1u;
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+	#else
+	(void)config;
+	(void)inputs;
+	(void)section_count;
+	(void)plan;
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+	#endif
+}
+
+athena_status_t athena_bake_write(const athena_bake_plan_t* plan,
+	const athena_bake_section_input_t* inputs, void* output,
+	uint32_t output_size) ATHENA_NOEXCEPT
+{
+	#if ATHENA_BAKER_ENABLED
+	uint8_t* payload;
+	uint32_t payload_size = 0u;
+	uint32_t cursor;
+	uint16_t index;
+	athena_status_t status;
+	if ((plan == 0) || (output == 0) ||
+		(plan->struct_version != ATHENA_BAKE_PLAN_VERSION) ||
+		(plan->initialized != 1u) || (plan->reserved != 0u) ||
+		(plan->header.payload_alignment == 0u) ||
+		(plan->header.payload_size > 0xFFFFFFFFu - ATHENA_BINARY_HEADER_SIZE) ||
+		(plan->output_size != ATHENA_BINARY_HEADER_SIZE + plan->header.payload_size) ||
+		(((uintptr_t)output & (uintptr_t)(plan->header.payload_alignment - 1u)) != 0u))
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	if (output_size < plan->output_size)
+	{
+		return (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
+	}
+	status = athena_detail_bake_layout(&plan->header, inputs, &payload_size);
+	if (status != ATHENA_STATUS_SUCCESS)
+	{
+		return status;
+	}
+	if (payload_size != plan->header.payload_size)
+	{
+		return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+	}
+	memset(output, 0, plan->output_size);
+	memcpy(output, &plan->header, sizeof(plan->header));
+	payload = (uint8_t*)output + ATHENA_BINARY_HEADER_SIZE;
+	cursor = plan->header.reserved[0];
+	for (index = 0u; index < plan->header.section_count; ++index)
+	{
+		athena_package_section_t record = inputs[index].section;
+		status = athena_detail_bake_align(cursor, record.alignment, &record.offset);
+		if (status != ATHENA_STATUS_SUCCESS)
+		{
+			return status;
+		}
+		memcpy(payload + (size_t)index * ATHENA_PACKAGE_SECTION_RECORD_SIZE,
+			&record, sizeof(record));
+		if (record.size != 0u)
+		{
+			memcpy(payload + record.offset, inputs[index].data, record.size);
+		}
+		cursor = record.offset + record.size;
+	}
+	return (athena_status_t)ATHENA_STATUS_SUCCESS;
+	#else
+	(void)plan;
+	(void)inputs;
+	(void)output;
+	(void)output_size;
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+	#endif
+}
+
+uint32_t athena_bake_content_id(const void* data, uint32_t size) ATHENA_NOEXCEPT
+{
+	#if ATHENA_BAKER_ENABLED
+	const uint8_t* bytes = (const uint8_t*)data;
+	uint32_t hash = 2166136261u;
+	uint32_t index;
+	if ((data == 0) && (size != 0u))
+	{
+		return 0u;
+	}
+	for (index = 0u; index < size; ++index)
+	{
+		hash ^= bytes[index];
+		hash *= 16777619u;
+	}
+	return hash;
+	#else
+	(void)data;
+	(void)size;
+	return 0u;
+	#endif
+}
+
+/* ======================== END SECTION 28 ================================== */
 #endif
 
 #endif

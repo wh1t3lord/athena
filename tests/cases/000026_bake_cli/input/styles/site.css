@@ -1,0 +1,11 @@
+html {
+  color: #202020;
+  background: #ffffff;
+  font-family: sans-serif;
+}
+
+.card {
+  width: 320px;
+  padding: 16px;
+  border: 1px solid #4060c0;
+}

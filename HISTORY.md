@@ -1102,3 +1102,73 @@
 - Commit `fcc5ef6`, GitHub Actions run `50545096391` завершился `completed / success`.
 - Все 11/11 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release, GCC / ASan+UBSan и Clang / ASan+UBSan.
 - Section directory, two-read loader и SOTA backend architecture rules опубликованы; этап 2.1–2.2 завершён.
+
+
+## 2026-12-20 — Этап 2.3: deterministic `athena_bake` и source manifest
+
+### Реализовано
+
+1. **Reusable C99 package writer.**
+   - Добавлены `ATHENA_BAKER_ENABLED`, `ATHENA_FEATURE_BAKER` и независимый `ATHENA_BAKE_RUNTIME_WRITE`.
+   - `athena_bake_config_create`, `athena_bake_measure` и `athena_bake_write` создают fixed 64-byte header и canonical aligned payload в caller-owned memory.
+   - Writer проверяет sorted unique section IDs, record metadata, ranges, flags, stride/count/chunks и overflow-safe alignment. Padding и trailing bytes заполняются нулями.
+   - Writer не выделяет память, не использует рекурсию, temporary payload copies или serialized host pointers. Insufficient output возвращает `ATHENA_STATUS_OUT_OF_MEMORY`; disabled feature — `ATHENA_STATUS_NOT_COMPILED`.
+   - `athena_bake_content_id` реализует deterministic 32-bit FNV-1a для change detection, без security-назначения.
+
+2. **Stable source representation.**
+   - В existing optional ID space добавлены source manifest, source strings, sources и source maps (IDs 7–10). Старые IDs, 64-byte header и format MINOR 1 сохранены.
+   - Source manifest использует 20-byte records с content ID, path/data offsets, original byte size, kind и bit flags.
+   - Debug source maps используют 24-byte records с content ID, target/source offsets, line/column, target section ID и 16-bit source index.
+   - Large byte pools получают 16-bit stride/count/chunk representation с deterministic zero padding и bounded product validation.
+
+3. **C++20 `athena_bake` CLI.**
+   - Human-readable `.athbake` manifest поддерживает `html-profile`, `css-profile` и `source` для HTML, CSS, resources, RML и RCSS.
+   - CLI читает реальные source files через C stdio, использует Athena memory resource и bounded `athena::vector` с reserve для максимум 256 sources; core dependencies отсутствуют.
+   - Logical paths нормализуются в relative UTF-8 с `/`, удаляются redundant separators и `.`. Absolute paths, parent traversal, malformed UTF-8, duplicates и missing files отклоняются.
+   - Source sorting использует unsigned byte comparison для одинакового UTF-8 order независимо от implementation-defined signedness `char`.
+   - HTML 1.0–5.3, XHTML, RML, CSS1/2/2.1/3 и RCSS profiles записываются в header; CLI overrides повторно проверяют source/profile compatibility.
+   - Machine-specific manifest root не сериализуется.
+
+4. **Release, debug и runtime-source modes.**
+   - Release содержит deterministic source manifest и path strings без source payload/maps.
+   - `--debug-source-maps` независимо добавляет source bytes и whole-source debug map records.
+   - `--runtime-sources` независимо добавляет source bytes, runtime-source flags и `ATHENA_PACKAGE_HAS_RUNTIME_SOURCES`, не создавая debug maps.
+   - Output записывается через temporary file после полной валидации и serialization. Invalid manifests/profiles не оставляют output или temporary file.
+
+5. **Tests и build integrations.**
+   - `000025_deterministic_bake`: C99 canonical layout, identical repeated writes, zero padding, empty package, malformed inputs и writer→two-read-loader round trip.
+   - `000026_bake_cli`: реальный executable, реальные HTML/CSS fixtures, byte-identical release/debug builds, manifest/content verification, embedded bytes, source maps, profile overrides и malformed-input rejection.
+   - `000010_fixed_memory_resources` дополнительно покрывает disabled baker configuration/write/content ID.
+   - Добавлены `athena_implementation_bake_cpp11`, `ATHENA_BUILD_TOOLS` и applications/tools-only CMake build.
+   - Manifest содержит 26 cases. VS2013/2017 — 24 projects и 18 test executables; VS2019/2022/2026 — 32 projects, 24 test executables и separately built `athena_bake`.
+   - Все committed offline solutions перегенерированы. README, IDE docs и binary writer rules обновлены.
+
+### Исправленные в ходе проверки
+
+- Package flag mask заменён на явный `0xFFE0`, устранив VS2013 C4310 при `/WX`.
+- Новые C++20 translation units получили локальный `_CRT_SECURE_NO_WARNINGS` для intentional portable C stdio, без глобального ослабления warnings.
+- Windows CLI test использует дополнительный внешний quoting для `cmd /c`; реальные CLI invocations подтверждены на MSVC.
+- Source guard дополнительно отклоняет NUL bytes в `athena.h`.
+- Исправлена старая README-опечатка `C++22 core` на `C++11 core`.
+
+### Фактическая проверка
+
+| Toolchain | Tests | Результат |
+| --- | --- | --- |
+| VS2013 v120 | 4 configurations × 18 executables | 72/72 успешны |
+| VS2017 | 18 core executables | 18/18 успешны |
+| VS2019 | 24 core/tool/application test executables | 24/24 успешны |
+| VS2022 | 24 core/tool/application test executables | 24/24 успешны |
+| VS2026 | 24 core/tool/application test executables | 24/24 успешны |
+| WSL GCC | 24 CTest cases | 24/24 успешны |
+| WSL Clang | 24 CTest cases | 24/24 успешны |
+| WSL GCC ASan/UBSan | 24 CTest cases | 24/24 успешны |
+| WSL Clang ASan/UBSan | 24 CTest cases | 24/24 успешны |
+
+Итого: **258/258 successful invocations**. Дополнительно VS2022 Release успешно собрал `athena_bake` и прошёл CLI integration test. Real CLI дважды создаёт byte-identical release и debug packages во всех C++20 configurations. Conformance, stress и profiler корректно завершились; applications/tools-only build успешен. Manifest validator: 26 cases, 36/36 Level 3 modules, 5/5 committed solutions, source/sanitizer/null-byte guards `PASS`. `git diff --check` успешен.
+
+### Связанные задачи
+
+- Завершён пункт 2.3.
+- Semantic DOM/CSS image не подменяется source packaging и реализуется в пункте 2.7; HTML/CSS parsing и rendering не объявляются завершёнными.
+- Следующий пункт: 2.4, multi-document package, shared strings/styles/resources и cross-document IDs.

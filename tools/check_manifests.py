@@ -149,11 +149,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 22),
-        "vs17": ("v141", 22),
-        "vs19": ("v142", 28),
-        "vs22": ("v143", 28),
-        "vs26": ("v145", 28),
+        "vs13": ("v120", 24),
+        "vs17": ("v141", 24),
+        "vs19": ("v142", 32),
+        "vs22": ("v143", 32),
+        "vs26": ("v145", 32),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -182,6 +182,8 @@ def validate_ide_solutions():
 
 def validate_source_contracts():
     header = (ROOT / "athena.h").read_text(encoding="utf-8")
+    if "\0" in header:
+        fail("athena.h contains a null byte")
     code = re.sub(r"/\*.*?\*/", "", header, flags=re.DOTALL)
     code = re.sub(r"//[^\n]*", "", code)
     forbidden = (r"\btry\s*\{", r"\bcatch\s*\(", r"\bthrow\s+")

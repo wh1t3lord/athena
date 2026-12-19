@@ -26,15 +26,15 @@ A browser reference is not applicable because this test validates repository met
 - It also validates five committed solutions, project counts, toolsets, relative paths, and output directories.
 - Every numbered directory is registered; no unregistered case remains.
 - The Level 3 inventory covers all 36 modules from the pinned CSSWG root.
-- Hosted CI performs configure, build, CTest, and an applications-only build for every platform matrix entry.
+- Hosted CI performs configure, build, CTest, and an applications/tools-only build for every platform matrix entry.
 - GCC and Clang sanitizer jobs run the complete suite with ASan, UBSan, and leak detection.
-- The validator rejects exception constructs and mutable static declarations and checks the sanitizer build/workflow contracts.
+- The validator rejects exception constructs, mutable static declarations, and null bytes in `athena.h`, and checks the sanitizer build/workflow contracts.
 - The legacy workflow starts manually and invokes the verified offline VS/WSL generators.
 - Invalid metadata or a failed test produces a nonzero exit code.
 
 ## Pass criteria
 
-The local validator prints a `24 cases` summary and `36/36` coverage. YAML files parse correctly, and actual CI runs complete successfully on available runners.
+The local validator prints a `26 cases` summary and `36/36` coverage. YAML files parse correctly, and actual CI runs complete successfully on available runners.
 
 ## Run
 

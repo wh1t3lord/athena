@@ -53,7 +53,8 @@ $tests = @(
     @{ Name = 'athena_cpu_stream_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_gpu_stream_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_package_directory_smoke.exe'; Arguments = @() },
-    @{ Name = 'athena_package_loader_smoke.exe'; Arguments = @() }
+    @{ Name = 'athena_package_loader_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_bake_writer_smoke.exe'; Arguments = @() }
 )
 if ($IncludeCpp20) {
     $tests += @(
@@ -61,7 +62,12 @@ if ($IncludeCpp20) {
         @{ Name = 'athena_cpp20_single_smoke.exe'; Arguments = @() },
         @{ Name = 'athena_conformance.exe'; Arguments = @('--root', $root, '--smoke') },
         @{ Name = 'athena_stress.exe'; Arguments = @('--smoke') },
-        @{ Name = 'athena_profiler.exe'; Arguments = @('--smoke') }
+        @{ Name = 'athena_profiler.exe'; Arguments = @('--smoke') },
+        @{ Name = 'athena_bake_cli_smoke.exe'; Arguments = @(
+            (Join-Path $executableDir 'athena_bake.exe'),
+            (Join-Path $root 'tests\cases\000026_bake_cli\input'),
+            (Join-Path $root "build\ide\$Version\bake-cli-work")
+        ) }
     )
 }
 

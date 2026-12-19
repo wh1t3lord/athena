@@ -180,6 +180,19 @@ int main()
     athena_package_t package;
     ATHENA_TEST_CHECK(athena_package_load(&package_reader, &package) ==
                       ATHENA_STATUS_NOT_COMPILED);
+    feature_config = athena_config_create();
+    ATHENA_TEST_CHECK(athena_config_set_feature(
+        &feature_config, ATHENA_FEATURE_BAKER, 1u) == ATHENA_STATUS_SUCCESS);
+    ATHENA_TEST_CHECK(athena_config_validate(&feature_config) ==
+                      ATHENA_STATUS_NOT_COMPILED);
+    athena_bake_config_t bake_config = athena_bake_config_create();
+    bake_config.runtime_flags = ATHENA_BAKE_RUNTIME_WRITE;
+    athena_bake_plan_t bake_plan;
+    ATHENA_TEST_CHECK(athena_bake_measure(&bake_config, 0, 0u, &bake_plan) ==
+                      ATHENA_STATUS_NOT_COMPILED);
+    ATHENA_TEST_CHECK(athena_bake_write(&bake_plan, 0, buffer, sizeof(buffer)) ==
+                      ATHENA_STATUS_NOT_COMPILED);
+    ATHENA_TEST_CHECK(athena_bake_content_id("hello", 5u) == 0u);
 
     std::printf("athena fixed memory smoke: success\n");
     return 0;

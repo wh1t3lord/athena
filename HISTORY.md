@@ -414,3 +414,12 @@
 ### Связанные задачи
 
 - Завершён `TASKS.md` 0.9.
+
+
+### Hosted verification после интернационализации
+
+- Commit документации: `a144706`.
+- GitHub Actions run: https://github.com/wh1t3lord/athena/actions/runs/50515191303
+- Общий статус: `completed / success`.
+- Все 9/9 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release.
+- Валидаторы английских README sections прошли на всех hosted platforms.

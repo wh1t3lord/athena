@@ -55,9 +55,22 @@
 
 - [done] **1.1. Memory resources.** Fixed, monotonic, pool, temporary-buffer и user callbacks; alignment/overflow/OOM tests.
 - [done] **1.2. Vector.** C++11 PMR-like resource support, external storage, growth/no-growth и generation-safe indices.
-- [pending] **1.3. Inplace vector/span/chunks.** Stack storage, fixed strides, 16-bit local indexing и large-array chunking.
-- [pending] **1.4. Invalidation counters.** Allocation/reallocation/high-water marks без mutable globals.
+- [done] **1.3. Inplace vector/span/chunks.** Stack storage, fixed strides, 16-bit local indexing и large-array chunking.
+- [in progress] **1.4. Invalidation counters.** Allocation/reallocation/high-water marks без mutable globals.
 - [pending] **1.5. Stress и compatibility.** Exception-free builds, ASan/UBSan, fixed-pool exhaustion и multiple independent contexts.
+- [pending] **1.6. Offset allocator.** Адаптировать O(1) подход [sebbbi/OffsetAllocator](https://github.com/sebbbi/OffsetAllocator), pinned `3610a7377088b1e8c8f1525f458c96038a4e6fc0`, MIT notice, Athena resources и 16-bit handles.
+  - Исправить off-by-one из PR #10 и clang-cl intrinsic selection из PR #15.
+  - Проверить взаимоисключающие bin-search исправления PR #14/#11 тестами `256+68 / allocate(255) / allocate(67)` и fuzz/model comparison; не переносить unverified patch без доказательства invariant.
+  - Учесть include guards (#8), safe ownership/move (#5), явную инициализацию (#4); рекурсия, mutable globals, exceptions и скрытые allocations запрещены.
+  - Добавить fragmentation, exhaustion, coalescing и generation-validation cases с отдельными README.
+- [pending] **1.7. Adaptive memory и streaming policy.** Уточнённый контракт: disabled reallocation не запрещает работу с большими документами, а выбирает bounded streaming вместо расширения pools.
+  - Compile flags `ATHENA_CPU_STREAMING_ENABLED`/`ATHENA_GPU_STREAMING_ENABLED`, независимые runtime switches, byte budgets, resident windows и explicit resource hints.
+  - Growth-only, streaming-only и adaptive modes; deterministic behavior и zero steady-state reallocations после warmup.
+  - Собирать per-session high-water marks и sliding-window/EMA occupancy без mutable globals. Учитывать sustained thresholds и hysteresis, а не одиночный frame spike.
+  - После warmup ограничивать capacity наблюдаемым working set с capped headroom; запрещать неограниченное geometric growth и growth/eviction flapping.
+  - Large/sequential resources направлять в streaming bypass по size/budget/predicted-residency threshold; явные sequential/transient/persistent hints имеют приоритет.
+  - Admission control обязан сохранять место для pinned/in-flight data. При невозможности корректно представить операцию в budget возвращать явный status, не переполнять pool.
+  - Тесты: fixed-budget oversized input, warmup plateau, spikes, oscillation, huge resource bypass, admission failure и repeatable memory ceiling.
 
 ## Этап 2 — бинарный package и baker
 
@@ -68,6 +81,9 @@
 - [pending] **2.5. Resource graph.** Embedded, external-baked, external-runtime, content IDs, cycles и callback I/O.
 - [pending] **2.6. Compatibility suite.** Golden binaries, MAJOR/MINOR/PATCH, unknown flags/sections и offline migration policy.
 - [pending] **2.7. Semantic image.** Linear DOM, interned strings, CSS tables и lookup acceleration без runtime DOM construction.
+- [pending] **2.8. CPU streaming.** Chunk directory, bounded resident windows, prefetch/read-ahead, cancellation/generation checks и double-buffered scratch из session budget. I/O выполняется вне render thread; two-read contract относится к self-contained package, а external streamed chunks имеют отдельный instrumented callback contract.
+  - Без reallocation использовать preallocated slots и recycling; с reallocation применять adaptive admission/residency policy из 1.7, не увеличивая pools для бесконечного stream.
+  - Покрыть cache misses, out-of-order completion, EOF/truncated input, backpressure, large strings/resources и concurrent sessions.
 
 ## Этап 3 — первый сквозной rendering slice
 
@@ -153,6 +169,13 @@
 - [pending] **9.7. Sokol.** `sokol-shdc` variants и capability-dependent profiling.
 - [pending] **9.8. Stress application.** Simulation/render threads, UI tasks, multiple sessions и TSan coverage.
 - [pending] **9.9. Profiling.** Async CPU/GPU events, in-app overlay и Tracy adapters без blocking GPU reads.
+- [pending] **9.10. OpenGL 2 compatibility.** Generated [glad](https://github.com/dav1dde/glad) compatibility profile без extensions, embedded loader/code внутри `athena.h`, user-supplied GL loader и явный `ATHENA_OPENGL_EXTERNAL_GLAD` adapter для пользовательского glad. Проверить context creation, direct/offscreen targets и shader byte arrays.
+- [pending] **9.11. OpenGL 3 compatibility.** Отдельный generated glad 3.x compatibility profile, тот же unified frame packet и external-loader/external-glad contracts; core profile не подменяет требуемый compatibility mode.
+- [pending] **9.12. wgpu backend.** Version-pinned wgpu-native adapter, surfaces/offscreen textures, frames in flight, async queue/fence ownership и platform CI; compile/runtime feature flags и C99 boundary без C++ types.
+- [pending] **9.13. GPU streaming.** Bounded atlas/page residency, prioritized visible/prefetch sets, staging ring и chunked uploads. CPU/GPU budgets раздельны.
+  - Reuse slots без realloc; adaptive mode из 1.7 ограничивает capacity и направляет oversized/transient resources в streaming path.
+  - Eviction/reuse только после GPU fence; no synchronous waits в обычном frame loop, no reuse in-flight bytes, backpressure при заполненном staging ring.
+  - Проверить large textures/atlases, frame latency, fragmentation, partial uploads, cancellation, memory ceiling и отсутствие steady-state growth на всех applicable backends.
 
 ## Этап 10 — Video и audio
 

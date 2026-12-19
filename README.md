@@ -30,12 +30,13 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | Area | Current implementation |
 | --- | --- |
 | Single header | `athena.h`, `ATHENA_IMPLEMENTATION`, no `athena.cpp` |
+| Memory and containers | Fixed/monotonic/pool resources, 16-bit vectors, aligned inline storage, spans, and stable chunks |
 | Languages | C99 declarations, C++11 implementation, C++20 consumers |
 | Unicode | UTF-8 views and validation, `char8_t`, `std::u8string` |
 | Binary contract | 64-byte header, format/ABI/directory versions, feature bitmaps |
 | Visual Studio | Ready-to-open solutions for VS2013–VS2026 and offline regeneration |
 | Applications | `athena_conformance`, `athena_stress`, `athena_profiler` |
-| Tests | 13 numbered cases with dedicated README files |
+| Tests | 15 numbered cases with dedicated README files |
 | Standards inventory | HTML/XHTML, 66 CSS records, 36/36 Level 3 modules, RML/RCSS |
 | CI | Windows, Linux, macOS; Debug/Release; hosted and legacy workflows |
 
@@ -103,11 +104,11 @@ Open the required `athena.sln` directly. No CMake configuration is needed.
 
 | IDE | Toolset | Solution | Projects |
 | --- | --- | --- | --- |
-| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 8 core |
-| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 8 core |
-| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 14 core + apps |
-| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 14 core + apps |
-| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 14 core + apps |
+| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 10 core |
+| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 10 core |
+| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 16 core + apps |
+| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 16 core + apps |
+| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 16 core + apps |
 
 All projects use relative paths. Build output is written only to `build/ide/<version>`.
 
@@ -244,6 +245,10 @@ Validate metadata and committed solutions:
 ```sh
 python3 tools/check_manifests.py
 ```
+
+## Planned rendering backends
+
+The memory roadmap includes bounded CPU/GPU streaming, adaptive residency with hysteresis and capped headroom, and large-resource streaming bypass to prevent steady-state growth. The rendering roadmap includes D3D9/10/11/12, Vulkan, NRI, BGFX, Sokol, OpenGL 2/3 compatibility profiles, and wgpu-native. OpenGL integration will embed generated glad compatibility profiles without extensions, with compile-time support for user-provided glad headers and runtime loader callbacks. All backends consume the same batched frame packet and support direct and offscreen targets.
 
 ## CI/CD
 

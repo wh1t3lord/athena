@@ -20,7 +20,7 @@
 - C ABI не содержит STL types, C++ objects, exceptions или ownership через C++ destructors.
 - Исключения, `try`, `catch` и RTTI в собственном коде запрещены.
 - Ошибки возвращаются через `athena_status_t`. Отсутствие скомпилированной возможности возвращает `ATHENA_STATUS_NOT_COMPILED`.
-- При переполнении fixed pool в debug срабатывает assert, а caller получает `ATHENA_STATUS_OUT_OF_MEMORY`; повреждённое состояние не используется.
+- При исчерпании fixed pool сначала используется разрешённый streaming/admission path. Если операцию нельзя выполнить в заданном budget, в debug срабатывает assert, caller получает `ATHENA_STATUS_OUT_OF_MEMORY`; повреждённое состояние не используется.
 
 ## 3. Память и данные
 
@@ -29,6 +29,12 @@
 - `uint64_t` допускается для timestamps, GPU fences и обязательных внешних API.
 - Координаты, transforms и vertices используют `float`. Цвета хранятся как RGBA8.
 - Большие массивы делятся на chunks с локальными 16-bit indices.
+- `inplace_vector` не выделяет heap memory; `span` не владеет данными; `chunked_vector` сохраняет stable chunk pointers и использует `{chunk_index, local_index}` вместо 32-bit flat element index.
+- Inline storage выбирает alignment через bounded compile-time specializations 1–128 bytes для совместимости с VS2013. Chunk append использует 16-bit cursor и амортизированную O(1) вставку; `clear` сбрасывает cursor для reuse.
+- Offset Allocator адаптируется из pinned upstream с MIT notice. PR fixes сначала подтверждаются regression/model tests: metadata off-by-one, bin-fit invariants, coalescing, clang-cl и ownership.
+- Disabled reallocation выбирает bounded streaming, а не отказ от oversized documents. Enabled reallocation использует adaptive residency: per-session high-water/EMA, sustained thresholds, hysteresis, capped headroom и large/sequential streaming bypass.
+- CPU/GPU streams имеют явные byte budgets, admission control, backpressure и zero steady-state growth. Pinned/in-flight data не вытесняется; GPU slots переиспользуются только после fence, без synchronous waits в frame loop.
+- Streaming compile/runtime flags независимы от growth flags. При невозможности выполнить операцию в budget возвращается явный status; hidden allocation или unbounded queue запрещены.
 - DOM, layout, paint и dependency graphs линейны и cache-friendly. Собственные tree traversals рекурсию не используют.
 - Данные организуются через vectors, static-size arrays, SoA, spans и lookup tables. Hot path не использует linked lists или unordered maps.
 - Небольшие temporary calculations используют stack. Большие scratch buffers принадлежат session/context arena.
@@ -77,7 +83,7 @@
 - Render snapshot связан с environment и layout/paint/shaping revisions. При mismatch выбирается другой snapshot, выполняется разрешённый relayout или возвращается profile error.
 - Package хранит весь resource dependency graph, включая external resources.
 - Resource modes: embedded, external-baked, external-runtime. Runtime HTML/CSS требует optional source loader.
-- Два read calls относятся к package. External I/O выполняется отдельными callbacks и не выполняется на render thread.
+- Два read calls относятся к self-contained package. External/streamed chunks используют отдельные instrumented callbacks, prefetch/cancellation и bounded resident windows; I/O не выполняется на render thread.
 
 ## 8. Рендеринг, shaders и threading
 
@@ -90,6 +96,8 @@
 - Непосредственно перед shader blob находятся original source, compiler version, target, flags и source revision.
 - Shader generator обновляет source comment, bytes, content ID и lookup entry атомарно. CI проверяет reproducibility и реальное pipeline creation.
 - Shader arrays и другие compile-time assets не являются mutable global state.
+- Embedded glad содержит только generated OpenGL 2/3 compatibility profiles без extensions. `ATHENA_OPENGL_EXTERNAL_GLAD` отключает embedded declarations и подключает user-provided glad до `athena.h`; runtime loader callback и external glad выбираются независимо.
+- OpenGL context/proc-address state принадлежит render context. wgpu-native adapter скрывает C++ types за C99 API и явно владеет surfaces, queues и synchronization objects.
 
 ## 9. Тесты и приложения
 
@@ -129,7 +137,7 @@
 ## 11. Зависимости
 
 - Core не требует external packages.
-- FreeType, HarfBuzz, dav1d, miniaudio, Slug, Tracy и graphics SDK подключаются независимыми feature flags.
+- FreeType, HarfBuzz, dav1d, miniaudio, Slug, Tracy, glad, wgpu-native и graphics SDK подключаются независимыми feature flags.
 - Новая dependency не добавляется неявно. Сначала подтверждаются необходимость, license, compiler support, allocation model и C++11 compatibility adapter.
 - Тесты могут использовать dependencies, которые core не требует.
 - smol-atlas адаптируется к Athena memory resources с сохранением MIT/Unlicense notice.

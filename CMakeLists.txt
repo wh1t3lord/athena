@@ -124,6 +124,25 @@ if(ATHENA_BUILD_TESTS)
     add_test(NAME athena_fixed_vector_smoke COMMAND athena_fixed_vector_smoke)
     add_test(NAME athena_growth_vector_smoke COMMAND athena_growth_vector_smoke)
 
+    add_executable(athena_inplace_span_smoke
+        tests/cases/000014_inplace_vector_span/inplace_span_smoke.cpp
+    )
+    target_link_libraries(athena_inplace_span_smoke PRIVATE
+        athena_implementation_cpp11
+    )
+    athena_configure_cxx(athena_inplace_span_smoke 11)
+
+    add_executable(athena_chunked_vector_smoke
+        tests/cases/000015_chunked_vector_growth/chunked_vector_smoke.cpp
+    )
+    target_link_libraries(athena_chunked_vector_smoke PRIVATE
+        athena_implementation_realloc_cpp11
+    )
+    athena_configure_cxx(athena_chunked_vector_smoke 11)
+
+    add_test(NAME athena_inplace_span_smoke COMMAND athena_inplace_span_smoke)
+    add_test(NAME athena_chunked_vector_smoke COMMAND athena_chunked_vector_smoke)
+
     if(ATHENA_CPP20_AVAILABLE)
         add_library(athena_implementation_cpp20 STATIC
             tests/support/implementation_cpp20.cpp

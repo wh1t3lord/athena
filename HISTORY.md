@@ -566,3 +566,81 @@
 
 - Завершён `TASKS.md` 1.2.
 - Следующий пункт: 1.3, inplace vector, span и chunks.
+
+## 2026-12-19 — Этап 1.2 hosted verification
+
+- Commit `b83c110`, GitHub Actions run `50521026139` завершился `completed / success`.
+- Все 9/9 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release.
+
+## 2026-12-19 — Уточнение roadmap памяти и backend coverage
+
+- Изучены upstream README, MIT License и все 10 pull requests sebbbi/OffsetAllocator; pinned upstream commit `3610a7377088b1e8c8f1525f458c96038a4e6fc0`.
+- В `TASKS.md` 1.6 добавлены regression/model tests для PR #10/#11/#14/#15, явная ownership/init policy и сохранение MIT notice. Конкурирующие bin-search patches #11/#14 не приняты без проверки invariants.
+- Добавлены этапы 9.10/9.11: embedded generated glad для OpenGL 2/3 compatibility без extensions, runtime loader callbacks и `ATHENA_OPENGL_EXTERNAL_GLAD` для user-provided glad.
+- Добавлен этап 9.12 для wgpu-native с C99 adapter, explicit queue/surface/fence ownership и platform CI.
+- Уточнение пользователя о disabled reallocation зафиксировано в 1.7/2.8/9.13: bounded CPU/GPU streaming обязателен; adaptive mode использует per-session high-water/EMA, sustained thresholds, hysteresis, capped headroom и large/sequential bypass.
+- Для streaming заданы admission control, backpressure, separate CPU/GPU budgets, double-buffered CPU scratch, GPU staging ring и fence-delayed reuse. Two-read contract сохраняется для self-contained package; streamed external chunks получают отдельный callback contract.
+
+## 2026-12-19 — Этап 1.3: inplace vector, span и chunked storage
+
+### Реализовано
+
+1. **`athena::span<T>` (SECTION 17).**
+   - Non-owning bounded view с 16-bit element count и `uint32_t size_bytes()`.
+   - Array/vector constructors, mutable-to-const conversion, clamped first/last/subspan.
+   - Empty/null views и `end()` без pointer arithmetic на null.
+
+2. **`athena::inplace_vector<T, Capacity>`.**
+   - Inline aligned storage без heap allocations и с 16-bit size/capacity.
+   - Copy/move construction/assignment, swap разных sizes, resize, pop/clear и status на overflow.
+   - Non-trivial lifetime управляется placement constructors/destructors через общие vector operations.
+
+3. **VS2013 alignment compatibility.**
+   - Bounded compile-time storage specializations для alignment 1/2/4/8/16/32/64/128 bytes.
+   - `alignof(T)` выбирает specialization через template parameter, без runtime cost.
+   - Измеренная проблема v120: `std::aligned_storage<32,16>` имел alignment 8; новый storage даёт требуемые 16.
+
+4. **`athena::chunked_vector<T, ChunkCapacity>` (SECTION 18).**
+   - `chunked_index` содержит два 16-bit indices; flat 32-bit element count не нужен.
+   - External non-owned chunks и resource-owned fixed-stride chunks, отдельный directory vector.
+   - Stable element pointers при directory reallocation, chunk lookup/spans, safe get и back/pop/clear.
+   - Runtime growth управляет directory и allocation новых chunks; external-only режим работает без reallocation macro.
+   - 16-bit append cursor даёт amortized O(1) insertion вместо повторного scan всех chunks.
+   - `release_chunks` сохраняет directory для reuse, `release` освобождает owned directory; external buffers не освобождаются.
+
+5. **Template availability и ownership fixes.**
+   - Template definitions vector/containers доступны consumers без `ATHENA_IMPLEMENTATION`; non-template C API implementation остаётся под macro.
+   - Move assignment vector сбрасывает generation-enabled state источника.
+   - Chunk move constructor/assignment переносят resource, append cursor и owned-chunk count.
+
+6. **Tests и native solutions.**
+   - `000014_inplace_vector_span`: alignment, inline lifetime, copy/move/swap, views, fixed chunks, reuse и disabled features.
+   - `000015_chunked_vector_growth`: stable pointers, all chunk-local indices, mixed ownership, growth, refill, move assignment и upstream balance.
+   - Manifest содержит 15 cases; VS2013/2017 — 10 projects, VS2019/2022/2026 — 16 projects.
+
+### Исправленные в ходе проверки
+
+- Добавлен недостающий namespace для новых containers.
+- Исправлены array alignment declaration и macro arguments с template comma в test.
+- Append сначала заполняет ранее attached chunks; последующий cursor устраняет повторный directory scan.
+- Для v120 отклонённые формы `__alignof`/`align(T)`/dependent alignment заменены literal-specialized storage.
+- В test добавлены явные uint16 casts для `/W4 /WX` на VS2013.
+
+### Фактическая проверка
+
+| Toolchain | Tests | Результат |
+| --- | --- | --- |
+| VS2013 v120 | 4 configurations × 8 executables | 32/32 успешны |
+| VS2017 | 8 core executables | 8/8 успешны |
+| VS2019 | 13 core/application executables | 13/13 успешны |
+| VS2022 | 13 core/application executables | 13/13 успешны |
+| VS2026 | 13 core/application executables | 13/13 успешны |
+| WSL GCC | 13 CTest cases | 13/13 успешны |
+| WSL Clang | 13 CTest cases | 13/13 успешны |
+
+Итого: **105/105 successful invocations**. Manifest validator: 15 cases, 36/36 Level 3 modules, 5/5 committed solutions.
+
+### Связанные задачи
+
+- Завершён `TASKS.md` 1.3.
+- Следующий пункт: 1.4, per-container counters и high-water snapshots.

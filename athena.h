@@ -26,6 +26,8 @@
 /*   14. Implementation: memory resources                                     */
 /*   15. C++ vector declaration                                               */
 /*   16. C++ vector implementation                                            */
+/*   17. C++ inplace vector and span                                          */
+/*   18. C++ chunked vector                                                   */
 /* ========================================================================== */
 
 /* ========================================================================== */
@@ -1044,7 +1046,9 @@ athena_status_t athena_binary_header_validate(
 }
 
 /* ======================== END SECTION 12 ================================== */
+#endif
 
+#ifdef ATHENA_IMPLEMENTATION
 /* ========================================================================== */
 /* SECTION 14 — IMPLEMENTATION: MEMORY RESOURCES                              */
 /* ========================================================================== */
@@ -1633,6 +1637,56 @@ namespace athena
 
     namespace detail
     {
+        template <size_t Size, uint16_t Alignment>
+        struct inplace_storage_base;
+
+        template <size_t Size>
+        struct ATHENA_ALIGNAS(1) inplace_storage_base<Size, 1u>
+        {
+            uint8_t data[Size];
+        };
+        template <size_t Size>
+        struct ATHENA_ALIGNAS(2) inplace_storage_base<Size, 2u>
+        {
+            uint8_t data[Size];
+        };
+        template <size_t Size>
+        struct ATHENA_ALIGNAS(4) inplace_storage_base<Size, 4u>
+        {
+            uint8_t data[Size];
+        };
+        template <size_t Size>
+        struct ATHENA_ALIGNAS(8) inplace_storage_base<Size, 8u>
+        {
+            uint8_t data[Size];
+        };
+        template <size_t Size>
+        struct ATHENA_ALIGNAS(16) inplace_storage_base<Size, 16u>
+        {
+            uint8_t data[Size];
+        };
+        template <size_t Size>
+        struct ATHENA_ALIGNAS(32) inplace_storage_base<Size, 32u>
+        {
+            uint8_t data[Size];
+        };
+        template <size_t Size>
+        struct ATHENA_ALIGNAS(64) inplace_storage_base<Size, 64u>
+        {
+            uint8_t data[Size];
+        };
+        template <size_t Size>
+        struct ATHENA_ALIGNAS(128) inplace_storage_base<Size, 128u>
+        {
+            uint8_t data[Size];
+        };
+
+        template <typename T, size_t Size,
+            uint16_t Alignment = (uint16_t)ATHENA_ALIGNOF(T)>
+        struct inplace_storage : inplace_storage_base<Size, Alignment>
+        {
+        };
+
         template <typename T>
         struct vector_operations
         {
@@ -1895,6 +1949,7 @@ namespace athena
             other.growth_enabled_ = 0u;
             other.reallocations_ = 0u;
             other.generations_ = 0;
+            other.generations_enabled_ = 0u;
             other.next_generation_ = 1u;
         }
         return *this;
@@ -2405,56 +2460,722 @@ namespace athena
 #if ATHENA_VECTOR_GENERATIONS_ENABLED
         if (generations_ != 0)
         {
-            return (handle.generation != 0u) &&
-                   (handle.generation == generations_[handle.index]) ? 1u : 0u;
-        }
-#endif
-        (void)handle;
-        return 1u;
-    }
+			return (handle.generation != 0u) &&
+					(handle.generation == generations_[handle.index])
+				? 1u
+				: 0u;
+		}
+	#endif
+		(void)handle;
+		return 1u;
+	}
 
-    template <typename T>
-    T* vector<T>::allocate_elements(uint16_t capacity) ATHENA_NOEXCEPT
-    {
-        if ((resource_ == 0) || (capacity == 0u) ||
-            ((uint32_t)capacity > 0xFFFFFFFFu / sizeof(T)))
-        {
-            return 0;
-        }
-        return (T*)resource_->allocate((uint32_t)capacity * sizeof(T), ATHENA_ALIGNOF(T));
-    }
+	template <typename T>
+	T* vector<T>::allocate_elements(uint16_t capacity) ATHENA_NOEXCEPT
+	{
+		if ((resource_ == 0) || (capacity == 0u) ||
+			((uint32_t)capacity > 0xFFFFFFFFu / sizeof(T)))
+		{
+			return 0;
+		}
+		return (T*)resource_->allocate(
+			(uint32_t)capacity * sizeof(T), ATHENA_ALIGNOF(T));
+	}
 
-    template <typename T>
-    uint16_t* vector<T>::allocate_generations(uint16_t capacity) ATHENA_NOEXCEPT
-    {
-#if ATHENA_VECTOR_GENERATIONS_ENABLED
-        if ((resource_ == 0) || (capacity == 0u) ||
-            ((uint32_t)capacity > 0xFFFFFFFFu / sizeof(uint16_t)))
-        {
-            return 0;
-        }
-        return (uint16_t*)resource_->allocate(
-            (uint32_t)capacity * sizeof(uint16_t), ATHENA_ALIGNOF(uint16_t));
-#else
-        (void)capacity;
-        return 0;
-#endif
-    }
+	template <typename T>
+	uint16_t* vector<T>::allocate_generations(uint16_t capacity) ATHENA_NOEXCEPT
+	{
+	#if ATHENA_VECTOR_GENERATIONS_ENABLED
+		if ((resource_ == 0) || (capacity == 0u) ||
+			((uint32_t)capacity > 0xFFFFFFFFu / sizeof(uint16_t)))
+		{
+			return 0;
+		}
+		return (uint16_t*)resource_->allocate(
+			(uint32_t)capacity * sizeof(uint16_t), ATHENA_ALIGNOF(uint16_t));
+	#else
+		(void)capacity;
+		return 0;
+	#endif
+	}
 
-    template <typename T>
-    uint16_t vector<T>::next_generation_value() ATHENA_NOEXCEPT
-    {
-        const uint16_t result = next_generation_;
-        ++next_generation_;
-        if (next_generation_ == 0u)
-        {
-            next_generation_ = 1u;
-        }
-        return result;
-    }
-}
+	template <typename T>
+	uint16_t vector<T>::next_generation_value() ATHENA_NOEXCEPT
+	{
+		const uint16_t result = next_generation_;
+		++next_generation_;
+		if (next_generation_ == 0u)
+		{
+			next_generation_ = 1u;
+		}
+		return result;
+	}
+} // namespace athena
 
 /* ======================== END SECTION 16 ================================== */
+
+/* ========================================================================== */
+/* SECTION 17 — C++ INPLACE VECTOR AND SPAN                                   */
+/*                                                                            */
+/* inplace_vector owns aligned inline storage and never allocates. span is a  */
+/* non-owning bounded view. Both use 16-bit element counts. Containers must   */
+/* outlive their views. Neither type synchronizes cross-thread access.        */
+/* ========================================================================== */
+
+namespace athena
+{
+	template <typename T>
+	class span
+	{
+	public:
+		typedef T element_type;
+		typedef T* iterator;
+		typedef const T* const_iterator;
+
+		span() ATHENA_NOEXCEPT : data_(0), size_(0u) {}
+
+		span(T* data, uint16_t size) ATHENA_NOEXCEPT
+			: data_(data),
+			  size_(data != 0 ? size : 0u)
+		{
+		}
+
+		template <uint16_t Size>
+		span(T (&elements)[Size]) ATHENA_NOEXCEPT : data_(elements), size_(Size)
+		{
+		}
+
+		template <typename U>
+		span(const span<U>& other,
+			typename std::enable_if<std::is_convertible<U*, T*>::value,
+				int>::type = 0) ATHENA_NOEXCEPT : data_(other.data()),
+												  size_(other.size())
+		{
+		}
+
+		template <typename U>
+		span(vector<U>& values,
+			typename std::enable_if<std::is_convertible<U*, T*>::value,
+				int>::type = 0) ATHENA_NOEXCEPT : data_(values.data()),
+												  size_(values.size())
+		{
+		}
+
+		template <typename U>
+		span(const vector<U>& values,
+			typename std::enable_if<std::is_convertible<const U*, T*>::value,
+				int>::type = 0) ATHENA_NOEXCEPT : data_(values.data()),
+												  size_(values.size())
+		{
+		}
+
+		uint16_t size() const ATHENA_NOEXCEPT { return size_; }
+		uint32_t size_bytes() const ATHENA_NOEXCEPT
+		{
+			return (uint32_t)size_ * (uint32_t)sizeof(T);
+		}
+		uint8_t empty() const ATHENA_NOEXCEPT { return size_ == 0u ? 1u : 0u; }
+		T* data() const ATHENA_NOEXCEPT { return data_; }
+		iterator begin() const ATHENA_NOEXCEPT { return data_; }
+		iterator end() const ATHENA_NOEXCEPT
+		{
+			return size_ == 0u ? data_ : data_ + size_;
+		}
+
+		T& operator[](uint16_t index) const ATHENA_NOEXCEPT
+		{
+			ATHENA_ASSERT(index < size_);
+			return data_[index];
+		}
+		T& front() const ATHENA_NOEXCEPT
+		{
+			ATHENA_ASSERT(size_ != 0u);
+			return data_[0];
+		}
+		T& back() const ATHENA_NOEXCEPT
+		{
+			ATHENA_ASSERT(size_ != 0u);
+			return data_[size_ - 1u];
+		}
+
+		span first(uint16_t count) const ATHENA_NOEXCEPT
+		{
+			return subspan(0u, count);
+		}
+		span last(uint16_t count) const ATHENA_NOEXCEPT
+		{
+			if (count > size_)
+			{
+				count = size_;
+			}
+			return subspan((uint16_t)(size_ - count), count);
+		}
+		span subspan(uint16_t offset,
+			uint16_t count = (uint16_t)ATHENA_INVALID_ID16) const
+			ATHENA_NOEXCEPT
+		{
+			if (offset >= size_)
+			{
+				return span();
+			}
+			const uint16_t available = (uint16_t)(size_ - offset);
+			if ((count == (uint16_t)ATHENA_INVALID_ID16) || (count > available))
+			{
+				count = available;
+			}
+			return span(data_ + offset, count);
+		}
+
+	private:
+		T* data_;
+		uint16_t size_;
+	};
+
+	template <typename T, uint16_t Capacity>
+	class inplace_vector
+	{
+	public:
+		typedef T value_type;
+		typedef T* iterator;
+		typedef const T* const_iterator;
+
+		inplace_vector() ATHENA_NOEXCEPT : size_(0u) {}
+		inplace_vector(const inplace_vector& other) ATHENA_NOEXCEPT : size_(0u)
+		{
+			detail::vector_operations<T>::copy_construct(
+				data(), other.data(), other.size_);
+			size_ = other.size_;
+		}
+		inplace_vector(inplace_vector&& other) ATHENA_NOEXCEPT : size_(0u)
+		{
+			detail::vector_operations<T>::move_construct(
+				data(), other.data(), other.size_);
+			size_ = other.size_;
+			other.clear();
+		}
+		~inplace_vector() ATHENA_NOEXCEPT { clear(); }
+
+		inplace_vector& operator=(const inplace_vector& other) ATHENA_NOEXCEPT
+		{
+			if (this != &other)
+			{
+				clear();
+				detail::vector_operations<T>::copy_construct(
+					data(), other.data(), other.size_);
+				size_ = other.size_;
+			}
+			return *this;
+		}
+		inplace_vector& operator=(inplace_vector&& other) ATHENA_NOEXCEPT
+		{
+			if (this != &other)
+			{
+				clear();
+				detail::vector_operations<T>::move_construct(
+					data(), other.data(), other.size_);
+				size_ = other.size_;
+				other.clear();
+			}
+			return *this;
+		}
+
+		uint16_t size() const ATHENA_NOEXCEPT { return size_; }
+		uint16_t capacity() const ATHENA_NOEXCEPT { return Capacity; }
+		uint8_t empty() const ATHENA_NOEXCEPT { return size_ == 0u ? 1u : 0u; }
+		T* data() ATHENA_NOEXCEPT { return (T*)storage_.data; }
+		const T* data() const ATHENA_NOEXCEPT
+		{
+			return (const T*)storage_.data;
+		}
+		iterator begin() ATHENA_NOEXCEPT { return data(); }
+		iterator end() ATHENA_NOEXCEPT { return data() + size_; }
+		const_iterator begin() const ATHENA_NOEXCEPT { return data(); }
+		const_iterator end() const ATHENA_NOEXCEPT { return data() + size_; }
+		T& operator[](uint16_t index) ATHENA_NOEXCEPT
+		{
+			ATHENA_ASSERT(index < size_);
+			return data()[index];
+		}
+		const T& operator[](uint16_t index) const ATHENA_NOEXCEPT
+		{
+			ATHENA_ASSERT(index < size_);
+			return data()[index];
+		}
+		T& front() ATHENA_NOEXCEPT
+		{
+			ATHENA_ASSERT(size_ != 0u);
+			return data()[0];
+		}
+		T& back() ATHENA_NOEXCEPT
+		{
+			ATHENA_ASSERT(size_ != 0u);
+			return data()[size_ - 1u];
+		}
+		const T& front() const ATHENA_NOEXCEPT
+		{
+			ATHENA_ASSERT(size_ != 0u);
+			return data()[0];
+		}
+		const T& back() const ATHENA_NOEXCEPT
+		{
+			ATHENA_ASSERT(size_ != 0u);
+			return data()[size_ - 1u];
+		}
+
+		athena_status_t push_back(const T& value) ATHENA_NOEXCEPT
+		{
+			if (size_ == Capacity)
+			{
+				return (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
+			}
+			new (data() + size_) T(value);
+			++size_;
+			return (athena_status_t)ATHENA_STATUS_SUCCESS;
+		}
+		athena_status_t push_back(T&& value) ATHENA_NOEXCEPT
+		{
+			if (size_ == Capacity)
+			{
+				return (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
+			}
+			new (data() + size_) T(std::move(value));
+			++size_;
+			return (athena_status_t)ATHENA_STATUS_SUCCESS;
+		}
+		template <typename... Arguments>
+		athena_status_t emplace_back(Arguments&&... arguments) ATHENA_NOEXCEPT
+		{
+			if (size_ == Capacity)
+			{
+				return (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
+			}
+			new (data() + size_) T(std::forward<Arguments>(arguments)...);
+			++size_;
+			return (athena_status_t)ATHENA_STATUS_SUCCESS;
+		}
+		athena_status_t resize(uint16_t new_size) ATHENA_NOEXCEPT
+		{
+			if (new_size > Capacity)
+			{
+				return (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
+			}
+			while (size_ > new_size)
+			{
+				pop_back();
+			}
+			while (size_ < new_size)
+			{
+				new (data() + size_) T();
+				++size_;
+			}
+			return (athena_status_t)ATHENA_STATUS_SUCCESS;
+		}
+		void pop_back() ATHENA_NOEXCEPT
+		{
+			if (size_ != 0u)
+			{
+				--size_;
+				data()[size_].~T();
+			}
+		}
+		void clear() ATHENA_NOEXCEPT
+		{
+			detail::vector_operations<T>::destroy(data(), size_);
+			size_ = 0u;
+		}
+		void swap(inplace_vector& other) ATHENA_NOEXCEPT
+		{
+			if (this == &other)
+			{
+				return;
+			}
+			const uint16_t shared = size_ < other.size_ ? size_ : other.size_;
+			for (uint16_t index = 0u; index < shared; ++index)
+			{
+				std::swap(data()[index], other.data()[index]);
+			}
+			if (size_ < other.size_)
+			{
+				const uint16_t count = (uint16_t)(other.size_ - size_);
+				detail::vector_operations<T>::move_construct(
+					data() + size_, other.data() + size_, count);
+				detail::vector_operations<T>::destroy(
+					other.data() + size_, count);
+				size_ = other.size_;
+				other.size_ = shared;
+			}
+			else if (other.size_ < size_)
+			{
+				const uint16_t count = (uint16_t)(size_ - other.size_);
+				detail::vector_operations<T>::move_construct(
+					other.data() + other.size_, data() + other.size_, count);
+				detail::vector_operations<T>::destroy(
+					data() + other.size_, count);
+				other.size_ = size_;
+				size_ = shared;
+			}
+		}
+
+	private:
+		ATHENA_STATIC_ASSERT(
+			Capacity != 0u, "inplace_vector capacity must be positive");
+
+		detail::inplace_storage<T, sizeof(T) * (size_t)Capacity> storage_;
+		uint16_t size_;
+	};
+
+	template <typename T, uint16_t Size>
+	inline span<T> make_span(T (&elements)[Size]) ATHENA_NOEXCEPT
+	{
+		return span<T>(elements);
+	}
+} // namespace athena
+
+/* ======================== END SECTION 17 ================================== */
+
+/* ========================================================================== */
+/* SECTION 18 — C++ CHUNKED VECTOR                                            */
+/*                                                                            */
+/* Fixed-stride chunks keep element addresses stable when the chunk directory */
+/* grows. chunk_index is a compact two-level 16-bit address; no flat 32-bit   */
+/* element counter is required. attach_chunk never takes ownership. Owned     */
+/* chunks use the explicit resource and runtime growth policy. Access to one  */
+/* container is externally synchronized.                                      */
+/* ========================================================================== */
+
+namespace athena
+{
+	struct chunked_index
+	{
+		uint16_t chunk;
+		uint16_t element;
+	};
+
+	template <typename T, uint16_t ChunkCapacity = 256u>
+	class chunked_vector
+	{
+	public:
+		struct chunk
+		{
+			T* data;
+			uint16_t size;
+			uint8_t owned;
+		};
+
+		chunked_vector() ATHENA_NOEXCEPT : chunks_(),
+										   resource_(0),
+										   chunk_allocations_(0u),
+										   active_chunk_(0u)
+		{
+		}
+		explicit chunked_vector(memory_resource& resource) ATHENA_NOEXCEPT
+			: chunks_(resource),
+			  resource_(&resource),
+			  chunk_allocations_(0u),
+			  active_chunk_(0u)
+		{
+		}
+		chunked_vector(chunk* directory_storage, uint16_t directory_capacity,
+			memory_resource* resource = 0) ATHENA_NOEXCEPT
+			: chunks_(directory_storage, directory_capacity, resource),
+			  resource_(resource),
+			  chunk_allocations_(0u),
+			  active_chunk_(0u)
+		{
+		}
+		chunked_vector(chunked_vector&& other) ATHENA_NOEXCEPT
+			: chunks_(std::move(other.chunks_)),
+			  resource_(other.resource_),
+			  chunk_allocations_(other.chunk_allocations_),
+			  active_chunk_(other.active_chunk_)
+		{
+			other.resource_ = 0;
+			other.chunk_allocations_ = 0u;
+			other.active_chunk_ = 0u;
+		}
+		~chunked_vector() ATHENA_NOEXCEPT { release(); }
+
+		chunked_vector(const chunked_vector&) = delete;
+		chunked_vector& operator=(const chunked_vector&) = delete;
+		chunked_vector& operator=(chunked_vector&& other) ATHENA_NOEXCEPT
+		{
+			if (this != &other)
+			{
+				release();
+				chunks_ = std::move(other.chunks_);
+				resource_ = other.resource_;
+				chunk_allocations_ = other.chunk_allocations_;
+				active_chunk_ = other.active_chunk_;
+				other.resource_ = 0;
+				other.chunk_allocations_ = 0u;
+				other.active_chunk_ = 0u;
+			}
+			return *this;
+		}
+
+		athena_status_t enable_growth(uint8_t enabled) ATHENA_NOEXCEPT
+		{
+			return chunks_.enable_growth(enabled);
+		}
+		uint8_t growth_enabled() const ATHENA_NOEXCEPT
+		{
+			return chunks_.growth_enabled();
+		}
+		athena_status_t reserve_chunks(uint16_t count) ATHENA_NOEXCEPT
+		{
+			return chunks_.reserve(count);
+		}
+		athena_status_t attach_chunk(T* storage) ATHENA_NOEXCEPT
+		{
+			if (storage == 0)
+			{
+				return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+			}
+			chunk entry;
+			entry.data = storage;
+			entry.size = 0u;
+			entry.owned = 0u;
+			return chunks_.push_back(entry);
+		}
+		athena_status_t allocate_chunk() ATHENA_NOEXCEPT
+		{
+	#if ATHENA_REALLOCATION_ENABLED
+			if ((resource_ == 0) || (chunks_.growth_enabled() == 0u) ||
+				((uint32_t)ChunkCapacity > 0xFFFFFFFFu / (uint32_t)sizeof(T)))
+			{
+				return (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
+			}
+			const uint32_t bytes =
+				(uint32_t)ChunkCapacity * (uint32_t)sizeof(T);
+			T* data = (T*)resource_->allocate(bytes, ATHENA_ALIGNOF(T));
+			if (data == 0)
+			{
+				return (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
+			}
+			chunk entry;
+			entry.data = data;
+			entry.size = 0u;
+			entry.owned = 1u;
+			const athena_status_t status = chunks_.push_back(entry);
+			if (status != ATHENA_STATUS_SUCCESS)
+			{
+				resource_->deallocate(data, bytes, ATHENA_ALIGNOF(T));
+				return status;
+			}
+			++chunk_allocations_;
+			return (athena_status_t)ATHENA_STATUS_SUCCESS;
+	#else
+			return (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
+	#endif
+		}
+
+		athena_status_t push_back(const T& value) ATHENA_NOEXCEPT
+		{
+			uint16_t target_index = 0u;
+			const athena_status_t status = ensure_append_chunk(target_index);
+			if (status != ATHENA_STATUS_SUCCESS)
+			{
+				return status;
+			}
+			chunk& target = chunks_[target_index];
+			new (target.data + target.size) T(value);
+			++target.size;
+			return (athena_status_t)ATHENA_STATUS_SUCCESS;
+		}
+		athena_status_t push_back(T&& value) ATHENA_NOEXCEPT
+		{
+			uint16_t target_index = 0u;
+			const athena_status_t status = ensure_append_chunk(target_index);
+			if (status != ATHENA_STATUS_SUCCESS)
+			{
+				return status;
+			}
+			chunk& target = chunks_[target_index];
+			new (target.data + target.size) T(std::move(value));
+			++target.size;
+			return (athena_status_t)ATHENA_STATUS_SUCCESS;
+		}
+		template <typename... Arguments>
+		athena_status_t emplace_back(Arguments&&... arguments) ATHENA_NOEXCEPT
+		{
+			uint16_t target_index = 0u;
+			const athena_status_t status = ensure_append_chunk(target_index);
+			if (status != ATHENA_STATUS_SUCCESS)
+			{
+				return status;
+			}
+			chunk& target = chunks_[target_index];
+			new (target.data + target.size)
+				T(std::forward<Arguments>(arguments)...);
+			++target.size;
+			return (athena_status_t)ATHENA_STATUS_SUCCESS;
+		}
+		void pop_back() ATHENA_NOEXCEPT
+		{
+			const chunked_index position = back_index();
+			if (position.chunk == (uint16_t)ATHENA_INVALID_ID16)
+			{
+				return;
+			}
+			chunk& target = chunks_[position.chunk];
+			--target.size;
+			target.data[target.size].~T();
+		}
+		void clear() ATHENA_NOEXCEPT
+		{
+			active_chunk_ = 0u;
+			for (uint16_t index = 0u; index < chunks_.size(); ++index)
+			{
+				chunk& entry = chunks_[index];
+				detail::vector_operations<T>::destroy(entry.data, entry.size);
+				entry.size = 0u;
+			}
+		}
+		void release_chunks() ATHENA_NOEXCEPT
+		{
+			clear();
+			for (uint16_t index = 0u; index < chunks_.size(); ++index)
+			{
+				chunk& entry = chunks_[index];
+				if ((entry.owned != 0u) && (resource_ != 0))
+				{
+					resource_->deallocate(entry.data,
+						(uint32_t)ChunkCapacity * (uint32_t)sizeof(T),
+						ATHENA_ALIGNOF(T));
+					--chunk_allocations_;
+				}
+			}
+			chunks_.clear();
+		}
+		void release() ATHENA_NOEXCEPT
+		{
+			release_chunks();
+			chunks_.release();
+			resource_ = 0;
+			chunk_allocations_ = 0u;
+		}
+
+		uint8_t empty() const ATHENA_NOEXCEPT
+		{
+			return back_index().chunk == (uint16_t)ATHENA_INVALID_ID16 ? 1u
+																	   : 0u;
+		}
+		uint16_t chunk_count() const ATHENA_NOEXCEPT { return chunks_.size(); }
+		uint16_t chunk_capacity() const ATHENA_NOEXCEPT
+		{
+			return ChunkCapacity;
+		}
+		uint16_t directory_capacity() const ATHENA_NOEXCEPT
+		{
+			return chunks_.capacity();
+		}
+		uint16_t chunk_size(uint16_t index) const ATHENA_NOEXCEPT
+		{
+			return index < chunks_.size() ? chunks_[index].size : 0u;
+		}
+		uint16_t chunk_allocation_count() const ATHENA_NOEXCEPT
+		{
+			return chunk_allocations_;
+		}
+		uint8_t owns_chunk(uint16_t index) const ATHENA_NOEXCEPT
+		{
+			return index < chunks_.size() ? chunks_[index].owned : 0u;
+		}
+		T* chunk_data(uint16_t index) ATHENA_NOEXCEPT
+		{
+			return index < chunks_.size() ? chunks_[index].data : 0;
+		}
+		const T* chunk_data(uint16_t index) const ATHENA_NOEXCEPT
+		{
+			return index < chunks_.size() ? chunks_[index].data : 0;
+		}
+		span<T> chunk_span(uint16_t index) ATHENA_NOEXCEPT
+		{
+			return span<T>(chunk_data(index), chunk_size(index));
+		}
+		span<const T> chunk_span(uint16_t index) const ATHENA_NOEXCEPT
+		{
+			return span<const T>(chunk_data(index), chunk_size(index));
+		}
+		chunked_index back_index() const ATHENA_NOEXCEPT
+		{
+			chunked_index result;
+			result.chunk = (uint16_t)ATHENA_INVALID_ID16;
+			result.element = (uint16_t)ATHENA_INVALID_ID16;
+			for (uint16_t index = chunks_.size(); index != 0u; --index)
+			{
+				const chunk& entry = chunks_[index - 1u];
+				if (entry.size != 0u)
+				{
+					result.chunk = (uint16_t)(index - 1u);
+					result.element = (uint16_t)(entry.size - 1u);
+					break;
+				}
+			}
+			return result;
+		}
+		T* get(chunked_index position) ATHENA_NOEXCEPT
+		{
+			if ((position.chunk >= chunks_.size()) ||
+				(position.element >= chunks_[position.chunk].size))
+			{
+				return 0;
+			}
+			return chunks_[position.chunk].data + position.element;
+		}
+		const T* get(chunked_index position) const ATHENA_NOEXCEPT
+		{
+			if ((position.chunk >= chunks_.size()) ||
+				(position.element >= chunks_[position.chunk].size))
+			{
+				return 0;
+			}
+			return chunks_[position.chunk].data + position.element;
+		}
+		T& operator[](chunked_index position) ATHENA_NOEXCEPT
+		{
+			T* result = get(position);
+			ATHENA_ASSERT(result != 0);
+			return *result;
+		}
+		const T& operator[](chunked_index position) const ATHENA_NOEXCEPT
+		{
+			const T* result = get(position);
+			ATHENA_ASSERT(result != 0);
+			return *result;
+		}
+
+	private:
+		ATHENA_STATIC_ASSERT(
+			ChunkCapacity != 0u, "chunk capacity must be positive");
+
+		athena_status_t ensure_append_chunk(
+			uint16_t& target_index) ATHENA_NOEXCEPT
+		{
+			while (active_chunk_ < chunks_.size())
+			{
+				chunk& candidate = chunks_[active_chunk_];
+				if (candidate.size < ChunkCapacity)
+				{
+					target_index = active_chunk_;
+					return (athena_status_t)ATHENA_STATUS_SUCCESS;
+				}
+				++active_chunk_;
+			}
+			const athena_status_t status = allocate_chunk();
+			target_index = (uint16_t)(chunks_.size() - 1u);
+			active_chunk_ = target_index;
+			return status;
+		}
+
+		vector<chunk> chunks_;
+		memory_resource* resource_;
+		uint16_t chunk_allocations_;
+		uint16_t active_chunk_;
+	};
+} // namespace athena
+
+/* ======================== END SECTION 18 ================================== */
 #endif
 
 #endif

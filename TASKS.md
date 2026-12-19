@@ -40,7 +40,7 @@
   - MSVC/GCC/Clang matrix и warnings-as-errors.
   - Проверка test folders/README/manifest и `git diff --check`.
   - Документировать self-hosted VS2013/VS2017 и hardware performance jobs.
-- [in progress] **0.8. Этап 0 acceptance.**
+- [done] **0.8. Этап 0 acceptance.**
   - Обновить root README с актуальным integration и build workflow.
   - Проверить все локальные compilers и applications.
   - Проверить отсутствие generated files в Git и опубликовать итоговый commit этапа.

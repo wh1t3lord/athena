@@ -350,3 +350,34 @@
 - Action закреплён по commit `0b201ec74fa43914dc39ae48a89fd1d8cb592756` (`v1`).
 - Локальная идентичная NMake configuration собрана через VS2022 `vcvars64.bat`: все 7/7 tests успешны, включая три applications.
 - YAML после изменения успешно распарсен.
+
+
+## 2026-12-19 — Этап 0.8: финальный acceptance
+
+### Hosted CI подтверждён
+
+- Run: https://github.com/wh1t3lord/athena/actions/runs/50513699112
+- Commit: `e17eefe` (`STAGE0: use NMake for hosted MSVC builds`).
+- Общий статус: `completed / success`.
+- `manifests`: success.
+- `MSVC / Debug`: success.
+- `MSVC / Release`: success.
+- `GCC / Debug`: success.
+- `GCC / Release`: success.
+- `Clang / Debug`: success.
+- `Clang / Release`: success.
+- `AppleClang / Debug`: success.
+- `AppleClang / Release`: success.
+
+Итого hosted: **9/9 successful jobs**. Каждая build job выполнила configure, build, CTest и applications-only build.
+
+### Локальный acceptance
+
+- Все пять committed native solutions пересобраны и applications запущены.
+- Локальная матрица native generators и WSL: **45/45 successful invocations**.
+- Manifest validator: 9 cases, 36/36 Level 3 modules, 5/5 committed solutions.
+- YAML workflows распарсены успешно.
+- Root `README.md` оформлен с CI badges, integration examples, solutions table, applications, manifests и build instructions.
+- `TASKS.md` 0.1–0.8 отмечены `done`.
+
+Этап 0 завершён. Следующий этап: 1 — memory resources и containers.

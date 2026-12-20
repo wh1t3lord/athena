@@ -106,7 +106,27 @@ jobs:
       - name: Build
         run: cmake --build build --config ${{ matrix.configuration }} --parallel 2
       - name: Test
-        run: ctest --test-dir build -C ${{ matrix.configuration }} --output-on-failure
+        run: ctest --test-dir build -C ${{ matrix.configuration }} --output-on-failure --output-junit build/test-results.xml
+      - name: Annotate failed CTest cases
+        if: failure() && matrix.compiler == 'MSVC'
+        shell: pwsh
+        run: |
+          function Encode-Annotation([string]$Text) {
+            return $Text -replace '%', '%25' -replace '\r', '%0D' -replace '\n', '%0A'
+          }
+          if (Test-Path build/test-results.xml) {
+            [xml]$Report = Get-Content build/test-results.xml
+            $Failed = @($Report.TestSite.Testing.Test | Where-Object { $_.Status -eq 'failed' })
+            foreach ($Test in $Failed) {
+              Write-Host "::error ::$(Encode-Annotation ($Test.Name + "`n" + $Test.Output))"
+            }
+            if ($Failed.Count -eq 0) {
+              Write-Host '::error ::CTest failed without a failed JUnit test record.'
+            }
+          } else {
+            Write-Host '::error ::CTest failed before JUnit output was created.'
+          }
+          exit 1
       - name: Configure applications only
         run: >-
           cmake -S . -B build-apps-only

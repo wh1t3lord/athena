@@ -31,7 +31,7 @@ A browser reference is not applicable yet. This stage validates resource metadat
 
 ## Pass criteria
 
-All CLI, deterministic-output, resource metadata, dependency, callback, and malformed-input checks pass on VS2019/2022/2026 and WSL GCC/Clang, including ASan/UBSan. The main package always loads with exactly two reads; external reads use their separately instrumented callback.
+All CLI, deterministic-output, resource metadata, dependency, callback, and malformed-input checks pass on VS2019/2022/2026 and WSL GCC/Clang, including ASan/UBSan. Expected source sizes and debug offsets are derived from actual fixture bytes, so LF and CRLF checkouts are both supported. The main package always loads with exactly two reads; external reads use their separately instrumented callback.
 
 ## Run
 

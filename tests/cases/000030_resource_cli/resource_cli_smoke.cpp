@@ -161,8 +161,11 @@ namespace
     }
 
     bool verify_package(const loaded_package& loaded,
+        const std::filesystem::path& input,
         const std::filesystem::path& sidecar_path, bool debug)
     {
+        const uint32_t html_size = (uint32_t)read_bytes(input / "index.html").size();
+        const uint32_t css_size = (uint32_t)read_bytes(input / "site.css").size();
         ATHENA_TEST_CHECK((loaded.package.header.package_flags &
             ATHENA_PACKAGE_HAS_EXTERNAL_RESOURCES) != 0u);
         ATHENA_TEST_CHECK((loaded.package.header.package_flags &
@@ -179,9 +182,9 @@ namespace
         const uint16_t modes[] = {ATHENA_RESOURCE_MODE_EMBEDDED,
             ATHENA_RESOURCE_MODE_METADATA, ATHENA_RESOURCE_MODE_EXTERNAL_BAKED,
             ATHENA_RESOURCE_MODE_EXTERNAL_RUNTIME, ATHENA_RESOURCE_MODE_METADATA};
-        const uint32_t sizes[] = {4u, 125u, 6u, 5u, 50u};
+        const uint32_t sizes[] = {4u, html_size, 6u, 5u, css_size};
         const uint32_t offsets[] = {0u, debug ? 4u : 0u, 16u, 0u,
-            debug ? 129u : 0u};
+            debug ? 4u + html_size : 0u};
         for (uint16_t index = 0u; index < 5u; ++index)
         {
             ATHENA_TEST_CHECK(records[index].resource_index == index);
@@ -320,12 +323,12 @@ namespace
         athena::system_memory_resource memory;
         loaded_package release;
         ATHENA_TEST_CHECK(load_package(first, memory, release));
-        ATHENA_TEST_CHECK(verify_package(release,
+        ATHENA_TEST_CHECK(verify_package(release, input,
             std::filesystem::path(first.string() + ".resources"), false));
         release_package(memory, release);
         loaded_package debug_loaded;
         ATHENA_TEST_CHECK(load_package(debug, memory, debug_loaded));
-        ATHENA_TEST_CHECK(verify_package(debug_loaded,
+        ATHENA_TEST_CHECK(verify_package(debug_loaded, input,
             std::filesystem::path(debug.string() + ".resources"), true));
         release_package(memory, debug_loaded);
         ATHENA_TEST_CHECK(memory.stats().used_bytes == 0u);

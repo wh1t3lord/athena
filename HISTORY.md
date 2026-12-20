@@ -1320,3 +1320,12 @@
 - Завершён пункт 2.5.
 - Resource metadata и callback graph реализованы; semantic DOM/CSS tables и layout/render snapshots относятся к следующим этапам.
 - Следующий пункт: 2.6, compatibility suite, golden binaries, MAJOR/MINOR/PATCH, unknown flags/sections и offline migration policy.
+
+
+## 2026-12-20 — Этап 2.5 follow-up: CRLF-safe resource CLI tests
+
+- GitHub Actions run `50559570840` выявил failure только в MSVC Debug/Release; остальные 9/11 jobs успешны.
+- CRLF-копия fixtures локально воспроизвела тот же `data_size` failure: assertions использовали LF-specific размеры `index.html` и `site.css`.
+- Expected source sizes и debug offsets теперь вычисляются из фактических bytes входных файлов, поэтому LF и CRLF checkouts корректно проверяют одинаковую семантику без маскировки различий содержимого.
+- Исходные LF fixtures и независимая CRLF-копия успешно проходят все resource CLI assertions, включая embedded offsets, source maps, dependency metadata и callbacks.
+- После исправления вся обязательная Visual Studio matrix снова завершена: **296/296** запусков. Resource graph и resource CLI tests также успешны на всех четырёх WSL configurations и в VS2022 Release.

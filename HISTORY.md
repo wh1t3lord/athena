@@ -1329,3 +1329,12 @@
 - Expected source sizes и debug offsets теперь вычисляются из фактических bytes входных файлов, поэтому LF и CRLF checkouts корректно проверяют одинаковую семантику без маскировки различий содержимого.
 - Исходные LF fixtures и независимая CRLF-копия успешно проходят все resource CLI assertions, включая embedded offsets, source maps, dependency metadata и callbacks.
 - После исправления вся обязательная Visual Studio matrix снова завершена: **296/296** запусков. Resource graph и resource CLI tests также успешны на всех четырёх WSL configurations и в VS2022 Release.
+
+
+## 2026-12-20 — Этап 2.5 hosted verification
+
+- Functional resource graph commit: `3f96496`; CRLF compatibility fix: `4321d72`.
+- GitHub Actions run `50560796494` завершился `completed / success`.
+- Все 11/11 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release, GCC / ASan+UBSan и Clang / ASan+UBSan.
+- MSVC Debug и Release, ранее упавшие из-за LF-specific assertions, теперь успешно выполняют resource CLI tests.
+- Этап 2.5 завершён и опубликован.

@@ -56,3 +56,7 @@ documentation/*
 !documentation/images
 !documentation/Doxyfile
 examples/*.c
+
+# Python tool caches
+__pycache__/
+*.py[cod]

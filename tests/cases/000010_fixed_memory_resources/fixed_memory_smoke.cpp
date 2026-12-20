@@ -239,6 +239,19 @@ int main()
     ATHENA_TEST_CHECK(athena_layout_text(0, 0u, &layout_text) == 0u);
     ATHENA_TEST_CHECK(athena_layout_glyphs(0, 0u, 0) ==
                       ATHENA_STATUS_NOT_COMPILED);
+    athena_paint_frame_t paint;
+    athena_paint_command_t paint_command;
+    athena_paint_batch_t paint_batch;
+    athena_paint_clip_t paint_clip;
+    ATHENA_TEST_CHECK(athena_paint_open(0, 0, &paint) ==
+                      ATHENA_STATUS_NOT_COMPILED);
+    ATHENA_TEST_CHECK(athena_paint_command(0, 0u, &paint_command) == 0u);
+    ATHENA_TEST_CHECK(athena_paint_batch(0, 0u, &paint_batch) == 0u);
+    ATHENA_TEST_CHECK(athena_paint_commands(0, 0u, 0) ==
+                      ATHENA_STATUS_NOT_COMPILED);
+    ATHENA_TEST_CHECK(athena_paint_glyphs(0, 0u, 0) ==
+                      ATHENA_STATUS_NOT_COMPILED);
+    ATHENA_TEST_CHECK(athena_paint_clip(0, 0u, &paint_clip) == 0u);
 
     std::printf("athena fixed memory smoke: success\n");
     return 0;

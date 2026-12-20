@@ -37,6 +37,7 @@ A browser reference is not applicable because this test validates memory managem
 - Resource index/content lookup returns zero; resource data, dependency views, and external reads return `ATHENA_STATUS_NOT_COMPILED` when package loading is absent.
 - Semantic feature validation and `athena_semantic_open` return `ATHENA_STATUS_NOT_COMPILED` when semantic support is absent. Semantic stream layout/open also return `ATHENA_STATUS_NOT_COMPILED` when their support is absent.
 - Layout open returns `ATHENA_STATUS_NOT_COMPILED`; box/text/glyph lookup returns zero or `ATHENA_STATUS_NOT_COMPILED` when basic layout support is absent.
+- Paint open returns `ATHENA_STATUS_NOT_COMPILED`; command/batch/clip/glyph lookup returns zero or `ATHENA_STATUS_NOT_COMPILED` when display-list support is absent.
 - The application prints `athena fixed memory smoke: success` and exits with code 0.
 
 ## Pass criteria

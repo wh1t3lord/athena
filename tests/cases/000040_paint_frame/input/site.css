@@ -1,0 +1,36 @@
+body {
+  background: #202020;
+  color: #fff;
+  font-size: 16px;
+}
+#main {
+  margin: 4px;
+  padding: 4px;
+  background: #404040;
+  height: 64px;
+  overflow: hidden;
+}
+.lead {
+  color: red !important;
+}
+.panel .lead {
+  color: #00ff00;
+}
+.accent {
+  color: #00f;
+}
+.image {
+  display: block;
+  width: 32px;
+  height: 16px;
+  margin: 2px;
+  background-image: url("pixel.rgba");
+}
+.other {
+  display: block;
+  width: 32px;
+  height: 16px;
+  margin: 2px;
+  background-image: url("other.rgba");
+  overflow: hidden;
+}

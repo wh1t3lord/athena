@@ -21,6 +21,7 @@
 /*   07B. Semantic image types                                                */
 /*   07C. Semantic chunk streaming types                                      */
 /*   07D. Offline layout types                                                */
+/*   07E. Display list and batching types                                     */
 /*   08. Public API                                                           */
 /*   09. C++ convenience API                                                  */
 /*   10. Implementation: versions, features and configuration                 */
@@ -45,6 +46,7 @@
 /*   29. Semantic image implementation                                        */
 /*   30. Semantic chunk streaming implementation                              */
 /*   31. Offline layout implementation                                        */
+/*   32. Display list and batching implementation                             */
 /* ========================================================================== */
 
 /* ========================================================================== */
@@ -196,6 +198,9 @@
 #ifndef ATHENA_LAYOUT_ENABLED
     #define ATHENA_LAYOUT_ENABLED 0
 #endif
+#ifndef ATHENA_PAINT_ENABLED
+    #define ATHENA_PAINT_ENABLED 0
+#endif
 #ifndef ATHENA_RML_ENABLED
     #define ATHENA_RML_ENABLED 0
 #endif
@@ -325,7 +330,8 @@ enum
     ATHENA_FEATURE_BAKER = 24,
     ATHENA_FEATURE_SEMANTIC = 25,
     ATHENA_FEATURE_SEMANTIC_STREAM = 26,
-    ATHENA_FEATURE_LAYOUT = 27
+    ATHENA_FEATURE_LAYOUT = 27,
+    ATHENA_FEATURE_PAINT = 28
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -610,6 +616,8 @@ enum
     ATHENA_PACKAGE_SECTION_LAYOUT_TEXT = 24,
     ATHENA_PACKAGE_SECTION_LAYOUT_GLYPHS = 25,
     ATHENA_PACKAGE_SECTION_LAYOUT_PROFILE = 26,
+    ATHENA_PACKAGE_SECTION_PAINT_BATCHES = 27,
+    ATHENA_PACKAGE_SECTION_PAINT_CLIPS = 28,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -1269,6 +1277,88 @@ typedef struct athena_layout_image_t
 /* ======================== END SECTION 07D ================================= */
 
 /* ========================================================================== */
+/* SECTION 07E — DISPLAY LIST AND BATCHING TYPES                              */
+/*                                                                            */
+/* Commands preserve source paint order. Batches are maximal consecutive runs */
+/* with equal pipeline, atlas, clip and blend keys; no host pointers are baked. */
+/* ========================================================================== */
+
+#define ATHENA_PAINT_FRAME_VERSION 1u
+
+enum
+{
+    ATHENA_PAINT_RECT = 0,
+    ATHENA_PAINT_TEXT = 1,
+    ATHENA_PAINT_IMAGE = 2
+};
+
+enum
+{
+    ATHENA_PAINT_BLEND_ALPHA = 0x01
+};
+
+typedef struct athena_paint_command_t
+{
+    float x;
+    float y;
+    float width;
+    float height;
+    uint32_t color;
+    uint16_t source_index;
+    uint16_t box_index;
+    uint16_t clip_index;
+    uint8_t kind;
+    uint8_t flags;
+    uint32_t reserved;
+} athena_paint_command_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_paint_command_t) == 32u,
+    "athena_paint_command_t must remain exactly 32 bytes");
+
+typedef struct athena_paint_batch_t
+{
+    uint16_t first_command;
+    uint16_t command_count;
+    uint16_t clip_index;
+    uint16_t atlas_page;
+    uint8_t pipeline;
+    uint8_t blend;
+    uint16_t reserved;
+} athena_paint_batch_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_paint_batch_t) == 12u,
+    "athena_paint_batch_t must remain exactly 12 bytes");
+
+typedef struct athena_paint_clip_t
+{
+    float x;
+    float y;
+    float width;
+    float height;
+    uint16_t box_index;
+    uint16_t parent;
+    uint16_t depth;
+    uint16_t reserved;
+} athena_paint_clip_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_paint_clip_t) == 24u,
+    "athena_paint_clip_t must remain exactly 24 bytes");
+
+typedef struct athena_paint_frame_t
+{
+    uint16_t struct_size;
+    uint16_t struct_version;
+    uint16_t flags;
+    uint16_t reserved;
+    athena_layout_image_t layout;
+    athena_package_section_view_t commands;
+    athena_package_section_view_t batches;
+    athena_package_section_view_t clips;
+} athena_paint_frame_t;
+
+/* ======================== END SECTION 07E ================================= */
+
+/* ========================================================================== */
 /* SECTION 08 — PUBLIC API                                                    */
 /* ========================================================================== */
 
@@ -1571,6 +1661,37 @@ uint8_t athena_layout_text(const athena_layout_image_t* image,
 athena_status_t athena_layout_glyphs(const athena_layout_image_t* image,
     uint16_t text_index, athena_package_section_view_t* glyphs)
     ATHENA_NOEXCEPT;
+
+/** Opens a validated precomputed display list and its batches. The optional
+ * environment is matched through the layout image. The frame borrows package
+ * storage and performs no painting, batching, allocation or recursive walk.
+ * Missing compile-time support returns NOT_COMPILED. */
+athena_status_t athena_paint_open(const athena_package_t* package,
+    const athena_layout_profile_t* expected, athena_paint_frame_t* frame)
+    ATHENA_NOEXCEPT;
+
+/** Copies one paint command after validating its 16-bit index. */
+uint8_t athena_paint_command(const athena_paint_frame_t* frame,
+    uint16_t command_index, athena_paint_command_t* command) ATHENA_NOEXCEPT;
+
+/** Copies one batch and its pipeline/atlas/clip/blend key. */
+uint8_t athena_paint_batch(const athena_paint_frame_t* frame,
+    uint16_t batch_index, athena_paint_batch_t* batch) ATHENA_NOEXCEPT;
+
+/** Returns the maximal consecutive command range owned by one batch. */
+athena_status_t athena_paint_commands(const athena_paint_frame_t* frame,
+    uint16_t batch_index, athena_package_section_view_t* commands)
+    ATHENA_NOEXCEPT;
+
+/** Returns glyphs for a text command; other command kinds return
+ * UNSUPPORTED_FEATURE. The direct view shares the package lifetime. */
+athena_status_t athena_paint_glyphs(const athena_paint_frame_t* frame,
+    uint16_t command_index, athena_package_section_view_t* glyphs)
+    ATHENA_NOEXCEPT;
+
+/** Copies one intersected clip record after validating its 16-bit index. */
+uint8_t athena_paint_clip(const athena_paint_frame_t* frame,
+    uint16_t clip_index, athena_paint_clip_t* clip) ATHENA_NOEXCEPT;
 
 athena_text_view_t athena_text_view_make(
     const char* data, uint32_t size) ATHENA_NOEXCEPT;
@@ -1932,6 +2053,12 @@ athena_feature_set_t athena_get_compiled_features(void) ATHENA_NOEXCEPT
     set.words[ATHENA_FEATURE_LAYOUT / ATHENA_FEATURE_BITS_PER_WORD] |=
         (uint16_t)((uint16_t)1u <<
                    (ATHENA_FEATURE_LAYOUT % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_PAINT_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && \
+    ATHENA_PACKAGE_LOADER_ENABLED
+    set.words[ATHENA_FEATURE_PAINT / ATHENA_FEATURE_BITS_PER_WORD] |=
+        (uint16_t)((uint16_t)1u <<
+                   (ATHENA_FEATURE_PAINT % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
     return set;
 }
@@ -11953,6 +12080,429 @@ athena_status_t athena_layout_glyphs(const athena_layout_image_t* image,
 }
 
 /* ======================== END SECTION 31 ================================== */
+
+/* ========================================================================== */
+/* SECTION 32 — DISPLAY LIST AND BATCHING IMPLEMENTATION                      */
+/*                                                                            */
+/* Validation-only runtime path. Commands and batches are already precomputed. */
+/* ========================================================================== */
+
+#if ATHENA_PAINT_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && \
+    ATHENA_PACKAGE_LOADER_ENABLED
+static uint8_t athena_detail_paint_valid(const athena_paint_frame_t* frame)
+    ATHENA_NOEXCEPT
+{
+    return (frame != 0) && (frame->struct_size == sizeof(athena_paint_frame_t)) &&
+        (frame->struct_version == ATHENA_PAINT_FRAME_VERSION) &&
+        (frame->flags == 0u) && (frame->reserved == 0u) &&
+        athena_detail_layout_valid(&frame->layout);
+}
+
+static athena_status_t athena_detail_paint_fail(athena_paint_frame_t* frame,
+    athena_status_t status) ATHENA_NOEXCEPT
+{
+    memset(frame, 0, sizeof(*frame));
+    return status;
+}
+
+static uint16_t athena_detail_paint_clip_for_box(const athena_paint_frame_t* frame,
+    uint16_t box_index) ATHENA_NOEXCEPT
+{
+    uint32_t left = 0u;
+    uint32_t right = frame->clips.count;
+    while (left < right)
+    {
+        const uint32_t middle = left + (right - left) / 2u;
+        athena_paint_clip_t clip;
+        memcpy(&clip, frame->clips.data + (size_t)middle * sizeof(clip), sizeof(clip));
+        if (clip.box_index < box_index)
+        {
+            left = middle + 1u;
+        }
+        else
+        {
+            right = middle;
+        }
+    }
+    if (left < frame->clips.count)
+    {
+        athena_paint_clip_t clip;
+        memcpy(&clip, frame->clips.data + (size_t)left * sizeof(clip), sizeof(clip));
+        if (clip.box_index == box_index)
+        {
+            return (uint16_t)left;
+        }
+    }
+    return ATHENA_INVALID_ID16;
+}
+
+static uint16_t athena_detail_paint_nearest_clip(const athena_paint_frame_t* frame,
+    uint16_t box_index) ATHENA_NOEXCEPT
+{
+    for (uint16_t depth = 0u; depth < frame->layout.boxes.count; ++depth)
+    {
+        const uint16_t clip = athena_detail_paint_clip_for_box(frame, box_index);
+        if (clip != ATHENA_INVALID_ID16)
+        {
+            return clip;
+        }
+        athena_layout_box_t box;
+        if (!athena_layout_box(&frame->layout, box_index, &box) ||
+            (box.parent == ATHENA_INVALID_ID16))
+        {
+            break;
+        }
+        box_index = box.parent;
+    }
+    return ATHENA_INVALID_ID16;
+}
+#endif
+
+athena_status_t athena_paint_open(const athena_package_t* package,
+    const athena_layout_profile_t* expected, athena_paint_frame_t* frame)
+    ATHENA_NOEXCEPT
+{
+#if ATHENA_PAINT_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && \
+    ATHENA_PACKAGE_LOADER_ENABLED
+    if (frame == 0)
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    memset(frame, 0, sizeof(*frame));
+    if ((package == 0) || (package->payload == 0))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    if ((package->header.required_features[
+             ATHENA_FEATURE_PAINT / ATHENA_FEATURE_BITS_PER_WORD] &
+         (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_PAINT %
+             ATHENA_FEATURE_BITS_PER_WORD))) == 0u)
+    {
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    }
+    const athena_status_t layout_status = athena_layout_open(package, expected,
+        &frame->layout);
+    if (layout_status != ATHENA_STATUS_SUCCESS)
+    {
+        return athena_detail_paint_fail(frame, layout_status);
+    }
+    if (!athena_detail_layout_section(package, ATHENA_PACKAGE_SECTION_PAINT,
+            (uint16_t)sizeof(athena_paint_command_t), &frame->commands) ||
+        !athena_detail_layout_section(package, ATHENA_PACKAGE_SECTION_PAINT_BATCHES,
+            (uint16_t)sizeof(athena_paint_batch_t), &frame->batches) ||
+        !athena_detail_layout_section(package, ATHENA_PACKAGE_SECTION_PAINT_CLIPS,
+            (uint16_t)sizeof(athena_paint_clip_t), &frame->clips))
+    {
+        return athena_detail_paint_fail(frame,
+            (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT);
+    }
+    frame->struct_size = (uint16_t)sizeof(*frame);
+    frame->struct_version = (uint16_t)ATHENA_PAINT_FRAME_VERSION;
+    athena_semantic_image_t semantic;
+    const athena_status_t semantic_status = athena_semantic_open(package, &semantic);
+    if (semantic_status != ATHENA_STATUS_SUCCESS)
+    {
+        return athena_detail_paint_fail(frame, semantic_status);
+    }
+    athena_package_section_view_t sources;
+    if (!athena_detail_document_section(package, ATHENA_PACKAGE_SECTION_SOURCE_MANIFEST,
+            (uint16_t)sizeof(athena_source_record_t), &sources))
+    {
+        return athena_detail_paint_fail(frame,
+            (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT);
+    }
+    uint16_t previous_clip_box = 0u;
+    for (uint16_t index = 0u; index < frame->clips.count; ++index)
+    {
+        athena_paint_clip_t clip;
+        memcpy(&clip, frame->clips.data + (size_t)index * sizeof(clip), sizeof(clip));
+        athena_layout_box_t box;
+        if (!athena_layout_box(&frame->layout, clip.box_index, &box) ||
+            ((index != 0u) && (clip.box_index <= previous_clip_box)) ||
+            (clip.reserved != 0u) || ((clip.parent != ATHENA_INVALID_ID16) &&
+                (clip.parent >= index)))
+        {
+            return athena_detail_paint_fail(frame,
+                (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT);
+        }
+        const uint16_t expected_parent = box.parent == ATHENA_INVALID_ID16 ?
+            ATHENA_INVALID_ID16 : athena_detail_paint_nearest_clip(frame, box.parent);
+        if (clip.parent != expected_parent)
+        {
+            return athena_detail_paint_fail(frame,
+                (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT);
+        }
+        float x = box.x;
+        float y = box.y;
+        float right = box.x + box.width;
+        float bottom = box.y + box.height;
+        uint16_t depth = 0u;
+        if (clip.parent != ATHENA_INVALID_ID16)
+        {
+            athena_paint_clip_t parent;
+            memcpy(&parent, frame->clips.data + (size_t)clip.parent * sizeof(parent),
+                sizeof(parent));
+            const float parent_right = parent.x + parent.width;
+            const float parent_bottom = parent.y + parent.height;
+            x = x > parent.x ? x : parent.x;
+            y = y > parent.y ? y : parent.y;
+            right = right < parent_right ? right : parent_right;
+            bottom = bottom < parent_bottom ? bottom : parent_bottom;
+            depth = (uint16_t)(parent.depth + 1u);
+        }
+        const float width = right > x ? right - x : 0.0f;
+        const float height = bottom > y ? bottom - y : 0.0f;
+        if ((clip.x != x) || (clip.y != y) || (clip.width != width) ||
+            (clip.height != height) || (clip.depth != depth) ||
+            !athena_detail_layout_number(clip.x) ||
+            !athena_detail_layout_number(clip.y) ||
+            !athena_detail_layout_number(clip.width) ||
+            !athena_detail_layout_number(clip.height))
+        {
+            return athena_detail_paint_fail(frame,
+                (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT);
+        }
+        previous_clip_box = clip.box_index;
+    }
+    uint16_t next_command = 0u;
+    for (uint16_t batch_index = 0u; batch_index < frame->batches.count; ++batch_index)
+    {
+        athena_paint_batch_t batch;
+        memcpy(&batch, frame->batches.data + (size_t)batch_index * sizeof(batch),
+            sizeof(batch));
+        const uint32_t end = (uint32_t)batch.first_command + batch.command_count;
+        athena_paint_batch_t previous;
+        memset(&previous, 0, sizeof(previous));
+        if (batch_index != 0u)
+        {
+            memcpy(&previous, frame->batches.data + (size_t)(batch_index - 1u) *
+                sizeof(previous), sizeof(previous));
+        }
+        if (((batch_index != 0u) && (previous.pipeline == batch.pipeline) &&
+            (previous.atlas_page == batch.atlas_page) &&
+            (previous.clip_index == batch.clip_index) &&
+            (previous.blend == batch.blend)) ||
+            (batch.first_command != next_command) || (batch.command_count == 0u) ||
+            (end > frame->commands.count) || (batch.pipeline > ATHENA_PAINT_IMAGE) ||
+            (batch.blend != ATHENA_PAINT_BLEND_ALPHA) || (batch.reserved != 0u) ||
+            ((batch.clip_index != ATHENA_INVALID_ID16) &&
+                (batch.clip_index >= frame->clips.count)))
+        {
+            return athena_detail_paint_fail(frame,
+                (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT);
+        }
+        for (uint16_t command_index = batch.first_command; command_index < end;
+             ++command_index)
+        {
+            athena_paint_command_t command;
+            memcpy(&command, frame->commands.data +
+                (size_t)command_index * sizeof(command), sizeof(command));
+            athena_layout_box_t box;
+            if ((command.kind != batch.pipeline) ||
+                (command.clip_index != batch.clip_index) || (command.flags != 0u) ||
+                (command.reserved != 0u) ||
+                !athena_layout_box(&frame->layout, command.box_index, &box) ||
+                !athena_detail_layout_number(command.x) ||
+                !athena_detail_layout_number(command.y) ||
+                !athena_detail_layout_number(command.width) ||
+                !athena_detail_layout_number(command.height) ||
+                (command.width < 0.0f) || (command.height < 0.0f) ||
+                (command.clip_index != athena_detail_paint_nearest_clip(frame,
+                    command.box_index)))
+            {
+                return athena_detail_paint_fail(frame,
+                    (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT);
+            }
+            if (command.kind == ATHENA_PAINT_RECT)
+            {
+                if ((command.source_index != ATHENA_INVALID_ID16) ||
+                    (batch.atlas_page != ATHENA_INVALID_ID16) ||
+                    (command.x != box.x) || (command.y != box.y) ||
+                    (command.width != box.width) || (command.height != box.height) ||
+                    (command.color != box.background))
+                {
+                    return athena_detail_paint_fail(frame,
+                        (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT);
+                }
+            }
+            else if (command.kind == ATHENA_PAINT_TEXT)
+            {
+                athena_layout_text_t text;
+                athena_dom_node_t node;
+                if (!athena_layout_text(&frame->layout, command.source_index, &text))
+                {
+                    return athena_detail_paint_fail(frame,
+                        (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT);
+                }
+                const float width = (float)(text.glyph_count * text.font_size) * 0.5f;
+                if (!athena_dom_node(&semantic, text.node_index, &node) ||
+                    (node.parent != box.node_index) ||
+                    (batch.atlas_page != ATHENA_INVALID_ID16) ||
+                    (command.x != text.x) || (command.y != text.y) ||
+                    (command.width != width) ||
+                    (command.height != (float)text.font_size) ||
+                    (command.color != text.color))
+                {
+                    return athena_detail_paint_fail(frame,
+                        (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT);
+                }
+            }
+            else
+            {
+                athena_resource_record_t resource;
+                athena_source_record_t source;
+                if (!athena_resource_find(package, command.source_index, &resource) ||
+                    (resource.source_index >= sources.count) ||
+                    (batch.atlas_page != command.source_index) ||
+                    (command.x != box.x) || (command.y != box.y) ||
+                    (command.width != box.width) || (command.height != box.height) ||
+                    (command.color != 0xFFFFFFFFu))
+                {
+                    return athena_detail_paint_fail(frame,
+                        (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT);
+                }
+                memcpy(&source, sources.data + (size_t)resource.source_index *
+                    sizeof(source), sizeof(source));
+                if (source.kind != ATHENA_SOURCE_KIND_RESOURCE)
+                {
+                    return athena_detail_paint_fail(frame,
+                        (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT);
+                }
+            }
+        }
+        next_command = (uint16_t)end;
+    }
+    if (next_command != frame->commands.count)
+    {
+        return athena_detail_paint_fail(frame,
+            (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT);
+    }
+    return (athena_status_t)ATHENA_STATUS_SUCCESS;
+#else
+    (void)package;
+    (void)expected;
+    (void)frame;
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
+uint8_t athena_paint_command(const athena_paint_frame_t* frame,
+    uint16_t command_index, athena_paint_command_t* command) ATHENA_NOEXCEPT
+{
+#if ATHENA_PAINT_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && \
+    ATHENA_PACKAGE_LOADER_ENABLED
+    if ((command == 0) || !athena_detail_paint_valid(frame) ||
+        (command_index >= frame->commands.count))
+    {
+        return 0u;
+    }
+    memcpy(command, frame->commands.data + (size_t)command_index * sizeof(*command),
+        sizeof(*command));
+    return 1u;
+#else
+    (void)frame;
+    (void)command_index;
+    (void)command;
+    return 0u;
+#endif
+}
+
+uint8_t athena_paint_batch(const athena_paint_frame_t* frame,
+    uint16_t batch_index, athena_paint_batch_t* batch) ATHENA_NOEXCEPT
+{
+#if ATHENA_PAINT_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && \
+    ATHENA_PACKAGE_LOADER_ENABLED
+    if ((batch == 0) || !athena_detail_paint_valid(frame) ||
+        (batch_index >= frame->batches.count))
+    {
+        return 0u;
+    }
+    memcpy(batch, frame->batches.data + (size_t)batch_index * sizeof(*batch),
+        sizeof(*batch));
+    return 1u;
+#else
+    (void)frame;
+    (void)batch_index;
+    (void)batch;
+    return 0u;
+#endif
+}
+
+athena_status_t athena_paint_commands(const athena_paint_frame_t* frame,
+    uint16_t batch_index, athena_package_section_view_t* commands)
+    ATHENA_NOEXCEPT
+{
+#if ATHENA_PAINT_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && \
+    ATHENA_PACKAGE_LOADER_ENABLED
+    if ((commands == 0) || !athena_detail_paint_valid(frame) ||
+        (batch_index >= frame->batches.count))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    athena_paint_batch_t batch;
+    memcpy(&batch, frame->batches.data + (size_t)batch_index * sizeof(batch),
+        sizeof(batch));
+    *commands = frame->commands;
+    commands->data += (size_t)batch.first_command * sizeof(athena_paint_command_t);
+    commands->count = batch.command_count;
+    commands->size = (uint32_t)batch.command_count * sizeof(athena_paint_command_t);
+    return (athena_status_t)ATHENA_STATUS_SUCCESS;
+#else
+    (void)frame;
+    (void)batch_index;
+    (void)commands;
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
+athena_status_t athena_paint_glyphs(const athena_paint_frame_t* frame,
+    uint16_t command_index, athena_package_section_view_t* glyphs)
+    ATHENA_NOEXCEPT
+{
+#if ATHENA_PAINT_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && \
+    ATHENA_PACKAGE_LOADER_ENABLED
+    if ((glyphs == 0) || !athena_detail_paint_valid(frame) ||
+        (command_index >= frame->commands.count))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    athena_paint_command_t command;
+    memcpy(&command, frame->commands.data + (size_t)command_index * sizeof(command),
+        sizeof(command));
+    if (command.kind != ATHENA_PAINT_TEXT)
+    {
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    }
+    return athena_layout_glyphs(&frame->layout, command.source_index, glyphs);
+#else
+    (void)frame;
+    (void)command_index;
+    (void)glyphs;
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
+uint8_t athena_paint_clip(const athena_paint_frame_t* frame,
+    uint16_t clip_index, athena_paint_clip_t* clip) ATHENA_NOEXCEPT
+{
+#if ATHENA_PAINT_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && \
+    ATHENA_PACKAGE_LOADER_ENABLED
+    if ((clip == 0) || !athena_detail_paint_valid(frame) ||
+        (clip_index >= frame->clips.count))
+    {
+        return 0u;
+    }
+    memcpy(clip, frame->clips.data + (size_t)clip_index * sizeof(*clip), sizeof(*clip));
+    return 1u;
+#else
+    (void)frame;
+    (void)clip_index;
+    (void)clip;
+    return 0u;
+#endif
+}
+
+/* ======================== END SECTION 32 ================================== */
 #endif
 
 #endif

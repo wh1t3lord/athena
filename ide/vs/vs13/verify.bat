@@ -51,6 +51,8 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_stream_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\000036_semantic_stream\golden\stream-v1.athb" "%ATHENA_ROOT%\tests\cases\000034_semantic_image\golden\semantic-v1.athb" "%ATHENA_ROOT%\tests\cases\000036_semantic_stream\golden\stream-v1.athb.chunks" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_layout_smoke.exe" "%ATHENA_ROOT%\tests\cases\000038_layout_image\golden\layout-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_layout_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\000038_layout_image\golden\layout-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_paint_smoke.exe" "%ATHENA_ROOT%\tests\cases\000040_paint_frame\golden\paint-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_paint_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\000040_paint_frame\golden\paint-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

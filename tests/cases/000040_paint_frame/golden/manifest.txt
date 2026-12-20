@@ -1,0 +1,16 @@
+format_major=1
+format_minor=1
+format_patch=0
+serialization_abi=1
+directory_version=1
+paint_version=1
+layout_version=1
+viewport_width=640
+viewport_height=480
+font_size=16
+commands=15
+batches=7
+clips=2
+size=5504
+fnv1a=0x79B5E5E0
+source=tests/cases/000040_paint_frame/input/paint.athbake

@@ -149,11 +149,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 34),
-        "vs17": ("v141", 34),
-        "vs19": ("v142", 52),
-        "vs22": ("v143", 52),
-        "vs26": ("v145", 52),
+        "vs13": ("v120", 36),
+        "vs17": ("v141", 36),
+        "vs19": ("v142", 56),
+        "vs22": ("v143", 56),
+        "vs26": ("v145", 56),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -316,6 +316,49 @@ def validate_layout_profile():
                   "viewport_height", "font_size"))
 
 
+def validate_paint_frame():
+    directory = ROOT / "tests/cases/000040_paint_frame/golden"
+    fields = golden_fields(directory)
+    required = ("paint_version", "commands", "batches", "clips")
+    for key in required:
+        if key not in fields:
+            fail("missing paint golden manifest key: " + key)
+    binary = (directory / "paint-v1.athb").read_bytes()
+    directory_size = int.from_bytes(binary[60:62], "little")
+    payload = binary[64:]
+    sections = {}
+    for offset in range(0, directory_size, 24):
+        record = payload[offset:offset + 24]
+        section_id = int.from_bytes(record[0:2], "little")
+        sections[section_id] = {
+            "version": int.from_bytes(record[4:6], "little"),
+            "stride": int.from_bytes(record[6:8], "little"),
+            "offset": int.from_bytes(record[8:12], "little"),
+            "size": int.from_bytes(record[12:16], "little"),
+            "count": int.from_bytes(record[16:18], "little"),
+        }
+    expected = ((6, 32, "commands"), (27, 12, "batches"), (28, 24, "clips"))
+    for section_id, stride, count_key in expected:
+        if section_id not in sections:
+            fail("missing paint section: {}".format(section_id))
+        section = sections[section_id]
+        expected_count = int(fields[count_key], 0)
+        if section["version"] != int(fields["paint_version"], 0):
+            fail("paint section {} version mismatch".format(section_id))
+        if section["stride"] != stride or section["count"] != expected_count:
+            fail("paint section {} stride/count mismatch".format(section_id))
+        if section["size"] != stride * expected_count:
+            fail("paint section {} byte size mismatch".format(section_id))
+    clip_section = sections[28]
+    nested = payload[clip_section["offset"] + 24:clip_section["offset"] + 48]
+    if (int.from_bytes(nested[16:18], "little") != 9 or
+            int.from_bytes(nested[18:20], "little") != 0 or
+            int.from_bytes(nested[20:22], "little") != 1 or
+            nested[12:16] != b"\0\0\0\0"):
+        fail("nested paint clip geometry/parent mismatch")
+    return tuple(int(fields[key], 0) for key in required[1:])
+
+
 def validate_source_contracts():
     header = (ROOT / "athena.h").read_text(encoding="utf-8")
     if "\0" in header:
@@ -354,6 +397,9 @@ def main():
         layout_size, layout_id = validate_golden(
             "000038_layout_image", "layout-v1.athb")
         layout_profile = validate_layout_profile()
+        paint_size, paint_id = validate_golden(
+            "000040_paint_frame", "paint-v1.athb")
+        paint_counts = validate_paint_frame()
         sidecar_size, sidecar_id, chunk_count = validate_stream_sidecar()
         validate_source_contracts()
     except (OSError, ValueError) as error:
@@ -374,6 +420,10 @@ def main():
         layout_size, layout_id))
     print("Layout profile: {} boxes, {} texts, {} glyphs, {}x{} @ {}: PASS".format(
         *layout_profile))
+    print("Paint golden package: {} bytes, FNV-1a 0x{:08X}: PASS".format(
+        paint_size, paint_id))
+    print("Paint frame: {} commands, {} batches, {} clips: PASS".format(
+        *paint_counts))
     print("Stream sidecar: {} bytes, FNV-1a 0x{:08X}, {} chunks: PASS".format(
         sidecar_size, sidecar_id, chunk_count))
     print("Source and sanitizer contract guards: PASS")

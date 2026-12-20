@@ -1,0 +1,8 @@
+html-profile html5.3
+css-profile css3
+source html index.html
+source css site.css
+source resource embedded pixel.rgba
+source resource embedded other.rgba
+depends site.css pixel.rgba prefetch
+depends site.css other.rgba

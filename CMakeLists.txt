@@ -395,6 +395,27 @@ if(ATHENA_BUILD_TESTS)
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000038_layout_image/golden/layout-v1.athb"
     )
 
+    add_executable(athena_paint_smoke
+        tests/cases/000040_paint_frame/paint_smoke.c
+    )
+    target_link_libraries(athena_paint_smoke PRIVATE athena_implementation_bake_cpp11)
+    athena_configure_c(athena_paint_smoke)
+    set_target_properties(athena_paint_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_paint_smoke COMMAND athena_paint_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000040_paint_frame/golden/paint-v1.athb"
+    )
+
+    add_executable(athena_paint_cpp11_smoke
+        tests/cases/000040_paint_frame/paint_consumer.cpp
+    )
+    target_link_libraries(athena_paint_cpp11_smoke PRIVATE
+        athena_implementation_bake_cpp11
+    )
+    athena_configure_cxx(athena_paint_cpp11_smoke 11)
+    add_test(NAME athena_paint_cpp11_smoke COMMAND athena_paint_cpp11_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000040_paint_frame/golden/paint-v1.athb"
+    )
+
     if(ATHENA_CPP20_AVAILABLE)
         add_library(athena_implementation_cpp20 STATIC
             tests/support/implementation_cpp20.cpp
@@ -570,6 +591,33 @@ if(ATHENA_BUILD_TESTS)
                     "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000039_layout_cli/input"
                     "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000034_semantic_image/input/semantic.athbake"
                     "${CMAKE_CURRENT_BINARY_DIR}/layout-bake-work"
+            )
+
+            add_executable(athena_paint_cpp20_smoke
+                tests/cases/000040_paint_frame/paint_consumer.cpp
+            )
+            target_link_libraries(athena_paint_cpp20_smoke PRIVATE
+                athena_implementation_bake_cpp11
+            )
+            athena_configure_cxx(athena_paint_cpp20_smoke 20)
+            add_test(NAME athena_paint_cpp20_smoke COMMAND athena_paint_cpp20_smoke
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000040_paint_frame/golden/paint-v1.athb"
+            )
+
+            add_executable(athena_paint_bake_smoke
+                tests/cases/000041_paint_cli/paint_bake_smoke.cpp
+            )
+            target_link_libraries(athena_paint_bake_smoke PRIVATE
+                athena_implementation_bake_cpp11
+            )
+            athena_configure_cxx(athena_paint_bake_smoke 20)
+            add_test(NAME athena_paint_bake_smoke
+                COMMAND athena_paint_bake_smoke
+                    $<TARGET_FILE:athena_bake>
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000040_paint_frame/input"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000040_paint_frame/golden/paint-v1.athb"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000041_paint_cli/input"
+                    "${CMAKE_CURRENT_BINARY_DIR}/paint-bake-work"
             )
         endif()
     endif()

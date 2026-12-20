@@ -1652,3 +1652,66 @@
 - Все 11/11 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release, GCC / ASan+UBSan и Clang / ASan+UBSan.
 - Hosted платформы подтвердили C99/C++11/C++20 layout consumers, two-read image loading, deterministic repeated/reverse-order rebuild, environment variants, malformed-input rejection и сохранение прежних golden.
 - Versioned boxes/text runs/glyph records, bounded offline cascade/layout и validation-only C99 APIs опубликованы; этап 3.1 завершён.
+
+
+## 2026-12-20 — Этап 3.2: deterministic display list и batching
+
+### Реализовано
+
+1. **Versioned frame packet и compile/runtime selection.**
+   - Добавлены `ATHENA_PAINT_ENABLED`, stable feature bit 28 и независимый `athena_bake --paint`. Flag включает semantic/layout generation; `--layout` сам по себе paint sections не создаёт.
+   - `PAINT` section 6 содержит 32-byte rect/text/image commands, `PAINT_BATCHES` section 27 — 12-byte batch records, `PAINT_CLIPS` section 28 — 24-byte clip records. `ATHENA_PAINT_FRAME_VERSION=1`; прежние IDs, strides и goldens не изменены.
+   - Commands хранят float geometry, RGBA8 color и 16-bit source/box/clip links. Text source ссылается на готовый text run, image source — на resource graph index, rect source — invalid. Дублирования glyph records нет.
+   - Frame содержит validated basic layout image и direct command/batch/clip views. Package получает render-ready-after-resources flag; external resource bytes не читаются при открытии paint.
+
+2. **Offline paint order и maximal consecutive batching.**
+   - Box background/image events и text events объединяются по DOM preorder в одном линейном проходе. Source paint order сохраняется, никакой reorder ради уменьшения batches не выполняется.
+   - Каждый batch — maximal consecutive run с одинаковыми pipeline/atlas/clip/blend. Current blend — alpha, atlas page равен resource index; позднейший atlas allocator не подменяется фиктивной texture.
+   - Команды покрываются ровно один раз. Runtime validation отклоняет gaps, overlaps, empty batches и соседние batches с одинаковым ключом.
+   - Fixture содержит две последовательные image commands с одним resource и одну с другим: первая пара образует один batch, вторая resource создаёт отдельный batch.
+
+3. **Background images и resource ownership.**
+   - Offline layout cascade сохраняет `background-image` requests с приоритетом/specificity/source order. `background-image:none` и `background` color shorthand очищают image request.
+   - Bounded parser поддерживает quoted/unquoted `url(...)` с surrounding whitespace и сопоставляет exact normalized logical path с `ATHENA_SOURCE_KIND_RESOURCE`. Missing/malformed paths возвращают error без output.
+   - Runtime image validation проверяет resource index, source manifest и resource kind без decoding/upload/external I/O. Embedded/external modes сохраняют единый resource-reference contract.
+
+4. **Nested clips и paint validation APIs.**
+   - `overflow:hidden` создаёт clip requests, `overflow:visible` сбрасывает их. Clips вычисляются в общем preorder-проходе: ближайший clipped ancestor, parent index, depth и пересечённый float rect. Zero-size intersection допускается.
+   - Commands получают ближайший clip владельца, включая отсутствие clip. Clip geometry сохраняется отдельно от исходной geometry commands для последующего scissor backend.
+   - `athena_paint_open` проверяет profile, sections, box ownership, colors/geometry, text/resource links, complete maximal batch coverage, clip parent/depth/intersection и nearest-clip assignment через binary lookup и итеративный parent walk.
+   - `athena_paint_command`, `athena_paint_batch`, `athena_paint_clip`, `athena_paint_commands` и `athena_paint_glyphs` возвращают copies/direct bounded views. Runtime painting, batching, allocations, pointer fixups и рекурсивные traversals отсутствуют. Disabled APIs возвращают `NOT_COMPILED` или zero.
+
+5. **Golden, numbered tests и integrations.**
+   - `000040_paint_frame` фиксирует 5 504 bytes/FNV-1a `0x79B5E5E0`, 15 commands, 7 batches и 2 clips. C99/C++11/C++20 consumers проверяют каждую command/batch, glyph subviews, resource indices, nested zero-height clip, profile mismatch и malformed records с восстановлением bytes.
+   - `000041_paint_cli` проверяет repeated/reverse-order rebuild через реальный baker, viewport/font-size variant, отсутствие paint в layout-only package и отказ на missing resource, malformed URL, invalid overflow и streamed paint без partial output.
+   - Disabled paint lookups добавлены в `000010_fixed_memory_resources`; C++20 consumer дополнительно проверяет `ATHENA_TEXT`/`char8_t`.
+   - Manifest содержит 41 case/48 CTest invocations. VS2013/2017 — 36 projects/30 test executables, VS2019/2022/2026 — 56 projects/48 test executables; добавлены stable GUIDs 53–56 и committed solutions.
+   - `docs/paint-frame.md`, binary-format docs, README, rules, native verification и golden metadata validator синхронизированы. Validator проверяет paint hash/size, section versions/strides/counts и nested clip geometry.
+
+### Исправленные в ходе проверки
+
+- Clip inheritance перенесён в общий preorder-проход: сначала обрабатывается parent clip, затем он назначается children и пересекается с собственным clip. Устранено ложное отсутствие clip у text/image descendants.
+- Runtime validation теперь требует точный ближайший clip и корректный parent, а не только допустимость указанного clip. Duplicate adjacent batch keys отклоняются.
+- Устранены использование неинициализированного text record при malformed source index и MSVC warning для previous batch record; initialization совместима с VS2013–VS2026.
+- ASan/UBSan выявил `stack-use-after-return` в CLI helper: frame ссылался на локальные package/bytes. Caller теперь владеет package и aligned storage на всё время использования frame, в соответствии с library lifetime contract.
+
+### Фактическая проверка
+
+| Toolchain | Tests | Результат |
+| --- | --- | --- |
+| VS2013 v120 | 4 configurations × 30 executables | 120/120 успешны |
+| VS2017 | 30 core executables | 30/30 успешны |
+| VS2019 | 48 core/tool/application test executables | 48/48 успешны |
+| VS2022 | 48 core/tool/application test executables | 48/48 успешны |
+| VS2026 | 48 core/tool/application test executables | 48/48 успешны |
+| WSL GCC | 48 CTest cases | 48/48 успешны |
+| WSL Clang | 48 CTest cases | 48/48 успешны |
+| WSL GCC ASan/UBSan | 48 CTest cases | 48/48 успешны |
+| WSL Clang ASan/UBSan | 48 CTest cases | 48/48 успешны |
+
+Итого основной матрицы: **486/486 successful invocations**. Полная VS2022 CMake Release-матрица дополнительно завершила **48/48** tests. Conformance, stress и profiler корректно завершились. Все inline goldens и streamed sidecar сохранены или воспроизведены побайтно. Manifest validator подтвердил 41 case, 36/36 Level 3 modules, 5/5 solutions и source/sanitizer guards. `generate_committed.bat` успешно воспроизвёл все решения; `git diff --check` успешен.
+
+### Связанные задачи
+
+- Реализация пункта 3.2 завершена; локальная матрица и hosted CI фиксируются после фактического завершения.
+- Frame packet готов для reference backend. Этот этап не объявляет texture decode/upload, GPU drawing или browser pixel comparison. Следующий пункт — 3.3, offscreen output/readback и базовый GPU path.

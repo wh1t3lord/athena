@@ -10,3 +10,7 @@
 /tests/cases/000038_layout_image/input/*.css text eol=lf
 /tests/cases/000038_layout_image/golden/*.athb binary
 /tests/cases/000039_layout_cli/input/invalid-utf8.html binary
+/tests/cases/000040_paint_frame/input/*.html text eol=lf
+/tests/cases/000040_paint_frame/input/*.css text eol=lf
+/tests/cases/000040_paint_frame/input/*.rgba binary
+/tests/cases/000040_paint_frame/golden/*.athb binary

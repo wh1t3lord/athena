@@ -95,7 +95,10 @@
   - Versioned boxes/text runs/glyph records, exact environment profiles и validation-only C99 lookup.
   - Bounded selectors/cascade/inheritance, px/auto/percent-width, padding/margin и deterministic wrapping.
   - Golden rebuild, C99/C++11/C++20 tests, malformed input, committed solutions и compiler/hosted matrix.
-- [pending] **3.2. Display list и batching.** Rect/text/image primitives, paint order, clips и frame packet.
+- [in progress] **3.2. Display list и batching.** Rect/text/image primitives, paint order, clips и frame packet.
+  - Versioned 32-byte commands, 12-byte batches и 24-byte clips с 16-bit links.
+  - Offline resource/image resolution, ordered maximal-run batching и allocation-free C99 validation/views.
+  - Golden rebuild, language/compiler matrix, committed solutions и hosted verification.
 - [pending] **3.3. Reference backend.** Offscreen output/readback и базовый GPU path.
 - [pending] **3.4. End-to-end test.** Source → bake → two reads → matched render snapshot → Chromium comparison.
 - [pending] **3.5. Conformance application.** Первый визуальный case, reference/diff views и held-key navigation.

@@ -247,8 +247,9 @@ namespace
             {
                 athena_package_section_view_t data;
                 ATHENA_TEST_CHECK(section(loaded, ATHENA_PACKAGE_SECTION_SOURCES, data));
-                const std::vector<uint8_t> bytes = canonical_text_bytes(
-                    read_bytes(input / files[index]));
+                const std::vector<uint8_t> bytes = records[index].kind ==
+                    ATHENA_SOURCE_KIND_RESOURCE ? read_bytes(input / files[index]) :
+                    canonical_text_bytes(read_bytes(input / files[index]));
                 ATHENA_TEST_CHECK(records[index].source_size == bytes.size());
                 ATHENA_TEST_CHECK(std::memcmp(data.data + records[index].source_offset,
                     bytes.data(), bytes.size()) == 0);

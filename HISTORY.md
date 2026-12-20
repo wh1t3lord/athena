@@ -1922,3 +1922,5 @@
 - В `TASKS.md` добавлен будущий этап 12: `.arcss`, `athena-rendering`, OpenPBR-inspired materials, versioned render operation IR, offline Slang variants, bake/runtime artifact policy, scheduling и numeric callback/script IDs без serialized pointers. Это задел архитектуры, а не объявление реализации.
 
 - Последующие hosted failures в `000028_multi_document_cli` и `000030_resource_cli` показали, что старые assertions ожидали raw CRLF source payload. `tests/support/text_test.h` добавляет `canonical_text_bytes` для ожиданий HTML/CSS; `000026_bake_cli`, `000028` и `000030` теперь сравнивают payload/size/content IDs в той же canonical LF форме, что и baker. Binary resources и external sidecars не меняются. Полный VS2022 CTest после обновления: **60/60**.
+
+- Multi-document payload comparison дополнительно разделяет source kinds: `ATHENA_SOURCE_KIND_RESOURCE` читается как raw bytes даже для текстового `admin.txt`, а HTML/CSS используют canonical LF. Полный CRLF-copy `000028_multi_document_cli` проходит с теми же package sizes/output, полный VS2022 CTest снова **60/60**.

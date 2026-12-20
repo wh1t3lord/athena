@@ -1935,3 +1935,34 @@
 - Финальная локальная матрица: **605/605 successful invocations** — VS2013 4×37, VS2017 37, VS2019/2022/2026 по 60, GCC/Clang Debug по 60, GCC/Clang ASan+UBSan по 60. Дополнительно WSL GCC Release **60/60**, VS2022 CMake Debug **60/60** и Release **60/60**. Все applications завершаются корректно.
 - Manifest validator подтвердил 47 cases, 9 coverage mappings, 5/5 committed solutions, 37 native runner tests, browser/Athena/diff PNG hashes, zero pixel differences и negative mismatch path. `git diff --check`, offline solution generation и fxc reproducibility успешны.
 - **Этап 3.4 завершён.** Следующий пункт — 3.5: визуальное conformance application с Athena/Brave/diff views и held-key navigation. Будущий этап 12 для ARCSS/Slang/materials/scripting остаётся заделом без объявления реализации.
+
+
+## 2026-12-21 — Этап 3.5: визуальное conformance application
+
+### Реализовано
+
+1. **Actual visual scene.**
+   - `apps/conformance/visual.hpp` загружает `000047_source_to_pixel` через два sequential reads, проверяет 3 rect commands/1 batch/1 clip и выполняет reference RGBA8 render без runtime parsing/layout/display-list rebuilding.
+   - `athena_implementation_bake_cpp11` подключается вместо минимальной implementation, поскольку visual path требует package/layout/paint/reference features. Минимальные variants для остальных приложений сохранены.
+   - Windows Imaging Component декодирует настоящий `brave.png` в `GUID_WICPixelFormat32bppRGBA`, с явными COM factory/decoder/frame/converter lifetime и парными `CoInitializeEx`/`CoUninitialize`.
+   - Per-channel comparison формирует black/magenta diff и проверяет его побайтово с committed `diff.png`. Текущий case имеет zero different pixels и zero max channel delta. Non-Windows smoke проверяет render и mismatch model с явной пометкой об отсутствии native window.
+
+2. **Native Win32 window и controls.**
+   - Реальное per-instance окно создаётся через `CreateWindowExW`, `RegisterClassExW` и `GWLP_USERDATA`; mutable globals/singleton state отсутствуют. WIC/GDI lifetimes разделены по вызовам.
+   - Left pane циклически переключается Tab между Athena/Brave/diff, right pane всегда показывает настоящий Brave capture с версией 159.1.101.67. `--view` выбирает начальный left mode.
+   - `SetDIBitsToDevice` получает top-down 32-bit pixels с преобразованием RGBA в Windows channel order. Размеры двух panes — 640×480, статистика difference/delta выводится под ними.
+   - Left/Right используют общий `case_navigation` с wraparound и case index из manifest. Held direction применяется немедленно, затем 350 ms delay и 90 ms interval. View/index invalidation вызывает repaint.
+   - Escape закрывает окно. `--view`/`--ppm` требуют `--case`, PPM экспортирует выбранный image в caller path вместо интерактивного окна.
+
+3. **Automated end-to-end smoke.**
+   - `--smoke` сохраняет ordered manifest/README checks и 350/90 ms navigation assertions, а затем выполняет actual render/WIC/diff и создаёт реальный HWND.
+   - Window smoke управляет Right, Left и Tab, проверяет возврат исходного case index и left view и автоматически закрывает window. Никаких hidden skips или незакрытых processes.
+   - VS2022 Debug CTest: **60/60**, включая реальный window creation и zero-diff output. WSL GCC подтверждает Athena RGBA8 и mismatch model с явным сообщением о Windows-only native window.
+   - `--view athena --ppm` экспортирует ожидаемые solid rectangles, `--view diff --ppm` — полностью чёрный diff. Экспортированные изображения проверены визуально.
+   - CMake и offline generator подключают system `user32`, `gdi32`, `windowscodecs`. Условная link-library insertion не меняет остальные projects и не создаёт whitespace-only diffs.
+   - Добавлены `docs/conformance-application.md`, обновления root/IDE README, `000005_conformance_smoke/README`, `AGENTS.md` и `TASKS.md`. Generated output остаётся в `build/`.
+
+### Проверка и связанные задачи
+
+- Functional VS2022 gate завершён; остальные compilers, sanitizers, Release и hosted CI проверяются перед `[done]`/acceptance.
+- Следующий пункт — 3.6: browser-style document zoom с per-session effective viewport и сравнением со Brave.

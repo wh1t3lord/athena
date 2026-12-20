@@ -92,7 +92,7 @@
             <LanguageStandard>stdcpp20</LanguageStandard>
             <AdditionalOptions>/utf-8 /Zc:__cplusplus %(AdditionalOptions)</AdditionalOptions>
         </ClCompile>
-        <Link>
+        <Link><AdditionalDependencies>windowscodecs.lib;%(AdditionalDependencies)</AdditionalDependencies>
             <SubSystem>Console</SubSystem>
             <GenerateDebugInformation>true</GenerateDebugInformation>
         </Link>
@@ -111,7 +111,7 @@
             <LanguageStandard>stdcpp20</LanguageStandard>
             <AdditionalOptions>/utf-8 /Zc:__cplusplus %(AdditionalOptions)</AdditionalOptions>
         </ClCompile>
-        <Link>
+        <Link><AdditionalDependencies>windowscodecs.lib;%(AdditionalDependencies)</AdditionalDependencies>
             <SubSystem>Console</SubSystem>
             <GenerateDebugInformation>true</GenerateDebugInformation>
         </Link>
@@ -130,7 +130,7 @@
             <LanguageStandard>stdcpp20</LanguageStandard>
             <AdditionalOptions>/utf-8 /Zc:__cplusplus %(AdditionalOptions)</AdditionalOptions>
         </ClCompile>
-        <Link>
+        <Link><AdditionalDependencies>windowscodecs.lib;%(AdditionalDependencies)</AdditionalDependencies>
             <SubSystem>Console</SubSystem>
             <GenerateDebugInformation>true</GenerateDebugInformation>
         </Link>
@@ -149,7 +149,7 @@
             <LanguageStandard>stdcpp20</LanguageStandard>
             <AdditionalOptions>/utf-8 /Zc:__cplusplus %(AdditionalOptions)</AdditionalOptions>
         </ClCompile>
-        <Link>
+        <Link><AdditionalDependencies>windowscodecs.lib;%(AdditionalDependencies)</AdditionalDependencies>
             <SubSystem>Console</SubSystem>
             <GenerateDebugInformation>true</GenerateDebugInformation>
         </Link>
@@ -159,8 +159,8 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="$(ProjectDir)athena_implementation_cpp11.vcxproj">
-            <Project>{0D7A950B-C582-4B8C-9301-000000000001}</Project>
+        <ProjectReference Include="$(ProjectDir)athena_implementation_bake_cpp11.vcxproj">
+            <Project>{0D7A950B-C582-4B8C-9301-000000000029}</Project>
             <LinkLibraryDependencies>true</LinkLibraryDependencies>
         </ProjectReference>
     </ItemGroup>

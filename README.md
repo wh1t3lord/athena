@@ -307,7 +307,7 @@ athena_conformance --root . --case 000005
 athena_conformance --root . --smoke
 ```
 
-Provides an ordered manifest, README validation, case selection, cyclic Left/Right navigation, and held-key repeat with a 350 ms delay and a 90 ms interval.
+Provides an ordered manifest, README validation, case selection, cyclic Left/Right navigation, and held-key repeat with a 350 ms delay and a 90 ms interval. Case `000047` opens a real Win32 visual comparison with Athena/Brave/diff views, Tab view switching, and PPM export. `--smoke` also validates native window creation and closes it automatically. See [`docs/conformance-application.md`](docs/conformance-application.md).
 
 ### `athena_stress`
 
@@ -407,6 +407,7 @@ docs/layout-image.md    Precomputed block/inline boxes, text, glyphs, and profil
 docs/paint-frame.md      Ordered display lists, batches, clips, and resource views
 docs/reference-renderer.md Reference RGBA8 and D3D11 offscreen rendering
 docs/browser-comparison.md Brave DevTools capture and zero-tolerance pixel comparison
+docs/conformance-application.md Interactive visual cases and Win32 controls
 tools/shaders/          Versioned HLSL source
 .github/workflows/       Hosted and legacy CI
 AGENTS.md                Development rules (Russian)
@@ -426,6 +427,7 @@ HISTORY.md               Changes and verification (Russian)
 - [`docs/paint-frame.md`](docs/paint-frame.md) — ordered display lists, maximal consecutive batches, nested clips, and direct resource/glyph views.
 - [`docs/reference-renderer.md`](docs/reference-renderer.md) — caller-owned RGBA8 targets, primitive limits, D3D11/WARP parity, and offline shader generation.
 - [`docs/browser-comparison.md`](docs/browser-comparison.md) — actual Brave capture, RGB/RGBA decoding, zero-tolerance comparison, and provenance metadata.
+- [`docs/conformance-application.md`](docs/conformance-application.md) — interactive Athena/Brave/diff views, Win32 controls, and automated window smoke.
 
 Applicable compiler checks and application runs are required before every `git acp`.
 

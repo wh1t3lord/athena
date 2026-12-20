@@ -210,7 +210,7 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "athena_cpp20_single_smoke",
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "athena_conformance", "athena_conformance.vcxproj", "{0D7A950B-C582-4B8C-9301-000000000007}"
         ProjectSection(ProjectDependencies) = postProject
-            {0D7A950B-C582-4B8C-9301-000000000001} = {0D7A950B-C582-4B8C-9301-000000000001}
+            {0D7A950B-C582-4B8C-9301-000000000029} = {0D7A950B-C582-4B8C-9301-000000000029}
         EndProjectSection
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "athena_stress", "athena_stress.vcxproj", "{0D7A950B-C582-4B8C-9301-000000000008}"

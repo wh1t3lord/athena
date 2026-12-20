@@ -92,7 +92,7 @@ VS2019, VS2022, and VS2026 additionally include:
 - `athena_source_to_pixel_cpp20_smoke` — C++20 source-to-pixel output and `char8_t` interop;
 - `athena_source_to_pixel_bake_smoke` — repeated/reverse-order real baker integration and two-read loading.
 
-Project references connect each consumer to the appropriate implementation library. C++20 projects use `/std:c++20`, `/utf-8`, and `/Zc:__cplusplus`, matching the CMake language-mode checks.
+Project references connect each consumer to the appropriate implementation library. C++20 projects use `/std:c++20`, `/utf-8`, and `/Zc:__cplusplus`, matching the CMake language-mode checks. `athena_conformance` links `athena_implementation_bake_cpp11` plus system `user32`, `gdi32`, and `windowscodecs` for its interactive visual comparison.
 
 ## Generate into the build directory
 

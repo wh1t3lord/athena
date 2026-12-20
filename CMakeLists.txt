@@ -812,7 +812,10 @@ if(ATHENA_BUILD_APPLICATIONS AND ATHENA_CPP20_AVAILABLE)
     find_package(Threads REQUIRED)
 
     add_executable(athena_conformance apps/conformance/main.cpp)
-    target_link_libraries(athena_conformance PRIVATE athena_implementation_cpp11)
+    target_link_libraries(athena_conformance PRIVATE athena_implementation_bake_cpp11)
+    if(WIN32)
+        target_link_libraries(athena_conformance PRIVATE user32 gdi32 windowscodecs)
+    endif()
     athena_configure_cxx(athena_conformance 20)
 
     add_executable(athena_stress apps/stress/main.cpp)

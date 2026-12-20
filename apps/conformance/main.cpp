@@ -1,5 +1,9 @@
+#if defined(_MSC_VER)
+    #define _CRT_SECURE_NO_WARNINGS
+#endif
 #include "athena.h"
 #include "apps/common/navigation.hpp"
+#include "apps/conformance/visual.hpp"
 
 #include <algorithm>
 #include <array>
@@ -204,10 +208,12 @@ namespace
     void print_help()
     {
         std::cout << "athena_conformance [--root PATH] [--list | --case ID | "
-                     "--smoke]\n"
+                     "--smoke] [--view athena|brave|diff] [--ppm PATH]\n"
                      "  --list       List ordered test cases (default)\n"
-                     "  --case ID    Show one numbered case\n"
-                     "  --smoke      Validate manifest, README files and navigation\n";
+                     "  --case ID    Show one numbered case or the 000047 visual comparison\n"
+                     "  --smoke      Validate manifest, rendering, native window and navigation\n"
+                     "  --view       Select left visual view (with --case)\n"
+                     "  --ppm        Export selected view instead of opening a window\n";
     }
 }
 
@@ -216,6 +222,9 @@ int main(int argc, char** argv)
     std::string root = ".";
     std::string mode = "--list";
     std::string case_id;
+    std::string ppm_path;
+    athena::apps::visual_view view = athena::apps::visual_view::athena;
+    bool view_selected = false;
 
     for (int index = 1; index < argc; ++index)
     {
@@ -228,6 +237,23 @@ int main(int argc, char** argv)
         {
             mode = argument;
             case_id = argv[++index];
+        }
+        else if (argument == "--view" && index + 1 < argc)
+        {
+            const std::string selected = argv[++index];
+            view_selected = true;
+            if (selected == "athena") view = athena::apps::visual_view::athena;
+            else if (selected == "brave") view = athena::apps::visual_view::brave;
+            else if (selected == "diff") view = athena::apps::visual_view::diff;
+            else
+            {
+                std::cerr << "unknown visual view: " << selected << '\n';
+                return 2;
+            }
+        }
+        else if (argument == "--ppm" && index + 1 < argc)
+        {
+            ppm_path = argv[++index];
         }
         else if (argument == "--list" || argument == "--smoke" ||
                  argument == "--help")
@@ -246,6 +272,11 @@ int main(int argc, char** argv)
     {
         print_help();
         return 0;
+    }
+    if ((mode != "--case") && (view_selected || !ppm_path.empty()))
+    {
+        std::cerr << "--view and --ppm require --case 000047\n";
+        return 2;
     }
 
     std::vector<case_record> cases;
@@ -268,6 +299,12 @@ int main(int argc, char** argv)
             std::cerr << "case not found: " << case_id << '\n';
             return 1;
         }
+        if (case_id == "000047")
+        {
+            return athena::apps::run_visual(root, view, ppm_path, false,
+                (uint16_t)std::distance(cases.begin(), found),
+                (uint16_t)cases.size()) ? 0 : 1;
+        }
         print_case(*found);
         return 0;
     }
@@ -277,6 +314,16 @@ int main(int argc, char** argv)
         if (!smoke_navigation(cases.size()))
         {
             std::cerr << "navigation smoke failed\n";
+            return 1;
+        }
+        const auto visual = std::find_if(cases.begin(), cases.end(),
+            [](const case_record& record) { return record.id == "000047"; });
+        if (visual == cases.end() || !athena::apps::run_visual(root,
+                athena::apps::visual_view::athena, {}, true,
+                (uint16_t)std::distance(cases.begin(), visual),
+                (uint16_t)cases.size()))
+        {
+            std::cerr << "visual smoke failed\n";
             return 1;
         }
         const athena_version_t version = athena_get_version();

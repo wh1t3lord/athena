@@ -111,7 +111,11 @@
   - Portable RGB/RGBA PNG codec, decoded pixel comparator, black/magenta diff, hashes и zero tolerance: 0 different pixels, 0 max channel delta, RGBA FNV-1a `0x1840DDC5` у Athena и Brave. Не переносить результат на полный HTML/CSS/text conformance.
   - C99/C++20 consumers, C++20 baker integration, machine-readable browser/comparison manifests, coverage mappings, portable hosted validation, committed solutions, compiler/sanitizer matrix и `git acp` с hosted verification.
   - HTML/CSS source bytes нормализуются in-place к LF перед content IDs/baking; generated-CRLF rebuild обязан совпадать с golden. Binary resources не нормализуются. Hosted MSVC failure diagnostics используют `LastTest.log` annotations без JUnit-version dependency.
-- [pending] **3.5. Conformance application.** Первый визуальный case, reference/diff views и held-key navigation.
+- [in progress] **3.5. Conformance application.** Первый визуальный case, reference/diff views и held-key navigation.
+  - `000047_source_to_pixel` через two reads и reference RGBA8, WIC decode pinned Brave, per-pixel black/magenta diff и явные zero-delta stats.
+  - Win32 per-instance window без mutable globals и external GUI dependency; Athena/Brave/diff panes, Tab view cycle, Left/Right wrap и 350/90 ms held-key repeat.
+  - `--case`, `--view`, `--ppm` и автоматический native window smoke с real HWND и closing. Non-Windows output и mismatch model не выдаются за native GUI coverage.
+  - C++20 documentation, committed solutions, VS2022 end-to-end, полная compiler/sanitizer matrix и `git acp` с hosted verification.
 - [pending] **3.6. Browser-style document zoom.**
   - Per-session `uint16_t` zoom percent с default 100, `ATHENA_ZOOM_ENABLED` и runtime switch; отделить document zoom от OS DPR и других sessions.
   - Проверить и зафиксировать Brave step ladder, Ctrl+plus/minus/0, Ctrl+wheel и held-key repeat. Effective CSS viewport и matched precomputed variants/offline rebake, 100% identity; не подменять browser layout простым растяжением bitmap.

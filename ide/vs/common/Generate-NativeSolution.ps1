@@ -80,6 +80,11 @@ function Write-Project {
 "@
     }
 
+    $nativeLibraries = ''
+    if ($Name -eq 'athena_conformance') {
+        $nativeLibraries = '<AdditionalDependencies>windowscodecs.lib;%(AdditionalDependencies)</AdditionalDependencies>'
+    }
+
     $definitionGroups = @()
     foreach ($platform in @('Win32', 'x64')) {
         foreach ($configuration in @('Debug', 'Release')) {
@@ -101,7 +106,7 @@ function Write-Project {
             <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
 $languageStandard
         </ClCompile>
-        <Link>
+        <Link>$nativeLibraries
             <SubSystem>Console</SubSystem>
             <GenerateDebugInformation>true</GenerateDebugInformation>
         </Link>
@@ -238,7 +243,7 @@ if ($IncludeCpp20) {
         @{ Name = 'athena_implementation_cpp20'; Guid = '{0D7A950B-C582-4B8C-9301-000000000004}'; Type = 'StaticLibrary'; Source = 'tests\support\implementation_cpp20.cpp'; ReferenceName = ''; ReferenceGuid = ''; Header = $true; Cpp20 = $true },
         @{ Name = 'athena_cpp20_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000005}'; Type = 'Application'; Source = 'tests\cases\000003_cpp20_cpp11_interop\cpp20_consumer.cpp'; ReferenceName = 'athena_implementation_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000001}'; Header = $false; Cpp20 = $true },
         @{ Name = 'athena_cpp20_single_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000006}'; Type = 'Application'; Source = 'tests\cases\000003_cpp20_cpp11_interop\cpp20_consumer.cpp'; ReferenceName = 'athena_implementation_cpp20'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000004}'; Header = $false; Cpp20 = $true },
-        @{ Name = 'athena_conformance'; Guid = '{0D7A950B-C582-4B8C-9301-000000000007}'; Type = 'Application'; Source = 'apps\conformance\main.cpp'; ReferenceName = 'athena_implementation_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000001}'; Header = $false; Cpp20 = $true },
+        @{ Name = 'athena_conformance'; Guid = '{0D7A950B-C582-4B8C-9301-000000000007}'; Type = 'Application'; Source = 'apps\conformance\main.cpp'; ReferenceName = 'athena_implementation_bake_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Header = $false; Cpp20 = $true },
         @{ Name = 'athena_stress'; Guid = '{0D7A950B-C582-4B8C-9301-000000000008}'; Type = 'Application'; Source = 'apps\stress\main.cpp'; ReferenceName = 'athena_implementation_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000001}'; Header = $false; Cpp20 = $true },
         @{ Name = 'athena_profiler'; Guid = '{0D7A950B-C582-4B8C-9301-000000000009}'; Type = 'Application'; Source = 'apps\profiler\main.cpp'; ReferenceName = 'athena_implementation_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000001}'; Header = $false; Cpp20 = $true },
         @{ Name = 'athena_bake'; Guid = '{0D7A950B-C582-4B8C-9301-000000000031}'; Type = 'Application'; Source = 'tools\athena_bake.cpp'; ReferenceName = 'athena_implementation_bake_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Header = $false; Cpp20 = $true },

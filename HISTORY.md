@@ -1402,3 +1402,12 @@
 - Завершён пункт 2.6.
 - Совместимость подтверждена на существующем binary/package layer; semantic DOM, interned strings и CSS tables относятся к следующему пункту.
 - Следующий пункт: 2.7, semantic image, linear DOM, CSS tables и lookup acceleration без runtime DOM construction.
+
+
+## 2026-12-20 — Этап 2.6 hosted verification
+
+- Functional compatibility commit: `ab6ded9`.
+- GitHub Actions run `50564460994` завершился `completed / success`.
+- Все 11/11 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release, GCC / ASan+UBSan и Clang / ASan+UBSan.
+- Hosted MSVC Debug/Release подтвердили LF-pinned golden rebuild, version/read-count matrix и C++20 unknown-section behavior.
+- Compatibility suite, deterministic golden и documented offline migration policy опубликованы; этап 2.6 завершён.

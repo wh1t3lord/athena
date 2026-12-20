@@ -30,3 +30,6 @@
 000028|athena_multi_document_cli_smoke|000028_multi_document_cli|CPP20_MULTI_DOCUMENT|canonical document scopes shared styles resources and references
 000029|athena_resource_graph_smoke|000029_resource_graph|C99_RESOURCE_GRAPH|resource lookup embedded data dependencies and external reads
 000030|athena_resource_cli_smoke|000030_resource_cli|CPP20_RESOURCE_CLI|resource modes deterministic sidecars graphs cycles and runtime reads
+000031|athena_compatibility_smoke|000031_compatibility|C99_BINARY_COMPATIBILITY|pinned golden loading and version compatibility
+000032|athena_unknown_sections_smoke|000032_unknown_sections|CPP11_CPP20_UNKNOWN_SECTIONS|unknown optional and required section and feature handling
+000033|athena_golden_rebuild_smoke|000033_golden_rebuild|CPP20_GOLDEN_REBUILD|byte-identical golden regeneration through the real baker

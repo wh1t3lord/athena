@@ -149,11 +149,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 26),
-        "vs17": ("v141", 26),
-        "vs19": ("v142", 36),
-        "vs22": ("v143", 36),
-        "vs26": ("v145", 36),
+        "vs13": ("v120", 28),
+        "vs17": ("v141", 28),
+        "vs19": ("v142", 40),
+        "vs22": ("v143", 40),
+        "vs26": ("v145", 40),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -178,6 +178,52 @@ def validate_ide_solutions():
                 if "build\\ide\\" + version not in text:
                     fail("build output is outside expected directory: " + str(path))
     return len(expected)
+
+
+def validate_golden():
+    directory = ROOT / "tests/cases/000031_compatibility/golden"
+    fields = {}
+    for number, raw in enumerate((directory / "manifest.txt").read_text(
+            encoding="utf-8").splitlines(), 1):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if "=" not in line:
+            fail("invalid golden manifest line: {}".format(number))
+        key, value = line.split("=", 1)
+        if key in fields:
+            fail("duplicate golden manifest key: " + key)
+        fields[key] = value
+    required = ("format_major", "format_minor", "format_patch",
+                "serialization_abi", "directory_version", "size", "fnv1a", "source")
+    for key in required:
+        if key not in fields:
+            fail("missing golden manifest key: " + key)
+    if not (ROOT / fields["source"]).is_file():
+        fail("golden source manifest is missing: " + fields["source"])
+    binary = (directory / "single-document-v1.athb").read_bytes()
+    expected_size = int(fields["size"], 0)
+    if len(binary) != expected_size:
+        fail("golden size mismatch: expected {}, got {}".format(
+            expected_size, len(binary)))
+    content_id = 2166136261
+    for value in binary:
+        content_id = ((content_id ^ value) * 16777619) & 0xFFFFFFFF
+    expected_id = int(fields["fnv1a"], 0)
+    if content_id != expected_id:
+        fail("golden content ID mismatch: expected 0x{:08X}, got 0x{:08X}".format(
+            expected_id, content_id))
+    if binary[:4] != b"ATHB":
+        fail("golden magic mismatch")
+    versions = (("format_major", 6), ("format_minor", 8), ("format_patch", 10),
+                ("serialization_abi", 12), ("directory_version", 14))
+    for key, offset in versions:
+        actual = int.from_bytes(binary[offset:offset + 2], "little")
+        expected = int(fields[key], 0)
+        if actual != expected:
+            fail("golden {} mismatch: expected {}, got {}".format(
+                key, expected, actual))
+    return expected_size, expected_id
 
 
 def validate_source_contracts():
@@ -211,6 +257,7 @@ def main():
         cases = validate_cases()
         standards = validate_standards()
         solutions = validate_ide_solutions()
+        golden_size, golden_id = validate_golden()
         validate_source_contracts()
     except (OSError, ValueError) as error:
         print("manifest validation failed: {}".format(error), file=sys.stderr)
@@ -222,6 +269,8 @@ def main():
         len(EXPECTED_LEVEL3), len(EXPECTED_LEVEL3)))
     print("Committed Visual Studio solutions: {}/{}".format(
         solutions, solutions))
+    print("Golden package: {} bytes, FNV-1a 0x{:08X}: PASS".format(
+        golden_size, golden_id))
     print("Source and sanitizer contract guards: PASS")
     return 0
 

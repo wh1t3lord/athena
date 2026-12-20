@@ -42,7 +42,7 @@ function(athena_configure_cxx target standard)
     if(MSVC)
         target_compile_options(${target} PRIVATE /W4 /WX /EHs-c-)
         if(standard GREATER_EQUAL 20)
-            target_compile_options(${target} PRIVATE /utf-8)
+            target_compile_options(${target} PRIVATE /utf-8 /Zc:__cplusplus)
         endif()
         target_compile_definitions(${target} PRIVATE _HAS_EXCEPTIONS=0)
     else()
@@ -304,6 +304,31 @@ if(ATHENA_BUILD_TESTS)
     set_target_properties(athena_resource_graph_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_resource_graph_smoke COMMAND athena_resource_graph_smoke)
 
+    add_executable(athena_compatibility_smoke
+        tests/cases/000031_compatibility/compatibility_smoke.c
+    )
+    target_link_libraries(athena_compatibility_smoke PRIVATE
+        athena_implementation_bake_cpp11
+    )
+    athena_configure_c(athena_compatibility_smoke)
+    set_target_properties(athena_compatibility_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_compatibility_smoke
+        COMMAND athena_compatibility_smoke
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000031_compatibility/golden/single-document-v1.athb"
+    )
+
+    add_executable(athena_unknown_sections_cpp11_smoke
+        tests/cases/000032_unknown_sections/compat_consumer.cpp
+    )
+    target_link_libraries(athena_unknown_sections_cpp11_smoke PRIVATE
+        athena_implementation_bake_cpp11
+    )
+    athena_configure_cxx(athena_unknown_sections_cpp11_smoke 11)
+    add_test(NAME athena_unknown_sections_cpp11_smoke
+        COMMAND athena_unknown_sections_cpp11_smoke
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000031_compatibility/golden/single-document-v1.athb"
+    )
+
     if(ATHENA_CPP20_AVAILABLE)
         add_library(athena_implementation_cpp20 STATIC
             tests/support/implementation_cpp20.cpp
@@ -367,6 +392,33 @@ if(ATHENA_BUILD_TESTS)
                     $<TARGET_FILE:athena_bake>
                     "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000030_resource_cli/input"
                     "${CMAKE_CURRENT_BINARY_DIR}/resource-cli-work"
+            )
+
+            add_executable(athena_unknown_sections_cpp20_smoke
+                tests/cases/000032_unknown_sections/compat_consumer.cpp
+            )
+            target_link_libraries(athena_unknown_sections_cpp20_smoke PRIVATE
+                athena_implementation_bake_cpp11
+            )
+            athena_configure_cxx(athena_unknown_sections_cpp20_smoke 20)
+            add_test(NAME athena_unknown_sections_cpp20_smoke
+                COMMAND athena_unknown_sections_cpp20_smoke
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000031_compatibility/golden/single-document-v1.athb"
+            )
+
+            add_executable(athena_golden_rebuild_smoke
+                tests/cases/000033_golden_rebuild/golden_rebuild_smoke.cpp
+            )
+            target_link_libraries(athena_golden_rebuild_smoke PRIVATE
+                athena_implementation_bake_cpp11
+            )
+            athena_configure_cxx(athena_golden_rebuild_smoke 20)
+            add_test(NAME athena_golden_rebuild_smoke
+                COMMAND athena_golden_rebuild_smoke
+                    $<TARGET_FILE:athena_bake>
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000031_compatibility/golden/single-document-v1.athb"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000026_bake_cli/input/release.athbake"
+                    "${CMAKE_CURRENT_BINARY_DIR}/golden-rebuild-work"
             )
         endif()
     endif()

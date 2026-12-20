@@ -16,7 +16,7 @@
 - `ATHENA_IMPLEMENTATION` определяется ровно в одном C++ translation unit.
 - Для MSVC v120 используются `ATHENA_NOEXCEPT` (`throw()`), `ATHENA_ALIGNAS` (`__declspec(align)`) и `ATHENA_ALIGNOF` (`__alignof`), для остальных C++ compilers — `noexcept`, `alignas` и `alignof`.
 - Strict C99 использует `__declspec(align)` на MSVC и `__attribute__((aligned))` на GCC/Clang через `ATHENA_ALIGNAS`; `ATHENA_ALIGNOF` доступен во всех поддерживаемых language modes.
-- `athena_conformance`, `athena_stress`, `athena_profiler` и consumer tests используют C++20.
+- `athena_conformance`, `athena_stress`, `athena_profiler` и consumer tests используют C++20. MSVC C++20 targets включают `/Zc:__cplusplus` для корректных language-version checks.
 - C++20 applications собираются только на поддерживающих их toolchain. VS2013/VS2017 проверяют C++11 core.
 - C ABI не содержит STL types, C++ objects, exceptions или ownership через C++ destructors.
 - Исключения, `try`, `catch` и RTTI в собственном коде запрещены.
@@ -88,7 +88,7 @@
 - Self-contained package загружается максимум двумя sequential reads: fixed header и весь payload в финальный aligned buffer.
 - Binary-only путь не выполняет HTML/CSS parsing, DOM construction, per-node pointer fixups или initial layout/paint для совпавшего render profile.
 - `athena_binary_header_t` остаётся фиксированными 64 bytes. Offsets в payload относительные; serialized pointers отсутствуют.
-- `reserved[0]` хранит directory bytes; `reserved[1]` остаётся zero. Section records имеют 24 bytes и собственную `ATHENA_PACKAGE_SECTION_VERSION`. Format MINOR 1 добавляет directory без изменения header size.
+- `reserved[0]` хранит directory bytes; `reserved[1]` остаётся zero. Section records имеют 24 bytes и собственную `ATHENA_PACKAGE_SECTION_VERSION`. Format MINOR 1 добавляет directory без изменения header size. Directory ограничен 65 535 bytes / 2 730 sections (`ATHENA_PACKAGE_MAX_SECTIONS`); превышение возвращает `ATHENA_STATUS_UNSUPPORTED_FORMAT` вместо усечения.
 - Section validation проверяет stride/count/alignment/range/chunks и duplicate IDs. Unknown required sections/features отклоняются, unknown optional sections игнорируются без остановки загрузки.
 - `athena_package_load` выполняет header read и payload read в финальный aligned caller buffer. Короткие reads, bad header, OOM и alignment errors останавливаются до следующего допустимого шага. Package возвращает фактическое число read calls.
 - Header содержит format/ABI/directory/baker/standards versions, profiles, required/optional feature bitmaps, payload size/alignment и document metadata.

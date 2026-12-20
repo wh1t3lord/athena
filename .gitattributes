@@ -1,0 +1,3 @@
+/tests/cases/000026_bake_cli/input/index.html text eol=lf
+/tests/cases/000026_bake_cli/input/styles/site.css text eol=lf
+/tests/cases/000031_compatibility/golden/*.athb binary

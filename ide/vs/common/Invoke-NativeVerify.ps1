@@ -56,7 +56,13 @@ $tests = @(
     @{ Name = 'athena_package_loader_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_bake_writer_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_document_manifest_smoke.exe'; Arguments = @() },
-    @{ Name = 'athena_resource_graph_smoke.exe'; Arguments = @() }
+    @{ Name = 'athena_resource_graph_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_compatibility_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\000031_compatibility\golden\single-document-v1.athb')
+    ) },
+    @{ Name = 'athena_unknown_sections_cpp11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\000031_compatibility\golden\single-document-v1.athb')
+    ) }
 )
 if ($IncludeCpp20) {
     $tests += @(
@@ -79,6 +85,15 @@ if ($IncludeCpp20) {
             (Join-Path $executableDir 'athena_bake.exe'),
             (Join-Path $root 'tests\cases\000030_resource_cli\input'),
             (Join-Path $root "build\ide\$Version\resource-cli-work")
+        ) },
+        @{ Name = 'athena_unknown_sections_cpp20_smoke.exe'; Arguments = @(
+            (Join-Path $root 'tests\cases\000031_compatibility\golden\single-document-v1.athb')
+        ) },
+        @{ Name = 'athena_golden_rebuild_smoke.exe'; Arguments = @(
+            (Join-Path $executableDir 'athena_bake.exe'),
+            (Join-Path $root 'tests\cases\000031_compatibility\golden\single-document-v1.athb'),
+            (Join-Path $root 'tests\cases\000026_bake_cli\input\release.athbake'),
+            (Join-Path $root "build\ide\$Version\golden-rebuild-work")
         ) }
     )
 }

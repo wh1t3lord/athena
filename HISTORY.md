@@ -1338,3 +1338,67 @@
 - Все 11/11 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release, GCC / ASan+UBSan и Clang / ASan+UBSan.
 - MSVC Debug и Release, ранее упавшие из-за LF-specific assertions, теперь успешно выполняют resource CLI tests.
 - Этап 2.5 завершён и опубликован.
+
+
+## 2026-12-20 — Этап 2.6: compatibility suite и pinned golden
+
+### Реализовано
+
+1. **Проверяемый golden package.**
+   - Добавлен `tests/cases/000031_compatibility/golden/single-document-v1.athb`, созданный реальным `athena_bake` из `tests/cases/000026_bake_cli/input/release.athbake` и исходных HTML/CSS.
+   - Зафиксированы 384 bytes и FNV-1a `0x0A6184C2`. Golden содержит format `1.1.0`, serialization ABI 1, directory version 1, шесть sections и один default document.
+   - `golden/manifest.txt` хранит размер, content ID, versions и путь к исходному manifest. `tools/check_manifests.py` проверяет каждое поле, magic, фактические bytes и source path без перезаписи fixture.
+   - `.gitattributes` закрепляет LF для byte-sensitive HTML/CSS inputs и binary mode для golden, поэтому platform checkout policy не меняет воспроизводимый output.
+
+2. **MAJOR/MINOR/PATCH, ABI и directory compatibility.**
+   - `000031_compatibility` загружает один и тот же committed golden через C99 API ровно двумя sequential read callbacks в финальный caller buffer. Проверяются original payload pointer, versions, section count, document/resource lookup и фактические callback counts.
+   - Текущий format, backward MINOR 0 для пустого package и более новый PATCH принимаются. Empty package завершается после header read.
+   - Future MAJOR, MINOR и directory version отклоняются с `ATHENA_STATUS_UNSUPPORTED_FORMAT`; incompatible serialization ABI возвращает `ATHENA_STATUS_UNSUPPORTED_ABI` после одного header read. Для каждого случая проверяются и package read count, и callback count.
+   - Invalid header size, unknown optional/required feature words и boundary directory sizes добавлены в version matrix. Превышение 65 535 directory bytes / 2 730 sections возвращает `ATHENA_STATUS_UNSUPPORTED_FORMAT` вместо усечения 16-bit directory size.
+   - `athena_package_directory_validate` и `athena_bake_measure` используют общие публичные limits `ATHENA_PACKAGE_DIRECTORY_MAX_BYTES`/`ATHENA_PACKAGE_MAX_SECTIONS`.
+
+3. **Unknown sections и feature bits.**
+   - `000032_unknown_sections` выполняет одинаковые проверки в C++11 и C++20 consumers, включая two-read golden loading и доступ к document/resource records.
+   - Unknown optional section ID и optional flag bits не блокируют загрузку. Known sections остаются доступными через direct lookup, optional bytes не интерпретируются.
+   - Unknown required section отклоняется после payload read с `ATHENA_STATUS_UNSUPPORTED_SECTION`; unknown required feature отклоняется после header read с `ATHENA_STATUS_NOT_COMPILED`.
+   - Writer отклоняет unknown required section до serialization. Future MINOR и optional feature loads также проверяют точное число read calls.
+
+4. **Reproducible rebuild и migration policy.**
+   - `000033_golden_rebuild` дважды вызывает реальный C++20 CLI в независимые output paths. Каждый result обязан побайтно совпасть с committed golden и иметь тот же FNV-1a.
+   - `docs/binary-format.md` документирует 64-byte header, 24-byte records, relative offsets, all current section IDs, version semantics и read contracts.
+   - Runtime migration incompatible MAJOR запрещена. Для неё требуется offline converter или rebake из сохранённых sources с последующим review нового golden и compatibility/rendering tests.
+   - Compatible MINOR extensions используют новые optional IDs, parallel sections и operations. Existing IDs, record strides и semantics неизвестных required flags не переопределяются; incompatible layout/semantic change требует MAJOR.
+
+5. **Build integrations и C++20 correctness.**
+   - Добавлены targets `athena_compatibility_smoke`, `athena_unknown_sections_cpp11_smoke`, `athena_unknown_sections_cpp20_smoke` и `athena_golden_rebuild_smoke`, включая real `athena_bake` dependency и аргументы golden/source/work paths.
+   - Committed offline solutions перегенерированы: VS2013/2017 содержат 28 projects и 22 test executables; VS2019/2022/2026 — 40 projects и 32 test executables.
+   - Для MSVC C++20 добавлен `/Zc:__cplusplus` в CMake и native generator вместе с существующими `/std:c++20` и `/utf-8`. Это устраняет неверную C++11 метку C++20 consumer и обеспечивает корректные language-version checks.
+   - README, test manifest, CI validation description и development rules обновлены. Каждый новый numbered case содержит English README с inputs, expected behavior, pass criteria и run commands.
+
+### Исправленные в ходе проверки
+
+- Добавлен `_CRT_SECURE_NO_WARNINGS` в file-based C99/C++ tests для MSVC v120 `/W4 /WX`; полная VS2013 matrix повторена после исправления.
+- Header rejection tests усилены реальными `athena_package_load` calls и точными read counts вместо проверки только standalone validator.
+- Native C++20 projects получили conforming `__cplusplus` mode; affected modern IDE matrix и Release configuration повторены после изменения generator. C++20 unknown-section consumer теперь корректно печатает `(C++20)`.
+
+### Фактическая проверка
+
+| Toolchain | Tests | Результат |
+| --- | --- | --- |
+| VS2013 v120 | 4 configurations × 22 executables | 88/88 успешны |
+| VS2017 | 22 core executables | 22/22 успешны |
+| VS2019 | 32 core/tool/application test executables | 32/32 успешны |
+| VS2022 | 32 core/tool/application test executables | 32/32 успешны |
+| VS2026 | 32 core/tool/application test executables | 32/32 успешны |
+| WSL GCC | 32 CTest cases | 32/32 успешны |
+| WSL Clang | 32 CTest cases | 32/32 успешны |
+| WSL GCC ASan/UBSan | 32 CTest cases | 32/32 успешны |
+| WSL Clang ASan/UBSan | 32 CTest cases | 32/32 успешны |
+
+Итого: **334/334 successful invocations**. После усиления read-count assertions вся WSL matrix и VS2013 повторены; после добавления `/Zc:__cplusplus` VS2019/2022/2026 повторены полностью. VS2022 native Release и отдельная CMake Release-сборка успешно выполнили compatibility, C++11/C++20 unknown-section и два byte-identical golden rebuild tests. Conformance, stress и profiler корректно завершились; applications/tools-only build успешен. Manifest validator: 33 cases, 36/36 Level 3 modules, 5/5 committed solutions, golden size/content ID/versions, source/sanitizer/null-byte guards `PASS`. `git diff --check` успешен.
+
+### Связанные задачи
+
+- Завершён пункт 2.6.
+- Совместимость подтверждена на существующем binary/package layer; semantic DOM, interned strings и CSS tables относятся к следующему пункту.
+- Следующий пункт: 2.7, semantic image, linear DOM, CSS tables и lookup acceleration без runtime DOM construction.

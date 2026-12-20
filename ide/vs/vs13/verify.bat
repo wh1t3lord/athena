@@ -41,5 +41,7 @@ for %%P in (Win32 x64) do (
         "%ATHENA_BUILD%\out\%%P\%%C\athena_bake_writer_smoke.exe" || exit /b 1
         "%ATHENA_BUILD%\out\%%P\%%C\athena_document_manifest_smoke.exe" || exit /b 1
         "%ATHENA_BUILD%\out\%%P\%%C\athena_resource_graph_smoke.exe" || exit /b 1
+        "%ATHENA_BUILD%\out\%%P\%%C\athena_compatibility_smoke.exe" "%ATHENA_ROOT%\tests\cases\000031_compatibility\golden\single-document-v1.athb" || exit /b 1
+        "%ATHENA_BUILD%\out\%%P\%%C\athena_unknown_sections_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\000031_compatibility\golden\single-document-v1.athb" || exit /b 1
     )
 )

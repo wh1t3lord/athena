@@ -35,9 +35,10 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | Unicode | UTF-8 views and validation, `char8_t`, `std::u8string` |
 | Binary contract | 64-byte header, 24-byte section records, deterministic caller-memory writing, source/document/resource manifests, two-read loading, and direct views |
 | Offline baker | C++20 `athena_bake`, multiple documents, shared sources, embedded/external resource modes, dependency graphs, and debug source maps |
+| Compatibility | Pinned golden package, version matrix, unknown-section handling, and documented offline migration |
 | Visual Studio | Ready-to-open solutions for VS2013–VS2026 and offline regeneration |
 | Applications | `athena_conformance`, `athena_stress`, `athena_profiler` |
-| Tests | 30 numbered cases with dedicated README files |
+| Tests | 33 numbered cases with dedicated README files |
 | Standards inventory | HTML/XHTML, 66 CSS records, 36/36 Level 3 modules, RML/RCSS |
 | CI | Windows, Linux, macOS; Debug/Release; hosted and legacy workflows |
 
@@ -192,11 +193,11 @@ Open the required `athena.sln` directly. No CMake configuration is needed.
 
 | IDE | Toolset | Solution | Projects |
 | --- | --- | --- | --- |
-| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 26 core |
-| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 26 core |
-| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 36 core + tools/apps |
-| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 36 core + tools/apps |
-| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 36 core + tools/apps |
+| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 28 core |
+| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 28 core |
+| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 40 core + tools/apps |
+| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 40 core + tools/apps |
+| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 40 core + tools/apps |
 
 All projects use relative paths. Build output is written only to `build/ide/<version>`.
 
@@ -374,7 +375,8 @@ ide/vs/                  Committed solutions and native generators
 tests/cases/             Numbered tests + README files
 tests/standards/         Pinned standards inventory
 tests/support/           Shared implementation translation units
-tools/check_manifests.py Metadata and solutions validator
+tools/check_manifests.py Metadata, solutions, and golden validator
+docs/binary-format.md    Binary layout, compatibility, and offline migration
 .github/workflows/       Hosted and legacy CI
 AGENTS.md                Development rules (Russian)
 TASKS.md                 Roadmap and statuses (Russian)
@@ -386,6 +388,7 @@ HISTORY.md               Changes and verification (Russian)
 - [`AGENTS.md`](AGENTS.md) — memory policy, ABI, no-exceptions, no-global-state, binary invariants, and the commit checklist.
 - [`TASKS.md`](TASKS.md) — roadmap for memory, binary packages, HTML/CSS/RML, SVG, Lottie, video, and backends.
 - [`HISTORY.md`](HISTORY.md) — completed work and verification results.
+- [`docs/binary-format.md`](docs/binary-format.md) — binary layout, version compatibility, and offline migration policy.
 
 Applicable compiler checks and application runs are required before every `git acp`.
 

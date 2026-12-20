@@ -550,6 +550,9 @@ ATHENA_STATIC_ASSERT(
 
 #define ATHENA_PACKAGE_SECTION_RECORD_SIZE 24u
 #define ATHENA_PACKAGE_SECTION_VERSION 1u
+#define ATHENA_PACKAGE_DIRECTORY_MAX_BYTES 0xFFFFu
+#define ATHENA_PACKAGE_MAX_SECTIONS \
+    (ATHENA_PACKAGE_DIRECTORY_MAX_BYTES / ATHENA_PACKAGE_SECTION_RECORD_SIZE)
 #define ATHENA_PACKAGE_RUNTIME_READ 0x01u
 
 enum
@@ -7659,6 +7662,10 @@ athena_status_t athena_package_directory_validate(
 	{
 		return header_status;
 	}
+	if (header->section_count > ATHENA_PACKAGE_MAX_SECTIONS)
+	{
+		return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+	}
 	if ((payload_size != header->payload_size) ||
 		(header->reserved[0] !=
 			(uint32_t)header->section_count *
@@ -8423,6 +8430,10 @@ athena_status_t athena_bake_measure(const athena_bake_config_t* config,
 		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
 	}
 	memset(plan, 0, sizeof(*plan));
+	if (section_count > ATHENA_PACKAGE_MAX_SECTIONS)
+	{
+		return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+	}
 	if ((config == 0) ||
 		(config->struct_size != sizeof(athena_bake_config_t)) ||
 		(config->struct_version != ATHENA_BAKE_CONFIG_VERSION) ||

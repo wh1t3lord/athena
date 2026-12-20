@@ -1,0 +1,8 @@
+format_major=1
+format_minor=1
+format_patch=0
+serialization_abi=1
+directory_version=1
+size=384
+fnv1a=0x0A6184C2
+source=tests/cases/000026_bake_cli/input/release.athbake

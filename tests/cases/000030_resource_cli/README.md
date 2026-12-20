@@ -21,6 +21,8 @@ A browser reference is not applicable yet. This stage validates resource metadat
 
 ## Expected behavior
 
+HTML/CSS payload expectations use canonical LF bytes matching the baker; binary resources remain byte-exact.
+
 - Main packages and `.resources` sidecars are byte-identical across declaration orders and release/debug builds of the same mode.
 - Embedded `FONT` is read through a direct view. External-baked `PACKED` occupies one 16-byte-header + six-byte-payload sidecar and reads `ACK` at absolute offset 17.
 - Missing external-runtime input is accepted without bake-time I/O; five bytes are read later through the callback with the normalized logical path.

@@ -21,6 +21,8 @@ A browser reference is not applicable because this test validates binary packagi
 
 ## Expected behavior
 
+HTML/CSS payload expectations use canonical LF bytes matching the baker; binary resources remain byte-exact.
+
 - Repeated release builds are byte-identical; repeated debug builds are also byte-identical.
 - The source manifest is sorted as `index.html`, `styles/site.css`, contains relative slash-separated paths and deterministic FNV-1a content IDs, and contains no machine-specific root.
 - Release output omits source bytes and maps. Debug output embeds source bytes and 24-byte whole-source map records. `--runtime-sources` embeds bytes with the independent runtime-source flag and no debug maps.

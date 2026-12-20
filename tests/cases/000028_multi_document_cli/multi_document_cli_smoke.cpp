@@ -4,6 +4,7 @@
 #define ATHENA_PACKAGE_LOADER_ENABLED 1
 #define ATHENA_BAKER_ENABLED 1
 #include "athena.h"
+#include "../../support/text_test.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -246,7 +247,8 @@ namespace
             {
                 athena_package_section_view_t data;
                 ATHENA_TEST_CHECK(section(loaded, ATHENA_PACKAGE_SECTION_SOURCES, data));
-                const std::vector<uint8_t> bytes = read_bytes(input / files[index]);
+                const std::vector<uint8_t> bytes = canonical_text_bytes(
+                    read_bytes(input / files[index]));
                 ATHENA_TEST_CHECK(records[index].source_size == bytes.size());
                 ATHENA_TEST_CHECK(std::memcmp(data.data + records[index].source_offset,
                     bytes.data(), bytes.size()) == 0);

@@ -22,6 +22,8 @@ A browser reference is not applicable yet. This stage packages source-level docu
 
 ## Expected behavior
 
+HTML/CSS payload expectations use canonical LF bytes matching the baker; binary resources remain byte-exact.
+
 - The two manifest orders produce byte-identical release packages and byte-identical debug packages.
 - The global source manifest contains five records. Shared CSS/resource records occur once and carry `ATHENA_SOURCE_FLAG_SHARED`; debug payload and maps are not duplicated per document.
 - Admin has three source mappings; home has four. Mapping order is HTML, CSS by path, then resources. Both documents carry shared-style/resource flags, and only home has the default flag.

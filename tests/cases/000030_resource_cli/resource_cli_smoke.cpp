@@ -4,6 +4,7 @@
 #define ATHENA_PACKAGE_LOADER_ENABLED 1
 #define ATHENA_BAKER_ENABLED 1
 #include "athena.h"
+#include "../../support/text_test.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -164,8 +165,10 @@ namespace
         const std::filesystem::path& input,
         const std::filesystem::path& sidecar_path, bool debug)
     {
-        const uint32_t html_size = (uint32_t)read_bytes(input / "index.html").size();
-        const uint32_t css_size = (uint32_t)read_bytes(input / "site.css").size();
+        const uint32_t html_size = (uint32_t)canonical_text_bytes(
+            read_bytes(input / "index.html")).size();
+        const uint32_t css_size = (uint32_t)canonical_text_bytes(
+            read_bytes(input / "site.css")).size();
         ATHENA_TEST_CHECK((loaded.package.header.package_flags &
             ATHENA_PACKAGE_HAS_EXTERNAL_RESOURCES) != 0u);
         ATHENA_TEST_CHECK((loaded.package.header.package_flags &

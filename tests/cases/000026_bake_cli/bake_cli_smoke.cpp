@@ -4,6 +4,7 @@
 #define ATHENA_PACKAGE_LOADER_ENABLED 1
 #define ATHENA_BAKER_ENABLED 1
 #include "athena.h"
+#include "../../support/text_test.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -164,8 +165,10 @@ namespace
         ATHENA_TEST_CHECK(verify_manifest(loaded, flags, records, strings));
         athena_package_section_view_t sources;
         ATHENA_TEST_CHECK(section(loaded, ATHENA_PACKAGE_SECTION_SOURCES, sources));
-        const std::vector<uint8_t> html = read_bytes(input / "index.html");
-        const std::vector<uint8_t> css = read_bytes(input / "styles/site.css");
+        const std::vector<uint8_t> html = canonical_text_bytes(
+            read_bytes(input / "index.html"));
+        const std::vector<uint8_t> css = canonical_text_bytes(
+            read_bytes(input / "styles/site.css"));
         ATHENA_TEST_CHECK(records[0].source_size == html.size());
         ATHENA_TEST_CHECK(records[1].source_size == css.size());
         ATHENA_TEST_CHECK(records[0].source_offset == 0u);

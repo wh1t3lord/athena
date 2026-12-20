@@ -1733,3 +1733,14 @@
 - Ctrl+plus/minus/0, Ctrl+wheel и held-key repeat должны соответствовать pinned Brave. Точный step ladder, limits и browser version фиксируются при реализации после фактической проверки Brave.
 - Effective CSS viewport пересчитывается с учётом zoom, поэтому text wrapping, layout boxes, clips и image placement меняются как при browser page zoom. Для binary path используются matched precomputed variants или явный offline rebake; 100% сохраняет текущие bytes/geometry.
 - Тесты будут сравнивать Athena с Brave по versioned zoom steps, viewport/DPR/font environment, repeated navigation и independent sessions. Обязательны README, screenshots и pixel-diff после reference backend, а также проверка bounded per-session cache и отсутствия роста памяти при повторных переключениях.
+
+
+## 2026-12-20 — Roadmap: per-feature conformance coverage
+
+Пользователь повторно подтвердил обязательное требование: каждый случай, каждая HTML/CSS feature и каждое свойство получают отдельную numbered папку с README.
+
+- Текущие 41 case покрывают только реализованный bounded subset и не объявляются полным покрытием HTML/CSS стандартов.
+- В план добавлен этап **3.7 — coverage-driven registry**. `tests/standards/coverage.txt` будет связывать standard/revision, feature/property/behavior, case directory, source/reference и status. Module-level inventory не принимается как доказательство покрытия каждого свойства.
+- Каждый feature case содержит exact spec reference, inputs, environment, expected behavior, pass criteria и run commands. Boundary variants документируются внутри своего feature case, без объединения независимых свойств в общий smoke test.
+- Placeholder, незапущенный или отсутствующий test не считается PASS. `N/A` требует машинно читаемого обоснования и spec evidence. Validator будет отклонять missing mappings и скрытые skips.
+- Visual comparisons используют уже зафиксированный `BRAVE_LOCAL`/`BRAVE_RELEASE` 1.101.67 (Chromium 159.1.101.67), versioned environment, screenshots и pixel-diff. Это также reference для этапа 3.6 document zoom.

@@ -99,7 +99,7 @@
   - Versioned 32-byte commands, 12-byte batches и 24-byte clips с 16-bit links.
   - Offline resource/image resolution, ordered maximal-run batching и allocation-free C99 validation/views.
   - Golden rebuild, language/compiler matrix, committed solutions и hosted verification.
-- [in progress] **3.3. Reference backend.** Offscreen output/readback и базовый GPU path.
+- [done] **3.3. Reference backend.** Offscreen output/readback и базовый GPU path.
   - C99 render API для готового frame packet, caller-owned reference context/pixels/scratch, native-only D3D11 output, explicit readback и ordered target/context lifetime.
   - Portable RGBA8 rect/text/image rasterization, 5×7 glyph lookup при scale 2, raw 1×1 RGBA resources, alpha blending, parent/nested/zero-area clips и nonempty draw-call statistics.
   - Реальный D3D11 WARP pipeline с precompiled VS/PS arrays, исходным HLSL и offline generator/validator; полный `memcmp` parity с reference в C99/C++20.

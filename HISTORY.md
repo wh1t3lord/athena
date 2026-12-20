@@ -1827,3 +1827,13 @@
 
 - Локальная реализация 3.3 завершена; hosted CI проверяется по SHA functional commit и фиксируется отдельной записью.
 - Browser comparison, визуальное conformance application и document zoom остаются в 3.4–3.6. Полный per-feature registry расширяется в 3.7. D3D11 direct-target integrations, mapped allocations, atlases, streaming и threading относятся к 9.x.
+
+
+## 2026-12-20 — Этап 3.3 hosted verification
+
+- Functional rendering commit: `c713e6260e733abdb5592f634bf0a787058d8726` (`c713e62`), опубликован через `git acp`.
+- GitHub Actions run [`50661726993`](https://github.com/wh1t3lord/athena/actions/runs/50661726993) завершился `completed / success` для точного SHA `c713e6260e733abdb5592f634bf0a787058d8726`.
+- Все **11/11 jobs успешны**: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release, GCC / ASan+UBSan и Clang / ASan+UBSan.
+- Обе MSVC jobs воспроизвели embedded VS/PS blobs через pinned `fxc`. Hosted platforms подтвердили C99/C++11/C++20 render consumers, reference pixels, text/image/clipping behavior, malformed input и явный D3D11 `NOT_COMPILED` на non-Windows.
+- Native D3D11/WARP parity проверен локально в C99/C++20 на VS2013/2017/2019/2022/2026 с exact full-buffer `memcmp` против reference. Полный local matrix: **579/579**, плюс GCC Release **57/57**, VS2022 CMake Debug **57/57** и Release **57/57**.
+- Reference offscreen/readback, базовый D3D11 pipeline, offline shader generation, numbered tests `000042–000046`, partial coverage registry и golden PNG опубликованы; **этап 3.3 завершён**. Следующий пункт — 3.4, end-to-end source/package/render snapshot comparison с Chromium.

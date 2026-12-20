@@ -105,7 +105,7 @@
   - Реальный D3D11 WARP pipeline с precompiled VS/PS arrays, исходным HLSL и offline generator/validator; полный `memcmp` parity с reference в C99/C++20.
   - Numbered cases `000042–000046`, English README, independent text/image packages, decoded PNG golden и partial `tests/standards/coverage.txt`; полное per-feature conformance inventory остаётся в 3.7.
   - Проверить VS2013–VS2026, WSL GCC/Clang, Release, ASan/UBSan, applications, committed solutions, hosted CI и опубликовать через `git acp`.
-- [in progress] **3.4. End-to-end test.** Source → bake → two reads → matched render snapshot → Chromium comparison.
+- [done] **3.4. End-to-end test.** Source → bake → two reads → matched render snapshot → Chromium comparison.
   - Numbered `000047_source_to_pixel` с English README и deterministic solid rect/clip fixture без зависимости от font rasterization. Реальный `athena_bake --paint`, repeated/reverse-order rebuild, два reads, validated frame и reference RGBA8 output.
   - Real Brave 159.1.101.67 через loopback DevTools `Page.captureScreenshot`, isolated profile, 640×480/DPR 1, repository-relative provenance и корректное завершение только тестового browser process.
   - Portable RGB/RGBA PNG codec, decoded pixel comparator, black/magenta diff, hashes и zero tolerance: 0 different pixels, 0 max channel delta, RGBA FNV-1a `0x1840DDC5` у Athena и Brave. Не переносить результат на полный HTML/CSS/text conformance.

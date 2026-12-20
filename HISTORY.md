@@ -1924,3 +1924,14 @@
 - Последующие hosted failures в `000028_multi_document_cli` и `000030_resource_cli` показали, что старые assertions ожидали raw CRLF source payload. `tests/support/text_test.h` добавляет `canonical_text_bytes` для ожиданий HTML/CSS; `000026_bake_cli`, `000028` и `000030` теперь сравнивают payload/size/content IDs в той же canonical LF форме, что и baker. Binary resources и external sidecars не меняются. Полный VS2022 CTest после обновления: **60/60**.
 
 - Multi-document payload comparison дополнительно разделяет source kinds: `ATHENA_SOURCE_KIND_RESOURCE` читается как raw bytes даже для текстового `admin.txt`, а HTML/CSS используют canonical LF. Полный CRLF-copy `000028_multi_document_cli` проходит с теми же package sizes/output, полный VS2022 CTest снова **60/60**.
+
+
+## 2026-12-20 — Этап 3.4 hosted verification и acceptance
+
+- Исходный functional comparison commit: `6afa66678a93cd3af417453dd98dc15e27f5c664`. После hosted failures исправлены canonical text normalization и legacy payload expectations; финальный correctness commit — `d3d65d01a5870311447c0b4022e1545025b0c04e`.
+- GitHub Actions run [`50676409692`](https://github.com/wh1t3lord/athena/actions/runs/50676409692) завершился `completed / success` для точного SHA `d3d65d01a5870311447c0b4022e1545025b0c04e`. Все **11/11 jobs успешны**: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release, GCC / ASan+UBSan и Clang / ASan+UBSan.
+- `LastTest.log` annotations подтвердили исходный `source_to_pixel_bake_smoke` mismatch и последующие legacy source-payload assumptions. Reporter проверен на отдельном CTest failure probe, использует hosted `N/60 Testing:`/`Test Failed.` и ограниченный размер message.
+- HTML/CSS canonical LF normalization и resource-kind-aware assertions проверены на generated-CRLF fixtures. Package size/FNV, source payload offsets/content IDs, embedded raw resources и external sidecars сохраняют детерминированный контракт. Прежние golden packages и rendered pixels не изменились.
+- Финальная локальная матрица: **605/605 successful invocations** — VS2013 4×37, VS2017 37, VS2019/2022/2026 по 60, GCC/Clang Debug по 60, GCC/Clang ASan+UBSan по 60. Дополнительно WSL GCC Release **60/60**, VS2022 CMake Debug **60/60** и Release **60/60**. Все applications завершаются корректно.
+- Manifest validator подтвердил 47 cases, 9 coverage mappings, 5/5 committed solutions, 37 native runner tests, browser/Athena/diff PNG hashes, zero pixel differences и negative mismatch path. `git diff --check`, offline solution generation и fxc reproducibility успешны.
+- **Этап 3.4 завершён.** Следующий пункт — 3.5: визуальное conformance application с Athena/Brave/diff views и held-key navigation. Будущий этап 12 для ARCSS/Slang/materials/scripting остаётся заделом без объявления реализации.

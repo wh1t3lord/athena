@@ -149,11 +149,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 25),
-        "vs17": ("v141", 25),
-        "vs19": ("v142", 34),
-        "vs22": ("v143", 34),
-        "vs26": ("v145", 34),
+        "vs13": ("v120", 26),
+        "vs17": ("v141", 26),
+        "vs19": ("v142", 36),
+        "vs22": ("v143", 36),
+        "vs26": ("v145", 36),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")

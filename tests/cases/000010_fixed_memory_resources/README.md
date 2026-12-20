@@ -34,6 +34,7 @@ A browser reference is not applicable because this test validates memory managem
 - Package-loader feature validation and `athena_package_load` return `ATHENA_STATUS_NOT_COMPILED` when binary loading support is absent.
 - Baker feature validation, measurement, writing, and content ID generation return `ATHENA_STATUS_NOT_COMPILED` or zero when deterministic baking support is absent.
 - Document lookup and navigation return zero, and document-source views return `ATHENA_STATUS_NOT_COMPILED`, when package loading is absent.
+- Resource index/content lookup returns zero; resource data, dependency views, and external reads return `ATHENA_STATUS_NOT_COMPILED` when package loading is absent.
 - The application prints `athena fixed memory smoke: success` and exits with code 0.
 
 ## Pass criteria

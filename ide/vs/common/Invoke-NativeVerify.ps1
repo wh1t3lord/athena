@@ -55,7 +55,8 @@ $tests = @(
     @{ Name = 'athena_package_directory_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_package_loader_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_bake_writer_smoke.exe'; Arguments = @() },
-    @{ Name = 'athena_document_manifest_smoke.exe'; Arguments = @() }
+    @{ Name = 'athena_document_manifest_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_resource_graph_smoke.exe'; Arguments = @() }
 )
 if ($IncludeCpp20) {
     $tests += @(
@@ -73,6 +74,11 @@ if ($IncludeCpp20) {
             (Join-Path $executableDir 'athena_bake.exe'),
             (Join-Path $root 'tests\cases\000028_multi_document_cli\input'),
             (Join-Path $root "build\ide\$Version\multi-document-cli-work")
+        ) },
+        @{ Name = 'athena_resource_cli_smoke.exe'; Arguments = @(
+            (Join-Path $executableDir 'athena_bake.exe'),
+            (Join-Path $root 'tests\cases\000030_resource_cli\input'),
+            (Join-Path $root "build\ide\$Version\resource-cli-work")
         ) }
     )
 }

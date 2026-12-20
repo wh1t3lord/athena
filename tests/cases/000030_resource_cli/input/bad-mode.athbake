@@ -1,0 +1,3 @@
+source html index.html
+source resource embedded font.bin
+source resource external-baked font.bin

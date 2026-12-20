@@ -238,17 +238,11 @@ namespace
             ATHENA_TEST_CHECK(std::string(
                 reinterpret_cast<const char*>(strings.data) + records[index].path_offset,
                 records[index].path_size) == expected[index]);
-            if (embedded)
-            {
-                ATHENA_TEST_CHECK((records[index].flags &
-                    ATHENA_SOURCE_FLAG_EMBEDDED) != 0u);
-            }
-            else
-            {
-                ATHENA_TEST_CHECK((records[index].flags &
-                    ATHENA_SOURCE_FLAG_EMBEDDED) == 0u);
-            }
-            if (embedded)
+            const bool expect_embedded = embedded ||
+                (records[index].kind == ATHENA_SOURCE_KIND_RESOURCE);
+            ATHENA_TEST_CHECK(((records[index].flags &
+                ATHENA_SOURCE_FLAG_EMBEDDED) != 0u) == expect_embedded);
+            if (expect_embedded)
             {
                 athena_package_section_view_t data;
                 ATHENA_TEST_CHECK(section(loaded, ATHENA_PACKAGE_SECTION_SOURCES, data));
@@ -262,7 +256,7 @@ namespace
         {
             athena_package_section_t missing;
             ATHENA_TEST_CHECK(athena_package_section_find(&loaded.package.header,
-                loaded.package.payload, ATHENA_PACKAGE_SECTION_SOURCES, &missing) == 0u);
+                loaded.package.payload, ATHENA_PACKAGE_SECTION_SOURCE_MAPS, &missing) == 0u);
             return true;
         }
         athena_package_section_view_t maps;

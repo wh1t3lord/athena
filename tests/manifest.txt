@@ -28,3 +28,5 @@
 000026|athena_bake_cli_smoke|000026_bake_cli|CPP20_BAKE_CLI|deterministic real-source CLI packages manifests and debug maps
 000027|athena_document_manifest_smoke|000027_document_manifest|C99_DOCUMENT_MANIFEST|binary document lookup source subviews and navigation IDs
 000028|athena_multi_document_cli_smoke|000028_multi_document_cli|CPP20_MULTI_DOCUMENT|canonical document scopes shared styles resources and references
+000029|athena_resource_graph_smoke|000029_resource_graph|C99_RESOURCE_GRAPH|resource lookup embedded data dependencies and external reads
+000030|athena_resource_cli_smoke|000030_resource_cli|CPP20_RESOURCE_CLI|resource modes deterministic sidecars graphs cycles and runtime reads

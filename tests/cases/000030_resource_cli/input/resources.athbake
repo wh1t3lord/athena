@@ -1,0 +1,13 @@
+html-profile html5.3
+css-profile css3
+document main
+source html index.html
+source css site.css
+source resource embedded font.bin
+source resource external-baked packed.bin
+source resource external-runtime runtime/missing.bin size=5
+depends index.html site.css prefetch
+depends site.css packed.bin
+depends site.css font.bin
+depends site.css packed.bin prefetch
+depends packed.bin runtime/missing.bin

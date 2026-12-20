@@ -201,6 +201,17 @@ int main()
         &reference) == 0u);
     ATHENA_TEST_CHECK(athena_package_document_sources(&package, &document,
         &document_sources) == ATHENA_STATUS_NOT_COMPILED);
+    athena_resource_record_t resource;
+    athena_resource_data_view_t resource_data;
+    athena_package_section_view_t resource_dependencies;
+    ATHENA_TEST_CHECK(athena_resource_find(&package, 0u, &resource) == 0u);
+    ATHENA_TEST_CHECK(athena_resource_find_content(&package, 1u, &resource) == 0u);
+    ATHENA_TEST_CHECK(athena_resource_data(&package, &resource, &resource_data) ==
+                      ATHENA_STATUS_NOT_COMPILED);
+    ATHENA_TEST_CHECK(athena_resource_dependencies(&package, &resource,
+        &resource_dependencies) == ATHENA_STATUS_NOT_COMPILED);
+    ATHENA_TEST_CHECK(athena_resource_read(&package, &resource, 0u, 0, 0u, 0, 0) ==
+                      ATHENA_STATUS_NOT_COMPILED);
 
     std::printf("athena fixed memory smoke: success\n");
     return 0;

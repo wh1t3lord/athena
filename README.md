@@ -33,11 +33,11 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | Memory and containers | Fixed/monotonic/pool resources, 16-bit vectors, aligned inline storage, spans, stable chunks, opt-in counters, offset allocation, adaptive policy, bounded CPU streaming, and a GPU fence-lifecycle model |
 | Languages | C99 declarations, C++11 implementation, C++20 consumers |
 | Unicode | UTF-8 views and validation, `char8_t`, `std::u8string` |
-| Binary contract | 64-byte header, 24-byte section records, deterministic caller-memory writing, source/document manifests, two-read loading, and direct views |
-| Offline baker | C++20 `athena_bake`, normalized paths, content IDs, multiple documents, shared CSS/resources, navigation IDs, and debug-only source maps |
+| Binary contract | 64-byte header, 24-byte section records, deterministic caller-memory writing, source/document/resource manifests, two-read loading, and direct views |
+| Offline baker | C++20 `athena_bake`, multiple documents, shared sources, embedded/external resource modes, dependency graphs, and debug source maps |
 | Visual Studio | Ready-to-open solutions for VS2013–VS2026 and offline regeneration |
 | Applications | `athena_conformance`, `athena_stress`, `athena_profiler` |
-| Tests | 28 numbered cases with dedicated README files |
+| Tests | 30 numbered cases with dedicated README files |
 | Standards inventory | HTML/XHTML, 66 CSS records, 36/36 Level 3 modules, RML/RCSS |
 | CI | Windows, Linux, macOS; Debug/Release; hosted and legacy workflows |
 
@@ -173,6 +173,17 @@ reference home
 
 The shared stylesheet has one global source record and one debug payload/map, referenced by both document manifests. Document and source declaration order does not affect output. `athena_package_document_find` performs binary ID lookup, `athena_package_document_sources` returns bounded direct mapping views, and `athena_package_document_navigate` resolves source/target document IDs.
 
+Resource storage is selected independently per source. External-baked inputs are packaged into a deterministic `<output>.resources` sidecar; external-runtime inputs may be absent during baking and declare their readable size:
+
+```text
+source resource embedded font.bin
+source resource external-baked packed.bin
+source resource external-runtime runtime/missing.bin size=5
+depends site.css packed.bin prefetch
+```
+
+Embedded resources are returned as direct views by `athena_resource_data`. External resources use `athena_resource_read` on the caller's I/O thread with validated offsets and short-read detection. `athena_resource_find` and `athena_resource_find_content` provide binary index/content lookup, while `athena_resource_dependencies` returns bounded graph edges. Cycles, missing dependencies, and conflicting modes are rejected before output.
+
 The reusable C99 API exposes `athena_bake_measure` and `athena_bake_write` for canonical caller-memory serialization. Compile with `ATHENA_BAKER_ENABLED=1`, enable `ATHENA_BAKE_RUNTIME_WRITE` in the bake configuration, and provide sections sorted by unique ID. The writer performs no allocation; generated packages load through the two-read API.
 
 ## Ready-to-use Visual Studio solutions
@@ -181,11 +192,11 @@ Open the required `athena.sln` directly. No CMake configuration is needed.
 
 | IDE | Toolset | Solution | Projects |
 | --- | --- | --- | --- |
-| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 25 core |
-| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 25 core |
-| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 34 core + tools/apps |
-| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 34 core + tools/apps |
-| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 34 core + tools/apps |
+| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 26 core |
+| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 26 core |
+| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 36 core + tools/apps |
+| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 36 core + tools/apps |
+| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 36 core + tools/apps |
 
 All projects use relative paths. Build output is written only to `build/ide/<version>`.
 

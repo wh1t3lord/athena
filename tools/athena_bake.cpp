@@ -322,6 +322,8 @@ namespace
         uint16_t path_size;
         uint16_t kind;
         uint16_t original_index;
+        uint16_t resource_mode;
+        uint32_t baked_offset;
     };
 
     class source_collection
@@ -343,7 +345,8 @@ namespace
         }
 
         athena_status_t add(const char* logical, const char* root,
-            uint32_t root_size, uint16_t kind, uint16_t* added_index) ATHENA_NOEXCEPT
+            uint32_t root_size, uint16_t kind, uint16_t resource_mode,
+            uint32_t external_size, uint16_t* added_index) ATHENA_NOEXCEPT
         {
             if (added_index == 0)
             {
@@ -357,6 +360,7 @@ namespace
             source_file file;
             memset(&file, 0, sizeof(file));
             file.kind = kind;
+            file.resource_mode = resource_mode;
             athena_status_t status = normalize_path(
                 *memory_, logical, &file.logical_path, &file.path_size);
             if (status != ATHENA_STATUS_SUCCESS)
@@ -367,7 +371,8 @@ namespace
             {
                 if (strcmp(items[index].logical_path, file.logical_path) == 0)
                 {
-                    if (items[index].kind != kind)
+                    if ((items[index].kind != kind) ||
+                        (items[index].resource_mode != resource_mode))
                     {
                         release(file);
                         return ATHENA_STATUS_INVALID_ARGUMENT;
@@ -381,6 +386,21 @@ namespace
             {
                 release(file);
                 return ATHENA_STATUS_OUT_OF_MEMORY;
+            }
+            if (resource_mode == ATHENA_RESOURCE_MODE_EXTERNAL_RUNTIME)
+            {
+                file.byte_size = external_size;
+                file.original_index = items.size();
+                status = items.push_back(file);
+                if (status == ATHENA_STATUS_SUCCESS)
+                {
+                    *added_index = file.original_index;
+                }
+                else
+                {
+                    release(file);
+                }
+                return status;
             }
             const bool separator = (root_size != 0u) &&
                 (root[root_size - 1u] != '/') && (root[root_size - 1u] != '\\');
@@ -849,8 +869,304 @@ namespace
         bool ready_;
     };
 
+    struct pending_dependency
+    {
+        char* source_path;
+        char* target_path;
+        uint16_t relation;
+    };
+
+    class resource_collection
+    {
+    public:
+        explicit resource_collection(athena::memory_resource& memory)
+            ATHENA_NOEXCEPT : items(memory), pending_(memory), memory_(&memory),
+            ready_(false)
+        {
+            ready_ = (items.enable_growth(1u) == ATHENA_STATUS_SUCCESS) &&
+                (pending_.enable_growth(1u) == ATHENA_STATUS_SUCCESS) &&
+                (items.reserve(max_sources) == ATHENA_STATUS_SUCCESS) &&
+                (pending_.reserve(max_sources) == ATHENA_STATUS_SUCCESS);
+        }
+
+        ~resource_collection() ATHENA_NOEXCEPT
+        {
+            for (uint16_t index = 0u; index < pending_.size(); ++index)
+            {
+                release(pending_[index]);
+            }
+        }
+
+        athena_status_t add(const char* source, const char* target,
+            uint16_t relation) ATHENA_NOEXCEPT
+        {
+            if (!ready_)
+            {
+                return ATHENA_STATUS_OUT_OF_MEMORY;
+            }
+            if ((relation == 0u) ||
+                ((relation & (uint16_t)0xFFFCu) != 0u))
+            {
+                return ATHENA_STATUS_INVALID_ARGUMENT;
+            }
+            pending_dependency value;
+            memset(&value, 0, sizeof(value));
+            uint16_t source_size = 0u;
+            uint16_t target_size = 0u;
+            athena_status_t status = normalize_path(*memory_, source,
+                &value.source_path, &source_size);
+            if (status == ATHENA_STATUS_SUCCESS)
+            {
+                status = normalize_path(*memory_, target,
+                    &value.target_path, &target_size);
+            }
+            if (status != ATHENA_STATUS_SUCCESS)
+            {
+                release(value);
+                return status;
+            }
+            if (strcmp(value.source_path, value.target_path) == 0)
+            {
+                release(value);
+                return ATHENA_STATUS_INVALID_ARGUMENT;
+            }
+            if (pending_.size() == max_document_sources)
+            {
+                release(value);
+                return ATHENA_STATUS_OUT_OF_MEMORY;
+            }
+            for (uint16_t index = 0u; index < pending_.size(); ++index)
+            {
+                pending_dependency& other = pending_[index];
+                if ((strcmp(other.source_path, value.source_path) == 0) &&
+                    (strcmp(other.target_path, value.target_path) == 0))
+                {
+                    other.relation = (uint16_t)(other.relation | relation);
+                    release(value);
+                    return ATHENA_STATUS_SUCCESS;
+                }
+            }
+            value.relation = relation;
+            status = pending_.push_back(value);
+            if (status != ATHENA_STATUS_SUCCESS)
+            {
+                release(value);
+            }
+            return status;
+        }
+
+        athena_status_t finalize(source_collection& sources) ATHENA_NOEXCEPT
+        {
+            if (!ready_)
+            {
+                return ATHENA_STATUS_OUT_OF_MEMORY;
+            }
+            for (uint16_t index = 0u; index < pending_.size(); ++index)
+            {
+                pending_dependency& pending = pending_[index];
+                const uint16_t source = find_source(sources, pending.source_path);
+                const uint16_t target = find_source(sources, pending.target_path);
+                if ((source == ATHENA_INVALID_ID16) ||
+                    (target == ATHENA_INVALID_ID16))
+                {
+                    return ATHENA_STATUS_INVALID_ARGUMENT;
+                }
+                athena_resource_dependency_t dependency;
+                dependency.source_resource_index = source;
+                dependency.target_resource_index = target;
+                dependency.relation = pending.relation;
+                dependency.reserved = 0u;
+                athena_status_t status = items.push_back(dependency);
+                if (status != ATHENA_STATUS_SUCCESS)
+                {
+                    return status;
+                }
+                release(pending);
+            }
+            for (uint16_t index = 1u; index < items.size(); ++index)
+            {
+                const athena_resource_dependency_t value = items[index];
+                uint16_t position = index;
+                while (position != 0u)
+                {
+                    const athena_resource_dependency_t& previous = items[position - 1u];
+                    if ((previous.source_resource_index < value.source_resource_index) ||
+                        ((previous.source_resource_index == value.source_resource_index) &&
+                         ((previous.target_resource_index < value.target_resource_index) ||
+                          ((previous.target_resource_index == value.target_resource_index) &&
+                           (previous.relation <= value.relation)))))
+                    {
+                        break;
+                    }
+                    items[position] = previous;
+                    --position;
+                }
+                items[position] = value;
+            }
+            uint16_t indegree[max_sources] = {};
+            uint16_t resolved[max_sources] = {};
+            for (uint16_t index = 0u; index < items.size(); ++index)
+            {
+                ++indegree[items[index].target_resource_index];
+            }
+            uint16_t remaining = sources.items.size();
+            while (remaining != 0u)
+            {
+                uint16_t current = ATHENA_INVALID_ID16;
+                for (uint16_t index = 0u; index < sources.items.size(); ++index)
+                {
+                    if ((resolved[index] == 0u) && (indegree[index] == 0u))
+                    {
+                        current = index;
+                        break;
+                    }
+                }
+                if (current == ATHENA_INVALID_ID16)
+                {
+                    return ATHENA_STATUS_INVALID_STATE;
+                }
+                resolved[current] = 1u;
+                --remaining;
+                for (uint16_t index = 0u; index < items.size(); ++index)
+                {
+                    if (items[index].source_resource_index == current)
+                    {
+                        uint16_t& count = indegree[items[index].target_resource_index];
+                        if (count == 0u)
+                        {
+                            return ATHENA_STATUS_INVALID_STATE;
+                        }
+                        --count;
+                    }
+                }
+            }
+            return ATHENA_STATUS_SUCCESS;
+        }
+
+        athena::vector<athena_resource_dependency_t> items;
+
+    private:
+        uint16_t find_source(const source_collection& sources,
+            const char* path) const ATHENA_NOEXCEPT
+        {
+            uint16_t left = 0u;
+            uint16_t right = sources.items.size();
+            while (left < right)
+            {
+                const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+                const int order = compare_paths(
+                    sources.items[middle].logical_path, path);
+                if (order < 0)
+                {
+                    left = (uint16_t)(middle + 1u);
+                }
+                else
+                {
+                    right = middle;
+                }
+            }
+            if ((left < sources.items.size()) &&
+                (strcmp(sources.items[left].logical_path, path) == 0))
+            {
+                return left;
+            }
+            return ATHENA_INVALID_ID16;
+        }
+
+        void release(pending_dependency& pending) ATHENA_NOEXCEPT
+        {
+            if (pending.source_path != 0)
+            {
+                free_block(*memory_, pending.source_path,
+                    (uint32_t)strlen(pending.source_path) + 1u, 1u);
+            }
+            if (pending.target_path != 0)
+            {
+                free_block(*memory_, pending.target_path,
+                    (uint32_t)strlen(pending.target_path) + 1u, 1u);
+            }
+            memset(&pending, 0, sizeof(pending));
+        }
+
+        athena::vector<pending_dependency> pending_;
+        athena::memory_resource* memory_;
+        bool ready_;
+    };
+
+    char* source_mode_path(char* arguments, uint16_t kind,
+        uint16_t* mode) ATHENA_NOEXCEPT
+    {
+        *mode = kind == ATHENA_SOURCE_KIND_RESOURCE ?
+            (uint16_t)ATHENA_RESOURCE_MODE_EMBEDDED :
+            (uint16_t)ATHENA_RESOURCE_MODE_METADATA;
+        struct mode_name
+        {
+            const char* name;
+            uint16_t mode;
+        };
+        const mode_name names[] = {
+            {"metadata", ATHENA_RESOURCE_MODE_METADATA},
+            {"embedded", ATHENA_RESOURCE_MODE_EMBEDDED},
+            {"external-baked", ATHENA_RESOURCE_MODE_EXTERNAL_BAKED},
+            {"external-runtime", ATHENA_RESOURCE_MODE_EXTERNAL_RUNTIME}};
+        for (uint16_t index = 0u; index < sizeof(names) / sizeof(names[0]); ++index)
+        {
+            const size_t size = strlen(names[index].name);
+            if ((strncmp(arguments, names[index].name, size) == 0) &&
+                ((arguments[size] == ' ') || (arguments[size] == '\t')))
+            {
+                *mode = names[index].mode;
+                return trim(arguments + size);
+            }
+        }
+        return arguments;
+    }
+
+    athena_status_t external_runtime_size(char* arguments,
+        uint32_t* external_size) ATHENA_NOEXCEPT
+    {
+        *external_size = 0u;
+        char* token = arguments + strlen(arguments);
+        while ((token != arguments) && (token[-1] != ' ') && (token[-1] != '\t'))
+        {
+            --token;
+        }
+        if (strncmp(token, "size=", 5u) != 0)
+        {
+            return ATHENA_STATUS_SUCCESS;
+        }
+        const char* digits = token + 5u;
+        if (*digits == '\0')
+        {
+            return ATHENA_STATUS_INVALID_ARGUMENT;
+        }
+        uint32_t value = 0u;
+        while (*digits != '\0')
+        {
+            if ((*digits < '0') || (*digits > '9'))
+            {
+                return ATHENA_STATUS_INVALID_ARGUMENT;
+            }
+            const uint32_t digit = (uint32_t)(*digits - '0');
+            if (value > (0xFFFFFFFFu - digit) / 10u)
+            {
+                return ATHENA_STATUS_OUT_OF_MEMORY;
+            }
+            value = value * 10u + digit;
+            ++digits;
+        }
+        if (token == arguments)
+        {
+            return ATHENA_STATUS_INVALID_ARGUMENT;
+        }
+        token[-1] = '\0';
+        *external_size = value;
+        return ATHENA_STATUS_SUCCESS;
+    }
+
     athena_status_t parse_manifest(const char* path, source_collection& sources,
-        document_collection& documents, athena_bake_config_t& config) ATHENA_NOEXCEPT
+        document_collection& documents, resource_collection& resources,
+        athena_bake_config_t& config) ATHENA_NOEXCEPT
     {
         FILE* file = fopen(path, "rb");
         if (file == 0)
@@ -903,14 +1219,56 @@ namespace
                 }
                 status = documents.ensure_document();
                 uint16_t source_index = ATHENA_INVALID_ID16;
+                uint16_t resource_mode = ATHENA_RESOURCE_MODE_METADATA;
+                char* source_path = source_mode_path(arguments, kind,
+                    &resource_mode);
+                uint32_t external_size = 0u;
+                if (*source_path == '\0')
+                {
+                    status = ATHENA_STATUS_INVALID_ARGUMENT;
+                }
+                else if (resource_mode == ATHENA_RESOURCE_MODE_EXTERNAL_RUNTIME)
+                {
+                    status = external_runtime_size(source_path, &external_size);
+                }
                 if (status == ATHENA_STATUS_SUCCESS)
                 {
-                    status = sources.add(arguments, path, root_size, kind,
-                        &source_index);
+                    status = sources.add(source_path, path, root_size, kind,
+                        resource_mode, external_size, &source_index);
                 }
                 if (status == ATHENA_STATUS_SUCCESS)
                 {
                     status = documents.add_source(source_index, kind);
+                }
+            }
+            else if (strcmp(command, "depends") == 0)
+            {
+                const char* source_path = next_token(arguments);
+                const char* target_path = next_token(arguments);
+                uint16_t relation = ATHENA_RESOURCE_DEPENDENCY_USES;
+                if ((*source_path == '\0') || (*target_path == '\0'))
+                {
+                    status = ATHENA_STATUS_INVALID_ARGUMENT;
+                }
+                else
+                {
+                    if (*arguments != '\0')
+                    {
+                        const char* option = next_token(arguments);
+                        if ((strcmp(option, "prefetch") != 0) || (*arguments != '\0'))
+                        {
+                            status = ATHENA_STATUS_INVALID_ARGUMENT;
+                        }
+                        else
+                        {
+                            relation = (uint16_t)(relation |
+                                ATHENA_RESOURCE_DEPENDENCY_PREFETCH);
+                        }
+                    }
+                    if (status == ATHENA_STATUS_SUCCESS)
+                    {
+                        status = resources.add(source_path, target_path, relation);
+                    }
                 }
             }
             else if (strcmp(command, "document") == 0)
@@ -999,6 +1357,10 @@ namespace
             }
             sources.sort();
             status = documents.finalize(sources, config);
+            if (status == ATHENA_STATUS_SUCCESS)
+            {
+                status = resources.finalize(sources);
+            }
         }
         return status;
     }
@@ -1010,7 +1372,7 @@ namespace
             : items(memory), memory_(&memory), ready_(false)
         {
             ready_ = (items.enable_growth(1u) == ATHENA_STATUS_SUCCESS) &&
-                (items.reserve(7u) == ATHENA_STATUS_SUCCESS);
+                (items.reserve(10u) == ATHENA_STATUS_SUCCESS);
         }
 
         ~section_storage() ATHENA_NOEXCEPT
@@ -1080,6 +1442,96 @@ namespace
         bool ready_;
     };
 
+    class resource_sidecar
+    {
+    public:
+        explicit resource_sidecar(athena::memory_resource& memory) ATHENA_NOEXCEPT
+            : memory_(&memory), data_(0), size_(0u)
+        {
+        }
+
+        ~resource_sidecar() ATHENA_NOEXCEPT
+        {
+            free_block(*memory_, data_, size_, 4u);
+        }
+
+        athena_status_t build(source_collection& sources) ATHENA_NOEXCEPT
+        {
+            uint32_t payload_size = 0u;
+            uint16_t resource_count = 0u;
+            for (uint16_t index = 0u; index < sources.items.size(); ++index)
+            {
+                const source_file& source = sources.items[index];
+                if (source.resource_mode == ATHENA_RESOURCE_MODE_EXTERNAL_BAKED)
+                {
+                    if (payload_size > 0xFFFFFFFFu - source.byte_size)
+                    {
+                        return ATHENA_STATUS_OUT_OF_MEMORY;
+                    }
+                    payload_size += source.byte_size;
+                    ++resource_count;
+                }
+            }
+            if (resource_count == 0u)
+            {
+                return ATHENA_STATUS_SUCCESS;
+            }
+            if (payload_size > 0xFFFFFFFFu - 16u)
+            {
+                return ATHENA_STATUS_OUT_OF_MEMORY;
+            }
+            size_ = 16u + payload_size;
+            data_ = memory_->allocate(size_, 4u);
+            if (data_ == 0)
+            {
+                size_ = 0u;
+                return ATHENA_STATUS_OUT_OF_MEMORY;
+            }
+            memset(data_, 0, size_);
+            athena_resource_file_header_t* header =
+                static_cast<athena_resource_file_header_t*>(data_);
+            header->magic[0] = (uint8_t)'A';
+            header->magic[1] = (uint8_t)'T';
+            header->magic[2] = (uint8_t)'H';
+            header->magic[3] = (uint8_t)'R';
+            header->format_version = 1u;
+            header->resource_count = resource_count;
+            header->payload_size = payload_size;
+            uint8_t* payload = static_cast<uint8_t*>(data_) + 16u;
+            uint32_t cursor = 0u;
+            for (uint16_t index = 0u; index < sources.items.size(); ++index)
+            {
+                source_file& source = sources.items[index];
+                if (source.resource_mode != ATHENA_RESOURCE_MODE_EXTERNAL_BAKED)
+                {
+                    continue;
+                }
+                source.baked_offset = 16u + cursor;
+                if (source.byte_size != 0u)
+                {
+                    memcpy(payload + cursor, source.bytes, source.byte_size);
+                }
+                cursor += source.byte_size;
+            }
+            return ATHENA_STATUS_SUCCESS;
+        }
+
+        const void* data() const ATHENA_NOEXCEPT
+        {
+            return data_;
+        }
+
+        uint32_t size() const ATHENA_NOEXCEPT
+        {
+            return size_;
+        }
+
+    private:
+        athena::memory_resource* memory_;
+        void* data_;
+        uint32_t size_;
+    };
+
     void byte_layout(uint32_t bytes, uint16_t& stride, uint32_t& stored_bytes,
         uint16_t& count, uint16_t& chunks, uint16_t& flags) ATHENA_NOEXCEPT
     {
@@ -1143,8 +1595,21 @@ namespace
         return offset;
     }
 
+    bool source_is_embedded(const source_file& source, bool debug_maps,
+        bool runtime_sources) ATHENA_NOEXCEPT
+    {
+        if ((source.resource_mode == ATHENA_RESOURCE_MODE_EXTERNAL_BAKED) ||
+            (source.resource_mode == ATHENA_RESOURCE_MODE_EXTERNAL_RUNTIME))
+        {
+            return false;
+        }
+        return (source.resource_mode == ATHENA_RESOURCE_MODE_EMBEDDED) ||
+            debug_maps || runtime_sources;
+    }
+
     athena_status_t build_sections(source_collection& sources,
-        document_collection& documents, section_storage& sections,
+        document_collection& documents, resource_collection& resources,
+        resource_sidecar& sidecar, section_storage& sections,
         athena_bake_config_t& config, bool debug_maps, bool runtime_sources)
         ATHENA_NOEXCEPT
     {
@@ -1152,20 +1617,57 @@ namespace
         {
             return ATHENA_STATUS_OUT_OF_MEMORY;
         }
+        const athena_status_t sidecar_status = sidecar.build(sources);
+        if (sidecar_status != ATHENA_STATUS_SUCCESS)
+        {
+            return sidecar_status;
+        }
         const uint16_t source_count = sources.items.size();
         const uint16_t document_count = documents.items.size();
         uint32_t string_bytes = 0u;
         uint32_t source_bytes = 0u;
+        bool has_source_data = false;
         for (uint16_t index = 0u; index < source_count; ++index)
         {
             const source_file& source = sources.items[index];
-            if ((string_bytes > 0xFFFFFFFFu - ((uint32_t)source.path_size + 1u)) ||
-                (source_bytes > 0xFFFFFFFFu - source.byte_size))
+            if (string_bytes > 0xFFFFFFFFu - ((uint32_t)source.path_size + 1u))
             {
                 return ATHENA_STATUS_OUT_OF_MEMORY;
             }
             string_bytes += (uint32_t)source.path_size + 1u;
-            source_bytes += source.byte_size;
+            if (source_is_embedded(source, debug_maps, runtime_sources))
+            {
+                if (source_bytes > 0xFFFFFFFFu - source.byte_size)
+                {
+                    return ATHENA_STATUS_OUT_OF_MEMORY;
+                }
+                source_bytes += source.byte_size;
+                has_source_data = true;
+            }
+            if ((source.resource_mode == ATHENA_RESOURCE_MODE_EXTERNAL_BAKED) ||
+                (source.resource_mode == ATHENA_RESOURCE_MODE_EXTERNAL_RUNTIME))
+            {
+                config.package_flags = (uint16_t)(config.package_flags &
+                    (uint16_t)0xFFFEu);
+                config.package_flags = (uint16_t)(config.package_flags |
+                    ATHENA_PACKAGE_HAS_EXTERNAL_RESOURCES);
+                if ((source.resource_mode == ATHENA_RESOURCE_MODE_EXTERNAL_RUNTIME) &&
+                    (source.kind != ATHENA_SOURCE_KIND_RESOURCE))
+                {
+                    config.package_flags = (uint16_t)(config.package_flags |
+                        ATHENA_PACKAGE_HAS_RUNTIME_SOURCES);
+                }
+            }
+        }
+        for (uint16_t index = 0u; index < resources.items.size(); ++index)
+        {
+            if ((resources.items[index].relation &
+                ATHENA_RESOURCE_DEPENDENCY_PREFETCH) != 0u)
+            {
+                config.package_flags = (uint16_t)(config.package_flags |
+                    ATHENA_PACKAGE_REQUIRES_PRELOAD);
+                break;
+            }
         }
         for (uint16_t index = 0u; index < document_count; ++index)
         {
@@ -1195,7 +1697,6 @@ namespace
         {
             return ATHENA_STATUS_OUT_OF_MEMORY;
         }
-        const bool embed = debug_maps || runtime_sources;
         uint16_t string_stride;
         uint16_t string_count;
         uint16_t string_chunks;
@@ -1204,10 +1705,17 @@ namespace
         byte_layout(string_bytes, string_stride, stored_strings, string_count,
             string_chunks, string_flags);
         athena_status_t status = sections.add(
-            ATHENA_PACKAGE_SECTION_SOURCE_MANIFEST, 0u,
-            (uint16_t)sizeof(athena_source_record_t),
-            (uint32_t)sizeof(athena_source_record_t) * source_count,
+            ATHENA_PACKAGE_SECTION_RESOURCES, 0u,
+            (uint16_t)sizeof(athena_resource_record_t),
+            (uint32_t)sizeof(athena_resource_record_t) * source_count,
             source_count, 1u, 4u);
+        if (status == ATHENA_STATUS_SUCCESS)
+        {
+            status = sections.add(ATHENA_PACKAGE_SECTION_SOURCE_MANIFEST, 0u,
+                (uint16_t)sizeof(athena_source_record_t),
+                (uint32_t)sizeof(athena_source_record_t) * source_count,
+                source_count, 1u, 4u);
+        }
         if (status == ATHENA_STATUS_SUCCESS)
         {
             status = sections.add(ATHENA_PACKAGE_SECTION_SOURCE_STRINGS,
@@ -1219,7 +1727,7 @@ namespace
         uint16_t source_chunks = 0u;
         uint16_t source_flags = 0u;
         uint32_t stored_sources = 0u;
-        if (embed)
+        if (has_source_data)
         {
             byte_layout(source_bytes, source_stride, stored_sources,
                 source_count16, source_chunks, source_flags);
@@ -1268,25 +1776,45 @@ namespace
                     documents.sources.size(),
                 documents.sources.size(), 1u, 4u);
         }
+        if ((resources.items.size() != 0u) &&
+            (status == ATHENA_STATUS_SUCCESS))
+        {
+            status = sections.add(ATHENA_PACKAGE_SECTION_RESOURCE_DEPENDENCIES, 0u,
+                (uint16_t)sizeof(athena_resource_dependency_t),
+                (uint32_t)sizeof(athena_resource_dependency_t) *
+                    resources.items.size(),
+                resources.items.size(), 1u, 4u);
+        }
+        if (status == ATHENA_STATUS_SUCCESS)
+        {
+            status = sections.add(ATHENA_PACKAGE_SECTION_RESOURCE_LOOKUP, 0u,
+                (uint16_t)sizeof(athena_resource_lookup_t),
+                (uint32_t)sizeof(athena_resource_lookup_t) * source_count,
+                source_count, 1u, 4u);
+        }
         if (status != ATHENA_STATUS_SUCCESS)
         {
             return status;
         }
-        if ((status = sections.assign(0u,
+        const uint16_t manifest_index =
+            sections.find(ATHENA_PACKAGE_SECTION_SOURCE_MANIFEST);
+        const uint16_t strings_index =
+            sections.find(ATHENA_PACKAGE_SECTION_SOURCE_STRINGS);
+        if ((status = sections.assign(manifest_index,
                  (uint32_t)sizeof(athena_source_record_t) * source_count, 4u)) !=
                 ATHENA_STATUS_SUCCESS ||
-            (status = sections.assign(1u, stored_strings, 1u)) !=
+            (status = sections.assign(strings_index, stored_strings, 1u)) !=
                 ATHENA_STATUS_SUCCESS)
         {
             return status;
         }
         athena_source_record_t* manifest = static_cast<athena_source_record_t*>(
-            const_cast<void*>(sections.items[0].data));
+            const_cast<void*>(sections.items[manifest_index].data));
         char* strings = static_cast<char*>(
-            const_cast<void*>(sections.items[1].data));
+            const_cast<void*>(sections.items[strings_index].data));
         uint8_t* source_data = 0;
         athena_source_map_t* maps = 0;
-        if (embed)
+        if (has_source_data)
         {
             const uint16_t index = sections.find(ATHENA_PACKAGE_SECTION_SOURCES);
             status = sections.assign(index, stored_sources, 1u);
@@ -1355,6 +1883,44 @@ namespace
             }
         }
 
+        const uint16_t resource_index =
+            sections.find(ATHENA_PACKAGE_SECTION_RESOURCES);
+        const uint16_t lookup_index =
+            sections.find(ATHENA_PACKAGE_SECTION_RESOURCE_LOOKUP);
+        status = sections.assign(resource_index,
+            (uint32_t)sizeof(athena_resource_record_t) * source_count, 4u);
+        if (status == ATHENA_STATUS_SUCCESS)
+        {
+            status = sections.assign(lookup_index,
+                (uint32_t)sizeof(athena_resource_lookup_t) * source_count, 4u);
+        }
+        if (status != ATHENA_STATUS_SUCCESS)
+        {
+            return status;
+        }
+        athena_resource_record_t* output_resources =
+            static_cast<athena_resource_record_t*>(
+                const_cast<void*>(sections.items[resource_index].data));
+        athena_resource_lookup_t* output_lookup =
+            static_cast<athena_resource_lookup_t*>(
+                const_cast<void*>(sections.items[lookup_index].data));
+        if (resources.items.size() != 0u)
+        {
+            const uint16_t index =
+                sections.find(ATHENA_PACKAGE_SECTION_RESOURCE_DEPENDENCIES);
+            status = sections.assign(index,
+                (uint32_t)sizeof(athena_resource_dependency_t) *
+                    resources.items.size(), 4u);
+            if (status != ATHENA_STATUS_SUCCESS)
+            {
+                return status;
+            }
+            memcpy(const_cast<void*>(sections.items[index].data),
+                resources.items.data(),
+                (uint32_t)sizeof(athena_resource_dependency_t) *
+                    resources.items.size());
+        }
+
         uint16_t source_usage[max_sources] = {};
         for (uint16_t index = 0u; index < documents.sources.size(); ++index)
         {
@@ -1394,14 +1960,16 @@ namespace
         for (uint16_t index = 0u; index < source_count; ++index)
         {
             const source_file& source = sources.items[index];
+            const bool embedded = source_is_embedded(source, debug_maps,
+                runtime_sources);
             athena_source_record_t& record = manifest[index];
             record.content_id = source.content_id;
             record.path_offset = string_cursor;
-            record.source_offset = embed ? source_cursor : 0u;
+            record.source_offset = embedded ? source_cursor : 0u;
             record.source_size = source.byte_size;
             record.path_size = source.path_size;
             record.kind = (uint8_t)source.kind;
-            record.flags = (uint8_t)(embed ? (uint8_t)ATHENA_SOURCE_FLAG_EMBEDDED : (uint8_t)0u);
+            record.flags = embedded ? (uint8_t)ATHENA_SOURCE_FLAG_EMBEDDED : (uint8_t)0u;
             if (runtime_sources)
             {
                 record.flags = (uint8_t)(record.flags | ATHENA_SOURCE_FLAG_RUNTIME);
@@ -1410,9 +1978,53 @@ namespace
             {
                 record.flags = (uint8_t)(record.flags | ATHENA_SOURCE_FLAG_SHARED);
             }
+            if (source.resource_mode == ATHENA_RESOURCE_MODE_EXTERNAL_BAKED)
+            {
+                record.flags = (uint8_t)(record.flags |
+                    ATHENA_SOURCE_FLAG_EXTERNAL_BAKED);
+            }
+            else if (source.resource_mode == ATHENA_RESOURCE_MODE_EXTERNAL_RUNTIME)
+            {
+                record.flags = (uint8_t)(record.flags |
+                    ATHENA_SOURCE_FLAG_EXTERNAL_RUNTIME);
+            }
+            athena_resource_record_t& resource = output_resources[index];
+            resource.content_id = source.content_id;
+            resource.data_offset = embedded ? source_cursor : source.baked_offset;
+            resource.data_size = source.byte_size;
+            resource.path_size = source.path_size;
+            resource.source_index = index;
+            resource.resource_index = index;
+            resource.mode = source.resource_mode;
+            resource.target_section_id = embedded ?
+                (uint16_t)ATHENA_PACKAGE_SECTION_SOURCES : (uint16_t)0u;
+            resource.flags = source_usage[index] > 1u ?
+                (uint16_t)ATHENA_RESOURCE_FLAG_SHARED : (uint16_t)0u;
+            resource.first_dependency_index = resources.items.size();
+            resource.dependency_count = 0u;
+            for (uint16_t dependency = 0u; dependency < resources.items.size();
+                 ++dependency)
+            {
+                if (resources.items[dependency].source_resource_index == index)
+                {
+                    if (resource.dependency_count == 0u)
+                    {
+                        resource.first_dependency_index = dependency;
+                    }
+                    ++resource.dependency_count;
+                    if ((resources.items[dependency].relation &
+                        ATHENA_RESOURCE_DEPENDENCY_PREFETCH) != 0u)
+                    {
+                        resource.flags = (uint16_t)(resource.flags |
+                            ATHENA_RESOURCE_FLAG_PREFETCH);
+                    }
+                }
+            }
+            output_lookup[index].resource_index = index;
+            output_lookup[index].record_index = index;
             memcpy(strings + string_cursor, source.logical_path,
                 (uint32_t)source.path_size + 1u);
-            if (embed && (source.byte_size != 0u))
+            if (embedded && (source.byte_size != 0u))
             {
                 memcpy(source_data + source_cursor, source.bytes,
                     source.byte_size);
@@ -1421,15 +2033,40 @@ namespace
             {
                 athena_source_map_t& map = maps[index];
                 map.content_id = source.content_id;
-                map.target_offset = source_cursor;
+                map.target_offset = embedded ? source_cursor : source.baked_offset;
                 map.source_offset = 0u;
                 map.line = 1u;
                 map.column = 1u;
-                map.target_section_id = ATHENA_PACKAGE_SECTION_SOURCES;
+                map.target_section_id = embedded ?
+                    (uint16_t)ATHENA_PACKAGE_SECTION_SOURCES : (uint16_t)0u;
                 map.source_index = index;
             }
             string_cursor += (uint32_t)source.path_size + 1u;
-            source_cursor += source.byte_size;
+            if (embedded)
+            {
+                source_cursor += source.byte_size;
+            }
+        }
+        for (uint16_t index = 1u; index < source_count; ++index)
+        {
+            const athena_resource_lookup_t value = output_lookup[index];
+            uint16_t position = index;
+            while (position != 0u)
+            {
+                const athena_resource_record_t& previous =
+                    output_resources[output_lookup[position - 1u].record_index];
+                const athena_resource_record_t& current =
+                    output_resources[value.record_index];
+                if ((previous.content_id < current.content_id) ||
+                    ((previous.content_id == current.content_id) &&
+                     (previous.resource_index <= current.resource_index)))
+                {
+                    break;
+                }
+                output_lookup[position] = output_lookup[position - 1u];
+                --position;
+            }
+            output_lookup[position] = value;
         }
         for (uint16_t index = 0u; index < document_count; ++index)
         {
@@ -1496,6 +2133,35 @@ namespace
         return status;
     }
 
+    athena_status_t write_resource_sidecar(athena::memory_resource& memory,
+        const char* output_path, const resource_sidecar& sidecar) ATHENA_NOEXCEPT
+    {
+        const size_t path_size = strlen(output_path);
+        if (path_size > 65516u)
+        {
+            return ATHENA_STATUS_INVALID_ARGUMENT;
+        }
+        char* path = static_cast<char*>(
+            memory.allocate((uint32_t)path_size + 11u, 1u));
+        if (path == 0)
+        {
+            return ATHENA_STATUS_OUT_OF_MEMORY;
+        }
+        memcpy(path, output_path, path_size);
+        memcpy(path + path_size, ".resources", 11u);
+        athena_status_t status = ATHENA_STATUS_SUCCESS;
+        if (sidecar.size() != 0u)
+        {
+            status = write_file(memory, path, sidecar.data(), sidecar.size());
+        }
+        else
+        {
+            remove(path);
+        }
+        free_block(memory, path, (uint32_t)path_size + 11u, 1u);
+        return status;
+    }
+
     void usage() ATHENA_NOEXCEPT
     {
         printf("athena_bake 0.0.1\n"
@@ -1507,7 +2173,8 @@ namespace
                "  --version                 Print library and format versions\n"
                "  --help                    Print this help\n"
                "Manifest commands: document <name>, default-document <name>,\n"
-               "  reference <target-document>, source <kind> <relative-path>\n");
+               "  reference <target-document>, depends <source> <target> [prefetch]\n"
+               "  source <kind> [metadata|embedded|external-baked|external-runtime] <path>\n");
     }
 
     int report(athena_status_t status, const char* context) ATHENA_NOEXCEPT
@@ -1582,11 +2249,13 @@ namespace
         athena::system_memory_resource memory;
         source_collection sources(memory);
         document_collection documents(memory);
+        resource_collection resources(memory);
+        resource_sidecar sidecar(memory);
         section_storage sections(memory);
         athena_bake_config_t config = athena_bake_config_create();
         config.runtime_flags = ATHENA_BAKE_RUNTIME_WRITE;
         athena_status_t status = parse_manifest(
-            manifest_path, sources, documents, config);
+            manifest_path, sources, documents, resources, config);
         if (status != ATHENA_STATUS_SUCCESS)
         {
             return report(status, manifest_path);
@@ -1614,8 +2283,8 @@ namespace
                 return report(ATHENA_STATUS_PROFILE_MISMATCH, "source profile override");
             }
         }
-        status = build_sections(sources, documents, sections, config,
-            debug_maps, runtime_sources);
+        status = build_sections(sources, documents, resources, sidecar,
+            sections, config, debug_maps, runtime_sources);
         if (status != ATHENA_STATUS_SUCCESS)
         {
             return report(status, "building source sections");
@@ -1638,6 +2307,10 @@ namespace
         if (status == ATHENA_STATUS_SUCCESS)
         {
             status = write_file(memory, output_path, output, plan.output_size);
+        }
+        if (status == ATHENA_STATUS_SUCCESS)
+        {
+            status = write_resource_sidecar(memory, output_path, sidecar);
         }
         free_block(memory, output, plan.output_size, plan.header.payload_alignment);
         if (status != ATHENA_STATUS_SUCCESS)

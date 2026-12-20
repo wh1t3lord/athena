@@ -1251,3 +1251,72 @@
 - Commit `01e3d49`, GitHub Actions run `50553526093` завершился `completed / success`.
 - Все 11/11 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release, GCC / ASan+UBSan и Clang / ASan+UBSan.
 - Multi-document manifests, canonical IDs, shared sources и navigation lookup опубликованы; этап 2.4 завершён.
+
+
+## 2026-12-20 — Этап 2.5: resource graph и external resource modes
+
+### Реализовано
+
+1. **Versioned resource records.**
+   - Existing section 4 содержит 28-byte resource records: content ID, data offset/size, path size, source/resource indices, mode, target section, flags и dependency range.
+   - Path offsets разрешаются через existing source manifest и не дублируются в resource records. Все indices — 16-bit, serialized pointers отсутствуют.
+   - Dependency section 14 использует 8-byte records с source/target indices и `USES`/`PREFETCH` bit flags.
+   - Content lookup section 15 использует 4-byte entries, canonical сортированные по content ID/resource index для binary search с deterministic collision order.
+   - External-baked sidecar имеет 16-byte `ATHR` header с format version, resource count, payload size и reserved zero.
+
+2. **Lookup и data APIs.**
+   - `athena_resource_find` выполняет binary index lookup; `athena_resource_find_content` — binary content-ID lookup.
+   - `athena_resource_dependencies` возвращает bounded direct subview и отклоняет forged records/ranges.
+   - `athena_resource_data` возвращает embedded bytes без I/O и проверяет record identity, target section и диапазон. Raw source/string pools допускают compact arbitrary stride.
+   - `athena_resource_read` проверяет path/source metadata и exact byte range, вызывает external callback только на выбранном caller I/O thread, отклоняет short reads и не вызывает callback для zero-length requests.
+   - Disabled loader сохраняет zero/`NOT_COMPILED` behavior для всех resource APIs.
+
+3. **Resource modes в `athena_bake`.**
+   - `source <kind> [metadata|embedded|external-baked|external-runtime] <path>` выбирает storage независимо для каждого source.
+   - Embedded sources размещаются в main payload один раз; metadata остаётся без обязательного payload, а debug maps сохраняют правильные target offsets.
+   - External-baked sources читаются offline и записываются в deterministic `<output>.resources` sidecar с absolute offsets. Source maps указывают на sidecar, не дублируя bytes в main package.
+   - External-runtime sources не читаются на bake machine. `size=<N>` задаёт допустимый runtime byte range; content ID равен zero, а logical path сохраняется для callback.
+   - Package flags отражают external resources, runtime sources и prefetch requirements. Self-contained two-read loading сохраняется; external I/O имеет отдельный callback contract.
+
+4. **Deterministic dependency graph.**
+   - `depends <source> <target> [prefetch]` разрешает dependencies между HTML, CSS и resources, включая cross-document sources.
+   - Duplicate source/target declarations объединяют relation bits, поэтому declaration order не влияет на output.
+   - Edges canonical сортируются по source/target/relation; dependency ranges записываются в resource records.
+   - Iterative Kahn cycle detection использует bounded arrays без рекурсии. Self-dependencies, missing targets и cycles отклоняются до создания main package или sidecar.
+   - Main package и sidecar byte-identical при изменении порядка source/dependency declarations.
+
+5. **Tests и integrations.**
+   - `000029_resource_graph`: C99 writer→two-read-loader, index/content lookup, embedded data, dependency subviews, external-baked offsets, runtime callbacks и short-read rejection.
+   - `000030_resource_cli`: реальные embedded/external-baked/external-runtime inputs, deterministic main/sidecar output, content lookup, dependency flags, debug maps, cycles и invalid modes/sizes.
+   - `000010_fixed_memory_resources` дополнительно покрывает disabled resource APIs; multi-document tests учитывают embedded resource bytes в release packages.
+   - Manifest содержит 30 cases. VS2013/2017 — 26 projects и 20 test executables; VS2019/2022/2026 — 36 projects и 28 test executables плюс `athena_bake`.
+   - CMake, committed offline solutions, CLI help, README и resource rules обновлены.
+
+### Исправленные в ходе проверки
+
+- Source manifest/string buffers переведены с positional indices на section-ID lookup после добавления resource section, исключив неверное выделение памяти.
+- Raw source/string validation допускает arbitrary compact stride вместо обязательного stride 1.
+- Устранены VS2013 C4127 в sidecar size check и MSVC C4244 в resource mode selection.
+- Enum/conditional casts и section allocation sizes проверены ASan/UBSan и native matrix.
+
+### Фактическая проверка
+
+| Toolchain | Tests | Результат |
+| --- | --- | --- |
+| VS2013 v120 | 4 configurations × 20 executables | 80/80 успешны |
+| VS2017 | 20 core executables | 20/20 успешны |
+| VS2019 | 28 core/tool/application test executables | 28/28 успешны |
+| VS2022 | 28 core/tool/application test executables | 28/28 успешны |
+| VS2026 | 28 core/tool/application test executables | 28/28 успешны |
+| WSL GCC | 28 CTest cases | 28/28 успешны |
+| WSL Clang | 28 CTest cases | 28/28 успешны |
+| WSL GCC ASan/UBSan | 28 CTest cases | 28/28 успешны |
+| WSL Clang ASan/UBSan | 28 CTest cases | 28/28 успешны |
+
+Итого: **296/296 successful invocations**. Дополнительно VS2022 Release успешно собрал baker и прошёл resource graph и resource CLI tests. После финальных fixes resource tests повторно прошли на всех четырёх WSL configurations. Conformance, stress и profiler корректно завершились; applications/tools-only build успешен. Manifest validator: 30 cases, 36/36 Level 3 modules, 5/5 committed solutions, source/sanitizer/null-byte guards `PASS`. `git diff --check` успешен.
+
+### Связанные задачи
+
+- Завершён пункт 2.5.
+- Resource metadata и callback graph реализованы; semantic DOM/CSS tables и layout/render snapshots относятся к следующим этапам.
+- Следующий пункт: 2.6, compatibility suite, golden binaries, MAJOR/MINOR/PATCH, unknown flags/sections и offline migration policy.

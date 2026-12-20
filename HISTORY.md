@@ -1643,3 +1643,12 @@
 
 - Реализация пункта 3.1 завершена локально; hosted CI проверяется по SHA functional commit и фиксируется отдельной записью.
 - Basic layout не объявляет полный HTML/CSS conformance, browser pixel comparison, font shaping, paint или GPU backend. Следующий пункт — 3.2, display list и batching.
+
+
+## 2026-12-20 — Этап 3.1 hosted verification
+
+- Functional basic-layout commit: `468a4f9`.
+- GitHub Actions run `50632055449` завершился `completed / success` для точного SHA `468a4f930cafad1649bcece32dbddfffe8171663`.
+- Все 11/11 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release, GCC / ASan+UBSan и Clang / ASan+UBSan.
+- Hosted платформы подтвердили C99/C++11/C++20 layout consumers, two-read image loading, deterministic repeated/reverse-order rebuild, environment variants, malformed-input rejection и сохранение прежних golden.
+- Versioned boxes/text runs/glyph records, bounded offline cascade/layout и validation-only C99 APIs опубликованы; этап 3.1 завершён.

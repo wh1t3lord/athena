@@ -45,5 +45,7 @@ for %%P in (Win32 x64) do (
         "%ATHENA_BUILD%\out\%%P\%%C\athena_unknown_sections_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\000031_compatibility\golden\single-document-v1.athb" || exit /b 1
         "%ATHENA_BUILD%\out\%%P\%%C\athena_semantic_smoke.exe" "%ATHENA_ROOT%\tests\cases\000034_semantic_image\golden\semantic-v1.athb" || exit /b 1
         "%ATHENA_BUILD%\out\%%P\%%C\athena_semantic_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\000034_semantic_image\golden\semantic-v1.athb" || exit /b 1
+        "%ATHENA_BUILD%\out\%%P\%%C\athena_stream_smoke.exe" "%ATHENA_ROOT%\tests\cases\000036_semantic_stream\golden\stream-v1.athb" "%ATHENA_ROOT%\tests\cases\000036_semantic_stream\golden\stream-v1.athb.chunks" || exit /b 1
+        "%ATHENA_BUILD%\out\%%P\%%C\athena_stream_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\000036_semantic_stream\golden\stream-v1.athb" "%ATHENA_ROOT%\tests\cases\000034_semantic_image\golden\semantic-v1.athb" "%ATHENA_ROOT%\tests\cases\000036_semantic_stream\golden\stream-v1.athb.chunks" || exit /b 1
     )
 )

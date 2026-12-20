@@ -149,11 +149,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 30),
-        "vs17": ("v141", 30),
-        "vs19": ("v142", 44),
-        "vs22": ("v143", 44),
-        "vs26": ("v145", 44),
+        "vs13": ("v120", 32),
+        "vs17": ("v141", 32),
+        "vs19": ("v142", 48),
+        "vs22": ("v143", 48),
+        "vs26": ("v145", 48),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -180,8 +180,7 @@ def validate_ide_solutions():
     return len(expected)
 
 
-def validate_golden(case_name, binary_name):
-    directory = ROOT / "tests/cases" / case_name / "golden"
+def golden_fields(directory):
     fields = {}
     for number, raw in enumerate((directory / "manifest.txt").read_text(
             encoding="utf-8").splitlines(), 1):
@@ -194,6 +193,12 @@ def validate_golden(case_name, binary_name):
         if key in fields:
             fail("duplicate golden manifest key: " + key)
         fields[key] = value
+    return fields
+
+
+def validate_golden(case_name, binary_name):
+    directory = ROOT / "tests/cases" / case_name / "golden"
+    fields = golden_fields(directory)
     required = ("format_major", "format_minor", "format_patch",
                 "serialization_abi", "directory_version", "size", "fnv1a", "source")
     for key in required:
@@ -224,6 +229,41 @@ def validate_golden(case_name, binary_name):
             fail("golden {} mismatch: expected {}, got {}".format(
                 key, expected, actual))
     return expected_size, expected_id
+
+
+def validate_stream_sidecar():
+    directory = ROOT / "tests/cases/000036_semantic_stream/golden"
+    fields = golden_fields(directory)
+    for key in ("sidecar", "sidecar_size", "sidecar_fnv1a",
+                "chunk_bytes", "chunk_count"):
+        if key not in fields:
+            fail("missing streamed golden manifest key: " + key)
+    if fields["sidecar"] != "stream-v1.athb.chunks":
+        fail("unexpected streamed sidecar name: " + fields["sidecar"])
+    binary = (directory / fields["sidecar"]).read_bytes()
+    expected_size = int(fields["sidecar_size"], 0)
+    if len(binary) != expected_size:
+        fail("stream sidecar size mismatch: expected {}, got {}".format(
+            expected_size, len(binary)))
+    content_id = 2166136261
+    for value in binary:
+        content_id = ((content_id ^ value) * 16777619) & 0xFFFFFFFF
+    expected_id = int(fields["sidecar_fnv1a"], 0)
+    if content_id != expected_id:
+        fail("stream sidecar content ID mismatch: expected 0x{:08X}, got 0x{:08X}".format(
+            expected_id, content_id))
+    if binary[:4] != b"ATCH":
+        fail("stream sidecar magic mismatch")
+    version = int.from_bytes(binary[4:6], "little")
+    count = int.from_bytes(binary[6:8], "little")
+    payload_size = int.from_bytes(binary[8:12], "little")
+    if version != 1 or count != int(fields["chunk_count"], 0):
+        fail("stream sidecar version/chunk count mismatch")
+    if payload_size != expected_size - 16:
+        fail("stream sidecar payload size mismatch")
+    if int(fields["chunk_bytes"], 0) != 256:
+        fail("unexpected streamed chunk size: " + fields["chunk_bytes"])
+    return expected_size, expected_id, count
 
 
 def validate_source_contracts():
@@ -261,6 +301,7 @@ def main():
             "000031_compatibility", "single-document-v1.athb")
         semantic_size, semantic_id = validate_golden(
             "000034_semantic_image", "semantic-v1.athb")
+        sidecar_size, sidecar_id, chunk_count = validate_stream_sidecar()
         validate_source_contracts()
     except (OSError, ValueError) as error:
         print("manifest validation failed: {}".format(error), file=sys.stderr)
@@ -276,6 +317,8 @@ def main():
         golden_size, golden_id))
     print("Semantic golden package: {} bytes, FNV-1a 0x{:08X}: PASS".format(
         semantic_size, semantic_id))
+    print("Stream sidecar: {} bytes, FNV-1a 0x{:08X}, {} chunks: PASS".format(
+        sidecar_size, sidecar_id, chunk_count))
     print("Source and sanitizer contract guards: PASS")
     return 0
 

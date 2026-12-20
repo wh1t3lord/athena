@@ -4,3 +4,5 @@
 /tests/cases/000034_semantic_image/input/*.html text eol=lf
 /tests/cases/000034_semantic_image/input/styles/*.css text eol=lf
 /tests/cases/000034_semantic_image/golden/*.athb binary
+/tests/cases/000036_semantic_stream/golden/*.athb binary
+/tests/cases/000036_semantic_stream/golden/*.chunks binary

@@ -18,6 +18,8 @@
 /*   06. UTF-8 text views                                                     */
 /*   07. Binary package header                                                */
 /*   07A. Deterministic baking types                                          */
+/*   07B. Semantic image types                                                */
+/*   07C. Semantic chunk streaming types                                      */
 /*   08. Public API                                                           */
 /*   09. C++ convenience API                                                  */
 /*   10. Implementation: versions, features and configuration                 */
@@ -40,6 +42,7 @@
 /*   27. Two-read package loader implementation                               */
 /*   28. Deterministic package writer implementation                          */
 /*   29. Semantic image implementation                                        */
+/*   30. Semantic chunk streaming implementation                              */
 /* ========================================================================== */
 
 /* ========================================================================== */
@@ -185,6 +188,9 @@
 #ifndef ATHENA_SEMANTIC_ENABLED
     #define ATHENA_SEMANTIC_ENABLED 0
 #endif
+#ifndef ATHENA_SEMANTIC_STREAM_ENABLED
+    #define ATHENA_SEMANTIC_STREAM_ENABLED 0
+#endif
 #ifndef ATHENA_RML_ENABLED
     #define ATHENA_RML_ENABLED 0
 #endif
@@ -312,7 +318,8 @@ enum
     ATHENA_FEATURE_STREAMING_POLICY = 22,
     ATHENA_FEATURE_PACKAGE_LOADER = 23,
     ATHENA_FEATURE_BAKER = 24,
-    ATHENA_FEATURE_SEMANTIC = 25
+    ATHENA_FEATURE_SEMANTIC = 25,
+    ATHENA_FEATURE_SEMANTIC_STREAM = 26
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -593,6 +600,7 @@ enum
     ATHENA_PACKAGE_SECTION_CSS_LOOKUP = 20,
     ATHENA_PACKAGE_SECTION_DOM_ID_LOOKUP = 21,
     ATHENA_PACKAGE_SECTION_CSS_CLASS_NAMES = 22,
+    ATHENA_PACKAGE_SECTION_CHUNK_DIRECTORY = 23,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -1039,6 +1047,112 @@ typedef struct athena_semantic_image_t
 /* ======================== END SECTION 07B ================================= */
 
 /* ========================================================================== */
+/* SECTION 07C — SEMANTIC CHUNK STREAMING TYPES                               */
+/*                                                                            */
+/* Chunk offsets are absolute in the ATCH sidecar. Main-package semantic      */
+/* section offsets are external and never converted to payload pointers.      */
+/* ========================================================================== */
+
+typedef athena_status_t (*athena_cpu_stream_read_callback_t)(void* user_data,
+    uint16_t resource_id, uint32_t offset, void* destination, uint32_t bytes);
+
+#define ATHENA_SEMANTIC_STREAM_CONFIG_VERSION 1u
+#define ATHENA_SEMANTIC_STREAM_HANDLE_VERSION 1u
+#define ATHENA_CHUNK_FILE_VERSION 1u
+#define ATHENA_SEMANTIC_CHUNK_BYTE_RANGE 0x0001u
+#define ATHENA_SEMANTIC_STREAM_VIEW_RANGE 0x0001u
+
+typedef struct athena_semantic_chunk_t
+{
+    uint32_t offset;
+    uint32_t size;
+    uint16_t section_id;
+    uint16_t first_record;
+    uint16_t record_count;
+    uint16_t flags;
+} athena_semantic_chunk_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_semantic_chunk_t) == 16u,
+    "athena_semantic_chunk_t must remain exactly 16 bytes");
+
+typedef struct athena_chunk_file_header_t
+{
+    uint8_t magic[4];
+    uint16_t format_version;
+    uint16_t chunk_count;
+    uint32_t payload_size;
+    uint32_t reserved;
+} athena_chunk_file_header_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_chunk_file_header_t) == 16u,
+    "athena_chunk_file_header_t must remain exactly 16 bytes");
+
+typedef struct athena_semantic_stream_config_t
+{
+    uint16_t struct_size;
+    uint16_t struct_version;
+    uint16_t slot_count;
+    uint16_t max_requests;
+    uint32_t slot_bytes;
+    uint32_t scratch_bytes;
+    uint8_t runtime_flags;
+    uint8_t reserved[3];
+    uint16_t read_ahead;
+    uint16_t reserved16;
+} athena_semantic_stream_config_t;
+
+typedef struct athena_semantic_stream_t
+{
+    void* state;
+    uint32_t state_bytes;
+    uint16_t struct_size;
+    uint16_t struct_version;
+} athena_semantic_stream_t;
+
+typedef struct athena_semantic_stream_view_t
+{
+    const uint8_t* data;
+    uint32_t offset;
+    uint32_t bytes;
+    uint16_t section_id;
+    uint16_t first_record;
+    uint16_t record_count;
+    uint16_t slot;
+    uint16_t generation;
+    uint16_t flags;
+    uint16_t reserved;
+} athena_semantic_stream_view_t;
+
+typedef struct athena_semantic_stream_range_t
+{
+    uint32_t next_offset;
+    uint32_t remaining_bytes;
+    uint16_t section_id;
+    uint16_t slot;
+    uint16_t generation;
+    uint16_t flags;
+    uint8_t priority;
+    uint8_t hints;
+    uint16_t reserved;
+} athena_semantic_stream_range_t;
+
+typedef struct athena_semantic_stream_stats_t
+{
+    uint32_t completed;
+    uint32_t cancelled;
+    uint32_t failures;
+    uint32_t evictions;
+    uint32_t hits;
+    uint32_t misses;
+    uint16_t resident_chunks;
+    uint16_t leased_chunks;
+    uint16_t pending_requests;
+    uint16_t free_slots;
+} athena_semantic_stream_stats_t;
+
+/* ======================== END SECTION 07C ================================= */
+
+/* ========================================================================== */
 /* SECTION 08 — PUBLIC API                                                    */
 /* ========================================================================== */
 
@@ -1246,6 +1360,78 @@ athena_status_t athena_css_declarations(const athena_semantic_image_t* image,
 athena_status_t athena_css_lookup(const athena_semantic_image_t* image,
     athena_text_view_t name, uint16_t kind,
     athena_package_section_view_t* matches) ATHENA_NOEXCEPT;
+
+/** Creates bounded CPU semantic-stream defaults. Runtime CPU is independent
+ * from compile-time semantic streaming support. */
+athena_semantic_stream_config_t athena_semantic_stream_config_create(void)
+    ATHENA_NOEXCEPT;
+
+/** Computes exact caller-memory layout, including CPU payload/scratch storage. */
+athena_status_t athena_semantic_stream_layout(
+    const athena_semantic_stream_config_t* config,
+    uint32_t* bytes, uint16_t* alignment) ATHENA_NOEXCEPT;
+
+/** Validates an external semantic directory and an ATCH header without reading
+ * the sidecar payload. file_header points to its first 16 bytes; file_size is
+ * the actual sidecar size. I/O callbacks run only from explicit pump_io calls. */
+athena_status_t athena_semantic_stream_open(const athena_package_t* package,
+    const athena_chunk_file_header_t* file_header, uint32_t file_size,
+    void* memory, uint32_t memory_bytes,
+    const athena_semantic_stream_config_t* config,
+    athena_cpu_stream_read_callback_t read_callback, void* user_data,
+    athena_semantic_stream_t* stream) ATHENA_NOEXCEPT;
+
+athena_status_t athena_semantic_stream_set_enabled(
+    athena_semantic_stream_t* stream, uint8_t enabled) ATHENA_NOEXCEPT;
+
+/** Releases CPU/session state after I/O and all views have completed. */
+void athena_semantic_stream_release(athena_semantic_stream_t* stream)
+    ATHENA_NOEXCEPT;
+
+/** Acquires a full semantic-record chunk. PENDING means I/O was queued; BUSY
+ * means all slots are pending or leased. Views require release_view. */
+athena_status_t athena_semantic_stream_acquire(
+    athena_semantic_stream_t* stream, uint16_t section_id,
+    uint16_t record_index, uint8_t priority,
+    athena_semantic_stream_view_t* view) ATHENA_NOEXCEPT;
+
+/** Queues a chunk for bounded read-ahead without constructing semantic nodes. */
+athena_status_t athena_semantic_stream_prefetch(
+    athena_semantic_stream_t* stream, uint16_t chunk_id, uint8_t priority,
+    uint8_t hints) ATHENA_NOEXCEPT;
+
+/** Performs I/O only on the caller's selected thread and publishes ready slots. */
+athena_status_t athena_semantic_stream_pump_io(
+    athena_semantic_stream_t* stream, uint16_t max_requests,
+    uint16_t* completed) ATHENA_NOEXCEPT;
+
+athena_status_t athena_semantic_stream_release_view(
+    athena_semantic_stream_t* stream,
+    const athena_semantic_stream_view_t* view) ATHENA_NOEXCEPT;
+
+/** Cancels pending I/O or invalidates an unleased resident chunk. In-flight
+ * memory is not recycled until the callback exits. */
+athena_status_t athena_semantic_stream_cancel(
+    athena_semantic_stream_t* stream, uint16_t chunk_id) ATHENA_NOEXCEPT;
+
+/** Starts a sequential byte range across any number of chunks. One range per
+ * session is active at a time; its view must be released before the next step. */
+athena_status_t athena_semantic_stream_range_start(
+    athena_semantic_stream_t* stream, uint16_t section_id, uint32_t offset,
+    uint32_t total_bytes, uint8_t priority, uint8_t hints,
+    athena_semantic_stream_range_t* range) ATHENA_NOEXCEPT;
+
+athena_status_t athena_semantic_stream_range_next(
+    athena_semantic_stream_t* stream, athena_semantic_stream_range_t* range,
+    athena_semantic_stream_view_t* view) ATHENA_NOEXCEPT;
+
+athena_status_t athena_semantic_stream_range_cancel(
+    athena_semantic_stream_t* stream, athena_semantic_stream_range_t* range)
+    ATHENA_NOEXCEPT;
+
+athena_status_t athena_semantic_stream_get_stats(
+    const athena_semantic_stream_t* stream,
+    athena_semantic_stream_stats_t* stats) ATHENA_NOEXCEPT;
 
 athena_text_view_t athena_text_view_make(
     const char* data, uint32_t size) ATHENA_NOEXCEPT;
@@ -1596,6 +1782,12 @@ athena_feature_set_t athena_get_compiled_features(void) ATHENA_NOEXCEPT
     set.words[ATHENA_FEATURE_SEMANTIC / ATHENA_FEATURE_BITS_PER_WORD] |=
         (uint16_t)((uint16_t)1u <<
                    (ATHENA_FEATURE_SEMANTIC % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_SEMANTIC_STREAM_ENABLED && ATHENA_SEMANTIC_ENABLED && \
+    ATHENA_CPU_STREAMING_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    set.words[ATHENA_FEATURE_SEMANTIC_STREAM / ATHENA_FEATURE_BITS_PER_WORD] |=
+        (uint16_t)((uint16_t)1u <<
+                   (ATHENA_FEATURE_SEMANTIC_STREAM % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
     return set;
 }
@@ -5779,9 +5971,6 @@ typedef struct athena_cpu_stream_request_t
     uint16_t generation;
 } athena_cpu_stream_request_t;
 
-typedef athena_status_t (*athena_cpu_stream_read_callback_t)(void* user_data,
-	uint16_t resource_id, uint32_t offset, void* destination, uint32_t bytes);
-
 typedef struct athena_cpu_stream_view_t
 {
 	const uint8_t* data;
@@ -5834,6 +6023,13 @@ void athena_cpu_stream_release(athena_cpu_stream_t* stream) ATHENA_NOEXCEPT;
 athena_status_t athena_cpu_stream_enqueue(athena_cpu_stream_t* stream,
 	uint16_t resource_id, uint32_t offset, uint32_t bytes, uint8_t priority,
 	uint8_t hints, athena_cpu_stream_request_t* request) ATHENA_NOEXCEPT;
+
+/** Enqueues into an exact caller-selected payload slot. The slot remains owned
+ * until cancellation or release_request; callers serialize reuse with leases. */
+athena_status_t athena_cpu_stream_enqueue_slot(athena_cpu_stream_t* stream,
+	uint16_t slot, uint16_t resource_id, uint32_t offset, uint32_t bytes,
+	uint8_t priority, uint8_t hints, athena_cpu_stream_request_t* request)
+	ATHENA_NOEXCEPT;
 athena_status_t athena_cpu_stream_pump_io(athena_cpu_stream_t* stream,
 	uint16_t max_requests, uint16_t* completed) ATHENA_NOEXCEPT;
 athena_status_t athena_cpu_stream_consume(athena_cpu_stream_t* stream,
@@ -6125,9 +6321,10 @@ void athena_cpu_stream_release(athena_cpu_stream_t* stream) ATHENA_NOEXCEPT
 	}
 }
 
-athena_status_t athena_cpu_stream_enqueue(athena_cpu_stream_t* stream,
-	uint16_t resource_id, uint32_t offset, uint32_t bytes, uint8_t priority,
-	uint8_t hints, athena_cpu_stream_request_t* request) ATHENA_NOEXCEPT
+static athena_status_t athena_detail_cpu_enqueue(athena_cpu_stream_t* stream,
+	uint16_t fixed_slot, uint16_t resource_id, uint32_t offset, uint32_t bytes,
+	uint8_t priority, uint8_t hints, athena_cpu_stream_request_t* request)
+	ATHENA_NOEXCEPT
 {
 	if (request != 0)
 	{
@@ -6145,7 +6342,9 @@ athena_status_t athena_cpu_stream_enqueue(athena_cpu_stream_t* stream,
 	{
 		return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
 	}
-	if ((bytes > state->config.slot_bytes) || (bytes > 0xFFFFFFFFu - offset))
+	if ((bytes > state->config.slot_bytes) || (bytes > 0xFFFFFFFFu - offset) ||
+		((fixed_slot != (uint16_t)ATHENA_INVALID_ID16) &&
+		 (fixed_slot >= state->config.slot_count)))
 	{
 		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
 	}
@@ -6161,20 +6360,31 @@ athena_status_t athena_cpu_stream_enqueue(athena_cpu_stream_t* stream,
 		{
 			continue;
 		}
-		const uint16_t slot_start =
-			state->next_slot.fetch_add(1u) % state->config.slot_count;
 		uint16_t slot = (uint16_t)ATHENA_INVALID_ID16;
-		for (uint16_t slot_step = 0u; slot_step < state->config.slot_count;
-			++slot_step)
+		if (fixed_slot != (uint16_t)ATHENA_INVALID_ID16)
 		{
-			const uint16_t candidate =
-				(uint16_t)((slot_start + slot_step) % state->config.slot_count);
 			uint16_t owner = (uint16_t)ATHENA_INVALID_ID16;
-			if (state->slot_owners[candidate].compare_exchange_strong(
-					owner, index))
+			if (state->slot_owners[fixed_slot].compare_exchange_strong(owner, index))
 			{
-				slot = candidate;
-				break;
+				slot = fixed_slot;
+			}
+		}
+		else
+		{
+			const uint16_t slot_start =
+				state->next_slot.fetch_add(1u) % state->config.slot_count;
+			for (uint16_t slot_step = 0u; slot_step < state->config.slot_count;
+				++slot_step)
+			{
+				const uint16_t candidate =
+					(uint16_t)((slot_start + slot_step) % state->config.slot_count);
+				uint16_t owner = (uint16_t)ATHENA_INVALID_ID16;
+				if (state->slot_owners[candidate].compare_exchange_strong(
+						owner, index))
+				{
+					slot = candidate;
+					break;
+				}
 			}
 		}
 		if (slot == (uint16_t)ATHENA_INVALID_ID16)
@@ -6197,6 +6407,23 @@ athena_status_t athena_cpu_stream_enqueue(athena_cpu_stream_t* stream,
 		return (athena_status_t)ATHENA_STATUS_SUCCESS;
 	}
 	return (athena_status_t)ATHENA_STATUS_BUSY;
+}
+
+athena_status_t athena_cpu_stream_enqueue(athena_cpu_stream_t* stream,
+	uint16_t resource_id, uint32_t offset, uint32_t bytes, uint8_t priority,
+	uint8_t hints, athena_cpu_stream_request_t* request) ATHENA_NOEXCEPT
+{
+	return athena_detail_cpu_enqueue(stream, (uint16_t)ATHENA_INVALID_ID16,
+		resource_id, offset, bytes, priority, hints, request);
+}
+
+athena_status_t athena_cpu_stream_enqueue_slot(athena_cpu_stream_t* stream,
+	uint16_t slot, uint16_t resource_id, uint32_t offset, uint32_t bytes,
+	uint8_t priority, uint8_t hints, athena_cpu_stream_request_t* request)
+	ATHENA_NOEXCEPT
+{
+	return athena_detail_cpu_enqueue(stream, slot, resource_id, offset, bytes,
+		priority, hints, request);
 }
 
 athena_status_t athena_cpu_stream_pump_io(athena_cpu_stream_t* stream,
@@ -6671,6 +6898,17 @@ void athena_cpu_stream_release(athena_cpu_stream_t* stream) ATHENA_NOEXCEPT
 }
 athena_status_t athena_cpu_stream_enqueue(athena_cpu_stream_t*, uint16_t,
 	uint32_t, uint32_t, uint8_t, uint8_t,
+	athena_cpu_stream_request_t* request) ATHENA_NOEXCEPT
+{
+	if (request != 0)
+	{
+		request->index = (uint16_t)ATHENA_INVALID_ID16;
+		request->generation = 0u;
+	}
+	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_cpu_stream_enqueue_slot(athena_cpu_stream_t*, uint16_t,
+	uint16_t, uint32_t, uint32_t, uint8_t, uint8_t,
 	athena_cpu_stream_request_t* request) ATHENA_NOEXCEPT
 {
 	if (request != 0)
@@ -7822,9 +8060,12 @@ static athena_status_t athena_detail_section_validate(
 	}
 	if ((record->version != ATHENA_PACKAGE_SECTION_VERSION) ||
 		(record->reserved != 0u) || (record->stride == 0u) ||
-		(record->offset < header->reserved[0]) ||
-		(record->offset > payload_size) ||
-		(record->size > payload_size - record->offset))
+		(((record->flags & ATHENA_PACKAGE_SECTION_EXTERNAL) == 0u) &&
+		 ((record->offset < header->reserved[0]) ||
+		  (record->offset > payload_size) ||
+		  (record->size > payload_size - record->offset))) ||
+		(((record->flags & ATHENA_PACKAGE_SECTION_EXTERNAL) != 0u) &&
+		 (record->size > 0xFFFFFFFFu - record->offset)))
 	{
 		return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
 	}
@@ -8001,6 +8242,10 @@ athena_status_t athena_package_section_view(
 	if (memcmp(&actual, section, sizeof(actual)) != 0)
 	{
 		return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+	}
+	if ((actual.flags & ATHENA_PACKAGE_SECTION_EXTERNAL) != 0u)
+	{
+		return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
 	}
 	memset(view, 0, sizeof(*view));
 	view->data =
@@ -8611,9 +8856,11 @@ static athena_status_t athena_detail_bake_layout(
 	for (index = 0u; index < header->section_count; ++index)
 	{
 		athena_package_section_t record = inputs[index].section;
-		if ((record.offset != 0u) ||
+		const uint8_t external =
+			(record.flags & ATHENA_PACKAGE_SECTION_EXTERNAL) != 0u;
+		if (((record.offset != 0u) && (external == 0u)) ||
 			((index != 0u) && (inputs[index - 1u].section.id >= record.id)) ||
-			((record.size != 0u) && (inputs[index].data == 0)))
+			((record.size != 0u) && (inputs[index].data == 0) && (external == 0u)))
 		{
 			return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
 		}
@@ -8622,22 +8869,28 @@ static athena_status_t athena_detail_bake_layout(
 		{
 			return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
 		}
-		status = athena_detail_bake_align(cursor, record.alignment, &cursor);
-		if (status != ATHENA_STATUS_SUCCESS)
+		if (external == 0u)
 		{
-			return status;
+			status = athena_detail_bake_align(cursor, record.alignment, &cursor);
+			if (status != ATHENA_STATUS_SUCCESS)
+			{
+				return status;
+			}
+			record.offset = cursor;
 		}
-		record.offset = cursor;
 		status = athena_detail_section_validate(header, &record, 0xFFFFFFFFu);
 		if (status != ATHENA_STATUS_SUCCESS)
 		{
 			return status;
 		}
-		if (record.size > 0xFFFFFFFFu - cursor)
+		if ((external == 0u) && (record.size > 0xFFFFFFFFu - cursor))
 		{
 			return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
 		}
-		cursor += record.size;
+		if (external == 0u)
+		{
+			cursor += record.size;
+		}
 	}
 	status = athena_detail_bake_align(cursor, header->payload_alignment, &cursor);
 	if (status != ATHENA_STATUS_SUCCESS)
@@ -8766,18 +9019,21 @@ athena_status_t athena_bake_write(const athena_bake_plan_t* plan,
 	for (index = 0u; index < plan->header.section_count; ++index)
 	{
 		athena_package_section_t record = inputs[index].section;
-		status = athena_detail_bake_align(cursor, record.alignment, &record.offset);
-		if (status != ATHENA_STATUS_SUCCESS)
+		if ((record.flags & ATHENA_PACKAGE_SECTION_EXTERNAL) == 0u)
 		{
-			return status;
+			status = athena_detail_bake_align(cursor, record.alignment, &record.offset);
+			if (status != ATHENA_STATUS_SUCCESS)
+			{
+				return status;
+			}
+			if (record.size != 0u)
+			{
+				memcpy(payload + record.offset, inputs[index].data, record.size);
+			}
+			cursor = record.offset + record.size;
 		}
 		memcpy(payload + (size_t)index * ATHENA_PACKAGE_SECTION_RECORD_SIZE,
 			&record, sizeof(record));
-		if (record.size != 0u)
-		{
-			memcpy(payload + record.offset, inputs[index].data, record.size);
-		}
-		cursor = record.offset + record.size;
 	}
 	return (athena_status_t)ATHENA_STATUS_SUCCESS;
 	#else
@@ -10057,6 +10313,1215 @@ athena_status_t athena_css_lookup(const athena_semantic_image_t* image,
 
 /* ======================== END SECTION 29 ================================== */
 #endif
+#endif
+
+#ifdef ATHENA_IMPLEMENTATION
+/* ========================================================================== */
+/* SECTION 30 — SEMANTIC CHUNK STREAMING IMPLEMENTATION                       */
+/*                                                                            */
+/* Fixed slots are leased to readers. Only unleased resident entries may be  */
+/* evicted. CPU callbacks run exclusively through the explicit I/O pump.      */
+/* ========================================================================== */
+
+#if ATHENA_SEMANTIC_STREAM_ENABLED && ATHENA_SEMANTIC_ENABLED && \
+    ATHENA_CPU_STREAMING_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+#include <atomic>
+namespace athena
+{
+    namespace detail
+    {
+        enum semantic_entry_state
+        {
+            semantic_entry_empty = 0,
+            semantic_entry_pending = 1,
+            semantic_entry_resident = 2,
+            semantic_entry_cancelled = 3
+        };
+
+        struct semantic_resident_entry
+        {
+            std::atomic<uint16_t> chunk_id;
+            std::atomic<uint16_t> state;
+            std::atomic<uint16_t> leases;
+            std::atomic<uint16_t> generation;
+            std::atomic<uint32_t> age;
+            std::atomic<uint32_t> offset;
+            std::atomic<uint32_t> bytes;
+            std::atomic<uintptr_t> data;
+            athena_cpu_stream_request_t request;
+        };
+
+        struct semantic_stream_state
+        {
+            semantic_stream_state(const athena_semantic_stream_config_t& value,
+                const athena_package_t* owner,
+                const athena_package_section_view_t& chunk_view,
+                const athena_package_section_t* section_records,
+                uint32_t sidecar_size) :
+                config(value), package(owner), directory(chunk_view),
+                active_range(0), clock(0u), hits(0u), misses(0u), evictions(0u),
+                file_size(sidecar_size)
+            {
+                memset(&cpu, 0, sizeof(cpu));
+                memcpy(sections, section_records, sizeof(sections));
+                for (uint16_t index = 0u; index < ATHENA_CPU_STREAM_MAX_REQUESTS;
+                     ++index)
+                {
+                    entries[index].chunk_id.store(
+                        (uint16_t)ATHENA_INVALID_ID16);
+                    entries[index].state.store(athena::detail::semantic_entry_empty);
+                    entries[index].leases.store(0u);
+                    entries[index].generation.store(1u);
+                    entries[index].age.store(0u);
+                    entries[index].offset.store(0u);
+                    entries[index].bytes.store(0u);
+                    entries[index].data.store(0);
+                    entries[index].request.index =
+                        (uint16_t)ATHENA_INVALID_ID16;
+                    entries[index].request.generation = 0u;
+                }
+            }
+
+            athena_semantic_stream_config_t config;
+            const athena_package_t* package;
+            athena_package_section_view_t directory;
+            athena_package_section_t sections[23];
+            athena_cpu_stream_t cpu;
+            semantic_resident_entry entries[ATHENA_CPU_STREAM_MAX_REQUESTS];
+            athena_semantic_stream_range_t* active_range;
+            std::atomic<uint32_t> clock;
+            std::atomic<uint32_t> hits;
+            std::atomic<uint32_t> misses;
+            std::atomic<uint32_t> evictions;
+            uint32_t file_size;
+        };
+
+        inline athena_cpu_stream_config_t athena_detail_semantic_cpu_config(
+            const athena_semantic_stream_config_t& config) ATHENA_NOEXCEPT
+        {
+            athena_cpu_stream_config_t cpu;
+            memset(&cpu, 0, sizeof(cpu));
+            cpu.struct_size = (uint16_t)sizeof(cpu);
+            cpu.struct_version = (uint16_t)ATHENA_CPU_STREAM_CONFIG_VERSION;
+            cpu.slot_count = config.slot_count;
+            cpu.max_requests = config.max_requests;
+            cpu.slot_bytes = config.slot_bytes;
+            cpu.scratch_bytes = config.scratch_bytes;
+            cpu.runtime_flags = config.runtime_flags;
+            return cpu;
+        }
+
+        inline uint8_t athena_detail_semantic_stream_valid(
+            const athena_semantic_stream_t* stream)
+        {
+            return (stream != 0) && (stream->state != 0) &&
+                (stream->struct_size == sizeof(athena_semantic_stream_t)) &&
+                (stream->struct_version == ATHENA_SEMANTIC_STREAM_HANDLE_VERSION);
+        }
+
+        inline semantic_stream_state* athena_detail_semantic_stream_state(
+            athena_semantic_stream_t* stream)
+        {
+            return (semantic_stream_state*)stream->state;
+        }
+
+        inline const semantic_stream_state* athena_detail_semantic_stream_state(
+            const athena_semantic_stream_t* stream)
+        {
+            return (const semantic_stream_state*)stream->state;
+        }
+
+        inline uint16_t athena_detail_semantic_stride(uint16_t section_id)
+        {
+            switch (section_id)
+            {
+                case ATHENA_PACKAGE_SECTION_DOM:
+                    return (uint16_t)sizeof(athena_dom_node_t);
+                case ATHENA_PACKAGE_SECTION_CSS:
+                    return (uint16_t)sizeof(athena_css_rule_t);
+                case ATHENA_PACKAGE_SECTION_STRING_TABLE:
+                    return (uint16_t)sizeof(athena_interned_string_t);
+                case ATHENA_PACKAGE_SECTION_DOM_ATTRIBUTES:
+                    return (uint16_t)sizeof(athena_dom_attribute_t);
+                case ATHENA_PACKAGE_SECTION_CSS_SELECTOR_PARTS:
+                    return (uint16_t)sizeof(athena_css_selector_part_t);
+                case ATHENA_PACKAGE_SECTION_CSS_DECLARATIONS:
+                    return (uint16_t)sizeof(athena_css_declaration_t);
+                case ATHENA_PACKAGE_SECTION_CSS_LOOKUP:
+                    return (uint16_t)sizeof(athena_css_lookup_t);
+                case ATHENA_PACKAGE_SECTION_DOM_ID_LOOKUP:
+                    return (uint16_t)sizeof(athena_dom_id_lookup_t);
+                case ATHENA_PACKAGE_SECTION_CSS_CLASS_NAMES:
+                    return (uint16_t)sizeof(uint16_t);
+                case ATHENA_PACKAGE_SECTION_STRINGS:
+                    return 1u;
+                default:
+                    return 0u;
+            }
+        }
+
+        inline void athena_detail_semantic_chunk_at(
+            const semantic_stream_state* state, uint16_t index,
+            athena_semantic_chunk_t* chunk)
+        {
+            memcpy(chunk, state->directory.data +
+                (size_t)index * sizeof(*chunk), sizeof(*chunk));
+        }
+
+        inline void athena_detail_semantic_entry_reset(
+            athena::detail::semantic_resident_entry& entry, uint16_t next_state)
+        {
+            entry.chunk_id.store((uint16_t)ATHENA_INVALID_ID16);
+            entry.state.store(next_state);
+            entry.leases.store(0u);
+            entry.generation.store((uint16_t)(entry.generation.load() + 1u) != 0u ?
+                (uint16_t)(entry.generation.load() + 1u) : 1u);
+            entry.age.store(0u);
+            entry.offset.store(0u);
+            entry.bytes.store(0u);
+            entry.data.store(0);
+            entry.request.index = (uint16_t)ATHENA_INVALID_ID16;
+            entry.request.generation = 0u;
+        }
+    }
+}
+#endif
+
+athena_semantic_stream_config_t athena_semantic_stream_config_create(void)
+    ATHENA_NOEXCEPT
+{
+    athena_semantic_stream_config_t config;
+    memset(&config, 0, sizeof(config));
+    config.struct_size = (uint16_t)sizeof(config);
+    config.struct_version = (uint16_t)ATHENA_SEMANTIC_STREAM_CONFIG_VERSION;
+    config.slot_count = 4u;
+    config.max_requests = 4u;
+    config.slot_bytes = 256u;
+    config.scratch_bytes = 256u;
+    config.runtime_flags = ATHENA_STREAM_RUNTIME_CPU;
+    return config;
+}
+
+athena_status_t athena_semantic_stream_layout(
+    const athena_semantic_stream_config_t* config,
+    uint32_t* bytes, uint16_t* alignment) ATHENA_NOEXCEPT
+{
+#if ATHENA_SEMANTIC_STREAM_ENABLED && ATHENA_SEMANTIC_ENABLED && \
+    ATHENA_CPU_STREAMING_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    if ((bytes == 0) || (alignment == 0) || (config == 0) ||
+        (config->struct_size != sizeof(athena_semantic_stream_config_t)) ||
+        (config->struct_version != ATHENA_SEMANTIC_STREAM_CONFIG_VERSION) ||
+        (config->read_ahead >= config->slot_count) ||
+        (config->reserved[0] != 0u) || (config->reserved[1] != 0u) ||
+        (config->reserved[2] != 0u) || (config->reserved16 != 0u))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    const athena_cpu_stream_config_t cpu_config =
+        athena::detail::athena_detail_semantic_cpu_config(*config);
+    uint32_t cpu_bytes = 0u;
+    uint16_t cpu_alignment = 0u;
+    const athena_status_t status = athena_cpu_stream_layout(
+        &cpu_config, &cpu_bytes, &cpu_alignment);
+    if (status != ATHENA_STATUS_SUCCESS)
+    {
+        return status;
+    }
+    const size_t state_bytes =
+        (sizeof(athena::detail::semantic_stream_state) + 15u) & ~(size_t)15u;
+    if (state_bytes > 0xFFFFFFFFu - cpu_bytes)
+    {
+        return (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
+    }
+    *bytes = (uint32_t)(state_bytes + cpu_bytes);
+    *alignment = cpu_alignment;
+    return (athena_status_t)ATHENA_STATUS_SUCCESS;
+#else
+    (void)config;
+    (void)bytes;
+    (void)alignment;
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
+athena_status_t athena_semantic_stream_open(const athena_package_t* package,
+    const athena_chunk_file_header_t* file_header, uint32_t file_size,
+    void* memory, uint32_t memory_bytes,
+    const athena_semantic_stream_config_t* config,
+    athena_cpu_stream_read_callback_t read_callback, void* user_data,
+    athena_semantic_stream_t* stream) ATHENA_NOEXCEPT
+{
+#if ATHENA_SEMANTIC_STREAM_ENABLED && ATHENA_SEMANTIC_ENABLED && \
+    ATHENA_CPU_STREAMING_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    if (stream == 0)
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    memset(stream, 0, sizeof(*stream));
+    if ((package == 0) || (package->payload == 0) || (file_header == 0) ||
+        (config == 0) || (file_header->magic[0] != (uint8_t)'A') ||
+        (file_header->magic[1] != (uint8_t)'T') ||
+        (file_header->magic[2] != (uint8_t)'C') ||
+        (file_header->magic[3] != (uint8_t)'H') ||
+        (file_header->format_version != ATHENA_CHUNK_FILE_VERSION) ||
+        (file_header->reserved != 0u) || (file_size < 16u) ||
+        (file_header->payload_size != file_size - 16u))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    const athena_status_t header_status =
+        athena_binary_header_validate(&package->header);
+    if (header_status != ATHENA_STATUS_SUCCESS)
+    {
+        return header_status;
+    }
+    if ((package->header.required_features[
+             ATHENA_FEATURE_SEMANTIC_STREAM / ATHENA_FEATURE_BITS_PER_WORD] &
+         (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_SEMANTIC_STREAM %
+             ATHENA_FEATURE_BITS_PER_WORD))) == 0u)
+    {
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    }
+    if ((package->payload_size != package->header.payload_size) ||
+        (athena_package_directory_validate(&package->header, package->payload,
+             package->payload_size) != ATHENA_STATUS_SUCCESS))
+    {
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    }
+    athena_package_section_t directory_record;
+    athena_package_section_view_t directory;
+    if ((athena_package_section_find(&package->header, package->payload,
+             ATHENA_PACKAGE_SECTION_CHUNK_DIRECTORY, &directory_record) == 0u) ||
+        (athena_package_section_view(&package->header, package->payload,
+             &directory_record, &directory) != ATHENA_STATUS_SUCCESS) ||
+        (directory.stride != sizeof(athena_semantic_chunk_t)) ||
+        (directory.version != ATHENA_PACKAGE_SECTION_VERSION) ||
+        (directory.flags != 0u) ||
+        (directory.count != file_header->chunk_count))
+    {
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    }
+    athena_package_section_t sections[23];
+    memset(sections, 0, sizeof(sections));
+    for (uint16_t id = 1u; id <= 22u; ++id)
+    {
+        if ((id > ATHENA_PACKAGE_SECTION_STRINGS) &&
+            (id < ATHENA_PACKAGE_SECTION_STRING_TABLE))
+        {
+            continue;
+        }
+        athena_package_section_t record;
+        if (athena_package_section_find(&package->header, package->payload, id,
+                &record) == 0u)
+        {
+            return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+        const uint16_t allowed = (uint16_t)(ATHENA_PACKAGE_SECTION_EXTERNAL |
+            ATHENA_PACKAGE_SECTION_CHUNKED);
+        if ((record.id != id) ||
+            ((record.stride != athena::detail::athena_detail_semantic_stride(id)) &&
+             (id != ATHENA_PACKAGE_SECTION_STRINGS)) ||
+            (record.version != ATHENA_PACKAGE_SECTION_VERSION) ||
+            ((record.flags & ATHENA_PACKAGE_SECTION_EXTERNAL) == 0u) ||
+            ((record.flags & (uint16_t)~allowed) != 0u) ||
+            ((record.size != 0u) &&
+             ((record.flags & ATHENA_PACKAGE_SECTION_CHUNKED) == 0u)) ||
+            ((record.size == 0u) && (record.chunk_count != 0u)) ||
+            (record.offset < 16u) || (record.offset > file_size) ||
+            (record.size > file_size - record.offset))
+        {
+            return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+        sections[id] = record;
+    }
+    uint32_t next_offsets[23];
+    uint16_t next_records[23];
+    uint16_t chunk_counts[23];
+    memset(next_offsets, 0, sizeof(next_offsets));
+    memset(next_records, 0, sizeof(next_records));
+    memset(chunk_counts, 0, sizeof(chunk_counts));
+    uint16_t previous_section = 0u;
+    for (uint16_t index = 0u; index < directory.count; ++index)
+    {
+        athena_semantic_chunk_t chunk;
+        memcpy(&chunk, directory.data + (size_t)index * sizeof(chunk),
+            sizeof(chunk));
+        const uint16_t id = chunk.section_id;
+        if ((id == 0u) || (id > 22u) || (sections[id].id != id) ||
+            ((id > ATHENA_PACKAGE_SECTION_STRINGS) &&
+             (id < ATHENA_PACKAGE_SECTION_STRING_TABLE)) ||
+            (id < previous_section) ||
+            ((id == ATHENA_PACKAGE_SECTION_STRINGS) !=
+             ((chunk.flags & ATHENA_SEMANTIC_CHUNK_BYTE_RANGE) != 0u)) ||
+            ((chunk.flags & (uint16_t)(0xFFFFu & ~(uint32_t)ATHENA_SEMANTIC_CHUNK_BYTE_RANGE)) != 0u) ||
+            (chunk.size == 0u) || (chunk.size > config->slot_bytes) ||
+            (chunk.offset < 16u) || (chunk.offset > file_size) ||
+            (chunk.size > file_size - chunk.offset) ||
+            (chunk.offset < sections[id].offset) ||
+            (chunk.size > sections[id].offset + sections[id].size - chunk.offset))
+        {
+            return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+        if (id != previous_section)
+        {
+            next_offsets[id] = sections[id].offset;
+            previous_section = id;
+        }
+        if (chunk.offset != next_offsets[id])
+        {
+            return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+        if ((chunk.flags & ATHENA_SEMANTIC_CHUNK_BYTE_RANGE) != 0u)
+        {
+            if ((chunk.first_record != 0u) || (chunk.record_count != 0u))
+            {
+                return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            }
+        }
+        else
+        {
+            if ((chunk.size % sections[id].stride != 0u) ||
+                (chunk.first_record != next_records[id]) ||
+                (chunk.record_count != chunk.size / sections[id].stride) ||
+                (chunk.record_count == 0u) ||
+                (chunk.first_record > sections[id].count) ||
+                (chunk.record_count > sections[id].count - chunk.first_record))
+            {
+                return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            }
+            next_records[id] = (uint16_t)(chunk.first_record + chunk.record_count);
+        }
+        next_offsets[id] = chunk.offset + chunk.size;
+        ++chunk_counts[id];
+    }
+    for (uint16_t id = 1u; id <= 22u; ++id)
+    {
+        if ((id > ATHENA_PACKAGE_SECTION_STRINGS) &&
+            (id < ATHENA_PACKAGE_SECTION_STRING_TABLE))
+        {
+            continue;
+        }
+        if ((next_offsets[id] != sections[id].offset + sections[id].size) ||
+            (chunk_counts[id] != sections[id].chunk_count))
+        {
+            return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+    }
+    uint32_t layout_bytes = 0u;
+    uint16_t alignment = 0u;
+    athena_status_t status = athena_semantic_stream_layout(
+        config, &layout_bytes, &alignment);
+    if (status != ATHENA_STATUS_SUCCESS)
+    {
+        return status;
+    }
+    if ((memory == 0) ||
+        (((uintptr_t)memory & (uintptr_t)(alignment - 1u)) != 0u) ||
+        (memory_bytes < layout_bytes))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    const athena_cpu_stream_config_t cpu_config =
+        athena::detail::athena_detail_semantic_cpu_config(*config);
+    uint32_t cpu_bytes = 0u;
+    uint16_t cpu_alignment = 0u;
+    status = athena_cpu_stream_layout(&cpu_config, &cpu_bytes, &cpu_alignment);
+    if (status != ATHENA_STATUS_SUCCESS)
+    {
+        return status;
+    }
+    uint8_t* bytes = (uint8_t*)memory;
+    const size_t state_bytes =
+        (sizeof(athena::detail::semantic_stream_state) + 15u) & ~(size_t)15u;
+    athena::detail::semantic_stream_state* state =
+        new (memory) athena::detail::semantic_stream_state(*config, package,
+            directory, sections, file_size);
+    status = athena_cpu_stream_init(&state->cpu, bytes + state_bytes, cpu_bytes,
+        &cpu_config, read_callback, user_data);
+    if (status != ATHENA_STATUS_SUCCESS)
+    {
+        memset(stream, 0, sizeof(*stream));
+        return status;
+    }
+    stream->state = state;
+    stream->state_bytes = layout_bytes;
+    stream->struct_size = (uint16_t)sizeof(*stream);
+    stream->struct_version = (uint16_t)ATHENA_SEMANTIC_STREAM_HANDLE_VERSION;
+    return (athena_status_t)ATHENA_STATUS_SUCCESS;
+#else
+    (void)package;
+    (void)file_header;
+    (void)file_size;
+    (void)memory;
+    (void)memory_bytes;
+    (void)config;
+    (void)read_callback;
+    (void)user_data;
+    (void)stream;
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
+#if ATHENA_SEMANTIC_STREAM_ENABLED && ATHENA_SEMANTIC_ENABLED && \
+    ATHENA_CPU_STREAMING_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+namespace athena
+{
+    namespace detail
+    {
+        inline uint8_t athena_detail_semantic_find_record(
+            const semantic_stream_state* state, uint16_t section_id,
+            uint16_t record_index, uint16_t* chunk_id)
+        {
+            uint32_t left = 0u;
+            uint32_t right = state->directory.count;
+            while (left < right)
+            {
+                const uint32_t middle = left + (right - left) / 2u;
+                athena_semantic_chunk_t chunk;
+                athena_detail_semantic_chunk_at(state, (uint16_t)middle, &chunk);
+                if ((chunk.section_id < section_id) ||
+                    ((chunk.section_id == section_id) &&
+                     (chunk.first_record <= record_index)))
+                {
+                    left = middle + 1u;
+                }
+                else
+                {
+                    right = middle;
+                }
+            }
+            if (left == 0u)
+            {
+                return 0u;
+            }
+            athena_semantic_chunk_t chunk;
+            athena_detail_semantic_chunk_at(state, (uint16_t)(left - 1u), &chunk);
+            if ((chunk.section_id != section_id) ||
+                ((chunk.flags & ATHENA_SEMANTIC_CHUNK_BYTE_RANGE) != 0u) ||
+                (record_index < chunk.first_record) ||
+                (record_index >= chunk.first_record + chunk.record_count))
+            {
+                return 0u;
+            }
+            *chunk_id = (uint16_t)(left - 1u);
+            return 1u;
+        }
+
+        inline uint8_t athena_detail_semantic_find_offset(
+            const semantic_stream_state* state, uint16_t section_id,
+            uint32_t offset, uint16_t* chunk_id)
+        {
+            uint32_t left = 0u;
+            uint32_t right = state->directory.count;
+            while (left < right)
+            {
+                const uint32_t middle = left + (right - left) / 2u;
+                athena_semantic_chunk_t chunk;
+                athena_detail_semantic_chunk_at(state, (uint16_t)middle, &chunk);
+                if ((chunk.section_id < section_id) ||
+                    ((chunk.section_id == section_id) && (chunk.offset <= offset)))
+                {
+                    left = middle + 1u;
+                }
+                else
+                {
+                    right = middle;
+                }
+            }
+            if (left == 0u)
+            {
+                return 0u;
+            }
+            athena_semantic_chunk_t chunk;
+            athena_detail_semantic_chunk_at(state, (uint16_t)(left - 1u), &chunk);
+            if ((chunk.section_id != section_id) || (offset < chunk.offset) ||
+                (offset >= chunk.offset + chunk.size))
+            {
+                return 0u;
+            }
+            *chunk_id = (uint16_t)(left - 1u);
+            return 1u;
+        }
+
+        inline void athena_detail_semantic_make_view(semantic_stream_state* state,
+            uint16_t slot, uint16_t chunk_id, uint32_t offset, uint32_t bytes,
+            uint16_t flags, athena_semantic_stream_view_t* view)
+        {
+            athena::detail::semantic_resident_entry& entry = state->entries[slot];
+            athena_semantic_chunk_t chunk;
+            athena_detail_semantic_chunk_at(state, chunk_id, &chunk);
+            memset(view, 0, sizeof(*view));
+            const uint32_t base = entry.offset.load();
+            const uint8_t* data =
+                reinterpret_cast<const uint8_t*>(entry.data.load());
+            view->data = data != 0 ? data + (offset - base) : 0;
+            view->offset = offset;
+            view->bytes = bytes;
+            view->section_id = chunk.section_id;
+            view->first_record = chunk.first_record;
+            view->record_count = chunk.record_count;
+            view->slot = slot;
+            view->generation = entry.generation.load();
+            view->flags = flags;
+        }
+
+        inline athena_status_t athena_detail_semantic_request(
+            semantic_stream_state* state, uint16_t chunk_id, uint32_t offset,
+            uint32_t bytes, uint8_t priority, uint8_t hints, uint16_t flags,
+            uint8_t acquire_lease, athena_semantic_stream_view_t* view)
+        {
+            athena_semantic_chunk_t chunk;
+            athena_detail_semantic_chunk_at(state, chunk_id, &chunk);
+            if ((bytes == 0u) || (offset < chunk.offset) ||
+                (bytes > chunk.offset + chunk.size - offset))
+            {
+                return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+            }
+            for (uint16_t slot = 0u; slot < state->config.slot_count; ++slot)
+            {
+                athena::detail::semantic_resident_entry& entry = state->entries[slot];
+                if ((entry.chunk_id.load() != chunk_id) ||
+                    (entry.state.load() == athena::detail::semantic_entry_empty) ||
+                    (entry.state.load() == athena::detail::semantic_entry_cancelled))
+                {
+                    continue;
+                }
+                const uint32_t base = entry.offset.load();
+                const uint32_t entry_bytes = entry.bytes.load();
+                if ((offset < base) || (bytes > base + entry_bytes - offset))
+                {
+                    continue;
+                }
+                if (entry.state.load() == athena::detail::semantic_entry_pending)
+                {
+                    if (view != 0)
+                    {
+                        athena_detail_semantic_make_view(state, slot, chunk_id,
+                            offset, bytes, flags, view);
+                    }
+                    return (athena_status_t)ATHENA_STATUS_PENDING;
+                }
+                if (acquire_lease != 0u)
+                {
+                    if (entry.leases.load() == 65535u)
+                    {
+                        return (athena_status_t)ATHENA_STATUS_BUSY;
+                    }
+                    entry.leases.fetch_add(1u);
+                }
+                entry.age.store(++state->clock);
+                state->hits.fetch_add(1u);
+                if (view != 0)
+                {
+                    athena_detail_semantic_make_view(state, slot, chunk_id,
+                        offset, bytes, flags, view);
+                }
+                return (athena_status_t)ATHENA_STATUS_SUCCESS;
+            }
+            uint16_t selected = (uint16_t)ATHENA_INVALID_ID16;
+            uint32_t oldest = 0xFFFFFFFFu;
+            for (uint16_t slot = 0u; slot < state->config.slot_count; ++slot)
+            {
+                athena::detail::semantic_resident_entry& entry = state->entries[slot];
+                if ((entry.state.load() == athena::detail::semantic_entry_empty) &&
+                    (selected == (uint16_t)ATHENA_INVALID_ID16))
+                {
+                    selected = slot;
+                }
+                if ((entry.state.load() == athena::detail::semantic_entry_resident) &&
+                    (entry.leases.load() == 0u) &&
+                    ((oldest == 0xFFFFFFFFu) ||
+                     (entry.age.load() < oldest)))
+                {
+                    oldest = entry.age.load();
+                    if (selected >= state->config.slot_count ||
+                        state->entries[selected].state.load() != athena::detail::semantic_entry_empty)
+                    {
+                        selected = slot;
+                    }
+                }
+            }
+            if (selected != (uint16_t)ATHENA_INVALID_ID16)
+            {
+                for (uint16_t slot = 0u; slot < state->config.slot_count; ++slot)
+                {
+                    if (state->entries[slot].state.load() ==
+                        athena::detail::semantic_entry_empty)
+                    {
+                        selected = slot;
+                        break;
+                    }
+                }
+            }
+            if (selected == (uint16_t)ATHENA_INVALID_ID16)
+            {
+                return (athena_status_t)ATHENA_STATUS_BUSY;
+            }
+            athena::detail::semantic_resident_entry& entry = state->entries[selected];
+            if (entry.state.load() == athena::detail::semantic_entry_resident)
+            {
+                athena_detail_semantic_entry_reset(entry, athena::detail::semantic_entry_empty);
+                state->evictions.fetch_add(1u);
+            }
+            entry.chunk_id.store(chunk_id);
+            entry.offset.store(offset);
+            entry.bytes.store(bytes);
+            entry.age.store(++state->clock);
+            entry.data.store(0);
+            entry.leases.store(0u);
+            const athena_status_t status = athena_cpu_stream_enqueue_slot(
+                &state->cpu, selected, chunk_id, offset, bytes, priority, hints,
+                &entry.request);
+            if (status != ATHENA_STATUS_SUCCESS)
+            {
+                athena_detail_semantic_entry_reset(entry, athena::detail::semantic_entry_empty);
+                return status;
+            }
+            entry.state.store(athena::detail::semantic_entry_pending);
+            state->misses.fetch_add(1u);
+            if (view != 0)
+            {
+                athena_detail_semantic_make_view(state, selected, chunk_id,
+                    offset, bytes, flags, view);
+            }
+            return (athena_status_t)ATHENA_STATUS_PENDING;
+        }
+
+        inline void athena_detail_semantic_schedule(semantic_stream_state* state,
+            uint16_t chunk_id, uint8_t priority)
+        {
+            for (uint16_t index = 0u; index < state->config.read_ahead; ++index)
+            {
+                const uint32_t next = (uint32_t)chunk_id + index + 1u;
+                if (next >= state->directory.count)
+                {
+                    break;
+                }
+                athena_semantic_chunk_t chunk;
+                athena_detail_semantic_chunk_at(state, (uint16_t)next, &chunk);
+                const athena_status_t status = athena_detail_semantic_request(
+                    state, (uint16_t)next, chunk.offset, chunk.size,
+                    priority != 0u ? (uint8_t)(priority - 1u) : 0u, 0u, 0u, 0u, 0);
+                if (status == ATHENA_STATUS_BUSY)
+                {
+                    break;
+                }
+            }
+        }
+
+        inline athena_status_t athena_detail_semantic_cancel_chunk(
+            semantic_stream_state* state, uint16_t chunk_id)
+        {
+            uint8_t found = 0u;
+            for (uint16_t slot = 0u; slot < state->config.slot_count; ++slot)
+            {
+                athena::detail::semantic_resident_entry& entry = state->entries[slot];
+                if (entry.chunk_id.load() != chunk_id)
+                {
+                    continue;
+                }
+                if (entry.state.load() == athena::detail::semantic_entry_pending)
+                {
+                    entry.state.store(athena::detail::semantic_entry_cancelled);
+                    const athena_status_t status = athena_cpu_stream_cancel(
+                        &state->cpu, entry.request);
+                    if (status != ATHENA_STATUS_SUCCESS)
+                    {
+                        return status;
+                    }
+                    found = 1u;
+                }
+                else if (entry.state.load() == athena::detail::semantic_entry_resident)
+                {
+                    if (entry.leases.load() != 0u)
+                    {
+                        return (athena_status_t)ATHENA_STATUS_BUSY;
+                    }
+                    athena_detail_semantic_entry_reset(entry, athena::detail::semantic_entry_empty);
+                    found = 1u;
+                }
+            }
+            return found != 0u ? (athena_status_t)ATHENA_STATUS_SUCCESS :
+                (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+        }
+    }
+}
+
+athena_status_t athena_semantic_stream_set_enabled(
+    athena_semantic_stream_t* stream, uint8_t enabled) ATHENA_NOEXCEPT
+{
+    if (!athena::detail::athena_detail_semantic_stream_valid(stream))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    return athena_cpu_stream_set_enabled(
+        &athena::detail::athena_detail_semantic_stream_state(stream)->cpu, enabled);
+}
+
+void athena_semantic_stream_release(athena_semantic_stream_t* stream)
+    ATHENA_NOEXCEPT
+{
+    if (athena::detail::athena_detail_semantic_stream_valid(stream))
+    {
+        athena::detail::semantic_stream_state* state =
+            athena::detail::athena_detail_semantic_stream_state(stream);
+        ATHENA_ASSERT(state->active_range == 0);
+        for (uint16_t slot = 0u; slot < state->config.slot_count; ++slot)
+        {
+            ATHENA_ASSERT(
+                state->entries[slot].state.load() != athena::detail::semantic_entry_pending);
+            ATHENA_ASSERT(
+                state->entries[slot].state.load() != athena::detail::semantic_entry_cancelled);
+            ATHENA_ASSERT(state->entries[slot].leases.load() == 0u);
+        }
+        athena_cpu_stream_release(&state->cpu);
+    }
+    if (stream != 0)
+    {
+        memset(stream, 0, sizeof(*stream));
+    }
+}
+
+athena_status_t athena_semantic_stream_acquire(
+    athena_semantic_stream_t* stream, uint16_t section_id,
+    uint16_t record_index, uint8_t priority,
+    athena_semantic_stream_view_t* view) ATHENA_NOEXCEPT
+{
+    if (view != 0)
+    {
+        memset(view, 0, sizeof(*view));
+    }
+    if (!athena::detail::athena_detail_semantic_stream_valid(stream) || (view == 0))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    athena::detail::semantic_stream_state* state =
+        athena::detail::athena_detail_semantic_stream_state(stream);
+    if ((section_id >= 23u) || (state->sections[section_id].id != section_id) ||
+        (section_id == ATHENA_PACKAGE_SECTION_STRINGS) ||
+        (record_index >= state->sections[section_id].count))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    uint16_t chunk_id = ATHENA_INVALID_ID16;
+    if (!athena::detail::athena_detail_semantic_find_record(state, section_id,
+            record_index, &chunk_id))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    athena_semantic_chunk_t chunk;
+    athena::detail::athena_detail_semantic_chunk_at(state, chunk_id, &chunk);
+    const athena_status_t status = athena::detail::athena_detail_semantic_request(
+        state, chunk_id, chunk.offset, chunk.size, priority, 0u, 0u, 1u, view);
+    if (status == ATHENA_STATUS_PENDING)
+    {
+        athena::detail::athena_detail_semantic_schedule(state, chunk_id, priority);
+    }
+    return status;
+}
+
+athena_status_t athena_semantic_stream_prefetch(
+    athena_semantic_stream_t* stream, uint16_t chunk_id, uint8_t priority,
+    uint8_t hints) ATHENA_NOEXCEPT
+{
+    if (!athena::detail::athena_detail_semantic_stream_valid(stream))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    athena::detail::semantic_stream_state* state =
+        athena::detail::athena_detail_semantic_stream_state(stream);
+    if ((chunk_id >= state->directory.count) || ((hints & 0xC0u) != 0u))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    athena_semantic_chunk_t chunk;
+    athena::detail::athena_detail_semantic_chunk_at(state, chunk_id, &chunk);
+    return athena::detail::athena_detail_semantic_request(state, chunk_id,
+        chunk.offset, chunk.size, priority, hints, 0u, 0u, 0);
+}
+
+athena_status_t athena_semantic_stream_pump_io(
+    athena_semantic_stream_t* stream, uint16_t max_requests,
+    uint16_t* completed) ATHENA_NOEXCEPT
+{
+    if (!athena::detail::athena_detail_semantic_stream_valid(stream) ||
+        (completed == 0))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    athena::detail::semantic_stream_state* state =
+        athena::detail::athena_detail_semantic_stream_state(stream);
+    const athena_status_t pump_status = athena_cpu_stream_pump_io(&state->cpu,
+        max_requests, completed);
+    if (pump_status != ATHENA_STATUS_SUCCESS)
+    {
+        return pump_status;
+    }
+    athena_status_t first_error = (athena_status_t)ATHENA_STATUS_SUCCESS;
+    for (uint16_t slot = 0u; slot < state->config.slot_count; ++slot)
+    {
+        athena::detail::semantic_resident_entry& entry = state->entries[slot];
+        if (entry.state.load() == athena::detail::semantic_entry_cancelled)
+        {
+            athena::detail::athena_detail_semantic_entry_reset(entry,
+                athena::detail::semantic_entry_empty);
+            continue;
+        }
+        if (entry.state.load() != athena::detail::semantic_entry_pending)
+        {
+            continue;
+        }
+        athena_cpu_stream_view_t cpu_view;
+        const athena_status_t status = athena_cpu_stream_consume(&state->cpu,
+            entry.request, &cpu_view);
+        if (status == ATHENA_STATUS_SUCCESS)
+        {
+            entry.data.store((uintptr_t)cpu_view.data);
+            entry.offset.store(cpu_view.offset);
+            entry.bytes.store(cpu_view.bytes);
+            entry.state.store(athena::detail::semantic_entry_resident);
+            (void)athena_cpu_stream_release_request(&state->cpu, entry.request);
+        }
+        else if (status == ATHENA_STATUS_CANCELLED)
+        {
+            athena::detail::athena_detail_semantic_entry_reset(entry,
+                athena::detail::semantic_entry_empty);
+        }
+        else if (status != ATHENA_STATUS_PENDING)
+        {
+            (void)athena_cpu_stream_cancel(&state->cpu, entry.request);
+            athena::detail::athena_detail_semantic_entry_reset(entry,
+                athena::detail::semantic_entry_empty);
+            if (first_error == ATHENA_STATUS_SUCCESS)
+            {
+                first_error = status;
+            }
+        }
+    }
+    return first_error;
+}
+
+athena_status_t athena_semantic_stream_release_view(
+    athena_semantic_stream_t* stream,
+    const athena_semantic_stream_view_t* view) ATHENA_NOEXCEPT
+{
+    if (!athena::detail::athena_detail_semantic_stream_valid(stream) || (view == 0))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    athena::detail::semantic_stream_state* state =
+        athena::detail::athena_detail_semantic_stream_state(stream);
+    if ((view->slot >= state->config.slot_count) ||
+        ((view->flags & (uint16_t)(0xFFFFu & ~(uint32_t)ATHENA_SEMANTIC_STREAM_VIEW_RANGE)) != 0u) ||
+        (view->reserved != 0u))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    athena::detail::semantic_resident_entry& entry = state->entries[view->slot];
+    const uint32_t base = entry.offset.load();
+    const uint32_t entry_bytes = entry.bytes.load();
+    const uint8_t* data = reinterpret_cast<const uint8_t*>(entry.data.load());
+    if ((entry.state.load() != athena::detail::semantic_entry_resident) ||
+        (entry.generation.load() != view->generation) ||
+        (entry.leases.load() == 0u) || (view->offset < base) ||
+        (view->bytes > base + entry_bytes - view->offset) ||
+        (view->data != data + (view->offset - base)))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    if ((view->flags & ATHENA_SEMANTIC_STREAM_VIEW_RANGE) != 0u)
+    {
+        if ((state->active_range == 0) ||
+            (state->active_range->slot != view->slot) ||
+            (state->active_range->generation != view->generation))
+        {
+            return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+        }
+        state->active_range->slot = (uint16_t)ATHENA_INVALID_ID16;
+        if (state->active_range->remaining_bytes == 0u)
+        {
+            state->active_range = 0;
+        }
+    }
+    entry.leases.fetch_sub(1u);
+    return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_semantic_stream_cancel(
+    athena_semantic_stream_t* stream, uint16_t chunk_id) ATHENA_NOEXCEPT
+{
+    if (!athena::detail::athena_detail_semantic_stream_valid(stream))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    athena::detail::semantic_stream_state* state =
+        athena::detail::athena_detail_semantic_stream_state(stream);
+    if (chunk_id >= state->directory.count)
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    return athena::detail::athena_detail_semantic_cancel_chunk(state, chunk_id);
+}
+
+athena_status_t athena_semantic_stream_range_start(
+    athena_semantic_stream_t* stream, uint16_t section_id, uint32_t offset,
+    uint32_t total_bytes, uint8_t priority, uint8_t hints,
+    athena_semantic_stream_range_t* range) ATHENA_NOEXCEPT
+{
+    if (range != 0)
+    {
+        memset(range, 0, sizeof(*range));
+    }
+    if (!athena::detail::athena_detail_semantic_stream_valid(stream) || (range == 0))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    athena::detail::semantic_stream_state* state =
+        athena::detail::athena_detail_semantic_stream_state(stream);
+    if (state->active_range != 0)
+    {
+        return (athena_status_t)ATHENA_STATUS_BUSY;
+    }
+    if ((section_id >= 23u) || (state->sections[section_id].id != section_id) ||
+        (offset > state->sections[section_id].size) ||
+        (total_bytes > state->sections[section_id].size - offset) ||
+        ((hints & 0xC0u) != 0u))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    if ((total_bytes == 0u) || (offset == state->sections[section_id].size))
+    {
+        return (athena_status_t)ATHENA_STATUS_END_OF_STREAM;
+    }
+    range->section_id = section_id;
+    range->next_offset = offset;
+    range->remaining_bytes = total_bytes;
+    range->slot = (uint16_t)ATHENA_INVALID_ID16;
+    range->priority = priority;
+    range->hints = hints;
+    state->active_range = range;
+    return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_semantic_stream_range_next(
+    athena_semantic_stream_t* stream, athena_semantic_stream_range_t* range,
+    athena_semantic_stream_view_t* view) ATHENA_NOEXCEPT
+{
+    if (view != 0)
+    {
+        memset(view, 0, sizeof(*view));
+    }
+    if (!athena::detail::athena_detail_semantic_stream_valid(stream) || (range == 0) ||
+        (view == 0))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    athena::detail::semantic_stream_state* state =
+        athena::detail::athena_detail_semantic_stream_state(stream);
+    if ((state->active_range != 0) && (state->active_range != range))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+    }
+    if ((state->active_range == range) &&
+        (range->slot != (uint16_t)ATHENA_INVALID_ID16))
+    {
+        return (athena_status_t)ATHENA_STATUS_BUSY;
+    }
+    if (range->remaining_bytes == 0u)
+    {
+        state->active_range = 0;
+        return (athena_status_t)ATHENA_STATUS_END_OF_STREAM;
+    }
+    if ((state->active_range != range) || (range->section_id >= 23u) ||
+        (state->sections[range->section_id].id != range->section_id) ||
+        (range->next_offset > state->sections[range->section_id].size) ||
+        (range->remaining_bytes >
+         state->sections[range->section_id].size - range->next_offset))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+    }
+    if (range->slot != (uint16_t)ATHENA_INVALID_ID16)
+    {
+        return (athena_status_t)ATHENA_STATUS_BUSY;
+    }
+    const athena_package_section_t& section = state->sections[range->section_id];
+    const uint32_t absolute = section.offset + range->next_offset;
+    uint16_t chunk_id = ATHENA_INVALID_ID16;
+    if (!athena::detail::athena_detail_semantic_find_offset(state,
+            range->section_id, absolute, &chunk_id))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    athena_semantic_chunk_t chunk;
+    athena::detail::athena_detail_semantic_chunk_at(state, chunk_id, &chunk);
+    const uint32_t available = chunk.offset + chunk.size - absolute;
+    const uint32_t bytes = range->remaining_bytes < available ?
+        range->remaining_bytes : available;
+    const athena_status_t status = athena::detail::athena_detail_semantic_request(
+        state, chunk_id, absolute, bytes, range->priority, range->hints,
+        ATHENA_SEMANTIC_STREAM_VIEW_RANGE, 1u, view);
+    if (status == ATHENA_STATUS_SUCCESS)
+    {
+        range->slot = view->slot;
+        range->generation = view->generation;
+        range->next_offset += bytes;
+        range->remaining_bytes -= bytes;
+    }
+    return status;
+}
+
+athena_status_t athena_semantic_stream_range_cancel(
+    athena_semantic_stream_t* stream, athena_semantic_stream_range_t* range)
+    ATHENA_NOEXCEPT
+{
+    if (!athena::detail::athena_detail_semantic_stream_valid(stream) || (range == 0))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    athena::detail::semantic_stream_state* state =
+        athena::detail::athena_detail_semantic_stream_state(stream);
+    if ((state->active_range != range) || (range->section_id >= 23u) ||
+        (state->sections[range->section_id].id != range->section_id) ||
+        (range->next_offset > state->sections[range->section_id].size) ||
+        (range->remaining_bytes >
+         state->sections[range->section_id].size - range->next_offset))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+    }
+    if (range->slot != (uint16_t)ATHENA_INVALID_ID16)
+    {
+        return (athena_status_t)ATHENA_STATUS_BUSY;
+    }
+    athena_status_t status = (athena_status_t)ATHENA_STATUS_SUCCESS;
+    if (range->remaining_bytes != 0u)
+    {
+        const uint32_t absolute = state->sections[range->section_id].offset +
+            range->next_offset;
+        uint16_t chunk_id = ATHENA_INVALID_ID16;
+        if (athena::detail::athena_detail_semantic_find_offset(state,
+                range->section_id, absolute, &chunk_id))
+        {
+            status = athena::detail::athena_detail_semantic_cancel_chunk(state,
+                chunk_id);
+        }
+    }
+    state->active_range = 0;
+    memset(range, 0, sizeof(*range));
+    return status;
+}
+
+athena_status_t athena_semantic_stream_get_stats(
+    const athena_semantic_stream_t* stream,
+    athena_semantic_stream_stats_t* stats) ATHENA_NOEXCEPT
+{
+    if (!athena::detail::athena_detail_semantic_stream_valid(stream) || (stats == 0))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    memset(stats, 0, sizeof(*stats));
+    const athena::detail::semantic_stream_state* state =
+        athena::detail::athena_detail_semantic_stream_state(stream);
+    athena_cpu_stream_stats_t cpu_stats;
+    const athena_status_t status = athena_cpu_stream_get_stats(&state->cpu,
+        &cpu_stats);
+    if (status != ATHENA_STATUS_SUCCESS)
+    {
+        return status;
+    }
+    stats->completed = cpu_stats.completed;
+    stats->cancelled = cpu_stats.cancelled;
+    stats->failures = cpu_stats.failures;
+    stats->evictions = state->evictions.load();
+    stats->hits = state->hits.load();
+    stats->misses = state->misses.load();
+    uint16_t used = 0u;
+    for (uint16_t slot = 0u; slot < state->config.slot_count; ++slot)
+    {
+        const athena::detail::semantic_resident_entry& entry = state->entries[slot];
+        if (entry.state.load() != athena::detail::semantic_entry_empty)
+        {
+            ++used;
+        }
+        if (entry.state.load() == athena::detail::semantic_entry_resident)
+        {
+            ++stats->resident_chunks;
+            if (entry.leases.load() != 0u)
+            {
+                ++stats->leased_chunks;
+            }
+        }
+        else if (entry.state.load() == athena::detail::semantic_entry_pending)
+        {
+            ++stats->pending_requests;
+        }
+    }
+    stats->free_slots = (uint16_t)(state->config.slot_count - used);
+    return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+#else
+athena_status_t athena_semantic_stream_set_enabled(
+    athena_semantic_stream_t*, uint8_t) ATHENA_NOEXCEPT
+{
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+void athena_semantic_stream_release(athena_semantic_stream_t* stream)
+    ATHENA_NOEXCEPT
+{
+    if (stream != 0)
+    {
+        memset(stream, 0, sizeof(*stream));
+    }
+}
+athena_status_t athena_semantic_stream_acquire(athena_semantic_stream_t*,
+    uint16_t, uint16_t, uint8_t, athena_semantic_stream_view_t*) ATHENA_NOEXCEPT
+{
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_semantic_stream_prefetch(athena_semantic_stream_t*,
+    uint16_t, uint8_t, uint8_t) ATHENA_NOEXCEPT
+{
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_semantic_stream_pump_io(athena_semantic_stream_t*,
+    uint16_t, uint16_t*) ATHENA_NOEXCEPT
+{
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_semantic_stream_release_view(athena_semantic_stream_t*,
+    const athena_semantic_stream_view_t*) ATHENA_NOEXCEPT
+{
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_semantic_stream_cancel(athena_semantic_stream_t*, uint16_t)
+    ATHENA_NOEXCEPT
+{
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_semantic_stream_range_start(athena_semantic_stream_t*,
+    uint16_t, uint32_t, uint32_t, uint8_t, uint8_t,
+    athena_semantic_stream_range_t*) ATHENA_NOEXCEPT
+{
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_semantic_stream_range_next(athena_semantic_stream_t*,
+    athena_semantic_stream_range_t*, athena_semantic_stream_view_t*)
+    ATHENA_NOEXCEPT
+{
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_semantic_stream_range_cancel(athena_semantic_stream_t*,
+    athena_semantic_stream_range_t*) ATHENA_NOEXCEPT
+{
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_semantic_stream_get_stats(
+    const athena_semantic_stream_t*, athena_semantic_stream_stats_t*)
+    ATHENA_NOEXCEPT
+{
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+#endif
+
 #endif
 
 #endif

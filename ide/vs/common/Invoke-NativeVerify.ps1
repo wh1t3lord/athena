@@ -68,6 +68,15 @@ $tests = @(
     ) },
     @{ Name = 'athena_semantic_cpp11_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\000034_semantic_image\golden\semantic-v1.athb')
+    ) },
+    @{ Name = 'athena_stream_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\000036_semantic_stream\golden\stream-v1.athb'),
+        (Join-Path $root 'tests\cases\000036_semantic_stream\golden\stream-v1.athb.chunks')
+    ) },
+    @{ Name = 'athena_stream_cpp11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\000036_semantic_stream\golden\stream-v1.athb'),
+        (Join-Path $root 'tests\cases\000034_semantic_image\golden\semantic-v1.athb'),
+        (Join-Path $root 'tests\cases\000036_semantic_stream\golden\stream-v1.athb.chunks')
     ) }
 )
 if ($IncludeCpp20) {
@@ -109,6 +118,18 @@ if ($IncludeCpp20) {
             (Join-Path $root 'tests\cases\000034_semantic_image\input'),
             (Join-Path $root 'tests\cases\000034_semantic_image\golden\semantic-v1.athb'),
             (Join-Path $root "build\ide\$Version\semantic-bake-work")
+        ) },
+        @{ Name = 'athena_stream_cpp20_smoke.exe'; Arguments = @(
+            (Join-Path $root 'tests\cases\000036_semantic_stream\golden\stream-v1.athb'),
+            (Join-Path $root 'tests\cases\000034_semantic_image\golden\semantic-v1.athb'),
+            (Join-Path $root 'tests\cases\000036_semantic_stream\golden\stream-v1.athb.chunks')
+        ) },
+        @{ Name = 'athena_stream_bake_smoke.exe'; Arguments = @(
+            (Join-Path $executableDir 'athena_bake.exe'),
+            (Join-Path $root 'tests\cases\000034_semantic_image\input'),
+            (Join-Path $root 'tests\cases\000036_semantic_stream\golden\stream-v1.athb'),
+            (Join-Path $root 'tests\cases\000034_semantic_image\golden\semantic-v1.athb'),
+            (Join-Path $root "build\ide\$Version\stream-bake-work")
         ) }
     )
 }

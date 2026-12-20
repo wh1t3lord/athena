@@ -111,6 +111,12 @@
 - Offline semantic parser использует итеративный stack глубиной 256 и bounded vectors. Максимум 65 535 records/table и 65 535 pooled string bytes в этом этапе; превышение возвращает явный status, большие резидентные windows относятся к streaming stage.
 - Semantic CSS содержит source rules/selectors/declarations, а не cascade/computed styles. Полный HTML tree construction, layout и paint не объявляются реализованными до соответствующих этапов.
 - Semantic golden `000034_semantic_image` зафиксирован на 2 624 bytes, FNV-1a `0x9AD323B7`; rebuild проверяет повторный и reverse-order input.
+- `ATHENA_SEMANTIC_STREAM_ENABLED` требует semantic, CPU streaming и package loader; feature ID 26 и `athena_bake --semantic-stream` независимы. `--chunk-bytes` выбирает bounded chunk size, inline output остаётся совместимым.
+- ATCH sidecar имеет 16-byte header и 16-byte directory records с absolute offsets. External section offsets не являются main-payload pointers; `athena_package_section_view` возвращает `UNSUPPORTED_FEATURE`, writer сохраняет external offsets и не требует inline data.
+- Stream sessions используют caller-owned fixed layout и fixed-slot enqueue. Leases запрещают eviction/cancel занятых records; свободные slots используются до LRU eviction. Каждый slot имеет независимую nonzero 16-bit generation, меняющуюся при reset/reuse.
+- Raw string chunks используют compact stride и deterministic zero padding, не меняя interned lengths. Range reads возвращают только requested bytes; один active range на session, `BUSY` до release view, `END_OF_STREAM` после последнего release.
+- `athena_semantic_stream_pump_io` вызывается только на выбранном I/O thread. Acquire/prefetch/release/range/cancel сериализуются producer-ом; cancelled in-flight memory не переиспользуется до выхода callback. Отсутствие compiled support возвращает `ATHENA_STATUS_NOT_COMPILED`.
+- Stream golden `000036_semantic_stream`: main 1 024 bytes/FNV-1a `0xA6ACFF83`, sidecar 1 886 bytes/FNV-1a `0xE1BF0E30`, 15 chunks. CLI проверяет repeated/reverse-order rebuild и удаление stale sidecar.
 - Render snapshot связан с environment и layout/paint/shaping revisions. При mismatch выбирается другой snapshot, выполняется разрешённый relayout или возвращается profile error.
 - Package хранит весь resource dependency graph, включая external resources.
 - Resource modes: embedded, external-baked, external-runtime. Runtime HTML/CSS требует optional source loader.

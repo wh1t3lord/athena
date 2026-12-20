@@ -21,7 +21,7 @@ C99 API · C++11 implementation · C++20 integration · no external dependencies
 
 Athena is designed as a data-oriented UI library: linear DOM, layout, and paint structures, compact indices, bounded memory pools, precomputed binary packages, and batching for multiple graphics backends.
 
-**Infrastructure, memory/streaming, binary packages, compatibility, and the initial semantic image are implemented.** Athena provides deterministic C99 package writing, a C++20 `athena_bake` CLI, multi-document resources, and bounded offline HTML/CSS semantic tables with allocation-free runtime lookup.
+**Infrastructure, memory/streaming, binary packages, compatibility, semantic images, and bounded semantic chunk streaming are implemented.** Athena provides deterministic C99 package writing, a C++20 `athena_bake` CLI, multi-document resources, bounded offline HTML/CSS semantic tables, and bounded external chunks with nonblocking residency.
 
 > Full HTML tree construction, CSS cascade, layout, and graphics rendering belong to the next stages in [`TASKS.md`](TASKS.md). The supported semantic grammar and its limits are specified in [`docs/semantic-image.md`](docs/semantic-image.md).
 
@@ -37,9 +37,10 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | Offline baker | C++20 `athena_bake`, multiple documents, shared sources, embedded/external resource modes, dependency graphs, and debug source maps |
 | Compatibility | Pinned golden package, version matrix, unknown-section handling, and documented offline migration |
 | Semantic image | Linear preorder DOM, interned UTF-8 strings, CSS source tables, and binary lookup without runtime DOM construction |
+| Semantic streaming | Bounded external chunks, fixed-slot residency, LRU, read-ahead, range reads, and generation-safe cancellation |
 | Visual Studio | Ready-to-open solutions for VS2013–VS2026 and offline regeneration |
 | Applications | `athena_conformance`, `athena_stress`, `athena_profiler` |
-| Tests | 35 numbered cases with dedicated README files |
+| Tests | 37 numbered cases with dedicated README files |
 | Standards inventory | HTML/XHTML, 66 CSS records, 36/36 Level 3 modules, RML/RCSS |
 | CI | Windows, Linux, macOS; Debug/Release; hosted and legacy workflows |
 
@@ -156,6 +157,7 @@ athena_bake --manifest site.athbake --output site.athb
 athena_bake --manifest site.athbake --output site-debug.athb --debug-source-maps
 athena_bake --manifest site.athbake --output site-runtime.athb --runtime-sources
 athena_bake --manifest site.athbake --output site-semantic.athb --semantic
+athena_bake --manifest site.athbake --output site-stream.athb --semantic-stream --chunk-bytes 256
 ```
 
 Repeated inputs produce byte-identical files. Source paths are normalized to relative UTF-8 with `/`; absolute paths, parent traversal, duplicates, and missing inputs are rejected before output is created. The package contains a deterministic source manifest and FNV-1a content IDs. Debug maps are optional sections and do not affect release packages.
@@ -197,11 +199,11 @@ Open the required `athena.sln` directly. No CMake configuration is needed.
 
 | IDE | Toolset | Solution | Projects |
 | --- | --- | --- | --- |
-| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 30 core |
-| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 30 core |
-| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 44 core + tools/apps |
-| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 44 core + tools/apps |
-| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 44 core + tools/apps |
+| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 32 core |
+| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 32 core |
+| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 48 core + tools/apps |
+| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 48 core + tools/apps |
+| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 48 core + tools/apps |
 
 All projects use relative paths. Build output is written only to `build/ide/<version>`.
 
@@ -382,6 +384,7 @@ tests/support/           Shared implementation translation units
 tools/check_manifests.py Metadata, solutions, and golden validator
 docs/binary-format.md    Binary layout, compatibility, and offline migration
 docs/semantic-image.md   Semantic records, grammar, limits, and lookup APIs
+docs/semantic-streaming.md Chunk format, bounded residency, ranges, and cancellation
 .github/workflows/       Hosted and legacy CI
 AGENTS.md                Development rules (Russian)
 TASKS.md                 Roadmap and statuses (Russian)
@@ -395,6 +398,7 @@ HISTORY.md               Changes and verification (Russian)
 - [`HISTORY.md`](HISTORY.md) — completed work and verification results.
 - [`docs/binary-format.md`](docs/binary-format.md) — binary layout, version compatibility, and offline migration policy.
 - [`docs/semantic-image.md`](docs/semantic-image.md) — linear DOM/CSS records, bounded grammar, and direct lookup APIs.
+- [`docs/semantic-streaming.md`](docs/semantic-streaming.md) — external chunks, bounded residency, ranges, and cancellation.
 
 Applicable compiler checks and application runs are required before every `git acp`.
 

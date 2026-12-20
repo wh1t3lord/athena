@@ -220,6 +220,16 @@ int main()
     athena_semantic_image_t semantic;
     ATHENA_TEST_CHECK(athena_semantic_open(0, &semantic) ==
                       ATHENA_STATUS_NOT_COMPILED);
+    const athena_semantic_stream_config_t semantic_stream_config =
+        athena_semantic_stream_config_create();
+    uint32_t semantic_stream_bytes = 0u;
+    uint16_t semantic_stream_alignment = 0u;
+    ATHENA_TEST_CHECK(athena_semantic_stream_layout(&semantic_stream_config,
+        &semantic_stream_bytes, &semantic_stream_alignment) ==
+                      ATHENA_STATUS_NOT_COMPILED);
+    ATHENA_TEST_CHECK(athena_semantic_stream_open(0, 0, 0u, buffer,
+        sizeof(buffer), &semantic_stream_config, 0, 0, 0) ==
+                      ATHENA_STATUS_NOT_COMPILED);
 
     std::printf("athena fixed memory smoke: success\n");
     return 0;

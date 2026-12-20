@@ -35,3 +35,5 @@
 000033|athena_golden_rebuild_smoke|000033_golden_rebuild|CPP20_GOLDEN_REBUILD|byte-identical golden regeneration through the real baker
 000034|athena_semantic_smoke|000034_semantic_image|C99_CPP20_SEMANTIC_IMAGE|linear DOM interned strings CSS tables and binary lookup
 000035|athena_semantic_bake_smoke|000035_semantic_cli|CPP20_SEMANTIC_CLI|deterministic semantic baking and malformed input rejection
+000036|athena_stream_smoke|000036_semantic_stream|C99_CPP20_SEMANTIC_STREAM|bounded residency prefetch ranges cancellation and independent sessions
+000037|athena_stream_bake_smoke|000037_semantic_stream_cli|CPP20_STREAM_CLI|deterministic main and sidecar streaming output

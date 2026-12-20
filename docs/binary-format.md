@@ -72,9 +72,10 @@ Validation covers directory size, duplicate IDs, record version, stride/count co
 | CSS lookup | 20 | 8-byte tag/ID/class lookup entries |
 | DOM ID lookup | 21 | 4-byte ID/node entries |
 | CSS class names | 22 | 2-byte interned string IDs |
+| Chunk directory | 23 | 16-byte external chunk records |
 | Application/user | 0x8000+ | Optional application-owned data |
 
-Existing numeric IDs and strides never change. Extensions use new optional IDs, parallel sections, and new operations. Unknown required IDs are not a compatibility mechanism. Semantic DOM/CSS tables use IDs 1–3 and 16–22 with feature bit 25; their record and validation contracts are specified in [`semantic-image.md`](semantic-image.md).
+Existing numeric IDs and strides never change. Extensions use new optional IDs, parallel sections, and new operations. Unknown required IDs are not a compatibility mechanism. Semantic DOM/CSS tables use IDs 1–3 and 16–22 with feature bit 25; their record and validation contracts are specified in [`semantic-image.md`](semantic-image.md). External semantic chunks use directory ID 23, feature bit 26, absolute sidecar offsets, and the separate callback contract in [`semantic-streaming.md`](semantic-streaming.md).
 
 ## Version rules
 

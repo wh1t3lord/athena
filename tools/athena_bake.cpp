@@ -5,6 +5,8 @@
 #define ATHENA_PACKAGE_LOADER_ENABLED 1
 #define ATHENA_BAKER_ENABLED 1
 #define ATHENA_SEMANTIC_ENABLED 1
+#define ATHENA_CPU_STREAMING_ENABLED 1
+#define ATHENA_SEMANTIC_STREAM_ENABLED 1
 #include "athena.h"
 
 #include <stdio.h>
@@ -1459,6 +1461,141 @@ namespace
         bool ready_;
     };
 
+    class semantic_chunk_output
+    {
+    public:
+        explicit semantic_chunk_output(athena::memory_resource& memory)
+            ATHENA_NOEXCEPT : chunks(memory), bytes(memory), ready_(false)
+        {
+            ready_ = chunks.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                bytes.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                chunks.reserve(64u) == ATHENA_STATUS_SUCCESS &&
+                bytes.reserve(1024u) == ATHENA_STATUS_SUCCESS &&
+                bytes.resize(16u) == ATHENA_STATUS_SUCCESS;
+        }
+
+        bool ready() const ATHENA_NOEXCEPT
+        {
+            return ready_;
+        }
+
+        athena_status_t add_section(section_storage& sections, uint16_t id,
+            uint16_t stride, uint16_t record_count, uint16_t alignment,
+            const void* data, uint32_t byte_size, uint32_t chunk_bytes,
+            bool byte_range) ATHENA_NOEXCEPT
+        {
+            if (!ready_ || (stride == 0u) || (chunk_bytes == 0u) ||
+                (alignment == 0u) || (byte_size != 0u && data == 0))
+            {
+                return ATHENA_STATUS_INVALID_ARGUMENT;
+            }
+            if ((!byte_range && (chunk_bytes < stride)) ||
+                (byte_range && byte_size > 65535u))
+            {
+                return ATHENA_STATUS_INVALID_ARGUMENT;
+            }
+            const uint16_t section_chunks = byte_size == 0u ? 0u :
+                byte_range ? (uint16_t)(byte_size / chunk_bytes +
+                    (byte_size % chunk_bytes != 0u ? 1u : 0u)) :
+                (uint16_t)(record_count / (chunk_bytes / stride) +
+                    (record_count % (chunk_bytes / stride) != 0u ? 1u : 0u));
+            const uint16_t stored_stride = byte_range && byte_size != 0u ?
+                (uint16_t)(byte_size / section_chunks +
+                    (byte_size % section_chunks != 0u ? 1u : 0u)) : stride;
+            const uint16_t flags = (uint16_t)(ATHENA_PACKAGE_SECTION_EXTERNAL |
+                (section_chunks != 0u ?
+                    (uint16_t)ATHENA_PACKAGE_SECTION_CHUNKED : (uint16_t)0u));
+            const uint16_t count = byte_range ? section_chunks : record_count;
+            const uint32_t stored_size = byte_range ?
+                (uint32_t)stored_stride * section_chunks : byte_size;
+            athena_status_t status = sections.add(id, flags, stored_stride, stored_size,
+                count, section_chunks, alignment);
+            if (status != ATHENA_STATUS_SUCCESS)
+            {
+                return status;
+            }
+            while ((bytes.size() % alignment) != 0u)
+            {
+                status = bytes.push_back(0u);
+                if (status != ATHENA_STATUS_SUCCESS)
+                {
+                    return status;
+                }
+            }
+            const uint16_t section_index = sections.find(id);
+            sections.items[section_index].section.offset = bytes.size();
+            if (!byte_range && (byte_size != (uint32_t)stride * record_count))
+            {
+                return ATHENA_STATUS_INVALID_ARGUMENT;
+            }
+            uint32_t cursor = 0u;
+            uint16_t first_record = 0u;
+            while (cursor < byte_size)
+            {
+                const uint32_t remaining = byte_size - cursor;
+                const uint32_t current = byte_range ?
+                    (remaining < stored_stride ? remaining : stored_stride) :
+                    (remaining < chunk_bytes ? remaining :
+                        (chunk_bytes / stride) * stride);
+                const uint32_t stored_current = byte_range ? stored_stride : current;
+                athena_semantic_chunk_t chunk;
+                chunk.offset = bytes.size();
+                chunk.size = stored_current;
+                chunk.section_id = id;
+                chunk.first_record = byte_range ? 0u : first_record;
+                chunk.record_count = byte_range ? 0u :
+                    (uint16_t)(current / stride);
+                chunk.flags = byte_range ?
+                    (uint16_t)ATHENA_SEMANTIC_CHUNK_BYTE_RANGE : 0u;
+                status = chunks.push_back(chunk);
+                if (status != ATHENA_STATUS_SUCCESS)
+                {
+                    return status;
+                }
+                const uint8_t* source = static_cast<const uint8_t*>(data) + cursor;
+                for (uint32_t index = 0u; index < current; ++index)
+                {
+                    status = bytes.push_back(source[index]);
+                    if (status != ATHENA_STATUS_SUCCESS)
+                    {
+                        return status;
+                    }
+                }
+                for (uint32_t index = current; index < stored_current; ++index)
+                {
+                    status = bytes.push_back(0u);
+                    if (status != ATHENA_STATUS_SUCCESS)
+                    {
+                        return status;
+                    }
+                }
+                cursor += current;
+                first_record = (uint16_t)(first_record + current / stride);
+            }
+            return ATHENA_STATUS_SUCCESS;
+        }
+
+        void finish() ATHENA_NOEXCEPT
+        {
+            athena_chunk_file_header_t header;
+            memset(&header, 0, sizeof(header));
+            header.magic[0] = (uint8_t)'A';
+            header.magic[1] = (uint8_t)'T';
+            header.magic[2] = (uint8_t)'C';
+            header.magic[3] = (uint8_t)'H';
+            header.format_version = (uint16_t)ATHENA_CHUNK_FILE_VERSION;
+            header.chunk_count = chunks.size();
+            header.payload_size = bytes.size() - 16u;
+            memcpy(bytes.data(), &header, sizeof(header));
+        }
+
+        athena::vector<athena_semantic_chunk_t> chunks;
+        athena::vector<uint8_t> bytes;
+
+    private:
+        bool ready_;
+    };
+
     void byte_layout(uint32_t bytes, uint16_t& stride, uint32_t& stored_bytes,
         uint16_t& count, uint16_t& chunks, uint16_t& flags) ATHENA_NOEXCEPT;
 
@@ -2263,6 +2400,10 @@ namespace
         template<typename T>
         athena_status_t add_records(section_storage& sections, uint16_t id,
             const athena::vector<T>& values) ATHENA_NOEXCEPT;
+        template<typename T>
+        athena_status_t add_stream(semantic_chunk_output& output,
+            section_storage& sections, uint16_t id, const athena::vector<T>& values,
+            uint32_t chunk_bytes, bool byte_range) ATHENA_NOEXCEPT;
 
     public:
         explicit semantic_builder(athena::memory_resource& memory) ATHENA_NOEXCEPT
@@ -2300,13 +2441,15 @@ namespace
         }
 
         athena_status_t build(const source_collection& sources,
-            const document_collection& documents, section_storage& sections)
-            ATHENA_NOEXCEPT;
+            const document_collection& documents, section_storage& sections,
+            semantic_chunk_output* stream, uint32_t chunk_bytes) ATHENA_NOEXCEPT;
 
         athena_status_t parse_css(const source_file& source, uint16_t source_index)
             ATHENA_NOEXCEPT;
         athena_status_t finish() ATHENA_NOEXCEPT;
         athena_status_t attach(section_storage& sections) ATHENA_NOEXCEPT;
+        athena_status_t attach_stream(semantic_chunk_output& output,
+            section_storage& sections, uint32_t chunk_bytes) ATHENA_NOEXCEPT;
     };
 
     void semantic_builder::skip_css(const uint8_t* data, uint32_t size,
@@ -2944,6 +3087,48 @@ namespace
         return ATHENA_STATUS_SUCCESS;
     }
 
+    template<typename T>
+    athena_status_t semantic_builder::add_stream(semantic_chunk_output& output,
+        section_storage& sections, uint16_t id, const athena::vector<T>& values,
+        uint32_t chunk_bytes, bool byte_range) ATHENA_NOEXCEPT
+    {
+        return output.add_section(sections, id, (uint16_t)sizeof(T), values.size(),
+            (uint16_t)ATHENA_ALIGNOF(T), values.data(),
+            (uint32_t)sizeof(T) * values.size(), chunk_bytes, byte_range);
+    }
+
+    athena_status_t semantic_builder::attach_stream(semantic_chunk_output& output,
+        section_storage& sections, uint32_t chunk_bytes) ATHENA_NOEXCEPT
+    {
+        athena_status_t status = add_stream(output, sections,
+            ATHENA_PACKAGE_SECTION_DOM, nodes_, chunk_bytes, false);
+        if (status == ATHENA_STATUS_SUCCESS) status = add_stream(output, sections,
+            ATHENA_PACKAGE_SECTION_CSS, rules_, chunk_bytes, false);
+        if (status == ATHENA_STATUS_SUCCESS) status = output.add_section(sections,
+            ATHENA_PACKAGE_SECTION_STRINGS, 1u, 0u, 1u, pool_.data(), pool_.size(),
+            chunk_bytes, true);
+        if (status == ATHENA_STATUS_SUCCESS) status = add_stream(output, sections,
+            ATHENA_PACKAGE_SECTION_STRING_TABLE, strings_, chunk_bytes, false);
+        if (status == ATHENA_STATUS_SUCCESS) status = add_stream(output, sections,
+            ATHENA_PACKAGE_SECTION_DOM_ATTRIBUTES, attributes_, chunk_bytes, false);
+        if (status == ATHENA_STATUS_SUCCESS) status = add_stream(output, sections,
+            ATHENA_PACKAGE_SECTION_CSS_SELECTOR_PARTS, parts_, chunk_bytes, false);
+        if (status == ATHENA_STATUS_SUCCESS) status = add_stream(output, sections,
+            ATHENA_PACKAGE_SECTION_CSS_DECLARATIONS, declarations_, chunk_bytes, false);
+        if (status == ATHENA_STATUS_SUCCESS) status = add_stream(output, sections,
+            ATHENA_PACKAGE_SECTION_CSS_LOOKUP, lookup_, chunk_bytes, false);
+        if (status == ATHENA_STATUS_SUCCESS) status = add_stream(output, sections,
+            ATHENA_PACKAGE_SECTION_DOM_ID_LOOKUP, id_lookup_, chunk_bytes, false);
+        if (status == ATHENA_STATUS_SUCCESS) status = add_stream(output, sections,
+            ATHENA_PACKAGE_SECTION_CSS_CLASS_NAMES, classes_, chunk_bytes, false);
+        if (status == ATHENA_STATUS_SUCCESS)
+        {
+            status = add_records(sections, ATHENA_PACKAGE_SECTION_CHUNK_DIRECTORY,
+                output.chunks);
+        }
+        return status;
+    }
+
     athena_status_t semantic_builder::attach(section_storage& sections)
         ATHENA_NOEXCEPT
     {
@@ -2991,8 +3176,8 @@ namespace
     }
 
     athena_status_t semantic_builder::build(const source_collection& sources,
-        const document_collection& documents, section_storage& sections)
-        ATHENA_NOEXCEPT
+        const document_collection& documents, section_storage& sections,
+        semantic_chunk_output* stream, uint32_t chunk_bytes) ATHENA_NOEXCEPT
     {
         if (!ready_)
         {
@@ -3033,7 +3218,12 @@ namespace
             }
         }
         const athena_status_t status = finish();
-        return status == ATHENA_STATUS_SUCCESS ? attach(sections) : status;
+        if (status != ATHENA_STATUS_SUCCESS)
+        {
+            return status;
+        }
+        return stream != 0 ? attach_stream(*stream, sections, chunk_bytes) :
+            attach(sections);
     }
 
     class resource_sidecar
@@ -3204,8 +3394,9 @@ namespace
     athena_status_t build_sections(source_collection& sources,
         document_collection& documents, resource_collection& resources,
         resource_sidecar& sidecar, section_storage& sections,
-        semantic_builder& semantic, athena_bake_config_t& config, bool debug_maps,
-        bool runtime_sources, bool generate_semantic) ATHENA_NOEXCEPT
+        semantic_builder& semantic, semantic_chunk_output& chunks,
+        athena_bake_config_t& config, bool debug_maps, bool runtime_sources,
+        bool generate_semantic, uint32_t chunk_bytes) ATHENA_NOEXCEPT
     {
         if (!sections.ready())
         {
@@ -3681,8 +3872,26 @@ namespace
                     ATHENA_FEATURE_SEMANTIC / ATHENA_FEATURE_BITS_PER_WORD] |
                 (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_SEMANTIC %
                     ATHENA_FEATURE_BITS_PER_WORD)));
+            if (chunk_bytes != 0u)
+            {
+                config.required_features[
+                    ATHENA_FEATURE_SEMANTIC_STREAM / ATHENA_FEATURE_BITS_PER_WORD] =
+                    (uint16_t)(config.required_features[
+                        ATHENA_FEATURE_SEMANTIC_STREAM / ATHENA_FEATURE_BITS_PER_WORD] |
+                    (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_SEMANTIC_STREAM %
+                        ATHENA_FEATURE_BITS_PER_WORD)));
+                config.required_features[
+                    ATHENA_FEATURE_CPU_STREAMING / ATHENA_FEATURE_BITS_PER_WORD] =
+                    (uint16_t)(config.required_features[
+                        ATHENA_FEATURE_CPU_STREAMING / ATHENA_FEATURE_BITS_PER_WORD] |
+                    (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_CPU_STREAMING %
+                        ATHENA_FEATURE_BITS_PER_WORD)));
+                config.package_flags = (uint16_t)((config.package_flags &
+                    (uint16_t)~ATHENA_PACKAGE_SELF_CONTAINED) |
+                    ATHENA_PACKAGE_HAS_EXTERNAL_RESOURCES);
+            }
             const athena_status_t semantic_status = semantic.build(sources, documents,
-                sections);
+                sections, chunk_bytes != 0u ? &chunks : 0, chunk_bytes);
             if (semantic_status != ATHENA_STATUS_SUCCESS)
             {
                 return semantic_status;
@@ -3772,6 +3981,62 @@ namespace
         return status;
     }
 
+    athena_status_t write_chunk_sidecar(athena::memory_resource& memory,
+        const char* output_path, semantic_chunk_output* chunks) ATHENA_NOEXCEPT
+    {
+        const size_t path_size = strlen(output_path);
+        if (path_size > 65527u)
+        {
+            return ATHENA_STATUS_INVALID_ARGUMENT;
+        }
+        char* path = static_cast<char*>(
+            memory.allocate((uint32_t)path_size + 8u, 1u));
+        if (path == 0)
+        {
+            return ATHENA_STATUS_OUT_OF_MEMORY;
+        }
+        memcpy(path, output_path, path_size);
+        memcpy(path + path_size, ".chunks", 8u);
+        athena_status_t status = ATHENA_STATUS_SUCCESS;
+        if (chunks != 0)
+        {
+            chunks->finish();
+            status = write_file(memory, path, chunks->bytes.data(),
+                chunks->bytes.size());
+        }
+        else
+        {
+            remove(path);
+        }
+        free_block(memory, path, (uint32_t)path_size + 8u, 1u);
+        return status;
+    }
+
+    athena_status_t chunk_byte_size(const char* text, uint32_t* output)
+        ATHENA_NOEXCEPT
+    {
+        if ((text == 0) || (*text == '\0'))
+        {
+            return ATHENA_STATUS_INVALID_ARGUMENT;
+        }
+        uint32_t value = 0u;
+        for (const char* cursor = text; *cursor != '\0'; ++cursor)
+        {
+            const uint8_t digit = (uint8_t)(*cursor - '0');
+            if ((digit > 9u) || (value > (65535u - digit) / 10u))
+            {
+                return ATHENA_STATUS_INVALID_ARGUMENT;
+            }
+            value = value * 10u + digit;
+        }
+        if (value == 0u)
+        {
+            return ATHENA_STATUS_INVALID_ARGUMENT;
+        }
+        *output = value;
+        return ATHENA_STATUS_SUCCESS;
+    }
+
     void usage() ATHENA_NOEXCEPT
     {
         printf("athena_bake 0.0.1\n"
@@ -3779,6 +4044,8 @@ namespace
                "  --debug-source-maps       Embed sources and debug source maps\n"
                "  --runtime-sources         Embed sources for a runtime source loader\n"
                "  --semantic                Bake linear DOM/CSS semantic sections\n"
+               "  --semantic-stream         Bake external semantic chunks and directory\n"
+               "  --chunk-bytes <N>         Stream chunk size (implies semantic-stream)\n"
                "  --html-profile <profile>  Override manifest HTML profile\n"
                "  --css-profile <profile>   Override manifest CSS profile\n"
                "  --version                 Print library and format versions\n"
@@ -3804,6 +4071,8 @@ namespace
         bool debug_maps = false;
         bool runtime_sources = false;
         bool generate_semantic = false;
+        bool stream_semantic = false;
+        uint32_t chunk_bytes = 0u;
         for (int index = 1; index < argc; ++index)
         {
             const char* argument = argv[index];
@@ -3818,6 +4087,26 @@ namespace
             else if (strcmp(argument, "--semantic") == 0)
             {
                 generate_semantic = true;
+            }
+            else if (strcmp(argument, "--semantic-stream") == 0)
+            {
+                generate_semantic = true;
+                stream_semantic = true;
+            }
+            else if (strcmp(argument, "--chunk-bytes") == 0)
+            {
+                if (index + 1 >= argc)
+                {
+                    return report(ATHENA_STATUS_INVALID_ARGUMENT, argument);
+                }
+                const athena_status_t parse_status = chunk_byte_size(argv[++index],
+                    &chunk_bytes);
+                if (parse_status != ATHENA_STATUS_SUCCESS)
+                {
+                    return report(parse_status, argument);
+                }
+                generate_semantic = true;
+                stream_semantic = true;
             }
             else if ((strcmp(argument, "--manifest") == 0) ||
                      (strcmp(argument, "--output") == 0) ||
@@ -3855,6 +4144,10 @@ namespace
                 return report(ATHENA_STATUS_INVALID_ARGUMENT, argument);
             }
         }
+        if (stream_semantic && (chunk_bytes == 0u))
+        {
+            chunk_bytes = 256u;
+        }
         if ((manifest_path == 0) || (output_path == 0) ||
             (strcmp(manifest_path, output_path) == 0))
         {
@@ -3869,6 +4162,7 @@ namespace
         resource_sidecar sidecar(memory);
         section_storage sections(memory);
         semantic_builder semantic(memory);
+        semantic_chunk_output chunks(memory);
         athena_bake_config_t config = athena_bake_config_create();
         config.runtime_flags = ATHENA_BAKE_RUNTIME_WRITE;
         athena_status_t status = parse_manifest(
@@ -3901,7 +4195,8 @@ namespace
             }
         }
         status = build_sections(sources, documents, resources, sidecar,
-            sections, semantic, config, debug_maps, runtime_sources, generate_semantic);
+            sections, semantic, chunks, config, debug_maps, runtime_sources,
+            generate_semantic, stream_semantic ? chunk_bytes : 0u);
         if (status != ATHENA_STATUS_SUCCESS)
         {
             return report(status, "building source sections");
@@ -3928,6 +4223,11 @@ namespace
         if (status == ATHENA_STATUS_SUCCESS)
         {
             status = write_resource_sidecar(memory, output_path, sidecar);
+        }
+        if (status == ATHENA_STATUS_SUCCESS)
+        {
+            status = write_chunk_sidecar(memory, output_path,
+                stream_semantic ? &chunks : 0);
         }
         free_block(memory, output, plan.output_size, plan.header.payload_alignment);
         if (status != ATHENA_STATUS_SUCCESS)

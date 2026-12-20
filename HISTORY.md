@@ -1491,3 +1491,79 @@
 - Все 11/11 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release, GCC / ASan+UBSan и Clang / ASan+UBSan.
 - Hosted MSVC подтвердил C++20 consumers, deterministic two-document semantic rebuild и отклонение malformed inputs. Windows/Linux/macOS проверили оба golden и 36 CTest invocations.
 - Linear DOM, interned strings, CSS source tables, binary lookup и offline semantic generation опубликованы; этап 2.7 завершён.
+
+
+## 2026-12-20 — Этап 2.8: bounded semantic CPU streaming
+
+### Реализовано
+
+1. **External chunk directory и ATCH sidecar.**
+   - Добавлены `ATHENA_SEMANTIC_STREAM_ENABLED`, stable feature bit 26, `athena_bake --semantic-stream` и `--chunk-bytes N`. Compile-time и runtime generation выбираются независимо.
+   - Sidecar начинается с 16-byte `ATCH` header: version, 16-bit chunk count, 32-bit payload size и zero reserved field.
+   - Section 23 содержит 16-byte chunk records: absolute 32-bit offset/size, 16-bit section/first-record/count/flags. Chunk ID — canonical zero-based directory index.
+   - External semantic sections сохраняют absolute sidecar offsets. Generic section view возвращает `ATHENA_STATUS_UNSUPPORTED_FEATURE` вместо преобразования external offset в невалидный main-payload pointer.
+   - Writer получил отдельный external path: offset сохраняется, inline data pointer не требуется, main payload не увеличивается. Inline sections и прежние golden сохраняют byte-identical layout.
+   - Raw string chunks используют uniform compact stride и deterministic zero padding. `size % stride == 0` и complete sidecar coverage сохраняются, но range APIs не возвращают padding как string data.
+
+2. **Validated caller-owned stream sessions.**
+   - `athena_semantic_stream_open` проверяет `ATCH` header/actual size, feature bits, directory ordering, full section coverage, record boundaries, counts, alignments, ranges и max chunk bytes до инициализации CPU state. Sidecar payload при open не читается.
+   - `athena_semantic_stream_config_t` самодостаточен и не зависит от порядка CPU declarations. `athena_semantic_stream_layout` включает session metadata, CPU state, fixed payload slots и double-buffered scratch.
+   - Acquire/prefetch используют binary lookup по section/record или chunk ID. До готовности возвращается `PENDING`; при исчерпании slots/leases — `BUSY`; нет ожиданий или hidden allocations.
+   - Fixed-slot enqueue добавлен в CPU stream primitives: exact slot резервируется до release/cancel, что предотвращает неконтролируемую перезапись resident data.
+   - Session хранит максимум 32 fixed entries с atomic states. Empty slots выбираются до LRU eviction; resident entries с нулевыми leases вытесняются по age, pending и leased entries не вытесняются.
+   - Каждый slot имеет независимую nonzero 16-bit generation, продвигаемую при reset/reuse. Это исключает collision разных CPU request generations и делает stale views недействительными.
+
+3. **I/O publication, ranges и cancellation.**
+   - `athena_semantic_stream_pump_io` вызывает callbacks только на выбранном I/O thread и публикует ready payload как resident views. `athena_cpu_stream_release_request` освобождает CPU request, но slot memory остаётся под контролем lease/eviction policy.
+   - Acquire incrementирует lease; `release_view` проверяет slot, generation, pointer, coverage и range ownership. Занятые entries нельзя evict/cancel. Read-ahead ограничен slot count и не создаёт очередь роста памяти.
+   - Sequential ranges пересекают произвольное число chunks, запрашивая только текущий byte range. Одна active range на session; повторный start и next с незакрытым view возвращают `BUSY`, `END_OF_STREAM` доступен после последнего release.
+   - Pending cancellation помечает entry и использует generation-safe CPU cancellation. In-flight callback память не переиспользуется до выхода callback. Failed/truncated reads возвращают `ATHENA_STATUS_IO_ERROR` и допускают retry без slot leak.
+   - `range_cancel` снимает range ownership. `athena_semantic_stream_release` требует завершения I/O, закрытия range и освобождения всех views. Runtime-disabled stream возвращает `ATHENA_STATUS_INVALID_STATE`; compile-disabled — `ATHENA_STATUS_NOT_COMPILED`.
+
+4. **Deterministic baker integration.**
+   - Streamed semantic sections сериализуются в один contiguous sidecar buffer с header, а directory остаётся в основном package. Main payload хранит только metadata/directories.
+   - Fixed-record chunks не пересекают record boundaries. Raw ranges используют compact stride и deterministic padding; section offsets выравниваются перед записью.
+   - `--semantic-stream` создаёт `<output>.chunks`; обычный `--semantic` сохраняет inline representation и удаляет stale sidecar. Обычный source-only и прежний semantic golden не изменились.
+   - Invalid chunk sizes 0, 65 536 и values меньше record stride отклоняются без output. Alternate sizes 128/256 и reverse-order manifests воспроизводимы.
+
+5. **Tests и integrations.**
+   - `000036_semantic_stream`: C99/C++11/C++20 tests реальных acquire/prefetch/pump/release, priority/out-of-order completion, leases/LRU, read-ahead, concurrent sessions, failed/short reads и in-flight cancellation из I/O callback.
+   - DOM range 816 bytes проходит четыре chunks и совпадает с inline records; string range 305 bytes проходит два raw chunks и совпадает с inline pool без padding.
+   - `000037_semantic_stream_cli`: repeated/reverse-order main+sidecar rebuild, alternate chunk sizes, inline golden compatibility, stale sidecar removal и invalid-size rejection.
+   - Stream golden: main 1 024 bytes/FNV-1a `0xA6ACFF83`, sidecar 1 886 bytes/FNV-1a `0xE1BF0E30`, 15 chunks. Validator проверяет оба hash, header version, payload size и chunk count.
+   - `000010_fixed_memory_resources` дополнительно проверяет disabled semantic stream layout/open.
+   - Manifest содержит 37 cases/40 CTest invocations. VS2013/2017 — 32 projects/26 test executables, VS2019/2022/2026 — 48 projects/40 test executables.
+   - `docs/semantic-streaming.md`, binary-format docs, README, offline solutions и development rules синхронизированы с фактическим API.
+
+### Исправленные в ходе проверки
+
+- Raw chunks приведены к одному computed stride; исправлены padding, section coverage и arbitrary raw-stride validation.
+- External sections отделены от main-payload ranges и inline writer copies.
+- Исправлены range completion statuses: повторный start `BUSY`, unreleased final view `BUSY`, после release возвращается `END_OF_STREAM`.
+- Добавлена независимая slot generation после обнаружения collision CPU request-local generations при cancellation/reuse.
+- Свободные slots получают приоритет над eviction; active leases блокируют eviction/cancel. Чужой range handle возвращает `INVALID_STATE` и не сбрасывает активный range сессии.
+- Устранены VS2013 constant-truncation warnings и ограничение `std::atomic<const uint8_t*>`: payload pointer хранится как `uintptr_t`.
+- Strict C99 typedef duplication устранено; disabled-feature helpers не создают unused-function warnings.
+
+
+### Фактическая проверка
+
+| Toolchain | Tests | Результат |
+| --- | --- | --- |
+| VS2013 v120 | 4 configurations × 26 executables | 104/104 успешны |
+| VS2017 | 26 core executables | 26/26 успешны |
+| VS2019 | 40 core/tool/application test executables | 40/40 успешны |
+| VS2022 | 40 core/tool/application test executables | 40/40 успешны |
+| VS2026 | 40 core/tool/application test executables | 40/40 успешны |
+| WSL GCC | 40 CTest cases | 40/40 успешны |
+| WSL Clang | 40 CTest cases | 40/40 успешны |
+| WSL GCC ASan/UBSan | 40 CTest cases | 40/40 успешны |
+| WSL Clang ASan/UBSan | 40 CTest cases | 40/40 успешны |
+
+Итого: **410/410 successful invocations**. Полная VS2022 CMake Release-матрица дополнительно завершила **40/40** tests. После range-handle regression первая sanitizer-сборка содержала предыдущий implementation и была повторена на согласованных исходниках: все четыре WSL configurations прошли полную матрицу. Conformance, stress и profiler корректно завершились; applications/tools-only build успешен. Existing inline golden, streamed main и ATCH sidecar побайтно воспроизводятся. Manifest validator: 37 cases, 36/36 Level 3 modules, 5/5 committed solutions, оба inline golden, streamed sidecar, source/sanitizer/null-byte guards `PASS`. `git diff --check` успешен.
+
+### Связанные задачи
+
+- Завершён пункт 2.8.
+- CPU streaming для semantic chunks, bounded resident windows, prefetch/range reads и generation-safe cancellation опубликован в локальной матрице и ожидает hosted verification.
+- Следующий пункт: 3.1, минимальный HTML/CSS rendering slice с block/inline layout и UTF-8 text.

@@ -118,7 +118,7 @@ jobs:
             $Lines = @(Get-Content build/Testing/Temporary/LastTest.log)
             $FailureLines = @()
             for ($Index = 0; $Index -lt $Lines.Count; ++$Index) {
-              if ($Lines[$Index] -match '\(Failed\)|\*\*\*Failed') {
+              if ($Lines[$Index] -match 'Test Failed\.|\(Failed\)|\*\*\*Failed') {
                 $FailureLines += $Index
               }
             }
@@ -127,11 +127,14 @@ jobs:
             }
             foreach ($Index in $FailureLines) {
               $Start = [Math]::Max(0, $Index - 1)
-              while (($Start -gt 0) -and ($Lines[$Start] -notmatch 'Test\s+#\d+:')) {
+              while (($Start -gt 0) -and ($Lines[$Start] -notmatch '^\s*\d+/\d+\s+Testing:|Test\s+#\d+:')) {
                 --$Start
               }
               $End = [Math]::Min($Index + 24, $Lines.Count - 1)
               $Text = $Lines[$Start..$End] -join "`n"
+              if ($Text.Length -gt 3500) {
+                $Text = $Text.Substring(0, 3500)
+              }
               Write-Host "::error ::$(Encode-Annotation $Text)"
             }
           } else {

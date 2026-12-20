@@ -230,6 +230,15 @@ int main()
     ATHENA_TEST_CHECK(athena_semantic_stream_open(0, 0, 0u, buffer,
         sizeof(buffer), &semantic_stream_config, 0, 0, 0) ==
                       ATHENA_STATUS_NOT_COMPILED);
+    athena_layout_image_t layout;
+    athena_layout_box_t layout_box;
+    athena_layout_text_t layout_text;
+    ATHENA_TEST_CHECK(athena_layout_open(0, 0, &layout) ==
+                      ATHENA_STATUS_NOT_COMPILED);
+    ATHENA_TEST_CHECK(athena_layout_box(0, 0u, &layout_box) == 0u);
+    ATHENA_TEST_CHECK(athena_layout_text(0, 0u, &layout_text) == 0u);
+    ATHENA_TEST_CHECK(athena_layout_glyphs(0, 0u, 0) ==
+                      ATHENA_STATUS_NOT_COMPILED);
 
     std::printf("athena fixed memory smoke: success\n");
     return 0;

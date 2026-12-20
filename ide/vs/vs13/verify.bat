@@ -2,8 +2,10 @@
 setlocal
 for %%I in ("%~dp0..\..\..") do set "ATHENA_ROOT=%%~fI"
 call "%~dp0generate.bat" %* || exit /b 1
+@echo off
 set "ATHENA_BUILD=%ATHENA_ROOT%\build\ide\vs13"
 if not "%~1"=="" set "ATHENA_BUILD=%~f1"
+set "ATHENA_OUTPUT=%ATHENA_ROOT%\build\ide\vs13"
 if not defined ATHENA_VS13_ROOT (
     if defined VS120COMNTOOLS (
         for %%I in ("%VS120COMNTOOLS%..\..") do set "ATHENA_VS13_ROOT=%%~fI"
@@ -21,31 +23,35 @@ call "%ATHENA_VS13_ROOT%\VC\vcvarsall.bat" x86 || exit /b 1
 for %%P in (Win32 x64) do (
     for %%C in (Debug Release) do (
         msbuild "%ATHENA_BUILD%\athena.sln" /nologo /m:2 /p:Configuration=%%C /p:Platform=%%P || exit /b 1
-        "%ATHENA_BUILD%\out\%%P\%%C\athena_c99_smoke.exe" || exit /b 1
-        "%ATHENA_BUILD%\out\%%P\%%C\athena_cpp11_smoke.exe" || exit /b 1
-        "%ATHENA_BUILD%\out\%%P\%%C\athena_fixed_memory_smoke.exe" || exit /b 1
-        "%ATHENA_BUILD%\out\%%P\%%C\athena_monotonic_memory_smoke.exe" || exit /b 1
-        "%ATHENA_BUILD%\out\%%P\%%C\athena_fixed_vector_smoke.exe" || exit /b 1
-        "%ATHENA_BUILD%\out\%%P\%%C\athena_growth_vector_smoke.exe" || exit /b 1
-        "%ATHENA_BUILD%\out\%%P\%%C\athena_inplace_span_smoke.exe" || exit /b 1
-        "%ATHENA_BUILD%\out\%%P\%%C\athena_chunked_vector_smoke.exe" || exit /b 1
-        "%ATHENA_BUILD%\out\%%P\%%C\athena_container_counters_smoke.exe" || exit /b 1
-        "%ATHENA_BUILD%\out\%%P\%%C\athena_memory_stress_smoke.exe" || exit /b 1
-        "%ATHENA_BUILD%\out\%%P\%%C\athena_offset_allocator_smoke.exe" || exit /b 1
-        "%ATHENA_BUILD%\out\%%P\%%C\athena_offset_allocator_model_smoke.exe" || exit /b 1
-        "%ATHENA_BUILD%\out\%%P\%%C\athena_streaming_policy_smoke.exe" || exit /b 1
-        "%ATHENA_BUILD%\out\%%P\%%C\athena_cpu_stream_smoke.exe" || exit /b 1
-        "%ATHENA_BUILD%\out\%%P\%%C\athena_gpu_stream_smoke.exe" || exit /b 1
-        "%ATHENA_BUILD%\out\%%P\%%C\athena_package_directory_smoke.exe" || exit /b 1
-        "%ATHENA_BUILD%\out\%%P\%%C\athena_package_loader_smoke.exe" || exit /b 1
-        "%ATHENA_BUILD%\out\%%P\%%C\athena_bake_writer_smoke.exe" || exit /b 1
-        "%ATHENA_BUILD%\out\%%P\%%C\athena_document_manifest_smoke.exe" || exit /b 1
-        "%ATHENA_BUILD%\out\%%P\%%C\athena_resource_graph_smoke.exe" || exit /b 1
-        "%ATHENA_BUILD%\out\%%P\%%C\athena_compatibility_smoke.exe" "%ATHENA_ROOT%\tests\cases\000031_compatibility\golden\single-document-v1.athb" || exit /b 1
-        "%ATHENA_BUILD%\out\%%P\%%C\athena_unknown_sections_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\000031_compatibility\golden\single-document-v1.athb" || exit /b 1
-        "%ATHENA_BUILD%\out\%%P\%%C\athena_semantic_smoke.exe" "%ATHENA_ROOT%\tests\cases\000034_semantic_image\golden\semantic-v1.athb" || exit /b 1
-        "%ATHENA_BUILD%\out\%%P\%%C\athena_semantic_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\000034_semantic_image\golden\semantic-v1.athb" || exit /b 1
-        "%ATHENA_BUILD%\out\%%P\%%C\athena_stream_smoke.exe" "%ATHENA_ROOT%\tests\cases\000036_semantic_stream\golden\stream-v1.athb" "%ATHENA_ROOT%\tests\cases\000036_semantic_stream\golden\stream-v1.athb.chunks" || exit /b 1
-        "%ATHENA_BUILD%\out\%%P\%%C\athena_stream_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\000036_semantic_stream\golden\stream-v1.athb" "%ATHENA_ROOT%\tests\cases\000034_semantic_image\golden\semantic-v1.athb" "%ATHENA_ROOT%\tests\cases\000036_semantic_stream\golden\stream-v1.athb.chunks" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_c99_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_cpp11_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_fixed_memory_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_monotonic_memory_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_fixed_vector_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_growth_vector_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_inplace_span_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_chunked_vector_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_container_counters_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_memory_stress_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_offset_allocator_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_offset_allocator_model_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_streaming_policy_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_cpu_stream_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_gpu_stream_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_package_directory_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_package_loader_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_bake_writer_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_document_manifest_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_resource_graph_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_compatibility_smoke.exe" "%ATHENA_ROOT%\tests\cases\000031_compatibility\golden\single-document-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_unknown_sections_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\000031_compatibility\golden\single-document-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_semantic_smoke.exe" "%ATHENA_ROOT%\tests\cases\000034_semantic_image\golden\semantic-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_semantic_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\000034_semantic_image\golden\semantic-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_stream_smoke.exe" "%ATHENA_ROOT%\tests\cases\000036_semantic_stream\golden\stream-v1.athb" "%ATHENA_ROOT%\tests\cases\000036_semantic_stream\golden\stream-v1.athb.chunks" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_stream_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\000036_semantic_stream\golden\stream-v1.athb" "%ATHENA_ROOT%\tests\cases\000034_semantic_image\golden\semantic-v1.athb" "%ATHENA_ROOT%\tests\cases\000036_semantic_stream\golden\stream-v1.athb.chunks" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_layout_smoke.exe" "%ATHENA_ROOT%\tests\cases\000038_layout_image\golden\layout-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_layout_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\000038_layout_image\golden\layout-v1.athb" || exit /b 1
     )
 )
+echo VS2013 four-configuration verification passed.
+exit /b 0

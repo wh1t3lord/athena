@@ -1,0 +1,16 @@
+format_major=1
+format_minor=1
+format_patch=0
+serialization_abi=1
+directory_version=1
+layout_version=1
+layout_profile=1
+viewport_width=640
+viewport_height=480
+font_size=16
+boxes=6
+texts=23
+glyphs=66
+size=4928
+fnv1a=0xC45F0AC3
+source=tests/cases/000038_layout_image/input/layout.athbake

@@ -374,6 +374,27 @@ if(ATHENA_BUILD_TESTS)
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000036_semantic_stream/golden/stream-v1.athb.chunks"
     )
 
+    add_executable(athena_layout_smoke
+        tests/cases/000038_layout_image/layout_smoke.c
+    )
+    target_link_libraries(athena_layout_smoke PRIVATE athena_implementation_bake_cpp11)
+    athena_configure_c(athena_layout_smoke)
+    set_target_properties(athena_layout_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_layout_smoke COMMAND athena_layout_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000038_layout_image/golden/layout-v1.athb"
+    )
+
+    add_executable(athena_layout_cpp11_smoke
+        tests/cases/000038_layout_image/layout_consumer.cpp
+    )
+    target_link_libraries(athena_layout_cpp11_smoke PRIVATE
+        athena_implementation_bake_cpp11
+    )
+    athena_configure_cxx(athena_layout_cpp11_smoke 11)
+    add_test(NAME athena_layout_cpp11_smoke COMMAND athena_layout_cpp11_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000038_layout_image/golden/layout-v1.athb"
+    )
+
     if(ATHENA_CPP20_AVAILABLE)
         add_library(athena_implementation_cpp20 STATIC
             tests/support/implementation_cpp20.cpp
@@ -521,6 +542,34 @@ if(ATHENA_BUILD_TESTS)
                     "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000036_semantic_stream/golden/stream-v1.athb"
                     "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000034_semantic_image/golden/semantic-v1.athb"
                     "${CMAKE_CURRENT_BINARY_DIR}/stream-bake-work"
+            )
+
+            add_executable(athena_layout_cpp20_smoke
+                tests/cases/000038_layout_image/layout_consumer.cpp
+            )
+            target_link_libraries(athena_layout_cpp20_smoke PRIVATE
+                athena_implementation_bake_cpp11
+            )
+            athena_configure_cxx(athena_layout_cpp20_smoke 20)
+            add_test(NAME athena_layout_cpp20_smoke COMMAND athena_layout_cpp20_smoke
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000038_layout_image/golden/layout-v1.athb"
+            )
+
+            add_executable(athena_layout_bake_smoke
+                tests/cases/000039_layout_cli/layout_bake_smoke.cpp
+            )
+            target_link_libraries(athena_layout_bake_smoke PRIVATE
+                athena_implementation_bake_cpp11
+            )
+            athena_configure_cxx(athena_layout_bake_smoke 20)
+            add_test(NAME athena_layout_bake_smoke
+                COMMAND athena_layout_bake_smoke
+                    $<TARGET_FILE:athena_bake>
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000038_layout_image/input"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000038_layout_image/golden/layout-v1.athb"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000039_layout_cli/input"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000034_semantic_image/input/semantic.athbake"
+                    "${CMAKE_CURRENT_BINARY_DIR}/layout-bake-work"
             )
         endif()
     endif()

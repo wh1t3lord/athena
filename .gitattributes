@@ -6,3 +6,7 @@
 /tests/cases/000034_semantic_image/golden/*.athb binary
 /tests/cases/000036_semantic_stream/golden/*.athb binary
 /tests/cases/000036_semantic_stream/golden/*.chunks binary
+/tests/cases/000038_layout_image/input/*.html text eol=lf
+/tests/cases/000038_layout_image/input/*.css text eol=lf
+/tests/cases/000038_layout_image/golden/*.athb binary
+/tests/cases/000039_layout_cli/input/invalid-utf8.html binary

@@ -54,7 +54,7 @@ Validation covers directory size, duplicate IDs, record version, stride/count co
 | CSS | 2 | Format-specific linear records |
 | Strings | 3 | Format-specific interned strings |
 | Resources | 4 | 28-byte resource records |
-| Layout | 5 | Format-specific linear records |
+| Layout | 5 | 72-byte preorder basic-layout boxes |
 | Paint | 6 | Format-specific linear records |
 | Source manifest | 7 | 20-byte source records |
 | Source strings | 8 | Compact byte pool |
@@ -73,9 +73,12 @@ Validation covers directory size, duplicate IDs, record version, stride/count co
 | DOM ID lookup | 21 | 4-byte ID/node entries |
 | CSS class names | 22 | 2-byte interned string IDs |
 | Chunk directory | 23 | 16-byte external chunk records |
+| Layout text | 24 | 28-byte text-run records |
+| Layout glyphs | 25 | 16-byte positioned codepoint records |
+| Layout profile | 26 | 16-byte environment/layout version records |
 | Application/user | 0x8000+ | Optional application-owned data |
 
-Existing numeric IDs and strides never change. Extensions use new optional IDs, parallel sections, and new operations. Unknown required IDs are not a compatibility mechanism. Semantic DOM/CSS tables use IDs 1–3 and 16–22 with feature bit 25; their record and validation contracts are specified in [`semantic-image.md`](semantic-image.md). External semantic chunks use directory ID 23, feature bit 26, absolute sidecar offsets, and the separate callback contract in [`semantic-streaming.md`](semantic-streaming.md).
+Existing numeric IDs and strides never change. Extensions use new optional IDs, parallel sections, and new operations. Unknown required IDs are not a compatibility mechanism. Semantic DOM/CSS tables use IDs 1–3 and 16–22 with feature bit 25; their record and validation contracts are specified in [`semantic-image.md`](semantic-image.md). External semantic chunks use directory ID 23, feature bit 26, absolute sidecar offsets, and the separate callback contract in [`semantic-streaming.md`](semantic-streaming.md). Basic layout uses IDs 5 and 24–26 with feature bit 27 and an independently versioned environment profile. Its precomputed boxes, text runs, glyph ranges, validation, and bounded behavior are specified in [`layout-image.md`](layout-image.md).
 
 ## Version rules
 
@@ -123,7 +126,7 @@ The current MINOR 1 directory uses `reserved[0]` for directory bytes and keeps `
 
 ## Compatibility fixtures and checks
 
-`tests/cases/000031_compatibility/golden/manifest.txt` records the expected size, FNV-1a content ID, source manifest, and format versions. `tools/check_manifests.py` validates these fields without modifying the golden. The semantic fixture `tests/cases/000034_semantic_image/golden/semantic-v1.athb` is independently pinned at 2,624 bytes and FNV-1a `0x9AD323B7`; its two-document structure is specified in [`semantic-image.md`](semantic-image.md).
+`tests/cases/000031_compatibility/golden/manifest.txt` records the expected size, FNV-1a content ID, source manifest, and format versions. `tools/check_manifests.py` validates these fields without modifying the golden. The semantic fixture `tests/cases/000034_semantic_image/golden/semantic-v1.athb` is independently pinned at 2,624 bytes and FNV-1a `0x9AD323B7`; its two-document structure is specified in [`semantic-image.md`](semantic-image.md). The basic layout fixture `tests/cases/000038_layout_image/golden/layout-v1.athb` is pinned at 4,928 bytes and FNV-1a `0xC45F0AC3`; the validator also checks its profile, section strides, and box/text/glyph counts.
 
 The suite is split by behavior:
 

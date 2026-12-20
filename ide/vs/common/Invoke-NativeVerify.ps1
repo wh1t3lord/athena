@@ -77,6 +77,12 @@ $tests = @(
         (Join-Path $root 'tests\cases\000036_semantic_stream\golden\stream-v1.athb'),
         (Join-Path $root 'tests\cases\000034_semantic_image\golden\semantic-v1.athb'),
         (Join-Path $root 'tests\cases\000036_semantic_stream\golden\stream-v1.athb.chunks')
+    ) },
+    @{ Name = 'athena_layout_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\000038_layout_image\golden\layout-v1.athb')
+    ) },
+    @{ Name = 'athena_layout_cpp11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\000038_layout_image\golden\layout-v1.athb')
     ) }
 )
 if ($IncludeCpp20) {
@@ -130,6 +136,17 @@ if ($IncludeCpp20) {
             (Join-Path $root 'tests\cases\000036_semantic_stream\golden\stream-v1.athb'),
             (Join-Path $root 'tests\cases\000034_semantic_image\golden\semantic-v1.athb'),
             (Join-Path $root "build\ide\$Version\stream-bake-work")
+        ) },
+        @{ Name = 'athena_layout_cpp20_smoke.exe'; Arguments = @(
+            (Join-Path $root 'tests\cases\000038_layout_image\golden\layout-v1.athb')
+        ) },
+        @{ Name = 'athena_layout_bake_smoke.exe'; Arguments = @(
+            (Join-Path $executableDir 'athena_bake.exe'),
+            (Join-Path $root 'tests\cases\000038_layout_image\input'),
+            (Join-Path $root 'tests\cases\000038_layout_image\golden\layout-v1.athb'),
+            (Join-Path $root 'tests\cases\000039_layout_cli\input'),
+            (Join-Path $root 'tests\cases\000034_semantic_image\input\semantic.athbake'),
+            (Join-Path $root "build\ide\$Version\layout-bake-work")
         ) }
     )
 }

@@ -91,7 +91,10 @@
 
 ## Этап 3 — первый сквозной rendering slice
 
-- [pending] **3.1. Минимальный HTML/CSS.** `html/head/body/div/span/p`, colors, basic block/inline layout и UTF-8 text.
+- [in progress] **3.1. Минимальный HTML/CSS.** `html/head/body/div/span/p`, colors, basic block/inline layout и UTF-8 text.
+  - Versioned boxes/text runs/glyph records, exact environment profiles и validation-only C99 lookup.
+  - Bounded selectors/cascade/inheritance, px/auto/percent-width, padding/margin и deterministic wrapping.
+  - Golden rebuild, C99/C++11/C++20 tests, malformed input, committed solutions и compiler/hosted matrix.
 - [pending] **3.2. Display list и batching.** Rect/text/image primitives, paint order, clips и frame packet.
 - [pending] **3.3. Reference backend.** Offscreen output/readback и базовый GPU path.
 - [pending] **3.4. End-to-end test.** Source → bake → two reads → matched render snapshot → Chromium comparison.

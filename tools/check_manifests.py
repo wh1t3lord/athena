@@ -149,11 +149,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 32),
-        "vs17": ("v141", 32),
-        "vs19": ("v142", 48),
-        "vs22": ("v143", 48),
-        "vs26": ("v145", 48),
+        "vs13": ("v120", 34),
+        "vs17": ("v141", 34),
+        "vs19": ("v142", 52),
+        "vs22": ("v143", 52),
+        "vs26": ("v145", 52),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -266,6 +266,56 @@ def validate_stream_sidecar():
     return expected_size, expected_id, count
 
 
+def validate_layout_profile():
+    directory = ROOT / "tests/cases/000038_layout_image/golden"
+    fields = golden_fields(directory)
+    required = ("layout_version", "layout_profile", "viewport_width",
+                "viewport_height", "font_size", "boxes", "texts", "glyphs")
+    for key in required:
+        if key not in fields:
+            fail("missing layout golden manifest key: " + key)
+    binary = (directory / "layout-v1.athb").read_bytes()
+    directory_size = int.from_bytes(binary[60:62], "little")
+    payload = binary[64:]
+    sections = {}
+    for offset in range(0, directory_size, 24):
+        record = payload[offset:offset + 24]
+        section_id = int.from_bytes(record[0:2], "little")
+        sections[section_id] = {
+            "stride": int.from_bytes(record[6:8], "little"),
+            "offset": int.from_bytes(record[8:12], "little"),
+            "size": int.from_bytes(record[12:16], "little"),
+            "count": int.from_bytes(record[16:18], "little"),
+        }
+    expected = ((5, 72, "boxes"), (24, 28, "texts"),
+                (25, 16, "glyphs"), (26, 16, None))
+    for section_id, stride, count_key in expected:
+        if section_id not in sections:
+            fail("missing layout section: {}".format(section_id))
+        section = sections[section_id]
+        expected_count = int(fields[count_key], 0) if count_key else 1
+        if section["stride"] != stride or section["count"] != expected_count:
+            fail("layout section {} stride/count mismatch".format(section_id))
+        if section["size"] != stride * expected_count:
+            fail("layout section {} byte size mismatch".format(section_id))
+    profile_section = sections[26]
+    start = profile_section["offset"]
+    profile = payload[start:start + 16]
+    actual = (int.from_bytes(profile[0:2], "little"),
+              int.from_bytes(profile[2:4], "little"),
+              int.from_bytes(profile[4:6], "little"),
+              int.from_bytes(profile[6:8], "little"),
+              int.from_bytes(profile[8:10], "little"),
+              int.from_bytes(profile[10:12], "little"),
+              int.from_bytes(profile[12:16], "little"))
+    wanted = tuple(int(fields[key], 0) for key in required[:5]) + (0, 0)
+    if actual != wanted:
+        fail("layout environment profile mismatch: {} != {}".format(actual, wanted))
+    return tuple(int(fields[key], 0) for key in
+                 ("boxes", "texts", "glyphs", "viewport_width",
+                  "viewport_height", "font_size"))
+
+
 def validate_source_contracts():
     header = (ROOT / "athena.h").read_text(encoding="utf-8")
     if "\0" in header:
@@ -301,6 +351,9 @@ def main():
             "000031_compatibility", "single-document-v1.athb")
         semantic_size, semantic_id = validate_golden(
             "000034_semantic_image", "semantic-v1.athb")
+        layout_size, layout_id = validate_golden(
+            "000038_layout_image", "layout-v1.athb")
+        layout_profile = validate_layout_profile()
         sidecar_size, sidecar_id, chunk_count = validate_stream_sidecar()
         validate_source_contracts()
     except (OSError, ValueError) as error:
@@ -317,6 +370,10 @@ def main():
         golden_size, golden_id))
     print("Semantic golden package: {} bytes, FNV-1a 0x{:08X}: PASS".format(
         semantic_size, semantic_id))
+    print("Layout golden package: {} bytes, FNV-1a 0x{:08X}: PASS".format(
+        layout_size, layout_id))
+    print("Layout profile: {} boxes, {} texts, {} glyphs, {}x{} @ {}: PASS".format(
+        *layout_profile))
     print("Stream sidecar: {} bytes, FNV-1a 0x{:08X}, {} chunks: PASS".format(
         sidecar_size, sidecar_id, chunk_count))
     print("Source and sanitizer contract guards: PASS")

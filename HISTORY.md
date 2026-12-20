@@ -1576,3 +1576,70 @@
 - Все 11/11 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release, GCC / ASan+UBSan и Clang / ASan+UBSan.
 - Hosted платформы подтвердили C99/C++11/C++20 stream APIs, deterministic main+sidecar rebuild, bounded residency, range reads и cancellation behavior.
 - Semantic chunk directory, bounded CPU streaming и generation-safe resident windows опубликованы; этап 2.8 завершён.
+
+
+## 2026-12-20 — Этап 3.1: deterministic offline basic layout
+
+### Реализовано
+
+1. **Versioned layout representation.**
+   - Добавлены `ATHENA_LAYOUT_ENABLED`, stable feature bit 27 и независимые `athena_bake --layout`, `--viewport WxH`, `--font-size N`. Два последних флага включают layout generation явно; defaults — 640×480 и 16 px.
+   - Basic layout sections 5/24/25/26 хранят preorder boxes, text runs, glyph records и environment profile с strides 72/28/16/16 bytes. `ATHENA_LAYOUT_IMAGE_VERSION=1`, `ATHENA_LAYOUT_PROFILE_BASIC=1`; старые section IDs и record strides не изменены.
+   - Boxes/text/glyphs содержат float coordinates, RGBA8 colors, 16-bit indices/counts и zero reserved fields. 32-bit values остаются только в Unicode codepoints и section offsets; serialized pointers отсутствуют.
+   - Environment содержит собственные version/profile/viewport/base-font fields. Package environment profile устанавливается в basic ID, а `athena_layout_open` выполняет exact match без runtime relayout.
+
+2. **Offline bounded cascade и block/inline builder.**
+   - Реализованы `html/head/body/div/span/p`, default block/inline/none behavior, скрытие head subtree и явный `display:none`. Traversal использует iterative frames глубиной 256, рекурсии нет.
+   - Поддержаны type/ID/class/descendant selectors, candidate lookup, полная дедупликация rule IDs, `!important`, specificity и source order. Color/font-size наследуются от ближайшего displayed ancestor.
+   - Поддержаны width auto/px/percent, height auto/px, padding/margin с 1–4 px values, color/background/background-color и font-size. RGBA покрывает bounded named colors, short/long hex и alpha.
+   - Реализованы sibling margin collapsing, auto-height line accounting, inline continuation на одной строке и boundary whitespace. Hidden elements не создают boxes/runs/glyphs.
+   - Current basic profile ограничен одним document root и inline semantic sections. Multi-root и `--layout --semantic-stream` отклоняются до output; новые snapshot/streaming profiles остаются расширениями без изменения текущих records.
+
+3. **UTF-8 text records и deterministic wrapping.**
+   - UTF-8 декодируется offline с отклонением malformed sequences. HTML whitespace схлопывается, включая пробелы на границах inline elements.
+   - Каждый codepoint получает deterministic `font_size / 2` advance и float position. Это precomputed codepoint geometry, а не HarfBuzz shaping или platform font output.
+   - Words переносятся на новую строку по доступной ширине; первый glyph перенесённого слова получает `ATHENA_LAYOUT_GLYPH_LINE_BREAK`. Пробелы имеют `WHITESPACE`, codepoints выше ASCII 126 — `FALLBACK`.
+   - Repeated/reverse-order manifests создают byte-identical package. Старые source-only/semantic/stream goldens не получают новых sections или feature bits.
+
+4. **Validated allocation-free C99 API.**
+   - `athena_layout_open`, `athena_layout_box`, `athena_layout_text` и `athena_layout_glyphs` возвращают copies/direct views без allocations, parsing, layout, shaping, pointer fixups или recursive traversals.
+   - Validation проверяет section/profile shape, root/preorder node order, parent subtree/text containment, font bounds, finite coordinates, nonnegative size/padding, DOM/text ownership, complete contiguous glyph coverage и Unicode/flag ranges.
+   - Ошибки среды возвращают `PROFILE_MISMATCH`; повреждённые ranges — `UNSUPPORTED_FORMAT` с zeroed image; missing feature — `UNSUPPORTED_FEATURE`; compile-disabled API — `NOT_COMPILED` или zero для lookup.
+   - Image и direct views привязаны к lifetime package payload. Mutable globals, runtime caches и hidden state не добавлялись.
+
+5. **Golden, tests и offline integrations.**
+   - `000038_layout_image` фиксирует 4 928 bytes/FNV-1a `0xC45F0AC3`, 6 boxes, 23 text runs, 66 glyphs, viewport 640×480, base font 16. Проверены geometry, colors, cascade/inheritance, hidden nodes, inline spaces, β fallback и wrapping на y=86.
+   - C99/C++11/C++20 consumers используют общий assertion set. C++20 дополнительно проверяет `ATHENA_TEXT`/`char8_t`; disabled feature checks добавлены в `000010_fixed_memory_resources`.
+   - `000039_layout_cli` выполняет два repeated rebuild и reverse-order rebuild через реальный baker, открывает viewport/font-size variants через two reads и проверяет отказ на unsupported values, malformed UTF-8, bad arguments, streamed layout и multi-root input без partial output.
+   - Manifest содержит 39 cases/44 CTest invocations. VS2013/2017 — 34 projects/28 test executables, VS2019/2022/2026 — 52 projects/44 test executables; добавлены stable GUIDs 49–52 и committed `.sln/.vcxproj`.
+   - `tools/check_manifests.py` проверяет layout golden hash/size, strides/counts и environment fields вместе со всеми прежними goldens. `docs/layout-image.md`, binary-format docs, README, rules и test README синхронизированы.
+
+### Исправленные в ходе проверки
+
+- Inline box теперь начинается от parent cursor, а закрытие inline не создаёт ложный новый line box. Boundary whitespace сохраняется в предыдущем text run с корректным inherited color.
+- Auto-height блока учитывает последнюю строку текста; trailing child margin обрабатывается по документированному basic profile. Sibling paragraphs получают корректный collapsed margin.
+- Color/font-size наследуются, а не сбрасываются на default у каждого nested element.
+- Исправлены short `#RGB/#RGBA` channels, включая видимый `#2020 → 0x22002200` regression. Numeric parsing отклоняет NaN/overflow, dimension kind использует `uint8_t` без MSVC narrowing warning.
+- Candidate-rule allocation failures пробрасываются через `athena_status_t` вместо молчаливого пропуска CSS rules.
+- VS2013 verifier теперь разделяет solution directory и фиксированный `build/ide/vs13/out` executable directory, поэтому committed/custom solutions запускают правильные binaries. Добавлен явный four-configuration success marker.
+
+### Фактическая проверка
+
+| Toolchain | Tests | Результат |
+| --- | --- | --- |
+| VS2013 v120 | 4 configurations × 28 executables | 112/112 успешны |
+| VS2017 | 28 core executables | 28/28 успешны |
+| VS2019 | 44 core/tool/application test executables | 44/44 успешны |
+| VS2022 | 44 core/tool/application test executables | 44/44 успешны |
+| VS2026 | 44 core/tool/application test executables | 44/44 успешны |
+| WSL GCC | 44 CTest cases | 44/44 успешны |
+| WSL Clang | 44 CTest cases | 44/44 успешны |
+| WSL GCC ASan/UBSan | 44 CTest cases | 44/44 успешны |
+| WSL Clang ASan/UBSan | 44 CTest cases | 44/44 успешны |
+
+Итого основной матрицы: **448/448 successful invocations**. Полная VS2022 CMake Release-матрица дополнительно завершила **44/44** tests. Все три inline golden и streamed sidecar сохранены или воспроизведены побайтно. Manifest validator подтвердил 39 cases, 36/36 Level 3 modules, 5/5 solutions и source/sanitizer guards. `generate_committed.bat` успешно воспроизвёл все решения; `git diff --check` успешен.
+
+### Связанные задачи
+
+- Реализация пункта 3.1 завершена локально; hosted CI проверяется по SHA functional commit и фиксируется отдельной записью.
+- Basic layout не объявляет полный HTML/CSS conformance, browser pixel comparison, font shaping, paint или GPU backend. Следующий пункт — 3.2, display list и batching.

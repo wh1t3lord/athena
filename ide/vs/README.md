@@ -6,11 +6,11 @@ This directory contains **ready-to-open `.sln` and `.vcxproj` files**, plus gene
 
 | Directory | IDE/toolchain | Solution | Projects |
 | --- | --- | --- | --- |
-| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 32 core |
-| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 32 core |
-| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 48 core + tools/applications |
-| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 48 core + tools/applications |
-| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 48 core + tools/applications |
+| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 34 core |
+| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 34 core |
+| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 52 core + tools/applications |
+| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 52 core + tools/applications |
+| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 52 core + tools/applications |
 
 All projects use relative source and include paths. Object files, libraries, executables, and logs are written only to `build/ide/<version>`, never next to the sources.
 
@@ -49,7 +49,9 @@ VS2013 and VS2017 include:
 - `athena_semantic_smoke` — C99 semantic loading and structural validation;
 - `athena_semantic_cpp11_smoke` — C++11 DOM/CSS traversal and lookup;
 - `athena_stream_smoke` — C99 bounded semantic streaming;
-- `athena_stream_cpp11_smoke` — C++11 residency, ranges, and cancellation.
+- `athena_stream_cpp11_smoke` — C++11 residency, ranges, and cancellation;
+- `athena_layout_smoke` — C99 precomputed layout validation and malformed ranges;
+- `athena_layout_cpp11_smoke` — C++11 boxes, cascade, wrapping, UTF-8, and profile checks.
 
 VS2019, VS2022, and VS2026 additionally include:
 
@@ -68,7 +70,9 @@ VS2019, VS2022, and VS2026 additionally include:
 - `athena_semantic_cpp20_smoke` — C++20 semantic traversal and lookup;
 - `athena_semantic_bake_smoke` — deterministic two-document semantic baking and malformed-input rejection;
 - `athena_stream_cpp20_smoke` — C++20 bounded residency and range tests;
-- `athena_stream_bake_smoke` — deterministic main/sidecar streaming output.
+- `athena_stream_bake_smoke` — deterministic main/sidecar streaming output;
+- `athena_layout_cpp20_smoke` — C++20 layout consumer and `char8_t` adapter;
+- `athena_layout_bake_smoke` — deterministic layout output, environment variants, and invalid-input rejection.
 
 Project references connect each consumer to the appropriate implementation library. C++20 projects use `/std:c++20`, `/utf-8`, and `/Zc:__cplusplus`, matching the CMake language-mode checks.
 
@@ -123,9 +127,9 @@ To verify a committed solution without regenerating it, call `Invoke-NativeVerif
 
 Coverage:
 
-- VS2013: `Debug/Release × Win32/x64`, twenty-six executables per configuration.
-- VS2017: x64 Debug, twenty-six core executables.
-- VS2019/2022/2026: x64 Debug Rebuild and all forty core/tool/application test executables. The `athena_bake` tool is also built and exercised by its integration tests.
+- VS2013: `Debug/Release × Win32/x64`, twenty-eight executables per configuration.
+- VS2017: x64 Debug, twenty-eight core executables.
+- VS2019/2022/2026: x64 Debug Rebuild and all forty-four core/tool/application test executables. The `athena_bake` tool is also built and exercised by its integration tests.
 
 ## Requirements
 

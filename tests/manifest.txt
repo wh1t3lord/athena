@@ -37,3 +37,5 @@
 000035|athena_semantic_bake_smoke|000035_semantic_cli|CPP20_SEMANTIC_CLI|deterministic semantic baking and malformed input rejection
 000036|athena_stream_smoke|000036_semantic_stream|C99_CPP20_SEMANTIC_STREAM|bounded residency prefetch ranges cancellation and independent sessions
 000037|athena_stream_bake_smoke|000037_semantic_stream_cli|CPP20_STREAM_CLI|deterministic main and sidecar streaming output
+000038|athena_layout_smoke|000038_layout_image|C99_CPP11_CPP20_LAYOUT|precomputed boxes UTF-8 glyph runs cascade and malformed ranges
+000039|athena_layout_bake_smoke|000039_layout_cli|CPP20_LAYOUT_CLI|deterministic layout baking profiles rebuild order and invalid input

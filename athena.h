@@ -20,6 +20,7 @@
 /*   07A. Deterministic baking types                                          */
 /*   07B. Semantic image types                                                */
 /*   07C. Semantic chunk streaming types                                      */
+/*   07D. Offline layout types                                                */
 /*   08. Public API                                                           */
 /*   09. C++ convenience API                                                  */
 /*   10. Implementation: versions, features and configuration                 */
@@ -43,6 +44,7 @@
 /*   28. Deterministic package writer implementation                          */
 /*   29. Semantic image implementation                                        */
 /*   30. Semantic chunk streaming implementation                              */
+/*   31. Offline layout implementation                                        */
 /* ========================================================================== */
 
 /* ========================================================================== */
@@ -191,6 +193,9 @@
 #ifndef ATHENA_SEMANTIC_STREAM_ENABLED
     #define ATHENA_SEMANTIC_STREAM_ENABLED 0
 #endif
+#ifndef ATHENA_LAYOUT_ENABLED
+    #define ATHENA_LAYOUT_ENABLED 0
+#endif
 #ifndef ATHENA_RML_ENABLED
     #define ATHENA_RML_ENABLED 0
 #endif
@@ -319,7 +324,8 @@ enum
     ATHENA_FEATURE_PACKAGE_LOADER = 23,
     ATHENA_FEATURE_BAKER = 24,
     ATHENA_FEATURE_SEMANTIC = 25,
-    ATHENA_FEATURE_SEMANTIC_STREAM = 26
+    ATHENA_FEATURE_SEMANTIC_STREAM = 26,
+    ATHENA_FEATURE_LAYOUT = 27
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -601,6 +607,9 @@ enum
     ATHENA_PACKAGE_SECTION_DOM_ID_LOOKUP = 21,
     ATHENA_PACKAGE_SECTION_CSS_CLASS_NAMES = 22,
     ATHENA_PACKAGE_SECTION_CHUNK_DIRECTORY = 23,
+    ATHENA_PACKAGE_SECTION_LAYOUT_TEXT = 24,
+    ATHENA_PACKAGE_SECTION_LAYOUT_GLYPHS = 25,
+    ATHENA_PACKAGE_SECTION_LAYOUT_PROFILE = 26,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -1153,6 +1162,113 @@ typedef struct athena_semantic_stream_stats_t
 /* ======================== END SECTION 07C ================================= */
 
 /* ========================================================================== */
+/* SECTION 07D — OFFLINE LAYOUT TYPES                                         */
+/*                                                                            */
+/* Boxes are preorder and use float CSS pixels. Glyph records are positioned  */
+/* UTF-8 codepoints, not serialized font pointers or platform-dependent data. */
+/* ========================================================================== */
+
+#define ATHENA_LAYOUT_IMAGE_VERSION 1u
+#define ATHENA_LAYOUT_PROFILE_BASIC 1u
+
+enum
+{
+    ATHENA_LAYOUT_DISPLAY_BLOCK = 0x0001,
+    ATHENA_LAYOUT_DISPLAY_INLINE = 0x0002,
+    ATHENA_LAYOUT_DISPLAY_MASK = 0x0003
+};
+
+/* Whitespace marks retained collapsed spacing. LINE_BREAK marks the first
+ * glyph of a word moved to a new line; FALLBACK requests a later font backend. */
+enum
+{
+    ATHENA_LAYOUT_GLYPH_WHITESPACE = 0x0001,
+    ATHENA_LAYOUT_GLYPH_LINE_BREAK = 0x0002,
+    ATHENA_LAYOUT_GLYPH_FALLBACK = 0x0004
+};
+
+typedef struct athena_layout_profile_t
+{
+    uint16_t struct_version;
+    uint16_t profile;
+    uint16_t viewport_width;
+    uint16_t viewport_height;
+    uint16_t font_size;
+    uint16_t flags;
+    uint32_t reserved;
+} athena_layout_profile_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_layout_profile_t) == 16u,
+    "athena_layout_profile_t must remain exactly 16 bytes");
+
+typedef struct athena_layout_box_t
+{
+    float x;
+    float y;
+    float width;
+    float height;
+    float padding[4];
+    float margin[4];
+    uint32_t background;
+    uint32_t color;
+    uint16_t node_index;
+    uint16_t parent;
+    uint16_t subtree_end;
+    uint16_t first_text;
+    uint16_t text_count;
+    uint16_t flags;
+    uint16_t font_size;
+    uint16_t reserved;
+} athena_layout_box_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_layout_box_t) == 72u,
+    "athena_layout_box_t must remain exactly 72 bytes");
+
+typedef struct athena_layout_text_t
+{
+    float x;
+    float y;
+    uint32_t color;
+    uint16_t node_index;
+    uint16_t text_id;
+    uint16_t first_glyph;
+    uint16_t glyph_count;
+    uint16_t font_size;
+    uint16_t flags;
+    uint16_t reserved;
+} athena_layout_text_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_layout_text_t) == 28u,
+    "athena_layout_text_t must remain exactly 28 bytes");
+
+typedef struct athena_layout_glyph_t
+{
+    float x;
+    float y;
+    uint32_t codepoint;
+    uint16_t text_index;
+    uint16_t flags;
+} athena_layout_glyph_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_layout_glyph_t) == 16u,
+    "athena_layout_glyph_t must remain exactly 16 bytes");
+
+typedef struct athena_layout_image_t
+{
+    uint16_t struct_size;
+    uint16_t struct_version;
+    uint16_t flags;
+    uint16_t reserved;
+    athena_layout_profile_t profile;
+    athena_package_section_view_t boxes;
+    athena_package_section_view_t texts;
+    athena_package_section_view_t glyphs;
+    const athena_package_t* package;
+} athena_layout_image_t;
+
+/* ======================== END SECTION 07D ================================= */
+
+/* ========================================================================== */
 /* SECTION 08 — PUBLIC API                                                    */
 /* ========================================================================== */
 
@@ -1432,6 +1548,29 @@ athena_status_t athena_semantic_stream_range_cancel(
 athena_status_t athena_semantic_stream_get_stats(
     const athena_semantic_stream_t* stream,
     athena_semantic_stream_stats_t* stats) ATHENA_NOEXCEPT;
+
+/** Opens a validated precomputed layout image without allocating, parsing,
+ * laying out or shaping. expected may be null to use the baked environment;
+ * a non-null environment must match exactly or PROFILE_MISMATCH is returned.
+ * image and its views borrow package storage and must not outlive it.
+ * Requires layout, semantic and package-loader compile-time features; otherwise
+ * returns NOT_COMPILED. Added with basic layout image version 1. */
+athena_status_t athena_layout_open(const athena_package_t* package,
+    const athena_layout_profile_t* expected, athena_layout_image_t* image)
+    ATHENA_NOEXCEPT;
+
+/** Copies a preorder layout box after validating its 16-bit index. */
+uint8_t athena_layout_box(const athena_layout_image_t* image,
+    uint16_t box_index, athena_layout_box_t* box) ATHENA_NOEXCEPT;
+
+/** Copies a text run and its source string/glyph range metadata. */
+uint8_t athena_layout_text(const athena_layout_image_t* image,
+    uint16_t text_index, athena_layout_text_t* text) ATHENA_NOEXCEPT;
+
+/** Returns the direct glyph range for a text run owned by this image. */
+athena_status_t athena_layout_glyphs(const athena_layout_image_t* image,
+    uint16_t text_index, athena_package_section_view_t* glyphs)
+    ATHENA_NOEXCEPT;
 
 athena_text_view_t athena_text_view_make(
     const char* data, uint32_t size) ATHENA_NOEXCEPT;
@@ -1788,6 +1927,11 @@ athena_feature_set_t athena_get_compiled_features(void) ATHENA_NOEXCEPT
     set.words[ATHENA_FEATURE_SEMANTIC_STREAM / ATHENA_FEATURE_BITS_PER_WORD] |=
         (uint16_t)((uint16_t)1u <<
                    (ATHENA_FEATURE_SEMANTIC_STREAM % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    set.words[ATHENA_FEATURE_LAYOUT / ATHENA_FEATURE_BITS_PER_WORD] |=
+        (uint16_t)((uint16_t)1u <<
+                   (ATHENA_FEATURE_LAYOUT % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
     return set;
 }
@@ -11522,6 +11666,293 @@ athena_status_t athena_semantic_stream_get_stats(
 }
 #endif
 
+#endif
+
+#ifdef ATHENA_IMPLEMENTATION
+/* ========================================================================== */
+/* SECTION 31 — OFFLINE LAYOUT IMPLEMENTATION                                 */
+/*                                                                            */
+/* Validation-only runtime path. No layout, shaping, allocation or recursion. */
+/* ========================================================================== */
+
+#if ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+static uint8_t athena_detail_layout_valid(const athena_layout_image_t* image)
+    ATHENA_NOEXCEPT
+{
+    return (image != 0) && (image->struct_size == sizeof(athena_layout_image_t)) &&
+        (image->struct_version == ATHENA_LAYOUT_IMAGE_VERSION) &&
+        (image->flags == 0u) && (image->reserved == 0u) && (image->package != 0);
+}
+
+static uint8_t athena_detail_layout_number(float value) ATHENA_NOEXCEPT
+{
+    return (value == value) && (value >= -1000000.0f) && (value <= 1000000.0f);
+}
+
+static uint8_t athena_detail_layout_section(const athena_package_t* package,
+    uint16_t id, uint16_t stride, athena_package_section_view_t* view)
+    ATHENA_NOEXCEPT
+{
+    return athena_detail_document_section(package, id, stride, view) &&
+        (view->flags == 0u) && (view->reserved == 0u);
+}
+#endif
+
+athena_status_t athena_layout_open(const athena_package_t* package,
+    const athena_layout_profile_t* expected, athena_layout_image_t* image)
+    ATHENA_NOEXCEPT
+{
+#if ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    if (image == 0)
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    memset(image, 0, sizeof(*image));
+    if ((package == 0) || (package->payload == 0))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    if ((package->header.required_features[
+             ATHENA_FEATURE_LAYOUT / ATHENA_FEATURE_BITS_PER_WORD] &
+         (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_LAYOUT %
+             ATHENA_FEATURE_BITS_PER_WORD))) == 0u)
+    {
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    }
+    athena_package_section_view_t profile_view;
+    if (!athena_detail_layout_section(package, ATHENA_PACKAGE_SECTION_LAYOUT_PROFILE,
+            (uint16_t)sizeof(athena_layout_profile_t), &profile_view) ||
+        !athena_detail_layout_section(package, ATHENA_PACKAGE_SECTION_LAYOUT,
+            (uint16_t)sizeof(athena_layout_box_t), &image->boxes) ||
+        !athena_detail_layout_section(package, ATHENA_PACKAGE_SECTION_LAYOUT_TEXT,
+            (uint16_t)sizeof(athena_layout_text_t), &image->texts) ||
+        !athena_detail_layout_section(package, ATHENA_PACKAGE_SECTION_LAYOUT_GLYPHS,
+            (uint16_t)sizeof(athena_layout_glyph_t), &image->glyphs))
+    {
+        memset(image, 0, sizeof(*image));
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    }
+    if ((profile_view.count != 1u) || (image->boxes.count == 0u))
+    {
+        memset(image, 0, sizeof(*image));
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    }
+    memcpy(&image->profile, profile_view.data, sizeof(image->profile));
+    image->package = package;
+    image->struct_size = (uint16_t)sizeof(*image);
+    image->struct_version = (uint16_t)ATHENA_LAYOUT_IMAGE_VERSION;
+    const athena_layout_profile_t& profile = image->profile;
+    if ((profile.struct_version != ATHENA_LAYOUT_IMAGE_VERSION) ||
+        (profile.profile != ATHENA_LAYOUT_PROFILE_BASIC) ||
+        (profile.viewport_width == 0u) || (profile.viewport_height == 0u) ||
+        (profile.font_size == 0u) || (profile.font_size > 256u) ||
+        (profile.flags != 0u) || (profile.reserved != 0u))
+    {
+        memset(image, 0, sizeof(*image));
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    }
+    if ((expected != 0) && (memcmp(expected, &profile, sizeof(profile)) != 0))
+    {
+        memset(image, 0, sizeof(*image));
+        return (athena_status_t)ATHENA_STATUS_PROFILE_MISMATCH;
+    }
+    athena_semantic_image_t semantic;
+    const athena_status_t semantic_status = athena_semantic_open(package, &semantic);
+    if (semantic_status != ATHENA_STATUS_SUCCESS)
+    {
+        memset(image, 0, sizeof(*image));
+        return semantic_status;
+    }
+    uint16_t previous_node = 0u;
+    for (uint16_t index = 0u; index < image->boxes.count; ++index)
+    {
+        athena_layout_box_t box;
+        memcpy(&box, image->boxes.data + (size_t)index * sizeof(box), sizeof(box));
+        athena_dom_node_t node;
+        const uint32_t text_end = (uint32_t)box.first_text + box.text_count;
+        if ((athena_dom_node(&semantic, box.node_index, &node) == 0u) ||
+            ((node.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT) ||
+            ((index != 0u) && (box.node_index <= previous_node)) ||
+            (box.subtree_end <= index) || (box.subtree_end > image->boxes.count) ||
+            (text_end > image->texts.count) ||
+            ((box.flags & (uint16_t)~ATHENA_LAYOUT_DISPLAY_MASK) != 0u) ||
+            ((box.flags & ATHENA_LAYOUT_DISPLAY_MASK) == 0u) ||
+            (box.font_size == 0u) || (box.font_size > 256u) || (box.reserved != 0u) ||
+            !athena_detail_layout_number(box.x) ||
+            !athena_detail_layout_number(box.y) ||
+            !athena_detail_layout_number(box.width) ||
+            !athena_detail_layout_number(box.height) || (box.width < 0.0f) ||
+            (box.height < 0.0f))
+        {
+            memset(image, 0, sizeof(*image));
+            return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+        if (index == 0u)
+        {
+            if ((box.parent != ATHENA_INVALID_ID16) ||
+                (box.subtree_end != image->boxes.count) || (box.first_text != 0u) ||
+                (box.text_count != image->texts.count))
+            {
+                memset(image, 0, sizeof(*image));
+                return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            }
+        }
+        else
+        {
+            athena_layout_box_t parent;
+            if (box.parent >= index)
+            {
+                memset(image, 0, sizeof(*image));
+                return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            }
+            memcpy(&parent, image->boxes.data + (size_t)box.parent * sizeof(parent),
+                sizeof(parent));
+            if ((box.subtree_end > parent.subtree_end) ||
+                (box.first_text < parent.first_text) ||
+                (text_end > (uint32_t)parent.first_text + parent.text_count))
+            {
+                memset(image, 0, sizeof(*image));
+                return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            }
+        }
+        previous_node = box.node_index;
+        for (uint16_t side = 0u; side < 4u; ++side)
+        {
+            if (!athena_detail_layout_number(box.padding[side]) ||
+                (box.padding[side] < 0.0f) ||
+                !athena_detail_layout_number(box.margin[side]))
+            {
+                memset(image, 0, sizeof(*image));
+                return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            }
+        }
+    }
+    uint16_t next_glyph = 0u;
+    for (uint16_t index = 0u; index < image->texts.count; ++index)
+    {
+        athena_layout_text_t text;
+        memcpy(&text, image->texts.data + (size_t)index * sizeof(text), sizeof(text));
+        athena_dom_node_t node;
+        if ((athena_dom_node(&semantic, text.node_index, &node) == 0u) ||
+            ((node.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_TEXT) ||
+            (text.text_id != node.text_id) || (text.first_glyph != next_glyph) ||
+            (text.glyph_count == 0u) ||
+            ((uint32_t)text.first_glyph + text.glyph_count > image->glyphs.count) ||
+            (text.font_size == 0u) || (text.font_size > 256u) ||
+            (text.flags != 0u) || (text.reserved != 0u) ||
+            !athena_detail_layout_number(text.x) || !athena_detail_layout_number(text.y))
+        {
+            memset(image, 0, sizeof(*image));
+            return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+        next_glyph = (uint16_t)(text.first_glyph + text.glyph_count);
+    }
+    if (next_glyph != image->glyphs.count)
+    {
+        memset(image, 0, sizeof(*image));
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    }
+    for (uint16_t index = 0u; index < image->glyphs.count; ++index)
+    {
+        athena_layout_glyph_t glyph;
+        memcpy(&glyph, image->glyphs.data + (size_t)index * sizeof(glyph),
+            sizeof(glyph));
+        athena_layout_text_t text;
+        if ((glyph.text_index >= image->texts.count) ||
+            ((glyph.flags & (uint16_t)~(ATHENA_LAYOUT_GLYPH_WHITESPACE |
+                 ATHENA_LAYOUT_GLYPH_LINE_BREAK | ATHENA_LAYOUT_GLYPH_FALLBACK)) != 0u) ||
+            !athena_detail_layout_number(glyph.x) ||
+            !athena_detail_layout_number(glyph.y) ||
+            (glyph.codepoint > 0x10FFFFu) ||
+            ((glyph.codepoint >= 0xD800u) && (glyph.codepoint <= 0xDFFFu)))
+        {
+            memset(image, 0, sizeof(*image));
+            return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+        memcpy(&text, image->texts.data + (size_t)glyph.text_index * sizeof(text),
+            sizeof(text));
+        if ((index < text.first_glyph) ||
+            (index >= text.first_glyph + text.glyph_count))
+        {
+            memset(image, 0, sizeof(*image));
+            return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+    }
+    return (athena_status_t)ATHENA_STATUS_SUCCESS;
+#else
+    (void)package;
+    (void)expected;
+    (void)image;
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
+uint8_t athena_layout_box(const athena_layout_image_t* image,
+    uint16_t box_index, athena_layout_box_t* box) ATHENA_NOEXCEPT
+{
+#if ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    if ((box == 0) || !athena_detail_layout_valid(image) ||
+        (box_index >= image->boxes.count))
+    {
+        return 0u;
+    }
+    memcpy(box, image->boxes.data + (size_t)box_index * sizeof(*box), sizeof(*box));
+    return 1u;
+#else
+    (void)image;
+    (void)box_index;
+    (void)box;
+    return 0u;
+#endif
+}
+
+uint8_t athena_layout_text(const athena_layout_image_t* image,
+    uint16_t text_index, athena_layout_text_t* text) ATHENA_NOEXCEPT
+{
+#if ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    if ((text == 0) || !athena_detail_layout_valid(image) ||
+        (text_index >= image->texts.count))
+    {
+        return 0u;
+    }
+    memcpy(text, image->texts.data + (size_t)text_index * sizeof(*text),
+        sizeof(*text));
+    return 1u;
+#else
+    (void)image;
+    (void)text_index;
+    (void)text;
+    return 0u;
+#endif
+}
+
+athena_status_t athena_layout_glyphs(const athena_layout_image_t* image,
+    uint16_t text_index, athena_package_section_view_t* glyphs)
+    ATHENA_NOEXCEPT
+{
+#if ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    if ((glyphs == 0) || !athena_detail_layout_valid(image) ||
+        (text_index >= image->texts.count))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    athena_layout_text_t text;
+    memcpy(&text, image->texts.data + (size_t)text_index * sizeof(text),
+        sizeof(text));
+    *glyphs = image->glyphs;
+    glyphs->data += (size_t)text.first_glyph * sizeof(athena_layout_glyph_t);
+    glyphs->count = text.glyph_count;
+    glyphs->size = (uint32_t)text.glyph_count * sizeof(athena_layout_glyph_t);
+    return (athena_status_t)ATHENA_STATUS_SUCCESS;
+#else
+    (void)image;
+    (void)text_index;
+    (void)glyphs;
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
+/* ======================== END SECTION 31 ================================== */
 #endif
 
 #endif

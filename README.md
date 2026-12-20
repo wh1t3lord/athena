@@ -21,9 +21,9 @@ C99 API · C++11 implementation · C++20 integration · no external dependencies
 
 Athena is designed as a data-oriented UI library: linear DOM, layout, and paint structures, compact indices, bounded memory pools, precomputed binary packages, and batching for multiple graphics backends.
 
-**Infrastructure, memory/streaming, binary packages, compatibility, semantic images, and bounded semantic chunk streaming are implemented.** Athena provides deterministic C99 package writing, a C++20 `athena_bake` CLI, multi-document resources, bounded offline HTML/CSS semantic tables, and bounded external chunks with nonblocking residency.
+**Infrastructure, memory/streaming, binary packages, compatibility, semantic images, bounded semantic chunk streaming, and deterministic basic block/inline layout are implemented.** Athena provides deterministic C99 package writing, a C++20 `athena_bake` CLI, multi-document resources, offline HTML/CSS semantic tables, bounded external chunks, and validated precomputed boxes/text/glyph records.
 
-> Full HTML tree construction, CSS cascade, layout, and graphics rendering belong to the next stages in [`TASKS.md`](TASKS.md). The supported semantic grammar and its limits are specified in [`docs/semantic-image.md`](docs/semantic-image.md).
+> Complete HTML tree construction, full CSS conformance, painting, and graphics rendering belong to later stages in [`TASKS.md`](TASKS.md). The supported grammars and their limits are specified in [`docs/semantic-image.md`](docs/semantic-image.md) and [`docs/layout-image.md`](docs/layout-image.md).
 
 ### What works today
 
@@ -38,9 +38,10 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | Compatibility | Pinned golden package, version matrix, unknown-section handling, and documented offline migration |
 | Semantic image | Linear preorder DOM, interned UTF-8 strings, CSS source tables, and binary lookup without runtime DOM construction |
 | Semantic streaming | Bounded external chunks, fixed-slot residency, LRU, read-ahead, range reads, and generation-safe cancellation |
+| Basic layout | Deterministic block/inline boxes, bounded cascade, inherited colors/font sizes, UTF-8 wrapping, and allocation-free validated lookup |
 | Visual Studio | Ready-to-open solutions for VS2013–VS2026 and offline regeneration |
 | Applications | `athena_conformance`, `athena_stress`, `athena_profiler` |
-| Tests | 37 numbered cases with dedicated README files |
+| Tests | 39 numbered cases with dedicated README files |
 | Standards inventory | HTML/XHTML, 66 CSS records, 36/36 Level 3 modules, RML/RCSS |
 | CI | Windows, Linux, macOS; Debug/Release; hosted and legacy workflows |
 
@@ -158,6 +159,7 @@ athena_bake --manifest site.athbake --output site-debug.athb --debug-source-maps
 athena_bake --manifest site.athbake --output site-runtime.athb --runtime-sources
 athena_bake --manifest site.athbake --output site-semantic.athb --semantic
 athena_bake --manifest site.athbake --output site-stream.athb --semantic-stream --chunk-bytes 256
+athena_bake --manifest site.athbake --output site-layout.athb --layout --viewport 640x480 --font-size 16
 ```
 
 Repeated inputs produce byte-identical files. Source paths are normalized to relative UTF-8 with `/`; absolute paths, parent traversal, duplicates, and missing inputs are rejected before output is created. The package contains a deterministic source manifest and FNV-1a content IDs. Debug maps are optional sections and do not affect release packages.
@@ -193,17 +195,19 @@ The reusable C99 API exposes `athena_bake_measure` and `athena_bake_write` for c
 
 With `ATHENA_SEMANTIC_ENABLED=1`, `athena_semantic_open` validates a baked semantic image once. C99 callers can then use binary string/ID/CSS lookup and constant-time subtree, selector-part, and declaration views. `athena_bake --semantic` controls generation independently of compilation; omitting it preserves the original package bytes.
 
+With `ATHENA_LAYOUT_ENABLED=1` plus semantic/package loading, `athena_layout_open` validates a matched basic layout image without runtime layout or allocation. The baker computes bounded block/inline geometry, cascade results, and positioned UTF-8 codepoint records. The environment includes viewport and base font size; mismatches return `ATHENA_STATUS_PROFILE_MISMATCH`. See [`docs/layout-image.md`](docs/layout-image.md) for record layouts, the supported property subset, and text-model limits.
+
 ## Ready-to-use Visual Studio solutions
 
 Open the required `athena.sln` directly. No CMake configuration is needed.
 
 | IDE | Toolset | Solution | Projects |
 | --- | --- | --- | --- |
-| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 32 core |
-| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 32 core |
-| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 48 core + tools/apps |
-| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 48 core + tools/apps |
-| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 48 core + tools/apps |
+| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 34 core |
+| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 34 core |
+| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 52 core + tools/apps |
+| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 52 core + tools/apps |
+| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 52 core + tools/apps |
 
 All projects use relative paths. Build output is written only to `build/ide/<version>`.
 
@@ -385,6 +389,7 @@ tools/check_manifests.py Metadata, solutions, and golden validator
 docs/binary-format.md    Binary layout, compatibility, and offline migration
 docs/semantic-image.md   Semantic records, grammar, limits, and lookup APIs
 docs/semantic-streaming.md Chunk format, bounded residency, ranges, and cancellation
+docs/layout-image.md    Precomputed block/inline boxes, text, glyphs, and profiles
 .github/workflows/       Hosted and legacy CI
 AGENTS.md                Development rules (Russian)
 TASKS.md                 Roadmap and statuses (Russian)
@@ -399,6 +404,7 @@ HISTORY.md               Changes and verification (Russian)
 - [`docs/binary-format.md`](docs/binary-format.md) — binary layout, version compatibility, and offline migration policy.
 - [`docs/semantic-image.md`](docs/semantic-image.md) — linear DOM/CSS records, bounded grammar, and direct lookup APIs.
 - [`docs/semantic-streaming.md`](docs/semantic-streaming.md) — external chunks, bounded residency, ranges, and cancellation.
+- [`docs/layout-image.md`](docs/layout-image.md) — deterministic basic layout records, bounded cascade/text behavior, and validation APIs.
 
 Applicable compiler checks and application runs are required before every `git acp`.
 

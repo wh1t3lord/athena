@@ -106,7 +106,7 @@ jobs:
       - name: Build
         run: cmake --build build --config ${{ matrix.configuration }} --parallel 2
       - name: Test
-        run: ctest --test-dir build -C ${{ matrix.configuration }} --output-on-failure --output-junit build/test-results.xml
+        run: ctest --test-dir build -C ${{ matrix.configuration }} --output-on-failure --output-log build/test-output.log
       - name: Annotate failed CTest cases
         if: failure() && matrix.compiler == 'MSVC'
         shell: pwsh
@@ -114,17 +114,28 @@ jobs:
           function Encode-Annotation([string]$Text) {
             return $Text -replace '%', '%25' -replace '\r', '%0D' -replace '\n', '%0A'
           }
-          if (Test-Path build/test-results.xml) {
-            [xml]$Report = Get-Content build/test-results.xml
-            $Failed = @($Report.TestSite.Testing.Test | Where-Object { $_.Status -eq 'failed' })
-            foreach ($Test in $Failed) {
-              Write-Host "::error ::$(Encode-Annotation ($Test.Name + "`n" + $Test.Output))"
+          if (Test-Path build/Testing/Temporary/LastTest.log) {
+            $Lines = @(Get-Content build/Testing/Temporary/LastTest.log)
+            $FailureLines = @()
+            for ($Index = 0; $Index -lt $Lines.Count; ++$Index) {
+              if ($Lines[$Index] -match '\(Failed\)|\*\*\*Failed') {
+                $FailureLines += $Index
+              }
             }
-            if ($Failed.Count -eq 0) {
-              Write-Host '::error ::CTest failed without a failed JUnit test record.'
+            if ($FailureLines.Count -eq 0) {
+              $FailureLines = @([Math]::Max(0, $Lines.Count - 1))
+            }
+            foreach ($Index in $FailureLines) {
+              $Start = [Math]::Max(0, $Index - 1)
+              while (($Start -gt 0) -and ($Lines[$Start] -notmatch 'Test\s+#\d+:')) {
+                --$Start
+              }
+              $End = [Math]::Min($Index + 24, $Lines.Count - 1)
+              $Text = $Lines[$Start..$End] -join "`n"
+              Write-Host "::error ::$(Encode-Annotation $Text)"
             }
           } else {
-            Write-Host '::error ::CTest failed before JUnit output was created.'
+            Write-Host '::error ::CTest failed before LastTest.log was created.'
           }
           exit 1
       - name: Configure applications only

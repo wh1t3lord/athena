@@ -2,10 +2,15 @@
 """Validate Athena test and standards manifests without external packages."""
 
 from pathlib import Path
+import hashlib
+import json
 import re
-import struct
+import subprocess
 import sys
+import tempfile
 import zlib
+
+from png_rgba import decode_png, encode_png, fnv1a
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_README_SECTIONS = (
@@ -179,11 +184,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 42),
-        "vs17": ("v141", 42),
-        "vs19": ("v142", 65),
-        "vs22": ("v143", 65),
-        "vs26": ("v145", 65),
+        "vs13": ("v120", 43),
+        "vs17": ("v141", 43),
+        "vs19": ("v142", 68),
+        "vs22": ("v143", 68),
+        "vs26": ("v145", 68),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -401,85 +406,12 @@ def validate_reference_png():
     if not (ROOT / fields["source"]).is_file() or not (ROOT / fields["package"]).is_file():
         fail("reference image source or package is missing")
     binary = (directory / "reference.png").read_bytes()
-    content_id = 2166136261
-    for value in binary:
-        content_id = ((content_id ^ value) * 16777619) & 0xFFFFFFFF
-    if len(binary) != int(fields["png_size"], 0) or content_id != int(fields["png_fnv1a"], 0):
+    if len(binary) != int(fields["png_size"], 0) or fnv1a(binary) != int(fields["png_fnv1a"], 0):
         fail("reference PNG size/content ID mismatch")
-    if binary[:8] != b"\x89PNG\r\n\x1a\n":
-        fail("reference image has invalid PNG magic")
-    width = int(fields["width"], 0)
-    height = int(fields["height"], 0)
-    stride = int(fields["stride"], 0)
-    if width != 640 or height != 480 or stride != width * 4:
-        fail("unsupported reference image dimensions or stride")
-    cursor = 8
-    compressed = bytearray()
-    header = None
-    ended = False
-    while cursor < len(binary):
-        if cursor + 12 > len(binary):
-            fail("truncated PNG chunk")
-        size = int.from_bytes(binary[cursor:cursor + 4], "big")
-        kind = binary[cursor + 4:cursor + 8]
-        start = cursor + 8
-        end = start + size
-        if end + 4 > len(binary):
-            fail("truncated PNG chunk payload")
-        chunk = binary[start:end]
-        expected_crc = int.from_bytes(binary[end:end + 4], "big")
-        if (zlib.crc32(chunk, zlib.crc32(kind)) & 0xFFFFFFFF) != expected_crc:
-            fail("PNG chunk CRC mismatch")
-        if kind == b"IHDR":
-            header = chunk
-        elif kind == b"IDAT":
-            compressed.extend(chunk)
-        elif kind == b"IEND":
-            ended = True
-            if end + 4 != len(binary):
-                fail("unexpected bytes after PNG IEND")
-        cursor = end + 4
-    if not ended or header is None or len(header) != 13:
-        fail("PNG requires IHDR and IEND")
-    actual_width, actual_height, depth, color_type, compression, filtering, interlace = \
-        struct.unpack(">IIBBBBB", header)
-    if (actual_width, actual_height) != (width, height) or depth != 8 or color_type != 6:
-        fail("reference PNG must be 640x480 RGBA8")
-    if compression != 0 or filtering != 0 or interlace != 0:
-        fail("unsupported PNG compression/filter/interlace method")
-    packed = zlib.decompress(bytes(compressed))
-    if len(packed) != height * (stride + 1):
-        fail("unexpected PNG scanline byte count")
-    decoded = bytearray()
-    previous = bytearray(stride)
-    cursor = 0
-    for _ in range(height):
-        method = packed[cursor]
-        cursor += 1
-        row = bytearray(packed[cursor:cursor + stride])
-        cursor += stride
-        for x in range(stride):
-            left = row[x - 4] if x >= 4 else 0
-            above = previous[x]
-            upper_left = previous[x - 4] if x >= 4 else 0
-            if method == 1:
-                row[x] = (row[x] + left) & 0xFF
-            elif method == 2:
-                row[x] = (row[x] + above) & 0xFF
-            elif method == 3:
-                row[x] = (row[x] + ((left + above) // 2)) & 0xFF
-            elif method == 4:
-                estimate = left + above - upper_left
-                left_distance = abs(estimate - left)
-                above_distance = abs(estimate - above)
-                corner_distance = abs(estimate - upper_left)
-                predictor = left if left_distance <= above_distance and left_distance <= corner_distance else \
-                    (above if above_distance <= corner_distance else upper_left)
-                row[x] = (row[x] + predictor) & 0xFF
-            elif method != 0:
-                fail("unsupported PNG scanline filter: {}".format(method))
-        decoded.extend(row)
-        previous = row
+    width, height, stride, decoded = decode_png(directory / "reference.png")
+    if (width, height, stride) != (int(fields["width"], 0),
+            int(fields["height"], 0), int(fields["stride"], 0)):
+        fail("reference image dimensions or stride mismatch")
     if len(decoded) != int(fields["rgba_size"], 0):
         fail("decoded reference RGBA byte count mismatch")
     rgba_id = 2166136261
@@ -492,11 +424,92 @@ def validate_reference_png():
     return width, height, rgba_id
 
 
+def validate_source_to_pixel():
+    case = "000047_source_to_pixel"
+    directory = ROOT / "tests/cases" / case / "golden"
+    validate_golden(case, "source-to-pixel-v1.athb")
+    fields = golden_fields(directory)
+    required = ("rgba_fnv1a", "athena_png_sha256", "brave_png_sha256",
+                "diff_png_sha256", "different_pixels", "max_channel_delta",
+                "total_channel_delta", "pixel_tolerance", "browser_version", "capture")
+    for key in required:
+        if key not in fields:
+            fail("missing source-to-pixel manifest key: " + key)
+    browser = json.loads((directory / "browser.json").read_text(encoding="utf-8"))
+    comparison = json.loads((directory / "comparison.json").read_text(encoding="utf-8"))
+    if browser.get("browser_version") != fields["browser_version"]:
+        fail("Brave version differs between manifest and capture metadata")
+    if browser.get("capture") != fields["capture"] or browser.get("capture") != "Page.captureScreenshot":
+        fail("unexpected browser capture method")
+    if (browser.get("width"), browser.get("height"), browser.get("device_scale_factor")) != (640, 480, 1.0):
+        fail("browser viewport/DPR mismatch")
+    if browser.get("html") != "tests/cases/000047_source_to_pixel/input/index.html":
+        fail("browser capture must use the relative fixture path")
+    athena_file = (directory / "athena.png").read_bytes()
+    brave_file = (directory / "brave.png").read_bytes()
+    diff_file = (directory / "diff.png").read_bytes()
+    if browser.get("png_sha256") != hashlib.sha256(brave_file).hexdigest():
+        fail("browser capture SHA-256 mismatch")
+    if browser.get("png_bytes") != len(brave_file):
+        fail("browser capture byte count mismatch")
+    for name, binary in (("athena", athena_file), ("brave", brave_file), ("diff", diff_file)):
+        key = name + "_png_sha256"
+        if comparison.get(key) != fields[key] or comparison.get(key) != hashlib.sha256(binary).hexdigest():
+            fail(name + " PNG SHA-256 mismatch")
+    width, height, stride, athena = decode_png(directory / "athena.png")
+    brave_width, brave_height, brave_stride, brave = decode_png(directory / "brave.png")
+    if (width, height, stride) != (640, 480, 2560) or \
+            (brave_width, brave_height, brave_stride) != (width, height, stride):
+        fail("source-to-pixel dimensions or stride mismatch")
+    if athena != brave:
+        fail("Athena and Brave pixels differ for the zero-tolerance fixture")
+    rgba_id = fnv1a(athena)
+    if rgba_id != int(fields["rgba_fnv1a"], 0) or \
+            comparison.get("athena_rgba_fnv1a") != fields["rgba_fnv1a"] or \
+            comparison.get("brave_rgba_fnv1a") != fields["rgba_fnv1a"]:
+        fail("source-to-pixel RGBA hash mismatch")
+    diff_width, diff_height, diff_stride, diff = decode_png(directory / "diff.png")
+    if (diff_width, diff_height, diff_stride) != (width, height, stride):
+        fail("source-to-pixel diff dimensions mismatch")
+    if any(diff[index:index + 4] != b"\0\0\0\xFF" for index in range(0, len(diff), 4)):
+        fail("source-to-pixel diff contains a mismatch marker")
+    for key in ("different_pixels", "max_channel_delta", "total_channel_delta", "pixel_tolerance"):
+        if int(fields[key], 0) != 0 or comparison.get(key) != 0:
+            fail("source-to-pixel requires zero difference/tolerance: " + key)
+    with tempfile.TemporaryDirectory(prefix="athena-png-check-") as temporary:
+        temporary = Path(temporary)
+        altered = bytearray(athena)
+        altered[0] ^= 1
+        altered_path = temporary / "altered.png"
+        altered_path.write_bytes(encode_png(width, height, bytes(altered)))
+        diff_path = temporary / "diff.png"
+        metadata_path = temporary / "comparison.json"
+        result = subprocess.run([
+            sys.executable, str(ROOT / "tools/compare_png.py"),
+            "--athena", str(altered_path), "--brave", str(directory / "brave.png"),
+            "--diff", str(diff_path), "--metadata", str(metadata_path),
+            "--tolerance", "0", "--require-equal",
+        ], cwd=str(ROOT), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            text=True, check=False)
+        if result.returncode != 2:
+            fail("comparator did not reject a one-channel mismatch: " + result.stdout)
+        mismatch = json.loads(metadata_path.read_text(encoding="utf-8"))
+        if (mismatch.get("different_pixels"), mismatch.get("max_channel_delta"),
+                mismatch.get("total_channel_delta")) != (1, 1, 1):
+            fail("comparator mismatch metrics are incorrect")
+        _, _, _, mismatch_pixels = decode_png(diff_path)
+        if mismatch_pixels[:4] != b"\xFF\x00\xFF\xFF" or \
+                any(mismatch_pixels[index:index + 4] != b"\0\0\0\xFF"
+                    for index in range(4, len(mismatch_pixels), 4)):
+            fail("comparator mismatch markers are incorrect")
+    return width, height, rgba_id
+
+
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 36:
-        fail("VS2013 runner must invoke 36 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 37:
+        fail("VS2013 runner must invoke 37 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -504,6 +517,7 @@ def validate_native_runners():
         "athena_reference_clips_smoke.exe",
         "athena_reference_clips_cpp11_smoke.exe",
         "athena_d3d11_offscreen_smoke.exe",
+        "athena_source_to_pixel_smoke.exe",
     )
     for name in legacy_render:
         if name not in legacy_tests:
@@ -515,6 +529,8 @@ def validate_native_runners():
         "athena_reference_image_cpp20_smoke.exe",
         "athena_reference_image_bake_smoke.exe",
         "athena_d3d11_offscreen_cpp20_smoke.exe",
+        "athena_source_to_pixel_cpp20_smoke.exe",
+        "athena_source_to_pixel_bake_smoke.exe",
     )
     for name in legacy_render + modern_render:
         if name not in common:
@@ -572,6 +588,7 @@ def main():
         image_size, image_id = validate_golden(
             "000044_reference_image", "image-v1.athb")
         reference_width, reference_height, reference_id = validate_reference_png()
+        browser_width, browser_height, browser_id = validate_source_to_pixel()
         sidecar_size, sidecar_id, chunk_count = validate_stream_sidecar()
         validate_source_contracts()
     except (OSError, ValueError, zlib.error) as error:
@@ -603,6 +620,8 @@ def main():
         image_size, image_id))
     print("Reference PNG: {}x{}, decoded RGBA FNV-1a 0x{:08X}: PASS".format(
         reference_width, reference_height, reference_id))
+    print("Brave source-to-pixel: {}x{}, RGBA FNV-1a 0x{:08X}, 0 differences: PASS".format(
+        browser_width, browser_height, browser_id))
     print("Stream sidecar: {} bytes, FNV-1a 0x{:08X}, {} chunks: PASS".format(
         sidecar_size, sidecar_id, chunk_count))
     print("Native runner registration: {} VS2013 tests and all render targets: PASS".format(

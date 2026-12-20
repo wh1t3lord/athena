@@ -46,3 +46,4 @@
 000044|athena_reference_image_cpp20_smoke|000044_reference_image|CPP20_REFERENCE_IMAGE|embedded RGBA8 resources tint alpha batches and malformed payload rejection
 000045|athena_reference_clips_smoke|000045_reference_clips|C99_REFERENCE_CLIPS|parent nested and zero-area clipping with preserved background
 000046|athena_d3d11_offscreen_smoke|000046_d3d11_offscreen|C99_CPP20_D3D11|real WARP pipeline CPU parity native offscreen lifetime and non-Windows status
+000047|athena_source_to_pixel_smoke|000047_source_to_pixel|C99_CPP20_BROWSER_COMPARISON|source bake two reads precomputed render and zero-tolerance Brave pixel parity

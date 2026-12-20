@@ -21,9 +21,9 @@ C99 API · C++11 implementation · C++20 integration · no external dependencies
 
 Athena is designed as a data-oriented UI library: linear DOM, layout, and paint structures, compact indices, bounded memory pools, precomputed binary packages, and batching for multiple graphics backends.
 
-**Infrastructure, memory/streaming, binary packages, semantic images, deterministic basic layout, precomputed display lists, portable RGBA8 rendering, and a basic D3D11 offscreen path are implemented.** Athena provides deterministic C99 package writing, a C++20 `athena_bake` CLI, multi-document resources, offline HTML/CSS semantic tables, bounded external chunks, validated precomputed boxes/text/glyph records, and reference/D3D11 pixel parity.
+**Infrastructure, memory/streaming, binary packages, semantic images, deterministic basic layout, precomputed display lists, portable RGBA8 rendering, a basic D3D11 offscreen path, and a zero-difference Brave rect/clip comparison are implemented.** Athena provides deterministic C99 package writing, a C++20 `athena_bake` CLI, multi-document resources, offline HTML/CSS semantic tables, bounded external chunks, validated precomputed boxes/text/glyph records, and reference/D3D11 pixel parity.
 
-> Complete HTML tree construction, full CSS conformance, browser screenshot comparison, general image decoding, font shaping, and additional graphics backends belong to later stages in [`TASKS.md`](TASKS.md). The supported grammars and rendering limits are specified in [`docs/semantic-image.md`](docs/semantic-image.md), [`docs/layout-image.md`](docs/layout-image.md), and [`docs/reference-renderer.md`](docs/reference-renderer.md).
+> Complete HTML tree construction, full CSS conformance, general image decoding, font shaping, broader browser comparisons, and additional graphics backends belong to later stages in [`TASKS.md`](TASKS.md). The supported grammars and rendering limits are specified in [`docs/semantic-image.md`](docs/semantic-image.md), [`docs/layout-image.md`](docs/layout-image.md), [`docs/reference-renderer.md`](docs/reference-renderer.md), and [`docs/browser-comparison.md`](docs/browser-comparison.md).
 
 ### What works today
 
@@ -42,9 +42,10 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | Display list | Ordered rect/text/image commands, maximal consecutive pipeline/atlas/clip batches, nested clips, and direct glyph/resource views |
 | Reference rendering | Caller-owned RGBA8 offscreen output/readback, 5×7 glyph lookup, raw 1×1 RGBA images, alpha blending, and rectangular clips |
 | D3D11 rendering | Real C99/C++20 WARP pipeline, native offscreen textures, precompiled embedded shaders, and exact reference pixel parity |
+| Browser comparison | Actual Brave DevTools capture, decoded RGB/RGBA comparison, versioned metadata, and zero-difference rect/clip golden |
 | Visual Studio | Ready-to-open solutions for VS2013–VS2026 and offline regeneration |
 | Applications | `athena_conformance`, `athena_stress`, `athena_profiler` |
-| Tests | 46 numbered cases with dedicated README files and 57 hosted CTest invocations |
+| Tests | 47 numbered cases with dedicated README files and 60 hosted CTest invocations |
 | Standards inventory | HTML/XHTML, 66 CSS records, 36/36 Level 3 modules, RML/RCSS |
 | CI | Windows, Linux, macOS; Debug/Release; hosted and legacy workflows |
 
@@ -205,17 +206,19 @@ With `ATHENA_PAINT_ENABLED=1`, `athena_paint_open` validates a precomputed displ
 
 With `ATHENA_BACKEND_REFERENCE_ENABLED=1`, `athena_render_draw` executes the prepared batches into caller-owned RGBA8 memory. On Windows, `ATHENA_BACKEND_D3D11_ENABLED=1` adds an actual D3D11 device/pipeline with embedded offline shader bytes and Athena-owned offscreen textures. Runtime backend and WARP/direct-target flags are selected independently. [`docs/reference-renderer.md`](docs/reference-renderer.md) documents ownership, resource limits, shader reproduction, and exact CPU/GPU parity tests.
 
+Case `000047_source_to_pixel` additionally compares the full source → bake → two-read → render path with a real Brave DevTools screenshot. Both decoded images have FNV-1a `0x1840DDC5` and zero channel differences at 640×480/DPR 1. [`docs/browser-comparison.md`](docs/browser-comparison.md) documents the bounded fixture, reproducible capture, comparison tool, and provenance validation.
+
 ## Ready-to-use Visual Studio solutions
 
 Open the required `athena.sln` directly. No CMake configuration is needed.
 
 | IDE | Toolset | Solution | Projects |
 | --- | --- | --- | --- |
-| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 42 core |
-| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 42 core |
-| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 65 core + tools/apps |
-| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 65 core + tools/apps |
-| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 65 core + tools/apps |
+| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 43 core |
+| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 43 core |
+| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 68 core + tools/apps |
+| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 68 core + tools/apps |
+| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 68 core + tools/apps |
 
 All projects use relative paths. Build output is written only to `build/ide/<version>`.
 
@@ -403,6 +406,7 @@ docs/semantic-streaming.md Chunk format, bounded residency, ranges, and cancella
 docs/layout-image.md    Precomputed block/inline boxes, text, glyphs, and profiles
 docs/paint-frame.md      Ordered display lists, batches, clips, and resource views
 docs/reference-renderer.md Reference RGBA8 and D3D11 offscreen rendering
+docs/browser-comparison.md Brave DevTools capture and zero-tolerance pixel comparison
 tools/shaders/          Versioned HLSL source
 .github/workflows/       Hosted and legacy CI
 AGENTS.md                Development rules (Russian)
@@ -421,6 +425,7 @@ HISTORY.md               Changes and verification (Russian)
 - [`docs/layout-image.md`](docs/layout-image.md) — deterministic basic layout records, bounded cascade/text behavior, and validation APIs.
 - [`docs/paint-frame.md`](docs/paint-frame.md) — ordered display lists, maximal consecutive batches, nested clips, and direct resource/glyph views.
 - [`docs/reference-renderer.md`](docs/reference-renderer.md) — caller-owned RGBA8 targets, primitive limits, D3D11/WARP parity, and offline shader generation.
+- [`docs/browser-comparison.md`](docs/browser-comparison.md) — actual Brave capture, RGB/RGBA decoding, zero-tolerance comparison, and provenance metadata.
 
 Applicable compiler checks and application runs are required before every `git acp`.
 

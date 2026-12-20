@@ -1,0 +1,11 @@
+{
+  "browser_version": "Brave Browser 159.1.101.67",
+  "capture": "Page.captureScreenshot",
+  "device_scale_factor": 1.0,
+  "height": 480,
+  "html": "tests/cases/000047_source_to_pixel/input/index.html",
+  "png_bytes": 2017,
+  "png_sha256": "2cdd65121032742fd668b6ad4f7ad524f65cd36f6f5ffe7165b31813bc41f581",
+  "viewport": "640x480",
+  "width": 640
+}

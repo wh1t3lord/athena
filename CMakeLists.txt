@@ -467,6 +467,19 @@ if(ATHENA_BUILD_TESTS)
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000040_paint_frame/golden/paint-v1.athb"
     )
 
+    add_executable(athena_source_to_pixel_smoke
+        tests/cases/000047_source_to_pixel/source_to_pixel_smoke.c
+    )
+    target_link_libraries(athena_source_to_pixel_smoke PRIVATE
+        athena_implementation_bake_cpp11
+    )
+    athena_configure_c(athena_source_to_pixel_smoke)
+    set_target_properties(athena_source_to_pixel_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_source_to_pixel_smoke
+        COMMAND athena_source_to_pixel_smoke
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000047_source_to_pixel/golden/source-to-pixel-v1.athb"
+    )
+
     if(NOT ATHENA_CPP20_AVAILABLE)
         add_executable(athena_reference_image_cpp11_smoke
             tests/cases/000044_reference_image/reference_image_consumer.cpp
@@ -563,7 +576,34 @@ if(ATHENA_BUILD_TESTS)
                 "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000040_paint_frame/golden/paint-v1.athb"
         )
 
+        add_executable(athena_source_to_pixel_cpp20_smoke
+            tests/cases/000047_source_to_pixel/source_to_pixel_consumer.cpp
+        )
+        target_link_libraries(athena_source_to_pixel_cpp20_smoke PRIVATE
+            athena_implementation_bake_cpp11
+        )
+        athena_configure_cxx(athena_source_to_pixel_cpp20_smoke 20)
+        add_test(NAME athena_source_to_pixel_cpp20_smoke
+            COMMAND athena_source_to_pixel_cpp20_smoke
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000047_source_to_pixel/golden/source-to-pixel-v1.athb"
+        )
+
         if(ATHENA_BUILD_TOOLS)
+            add_executable(athena_source_to_pixel_bake_smoke
+                tests/cases/000047_source_to_pixel/source_to_pixel_bake_smoke.cpp
+            )
+            target_link_libraries(athena_source_to_pixel_bake_smoke PRIVATE
+                athena_implementation_bake_cpp11
+            )
+            athena_configure_cxx(athena_source_to_pixel_bake_smoke 20)
+            add_test(NAME athena_source_to_pixel_bake_smoke
+                COMMAND athena_source_to_pixel_bake_smoke
+                    $<TARGET_FILE:athena_bake>
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000047_source_to_pixel/input"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000047_source_to_pixel/golden/source-to-pixel-v1.athb"
+                    "${CMAKE_CURRENT_BINARY_DIR}/source-to-pixel-bake-work"
+            )
+
             add_executable(athena_reference_image_bake_smoke
                 tests/cases/000044_reference_image/reference_image_bake_smoke.cpp
             )

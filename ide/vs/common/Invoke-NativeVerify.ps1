@@ -101,6 +101,9 @@ $tests = @(
     ) },
     @{ Name = 'athena_d3d11_offscreen_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\000040_paint_frame\golden\paint-v1.athb')
+    ) },
+    @{ Name = 'athena_source_to_pixel_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\000047_source_to_pixel\golden\source-to-pixel-v1.athb')
     ) }
 )
 if (-not $IncludeCpp20) {
@@ -202,6 +205,15 @@ if ($IncludeCpp20) {
         ) },
         @{ Name = 'athena_d3d11_offscreen_cpp20_smoke.exe'; Arguments = @(
             (Join-Path $root 'tests\cases\000040_paint_frame\golden\paint-v1.athb')
+        ) },
+        @{ Name = 'athena_source_to_pixel_cpp20_smoke.exe'; Arguments = @(
+            (Join-Path $root 'tests\cases\000047_source_to_pixel\golden\source-to-pixel-v1.athb')
+        ) },
+        @{ Name = 'athena_source_to_pixel_bake_smoke.exe'; Arguments = @(
+            (Join-Path $executableDir 'athena_bake.exe'),
+            (Join-Path $root 'tests\cases\000047_source_to_pixel\input'),
+            (Join-Path $root 'tests\cases\000047_source_to_pixel\golden\source-to-pixel-v1.athb'),
+            (Join-Path $root "build\ide\$Version\source-to-pixel-bake-work")
         ) }
     )
 }

@@ -1,0 +1,29 @@
+html {
+  margin: 0px;
+  padding: 0px;
+}
+body {
+  margin: 0px;
+  padding: 0px;
+}
+#parent {
+  display: block;
+  width: 256px;
+  height: 128px;
+  margin: 16px;
+  background: #204060;
+  overflow: hidden;
+}
+#child-a {
+  display: block;
+  width: 400px;
+  height: 64px;
+  background: #ff4000;
+}
+#child-b {
+  display: block;
+  width: 64px;
+  height: 32px;
+  margin: 8px;
+  background: #40c080;
+}

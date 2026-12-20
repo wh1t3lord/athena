@@ -59,6 +59,7 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_reference_clips_smoke.exe" "%ATHENA_ROOT%\tests\cases\000040_paint_frame\golden\paint-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_reference_clips_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\000040_paint_frame\golden\paint-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_d3d11_offscreen_smoke.exe" "%ATHENA_ROOT%\tests\cases\000040_paint_frame\golden\paint-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_source_to_pixel_smoke.exe" "%ATHENA_ROOT%\tests\cases\000047_source_to_pixel\golden\source-to-pixel-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

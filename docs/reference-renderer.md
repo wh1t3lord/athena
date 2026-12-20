@@ -92,4 +92,4 @@ python3 tools/embed_d3d_shaders.py --require-fxc
 - `000045_reference_clips`: parent/nested/zero-area clipping and the six-draw-call policy.
 - `000046_d3d11_offscreen`: real C99/C++20 WARP pipelines, native-only output, repeated draw/readback, and exact `memcmp` parity with the reference backend.
 
-Reference image tolerance is zero. The recorded D3D11 result is specifically a WARP result. Browser screenshot/layout comparison is stage 3.4 and is tracked separately from these implementation tests.
+Reference image tolerance is zero. The recorded D3D11 result is specifically a WARP result. Stage 3.4 adds an actual [Brave source-to-pixel comparison](browser-comparison.md) for the bounded rect/clip fixture; broader browser and text comparisons remain separate work.

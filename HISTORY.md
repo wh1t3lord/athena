@@ -1837,3 +1837,73 @@
 - Обе MSVC jobs воспроизвели embedded VS/PS blobs через pinned `fxc`. Hosted platforms подтвердили C99/C++11/C++20 render consumers, reference pixels, text/image/clipping behavior, malformed input и явный D3D11 `NOT_COMPILED` на non-Windows.
 - Native D3D11/WARP parity проверен локально в C99/C++20 на VS2013/2017/2019/2022/2026 с exact full-buffer `memcmp` против reference. Полный local matrix: **579/579**, плюс GCC Release **57/57**, VS2022 CMake Debug **57/57** и Release **57/57**.
 - Reference offscreen/readback, базовый D3D11 pipeline, offline shader generation, numbered tests `000042–000046`, partial coverage registry и golden PNG опубликованы; **этап 3.3 завершён**. Следующий пункт — 3.4, end-to-end source/package/render snapshot comparison с Chromium.
+
+
+## 2026-12-20 — Этап 3.4: end-to-end source-to-pixel comparison с Brave
+
+### Реализовано
+
+1. **Deterministic source fixture и полный binary path.**
+   - Добавлен `000047_source_to_pixel` с English README, исходными HTML/CSS, canonical и reverse-order manifests.
+   - Fixture содержит parent `(16,16,256,128)`, oversized child `(16,16,400,64)` и nested child `(24,88,64,32)`. Solid colors и один rectangular hidden-overflow clip устраняют зависимость от font selection/shaping/rasterization.
+   - Реальный `athena_bake --paint --viewport 640x480 --font-size 16` создаёт package **3 008 bytes**, FNV-1a **`0x564C3601`**. Повторный и reverse-order rebuild побайтово идентичны.
+   - Package загружается ровно двумя sequential reads. `athena_paint_open` возвращает готовые layout/paint records: 5 boxes, 3 rect commands, 1 batch, 1 clip и ноль text/glyph records. Runtime parsing, DOM/layout construction и display-list rebuilding не выполняются.
+   - Reference backend создаёт caller-owned RGBA8 с FNV-1a **`0x1840DDC5`**. Все три rect commands объединяются в один draw call; right boundary `x=272` проверен как внешний pixel и остаётся белым.
+
+2. **Фактический Brave capture через DevTools Protocol.**
+   - `tools/capture_brave.py` использует только Python standard library: subprocess, loopback HTTP и WebSocket framing без third-party packages.
+   - Локальный **Brave Browser 159.1.101.67** запускается с isolated profile, dynamic loopback port, `Page.enable`, `Emulation.setDeviceMetricsOverride`, `Page.navigate` и `Page.captureScreenshot`.
+   - Зафиксированы 640×480, DPR=1, browser version, capture method, repository-relative HTML path, PNG size и SHA-256. Browser profile, credentials, machine-specific profile paths и shared caches в golden не попадают.
+   - Инструмент закрывает только созданный им browser process через `Browser.close` с bounded fallback termination. Таймауты DevTools endpoint/navigation/close и malformed screenshot обрабатываются явной ошибкой.
+   - Built-in `--screenshot` в локальной Brave install не завершался даже на `data:` URL. Вместо подмены результата используется фактический DevTools `Page.captureScreenshot`, что позволяет получить настоящее browser image и управлять lifecycle.
+
+3. **Portable PNG codec и pixel comparison.**
+   - `tools/png_rgba.py` проверяет PNG signature, IHDR/IEND, chunk CRCs, compression/filter/interlace modes и scanline filters 0–4. Поддерживаются RGB8 и RGBA8; RGB расширяется до opaque RGBA.
+   - `tools/encode_reference_png.py` использует общий codec и сохраняет прежний Athena PNG побайтово. `tools/compare_png.py` сравнивает decoded channels, а не compressed file bytes.
+   - Для каждого pixel вычисляются channel deltas, maximum/total delta и mismatch count по заданному tolerance. Diff содержит black для совпадений и magenta для mismatches. `--require-equal` возвращает exit code 2 при любом mismatch.
+   - `browser.json`, `comparison.json` и versioned `manifest.txt` фиксируют browser environment, SHA-256 трёх PNG, decoded RGBA hashes и zero-tolerance result. Package/golden metadata не содержит mutable runtime state.
+
+4. **Подтверждённый результат сравнения.**
+   - Brave screenshot: 2 017 bytes, SHA-256 `2cdd65121032742fd668b6ad4f7ad524f65cd36f6f5ffe7165b31813bc41f581`.
+   - Athena PNG: 2 306 bytes, SHA-256 `a03257aa4f12f47a6b5b1b0fe6e3b0c52ab473a77cdbe02e8a982907d695e820`.
+   - Diff PNG: 1 935 bytes, SHA-256 `bfcf19121a21f3b707e5a8fcb757c4011f40e138cc823f32866454c4671027db`.
+   - Оба decoded RGBA images имеют FNV-1a **`0x1840DDC5`**. **different_pixels=0, max_channel_delta=0, total_channel_delta=0, tolerance=0**.
+   - Это реальный PASS для конкретного solid rect/clip fixture. Полный HTML/CSS/browser/font conformance из него не объявляется; дальнейшие feature mappings остаются в 3.7 и профилях 4–7.
+
+5. **Tests, validators и build integrations.**
+   - C99/C++20 `source_to_pixel_smoke` проверяет two-read count, все command rectangles/colors/clips, batch stats, representative boundary pixels, полный hash и ordered target/context release. C++20 дополнительно проверяет `ATHENA_TEXT`/`char8_t`.
+   - C++20 `source_to_pixel_bake_smoke` вызывает реальный baker три раза, сравнивает repeated/reverse-order bytes с golden и повторно открывает output через два reads.
+   - `tools/check_manifests.py` проверяет package, PNG hashes, decoded equality, black diff, browser version/viewport/DPR/capture method, repository-relative path и все zero-delta fields на любой hosted OS без browser dependency.
+   - Negative self-test изменяет один channel на единицу и требует comparator exit code 2, `different_pixels=1`, `max_channel_delta=1`, `total_channel_delta=1` и ровно один magenta pixel. Это предотвращает ложный PASS при неработающем comparison path.
+   - Coverage registry содержит 9 mappings, включая три `PASS` с явным `BRAVE_LOCAL` для background-color, overflow и explicit box geometry. Остальные renderer slices сохраняют `IMPLEMENTING`.
+   - Manifest содержит 47 cases/60 CTest invocations. VS2013/2017 — 43 projects/37 executables, VS2019/2022/2026 — 68 projects/60 executables. Добавлены GUIDs 68–70, committed solutions, native test args и runner registration guard.
+   - `docs/browser-comparison.md`, reference/layout docs, root/IDE README и project rules синхронизированы. Прежние binary/render goldens и `athena.h` не изменены.
+
+### Исправленные в ходе реализации и проверки
+
+- Bounded grammar потребовал разделить `html, body` на отдельные selector rules и записать zero dimensions как `0px`; браузерная геометрия при этом не изменилась.
+- Assertion right edge исправлен по фактическим command/raster records: `x=272` находится вне parent/child и не содержит parent color.
+- Brave RGB PNG корректно нормализуется в RGBA с alpha=255 вместо ошибочного отклонения color type 2.
+- DevTools handshake и source-path metadata исправлены; повторный capture даёт идентичный browser PNG, а committed `browser.json` использует repository-relative path.
+- Negative mismatch path отдельно проверен, чтобы zero-diff validation не зависела только от положительного fixture.
+
+### Фактическая проверка
+
+| Toolchain | Tests | Результат |
+| --- | --- | --- |
+| VS2013 v120 | 4 configurations × 37 executables | 148/148 успешны |
+| VS2017 | 37 core executables | 37/37 успешны |
+| VS2019 | 60 core/tool/application test executables | 60/60 успешны |
+| VS2022 | 60 core/tool/application test executables | 60/60 успешны |
+| VS2026 | 60 core/tool/application test executables | 60/60 успешны |
+| WSL GCC Debug | 60 CTest cases | 60/60 успешны |
+| WSL Clang Debug | 60 CTest cases | 60/60 успешны |
+| WSL GCC ASan/UBSan | 60 CTest cases с leak detection и halt-on-error | 60/60 успешны |
+| WSL Clang ASan/UBSan | 60 CTest cases с leak detection и halt-on-error | 60/60 успешны |
+
+Итого основной матрицы: **605/605 successful invocations**. Дополнительно завершены WSL GCC Release — **60/60**, VS2022 CMake Debug — **60/60** и VS2022 CMake Release — **60/60**. Все три applications успешно завершаются. Manifest validator подтвердил 47 cases, 9 coverage mappings, 5/5 solutions, 37 native runner tests, decoded browser/diff goldens и negative mismatch path. `generate_committed.bat`, `git diff --check` и pinned fxc shader validation успешны.
+
+### Связанные задачи
+
+- Локальная реализация 3.4 завершена; hosted CI проверяется по SHA functional commit и фиксируется отдельной записью.
+- Следующий пункт — 3.5: визуальное conformance application с Athena/Brave/diff views и held-key navigation. Полный per-feature coverage и zoom остаются в 3.7/3.6 соответственно.

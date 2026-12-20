@@ -1482,3 +1482,12 @@
 - Завершён пункт 2.7.
 - Semantic source tables готовы для следующих HTML/CSS/rendering этапов; полный HTML tree construction, cascade, layout и paint здесь не объявляются.
 - Следующий пункт: 2.8, bounded CPU streaming semantic chunks, prefetch/cancellation и resident windows.
+
+
+## 2026-12-20 — Этап 2.7 hosted verification
+
+- Functional semantic-image commit: `71bbf7b`.
+- GitHub Actions run `50607638659` завершился `completed / success`.
+- Все 11/11 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release, GCC / ASan+UBSan и Clang / ASan+UBSan.
+- Hosted MSVC подтвердил C++20 consumers, deterministic two-document semantic rebuild и отклонение malformed inputs. Windows/Linux/macOS проверили оба golden и 36 CTest invocations.
+- Linear DOM, interned strings, CSS source tables, binary lookup и offline semantic generation опубликованы; этап 2.7 завершён.

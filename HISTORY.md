@@ -1907,3 +1907,16 @@
 
 - Локальная реализация 3.4 завершена; hosted CI проверяется по SHA functional commit и фиксируется отдельной записью.
 - Следующий пункт — 3.5: визуальное conformance application с Athena/Brave/diff views и held-key navigation. Полный per-feature coverage и zoom остаются в 3.7/3.6 соответственно.
+
+
+## 2026-12-20 — Этап 3.4: EOL portability и CI failure diagnostics
+
+- Hosted MSVC failures были локализованы через public check-run annotations до `athena_source_to_pixel_bake_smoke`, line 58: baker выводил те же **3 008 bytes**, но output отличался от golden.
+- Точный NMake Debug build и полный CTest на локальной Windows-машине первоначально проходил 60/60. Временная CRLF-копия fixture воспроизвела проблему: FNV **`0x9681444E`** вместо **`0x564C3601`**, первый mismatch — byte offset 118. Checkout EOL policy влияла на source content IDs, хотя aligned package size совпадал.
+- `tools/athena_bake.cpp` теперь нормализует HTML/CSS source bytes in-place перед content IDs и baking: CRLF и bare CR преобразуются в LF без дополнительной памяти. Binary resources не изменяются. Source payloads/maps и content IDs используют одинаковые canonical text bytes независимо от EOL checkout.
+- `source_to_pixel_bake_smoke` создаёт собственную CRLF-копию HTML/CSS/manifest в build directory и требует тот же golden вдобавок к repeated/reverse-order builds. Это regression test для фактической hosted проблемы, не зависящий от `.gitattributes`.
+- `.gitattributes` получил явные LF/binary contracts для `000047_source_to_pixel`; `docs/binary-format.md`, `docs/browser-comparison.md`, case README, `AGENTS.md` и `TASKS.md` описывают canonical EOL behavior.
+- CI diagnostics использует стандартный `Testing/Temporary/LastTest.log` вместо JUnit-only option. Reporter поддерживает hosted `N/60 Testing:` и `Test Failed.`, извлекает failed test/assertion, ограничивает annotation по размеру и проверен на отдельном CTest failure probe.
+- VS2022 full Debug CTest после исправления: **60/60 успешно**. Отдельный CRLF rebuild теперь побайтово совпадает с golden package **3 008 bytes / `0x564C3601`**. Прежние goldens не изменились.
+- Корневая папка очищена от `.obj`; build artifacts должны находиться только в `build/`. Правило итерации зафиксировано: VS2022 gate для промежуточного `git acp`, полная compiler matrix и hosted CI перед `[done]`/acceptance.
+- В `TASKS.md` добавлен будущий этап 12: `.arcss`, `athena-rendering`, OpenPBR-inspired materials, versioned render operation IR, offline Slang variants, bake/runtime artifact policy, scheduling и numeric callback/script IDs без serialized pointers. Это задел архитектуры, а не объявление реализации.

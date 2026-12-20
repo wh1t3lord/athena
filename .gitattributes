@@ -14,3 +14,8 @@
 /tests/cases/000040_paint_frame/input/*.css text eol=lf
 /tests/cases/000040_paint_frame/input/*.rgba binary
 /tests/cases/000040_paint_frame/golden/*.athb binary
+/tests/cases/000047_source_to_pixel/input/*.html text eol=lf
+/tests/cases/000047_source_to_pixel/input/*.css text eol=lf
+/tests/cases/000047_source_to_pixel/input/*.athbake text eol=lf
+/tests/cases/000047_source_to_pixel/golden/*.athb binary
+/tests/cases/000047_source_to_pixel/golden/*.png binary

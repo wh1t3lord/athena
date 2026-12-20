@@ -330,6 +330,33 @@ namespace
         uint32_t baked_offset;
     };
 
+    void normalize_text_source(source_file& file) ATHENA_NOEXCEPT
+    {
+        if (file.kind == ATHENA_SOURCE_KIND_RESOURCE)
+        {
+            return;
+        }
+        uint32_t source = 0u;
+        uint32_t destination = 0u;
+        while (source < file.byte_size)
+        {
+            const uint8_t value = file.bytes[source++];
+            if (value == (uint8_t)'\r')
+            {
+                if ((source < file.byte_size) && (file.bytes[source] == (uint8_t)'\n'))
+                {
+                    ++source;
+                }
+                file.bytes[destination++] = (uint8_t)'\n';
+            }
+            else
+            {
+                file.bytes[destination++] = value;
+            }
+        }
+        file.byte_size = destination;
+    }
+
     class source_collection
     {
     public:
@@ -432,6 +459,7 @@ namespace
                 &file.byte_size);
             if (status == ATHENA_STATUS_SUCCESS)
             {
+                normalize_text_source(file);
                 file.content_id = athena_bake_content_id(file.bytes,
                     file.byte_size);
                 file.original_index = items.size();

@@ -21,6 +21,23 @@ namespace
             std::istreambuf_iterator<char>());
     }
 
+    bool write_crlf(const std::filesystem::path& input,
+        const std::filesystem::path& output)
+    {
+        const std::vector<uint8_t> bytes = read_bytes(input);
+        std::ofstream stream(output, std::ios::binary);
+        for (size_t index = 0u; index < bytes.size(); ++index)
+        {
+            if ((bytes[index] == (uint8_t)'\n') &&
+                ((index == 0u) || (bytes[index - 1u] != (uint8_t)'\r')))
+            {
+                stream.put('\r');
+            }
+            stream.put((char)bytes[index]);
+        }
+        return stream.good();
+    }
+
     int bake(const std::filesystem::path& baker, const std::filesystem::path& manifest,
         const std::filesystem::path& output)
     {
@@ -55,9 +72,19 @@ int main(int argc, char** argv)
         work / "second.athb") == 0);
     ATHENA_TEST_CHECK(bake(baker, input / "source-to-pixel-reverse.athbake",
         work / "reverse.athb") == 0);
+    const std::filesystem::path crlf = work / "crlf";
+    std::filesystem::create_directories(crlf, error);
+    ATHENA_TEST_CHECK(!error);
+    ATHENA_TEST_CHECK(write_crlf(input / "index.html", crlf / "index.html"));
+    ATHENA_TEST_CHECK(write_crlf(input / "site.css", crlf / "site.css"));
+    ATHENA_TEST_CHECK(write_crlf(input / "source-to-pixel.athbake",
+        crlf / "source-to-pixel.athbake"));
+    ATHENA_TEST_CHECK(bake(baker, crlf / "source-to-pixel.athbake",
+        work / "crlf.athb") == 0);
     ATHENA_TEST_CHECK(read_bytes(work / "first.athb") == golden);
     ATHENA_TEST_CHECK(read_bytes(work / "second.athb") == golden);
     ATHENA_TEST_CHECK(read_bytes(work / "reverse.athb") == golden);
+    ATHENA_TEST_CHECK(read_bytes(work / "crlf.athb") == golden);
     ATHENA_ALIGNAS(64) uint8_t bytes[ATHENA_TEST_RENDER_PACKAGE_CAPACITY];
     athena_package_t package;
     athena_paint_frame_t frame;

@@ -34,7 +34,7 @@ This is a real **PASS for the documented rect/clip fixture**, not a claim of ful
 
 ## Pass criteria
 
-C99 and C++20 consumers return zero after checking baked commands, batch statistics, exact geometry, representative pixels, the complete RGBA hash, and target/context release. The C++20 baker integration builds the package three times and requires byte-identical output, including reverse-order input.
+C99 and C++20 consumers return zero after checking baked commands, batch statistics, exact geometry, representative pixels, the complete RGBA hash, and target/context release. The C++20 baker integration builds the package four times and requires byte-identical output, including reverse-order input and a generated CRLF copy of the HTML/CSS/manifest. Text source line endings are normalized to LF before content IDs and baking; binary resources are not modified.
 
 The manifest validator decodes Athena, Brave, and diff PNGs; verifies their SHA-256 metadata and RGBA hashes; checks browser version/viewport/DPR; and requires zero mismatched pixels. It also injects a one-channel mismatch and requires comparator exit code 2, one magenta pixel, and exact mismatch metrics. A browser is not needed for these hosted golden checks.
 

@@ -110,6 +110,7 @@
   - Real Brave 159.1.101.67 через loopback DevTools `Page.captureScreenshot`, isolated profile, 640×480/DPR 1, repository-relative provenance и корректное завершение только тестового browser process.
   - Portable RGB/RGBA PNG codec, decoded pixel comparator, black/magenta diff, hashes и zero tolerance: 0 different pixels, 0 max channel delta, RGBA FNV-1a `0x1840DDC5` у Athena и Brave. Не переносить результат на полный HTML/CSS/text conformance.
   - C99/C++20 consumers, C++20 baker integration, machine-readable browser/comparison manifests, coverage mappings, portable hosted validation, committed solutions, compiler/sanitizer matrix и `git acp` с hosted verification.
+  - HTML/CSS source bytes нормализуются in-place к LF перед content IDs/baking; generated-CRLF rebuild обязан совпадать с golden. Binary resources не нормализуются. Hosted MSVC failure diagnostics используют `LastTest.log` annotations без JUnit-version dependency.
 - [pending] **3.5. Conformance application.** Первый визуальный case, reference/diff views и held-key navigation.
 - [pending] **3.6. Browser-style document zoom.**
   - Per-session `uint16_t` zoom percent с default 100, `ATHENA_ZOOM_ENABLED` и runtime switch; отделить document zoom от OS DPR и других sessions.

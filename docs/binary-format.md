@@ -82,6 +82,10 @@ Validation covers directory size, duplicate IDs, record version, stride/count co
 
 Existing numeric IDs and strides never change. Extensions use new optional IDs, parallel sections, and new operations. Unknown required IDs are not a compatibility mechanism. Semantic DOM/CSS tables use IDs 1–3 and 16–22 with feature bit 25; their record and validation contracts are specified in [`semantic-image.md`](semantic-image.md). External semantic chunks use directory ID 23, feature bit 26, absolute sidecar offsets, and the separate callback contract in [`semantic-streaming.md`](semantic-streaming.md). Basic layout uses IDs 5 and 24–26 with feature bit 27 and an independently versioned environment profile. Its precomputed boxes, text runs, glyph ranges, validation, and bounded behavior are specified in [`layout-image.md`](layout-image.md). Display lists use IDs 6 and 27–28 with feature bit 28. Their command order, maximal consecutive batches, nested clips, resource references, and validation are specified in [`paint-frame.md`](paint-frame.md).
 
+## Text source normalization
+
+HTML/CSS source bytes are normalized in place before content IDs and baking. CRLF and bare CR become LF without another allocation, matching the text whitespace model and making repeated, reverse-order, and cross-EOL builds byte-identical. Binary resources are never normalized. Source payloads, source maps, and content IDs therefore use the same canonical text bytes independently of checkout EOL policy. Case `000047_source_to_pixel` verifies an explicitly generated CRLF copy against the same golden package.
+
 ## Version rules
 
 - **MAJOR** changes only for incompatible layout or semantic changes. Other major versions are rejected; runtime migration is not attempted.

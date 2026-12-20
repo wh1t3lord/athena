@@ -1966,3 +1966,13 @@
 
 - Functional VS2022 gate завершён; остальные compilers, sanitizers, Release и hosted CI проверяются перед `[done]`/acceptance.
 - Следующий пункт — 3.6: browser-style document zoom с per-session effective viewport и сравнением со Brave.
+
+
+## 2026-12-21 — Этап 3.5 hosted verification и acceptance
+
+- Functional interactive application commit: `82b7355`. `athena_conformance` получил реальный Win32 visual case с Athena/Brave/diff panes, Tab switching, held-key navigation и PPM export.
+- GitHub Actions run [`50679650979`](https://github.com/wh1t3lord/athena/actions/runs/50679650979) завершился `completed / success` для точного SHA `82b7355`. Все **11/11 jobs успешны**: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release, GCC / ASan+UBSan и Clang / ASan+UBSan.
+- Hosted MSVC jobs подтвердили не только сборку и existing tests, но и автоматическое создание/render/close реального HWND. Native window state, WIC decode и zero-diff visual comparison работают на Windows runner. Non-Windows jobs проверяют Athena RGBA8 и mismatch model с явным отсутствием native GUI.
+- Финальная локальная матрица: **605/605 successful invocations** — VS2013 4×37, VS2017 37, VS2019/2022/2026 по 60, GCC/Clang Debug по 60, GCC/Clang ASan+UBSan по 60. Дополнительно WSL GCC Release **60/60**, VS2022 CMake Debug **60/60** и Release **60/60**.
+- Manifest validator подтвердил 47 cases, 9 coverage mappings, 5/5 solutions, 37 native runner tests и все browser/diff golden checks. Offline generator сохранил проектные references без whitespace-only diffs; `git diff --check` и fxc reproducibility успешны. Корневая папка не содержит `.obj` или generated artifacts.
+- **Этап 3.5 завершён.** Следующий пункт — 3.6: browser-style document zoom с per-session percent, matched precomputed variants, controls и сравнением с pinned Brave.

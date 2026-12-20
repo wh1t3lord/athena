@@ -111,7 +111,7 @@
   - Portable RGB/RGBA PNG codec, decoded pixel comparator, black/magenta diff, hashes и zero tolerance: 0 different pixels, 0 max channel delta, RGBA FNV-1a `0x1840DDC5` у Athena и Brave. Не переносить результат на полный HTML/CSS/text conformance.
   - C99/C++20 consumers, C++20 baker integration, machine-readable browser/comparison manifests, coverage mappings, portable hosted validation, committed solutions, compiler/sanitizer matrix и `git acp` с hosted verification.
   - HTML/CSS source bytes нормализуются in-place к LF перед content IDs/baking; generated-CRLF rebuild обязан совпадать с golden. Binary resources не нормализуются. Hosted MSVC failure diagnostics используют `LastTest.log` annotations без JUnit-version dependency.
-- [in progress] **3.5. Conformance application.** Первый визуальный case, reference/diff views и held-key navigation.
+- [done] **3.5. Conformance application.** Первый визуальный case, reference/diff views и held-key navigation.
   - `000047_source_to_pixel` через two reads и reference RGBA8, WIC decode pinned Brave, per-pixel black/magenta diff и явные zero-delta stats.
   - Win32 per-instance window без mutable globals и external GUI dependency; Athena/Brave/diff panes, Tab view cycle, Left/Right wrap и 350/90 ms held-key repeat.
   - `--case`, `--view`, `--ppm` и автоматический native window smoke с real HWND и closing. Non-Windows output и mismatch model не выдаются за native GUI coverage.

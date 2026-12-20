@@ -164,6 +164,9 @@
 - README описывает target behavior, spec/reference links, inputs, environment, expected visual/layout results, browser version, pixel tolerance, run commands и pass criteria.
 - Test IDs не переиспользуются. Backend variants не дублируют один и тот же behavior test.
 - `athena_conformance` поддерживает ordered cases, Left/Right, held-key repeat, Chromium/reference/diff views и automated run.
+- Document zoom реализуется в 3.6 как per-session percent `uint16_t`, default 100, с `ATHENA_ZOOM_ENABLED` и независимым runtime switch. Zoom не хранится в globals и не смешивается с OS DPR. Пороги и step ladder фиксируются по pinned Brave, включая Ctrl+plus/minus/0, Ctrl+wheel и held-key repeat.
+- Zoom меняет effective CSS viewport и требует matched precomputed snapshot variant или явного offline rebake; 100% identity обязателен. Скрытый runtime layout или простое растяжение готового bitmap вместо browser-style layout не допускаются. Координаты float остаются только на layout/render boundary, caches имеют per-session budgets.
+- Zoom tests сравнивают Athena с pinned Brave по versioned steps, viewport/DPR/font environment, wrapping, clips, images и repeated navigation. README фиксирует actual Brave version, run commands и pixel tolerance; screenshots/diff обязательны после появления reference backend.
 - `athena_stress` покрывает simulation/render threads, task-system UI calls, multiple sessions и frames in flight.
 - `athena_profiler` создаёт heavy HTML/CSS workloads и показывает CPU/GPU overlay в том же окне.
 - Tracy — telemetry backend; in-app overlay получает тот же event stream и не требует Tracy server.

@@ -95,13 +95,17 @@
   - Versioned boxes/text runs/glyph records, exact environment profiles и validation-only C99 lookup.
   - Bounded selectors/cascade/inheritance, px/auto/percent-width, padding/margin и deterministic wrapping.
   - Golden rebuild, C99/C++11/C++20 tests, malformed input, committed solutions и compiler/hosted matrix.
-- [in progress] **3.2. Display list и batching.** Rect/text/image primitives, paint order, clips и frame packet.
+- [done] **3.2. Display list и batching.** Rect/text/image primitives, paint order, clips и frame packet.
   - Versioned 32-byte commands, 12-byte batches и 24-byte clips с 16-bit links.
   - Offline resource/image resolution, ordered maximal-run batching и allocation-free C99 validation/views.
   - Golden rebuild, language/compiler matrix, committed solutions и hosted verification.
 - [pending] **3.3. Reference backend.** Offscreen output/readback и базовый GPU path.
 - [pending] **3.4. End-to-end test.** Source → bake → two reads → matched render snapshot → Chromium comparison.
 - [pending] **3.5. Conformance application.** Первый визуальный case, reference/diff views и held-key navigation.
+- [pending] **3.6. Browser-style document zoom.**
+  - Per-session `uint16_t` zoom percent с default 100, `ATHENA_ZOOM_ENABLED` и runtime switch; отделить document zoom от OS DPR и других sessions.
+  - Проверить и зафиксировать Brave step ladder, Ctrl+plus/minus/0, Ctrl+wheel и held-key repeat. Effective CSS viewport и matched precomputed variants/offline rebake, 100% identity; не подменять browser layout простым растяжением bitmap.
+  - Numbered tests независимых sessions, wrapping/clips/images и bounded cache при repeated switching. Сравнить screenshots/pixel-diff с pinned Brave для каждого zoom step и задокументировать browser version, environment и tolerances.
 
 ## Этап 4 — HTML/XHTML по профилям
 

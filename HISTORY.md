@@ -1715,3 +1715,21 @@
 
 - Реализация пункта 3.2 завершена; локальная матрица и hosted CI фиксируются после фактического завершения.
 - Frame packet готов для reference backend. Этот этап не объявляет texture decode/upload, GPU drawing или browser pixel comparison. Следующий пункт — 3.3, offscreen output/readback и базовый GPU path.
+
+
+## 2026-12-20 — Этап 3.2 hosted verification
+
+- Functional display-list commit: `3e1182f`.
+- GitHub Actions run `50639269173` завершился `completed / success` для SHA `3e1182fdcc5ba1c51f9573763a69c5997d3b379b`.
+- Все 11/11 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release, GCC / ASan+UBSan и Clang / ASan+UBSan.
+- Hosted платформы подтвердили ordered commands, maximal consecutive batching, image/resource links, nested clips, C99/C++11/C++20 views и deterministic repeated/reverse-order rebuild.
+- Versioned display list, frame packet и validation-only C99 APIs опубликованы; этап 3.2 завершён.
+
+## 2026-12-20 — Roadmap: browser-style document zoom
+
+По запросу пользователя в план добавлен отдельный пункт **3.6**:
+
+- Zoom принадлежит текущему document session и хранится как `uint16_t` percent с default 100 и compile/runtime switches. OS DPR не смешивается с document zoom; глобальное mutable state и shared zoom между sessions запрещены.
+- Ctrl+plus/minus/0, Ctrl+wheel и held-key repeat должны соответствовать pinned Brave. Точный step ladder, limits и browser version фиксируются при реализации после фактической проверки Brave.
+- Effective CSS viewport пересчитывается с учётом zoom, поэтому text wrapping, layout boxes, clips и image placement меняются как при browser page zoom. Для binary path используются matched precomputed variants или явный offline rebake; 100% сохраняет текущие bytes/geometry.
+- Тесты будут сравнивать Athena с Brave по versioned zoom steps, viewport/DPR/font environment, repeated navigation и independent sessions. Обязательны README, screenshots и pixel-diff после reference backend, а также проверка bounded per-session cache и отсутствия роста памяти при повторных переключениях.

@@ -1567,3 +1567,12 @@
 - Завершён пункт 2.8.
 - CPU streaming для semantic chunks, bounded resident windows, prefetch/range reads и generation-safe cancellation опубликован в локальной матрице и ожидает hosted verification.
 - Следующий пункт: 3.1, минимальный HTML/CSS rendering slice с block/inline layout и UTF-8 text.
+
+
+## 2026-12-20 — Этап 2.8 hosted verification
+
+- Functional semantic CPU streaming commit: `2e0ff9a`.
+- GitHub Actions run `50618837682` завершился `completed / success`.
+- Все 11/11 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release, GCC / ASan+UBSan и Clang / ASan+UBSan.
+- Hosted платформы подтвердили C99/C++11/C++20 stream APIs, deterministic main+sidecar rebuild, bounded residency, range reads и cancellation behavior.
+- Semantic chunk directory, bounded CPU streaming и generation-safe resident windows опубликованы; этап 2.8 завершён.

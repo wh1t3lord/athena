@@ -89,8 +89,30 @@ $tests = @(
     ) },
     @{ Name = 'athena_paint_cpp11_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\000040_paint_frame\golden\paint-v1.athb')
+    ) },
+    @{ Name = 'athena_reference_offscreen_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\000040_paint_frame\golden\paint-v1.athb')
+    ) },
+    @{ Name = 'athena_reference_text_cpp11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\000043_reference_text\golden\text-v1.athb')
+    ) },
+    @{ Name = 'athena_reference_clips_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\000040_paint_frame\golden\paint-v1.athb')
+    ) },
+    @{ Name = 'athena_d3d11_offscreen_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\000040_paint_frame\golden\paint-v1.athb')
     ) }
 )
+if (-not $IncludeCpp20) {
+    $tests += @(
+        @{ Name = 'athena_reference_image_cpp11_smoke.exe'; Arguments = @(
+            (Join-Path $root 'tests\cases\000044_reference_image\golden\image-v1.athb')
+        ) },
+        @{ Name = 'athena_reference_clips_cpp11_smoke.exe'; Arguments = @(
+            (Join-Path $root 'tests\cases\000040_paint_frame\golden\paint-v1.athb')
+        ) }
+    )
+}
 if ($IncludeCpp20) {
     $tests += @(
         @{ Name = 'athena_cpp20_smoke.exe'; Arguments = @() },
@@ -163,6 +185,23 @@ if ($IncludeCpp20) {
             (Join-Path $root 'tests\cases\000040_paint_frame\golden\paint-v1.athb'),
             (Join-Path $root 'tests\cases\000041_paint_cli\input'),
             (Join-Path $root "build\ide\$Version\paint-bake-work")
+        ) },
+        @{ Name = 'athena_reference_offscreen_cpp20_smoke.exe'; Arguments = @(
+            (Join-Path $root 'tests\cases\000040_paint_frame\golden\paint-v1.athb')
+        ) },
+        @{ Name = 'athena_reference_text_cpp20_smoke.exe'; Arguments = @(
+            (Join-Path $root 'tests\cases\000043_reference_text\golden\text-v1.athb')
+        ) },
+        @{ Name = 'athena_reference_image_cpp20_smoke.exe'; Arguments = @(
+            (Join-Path $root 'tests\cases\000044_reference_image\golden\image-v1.athb')
+        ) },
+        @{ Name = 'athena_reference_image_bake_smoke.exe'; Arguments = @(
+            (Join-Path $executableDir 'athena_bake.exe'),
+            (Join-Path $root 'tests\cases\000044_reference_image\input'),
+            (Join-Path $root "build\ide\$Version\reference-image-bake-work")
+        ) },
+        @{ Name = 'athena_d3d11_offscreen_cpp20_smoke.exe'; Arguments = @(
+            (Join-Path $root 'tests\cases\000040_paint_frame\golden\paint-v1.athb')
         ) }
     )
 }

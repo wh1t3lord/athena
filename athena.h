@@ -22,6 +22,7 @@
 /*   07C. Semantic chunk streaming types                                      */
 /*   07D. Offline layout types                                                */
 /*   07E. Display list and batching types                                     */
+/*   07F. Reference rendering types                                           */
 /*   08. Public API                                                           */
 /*   09. C++ convenience API                                                  */
 /*   10. Implementation: versions, features and configuration                 */
@@ -47,6 +48,7 @@
 /*   30. Semantic chunk streaming implementation                              */
 /*   31. Offline layout implementation                                        */
 /*   32. Display list and batching implementation                             */
+/*   33. Reference offscreen rendering implementation                         */
 /* ========================================================================== */
 
 /* ========================================================================== */
@@ -201,6 +203,9 @@
 #ifndef ATHENA_PAINT_ENABLED
     #define ATHENA_PAINT_ENABLED 0
 #endif
+#ifndef ATHENA_BACKEND_REFERENCE_ENABLED
+    #define ATHENA_BACKEND_REFERENCE_ENABLED 0
+#endif
 #ifndef ATHENA_RML_ENABLED
     #define ATHENA_RML_ENABLED 0
 #endif
@@ -331,7 +336,8 @@ enum
     ATHENA_FEATURE_SEMANTIC = 25,
     ATHENA_FEATURE_SEMANTIC_STREAM = 26,
     ATHENA_FEATURE_LAYOUT = 27,
-    ATHENA_FEATURE_PAINT = 28
+    ATHENA_FEATURE_PAINT = 28,
+    ATHENA_FEATURE_REFERENCE_RENDERER = 29
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -1359,6 +1365,86 @@ typedef struct athena_paint_frame_t
 /* ======================== END SECTION 07E ================================= */
 
 /* ========================================================================== */
+/* SECTION 07F — REFERENCE RENDERING TYPES                                    */
+/*                                                                            */
+/* Caller storage owns contexts and RGBA8 pixels. Native offscreen handles are */
+/* borrowed until target_release; no native pointer enters the binary package. */
+/* ========================================================================== */
+
+#define ATHENA_RENDER_CONFIG_VERSION 1u
+#define ATHENA_RENDER_TARGET_VERSION 1u
+
+typedef uint8_t athena_render_backend_t;
+enum
+{
+    ATHENA_RENDER_BACKEND_REFERENCE = 1,
+    ATHENA_RENDER_BACKEND_D3D11 = 2
+};
+
+enum
+{
+    ATHENA_RENDER_RUNTIME_ALLOW_WARP = 0x01,
+    ATHENA_RENDER_RUNTIME_DIRECT_TARGET = 0x02,
+    ATHENA_RENDER_RUNTIME_FORCE_WARP = 0x04
+};
+
+enum
+{
+    ATHENA_RENDER_TARGET_NATIVE_BORROWED = 0x0001,
+    ATHENA_RENDER_TARGET_INTERNAL_NATIVE = 0x0002
+};
+
+typedef struct athena_render_config_t
+{
+    uint16_t struct_size;
+    uint16_t struct_version;
+    athena_render_backend_t backend;
+    uint8_t runtime_flags;
+    uint16_t max_vertices;
+    uint16_t reserved;
+    uint32_t clear_color;
+    uint32_t scratch_bytes;
+    const void* native_device;
+    const void* native_device_context;
+} athena_render_config_t;
+
+typedef struct athena_render_target_t
+{
+    uint16_t struct_size;
+    uint16_t struct_version;
+    uint16_t width;
+    uint16_t height;
+    uint32_t stride_bytes;
+    uint8_t* pixels;
+    uint32_t pixels_size;
+    uint16_t flags;
+    uint16_t reserved;
+    void* native_texture;
+    void* native_render_target_view;
+    void* native_shader_resource_view;
+} athena_render_target_t;
+
+typedef struct athena_render_context_t
+{
+    uint16_t struct_size;
+    uint16_t struct_version;
+    uint8_t backend;
+    uint8_t flags;
+    uint16_t reserved;
+    void* state;
+} athena_render_context_t;
+
+typedef struct athena_render_stats_t
+{
+    uint16_t batch_count;
+    uint16_t command_count;
+    uint16_t draw_call_count;
+    uint16_t reserved;
+} athena_render_stats_t;
+
+/* ======================== END SECTION 07F ================================= */
+
+/* ========================================================================== */
 /* SECTION 08 — PUBLIC API                                                    */
 /* ========================================================================== */
 
@@ -1692,6 +1778,46 @@ athena_status_t athena_paint_glyphs(const athena_paint_frame_t* frame,
 /** Copies one intersected clip record after validating its 16-bit index. */
 uint8_t athena_paint_clip(const athena_paint_frame_t* frame,
     uint16_t clip_index, athena_paint_clip_t* clip) ATHENA_NOEXCEPT;
+
+/** Creates an independent render configuration. The reference backend is the
+ * default; ALLOW_WARP affects only D3D11 fallback selection. */
+athena_render_config_t athena_render_config_create(void) ATHENA_NOEXCEPT;
+
+/** Computes caller storage for a backend context. D3D11 includes its bounded
+ * vertex scratch. No allocation is performed. */
+athena_status_t athena_render_context_layout(const athena_render_config_t* config,
+    uint32_t* bytes, uint16_t* alignment) ATHENA_NOEXCEPT;
+
+/** Initializes a context in aligned caller storage. Native D3D11 device/context
+ * pointers are optional and borrowed with reference-counted lifetime. */
+athena_status_t athena_render_init(athena_render_context_t* context,
+    void* storage, uint32_t storage_size, const athena_render_config_t* config)
+    ATHENA_NOEXCEPT;
+
+/** Initializes an RGBA8 offscreen target. A zero stride selects width * 4.
+ * pixels may be null when only native GPU output is required. */
+athena_status_t athena_render_target_init(athena_render_target_t* target,
+    uint16_t width, uint16_t height, uint8_t* pixels, uint32_t pixels_size,
+    uint32_t stride_bytes) ATHENA_NOEXCEPT;
+
+/** Executes precomputed batches into an offscreen target. The frame and target
+ * stay borrowed until target_release. stats may be null. */
+athena_status_t athena_render_draw(athena_render_context_t* context,
+    const athena_paint_frame_t* frame, athena_render_target_t* target,
+    athena_render_stats_t* stats) ATHENA_NOEXCEPT;
+
+/** Reads the offscreen texture into caller pixels. The reference backend already
+ * writes pixels during draw and therefore performs no copy. */
+athena_status_t athena_render_readback(athena_render_context_t* context,
+    athena_render_target_t* target) ATHENA_NOEXCEPT;
+
+/** Releases native offscreen handles and detaches the target from its context. */
+athena_status_t athena_render_target_release(athena_render_context_t* context,
+    athena_render_target_t* target) ATHENA_NOEXCEPT;
+
+/** Releases a context after all targets have been released. */
+athena_status_t athena_render_release(athena_render_context_t* context)
+    ATHENA_NOEXCEPT;
 
 athena_text_view_t athena_text_view_make(
     const char* data, uint32_t size) ATHENA_NOEXCEPT;
@@ -2059,6 +2185,19 @@ athena_feature_set_t athena_get_compiled_features(void) ATHENA_NOEXCEPT
     set.words[ATHENA_FEATURE_PAINT / ATHENA_FEATURE_BITS_PER_WORD] |=
         (uint16_t)((uint16_t)1u <<
                    (ATHENA_FEATURE_PAINT % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_BACKEND_REFERENCE_ENABLED && ATHENA_PAINT_ENABLED && \
+    ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    set.words[ATHENA_FEATURE_REFERENCE_RENDERER / ATHENA_FEATURE_BITS_PER_WORD] |=
+        (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_REFERENCE_RENDERER %
+            ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_BACKEND_D3D11_ENABLED && ATHENA_PAINT_ENABLED && \
+    ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED && \
+    defined(_WIN32)
+    set.words[ATHENA_FEATURE_BACKEND_D3D11 / ATHENA_FEATURE_BITS_PER_WORD] |=
+        (uint16_t)((uint16_t)1u <<
+                   (ATHENA_FEATURE_BACKEND_D3D11 % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
     return set;
 }
@@ -12503,6 +12642,1679 @@ uint8_t athena_paint_clip(const athena_paint_frame_t* frame,
 }
 
 /* ======================== END SECTION 32 ================================== */
+
+/* ========================================================================== */
+/* SECTION 33 — REFERENCE OFFSCREEN RENDERING IMPLEMENTATION                  */
+/*                                                                            */
+/* Portable RGBA8 rasterization. Caller owns every byte and native lifetime.   */
+/* ========================================================================== */
+
+#if (ATHENA_BACKEND_REFERENCE_ENABLED || ATHENA_BACKEND_D3D11_ENABLED) && \
+    ATHENA_PAINT_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && \
+    ATHENA_PACKAGE_LOADER_ENABLED
+/* Custom 5x7 fallback glyphs. Bit 4 is the leftmost pixel in each row. */
+static const uint8_t athena_detail_font5x7[53][7] = {
+    {0x00,0x00,0x00,0x00,0x00,0x0C,0x0C},
+    {0x0E,0x11,0x11,0x1F,0x11,0x11,0x11},
+    {0x1E,0x11,0x11,0x1E,0x11,0x11,0x1E},
+    {0x0E,0x11,0x10,0x10,0x10,0x11,0x0E},
+    {0x1E,0x11,0x11,0x11,0x11,0x11,0x1E},
+    {0x1F,0x10,0x10,0x1E,0x10,0x10,0x1F},
+    {0x1F,0x10,0x10,0x1E,0x10,0x10,0x10},
+    {0x0E,0x11,0x10,0x17,0x11,0x11,0x0F},
+    {0x11,0x11,0x11,0x1F,0x11,0x11,0x11},
+    {0x0E,0x04,0x04,0x04,0x04,0x04,0x0E},
+    {0x07,0x02,0x02,0x02,0x12,0x12,0x0C},
+    {0x11,0x12,0x14,0x18,0x14,0x12,0x11},
+    {0x10,0x10,0x10,0x10,0x10,0x10,0x1F},
+    {0x11,0x1B,0x15,0x15,0x11,0x11,0x11},
+    {0x11,0x19,0x15,0x13,0x11,0x11,0x11},
+    {0x0E,0x11,0x11,0x11,0x11,0x11,0x0E},
+    {0x1E,0x11,0x11,0x1E,0x10,0x10,0x10},
+    {0x0E,0x11,0x11,0x11,0x15,0x12,0x0D},
+    {0x1E,0x11,0x11,0x1E,0x14,0x12,0x11},
+    {0x0F,0x10,0x10,0x0E,0x01,0x01,0x1E},
+    {0x1F,0x04,0x04,0x04,0x04,0x04,0x04},
+    {0x11,0x11,0x11,0x11,0x11,0x11,0x0E},
+    {0x11,0x11,0x11,0x11,0x11,0x0A,0x04},
+    {0x11,0x11,0x11,0x15,0x15,0x15,0x0A},
+    {0x11,0x11,0x0A,0x04,0x0A,0x11,0x11},
+    {0x11,0x11,0x0A,0x04,0x04,0x04,0x04},
+    {0x1F,0x01,0x02,0x04,0x08,0x10,0x1F},
+    {0x00,0x00,0x0E,0x01,0x0F,0x11,0x0F},
+    {0x10,0x10,0x1E,0x11,0x11,0x11,0x1E},
+    {0x00,0x00,0x0E,0x10,0x10,0x11,0x0E},
+    {0x01,0x01,0x0F,0x11,0x11,0x11,0x0F},
+    {0x00,0x00,0x0E,0x11,0x1F,0x10,0x0F},
+    {0x06,0x09,0x08,0x1C,0x08,0x08,0x08},
+    {0x00,0x0F,0x11,0x11,0x0F,0x01,0x0E},
+    {0x10,0x10,0x1E,0x11,0x11,0x11,0x11},
+    {0x04,0x00,0x0C,0x04,0x04,0x04,0x0E},
+    {0x02,0x00,0x06,0x02,0x02,0x12,0x0C},
+    {0x10,0x10,0x12,0x14,0x18,0x14,0x12},
+    {0x0C,0x04,0x04,0x04,0x04,0x04,0x0E},
+    {0x00,0x00,0x1A,0x15,0x15,0x15,0x15},
+    {0x00,0x00,0x1E,0x11,0x11,0x11,0x11},
+    {0x00,0x00,0x0E,0x11,0x11,0x11,0x0E},
+    {0x00,0x1E,0x11,0x11,0x1E,0x10,0x10},
+    {0x00,0x0F,0x11,0x11,0x0F,0x01,0x01},
+    {0x00,0x00,0x16,0x19,0x10,0x10,0x10},
+    {0x00,0x00,0x0F,0x10,0x0E,0x01,0x1E},
+    {0x08,0x08,0x1C,0x08,0x08,0x09,0x06},
+    {0x00,0x00,0x11,0x11,0x11,0x13,0x0D},
+    {0x00,0x00,0x11,0x11,0x11,0x0A,0x04},
+    {0x00,0x00,0x11,0x11,0x15,0x15,0x0A},
+    {0x00,0x00,0x11,0x0A,0x04,0x0A,0x11},
+    {0x00,0x00,0x11,0x11,0x0F,0x01,0x0E},
+    {0x00,0x00,0x1F,0x02,0x04,0x08,0x1F}
+};
+
+static const uint8_t athena_detail_font_fallback[7] =
+    {0x1F,0x11,0x11,0x11,0x11,0x11,0x1F};
+
+static const uint8_t* athena_detail_render_glyph(uint32_t codepoint)
+    ATHENA_NOEXCEPT
+{
+    if (codepoint == 46u) return athena_detail_font5x7[0];
+    if ((codepoint >= 65u) && (codepoint <= 90u))
+    {
+        return athena_detail_font5x7[codepoint - 64u];
+    }
+    if ((codepoint >= 97u) && (codepoint <= 122u))
+    {
+        return athena_detail_font5x7[codepoint - 70u];
+    }
+    return athena_detail_font_fallback;
+}
+#endif
+
+#if ATHENA_BACKEND_REFERENCE_ENABLED && ATHENA_PAINT_ENABLED && \
+    ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+struct athena_detail_reference_state
+{
+    athena_render_config_t config;
+    athena_render_target_t* active_target;
+};
+
+static uint8_t athena_detail_reference_valid(const athena_render_context_t* context)
+    ATHENA_NOEXCEPT
+{
+    return (context != 0) && (context->struct_size == sizeof(athena_render_context_t)) &&
+        (context->struct_version == ATHENA_RENDER_CONFIG_VERSION) &&
+        (context->backend == ATHENA_RENDER_BACKEND_REFERENCE) &&
+        (context->flags == 0u) && (context->reserved == 0u) && (context->state != 0);
+}
+
+static uint16_t athena_detail_raster_floor(float value, uint16_t limit)
+    ATHENA_NOEXCEPT
+{
+    if (value <= 0.0f) return 0u;
+    if (value >= (float)limit) return limit;
+    return (uint16_t)value;
+}
+
+static uint16_t athena_detail_raster_ceil(float value, uint16_t limit)
+    ATHENA_NOEXCEPT
+{
+    const uint16_t floor_value = athena_detail_raster_floor(value, limit);
+    return ((floor_value < limit) && ((float)floor_value < value)) ?
+        (uint16_t)(floor_value + 1u) : floor_value;
+}
+
+static uint8_t athena_detail_render_channel(uint8_t source, uint8_t destination,
+    uint8_t alpha) ATHENA_NOEXCEPT
+{
+    return (uint8_t)(((uint16_t)source * alpha +
+        (uint16_t)destination * (uint16_t)(255u - alpha) + 127u) / 255u);
+}
+
+static uint8_t athena_detail_render_tint_channel(uint8_t source, uint8_t tint)
+    ATHENA_NOEXCEPT
+{
+    return (uint8_t)(((uint16_t)source * tint + 127u) / 255u);
+}
+
+static uint32_t athena_detail_render_tint(uint32_t source, uint32_t tint)
+    ATHENA_NOEXCEPT
+{
+    return ((uint32_t)athena_detail_render_tint_channel(
+        (uint8_t)(source >> 24u), (uint8_t)(tint >> 24u)) << 24u) |
+        ((uint32_t)athena_detail_render_tint_channel(
+        (uint8_t)(source >> 16u), (uint8_t)(tint >> 16u)) << 16u) |
+        ((uint32_t)athena_detail_render_tint_channel(
+        (uint8_t)(source >> 8u), (uint8_t)(tint >> 8u)) << 8u) |
+        athena_detail_render_tint_channel((uint8_t)source, (uint8_t)tint);
+}
+
+static void athena_detail_render_pixel(athena_render_target_t* target,
+    uint16_t x, uint16_t y, uint32_t color) ATHENA_NOEXCEPT
+{
+    if ((x >= target->width) || (y >= target->height))
+    {
+        return;
+    }
+    uint8_t* pixel = target->pixels + (size_t)y * target->stride_bytes + (size_t)x * 4u;
+    const uint8_t alpha = (uint8_t)color;
+    if (alpha == 0u)
+    {
+        return;
+    }
+    if (alpha == 255u)
+    {
+        pixel[0] = (uint8_t)(color >> 24u);
+        pixel[1] = (uint8_t)(color >> 16u);
+        pixel[2] = (uint8_t)(color >> 8u);
+        pixel[3] = 255u;
+        return;
+    }
+    pixel[0] = athena_detail_render_channel((uint8_t)(color >> 24u), pixel[0], alpha);
+    pixel[1] = athena_detail_render_channel((uint8_t)(color >> 16u), pixel[1], alpha);
+    pixel[2] = athena_detail_render_channel((uint8_t)(color >> 8u), pixel[2], alpha);
+    pixel[3] = athena_detail_render_channel(255u, pixel[3], alpha);
+}
+
+static void athena_detail_render_fill(athena_render_target_t* target,
+    float x, float y, float width, float height, uint32_t color,
+    const athena_paint_clip_t* clip) ATHENA_NOEXCEPT
+{
+    float left = x;
+    float top = y;
+    float right = x + width;
+    float bottom = y + height;
+    if (clip != 0)
+    {
+        left = left > clip->x ? left : clip->x;
+        top = top > clip->y ? top : clip->y;
+        right = right < clip->x + clip->width ? right : clip->x + clip->width;
+        bottom = bottom < clip->y + clip->height ? bottom : clip->y + clip->height;
+    }
+    const uint16_t x0 = athena_detail_raster_floor(left, target->width);
+    const uint16_t y0 = athena_detail_raster_floor(top, target->height);
+    const uint16_t x1 = athena_detail_raster_ceil(right, target->width);
+    const uint16_t y1 = athena_detail_raster_ceil(bottom, target->height);
+    for (uint16_t py = y0; py < y1; ++py)
+    {
+        for (uint16_t px = x0; px < x1; ++px)
+        {
+            athena_detail_render_pixel(target, px, py, color);
+        }
+    }
+}
+
+static athena_status_t athena_detail_render_text(athena_render_context_t* context,
+    const athena_paint_frame_t* frame, uint16_t command_index,
+    const athena_paint_command_t* command, const athena_paint_clip_t* clip,
+    athena_render_target_t* target, uint8_t* has_geometry) ATHENA_NOEXCEPT
+{
+    (void)context;
+    athena_package_section_view_t glyphs;
+    const athena_status_t status = athena_paint_glyphs(frame, command_index, &glyphs);
+    if (status != ATHENA_STATUS_SUCCESS)
+    {
+        return status;
+    }
+    for (uint16_t index = 0u; index < glyphs.count; ++index)
+    {
+        athena_layout_glyph_t glyph;
+        memcpy(&glyph, glyphs.data + (size_t)index * sizeof(glyph), sizeof(glyph));
+        if (glyph.codepoint == 32u)
+        {
+            continue;
+        }
+        *has_geometry = 1u;
+        const uint8_t* rows = athena_detail_render_glyph(glyph.codepoint);
+        for (uint16_t row = 0u; row < 7u; ++row)
+        {
+            for (uint16_t column = 0u; column < 5u; ++column)
+            {
+                if ((rows[row] & (uint8_t)(1u << (4u - column))) != 0u)
+                {
+                    athena_detail_render_fill(target,
+                        glyph.x + (float)(column * 2u), glyph.y + (float)(row * 2u),
+                        2.0f, 2.0f, command->color, clip);
+                }
+            }
+        }
+    }
+    return ATHENA_STATUS_SUCCESS;
+}
+#endif
+
+#if ATHENA_BACKEND_D3D11_ENABLED && ATHENA_PAINT_ENABLED && \
+    ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED && \
+    defined(_WIN32)
+#include <d3d11.h>
+#include <dxgiformat.h>
+
+/* ATHENA GENERATED D3D11 SHADERS BEGIN */
+/* Original HLSL (shared vertex/pixel program):
+struct AthenaVertex
+{
+    float2 position : POSITION;
+    float2 uv : TEXCOORD0;
+    uint color : COLOR0;
+};
+
+struct AthenaFragment
+{
+    float4 position : SV_POSITION;
+    float2 uv : TEXCOORD0;
+    nointerpolation uint color : COLOR0;
+};
+
+cbuffer AthenaViewport : register(b0)
+{
+    float2 viewport_size : packoffset(c0.x);
+    float2 viewport_inv : packoffset(c0.z);
+};
+
+cbuffer AthenaMode : register(b1)
+{
+    uint mode : packoffset(c0.x);
+    uint3 mode_padding : packoffset(c0.y);
+};
+
+Texture2D source_texture : register(t0);
+SamplerState source_sampler : register(s0);
+
+AthenaFragment athena_vs(AthenaVertex input)
+{
+    AthenaFragment output;
+    output.position = float4(
+        input.position.x * viewport_inv.x - 1.0f,
+        1.0f - input.position.y * viewport_inv.y,
+        0.0f,
+        1.0f);
+    output.uv = input.uv;
+    output.color = input.color;
+    return output;
+}
+
+float4 athena_ps(AthenaFragment input) : SV_Target
+{
+    const float4 source = source_texture.Sample(source_sampler, input.uv);
+    const uint packed_color = input.color;
+    const float4 tint = float4(
+        ((packed_color >> 24u) & 255u) / 255.0f,
+        ((packed_color >> 16u) & 255u) / 255.0f,
+        ((packed_color >> 8u) & 255u) / 255.0f,
+        (packed_color & 255u) / 255.0f);
+    if (mode == 2u)
+    {
+        return float4(1.0f, 1.0f, 1.0f, source.r) * tint;
+    }
+    return source * tint;
+}
+
+Compiler: fxc 10.0.26100.0 x64, /nologo /O3 /WX.
+VS: /T vs_4_0 /E athena_vs. PS: /T ps_4_0 /E athena_ps.
+Source: tools/shaders/athena_render.hlsl
+Source SHA-256: 8ec78df12fd84825e925297fc0c27aeb853d86d9ea54335f3f8d49c0b5c3ded8
+VS SHA-256: 88b0e48c918b51a7f87cc7c9a7eaa4d2b21ae7468cdad507983f9a39c5afe320.
+PS SHA-256: a0cf1dbc0995a528b6eff1d3bc0ef180d9626e25932fae143273b15c11d9a509.
+Generator: tools/embed_d3d_shaders.py. */
+static const uint8_t athena_detail_d3d_vs[916] = {
+    0x44, 0x58, 0x42, 0x43, 0x0F, 0x22, 0x3B, 0xDA, 0x59, 0x6B, 0xB5, 0x61,
+    0xFC, 0xC8, 0xA2, 0xC2, 0x0F, 0x7C, 0x75, 0x56, 0x01, 0x00, 0x00, 0x00,
+    0x94, 0x03, 0x00, 0x00, 0x05, 0x00, 0x00, 0x00, 0x34, 0x00, 0x00, 0x00,
+    0x28, 0x01, 0x00, 0x00, 0x98, 0x01, 0x00, 0x00, 0x0C, 0x02, 0x00, 0x00,
+    0x18, 0x03, 0x00, 0x00, 0x52, 0x44, 0x45, 0x46, 0xEC, 0x00, 0x00, 0x00,
+    0x01, 0x00, 0x00, 0x00, 0x4C, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,
+    0x1C, 0x00, 0x00, 0x00, 0x00, 0x04, 0xFE, 0xFF, 0x00, 0x81, 0x04, 0x00,
+    0xC1, 0x00, 0x00, 0x00, 0x3C, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,
+    0x41, 0x74, 0x68, 0x65, 0x6E, 0x61, 0x56, 0x69, 0x65, 0x77, 0x70, 0x6F,
+    0x72, 0x74, 0x00, 0xAB, 0x3C, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00,
+    0x64, 0x00, 0x00, 0x00, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x94, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xA4, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0xB4, 0x00, 0x00, 0x00, 0x08, 0x00, 0x00, 0x00,
+    0x08, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0xA4, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x76, 0x69, 0x65, 0x77, 0x70, 0x6F, 0x72, 0x74,
+    0x5F, 0x73, 0x69, 0x7A, 0x65, 0x00, 0xAB, 0xAB, 0x01, 0x00, 0x03, 0x00,
+    0x01, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x76, 0x69, 0x65, 0x77, 0x70, 0x6F, 0x72, 0x74, 0x5F, 0x69, 0x6E, 0x76,
+    0x00, 0x4D, 0x69, 0x63, 0x72, 0x6F, 0x73, 0x6F, 0x66, 0x74, 0x20, 0x28,
+    0x52, 0x29, 0x20, 0x48, 0x4C, 0x53, 0x4C, 0x20, 0x53, 0x68, 0x61, 0x64,
+    0x65, 0x72, 0x20, 0x43, 0x6F, 0x6D, 0x70, 0x69, 0x6C, 0x65, 0x72, 0x20,
+    0x31, 0x30, 0x2E, 0x31, 0x00, 0xAB, 0xAB, 0xAB, 0x49, 0x53, 0x47, 0x4E,
+    0x68, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x08, 0x00, 0x00, 0x00,
+    0x50, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x03, 0x00, 0x00,
+    0x59, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x03, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x03, 0x03, 0x00, 0x00,
+    0x62, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x01, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x01, 0x01, 0x00, 0x00,
+    0x50, 0x4F, 0x53, 0x49, 0x54, 0x49, 0x4F, 0x4E, 0x00, 0x54, 0x45, 0x58,
+    0x43, 0x4F, 0x4F, 0x52, 0x44, 0x00, 0x43, 0x4F, 0x4C, 0x4F, 0x52, 0x00,
+    0x4F, 0x53, 0x47, 0x4E, 0x6C, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00,
+    0x08, 0x00, 0x00, 0x00, 0x50, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x01, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x0F, 0x00, 0x00, 0x00, 0x5C, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,
+    0x03, 0x0C, 0x00, 0x00, 0x65, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00,
+    0x01, 0x0E, 0x00, 0x00, 0x53, 0x56, 0x5F, 0x50, 0x4F, 0x53, 0x49, 0x54,
+    0x49, 0x4F, 0x4E, 0x00, 0x54, 0x45, 0x58, 0x43, 0x4F, 0x4F, 0x52, 0x44,
+    0x00, 0x43, 0x4F, 0x4C, 0x4F, 0x52, 0x00, 0xAB, 0x53, 0x48, 0x44, 0x52,
+    0x04, 0x01, 0x00, 0x00, 0x40, 0x00, 0x01, 0x00, 0x41, 0x00, 0x00, 0x00,
+    0x59, 0x00, 0x00, 0x04, 0x46, 0x8E, 0x20, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x01, 0x00, 0x00, 0x00, 0x5F, 0x00, 0x00, 0x03, 0x32, 0x10, 0x10, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x5F, 0x00, 0x00, 0x03, 0x32, 0x10, 0x10, 0x00,
+    0x01, 0x00, 0x00, 0x00, 0x5F, 0x00, 0x00, 0x03, 0x12, 0x10, 0x10, 0x00,
+    0x02, 0x00, 0x00, 0x00, 0x67, 0x00, 0x00, 0x04, 0xF2, 0x20, 0x10, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x65, 0x00, 0x00, 0x03,
+    0x32, 0x20, 0x10, 0x00, 0x01, 0x00, 0x00, 0x00, 0x65, 0x00, 0x00, 0x03,
+    0x12, 0x20, 0x10, 0x00, 0x02, 0x00, 0x00, 0x00, 0x32, 0x00, 0x00, 0x0A,
+    0x12, 0x20, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0A, 0x10, 0x10, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x2A, 0x80, 0x20, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x01, 0x40, 0x00, 0x00, 0x00, 0x00, 0x80, 0xBF,
+    0x32, 0x00, 0x00, 0x0B, 0x22, 0x20, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x1A, 0x10, 0x10, 0x80, 0x41, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x3A, 0x80, 0x20, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x01, 0x40, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3F, 0x36, 0x00, 0x00, 0x08,
+    0xC2, 0x20, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x40, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x80, 0x3F, 0x36, 0x00, 0x00, 0x05, 0x32, 0x20, 0x10, 0x00,
+    0x01, 0x00, 0x00, 0x00, 0x46, 0x10, 0x10, 0x00, 0x01, 0x00, 0x00, 0x00,
+    0x36, 0x00, 0x00, 0x05, 0x12, 0x20, 0x10, 0x00, 0x02, 0x00, 0x00, 0x00,
+    0x0A, 0x10, 0x10, 0x00, 0x02, 0x00, 0x00, 0x00, 0x3E, 0x00, 0x00, 0x01,
+    0x53, 0x54, 0x41, 0x54, 0x74, 0x00, 0x00, 0x00, 0x06, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x06, 0x00, 0x00, 0x00,
+    0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00
+};
+static const uint8_t athena_detail_d3d_ps[1268] = {
+    0x44, 0x58, 0x42, 0x43, 0xDF, 0x98, 0x60, 0xA0, 0x25, 0xD5, 0xAE, 0x19,
+    0x4B, 0xAF, 0x93, 0xB0, 0xF4, 0x1C, 0x9F, 0xC8, 0x01, 0x00, 0x00, 0x00,
+    0xF4, 0x04, 0x00, 0x00, 0x05, 0x00, 0x00, 0x00, 0x34, 0x00, 0x00, 0x00,
+    0x8C, 0x01, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x34, 0x02, 0x00, 0x00,
+    0x78, 0x04, 0x00, 0x00, 0x52, 0x44, 0x45, 0x46, 0x50, 0x01, 0x00, 0x00,
+    0x01, 0x00, 0x00, 0x00, 0xA8, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00,
+    0x1C, 0x00, 0x00, 0x00, 0x00, 0x04, 0xFF, 0xFF, 0x00, 0x81, 0x04, 0x00,
+    0x28, 0x01, 0x00, 0x00, 0x7C, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,
+    0x8B, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x05, 0x00, 0x00, 0x00,
+    0x04, 0x00, 0x00, 0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00,
+    0x01, 0x00, 0x00, 0x00, 0x0D, 0x00, 0x00, 0x00, 0x9A, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,
+    0x01, 0x00, 0x00, 0x00, 0x73, 0x6F, 0x75, 0x72, 0x63, 0x65, 0x5F, 0x73,
+    0x61, 0x6D, 0x70, 0x6C, 0x65, 0x72, 0x00, 0x73, 0x6F, 0x75, 0x72, 0x63,
+    0x65, 0x5F, 0x74, 0x65, 0x78, 0x74, 0x75, 0x72, 0x65, 0x00, 0x41, 0x74,
+    0x68, 0x65, 0x6E, 0x61, 0x4D, 0x6F, 0x64, 0x65, 0x00, 0xAB, 0xAB, 0xAB,
+    0x9A, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0xC0, 0x00, 0x00, 0x00,
+    0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0xF0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00,
+    0x02, 0x00, 0x00, 0x00, 0xF8, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x08, 0x01, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x0C, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x18, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x6D, 0x6F, 0x64, 0x65, 0x00, 0xAB, 0xAB, 0xAB, 0x00, 0x00, 0x13, 0x00,
+    0x01, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x6D, 0x6F, 0x64, 0x65, 0x5F, 0x70, 0x61, 0x64, 0x64, 0x69, 0x6E, 0x67,
+    0x00, 0xAB, 0xAB, 0xAB, 0x01, 0x00, 0x13, 0x00, 0x01, 0x00, 0x03, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x4D, 0x69, 0x63, 0x72,
+    0x6F, 0x73, 0x6F, 0x66, 0x74, 0x20, 0x28, 0x52, 0x29, 0x20, 0x48, 0x4C,
+    0x53, 0x4C, 0x20, 0x53, 0x68, 0x61, 0x64, 0x65, 0x72, 0x20, 0x43, 0x6F,
+    0x6D, 0x70, 0x69, 0x6C, 0x65, 0x72, 0x20, 0x31, 0x30, 0x2E, 0x31, 0x00,
+    0x49, 0x53, 0x47, 0x4E, 0x6C, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00,
+    0x08, 0x00, 0x00, 0x00, 0x50, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x01, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x0F, 0x00, 0x00, 0x00, 0x5C, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,
+    0x03, 0x03, 0x00, 0x00, 0x65, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00,
+    0x01, 0x01, 0x00, 0x00, 0x53, 0x56, 0x5F, 0x50, 0x4F, 0x53, 0x49, 0x54,
+    0x49, 0x4F, 0x4E, 0x00, 0x54, 0x45, 0x58, 0x43, 0x4F, 0x4F, 0x52, 0x44,
+    0x00, 0x43, 0x4F, 0x4C, 0x4F, 0x52, 0x00, 0xAB, 0x4F, 0x53, 0x47, 0x4E,
+    0x2C, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x08, 0x00, 0x00, 0x00,
+    0x20, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0F, 0x00, 0x00, 0x00,
+    0x53, 0x56, 0x5F, 0x54, 0x61, 0x72, 0x67, 0x65, 0x74, 0x00, 0xAB, 0xAB,
+    0x53, 0x48, 0x44, 0x52, 0x3C, 0x02, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00,
+    0x8F, 0x00, 0x00, 0x00, 0x59, 0x00, 0x00, 0x04, 0x46, 0x8E, 0x20, 0x00,
+    0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x5A, 0x00, 0x00, 0x03,
+    0x00, 0x60, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x58, 0x18, 0x00, 0x04,
+    0x00, 0x70, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x55, 0x55, 0x00, 0x00,
+    0x62, 0x10, 0x00, 0x03, 0x32, 0x10, 0x10, 0x00, 0x01, 0x00, 0x00, 0x00,
+    0x62, 0x08, 0x00, 0x03, 0x12, 0x10, 0x10, 0x00, 0x02, 0x00, 0x00, 0x00,
+    0x65, 0x00, 0x00, 0x03, 0xF2, 0x20, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x68, 0x00, 0x00, 0x02, 0x03, 0x00, 0x00, 0x00, 0x45, 0x00, 0x00, 0x09,
+    0xF2, 0x00, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46, 0x10, 0x10, 0x00,
+    0x01, 0x00, 0x00, 0x00, 0x46, 0x7E, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x60, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x55, 0x00, 0x00, 0x07,
+    0x12, 0x00, 0x10, 0x00, 0x01, 0x00, 0x00, 0x00, 0x0A, 0x10, 0x10, 0x00,
+    0x02, 0x00, 0x00, 0x00, 0x01, 0x40, 0x00, 0x00, 0x18, 0x00, 0x00, 0x00,
+    0x55, 0x00, 0x00, 0x07, 0x22, 0x00, 0x10, 0x00, 0x01, 0x00, 0x00, 0x00,
+    0x0A, 0x10, 0x10, 0x00, 0x02, 0x00, 0x00, 0x00, 0x01, 0x40, 0x00, 0x00,
+    0x10, 0x00, 0x00, 0x00, 0x55, 0x00, 0x00, 0x07, 0x42, 0x00, 0x10, 0x00,
+    0x01, 0x00, 0x00, 0x00, 0x0A, 0x10, 0x10, 0x00, 0x02, 0x00, 0x00, 0x00,
+    0x01, 0x40, 0x00, 0x00, 0x08, 0x00, 0x00, 0x00, 0x56, 0x00, 0x00, 0x05,
+    0x12, 0x00, 0x10, 0x00, 0x02, 0x00, 0x00, 0x00, 0x0A, 0x00, 0x10, 0x00,
+    0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x0A, 0x32, 0x00, 0x10, 0x00,
+    0x01, 0x00, 0x00, 0x00, 0x96, 0x05, 0x10, 0x00, 0x01, 0x00, 0x00, 0x00,
+    0x02, 0x40, 0x00, 0x00, 0xFF, 0x00, 0x00, 0x00, 0xFF, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x56, 0x00, 0x00, 0x05,
+    0x62, 0x00, 0x10, 0x00, 0x02, 0x00, 0x00, 0x00, 0x06, 0x01, 0x10, 0x00,
+    0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x07, 0x12, 0x00, 0x10, 0x00,
+    0x01, 0x00, 0x00, 0x00, 0x0A, 0x10, 0x10, 0x00, 0x02, 0x00, 0x00, 0x00,
+    0x01, 0x40, 0x00, 0x00, 0xFF, 0x00, 0x00, 0x00, 0x56, 0x00, 0x00, 0x05,
+    0x12, 0x00, 0x10, 0x00, 0x01, 0x00, 0x00, 0x00, 0x0A, 0x00, 0x10, 0x00,
+    0x01, 0x00, 0x00, 0x00, 0x38, 0x00, 0x00, 0x07, 0x82, 0x00, 0x10, 0x00,
+    0x02, 0x00, 0x00, 0x00, 0x0A, 0x00, 0x10, 0x00, 0x01, 0x00, 0x00, 0x00,
+    0x01, 0x40, 0x00, 0x00, 0x81, 0x80, 0x80, 0x3B, 0x20, 0x00, 0x00, 0x08,
+    0x12, 0x00, 0x10, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x40, 0x00, 0x00,
+    0x02, 0x00, 0x00, 0x00, 0x0A, 0x80, 0x20, 0x00, 0x01, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x1F, 0x00, 0x04, 0x03, 0x0A, 0x00, 0x10, 0x00,
+    0x01, 0x00, 0x00, 0x00, 0x36, 0x00, 0x00, 0x05, 0x12, 0x00, 0x10, 0x00,
+    0x01, 0x00, 0x00, 0x00, 0x01, 0x40, 0x00, 0x00, 0x81, 0x80, 0x80, 0x3B,
+    0x36, 0x00, 0x00, 0x05, 0x82, 0x00, 0x10, 0x00, 0x01, 0x00, 0x00, 0x00,
+    0x0A, 0x00, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x38, 0x00, 0x00, 0x07,
+    0xF2, 0x20, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46, 0x0E, 0x10, 0x00,
+    0x02, 0x00, 0x00, 0x00, 0x06, 0x0C, 0x10, 0x00, 0x01, 0x00, 0x00, 0x00,
+    0x3E, 0x00, 0x00, 0x01, 0x15, 0x00, 0x00, 0x01, 0x38, 0x00, 0x00, 0x07,
+    0x72, 0x00, 0x10, 0x00, 0x02, 0x00, 0x00, 0x00, 0x46, 0x02, 0x10, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x46, 0x02, 0x10, 0x00, 0x02, 0x00, 0x00, 0x00,
+    0x36, 0x00, 0x00, 0x05, 0x12, 0x00, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x01, 0x40, 0x00, 0x00, 0x81, 0x80, 0x80, 0x3B, 0x38, 0x00, 0x00, 0x07,
+    0xF2, 0x20, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x06, 0x0C, 0x10, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x46, 0x0E, 0x10, 0x00, 0x02, 0x00, 0x00, 0x00,
+    0x3E, 0x00, 0x00, 0x01, 0x53, 0x54, 0x41, 0x54, 0x74, 0x00, 0x00, 0x00,
+    0x15, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x03, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,
+    0x05, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+};
+/* ATHENA GENERATED D3D11 SHADERS END */
+#endif
+
+#if ATHENA_BACKEND_D3D11_ENABLED && ATHENA_PAINT_ENABLED && \
+    ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED && \
+    defined(_WIN32)
+struct athena_detail_d3d_vertex
+{
+    float x;
+    float y;
+    float u;
+    float v;
+    uint32_t color;
+    uint32_t reserved;
+};
+ATHENA_STATIC_ASSERT(sizeof(athena_detail_d3d_vertex) == 24u,
+    "D3D11 vertex stride must remain 24 bytes");
+
+struct athena_detail_d3d_state
+{
+    athena_render_config_t config;
+    athena_render_target_t* active_target;
+    ID3D11Device* device;
+    ID3D11DeviceContext* device_context;
+    ID3D11InputLayout* input_layout;
+    ID3D11VertexShader* vertex_shader;
+    ID3D11PixelShader* pixel_shader;
+    ID3D11Buffer* vertex_buffer;
+    ID3D11Buffer* viewport_buffer;
+    ID3D11Buffer* mode_buffer;
+    ID3D11RasterizerState* rasterizer;
+    ID3D11BlendState* blend;
+    ID3D11SamplerState* sampler;
+    ID3D11Texture2D* white_texture;
+    ID3D11ShaderResourceView* white_view;
+    ID3D11Texture2D* glyph_texture;
+    ID3D11ShaderResourceView* glyph_view;
+    ID3D11Texture2D* image_textures[16];
+    ID3D11ShaderResourceView* image_views[16];
+    uint16_t image_resources[16];
+    uint16_t image_count;
+    uint8_t initialized;
+    uint8_t reserved;
+    HMODULE d3d_module;
+    void* scratch;
+    uint32_t scratch_bytes;
+    uint32_t storage_bytes;
+};
+
+static void athena_detail_d3d_free(athena_detail_d3d_state* state)
+    ATHENA_NOEXCEPT
+{
+    for (uint16_t index = 0u; index < 16u; ++index)
+    {
+        if (state->image_views[index] != 0) state->image_views[index]->Release();
+        if (state->image_textures[index] != 0) state->image_textures[index]->Release();
+        state->image_views[index] = 0;
+        state->image_textures[index] = 0;
+        state->image_resources[index] = 0u;
+    }
+    state->image_count = 0u;
+    if (state->glyph_view != 0) state->glyph_view->Release();
+    if (state->glyph_texture != 0) state->glyph_texture->Release();
+    if (state->white_view != 0) state->white_view->Release();
+    if (state->white_texture != 0) state->white_texture->Release();
+    if (state->sampler != 0) state->sampler->Release();
+    if (state->blend != 0) state->blend->Release();
+    if (state->rasterizer != 0) state->rasterizer->Release();
+    if (state->mode_buffer != 0) state->mode_buffer->Release();
+    if (state->viewport_buffer != 0) state->viewport_buffer->Release();
+    if (state->vertex_buffer != 0) state->vertex_buffer->Release();
+    if (state->pixel_shader != 0) state->pixel_shader->Release();
+    if (state->vertex_shader != 0) state->vertex_shader->Release();
+    if (state->input_layout != 0) state->input_layout->Release();
+    if (state->device_context != 0) state->device_context->Release();
+    if (state->device != 0) state->device->Release();
+    if (state->d3d_module != 0) FreeLibrary(state->d3d_module);
+    state->glyph_view = 0;
+    state->glyph_texture = 0;
+    state->white_view = 0;
+    state->white_texture = 0;
+    state->sampler = 0;
+    state->blend = 0;
+    state->rasterizer = 0;
+    state->mode_buffer = 0;
+    state->viewport_buffer = 0;
+    state->vertex_buffer = 0;
+    state->pixel_shader = 0;
+    state->vertex_shader = 0;
+    state->input_layout = 0;
+    state->device_context = 0;
+    state->device = 0;
+    state->d3d_module = 0;
+    state->active_target = 0;
+    state->initialized = 0u;
+}
+
+static athena_status_t athena_detail_d3d_layout(const athena_render_config_t* config,
+    uint32_t* bytes) ATHENA_NOEXCEPT
+{
+    const uint32_t state_bytes = ((uint32_t)sizeof(athena_detail_d3d_state) + 63u) &
+        ~63u;
+    const uint32_t vertex_bytes = (uint32_t)config->max_vertices * 24u;
+    if ((config->max_vertices == 0u) || (config->scratch_bytes < vertex_bytes) ||
+        (config->scratch_bytes > 0xFFFFFFFFu - state_bytes))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    *bytes = state_bytes + config->scratch_bytes;
+    return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_d3d_device(athena_detail_d3d_state* state)
+    ATHENA_NOEXCEPT
+{
+    if (state->config.native_device != 0)
+    {
+        state->device = (ID3D11Device*)state->config.native_device;
+        state->device->AddRef();
+    }
+    else
+    {
+        state->d3d_module = LoadLibraryA("d3d11.dll");
+        if (state->d3d_module == 0)
+        {
+            return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        }
+        PFN_D3D11_CREATE_DEVICE create_device =
+            (PFN_D3D11_CREATE_DEVICE)GetProcAddress(state->d3d_module,
+                "D3D11CreateDevice");
+        if (create_device == 0)
+        {
+            return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        }
+        const D3D_FEATURE_LEVEL levels[2] =
+            {D3D_FEATURE_LEVEL_10_1, D3D_FEATURE_LEVEL_10_0};
+        const D3D_DRIVER_TYPE driver =
+            (state->config.runtime_flags & ATHENA_RENDER_RUNTIME_FORCE_WARP) != 0u ?
+            D3D_DRIVER_TYPE_WARP : D3D_DRIVER_TYPE_HARDWARE;
+        HRESULT hr = create_device(0, driver, 0, D3D11_CREATE_DEVICE_BGRA_SUPPORT,
+            levels, 2u, D3D11_SDK_VERSION, &state->device, 0,
+            &state->device_context);
+        if (FAILED(hr) &&
+            ((state->config.runtime_flags & ATHENA_RENDER_RUNTIME_ALLOW_WARP) != 0u) &&
+            (driver != D3D_DRIVER_TYPE_WARP))
+        {
+            hr = create_device(0, D3D_DRIVER_TYPE_WARP, 0,
+                D3D11_CREATE_DEVICE_BGRA_SUPPORT, levels, 2u, D3D11_SDK_VERSION,
+                &state->device, 0, &state->device_context);
+        }
+        if (FAILED(hr))
+        {
+            return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        }
+    }
+    if (state->config.native_device_context != 0)
+    {
+        state->device_context =
+            (ID3D11DeviceContext*)state->config.native_device_context;
+        state->device_context->AddRef();
+    }
+    else
+    {
+        state->device->GetImmediateContext(&state->device_context);
+    }
+    return (state->device_context != 0) ? (athena_status_t)ATHENA_STATUS_SUCCESS :
+        (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+}
+
+static HRESULT athena_detail_d3d_buffer(ID3D11Device* device, uint32_t bytes,
+    uint32_t bind, ID3D11Buffer** output) ATHENA_NOEXCEPT
+{
+    D3D11_BUFFER_DESC desc;
+    memset(&desc, 0, sizeof(desc));
+    desc.ByteWidth = bytes;
+    desc.Usage = D3D11_USAGE_DYNAMIC;
+    desc.BindFlags = bind;
+    desc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+    return device->CreateBuffer(&desc, 0, output);
+}
+
+static HRESULT athena_detail_d3d_texture(ID3D11Device* device, uint16_t width,
+    uint16_t height, DXGI_FORMAT format, uint32_t bind, const uint8_t* bytes,
+    uint32_t pitch, ID3D11Texture2D** texture, ID3D11ShaderResourceView** view)
+    ATHENA_NOEXCEPT
+{
+    D3D11_TEXTURE2D_DESC desc;
+    memset(&desc, 0, sizeof(desc));
+    desc.Width = width;
+    desc.Height = height;
+    desc.MipLevels = 1u;
+    desc.ArraySize = 1u;
+    desc.Format = format;
+    desc.SampleDesc.Count = 1u;
+    desc.Usage = D3D11_USAGE_DEFAULT;
+    desc.BindFlags = bind;
+    D3D11_SUBRESOURCE_DATA initial;
+    memset(&initial, 0, sizeof(initial));
+    initial.pSysMem = bytes;
+    initial.SysMemPitch = pitch;
+    HRESULT hr = device->CreateTexture2D(&desc, bytes != 0 ? &initial : 0, texture);
+    if (SUCCEEDED(hr) && (view != 0))
+    {
+        hr = device->CreateShaderResourceView(*texture, 0, view);
+    }
+    return hr;
+}
+
+static athena_status_t athena_detail_d3d_image(athena_detail_d3d_state* state,
+    const athena_paint_frame_t* frame, uint16_t resource_index,
+    ID3D11ShaderResourceView** view) ATHENA_NOEXCEPT
+{
+    for (uint16_t index = 0u; index < state->image_count; ++index)
+    {
+        if (state->image_resources[index] == resource_index)
+        {
+            *view = state->image_views[index];
+            return (athena_status_t)ATHENA_STATUS_SUCCESS;
+        }
+    }
+    if (state->image_count == 16u)
+    {
+        return (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
+    }
+    athena_resource_record_t resource;
+    athena_resource_data_view_t data;
+    if (!athena_resource_find(frame->layout.package, resource_index, &resource) ||
+        (athena_resource_data(frame->layout.package, &resource, &data) !=
+            ATHENA_STATUS_SUCCESS) || (data.size != 4u))
+    {
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    }
+    const uint16_t index = state->image_count;
+    const HRESULT hr = athena_detail_d3d_texture(state->device, 1u, 1u,
+        DXGI_FORMAT_R8G8B8A8_UNORM, D3D11_BIND_SHADER_RESOURCE, data.data, 4u,
+        &state->image_textures[index], &state->image_views[index]);
+    if (FAILED(hr))
+    {
+        if (state->image_views[index] != 0) state->image_views[index]->Release();
+        if (state->image_textures[index] != 0) state->image_textures[index]->Release();
+        state->image_views[index] = 0;
+        state->image_textures[index] = 0;
+        return (athena_status_t)ATHENA_STATUS_IO_ERROR;
+    }
+    state->image_resources[index] = resource_index;
+    ++state->image_count;
+    *view = state->image_views[index];
+    return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_d3d_init(athena_render_context_t* context,
+    void* storage, uint32_t storage_bytes, const athena_render_config_t* config)
+    ATHENA_NOEXCEPT
+{
+    athena_detail_d3d_state* state = (athena_detail_d3d_state*)storage;
+    const uint32_t state_bytes = ((uint32_t)sizeof(*state) + 63u) & ~63u;
+    state->config = *config;
+    state->scratch = (uint8_t*)storage + state_bytes;
+    state->scratch_bytes = config->scratch_bytes;
+    state->storage_bytes = storage_bytes;
+    athena_status_t status = athena_detail_d3d_device(state);
+    HRESULT hr = S_OK;
+    if (status == ATHENA_STATUS_SUCCESS)
+    {
+        hr = athena_detail_d3d_buffer(state->device, config->scratch_bytes,
+            D3D11_BIND_VERTEX_BUFFER, &state->vertex_buffer);
+    }
+    if (SUCCEEDED(hr) && (status == ATHENA_STATUS_SUCCESS))
+    {
+        hr = athena_detail_d3d_buffer(state->device, 16u,
+            D3D11_BIND_CONSTANT_BUFFER, &state->viewport_buffer);
+    }
+    if (SUCCEEDED(hr) && (status == ATHENA_STATUS_SUCCESS))
+    {
+        hr = athena_detail_d3d_buffer(state->device, 16u,
+            D3D11_BIND_CONSTANT_BUFFER, &state->mode_buffer);
+    }
+    if (SUCCEEDED(hr) && (status == ATHENA_STATUS_SUCCESS))
+    {
+        hr = state->device->CreateVertexShader(athena_detail_d3d_vs,
+            sizeof(athena_detail_d3d_vs), 0, &state->vertex_shader);
+    }
+    if (SUCCEEDED(hr) && (status == ATHENA_STATUS_SUCCESS))
+    {
+        hr = state->device->CreatePixelShader(athena_detail_d3d_ps,
+            sizeof(athena_detail_d3d_ps), 0, &state->pixel_shader);
+    }
+    if (SUCCEEDED(hr) && (status == ATHENA_STATUS_SUCCESS))
+    {
+        D3D11_INPUT_ELEMENT_DESC elements[3] = {
+            {"POSITION", 0u, DXGI_FORMAT_R32G32_FLOAT, 0u, 0u,
+                D3D11_INPUT_PER_VERTEX_DATA, 0u},
+            {"TEXCOORD", 0u, DXGI_FORMAT_R32G32_FLOAT, 0u, 8u,
+                D3D11_INPUT_PER_VERTEX_DATA, 0u},
+            {"COLOR", 0u, DXGI_FORMAT_R32_UINT, 0u, 16u,
+                D3D11_INPUT_PER_VERTEX_DATA, 0u}
+        };
+        hr = state->device->CreateInputLayout(elements, 3u, athena_detail_d3d_vs,
+            sizeof(athena_detail_d3d_vs), &state->input_layout);
+    }
+    if (SUCCEEDED(hr) && (status == ATHENA_STATUS_SUCCESS))
+    {
+        D3D11_RASTERIZER_DESC desc;
+        memset(&desc, 0, sizeof(desc));
+        desc.FillMode = D3D11_FILL_SOLID;
+        desc.CullMode = D3D11_CULL_NONE;
+        desc.ScissorEnable = TRUE;
+        desc.DepthClipEnable = FALSE;
+        hr = state->device->CreateRasterizerState(&desc, &state->rasterizer);
+    }
+    if (SUCCEEDED(hr) && (status == ATHENA_STATUS_SUCCESS))
+    {
+        D3D11_BLEND_DESC desc;
+        memset(&desc, 0, sizeof(desc));
+        desc.RenderTarget[0].BlendEnable = TRUE;
+        desc.RenderTarget[0].SrcBlend = D3D11_BLEND_SRC_ALPHA;
+        desc.RenderTarget[0].DestBlend = D3D11_BLEND_INV_SRC_ALPHA;
+        desc.RenderTarget[0].BlendOp = D3D11_BLEND_OP_ADD;
+        desc.RenderTarget[0].SrcBlendAlpha = D3D11_BLEND_ONE;
+        desc.RenderTarget[0].DestBlendAlpha = D3D11_BLEND_INV_SRC_ALPHA;
+        desc.RenderTarget[0].BlendOpAlpha = D3D11_BLEND_OP_ADD;
+        desc.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
+        hr = state->device->CreateBlendState(&desc, &state->blend);
+    }
+    if (SUCCEEDED(hr) && (status == ATHENA_STATUS_SUCCESS))
+    {
+        D3D11_SAMPLER_DESC desc;
+        memset(&desc, 0, sizeof(desc));
+        desc.Filter = D3D11_FILTER_MIN_MAG_MIP_POINT;
+        desc.AddressU = D3D11_TEXTURE_ADDRESS_CLAMP;
+        desc.AddressV = D3D11_TEXTURE_ADDRESS_CLAMP;
+        desc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
+        hr = state->device->CreateSamplerState(&desc, &state->sampler);
+    }
+    if (SUCCEEDED(hr) && (status == ATHENA_STATUS_SUCCESS))
+    {
+        const uint8_t white[4] = {255u, 255u, 255u, 255u};
+        hr = athena_detail_d3d_texture(state->device, 1u, 1u,
+            DXGI_FORMAT_R8G8B8A8_UNORM, D3D11_BIND_SHADER_RESOURCE, white, 4u,
+            &state->white_texture, &state->white_view);
+    }
+    if (SUCCEEDED(hr) && (status == ATHENA_STATUS_SUCCESS))
+    {
+        uint8_t atlas[256u * 128u];
+        memset(atlas, 0, sizeof(atlas));
+        for (uint16_t codepoint = 0u; codepoint < 128u; ++codepoint)
+        {
+            if (codepoint == 32u) continue;
+            const uint8_t* rows = codepoint == 127u ? athena_detail_font_fallback :
+                athena_detail_render_glyph(codepoint);
+            for (uint16_t row = 0u; row < 7u; ++row)
+            {
+                for (uint16_t column = 0u; column < 5u; ++column)
+                {
+                    if ((rows[row] & (uint8_t)(1u << (4u - column))) == 0u) continue;
+                    for (uint16_t dy = 0u; dy < 2u; ++dy)
+                    {
+                        for (uint16_t dx = 0u; dx < 2u; ++dx)
+                        {
+                            const uint16_t x = (uint16_t)(codepoint % 16u) * 16u +
+                                (uint16_t)(column * 2u) + dx;
+                            const uint16_t y = (uint16_t)(codepoint / 16u) * 16u +
+                                (uint16_t)(row * 2u) + dy;
+                            atlas[(size_t)y * 256u + x] = 255u;
+                        }
+                    }
+                }
+            }
+        }
+        hr = athena_detail_d3d_texture(state->device, 256u, 128u,
+            DXGI_FORMAT_R8_UNORM, D3D11_BIND_SHADER_RESOURCE, atlas, 256u,
+            &state->glyph_texture, &state->glyph_view);
+    }
+    if ((status != ATHENA_STATUS_SUCCESS) || FAILED(hr))
+    {
+        athena_detail_d3d_free(state);
+        memset(context, 0, sizeof(*context));
+        return status != ATHENA_STATUS_SUCCESS ? status :
+            (athena_status_t)ATHENA_STATUS_IO_ERROR;
+    }
+    state->initialized = 1u;
+    return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+static uint8_t athena_detail_d3d_valid(const athena_render_context_t* context)
+    ATHENA_NOEXCEPT
+{
+    return (context != 0) && (context->struct_size == sizeof(athena_render_context_t)) &&
+        (context->struct_version == ATHENA_RENDER_CONFIG_VERSION) &&
+        (context->backend == ATHENA_RENDER_BACKEND_D3D11) &&
+        (context->flags == 0u) && (context->reserved == 0u) && (context->state != 0) &&
+        (((athena_detail_d3d_state*)context->state)->initialized != 0u);
+}
+
+static void athena_detail_d3d_target_free(athena_render_target_t* target)
+    ATHENA_NOEXCEPT
+{
+    if ((target->flags & ATHENA_RENDER_TARGET_INTERNAL_NATIVE) != 0u)
+    {
+        if (target->native_shader_resource_view != 0)
+        {
+            ((ID3D11ShaderResourceView*)target->native_shader_resource_view)->Release();
+        }
+        if (target->native_render_target_view != 0)
+        {
+            ((ID3D11RenderTargetView*)target->native_render_target_view)->Release();
+        }
+        if (target->native_texture != 0)
+        {
+            ((ID3D11Texture2D*)target->native_texture)->Release();
+        }
+    }
+    target->native_texture = 0;
+    target->native_render_target_view = 0;
+    target->native_shader_resource_view = 0;
+    target->flags = (uint16_t)(target->flags & (uint16_t)~ATHENA_RENDER_TARGET_INTERNAL_NATIVE);
+}
+
+static uint16_t athena_detail_d3d_floor(float value, uint16_t limit)
+    ATHENA_NOEXCEPT
+{
+    if (value <= 0.0f) return 0u;
+    if (value >= (float)limit) return limit;
+    return (uint16_t)value;
+}
+
+static uint16_t athena_detail_d3d_ceil(float value, uint16_t limit)
+    ATHENA_NOEXCEPT
+{
+    const uint16_t floor_value = athena_detail_d3d_floor(value, limit);
+    return ((floor_value < limit) && ((float)floor_value < value)) ?
+        (uint16_t)(floor_value + 1u) : floor_value;
+}
+
+static athena_status_t athena_detail_d3d_quad(athena_detail_d3d_state* state,
+    uint16_t* count, float x, float y, float width, float height,
+    float u0, float v0, float u1, float v1, uint32_t color) ATHENA_NOEXCEPT
+{
+    if ((uint32_t)*count + 6u > state->config.max_vertices)
+    {
+        return (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
+    }
+    athena_detail_d3d_vertex* vertices =
+        (athena_detail_d3d_vertex*)state->scratch;
+    const float x1 = x + width;
+    const float y1 = y + height;
+    const float positions[6][2] = {
+        {x, y}, {x1, y}, {x, y1}, {x, y1}, {x1, y}, {x1, y1}
+    };
+    const float uv[6][2] = {
+        {u0, v0}, {u1, v0}, {u0, v1}, {u0, v1}, {u1, v0}, {u1, v1}
+    };
+    for (uint16_t index = 0u; index < 6u; ++index)
+    {
+        athena_detail_d3d_vertex& vertex = vertices[*count + index];
+        vertex.x = positions[index][0];
+        vertex.y = positions[index][1];
+        vertex.u = uv[index][0];
+        vertex.v = uv[index][1];
+        vertex.color = color;
+        vertex.reserved = 0u;
+    }
+    *count = (uint16_t)(*count + 6u);
+    return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_d3d_draw(athena_render_context_t* context,
+    const athena_paint_frame_t* frame, athena_render_target_t* target,
+    athena_render_stats_t* stats) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_d3d_valid(context) || !athena_detail_paint_valid(frame) ||
+        (target == 0) || (target->struct_size != sizeof(athena_render_target_t)) ||
+        (target->struct_version != ATHENA_RENDER_TARGET_VERSION) ||
+        (target->width != frame->layout.profile.viewport_width) ||
+        (target->height != frame->layout.profile.viewport_height) ||
+        ((target->flags & (uint16_t)~(ATHENA_RENDER_TARGET_NATIVE_BORROWED |
+             ATHENA_RENDER_TARGET_INTERNAL_NATIVE)) != 0u) ||
+        ((target->pixels == 0) && (target->pixels_size != 0u)) ||
+        ((target->native_texture != 0) && (target->native_render_target_view == 0)) ||
+        ((target->native_shader_resource_view != 0) && (target->native_texture == 0)))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    if (target->pixels != 0)
+    {
+        if ((target->stride_bytes < (uint32_t)target->width * 4u) ||
+            ((uint32_t)target->height > 0xFFFFFFFFu / target->stride_bytes) ||
+            (target->pixels_size < target->stride_bytes * target->height))
+        {
+            return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+        }
+    }
+    athena_detail_d3d_state* state = (athena_detail_d3d_state*)context->state;
+    if ((state->active_target != 0) && (state->active_target != target))
+    {
+        return (athena_status_t)ATHENA_STATUS_BUSY;
+    }
+    if (((target->flags & ATHENA_RENDER_TARGET_INTERNAL_NATIVE) == 0u) &&
+        ((target->native_texture != 0) || (target->native_render_target_view != 0) ||
+         (target->native_shader_resource_view != 0)))
+    {
+        if ((state->config.runtime_flags & ATHENA_RENDER_RUNTIME_DIRECT_TARGET) == 0u)
+        {
+            return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        }
+        if ((target->flags & ATHENA_RENDER_TARGET_NATIVE_BORROWED) == 0u)
+        {
+            return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+        }
+    }
+    for (uint16_t index = 0u; index < frame->commands.count; ++index)
+    {
+        athena_paint_command_t command;
+        if (!athena_paint_command(frame, index, &command))
+        {
+            return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+        }
+        if (command.kind == ATHENA_PAINT_IMAGE)
+        {
+            ID3D11ShaderResourceView* view = 0;
+            const athena_status_t status = athena_detail_d3d_image(state, frame,
+                command.source_index, &view);
+            if (status != ATHENA_STATUS_SUCCESS)
+            {
+                return status;
+            }
+        }
+    }
+    if (target->native_render_target_view == 0)
+    {
+        const HRESULT hr = athena_detail_d3d_texture(state->device, target->width,
+            target->height, DXGI_FORMAT_R8G8B8A8_UNORM,
+            D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE, 0, 0u,
+            (ID3D11Texture2D**)&target->native_texture,
+            (ID3D11ShaderResourceView**)&target->native_shader_resource_view);
+        target->flags = (uint16_t)(target->flags | ATHENA_RENDER_TARGET_INTERNAL_NATIVE);
+        if (FAILED(hr))
+        {
+            athena_detail_d3d_target_free(target);
+            return (athena_status_t)ATHENA_STATUS_IO_ERROR;
+        }
+        const HRESULT view_hr = state->device->CreateRenderTargetView(
+            (ID3D11Texture2D*)target->native_texture, 0,
+            (ID3D11RenderTargetView**)&target->native_render_target_view);
+        if (FAILED(view_hr))
+        {
+            athena_detail_d3d_target_free(target);
+            return (athena_status_t)ATHENA_STATUS_IO_ERROR;
+        }
+        target->flags = (uint16_t)(target->flags | ATHENA_RENDER_TARGET_INTERNAL_NATIVE);
+    }
+    const float clear[4] = {
+        (float)(uint8_t)(state->config.clear_color >> 24u) / 255.0f,
+        (float)(uint8_t)(state->config.clear_color >> 16u) / 255.0f,
+        (float)(uint8_t)(state->config.clear_color >> 8u) / 255.0f,
+        (float)(uint8_t)state->config.clear_color / 255.0f
+    };
+    ID3D11RenderTargetView* view =
+        (ID3D11RenderTargetView*)target->native_render_target_view;
+    state->device_context->OMSetRenderTargets(1u, &view, 0);
+    state->device_context->ClearRenderTargetView(view, clear);
+    const float viewport_data[4] = {(float)target->width, (float)target->height,
+        2.0f / (float)target->width, 2.0f / (float)target->height};
+    D3D11_MAPPED_SUBRESOURCE viewport_mapped;
+    HRESULT viewport_hr = state->device_context->Map(state->viewport_buffer, 0u,
+        D3D11_MAP_WRITE_DISCARD, 0u, &viewport_mapped);
+    if (FAILED(viewport_hr))
+    {
+        athena_detail_d3d_target_free(target);
+        return (athena_status_t)ATHENA_STATUS_IO_ERROR;
+    }
+    memcpy(viewport_mapped.pData, viewport_data, sizeof(viewport_data));
+    state->device_context->Unmap(state->viewport_buffer, 0u);
+    state->device_context->IASetInputLayout(state->input_layout);
+    state->device_context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+    const uint32_t stride = 24u;
+    const uint32_t offset = 0u;
+    state->device_context->IASetVertexBuffers(0u, 1u, &state->vertex_buffer,
+        &stride, &offset);
+    state->device_context->VSSetShader(state->vertex_shader, 0, 0u);
+    state->device_context->PSSetShader(state->pixel_shader, 0, 0u);
+    state->device_context->VSSetConstantBuffers(0u, 1u, &state->viewport_buffer);
+    state->device_context->PSSetConstantBuffers(0u, 1u, &state->viewport_buffer);
+    state->device_context->PSSetConstantBuffers(1u, 1u, &state->mode_buffer);
+    state->device_context->PSSetSamplers(0u, 1u, &state->sampler);
+    const float blend_factor[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+    state->device_context->OMSetBlendState(state->blend, blend_factor, 0xFFFFFFFFu);
+    state->device_context->RSSetState(state->rasterizer);
+    const D3D11_VIEWPORT viewport = {0.0f, 0.0f, (float)target->width,
+        (float)target->height, 0.0f, 1.0f};
+    state->device_context->RSSetViewports(1u, &viewport);
+    uint16_t draw_calls = 0u;
+    for (uint16_t batch_index = 0u; batch_index < frame->batches.count; ++batch_index)
+    {
+        athena_paint_batch_t batch;
+        athena_package_section_view_t commands;
+        if (!athena_paint_batch(frame, batch_index, &batch) ||
+            (athena_paint_commands(frame, batch_index, &commands) !=
+                ATHENA_STATUS_SUCCESS))
+        {
+            athena_detail_d3d_target_free(target);
+            return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+        }
+        uint16_t count = 0u;
+        ID3D11ShaderResourceView* resource_view = state->white_view;
+        for (uint16_t index = 0u; index < commands.count; ++index)
+        {
+            athena_paint_command_t command;
+            memcpy(&command, commands.data + (size_t)index * sizeof(command),
+                sizeof(command));
+            athena_status_t status = ATHENA_STATUS_SUCCESS;
+            if (command.kind == ATHENA_PAINT_IMAGE)
+            {
+                status = athena_detail_d3d_image(state, frame, command.source_index,
+                    &resource_view);
+                if (status == ATHENA_STATUS_SUCCESS)
+                {
+                    status = athena_detail_d3d_quad(state, &count, command.x,
+                        command.y, command.width, command.height,
+                        0.0f, 0.0f, 1.0f, 1.0f, command.color);
+                }
+            }
+            else if (command.kind == ATHENA_PAINT_RECT)
+            {
+                resource_view = state->white_view;
+                status = athena_detail_d3d_quad(state, &count, command.x,
+                    command.y, command.width, command.height,
+                    0.0f, 0.0f, 1.0f, 1.0f, command.color);
+            }
+            else
+            {
+                resource_view = state->glyph_view;
+                athena_package_section_view_t glyphs;
+                status = athena_paint_glyphs(frame,
+                    (uint16_t)(batch.first_command + index), &glyphs);
+                if (status == ATHENA_STATUS_SUCCESS)
+                {
+                    for (uint16_t glyph_index = 0u; glyph_index < glyphs.count;
+                         ++glyph_index)
+                    {
+                        athena_layout_glyph_t glyph;
+                        memcpy(&glyph, glyphs.data + (size_t)glyph_index *
+                            sizeof(glyph), sizeof(glyph));
+                        if (glyph.codepoint == 32u) continue;
+                        const uint16_t codepoint = glyph.codepoint < 128u ?
+                            (uint16_t)glyph.codepoint : 127u;
+                        const float u0 = (float)(codepoint % 16u) / 16.0f;
+                        const float v0 = (float)(codepoint / 16u) / 8.0f;
+                        status = athena_detail_d3d_quad(state, &count,
+                            glyph.x, glyph.y, 16.0f, 16.0f,
+                            u0, v0, u0 + 0.0625f, v0 + 1.0f / 8.0f,
+                            command.color);
+                        if (status != ATHENA_STATUS_SUCCESS) break;
+                    }
+                }
+            }
+            if (status != ATHENA_STATUS_SUCCESS)
+            {
+                athena_detail_d3d_target_free(target);
+                return status;
+            }
+        }
+        if (count == 0u)
+        {
+            continue;
+        }
+        D3D11_MAPPED_SUBRESOURCE mapped;
+        const HRESULT hr = state->device_context->Map(state->vertex_buffer, 0u,
+            D3D11_MAP_WRITE_DISCARD, 0u, &mapped);
+        if (FAILED(hr))
+        {
+            athena_detail_d3d_target_free(target);
+            return (athena_status_t)ATHENA_STATUS_IO_ERROR;
+        }
+        memcpy(mapped.pData, state->scratch, (size_t)count * 24u);
+        state->device_context->Unmap(state->vertex_buffer, 0u);
+        state->device_context->IASetVertexBuffers(0u, 1u, &state->vertex_buffer,
+            &stride, &offset);
+        const uint32_t mode_data[4] = {
+            batch.pipeline == ATHENA_PAINT_IMAGE ? 1u :
+            (batch.pipeline == ATHENA_PAINT_TEXT ? 2u : 0u), 0u, 0u, 0u
+        };
+        D3D11_MAPPED_SUBRESOURCE mode_mapped;
+        const HRESULT mode_hr = state->device_context->Map(state->mode_buffer, 0u,
+            D3D11_MAP_WRITE_DISCARD, 0u, &mode_mapped);
+        if (FAILED(mode_hr))
+        {
+            athena_detail_d3d_target_free(target);
+            return (athena_status_t)ATHENA_STATUS_IO_ERROR;
+        }
+        memcpy(mode_mapped.pData, mode_data, sizeof(mode_data));
+        state->device_context->Unmap(state->mode_buffer, 0u);
+        state->device_context->PSSetShaderResources(0u, 1u, &resource_view);
+        D3D11_RECT scissor = {0, 0, target->width, target->height};
+        if (batch.clip_index != ATHENA_INVALID_ID16)
+        {
+            athena_paint_clip_t clip;
+            if (!athena_paint_clip(frame, batch.clip_index, &clip))
+            {
+                athena_detail_d3d_target_free(target);
+                return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+            }
+            scissor.left = athena_detail_d3d_floor(clip.x, target->width);
+            scissor.top = athena_detail_d3d_floor(clip.y, target->height);
+            scissor.right = athena_detail_d3d_ceil(clip.x + clip.width,
+                target->width);
+            scissor.bottom = athena_detail_d3d_ceil(clip.y + clip.height,
+                target->height);
+        }
+        if ((scissor.right <= scissor.left) || (scissor.bottom <= scissor.top))
+        {
+            continue;
+        }
+        state->device_context->RSSetScissorRects(1u, &scissor);
+        state->device_context->Draw(count, 0u);
+        ++draw_calls;
+    }
+    state->active_target = target;
+    if (stats != 0)
+    {
+        memset(stats, 0, sizeof(*stats));
+        stats->batch_count = frame->batches.count;
+        stats->command_count = frame->commands.count;
+        stats->draw_call_count = draw_calls;
+    }
+    return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_d3d_readback(athena_render_context_t* context,
+    athena_render_target_t* target) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_d3d_valid(context) || (target == 0) ||
+        (((athena_detail_d3d_state*)context->state)->active_target != target))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+    }
+    if ((target->pixels == 0) || (target->native_texture == 0) ||
+        (target->stride_bytes < (uint32_t)target->width * 4u) ||
+        ((uint32_t)target->height > 0xFFFFFFFFu / target->stride_bytes) ||
+        (target->pixels_size < target->stride_bytes * target->height))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    athena_detail_d3d_state* state = (athena_detail_d3d_state*)context->state;
+    ID3D11Texture2D* source = (ID3D11Texture2D*)target->native_texture;
+    D3D11_TEXTURE2D_DESC desc;
+    source->GetDesc(&desc);
+    if ((desc.Width != target->width) || (desc.Height != target->height) ||
+        (desc.Format != DXGI_FORMAT_R8G8B8A8_UNORM))
+    {
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    }
+    desc.Usage = D3D11_USAGE_STAGING;
+    desc.BindFlags = 0u;
+    desc.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+    ID3D11Texture2D* staging = 0;
+    HRESULT hr = state->device->CreateTexture2D(&desc, 0, &staging);
+    if (FAILED(hr))
+    {
+        return (athena_status_t)ATHENA_STATUS_IO_ERROR;
+    }
+    state->device_context->CopyResource(staging, source);
+    D3D11_MAPPED_SUBRESOURCE mapped;
+    hr = state->device_context->Map(staging, 0u, D3D11_MAP_READ, 0u, &mapped);
+    if (SUCCEEDED(hr))
+    {
+        for (uint16_t y = 0u; y < target->height; ++y)
+        {
+            memcpy(target->pixels + (size_t)y * target->stride_bytes,
+                (const uint8_t*)mapped.pData + (size_t)y * mapped.RowPitch,
+                (size_t)target->width * 4u);
+        }
+        state->device_context->Unmap(staging, 0u);
+    }
+    staging->Release();
+    return SUCCEEDED(hr) ? (athena_status_t)ATHENA_STATUS_SUCCESS :
+        (athena_status_t)ATHENA_STATUS_IO_ERROR;
+}
+#endif
+
+athena_render_config_t athena_render_config_create(void) ATHENA_NOEXCEPT
+{
+    athena_render_config_t config;
+    memset(&config, 0, sizeof(config));
+    config.struct_size = (uint16_t)sizeof(config);
+    config.struct_version = (uint16_t)ATHENA_RENDER_CONFIG_VERSION;
+    config.backend = ATHENA_RENDER_BACKEND_REFERENCE;
+    config.runtime_flags = ATHENA_RENDER_RUNTIME_ALLOW_WARP;
+    config.max_vertices = 16384u;
+    config.scratch_bytes = (uint32_t)config.max_vertices * 24u;
+    return config;
+}
+
+athena_status_t athena_render_context_layout(const athena_render_config_t* config,
+    uint32_t* bytes, uint16_t* alignment) ATHENA_NOEXCEPT
+{
+    if ((config == 0) || (bytes == 0) || (alignment == 0) ||
+        (config->struct_size != sizeof(athena_render_config_t)) ||
+        (config->struct_version != ATHENA_RENDER_CONFIG_VERSION) ||
+        ((config->runtime_flags & (uint8_t)~(ATHENA_RENDER_RUNTIME_ALLOW_WARP |
+             ATHENA_RENDER_RUNTIME_DIRECT_TARGET | ATHENA_RENDER_RUNTIME_FORCE_WARP)) != 0u))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    *bytes = 0u;
+    *alignment = 64u;
+    if (config->backend == ATHENA_RENDER_BACKEND_REFERENCE)
+    {
+#if ATHENA_BACKEND_REFERENCE_ENABLED && ATHENA_PAINT_ENABLED && \
+    ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+        *bytes = 64u;
+        return (athena_status_t)ATHENA_STATUS_SUCCESS;
+#else
+        return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+#endif
+    }
+    if (config->backend == ATHENA_RENDER_BACKEND_D3D11)
+    {
+#if ATHENA_BACKEND_D3D11_ENABLED && ATHENA_PAINT_ENABLED && \
+    ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED && \
+    defined(_WIN32)
+        return athena_detail_d3d_layout(config, bytes);
+#else
+        return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+#endif
+    }
+    return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+}
+
+athena_status_t athena_render_init(athena_render_context_t* context,
+    void* storage, uint32_t storage_size, const athena_render_config_t* config)
+    ATHENA_NOEXCEPT
+{
+    if ((context == 0) || (storage == 0) || (config == 0))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    uint32_t bytes = 0u;
+    uint16_t alignment = 0u;
+    const athena_status_t layout_status = athena_render_context_layout(config,
+        &bytes, &alignment);
+    if (layout_status != ATHENA_STATUS_SUCCESS)
+    {
+        return layout_status;
+    }
+    if ((storage_size < bytes) || (((uintptr_t)storage & (uintptr_t)(alignment - 1u)) != 0u))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    memset(context, 0, sizeof(*context));
+    context->struct_size = (uint16_t)sizeof(*context);
+    context->struct_version = (uint16_t)ATHENA_RENDER_CONFIG_VERSION;
+    context->backend = config->backend;
+    context->state = storage;
+    memset(storage, 0, bytes);
+#if ATHENA_BACKEND_D3D11_ENABLED && ATHENA_PAINT_ENABLED && \
+    ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED && \
+    defined(_WIN32)
+    if (config->backend == ATHENA_RENDER_BACKEND_D3D11)
+    {
+        return athena_detail_d3d_init(context, storage, bytes, config);
+    }
+#endif
+    if (config->backend == ATHENA_RENDER_BACKEND_REFERENCE)
+    {
+#if ATHENA_BACKEND_REFERENCE_ENABLED && ATHENA_PAINT_ENABLED && \
+    ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+        athena_detail_reference_state* state =
+            (athena_detail_reference_state*)storage;
+        state->config = *config;
+        state->active_target = 0;
+        return (athena_status_t)ATHENA_STATUS_SUCCESS;
+#else
+        return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+#endif
+    }
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_render_target_init(athena_render_target_t* target,
+    uint16_t width, uint16_t height, uint8_t* pixels, uint32_t pixels_size,
+    uint32_t stride_bytes) ATHENA_NOEXCEPT
+{
+    if ((target == 0) || (width == 0u) || (height == 0u) ||
+        ((pixels == 0) && (pixels_size != 0u)))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    if (stride_bytes == 0u)
+    {
+        stride_bytes = (uint32_t)width * 4u;
+    }
+    if ((stride_bytes < (uint32_t)width * 4u) ||
+        ((uint32_t)height > 0xFFFFFFFFu / stride_bytes) ||
+        ((pixels != 0) && (pixels_size < stride_bytes * height)))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    memset(target, 0, sizeof(*target));
+    target->struct_size = (uint16_t)sizeof(*target);
+    target->struct_version = (uint16_t)ATHENA_RENDER_TARGET_VERSION;
+    target->width = width;
+    target->height = height;
+    target->stride_bytes = stride_bytes;
+    target->pixels = pixels;
+    target->pixels_size = pixels_size;
+    return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_render_draw(athena_render_context_t* context,
+    const athena_paint_frame_t* frame, athena_render_target_t* target,
+    athena_render_stats_t* stats) ATHENA_NOEXCEPT
+{
+#if ATHENA_BACKEND_D3D11_ENABLED && ATHENA_PAINT_ENABLED && \
+    ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED && \
+    defined(_WIN32)
+    if ((context != 0) && (context->backend == ATHENA_RENDER_BACKEND_D3D11))
+    {
+        return athena_detail_d3d_draw(context, frame, target, stats);
+    }
+#endif
+#if ATHENA_BACKEND_REFERENCE_ENABLED && ATHENA_PAINT_ENABLED && \
+    ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    if (!athena_detail_reference_valid(context) || !athena_detail_paint_valid(frame) ||
+        (target == 0) || (target->struct_size != sizeof(athena_render_target_t)) ||
+        (target->struct_version != ATHENA_RENDER_TARGET_VERSION) ||
+        (target->width != frame->layout.profile.viewport_width) ||
+        (target->height != frame->layout.profile.viewport_height) ||
+        (target->pixels == 0) ||
+        (target->stride_bytes < (uint32_t)target->width * 4u) ||
+        ((uint32_t)target->height > 0xFFFFFFFFu / target->stride_bytes) ||
+        (target->pixels_size < target->stride_bytes * target->height) ||
+        (target->native_texture != 0) || (target->native_render_target_view != 0) ||
+        (target->native_shader_resource_view != 0))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    athena_detail_reference_state* state =
+        (athena_detail_reference_state*)context->state;
+    if ((state->active_target != 0) && (state->active_target != target))
+    {
+        return (athena_status_t)ATHENA_STATUS_BUSY;
+    }
+    for (uint16_t index = 0u; index < frame->commands.count; ++index)
+    {
+        athena_paint_command_t command;
+        if (!athena_paint_command(frame, index, &command))
+        {
+            return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+        }
+        if (command.kind == ATHENA_PAINT_IMAGE)
+        {
+            athena_resource_record_t resource;
+            athena_resource_data_view_t data;
+            if (!athena_resource_find(frame->layout.package, command.source_index,
+                    &resource) ||
+                (athena_resource_data(frame->layout.package, &resource, &data) !=
+                    ATHENA_STATUS_SUCCESS) || (data.size != 4u))
+            {
+                return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+            }
+        }
+    }
+    for (uint16_t y = 0u; y < target->height; ++y)
+    {
+        for (uint16_t x = 0u; x < target->width; ++x)
+        {
+            uint8_t* pixel = target->pixels + (size_t)y * target->stride_bytes +
+                (size_t)x * 4u;
+            pixel[0] = (uint8_t)(state->config.clear_color >> 24u);
+            pixel[1] = (uint8_t)(state->config.clear_color >> 16u);
+            pixel[2] = (uint8_t)(state->config.clear_color >> 8u);
+            pixel[3] = (uint8_t)state->config.clear_color;
+        }
+    }
+    uint16_t draw_calls = 0u;
+    for (uint16_t batch_index = 0u; batch_index < frame->batches.count; ++batch_index)
+    {
+        athena_paint_batch_t batch;
+        athena_package_section_view_t commands;
+        athena_paint_clip_t clip;
+        const athena_paint_clip_t* clip_pointer = 0;
+        uint8_t has_geometry = 0u;
+        if (!athena_paint_batch(frame, batch_index, &batch) ||
+            (athena_paint_commands(frame, batch_index, &commands) !=
+                ATHENA_STATUS_SUCCESS))
+        {
+            return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+        }
+        if (batch.clip_index != ATHENA_INVALID_ID16)
+        {
+            if (!athena_paint_clip(frame, batch.clip_index, &clip))
+            {
+                return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+            }
+            if ((athena_detail_raster_floor(clip.x, target->width) >=
+                    athena_detail_raster_ceil(clip.x + clip.width, target->width)) ||
+                (athena_detail_raster_floor(clip.y, target->height) >=
+                    athena_detail_raster_ceil(clip.y + clip.height, target->height)))
+            {
+                continue;
+            }
+            clip_pointer = &clip;
+        }
+        for (uint16_t index = 0u; index < commands.count; ++index)
+        {
+            athena_paint_command_t command;
+            memcpy(&command, commands.data + (size_t)index * sizeof(command),
+                sizeof(command));
+            if (command.kind == ATHENA_PAINT_RECT)
+            {
+                has_geometry = 1u;
+                athena_detail_render_fill(target, command.x, command.y,
+                    command.width, command.height, command.color, clip_pointer);
+            }
+            else if (command.kind == ATHENA_PAINT_IMAGE)
+            {
+                athena_resource_record_t resource;
+                athena_resource_data_view_t data;
+                if (!athena_resource_find(frame->layout.package, command.source_index,
+                        &resource) ||
+                    (athena_resource_data(frame->layout.package, &resource, &data) !=
+                        ATHENA_STATUS_SUCCESS) || (data.size != 4u))
+                {
+                    return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+                }
+                const uint32_t color = ((uint32_t)data.data[0] << 24u) |
+                    ((uint32_t)data.data[1] << 16u) |
+                    ((uint32_t)data.data[2] << 8u) | data.data[3];
+                has_geometry = 1u;
+                athena_detail_render_fill(target, command.x, command.y,
+                    command.width, command.height,
+                    athena_detail_render_tint(color, command.color), clip_pointer);
+            }
+            else
+            {
+                const athena_status_t text_status = athena_detail_render_text(context,
+                    frame, (uint16_t)(batch.first_command + index), &command,
+                    clip_pointer, target, &has_geometry);
+                if (text_status != ATHENA_STATUS_SUCCESS)
+                {
+                    return text_status;
+                }
+            }
+        }
+        if (has_geometry != 0u)
+        {
+            ++draw_calls;
+        }
+    }
+    state->active_target = target;
+    if (stats != 0)
+    {
+        memset(stats, 0, sizeof(*stats));
+        stats->batch_count = frame->batches.count;
+        stats->command_count = frame->commands.count;
+        stats->draw_call_count = draw_calls;
+    }
+    return (athena_status_t)ATHENA_STATUS_SUCCESS;
+#else
+    (void)context;
+    (void)frame;
+    (void)target;
+    (void)stats;
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
+athena_status_t athena_render_readback(athena_render_context_t* context,
+    athena_render_target_t* target) ATHENA_NOEXCEPT
+{
+#if ATHENA_BACKEND_D3D11_ENABLED && ATHENA_PAINT_ENABLED && \
+    ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED && \
+    defined(_WIN32)
+    if ((context != 0) && (context->backend == ATHENA_RENDER_BACKEND_D3D11))
+    {
+        return athena_detail_d3d_readback(context, target);
+    }
+#endif
+#if ATHENA_BACKEND_REFERENCE_ENABLED && ATHENA_PAINT_ENABLED && \
+    ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    if (!athena_detail_reference_valid(context) || (target == 0) ||
+        (((athena_detail_reference_state*)context->state)->active_target != target))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+    }
+    return (athena_status_t)ATHENA_STATUS_SUCCESS;
+#else
+    (void)context;
+    (void)target;
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
+athena_status_t athena_render_target_release(athena_render_context_t* context,
+    athena_render_target_t* target) ATHENA_NOEXCEPT
+{
+#if ATHENA_BACKEND_D3D11_ENABLED && ATHENA_PAINT_ENABLED && \
+    ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED && \
+    defined(_WIN32)
+    if ((context != 0) && (context->backend == ATHENA_RENDER_BACKEND_D3D11))
+    {
+        if (!athena_detail_d3d_valid(context) || (target == 0) ||
+            (((athena_detail_d3d_state*)context->state)->active_target != target))
+        {
+            return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+        }
+        ((athena_detail_d3d_state*)context->state)->active_target = 0;
+        athena_detail_d3d_target_free(target);
+        return (athena_status_t)ATHENA_STATUS_SUCCESS;
+    }
+#endif
+#if ATHENA_BACKEND_REFERENCE_ENABLED && ATHENA_PAINT_ENABLED && \
+    ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    if (!athena_detail_reference_valid(context) || (target == 0) ||
+        (((athena_detail_reference_state*)context->state)->active_target != target))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+    }
+    ((athena_detail_reference_state*)context->state)->active_target = 0;
+    target->native_texture = 0;
+    target->native_render_target_view = 0;
+    target->native_shader_resource_view = 0;
+    return (athena_status_t)ATHENA_STATUS_SUCCESS;
+#else
+    (void)context;
+    (void)target;
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
+athena_status_t athena_render_release(athena_render_context_t* context)
+    ATHENA_NOEXCEPT
+{
+#if ATHENA_BACKEND_D3D11_ENABLED && ATHENA_PAINT_ENABLED && \
+    ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED && \
+    defined(_WIN32)
+    if ((context != 0) && (context->backend == ATHENA_RENDER_BACKEND_D3D11))
+    {
+        if (!athena_detail_d3d_valid(context))
+        {
+            return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+        }
+        athena_detail_d3d_state* state = (athena_detail_d3d_state*)context->state;
+        if (state->active_target != 0)
+        {
+            return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+        }
+        const uint32_t bytes = state->storage_bytes;
+        athena_detail_d3d_free(state);
+        memset(context->state, 0, bytes);
+        memset(context, 0, sizeof(*context));
+        return (athena_status_t)ATHENA_STATUS_SUCCESS;
+    }
+#endif
+#if ATHENA_BACKEND_REFERENCE_ENABLED && ATHENA_PAINT_ENABLED && \
+    ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    if (!athena_detail_reference_valid(context))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    if (((athena_detail_reference_state*)context->state)->active_target != 0)
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_STATE;
+    }
+    memset(context->state, 0, 64u);
+    memset(context, 0, sizeof(*context));
+    return (athena_status_t)ATHENA_STATUS_SUCCESS;
+#else
+    (void)context;
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
+/* ======================== END SECTION 33 ================================== */
 #endif
 
 #endif

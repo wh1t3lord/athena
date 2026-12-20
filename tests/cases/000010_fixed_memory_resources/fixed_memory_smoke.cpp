@@ -252,6 +252,24 @@ int main()
     ATHENA_TEST_CHECK(athena_paint_glyphs(0, 0u, 0) ==
                       ATHENA_STATUS_NOT_COMPILED);
     ATHENA_TEST_CHECK(athena_paint_clip(0, 0u, &paint_clip) == 0u);
+    athena_render_config_t render_config = athena_render_config_create();
+    uint32_t render_context_bytes = 0u;
+    uint16_t render_context_alignment = 0u;
+    ATHENA_TEST_CHECK(athena_render_context_layout(&render_config,
+        &render_context_bytes, &render_context_alignment) == ATHENA_STATUS_NOT_COMPILED);
+    athena_render_context_t render_context;
+    ATHENA_TEST_CHECK(athena_render_init(&render_context, buffer, sizeof(buffer),
+        &render_config) == ATHENA_STATUS_NOT_COMPILED);
+    athena_render_target_t render_target;
+    ATHENA_TEST_CHECK(athena_render_target_init(&render_target, 4u, 4u, buffer,
+        sizeof(buffer), 16u) == ATHENA_STATUS_SUCCESS);
+    ATHENA_TEST_CHECK(athena_render_draw(&render_context, &paint, &render_target, 0) ==
+        ATHENA_STATUS_NOT_COMPILED);
+    ATHENA_TEST_CHECK(athena_render_readback(&render_context, &render_target) ==
+        ATHENA_STATUS_NOT_COMPILED);
+    ATHENA_TEST_CHECK(athena_render_target_release(&render_context, &render_target) ==
+        ATHENA_STATUS_NOT_COMPILED);
+    ATHENA_TEST_CHECK(athena_render_release(&render_context) == ATHENA_STATUS_NOT_COMPILED);
 
     std::printf("athena fixed memory smoke: success\n");
     return 0;

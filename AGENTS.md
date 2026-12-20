@@ -135,11 +135,16 @@
 - Backend получает подготовленный frame packet: passes, batches, streams, atlases, clips, pipeline keys и resource dependencies.
 - Paint order сохраняется. Batching учитывает pipeline, atlas, clip и blend boundaries.
 - Поддерживаются user render target и Athena-owned offscreen target.
+- C99 render API получает готовый `athena_paint_frame_t` без runtime DOM/layout/display-list construction. `ATHENA_BACKEND_REFERENCE_ENABLED` и `ATHENA_BACKEND_D3D11_ENABLED` компилируются независимо; backend и D3D11 runtime bit flags выбираются через `athena_render_config_t`.
+- Reference context/pixels/scratch принадлежат caller. Native-only D3D11 target допускает `pixels == 0`, `pixels_size == 0`; readback такого target возвращает явную ошибку. Перед release context все targets освобождаются; одновременный second target возвращает `BUSY`.
+- Текущий reference slice использует RGBA8, rect/text/image, 5×7 glyph lookup при scale 2 и 1×1 raw RGBA resources ровно 4 bytes. Это bounded implementation, не полный browser/font/image profile. `draw_call_count` учитывает только nonempty clips и emitted geometry; `batch_count` сохраняет все baked batches.
+- D3D11 базовый path создаёт реальный WARP pipeline и обязан побайтово совпадать с reference fixture. Native handles освобождаются через target/context release, caller pixel bytes остаются валидными.
 - Simulation публикует immutable frame snapshots. Modern backends используют per-frame/per-thread recording state и fences.
 - Render thread не выполняет blocking file I/O или synchronous GPU query waits в обычном frame loop.
 - Shaders компилируются offline и встраиваются как aligned byte arrays внутри соответствующих feature guards.
 - Непосредственно перед shader blob находятся original source, compiler version, target, flags и source revision.
 - Shader generator обновляет source comment, bytes, content ID и lookup entry атомарно. CI проверяет reproducibility и реальное pipeline creation.
+- D3D11 shader source находится в `tools/shaders/athena_render.hlsl`; `tools/embed_d3d_shaders.py --write` атомарно обновляет ограниченный marker-block в `athena.h`. `--require-fxc` воспроизводит VS/PS через pinned Windows SDK `10.0.26100.0` x64 `fxc /nologo /O3 /WX`, profiles `vs_4_0/ps_4_0`; runtime shader compilation запрещён.
 - Shader arrays и другие compile-time assets не являются mutable global state.
 - Embedded glad содержит только generated OpenGL 2/3 compatibility profiles без extensions. `ATHENA_OPENGL_EXTERNAL_GLAD` отключает embedded declarations и подключает user-provided glad до `athena.h`; runtime loader callback и external glad выбираются независимо.
 - OpenGL context/proc-address state принадлежит render context. wgpu-native adapter скрывает C++ types за C99 API и явно владеет surfaces, queues и synchronization objects.

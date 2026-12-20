@@ -6,11 +6,11 @@ This directory contains **ready-to-open `.sln` and `.vcxproj` files**, plus gene
 
 | Directory | IDE/toolchain | Solution | Projects |
 | --- | --- | --- | --- |
-| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 36 core |
-| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 36 core |
-| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 56 core + tools/applications |
-| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 56 core + tools/applications |
-| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 56 core + tools/applications |
+| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 42 core |
+| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 42 core |
+| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 65 core + tools/applications |
+| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 65 core + tools/applications |
+| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 65 core + tools/applications |
 
 All projects use relative source and include paths. Object files, libraries, executables, and logs are written only to `build/ide/<version>`, never next to the sources.
 
@@ -53,7 +53,13 @@ VS2013 and VS2017 include:
 - `athena_layout_smoke` — C99 precomputed layout validation and malformed ranges;
 - `athena_layout_cpp11_smoke` — C++11 boxes, cascade, wrapping, UTF-8, and profile checks;
 - `athena_paint_smoke` — C99 display-list, batch, clip, and malformed-record tests;
-- `athena_paint_cpp11_smoke` — C++11 ordered commands, image resources, and glyph views.
+- `athena_paint_cpp11_smoke` — C++11 ordered commands, image resources, and glyph views;
+- `athena_reference_offscreen_smoke` — C99 caller-owned RGBA8 rendering, readback, and lifetime;
+- `athena_reference_text_cpp11_smoke` — C++11 glyph lookup, positions, masks, and fallback codepoints;
+- `athena_reference_image_cpp11_smoke` — C++11 embedded image, tint, and alpha tests;
+- `athena_reference_clips_smoke` — C99 parent, nested, and zero-area clipping;
+- `athena_reference_clips_cpp11_smoke` — C++11 clipping and output-hash checks;
+- `athena_d3d11_offscreen_smoke` — C99 real WARP pipeline, native offscreen output, and CPU parity.
 
 VS2019, VS2022, and VS2026 additionally include:
 
@@ -76,7 +82,12 @@ VS2019, VS2022, and VS2026 additionally include:
 - `athena_layout_cpp20_smoke` — C++20 layout consumer and `char8_t` adapter;
 - `athena_layout_bake_smoke` — deterministic layout output, environment variants, and invalid-input rejection;
 - `athena_paint_cpp20_smoke` — C++20 display-list consumer and `char8_t` adapter;
-- `athena_paint_bake_smoke` — deterministic paint output, resource variants, and invalid-input rejection.
+- `athena_paint_bake_smoke` — deterministic paint output, resource variants, and invalid-input rejection;
+- `athena_reference_offscreen_cpp20_smoke` — C++20 reference rendering and `char8_t` interop;
+- `athena_reference_text_cpp20_smoke` — C++20 text primitive output;
+- `athena_reference_image_cpp20_smoke` — C++20 embedded image and blending output;
+- `athena_reference_image_bake_smoke` — real baker integration and malformed-image rejection;
+- `athena_d3d11_offscreen_cpp20_smoke` — C++20 D3D11/WARP and reference parity.
 
 Project references connect each consumer to the appropriate implementation library. C++20 projects use `/std:c++20`, `/utf-8`, and `/Zc:__cplusplus`, matching the CMake language-mode checks.
 
@@ -131,9 +142,9 @@ To verify a committed solution without regenerating it, call `Invoke-NativeVerif
 
 Coverage:
 
-- VS2013: `Debug/Release × Win32/x64`, thirty executables per configuration.
-- VS2017: x64 Debug, thirty core executables.
-- VS2019/2022/2026: x64 Debug Rebuild and all forty-eight core/tool/application test executables. The `athena_bake` tool is also built and exercised by its integration tests.
+- VS2013: `Debug/Release × Win32/x64`, thirty-six executables per configuration.
+- VS2017: x64 Debug, thirty-six core executables.
+- VS2019/2022/2026: x64 Debug Rebuild and all fifty-seven core/tool/application test executables. The `athena_bake` tool is also built and exercised by its integration tests.
 
 ## Requirements
 

@@ -18,6 +18,8 @@ jobs:
           python-version: '3.x'
       - name: Validate manifests and numbered cases
         run: python3 tools/check_manifests.py
+      - name: Validate embedded D3D11 shaders
+        run: python3 tools/embed_d3d_shaders.py
       - name: Check patch whitespace
         run: git diff --check
 
@@ -92,6 +94,9 @@ jobs:
           arch: x64
       - name: Validate manifests
         run: python3 tools/check_manifests.py
+      - name: Reproduce D3D11 shader blobs
+        if: matrix.compiler == 'MSVC'
+        run: python3 tools/embed_d3d_shaders.py --require-fxc
       - name: Configure
         run: >-
           cmake -S . -B build

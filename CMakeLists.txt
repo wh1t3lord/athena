@@ -416,6 +416,83 @@ if(ATHENA_BUILD_TESTS)
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000040_paint_frame/golden/paint-v1.athb"
     )
 
+    add_executable(athena_reference_offscreen_smoke
+        tests/cases/000042_reference_offscreen/reference_offscreen_smoke.c
+    )
+    target_link_libraries(athena_reference_offscreen_smoke PRIVATE
+        athena_implementation_bake_cpp11
+    )
+    athena_configure_c(athena_reference_offscreen_smoke)
+    set_target_properties(athena_reference_offscreen_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_reference_offscreen_smoke
+        COMMAND athena_reference_offscreen_smoke
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000040_paint_frame/golden/paint-v1.athb"
+    )
+
+    add_executable(athena_reference_text_cpp11_smoke
+        tests/cases/000043_reference_text/reference_text_consumer.cpp
+    )
+    target_link_libraries(athena_reference_text_cpp11_smoke PRIVATE
+        athena_implementation_bake_cpp11
+    )
+    athena_configure_cxx(athena_reference_text_cpp11_smoke 11)
+    add_test(NAME athena_reference_text_cpp11_smoke
+        COMMAND athena_reference_text_cpp11_smoke
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000043_reference_text/golden/text-v1.athb"
+    )
+
+    add_executable(athena_reference_clips_smoke
+        tests/cases/000045_reference_clips/reference_clips_smoke.c
+    )
+    target_link_libraries(athena_reference_clips_smoke PRIVATE
+        athena_implementation_bake_cpp11
+    )
+    athena_configure_c(athena_reference_clips_smoke)
+    set_target_properties(athena_reference_clips_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_reference_clips_smoke
+        COMMAND athena_reference_clips_smoke
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000040_paint_frame/golden/paint-v1.athb"
+    )
+
+    add_executable(athena_d3d11_offscreen_smoke
+        tests/cases/000046_d3d11_offscreen/d3d11_offscreen_smoke.c
+    )
+    target_link_libraries(athena_d3d11_offscreen_smoke PRIVATE
+        athena_implementation_bake_cpp11
+    )
+    athena_configure_c(athena_d3d11_offscreen_smoke)
+    set_target_properties(athena_d3d11_offscreen_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_d3d11_offscreen_smoke
+        COMMAND athena_d3d11_offscreen_smoke
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000040_paint_frame/golden/paint-v1.athb"
+    )
+
+    if(NOT ATHENA_CPP20_AVAILABLE)
+        add_executable(athena_reference_image_cpp11_smoke
+            tests/cases/000044_reference_image/reference_image_consumer.cpp
+        )
+        target_link_libraries(athena_reference_image_cpp11_smoke PRIVATE
+            athena_implementation_bake_cpp11
+        )
+        athena_configure_cxx(athena_reference_image_cpp11_smoke 11)
+        add_test(NAME athena_reference_image_cpp11_smoke
+            COMMAND athena_reference_image_cpp11_smoke
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000044_reference_image/golden/image-v1.athb"
+        )
+
+        add_executable(athena_reference_clips_cpp11_smoke
+            tests/cases/000045_reference_clips/reference_clips_consumer.cpp
+        )
+        target_link_libraries(athena_reference_clips_cpp11_smoke PRIVATE
+            athena_implementation_bake_cpp11
+        )
+        athena_configure_cxx(athena_reference_clips_cpp11_smoke 11)
+        add_test(NAME athena_reference_clips_cpp11_smoke
+            COMMAND athena_reference_clips_cpp11_smoke
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000040_paint_frame/golden/paint-v1.athb"
+        )
+    endif()
+
     if(ATHENA_CPP20_AVAILABLE)
         add_library(athena_implementation_cpp20 STATIC
             tests/support/implementation_cpp20.cpp
@@ -438,7 +515,69 @@ if(ATHENA_BUILD_TESTS)
         add_test(NAME athena_cpp20_smoke COMMAND athena_cpp20_smoke)
         add_test(NAME athena_cpp20_single_smoke COMMAND athena_cpp20_single_smoke)
 
+        add_executable(athena_reference_offscreen_cpp20_smoke
+            tests/cases/000042_reference_offscreen/reference_offscreen_consumer.cpp
+        )
+        target_link_libraries(athena_reference_offscreen_cpp20_smoke PRIVATE
+            athena_implementation_bake_cpp11
+        )
+        athena_configure_cxx(athena_reference_offscreen_cpp20_smoke 20)
+        add_test(NAME athena_reference_offscreen_cpp20_smoke
+            COMMAND athena_reference_offscreen_cpp20_smoke
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000040_paint_frame/golden/paint-v1.athb"
+        )
+
+        add_executable(athena_reference_text_cpp20_smoke
+            tests/cases/000043_reference_text/reference_text_consumer.cpp
+        )
+        target_link_libraries(athena_reference_text_cpp20_smoke PRIVATE
+            athena_implementation_bake_cpp11
+        )
+        athena_configure_cxx(athena_reference_text_cpp20_smoke 20)
+        add_test(NAME athena_reference_text_cpp20_smoke
+            COMMAND athena_reference_text_cpp20_smoke
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000043_reference_text/golden/text-v1.athb"
+        )
+
+        add_executable(athena_reference_image_cpp20_smoke
+            tests/cases/000044_reference_image/reference_image_consumer.cpp
+        )
+        target_link_libraries(athena_reference_image_cpp20_smoke PRIVATE
+            athena_implementation_bake_cpp11
+        )
+        athena_configure_cxx(athena_reference_image_cpp20_smoke 20)
+        add_test(NAME athena_reference_image_cpp20_smoke
+            COMMAND athena_reference_image_cpp20_smoke
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000044_reference_image/golden/image-v1.athb"
+        )
+
+        add_executable(athena_d3d11_offscreen_cpp20_smoke
+            tests/cases/000046_d3d11_offscreen/d3d11_offscreen_consumer.cpp
+        )
+        target_link_libraries(athena_d3d11_offscreen_cpp20_smoke PRIVATE
+            athena_implementation_bake_cpp11
+        )
+        athena_configure_cxx(athena_d3d11_offscreen_cpp20_smoke 20)
+        add_test(NAME athena_d3d11_offscreen_cpp20_smoke
+            COMMAND athena_d3d11_offscreen_cpp20_smoke
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000040_paint_frame/golden/paint-v1.athb"
+        )
+
         if(ATHENA_BUILD_TOOLS)
+            add_executable(athena_reference_image_bake_smoke
+                tests/cases/000044_reference_image/reference_image_bake_smoke.cpp
+            )
+            target_link_libraries(athena_reference_image_bake_smoke PRIVATE
+                athena_implementation_bake_cpp11
+            )
+            athena_configure_cxx(athena_reference_image_bake_smoke 20)
+            add_test(NAME athena_reference_image_bake_smoke
+                COMMAND athena_reference_image_bake_smoke
+                    $<TARGET_FILE:athena_bake>
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000044_reference_image/input"
+                    "${CMAKE_CURRENT_BINARY_DIR}/reference-image-bake-work"
+            )
+
             add_executable(athena_bake_cli_smoke
                 tests/cases/000026_bake_cli/bake_cli_smoke.cpp
             )

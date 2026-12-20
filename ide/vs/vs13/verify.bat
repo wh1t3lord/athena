@@ -53,6 +53,12 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_layout_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\000038_layout_image\golden\layout-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_paint_smoke.exe" "%ATHENA_ROOT%\tests\cases\000040_paint_frame\golden\paint-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_paint_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\000040_paint_frame\golden\paint-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_reference_offscreen_smoke.exe" "%ATHENA_ROOT%\tests\cases\000040_paint_frame\golden\paint-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_reference_text_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\000043_reference_text\golden\text-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_reference_image_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\000044_reference_image\golden\image-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_reference_clips_smoke.exe" "%ATHENA_ROOT%\tests\cases\000040_paint_frame\golden\paint-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_reference_clips_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\000040_paint_frame\golden\paint-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_d3d11_offscreen_smoke.exe" "%ATHENA_ROOT%\tests\cases\000040_paint_frame\golden\paint-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

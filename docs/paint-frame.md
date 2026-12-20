@@ -6,7 +6,7 @@ The paint frame is a versioned, precomputed display list for the basic layout pr
 
 The implementation requires `ATHENA_PAINT_ENABLED=1`, layout, semantic, and package-loader support. Stable feature bit 28 advertises the required frame. The package is marked render-ready after its referenced resources are available. Paint generation is independent of layout generation and does not change earlier packages.
 
-This stage produces commands, batches, clips, and direct glyph/resource references. It does not decode image formats, allocate texture atlases, create GPU resources, or render pixels. Those operations belong to the reference backend in stage 3.3 and browser comparison in stage 3.4.
+This stage produces commands, batches, clips, and direct glyph/resource references. The stage 3.3 renderer consumes these records without rebuilding them; its bounded RGBA8 output, native offscreen lifetime, and D3D11 pipeline are specified in [reference-renderer.md](reference-renderer.md). General image decoding, texture-atlas packing, and browser comparison belong to later stages.
 
 ## Sections and records
 
@@ -64,4 +64,4 @@ The frame embeds the validated layout image and borrows the package payload. No 
 
 `000041_paint_cli` verifies repeated/reverse-order real baker output, viewport/font-size variants, independent layout/paint selection, missing resources, malformed URLs, invalid overflow, and rejection of streamed paint without partial output.
 
-The compatibility, semantic, semantic-stream, and basic-layout goldens remain unchanged. Browser screenshots and backend parity are introduced by the next rendering stages.
+The compatibility, semantic, semantic-stream, and basic-layout goldens remain unchanged. Cases `000042–000046` validate reference pixels, glyph masks, image resources, clipping, and exact D3D11/WARP parity. Browser screenshots and Chromium comparison are introduced by stage 3.4.

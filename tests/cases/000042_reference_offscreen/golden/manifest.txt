@@ -1,0 +1,15 @@
+image_version=1
+width=640
+height=480
+channels=4
+stride=2560
+rgba_size=1228800
+rgba_fnv1a=0xB350F915
+png_size=2705
+png_fnv1a=0xDD026CDB
+pixel_tolerance=0
+commands=15
+batches=7
+draw_calls=6
+source=tests/cases/000040_paint_frame/input/paint.athbake
+package=tests/cases/000040_paint_frame/golden/paint-v1.athb

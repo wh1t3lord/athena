@@ -100,6 +100,11 @@
   - Offline resource/image resolution, ordered maximal-run batching и allocation-free C99 validation/views.
   - Golden rebuild, language/compiler matrix, committed solutions и hosted verification.
 - [in progress] **3.3. Reference backend.** Offscreen output/readback и базовый GPU path.
+  - C99 render API для готового frame packet, caller-owned reference context/pixels/scratch, native-only D3D11 output, explicit readback и ordered target/context lifetime.
+  - Portable RGBA8 rect/text/image rasterization, 5×7 glyph lookup при scale 2, raw 1×1 RGBA resources, alpha blending, parent/nested/zero-area clips и nonempty draw-call statistics.
+  - Реальный D3D11 WARP pipeline с precompiled VS/PS arrays, исходным HLSL и offline generator/validator; полный `memcmp` parity с reference в C99/C++20.
+  - Numbered cases `000042–000046`, English README, independent text/image packages, decoded PNG golden и partial `tests/standards/coverage.txt`; полное per-feature conformance inventory остаётся в 3.7.
+  - Проверить VS2013–VS2026, WSL GCC/Clang, Release, ASan/UBSan, applications, committed solutions, hosted CI и опубликовать через `git acp`.
 - [pending] **3.4. End-to-end test.** Source → bake → two reads → matched render snapshot → Chromium comparison.
 - [pending] **3.5. Conformance application.** Первый визуальный case, reference/diff views и held-key navigation.
 - [pending] **3.6. Browser-style document zoom.**
@@ -178,7 +183,7 @@
 
 Для каждого backend: precompiled shaders, real pipeline creation, direct/offscreen targets, batching, GPU resource lifetime, screenshots и README.
 
-- [pending] **9.1. D3D11 reference backend.**
+- [pending] **9.1. D3D11 reference backend.** Базовый offscreen WARP path и CPU parity реализованы в 3.3; полный backend включает direct-target интеграции, mapped allocations/streaming, atlases, extended pipelines и threading tests.
 - [pending] **9.2. D3D9 и D3D10.** Shader models, atlas-page batching и capability fallbacks.
 - [pending] **9.3. D3D12.** Heaps, command lists, fences и parallel recording.
 - [pending] **9.4. Vulkan.** Query pools, synchronization, frames in flight и command tasks.

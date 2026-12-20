@@ -41,3 +41,8 @@
 000039|athena_layout_bake_smoke|000039_layout_cli|CPP20_LAYOUT_CLI|deterministic layout baking profiles rebuild order and invalid input
 000040|athena_paint_smoke|000040_paint_frame|C99_CPP11_CPP20_PAINT|ordered rect text image commands batches clips and malformed ranges
 000041|athena_paint_bake_smoke|000041_paint_cli|CPP20_PAINT_CLI|deterministic display-list baking profiles resources and invalid input
+000042|athena_reference_offscreen_smoke|000042_reference_offscreen|C99_CPP20_REFERENCE_RENDER|caller-owned RGBA8 output readback batch execution and target lifetime
+000043|athena_reference_text_cpp11_smoke|000043_reference_text|CPP11_REFERENCE_TEXT|5x7 glyph lookup spaces fallback masks positions and full pixel hash
+000044|athena_reference_image_cpp20_smoke|000044_reference_image|CPP20_REFERENCE_IMAGE|embedded RGBA8 resources tint alpha batches and malformed payload rejection
+000045|athena_reference_clips_smoke|000045_reference_clips|C99_REFERENCE_CLIPS|parent nested and zero-area clipping with preserved background
+000046|athena_d3d11_offscreen_smoke|000046_d3d11_offscreen|C99_CPP20_D3D11|real WARP pipeline CPU parity native offscreen lifetime and non-Windows status

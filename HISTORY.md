@@ -1744,3 +1744,86 @@
 - Каждый feature case содержит exact spec reference, inputs, environment, expected behavior, pass criteria и run commands. Boundary variants документируются внутри своего feature case, без объединения независимых свойств в общий smoke test.
 - Placeholder, незапущенный или отсутствующий test не считается PASS. `N/A` требует машинно читаемого обоснования и spec evidence. Validator будет отклонять missing mappings и скрытые skips.
 - Visual comparisons используют уже зафиксированный `BRAVE_LOCAL`/`BRAVE_RELEASE` 1.101.67 (Chromium 159.1.101.67), versioned environment, screenshots и pixel-diff. Это также reference для этапа 3.6 document zoom.
+
+
+## 2026-12-20 — Этап 3.3: reference offscreen rendering и базовый D3D11 path
+
+### Реализовано
+
+1. **C99 render API и независимые feature switches.**
+   - Добавлены `athena_render_config_create`, `athena_render_context_layout`, `athena_render_init`, `athena_render_target_init`, `athena_render_draw`, `athena_render_readback`, `athena_render_target_release` и `athena_render_release`.
+   - `ATHENA_BACKEND_REFERENCE_ENABLED` соответствует stable feature bit 29, `ATHENA_BACKEND_D3D11_ENABLED` — bit 14. Runtime backend выбирается через config; `ALLOW_WARP`, `DIRECT_TARGET` и `FORCE_WARP` являются независимыми bit flags.
+   - `athena_render_draw` получает готовый versioned `athena_paint_frame_t` и выполняет существующие batches без HTML/CSS parsing, DOM construction, layout, display-list rebuilding или batching. Package storage остаётся владельцем borrowed frame/glyph/resource views.
+   - `athena_render_context_t`, pixels и scratch размещаются в caller-owned storage. Reference layout — 64 bytes с alignment 64; D3D11 layout добавляет bounded vertex scratch, по умолчанию 16 384 vertices × 24 bytes.
+   - Отсутствующая compiled support возвращает `ATHENA_STATUS_NOT_COMPILED`; disabled backend checks добавлены в `000010_fixed_memory_resources`. Исключения, RTTI, mutable globals, singleton contexts и hidden heap allocations не добавлялись.
+
+2. **Portable RGBA8 reference backend.**
+   - Реализованы opaque/alpha pixel composition, packed RGBA8 colors, clipped rectangle filling, raw image sampling и ordered batch execution.
+   - Text использует custom 5×7 lookup с 2× pixel scale, positioned glyph records, пропуск space и outlined fallback для unsupported codepoints. Не заявляются platform font selection, shaping, BiDi или hinting.
+   - Image slice принимает embedded 1×1 raw RGBA resource ровно 4 bytes и command tint. Другой payload size возвращает `ATHENA_STATUS_UNSUPPORTED_FEATURE` до rasterization.
+   - Clip left/top округляются через floor, right/bottom — через ceil с target bounds. Parent clip уже пересечён offline; empty intersection пропускает emitted geometry и сохраняет фон.
+   - Stats сохраняют все baked batches/commands, а `draw_call_count` учитывает только batches с emitted geometry и nonempty clip. Основной fixture содержит 15 commands/7 batches и даёт 6 draw calls в обоих backends.
+   - Reference readback не выполняет лишнюю копию: caller pixels уже содержат результат draw. Повторный readback разрешён после активного target.
+
+3. **Native D3D11 pipeline и offscreen lifetime.**
+   - Device создаётся через dynamically loaded `d3d11.dll`, hardware или WARP; optional borrowed native device/context имеет explicit reference-counted lifetime.
+   - Созданы реальные vertex/pixel shaders, input layout, dynamic vertex buffer с `D3D11_MAP_WRITE_DISCARD`, viewport/mode constant buffers, point sampler, alpha blend и scissor-enabled rasterizer.
+   - Используются white 1×1 texture, 256×128 glyph atlas с cells 16×16 и максимум 16 raw image textures. Batches сохраняют paint order и получают atlas/resource lookup без runtime display-list generation.
+   - Athena-owned offscreen texture имеет RTV/SRV и возвращается caller через native handles. `pixels == 0`, `pixels_size == 0` разрешены для native-only output; попытка CPU readback такого target возвращает `ATHENA_STATUS_INVALID_ARGUMENT`.
+   - Readback использует explicit staging texture и копирует каждую scanline с учётом `mapped.RowPitch`. Обычный draw не выполняет GPU query waits или staging readback.
+   - Одновременный second active target возвращает `ATHENA_STATUS_BUSY`; context release при live target возвращает `ATHENA_STATUS_INVALID_STATE`. Target release освобождает native views/texture и очищает handles/ownership flag, сохраняя caller pixels и context storage.
+   - На не-Windows платформах D3D11 tests явно требуют `NOT_COMPILED` и отсутствие feature bit 14; такой результат не выдаётся за GPU PASS.
+
+4. **Offline shaders и воспроизводимость.**
+   - `tools/shaders/athena_render.hlsl` содержит точную vertex/pixel программу: pixel-to-NDC transform, packed RGBA8 tint, raw image mode и glyph-alpha mode.
+   - `tools/embed_d3d_shaders.py` компилирует `athena_vs`/`athena_ps` через pinned Windows SDK `10.0.26100.0` x64 `fxc /nologo /O3 /WX`, targets `vs_4_0`/`ps_4_0`.
+   - Source comment, compiler/targets/flags, source SHA-256, binary SHA-256 и DXBC arrays обновляются внутри одного marker-block в `athena.h`. Ручное редактирование shader bytes больше не требуется; runtime shader compiler отсутствует.
+   - VS blob — 916 bytes, PS — 1 268 bytes. `--require-fxc` повторно компилирует source и сравнивает каждый byte. Default validation проверяет source identity, metadata, DXBC structure и array formatting на non-Windows CI.
+   - GitHub Actions выполняет structural validation в manifests job и реальную fxc reproducibility в MSVC jobs. Shader byte arrays являются read-only data и не создают mutable global state.
+
+5. **Numbered rendering cases и coverage registry.**
+   - `000042_reference_offscreen` — C99/C++20 two-read load, caller-owned RGBA8 target/readback, batch stats, concrete pixels, busy/release errors и `char8_t` interop. Полный RGBA8 hash — `0xB350F915`.
+   - `000043_reference_text` — C++11/C++20 nine text commands/one batch/one draw call, `A a . ? Ω`, точные bitmap rows, positions, spaces, fallback и полный hash `0x262F6B85`. Package — 2 176 bytes/FNV-1a `0x19CD3F91`.
+   - `000044_reference_image` — C++11/C++20 background+image commands, `ABCD` RGBA bytes, tint/alpha, exact boundaries, two draw calls и полный hash `0xF49AA5C5`. Package — 1 792 bytes/FNV-1a `0x87E81B30`.
+   - `000044` также запускает реальный baker для valid eight-byte image payload: package создаётся, render возвращает `UNSUPPORTED_FEATURE`, target не активируется, context корректно освобождается.
+   - `000045_reference_clips` — C99/C++11 parent `(12,56,616,64)`, nested `(18,144,32,0)`, clip boundaries, background preservation и six-call policy.
+   - `000046_d3d11_offscreen` — C99/C++20 native-only target, rejected null-pixel readback, native cleanup, repeated draw/readback и полный `memcmp` всех 1 228 800 bytes против reference на WARP.
+   - `tests/standards/coverage.txt` связывает exact revisions, CSS/HTML features, behavior, case IDs и spec URLs. Шесть текущих mappings имеют статус `IMPLEMENTING`; полный per-feature inventory и Brave comparison остаются в 3.4/3.7, без ложных conformance PASS.
+   - Каждый case имеет English README с inputs, environment, expected pixels, references, pass criteria и run commands. Документация добавлена в `docs/reference-renderer.md` и связана с paint/binary/root README.
+
+6. **Golden PNG и build integrations.**
+   - `tools/encode_reference_png.py` превращает caller RGBA8 buffer в deterministic PNG. `tools/check_manifests.py` проверяет PNG size/hash, chunk CRCs, IHDR, zlib scanlines и все PNG filter modes, затем независимо вычисляет decoded RGBA FNV-1a.
+   - Актуальный `000042/golden/reference.png` — 2 705 bytes/FNV-1a `0xDD026CDB`; decoded RGBA8 — 640×480, stride 2 560, 1 228 800 bytes/FNV-1a `0xB350F915`, tolerance 0.
+   - Text/image packages имеют собственные versioned manifests с binary и pixel hashes. Прежние compatibility/semantic/stream/layout/paint goldens не изменены.
+   - Manifest содержит 46 cases и 57 CTest invocations на современных toolchains. VS2013/2017 solutions содержат 42 projects/36 test executables, VS2019/2022/2026 — 65 projects/57 test executables. Добавлены stable GUIDs 57–67, committed `.sln/.vcxproj`, native test args и offline generation.
+   - VS2013 runner явно запускает шесть новых core executables в каждой из четырёх configurations, поэтому сборка и фактический запуск покрывают одинаковый набор.
+
+### Исправленные в ходе реализации и проверки
+
+- Исправлены viewport NDC coefficients, glyph-atlas dimensions/UV lookup, scissor enablement и zero-area scissor rejection. Shader arrays восстановлены из реальных `.cso`, HLSL packoffset согласован с constant-buffer layout.
+- Reference/D3D11 draw-call policy согласована для пустого nested clip: обе реализации сообщают 6 вместо 7 для основного fixture.
+- `athena_render_target_init` теперь проверяет `pixels_size` относительно stride/height только при наличии CPU pixel buffer. Это устраняет ошибочный отказ native-only D3D11 output и соответствует публичному lifetime contract.
+- Первый golden PNG относился к раннему glyph atlas и имел decoded hash `0x2CE5405D`. Он пересоздан из актуального reference draw; validator теперь предотвращает расхождение PNG с asserted pixel hash.
+- Test macros переведены с `do/while(0)` на существующий в проекте `if/else` шаблон из-за VS2013 `C4127` при `/WX`. Все четыре VS2013 configurations собираются без warnings/errors и запускают полный core set.
+- Shared test helpers используют C99-compatible inline declarations и явный `_CRT_SECURE_NO_WARNINGS` до CRT includes. Package/pixel/context storage живёт в caller scope на всё время использования frame/target.
+
+### Фактическая проверка
+
+| Toolchain | Tests | Результат |
+| --- | --- | --- |
+| VS2013 v120 | 4 configurations × 36 executables | 144/144 успешны |
+| VS2017 | 36 core executables | 36/36 успешны |
+| VS2019 | 57 core/tool/application test executables | 57/57 успешны |
+| VS2022 | 57 core/tool/application test executables | 57/57 успешны |
+| VS2026 | 57 core/tool/application test executables | 57/57 успешны |
+| WSL GCC Debug | 57 CTest cases | 57/57 успешны |
+| WSL Clang Debug | 57 CTest cases | 57/57 успешны |
+| WSL GCC ASan/UBSan | 57 CTest cases с leak detection и halt-on-error | 57/57 успешны |
+| WSL Clang ASan/UBSan | 57 CTest cases с leak detection и halt-on-error | 57/57 успешны |
+
+Итого основной матрицы: **579/579 successful invocations**. Дополнительно завершены WSL GCC Release — **57/57**, VS2022 CMake Debug — **57/57** и VS2022 CMake Release — **57/57**. Conformance, stress и profiler корректно завершились. Все три applications проверяются также в hosted matrix. Manifest validator подтвердил 46 cases, 6 partial feature mappings, 5/5 solutions, binary/PNG goldens и source/sanitizer guards. `generate_committed.bat` успешно воспроизвёл решения, `git diff --check` успешен, fxc shader bytes воспроизведены.
+
+### Связанные задачи
+
+- Локальная реализация 3.3 завершена; hosted CI проверяется по SHA functional commit и фиксируется отдельной записью.
+- Browser comparison, визуальное conformance application и document zoom остаются в 3.4–3.6. Полный per-feature registry расширяется в 3.7. D3D11 direct-target integrations, mapped allocations, atlases, streaming и threading относятся к 9.x.

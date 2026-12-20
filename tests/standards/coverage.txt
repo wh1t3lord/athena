@@ -1,0 +1,9 @@
+# Athena feature coverage registry v1 — partial implementation map
+# standard|revision|feature|property|behavior|case|status|reference
+# IMPLEMENTING records identify tested slices; they do not imply full feature conformance.
+CSS3|css-backgrounds-3@fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a|background-color|background-color|RGBA8 rectangle paint order and opaque/alpha composition|000042|IMPLEMENTING|https://www.w3.org/TR/css-backgrounds-3/#background-color
+CSS3|css-backgrounds-3@fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a|background-image|background-image|Embedded 1x1 RGBA resource sampling tint and batch execution|000044|IMPLEMENTING|https://www.w3.org/TR/css-backgrounds-3/#background-image
+CSS3|css-overflow-3@fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a|overflow|overflow:hidden|Parent nested and zero-area rectangular clipping|000045|IMPLEMENTING|https://www.w3.org/TR/css-overflow-3/#valdef-overflow-hidden
+CSS3|css-fonts-3@fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a|font-size|font-size|Baked 16px advance with reference 5x7 glyph scale two|000043|IMPLEMENTING|https://www.w3.org/TR/css-fonts-3/#font-size-prop
+CSS3|css-color-3@fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a|color|color|RGBA8 text color applied to positioned glyph masks|000043|IMPLEMENTING|https://www.w3.org/TR/css-color-3/#color
+HTML5.3|NOTE-html53-20210128|text-content|N/A:renderer-primitive|Baked codepoint ordering spaces and fallback glyph masks|000043|IMPLEMENTING|https://www.w3.org/TR/2021/NOTE-html53-20210128/#text-level-semantics

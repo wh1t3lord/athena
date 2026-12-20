@@ -1,0 +1,6 @@
+html-profile html5.3
+css-profile css3
+source html index.html
+source css invalid.css
+source resource embedded invalid.rgba
+depends invalid.css invalid.rgba prefetch

@@ -3,7 +3,9 @@
 
 from pathlib import Path
 import re
+import struct
 import sys
+import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_README_SECTIONS = (
@@ -114,6 +116,34 @@ def validate_cases():
     return entries
 
 
+def validate_coverage(case_entries):
+    entries = rows(ROOT / "tests/standards/coverage.txt", 8)
+    case_ids = {entry[0] for entry in case_entries}
+    unique = set()
+    for entry in entries:
+        standard, revision, feature, prop, behavior, case_id, status, reference = entry
+        if not all((standard, revision, feature, prop, behavior, reference)):
+            fail("empty coverage field for case " + case_id)
+        if case_id not in case_ids:
+            fail("coverage references an unknown test case: " + case_id)
+        if status not in ("IMPLEMENTING", "PASS", "FAIL") and not status.startswith("N/A:"):
+            fail("unsupported coverage status for case " + case_id + ": " + status)
+        if status == "PASS" and "BRAVE_LOCAL" not in reference:
+            fail("visual PASS requires pinned BRAVE_LOCAL evidence: " + case_id)
+        if status.startswith("N/A:") and not status[4:].strip():
+            fail("N/A coverage requires a machine-readable reason: " + case_id)
+        if prop.startswith("N/A:") and not prop[4:].strip():
+            fail("N/A property requires a machine-readable reason: " + case_id)
+        identity = tuple(entry[:6])
+        if identity in unique:
+            fail("duplicate coverage behavior for case " + case_id)
+        unique.add(identity)
+    for required in ("000042", "000043", "000044", "000045"):
+        if required not in {entry[5] for entry in entries}:
+            fail("missing renderer coverage mapping: " + required)
+    return entries
+
+
 def validate_standards():
     result = {}
     for name in ("html", "css", "rml"):
@@ -149,11 +179,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 36),
-        "vs17": ("v141", 36),
-        "vs19": ("v142", 56),
-        "vs22": ("v143", 56),
-        "vs26": ("v145", 56),
+        "vs13": ("v120", 42),
+        "vs17": ("v141", 42),
+        "vs19": ("v142", 65),
+        "vs22": ("v143", 65),
+        "vs26": ("v145", 65),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -359,6 +389,141 @@ def validate_paint_frame():
     return tuple(int(fields[key], 0) for key in required[1:])
 
 
+def validate_reference_png():
+    directory = ROOT / "tests/cases/000042_reference_offscreen/golden"
+    fields = golden_fields(directory)
+    required = ("width", "height", "channels", "stride", "rgba_size",
+                "rgba_fnv1a", "png_size", "png_fnv1a", "pixel_tolerance",
+                "commands", "batches", "draw_calls", "source", "package")
+    for key in required:
+        if key not in fields:
+            fail("missing reference image manifest key: " + key)
+    if not (ROOT / fields["source"]).is_file() or not (ROOT / fields["package"]).is_file():
+        fail("reference image source or package is missing")
+    binary = (directory / "reference.png").read_bytes()
+    content_id = 2166136261
+    for value in binary:
+        content_id = ((content_id ^ value) * 16777619) & 0xFFFFFFFF
+    if len(binary) != int(fields["png_size"], 0) or content_id != int(fields["png_fnv1a"], 0):
+        fail("reference PNG size/content ID mismatch")
+    if binary[:8] != b"\x89PNG\r\n\x1a\n":
+        fail("reference image has invalid PNG magic")
+    width = int(fields["width"], 0)
+    height = int(fields["height"], 0)
+    stride = int(fields["stride"], 0)
+    if width != 640 or height != 480 or stride != width * 4:
+        fail("unsupported reference image dimensions or stride")
+    cursor = 8
+    compressed = bytearray()
+    header = None
+    ended = False
+    while cursor < len(binary):
+        if cursor + 12 > len(binary):
+            fail("truncated PNG chunk")
+        size = int.from_bytes(binary[cursor:cursor + 4], "big")
+        kind = binary[cursor + 4:cursor + 8]
+        start = cursor + 8
+        end = start + size
+        if end + 4 > len(binary):
+            fail("truncated PNG chunk payload")
+        chunk = binary[start:end]
+        expected_crc = int.from_bytes(binary[end:end + 4], "big")
+        if (zlib.crc32(chunk, zlib.crc32(kind)) & 0xFFFFFFFF) != expected_crc:
+            fail("PNG chunk CRC mismatch")
+        if kind == b"IHDR":
+            header = chunk
+        elif kind == b"IDAT":
+            compressed.extend(chunk)
+        elif kind == b"IEND":
+            ended = True
+            if end + 4 != len(binary):
+                fail("unexpected bytes after PNG IEND")
+        cursor = end + 4
+    if not ended or header is None or len(header) != 13:
+        fail("PNG requires IHDR and IEND")
+    actual_width, actual_height, depth, color_type, compression, filtering, interlace = \
+        struct.unpack(">IIBBBBB", header)
+    if (actual_width, actual_height) != (width, height) or depth != 8 or color_type != 6:
+        fail("reference PNG must be 640x480 RGBA8")
+    if compression != 0 or filtering != 0 or interlace != 0:
+        fail("unsupported PNG compression/filter/interlace method")
+    packed = zlib.decompress(bytes(compressed))
+    if len(packed) != height * (stride + 1):
+        fail("unexpected PNG scanline byte count")
+    decoded = bytearray()
+    previous = bytearray(stride)
+    cursor = 0
+    for _ in range(height):
+        method = packed[cursor]
+        cursor += 1
+        row = bytearray(packed[cursor:cursor + stride])
+        cursor += stride
+        for x in range(stride):
+            left = row[x - 4] if x >= 4 else 0
+            above = previous[x]
+            upper_left = previous[x - 4] if x >= 4 else 0
+            if method == 1:
+                row[x] = (row[x] + left) & 0xFF
+            elif method == 2:
+                row[x] = (row[x] + above) & 0xFF
+            elif method == 3:
+                row[x] = (row[x] + ((left + above) // 2)) & 0xFF
+            elif method == 4:
+                estimate = left + above - upper_left
+                left_distance = abs(estimate - left)
+                above_distance = abs(estimate - above)
+                corner_distance = abs(estimate - upper_left)
+                predictor = left if left_distance <= above_distance and left_distance <= corner_distance else \
+                    (above if above_distance <= corner_distance else upper_left)
+                row[x] = (row[x] + predictor) & 0xFF
+            elif method != 0:
+                fail("unsupported PNG scanline filter: {}".format(method))
+        decoded.extend(row)
+        previous = row
+    if len(decoded) != int(fields["rgba_size"], 0):
+        fail("decoded reference RGBA byte count mismatch")
+    rgba_id = 2166136261
+    for value in decoded:
+        rgba_id = ((rgba_id ^ value) * 16777619) & 0xFFFFFFFF
+    if rgba_id != int(fields["rgba_fnv1a"], 0):
+        fail("decoded reference RGBA hash mismatch: 0x{:08X}".format(rgba_id))
+    if int(fields["pixel_tolerance"], 0) != 0:
+        fail("reference image requires zero pixel tolerance")
+    return width, height, rgba_id
+
+
+def validate_native_runners():
+    legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
+    legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
+    if len(legacy_tests) != 36:
+        fail("VS2013 runner must invoke 36 unique tests, got {}".format(len(legacy_tests)))
+    legacy_render = (
+        "athena_reference_offscreen_smoke.exe",
+        "athena_reference_text_cpp11_smoke.exe",
+        "athena_reference_image_cpp11_smoke.exe",
+        "athena_reference_clips_smoke.exe",
+        "athena_reference_clips_cpp11_smoke.exe",
+        "athena_d3d11_offscreen_smoke.exe",
+    )
+    for name in legacy_render:
+        if name not in legacy_tests:
+            fail("VS2013 runner does not invoke " + name)
+    common = (ROOT / "ide/vs/common/Invoke-NativeVerify.ps1").read_text(encoding="utf-8")
+    modern_render = (
+        "athena_reference_offscreen_cpp20_smoke.exe",
+        "athena_reference_text_cpp20_smoke.exe",
+        "athena_reference_image_cpp20_smoke.exe",
+        "athena_reference_image_bake_smoke.exe",
+        "athena_d3d11_offscreen_cpp20_smoke.exe",
+    )
+    for name in legacy_render + modern_render:
+        if name not in common:
+            fail("native PowerShell runner is missing " + name)
+    if "if (-not $IncludeCpp20)" not in common:
+        fail("native runner lost its legacy-only render test branch")
+    return len(legacy_tests)
+
+
 def validate_source_contracts():
     header = (ROOT / "athena.h").read_text(encoding="utf-8")
     if "\0" in header:
@@ -389,7 +554,9 @@ def main():
     try:
         cases = validate_cases()
         standards = validate_standards()
+        coverage = validate_coverage(cases)
         solutions = validate_ide_solutions()
+        native_test_count = validate_native_runners()
         golden_size, golden_id = validate_golden(
             "000031_compatibility", "single-document-v1.athb")
         semantic_size, semantic_id = validate_golden(
@@ -400,9 +567,14 @@ def main():
         paint_size, paint_id = validate_golden(
             "000040_paint_frame", "paint-v1.athb")
         paint_counts = validate_paint_frame()
+        text_size, text_id = validate_golden(
+            "000043_reference_text", "text-v1.athb")
+        image_size, image_id = validate_golden(
+            "000044_reference_image", "image-v1.athb")
+        reference_width, reference_height, reference_id = validate_reference_png()
         sidecar_size, sidecar_id, chunk_count = validate_stream_sidecar()
         validate_source_contracts()
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, zlib.error) as error:
         print("manifest validation failed: {}".format(error), file=sys.stderr)
         return 1
     print("manifest validation: {} cases, {} HTML, {} CSS, {} RML records".format(
@@ -410,6 +582,7 @@ def main():
         len(standards["rml"])))
     print("Level 3 repository coverage: {}/{}".format(
         len(EXPECTED_LEVEL3), len(EXPECTED_LEVEL3)))
+    print("Feature coverage registry: {} partial mappings: PASS".format(len(coverage)))
     print("Committed Visual Studio solutions: {}/{}".format(
         solutions, solutions))
     print("Golden package: {} bytes, FNV-1a 0x{:08X}: PASS".format(
@@ -424,8 +597,16 @@ def main():
         paint_size, paint_id))
     print("Paint frame: {} commands, {} batches, {} clips: PASS".format(
         *paint_counts))
+    print("Reference text package: {} bytes, FNV-1a 0x{:08X}: PASS".format(
+        text_size, text_id))
+    print("Reference image package: {} bytes, FNV-1a 0x{:08X}: PASS".format(
+        image_size, image_id))
+    print("Reference PNG: {}x{}, decoded RGBA FNV-1a 0x{:08X}: PASS".format(
+        reference_width, reference_height, reference_id))
     print("Stream sidecar: {} bytes, FNV-1a 0x{:08X}, {} chunks: PASS".format(
         sidecar_size, sidecar_id, chunk_count))
+    print("Native runner registration: {} VS2013 tests and all render targets: PASS".format(
+        native_test_count))
     print("Source and sanitizer contract guards: PASS")
     return 0
 

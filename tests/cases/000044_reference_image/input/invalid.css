@@ -1,0 +1,6 @@
+.image {
+  display: block;
+  width: 32px;
+  height: 16px;
+  background-image: url("invalid.rgba");
+}

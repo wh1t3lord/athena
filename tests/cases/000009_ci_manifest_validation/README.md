@@ -34,7 +34,7 @@ A browser reference is not applicable because this test validates repository met
 
 ## Pass criteria
 
-The local validator prints a `33 cases` summary and `36/36` coverage. It also validates the pinned golden package's exact size, content ID, and header versions. YAML files parse correctly, and actual CI runs complete successfully on available runners.
+The local validator prints a `35 cases` summary and `36/36` coverage. It also validates both pinned golden packages' exact sizes, content IDs, and header versions. YAML files parse correctly, and actual CI runs complete successfully on available runners.
 
 ## Run
 

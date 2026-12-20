@@ -1,0 +1,14 @@
+/* Shared rules are serialized once for both documents. */
+body {
+  color: #202020;
+}
+.layout .card {
+  color: red !important;
+  padding: calc(4px + 2px);
+}
+#main {
+  margin: 0;
+}
+html body .featured {
+  --Accent: #4060c0;
+}

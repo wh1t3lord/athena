@@ -10,7 +10,7 @@ The real C++20 `athena_bake` executable with real HTML and CSS files: determinis
 - Test `000025_deterministic_bake` for the shared C99 writer.
 - Test `000024_two_read_loader` for the loading contract.
 
-A browser reference is not applicable yet. The fixtures are package inputs; this stage does not claim HTML/CSS parsing, DOM construction, or rendering.
+A browser reference is not applicable because this test validates binary packaging rather than rendering. These original manifests do not request `--semantic`; bounded semantic parsing and lookup are covered by tests `000034` and `000035`.
 
 ## Inputs and environment
 

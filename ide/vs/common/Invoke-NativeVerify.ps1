@@ -62,6 +62,12 @@ $tests = @(
     ) },
     @{ Name = 'athena_unknown_sections_cpp11_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\000031_compatibility\golden\single-document-v1.athb')
+    ) },
+    @{ Name = 'athena_semantic_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\000034_semantic_image\golden\semantic-v1.athb')
+    ) },
+    @{ Name = 'athena_semantic_cpp11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\000034_semantic_image\golden\semantic-v1.athb')
     ) }
 )
 if ($IncludeCpp20) {
@@ -94,6 +100,15 @@ if ($IncludeCpp20) {
             (Join-Path $root 'tests\cases\000031_compatibility\golden\single-document-v1.athb'),
             (Join-Path $root 'tests\cases\000026_bake_cli\input\release.athbake'),
             (Join-Path $root "build\ide\$Version\golden-rebuild-work")
+        ) },
+        @{ Name = 'athena_semantic_cpp20_smoke.exe'; Arguments = @(
+            (Join-Path $root 'tests\cases\000034_semantic_image\golden\semantic-v1.athb')
+        ) },
+        @{ Name = 'athena_semantic_bake_smoke.exe'; Arguments = @(
+            (Join-Path $executableDir 'athena_bake.exe'),
+            (Join-Path $root 'tests\cases\000034_semantic_image\input'),
+            (Join-Path $root 'tests\cases\000034_semantic_image\golden\semantic-v1.athb'),
+            (Join-Path $root "build\ide\$Version\semantic-bake-work")
         ) }
     )
 }

@@ -329,6 +329,27 @@ if(ATHENA_BUILD_TESTS)
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000031_compatibility/golden/single-document-v1.athb"
     )
 
+    add_executable(athena_semantic_smoke
+        tests/cases/000034_semantic_image/semantic_smoke.c
+    )
+    target_link_libraries(athena_semantic_smoke PRIVATE athena_implementation_bake_cpp11)
+    athena_configure_c(athena_semantic_smoke)
+    set_target_properties(athena_semantic_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_semantic_smoke COMMAND athena_semantic_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000034_semantic_image/golden/semantic-v1.athb"
+    )
+
+    add_executable(athena_semantic_cpp11_smoke
+        tests/cases/000034_semantic_image/semantic_consumer.cpp
+    )
+    target_link_libraries(athena_semantic_cpp11_smoke PRIVATE
+        athena_implementation_bake_cpp11
+    )
+    athena_configure_cxx(athena_semantic_cpp11_smoke 11)
+    add_test(NAME athena_semantic_cpp11_smoke COMMAND athena_semantic_cpp11_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000034_semantic_image/golden/semantic-v1.athb"
+    )
+
     if(ATHENA_CPP20_AVAILABLE)
         add_library(athena_implementation_cpp20 STATIC
             tests/support/implementation_cpp20.cpp
@@ -419,6 +440,33 @@ if(ATHENA_BUILD_TESTS)
                     "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000031_compatibility/golden/single-document-v1.athb"
                     "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000026_bake_cli/input/release.athbake"
                     "${CMAKE_CURRENT_BINARY_DIR}/golden-rebuild-work"
+            )
+
+            add_executable(athena_semantic_cpp20_smoke
+                tests/cases/000034_semantic_image/semantic_consumer.cpp
+            )
+            target_link_libraries(athena_semantic_cpp20_smoke PRIVATE
+                athena_implementation_bake_cpp11
+            )
+            athena_configure_cxx(athena_semantic_cpp20_smoke 20)
+            add_test(NAME athena_semantic_cpp20_smoke
+                COMMAND athena_semantic_cpp20_smoke
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000034_semantic_image/golden/semantic-v1.athb"
+            )
+
+            add_executable(athena_semantic_bake_smoke
+                tests/cases/000035_semantic_cli/semantic_bake_smoke.cpp
+            )
+            target_link_libraries(athena_semantic_bake_smoke PRIVATE
+                athena_implementation_bake_cpp11
+            )
+            athena_configure_cxx(athena_semantic_bake_smoke 20)
+            add_test(NAME athena_semantic_bake_smoke
+                COMMAND athena_semantic_bake_smoke
+                    $<TARGET_FILE:athena_bake>
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000034_semantic_image/input"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000034_semantic_image/golden/semantic-v1.athb"
+                    "${CMAKE_CURRENT_BINARY_DIR}/semantic-bake-work"
             )
         endif()
     endif()

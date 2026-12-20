@@ -4,6 +4,7 @@
 #define ATHENA_REALLOCATION_ENABLED 1
 #define ATHENA_PACKAGE_LOADER_ENABLED 1
 #define ATHENA_BAKER_ENABLED 1
+#define ATHENA_SEMANTIC_ENABLED 1
 #include "athena.h"
 
 #include <stdio.h>
@@ -1435,12 +1436,1605 @@ namespace
             return items.size();
         }
 
+        void sort() ATHENA_NOEXCEPT
+        {
+            for (uint16_t index = 1u; index < items.size(); ++index)
+            {
+                const athena_bake_section_input_t value = items[index];
+                uint16_t position = index;
+                while ((position != 0u) &&
+                    (items[position - 1u].section.id > value.section.id))
+                {
+                    items[position] = items[position - 1u];
+                    --position;
+                }
+                items[position] = value;
+            }
+        }
+
         athena::vector<athena_bake_section_input_t> items;
 
     private:
         athena::memory_resource* memory_;
         bool ready_;
     };
+
+    void byte_layout(uint32_t bytes, uint16_t& stride, uint32_t& stored_bytes,
+        uint16_t& count, uint16_t& chunks, uint16_t& flags) ATHENA_NOEXCEPT;
+
+    /* Semantic baking is an offline, explicitly enabled operation. Indices are
+     * stable while parsing; the final string-table permutation remaps them once. */
+    class semantic_builder
+    {
+        struct string_lookup_entry
+        {
+            uint32_t offset;
+            uint16_t size;
+            uint16_t id;
+        };
+
+        athena::vector<athena_interned_string_t> strings_;
+        athena::vector<string_lookup_entry> string_lookup_;
+        athena::vector<uint16_t> remap_;
+        athena::vector<athena_interned_string_t> sorted_strings_;
+        athena::vector<uint8_t> pool_;
+        athena::vector<uint8_t> scratch_;
+        athena::vector<athena_dom_node_t> nodes_;
+        athena::vector<athena_dom_attribute_t> attributes_;
+        athena::vector<athena_dom_id_lookup_t> id_lookup_;
+        athena::vector<athena_css_rule_t> rules_;
+        athena::vector<athena_css_selector_part_t> parts_;
+        athena::vector<athena_css_declaration_t> declarations_;
+        athena::vector<athena_css_lookup_t> lookup_;
+        athena::vector<uint16_t> classes_;
+        bool ready_;
+
+        static uint8_t fold(uint8_t value) ATHENA_NOEXCEPT
+        {
+            return (value >= (uint8_t)'A' && value <= (uint8_t)'Z') ?
+                (uint8_t)(value + 32u) : value;
+        }
+
+        static bool space(uint8_t value) ATHENA_NOEXCEPT
+        {
+            return value == (uint8_t)' ' || value == (uint8_t)'\t' ||
+                value == (uint8_t)'\r' || value == (uint8_t)'\n' ||
+                value == (uint8_t)'\f';
+        }
+
+        static bool name_start(uint8_t value) ATHENA_NOEXCEPT
+        {
+            return (value >= (uint8_t)'a' && value <= (uint8_t)'z') ||
+                (value >= (uint8_t)'A' && value <= (uint8_t)'Z') ||
+                value == (uint8_t)'_' || value == (uint8_t)'-' || value >= 0x80u;
+        }
+
+        static bool name_byte(uint8_t value) ATHENA_NOEXCEPT
+        {
+            return name_start(value) ||
+                (value >= (uint8_t)'0' && value <= (uint8_t)'9') ||
+                value == (uint8_t)':';
+        }
+
+        static bool equal_literal(const uint8_t* data, uint32_t size,
+            const char* literal, uint32_t literal_size, bool fold_case = false)
+            ATHENA_NOEXCEPT
+        {
+            if (size != literal_size)
+            {
+                return false;
+            }
+            for (uint32_t index = 0u; index < size; ++index)
+            {
+                const uint8_t left = fold_case ? fold(data[index]) : data[index];
+                if (left != (uint8_t)literal[index])
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        int compare_bytes(const uint8_t* left, uint16_t left_size,
+            const uint8_t* right, uint32_t right_size, bool fold_case) const
+            ATHENA_NOEXCEPT
+        {
+            const uint32_t count = left_size < right_size ? left_size : right_size;
+            for (uint32_t index = 0u; index < count; ++index)
+            {
+                const uint8_t a = fold_case ? fold(left[index]) : left[index];
+                const uint8_t b = fold_case ? fold(right[index]) : right[index];
+                if (a != b)
+                {
+                    return a < b ? -1 : 1;
+                }
+            }
+            return left_size < right_size ? -1 : (left_size > right_size ? 1 : 0);
+        }
+
+        const uint8_t* bytes(const athena_interned_string_t& record) const
+            ATHENA_NOEXCEPT
+        {
+            return pool_.data() != 0 ? pool_.data() + record.offset : 0;
+        }
+
+        int compare_normalized(const uint8_t* left, uint16_t left_size,
+            const uint8_t* right, uint32_t right_size, bool fold_right) const
+            ATHENA_NOEXCEPT
+        {
+            const uint32_t count = left_size < right_size ? left_size : right_size;
+            for (uint32_t index = 0u; index < count; ++index)
+            {
+                const uint8_t a = left[index];
+                const uint8_t b = fold_right ? fold(right[index]) : right[index];
+                if (a != b)
+                {
+                    return a < b ? -1 : 1;
+                }
+            }
+            return left_size < right_size ? -1 : (left_size > right_size ? 1 : 0);
+        }
+
+        int compare_ids(uint16_t left, uint16_t right) const ATHENA_NOEXCEPT
+        {
+            const athena_interned_string_t& a = strings_[left];
+            const athena_interned_string_t& b = strings_[right];
+            const int order = compare_bytes(bytes(a), a.size, bytes(b), b.size, false);
+            return order != 0 ? order : (left < right ? -1 : (left > right ? 1 : 0));
+        }
+
+        athena_status_t intern(const uint8_t* data, uint32_t size, bool fold_case,
+            uint16_t* id) ATHENA_NOEXCEPT
+        {
+            if ((id == 0) || (data == 0 && size != 0u) || (size > 65535u) ||
+                !athena_text_view_is_valid_utf8(
+                    athena_text_view_make((const char*)data, size)))
+            {
+                return ATHENA_STATUS_INVALID_ARGUMENT;
+            }
+            uint32_t left = 0u;
+            uint32_t right = string_lookup_.size();
+            while (left < right)
+            {
+                const uint32_t middle = left + (right - left) / 2u;
+                const string_lookup_entry& entry = string_lookup_[(uint16_t)middle];
+                const int order = compare_normalized(bytes(strings_[entry.id]),
+                    entry.size, data, size, fold_case);
+                if (order < 0)
+                {
+                    left = middle + 1u;
+                }
+                else
+                {
+                    right = middle;
+                }
+            }
+            const uint16_t insert_at = (uint16_t)left;
+            if ((insert_at != string_lookup_.size()) &&
+                (compare_normalized(bytes(strings_[string_lookup_[insert_at].id]),
+                     string_lookup_[insert_at].size, data, size, fold_case) == 0))
+            {
+                *id = string_lookup_[insert_at].id;
+                return ATHENA_STATUS_SUCCESS;
+            }
+            if ((strings_.size() == 65535u) ||
+                (size > 65535u - pool_.size()))
+            {
+                return ATHENA_STATUS_OUT_OF_MEMORY;
+            }
+            const uint16_t old_pool_size = pool_.size();
+            for (uint32_t index = 0u; index < size; ++index)
+            {
+                const athena_status_t status = pool_.push_back(
+                    fold_case ? fold(data[index]) : data[index]);
+                if (status != ATHENA_STATUS_SUCCESS)
+                {
+                    (void)pool_.resize(old_pool_size);
+                    return status;
+                }
+            }
+            athena_interned_string_t record;
+            record.offset = old_pool_size;
+            record.size = (uint16_t)size;
+            record.reserved = 0u;
+            const uint16_t new_id = strings_.size();
+            athena_status_t status = strings_.push_back(record);
+            if (status == ATHENA_STATUS_SUCCESS)
+            {
+                string_lookup_entry entry;
+                entry.offset = record.offset;
+                entry.size = record.size;
+                entry.id = new_id;
+                status = string_lookup_.push_back(entry);
+                if (status == ATHENA_STATUS_SUCCESS)
+                {
+                    for (uint16_t index = (uint16_t)(string_lookup_.size() - 1u);
+                         index > insert_at; --index)
+                    {
+                        string_lookup_[index] = string_lookup_[index - 1u];
+                    }
+                    string_lookup_[insert_at] = entry;
+                    *id = new_id;
+                    return ATHENA_STATUS_SUCCESS;
+                }
+            }
+            (void)strings_.resize(new_id);
+            (void)pool_.resize(old_pool_size);
+            return status != ATHENA_STATUS_SUCCESS ? status :
+                (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
+        }
+
+        athena_status_t append_scratch(const uint8_t* data, uint32_t size)
+            ATHENA_NOEXCEPT
+        {
+            for (uint32_t index = 0u; index < size; ++index)
+            {
+                const athena_status_t status = scratch_.push_back(data[index]);
+                if (status != ATHENA_STATUS_SUCCESS)
+                {
+                    return status;
+                }
+            }
+            return ATHENA_STATUS_SUCCESS;
+        }
+
+        athena_status_t append_codepoint(uint32_t codepoint) ATHENA_NOEXCEPT
+        {
+            uint8_t bytes[4];
+            uint16_t size = 0u;
+            if ((codepoint == 0u) || (codepoint > 0x10FFFFu) ||
+                (codepoint >= 0xD800u && codepoint <= 0xDFFFu))
+            {
+                codepoint = 0xFFFDu;
+            }
+            if (codepoint <= 0x7Fu)
+            {
+                bytes[0] = (uint8_t)codepoint;
+                size = 1u;
+            }
+            else if (codepoint <= 0x7FFu)
+            {
+                bytes[0] = (uint8_t)(0xC0u | (codepoint >> 6u));
+                bytes[1] = (uint8_t)(0x80u | (codepoint & 0x3Fu));
+                size = 2u;
+            }
+            else if (codepoint <= 0xFFFFu)
+            {
+                bytes[0] = (uint8_t)(0xE0u | (codepoint >> 12u));
+                bytes[1] = (uint8_t)(0x80u | ((codepoint >> 6u) & 0x3Fu));
+                bytes[2] = (uint8_t)(0x80u | (codepoint & 0x3Fu));
+                size = 3u;
+            }
+            else
+            {
+                bytes[0] = (uint8_t)(0xF0u | (codepoint >> 18u));
+                bytes[1] = uint8_t(0x80u | ((codepoint >> 12u) & 0x3Fu));
+                bytes[2] = uint8_t(0x80u | ((codepoint >> 6u) & 0x3Fu));
+                bytes[3] = uint8_t(0x80u | (codepoint & 0x3Fu));
+                size = 4u;
+            }
+            return append_scratch(bytes, size);
+        }
+
+        athena_status_t intern_html_text(const uint8_t* data, uint32_t size,
+            bool fold_case, uint16_t* id) ATHENA_NOEXCEPT
+        {
+            bool has_entity = false;
+            for (uint32_t index = 0u; index < size; ++index)
+            {
+                if (data[index] == (uint8_t)'&')
+                {
+                    has_entity = true;
+                    break;
+                }
+            }
+            if (!has_entity)
+            {
+                return intern(data, size, fold_case, id);
+            }
+            (void)scratch_.resize(0u);
+            for (uint32_t index = 0u; index < size;)
+            {
+                if (data[index] != (uint8_t)'&')
+                {
+                    const athena_status_t status = append_scratch(data + index, 1u);
+                    if (status != ATHENA_STATUS_SUCCESS)
+                    {
+                        return status;
+                    }
+                    ++index;
+                    continue;
+                }
+                uint32_t end = index + 1u;
+                while ((end < size) && (data[end] != (uint8_t)';') &&
+                    (end - index <= 32u))
+                {
+                    ++end;
+                }
+                if ((end == size) || (data[end] != (uint8_t)';'))
+                {
+                    const athena_status_t status = append_scratch(data + index, 1u);
+                    if (status != ATHENA_STATUS_SUCCESS)
+                    {
+                        return status;
+                    }
+                    ++index;
+                    continue;
+                }
+                const uint8_t* entity = data + index + 1u;
+                const uint32_t entity_size = end - index - 1u;
+                uint32_t codepoint = 0u;
+                bool known = true;
+                if (equal_literal(entity, entity_size, "amp", 3u)) codepoint = 38u;
+                else if (equal_literal(entity, entity_size, "lt", 2u)) codepoint = 60u;
+                else if (equal_literal(entity, entity_size, "gt", 2u)) codepoint = 62u;
+                else if (equal_literal(entity, entity_size, "quot", 4u)) codepoint = 34u;
+                else if (equal_literal(entity, entity_size, "apos", 4u)) codepoint = 39u;
+                else if ((entity_size > 1u) && (entity[0] == (uint8_t)'#'))
+                {
+                    uint32_t digit = 1u;
+                    uint32_t base = 10u;
+                    if ((digit < entity_size) &&
+                        ((entity[digit] == (uint8_t)'x') ||
+                         (entity[digit] == (uint8_t)'X')))
+                    {
+                        base = 16u;
+                        ++digit;
+                    }
+                    if (digit == entity_size)
+                    {
+                        known = false;
+                    }
+                    for (; known && digit < entity_size; ++digit)
+                    {
+                        const uint8_t value = entity[digit];
+                        uint32_t number = 0u;
+                        if (value >= (uint8_t)'0' && value <= (uint8_t)'9') number = value - (uint8_t)'0';
+                        else if (base == 16u && value >= (uint8_t)'a' && value <= (uint8_t)'f') number = value - (uint8_t)'a' + 10u;
+                        else if (base == 16u && value >= (uint8_t)'A' && value <= (uint8_t)'F') number = value - (uint8_t)'A' + 10u;
+                        else { known = false; break; }
+                        if (codepoint > (0x10FFFFu - number) / base)
+                        {
+                            codepoint = 0xFFFDu;
+                        }
+                        else
+                        {
+                            codepoint = codepoint * base + number;
+                        }
+                    }
+                }
+                else
+                {
+                    known = false;
+                }
+                athena_status_t status;
+                if (known)
+                {
+                    status = append_codepoint(codepoint);
+                    index = end + 1u;
+                }
+                else
+                {
+                    status = append_scratch(data + index, 1u);
+                    ++index;
+                }
+                if (status != ATHENA_STATUS_SUCCESS)
+                {
+                    return status;
+                }
+            }
+            return intern(scratch_.data(), scratch_.size(), fold_case, id);
+        }
+
+        athena_status_t push_node(uint16_t kind, uint16_t document_id,
+            uint16_t source_index, uint16_t* node_index) ATHENA_NOEXCEPT
+        {
+            if (nodes_.size() == 65535u)
+            {
+                return ATHENA_STATUS_OUT_OF_MEMORY;
+            }
+            athena_dom_node_t node;
+            memset(&node, 0, sizeof(node));
+            node.name_id = ATHENA_INVALID_ID16;
+            node.text_id = ATHENA_INVALID_ID16;
+            node.parent = ATHENA_INVALID_ID16;
+            node.first_child = ATHENA_INVALID_ID16;
+            node.next_sibling = ATHENA_INVALID_ID16;
+            node.previous_sibling = ATHENA_INVALID_ID16;
+            node.subtree_end = nodes_.size() + 1u;
+            node.first_attribute = attributes_.size();
+            node.document_id = document_id;
+            node.source_index = source_index;
+            node.flags = kind;
+            *node_index = nodes_.size();
+            return nodes_.push_back(node);
+        }
+
+        athena_status_t push_child(uint16_t parent, uint16_t kind,
+            uint16_t document_id, uint16_t source_index, uint16_t* last_child,
+            uint16_t* node_index) ATHENA_NOEXCEPT
+        {
+            const athena_status_t status = push_node(kind, document_id,
+                source_index, node_index);
+            if (status != ATHENA_STATUS_SUCCESS)
+            {
+                return status;
+            }
+            athena_dom_node_t& node = nodes_[*node_index];
+            node.parent = parent;
+            node.previous_sibling = *last_child;
+            if (*last_child == ATHENA_INVALID_ID16)
+            {
+                nodes_[parent].first_child = *node_index;
+            }
+            else
+            {
+                nodes_[*last_child].next_sibling = *node_index;
+            }
+            *last_child = *node_index;
+            return ATHENA_STATUS_SUCCESS;
+        }
+
+        static bool void_element(const uint8_t* name, uint32_t size) ATHENA_NOEXCEPT
+        {
+            return equal_literal(name, size, "area", 4u) ||
+                equal_literal(name, size, "base", 4u) ||
+                equal_literal(name, size, "br", 2u) ||
+                equal_literal(name, size, "col", 3u) ||
+                equal_literal(name, size, "embed", 5u) ||
+                equal_literal(name, size, "hr", 2u) ||
+                equal_literal(name, size, "img", 3u) ||
+                equal_literal(name, size, "input", 5u) ||
+                equal_literal(name, size, "link", 4u) ||
+                equal_literal(name, size, "meta", 4u) ||
+                equal_literal(name, size, "param", 5u) ||
+                equal_literal(name, size, "source", 6u) ||
+                equal_literal(name, size, "track", 5u) ||
+                equal_literal(name, size, "wbr", 3u);
+        }
+
+        athena_status_t sort_attributes(uint16_t first, uint16_t count)
+            ATHENA_NOEXCEPT
+        {
+            for (uint16_t index = 1u; index < count; ++index)
+            {
+                const athena_dom_attribute_t value = attributes_[first + index];
+                uint16_t position = index;
+                while ((position != 0u) &&
+                    (compare_ids(attributes_[first + position - 1u].name_id,
+                         value.name_id) > 0))
+                {
+                    attributes_[first + position] = attributes_[first + position - 1u];
+                    --position;
+                }
+                attributes_[first + position] = value;
+            }
+            for (uint16_t index = 1u; index < count; ++index)
+            {
+                if (attributes_[first + index - 1u].name_id ==
+                    attributes_[first + index].name_id)
+                {
+                    return ATHENA_STATUS_INVALID_ARGUMENT;
+                }
+            }
+            return ATHENA_STATUS_SUCCESS;
+        }
+
+        athena_status_t parse_html(const source_file& source, uint16_t document_id,
+            uint16_t source_index) ATHENA_NOEXCEPT
+        {
+            if ((source.bytes == 0 && source.byte_size != 0u) ||
+                !athena_text_view_is_valid_utf8(athena_text_view_make(
+                    (const char*)source.bytes, source.byte_size)))
+            {
+                return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+            }
+            for (uint32_t index = 0u; index < source.byte_size; ++index)
+            {
+                if (source.bytes[index] == 0u)
+                {
+                    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                }
+            }
+            uint16_t root = 0u;
+            athena_status_t status = push_node(ATHENA_DOM_NODE_DOCUMENT,
+                document_id, source_index, &root);
+            if (status != ATHENA_STATUS_SUCCESS)
+            {
+                return status;
+            }
+            uint16_t open[256];
+            uint16_t last_child[256];
+            uint16_t depth = 1u;
+            open[0] = root;
+            last_child[0] = ATHENA_INVALID_ID16;
+            bool top_element = false;
+            uint32_t cursor = 0u;
+            while (cursor < source.byte_size)
+            {
+                if (source.bytes[cursor] != (uint8_t)'<')
+                {
+                    const uint32_t begin = cursor;
+                    while ((cursor < source.byte_size) &&
+                        (source.bytes[cursor] != (uint8_t)'<'))
+                    {
+                        ++cursor;
+                    }
+                    if ((depth == 1u) && !top_element)
+                    {
+                        for (uint32_t index = begin; index < cursor; ++index)
+                        {
+                            if (!space(source.bytes[index]))
+                            {
+                                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                            }
+                        }
+                    }
+                    uint16_t text_index = 0u;
+                    status = push_child(open[depth - 1u], ATHENA_DOM_NODE_TEXT,
+                        document_id, source_index, &last_child[depth - 1u], &text_index);
+                    if (status != ATHENA_STATUS_SUCCESS)
+                    {
+                        return status;
+                    }
+                    status = intern_html_text(source.bytes + begin, cursor - begin,
+                        false, &nodes_[text_index].text_id);
+                    if (status != ATHENA_STATUS_SUCCESS)
+                    {
+                        return status;
+                    }
+                    continue;
+                }
+                if ((cursor + 4u <= source.byte_size) &&
+                    (memcmp(source.bytes + cursor, "<!--", 4u) == 0))
+                {
+                    cursor += 4u;
+                    bool closed = false;
+                    while (cursor + 3u <= source.byte_size)
+                    {
+                        if (memcmp(source.bytes + cursor, "-->", 3u) == 0)
+                        {
+                            cursor += 3u;
+                            closed = true;
+                            break;
+                        }
+                        ++cursor;
+                    }
+                    if (!closed)
+                    {
+                        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    }
+                    continue;
+                }
+                if ((cursor + 2u < source.byte_size) &&
+                    (source.bytes[cursor + 1u] == (uint8_t)'!'))
+                {
+                    const uint32_t begin = cursor + 2u;
+                    if ((begin + 7u > source.byte_size) ||
+                        !equal_literal(source.bytes + begin, 7u, "doctype", 7u, true))
+                    {
+                        return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+                    }
+                    cursor = begin + 7u;
+                    while ((cursor < source.byte_size) &&
+                        (source.bytes[cursor] != (uint8_t)'>'))
+                    {
+                        ++cursor;
+                    }
+                    if (cursor == source.byte_size)
+                    {
+                        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    }
+                    ++cursor;
+                    continue;
+                }
+                if (cursor + 2u >= source.byte_size)
+                {
+                    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                }
+                if (source.bytes[cursor + 1u] == (uint8_t)'/')
+                {
+                    cursor += 2u;
+                    const uint32_t begin = cursor;
+                    while ((cursor < source.byte_size) && name_byte(source.bytes[cursor]))
+                    {
+                        ++cursor;
+                    }
+                    if ((cursor == begin) || (depth <= 1u))
+                    {
+                        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    }
+                    uint16_t name_id = 0u;
+                    status = intern(source.bytes + begin, cursor - begin, true, &name_id);
+                    if (status != ATHENA_STATUS_SUCCESS)
+                    {
+                        return status;
+                    }
+                    while ((cursor < source.byte_size) && space(source.bytes[cursor]))
+                    {
+                        ++cursor;
+                    }
+                    if ((cursor == source.byte_size) ||
+                        (source.bytes[cursor] != (uint8_t)'>') ||
+                        (nodes_[open[depth - 1u]].name_id != name_id))
+                    {
+                        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    }
+                    ++cursor;
+                    nodes_[open[depth - 1u]].subtree_end = nodes_.size();
+                    --depth;
+                    continue;
+                }
+                ++cursor;
+                const uint32_t name_begin = cursor;
+                while ((cursor < source.byte_size) && name_byte(source.bytes[cursor]))
+                {
+                    ++cursor;
+                }
+                if ((cursor == name_begin) || !name_start(source.bytes[name_begin]))
+                {
+                    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                }
+                if ((depth == 1u) && top_element)
+                {
+                    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                }
+                const uint32_t name_size = cursor - name_begin;
+                uint16_t node_index = 0u;
+                status = push_child(open[depth - 1u], ATHENA_DOM_NODE_ELEMENT,
+                    document_id, source_index, &last_child[depth - 1u], &node_index);
+                if (status != ATHENA_STATUS_SUCCESS)
+                {
+                    return status;
+                }
+                status = intern(source.bytes + name_begin, name_size, true,
+                    &nodes_[node_index].name_id);
+                if (status != ATHENA_STATUS_SUCCESS)
+                {
+                    return status;
+                }
+                const uint16_t first_attribute = attributes_.size();
+                bool self_closing = void_element(source.bytes + name_begin, name_size);
+                bool closed = false;
+                while (cursor < source.byte_size)
+                {
+                    while ((cursor < source.byte_size) && space(source.bytes[cursor]))
+                    {
+                        ++cursor;
+                    }
+                    if (cursor == source.byte_size)
+                    {
+                        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    }
+                    if (source.bytes[cursor] == (uint8_t)'>')
+                    {
+                        ++cursor;
+                        closed = true;
+                        break;
+                    }
+                    if ((source.bytes[cursor] == (uint8_t)'/') &&
+                        (cursor + 1u < source.byte_size) &&
+                        (source.bytes[cursor + 1u] == (uint8_t)'>'))
+                    {
+                        cursor += 2u;
+                        self_closing = true;
+                        closed = true;
+                        break;
+                    }
+                    const uint32_t attribute_begin = cursor;
+                    while ((cursor < source.byte_size) && name_byte(source.bytes[cursor]))
+                    {
+                        ++cursor;
+                    }
+                    if ((cursor == attribute_begin) ||
+                        !name_start(source.bytes[attribute_begin]))
+                    {
+                        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    }
+                    athena_dom_attribute_t attribute;
+                    memset(&attribute, 0, sizeof(attribute));
+                    attribute.node_index = node_index;
+                    status = intern(source.bytes + attribute_begin,
+                        cursor - attribute_begin, true, &attribute.name_id);
+                    if (status != ATHENA_STATUS_SUCCESS)
+                    {
+                        return status;
+                    }
+                    while ((cursor < source.byte_size) && space(source.bytes[cursor]))
+                    {
+                        ++cursor;
+                    }
+                    uint32_t value_begin = cursor;
+                    uint32_t value_size = 0u;
+                    if ((cursor < source.byte_size) &&
+                        (source.bytes[cursor] == (uint8_t)'='))
+                    {
+                        ++cursor;
+                        while ((cursor < source.byte_size) && space(source.bytes[cursor]))
+                        {
+                            ++cursor;
+                        }
+                        if (cursor == source.byte_size)
+                        {
+                            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                        }
+                        if ((source.bytes[cursor] == (uint8_t)'\"') ||
+                            (source.bytes[cursor] == (uint8_t)'\''))
+                        {
+                            const uint8_t quote = source.bytes[cursor++];
+                            value_begin = cursor;
+                            while ((cursor < source.byte_size) &&
+                                (source.bytes[cursor] != quote))
+                            {
+                                if (source.bytes[cursor] == (uint8_t)'<')
+                                {
+                                    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                                }
+                                ++cursor;
+                            }
+                            if (cursor == source.byte_size)
+                            {
+                                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                            }
+                            value_size = cursor - value_begin;
+                            ++cursor;
+                        }
+                        else
+                        {
+                            value_begin = cursor;
+                            while ((cursor < source.byte_size) &&
+                                !space(source.bytes[cursor]) &&
+                                (source.bytes[cursor] != (uint8_t)'>') &&
+                                (source.bytes[cursor] != (uint8_t)'/'))
+                            {
+                                if ((source.bytes[cursor] == (uint8_t)'=') ||
+                                    (source.bytes[cursor] == (uint8_t)'<') ||
+                                    (source.bytes[cursor] == (uint8_t)'\"') ||
+                                    (source.bytes[cursor] == (uint8_t)'\''))
+                                {
+                                    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                                }
+                                ++cursor;
+                            }
+                            value_size = cursor - value_begin;
+                        }
+                    }
+                    status = intern_html_text(source.bytes + value_begin, value_size,
+                        false, &attribute.value_id);
+                    if (status == ATHENA_STATUS_SUCCESS)
+                    {
+                        status = attributes_.push_back(attribute);
+                    }
+                    if (status != ATHENA_STATUS_SUCCESS)
+                    {
+                        return status;
+                    }
+                }
+                if (!closed)
+                {
+                    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                }
+                status = sort_attributes(first_attribute,
+                    (uint16_t)(attributes_.size() - first_attribute));
+                if (status != ATHENA_STATUS_SUCCESS)
+                {
+                    return status;
+                }
+                nodes_[node_index].attribute_count =
+                    (uint16_t)(attributes_.size() - first_attribute);
+                if (self_closing)
+                {
+                    nodes_[node_index].flags = (uint16_t)(nodes_[node_index].flags |
+                        ATHENA_DOM_NODE_SELF_CLOSING);
+                    nodes_[node_index].subtree_end = nodes_.size();
+                }
+                else
+                {
+                    if (depth == 256u)
+                    {
+                        return ATHENA_STATUS_OUT_OF_MEMORY;
+                    }
+                    open[depth] = node_index;
+                    last_child[depth] = ATHENA_INVALID_ID16;
+                    ++depth;
+                }
+                if ((depth == 2u) || (self_closing && (depth == 1u)))
+                {
+                    top_element = true;
+                }
+            }
+            if ((depth != 1u) || !top_element)
+            {
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            }
+            nodes_[root].subtree_end = nodes_.size();
+            return ATHENA_STATUS_SUCCESS;
+        }
+
+        static void skip_css(const uint8_t* data, uint32_t size, uint32_t& cursor)
+            ATHENA_NOEXCEPT;
+        athena_status_t css_identifier(const uint8_t* data, uint32_t size,
+            uint32_t& cursor, bool fold_case, uint16_t* id) ATHENA_NOEXCEPT;
+        athena_status_t add_lookup(uint16_t string_id, uint16_t rule_index,
+            uint16_t part_index, uint16_t kind) ATHENA_NOEXCEPT;
+        athena_status_t parse_selector(const uint8_t* data, uint32_t size,
+            uint16_t rule_index) ATHENA_NOEXCEPT;
+        athena_status_t sort_css_lookup() ATHENA_NOEXCEPT;
+        template<typename T>
+        athena_status_t add_records(section_storage& sections, uint16_t id,
+            const athena::vector<T>& values) ATHENA_NOEXCEPT;
+
+    public:
+        explicit semantic_builder(athena::memory_resource& memory) ATHENA_NOEXCEPT
+            : strings_(memory), string_lookup_(memory),
+              remap_(memory), sorted_strings_(memory), pool_(memory), scratch_(memory),
+              nodes_(memory), attributes_(memory), id_lookup_(memory), rules_(memory),
+              parts_(memory), declarations_(memory), lookup_(memory), classes_(memory),
+              ready_(false)
+        {
+            ready_ = strings_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                string_lookup_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                remap_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                sorted_strings_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                pool_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                scratch_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                nodes_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                attributes_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                id_lookup_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                rules_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                parts_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                declarations_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                lookup_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                classes_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                strings_.reserve(128u) == ATHENA_STATUS_SUCCESS &&
+                string_lookup_.reserve(128u) == ATHENA_STATUS_SUCCESS &&
+                pool_.reserve(1024u) == ATHENA_STATUS_SUCCESS &&
+                nodes_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
+                attributes_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
+                rules_.reserve(32u) == ATHENA_STATUS_SUCCESS;
+        }
+
+        bool ready() const ATHENA_NOEXCEPT
+        {
+            return ready_;
+        }
+
+        athena_status_t build(const source_collection& sources,
+            const document_collection& documents, section_storage& sections)
+            ATHENA_NOEXCEPT;
+
+        athena_status_t parse_css(const source_file& source, uint16_t source_index)
+            ATHENA_NOEXCEPT;
+        athena_status_t finish() ATHENA_NOEXCEPT;
+        athena_status_t attach(section_storage& sections) ATHENA_NOEXCEPT;
+    };
+
+    void semantic_builder::skip_css(const uint8_t* data, uint32_t size,
+        uint32_t& cursor) ATHENA_NOEXCEPT
+    {
+        for (;;)
+        {
+            while ((cursor < size) && space(data[cursor]))
+            {
+                ++cursor;
+            }
+            if ((cursor + 1u >= size) || (data[cursor] != (uint8_t)'/') ||
+                (data[cursor + 1u] != (uint8_t)'*'))
+            {
+                return;
+            }
+            cursor += 2u;
+            while ((cursor + 1u < size) &&
+                ((data[cursor] != (uint8_t)'*') ||
+                 (data[cursor + 1u] != (uint8_t)'/')))
+            {
+                ++cursor;
+            }
+            if (cursor + 1u == size)
+            {
+                cursor = size;
+                return;
+            }
+            cursor += 2u;
+        }
+    }
+
+    athena_status_t semantic_builder::css_identifier(const uint8_t* data,
+        uint32_t size, uint32_t& cursor, bool fold_case, uint16_t* id)
+        ATHENA_NOEXCEPT
+    {
+        if ((cursor == size) || !name_start(data[cursor]))
+        {
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+        const uint32_t begin = cursor++;
+        while ((cursor < size) && name_byte(data[cursor]) &&
+            (data[cursor] != (uint8_t)':'))
+        {
+            ++cursor;
+        }
+        return intern(data + begin, cursor - begin, fold_case, id);
+    }
+
+    athena_status_t semantic_builder::add_lookup(uint16_t string_id,
+        uint16_t rule_index, uint16_t part_index, uint16_t kind) ATHENA_NOEXCEPT
+    {
+        if (lookup_.size() == 65535u)
+        {
+            return ATHENA_STATUS_OUT_OF_MEMORY;
+        }
+        athena_css_lookup_t entry;
+        entry.string_id = string_id;
+        entry.rule_index = rule_index;
+        entry.part_index = part_index;
+        entry.kind = kind;
+        return lookup_.push_back(entry);
+    }
+
+    athena_status_t semantic_builder::parse_selector(const uint8_t* data,
+        uint32_t size, uint16_t rule_index) ATHENA_NOEXCEPT
+    {
+        uint32_t cursor = 0u;
+        uint16_t part_index = 0u;
+        const uint16_t first_part = parts_.size();
+        skip_css(data, size, cursor);
+        while (cursor < size)
+        {
+            athena_css_selector_part_t part;
+            memset(&part, 0, sizeof(part));
+            part.rule_index = rule_index;
+            part.part_index = part_index;
+            part.tag_name_id = ATHENA_INVALID_ID16;
+            part.id_name_id = ATHENA_INVALID_ID16;
+            part.first_class = classes_.size();
+            part.flags = part_index != 0u ?
+                (uint16_t)ATHENA_CSS_SELECTOR_DESCENDANT_BEFORE : 0u;
+            if (data[cursor] == (uint8_t)'*')
+            {
+                ++cursor;
+            }
+            else if (name_start(data[cursor]))
+            {
+                const athena_status_t status = css_identifier(data, size, cursor,
+                    true, &part.tag_name_id);
+                if (status != ATHENA_STATUS_SUCCESS)
+                {
+                    return status;
+                }
+            }
+            for (;;)
+            {
+                if (cursor == size || space(data[cursor]) ||
+                    (data[cursor] == (uint8_t)'/'))
+                {
+                    break;
+                }
+                if ((data[cursor] != (uint8_t)'#') &&
+                    (data[cursor] != (uint8_t)'.'))
+                {
+                    return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+                }
+                const bool class_name = data[cursor] == (uint8_t)'.';
+                ++cursor;
+                uint16_t string_id = 0u;
+                const athena_status_t status = css_identifier(data, size, cursor,
+                    false, &string_id);
+                if (status != ATHENA_STATUS_SUCCESS)
+                {
+                    return status;
+                }
+                if (class_name)
+                {
+                    if (classes_.size() == 65535u)
+                    {
+                        return ATHENA_STATUS_OUT_OF_MEMORY;
+                    }
+                    const athena_status_t append_status = classes_.push_back(string_id);
+                    if (append_status != ATHENA_STATUS_SUCCESS)
+                    {
+                        return append_status;
+                    }
+                }
+                else
+                {
+                    if (part.id_name_id != ATHENA_INVALID_ID16)
+                    {
+                        return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+                    }
+                    part.id_name_id = string_id;
+                }
+            }
+            part.class_count = (uint16_t)(classes_.size() - part.first_class);
+            if ((part.tag_name_id == ATHENA_INVALID_ID16) &&
+                (part.id_name_id == ATHENA_INVALID_ID16) &&
+                (part.class_count == 0u))
+            {
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            }
+            const athena_status_t part_status = parts_.push_back(part);
+            if (part_status != ATHENA_STATUS_SUCCESS)
+            {
+                return part_status;
+            }
+            if ((part.tag_name_id != ATHENA_INVALID_ID16) &&
+                (add_lookup(part.tag_name_id, rule_index, part_index,
+                     ATHENA_CSS_LOOKUP_TAG) != ATHENA_STATUS_SUCCESS))
+            {
+                return ATHENA_STATUS_OUT_OF_MEMORY;
+            }
+            if ((part.id_name_id != ATHENA_INVALID_ID16) &&
+                (add_lookup(part.id_name_id, rule_index, part_index,
+                     ATHENA_CSS_LOOKUP_ID) != ATHENA_STATUS_SUCCESS))
+            {
+                return ATHENA_STATUS_OUT_OF_MEMORY;
+            }
+            for (uint16_t index = 0u; index < part.class_count; ++index)
+            {
+                const athena_status_t status = add_lookup(
+                    classes_[part.first_class + index], rule_index, part_index,
+                    ATHENA_CSS_LOOKUP_CLASS);
+                if (status != ATHENA_STATUS_SUCCESS)
+                {
+                    return status;
+                }
+            }
+            for (uint16_t index = 1u; index < part.class_count; ++index)
+            {
+                const uint16_t value = classes_[part.first_class + index];
+                uint16_t position = index;
+                while ((position != 0u) &&
+                    (compare_ids(classes_[part.first_class + position - 1u], value) > 0))
+                {
+                    classes_[part.first_class + position] =
+                        classes_[part.first_class + position - 1u];
+                    --position;
+                }
+                classes_[part.first_class + position] = value;
+            }
+            ++part_index;
+            skip_css(data, size, cursor);
+        }
+        if (parts_.size() == first_part)
+        {
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+        parts_[parts_.size() - 1u].flags = (uint16_t)(
+            parts_[parts_.size() - 1u].flags | ATHENA_CSS_SELECTOR_PART_LAST);
+        return ATHENA_STATUS_SUCCESS;
+    }
+
+    athena_status_t semantic_builder::parse_css(const source_file& source,
+        uint16_t source_index) ATHENA_NOEXCEPT
+    {
+        if ((source.bytes == 0 && source.byte_size != 0u) ||
+            !athena_text_view_is_valid_utf8(athena_text_view_make(
+                (const char*)source.bytes, source.byte_size)))
+        {
+            return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        }
+        for (uint32_t index = 0u; index < source.byte_size; ++index)
+        {
+            if (source.bytes[index] == 0u)
+            {
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            }
+        }
+        uint32_t cursor = 0u;
+        while (cursor < source.byte_size)
+        {
+            skip_css(source.bytes, source.byte_size, cursor);
+            if (cursor == source.byte_size)
+            {
+                break;
+            }
+            const uint32_t selector_begin = cursor;
+            while ((cursor < source.byte_size) &&
+                (source.bytes[cursor] != (uint8_t)'{'))
+            {
+                if (source.bytes[cursor] == (uint8_t)'}')
+                {
+                    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                }
+                ++cursor;
+            }
+            if (cursor == source.byte_size)
+            {
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            }
+            uint32_t selector_end = cursor++;
+            while ((selector_end > selector_begin) &&
+                space(source.bytes[selector_end - 1u]))
+            {
+                --selector_end;
+            }
+            if (selector_end == selector_begin)
+            {
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            }
+            const uint16_t rule_index = rules_.size();
+            athena_css_rule_t rule;
+            memset(&rule, 0, sizeof(rule));
+            rule.source_index = source_index;
+            rule.first_part = parts_.size();
+            rule.first_declaration = declarations_.size();
+            athena_status_t status = intern(source.bytes + selector_begin,
+                selector_end - selector_begin, false, &rule.selector_text_id);
+            if (status == ATHENA_STATUS_SUCCESS)
+            {
+                status = parse_selector(source.bytes + selector_begin,
+                    selector_end - selector_begin, rule_index);
+            }
+            if (status != ATHENA_STATUS_SUCCESS)
+            {
+                return status;
+            }
+            rule.part_count = (uint16_t)(parts_.size() - rule.first_part);
+            status = rules_.push_back(rule);
+            if (status != ATHENA_STATUS_SUCCESS)
+            {
+                return status;
+            }
+            bool closed = false;
+            while (cursor < source.byte_size)
+            {
+                skip_css(source.bytes, source.byte_size, cursor);
+                if (cursor == source.byte_size)
+                {
+                    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                }
+                if (source.bytes[cursor] == (uint8_t)'}')
+                {
+                    ++cursor;
+                    closed = true;
+                    break;
+                }
+                const bool custom = (cursor + 1u < source.byte_size) &&
+                    (source.bytes[cursor] == (uint8_t)'-') &&
+                    (source.bytes[cursor + 1u] == (uint8_t)'-');
+                uint16_t property_id = 0u;
+                status = css_identifier(source.bytes, source.byte_size, cursor,
+                    !custom, &property_id);
+                if (status != ATHENA_STATUS_SUCCESS)
+                {
+                    return status;
+                }
+                skip_css(source.bytes, source.byte_size, cursor);
+                if ((cursor == source.byte_size) ||
+                    (source.bytes[cursor] != (uint8_t)':'))
+                {
+                    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                }
+                uint32_t value_begin = ++cursor;
+                uint8_t quote = 0u;
+                bool escaped = false;
+                uint16_t parentheses = 0u;
+                uint16_t brackets = 0u;
+                while (cursor < source.byte_size)
+                {
+                    const uint8_t value = source.bytes[cursor];
+                    if (quote != 0u)
+                    {
+                        if (escaped)
+                        {
+                            escaped = false;
+                        }
+                        else if (value == (uint8_t)'\\')
+                        {
+                            escaped = true;
+                        }
+                        else if (value == quote)
+                        {
+                            quote = 0u;
+                        }
+                        ++cursor;
+                        continue;
+                    }
+                    if ((value == (uint8_t)'\"') || (value == (uint8_t)'\''))
+                    {
+                        quote = value;
+                        ++cursor;
+                        continue;
+                    }
+                    if ((value == (uint8_t)'/') &&
+                        (cursor + 1u < source.byte_size) &&
+                        (source.bytes[cursor + 1u] == (uint8_t)'*'))
+                    {
+                        cursor += 2u;
+                        while ((cursor + 1u < source.byte_size) &&
+                            ((source.bytes[cursor] != (uint8_t)'*') ||
+                             (source.bytes[cursor + 1u] != (uint8_t)'/')))
+                        {
+                            ++cursor;
+                        }
+                        if (cursor + 1u == source.byte_size)
+                        {
+                            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                        }
+                        cursor += 2u;
+                        continue;
+                    }
+                    if (value == (uint8_t)'(')
+                    {
+                        if (parentheses == 65535u)
+                        {
+                            return ATHENA_STATUS_OUT_OF_MEMORY;
+                        }
+                        ++parentheses;
+                    }
+                    else if (value == (uint8_t)'[')
+                    {
+                        if (brackets == 65535u)
+                        {
+                            return ATHENA_STATUS_OUT_OF_MEMORY;
+                        }
+                        ++brackets;
+                    }
+                    else if (value == (uint8_t)')')
+                    {
+                        if (parentheses == 0u)
+                        {
+                            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                        }
+                        --parentheses;
+                    }
+                    else if (value == (uint8_t)']')
+                    {
+                        if (brackets == 0u)
+                        {
+                            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                        }
+                        --brackets;
+                    }
+                    else if ((value == (uint8_t)'{') &&
+                        (parentheses == 0u) && (brackets == 0u))
+                    {
+                        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    }
+                    else if (((value == (uint8_t)';') || (value == (uint8_t)'}')) &&
+                        (parentheses == 0u) && (brackets == 0u))
+                    {
+                        break;
+                    }
+                    ++cursor;
+                }
+                if ((quote != 0u) || (parentheses != 0u) || (brackets != 0u) ||
+                    (cursor == source.byte_size))
+                {
+                    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                }
+                uint32_t value_end = cursor;
+                while ((value_end > value_begin) && space(source.bytes[value_end - 1u]))
+                {
+                    --value_end;
+                }
+                while ((value_begin < value_end) && space(source.bytes[value_begin]))
+                {
+                    ++value_begin;
+                }
+                uint16_t flags = custom ?
+                    (uint16_t)ATHENA_CSS_DECLARATION_CUSTOM_PROPERTY : 0u;
+                uint32_t important_end = value_end;
+                while ((important_end > value_begin) &&
+                    space(source.bytes[important_end - 1u]))
+                {
+                    --important_end;
+                }
+                const uint32_t word_end = important_end;
+                while ((important_end > value_begin) &&
+                    (((source.bytes[important_end - 1u] >= (uint8_t)'a') &&
+                      (source.bytes[important_end - 1u] <= (uint8_t)'z')) ||
+                     ((source.bytes[important_end - 1u] >= (uint8_t)'A') &&
+                      (source.bytes[important_end - 1u] <= (uint8_t)'Z'))))
+                {
+                    --important_end;
+                }
+                if (equal_literal(source.bytes + important_end,
+                        word_end - important_end, "important", 9u, true))
+                {
+                    uint32_t mark = important_end;
+                    while ((mark > value_begin) && space(source.bytes[mark - 1u]))
+                    {
+                        --mark;
+                    }
+                    if ((mark > value_begin) &&
+                        (source.bytes[mark - 1u] == (uint8_t)'!'))
+                    {
+                        flags = (uint16_t)(flags | ATHENA_CSS_DECLARATION_IMPORTANT);
+                        value_end = mark - 1u;
+                        while ((value_end > value_begin) &&
+                            space(source.bytes[value_end - 1u]))
+                        {
+                            --value_end;
+                        }
+                    }
+                }
+                if (value_end == value_begin)
+                {
+                    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                }
+                athena_css_declaration_t declaration;
+                declaration.rule_index = rule_index;
+                declaration.property_name_id = property_id;
+                declaration.value_id = ATHENA_INVALID_ID16;
+                declaration.flags = flags;
+                status = intern(source.bytes + value_begin, value_end - value_begin,
+                    false, &declaration.value_id);
+                if (status == ATHENA_STATUS_SUCCESS)
+                {
+                    status = declarations_.push_back(declaration);
+                }
+                if (status != ATHENA_STATUS_SUCCESS)
+                {
+                    return status;
+                }
+                ++rules_[rule_index].declaration_count;
+                if (source.bytes[cursor] == (uint8_t)'}')
+                {
+                    ++cursor;
+                    closed = true;
+                    break;
+                }
+                ++cursor;
+            }
+            if (!closed)
+            {
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            }
+        }
+        return ATHENA_STATUS_SUCCESS;
+    }
+
+    athena_status_t semantic_builder::sort_css_lookup() ATHENA_NOEXCEPT
+    {
+        for (uint16_t index = 1u; index < lookup_.size(); ++index)
+        {
+            const athena_css_lookup_t value = lookup_[index];
+            uint16_t position = index;
+            while (position != 0u)
+            {
+                const athena_css_lookup_t& previous = lookup_[position - 1u];
+                const int order = compare_ids(previous.string_id, value.string_id);
+                if ((order < 0) ||
+                    ((order == 0) && ((previous.kind < value.kind) ||
+                     ((previous.kind == value.kind) &&
+                      ((previous.rule_index < value.rule_index) ||
+                       ((previous.rule_index == value.rule_index) &&
+                        previous.part_index <= value.part_index))))))
+                {
+                    break;
+                }
+                lookup_[position] = previous;
+                --position;
+            }
+            lookup_[position] = value;
+        }
+        return ATHENA_STATUS_SUCCESS;
+    }
+
+    athena_status_t semantic_builder::finish() ATHENA_NOEXCEPT
+    {
+        athena_status_t status = sort_css_lookup();
+        if (status != ATHENA_STATUS_SUCCESS)
+        {
+            return status;
+        }
+        status = remap_.resize(strings_.size());
+        if (status == ATHENA_STATUS_SUCCESS)
+        {
+            status = sorted_strings_.resize(strings_.size());
+        }
+        if (status != ATHENA_STATUS_SUCCESS)
+        {
+            return status;
+        }
+        for (uint16_t index = 0u; index < string_lookup_.size(); ++index)
+        {
+            const string_lookup_entry& entry = string_lookup_[index];
+            remap_[entry.id] = index;
+            sorted_strings_[index].offset = entry.offset;
+            sorted_strings_[index].size = entry.size;
+            sorted_strings_[index].reserved = 0u;
+        }
+        for (uint16_t index = 0u; index < strings_.size(); ++index)
+        {
+            strings_[index] = sorted_strings_[index];
+        }
+        for (uint16_t index = 0u; index < nodes_.size(); ++index)
+        {
+            if (nodes_[index].name_id != ATHENA_INVALID_ID16)
+            {
+                nodes_[index].name_id = remap_[nodes_[index].name_id];
+            }
+            if (nodes_[index].text_id != ATHENA_INVALID_ID16)
+            {
+                nodes_[index].text_id = remap_[nodes_[index].text_id];
+            }
+        }
+        for (uint16_t index = 0u; index < attributes_.size(); ++index)
+        {
+            attributes_[index].name_id = remap_[attributes_[index].name_id];
+            attributes_[index].value_id = remap_[attributes_[index].value_id];
+        }
+        for (uint16_t index = 0u; index < rules_.size(); ++index)
+        {
+            rules_[index].selector_text_id = remap_[rules_[index].selector_text_id];
+        }
+        for (uint16_t index = 0u; index < parts_.size(); ++index)
+        {
+            if (parts_[index].tag_name_id != ATHENA_INVALID_ID16)
+            {
+                parts_[index].tag_name_id = remap_[parts_[index].tag_name_id];
+            }
+            if (parts_[index].id_name_id != ATHENA_INVALID_ID16)
+            {
+                parts_[index].id_name_id = remap_[parts_[index].id_name_id];
+            }
+        }
+        for (uint16_t index = 0u; index < classes_.size(); ++index)
+        {
+            classes_[index] = remap_[classes_[index]];
+        }
+        for (uint16_t index = 0u; index < declarations_.size(); ++index)
+        {
+            declarations_[index].property_name_id =
+                remap_[declarations_[index].property_name_id];
+            declarations_[index].value_id = remap_[declarations_[index].value_id];
+        }
+        for (uint16_t index = 0u; index < lookup_.size(); ++index)
+        {
+            lookup_[index].string_id = remap_[lookup_[index].string_id];
+        }
+        for (uint16_t index = 0u; index < attributes_.size(); ++index)
+        {
+            const athena_dom_attribute_t& attribute = attributes_[index];
+            const athena_interned_string_t& name = strings_[attribute.name_id];
+            const athena_interned_string_t& value = strings_[attribute.value_id];
+            if (!equal_literal(bytes(name), name.size, "id", 2u) || (value.size == 0u))
+            {
+                continue;
+            }
+            athena_dom_id_lookup_t entry;
+            entry.string_id = attribute.value_id;
+            entry.node_index = attribute.node_index;
+            uint16_t position = id_lookup_.size();
+            status = id_lookup_.push_back(entry);
+            if (status != ATHENA_STATUS_SUCCESS)
+            {
+                return status;
+            }
+            while (position != 0u)
+            {
+                const athena_dom_id_lookup_t& previous = id_lookup_[position - 1u];
+                if ((previous.string_id < entry.string_id) ||
+                    ((previous.string_id == entry.string_id) &&
+                     previous.node_index < entry.node_index))
+                {
+                    break;
+                }
+                id_lookup_[position] = previous;
+                --position;
+            }
+            id_lookup_[position] = entry;
+        }
+        return ATHENA_STATUS_SUCCESS;
+    }
+
+    template<typename T>
+    athena_status_t semantic_builder::add_records(section_storage& sections,
+        uint16_t id, const athena::vector<T>& values) ATHENA_NOEXCEPT
+    {
+        const uint32_t bytes = (uint32_t)sizeof(T) * values.size();
+        athena_status_t status = sections.add(id, 0u, (uint16_t)sizeof(T), bytes,
+            values.size(), values.size() != 0u ? 1u : 0u,
+            (uint16_t)ATHENA_ALIGNOF(T));
+        if (status != ATHENA_STATUS_SUCCESS)
+        {
+            return status;
+        }
+        if (bytes != 0u)
+        {
+            const uint16_t index = sections.find(id);
+            status = sections.assign(index, bytes, (uint16_t)ATHENA_ALIGNOF(T));
+            if (status != ATHENA_STATUS_SUCCESS)
+            {
+                return status;
+            }
+            memcpy(const_cast<void*>(sections.items[index].data), values.data(), bytes);
+        }
+        return ATHENA_STATUS_SUCCESS;
+    }
+
+    athena_status_t semantic_builder::attach(section_storage& sections)
+        ATHENA_NOEXCEPT
+    {
+        athena_status_t status = add_records(sections, ATHENA_PACKAGE_SECTION_DOM,
+            nodes_);
+        if (status == ATHENA_STATUS_SUCCESS) status = add_records(sections,
+            ATHENA_PACKAGE_SECTION_CSS, rules_);
+        if (status == ATHENA_STATUS_SUCCESS) status = add_records(sections,
+            ATHENA_PACKAGE_SECTION_STRING_TABLE, strings_);
+        if (status == ATHENA_STATUS_SUCCESS) status = add_records(sections,
+            ATHENA_PACKAGE_SECTION_DOM_ATTRIBUTES, attributes_);
+        if (status == ATHENA_STATUS_SUCCESS) status = add_records(sections,
+            ATHENA_PACKAGE_SECTION_DOM_ID_LOOKUP, id_lookup_);
+        if (status == ATHENA_STATUS_SUCCESS) status = add_records(sections,
+            ATHENA_PACKAGE_SECTION_CSS_SELECTOR_PARTS, parts_);
+        if (status == ATHENA_STATUS_SUCCESS) status = add_records(sections,
+            ATHENA_PACKAGE_SECTION_CSS_DECLARATIONS, declarations_);
+        if (status == ATHENA_STATUS_SUCCESS) status = add_records(sections,
+            ATHENA_PACKAGE_SECTION_CSS_LOOKUP, lookup_);
+        if (status == ATHENA_STATUS_SUCCESS) status = add_records(sections,
+            ATHENA_PACKAGE_SECTION_CSS_CLASS_NAMES, classes_);
+        if (status != ATHENA_STATUS_SUCCESS)
+        {
+            return status;
+        }
+        uint16_t stride = 1u;
+        uint16_t count = 0u;
+        uint16_t chunks = 0u;
+        uint16_t flags = 0u;
+        uint32_t stored_bytes = 0u;
+        byte_layout(pool_.size(), stride, stored_bytes, count, chunks, flags);
+        status = sections.add(ATHENA_PACKAGE_SECTION_STRINGS, flags, stride,
+            stored_bytes, count, chunks, 1u);
+        if ((status == ATHENA_STATUS_SUCCESS) && (stored_bytes != 0u))
+        {
+            const uint16_t index = sections.find(ATHENA_PACKAGE_SECTION_STRINGS);
+            status = sections.assign(index, stored_bytes, 1u);
+            if (status == ATHENA_STATUS_SUCCESS)
+            {
+                memcpy(const_cast<void*>(sections.items[index].data), pool_.data(),
+                    pool_.size());
+            }
+        }
+        return status;
+    }
+
+    athena_status_t semantic_builder::build(const source_collection& sources,
+        const document_collection& documents, section_storage& sections)
+        ATHENA_NOEXCEPT
+    {
+        if (!ready_)
+        {
+            return ATHENA_STATUS_OUT_OF_MEMORY;
+        }
+        for (uint16_t index = 0u; index < sources.items.size(); ++index)
+        {
+            const source_file& source = sources.items[index];
+            athena_status_t status = ATHENA_STATUS_SUCCESS;
+            if ((source.kind == ATHENA_SOURCE_KIND_HTML) ||
+                (source.kind == ATHENA_SOURCE_KIND_RML))
+            {
+                uint16_t document_id = ATHENA_INVALID_ID16;
+                for (uint16_t mapping = 0u; mapping < documents.sources.size(); ++mapping)
+                {
+                    if (documents.sources[mapping].source_index == index)
+                    {
+                        document_id = documents.sources[mapping].document_id;
+                        break;
+                    }
+                }
+                if (document_id == ATHENA_INVALID_ID16)
+                {
+                    return ATHENA_STATUS_INVALID_ARGUMENT;
+                }
+                status = parse_html(source, document_id, index);
+            }
+            else if ((source.kind == ATHENA_SOURCE_KIND_CSS) ||
+                (source.kind == ATHENA_SOURCE_KIND_RCSS))
+            {
+                status = parse_css(source, index);
+            }
+            if (status != ATHENA_STATUS_SUCCESS)
+            {
+                fprintf(stderr, "athena_bake: semantic source %s: %s\n",
+                    source.logical_path, athena_status_string(status));
+                return status;
+            }
+        }
+        const athena_status_t status = finish();
+        return status == ATHENA_STATUS_SUCCESS ? attach(sections) : status;
+    }
 
     class resource_sidecar
     {
@@ -1610,8 +3204,8 @@ namespace
     athena_status_t build_sections(source_collection& sources,
         document_collection& documents, resource_collection& resources,
         resource_sidecar& sidecar, section_storage& sections,
-        athena_bake_config_t& config, bool debug_maps, bool runtime_sources)
-        ATHENA_NOEXCEPT
+        semantic_builder& semantic, athena_bake_config_t& config, bool debug_maps,
+        bool runtime_sources, bool generate_semantic) ATHENA_NOEXCEPT
     {
         if (!sections.ready())
         {
@@ -2079,6 +3673,22 @@ namespace
                 string_cursor += (uint32_t)document.record.name_size + 1u;
             }
         }
+        if (generate_semantic)
+        {
+            config.required_features[
+                ATHENA_FEATURE_SEMANTIC / ATHENA_FEATURE_BITS_PER_WORD] =
+                (uint16_t)(config.required_features[
+                    ATHENA_FEATURE_SEMANTIC / ATHENA_FEATURE_BITS_PER_WORD] |
+                (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_SEMANTIC %
+                    ATHENA_FEATURE_BITS_PER_WORD)));
+            const athena_status_t semantic_status = semantic.build(sources, documents,
+                sections);
+            if (semantic_status != ATHENA_STATUS_SUCCESS)
+            {
+                return semantic_status;
+            }
+        }
+        sections.sort();
         return ATHENA_STATUS_SUCCESS;
     }
 
@@ -2168,6 +3778,7 @@ namespace
                "Usage: athena_bake --manifest <file> --output <file> [options]\n"
                "  --debug-source-maps       Embed sources and debug source maps\n"
                "  --runtime-sources         Embed sources for a runtime source loader\n"
+               "  --semantic                Bake linear DOM/CSS semantic sections\n"
                "  --html-profile <profile>  Override manifest HTML profile\n"
                "  --css-profile <profile>   Override manifest CSS profile\n"
                "  --version                 Print library and format versions\n"
@@ -2192,6 +3803,7 @@ namespace
         const char* css_override = 0;
         bool debug_maps = false;
         bool runtime_sources = false;
+        bool generate_semantic = false;
         for (int index = 1; index < argc; ++index)
         {
             const char* argument = argv[index];
@@ -2202,6 +3814,10 @@ namespace
             else if (strcmp(argument, "--runtime-sources") == 0)
             {
                 runtime_sources = true;
+            }
+            else if (strcmp(argument, "--semantic") == 0)
+            {
+                generate_semantic = true;
             }
             else if ((strcmp(argument, "--manifest") == 0) ||
                      (strcmp(argument, "--output") == 0) ||
@@ -2252,6 +3868,7 @@ namespace
         resource_collection resources(memory);
         resource_sidecar sidecar(memory);
         section_storage sections(memory);
+        semantic_builder semantic(memory);
         athena_bake_config_t config = athena_bake_config_create();
         config.runtime_flags = ATHENA_BAKE_RUNTIME_WRITE;
         athena_status_t status = parse_manifest(
@@ -2284,7 +3901,7 @@ namespace
             }
         }
         status = build_sections(sources, documents, resources, sidecar,
-            sections, config, debug_maps, runtime_sources);
+            sections, semantic, config, debug_maps, runtime_sources, generate_semantic);
         if (status != ATHENA_STATUS_SUCCESS)
         {
             return report(status, "building source sections");

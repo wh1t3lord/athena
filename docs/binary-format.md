@@ -65,9 +65,16 @@ Validation covers directory size, duplicate IDs, record version, stride/count co
 | Document sources | 13 | 8-byte mappings |
 | Resource dependencies | 14 | 8-byte dependency records |
 | Resource lookup | 15 | 4-byte content lookup entries |
+| String table | 16 | 8-byte interned string records |
+| DOM attributes | 17 | 8-byte attribute records |
+| CSS selector parts | 18 | 16-byte selector-part records |
+| CSS declarations | 19 | 8-byte declaration records |
+| CSS lookup | 20 | 8-byte tag/ID/class lookup entries |
+| DOM ID lookup | 21 | 4-byte ID/node entries |
+| CSS class names | 22 | 2-byte interned string IDs |
 | Application/user | 0x8000+ | Optional application-owned data |
 
-Existing numeric IDs and strides never change. Extensions use new optional IDs, parallel sections, and new operations. Unknown required IDs are not a compatibility mechanism.
+Existing numeric IDs and strides never change. Extensions use new optional IDs, parallel sections, and new operations. Unknown required IDs are not a compatibility mechanism. Semantic DOM/CSS tables use IDs 1–3 and 16–22 with feature bit 25; their record and validation contracts are specified in [`semantic-image.md`](semantic-image.md).
 
 ## Version rules
 
@@ -115,7 +122,7 @@ The current MINOR 1 directory uses `reserved[0]` for directory bytes and keeps `
 
 ## Compatibility fixtures and checks
 
-`tests/cases/000031_compatibility/golden/manifest.txt` records the expected size, FNV-1a content ID, source manifest, and format versions. `tools/check_manifests.py` validates these fields without modifying the golden.
+`tests/cases/000031_compatibility/golden/manifest.txt` records the expected size, FNV-1a content ID, source manifest, and format versions. `tools/check_manifests.py` validates these fields without modifying the golden. The semantic fixture `tests/cases/000034_semantic_image/golden/semantic-v1.athb` is independently pinned at 2,624 bytes and FNV-1a `0x9AD323B7`; its two-document structure is specified in [`semantic-image.md`](semantic-image.md).
 
 The suite is split by behavior:
 

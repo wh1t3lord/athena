@@ -1,0 +1,8 @@
+format_major=1
+format_minor=1
+format_patch=0
+serialization_abi=1
+directory_version=1
+size=2624
+fnv1a=0x9AD323B7
+source=tests/cases/000034_semantic_image/input/semantic.athbake

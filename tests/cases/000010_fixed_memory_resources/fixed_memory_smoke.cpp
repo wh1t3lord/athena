@@ -212,6 +212,14 @@ int main()
         &resource_dependencies) == ATHENA_STATUS_NOT_COMPILED);
     ATHENA_TEST_CHECK(athena_resource_read(&package, &resource, 0u, 0, 0u, 0, 0) ==
                       ATHENA_STATUS_NOT_COMPILED);
+    feature_config = athena_config_create();
+    ATHENA_TEST_CHECK(athena_config_set_feature(
+        &feature_config, ATHENA_FEATURE_SEMANTIC, 1u) == ATHENA_STATUS_SUCCESS);
+    ATHENA_TEST_CHECK(athena_config_validate(&feature_config) ==
+                      ATHENA_STATUS_NOT_COMPILED);
+    athena_semantic_image_t semantic;
+    ATHENA_TEST_CHECK(athena_semantic_open(0, &semantic) ==
+                      ATHENA_STATUS_NOT_COMPILED);
 
     std::printf("athena fixed memory smoke: success\n");
     return 0;

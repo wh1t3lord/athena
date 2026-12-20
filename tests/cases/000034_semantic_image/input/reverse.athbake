@@ -1,0 +1,9 @@
+css-profile css3
+html-profile html5.3
+document pages/other.html
+source css styles/site.css
+source html other.html
+document pages/index.html
+source css styles/site.css
+source html index.html
+default-document pages/index.html

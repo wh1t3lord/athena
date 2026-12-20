@@ -149,11 +149,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 28),
-        "vs17": ("v141", 28),
-        "vs19": ("v142", 40),
-        "vs22": ("v143", 40),
-        "vs26": ("v145", 40),
+        "vs13": ("v120", 30),
+        "vs17": ("v141", 30),
+        "vs19": ("v142", 44),
+        "vs22": ("v143", 44),
+        "vs26": ("v145", 44),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -180,8 +180,8 @@ def validate_ide_solutions():
     return len(expected)
 
 
-def validate_golden():
-    directory = ROOT / "tests/cases/000031_compatibility/golden"
+def validate_golden(case_name, binary_name):
+    directory = ROOT / "tests/cases" / case_name / "golden"
     fields = {}
     for number, raw in enumerate((directory / "manifest.txt").read_text(
             encoding="utf-8").splitlines(), 1):
@@ -201,7 +201,7 @@ def validate_golden():
             fail("missing golden manifest key: " + key)
     if not (ROOT / fields["source"]).is_file():
         fail("golden source manifest is missing: " + fields["source"])
-    binary = (directory / "single-document-v1.athb").read_bytes()
+    binary = (directory / binary_name).read_bytes()
     expected_size = int(fields["size"], 0)
     if len(binary) != expected_size:
         fail("golden size mismatch: expected {}, got {}".format(
@@ -257,7 +257,10 @@ def main():
         cases = validate_cases()
         standards = validate_standards()
         solutions = validate_ide_solutions()
-        golden_size, golden_id = validate_golden()
+        golden_size, golden_id = validate_golden(
+            "000031_compatibility", "single-document-v1.athb")
+        semantic_size, semantic_id = validate_golden(
+            "000034_semantic_image", "semantic-v1.athb")
         validate_source_contracts()
     except (OSError, ValueError) as error:
         print("manifest validation failed: {}".format(error), file=sys.stderr)
@@ -271,6 +274,8 @@ def main():
         solutions, solutions))
     print("Golden package: {} bytes, FNV-1a 0x{:08X}: PASS".format(
         golden_size, golden_id))
+    print("Semantic golden package: {} bytes, FNV-1a 0x{:08X}: PASS".format(
+        semantic_size, semantic_id))
     print("Source and sanitizer contract guards: PASS")
     return 0
 

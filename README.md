@@ -21,9 +21,9 @@ C99 API · C++11 implementation · C++20 integration · no external dependencies
 
 Athena is designed as a data-oriented UI library: linear DOM, layout, and paint structures, compact indices, bounded memory pools, precomputed binary packages, and batching for multiple graphics backends.
 
-**Infrastructure, memory/streaming, and the initial binary package stages are complete.** Athena now provides deterministic C99 package writing, a C++20 `athena_bake` CLI, source manifests, and debug source maps in addition to the bounded memory, streaming, and two-read loading foundations.
+**Infrastructure, memory/streaming, binary packages, compatibility, and the initial semantic image are implemented.** Athena provides deterministic C99 package writing, a C++20 `athena_bake` CLI, multi-document resources, and bounded offline HTML/CSS semantic tables with allocation-free runtime lookup.
 
-> HTML and CSS parsing, semantic DOM/CSS images, layout, and graphics rendering belong to the next stages in [`TASKS.md`](TASKS.md). The baker packages source inputs; full HTML/CSS support is not claimed yet.
+> Full HTML tree construction, CSS cascade, layout, and graphics rendering belong to the next stages in [`TASKS.md`](TASKS.md). The supported semantic grammar and its limits are specified in [`docs/semantic-image.md`](docs/semantic-image.md).
 
 ### What works today
 
@@ -36,9 +36,10 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | Binary contract | 64-byte header, 24-byte section records, deterministic caller-memory writing, source/document/resource manifests, two-read loading, and direct views |
 | Offline baker | C++20 `athena_bake`, multiple documents, shared sources, embedded/external resource modes, dependency graphs, and debug source maps |
 | Compatibility | Pinned golden package, version matrix, unknown-section handling, and documented offline migration |
+| Semantic image | Linear preorder DOM, interned UTF-8 strings, CSS source tables, and binary lookup without runtime DOM construction |
 | Visual Studio | Ready-to-open solutions for VS2013–VS2026 and offline regeneration |
 | Applications | `athena_conformance`, `athena_stress`, `athena_profiler` |
-| Tests | 33 numbered cases with dedicated README files |
+| Tests | 35 numbered cases with dedicated README files |
 | Standards inventory | HTML/XHTML, 66 CSS records, 36/36 Level 3 modules, RML/RCSS |
 | CI | Windows, Linux, macOS; Debug/Release; hosted and legacy workflows |
 
@@ -154,6 +155,7 @@ Build a release package, a debug package with source maps, or a package with ind
 athena_bake --manifest site.athbake --output site.athb
 athena_bake --manifest site.athbake --output site-debug.athb --debug-source-maps
 athena_bake --manifest site.athbake --output site-runtime.athb --runtime-sources
+athena_bake --manifest site.athbake --output site-semantic.athb --semantic
 ```
 
 Repeated inputs produce byte-identical files. Source paths are normalized to relative UTF-8 with `/`; absolute paths, parent traversal, duplicates, and missing inputs are rejected before output is created. The package contains a deterministic source manifest and FNV-1a content IDs. Debug maps are optional sections and do not affect release packages.
@@ -187,17 +189,19 @@ Embedded resources are returned as direct views by `athena_resource_data`. Exter
 
 The reusable C99 API exposes `athena_bake_measure` and `athena_bake_write` for canonical caller-memory serialization. Compile with `ATHENA_BAKER_ENABLED=1`, enable `ATHENA_BAKE_RUNTIME_WRITE` in the bake configuration, and provide sections sorted by unique ID. The writer performs no allocation; generated packages load through the two-read API.
 
+With `ATHENA_SEMANTIC_ENABLED=1`, `athena_semantic_open` validates a baked semantic image once. C99 callers can then use binary string/ID/CSS lookup and constant-time subtree, selector-part, and declaration views. `athena_bake --semantic` controls generation independently of compilation; omitting it preserves the original package bytes.
+
 ## Ready-to-use Visual Studio solutions
 
 Open the required `athena.sln` directly. No CMake configuration is needed.
 
 | IDE | Toolset | Solution | Projects |
 | --- | --- | --- | --- |
-| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 28 core |
-| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 28 core |
-| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 40 core + tools/apps |
-| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 40 core + tools/apps |
-| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 40 core + tools/apps |
+| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 30 core |
+| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 30 core |
+| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 44 core + tools/apps |
+| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 44 core + tools/apps |
+| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 44 core + tools/apps |
 
 All projects use relative paths. Build output is written only to `build/ide/<version>`.
 
@@ -377,6 +381,7 @@ tests/standards/         Pinned standards inventory
 tests/support/           Shared implementation translation units
 tools/check_manifests.py Metadata, solutions, and golden validator
 docs/binary-format.md    Binary layout, compatibility, and offline migration
+docs/semantic-image.md   Semantic records, grammar, limits, and lookup APIs
 .github/workflows/       Hosted and legacy CI
 AGENTS.md                Development rules (Russian)
 TASKS.md                 Roadmap and statuses (Russian)
@@ -389,6 +394,7 @@ HISTORY.md               Changes and verification (Russian)
 - [`TASKS.md`](TASKS.md) — roadmap for memory, binary packages, HTML/CSS/RML, SVG, Lottie, video, and backends.
 - [`HISTORY.md`](HISTORY.md) — completed work and verification results.
 - [`docs/binary-format.md`](docs/binary-format.md) — binary layout, version compatibility, and offline migration policy.
+- [`docs/semantic-image.md`](docs/semantic-image.md) — linear DOM/CSS records, bounded grammar, and direct lookup APIs.
 
 Applicable compiler checks and application runs are required before every `git acp`.
 

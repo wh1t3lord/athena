@@ -1411,3 +1411,74 @@
 - Все 11/11 jobs успешны: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release, GCC / ASan+UBSan и Clang / ASan+UBSan.
 - Hosted MSVC Debug/Release подтвердили LF-pinned golden rebuild, version/read-count matrix и C++20 unknown-section behavior.
 - Compatibility suite, deterministic golden и documented offline migration policy опубликованы; этап 2.6 завершён.
+
+
+## 2026-12-20 — Этап 2.7: semantic image и offline DOM/CSS tables
+
+### Реализовано
+
+1. **Versioned semantic representation.**
+   - Добавлены `ATHENA_SEMANTIC_ENABLED`, stable feature bit 25 и opt-in `athena_bake --semantic`. Runtime generation не включается из одного наличия compiled flag.
+   - Existing format `1.1.0`, 64-byte header, section strides и прежний golden не изменены. Semantic sections используют optional flags; required feature bitmap позволяет старому reader корректно отклонить неизвестную обязательную возможность.
+   - DOM/CSS/string pool используют section IDs 1–3. Добавлены optional IDs 16–22 для string table, attributes, selector parts, declarations, CSS lookup, ID lookup и class names.
+   - Зафиксированы record layouts: 8-byte interned strings, 24-byte nodes, 8-byte attributes/declarations/CSS lookups, 16-byte rules/selector parts, 4-byte ID lookups и 2-byte class IDs. Все indices 16-bit; pool offsets 32-bit, serialized pointers отсутствуют.
+
+2. **Linear DOM и interned strings.**
+   - Каждый HTML source получает document root; nodes каждого document хранятся contiguous preorder с parent/first-child/next/previous-sibling и exclusive `subtree_end`.
+   - Attributes хранятся contiguous per node и canonical сортируются по folded name. Duplicate folded names отклоняются. ID lookup сортируется по string ID/node index и использует binary search.
+   - String table лексикографически отсортирована по unsigned UTF-8 bytes и не содержит дубликатов. Общие HTML/CSS strings реально переиспользуют один ID, включая `card` в HTML class attribute и CSS class lookup.
+   - Builder сохраняет stable temporary IDs во время interning и выполняет одну финальную remap-перестановку, поэтому сортировка string table не повреждает semantic links.
+
+3. **Validated allocation-free runtime API.**
+   - `athena_semantic_open` создаёт caller-owned view из direct section spans и один раз проверяет string offsets/UTF-8/uniqueness, document/source links, tree links/subtree ranges, attributes/IDs, CSS ranges/classes/lookups, reserved fields и normalized names.
+   - Повреждённые records возвращают `ATHENA_STATUS_UNSUPPORTED_FORMAT`; отсутствие required semantic feature возвращает `ATHENA_STATUS_UNSUPPORTED_FEATURE`; отсутствие compiled support — `ATHENA_STATUS_NOT_COMPILED`.
+   - String, document-root, attribute, ID и CSS lookups используют binary search. Tag/attribute lookup складирует только входное ASCII name; IDs/classes и exact string lookup case-sensitive.
+   - `athena_dom_subtree`, `athena_css_selector_parts` и `athena_css_declarations` возвращают bounded direct ranges за constant time после validation. Рекурсии, hidden allocations, runtime parsing и pointer fixups отсутствуют.
+
+4. **Offline HTML/CSS semantic builder.**
+   - Итеративный HTML stack глубиной 256 строит linear DOM без рекурсии. Поддержаны explicit nested elements, void elements, comments/doctypes, quoted/unquoted attributes, named predefined entities и numeric character references.
+   - CSS builder сохраняет type/universal/ID/class/descendant parts, class-name table, selector source text, declarations, raw values, `IMPORTANT` и `CUSTOM_PROPERTY` flags. Non-custom names нормализуются, custom property case сохраняется.
+   - Values корректно разбираются по delimiters с учётом quotes, escapes, comments и независимых parentheses/brackets counters. Mismatched, unterminated и unsupported input отклоняется без partial output.
+   - Multi-document packages сохраняют один shared CSS source и общие semantic strings. Canonical source/section/attribute/class/lookup ordering обеспечивает byte-identical output при reverse declaration order.
+   - Bounded limits документированы: 65 535 records/table и 65 535 pooled string bytes в этом этапе; превышение не усекается и возвращает status. Большие streaming windows относятся к следующему этапу.
+
+5. **Tests, fixtures и integrations.**
+   - `000034_semantic_image`: pinned 2 624-byte package, FNV-1a `0x9AD323B7`, два document roots, 34 nodes, 12 attributes, 45 unique strings, 4 rules, 7 selector parts, 5 declarations, 7 CSS lookups, 3 IDs и 3 class entries.
+   - C99/C++11/C++20 consumers проверяют two reads, decoded text (`Alpha & β`, `Semantic & lookup`), case-folded attributes, case-sensitive IDs/classes, descendant parts, important declarations, custom properties и shared string IDs.
+   - C99 malformed tests изменяют subtree/string records, проверяют отказ и восстанавливают исходные bytes. `000010_fixed_memory_resources` дополнительно покрывает disabled semantic feature.
+   - `000035_semantic_cli`: два repeated rebuild и reverse-order rebuild побайтно совпадают с semantic golden; mismatched HTML, duplicate attributes, unsupported selectors, unterminated values и mismatched brackets отклоняются без output.
+   - Добавлены targets `athena_semantic_smoke`, `athena_semantic_cpp11_smoke`, `athena_semantic_cpp20_smoke` и `athena_semantic_bake_smoke`. Manifest содержит 35 cases и 36 CTest invocations.
+   - Committed solutions перегенерированы: VS2013/2017 — 30 projects/24 test executables, VS2019/2022/2026 — 44 projects/36 test executables.
+   - `tools/check_manifests.py` проверяет оба golden, включая exact size/content ID/format versions. `docs/semantic-image.md`, binary-format documentation, README и development rules синхронизированы с реализацией.
+
+### Исправленные в ходе проверки
+
+- CSS identifier больше не поглощает declaration colon, сохраняя namespace-like HTML names отдельным grammar path.
+- Folded binary lookup сравнивает normalized input с lowercase stored names без нарушения порядка общей string table. HTML/CSS non-custom names дополнительно валидируются как lowercase.
+- Устранены empty-pool pointer arithmetic, rollback error и sibling subtree boundary errors; malformed tests проверяют эти invariants.
+- Для disabled semantic configurations unused helper исключён preprocessor guard; `sources` value-initialized для VS2013 static analysis.
+- 32-bit binary-search positions явно преобразуются в bounded 16-bit vector indices после range checks, устраняя MSVC C4244.
+- CSS parentheses и brackets отслеживаются независимо; добавлен regression для mismatched closing types.
+
+
+### Фактическая проверка
+
+| Toolchain | Tests | Результат |
+| --- | --- | --- |
+| VS2013 v120 | 4 configurations × 24 executables | 96/96 успешны |
+| VS2017 | 24 core executables | 24/24 успешны |
+| VS2019 | 36 core/tool/application test executables | 36/36 успешны |
+| VS2022 | 36 core/tool/application test executables | 36/36 успешны |
+| VS2026 | 36 core/tool/application test executables | 36/36 успешны |
+| WSL GCC | 36 CTest cases | 36/36 успешны |
+| WSL Clang | 36 CTest cases | 36/36 успешны |
+| WSL GCC ASan/UBSan | 36 CTest cases | 36/36 успешны |
+| WSL Clang ASan/UBSan | 36 CTest cases | 36/36 успешны |
+
+Итого: **372/372 successful invocations**. Полная VS2022 CMake Release-матрица дополнительно завершила **36/36** tests. VS2013/2017 повторены после финальных assertions; VS2019/2022/2026 — после portability и CSS bracket fixes. Conformance, stress и profiler корректно завершились; applications/tools-only build успешен. Прежний 384-byte golden и новый 2 624-byte semantic golden побайтно воспроизводятся. Manifest validator: 35 cases, 36/36 Level 3 modules, 5/5 committed solutions, оба golden, source/sanitizer/null-byte guards `PASS`. `git diff --check` успешен.
+
+### Связанные задачи
+
+- Завершён пункт 2.7.
+- Semantic source tables готовы для следующих HTML/CSS/rendering этапов; полный HTML tree construction, cascade, layout и paint здесь не объявляются.
+- Следующий пункт: 2.8, bounded CPU streaming semantic chunks, prefetch/cancellation и resident windows.

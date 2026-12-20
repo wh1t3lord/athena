@@ -6,11 +6,11 @@ This directory contains **ready-to-open `.sln` and `.vcxproj` files**, plus gene
 
 | Directory | IDE/toolchain | Solution | Projects |
 | --- | --- | --- | --- |
-| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 28 core |
-| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 28 core |
-| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 40 core + tools/applications |
-| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 40 core + tools/applications |
-| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 40 core + tools/applications |
+| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 30 core |
+| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 30 core |
+| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 44 core + tools/applications |
+| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 44 core + tools/applications |
+| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 44 core + tools/applications |
 
 All projects use relative source and include paths. Object files, libraries, executables, and logs are written only to `build/ide/<version>`, never next to the sources.
 
@@ -45,7 +45,9 @@ VS2013 and VS2017 include:
 - `athena_document_manifest_smoke` — binary document lookup, source subviews, and navigation IDs;
 - `athena_resource_graph_smoke` — resource lookup, dependencies, embedded data, and external reads;
 - `athena_compatibility_smoke` — pinned golden loading and version matrix;
-- `athena_unknown_sections_cpp11_smoke` — unknown-section compatibility on C++11.
+- `athena_unknown_sections_cpp11_smoke` — unknown-section compatibility on C++11;
+- `athena_semantic_smoke` — C99 semantic loading and structural validation;
+- `athena_semantic_cpp11_smoke` — C++11 DOM/CSS traversal and lookup.
 
 VS2019, VS2022, and VS2026 additionally include:
 
@@ -60,7 +62,9 @@ VS2019, VS2022, and VS2026 additionally include:
 - `athena_multi_document_cli_smoke` — shared-source, canonical document, and navigation integration tests;
 - `athena_resource_cli_smoke` — resource modes, deterministic sidecars, graphs, and external callbacks;
 - `athena_unknown_sections_cpp20_smoke` — unknown-section compatibility on C++20;
-- `athena_golden_rebuild_smoke` — byte-identical golden regeneration through the real baker.
+- `athena_golden_rebuild_smoke` — byte-identical golden regeneration through the real baker;
+- `athena_semantic_cpp20_smoke` — C++20 semantic traversal and lookup;
+- `athena_semantic_bake_smoke` — deterministic two-document semantic baking and malformed-input rejection.
 
 Project references connect each consumer to the appropriate implementation library. C++20 projects use `/std:c++20`, `/utf-8`, and `/Zc:__cplusplus`, matching the CMake language-mode checks.
 
@@ -115,9 +119,9 @@ To verify a committed solution without regenerating it, call `Invoke-NativeVerif
 
 Coverage:
 
-- VS2013: `Debug/Release × Win32/x64`, twenty-two executables per configuration.
-- VS2017: x64 Debug, twenty-two core executables.
-- VS2019/2022/2026: x64 Debug Rebuild and all thirty-two core/tool/application test executables. The `athena_bake` tool is also built and exercised by its integration tests.
+- VS2013: `Debug/Release × Win32/x64`, twenty-four executables per configuration.
+- VS2017: x64 Debug, twenty-four core executables.
+- VS2019/2022/2026: x64 Debug Rebuild and all thirty-six core/tool/application test executables. The `athena_bake` tool is also built and exercised by its integration tests.
 
 ## Requirements
 

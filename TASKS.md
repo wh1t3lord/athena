@@ -84,7 +84,7 @@
 - [done] **2.4. Multi-document package.** Shared strings/styles/resources, document manifest и cross-document IDs.
 - [done] **2.5. Resource graph.** Embedded, external-baked, external-runtime, content IDs, cycles и callback I/O.
 - [done] **2.6. Compatibility suite.** Golden binaries, MAJOR/MINOR/PATCH, unknown flags/sections и offline migration policy.
-- [pending] **2.7. Semantic image.** Linear DOM, interned strings, CSS tables и lookup acceleration без runtime DOM construction.
+- [done] **2.7. Semantic image.** Linear DOM, interned strings, CSS tables и lookup acceleration без runtime DOM construction.
 - [pending] **2.8. CPU streaming.** Chunk directory, bounded resident windows, prefetch/read-ahead, cancellation/generation checks и double-buffered scratch из session budget. I/O выполняется вне render thread; two-read contract относится к self-contained package, а external streamed chunks имеют отдельный instrumented callback contract.
   - Без reallocation использовать preallocated slots и recycling; с reallocation применять adaptive admission/residency policy из 1.7, не увеличивая pools для бесконечного stream.
   - Покрыть cache misses, out-of-order completion, EOF/truncated input, backpressure, large strings/resources и concurrent sessions.

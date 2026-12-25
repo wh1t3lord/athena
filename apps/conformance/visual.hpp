@@ -678,7 +678,6 @@ namespace apps
     {
         (void)case_count;
         if (case_id < 47u || case_id > 58u) return false;
-        const uint16_t case_index = (uint16_t)(case_id - 47u);
         visual_scene scene;
         if (!render_visual_athena(root, scene, case_id, visual_default_percent(case_id)))
             return false;
@@ -695,7 +694,7 @@ namespace apps
 #endif
         if (!output.empty()) return write_visual_ppm(output, scene, view);
 #if defined(_WIN32)
-        native_visual_window window(root, scene, case_index, view);
+        native_visual_window window(root, scene, (uint16_t)(case_id - 47u), view);
         return window.run(automation);
 #else
         if (automation)

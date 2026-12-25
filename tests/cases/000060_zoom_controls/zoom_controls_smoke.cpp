@@ -11,8 +11,12 @@ int main()
         25u, 33u, 50u, 67u, 75u, 80u, 90u, 100u, 110u, 125u, 133u, 140u,
         150u, 175u, 200u, 250u, 300u, 400u, 500u
     };
-#define CONTROL_CHECK(expression) if (!(expression)) { \
-    std::printf("zoom control check failed at line %d\n", __LINE__); return 1; } else ((void)0)
+#define CONTROL_CHECK(expression) do { \
+    if (!(expression)) { \
+        std::printf("zoom control check failed at line %d\n", __LINE__); \
+        return 1; \
+    } \
+} while (false)
     athena_zoom_config_t zoom = athena_zoom_create();
     CONTROL_CHECK(zoom.percent == 100u && zoom.enabled == 1u);
     for (std::uint16_t percent : ladder)

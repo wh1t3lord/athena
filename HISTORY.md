@@ -2112,3 +2112,10 @@
 
 - Acceptance commit `886e4e7ed752102d24aa58dcbdcc33d40e47f6a9` в run `51853704501` получил 9/11 success, включая оба MSVC jobs. AppleClang Debug был отменён до checkout: **Internal server error, correlation ID `ec6ff86f-55dd-429c-8596-6bd93c6096e0`**, **This job was cancelled**. Compiler/test failure отсутствует; AppleClang Release ожидал per-OS очередь.
 - Полный run `51850798554` уже подтвердил все 11 configurations и MSVC EOL fix. Публикуется ещё один verification commit для получения полного hosted результата на итоговом acceptance tree. Дополнительных functional changes нет.
+
+
+### Правило верификации: локальный приоритет и периодический hosted CI
+
+- По запросу пользователя приоритет изменён: сначала выполняются доступные локальные compilers, applications, sanitizers и goldens. Hosted CI проверяется после **каждых 5 завершённых задач/этапов** и обязательно перед release по точному SHA.
+- Очередь hosted runner больше не приостанавливает последовательную локальную работу при зелёной локальной матрице и отсутствии известных CI failures. Найденные CI errors исправляются и перезапускаются; infrastructure cancellation явно отделяется от compiler/test failure.
+- Этап 3.7 имеет полную локальную матрицу и успешный hosted run `51850798554` со **11/11 jobs** после EOL fix. Текущий acceptance run `51857334342` отслеживается в фоне и будет разобран на следующей периодической проверке; дополнительных functional changes нет.

@@ -3,7 +3,8 @@
 ## 1. Порядок и публикация
 
 - Работа идёт последовательно по `TASKS.md`; `HISTORY.md` пополняется фактическими результатами после каждого проверенного пункта. Поддержка объявляется только после тестов.
-- Основная итерация сначала проходит VS2022 build/tests/applications. Промежуточный `git acp` допускается после этого gate; полная применимая матрица и hosted CI обязательны перед `[done]` и acceptance.
+- Основная итерация сначала проходит VS2022 build/tests/applications. Промежуточный `git acp` допускается после этого gate; полная применимая локальная матрица обязательна перед `[done]`, hosted CI проверяется по cadence из следующего правила и перед release.
+- Приоритет верификации: сначала доступные локальные compilers, applications, sanitizers и goldens. Hosted CI проверяется после каждых **5 завершённых задач/этапов** и перед release по точному опубликованному SHA. Очередь hosted runner не останавливает последовательную локальную работу при зелёной локальной матрице и отсутствии известных CI failures. Любой hosted failure анализируется и исправляется с последующим повторным запуском; infrastructure cancellation не выдаётся за compiler/test failure.
 - Не публиковать не компилирующиеся, падающие или непроверенные изменения. После исправления повторить затронутые тесты и приложения.
 - Build output, logs, screenshots кроме committed goldens, crash dumps и кэши не коммитятся. `.obj`, executables, PDB и другие artifacts находятся только под `build/`; artifacts в корне удаляются перед commit.
 - Перед `git acp`: проверить `git diff --check`, manifests, отсутствие artifacts, запустить изменённые targets/applications, обновить `TASKS.md`/`HISTORY.md` и документацию.
@@ -99,7 +100,7 @@
 - `/W4 /WX` и `-Wall -Wextra -Wpedantic -Werror`; core собирается с disabled exceptions/RTTI где поддерживается. Каждый изменённый target проверяется на всех применимых compilers.
 - GCC/Clang `ATHENA_ENABLE_SANITIZERS=ON`, ASan/UBSan, `-fno-sanitize-recover=all`, `ASAN_OPTIONS=detect_leaks=1`, `UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1`. Stress включает TSan там, где доступен.
 - Недоступные toolchain/dependency/hardware фиксируются в verification notes и не выдаются за PASS. GitHub Actions покрывает Windows/Linux/macOS; старые MSVC и hardware performance требуют self-hosted runners.
-- Перед `[done]`: VS2013–VS2026 core, VS2019+ C++20, WSL GCC/Clang Debug/Release, sanitizers, applications, committed offline solutions и hosted CI по точному полному SHA.
+- Перед `[done]`: VS2013–VS2026 core, VS2019+ C++20, WSL GCC/Clang Debug/Release, sanitizers, applications и committed offline solutions. Hosted CI проверяется после каждых 5 завершённых задач/этапов и обязательно перед release по точному полному SHA.
 
 ## 11. Зависимости и лицензии
 

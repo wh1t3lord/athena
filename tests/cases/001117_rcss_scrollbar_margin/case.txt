@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0x9DBF288E
+evidence=
+family=RCSS
+feature=scrollbar-margin
+html=input/index.html
+html_fnv1a=0x9245BF2E
+id=001117
+key=001117_rcss_scrollbar_margin
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/style_guide.html#scrollbar-margin
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x7A297AE5
+evidence=
+family=CSS
+feature=caption-side
+html=input/index.html
+html_fnv1a=0xC9425DA0
+id=000538
+key=000538_css_caption_side
+profiles=CSS_2_0,CSS_2_1,CSS_TABLES_3,CSS_LOGICAL_1
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-caption-side
+schema=1
+status=IMPLEMENTING

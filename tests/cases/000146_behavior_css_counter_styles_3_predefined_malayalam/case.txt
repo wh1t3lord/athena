@@ -1,0 +1,15 @@
+behavior=Generate the predefined malayalam counter style across its range and fallback
+css=input/site.css
+css_fnv1a=0xA2520427
+evidence=
+family=CSS3
+feature=predefined-malayalam
+html=input/index.html
+html_fnv1a=0xE47D5611
+id=000146
+key=000146_behavior_css_counter_styles_3_predefined_malayalam
+profiles=CSS_COUNTER_STYLES_3
+reason=
+reference=https://www.w3.org/TR/css-counter-styles-3/#predefined-counter-styles
+schema=1
+status=IMPLEMENTING

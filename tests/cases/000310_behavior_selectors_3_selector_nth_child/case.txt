@@ -1,0 +1,15 @@
+behavior=Evaluate nth-child An+B expressions
+css=input/site.css
+css_fnv1a=0x3C4D9FCE
+evidence=
+family=CSS3
+feature=selector-nth-child
+html=input/index.html
+html_fnv1a=0xBC6F4A3C
+id=000310
+key=000310_behavior_selectors_3_selector_nth_child
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#nth-child-pseudo
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Expose linear document order and parent-child relationships
+css=input/site.css
+css_fnv1a=0xE9B7A5A1
+evidence=
+family=WHATWG_HTML
+feature=dom-tree
+html=input/index.html
+html_fnv1a=0x6F6C0C75
+id=000414
+key=000414_behavior_whatwg_html_oracle_dom_tree
+profiles=WHATWG_HTML_ORACLE
+reason=
+reference=https://html.spec.whatwg.org/#dom-tree
+schema=1
+status=IMPLEMENTING

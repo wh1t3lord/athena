@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x8C86B58F
+evidence=
+family=CSS
+feature=overflow-clip-margin
+html=input/index.html
+html_fnv1a=0x88C06318
+id=000718
+key=000718_css_overflow_clip_margin
+profiles=CSS_OVERFLOW_3
+reason=
+reference=https://www.w3.org/TR/css-overflow-3/#overflow-clip-margin
+schema=1
+status=IMPLEMENTING

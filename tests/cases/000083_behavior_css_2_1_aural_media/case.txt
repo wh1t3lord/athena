@@ -1,0 +1,15 @@
+behavior=Evaluate the profile's aural or speech behavior
+css=input/site.css
+css_fnv1a=0x19AF4C1C
+evidence=
+family=CSS2.1
+feature=aural-media
+html=input/index.html
+html_fnv1a=0x1BA4CFC9
+id=000083
+key=000083_behavior_css_2_1_aural_media
+profiles=CSS_2_1
+reason=
+reference=https://www.w3.org/TR/2011/REC-CSS2-20110607/#aural
+schema=1
+status=IMPLEMENTING

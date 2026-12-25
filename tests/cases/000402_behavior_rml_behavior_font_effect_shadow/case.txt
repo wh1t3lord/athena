@@ -1,0 +1,15 @@
+behavior=Render shadow font effects
+css=input/site.css
+css_fnv1a=0x9337ECEB
+evidence=
+family=RML
+feature=font-effect-shadow
+html=input/index.html
+html_fnv1a=0x11E9331A
+id=000402
+key=000402_behavior_rml_behavior_font_effect_shadow
+profiles=RML_BEHAVIOR
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/font_effects.html
+schema=1
+status=IMPLEMENTING

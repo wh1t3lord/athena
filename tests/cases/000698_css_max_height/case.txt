@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xD680EC69
+evidence=
+family=CSS
+feature=max-height
+html=input/index.html
+html_fnv1a=0xF4F1CB3F
+id=000698
+key=000698_css_max_height
+profiles=CSS_2_0,CSS_2_1,CSS_SIZING_3
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-max-height
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xF562B95A
+evidence=
+family=CSS
+feature=height
+html=input/index.html
+html_fnv1a=0x383ABDD7
+id=000632
+key=000632_css_height
+profiles=CSS_1,CSS_2_0,CSS_2_1,CSS_SIZING_3
+reason=
+reference=https://www.w3.org/TR/2008/REC-CSS1-20080411/#height
+schema=1
+status=IMPLEMENTING

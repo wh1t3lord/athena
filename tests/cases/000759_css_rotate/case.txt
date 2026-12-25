@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xEBDB7F1A
+evidence=
+family=CSS
+feature=rotate
+html=input/index.html
+html_fnv1a=0x385BB887
+id=000759
+key=000759_css_rotate
+profiles=CSS_TRANSFORMS_2
+reason=
+reference=https://www.w3.org/TR/css-transforms-2/#propdef-rotate
+schema=1
+status=IMPLEMENTING

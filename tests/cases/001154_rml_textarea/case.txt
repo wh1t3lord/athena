@@ -1,0 +1,15 @@
+behavior=Instantiate the RML element with its documented attributes, events and content model
+css=input/site.css
+css_fnv1a=0x75CA6E7B
+evidence=
+family=RML
+feature=textarea
+html=input/index.html
+html_fnv1a=0x8C5B6A52
+id=001154
+key=001154_rml_textarea
+profiles=RML
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rml/forms.html#textarea
+schema=1
+status=IMPLEMENTING

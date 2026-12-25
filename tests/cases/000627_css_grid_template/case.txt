@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x1711B90C
+evidence=
+family=CSS
+feature=grid-template
+html=input/index.html
+html_fnv1a=0x5DF11CF5
+id=000627
+key=000627_css_grid_template
+profiles=CSS_GRID_1,CSS_GRID_2
+reason=
+reference=https://www.w3.org/TR/css-grid-1/#explicit-grid-shorthand
+schema=1
+status=IMPLEMENTING

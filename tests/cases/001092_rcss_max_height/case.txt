@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0xD680EC69
+evidence=
+family=RCSS
+feature=max-height
+html=input/index.html
+html_fnv1a=0xE4346CB6
+id=001092
+key=001092_rcss_max_height
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/visual_formatting_model_details.html#max-height
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Evaluate the orientation media feature including min/max prefixes and discrete values
+css=input/site.css
+css_fnv1a=0xE5C06324
+evidence=
+family=CSS3
+feature=media-feature-orientation
+html=input/index.html
+html_fnv1a=0xBEED706B
+id=000269
+key=000269_behavior_mediaqueries_3_media_feature_orientation
+profiles=MEDIAQUERIES_3
+reason=
+reference=https://www.w3.org/TR/mediaqueries-3/#media-features
+schema=1
+status=IMPLEMENTING

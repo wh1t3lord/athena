@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xD32C1B39
+evidence=
+family=CSS
+feature=border-inline-color
+html=input/index.html
+html_fnv1a=0xEC9FB337
+id=000500
+key=000500_css_border_inline_color
+profiles=CSS_LOGICAL_1
+reason=
+reference=https://www.w3.org/TR/css-logical-1/#border-color
+schema=1
+status=IMPLEMENTING

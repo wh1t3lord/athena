@@ -1,0 +1,15 @@
+behavior=Consume the comma token with its normative codepoint and error rules
+css=input/site.css
+css_fnv1a=0x5066BB7E
+evidence=
+family=CSS3
+feature=token-comma
+html=input/index.html
+html_fnv1a=0x4BC81F4A
+id=000204
+key=000204_behavior_css_syntax_3_token_comma
+profiles=CSS_SYNTAX_3
+reason=
+reference=https://www.w3.org/TR/css-syntax-3/#tokenizer-definitions
+schema=1
+status=IMPLEMENTING

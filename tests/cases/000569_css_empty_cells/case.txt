@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xC0F47708
+evidence=
+family=CSS
+feature=empty-cells
+html=input/index.html
+html_fnv1a=0x6727A906
+id=000569
+key=000569_css_empty_cells
+profiles=CSS_2_0,CSS_2_1,CSS_TABLES_3
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-empty-cells
+schema=1
+status=IMPLEMENTING

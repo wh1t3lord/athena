@@ -1,0 +1,15 @@
+behavior=Render ninepatch decorators with bounded atlases
+css=input/site.css
+css_fnv1a=0x3B0EB9FB
+evidence=
+family=RML
+feature=decorator-ninepatch
+html=input/index.html
+html_fnv1a=0x9E91B9DB
+id=000395
+key=000395_behavior_rml_behavior_decorator_ninepatch
+profiles=RML_BEHAVIOR
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/decorators.html
+schema=1
+status=IMPLEMENTING

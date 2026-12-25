@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x80EEF655
+evidence=
+family=CSS
+feature=stroke-size
+html=input/index.html
+html_fnv1a=0x8D3585C2
+id=000820
+key=000820_css_stroke_size
+profiles=CSS_FILL_STROKE_3
+reason=
+reference=https://www.w3.org/TR/fill-stroke-3/#propdef-stroke-size
+schema=1
+status=IMPLEMENTING

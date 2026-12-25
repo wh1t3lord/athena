@@ -1,0 +1,15 @@
+behavior=Match language inheritance and wildcard language tags
+css=input/site.css
+css_fnv1a=0x4C14AFC0
+evidence=
+family=CSS3
+feature=selector-lang
+html=input/index.html
+html_fnv1a=0x4EA4D6F2
+id=000305
+key=000305_behavior_selectors_3_selector_lang
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#lang-pseudo
+schema=1
+status=IMPLEMENTING

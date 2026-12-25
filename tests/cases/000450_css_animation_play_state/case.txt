@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x9FB4AFCE
+evidence=
+family=CSS
+feature=animation-play-state
+html=input/index.html
+html_fnv1a=0xAAFB906D
+id=000450
+key=000450_css_animation_play_state
+profiles=CSS_ANIMATIONS_1
+reason=
+reference=https://www.w3.org/TR/css-animations-1/#animation-play-state
+schema=1
+status=IMPLEMENTING

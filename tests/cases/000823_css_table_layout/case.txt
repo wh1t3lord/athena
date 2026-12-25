@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x650D90EC
+evidence=
+family=CSS
+feature=table-layout
+html=input/index.html
+html_fnv1a=0xD038E237
+id=000823
+key=000823_css_table_layout
+profiles=CSS_2_0,CSS_2_1,CSS_TABLES_3
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-table-layout
+schema=1
+status=IMPLEMENTING

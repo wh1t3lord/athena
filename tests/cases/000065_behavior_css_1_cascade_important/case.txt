@@ -1,0 +1,15 @@
+behavior=Resolve important declarations and origin order
+css=input/site.css
+css_fnv1a=0x5A26F11D
+evidence=
+family=CSS1
+feature=cascade-important
+html=input/index.html
+html_fnv1a=0x2AB2CB0D
+id=000065
+key=000065_behavior_css_1_cascade_important
+profiles=CSS_1
+reason=
+reference=https://www.w3.org/TR/2008/REC-CSS1-20080411/#cascade
+schema=1
+status=IMPLEMENTING

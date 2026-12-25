@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0x44DD8224
+evidence=
+family=RCSS
+feature=font-size
+html=input/index.html
+html_fnv1a=0x1920C5C5
+id=001075
+key=001075_rcss_font_size
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/fonts.html#font-size
+schema=1
+status=IMPLEMENTING

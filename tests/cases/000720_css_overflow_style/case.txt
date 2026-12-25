@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x41CA92BD
+evidence=
+family=CSS
+feature=overflow-style
+html=input/index.html
+html_fnv1a=0xCB32FBFF
+id=000720
+key=000720_css_overflow_style
+profiles=CSS_MARQUEE_3
+reason=
+reference=https://www.w3.org/TR/2008/CR-css3-marquee-20081205/#overflow-style
+schema=1
+status=IMPLEMENTING

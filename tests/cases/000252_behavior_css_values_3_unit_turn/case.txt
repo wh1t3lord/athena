@@ -1,0 +1,15 @@
+behavior=Resolve the turn unit with normative conversion and range behavior
+css=input/site.css
+css_fnv1a=0xD3DBC574
+evidence=
+family=CSS3
+feature=unit-turn
+html=input/index.html
+html_fnv1a=0xCA73BA5D
+id=000252
+key=000252_behavior_css_values_3_unit_turn
+profiles=CSS_VALUES_3
+reason=
+reference=https://www.w3.org/TR/css-values-3/#angle-units
+schema=1
+status=IMPLEMENTING

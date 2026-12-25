@@ -1,0 +1,15 @@
+behavior=Match presence, exact, includes and dash attribute selectors
+css=input/site.css
+css_fnv1a=0x9CB2336B
+evidence=
+family=CSS2.1
+feature=attribute-selectors
+html=input/index.html
+html_fnv1a=0xBC14AC8E
+id=000082
+key=000082_behavior_css_2_1_attribute_selectors
+profiles=CSS_2_1
+reason=
+reference=https://www.w3.org/TR/2011/REC-CSS2-20110607/#attribute-selectors
+schema=1
+status=IMPLEMENTING

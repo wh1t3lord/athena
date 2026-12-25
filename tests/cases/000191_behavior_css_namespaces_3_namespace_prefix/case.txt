@@ -1,0 +1,15 @@
+behavior=Resolve qualified element names and prefixes
+css=input/site.css
+css_fnv1a=0x60B94ABA
+evidence=
+family=CSS3
+feature=namespace-prefix
+html=input/index.html
+html_fnv1a=0x8B264081
+id=000191
+key=000191_behavior_css_namespaces_3_namespace_prefix
+profiles=CSS_NAMESPACES_3
+reason=
+reference=https://www.w3.org/TR/css-namespaces-3/#namespace-prefix
+schema=1
+status=IMPLEMENTING

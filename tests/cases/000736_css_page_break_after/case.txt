@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x1B438205
+evidence=
+family=CSS
+feature=page-break-after
+html=input/index.html
+html_fnv1a=0xD42907B0
+id=000736
+key=000736_css_page_break_after
+profiles=CSS_2_0,CSS_2_1
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-page-break-after
+schema=1
+status=IMPLEMENTING

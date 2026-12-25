@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xB48A6F0D
+evidence=
+family=CSS
+feature=cursor
+html=input/index.html
+html_fnv1a=0x5F9AE108
+id=000563
+key=000563_css_cursor
+profiles=CSS_2_0,CSS_2_1,CSS_UI_3
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-cursor
+schema=1
+status=IMPLEMENTING

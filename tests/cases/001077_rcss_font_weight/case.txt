@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0x0288771F
+evidence=
+family=RCSS
+feature=font-weight
+html=input/index.html
+html_fnv1a=0x6F3DCA0F
+id=001077
+key=001077_rcss_font_weight
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/fonts.html#font-weight
+schema=1
+status=IMPLEMENTING

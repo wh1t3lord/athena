@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x061851D0
+evidence=
+family=CSS
+feature=fill-size
+html=input/index.html
+html_fnv1a=0xB300FEEF
+id=000579
+key=000579_css_fill_size
+profiles=CSS_FILL_STROKE_3
+reason=
+reference=https://www.w3.org/TR/fill-stroke-3/#propdef-fill-size
+schema=1
+status=IMPLEMENTING

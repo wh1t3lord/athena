@@ -1,0 +1,15 @@
+behavior=Instantiate the RML element with its documented attributes, events and content model
+css=input/site.css
+css_fnv1a=0x75CA6E7B
+evidence=
+family=RML
+feature=svg
+html=input/index.html
+html_fnv1a=0x8722CB4D
+id=001151
+key=001151_rml_svg
+profiles=RML
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/cpp_manual/svg.html
+schema=1
+status=IMPLEMENTING

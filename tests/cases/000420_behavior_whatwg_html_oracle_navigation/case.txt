@@ -1,0 +1,15 @@
+behavior=Resolve document navigation and resource references
+css=input/site.css
+css_fnv1a=0x60E9CA5B
+evidence=
+family=WHATWG_HTML
+feature=navigation
+html=input/index.html
+html_fnv1a=0x890B670E
+id=000420
+key=000420_behavior_whatwg_html_oracle_navigation
+profiles=WHATWG_HTML_ORACLE
+reason=
+reference=https://html.spec.whatwg.org/#navigation
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=ease in out keyword timing behavior
+css=input/site.css
+css_fnv1a=0xB8840285
+evidence=
+family=CSS3
+feature=ease-in-out-keyword
+html=input/index.html
+html_fnv1a=0xB2F858E5
+id=000168
+key=000168_behavior_css_easing_1_ease_in_out_keyword
+profiles=CSS_EASING_1
+reason=
+reference=https://www.w3.org/TR/css-easing-1/#easing-functions
+schema=1
+status=IMPLEMENTING

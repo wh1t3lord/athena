@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0xE358ACC9
+evidence=
+family=RCSS
+feature=vertical-align
+html=input/index.html
+html_fnv1a=0x059BC2AD
+id=001127
+key=001127_rcss_vertical_align
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/visual_formatting_model_details.html#vertical-align
+schema=1
+status=IMPLEMENTING

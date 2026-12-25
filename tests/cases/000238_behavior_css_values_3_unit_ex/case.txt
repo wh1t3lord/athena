@@ -1,0 +1,15 @@
+behavior=Resolve the ex unit with normative conversion and range behavior
+css=input/site.css
+css_fnv1a=0xFC9A6F6A
+evidence=
+family=CSS3
+feature=unit-ex
+html=input/index.html
+html_fnv1a=0xC4F968D1
+id=000238
+key=000238_behavior_css_values_3_unit_ex
+profiles=CSS_VALUES_3
+reason=
+reference=https://www.w3.org/TR/css-values-3/#font-relative-lengths
+schema=1
+status=IMPLEMENTING

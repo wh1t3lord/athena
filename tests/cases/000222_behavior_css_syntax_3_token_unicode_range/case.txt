@@ -1,0 +1,15 @@
+behavior=Consume the unicode-range token with its normative codepoint and error rules
+css=input/site.css
+css_fnv1a=0x5066BB7E
+evidence=
+family=CSS3
+feature=token-unicode-range
+html=input/index.html
+html_fnv1a=0xC0835892
+id=000222
+key=000222_behavior_css_syntax_3_token_unicode_range
+profiles=CSS_SYNTAX_3
+reason=
+reference=https://www.w3.org/TR/css-syntax-3/#tokenizer-definitions
+schema=1
+status=IMPLEMENTING

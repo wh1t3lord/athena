@@ -1,0 +1,15 @@
+behavior=Evaluate the color media feature including min/max prefixes and discrete values
+css=input/site.css
+css_fnv1a=0xA30544B9
+evidence=
+family=CSS3
+feature=media-feature-color
+html=input/index.html
+html_fnv1a=0x51BF0D33
+id=000261
+key=000261_behavior_mediaqueries_3_media_feature_color
+profiles=MEDIAQUERIES_3
+reason=
+reference=https://www.w3.org/TR/mediaqueries-3/#media-features
+schema=1
+status=IMPLEMENTING

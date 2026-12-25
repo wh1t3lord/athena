@@ -1,0 +1,15 @@
+behavior=Apply media element loading and playback state
+css=input/site.css
+css_fnv1a=0x8053CF00
+evidence=
+family=WHATWG_HTML
+feature=media-playback
+html=input/index.html
+html_fnv1a=0xF0F5FDCE
+id=000419
+key=000419_behavior_whatwg_html_oracle_media_playback
+profiles=WHATWG_HTML_ORACLE
+reason=
+reference=https://html.spec.whatwg.org/#media-playback
+schema=1
+status=IMPLEMENTING

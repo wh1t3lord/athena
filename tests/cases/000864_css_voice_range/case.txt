@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x18A270DD
+evidence=
+family=CSS
+feature=voice-range
+html=input/index.html
+html_fnv1a=0xCF60DC8A
+id=000864
+key=000864_css_voice_range
+profiles=CSS_SPEECH_1,CSS_SPEECH_3
+reason=
+reference=https://www.w3.org/TR/css-speech-1/#voice-props-voice-range
+schema=1
+status=IMPLEMENTING

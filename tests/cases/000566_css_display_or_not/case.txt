@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x98621BEB
+evidence=
+family=CSS
+feature=display-or-not
+html=input/index.html
+html_fnv1a=0x1E80C5C7
+id=000566
+key=000566_css_display_or_not
+profiles=CSS_DISPLAY_3
+reason=
+reference=https://www.w3.org/TR/css-display-3/#box-suppress
+schema=1
+status=IMPLEMENTING

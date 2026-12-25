@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xF7D2C61B
+evidence=
+family=CSS
+feature=page-break-inside
+html=input/index.html
+html_fnv1a=0x2689A782
+id=000738
+key=000738_css_page_break_inside
+profiles=CSS_2_0,CSS_2_1
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-page-break-inside
+schema=1
+status=IMPLEMENTING

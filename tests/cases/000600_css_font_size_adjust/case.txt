@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x67E2D7D2
+evidence=
+family=CSS
+feature=font-size-adjust
+html=input/index.html
+html_fnv1a=0xD705482A
+id=000600
+key=000600_css_font_size_adjust
+profiles=CSS_2_0,CSS_FONTS_3
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-font-size-adjust
+schema=1
+status=IMPLEMENTING

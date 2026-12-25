@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0xB9F0066A
+evidence=
+family=RCSS
+feature=image-color
+html=input/index.html
+html_fnv1a=0xA57F26DD
+id=001080
+key=001080_rcss_image_color
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/colours_backgrounds.html#image-color
+schema=1
+status=IMPLEMENTING

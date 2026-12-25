@@ -1,0 +1,15 @@
+behavior=Interpolate supported RCSS properties
+css=input/site.css
+css_fnv1a=0x6D924442
+evidence=
+family=RML
+feature=transition-tweening
+html=input/index.html
+html_fnv1a=0x8869AA91
+id=000407
+key=000407_behavior_rml_behavior_transition_tweening
+profiles=RML_BEHAVIOR
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/animations.html
+schema=1
+status=IMPLEMENTING

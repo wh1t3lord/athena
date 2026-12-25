@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xC8A9E1A2
+evidence=
+family=CSS
+feature=flex-direction
+html=input/index.html
+html_fnv1a=0x8D16CA5B
+id=000584
+key=000584_css_flex_direction
+profiles=CSS_FLEXBOX_1
+reason=
+reference=https://www.w3.org/TR/css-flexbox-1/#flex-direction-property
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xCE9A8A5A
+evidence=
+family=CSS
+feature=footnote-display
+html=input/index.html
+html_fnv1a=0xB7138E14
+id=000611
+key=000611_css_footnote_display
+profiles=CSS_GCPM_3
+reason=
+reference=https://www.w3.org/TR/css-gcpm-3/#footnote-types
+schema=1
+status=IMPLEMENTING

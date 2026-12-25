@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x3B7FBC0F
+evidence=
+family=CSS
+feature=margin-top
+html=input/index.html
+html_fnv1a=0x40169C5B
+id=000672
+key=000672_css_margin_top
+profiles=CSS_1,CSS_2_0,CSS_2_1,CSS_BOX_3
+reason=
+reference=https://www.w3.org/TR/2008/REC-CSS1-20080411/#margin-top
+schema=1
+status=IMPLEMENTING

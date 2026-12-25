@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x19646342
+evidence=
+family=CSS
+feature=widows
+html=input/index.html
+html_fnv1a=0xCEF8606B
+id=000870
+key=000870_css_widows
+profiles=CSS_2_0,CSS_2_1,CSS_BREAK_3
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-widows
+schema=1
+status=IMPLEMENTING

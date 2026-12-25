@@ -1,0 +1,15 @@
+behavior=RCSS custom properties and variables
+css=input/site.css
+css_fnv1a=0xFF60FDFD
+evidence=
+family=RML
+feature=module-behavior
+html=input/index.html
+html_fnv1a=0x8456A81E
+id=000389
+key=000389_behavior_rcss_variables_module_behavior
+profiles=RCSS_VARIABLES
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/custom_properties.html
+schema=1
+status=IMPLEMENTING

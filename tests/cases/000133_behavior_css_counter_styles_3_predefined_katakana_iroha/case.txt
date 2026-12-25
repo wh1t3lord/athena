@@ -1,0 +1,15 @@
+behavior=Generate the predefined katakana-iroha counter style across its range and fallback
+css=input/site.css
+css_fnv1a=0xF71607A0
+evidence=
+family=CSS3
+feature=predefined-katakana-iroha
+html=input/index.html
+html_fnv1a=0x8ED48EA5
+id=000133
+key=000133_behavior_css_counter_styles_3_predefined_katakana_iroha
+profiles=CSS_COUNTER_STYLES_3
+reason=
+reference=https://www.w3.org/TR/css-counter-styles-3/#predefined-counter-styles
+schema=1
+status=IMPLEMENTING

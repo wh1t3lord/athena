@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0x208C4D3A
+evidence=
+family=RCSS
+feature=padding-bottom
+html=input/index.html
+html_fnv1a=0x46C16233
+id=001107
+key=001107_rcss_padding_bottom
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/box_model.html#padding
+schema=1
+status=IMPLEMENTING

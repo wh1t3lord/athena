@@ -1,0 +1,15 @@
+behavior=Match visited links with privacy restrictions
+css=input/site.css
+css_fnv1a=0xBDBD541A
+evidence=
+family=CSS3
+feature=selector-visited
+html=input/index.html
+html_fnv1a=0x56FE5700
+id=000321
+key=000321_behavior_selectors_3_selector_visited
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#visited-pseudo
+schema=1
+status=IMPLEMENTING

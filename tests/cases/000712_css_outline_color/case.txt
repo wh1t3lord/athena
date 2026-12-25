@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xF250C97F
+evidence=
+family=CSS
+feature=outline-color
+html=input/index.html
+html_fnv1a=0xC6C3F256
+id=000712
+key=000712_css_outline_color
+profiles=CSS_2_0,CSS_2_1,CSS_UI_3
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-outline-color
+schema=1
+status=IMPLEMENTING

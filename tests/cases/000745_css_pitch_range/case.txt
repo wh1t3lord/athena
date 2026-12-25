@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xD0D37861
+evidence=
+family=CSS
+feature=pitch-range
+html=input/index.html
+html_fnv1a=0xB844915A
+id=000745
+key=000745_css_pitch_range
+profiles=CSS_2_0,CSS_2_1
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-pitch-range
+schema=1
+status=IMPLEMENTING

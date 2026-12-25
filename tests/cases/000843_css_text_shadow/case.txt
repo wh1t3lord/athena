@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xBC5B3D45
+evidence=
+family=CSS
+feature=text-shadow
+html=input/index.html
+html_fnv1a=0xEFD99DFD
+id=000843
+key=000843_css_text_shadow
+profiles=CSS_2_0,CSS_TEXT_DECOR_3
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-text-shadow
+schema=1
+status=IMPLEMENTING

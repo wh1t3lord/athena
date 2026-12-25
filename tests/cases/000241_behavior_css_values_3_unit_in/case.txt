@@ -1,0 +1,15 @@
+behavior=Resolve the in unit with normative conversion and range behavior
+css=input/site.css
+css_fnv1a=0x4B142E0C
+evidence=
+family=CSS3
+feature=unit-in
+html=input/index.html
+html_fnv1a=0xCEF1586D
+id=000241
+key=000241_behavior_css_values_3_unit_in
+profiles=CSS_VALUES_3
+reason=
+reference=https://www.w3.org/TR/css-values-3/#absolute-lengths
+schema=1
+status=IMPLEMENTING

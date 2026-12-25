@@ -1,0 +1,15 @@
+behavior=Parse and construct the element with profile-specific content models, attributes, defaults and DOM behavior
+css=input/site.css
+css_fnv1a=0x75CA6E7B
+evidence=
+family=HTML
+feature=picture
+html=input/index.html
+html_fnv1a=0x19F29B27
+id=000973
+key=000973_html_picture
+profiles=HTML_5_1,HTML_5_2,HTML_5_3,WHATWG_HTML_ORACLE
+reason=
+reference=https://www.w3.org/TR/2016/REC-html51-20161101/#the-picture-element
+schema=1
+status=IMPLEMENTING

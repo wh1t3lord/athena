@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xA62C1B88
+evidence=
+family=CSS
+feature=inset-inline
+html=input/index.html
+html_fnv1a=0x2142A03D
+id=000645
+key=000645_css_inset_inline
+profiles=CSS_POSITION_3,CSS_LOGICAL_1
+reason=
+reference=https://www.w3.org/TR/css-position-3/#inset-shorthands
+schema=1
+status=IMPLEMENTING

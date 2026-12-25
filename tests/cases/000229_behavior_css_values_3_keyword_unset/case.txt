@@ -1,0 +1,15 @@
+behavior=Apply inherited-or-initial behavior
+css=input/site.css
+css_fnv1a=0x8CF8F178
+evidence=
+family=CSS3
+feature=keyword-unset
+html=input/index.html
+html_fnv1a=0xB6FDDDDF
+id=000229
+key=000229_behavior_css_values_3_keyword_unset
+profiles=CSS_VALUES_3
+reason=
+reference=https://www.w3.org/TR/css-values-3/#common-keywords
+schema=1
+status=IMPLEMENTING

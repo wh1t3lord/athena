@@ -1,0 +1,15 @@
+behavior=Evaluate the scan media feature including min/max prefixes and discrete values
+css=input/site.css
+css_fnv1a=0x26DBDBE1
+evidence=
+family=CSS3
+feature=media-feature-scan
+html=input/index.html
+html_fnv1a=0x35DEFB1A
+id=000271
+key=000271_behavior_mediaqueries_3_media_feature_scan
+profiles=MEDIAQUERIES_3
+reason=
+reference=https://www.w3.org/TR/mediaqueries-3/#media-features
+schema=1
+status=IMPLEMENTING

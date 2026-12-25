@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0xC1B18859
+evidence=
+family=RCSS
+feature=border-left-color
+html=input/index.html
+html_fnv1a=0x09A31148
+id=001036
+key=001036_rcss_border_left_color
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/box_model.html#border-color
+schema=1
+status=IMPLEMENTING

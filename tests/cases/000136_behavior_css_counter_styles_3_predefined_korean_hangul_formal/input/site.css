@@ -1,0 +1,1 @@
+#target::before { content: counter(item, korean-hangul-formal); }

@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0xAD25D658
+evidence=
+family=RCSS
+feature=padding-left
+html=input/index.html
+html_fnv1a=0x765B0FFA
+id=001108
+key=001108_rcss_padding_left
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/box_model.html#padding
+schema=1
+status=IMPLEMENTING

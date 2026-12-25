@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x47E895ED
+evidence=
+family=CSS
+feature=flex-flow
+html=input/index.html
+html_fnv1a=0x9AFF8E80
+id=000585
+key=000585_css_flex_flow
+profiles=CSS_FLEXBOX_1
+reason=
+reference=https://www.w3.org/TR/css-flexbox-1/#flex-flow-property
+schema=1
+status=IMPLEMENTING

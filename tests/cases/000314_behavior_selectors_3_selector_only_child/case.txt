@@ -1,0 +1,15 @@
+behavior=Match an only child
+css=input/site.css
+css_fnv1a=0x2189AB61
+evidence=
+family=CSS3
+feature=selector-only-child
+html=input/index.html
+html_fnv1a=0x19C73BB8
+id=000314
+key=000314_behavior_selectors_3_selector_only_child
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#only-child-pseudo
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xC6E7CDDB
+evidence=
+family=CSS
+feature=resize
+html=input/index.html
+html_fnv1a=0x2A7CB395
+id=000753
+key=000753_css_resize
+profiles=CSS_UI_3
+reason=
+reference=https://www.w3.org/TR/css-ui-3/#resize
+schema=1
+status=IMPLEMENTING

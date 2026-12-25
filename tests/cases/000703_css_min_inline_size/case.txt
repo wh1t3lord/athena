@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x3CB26C03
+evidence=
+family=CSS
+feature=min-inline-size
+html=input/index.html
+html_fnv1a=0x0B5C21CC
+id=000703
+key=000703_css_min_inline_size
+profiles=CSS_SIZING_3,CSS_LOGICAL_1
+reason=
+reference=https://www.w3.org/TR/css-sizing-3/#min-size-properties
+schema=1
+status=IMPLEMENTING

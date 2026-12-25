@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0xFFF46832
+evidence=
+family=RCSS
+feature=column-gap
+html=input/index.html
+html_fnv1a=0xB04C8373
+id=001055
+key=001055_rcss_column_gap
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/flexboxes.html#gap
+schema=1
+status=IMPLEMENTING

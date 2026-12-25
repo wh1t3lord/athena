@@ -1,0 +1,15 @@
+behavior=Parse and construct the element with profile-specific content models, attributes, defaults and DOM behavior
+css=input/site.css
+css_fnv1a=0x75CA6E7B
+evidence=
+family=HTML
+feature=dir
+html=input/index.html
+html_fnv1a=0x549C04FE
+id=000912
+key=000912_html_dir
+profiles=HTML_1_0,HTML_2_0,HTML_3_2,WHATWG_HTML_ORACLE
+reason=
+reference=https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+schema=1
+status=IMPLEMENTING

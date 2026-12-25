@@ -1,0 +1,15 @@
+behavior=Match hyphen-separated language values
+css=input/site.css
+css_fnv1a=0xC3FED616
+evidence=
+family=CSS3
+feature=selector-attribute-dash
+html=input/index.html
+html_fnv1a=0x88A54708
+id=000282
+key=000282_behavior_selectors_3_selector_attribute_dash
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#attribute-selectors
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x4CBEAAF3
+evidence=
+family=CSS
+feature=writing-mode
+html=input/index.html
+html_fnv1a=0xEFB534F4
+id=000875
+key=000875_css_writing_mode
+profiles=CSS_WRITING_MODES_3
+reason=
+reference=https://www.w3.org/TR/css-writing-modes-3/#block-flow
+schema=1
+status=IMPLEMENTING

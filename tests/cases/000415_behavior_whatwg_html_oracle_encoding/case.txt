@@ -1,0 +1,15 @@
+behavior=Decode and validate the profile's text encoding
+css=input/site.css
+css_fnv1a=0x1A4F20C7
+evidence=
+family=WHATWG_HTML
+feature=encoding
+html=input/index.html
+html_fnv1a=0x27D2574A
+id=000415
+key=000415_behavior_whatwg_html_oracle_encoding
+profiles=WHATWG_HTML_ORACLE
+reason=
+reference=https://html.spec.whatwg.org/#encoding
+schema=1
+status=IMPLEMENTING

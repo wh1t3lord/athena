@@ -1,0 +1,15 @@
+behavior=Parse and construct the element with profile-specific content models, attributes, defaults and DOM behavior
+css=input/site.css
+css_fnv1a=0x75CA6E7B
+evidence=
+family=HTML
+feature=search
+html=input/index.html
+html_fnv1a=0x4277AD72
+id=000987
+key=000987_html_search
+profiles=WHATWG_HTML_ORACLE
+reason=
+reference=https://html.spec.whatwg.org/#the-search-element
+schema=1
+status=IMPLEMENTING

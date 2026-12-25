@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x6BB42CD9
+evidence=
+family=CSS
+feature=scroll-behavior
+html=input/index.html
+html_fnv1a=0x6D010F89
+id=000762
+key=000762_css_scroll_behavior
+profiles=CSS_OVERFLOW_3
+reason=
+reference=https://www.w3.org/TR/css-overflow-3/#smooth-scrolling
+schema=1
+status=IMPLEMENTING

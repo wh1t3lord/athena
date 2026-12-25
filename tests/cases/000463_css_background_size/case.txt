@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xF134D069
+evidence=
+family=CSS
+feature=background-size
+html=input/index.html
+html_fnv1a=0xB16508BF
+id=000463
+key=000463_css_background_size
+profiles=CSS_BACKGROUNDS_3
+reason=
+reference=https://www.w3.org/TR/css-backgrounds-3/#background-size
+schema=1
+status=IMPLEMENTING

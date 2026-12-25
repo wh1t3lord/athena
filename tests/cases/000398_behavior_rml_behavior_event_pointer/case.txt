@@ -1,0 +1,15 @@
+behavior=Route click, mouse, wheel and drag events
+css=input/site.css
+css_fnv1a=0x054736B6
+evidence=
+family=RML
+feature=event-pointer
+html=input/index.html
+html_fnv1a=0x9649004C
+id=000398
+key=000398_behavior_rml_behavior_event_pointer
+profiles=RML_BEHAVIOR
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rml/controls.html
+schema=1
+status=IMPLEMENTING

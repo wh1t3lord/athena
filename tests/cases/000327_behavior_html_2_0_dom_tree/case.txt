@@ -1,0 +1,15 @@
+behavior=Expose linear document order and parent-child relationships
+css=input/site.css
+css_fnv1a=0xE9B7A5A1
+evidence=
+family=HTML_2_0
+feature=dom-tree
+html=input/index.html
+html_fnv1a=0x8A8817AA
+id=000327
+key=000327_behavior_html_2_0_dom_tree
+profiles=HTML_2_0
+reason=
+reference=https://www.rfc-editor.org/rfc/rfc1866#dom-tree
+schema=1
+status=IMPLEMENTING

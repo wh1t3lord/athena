@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x68858263
+evidence=
+family=CSS
+feature=marquee-style
+html=input/index.html
+html_fnv1a=0x27AD4B2E
+id=000679
+key=000679_css_marquee_style
+profiles=CSS_MARQUEE_3
+reason=
+reference=https://www.w3.org/TR/2008/CR-css3-marquee-20081205/#marquee-style
+schema=1
+status=IMPLEMENTING

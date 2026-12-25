@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0xFE632703
+evidence=
+family=RCSS
+feature=flex-basis
+html=input/index.html
+html_fnv1a=0x04D5E9A6
+id=001063
+key=001063_rcss_flex_basis
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/flexboxes.html#flex-basis
+schema=1
+status=IMPLEMENTING

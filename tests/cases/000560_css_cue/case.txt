@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x1CB0A2E6
+evidence=
+family=CSS
+feature=cue
+html=input/index.html
+html_fnv1a=0x7E879BE9
+id=000560
+key=000560_css_cue
+profiles=CSS_2_0,CSS_2_1,CSS_SPEECH_1,CSS_SPEECH_3
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-cue
+schema=1
+status=IMPLEMENTING

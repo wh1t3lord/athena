@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x21094067
+evidence=
+family=CSS
+feature=order
+html=input/index.html
+html_fnv1a=0x5517602A
+id=000709
+key=000709_css_order
+profiles=CSS_DISPLAY_3
+reason=
+reference=https://www.w3.org/TR/css-display-3/#order-property
+schema=1
+status=IMPLEMENTING

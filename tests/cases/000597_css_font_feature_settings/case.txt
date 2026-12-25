@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xD2E91B33
+evidence=
+family=CSS
+feature=font-feature-settings
+html=input/index.html
+html_fnv1a=0x96577F6B
+id=000597
+key=000597_css_font_feature_settings
+profiles=CSS_FONTS_3
+reason=
+reference=https://www.w3.org/TR/css-fonts-3/#propdef-font-feature-settings
+schema=1
+status=IMPLEMENTING

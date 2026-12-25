@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x9FB917AF
+evidence=
+family=CSS
+feature=margin-inline-end
+html=input/index.html
+html_fnv1a=0xD0EAD71C
+id=000668
+key=000668_css_margin_inline_end
+profiles=CSS_LOGICAL_1
+reason=
+reference=https://www.w3.org/TR/css-logical-1/#margin-properties
+schema=1
+status=IMPLEMENTING

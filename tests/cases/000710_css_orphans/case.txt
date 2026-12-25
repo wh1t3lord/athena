@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xE071CF6E
+evidence=
+family=CSS
+feature=orphans
+html=input/index.html
+html_fnv1a=0x683CE6D0
+id=000710
+key=000710_css_orphans
+profiles=CSS_2_0,CSS_2_1,CSS_BREAK_3
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-orphans
+schema=1
+status=IMPLEMENTING

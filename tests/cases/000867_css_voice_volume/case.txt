@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x359E42D6
+evidence=
+family=CSS
+feature=voice-volume
+html=input/index.html
+html_fnv1a=0x7D45CBFF
+id=000867
+key=000867_css_voice_volume
+profiles=CSS_SPEECH_1,CSS_SPEECH_3
+reason=
+reference=https://www.w3.org/TR/css-speech-1/#mixing-props-voice-volume
+schema=1
+status=IMPLEMENTING

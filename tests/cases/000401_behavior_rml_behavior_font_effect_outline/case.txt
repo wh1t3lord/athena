@@ -1,0 +1,15 @@
+behavior=Render outline font effects
+css=input/site.css
+css_fnv1a=0x93D866D0
+evidence=
+family=RML
+feature=font-effect-outline
+html=input/index.html
+html_fnv1a=0xC5B8BC8F
+id=000401
+key=000401_behavior_rml_behavior_font_effect_outline
+profiles=RML_BEHAVIOR
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/font_effects.html
+schema=1
+status=IMPLEMENTING

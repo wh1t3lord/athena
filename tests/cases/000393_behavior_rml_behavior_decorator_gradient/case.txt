@@ -1,0 +1,15 @@
+behavior=Render linear and radial gradient decorators
+css=input/site.css
+css_fnv1a=0x305BF41D
+evidence=
+family=RML
+feature=decorator-gradient
+html=input/index.html
+html_fnv1a=0xC6601655
+id=000393
+key=000393_behavior_rml_behavior_decorator_gradient
+profiles=RML_BEHAVIOR
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/decorators.html
+schema=1
+status=IMPLEMENTING

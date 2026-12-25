@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x995011A6
+evidence=
+family=CSS
+feature=overflow-x
+html=input/index.html
+html_fnv1a=0xAC77C9B5
+id=000722
+key=000722_css_overflow_x
+profiles=CSS_OVERFLOW_3
+reason=
+reference=https://www.w3.org/TR/css-overflow-3/#overflow-control
+schema=1
+status=IMPLEMENTING

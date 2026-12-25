@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x3A04D6C0
+evidence=
+family=CSS
+feature=speak-numeral
+html=input/index.html
+html_fnv1a=0xBE28B45B
+id=000799
+key=000799_css_speak_numeral
+profiles=CSS_2_0,CSS_2_1
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-speak-numeral
+schema=1
+status=IMPLEMENTING

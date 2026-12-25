@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x5D80FA6D
+evidence=
+family=CSS
+feature=glyph-orientation-vertical
+html=input/index.html
+html_fnv1a=0x006E439A
+id=000613
+key=000613_css_glyph_orientation_vertical
+profiles=CSS_WRITING_MODES_3
+reason=
+reference=https://www.w3.org/TR/css-writing-modes-3/#glyph-orientation
+schema=1
+status=IMPLEMENTING

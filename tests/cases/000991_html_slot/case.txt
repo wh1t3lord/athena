@@ -1,0 +1,15 @@
+behavior=Parse and construct the element with profile-specific content models, attributes, defaults and DOM behavior
+css=input/site.css
+css_fnv1a=0x75CA6E7B
+evidence=
+family=HTML
+feature=slot
+html=input/index.html
+html_fnv1a=0xDF95D275
+id=000991
+key=000991_html_slot
+profiles=WHATWG_HTML_ORACLE
+reason=
+reference=https://html.spec.whatwg.org/#the-slot-element
+schema=1
+status=IMPLEMENTING

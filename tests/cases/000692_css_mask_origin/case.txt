@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x12F07D38
+evidence=
+family=CSS
+feature=mask-origin
+html=input/index.html
+html_fnv1a=0x3ECD439D
+id=000692
+key=000692_css_mask_origin
+profiles=CSS_MASKING_1
+reason=
+reference=https://www.w3.org/TR/css-masking-1/#propdef-mask-origin
+schema=1
+status=IMPLEMENTING

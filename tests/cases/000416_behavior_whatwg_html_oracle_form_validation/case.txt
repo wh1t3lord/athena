@@ -1,0 +1,15 @@
+behavior=Apply form submission, constraints and control state
+css=input/site.css
+css_fnv1a=0x8053CF00
+evidence=
+family=WHATWG_HTML
+feature=form-validation
+html=input/index.html
+html_fnv1a=0x5BE8E1BF
+id=000416
+key=000416_behavior_whatwg_html_oracle_form_validation
+profiles=WHATWG_HTML_ORACLE
+reason=
+reference=https://html.spec.whatwg.org/#form-validation
+schema=1
+status=IMPLEMENTING

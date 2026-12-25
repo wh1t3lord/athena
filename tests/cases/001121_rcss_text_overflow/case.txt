@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0x94FCA227
+evidence=
+family=RCSS
+feature=text-overflow
+html=input/index.html
+html_fnv1a=0x217F8F53
+id=001121
+key=001121_rcss_text_overflow
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/text.html#text-overflow
+schema=1
+status=IMPLEMENTING

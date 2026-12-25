@@ -1,0 +1,15 @@
+behavior=Preserve canvas bitmap and drawing behavior
+css=input/site.css
+css_fnv1a=0x8053CF00
+evidence=
+family=HTML_5_0
+feature=canvas-rendering
+html=input/index.html
+html_fnv1a=0x907074FE
+id=000338
+key=000338_behavior_html_5_0_canvas_rendering
+profiles=HTML_5_0
+reason=
+reference=https://www.w3.org/TR/2014/REC-html5-20141028/#canvas-rendering
+schema=1
+status=IMPLEMENTING

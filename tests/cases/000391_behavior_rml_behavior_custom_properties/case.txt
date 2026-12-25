@@ -1,0 +1,15 @@
+behavior=Resolve RCSS custom properties and var() references
+css=input/site.css
+css_fnv1a=0xF3CDA7A1
+evidence=
+family=RML
+feature=custom-properties
+html=input/index.html
+html_fnv1a=0x6B63D29F
+id=000391
+key=000391_behavior_rml_behavior_custom_properties
+profiles=RML_BEHAVIOR
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/custom_properties.html
+schema=1
+status=IMPLEMENTING

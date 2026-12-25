@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xBC498991
+evidence=
+family=CSS
+feature=mask-size
+html=input/index.html
+html_fnv1a=0x781F3C28
+id=000695
+key=000695_css_mask_size
+profiles=CSS_MASKING_1
+reason=
+reference=https://www.w3.org/TR/css-masking-1/#propdef-mask-size
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xEC4B8BAA
+evidence=
+family=CSS
+feature=fill-position
+html=input/index.html
+html_fnv1a=0x29795E7E
+id=000576
+key=000576_css_fill_position
+profiles=CSS_FILL_STROKE_3
+reason=
+reference=https://www.w3.org/TR/fill-stroke-3/#propdef-fill-position
+schema=1
+status=IMPLEMENTING

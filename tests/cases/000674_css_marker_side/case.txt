@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xEB5CF779
+evidence=
+family=CSS
+feature=marker-side
+html=input/index.html
+html_fnv1a=0x67E4F8D5
+id=000674
+key=000674_css_marker_side
+profiles=CSS_LISTS_3
+reason=
+reference=https://www.w3.org/TR/css-lists-3/#marker-side
+schema=1
+status=IMPLEMENTING

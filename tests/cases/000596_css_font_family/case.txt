@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x298E0B53
+evidence=
+family=CSS
+feature=font-family
+html=input/index.html
+html_fnv1a=0xE1AED5D0
+id=000596
+key=000596_css_font_family
+profiles=CSS_1,CSS_2_0,CSS_2_1,CSS_FONTS_3
+reason=
+reference=https://www.w3.org/TR/2008/REC-CSS1-20080411/#font-family
+schema=1
+status=IMPLEMENTING

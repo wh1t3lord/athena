@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xA38D697C
+evidence=
+family=CSS
+feature=min-width
+html=input/index.html
+html_fnv1a=0xB00DFAE9
+id=000704
+key=000704_css_min_width
+profiles=CSS_2_0,CSS_2_1,CSS_SIZING_3
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-min-width
+schema=1
+status=IMPLEMENTING

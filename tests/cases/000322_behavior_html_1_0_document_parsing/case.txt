@@ -1,0 +1,15 @@
+behavior=Construct the document according to this profile's grammar and error rules
+css=input/site.css
+css_fnv1a=0xE689A7E7
+evidence=
+family=HTML_1_0
+feature=document-parsing
+html=input/index.html
+html_fnv1a=0x1AF489A1
+id=000322
+key=000322_behavior_html_1_0_document_parsing
+profiles=HTML_1_0
+reason=
+reference=https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt#document-parsing
+schema=1
+status=IMPLEMENTING

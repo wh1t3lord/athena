@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x8C842A71
+evidence=
+family=CSS
+feature=text-underline-position
+html=input/index.html
+html_fnv1a=0x0D83AA63
+id=000845
+key=000845_css_text_underline_position
+profiles=CSS_TEXT_DECOR_3
+reason=
+reference=https://www.w3.org/TR/css-text-decor-3/#text-underline-position-property
+schema=1
+status=IMPLEMENTING

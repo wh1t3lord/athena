@@ -116,6 +116,10 @@ $tests = @(
     ) },
     @{ Name = 'athena_zoom_wrapping_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\000061_zoom_wrapping\golden\wrapping-v1.athb'), '100', '-'
+    ) },
+    @{ Name = 'athena_feature_registry_smoke.exe'; Arguments = @('--self-test') },
+    @{ Name = 'athena_feature_registry_smoke.exe'; Arguments = @(
+        '--all', (Join-Path $root 'tests'), 'standards\feature-cases.txt'
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

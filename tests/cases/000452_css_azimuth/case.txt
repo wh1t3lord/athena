@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x3A50A3B7
+evidence=
+family=CSS
+feature=azimuth
+html=input/index.html
+html_fnv1a=0x9ACA2BF7
+id=000452
+key=000452_css_azimuth
+profiles=CSS_2_0,CSS_2_1
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-azimuth
+schema=1
+status=IMPLEMENTING

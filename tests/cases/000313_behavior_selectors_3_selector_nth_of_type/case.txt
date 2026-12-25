@@ -1,0 +1,15 @@
+behavior=Evaluate nth-of-type filtering
+css=input/site.css
+css_fnv1a=0x05A574AF
+evidence=
+family=CSS3
+feature=selector-nth-of-type
+html=input/index.html
+html_fnv1a=0xA402452D
+id=000313
+key=000313_behavior_selectors_3_selector_nth_of_type
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#nth-of-type-pseudo
+schema=1
+status=IMPLEMENTING

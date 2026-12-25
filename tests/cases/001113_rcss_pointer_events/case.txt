@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0xFF9BB698
+evidence=
+family=RCSS
+feature=pointer-events
+html=input/index.html
+html_fnv1a=0x7DB4A4D2
+id=001113
+key=001113_rcss_pointer_events
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/user_interface.html#pointer-events
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=RCSS property index
+css=input/site.css
+css_fnv1a=0xFF60FDFD
+evidence=
+family=RML
+feature=module-behavior
+html=input/index.html
+html_fnv1a=0x97CB8719
+id=000388
+key=000388_behavior_rcss_properties_module_behavior
+profiles=RCSS_PROPERTIES
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/property_index.html
+schema=1
+status=IMPLEMENTING

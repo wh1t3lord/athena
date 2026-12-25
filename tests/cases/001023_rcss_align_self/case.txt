@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0xDD192271
+evidence=
+family=RCSS
+feature=align-self
+html=input/index.html
+html_fnv1a=0x4E20CD02
+id=001023
+key=001023_rcss_align_self
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/flexboxes.html#align-self
+schema=1
+status=IMPLEMENTING

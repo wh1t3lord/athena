@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xC8151716
+evidence=
+family=CSS
+feature=z-index
+html=input/index.html
+html_fnv1a=0xA6E702A5
+id=000876
+key=000876_css_z_index
+profiles=CSS_2_0,CSS_2_1
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-z-index
+schema=1
+status=IMPLEMENTING

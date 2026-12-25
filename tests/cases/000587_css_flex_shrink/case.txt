@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xF1180782
+evidence=
+family=CSS
+feature=flex-shrink
+html=input/index.html
+html_fnv1a=0x121FF706
+id=000587
+key=000587_css_flex_shrink
+profiles=CSS_FLEXBOX_1
+reason=
+reference=https://www.w3.org/TR/css-flexbox-1/#flex-shrink-property
+schema=1
+status=IMPLEMENTING

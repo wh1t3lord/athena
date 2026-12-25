@@ -1,0 +1,15 @@
+behavior=linear keyword timing behavior
+css=input/site.css
+css_fnv1a=0x4620A023
+evidence=
+family=CSS3
+feature=linear-keyword
+html=input/index.html
+html_fnv1a=0x270E2DFB
+id=000171
+key=000171_behavior_css_easing_1_linear_keyword
+profiles=CSS_EASING_1
+reason=
+reference=https://www.w3.org/TR/css-easing-1/#easing-functions
+schema=1
+status=IMPLEMENTING

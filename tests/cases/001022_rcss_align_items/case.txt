@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0x3885BFDB
+evidence=
+family=RCSS
+feature=align-items
+html=input/index.html
+html_fnv1a=0x54809DED
+id=001022
+key=001022_rcss_align_items
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/flexboxes.html#align-items
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x1948C8C1
+evidence=
+family=CSS
+feature=flex-wrap
+html=input/index.html
+html_fnv1a=0xC97913C7
+id=000588
+key=000588_css_flex_wrap
+profiles=CSS_FLEXBOX_1
+reason=
+reference=https://www.w3.org/TR/css-flexbox-1/#flex-wrap-property
+schema=1
+status=IMPLEMENTING

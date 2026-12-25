@@ -1,0 +1,15 @@
+behavior=Render image and sprite decorators
+css=input/site.css
+css_fnv1a=0x510C4810
+evidence=
+family=RML
+feature=decorator-image
+html=input/index.html
+html_fnv1a=0xAC7A7E00
+id=000394
+key=000394_behavior_rml_behavior_decorator_image
+profiles=RML_BEHAVIOR
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/decorators.html
+schema=1
+status=IMPLEMENTING

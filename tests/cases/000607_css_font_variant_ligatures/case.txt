@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x074C90ED
+evidence=
+family=CSS
+feature=font-variant-ligatures
+html=input/index.html
+html_fnv1a=0x9592C35B
+id=000607
+key=000607_css_font_variant_ligatures
+profiles=CSS_FONTS_3
+reason=
+reference=https://www.w3.org/TR/css-fonts-3/#propdef-font-variant-ligatures
+schema=1
+status=IMPLEMENTING

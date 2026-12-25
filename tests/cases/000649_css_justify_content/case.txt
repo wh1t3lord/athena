@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xB0278FA7
+evidence=
+family=CSS
+feature=justify-content
+html=input/index.html
+html_fnv1a=0x20714F61
+id=000649
+key=000649_css_justify_content
+profiles=CSS_ALIGN_3,CSS_FLEXBOX_1
+reason=
+reference=https://www.w3.org/TR/css-align-3/#align-justify-content
+schema=1
+status=IMPLEMENTING

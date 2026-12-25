@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0x10156C64
+evidence=
+family=RCSS
+feature=flex-grow
+html=input/index.html
+html_fnv1a=0x18F119F5
+id=001066
+key=001066_rcss_flex_grow
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/flexboxes.html#flex-grow
+schema=1
+status=IMPLEMENTING

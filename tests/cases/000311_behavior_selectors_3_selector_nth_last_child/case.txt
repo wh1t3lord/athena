@@ -1,0 +1,15 @@
+behavior=Evaluate nth-last-child An+B expressions
+css=input/site.css
+css_fnv1a=0xC2F783E9
+evidence=
+family=CSS3
+feature=selector-nth-last-child
+html=input/index.html
+html_fnv1a=0xFE1AA2B7
+id=000311
+key=000311_behavior_selectors_3_selector_nth_last_child
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#nth-last-child-pseudo
+schema=1
+status=IMPLEMENTING

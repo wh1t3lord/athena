@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x98B9C294
+evidence=
+family=CSS
+feature=opacity
+html=input/index.html
+html_fnv1a=0x3B7337D5
+id=000708
+key=000708_css_opacity
+profiles=CSS_COLOR_3
+reason=
+reference=https://www.w3.org/TR/css-color-3/#opacity
+schema=1
+status=IMPLEMENTING

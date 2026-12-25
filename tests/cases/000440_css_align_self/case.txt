@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xDD192271
+evidence=
+family=CSS
+feature=align-self
+html=input/index.html
+html_fnv1a=0xE044B340
+id=000440
+key=000440_css_align_self
+profiles=CSS_ALIGN_3,CSS_FLEXBOX_1
+reason=
+reference=https://www.w3.org/TR/css-align-3/#align-self-property
+schema=1
+status=IMPLEMENTING

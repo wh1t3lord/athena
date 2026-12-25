@@ -1,0 +1,15 @@
+behavior=Evaluate media query grammar and boolean ordering for media-comma
+css=input/site.css
+css_fnv1a=0x53DE57AA
+evidence=
+family=CSS3
+feature=media-comma
+html=input/index.html
+html_fnv1a=0x6D3ADBFF
+id=000258
+key=000258_behavior_mediaqueries_3_media_comma
+profiles=MEDIAQUERIES_3
+reason=
+reference=https://www.w3.org/TR/mediaqueries-3/#media-queries
+schema=1
+status=IMPLEMENTING

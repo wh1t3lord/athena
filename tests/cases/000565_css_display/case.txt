@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x32A1D905
+evidence=
+family=CSS
+feature=display
+html=input/index.html
+html_fnv1a=0xB52410D2
+id=000565
+key=000565_css_display
+profiles=CSS_1,CSS_2_0,CSS_2_1,CSS_DISPLAY_3,CSS_GRID_3,CSS_FLEXBOX_1,CSS_GRID_1,CSS_GRID_2
+reason=
+reference=https://www.w3.org/TR/2008/REC-CSS1-20080411/#display
+schema=1
+status=IMPLEMENTING

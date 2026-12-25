@@ -1,0 +1,15 @@
+behavior=Generate before and after content
+css=input/site.css
+css_fnv1a=0xDCC37BB3
+evidence=
+family=CSS2.1
+feature=generated-content
+html=input/index.html
+html_fnv1a=0xD98737DD
+id=000087
+key=000087_behavior_css_2_1_generated_content
+profiles=CSS_2_1
+reason=
+reference=https://www.w3.org/TR/2011/REC-CSS2-20110607/#generate
+schema=1
+status=IMPLEMENTING

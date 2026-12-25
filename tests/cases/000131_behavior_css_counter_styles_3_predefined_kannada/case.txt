@@ -1,0 +1,15 @@
+behavior=Generate the predefined kannada counter style across its range and fallback
+css=input/site.css
+css_fnv1a=0xD13707F6
+evidence=
+family=CSS3
+feature=predefined-kannada
+html=input/index.html
+html_fnv1a=0x7E87B9EF
+id=000131
+key=000131_behavior_css_counter_styles_3_predefined_kannada
+profiles=CSS_COUNTER_STYLES_3
+reason=
+reference=https://www.w3.org/TR/css-counter-styles-3/#predefined-counter-styles
+schema=1
+status=IMPLEMENTING

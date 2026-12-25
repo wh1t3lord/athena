@@ -1,0 +1,15 @@
+behavior=Execute script-dependent document behavior
+css=input/site.css
+css_fnv1a=0x8053CF00
+evidence=
+family=WHATWG_HTML
+feature=script-execution
+html=input/index.html
+html_fnv1a=0xE89B8A49
+id=000421
+key=000421_behavior_whatwg_html_oracle_script_execution
+profiles=WHATWG_HTML_ORACLE
+reason=scripting-stage-12.6
+reference=https://html.spec.whatwg.org/#script-execution
+schema=1
+status=N/A:scripting-stage-12.6

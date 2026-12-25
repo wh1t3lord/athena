@@ -1,0 +1,15 @@
+behavior=step end keyword timing behavior
+css=input/site.css
+css_fnv1a=0x00AC5B18
+evidence=
+family=CSS3
+feature=step-end-keyword
+html=input/index.html
+html_fnv1a=0xB76487A6
+id=000172
+key=000172_behavior_css_easing_1_step_end_keyword
+profiles=CSS_EASING_1
+reason=
+reference=https://www.w3.org/TR/css-easing-1/#easing-functions
+schema=1
+status=IMPLEMENTING

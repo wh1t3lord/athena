@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x93EE25F5
+evidence=
+family=CSS
+feature=break-inside
+html=input/index.html
+html_fnv1a=0x36514A9D
+id=000537
+key=000537_css_break_inside
+profiles=CSS_BREAK_3,CSS_REGIONS_3
+reason=
+reference=https://www.w3.org/TR/css-break-3/#break-within
+schema=1
+status=IMPLEMENTING

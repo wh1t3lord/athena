@@ -1,0 +1,15 @@
+behavior=Match an only sibling of a type
+css=input/site.css
+css_fnv1a=0xE4A8789F
+evidence=
+family=CSS3
+feature=selector-only-of-type
+html=input/index.html
+html_fnv1a=0xBFE611D3
+id=000315
+key=000315_behavior_selectors_3_selector_only_of_type
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#only-of-type-pseudo
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0x90FBF845
+evidence=
+family=RCSS
+feature=border-bottom-right-radius
+html=input/index.html
+html_fnv1a=0x3399F80C
+id=001032
+key=001032_rcss_border_bottom_right_radius
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/colours_backgrounds.html#border-radius
+schema=1
+status=IMPLEMENTING

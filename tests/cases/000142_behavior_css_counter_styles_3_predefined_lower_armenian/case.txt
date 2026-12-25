@@ -1,0 +1,15 @@
+behavior=Generate the predefined lower-armenian counter style across its range and fallback
+css=input/site.css
+css_fnv1a=0xD8F33241
+evidence=
+family=CSS3
+feature=predefined-lower-armenian
+html=input/index.html
+html_fnv1a=0xCBAF63C5
+id=000142
+key=000142_behavior_css_counter_styles_3_predefined_lower_armenian
+profiles=CSS_COUNTER_STYLES_3
+reason=
+reference=https://www.w3.org/TR/css-counter-styles-3/#predefined-counter-styles
+schema=1
+status=IMPLEMENTING

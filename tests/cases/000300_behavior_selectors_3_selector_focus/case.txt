@@ -1,0 +1,15 @@
+behavior=Match focus state
+css=input/site.css
+css_fnv1a=0x4A29B750
+evidence=
+family=CSS3
+feature=selector-focus
+html=input/index.html
+html_fnv1a=0xA271C709
+id=000300
+key=000300_behavior_selectors_3_selector_focus
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#focus-pseudo
+schema=1
+status=IMPLEMENTING

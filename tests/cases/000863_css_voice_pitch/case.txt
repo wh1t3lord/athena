@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xDBC06E80
+evidence=
+family=CSS
+feature=voice-pitch
+html=input/index.html
+html_fnv1a=0xB69B74BB
+id=000863
+key=000863_css_voice_pitch
+profiles=CSS_SPEECH_1,CSS_SPEECH_3
+reason=
+reference=https://www.w3.org/TR/css-speech-1/#voice-props-voice-pitch
+schema=1
+status=IMPLEMENTING

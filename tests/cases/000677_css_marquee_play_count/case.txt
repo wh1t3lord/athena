@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x9D7C95C2
+evidence=
+family=CSS
+feature=marquee-play-count
+html=input/index.html
+html_fnv1a=0x8ECA28A4
+id=000677
+key=000677_css_marquee_play_count
+profiles=CSS_MARQUEE_3
+reason=
+reference=https://www.w3.org/TR/2008/CR-css3-marquee-20081205/#marquee-play-count
+schema=1
+status=IMPLEMENTING

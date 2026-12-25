@@ -45,7 +45,8 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | Browser comparison | Actual Brave DevTools capture, decoded RGB/RGBA comparison, versioned metadata, and zero-difference rect/clip golden |
 | Visual Studio | Ready-to-open solutions for VS2013–VS2026 and offline regeneration |
 | Applications | `athena_conformance`, `athena_stress`, `athena_profiler` |
-| Tests | 61 numbered cases with dedicated README files and 78 tests in the local VS2022 CTest run |
+| Tests | 1,156 numbered cases with dedicated README files and 1,174 tests in the local VS2022 CTest run |
+| Feature registry | 1,094 feature cases with 2,205 baseline mappings, input hashes, explicit statuses, and a bounded C99 runner |
 | Standards inventory | HTML/XHTML, 66 CSS records, 36/36 Level 3 modules, RML/RCSS |
 | CI | Windows, Linux, macOS; Debug/Release; hosted and legacy workflows |
 
@@ -352,13 +353,20 @@ Each README describes:
 | [`tests/standards/css.txt`](tests/standards/css.txt) | CSS1/2/2.1, Level 3, and related families |
 | [`tests/standards/rml.txt`](tests/standards/rml.txt) | RML/RCSS inventory |
 | [`tests/standards/references.txt`](tests/standards/references.txt) | Pinned specifications, WPT, and browser references |
-| [`tests/standards/coverage.txt`](tests/standards/coverage.txt) | Partial per-feature implementation map with explicit status |
+| [`tests/standards/inventory.json`](tests/standards/inventory.json) | Normative source inventory with exact revisions and source anchors |
+| [`tests/standards/feature-cases.txt`](tests/standards/feature-cases.txt) | Stable case IDs, directories, features, and statuses |
+| [`tests/standards/coverage.txt`](tests/standards/coverage.txt) | Complete baseline registry plus focused per-feature evidence with explicit status |
 
-Validate metadata and committed solutions:
+Validate every baseline mapping, input hash, case manifest, generated file, and committed solution:
 
 ```sh
+python3 tools/spec_inventory.py --output tests/standards/inventory.json --offline
+python3 tools/generate_feature_registry.py --check
+athena_feature_registry_smoke --all tests standards/feature-cases.txt
 python3 tools/check_manifests.py
 ```
+
+The registry distinguishes full feature scope from behavioral evidence: `IMPLEMENTING` is an open requirement, `N/A` requires a normative reason, and `PASS` requires executable or measured evidence. See [the feature registry contract](docs/feature-registry.md).
 
 ## Rendering backend roadmap
 
@@ -409,7 +417,8 @@ docs/paint-frame.md      Ordered display lists, batches, clips, and resource vie
 docs/reference-renderer.md Reference RGBA8 and D3D11 offscreen rendering
 docs/document-zoom.md   Per-session zoom and precomputed viewport variants
 docs/browser-comparison.md Brave DevTools capture and zero-tolerance pixel comparison
-docs/conformance-application.md Interactive visual cases and Win32 controls
+docs/feature-registry.md Normative inventory, stable IDs, generator, and evidence policy
+docs/conformance-application.md Interactive visual and registry views with Win32 controls
 tools/shaders/          Versioned HLSL source
 .github/workflows/       Hosted and legacy CI
 AGENTS.md                Development rules (Russian)

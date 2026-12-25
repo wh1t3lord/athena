@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xEB6A001D
+evidence=
+family=CSS
+feature=border-style
+html=input/index.html
+html_fnv1a=0xD0180D64
+id=000523
+key=000523_css_border_style
+profiles=CSS_1,CSS_2_0,CSS_2_1,CSS_BACKGROUNDS_3
+reason=
+reference=https://www.w3.org/TR/2008/REC-CSS1-20080411/#border-style
+schema=1
+status=IMPLEMENTING

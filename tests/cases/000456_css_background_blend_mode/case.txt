@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x67898E4D
+evidence=
+family=CSS
+feature=background-blend-mode
+html=input/index.html
+html_fnv1a=0x869F4E13
+id=000456
+key=000456_css_background_blend_mode
+profiles=CSS_COMPOSITING_1
+reason=
+reference=https://www.w3.org/TR/compositing-1/#background-blend-mode
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0xF1180782
+evidence=
+family=RCSS
+feature=flex-shrink
+html=input/index.html
+html_fnv1a=0xD15764CA
+id=001067
+key=001067_rcss_flex_shrink
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/flexboxes.html#flex-shrink
+schema=1
+status=IMPLEMENTING

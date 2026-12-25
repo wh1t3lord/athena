@@ -1,0 +1,15 @@
+behavior=Match direct children
+css=input/site.css
+css_fnv1a=0xD66FA002
+evidence=
+family=CSS3
+feature=selector-child-combinator
+html=input/index.html
+html_fnv1a=0xDBDA8B38
+id=000291
+key=000291_behavior_selectors_3_selector_child_combinator
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#combinators
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x1EFEDD77
+evidence=
+family=CSS
+feature=border-block-end-color
+html=input/index.html
+html_fnv1a=0x92C8402B
+id=000474
+key=000474_css_border_block_end_color
+profiles=CSS_LOGICAL_1
+reason=
+reference=https://www.w3.org/TR/css-logical-1/#border-color
+schema=1
+status=IMPLEMENTING

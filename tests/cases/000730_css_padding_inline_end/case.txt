@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x6CC98274
+evidence=
+family=CSS
+feature=padding-inline-end
+html=input/index.html
+html_fnv1a=0x0DC0B85A
+id=000730
+key=000730_css_padding_inline_end
+profiles=CSS_LOGICAL_1
+reason=
+reference=https://www.w3.org/TR/css-logical-1/#padding-properties
+schema=1
+status=IMPLEMENTING

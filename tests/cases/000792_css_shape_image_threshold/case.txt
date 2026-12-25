@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xB111BA6E
+evidence=
+family=CSS
+feature=shape-image-threshold
+html=input/index.html
+html_fnv1a=0xA5BF632E
+id=000792
+key=000792_css_shape_image_threshold
+profiles=CSS_SHAPES_1
+reason=
+reference=https://www.w3.org/TR/css-shapes-1/#shape-image-threshold-property
+schema=1
+status=IMPLEMENTING

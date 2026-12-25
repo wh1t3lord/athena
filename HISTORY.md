@@ -2047,3 +2047,35 @@
 - `queue: max` допускает все ожидающие matrix jobs без вытеснения pending job, а run ID исключает взаимодную отмену разных commits. Это соответствует официальному GitHub Actions contract для `jobs.<job_id>.concurrency` с `matrix` context.
 - Root README документирует scheduling. `tools/check_manifests.py` теперь отклоняет удаление run-scoped group, multi-entry queue или запрет cancellation. Локальный C++ код и goldens этой CI-only правкой не затронуты.
 - Acceptance остаётся опубликованным, но новый CI scheduling обязан пройти полный hosted run **11/11**, прежде чем цель 3.6 будет закрыта окончательно.
+
+
+## 2026-12-25 — Этап 3.7: полный per-feature conformance registry
+
+### Нормативный inventory и генератор
+
+1. **Pinned source extraction.**
+   - Добавлен `tools/spec_inventory.py`: CSS propdef pre/tables, CSS1 anchors, CSS2 property indexes, DTD grouped elements, HTML5 single-page definitions и RML/RCSS Markdown indexes извлекаются stdlib-only без external packages.
+   - Исправлены прежние publication URLs: CSS1 — `REC-CSS1-20080411`, CSS2.1 — `REC-CSS2-20110607`. Добавлен отдельный pinned `RMLUI_DOC=c5910cceeeacd008cae70ff9290dc8cc38b13f28`.
+   - `tests/standards/inventory.json` содержит **745 CSS property records / 440 unique properties**, **950 HTML element records / 144 unique elements**, **112 RCSS properties** и **23 RML elements**.
+   - Reviewed per-profile counts: HTML1=44, HTML2=49, HTML3.2=70, HTML4/XHTML1=77, XHTML1.1=83, HTML5.0–5.3=101/107/105/104, WHATWG=133. Они являются regression guards вместе с behavior-only module whitelist.
+   - Source cache находится только в `build/spec-sources`. Каждый файл получил `.url` sidecar, чтобы offline regeneration не присваивала содержимое неправильному candidate URL. Placeholder/superseded modules получают явный status, а не вымышленные properties.
+
+2. **Behavior-only coverage и stable cases.**
+   - `tools/behavior_inventory.py` добавляет tokens, selectors, units, media features, counter-style descriptors и 57 predefined counter styles, namespaces, font-loading API, easing, historical CSS behavior, profile parsing и RML events/decorators. Behavior-only review исключил более поздние `selector()`, `linear()`, `lh/rlh`; removed `attr/toggle` получили явные N/A reasons.
+   - `tools/generate_feature_registry.py` создал **1 094 feature cases `000062–001155`**: 440 CSS properties, 144 HTML elements, 112 RCSS properties, 23 RML elements и 375 behavior/module cases. IDs append-only; исчезновение feature без retirement policy является ошибкой.
+   - Каждый case содержит English README, `case.txt`, `input/index.html` и `input/site.css`. Manifest хранит schema/identity/family/feature/status/reason/behavior/reference/profiles/input paths/FNV-1a hashes. Grammar, initial/inherited/computed values и RCSS notes документируются по каждому linked profile.
+   - `coverage.txt` содержит **2 205 baseline mappings** плюс 23 существующих focused evidence mappings. Статусы generated cases: **1 069 IMPLEMENTING, 25 N/A, zero unsupported PASS claims**. Registry metadata не выдаётся за полную feature conformance.
+
+3. **Standalone C99 runner и validators.**
+   - Добавлен `001156_feature_registry`: standalone C99 executable без STL strings, dynamic containers, Athena allocations или mutable globals. Он использует bounded stack buffers, C99 file I/O и последовательный traversal всех cases.
+   - Runner проверяет identities, required fields, statuses, HTTPS references, profiles, relative paths, FNV-1a inputs, required README sections и evidence для PASS. Limits: 4 095 bytes/line, 65 535 bytes/input, path 2 047 bytes. Duplicate/unknown/malformed/oversized/traversal/FAIL/PASS-without-evidence отклоняются.
+   - `--self-test` проверяет duplicate/unknown fields, hex parsing, traversal/capacity и known FNV vector. Aggregate `--all tests standards/feature-cases.txt` подтвердил **1 094/1 094 metadata cases**.
+   - `tools/check_manifests.py` теперь перечитывает `inventory.json`, registry и `case.txt`, сверяет hashes и каждую baseline mapping с source group, проверяет IDs/statuses/references и вызывает generator `--check`. Текущий результат: **1 156 cases, 2 228 total coverage mappings, 1 094 registry cases / 2 205 baseline mappings**.
+
+4. **Applications и offline integration.**
+   - `athena_conformance` теперь показывает весь ordered manifest из 1 156 cases. Visual `000047–000058` сохраняют Athena/Brave/diff/zoom; остальные cases получают явно обозначенный bounded registry metadata/input view, который не выдаётся за rendering evidence.
+   - Полный Left/Right и 350/90 ms held-key navigation работает по всему manifest. Конструктор загружает текущий case, navigation не индексирует 12-element visual array по полному case index.
+   - Native smoke прошёл real HWND для `000047`, `000051` и registry `000062`, включая переходы Right/Left, views и корректное закрытие. Non-Windows registry output явно указывает отсутствие native window coverage.
+   - CMake регистрирует отдельный test для каждого feature case плюс aggregate/self tests. Offline solutions получили standalone `athena_feature_registry_smoke`: **49 projects VS2013/2017 и 76 VS2019/2022/2026**. Native runners вызывают self-test и aggregate traversal.
+   - Полный VS2022 Debug build и CTest: **1 174/1 174 успешно**, включая 1 094 per-feature invocations и все прежние renderer/zoom/application tests. `feature_registry` label: 1 094 tests.
+   - Добавлены `docs/feature-registry.md`, обновления root/IDE/standards/conformance docs и правила `AGENTS.md`. Полная compiler/sanitizer matrix, Release, offline runners и hosted CI выполняются перед отметкой 3.7 `[done]`.

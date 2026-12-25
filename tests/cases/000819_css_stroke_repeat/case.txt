@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x7A13032B
+evidence=
+family=CSS
+feature=stroke-repeat
+html=input/index.html
+html_fnv1a=0xD89C7782
+id=000819
+key=000819_css_stroke_repeat
+profiles=CSS_FILL_STROKE_3
+reason=
+reference=https://www.w3.org/TR/fill-stroke-3/#propdef-stroke-repeat
+schema=1
+status=IMPLEMENTING

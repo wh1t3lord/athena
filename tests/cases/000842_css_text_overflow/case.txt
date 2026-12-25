@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x94FCA227
+evidence=
+family=CSS
+feature=text-overflow
+html=input/index.html
+html_fnv1a=0x98BD3FD2
+id=000842
+key=000842_css_text_overflow
+profiles=CSS_OVERFLOW_3,CSS_UI_3
+reason=
+reference=https://www.w3.org/TR/css-overflow-3/#text-overflow
+schema=1
+status=IMPLEMENTING

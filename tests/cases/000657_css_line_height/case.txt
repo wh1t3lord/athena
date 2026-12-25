@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xCA1D98F5
+evidence=
+family=CSS
+feature=line-height
+html=input/index.html
+html_fnv1a=0x3DA4A902
+id=000657
+key=000657_css_line_height
+profiles=CSS_1,CSS_2_0,CSS_2_1,CSS_INLINE_3
+reason=
+reference=https://www.w3.org/TR/2008/REC-CSS1-20080411/#line-height
+schema=1
+status=IMPLEMENTING

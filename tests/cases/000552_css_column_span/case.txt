@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xEF1ED504
+evidence=
+family=CSS
+feature=column-span
+html=input/index.html
+html_fnv1a=0xA2A2A8B0
+id=000552
+key=000552_css_column_span
+profiles=CSS_MULTICOL_1
+reason=
+reference=https://www.w3.org/TR/css-multicol-1/#column-span
+schema=1
+status=IMPLEMENTING

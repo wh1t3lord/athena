@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0x1D4FAF4C
+evidence=
+family=RCSS
+feature=fill-image
+html=input/index.html
+html_fnv1a=0x747F8FFB
+id=001060
+key=001060_rcss_fill_image
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/cpp_manual/element_packages/progress_bar.html#fill-image
+schema=1
+status=IMPLEMENTING

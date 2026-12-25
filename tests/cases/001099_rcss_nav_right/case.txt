@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0xA8671E3D
+evidence=
+family=RCSS
+feature=nav-right
+html=input/index.html
+html_fnv1a=0x85A08293
+id=001099
+key=001099_rcss_nav_right
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/user_interface.html#nav
+schema=1
+status=IMPLEMENTING

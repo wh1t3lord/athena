@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xE96E32FA
+evidence=
+family=CSS
+feature=bottom
+html=input/index.html
+html_fnv1a=0x4B7ADD03
+id=000531
+key=000531_css_bottom
+profiles=CSS_2_0,CSS_2_1,CSS_POSITION_3
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-bottom
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Generate the predefined tamil counter style across its range and fallback
+css=input/site.css
+css_fnv1a=0x253D25BF
+evidence=
+family=CSS3
+feature=predefined-tamil
+html=input/index.html
+html_fnv1a=0xD5005521
+id=000155
+key=000155_behavior_css_counter_styles_3_predefined_tamil
+profiles=CSS_COUNTER_STYLES_3
+reason=
+reference=https://www.w3.org/TR/css-counter-styles-3/#predefined-counter-styles
+schema=1
+status=IMPLEMENTING

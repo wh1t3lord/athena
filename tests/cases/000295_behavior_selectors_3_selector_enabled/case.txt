@@ -1,0 +1,15 @@
+behavior=Match enabled form controls
+css=input/site.css
+css_fnv1a=0xBDF475A3
+evidence=
+family=CSS3
+feature=selector-enabled
+html=input/index.html
+html_fnv1a=0x7E8299BC
+id=000295
+key=000295_behavior_selectors_3_selector_enabled
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#enabled-pseudo
+schema=1
+status=IMPLEMENTING

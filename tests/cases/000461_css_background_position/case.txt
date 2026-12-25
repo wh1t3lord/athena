@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x9F6A75DF
+evidence=
+family=CSS
+feature=background-position
+html=input/index.html
+html_fnv1a=0xC4E83375
+id=000461
+key=000461_css_background_position
+profiles=CSS_1,CSS_2_0,CSS_2_1,CSS_BACKGROUNDS_3
+reason=
+reference=https://www.w3.org/TR/2008/REC-CSS1-20080411/#background-position
+schema=1
+status=IMPLEMENTING

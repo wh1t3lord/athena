@@ -1,0 +1,15 @@
+behavior=steps function timing behavior
+css=input/site.css
+css_fnv1a=0x597B10DD
+evidence=
+family=CSS3
+feature=steps-function
+html=input/index.html
+html_fnv1a=0xDEA84644
+id=000174
+key=000174_behavior_css_easing_1_steps_function
+profiles=CSS_EASING_1
+reason=
+reference=https://www.w3.org/TR/css-easing-1/#easing-functions
+schema=1
+status=IMPLEMENTING

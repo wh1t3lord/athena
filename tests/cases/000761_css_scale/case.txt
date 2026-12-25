@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xE16EE9F5
+evidence=
+family=CSS
+feature=scale
+html=input/index.html
+html_fnv1a=0x4BAD7B28
+id=000761
+key=000761_css_scale
+profiles=CSS_TRANSFORMS_2
+reason=
+reference=https://www.w3.org/TR/css-transforms-2/#propdef-scale
+schema=1
+status=IMPLEMENTING

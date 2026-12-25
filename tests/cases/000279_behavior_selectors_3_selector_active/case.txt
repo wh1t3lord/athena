@@ -1,0 +1,15 @@
+behavior=Match active state
+css=input/site.css
+css_fnv1a=0x6FAF5418
+evidence=
+family=CSS3
+feature=selector-active
+html=input/index.html
+html_fnv1a=0x3D052E42
+id=000279
+key=000279_behavior_selectors_3_selector_active
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#active-pseudo
+schema=1
+status=IMPLEMENTING

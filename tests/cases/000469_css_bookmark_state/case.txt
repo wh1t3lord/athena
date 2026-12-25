@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xDEDC37B3
+evidence=
+family=CSS
+feature=bookmark-state
+html=input/index.html
+html_fnv1a=0xFB40811D
+id=000469
+key=000469_css_bookmark_state
+profiles=CSS_CONTENT_3
+reason=
+reference=https://www.w3.org/TR/css-content-3/#bookmark-state
+schema=1
+status=IMPLEMENTING

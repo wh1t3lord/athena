@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x06D54040
+evidence=
+family=CSS
+feature=text-align-all
+html=input/index.html
+html_fnv1a=0x146D9F99
+id=000825
+key=000825_css_text_align_all
+profiles=CSS_TEXT_3
+reason=
+reference=https://www.w3.org/TR/css-text-3/#text-align-all-property
+schema=1
+status=IMPLEMENTING

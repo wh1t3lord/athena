@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x2F4C880A
+evidence=
+family=CSS
+feature=running
+html=input/index.html
+html_fnv1a=0x27851503
+id=000760
+key=000760_css_running
+profiles=CSS_GCPM_3
+reason=
+reference=https://www.w3.org/TR/css-gcpm-3/#alternative-syntax-running
+schema=1
+status=IMPLEMENTING

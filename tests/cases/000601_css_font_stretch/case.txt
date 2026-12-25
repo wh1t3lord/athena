@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xDD3DBED0
+evidence=
+family=CSS
+feature=font-stretch
+html=input/index.html
+html_fnv1a=0xBD611FD5
+id=000601
+key=000601_css_font_stretch
+profiles=CSS_2_0,CSS_FONTS_3
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-font-stretch
+schema=1
+status=IMPLEMENTING

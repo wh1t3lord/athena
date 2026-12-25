@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x6BBA3B0C
+evidence=
+family=CSS
+feature=border-image-outset
+html=input/index.html
+html_fnv1a=0xDB6EC94D
+id=000494
+key=000494_css_border_image_outset
+profiles=CSS_BACKGROUNDS_3
+reason=
+reference=https://www.w3.org/TR/css-backgrounds-3/#border-image-outset
+schema=1
+status=IMPLEMENTING

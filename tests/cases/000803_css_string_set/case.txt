@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xBEBDCCEF
+evidence=
+family=CSS
+feature=string-set
+html=input/index.html
+html_fnv1a=0xCDBC1739
+id=000803
+key=000803_css_string_set
+profiles=CSS_CONTENT_3,CSS_GCPM_3
+reason=
+reference=https://www.w3.org/TR/css-content-3/#string-set
+schema=1
+status=IMPLEMENTING

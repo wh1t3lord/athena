@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0x766AB158
+evidence=
+family=RCSS
+feature=transform-origin
+html=input/index.html
+html_fnv1a=0x5FB42037
+id=001125
+key=001125_rcss_transform_origin
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/animations_transitions_transforms.html#transform-origin
+schema=1
+status=IMPLEMENTING

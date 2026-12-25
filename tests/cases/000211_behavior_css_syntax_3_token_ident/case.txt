@@ -1,0 +1,15 @@
+behavior=Consume the ident token with its normative codepoint and error rules
+css=input/site.css
+css_fnv1a=0x5066BB7E
+evidence=
+family=CSS3
+feature=token-ident
+html=input/index.html
+html_fnv1a=0x1CF7D090
+id=000211
+key=000211_behavior_css_syntax_3_token_ident
+profiles=CSS_SYNTAX_3
+reason=
+reference=https://www.w3.org/TR/css-syntax-3/#tokenizer-definitions
+schema=1
+status=IMPLEMENTING

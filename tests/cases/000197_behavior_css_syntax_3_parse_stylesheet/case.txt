@@ -1,0 +1,15 @@
+behavior=Parse a stylesheet into ordered rules with error recovery
+css=input/site.css
+css_fnv1a=0x5066BB7E
+evidence=
+family=CSS3
+feature=parse-stylesheet
+html=input/index.html
+html_fnv1a=0x0FB730FF
+id=000197
+key=000197_behavior_css_syntax_3_parse_stylesheet
+profiles=CSS_SYNTAX_3
+reason=
+reference=https://www.w3.org/TR/css-syntax-3/#parse-grammar
+schema=1
+status=IMPLEMENTING

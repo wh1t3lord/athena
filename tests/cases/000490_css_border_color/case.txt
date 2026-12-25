@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x89C96BA3
+evidence=
+family=CSS
+feature=border-color
+html=input/index.html
+html_fnv1a=0x0419D0B9
+id=000490
+key=000490_css_border_color
+profiles=CSS_1,CSS_2_0,CSS_2_1,CSS_BACKGROUNDS_3
+reason=
+reference=https://www.w3.org/TR/2008/REC-CSS1-20080411/#border-color
+schema=1
+status=IMPLEMENTING

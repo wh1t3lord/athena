@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0x88142F79
+evidence=
+family=RCSS
+feature=margin-bottom
+html=input/index.html
+html_fnv1a=0x6C4C4968
+id=001087
+key=001087_rcss_margin_bottom
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/box_model.html#margin
+schema=1
+status=IMPLEMENTING

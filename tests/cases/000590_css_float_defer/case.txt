@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x9ABCACFA
+evidence=
+family=CSS
+feature=float-defer
+html=input/index.html
+html_fnv1a=0x58C2C9FA
+id=000590
+key=000590_css_float_defer
+profiles=CSS_PAGE_FLOATS_3
+reason=
+reference=https://www.w3.org/TR/css-page-floats-3/#float-defer-property
+schema=1
+status=IMPLEMENTING

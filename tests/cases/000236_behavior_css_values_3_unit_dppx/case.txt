@@ -1,0 +1,15 @@
+behavior=Resolve the dppx unit with normative conversion and range behavior
+css=input/site.css
+css_fnv1a=0xE86E4D9F
+evidence=
+family=CSS3
+feature=unit-dppx
+html=input/index.html
+html_fnv1a=0x6943CCF7
+id=000236
+key=000236_behavior_css_values_3_unit_dppx
+profiles=CSS_VALUES_3
+reason=
+reference=https://www.w3.org/TR/css-values-3/#resolution-units
+schema=1
+status=IMPLEMENTING

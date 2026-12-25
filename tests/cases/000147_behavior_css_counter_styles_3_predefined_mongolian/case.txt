@@ -1,0 +1,15 @@
+behavior=Generate the predefined mongolian counter style across its range and fallback
+css=input/site.css
+css_fnv1a=0xCF258976
+evidence=
+family=CSS3
+feature=predefined-mongolian
+html=input/index.html
+html_fnv1a=0x611A0176
+id=000147
+key=000147_behavior_css_counter_styles_3_predefined_mongolian
+profiles=CSS_COUNTER_STYLES_3
+reason=
+reference=https://www.w3.org/TR/css-counter-styles-3/#predefined-counter-styles
+schema=1
+status=IMPLEMENTING

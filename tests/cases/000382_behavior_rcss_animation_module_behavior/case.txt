@@ -1,0 +1,15 @@
+behavior=RCSS animations transitions transforms
+css=input/site.css
+css_fnv1a=0xFF60FDFD
+evidence=
+family=RML
+feature=module-behavior
+html=input/index.html
+html_fnv1a=0x1E5F280B
+id=000382
+key=000382_behavior_rcss_animation_module_behavior
+profiles=RCSS_ANIMATION
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/animations.html
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x129B69DD
+evidence=
+family=CSS
+feature=outline-offset
+html=input/index.html
+html_fnv1a=0xE20795F1
+id=000713
+key=000713_css_outline_offset
+profiles=CSS_UI_3
+reason=
+reference=https://www.w3.org/TR/css-ui-3/#outline-offset
+schema=1
+status=IMPLEMENTING

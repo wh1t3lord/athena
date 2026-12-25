@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x5CBAF550
+evidence=
+family=CSS
+feature=direction
+html=input/index.html
+html_fnv1a=0x0C406EFD
+id=000564
+key=000564_css_direction
+profiles=CSS_2_0,CSS_2_1,CSS_WRITING_MODES_3
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-direction
+schema=1
+status=IMPLEMENTING

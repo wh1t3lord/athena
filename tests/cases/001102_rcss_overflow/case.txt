@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0x8EEC0215
+evidence=
+family=RCSS
+feature=overflow
+html=input/index.html
+html_fnv1a=0x3B834B1C
+id=001102
+key=001102_rcss_overflow
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/visual_effects.html#overflow
+schema=1
+status=IMPLEMENTING

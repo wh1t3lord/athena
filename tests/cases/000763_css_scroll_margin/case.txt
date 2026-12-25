@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xB3F49DB9
+evidence=
+family=CSS
+feature=scroll-margin
+html=input/index.html
+html_fnv1a=0x5D8D264E
+id=000763
+key=000763_css_scroll_margin
+profiles=CSS_SCROLL_SNAP_1
+reason=
+reference=https://www.w3.org/TR/css-scroll-snap-1/#re-snap
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Track the superseded or placeholder module without duplicating its successor
+css=input/site.css
+css_fnv1a=0x0F0C6CDD
+evidence=
+family=CSS3
+feature=superseded-grid-model
+html=input/index.html
+html_fnv1a=0x395867A5
+id=000186
+key=000186_behavior_css_grid_positioning_3_superseded_grid_model
+profiles=CSS_GRID_POSITIONING_3
+reason=superseded-by-css-grid-1
+reference=https://www.w3.org/TR/2007/WD-css3-grid-20070905/#grid-positioning
+schema=1
+status=N/A:superseded-by-css-grid-1

@@ -1,0 +1,15 @@
+behavior=Match adjacent siblings
+css=input/site.css
+css_fnv1a=0x99398603
+evidence=
+family=CSS3
+feature=selector-adjacent-combinator
+html=input/index.html
+html_fnv1a=0xF2BF912E
+id=000280
+key=000280_behavior_selectors_3_selector_adjacent_combinator
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#combinators
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Evaluate media-dependent style rules
+css=input/site.css
+css_fnv1a=0x2BD71031
+evidence=
+family=CSS2.0
+feature=at-media
+html=input/index.html
+html_fnv1a=0xE89F1A71
+id=000069
+key=000069_behavior_css_2_0_at_media
+profiles=CSS_2_0
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#at-media
+schema=1
+status=IMPLEMENTING

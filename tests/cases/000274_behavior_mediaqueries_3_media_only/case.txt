@@ -1,0 +1,15 @@
+behavior=Evaluate media query grammar and boolean ordering for media-only
+css=input/site.css
+css_fnv1a=0xFBE2DBB5
+evidence=
+family=CSS3
+feature=media-only
+html=input/index.html
+html_fnv1a=0xAC5F7291
+id=000274
+key=000274_behavior_mediaqueries_3_media_only
+profiles=MEDIAQUERIES_3
+reason=
+reference=https://www.w3.org/TR/mediaqueries-3/#media-queries
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse and construct the element with profile-specific content models, attributes, defaults and DOM behavior
+css=input/site.css
+css_fnv1a=0x75CA6E7B
+evidence=
+family=HTML
+feature=dialog
+html=input/index.html
+html_fnv1a=0x17BC7F91
+id=000911
+key=000911_html_dialog
+profiles=HTML_5_2,HTML_5_3,WHATWG_HTML_ORACLE
+reason=
+reference=https://www.w3.org/TR/2017/REC-html52-20171214/#the-dialog-element
+schema=1
+status=IMPLEMENTING

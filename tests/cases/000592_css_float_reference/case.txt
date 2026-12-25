@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xBED07289
+evidence=
+family=CSS
+feature=float-reference
+html=input/index.html
+html_fnv1a=0xB71453F4
+id=000592
+key=000592_css_float_reference
+profiles=CSS_PAGE_FLOATS_3
+reason=
+reference=https://www.w3.org/TR/css-page-floats-3/#float-reference-property
+schema=1
+status=IMPLEMENTING

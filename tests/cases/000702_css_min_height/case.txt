@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xEC91DD3B
+evidence=
+family=CSS
+feature=min-height
+html=input/index.html
+html_fnv1a=0x500724C7
+id=000702
+key=000702_css_min_height
+profiles=CSS_2_0,CSS_2_1,CSS_SIZING_3
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-min-height
+schema=1
+status=IMPLEMENTING

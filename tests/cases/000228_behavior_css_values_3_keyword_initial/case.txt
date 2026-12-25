@@ -1,0 +1,15 @@
+behavior=Reset a property to its initial value
+css=input/site.css
+css_fnv1a=0x2FF7C4F9
+evidence=
+family=CSS3
+feature=keyword-initial
+html=input/index.html
+html_fnv1a=0x4E2A2564
+id=000228
+key=000228_behavior_css_values_3_keyword_initial
+profiles=CSS_VALUES_3
+reason=
+reference=https://www.w3.org/TR/css-values-3/#common-keywords
+schema=1
+status=IMPLEMENTING

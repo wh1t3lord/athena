@@ -1,0 +1,15 @@
+behavior=Resolve the ready promise after layout and loading
+css=input/site.css
+css_fnv1a=0x0F0C6CDD
+evidence=
+family=CSS3
+feature=font-face-set-ready
+html=input/index.html
+html_fnv1a=0x0B482756
+id=000183
+key=000183_behavior_css_font_loading_3_font_face_set_ready
+profiles=CSS_FONT_LOADING_3
+reason=scripting-stage-12.6
+reference=https://www.w3.org/TR/css-font-loading-3/#font-face-set-interface-ready
+schema=1
+status=N/A:scripting-stage-12.6

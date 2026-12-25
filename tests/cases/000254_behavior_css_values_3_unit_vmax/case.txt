@@ -1,0 +1,15 @@
+behavior=Resolve the vmax unit with normative conversion and range behavior
+css=input/site.css
+css_fnv1a=0x16965FFF
+evidence=
+family=CSS3
+feature=unit-vmax
+html=input/index.html
+html_fnv1a=0x743A12C3
+id=000254
+key=000254_behavior_css_values_3_unit_vmax
+profiles=CSS_VALUES_3
+reason=
+reference=https://www.w3.org/TR/css-values-3/#viewport-relative-lengths
+schema=1
+status=IMPLEMENTING

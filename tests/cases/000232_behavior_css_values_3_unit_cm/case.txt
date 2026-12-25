@@ -1,0 +1,15 @@
+behavior=Resolve the cm unit with normative conversion and range behavior
+css=input/site.css
+css_fnv1a=0xCDA49AA7
+evidence=
+family=CSS3
+feature=unit-cm
+html=input/index.html
+html_fnv1a=0x5518EF13
+id=000232
+key=000232_behavior_css_values_3_unit_cm
+profiles=CSS_VALUES_3
+reason=
+reference=https://www.w3.org/TR/css-values-3/#absolute-lengths
+schema=1
+status=IMPLEMENTING

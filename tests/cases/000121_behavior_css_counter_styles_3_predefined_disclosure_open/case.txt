@@ -1,0 +1,15 @@
+behavior=Generate the predefined disclosure-open counter style across its range and fallback
+css=input/site.css
+css_fnv1a=0x9790780A
+evidence=
+family=CSS3
+feature=predefined-disclosure-open
+html=input/index.html
+html_fnv1a=0x32AE6406
+id=000121
+key=000121_behavior_css_counter_styles_3_predefined_disclosure_open
+profiles=CSS_COUNTER_STYLES_3
+reason=
+reference=https://www.w3.org/TR/css-counter-styles-3/#predefined-counter-styles
+schema=1
+status=IMPLEMENTING

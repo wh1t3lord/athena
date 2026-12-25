@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xA1F2D499
+evidence=
+family=CSS
+feature=scroll-margin-bottom
+html=input/index.html
+html_fnv1a=0x19341F72
+id=000767
+key=000767_css_scroll_margin_bottom
+profiles=CSS_SCROLL_SNAP_1
+reason=
+reference=https://www.w3.org/TR/css-scroll-snap-1/#multiple-aligned-snap-areas
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0x98B9C294
+evidence=
+family=RCSS
+feature=opacity
+html=input/index.html
+html_fnv1a=0xBB257B8D
+id=001101
+key=001101_rcss_opacity
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/colours_backgrounds.html#opacity
+schema=1
+status=IMPLEMENTING

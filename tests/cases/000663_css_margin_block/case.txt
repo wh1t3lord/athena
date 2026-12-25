@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x2BC4D1B9
+evidence=
+family=CSS
+feature=margin-block
+html=input/index.html
+html_fnv1a=0x2145F3A5
+id=000663
+key=000663_css_margin_block
+profiles=CSS_LOGICAL_1
+reason=
+reference=https://www.w3.org/TR/css-logical-1/#margin-properties
+schema=1
+status=IMPLEMENTING

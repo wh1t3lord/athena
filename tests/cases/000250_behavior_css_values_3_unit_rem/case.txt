@@ -1,0 +1,15 @@
+behavior=Resolve the rem unit with normative conversion and range behavior
+css=input/site.css
+css_fnv1a=0xA1BF5CDD
+evidence=
+family=CSS3
+feature=unit-rem
+html=input/index.html
+html_fnv1a=0xB1C30727
+id=000250
+key=000250_behavior_css_values_3_unit_rem
+profiles=CSS_VALUES_3
+reason=
+reference=https://www.w3.org/TR/css-values-3/#font-relative-lengths
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x7512D942
+evidence=
+family=CSS
+feature=page
+html=input/index.html
+html_fnv1a=0x786DAFD1
+id=000735
+key=000735_css_page
+profiles=CSS_2_0,CSS_PAGE_3
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-page
+schema=1
+status=IMPLEMENTING

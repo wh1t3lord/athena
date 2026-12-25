@@ -1,0 +1,15 @@
+behavior=Evaluate RCSS media queries against the context
+css=input/site.css
+css_fnv1a=0x61BCFFB8
+evidence=
+family=RML
+feature=media-queries
+html=input/index.html
+html_fnv1a=0x6F9BB845
+id=000403
+key=000403_behavior_rml_behavior_media_queries
+profiles=RML_BEHAVIOR
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/media_queries.html
+schema=1
+status=IMPLEMENTING

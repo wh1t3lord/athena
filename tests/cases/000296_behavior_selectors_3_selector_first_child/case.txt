@@ -1,0 +1,15 @@
+behavior=Match the first child
+css=input/site.css
+css_fnv1a=0xBB4C9B8F
+evidence=
+family=CSS3
+feature=selector-first-child
+html=input/index.html
+html_fnv1a=0x661594AD
+id=000296
+key=000296_behavior_selectors_3_selector_first_child
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#first-child-pseudo
+schema=1
+status=IMPLEMENTING

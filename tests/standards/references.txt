@@ -4,6 +4,7 @@ CSSWG_DRAFTS|fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a|https://github.com/w3c/css
 WHATWG_HTML|da2035843288f2058aadf19d7b9bba80e7bc2502|https://github.com/whatwg/html/commit/da2035843288f2058aadf19d7b9bba80e7bc2502|Modern HTML behavior oracle
 WPT|985fa51c79f7b1faa7f6140e8b6f7d9fbbc73a0d|https://github.com/web-platform-tests/wpt/commit/985fa51c79f7b1faa7f6140e8b6f7d9fbbc73a0d|HTML CSS SVG reftests and applicable behavior tests
 RMLUI|8f7729032e65c6c805c13c432f8f8e27d492f1f8|https://github.com/mikke89/RmlUi/commit/8f7729032e65c6c805c13c432f8f8e27d492f1f8|RML RCSS reference implementation
+RMLUI_DOC|c5910cceeeacd008cae70ff9290dc8cc38b13f28|https://github.com/mikke89/RmlUiDoc/commit/c5910cceeeacd008cae70ff9290dc8cc38b13f28|RML RCSS element and property indexes
 WPT_REFTEST_GUIDE|2026-12-19 retrieval|https://web-platform-tests.org/writing-tests/reftests.html|Reftest and fuzzy comparison rules
 BRAVE_LOCAL|1.101.67 engine major 159 file 159.1.101.67|C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe|Local Chromium-based visual reference
 BRAVE_RELEASE|1.101.67|https://github.com/brave/brave-browser/releases/tag/v1.101.67|Reproducible browser release identity

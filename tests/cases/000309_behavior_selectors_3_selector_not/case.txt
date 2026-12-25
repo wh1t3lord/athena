@@ -1,0 +1,15 @@
+behavior=Evaluate negation with simple selectors
+css=input/site.css
+css_fnv1a=0x3CC9AE68
+evidence=
+family=CSS3
+feature=selector-not
+html=input/index.html
+html_fnv1a=0xFD58BC26
+id=000309
+key=000309_behavior_selectors_3_selector_not
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#negation-pseudo
+schema=1
+status=IMPLEMENTING

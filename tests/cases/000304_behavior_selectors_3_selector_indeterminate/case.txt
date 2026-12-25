@@ -1,0 +1,15 @@
+behavior=Match indeterminate controls and progress
+css=input/site.css
+css_fnv1a=0x4A6081E9
+evidence=
+family=CSS3
+feature=selector-indeterminate
+html=input/index.html
+html_fnv1a=0x47CC3A1D
+id=000304
+key=000304_behavior_selectors_3_selector_indeterminate
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#indeterminate-pseudo
+schema=1
+status=IMPLEMENTING

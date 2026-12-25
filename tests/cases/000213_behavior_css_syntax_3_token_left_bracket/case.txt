@@ -1,0 +1,15 @@
+behavior=Consume the left-bracket token with its normative codepoint and error rules
+css=input/site.css
+css_fnv1a=0x5066BB7E
+evidence=
+family=CSS3
+feature=token-left-bracket
+html=input/index.html
+html_fnv1a=0x8252A216
+id=000213
+key=000213_behavior_css_syntax_3_token_left_bracket
+profiles=CSS_SYNTAX_3
+reason=
+reference=https://www.w3.org/TR/css-syntax-3/#tokenizer-definitions
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x73753DE8
+evidence=
+family=CSS
+feature=fill-opacity
+html=input/index.html
+html_fnv1a=0x573A0418
+id=000574
+key=000574_css_fill_opacity
+profiles=CSS_FILL_STROKE_3
+reason=
+reference=https://www.w3.org/TR/fill-stroke-3/#propdef-fill-opacity
+schema=1
+status=IMPLEMENTING

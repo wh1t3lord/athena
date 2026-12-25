@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xCE9C66F9
+evidence=
+family=CSS
+feature=marker-offset
+html=input/index.html
+html_fnv1a=0x4DFF6080
+id=000673
+key=000673_css_marker_offset
+profiles=CSS_2_0
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-marker-offset
+schema=1
+status=IMPLEMENTING

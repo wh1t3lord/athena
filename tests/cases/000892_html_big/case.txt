@@ -1,0 +1,15 @@
+behavior=Parse and construct the element with profile-specific content models, attributes, defaults and DOM behavior
+css=input/site.css
+css_fnv1a=0x75CA6E7B
+evidence=
+family=HTML
+feature=big
+html=input/index.html
+html_fnv1a=0x4BBF3635
+id=000892
+key=000892_html_big
+profiles=HTML_3_2,HTML_4_01,XHTML_1_0,XHTML_1_1,WHATWG_HTML_ORACLE
+reason=
+reference=https://www.w3.org/TR/REC-html32
+schema=1
+status=IMPLEMENTING

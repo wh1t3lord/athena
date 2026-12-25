@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xA9CAB679
+evidence=
+family=CSS
+feature=grid-auto-rows
+html=input/index.html
+html_fnv1a=0x4A97D337
+id=000618
+key=000618_css_grid_auto_rows
+profiles=CSS_GRID_1,CSS_GRID_2
+reason=
+reference=https://www.w3.org/TR/css-grid-1/#auto-tracks
+schema=1
+status=IMPLEMENTING

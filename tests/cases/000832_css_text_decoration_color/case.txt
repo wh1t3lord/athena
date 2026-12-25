@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x9683E745
+evidence=
+family=CSS
+feature=text-decoration-color
+html=input/index.html
+html_fnv1a=0x19EA799D
+id=000832
+key=000832_css_text_decoration_color
+profiles=CSS_TEXT_DECOR_3
+reason=
+reference=https://www.w3.org/TR/css-text-decor-3/#text-decoration-color-property
+schema=1
+status=IMPLEMENTING

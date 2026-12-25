@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xB1D18EA4
+evidence=
+family=CSS
+feature=background-clip
+html=input/index.html
+html_fnv1a=0x04B842F8
+id=000457
+key=000457_css_background_clip
+profiles=CSS_BACKGROUNDS_3
+reason=
+reference=https://www.w3.org/TR/css-backgrounds-3/#background-clip
+schema=1
+status=IMPLEMENTING

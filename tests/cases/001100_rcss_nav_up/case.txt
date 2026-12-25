@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0x20135178
+evidence=
+family=RCSS
+feature=nav-up
+html=input/index.html
+html_fnv1a=0x0BA29A22
+id=001100
+key=001100_rcss_nav_up
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/user_interface.html#nav
+schema=1
+status=IMPLEMENTING

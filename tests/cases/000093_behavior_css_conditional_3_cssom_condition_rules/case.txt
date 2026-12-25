@@ -1,0 +1,15 @@
+behavior=Expose conditional rule objects through the CSSOM
+css=input/site.css
+css_fnv1a=0x0F0C6CDD
+evidence=
+family=CSS3
+feature=cssom-condition-rules
+html=input/index.html
+html_fnv1a=0x28CA84A4
+id=000093
+key=000093_behavior_css_conditional_3_cssom_condition_rules
+profiles=CSS_CONDITIONAL_3
+reason=
+reference=https://www.w3.org/TR/css-conditional-3/#cssom
+schema=1
+status=IMPLEMENTING

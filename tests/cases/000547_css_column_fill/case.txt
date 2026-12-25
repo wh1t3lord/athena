@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xC6C5A4A3
+evidence=
+family=CSS
+feature=column-fill
+html=input/index.html
+html_fnv1a=0xEBC7AD8A
+id=000547
+key=000547_css_column_fill
+profiles=CSS_MULTICOL_1
+reason=
+reference=https://www.w3.org/TR/css-multicol-1/#cf
+schema=1
+status=IMPLEMENTING

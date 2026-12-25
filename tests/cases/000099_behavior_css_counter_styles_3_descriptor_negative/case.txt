@@ -1,0 +1,15 @@
+behavior=Apply the @counter-style negative descriptor including defaults and invalid values
+css=input/site.css
+css_fnv1a=0xE7BB22EC
+evidence=
+family=CSS3
+feature=descriptor-negative
+html=input/index.html
+html_fnv1a=0xAD1C8CD2
+id=000099
+key=000099_behavior_css_counter_styles_3_descriptor_negative
+profiles=CSS_COUNTER_STYLES_3
+reason=
+reference=https://www.w3.org/TR/css-counter-styles-3/#counter-style-negative
+schema=1
+status=IMPLEMENTING

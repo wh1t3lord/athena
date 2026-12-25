@@ -1,0 +1,15 @@
+behavior=Parse and construct the element with profile-specific content models, attributes, defaults and DOM behavior
+css=input/site.css
+css_fnv1a=0x75CA6E7B
+evidence=
+family=HTML
+feature=menuitem
+html=input/index.html
+html_fnv1a=0x7F3E6014
+id=000956
+key=000956_html_menuitem
+profiles=HTML_5_1,WHATWG_HTML_ORACLE
+reason=
+reference=https://www.w3.org/TR/2016/REC-html51-20161101/#the-menuitem-element
+schema=1
+status=IMPLEMENTING

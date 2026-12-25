@@ -11,6 +11,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <fstream>
 #include <string>
 #include <vector>
 
@@ -41,6 +42,15 @@ namespace apps
         {52u, 125u}, {53u, 150u}, {54u, 200u}, {55u, 250u}, {56u, 300u},
         {57u, 400u}, {58u, 500u},
     }};
+
+    struct conformance_case_record
+    {
+        std::string id;
+        std::string target;
+        std::string directory;
+        std::string mode;
+        std::string purpose;
+    };
 
     struct visual_scene
     {
@@ -343,11 +353,59 @@ namespace apps
         return std::fclose(output) == 0;
     }
 
+    inline bool visual_case_id(uint16_t case_id)
+    {
+        return case_id >= 47u && case_id <= 58u;
+    }
+
+    inline bool read_registry_lines(const std::filesystem::path& path,
+        std::vector<std::string>& lines, size_t width)
+    {
+        std::ifstream input(path);
+        if (!input) return false;
+        std::string line;
+        while (std::getline(input, line))
+        {
+            if (line.size() > 512u || lines.size() >= 48u) return false;
+            if (!line.empty() && line.back() == '\r') line.pop_back();
+            if (line.empty())
+            {
+                lines.emplace_back();
+                continue;
+            }
+            for (size_t offset = 0u; offset < line.size(); offset += width)
+            {
+                if (lines.size() >= 48u) return false;
+                lines.push_back(line.substr(offset, width));
+            }
+        }
+        return !input.bad() && !lines.empty();
+    }
+
+    inline bool load_registry_case(const std::filesystem::path& root,
+        const conformance_case_record& record, std::vector<std::string>& manifest,
+        std::vector<std::string>& html, std::vector<std::string>& css)
+    {
+        manifest.clear();
+        html.clear();
+        css.clear();
+        const std::filesystem::path directory = root / "tests/cases" / record.directory;
+        manifest.push_back(record.id + " | " + record.target);
+        manifest.push_back(record.mode + " | registry metadata view");
+        return read_registry_lines(directory / "case.txt", manifest, 72u) &&
+            read_registry_lines(directory / "input/index.html", html, 64u) &&
+            read_registry_lines(directory / "input/site.css", css, 64u);
+    }
+
 #if defined(_WIN32)
     class native_visual_window
     {
         const std::filesystem::path& root_;
+        const std::vector<conformance_case_record>& cases_;
         visual_scene& scene_;
+        std::vector<std::string> registry_manifest_;
+        std::vector<std::string> registry_html_;
+        std::vector<std::string> registry_css_;
         case_navigation navigation_;
         case_navigation zoom_repeat_;
         visual_view left_view_;
@@ -371,7 +429,21 @@ namespace apps
 
         bool load_current()
         {
-            if (!load_visual_case(root_, scene_, visual_cases[case_index_].id, zoom_.percent))
+            if (!visual_case_id(scene_.case_id))
+            {
+                scene_.percent = 100u;
+                if (athena_zoom_set_percent(&zoom_, 100u) != ATHENA_STATUS_SUCCESS ||
+                    !load_registry_case(root_, cases_[case_index_], registry_manifest_,
+                        registry_html_, registry_css_))
+                {
+                    success_ = false;
+                    running_ = false;
+                    return false;
+                }
+                return true;
+            }
+            if (!load_visual_case(root_, scene_, visual_cases[scene_.case_id - 47u].id,
+                    zoom_.percent))
             {
                 success_ = false;
                 running_ = false;
@@ -382,7 +454,7 @@ namespace apps
 
         void drive_zoom(int direction)
         {
-            if (scene_.case_id == 47u || direction == 0)
+            if (!visual_case_id(scene_.case_id) || scene_.case_id == 47u || direction == 0)
             {
                 return;
             }
@@ -405,7 +477,7 @@ namespace apps
 
         void reset_zoom()
         {
-            if (scene_.case_id == 47u) return;
+            if (!visual_case_id(scene_.case_id) || scene_.case_id == 47u) return;
             held_zoom_ = 0;
             zoom_repeat_.update(0, tick());
             if (zoom_.percent != 100u)
@@ -420,8 +492,39 @@ namespace apps
             }
         }
 
+        void paint_registry(HDC device)
+        {
+            TextOutA(device, 8, 8, "ATHENA | REGISTRY METADATA", 26);
+            TextOutA(device, 656, 8, "INPUT | HTML / CSS", 18);
+            int line = 0;
+            for (const std::string& text : registry_manifest_)
+            {
+                TextOutA(device, 8, 40 + line * 17, text.c_str(), (int)text.size());
+                ++line;
+            }
+            line = 0;
+            for (const std::string& text : registry_html_)
+            {
+                TextOutA(device, 656, 40 + line * 17, text.c_str(), (int)text.size());
+                ++line;
+            }
+            ++line;
+            for (const std::string& text : registry_css_)
+            {
+                TextOutA(device, 656, 40 + line * 17, text.c_str(), (int)text.size());
+                ++line;
+            }
+            const std::string footer = "Left/Right: case | Esc: exit | metadata only, no feature conformance claim";
+            TextOutA(device, 8, 524, footer.c_str(), (int)footer.size());
+        }
+
         void paint(HDC device)
         {
+            if (!visual_case_id(scene_.case_id))
+            {
+                paint_registry(device);
+                return;
+            }
             const std::vector<uint8_t>& left = visual_pixels(scene_, left_view_);
             const std::vector<uint8_t>& right = scene_.brave;
             if (left.size() != ATHENA_TEST_RENDER_PIXEL_BYTES ||
@@ -568,20 +671,23 @@ namespace apps
 
     public:
         explicit native_visual_window(const std::filesystem::path& root,
-            visual_scene& scene, uint16_t case_index, visual_view initial_view)
-            : root_(root), scene_(scene), left_view_(initial_view), window_(0),
+            visual_scene& scene, uint16_t case_index, visual_view initial_view,
+            const std::vector<conformance_case_record>& cases)
+            : root_(root), cases_(cases), scene_(scene), left_view_(initial_view), window_(0),
               zoom_(athena_zoom_create()), running_(true), success_(true),
               automation_control_(false), automation_step_(0u), case_index_(case_index),
               last_index_(case_index), held_direction_(0), held_zoom_(0)
         {
-            navigation_.reset((uint16_t)visual_cases.size());
+            navigation_.reset((uint16_t)cases_.size());
             for (uint16_t index = 0u; index < case_index_; ++index) navigation_.next();
             zoom_repeat_.reset(19u);
             (void)athena_zoom_set_percent(&zoom_, scene.percent);
+            (void)load_current();
         }
 
         bool run(bool automation)
         {
+            if (!success_) return false;
             if (scene_.different_pixels != 0u || scene_.max_channel_delta != 0u)
                 return false;
             const wchar_t class_name[] = L"AthenaConformanceVisualWindow";
@@ -624,8 +730,11 @@ namespace apps
                 {
                     last_index_ = navigation_.index();
                     case_index_ = last_index_;
-                    if (athena_zoom_set_percent(&zoom_, visual_cases[case_index_].percent) !=
-                            ATHENA_STATUS_SUCCESS || !load_current())
+                    scene_.case_id = (uint16_t)std::stoul(cases_[case_index_].id);
+                    const uint16_t percent = visual_case_id(scene_.case_id) ?
+                        visual_default_percent(scene_.case_id) : 100u;
+                    if (athena_zoom_set_percent(&zoom_, percent) != ATHENA_STATUS_SUCCESS ||
+                        !load_current())
                     {
                         success_ = false;
                     }
@@ -664,8 +773,16 @@ namespace apps
                 (!automation || (left_view_ == visual_view::brave && zoom_.percent == 100u));
             if (automation && result)
             {
-                std::printf("visual smoke: case %06u, native window, zoom controls and zero diff: success\n",
-                    (unsigned int)scene_.case_id);
+                if (visual_case_id(scene_.case_id))
+                {
+                    std::printf("visual smoke: case %06u, native window, zoom controls and zero diff: success\n",
+                        (unsigned int)scene_.case_id);
+                }
+                else
+                {
+                    std::printf("registry smoke: case %06u, native metadata window and navigation: success\n",
+                        (unsigned int)scene_.case_id);
+                }
             }
             return result;
         }
@@ -674,11 +791,39 @@ namespace apps
 
     inline bool run_visual(const std::filesystem::path& root, visual_view view,
         const std::filesystem::path& output, bool automation, uint16_t case_id,
-        uint16_t case_count)
+        const std::vector<conformance_case_record>& cases)
     {
-        (void)case_count;
-        if (case_id < 47u || case_id > 58u) return false;
+        size_t case_index = 0u;
+        while (case_index < cases.size() &&
+            (uint16_t)std::stoul(cases[case_index].id) != case_id) ++case_index;
+        if (case_index == cases.size()) return false;
         visual_scene scene;
+        scene.case_id = case_id;
+        if (!visual_case_id(case_id))
+        {
+            if (!output.empty()) return false;
+            std::vector<std::string> manifest;
+            std::vector<std::string> html;
+            std::vector<std::string> css;
+            if (!load_registry_case(root, cases[case_index], manifest, html, css)) return false;
+#if defined(_WIN32)
+            native_visual_window window(root, scene, (uint16_t)case_index, view, cases);
+            return window.run(automation);
+#else
+            if (automation)
+            {
+                std::printf("registry smoke: %06u, metadata validation: success; native window is Windows-only\n",
+                    (unsigned int)case_id);
+            }
+            else
+            {
+                for (const std::string& line : manifest) std::printf("%s\n", line.c_str());
+                for (const std::string& line : html) std::printf("%s\n", line.c_str());
+                for (const std::string& line : css) std::printf("%s\n", line.c_str());
+            }
+            return true;
+#endif
+        }
         if (!render_visual_athena(root, scene, case_id, visual_default_percent(case_id)))
             return false;
 #if defined(_WIN32)
@@ -694,7 +839,7 @@ namespace apps
 #endif
         if (!output.empty()) return write_visual_ppm(output, scene, view);
 #if defined(_WIN32)
-        native_visual_window window(root, scene, (uint16_t)(case_id - 47u), view);
+        native_visual_window window(root, scene, (uint16_t)case_index, view, cases);
         return window.run(automation);
 #else
         if (automation)

@@ -1,0 +1,15 @@
+behavior=RCSS media queries
+css=input/site.css
+css_fnv1a=0xFF60FDFD
+evidence=
+family=RML
+feature=module-behavior
+html=input/index.html
+html_fnv1a=0xC0128494
+id=000387
+key=000387_behavior_rcss_media_module_behavior
+profiles=RCSS_MEDIA
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/media_queries.html
+schema=1
+status=IMPLEMENTING

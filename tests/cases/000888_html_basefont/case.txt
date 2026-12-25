@@ -1,0 +1,15 @@
+behavior=Parse and construct the element with profile-specific content models, attributes, defaults and DOM behavior
+css=input/site.css
+css_fnv1a=0x75CA6E7B
+evidence=
+family=HTML
+feature=basefont
+html=input/index.html
+html_fnv1a=0xFCF3A83D
+id=000888
+key=000888_html_basefont
+profiles=HTML_3_2,WHATWG_HTML_ORACLE
+reason=
+reference=https://www.w3.org/TR/REC-html32
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Resolve the dpi unit with normative conversion and range behavior
+css=input/site.css
+css_fnv1a=0x05DEC61E
+evidence=
+family=CSS3
+feature=unit-dpi
+html=input/index.html
+html_fnv1a=0x73156082
+id=000235
+key=000235_behavior_css_values_3_unit_dpi
+profiles=CSS_VALUES_3
+reason=
+reference=https://www.w3.org/TR/css-values-3/#resolution-units
+schema=1
+status=IMPLEMENTING

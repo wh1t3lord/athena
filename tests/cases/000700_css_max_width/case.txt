@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x73AAE52E
+evidence=
+family=CSS
+feature=max-width
+html=input/index.html
+html_fnv1a=0x3DC6CDFD
+id=000700
+key=000700_css_max_width
+profiles=CSS_2_0,CSS_2_1,CSS_SIZING_3
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-max-width
+schema=1
+status=IMPLEMENTING

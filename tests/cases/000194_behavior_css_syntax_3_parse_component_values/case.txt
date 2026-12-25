@@ -1,0 +1,15 @@
+behavior=Parse nested component values and preserve token boundaries
+css=input/site.css
+css_fnv1a=0x5066BB7E
+evidence=
+family=CSS3
+feature=parse-component-values
+html=input/index.html
+html_fnv1a=0x61D2418A
+id=000194
+key=000194_behavior_css_syntax_3_parse_component_values
+profiles=CSS_SYNTAX_3
+reason=
+reference=https://www.w3.org/TR/css-syntax-3/#parse-grammar
+schema=1
+status=IMPLEMENTING

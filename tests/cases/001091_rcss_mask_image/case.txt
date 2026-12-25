@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0x5819A887
+evidence=
+family=RCSS
+feature=mask-image
+html=input/index.html
+html_fnv1a=0xEE4BC9CB
+id=001091
+key=001091_rcss_mask_image
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/masking.html#mask-image
+schema=1
+status=IMPLEMENTING

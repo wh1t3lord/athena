@@ -1,0 +1,15 @@
+behavior=Track the superseded or placeholder module without duplicating its successor
+css=input/site.css
+css_fnv1a=0x0F0C6CDD
+evidence=
+family=CSS3
+feature=module-placeholder
+html=input/index.html
+html_fnv1a=0xABF5EF21
+id=000094
+key=000094_behavior_css_contain_3_module_placeholder
+profiles=CSS_CONTAIN_3
+reason=features-moved-to-css-contain2-and-css-conditional5
+reference=https://www.w3.org/TR/css-contain-3/#contain-3
+schema=1
+status=N/A:features-moved-to-css-contain2-and-css-conditional5

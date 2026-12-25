@@ -1,0 +1,15 @@
+behavior=Apply the @counter-style fallback descriptor including defaults and invalid values
+css=input/site.css
+css_fnv1a=0xE7BB22EC
+evidence=
+family=CSS3
+feature=descriptor-fallback
+html=input/index.html
+html_fnv1a=0x0438EAFD
+id=000098
+key=000098_behavior_css_counter_styles_3_descriptor_fallback
+profiles=CSS_COUNTER_STYLES_3
+reason=
+reference=https://www.w3.org/TR/css-counter-styles-3/#counter-style-fallback
+schema=1
+status=IMPLEMENTING

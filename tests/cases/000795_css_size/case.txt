@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xC7E65BBC
+evidence=
+family=CSS
+feature=size
+html=input/index.html
+html_fnv1a=0xFA8AFDC7
+id=000795
+key=000795_css_size
+profiles=CSS_2_0
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-size
+schema=1
+status=IMPLEMENTING

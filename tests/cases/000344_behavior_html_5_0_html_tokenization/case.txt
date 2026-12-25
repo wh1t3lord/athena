@@ -1,0 +1,15 @@
+behavior=Consume HTML tokens, character references and raw text states
+css=input/site.css
+css_fnv1a=0x8053CF00
+evidence=
+family=HTML_5_0
+feature=html-tokenization
+html=input/index.html
+html_fnv1a=0x7C12C301
+id=000344
+key=000344_behavior_html_5_0_html_tokenization
+profiles=HTML_5_0
+reason=
+reference=https://www.w3.org/TR/2014/REC-html5-20141028/#html-tokenization
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Match class and ID selectors
+css=input/site.css
+css_fnv1a=0xD25F4F13
+evidence=
+family=CSS1
+feature=selector-class-id
+html=input/index.html
+html_fnv1a=0x8E386217
+id=000067
+key=000067_behavior_css_1_selector_class_id
+profiles=CSS_1
+reason=
+reference=https://www.w3.org/TR/2008/REC-CSS1-20080411/#selector
+schema=1
+status=IMPLEMENTING

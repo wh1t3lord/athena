@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x5AB3ED56
+evidence=
+family=CSS
+feature=transition-property
+html=input/index.html
+html_fnv1a=0x20A45DAD
+id=000854
+key=000854_css_transition_property
+profiles=CSS_TRANSITIONS_1
+reason=
+reference=https://www.w3.org/TR/css-transitions-1/#transitions
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Generate the predefined myanmar counter style across its range and fallback
+css=input/site.css
+css_fnv1a=0xD706F08B
+evidence=
+family=CSS3
+feature=predefined-myanmar
+html=input/index.html
+html_fnv1a=0xB8266E37
+id=000148
+key=000148_behavior_css_counter_styles_3_predefined_myanmar
+profiles=CSS_COUNTER_STYLES_3
+reason=
+reference=https://www.w3.org/TR/css-counter-styles-3/#predefined-counter-styles
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x7AF42F7F
+evidence=
+family=CSS
+feature=box-decoration-break
+html=input/index.html
+html_fnv1a=0x8182EE4E
+id=000532
+key=000532_css_box_decoration_break
+profiles=CSS_BREAK_3
+reason=
+reference=https://www.w3.org/TR/css-break-3/#break-decoration
+schema=1
+status=IMPLEMENTING

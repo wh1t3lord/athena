@@ -1,0 +1,15 @@
+behavior=Match the root element
+css=input/site.css
+css_fnv1a=0x85F855B0
+evidence=
+family=CSS3
+feature=selector-root
+html=input/index.html
+html_fnv1a=0x2EDA811E
+id=000316
+key=000316_behavior_selectors_3_selector_root
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#root-pseudo
+schema=1
+status=IMPLEMENTING

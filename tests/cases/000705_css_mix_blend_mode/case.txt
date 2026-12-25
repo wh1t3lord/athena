@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x13EB4817
+evidence=
+family=CSS
+feature=mix-blend-mode
+html=input/index.html
+html_fnv1a=0xFB3B8A2E
+id=000705
+key=000705_css_mix_blend_mode
+profiles=CSS_COMPOSITING_1
+reason=
+reference=https://www.w3.org/TR/compositing-1/#mix-blend-mode
+schema=1
+status=IMPLEMENTING

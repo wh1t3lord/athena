@@ -1,0 +1,15 @@
+behavior=Resolve the s unit with normative conversion and range behavior
+css=input/site.css
+css_fnv1a=0x054A5D8C
+evidence=
+family=CSS3
+feature=unit-s
+html=input/index.html
+html_fnv1a=0x390E35AC
+id=000251
+key=000251_behavior_css_values_3_unit_s
+profiles=CSS_VALUES_3
+reason=
+reference=https://www.w3.org/TR/css-values-3/#duration-units
+schema=1
+status=IMPLEMENTING

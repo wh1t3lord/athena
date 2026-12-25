@@ -1,0 +1,15 @@
+behavior=Resolve author, user and important origin ordering
+css=input/site.css
+css_fnv1a=0x5A26F11D
+evidence=
+family=CSS2.1
+feature=cascade-important
+html=input/index.html
+html_fnv1a=0x4821B32C
+id=000084
+key=000084_behavior_css_2_1_cascade_important
+profiles=CSS_2_1
+reason=
+reference=https://www.w3.org/TR/2011/REC-CSS2-20110607/#cascade
+schema=1
+status=IMPLEMENTING

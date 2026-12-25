@@ -1,0 +1,15 @@
+behavior=Decode and validate the profile's text encoding
+css=input/site.css
+css_fnv1a=0x1A4F20C7
+evidence=
+family=HTML_2_0
+feature=encoding
+html=input/index.html
+html_fnv1a=0x90E191E3
+id=000328
+key=000328_behavior_html_2_0_encoding
+profiles=HTML_2_0
+reason=
+reference=https://www.rfc-editor.org/rfc/rfc1866#encoding
+schema=1
+status=IMPLEMENTING

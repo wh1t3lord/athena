@@ -1,0 +1,15 @@
+behavior=Apply first-letter pseudo-element restrictions
+css=input/site.css
+css_fnv1a=0x3C7BC53D
+evidence=
+family=CSS3
+feature=selector-first-letter
+html=input/index.html
+html_fnv1a=0x7D2A95C2
+id=000297
+key=000297_behavior_selectors_3_selector_first_letter
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#first-letter-pseudo
+schema=1
+status=IMPLEMENTING

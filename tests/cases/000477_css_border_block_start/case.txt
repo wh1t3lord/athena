@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x244C88DE
+evidence=
+family=CSS
+feature=border-block-start
+html=input/index.html
+html_fnv1a=0xB3D90116
+id=000477
+key=000477_css_border_block_start
+profiles=CSS_LOGICAL_1
+reason=
+reference=https://www.w3.org/TR/css-logical-1/#border-shorthands
+schema=1
+status=IMPLEMENTING

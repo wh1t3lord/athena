@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0x59A89A52
+evidence=
+family=RCSS
+feature=backdrop-filter
+html=input/index.html
+html_fnv1a=0xAE3D5078
+id=001025
+key=001025_rcss_backdrop_filter
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/filters.html#backdrop-filter
+schema=1
+status=IMPLEMENTING

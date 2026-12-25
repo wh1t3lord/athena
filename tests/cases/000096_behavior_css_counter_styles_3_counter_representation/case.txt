@@ -1,0 +1,15 @@
+behavior=Generate negative, bounded, padded and fallback counter representations
+css=input/site.css
+css_fnv1a=0x03773BFC
+evidence=
+family=CSS3
+feature=counter-representation
+html=input/index.html
+html_fnv1a=0xDA16F85B
+id=000096
+key=000096_behavior_css_counter_styles_3_counter_representation
+profiles=CSS_COUNTER_STYLES_3
+reason=
+reference=https://www.w3.org/TR/css-counter-styles-3/#counter-style-algorithm
+schema=1
+status=IMPLEMENTING

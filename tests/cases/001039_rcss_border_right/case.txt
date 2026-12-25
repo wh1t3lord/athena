@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0x5242B06C
+evidence=
+family=RCSS
+feature=border-right
+html=input/index.html
+html_fnv1a=0xA7900015
+id=001039
+key=001039_rcss_border_right
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/box_model.html#border
+schema=1
+status=IMPLEMENTING

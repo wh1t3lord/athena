@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x74DF0EAA
+evidence=
+family=CSS
+feature=scroll-snap-stop
+html=input/index.html
+html_fnv1a=0xF76C437B
+id=000786
+key=000786_css_scroll_snap_stop
+profiles=CSS_SCROLL_SNAP_1
+reason=
+reference=https://www.w3.org/TR/css-scroll-snap-1/#unreachable
+schema=1
+status=IMPLEMENTING

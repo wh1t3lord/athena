@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xA3C38E32
+evidence=
+family=CSS
+feature=border-top-left-radius
+html=input/index.html
+html_fnv1a=0x48670E1B
+id=000526
+key=000526_css_border_top_left_radius
+profiles=CSS_BACKGROUNDS_3
+reason=
+reference=https://www.w3.org/TR/css-backgrounds-3/#border-radius
+schema=1
+status=IMPLEMENTING

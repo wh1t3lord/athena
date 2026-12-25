@@ -1,0 +1,15 @@
+behavior=Resolve the vmin unit with normative conversion and range behavior
+css=input/site.css
+css_fnv1a=0xC9608C11
+evidence=
+family=CSS3
+feature=unit-vmin
+html=input/index.html
+html_fnv1a=0x9140DCE8
+id=000255
+key=000255_behavior_css_values_3_unit_vmin
+profiles=CSS_VALUES_3
+reason=
+reference=https://www.w3.org/TR/css-values-3/#viewport-relative-lengths
+schema=1
+status=IMPLEMENTING

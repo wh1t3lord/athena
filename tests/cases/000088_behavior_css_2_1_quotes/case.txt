@@ -1,0 +1,15 @@
+behavior=Resolve quote pairs and nesting
+css=input/site.css
+css_fnv1a=0x2E36F4B5
+evidence=
+family=CSS2.1
+feature=quotes
+html=input/index.html
+html_fnv1a=0x675381E0
+id=000088
+key=000088_behavior_css_2_1_quotes
+profiles=CSS_2_1
+reason=
+reference=https://www.w3.org/TR/2011/REC-CSS2-20110607/#quotes
+schema=1
+status=IMPLEMENTING

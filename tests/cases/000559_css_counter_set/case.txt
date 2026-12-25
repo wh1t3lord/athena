@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xC065293C
+evidence=
+family=CSS
+feature=counter-set
+html=input/index.html
+html_fnv1a=0x5387C459
+id=000559
+key=000559_css_counter_set
+profiles=CSS_LISTS_3
+reason=
+reference=https://www.w3.org/TR/css-lists-3/#increment-set
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x7F9B8B84
+evidence=
+family=CSS
+feature=border-inline-start
+html=input/index.html
+html_fnv1a=0x084C4C38
+id=000505
+key=000505_css_border_inline_start
+profiles=CSS_LOGICAL_1
+reason=
+reference=https://www.w3.org/TR/css-logical-1/#border-shorthands
+schema=1
+status=IMPLEMENTING

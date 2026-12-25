@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x4DCC4509
+evidence=
+family=CSS
+feature=text-justify
+html=input/index.html
+html_fnv1a=0xBD6EF1CC
+id=000840
+key=000840_css_text_justify
+profiles=CSS_TEXT_3
+reason=
+reference=https://www.w3.org/TR/css-text-3/#text-justify-property
+schema=1
+status=IMPLEMENTING

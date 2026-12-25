@@ -1,0 +1,15 @@
+behavior=Generate the predefined cjk-heavenly-stem counter style across its range and fallback
+css=input/site.css
+css_fnv1a=0x0D9AE289
+evidence=
+family=CSS3
+feature=predefined-cjk-heavenly-stem
+html=input/index.html
+html_fnv1a=0xF8A13C12
+id=000114
+key=000114_behavior_css_counter_styles_3_predefined_cjk_heavenly_stem
+profiles=CSS_COUNTER_STYLES_3
+reason=
+reference=https://www.w3.org/TR/css-counter-styles-3/#predefined-counter-styles
+schema=1
+status=IMPLEMENTING

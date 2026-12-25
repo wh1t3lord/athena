@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x8EEC0215
+evidence=
+family=CSS
+feature=overflow
+html=input/index.html
+html_fnv1a=0xDF50DAFA
+id=000716
+key=000716_css_overflow
+profiles=CSS_2_0,CSS_2_1,CSS_OVERFLOW_3
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-overflow
+schema=1
+status=IMPLEMENTING

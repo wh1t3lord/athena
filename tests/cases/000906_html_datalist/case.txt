@@ -1,0 +1,15 @@
+behavior=Parse and construct the element with profile-specific content models, attributes, defaults and DOM behavior
+css=input/site.css
+css_fnv1a=0x75CA6E7B
+evidence=
+family=HTML
+feature=datalist
+html=input/index.html
+html_fnv1a=0xB3AB981D
+id=000906
+key=000906_html_datalist
+profiles=HTML_5_0,HTML_5_1,HTML_5_2,HTML_5_3,WHATWG_HTML_ORACLE
+reason=
+reference=https://www.w3.org/TR/2014/REC-html5-20141028/#the-datalist-element
+schema=1
+status=IMPLEMENTING

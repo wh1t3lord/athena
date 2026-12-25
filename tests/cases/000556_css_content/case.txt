@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x7C62BE2C
+evidence=
+family=CSS
+feature=content
+html=input/index.html
+html_fnv1a=0x0D5CFAD4
+id=000556
+key=000556_css_content
+profiles=CSS_2_0,CSS_2_1,CSS_CONTENT_3,CSS_GCPM_3
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-content
+schema=1
+status=IMPLEMENTING

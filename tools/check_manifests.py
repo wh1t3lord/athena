@@ -11,6 +11,7 @@ import tempfile
 import zlib
 
 from png_rgba import decode_png, encode_png, fnv1a
+from generate_feature_registry import group_inventory, case_status, module_status
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_README_SECTIONS = (
@@ -172,11 +173,11 @@ def validate_standards():
 
     references = rows(ROOT / "tests/standards/references.txt", 4)
     reference_ids = {entry[0] for entry in references}
-    for required in ("CSSWG_DRAFTS", "WHATWG_HTML", "WPT", "RMLUI"):
+    for required in ("CSSWG_DRAFTS", "WHATWG_HTML", "WPT", "RMLUI", "RMLUI_DOC"):
         if required not in reference_ids:
             fail("missing reference: " + required)
     for entry in references:
-        if entry[0] in ("CSSWG_DRAFTS", "WHATWG_HTML", "WPT", "RMLUI"):
+        if entry[0] in ("CSSWG_DRAFTS", "WHATWG_HTML", "WPT", "RMLUI", "RMLUI_DOC"):
             if not re.fullmatch(r"[0-9a-f]{40}", entry[1]):
                 fail("invalid source commit: " + entry[0])
     return result
@@ -184,11 +185,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 48),
-        "vs17": ("v141", 48),
-        "vs19": ("v142", 75),
-        "vs22": ("v143", 75),
-        "vs26": ("v145", 75),
+        "vs13": ("v120", 49),
+        "vs17": ("v141", 49),
+        "vs19": ("v142", 76),
+        "vs22": ("v143", 76),
+        "vs26": ("v145", 76),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -587,11 +588,110 @@ def validate_zoom_cases():
     return len(cases) + len(interactive) + 2
 
 
+def validate_feature_registry(case_entries, coverage_entries):
+    inventory = json.loads((ROOT / "tests/standards/inventory.json").read_text(encoding="utf-8"))
+    expected_counts = {
+        "css_property_records": 745, "css_unique_properties": 440,
+        "html_element_records": 950, "html_unique_elements": 144,
+        "rcss_properties": 112, "rml_elements": 23,
+    }
+    if inventory.get("counts") != expected_counts:
+        fail("feature inventory counts differ from the reviewed pinned sources")
+    inventory["rml_module_records"] = rows(ROOT / "tests/standards/rml.txt", 6)
+    groups = group_inventory(inventory)
+    entries = rows(ROOT / "tests/standards/feature-cases.txt", 6)
+    if len(entries) != 1094 or len(groups) != len(entries):
+        fail("feature registry must contain 1094 unique cases")
+    registry = {}
+    numeric_ids = []
+    case_directories = {entry[0]: entry[2] for entry in case_entries}
+    for key, case_id, directory, family, feature, status in entries:
+        if key in registry or key not in groups:
+            fail("duplicate or unknown feature registry key: " + key)
+        if not re.fullmatch(r"[0-9]{6}", case_id) or case_directories.get(case_id) != directory:
+            fail("feature registry case is not registered in tests/manifest.txt: " + case_id)
+        if not directory.startswith(case_id + "_"):
+            fail("feature registry directory identity mismatch: " + directory)
+        group = groups[key]
+        if family != group["family"] or feature != group["feature"] or status != case_status(group):
+            fail("feature registry metadata mismatch: " + key)
+        registry[key] = (case_id, directory)
+        numeric_ids.append(int(case_id))
+        case_file = ROOT / "tests/cases" / directory / "case.txt"
+        if not case_file.is_file():
+            fail("missing feature case manifest: " + str(case_file))
+        fields = {}
+        for number, raw in enumerate(case_file.read_text(encoding="utf-8").splitlines(), 1):
+            if not raw or "=" not in raw:
+                fail("invalid feature case line: {}:{}".format(case_file, number))
+            name, value = raw.split("=", 1)
+            if name in fields:
+                fail("duplicate feature case field: " + name)
+            fields[name] = value
+        for required in ("schema", "id", "key", "family", "feature", "status", "behavior",
+                         "reference", "profiles", "html", "css", "html_fnv1a", "css_fnv1a"):
+            if required not in fields:
+                fail("missing feature case field {}: {}".format(required, case_file))
+        if (fields["schema"], fields["id"], fields["key"], fields["status"]) != \
+                ("1", case_id, directory, status) or not fields["reference"].startswith("https://"):
+            fail("feature case manifest identity/reference mismatch: " + str(case_file))
+        if status.startswith("N/A:") and fields.get("reason") != status[4:]:
+            fail("feature case N/A reason mismatch: " + str(case_file))
+        if status == "PASS" and not fields.get("evidence"):
+            fail("feature case PASS lacks evidence: " + str(case_file))
+        for input_name, hash_name in (("html", "html_fnv1a"), ("css", "css_fnv1a")):
+            relative = fields[input_name]
+            if relative.startswith(("/", "\\")) or ".." in relative or "\\" in relative:
+                fail("unsafe feature case input path: " + relative)
+            input_path = ROOT / "tests/cases" / directory / relative
+            if not input_path.is_file():
+                fail("missing feature case input: " + str(input_path))
+            if fields[hash_name] != "0x{:08X}".format(fnv1a(input_path.read_bytes())):
+                fail("feature case input hash mismatch: " + str(input_path))
+    if sorted(numeric_ids) != list(range(62, 62 + len(entries))):
+        fail("feature case IDs must be contiguous and append-only from 000062")
+
+    baseline = [entry for entry in coverage_entries if entry[5] in {
+        case_id for case_id, _ in registry.values()}]
+    expected_mappings = 0
+    for key, (case_id, directory) in registry.items():
+        group = groups[key]
+        for module, record in group["records"]:
+            expected_mappings += 1
+            kind = group["kind"]
+            feature = "element-" + group["feature"] if kind in ("html", "rml") else group["feature"]
+            prop = group["feature"] if kind in ("css", "rcss") else \
+                "N/A:behavior-only" if kind == "behavior" else "N/A:{}-element".format(kind)
+            reference = record["reference"] if kind == "behavior" else record["href"]
+            expected_standard = group["family"] if kind == "behavior" else module["id"]
+            matches = [entry for entry in baseline
+                       if entry[0] == expected_standard and entry[2] == feature and
+                       entry[3] == prop and entry[5] == case_id and entry[7] == reference]
+            if len(matches) != 1:
+                fail("missing or duplicate feature coverage for {} in {}".format(key, module["id"]))
+            expected_status = module_status(module["id"]) if kind == "css" else case_status(group)
+            if matches[0][6] != expected_status:
+                fail("feature coverage status mismatch for " + key)
+    if len(baseline) != expected_mappings:
+        fail("feature coverage count mismatch: expected {}, got {}".format(
+            expected_mappings, len(baseline)))
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "include(tests/feature_registry.cmake)" not in cmake or \
+            "add_executable(athena_feature_registry_smoke" not in cmake:
+        fail("feature registry runner is not connected to CMake")
+    result = subprocess.run([sys.executable, str(ROOT / "tools/generate_feature_registry.py"),
+                             "--check"], cwd=str(ROOT), stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT, text=True, check=False)
+    if result.returncode != 0:
+        fail("feature generator reproducibility failed: " + result.stdout)
+    return len(entries), expected_mappings
+
+
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 42:
-        fail("VS2013 runner must invoke 42 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 43:
+        fail("VS2013 runner must invoke 43 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -605,6 +705,7 @@ def validate_native_runners():
         "athena_zoom_session_smoke.exe",
         "athena_zoom_wrapping_smoke.exe",
         "athena_zoom_cpp11_smoke.exe",
+        "athena_feature_registry_smoke.exe",
     )
     for name in legacy_render:
         if name not in legacy_tests:
@@ -684,6 +785,7 @@ def main():
         reference_width, reference_height, reference_id = validate_reference_png()
         browser_width, browser_height, browser_id = validate_source_to_pixel()
         zoom_visual_count = validate_zoom_cases()
+        feature_case_count, feature_mapping_count = validate_feature_registry(cases, coverage)
         sidecar_size, sidecar_id, chunk_count = validate_stream_sidecar()
         validate_source_contracts()
     except (OSError, ValueError, zlib.error) as error:
@@ -719,6 +821,8 @@ def main():
         browser_width, browser_height, browser_id))
     print("Zoom and wrapping browser comparisons: {}/{} zero-diff: PASS".format(
         zoom_visual_count, zoom_visual_count))
+    print("Per-feature registry: {} cases, {} baseline mappings: PASS".format(
+        feature_case_count, feature_mapping_count))
     print("Stream sidecar: {} bytes, FNV-1a 0x{:08X}, {} chunks: PASS".format(
         sidecar_size, sidecar_id, chunk_count))
     print("Native runner registration: {} VS2013 tests and all render targets: PASS".format(

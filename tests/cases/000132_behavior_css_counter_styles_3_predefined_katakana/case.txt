@@ -1,0 +1,15 @@
+behavior=Generate the predefined katakana counter style across its range and fallback
+css=input/site.css
+css_fnv1a=0x94718882
+evidence=
+family=CSS3
+feature=predefined-katakana
+html=input/index.html
+html_fnv1a=0x795136FA
+id=000132
+key=000132_behavior_css_counter_styles_3_predefined_katakana
+profiles=CSS_COUNTER_STYLES_3
+reason=
+reference=https://www.w3.org/TR/css-counter-styles-3/#predefined-counter-styles
+schema=1
+status=IMPLEMENTING

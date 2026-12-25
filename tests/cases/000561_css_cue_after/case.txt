@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xFE8AED8F
+evidence=
+family=CSS
+feature=cue-after
+html=input/index.html
+html_fnv1a=0xC9B52B2E
+id=000561
+key=000561_css_cue_after
+profiles=CSS_2_0,CSS_2_1,CSS_SPEECH_1,CSS_SPEECH_3
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-cue-after
+schema=1
+status=IMPLEMENTING

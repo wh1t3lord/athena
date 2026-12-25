@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x3B9A170D
+evidence=
+family=CSS
+feature=fill-origin
+html=input/index.html
+html_fnv1a=0x7E30CE33
+id=000575
+key=000575_css_fill_origin
+profiles=CSS_FILL_STROKE_3
+reason=
+reference=https://www.w3.org/TR/fill-stroke-3/#propdef-fill-origin
+schema=1
+status=IMPLEMENTING

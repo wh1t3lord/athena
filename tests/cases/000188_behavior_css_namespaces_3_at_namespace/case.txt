@@ -1,0 +1,15 @@
+behavior=Declare default and prefixed namespace URIs
+css=input/site.css
+css_fnv1a=0xE37D147D
+evidence=
+family=CSS3
+feature=at-namespace
+html=input/index.html
+html_fnv1a=0xF43B6233
+id=000188
+key=000188_behavior_css_namespaces_3_at_namespace
+profiles=CSS_NAMESPACES_3
+reason=
+reference=https://www.w3.org/TR/css-namespaces-3/#at-namespace
+schema=1
+status=IMPLEMENTING

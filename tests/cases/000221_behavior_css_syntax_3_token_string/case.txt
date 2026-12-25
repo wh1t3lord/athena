@@ -1,0 +1,15 @@
+behavior=Consume the string token with its normative codepoint and error rules
+css=input/site.css
+css_fnv1a=0x5066BB7E
+evidence=
+family=CSS3
+feature=token-string
+html=input/index.html
+html_fnv1a=0xDA639887
+id=000221
+key=000221_behavior_css_syntax_3_token_string
+profiles=CSS_SYNTAX_3
+reason=
+reference=https://www.w3.org/TR/css-syntax-3/#tokenizer-definitions
+schema=1
+status=IMPLEMENTING

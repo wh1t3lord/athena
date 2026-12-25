@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xB0277C3B
+evidence=
+family=CSS
+feature=break-after
+html=input/index.html
+html_fnv1a=0x2A019367
+id=000535
+key=000535_css_break_after
+profiles=CSS_BREAK_3,CSS_REGIONS_3
+reason=
+reference=https://www.w3.org/TR/css-break-3/#break-between
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Resolve float clearance and positioned stacking
+css=input/site.css
+css_fnv1a=0xF5529659
+evidence=
+family=CSS2.1
+feature=float-position
+html=input/index.html
+html_fnv1a=0x35993DB2
+id=000086
+key=000086_behavior_css_2_1_float_position
+profiles=CSS_2_1
+reason=
+reference=https://www.w3.org/TR/2011/REC-CSS2-20110607/#float-position
+schema=1
+status=IMPLEMENTING

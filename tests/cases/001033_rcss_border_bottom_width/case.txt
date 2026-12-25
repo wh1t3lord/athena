@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0x5878B062
+evidence=
+family=RCSS
+feature=border-bottom-width
+html=input/index.html
+html_fnv1a=0xB56F0507
+id=001033
+key=001033_rcss_border_bottom_width
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/box_model.html#border-width
+schema=1
+status=IMPLEMENTING

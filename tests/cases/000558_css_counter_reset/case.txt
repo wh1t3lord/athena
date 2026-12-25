@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x2E524D25
+evidence=
+family=CSS
+feature=counter-reset
+html=input/index.html
+html_fnv1a=0x725EBE5E
+id=000558
+key=000558_css_counter_reset
+profiles=CSS_2_0,CSS_2_1,CSS_LISTS_3
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-counter-reset
+schema=1
+status=IMPLEMENTING

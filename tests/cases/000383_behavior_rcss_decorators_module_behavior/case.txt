@@ -1,0 +1,15 @@
+behavior=RCSS decorators
+css=input/site.css
+css_fnv1a=0xFF60FDFD
+evidence=
+family=RML
+feature=module-behavior
+html=input/index.html
+html_fnv1a=0x03658370
+id=000383
+key=000383_behavior_rcss_decorators_module_behavior
+profiles=RCSS_DECORATORS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/decorators.html
+schema=1
+status=IMPLEMENTING

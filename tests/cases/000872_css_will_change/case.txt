@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x34714106
+evidence=
+family=CSS
+feature=will-change
+html=input/index.html
+html_fnv1a=0x941A65F1
+id=000872
+key=000872_css_will_change
+profiles=CSS_WILL_CHANGE_1
+reason=
+reference=https://www.w3.org/TR/css-will-change-1/#will-change
+schema=1
+status=IMPLEMENTING

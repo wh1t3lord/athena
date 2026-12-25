@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xB271B4A2
+evidence=
+family=CSS
+feature=voice-balance
+html=input/index.html
+html_fnv1a=0x5B4DAB66
+id=000860
+key=000860_css_voice_balance
+profiles=CSS_SPEECH_1,CSS_SPEECH_3
+reason=
+reference=https://www.w3.org/TR/css-speech-1/#mixing-props-voice-balance
+schema=1
+status=IMPLEMENTING

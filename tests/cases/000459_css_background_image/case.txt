@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x9AE03D0F
+evidence=
+family=CSS
+feature=background-image
+html=input/index.html
+html_fnv1a=0x8BD2D05A
+id=000459
+key=000459_css_background_image
+profiles=CSS_1,CSS_2_0,CSS_2_1,CSS_BACKGROUNDS_3
+reason=
+reference=https://www.w3.org/TR/2008/REC-CSS1-20080411/#background-image
+schema=1
+status=IMPLEMENTING

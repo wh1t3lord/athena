@@ -1,0 +1,15 @@
+behavior=Parse HTML fragments with a context element
+css=input/site.css
+css_fnv1a=0x8053CF00
+evidence=
+family=WHATWG_HTML
+feature=fragment-parsing
+html=input/index.html
+html_fnv1a=0x82949AC4
+id=000417
+key=000417_behavior_whatwg_html_oracle_fragment_parsing
+profiles=WHATWG_HTML_ORACLE
+reason=
+reference=https://html.spec.whatwg.org/#fragment-parsing
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Resolve the rad unit with normative conversion and range behavior
+css=input/site.css
+css_fnv1a=0x6426635A
+evidence=
+family=CSS3
+feature=unit-rad
+html=input/index.html
+html_fnv1a=0x861BBC85
+id=000249
+key=000249_behavior_css_values_3_unit_rad
+profiles=CSS_VALUES_3
+reason=
+reference=https://www.w3.org/TR/css-values-3/#angle-units
+schema=1
+status=IMPLEMENTING

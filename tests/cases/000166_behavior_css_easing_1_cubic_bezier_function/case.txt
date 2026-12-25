@@ -1,0 +1,15 @@
+behavior=cubic bezier function timing behavior
+css=input/site.css
+css_fnv1a=0xC59D4E40
+evidence=
+family=CSS3
+feature=cubic-bezier-function
+html=input/index.html
+html_fnv1a=0x62DB2173
+id=000166
+key=000166_behavior_css_easing_1_cubic_bezier_function
+profiles=CSS_EASING_1
+reason=
+reference=https://www.w3.org/TR/css-easing-1/#easing-functions
+schema=1
+status=IMPLEMENTING

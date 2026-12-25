@@ -1,0 +1,15 @@
+behavior=Evaluate the monochrome media feature including min/max prefixes and discrete values
+css=input/site.css
+css_fnv1a=0x3EB84A99
+evidence=
+family=CSS3
+feature=media-feature-monochrome
+html=input/index.html
+html_fnv1a=0x0A44C6D0
+id=000268
+key=000268_behavior_mediaqueries_3_media_feature_monochrome
+profiles=MEDIAQUERIES_3
+reason=
+reference=https://www.w3.org/TR/mediaqueries-3/#media-features
+schema=1
+status=IMPLEMENTING

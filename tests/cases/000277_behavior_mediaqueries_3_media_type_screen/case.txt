@@ -1,0 +1,15 @@
+behavior=Evaluate the screen media type and its deprecation or applicability rules
+css=input/site.css
+css_fnv1a=0x2BD71031
+evidence=
+family=CSS3
+feature=media-type-screen
+html=input/index.html
+html_fnv1a=0x2FD74470
+id=000277
+key=000277_behavior_mediaqueries_3_media_type_screen
+profiles=MEDIAQUERIES_3
+reason=
+reference=https://www.w3.org/TR/mediaqueries-3/#media-types
+schema=1
+status=IMPLEMENTING

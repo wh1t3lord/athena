@@ -1,0 +1,15 @@
+behavior=Match the last child
+css=input/site.css
+css_fnv1a=0xCD00282B
+evidence=
+family=CSS3
+feature=selector-last-child
+html=input/index.html
+html_fnv1a=0x3B7C82E7
+id=000306
+key=000306_behavior_selectors_3_selector_last_child
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#last-child-pseudo
+schema=1
+status=IMPLEMENTING

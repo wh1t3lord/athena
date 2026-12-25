@@ -1,0 +1,15 @@
+behavior=Generate the predefined cjk-ideographic counter style across its range and fallback
+css=input/site.css
+css_fnv1a=0xFBA3CB26
+evidence=
+family=CSS3
+feature=predefined-cjk-ideographic
+html=input/index.html
+html_fnv1a=0x8ED13B3D
+id=000115
+key=000115_behavior_css_counter_styles_3_predefined_cjk_ideographic
+profiles=CSS_COUNTER_STYLES_3
+reason=
+reference=https://www.w3.org/TR/css-counter-styles-3/#predefined-counter-styles
+schema=1
+status=IMPLEMENTING

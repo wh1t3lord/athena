@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x971EE9CD
+evidence=
+family=CSS
+feature=rest
+html=input/index.html
+html_fnv1a=0x0CB67440
+id=000754
+key=000754_css_rest
+profiles=CSS_SPEECH_1,CSS_SPEECH_3
+reason=
+reference=https://www.w3.org/TR/css-speech-1/#rest-props-rest
+schema=1
+status=IMPLEMENTING

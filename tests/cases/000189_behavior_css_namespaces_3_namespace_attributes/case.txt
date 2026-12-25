@@ -1,0 +1,15 @@
+behavior=Resolve namespaced attributes and universal namespaces
+css=input/site.css
+css_fnv1a=0x4CB06211
+evidence=
+family=CSS3
+feature=namespace-attributes
+html=input/index.html
+html_fnv1a=0xCD449818
+id=000189
+key=000189_behavior_css_namespaces_3_namespace_attributes
+profiles=CSS_NAMESPACES_3
+reason=
+reference=https://www.w3.org/TR/css-namespaces-3/#namespace-attributes
+schema=1
+status=IMPLEMENTING

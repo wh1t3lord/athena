@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x6C7085B0
+evidence=
+family=CSS
+feature=overflow-wrap
+html=input/index.html
+html_fnv1a=0x67A90104
+id=000721
+key=000721_css_overflow_wrap
+profiles=CSS_TEXT_3
+reason=
+reference=https://www.w3.org/TR/css-text-3/#overflow-wrap-property
+schema=1
+status=IMPLEMENTING

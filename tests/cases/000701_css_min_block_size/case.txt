@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xB67B971D
+evidence=
+family=CSS
+feature=min-block-size
+html=input/index.html
+html_fnv1a=0xE6AA6FD2
+id=000701
+key=000701_css_min_block_size
+profiles=CSS_SIZING_3,CSS_LOGICAL_1
+reason=
+reference=https://www.w3.org/TR/css-sizing-3/#min-size-properties
+schema=1
+status=IMPLEMENTING

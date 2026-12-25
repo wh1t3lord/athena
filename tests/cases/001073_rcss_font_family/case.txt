@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0x298E0B53
+evidence=
+family=RCSS
+feature=font-family
+html=input/index.html
+html_fnv1a=0xD0602E8B
+id=001073
+key=001073_rcss_font_family
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/fonts.html#font-family
+schema=1
+status=IMPLEMENTING

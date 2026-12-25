@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0x8BF1CAB0
+evidence=
+family=RCSS
+feature=caret-color
+html=input/index.html
+html_fnv1a=0xF33ABAD7
+id=001051
+key=001051_rcss_caret_color
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/user_interface.html#caret-color
+schema=1
+status=IMPLEMENTING

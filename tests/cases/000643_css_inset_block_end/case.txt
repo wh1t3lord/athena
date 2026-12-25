@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xFE78068C
+evidence=
+family=CSS
+feature=inset-block-end
+html=input/index.html
+html_fnv1a=0x9BC940A3
+id=000643
+key=000643_css_inset_block_end
+profiles=CSS_POSITION_3,CSS_LOGICAL_1
+reason=
+reference=https://www.w3.org/TR/css-position-3/#insets
+schema=1
+status=IMPLEMENTING

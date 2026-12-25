@@ -1,0 +1,15 @@
+behavior=Match checked and selected controls
+css=input/site.css
+css_fnv1a=0xF7E1CF1F
+evidence=
+family=CSS3
+feature=selector-checked
+html=input/index.html
+html_fnv1a=0x81F96153
+id=000290
+key=000290_behavior_selectors_3_selector_checked
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#checked-pseudo
+schema=1
+status=IMPLEMENTING

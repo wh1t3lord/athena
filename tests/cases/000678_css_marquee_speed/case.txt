@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xE7F1C6A5
+evidence=
+family=CSS
+feature=marquee-speed
+html=input/index.html
+html_fnv1a=0xDC7FBBE9
+id=000678
+key=000678_css_marquee_speed
+profiles=CSS_MARQUEE_3
+reason=
+reference=https://www.w3.org/TR/2008/CR-css3-marquee-20081205/#marquee-speed
+schema=1
+status=IMPLEMENTING

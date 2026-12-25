@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xB0D68AAD
+evidence=
+family=CSS
+feature=box-sizing
+html=input/index.html
+html_fnv1a=0xFA116EEC
+id=000534
+key=000534_css_box_sizing
+profiles=CSS_SIZING_3,CSS_UI_3
+reason=
+reference=https://www.w3.org/TR/css-sizing-3/#box-sizing
+schema=1
+status=IMPLEMENTING

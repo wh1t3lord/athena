@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x62CBC429
+evidence=
+family=CSS
+feature=border-collapse
+html=input/index.html
+html_fnv1a=0x066CBABF
+id=000489
+key=000489_css_border_collapse
+profiles=CSS_2_0,CSS_2_1,CSS_TABLES_3
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-border-collapse
+schema=1
+status=IMPLEMENTING

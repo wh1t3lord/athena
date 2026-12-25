@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xE6A1BFCC
+evidence=
+family=CSS
+feature=hyphens
+html=input/index.html
+html_fnv1a=0x8090835C
+id=000633
+key=000633_css_hyphens
+profiles=CSS_TEXT_3
+reason=
+reference=https://www.w3.org/TR/css-text-3/#hyphenation
+schema=1
+status=IMPLEMENTING

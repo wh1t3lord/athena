@@ -1,0 +1,15 @@
+behavior=Render glow font effects
+css=input/site.css
+css_fnv1a=0xDB28FF0C
+evidence=
+family=RML
+feature=font-effect-glow
+html=input/index.html
+html_fnv1a=0xC88E7D94
+id=000400
+key=000400_behavior_rml_behavior_font_effect_glow
+profiles=RML_BEHAVIOR
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/font_effects.html
+schema=1
+status=IMPLEMENTING

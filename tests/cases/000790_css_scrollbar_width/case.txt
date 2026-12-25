@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x7ED5E8DE
+evidence=
+family=CSS
+feature=scrollbar-width
+html=input/index.html
+html_fnv1a=0x3BA51908
+id=000790
+key=000790_css_scrollbar_width
+profiles=CSS_SCROLLBARS_1
+reason=
+reference=https://www.w3.org/TR/css-scrollbars-1/#scrollbar-width
+schema=1
+status=IMPLEMENTING

@@ -16,14 +16,7 @@
 
 namespace
 {
-    struct case_record
-    {
-        std::string id;
-        std::string target;
-        std::string directory;
-        std::string mode;
-        std::string purpose;
-    };
+    using case_record = athena::apps::conformance_case_record;
 
     std::string trim(std::string value)
     {
@@ -275,7 +268,7 @@ int main(int argc, char** argv)
     }
     if ((mode != "--case") && (view_selected || !ppm_path.empty()))
     {
-        std::cerr << "--view and --ppm require --case 000047\n";
+        std::cerr << "--view and --ppm require --case\n";
         return 2;
     }
 
@@ -299,13 +292,8 @@ int main(int argc, char** argv)
             std::cerr << "case not found: " << case_id << '\n';
             return 1;
         }
-        if ((case_id >= "000047") && (case_id <= "000058"))
-        {
-            return athena::apps::run_visual(root, view, ppm_path, false,
-                (uint16_t)std::stoul(case_id), (uint16_t)cases.size()) ? 0 : 1;
-        }
-        print_case(*found);
-        return 0;
+        return athena::apps::run_visual(root, view, ppm_path, false,
+            (uint16_t)std::stoul(case_id), cases) ? 0 : 1;
     }
 
     if (mode == "--smoke")
@@ -318,10 +306,10 @@ int main(int argc, char** argv)
         const auto visual = std::find_if(cases.begin(), cases.end(),
             [](const case_record& record) { return record.id == "000047"; });
         if (visual == cases.end() || !athena::apps::run_visual(root,
-                athena::apps::visual_view::athena, {}, true, 47u,
-                (uint16_t)cases.size()) || !athena::apps::run_visual(root,
-                athena::apps::visual_view::athena, {}, true, 51u,
-                (uint16_t)cases.size()))
+                athena::apps::visual_view::athena, {}, true, 47u, cases) ||
+            !athena::apps::run_visual(root, athena::apps::visual_view::athena,
+                {}, true, 51u, cases) || !athena::apps::run_visual(root,
+                athena::apps::visual_view::athena, {}, true, 62u, cases))
         {
             std::cerr << "visual smoke failed\n";
             return 1;

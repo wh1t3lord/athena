@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x99D21B5F
+evidence=
+family=CSS
+feature=stroke-align
+html=input/index.html
+html_fnv1a=0xBDDBCCD7
+id=000805
+key=000805_css_stroke_align
+profiles=CSS_FILL_STROKE_3
+reason=
+reference=https://www.w3.org/TR/fill-stroke-3/#propdef-stroke-align
+schema=1
+status=IMPLEMENTING

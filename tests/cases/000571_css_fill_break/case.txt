@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xE23D676E
+evidence=
+family=CSS
+feature=fill-break
+html=input/index.html
+html_fnv1a=0x561A7E97
+id=000571
+key=000571_css_fill_break
+profiles=CSS_FILL_STROKE_3
+reason=
+reference=https://www.w3.org/TR/fill-stroke-3/#propdef-fill-break
+schema=1
+status=IMPLEMENTING

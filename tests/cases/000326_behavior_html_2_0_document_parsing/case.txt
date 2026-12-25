@@ -1,0 +1,15 @@
+behavior=Construct the document according to this profile's grammar and error rules
+css=input/site.css
+css_fnv1a=0xE689A7E7
+evidence=
+family=HTML_2_0
+feature=document-parsing
+html=input/index.html
+html_fnv1a=0x70E3EF55
+id=000326
+key=000326_behavior_html_2_0_document_parsing
+profiles=HTML_2_0
+reason=
+reference=https://www.rfc-editor.org/rfc/rfc1866#document-parsing
+schema=1
+status=IMPLEMENTING

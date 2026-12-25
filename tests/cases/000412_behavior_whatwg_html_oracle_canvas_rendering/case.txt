@@ -1,0 +1,15 @@
+behavior=Preserve canvas bitmap and drawing behavior
+css=input/site.css
+css_fnv1a=0x8053CF00
+evidence=
+family=WHATWG_HTML
+feature=canvas-rendering
+html=input/index.html
+html_fnv1a=0xCAFA827B
+id=000412
+key=000412_behavior_whatwg_html_oracle_canvas_rendering
+profiles=WHATWG_HTML_ORACLE
+reason=
+reference=https://html.spec.whatwg.org/#canvas-rendering
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Apply the @counter-style speak-as descriptor including defaults and invalid values
+css=input/site.css
+css_fnv1a=0xE7BB22EC
+evidence=
+family=CSS3
+feature=descriptor-speak-as
+html=input/index.html
+html_fnv1a=0x288EB9DE
+id=000103
+key=000103_behavior_css_counter_styles_3_descriptor_speak_as
+profiles=CSS_COUNTER_STYLES_3
+reason=
+reference=https://www.w3.org/TR/css-counter-styles-3/#counter-style-speak-as
+schema=1
+status=IMPLEMENTING

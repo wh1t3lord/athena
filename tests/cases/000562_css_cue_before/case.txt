@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x86147494
+evidence=
+family=CSS
+feature=cue-before
+html=input/index.html
+html_fnv1a=0x29EA7B63
+id=000562
+key=000562_css_cue_before
+profiles=CSS_2_0,CSS_2_1,CSS_SPEECH_1,CSS_SPEECH_3
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-cue-before
+schema=1
+status=IMPLEMENTING

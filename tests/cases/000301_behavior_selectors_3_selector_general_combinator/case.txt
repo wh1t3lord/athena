@@ -1,0 +1,15 @@
+behavior=Match following siblings
+css=input/site.css
+css_fnv1a=0x4AA7A6DA
+evidence=
+family=CSS3
+feature=selector-general-combinator
+html=input/index.html
+html_fnv1a=0x92FDDDCE
+id=000301
+key=000301_behavior_selectors_3_selector_general_combinator
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#combinators
+schema=1
+status=IMPLEMENTING

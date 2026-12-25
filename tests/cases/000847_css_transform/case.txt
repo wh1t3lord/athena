@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xA9AA4317
+evidence=
+family=CSS
+feature=transform
+html=input/index.html
+html_fnv1a=0x6220CAE9
+id=000847
+key=000847_css_transform
+profiles=CSS_TRANSFORMS_1
+reason=
+reference=https://www.w3.org/TR/css-transforms-1/#propdef-transform
+schema=1
+status=IMPLEMENTING

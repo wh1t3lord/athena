@@ -1,0 +1,15 @@
+behavior=Match universal selectors and namespaces
+css=input/site.css
+css_fnv1a=0xB3E11DE0
+evidence=
+family=CSS3
+feature=selector-universal-selector
+html=input/index.html
+html_fnv1a=0x491592DB
+id=000320
+key=000320_behavior_selectors_3_selector_universal_selector
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#universal-selector
+schema=1
+status=IMPLEMENTING

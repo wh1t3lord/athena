@@ -1,0 +1,15 @@
+behavior=Construct the document according to this profile's grammar and error rules
+css=input/site.css
+css_fnv1a=0xE689A7E7
+evidence=
+family=HTML_3_2
+feature=document-parsing
+html=input/index.html
+html_fnv1a=0xFC34A9D6
+id=000330
+key=000330_behavior_html_3_2_document_parsing
+profiles=HTML_3_2
+reason=
+reference=https://www.w3.org/TR/REC-html32#document-parsing
+schema=1
+status=IMPLEMENTING

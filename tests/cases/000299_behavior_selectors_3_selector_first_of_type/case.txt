@@ -1,0 +1,15 @@
+behavior=Match the first sibling of a type
+css=input/site.css
+css_fnv1a=0x5EA35171
+evidence=
+family=CSS3
+feature=selector-first-of-type
+html=input/index.html
+html_fnv1a=0x6FFCABF0
+id=000299
+key=000299_behavior_selectors_3_selector_first_of_type
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#first-of-type-pseudo
+schema=1
+status=IMPLEMENTING

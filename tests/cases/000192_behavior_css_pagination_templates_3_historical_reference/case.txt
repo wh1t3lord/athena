@@ -1,0 +1,15 @@
+behavior=Track the superseded or placeholder module without duplicating its successor
+css=input/site.css
+css_fnv1a=0x0F0C6CDD
+evidence=
+family=CSS3
+feature=historical-reference
+html=input/index.html
+html_fnv1a=0xFABC5960
+id=000192
+key=000192_behavior_css_pagination_templates_3_historical_reference
+profiles=CSS_PAGINATION_TEMPLATES_3
+reason=superseded-historical-reference-only
+reference=https://www.w3.org/TR/2012/WD-css3-regions-20120823/#paginated-templates
+schema=1
+status=N/A:superseded-historical-reference-only

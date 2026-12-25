@@ -1,0 +1,15 @@
+behavior=Evaluate the resolution media feature including min/max prefixes and discrete values
+css=input/site.css
+css_fnv1a=0x0FD1CE76
+evidence=
+family=CSS3
+feature=media-feature-resolution
+html=input/index.html
+html_fnv1a=0x93918045
+id=000270
+key=000270_behavior_mediaqueries_3_media_feature_resolution
+profiles=MEDIAQUERIES_3
+reason=
+reference=https://www.w3.org/TR/mediaqueries-3/#media-features
+schema=1
+status=IMPLEMENTING

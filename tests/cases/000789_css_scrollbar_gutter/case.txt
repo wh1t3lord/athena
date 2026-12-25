@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x8BE12E0D
+evidence=
+family=CSS
+feature=scrollbar-gutter
+html=input/index.html
+html_fnv1a=0xD90EB7F2
+id=000789
+key=000789_css_scrollbar_gutter
+profiles=CSS_OVERFLOW_3
+reason=
+reference=https://www.w3.org/TR/css-overflow-3/#scrollbar-gutter-property
+schema=1
+status=IMPLEMENTING

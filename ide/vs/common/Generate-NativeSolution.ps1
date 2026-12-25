@@ -232,7 +232,8 @@ $projects = @(
     @{ Name = 'athena_zoom_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000071}'; Type = 'Application'; Source = 'tests\cases\000048_zoom_025\zoom_smoke.c'; ReferenceName = 'athena_implementation_bake_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Header = $false; Cpp20 = $false },
     @{ Name = 'athena_zoom_d3d11_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000072}'; Type = 'Application'; Source = 'tests\cases\000048_zoom_025\zoom_d3d11_smoke.c'; ReferenceName = 'athena_implementation_bake_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Header = $false; Cpp20 = $false },
     @{ Name = 'athena_zoom_session_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000073}'; Type = 'Application'; Source = 'tests\cases\000059_zoom_sessions\zoom_sessions_smoke.c'; ReferenceName = 'athena_implementation_bake_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Header = $false; Cpp20 = $false },
-    @{ Name = 'athena_zoom_wrapping_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000074}'; Type = 'Application'; Source = 'tests\cases\000061_zoom_wrapping\wrapping_smoke.c'; ReferenceName = 'athena_implementation_bake_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Header = $false; Cpp20 = $false }
+    @{ Name = 'athena_zoom_wrapping_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000074}'; Type = 'Application'; Source = 'tests\cases\000061_zoom_wrapping\wrapping_smoke.c'; ReferenceName = 'athena_implementation_bake_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Header = $false; Cpp20 = $false },
+    @{ Name = 'athena_feature_registry_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000079}'; Type = 'Application'; Source = 'tests\cases\001156_feature_registry\feature_registry_smoke.c'; ReferenceName = ''; ReferenceGuid = ''; Header = $false; Cpp20 = $false }
 )
 
 if (-not $IncludeCpp20) {

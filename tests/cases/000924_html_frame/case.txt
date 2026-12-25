@@ -1,0 +1,15 @@
+behavior=Parse and construct the element with profile-specific content models, attributes, defaults and DOM behavior
+css=input/site.css
+css_fnv1a=0x75CA6E7B
+evidence=
+family=HTML
+feature=frame
+html=input/index.html
+html_fnv1a=0x78E45E5E
+id=000924
+key=000924_html_frame
+profiles=WHATWG_HTML_ORACLE
+reason=
+reference=https://html.spec.whatwg.org/#the-frame-element
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xB8899151
+evidence=
+family=CSS
+feature=border-block-start-width
+html=input/index.html
+html_fnv1a=0x1408576C
+id=000480
+key=000480_css_border_block_start_width
+profiles=CSS_LOGICAL_1
+reason=
+reference=https://www.w3.org/TR/css-logical-1/#border-width
+schema=1
+status=IMPLEMENTING

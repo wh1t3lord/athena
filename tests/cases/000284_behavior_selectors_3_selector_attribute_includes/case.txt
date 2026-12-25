@@ -1,0 +1,15 @@
+behavior=Match whitespace-separated attribute values
+css=input/site.css
+css_fnv1a=0x34FB437C
+evidence=
+family=CSS3
+feature=selector-attribute-includes
+html=input/index.html
+html_fnv1a=0xDE2E76D2
+id=000284
+key=000284_behavior_selectors_3_selector_attribute_includes
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#attribute-selectors
+schema=1
+status=IMPLEMENTING

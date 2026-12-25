@@ -1,0 +1,15 @@
+behavior=Generate the predefined korean-hanja counter style across its range and fallback
+css=input/site.css
+css_fnv1a=0xCF64983D
+evidence=
+family=CSS3
+feature=predefined-korean-hanja
+html=input/index.html
+html_fnv1a=0x7C07F1F1
+id=000137
+key=000137_behavior_css_counter_styles_3_predefined_korean_hanja
+profiles=CSS_COUNTER_STYLES_3
+reason=
+reference=https://www.w3.org/TR/css-counter-styles-3/#predefined-counter-styles
+schema=1
+status=IMPLEMENTING

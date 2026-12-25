@@ -1,0 +1,15 @@
+behavior=Align float behavior with CSS2.1 and the pinned Level 3 notes
+css=input/site.css
+css_fnv1a=0x602455FB
+evidence=
+family=CSS3
+feature=float-layout-notes
+html=input/index.html
+html_fnv1a=0xB7FC8D3F
+id=000175
+key=000175_behavior_css_floats_3_float_layout_notes
+profiles=CSS_FLOATS_3
+reason=
+reference=https://www.w3.org/TR/css-floats-3/#floats
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x3885BFDB
+evidence=
+family=CSS
+feature=align-items
+html=input/index.html
+html_fnv1a=0xE64EFED0
+id=000439
+key=000439_css_align_items
+profiles=CSS_ALIGN_3,CSS_FLEXBOX_1
+reason=
+reference=https://www.w3.org/TR/css-align-3/#align-items-property
+schema=1
+status=IMPLEMENTING

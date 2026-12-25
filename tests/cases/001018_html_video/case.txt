@@ -1,0 +1,15 @@
+behavior=Parse and construct the element with profile-specific content models, attributes, defaults and DOM behavior
+css=input/site.css
+css_fnv1a=0x75CA6E7B
+evidence=
+family=HTML
+feature=video
+html=input/index.html
+html_fnv1a=0x3CC3CB2A
+id=001018
+key=001018_html_video
+profiles=HTML_5_0,HTML_5_1,HTML_5_2,HTML_5_3,WHATWG_HTML_ORACLE
+reason=
+reference=https://www.w3.org/TR/2014/REC-html5-20141028/#the-video-element
+schema=1
+status=IMPLEMENTING

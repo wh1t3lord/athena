@@ -1,0 +1,15 @@
+behavior=RCSS font effects
+css=input/site.css
+css_fnv1a=0xFF60FDFD
+evidence=
+family=RML
+feature=module-behavior
+html=input/index.html
+html_fnv1a=0x096D3A1A
+id=000385
+key=000385_behavior_rcss_font_effects_module_behavior
+profiles=RCSS_FONT_EFFECTS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/font_effects.html
+schema=1
+status=IMPLEMENTING

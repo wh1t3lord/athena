@@ -1,0 +1,15 @@
+behavior=Generate the predefined arabic-indic counter style across its range and fallback
+css=input/site.css
+css_fnv1a=0x590EA0F0
+evidence=
+family=CSS3
+feature=predefined-arabic-indic
+html=input/index.html
+html_fnv1a=0xAB334402
+id=000107
+key=000107_behavior_css_counter_styles_3_predefined_arabic_indic
+profiles=CSS_COUNTER_STYLES_3
+reason=
+reference=https://www.w3.org/TR/css-counter-styles-3/#predefined-counter-styles
+schema=1
+status=IMPLEMENTING

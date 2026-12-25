@@ -1,0 +1,15 @@
+behavior=Parse and construct the element with profile-specific content models, attributes, defaults and DOM behavior
+css=input/site.css
+css_fnv1a=0x75CA6E7B
+evidence=
+family=HTML
+feature=rbc
+html=input/index.html
+html_fnv1a=0x033E00A5
+id=000979
+key=000979_html_rbc
+profiles=XHTML_1_1
+reason=
+reference=https://www.w3.org/TR/2010/REC-xhtml11-20101123
+schema=1
+status=IMPLEMENTING

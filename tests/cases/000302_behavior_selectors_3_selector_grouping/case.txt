@@ -1,0 +1,15 @@
+behavior=Apply a declaration to every selector in a group
+css=input/site.css
+css_fnv1a=0xEAE2B932
+evidence=
+family=CSS3
+feature=selector-grouping
+html=input/index.html
+html_fnv1a=0x5CF5CC83
+id=000302
+key=000302_behavior_selectors_3_selector_grouping
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#grouping
+schema=1
+status=IMPLEMENTING

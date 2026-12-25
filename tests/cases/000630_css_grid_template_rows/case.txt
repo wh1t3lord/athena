@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xBA5305A0
+evidence=
+family=CSS
+feature=grid-template-rows
+html=input/index.html
+html_fnv1a=0x1F7000CD
+id=000630
+key=000630_css_grid_template_rows
+profiles=CSS_GRID_1,CSS_GRID_2
+reason=
+reference=https://www.w3.org/TR/css-grid-1/#track-sizing
+schema=1
+status=IMPLEMENTING

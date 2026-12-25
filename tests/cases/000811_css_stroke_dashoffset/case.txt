@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xE1C2F713
+evidence=
+family=CSS
+feature=stroke-dashoffset
+html=input/index.html
+html_fnv1a=0xBFD3885A
+id=000811
+key=000811_css_stroke_dashoffset
+profiles=CSS_FILL_STROKE_3
+reason=
+reference=https://www.w3.org/TR/fill-stroke-3/#propdef-stroke-dashoffset
+schema=1
+status=IMPLEMENTING

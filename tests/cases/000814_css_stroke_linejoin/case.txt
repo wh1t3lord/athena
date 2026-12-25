@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x5E9E1574
+evidence=
+family=CSS
+feature=stroke-linejoin
+html=input/index.html
+html_fnv1a=0x2A807FD1
+id=000814
+key=000814_css_stroke_linejoin
+profiles=CSS_FILL_STROKE_3
+reason=
+reference=https://www.w3.org/TR/fill-stroke-3/#propdef-stroke-linejoin
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Evaluate the grid media feature including min/max prefixes and discrete values
+css=input/site.css
+css_fnv1a=0x01A660C4
+evidence=
+family=CSS3
+feature=media-feature-grid
+html=input/index.html
+html_fnv1a=0x16A04522
+id=000266
+key=000266_behavior_mediaqueries_3_media_feature_grid
+profiles=MEDIAQUERIES_3
+reason=
+reference=https://www.w3.org/TR/mediaqueries-3/#media-features
+schema=1
+status=IMPLEMENTING

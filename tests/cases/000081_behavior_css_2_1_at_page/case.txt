@@ -1,0 +1,15 @@
+behavior=Apply named page rules and page margins
+css=input/site.css
+css_fnv1a=0x3CEFFE6E
+evidence=
+family=CSS2.1
+feature=at-page
+html=input/index.html
+html_fnv1a=0x834D9043
+id=000081
+key=000081_behavior_css_2_1_at_page
+profiles=CSS_2_1
+reason=
+reference=https://www.w3.org/TR/2011/REC-CSS2-20110607/#at-page
+schema=1
+status=IMPLEMENTING

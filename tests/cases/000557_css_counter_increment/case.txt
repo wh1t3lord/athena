@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x553DCD5B
+evidence=
+family=CSS
+feature=counter-increment
+html=input/index.html
+html_fnv1a=0xC6A6EECF
+id=000557
+key=000557_css_counter_increment
+profiles=CSS_2_0,CSS_2_1,CSS_LISTS_3
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-counter-increment
+schema=1
+status=IMPLEMENTING

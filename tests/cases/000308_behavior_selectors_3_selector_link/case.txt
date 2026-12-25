@@ -1,0 +1,15 @@
+behavior=Match unvisited links
+css=input/site.css
+css_fnv1a=0xFD171B72
+evidence=
+family=CSS3
+feature=selector-link
+html=input/index.html
+html_fnv1a=0x2F911341
+id=000308
+key=000308_behavior_selectors_3_selector_link
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#link-pseudo
+schema=1
+status=IMPLEMENTING

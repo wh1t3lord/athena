@@ -1,0 +1,15 @@
+behavior=Resolve the pt unit with normative conversion and range behavior
+css=input/site.css
+css_fnv1a=0x20484CF7
+evidence=
+family=CSS3
+feature=unit-pt
+html=input/index.html
+html_fnv1a=0x28AE0AF8
+id=000246
+key=000246_behavior_css_values_3_unit_pt
+profiles=CSS_VALUES_3
+reason=
+reference=https://www.w3.org/TR/css-values-3/#absolute-lengths
+schema=1
+status=IMPLEMENTING

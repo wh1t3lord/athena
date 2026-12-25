@@ -1,0 +1,15 @@
+behavior=Resolve the deg unit with normative conversion and range behavior
+css=input/site.css
+css_fnv1a=0x4C2D68AD
+evidence=
+family=CSS3
+feature=unit-deg
+html=input/index.html
+html_fnv1a=0xD331E3F8
+id=000233
+key=000233_behavior_css_values_3_unit_deg
+profiles=CSS_VALUES_3
+reason=
+reference=https://www.w3.org/TR/css-values-3/#angle-units
+schema=1
+status=IMPLEMENTING

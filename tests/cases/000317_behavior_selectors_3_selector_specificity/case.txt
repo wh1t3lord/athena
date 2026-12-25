@@ -1,0 +1,15 @@
+behavior=Compute selector specificity without affecting source order
+css=input/site.css
+css_fnv1a=0xD25F4F13
+evidence=
+family=CSS3
+feature=selector-specificity
+html=input/index.html
+html_fnv1a=0x424F6019
+id=000317
+key=000317_behavior_selectors_3_selector_specificity
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#specificity
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Resolve the ms unit with normative conversion and range behavior
+css=input/site.css
+css_fnv1a=0x0267E213
+evidence=
+family=CSS3
+feature=unit-ms
+html=input/index.html
+html_fnv1a=0x45ECFD5E
+id=000244
+key=000244_behavior_css_values_3_unit_ms
+profiles=CSS_VALUES_3
+reason=
+reference=https://www.w3.org/TR/css-values-3/#duration-units
+schema=1
+status=IMPLEMENTING

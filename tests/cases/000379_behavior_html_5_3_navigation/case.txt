@@ -1,0 +1,15 @@
+behavior=Resolve document navigation and resource references
+css=input/site.css
+css_fnv1a=0x60E9CA5B
+evidence=
+family=HTML_5_3
+feature=navigation
+html=input/index.html
+html_fnv1a=0x66F01375
+id=000379
+key=000379_behavior_html_5_3_navigation
+profiles=HTML_5_3
+reason=
+reference=https://www.w3.org/TR/2021/NOTE-html53-20210128/#navigation
+schema=1
+status=IMPLEMENTING

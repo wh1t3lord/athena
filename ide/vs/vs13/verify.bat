@@ -67,6 +67,8 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_zoom_wrapping_smoke.exe" "%ATHENA_ROOT%\tests\cases\000061_zoom_wrapping\golden\wrapping-v1.athb" 100 - || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_zoom_wrapping_smoke.exe" "%ATHENA_ROOT%\tests\cases\000061_zoom_wrapping\golden\wrapping-v1.athb" 125 - || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_zoom_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\000048_zoom_025\golden\zoom-variants-v1.athb" 500 || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_feature_registry_smoke.exe" --self-test || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_feature_registry_smoke.exe" --all "%ATHENA_ROOT%\tests" standards\feature-cases.txt || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

@@ -1,0 +1,15 @@
+behavior=Consume the right-brace token with its normative codepoint and error rules
+css=input/site.css
+css_fnv1a=0x5066BB7E
+evidence=
+family=CSS3
+feature=token-right-brace
+html=input/index.html
+html_fnv1a=0x12DB05BA
+id=000217
+key=000217_behavior_css_syntax_3_token_right_brace
+profiles=CSS_SYNTAX_3
+reason=
+reference=https://www.w3.org/TR/css-syntax-3/#tokenizer-definitions
+schema=1
+status=IMPLEMENTING

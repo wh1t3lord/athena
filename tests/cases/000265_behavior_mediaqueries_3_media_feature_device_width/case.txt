@@ -1,0 +1,15 @@
+behavior=Evaluate the device-width media feature including min/max prefixes and discrete values
+css=input/site.css
+css_fnv1a=0x566A5D0B
+evidence=
+family=CSS3
+feature=media-feature-device-width
+html=input/index.html
+html_fnv1a=0x29A8BD97
+id=000265
+key=000265_behavior_mediaqueries_3_media_feature_device_width
+profiles=MEDIAQUERIES_3
+reason=
+reference=https://www.w3.org/TR/mediaqueries-3/#media-features
+schema=1
+status=IMPLEMENTING

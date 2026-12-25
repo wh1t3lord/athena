@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xD98A2955
+evidence=
+family=CSS
+feature=marks
+html=input/index.html
+html_fnv1a=0x8189212A
+id=000675
+key=000675_css_marks
+profiles=CSS_2_0
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-marks
+schema=1
+status=IMPLEMENTING

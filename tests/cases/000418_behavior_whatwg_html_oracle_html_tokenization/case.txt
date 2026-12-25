@@ -1,0 +1,15 @@
+behavior=Consume HTML tokens, character references and raw text states
+css=input/site.css
+css_fnv1a=0x8053CF00
+evidence=
+family=WHATWG_HTML
+feature=html-tokenization
+html=input/index.html
+html_fnv1a=0x0069E709
+id=000418
+key=000418_behavior_whatwg_html_oracle_html_tokenization
+profiles=WHATWG_HTML_ORACLE
+reason=
+reference=https://html.spec.whatwg.org/#html-tokenization
+schema=1
+status=IMPLEMENTING

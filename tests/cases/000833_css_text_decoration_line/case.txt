@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x523D29D0
+evidence=
+family=CSS
+feature=text-decoration-line
+html=input/index.html
+html_fnv1a=0x20C31672
+id=000833
+key=000833_css_text_decoration_line
+profiles=CSS_TEXT_DECOR_3
+reason=
+reference=https://www.w3.org/TR/css-text-decor-3/#text-decoration-line-property
+schema=1
+status=IMPLEMENTING

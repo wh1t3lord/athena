@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x6D442812
+evidence=
+family=CSS
+feature=--*
+html=input/index.html
+html_fnv1a=0xF2AA7D22
+id=000437
+key=000437_css_custom_properties
+profiles=CSS_VARIABLES_1
+reason=
+reference=https://www.w3.org/TR/css-variables-1/#defining-variables
+schema=1
+status=IMPLEMENTING

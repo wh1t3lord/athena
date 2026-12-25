@@ -1,0 +1,15 @@
+behavior=Stop XML processing on normative fatal errors
+css=input/site.css
+css_fnv1a=0x8492CA23
+evidence=
+family=XHTML
+feature=xml-error-handling
+html=input/index.html
+html_fnv1a=0x05B2F597
+id=000434
+key=000434_behavior_xhtml_1_1_xml_error_handling
+profiles=XHTML_1_1
+reason=
+reference=https://www.w3.org/TR/2010/REC-xhtml11-20101123#xml-error-handling
+schema=1
+status=IMPLEMENTING

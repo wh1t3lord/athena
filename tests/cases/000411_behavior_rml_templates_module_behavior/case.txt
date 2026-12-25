@@ -1,0 +1,15 @@
+behavior=RML templates and includes
+css=input/site.css
+css_fnv1a=0xFF60FDFD
+evidence=
+family=RML
+feature=module-behavior
+html=input/index.html
+html_fnv1a=0x5B50DC26
+id=000411
+key=000411_behavior_rml_templates_module_behavior
+profiles=RML_TEMPLATES
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rml/templates.html
+schema=1
+status=IMPLEMENTING

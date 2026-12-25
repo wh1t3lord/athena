@@ -1,0 +1,15 @@
+behavior=Apply the @counter-style prefix descriptor including defaults and invalid values
+css=input/site.css
+css_fnv1a=0xE7BB22EC
+evidence=
+family=CSS3
+feature=descriptor-prefix
+html=input/index.html
+html_fnv1a=0x0B4FC778
+id=000101
+key=000101_behavior_css_counter_styles_3_descriptor_prefix
+profiles=CSS_COUNTER_STYLES_3
+reason=
+reference=https://www.w3.org/TR/css-counter-styles-3/#counter-style-prefix
+schema=1
+status=IMPLEMENTING

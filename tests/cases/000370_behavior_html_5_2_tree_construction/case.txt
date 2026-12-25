@@ -1,0 +1,15 @@
+behavior=Apply insertion modes, adoption agency and foster parenting
+css=input/site.css
+css_fnv1a=0x8053CF00
+evidence=
+family=HTML_5_2
+feature=tree-construction
+html=input/index.html
+html_fnv1a=0xA420FDF2
+id=000370
+key=000370_behavior_html_5_2_tree_construction
+profiles=HTML_5_2
+reason=
+reference=https://www.w3.org/TR/2017/REC-html52-20171214/#tree-construction
+schema=1
+status=IMPLEMENTING

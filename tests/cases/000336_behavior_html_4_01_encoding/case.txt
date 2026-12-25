@@ -1,0 +1,15 @@
+behavior=Decode and validate the profile's text encoding
+css=input/site.css
+css_fnv1a=0x1A4F20C7
+evidence=
+family=HTML_4_01
+feature=encoding
+html=input/index.html
+html_fnv1a=0x73131C74
+id=000336
+key=000336_behavior_html_4_01_encoding
+profiles=HTML_4_01
+reason=
+reference=https://www.w3.org/TR/1999/REC-html401-19991224#encoding
+schema=1
+status=IMPLEMENTING

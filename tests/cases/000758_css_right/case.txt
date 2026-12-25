@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xC0EDE5ED
+evidence=
+family=CSS
+feature=right
+html=input/index.html
+html_fnv1a=0xB686AB8C
+id=000758
+key=000758_css_right
+profiles=CSS_2_0,CSS_2_1,CSS_POSITION_3
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-right
+schema=1
+status=IMPLEMENTING

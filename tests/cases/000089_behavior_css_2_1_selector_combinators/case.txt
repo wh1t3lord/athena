@@ -1,0 +1,15 @@
+behavior=Match descendant, child and adjacent selectors
+css=input/site.css
+css_fnv1a=0xD66FA002
+evidence=
+family=CSS2.1
+feature=selector-combinators
+html=input/index.html
+html_fnv1a=0xB5A4023B
+id=000089
+key=000089_behavior_css_2_1_selector_combinators
+profiles=CSS_2_1
+reason=
+reference=https://www.w3.org/TR/2011/REC-CSS2-20110607/#selector
+schema=1
+status=IMPLEMENTING

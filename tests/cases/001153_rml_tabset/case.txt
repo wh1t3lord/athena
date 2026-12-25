@@ -1,0 +1,15 @@
+behavior=Instantiate the RML element with its documented attributes, events and content model
+css=input/site.css
+css_fnv1a=0x75CA6E7B
+evidence=
+family=RML
+feature=tabset
+html=input/index.html
+html_fnv1a=0xE3FC8347
+id=001153
+key=001153_rml_tabset
+profiles=RML
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rml/controls.html#tabset
+schema=1
+status=IMPLEMENTING

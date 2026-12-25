@@ -1,0 +1,15 @@
+behavior=Instantiate the RML element with its documented attributes, events and content model
+css=input/site.css
+css_fnv1a=0x75CA6E7B
+evidence=
+family=RML
+feature=head
+html=input/index.html
+html_fnv1a=0x0AEAEF7C
+id=001138
+key=001138_rml_head
+profiles=RML
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rml/documents.html#head
+schema=1
+status=IMPLEMENTING

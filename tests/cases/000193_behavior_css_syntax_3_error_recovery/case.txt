@@ -1,0 +1,15 @@
+behavior=Recover at rule, block, and declaration boundaries without loops
+css=input/site.css
+css_fnv1a=0x5066BB7E
+evidence=
+family=CSS3
+feature=error-recovery
+html=input/index.html
+html_fnv1a=0x490CD9BB
+id=000193
+key=000193_behavior_css_syntax_3_error_recovery
+profiles=CSS_SYNTAX_3
+reason=
+reference=https://www.w3.org/TR/css-syntax-3/#parse-grammar
+schema=1
+status=IMPLEMENTING

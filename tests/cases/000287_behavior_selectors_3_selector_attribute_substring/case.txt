@@ -1,0 +1,15 @@
+behavior=Match attribute substrings
+css=input/site.css
+css_fnv1a=0x0A4D823A
+evidence=
+family=CSS3
+feature=selector-attribute-substring
+html=input/index.html
+html_fnv1a=0x478B2BC7
+id=000287
+key=000287_behavior_selectors_3_selector_attribute_substring
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#attribute-selectors
+schema=1
+status=IMPLEMENTING

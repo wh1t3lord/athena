@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x971197AC
+evidence=
+family=CSS
+feature=richness
+html=input/index.html
+html_fnv1a=0xB3DA26E1
+id=000757
+key=000757_css_richness
+profiles=CSS_2_0,CSS_2_1
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-richness
+schema=1
+status=IMPLEMENTING

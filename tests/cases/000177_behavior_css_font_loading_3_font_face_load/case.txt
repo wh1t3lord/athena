@@ -1,0 +1,15 @@
+behavior=Load a FontFace and observe promise settlement
+css=input/site.css
+css_fnv1a=0x0F0C6CDD
+evidence=
+family=CSS3
+feature=font-face-load
+html=input/index.html
+html_fnv1a=0xCB7FB7F5
+id=000177
+key=000177_behavior_css_font_loading_3_font_face_load
+profiles=CSS_FONT_LOADING_3
+reason=scripting-stage-12.6
+reference=https://www.w3.org/TR/css-font-loading-3/#font-face-interface-load
+schema=1
+status=N/A:scripting-stage-12.6

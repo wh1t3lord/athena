@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xE462EAAC
+evidence=
+family=CSS
+feature=backface-visibility
+html=input/index.html
+html_fnv1a=0x67F57D7C
+id=000453
+key=000453_css_backface_visibility
+profiles=CSS_TRANSFORMS_2
+reason=
+reference=https://www.w3.org/TR/css-transforms-2/#propdef-backface-visibility
+schema=1
+status=IMPLEMENTING

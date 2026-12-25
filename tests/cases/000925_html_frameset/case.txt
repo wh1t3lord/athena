@@ -1,0 +1,15 @@
+behavior=Parse and construct the element with profile-specific content models, attributes, defaults and DOM behavior
+css=input/site.css
+css_fnv1a=0x75CA6E7B
+evidence=
+family=HTML
+feature=frameset
+html=input/index.html
+html_fnv1a=0x48C2F6D0
+id=000925
+key=000925_html_frameset
+profiles=WHATWG_HTML_ORACLE
+reason=
+reference=https://html.spec.whatwg.org/#the-frameset-element
+schema=1
+status=IMPLEMENTING

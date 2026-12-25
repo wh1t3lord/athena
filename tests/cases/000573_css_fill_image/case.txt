@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x1D4FAF4C
+evidence=
+family=CSS
+feature=fill-image
+html=input/index.html
+html_fnv1a=0xF294E78D
+id=000573
+key=000573_css_fill_image
+profiles=CSS_FILL_STROKE_3
+reason=
+reference=https://www.w3.org/TR/fill-stroke-3/#propdef-fill-image
+schema=1
+status=IMPLEMENTING

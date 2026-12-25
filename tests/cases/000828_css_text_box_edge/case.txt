@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xAA30A48E
+evidence=
+family=CSS
+feature=text-box-edge
+html=input/index.html
+html_fnv1a=0x860F529A
+id=000828
+key=000828_css_text_box_edge
+profiles=CSS_INLINE_3
+reason=
+reference=https://www.w3.org/TR/css-inline-3/#text-box-edge
+schema=1
+status=IMPLEMENTING

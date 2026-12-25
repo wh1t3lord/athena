@@ -1,0 +1,15 @@
+behavior=Dispatch loading, loadingdone and loadingerror events
+css=input/site.css
+css_fnv1a=0x0F0C6CDD
+evidence=
+family=CSS3
+feature=font-face-loading-events
+html=input/index.html
+html_fnv1a=0x3B29FE28
+id=000178
+key=000178_behavior_css_font_loading_3_font_face_loading_events
+profiles=CSS_FONT_LOADING_3
+reason=scripting-stage-12.6
+reference=https://www.w3.org/TR/css-font-loading-3/#font-face-events
+schema=1
+status=N/A:scripting-stage-12.6

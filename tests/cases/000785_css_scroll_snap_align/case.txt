@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x903C74A7
+evidence=
+family=CSS
+feature=scroll-snap-align
+html=input/index.html
+html_fnv1a=0x87C29D26
+id=000785
+key=000785_css_scroll_snap_align
+profiles=CSS_SCROLL_SNAP_1
+reason=
+reference=https://www.w3.org/TR/css-scroll-snap-1/#re-snap
+schema=1
+status=IMPLEMENTING

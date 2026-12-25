@@ -1,0 +1,15 @@
+behavior=Track the function removed from the pinned Level 3 revision
+css=input/site.css
+css_fnv1a=0x0F0C6CDD
+evidence=
+family=CSS3
+feature=attr-removed
+html=input/index.html
+html_fnv1a=0xD139F823
+id=000225
+key=000225_behavior_css_values_3_attr_removed
+profiles=CSS_VALUES_3
+reason=removed-from-css-values3
+reference=https://www.w3.org/TR/css-values-3/#changes
+schema=1
+status=N/A:removed-from-css-values3

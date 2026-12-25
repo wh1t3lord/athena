@@ -1,0 +1,15 @@
+behavior=Track FontFace status and loaded state
+css=input/site.css
+css_fnv1a=0x0F0C6CDD
+evidence=
+family=CSS3
+feature=font-face-status
+html=input/index.html
+html_fnv1a=0x822699F4
+id=000185
+key=000185_behavior_css_font_loading_3_font_face_status
+profiles=CSS_FONT_LOADING_3
+reason=scripting-stage-12.6
+reference=https://www.w3.org/TR/css-font-loading-3/#font-face-interface-status
+schema=1
+status=N/A:scripting-stage-12.6

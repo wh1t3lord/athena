@@ -1,0 +1,15 @@
+behavior=Construct and inspect FontFace objects
+css=input/site.css
+css_fnv1a=0x0F0C6CDD
+evidence=
+family=CSS3
+feature=font-face-interface
+html=input/index.html
+html_fnv1a=0x83E602CA
+id=000176
+key=000176_behavior_css_font_loading_3_font_face_interface
+profiles=CSS_FONT_LOADING_3
+reason=scripting-stage-12.6
+reference=https://www.w3.org/TR/css-font-loading-3/#font-face-interface
+schema=1
+status=N/A:scripting-stage-12.6

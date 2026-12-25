@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0x8C9D78D6
+evidence=
+family=RCSS
+feature=padding-top
+html=input/index.html
+html_fnv1a=0xE71159C7
+id=001110
+key=001110_rcss_padding_top
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/box_model.html#padding
+schema=1
+status=IMPLEMENTING

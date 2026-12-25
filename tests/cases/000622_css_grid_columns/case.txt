@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x7462A1E1
+evidence=
+family=CSS
+feature=grid-columns
+html=input/index.html
+html_fnv1a=0x49D5ECA6
+id=000622
+key=000622_css_grid_columns
+profiles=CSS_GRID_POSITIONING_3
+reason=superseded-by-css-grid-1
+reference=https://www.w3.org/TR/2007/WD-css3-grid-20070905/#grid-columns
+schema=1
+status=N/A:superseded-by-css-grid-1

@@ -1,0 +1,15 @@
+behavior=RML element inventory
+css=input/site.css
+css_fnv1a=0xFF60FDFD
+evidence=
+family=RML
+feature=module-behavior
+html=input/index.html
+html_fnv1a=0x8D893341
+id=000410
+key=000410_behavior_rml_elements_module_behavior
+profiles=RML_ELEMENTS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rml/elements.html
+schema=1
+status=IMPLEMENTING

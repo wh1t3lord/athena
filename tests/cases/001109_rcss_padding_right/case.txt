@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0x38FB822D
+evidence=
+family=RCSS
+feature=padding-right
+html=input/index.html
+html_fnv1a=0x8BDE67A5
+id=001109
+key=001109_rcss_padding_right
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/box_model.html#padding
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x685367E4
+evidence=
+family=CSS
+feature=voice-stress
+html=input/index.html
+html_fnv1a=0x19BBD104
+id=000866
+key=000866_css_voice_stress
+profiles=CSS_SPEECH_1,CSS_SPEECH_3
+reason=
+reference=https://www.w3.org/TR/css-speech-1/#voice-props-voice-stress
+schema=1
+status=IMPLEMENTING

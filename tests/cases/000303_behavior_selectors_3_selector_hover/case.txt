@@ -1,0 +1,15 @@
+behavior=Match hover state
+css=input/site.css
+css_fnv1a=0x54B1F4E6
+evidence=
+family=CSS3
+feature=selector-hover
+html=input/index.html
+html_fnv1a=0x811E32A8
+id=000303
+key=000303_behavior_selectors_3_selector_hover
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#hover-pseudo
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x0F29BA25
+evidence=
+family=CSS
+feature=column-rule-width
+html=input/index.html
+html_fnv1a=0x46E750D1
+id=000551
+key=000551_css_column_rule_width
+profiles=CSS_MULTICOL_1
+reason=
+reference=https://www.w3.org/TR/css-multicol-1/#crw
+schema=1
+status=IMPLEMENTING

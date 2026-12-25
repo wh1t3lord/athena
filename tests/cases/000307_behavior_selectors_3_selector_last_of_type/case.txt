@@ -1,0 +1,15 @@
+behavior=Match the last sibling of a type
+css=input/site.css
+css_fnv1a=0x2C29DF85
+evidence=
+family=CSS3
+feature=selector-last-of-type
+html=input/index.html
+html_fnv1a=0x0B8C5E6C
+id=000307
+key=000307_behavior_selectors_3_selector_last_of_type
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#last-of-type-pseudo
+schema=1
+status=IMPLEMENTING

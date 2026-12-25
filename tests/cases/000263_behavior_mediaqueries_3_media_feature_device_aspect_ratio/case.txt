@@ -1,0 +1,15 @@
+behavior=Evaluate the device-aspect-ratio media feature including min/max prefixes and discrete values
+css=input/site.css
+css_fnv1a=0x92D68905
+evidence=
+family=CSS3
+feature=media-feature-device-aspect-ratio
+html=input/index.html
+html_fnv1a=0x7C4E42F9
+id=000263
+key=000263_behavior_mediaqueries_3_media_feature_device_aspect_ratio
+profiles=MEDIAQUERIES_3
+reason=
+reference=https://www.w3.org/TR/mediaqueries-3/#media-features
+schema=1
+status=IMPLEMENTING

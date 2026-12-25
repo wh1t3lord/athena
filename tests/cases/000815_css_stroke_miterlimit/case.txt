@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xDBD07F52
+evidence=
+family=CSS
+feature=stroke-miterlimit
+html=input/index.html
+html_fnv1a=0x1933F036
+id=000815
+key=000815_css_stroke_miterlimit
+profiles=CSS_FILL_STROKE_3
+reason=
+reference=https://www.w3.org/TR/fill-stroke-3/#propdef-stroke-miterlimit
+schema=1
+status=IMPLEMENTING

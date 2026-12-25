@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x136D8D39
+evidence=
+family=CSS
+feature=outline-style
+html=input/index.html
+html_fnv1a=0x3DA264F4
+id=000714
+key=000714_css_outline_style
+profiles=CSS_2_0,CSS_2_1,CSS_UI_3
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-outline-style
+schema=1
+status=IMPLEMENTING

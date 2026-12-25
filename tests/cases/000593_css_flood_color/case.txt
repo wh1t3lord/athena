@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x1EBDF369
+evidence=
+family=CSS
+feature=flood-color
+html=input/index.html
+html_fnv1a=0x5DF94CEF
+id=000593
+key=000593_css_flood_color
+profiles=FILTER_EFFECTS_1
+reason=
+reference=https://www.w3.org/TR/filter-effects-1/#propdef-flood-color
+schema=1
+status=IMPLEMENTING

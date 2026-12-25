@@ -1,0 +1,15 @@
+behavior=Generate the predefined simp-chinese-informal counter style across its range and fallback
+css=input/site.css
+css_fnv1a=0xE64C2DE4
+evidence=
+family=CSS3
+feature=predefined-simp-chinese-informal
+html=input/index.html
+html_fnv1a=0xCFF3771F
+id=000153
+key=000153_behavior_css_counter_styles_3_predefined_simp_chinese_informal
+profiles=CSS_COUNTER_STYLES_3
+reason=
+reference=https://www.w3.org/TR/css-counter-styles-3/#predefined-counter-styles
+schema=1
+status=IMPLEMENTING

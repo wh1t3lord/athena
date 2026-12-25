@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x37B61BBC
+evidence=
+family=CSS
+feature=clear
+html=input/index.html
+html_fnv1a=0xD30245BB
+id=000540
+key=000540_css_clear
+profiles=CSS_1,CSS_2_0,CSS_2_1,CSS_PAGE_FLOATS_3,CSS_LOGICAL_1
+reason=
+reference=https://www.w3.org/TR/2008/REC-CSS1-20080411/#clear
+schema=1
+status=IMPLEMENTING

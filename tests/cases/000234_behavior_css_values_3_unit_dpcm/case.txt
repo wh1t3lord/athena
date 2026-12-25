@@ -1,0 +1,15 @@
+behavior=Resolve the dpcm unit with normative conversion and range behavior
+css=input/site.css
+css_fnv1a=0x6443DC5B
+evidence=
+family=CSS3
+feature=unit-dpcm
+html=input/index.html
+html_fnv1a=0x7975316D
+id=000234
+key=000234_behavior_css_values_3_unit_dpcm
+profiles=CSS_VALUES_3
+reason=
+reference=https://www.w3.org/TR/css-values-3/#resolution-units
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse and construct the element with profile-specific content models, attributes, defaults and DOM behavior
+css=input/site.css
+css_fnv1a=0x75CA6E7B
+evidence=
+family=HTML
+feature=option
+html=input/index.html
+html_fnv1a=0xF48C28C0
+id=000969
+key=000969_html_option
+profiles=HTML_2_0,HTML_3_2,HTML_4_01,XHTML_1_0,XHTML_1_1,HTML_5_0,HTML_5_1,HTML_5_2,HTML_5_3,WHATWG_HTML_ORACLE
+reason=
+reference=https://www.rfc-editor.org/rfc/rfc1866
+schema=1
+status=IMPLEMENTING

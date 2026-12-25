@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x7B11E935
+evidence=
+family=CSS
+feature=lighting-color
+html=input/index.html
+html_fnv1a=0x33D31577
+id=000654
+key=000654_css_lighting_color
+profiles=FILTER_EFFECTS_1
+reason=
+reference=https://www.w3.org/TR/filter-effects-1/#propdef-lighting-color
+schema=1
+status=IMPLEMENTING

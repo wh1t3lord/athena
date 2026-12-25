@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xEE7B37EC
+evidence=
+family=CSS
+feature=voice-family
+html=input/index.html
+html_fnv1a=0x684AF460
+id=000862
+key=000862_css_voice_family
+profiles=CSS_2_0,CSS_2_1,CSS_SPEECH_1,CSS_SPEECH_3
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-voice-family
+schema=1
+status=IMPLEMENTING

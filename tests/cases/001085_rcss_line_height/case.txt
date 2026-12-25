@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0xCA1D98F5
+evidence=
+family=RCSS
+feature=line-height
+html=input/index.html
+html_fnv1a=0x880C9B8E
+id=001085
+key=001085_rcss_line_height
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/visual_formatting_model_details.html#line-height
+schema=1
+status=IMPLEMENTING

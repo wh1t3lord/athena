@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x5242B06C
+evidence=
+family=CSS
+feature=border-right
+html=input/index.html
+html_fnv1a=0xB5170808
+id=000516
+key=000516_css_border_right
+profiles=CSS_1,CSS_BACKGROUNDS_3
+reason=
+reference=https://www.w3.org/TR/2008/REC-CSS1-20080411/#border-right
+schema=1
+status=IMPLEMENTING

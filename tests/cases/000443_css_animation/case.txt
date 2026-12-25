@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x3786EB1D
+evidence=
+family=CSS
+feature=animation
+html=input/index.html
+html_fnv1a=0x876865E1
+id=000443
+key=000443_css_animation
+profiles=CSS_ANIMATIONS_1
+reason=
+reference=https://www.w3.org/TR/css-animations-1/#animation
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Track the superseded or placeholder module without duplicating its successor
+css=input/site.css
+css_fnv1a=0x0F0C6CDD
+evidence=
+family=CSS3
+feature=historical-reference
+html=input/index.html
+html_fnv1a=0x23D50FFA
+id=000187
+key=000187_behavior_css_line_grid_3_historical_reference
+profiles=CSS_LINE_GRID_3
+reason=superseded-historical-reference-only
+reference=https://www.w3.org/TR/2012/WD-css3-regions-20120823/#line-grid
+schema=1
+status=N/A:superseded-historical-reference-only

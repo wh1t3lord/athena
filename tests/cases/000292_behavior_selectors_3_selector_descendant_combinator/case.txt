@@ -1,0 +1,15 @@
+behavior=Match descendant ordering
+css=input/site.css
+css_fnv1a=0x3299FB50
+evidence=
+family=CSS3
+feature=selector-descendant-combinator
+html=input/index.html
+html_fnv1a=0x0462AF99
+id=000292
+key=000292_behavior_selectors_3_selector_descendant_combinator
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#combinators
+schema=1
+status=IMPLEMENTING

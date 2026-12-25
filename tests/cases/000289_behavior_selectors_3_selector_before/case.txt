@@ -1,0 +1,15 @@
+behavior=Generate and style the before pseudo-element
+css=input/site.css
+css_fnv1a=0xDCC37BB3
+evidence=
+family=CSS3
+feature=selector-before
+html=input/index.html
+html_fnv1a=0xDD07D921
+id=000289
+key=000289_behavior_selectors_3_selector_before
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#before-pseudo
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Evaluate RCSS animation keyframes and timing
+css=input/site.css
+css_fnv1a=0xFD3886BD
+evidence=
+family=RML
+feature=animation-keyframes
+html=input/index.html
+html_fnv1a=0xED454624
+id=000390
+key=000390_behavior_rml_behavior_animation_keyframes
+profiles=RML_BEHAVIOR
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/animations.html
+schema=1
+status=IMPLEMENTING

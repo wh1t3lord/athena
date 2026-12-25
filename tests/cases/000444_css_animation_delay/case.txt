@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x4FC4306B
+evidence=
+family=CSS
+feature=animation-delay
+html=input/index.html
+html_fnv1a=0x7FB08464
+id=000444
+key=000444_css_animation_delay
+profiles=CSS_ANIMATIONS_1
+reason=
+reference=https://www.w3.org/TR/css-animations-1/#animation-delay
+schema=1
+status=IMPLEMENTING

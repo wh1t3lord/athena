@@ -1,0 +1,15 @@
+behavior=Parse and construct the element with profile-specific content models, attributes, defaults and DOM behavior
+css=input/site.css
+css_fnv1a=0x75CA6E7B
+evidence=
+family=HTML
+feature=q
+html=input/index.html
+html_fnv1a=0x080C0F57
+id=000977
+key=000977_html_q
+profiles=HTML_4_01,XHTML_1_0,XHTML_1_1,HTML_5_0,HTML_5_1,HTML_5_2,HTML_5_3,WHATWG_HTML_ORACLE
+reason=
+reference=https://www.w3.org/TR/1999/REC-html401-19991224
+schema=1
+status=IMPLEMENTING

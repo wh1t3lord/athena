@@ -1,0 +1,15 @@
+behavior=Match elements without children or text
+css=input/site.css
+css_fnv1a=0x92CCF4CB
+evidence=
+family=CSS3
+feature=selector-empty
+html=input/index.html
+html_fnv1a=0xC02DF237
+id=000294
+key=000294_behavior_selectors_3_selector_empty
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#empty-pseudo
+schema=1
+status=IMPLEMENTING

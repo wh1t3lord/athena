@@ -1,0 +1,15 @@
+behavior=Resolve the q unit with normative conversion and range behavior
+css=input/site.css
+css_fnv1a=0xF511BE82
+evidence=
+family=CSS3
+feature=unit-q
+html=input/index.html
+html_fnv1a=0xAFC8985A
+id=000248
+key=000248_behavior_css_values_3_unit_q
+profiles=CSS_VALUES_3
+reason=
+reference=https://www.w3.org/TR/css-values-3/#absolute-lengths
+schema=1
+status=IMPLEMENTING

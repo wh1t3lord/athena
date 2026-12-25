@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xAAECE7F6
+evidence=
+family=CSS
+feature=scroll-padding-top
+html=input/index.html
+html_fnv1a=0xB9FAF441
+id=000784
+key=000784_css_scroll_padding_top
+profiles=CSS_SCROLL_SNAP_1
+reason=
+reference=https://www.w3.org/TR/css-scroll-snap-1/#multiple-aligned-snap-areas
+schema=1
+status=IMPLEMENTING

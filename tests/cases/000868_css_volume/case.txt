@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xFB03D7E9
+evidence=
+family=CSS
+feature=volume
+html=input/index.html
+html_fnv1a=0xBD0C1F0E
+id=000868
+key=000868_css_volume
+profiles=CSS_2_0,CSS_2_1
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-volume
+schema=1
+status=IMPLEMENTING

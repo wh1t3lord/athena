@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x6C6F3556
+evidence=
+family=CSS
+feature=place-content
+html=input/index.html
+html_fnv1a=0xA2B126CF
+id=000746
+key=000746_css_place_content
+profiles=CSS_ALIGN_3
+reason=
+reference=https://www.w3.org/TR/css-align-3/#place-content
+schema=1
+status=IMPLEMENTING

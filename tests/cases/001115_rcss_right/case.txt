@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0xC0EDE5ED
+evidence=
+family=RCSS
+feature=right
+html=input/index.html
+html_fnv1a=0x282B7508
+id=001115
+key=001115_rcss_right
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/visual_formatting_model.html#top_right_bottom_left
+schema=1
+status=IMPLEMENTING

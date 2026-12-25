@@ -1,0 +1,15 @@
+behavior=Construct the document according to this profile's grammar and error rules
+css=input/site.css
+css_fnv1a=0xE689A7E7
+evidence=
+family=WHATWG_HTML
+feature=document-parsing
+html=input/index.html
+html_fnv1a=0x38B56D20
+id=000413
+key=000413_behavior_whatwg_html_oracle_document_parsing
+profiles=WHATWG_HTML_ORACLE
+reason=
+reference=https://html.spec.whatwg.org/#document-parsing
+schema=1
+status=IMPLEMENTING

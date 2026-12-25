@@ -1,0 +1,15 @@
+behavior=Match attribute prefixes
+css=input/site.css
+css_fnv1a=0xE9AFF28B
+evidence=
+family=CSS3
+feature=selector-attribute-prefix
+html=input/index.html
+html_fnv1a=0x354AD4FD
+id=000285
+key=000285_behavior_selectors_3_selector_attribute_prefix
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#attribute-selectors
+schema=1
+status=IMPLEMENTING

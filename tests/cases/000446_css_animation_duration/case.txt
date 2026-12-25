@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x83556094
+evidence=
+family=CSS
+feature=animation-duration
+html=input/index.html
+html_fnv1a=0x12FFD5EA
+id=000446
+key=000446_css_animation_duration
+profiles=CSS_ANIMATIONS_1
+reason=
+reference=https://www.w3.org/TR/css-animations-1/#animation-duration
+schema=1
+status=IMPLEMENTING

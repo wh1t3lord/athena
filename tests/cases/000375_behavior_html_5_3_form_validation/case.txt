@@ -1,0 +1,15 @@
+behavior=Apply form submission, constraints and control state
+css=input/site.css
+css_fnv1a=0x8053CF00
+evidence=
+family=HTML_5_3
+feature=form-validation
+html=input/index.html
+html_fnv1a=0xF7EDEE09
+id=000375
+key=000375_behavior_html_5_3_form_validation
+profiles=HTML_5_3
+reason=
+reference=https://www.w3.org/TR/2021/NOTE-html53-20210128/#form-validation
+schema=1
+status=IMPLEMENTING

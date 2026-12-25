@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x500E2D50
+evidence=
+family=CSS
+feature=region-overflow
+html=input/index.html
+html_fnv1a=0x3F7196EA
+id=000752
+key=000752_css_region_overflow
+profiles=CSS_REGIONS_3
+reason=
+reference=https://www.w3.org/TR/2012/WD-css3-regions-20120823/#region-overflow
+schema=1
+status=IMPLEMENTING

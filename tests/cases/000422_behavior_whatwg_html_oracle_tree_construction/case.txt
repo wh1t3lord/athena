@@ -1,0 +1,15 @@
+behavior=Apply insertion modes, adoption agency and foster parenting
+css=input/site.css
+css_fnv1a=0x8053CF00
+evidence=
+family=WHATWG_HTML
+feature=tree-construction
+html=input/index.html
+html_fnv1a=0x6D4B14E8
+id=000422
+key=000422_behavior_whatwg_html_oracle_tree_construction
+profiles=WHATWG_HTML_ORACLE
+reason=
+reference=https://html.spec.whatwg.org/#tree-construction
+schema=1
+status=IMPLEMENTING

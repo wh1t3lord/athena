@@ -1,0 +1,15 @@
+behavior=Resolve the vw unit with normative conversion and range behavior
+css=input/site.css
+css_fnv1a=0x0F674DBC
+evidence=
+family=CSS3
+feature=unit-vw
+html=input/index.html
+html_fnv1a=0x0C915249
+id=000256
+key=000256_behavior_css_values_3_unit_vw
+profiles=CSS_VALUES_3
+reason=
+reference=https://www.w3.org/TR/css-values-3/#viewport-relative-lengths
+schema=1
+status=IMPLEMENTING

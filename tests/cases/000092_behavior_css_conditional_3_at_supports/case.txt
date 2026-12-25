@@ -1,0 +1,15 @@
+behavior=Evaluate supports conditions and nested groups
+css=input/site.css
+css_fnv1a=0x3C414DD7
+evidence=
+family=CSS3
+feature=at-supports
+html=input/index.html
+html_fnv1a=0xA6E9111F
+id=000092
+key=000092_behavior_css_conditional_3_at_supports
+profiles=CSS_CONDITIONAL_3
+reason=
+reference=https://www.w3.org/TR/css-conditional-3/#at-supports
+schema=1
+status=IMPLEMENTING

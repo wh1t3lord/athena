@@ -1,0 +1,15 @@
+behavior=Parse and construct the element with profile-specific content models, attributes, defaults and DOM behavior
+css=input/site.css
+css_fnv1a=0x75CA6E7B
+evidence=
+family=HTML
+feature=noframes
+html=input/index.html
+html_fnv1a=0x9AEAD41F
+id=000964
+key=000964_html_noframes
+profiles=WHATWG_HTML_ORACLE
+reason=
+reference=https://html.spec.whatwg.org/#the-noframes-element
+schema=1
+status=IMPLEMENTING

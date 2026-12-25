@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xC1B18859
+evidence=
+family=CSS
+feature=border-left-color
+html=input/index.html
+html_fnv1a=0x2F51E9CC
+id=000512
+key=000512_css_border_left_color
+profiles=CSS_BACKGROUNDS_3
+reason=
+reference=https://www.w3.org/TR/css-backgrounds-3/#border-color
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0xDDE2C4F2
+evidence=
+family=RCSS
+feature=text-align
+html=input/index.html
+html_fnv1a=0xF9629CA4
+id=001119
+key=001119_rcss_text_align
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/text.html#text-align
+schema=1
+status=IMPLEMENTING

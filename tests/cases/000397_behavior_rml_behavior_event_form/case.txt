@@ -1,0 +1,15 @@
+behavior=Route change and submit events
+css=input/site.css
+css_fnv1a=0xBFFE77E9
+evidence=
+family=RML
+feature=event-form
+html=input/index.html
+html_fnv1a=0x7070B0A1
+id=000397
+key=000397_behavior_rml_behavior_event_form
+profiles=RML_BEHAVIOR
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rml/controls.html
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Route focus, blur and keyboard events
+css=input/site.css
+css_fnv1a=0x129BDF4D
+evidence=
+family=RML
+feature=event-focus
+html=input/index.html
+html_fnv1a=0x239AE686
+id=000396
+key=000396_behavior_rml_behavior_event_focus
+profiles=RML_BEHAVIOR
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rml/controls.html
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0x2B246A00
+evidence=
+family=RCSS
+feature=font-effect
+html=input/index.html
+html_fnv1a=0xB56689F0
+id=001072
+key=001072_rcss_font_effect
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/font_effects.html#font-effect
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xAAF23F92
+evidence=
+family=CSS
+feature=alignment-baseline
+html=input/index.html
+html_fnv1a=0xF7FF851B
+id=000441
+key=000441_css_alignment_baseline
+profiles=CSS_INLINE_3
+reason=
+reference=https://www.w3.org/TR/css-inline-3/#alignment-baseline-property
+schema=1
+status=IMPLEMENTING

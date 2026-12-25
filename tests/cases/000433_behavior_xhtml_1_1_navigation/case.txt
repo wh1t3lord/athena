@@ -1,0 +1,15 @@
+behavior=Resolve document navigation and resource references
+css=input/site.css
+css_fnv1a=0x60E9CA5B
+evidence=
+family=XHTML
+feature=navigation
+html=input/index.html
+html_fnv1a=0xD911D57E
+id=000433
+key=000433_behavior_xhtml_1_1_navigation
+profiles=XHTML_1_1
+reason=
+reference=https://www.w3.org/TR/2010/REC-xhtml11-20101123#navigation
+schema=1
+status=IMPLEMENTING

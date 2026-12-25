@@ -1,0 +1,15 @@
+behavior=Resolve XHTML and foreign namespaces
+css=input/site.css
+css_fnv1a=0x8492CA23
+evidence=
+family=XHTML
+feature=xml-namespaces
+html=input/index.html
+html_fnv1a=0x228B2E1C
+id=000435
+key=000435_behavior_xhtml_1_1_xml_namespaces
+profiles=XHTML_1_1
+reason=
+reference=https://www.w3.org/TR/2010/REC-xhtml11-20101123#xml-namespaces
+schema=1
+status=IMPLEMENTING

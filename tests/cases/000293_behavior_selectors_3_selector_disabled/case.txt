@@ -1,0 +1,15 @@
+behavior=Match disabled form controls
+css=input/site.css
+css_fnv1a=0x4C1061B6
+evidence=
+family=CSS3
+feature=selector-disabled
+html=input/index.html
+html_fnv1a=0xF0EDD09E
+id=000293
+key=000293_behavior_selectors_3_selector_disabled
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#disabled-pseudo
+schema=1
+status=IMPLEMENTING

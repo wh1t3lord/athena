@@ -1,0 +1,15 @@
+behavior=Resolve the mm unit with normative conversion and range behavior
+css=input/site.css
+css_fnv1a=0xE119D19D
+evidence=
+family=CSS3
+feature=unit-mm
+html=input/index.html
+html_fnv1a=0xBEBFF3F7
+id=000243
+key=000243_behavior_css_values_3_unit_mm
+profiles=CSS_VALUES_3
+reason=
+reference=https://www.w3.org/TR/css-values-3/#absolute-lengths
+schema=1
+status=IMPLEMENTING

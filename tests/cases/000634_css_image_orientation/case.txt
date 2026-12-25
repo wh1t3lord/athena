@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x6D7B728D
+evidence=
+family=CSS
+feature=image-orientation
+html=input/index.html
+html_fnv1a=0x481B0839
+id=000634
+key=000634_css_image_orientation
+profiles=CSS_IMAGES_3
+reason=
+reference=https://www.w3.org/TR/css-images-3/#the-image-orientation
+schema=1
+status=IMPLEMENTING

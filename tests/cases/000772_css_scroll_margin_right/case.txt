@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x622B2D38
+evidence=
+family=CSS
+feature=scroll-margin-right
+html=input/index.html
+html_fnv1a=0xE4568438
+id=000772
+key=000772_css_scroll_margin_right
+profiles=CSS_SCROLL_SNAP_1
+reason=
+reference=https://www.w3.org/TR/css-scroll-snap-1/#multiple-aligned-snap-areas
+schema=1
+status=IMPLEMENTING

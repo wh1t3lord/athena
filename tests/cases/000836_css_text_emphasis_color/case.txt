@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xEBFFEF75
+evidence=
+family=CSS
+feature=text-emphasis-color
+html=input/index.html
+html_fnv1a=0x74900689
+id=000836
+key=000836_css_text_emphasis_color
+profiles=CSS_TEXT_DECOR_3
+reason=
+reference=https://www.w3.org/TR/css-text-decor-3/#text-emphasis-color-property
+schema=1
+status=IMPLEMENTING

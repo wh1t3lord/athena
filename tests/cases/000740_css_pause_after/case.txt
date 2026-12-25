@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x90BBE5E4
+evidence=
+family=CSS
+feature=pause-after
+html=input/index.html
+html_fnv1a=0x22F188D1
+id=000740
+key=000740_css_pause_after
+profiles=CSS_2_0,CSS_2_1,CSS_SPEECH_1,CSS_SPEECH_3
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-pause-after
+schema=1
+status=IMPLEMENTING

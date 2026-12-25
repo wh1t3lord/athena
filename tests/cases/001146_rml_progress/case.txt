@@ -1,0 +1,15 @@
+behavior=Instantiate the RML element with its documented attributes, events and content model
+css=input/site.css
+css_fnv1a=0x75CA6E7B
+evidence=
+family=RML
+feature=progress
+html=input/index.html
+html_fnv1a=0x258A619D
+id=001146
+key=001146_rml_progress
+profiles=RML
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rml/data_display.html#progress
+schema=1
+status=IMPLEMENTING

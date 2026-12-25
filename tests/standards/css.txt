@@ -1,9 +1,9 @@
 # Athena CSS manifest v1
 # Source commit for repository module paths: fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a
 # id|family|level|publication URL|source path|implementation status
-CSS_1|CSS|1 maintained edition|https://www.w3.org/TR/2008/REC-CSS1-20080410/|historical|PLANNED
+CSS_1|CSS|1 revised 11 Apr 2008|https://www.w3.org/TR/2008/REC-CSS1-20080411/|historical|PLANNED
 CSS_2_0|CSS|2.0 original|https://www.w3.org/TR/1998/REC-CSS2-19980512/|historical|PLANNED
-CSS_2_1|CSS|2.1|https://www.w3.org/TR/2011/REC-CSS2.1-20110607/|historical|PLANNED
+CSS_2_1|CSS|2.1|https://www.w3.org/TR/2011/REC-CSS2-20110607/|historical|PLANNED
 CSS_ALIGN_3|CSS Box Alignment|3|https://www.w3.org/TR/css-align-3/|css-align-3|PLANNED
 CSS_BACKGROUNDS_3|CSS Backgrounds and Borders|3|https://www.w3.org/TR/css-backgrounds-3/|css-backgrounds-3|PLANNED
 CSS_BLOCK_3|CSS Block Layout|3|https://www.w3.org/TR/css-block-3/|css-block-3|PLANNED

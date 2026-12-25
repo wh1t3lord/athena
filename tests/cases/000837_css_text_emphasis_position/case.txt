@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xAD095597
+evidence=
+family=CSS
+feature=text-emphasis-position
+html=input/index.html
+html_fnv1a=0x651C1D4E
+id=000837
+key=000837_css_text_emphasis_position
+profiles=CSS_TEXT_DECOR_3
+reason=
+reference=https://www.w3.org/TR/css-text-decor-3/#text-emphasis-position-property
+schema=1
+status=IMPLEMENTING

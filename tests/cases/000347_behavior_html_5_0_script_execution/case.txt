@@ -1,0 +1,15 @@
+behavior=Execute script-dependent document behavior
+css=input/site.css
+css_fnv1a=0x8053CF00
+evidence=
+family=HTML_5_0
+feature=script-execution
+html=input/index.html
+html_fnv1a=0xEBA8DBE0
+id=000347
+key=000347_behavior_html_5_0_script_execution
+profiles=HTML_5_0
+reason=scripting-stage-12.6
+reference=https://www.w3.org/TR/2014/REC-html5-20141028/#script-execution
+schema=1
+status=N/A:scripting-stage-12.6

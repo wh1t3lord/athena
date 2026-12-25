@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xE9856768
+evidence=
+family=CSS
+feature=justify-self
+html=input/index.html
+html_fnv1a=0x9DC12C78
+id=000651
+key=000651_css_justify_self
+profiles=CSS_ALIGN_3
+reason=
+reference=https://www.w3.org/TR/css-align-3/#justify-self-property
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0xEEC48B0D
+evidence=
+family=RCSS
+feature=white-space
+html=input/index.html
+html_fnv1a=0x2A7C7E8B
+id=001129
+key=001129_rcss_white_space
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/text.html#white-space
+schema=1
+status=IMPLEMENTING

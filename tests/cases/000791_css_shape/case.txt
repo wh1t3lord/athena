@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x46AFEE28
+evidence=
+family=CSS
+feature=shape
+html=input/index.html
+html_fnv1a=0x05F4B363
+id=000791
+key=000791_css_shape
+profiles=CSS_EXCLUSIONS_3
+reason=
+reference=https://www.w3.org/TR/2011/WD-css3-exclusions-20111213/#shape-shorthand-property
+schema=1
+status=IMPLEMENTING

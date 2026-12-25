@@ -1,0 +1,15 @@
+behavior=Generate the predefined lower-alpha counter style across its range and fallback
+css=input/site.css
+css_fnv1a=0x9723F2EA
+evidence=
+family=CSS3
+feature=predefined-lower-alpha
+html=input/index.html
+html_fnv1a=0x24A22914
+id=000141
+key=000141_behavior_css_counter_styles_3_predefined_lower_alpha
+profiles=CSS_COUNTER_STYLES_3
+reason=
+reference=https://www.w3.org/TR/css-counter-styles-3/#predefined-counter-styles
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Match the document target element
+css=input/site.css
+css_fnv1a=0xDD0967A1
+evidence=
+family=CSS3
+feature=selector-target
+html=input/index.html
+html_fnv1a=0x6A965D94
+id=000318
+key=000318_behavior_selectors_3_selector_target
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#target-pseudo
+schema=1
+status=IMPLEMENTING

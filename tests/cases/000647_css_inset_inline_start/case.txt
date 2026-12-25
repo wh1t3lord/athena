@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xDDA2930B
+evidence=
+family=CSS
+feature=inset-inline-start
+html=input/index.html
+html_fnv1a=0xA4F2E107
+id=000647
+key=000647_css_inset_inline_start
+profiles=CSS_POSITION_3,CSS_LOGICAL_1
+reason=
+reference=https://www.w3.org/TR/css-position-3/#insets
+schema=1
+status=IMPLEMENTING

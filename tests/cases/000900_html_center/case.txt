@@ -1,0 +1,15 @@
+behavior=Parse and construct the element with profile-specific content models, attributes, defaults and DOM behavior
+css=input/site.css
+css_fnv1a=0x75CA6E7B
+evidence=
+family=HTML
+feature=center
+html=input/index.html
+html_fnv1a=0x954DF59D
+id=000900
+key=000900_html_center
+profiles=HTML_3_2,WHATWG_HTML_ORACLE
+reason=
+reference=https://www.w3.org/TR/REC-html32
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xEC51C28F
+evidence=
+family=CSS
+feature=marquee-direction
+html=input/index.html
+html_fnv1a=0x0CE8B51F
+id=000676
+key=000676_css_marquee_direction
+profiles=CSS_MARQUEE_3
+reason=
+reference=https://www.w3.org/TR/2008/CR-css3-marquee-20081205/#marquee-direction
+schema=1
+status=IMPLEMENTING

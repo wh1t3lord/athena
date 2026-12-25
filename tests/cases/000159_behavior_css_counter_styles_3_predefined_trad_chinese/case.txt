@@ -1,0 +1,15 @@
+behavior=Generate the predefined trad-chinese counter style across its range and fallback
+css=input/site.css
+css_fnv1a=0x267C46D7
+evidence=
+family=CSS3
+feature=predefined-trad-chinese
+html=input/index.html
+html_fnv1a=0x2D4350FD
+id=000159
+key=000159_behavior_css_counter_styles_3_predefined_trad_chinese
+profiles=CSS_COUNTER_STYLES_3
+reason=
+reference=https://www.w3.org/TR/css-counter-styles-3/#predefined-counter-styles
+schema=1
+status=IMPLEMENTING

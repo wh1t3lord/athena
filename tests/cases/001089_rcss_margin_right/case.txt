@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0x2B4DD798
+evidence=
+family=RCSS
+feature=margin-right
+html=input/index.html
+html_fnv1a=0x9A61590A
+id=001089
+key=001089_rcss_margin_right
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/box_model.html#margin
+schema=1
+status=IMPLEMENTING

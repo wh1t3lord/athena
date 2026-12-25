@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0x1BEC191A
+evidence=
+family=RCSS
+feature=transition
+html=input/index.html
+html_fnv1a=0x1CB0C3C2
+id=001126
+key=001126_rcss_transition
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/animations_transitions_transforms.html#transition
+schema=1
+status=IMPLEMENTING

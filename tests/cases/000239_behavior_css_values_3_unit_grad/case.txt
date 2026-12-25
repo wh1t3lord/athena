@@ -1,0 +1,15 @@
+behavior=Resolve the grad unit with normative conversion and range behavior
+css=input/site.css
+css_fnv1a=0xA7990B67
+evidence=
+family=CSS3
+feature=unit-grad
+html=input/index.html
+html_fnv1a=0xB3ACD936
+id=000239
+key=000239_behavior_css_values_3_unit_grad
+profiles=CSS_VALUES_3
+reason=
+reference=https://www.w3.org/TR/css-values-3/#angle-units
+schema=1
+status=IMPLEMENTING

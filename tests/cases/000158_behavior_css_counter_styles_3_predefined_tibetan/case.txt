@@ -1,0 +1,15 @@
+behavior=Generate the predefined tibetan counter style across its range and fallback
+css=input/site.css
+css_fnv1a=0x2CDB1085
+evidence=
+family=CSS3
+feature=predefined-tibetan
+html=input/index.html
+html_fnv1a=0xD626F2D2
+id=000158
+key=000158_behavior_css_counter_styles_3_predefined_tibetan
+profiles=CSS_COUNTER_STYLES_3
+reason=
+reference=https://www.w3.org/TR/css-counter-styles-3/#predefined-counter-styles
+schema=1
+status=IMPLEMENTING

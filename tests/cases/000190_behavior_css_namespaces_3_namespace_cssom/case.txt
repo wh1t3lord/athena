@@ -1,0 +1,15 @@
+behavior=Reflect namespace rules through CSSOM objects
+css=input/site.css
+css_fnv1a=0x0F0C6CDD
+evidence=
+family=CSS3
+feature=namespace-cssom
+html=input/index.html
+html_fnv1a=0xEDBF1066
+id=000190
+key=000190_behavior_css_namespaces_3_namespace_cssom
+profiles=CSS_NAMESPACES_3
+reason=
+reference=https://www.w3.org/TR/css-namespaces-3/#cssom
+schema=1
+status=IMPLEMENTING

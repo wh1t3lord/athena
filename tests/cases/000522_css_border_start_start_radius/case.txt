@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x7BBEB522
+evidence=
+family=CSS
+feature=border-start-start-radius
+html=input/index.html
+html_fnv1a=0x38EBC5DF
+id=000522
+key=000522_css_border_start_start_radius
+profiles=CSS_LOGICAL_1
+reason=
+reference=https://www.w3.org/TR/css-logical-1/#border-radius-properties
+schema=1
+status=IMPLEMENTING

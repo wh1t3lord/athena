@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xD6E2B3E8
+evidence=
+family=CSS
+feature=rest-after
+html=input/index.html
+html_fnv1a=0x2471461B
+id=000755
+key=000755_css_rest_after
+profiles=CSS_SPEECH_1,CSS_SPEECH_3
+reason=
+reference=https://www.w3.org/TR/css-speech-1/#rest-props-rest-before-after
+schema=1
+status=IMPLEMENTING

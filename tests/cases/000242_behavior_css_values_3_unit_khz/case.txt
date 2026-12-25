@@ -1,0 +1,15 @@
+behavior=Resolve the khz unit with normative conversion and range behavior
+css=input/site.css
+css_fnv1a=0xF3E4375A
+evidence=
+family=CSS3
+feature=unit-khz
+html=input/index.html
+html_fnv1a=0x8BEB457C
+id=000242
+key=000242_behavior_css_values_3_unit_khz
+profiles=CSS_VALUES_3
+reason=
+reference=https://www.w3.org/TR/css-values-3/#frequency-units
+schema=1
+status=IMPLEMENTING

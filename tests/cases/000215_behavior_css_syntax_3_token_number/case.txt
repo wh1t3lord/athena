@@ -1,0 +1,15 @@
+behavior=Consume the number token with its normative codepoint and error rules
+css=input/site.css
+css_fnv1a=0x5066BB7E
+evidence=
+family=CSS3
+feature=token-number
+html=input/index.html
+html_fnv1a=0x355639B4
+id=000215
+key=000215_behavior_css_syntax_3_token_number
+profiles=CSS_SYNTAX_3
+reason=
+reference=https://www.w3.org/TR/css-syntax-3/#tokenizer-definitions
+schema=1
+status=IMPLEMENTING

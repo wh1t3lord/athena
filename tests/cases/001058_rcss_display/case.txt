@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0x32A1D905
+evidence=
+family=RCSS
+feature=display
+html=input/index.html
+html_fnv1a=0xBAE57F34
+id=001058
+key=001058_rcss_display
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/visual_formatting_model.html#display
+schema=1
+status=IMPLEMENTING

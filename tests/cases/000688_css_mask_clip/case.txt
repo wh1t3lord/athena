@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x70821C8C
+evidence=
+family=CSS
+feature=mask-clip
+html=input/index.html
+html_fnv1a=0xAAF21C9A
+id=000688
+key=000688_css_mask_clip
+profiles=CSS_MASKING_1
+reason=
+reference=https://www.w3.org/TR/css-masking-1/#propdef-mask-clip
+schema=1
+status=IMPLEMENTING

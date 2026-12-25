@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x53A3DFBE
+evidence=
+family=CSS
+feature=text-combine-upright
+html=input/index.html
+html_fnv1a=0x0D9AC267
+id=000830
+key=000830_css_text_combine_upright
+profiles=CSS_WRITING_MODES_3
+reason=
+reference=https://www.w3.org/TR/css-writing-modes-3/#text-combine-upright
+schema=1
+status=IMPLEMENTING

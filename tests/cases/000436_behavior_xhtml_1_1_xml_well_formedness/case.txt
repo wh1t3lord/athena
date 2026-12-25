@@ -1,0 +1,15 @@
+behavior=Reject non-well-formed XML markup
+css=input/site.css
+css_fnv1a=0x8492CA23
+evidence=
+family=XHTML
+feature=xml-well-formedness
+html=input/index.html
+html_fnv1a=0xA22D5E8D
+id=000436
+key=000436_behavior_xhtml_1_1_xml_well_formedness
+profiles=XHTML_1_1
+reason=
+reference=https://www.w3.org/TR/2010/REC-xhtml11-20101123#xml-well-formedness
+schema=1
+status=IMPLEMENTING

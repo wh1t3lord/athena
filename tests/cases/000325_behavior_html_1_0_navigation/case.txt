@@ -1,0 +1,15 @@
+behavior=Resolve document navigation and resource references
+css=input/site.css
+css_fnv1a=0x60E9CA5B
+evidence=
+family=HTML_1_0
+feature=navigation
+html=input/index.html
+html_fnv1a=0x97C91F24
+id=000325
+key=000325_behavior_html_1_0_navigation
+profiles=HTML_1_0
+reason=
+reference=https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt#navigation
+schema=1
+status=IMPLEMENTING

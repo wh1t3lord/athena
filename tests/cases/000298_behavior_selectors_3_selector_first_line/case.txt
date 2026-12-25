@@ -1,0 +1,15 @@
+behavior=Apply first-line pseudo-element restrictions
+css=input/site.css
+css_fnv1a=0x572154BF
+evidence=
+family=CSS3
+feature=selector-first-line
+html=input/index.html
+html_fnv1a=0x8AF6508B
+id=000298
+key=000298_behavior_selectors_3_selector_first_line
+profiles=SELECTORS_3
+reason=
+reference=https://www.w3.org/TR/selectors-3/#first-line-pseudo
+schema=1
+status=IMPLEMENTING

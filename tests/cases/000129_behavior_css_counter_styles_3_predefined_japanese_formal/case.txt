@@ -1,0 +1,15 @@
+behavior=Generate the predefined japanese-formal counter style across its range and fallback
+css=input/site.css
+css_fnv1a=0xEA3B2FE9
+evidence=
+family=CSS3
+feature=predefined-japanese-formal
+html=input/index.html
+html_fnv1a=0x953BE62E
+id=000129
+key=000129_behavior_css_counter_styles_3_predefined_japanese_formal
+profiles=CSS_COUNTER_STYLES_3
+reason=
+reference=https://www.w3.org/TR/css-counter-styles-3/#predefined-counter-styles
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xCD396EF6
+evidence=
+family=CSS
+feature=flex
+html=input/index.html
+html_fnv1a=0xB4E526D5
+id=000582
+key=000582_css_flex
+profiles=CSS_FLEXBOX_1
+reason=
+reference=https://www.w3.org/TR/css-flexbox-1/#flex-property
+schema=1
+status=IMPLEMENTING

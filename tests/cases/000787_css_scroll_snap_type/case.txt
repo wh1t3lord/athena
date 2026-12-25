@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xA45127C2
+evidence=
+family=CSS
+feature=scroll-snap-type
+html=input/index.html
+html_fnv1a=0x65272E20
+id=000787
+key=000787_css_scroll_snap_type
+profiles=CSS_SCROLL_SNAP_1
+reason=
+reference=https://www.w3.org/TR/css-scroll-snap-1/#propdef-scroll-snap-type
+schema=1
+status=IMPLEMENTING

@@ -89,6 +89,12 @@ if(ATHENA_BUILD_TESTS)
     enable_testing()
     find_package(Threads REQUIRED)
 
+    add_executable(athena_feature_registry_smoke
+        tests/cases/001156_feature_registry/feature_registry_smoke.c)
+    athena_configure_c(athena_feature_registry_smoke)
+    add_test(NAME athena_feature_registry_self_test
+        COMMAND athena_feature_registry_smoke --self-test)
+
     add_executable(athena_c99_smoke tests/cases/000001_c99_cpp11_interop/c99_consumer.c)
     target_link_libraries(athena_c99_smoke PRIVATE athena_implementation_cpp11)
     athena_configure_c(athena_c99_smoke)
@@ -870,6 +876,10 @@ if(ATHENA_BUILD_TESTS)
             )
         endif()
     endif()
+    add_test(NAME athena_feature_registry_all_smoke
+        COMMAND athena_feature_registry_smoke --all
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests" standards/feature-cases.txt)
+    include(tests/feature_registry.cmake)
 endif()
 
 if(ATHENA_BUILD_TOOLS AND ATHENA_CPP20_AVAILABLE)

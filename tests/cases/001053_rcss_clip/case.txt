@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0xE4D3C999
+evidence=
+family=RCSS
+feature=clip
+html=input/index.html
+html_fnv1a=0xDA6FFDCD
+id=001053
+key=001053_rcss_clip
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/visual_effects.html#clip
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x45A799D5
+evidence=
+family=CSS
+feature=color-interpolation-filters
+html=input/index.html
+html_fnv1a=0x3622A204
+id=000545
+key=000545_css_color_interpolation_filters
+profiles=FILTER_EFFECTS_1
+reason=
+reference=https://www.w3.org/TR/filter-effects-1/#propdef-color-interpolation-filters
+schema=1
+status=IMPLEMENTING

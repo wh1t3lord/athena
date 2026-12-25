@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x51433ED0
+evidence=
+family=CSS
+feature=background-origin
+html=input/index.html
+html_fnv1a=0x7D4E7E4A
+id=000460
+key=000460_css_background_origin
+profiles=CSS_BACKGROUNDS_3
+reason=
+reference=https://www.w3.org/TR/css-backgrounds-3/#background-origin
+schema=1
+status=IMPLEMENTING

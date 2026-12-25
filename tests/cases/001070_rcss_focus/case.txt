@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0xA7B7A7CB
+evidence=
+family=RCSS
+feature=focus
+html=input/index.html
+html_fnv1a=0xAE8B6376
+id=001070
+key=001070_rcss_focus
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/user_interface.html#focus
+schema=1
+status=IMPLEMENTING

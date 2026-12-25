@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x7578E0AB
+evidence=
+family=CSS
+feature=box-shadow
+html=input/index.html
+html_fnv1a=0x90F6D789
+id=000533
+key=000533_css_box_shadow
+profiles=CSS_BACKGROUNDS_3
+reason=
+reference=https://www.w3.org/TR/css-backgrounds-3/#box-shadow
+schema=1
+status=IMPLEMENTING

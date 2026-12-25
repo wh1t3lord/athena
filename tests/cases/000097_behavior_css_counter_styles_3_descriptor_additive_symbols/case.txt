@@ -1,0 +1,15 @@
+behavior=Apply the @counter-style additive-symbols descriptor including defaults and invalid values
+css=input/site.css
+css_fnv1a=0xE7BB22EC
+evidence=
+family=CSS3
+feature=descriptor-additive-symbols
+html=input/index.html
+html_fnv1a=0xE7FFBC80
+id=000097
+key=000097_behavior_css_counter_styles_3_descriptor_additive_symbols
+profiles=CSS_COUNTER_STYLES_3
+reason=
+reference=https://www.w3.org/TR/css-counter-styles-3/#counter-style-additive-symbols
+schema=1
+status=IMPLEMENTING

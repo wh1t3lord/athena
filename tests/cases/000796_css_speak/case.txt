@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x5B298531
+evidence=
+family=CSS
+feature=speak
+html=input/index.html
+html_fnv1a=0x912E48D2
+id=000796
+key=000796_css_speak
+profiles=CSS_2_0,CSS_2_1,CSS_SPEECH_1,CSS_SPEECH_3
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-speak
+schema=1
+status=IMPLEMENTING

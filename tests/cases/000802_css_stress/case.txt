@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xE407C6F3
+evidence=
+family=CSS
+feature=stress
+html=input/index.html
+html_fnv1a=0xC38769BE
+id=000802
+key=000802_css_stress
+profiles=CSS_2_0,CSS_2_1
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-stress
+schema=1
+status=IMPLEMENTING

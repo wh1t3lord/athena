@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x7F78A9C4
+evidence=
+family=CSS
+feature=hanging-punctuation
+html=input/index.html
+html_fnv1a=0xEE854162
+id=000631
+key=000631_css_hanging_punctuation
+profiles=CSS_TEXT_3
+reason=
+reference=https://www.w3.org/TR/css-text-3/#hanging-punctuation-property
+schema=1
+status=IMPLEMENTING

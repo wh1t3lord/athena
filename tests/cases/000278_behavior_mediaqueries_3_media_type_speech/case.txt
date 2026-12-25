@@ -1,0 +1,15 @@
+behavior=Evaluate the speech media type and its deprecation or applicability rules
+css=input/site.css
+css_fnv1a=0xC4C0544F
+evidence=
+family=CSS3
+feature=media-type-speech
+html=input/index.html
+html_fnv1a=0x25F02D2D
+id=000278
+key=000278_behavior_mediaqueries_3_media_type_speech
+profiles=MEDIAQUERIES_3
+reason=
+reference=https://www.w3.org/TR/mediaqueries-3/#media-types
+schema=1
+status=IMPLEMENTING

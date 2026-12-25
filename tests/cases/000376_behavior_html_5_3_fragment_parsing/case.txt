@@ -1,0 +1,15 @@
+behavior=Parse HTML fragments with a context element
+css=input/site.css
+css_fnv1a=0x8053CF00
+evidence=
+family=HTML_5_3
+feature=fragment-parsing
+html=input/index.html
+html_fnv1a=0xD69A59A8
+id=000376
+key=000376_behavior_html_5_3_fragment_parsing
+profiles=HTML_5_3
+reason=
+reference=https://www.w3.org/TR/2021/NOTE-html53-20210128/#fragment-parsing
+schema=1
+status=IMPLEMENTING

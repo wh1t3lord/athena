@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0x07CFFD6F
+evidence=
+family=RCSS
+feature=background
+html=input/index.html
+html_fnv1a=0xACA548D9
+id=001026
+key=001026_rcss_background
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/colours_backgrounds.html#background-color
+schema=1
+status=IMPLEMENTING

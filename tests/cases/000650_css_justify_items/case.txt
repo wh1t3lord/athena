@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x00BA3630
+evidence=
+family=CSS
+feature=justify-items
+html=input/index.html
+html_fnv1a=0x1FA83793
+id=000650
+key=000650_css_justify_items
+profiles=CSS_ALIGN_3
+reason=
+reference=https://www.w3.org/TR/css-align-3/#justify-items-property
+schema=1
+status=IMPLEMENTING

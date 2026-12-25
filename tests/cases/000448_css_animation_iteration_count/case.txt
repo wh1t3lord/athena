@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x5847F315
+evidence=
+family=CSS
+feature=animation-iteration-count
+html=input/index.html
+html_fnv1a=0x601E03C8
+id=000448
+key=000448_css_animation_iteration_count
+profiles=CSS_ANIMATIONS_1
+reason=
+reference=https://www.w3.org/TR/css-animations-1/#animation-iteration-count
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0xE4D3C999
+evidence=
+family=CSS
+feature=clip
+html=input/index.html
+html_fnv1a=0x84B1C560
+id=000541
+key=000541_css_clip
+profiles=CSS_2_0,CSS_2_1,CSS_MASKING_1
+reason=
+reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-clip
+schema=1
+status=IMPLEMENTING

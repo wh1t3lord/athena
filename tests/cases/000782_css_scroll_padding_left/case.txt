@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x47758AF8
+evidence=
+family=CSS
+feature=scroll-padding-left
+html=input/index.html
+html_fnv1a=0x885AA2BF
+id=000782
+key=000782_css_scroll_padding_left
+profiles=CSS_SCROLL_SNAP_1
+reason=
+reference=https://www.w3.org/TR/css-scroll-snap-1/#multiple-aligned-snap-areas
+schema=1
+status=IMPLEMENTING

@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0xA3FD7917
+evidence=
+family=RCSS
+feature=nav-down
+html=input/index.html
+html_fnv1a=0x61272905
+id=001097
+key=001097_rcss_nav_down
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/user_interface.html#nav
+schema=1
+status=IMPLEMENTING

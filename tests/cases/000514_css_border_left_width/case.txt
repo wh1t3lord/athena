@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x847746AC
+evidence=
+family=CSS
+feature=border-left-width
+html=input/index.html
+html_fnv1a=0x1F31522E
+id=000514
+key=000514_css_border_left_width
+profiles=CSS_1,CSS_BACKGROUNDS_3
+reason=
+reference=https://www.w3.org/TR/2008/REC-CSS1-20080411/#border-left-width
+schema=1
+status=IMPLEMENTING

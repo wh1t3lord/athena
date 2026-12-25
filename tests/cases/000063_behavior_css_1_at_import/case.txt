@@ -1,0 +1,15 @@
+behavior=Import and order external style sheets
+css=input/site.css
+css_fnv1a=0x2537743C
+evidence=
+family=CSS1
+feature=at-import
+html=input/index.html
+html_fnv1a=0xB64EB1B3
+id=000063
+key=000063_behavior_css_1_at_import
+profiles=CSS_1
+reason=
+reference=https://www.w3.org/TR/2008/REC-CSS1-20080411/#at-import
+schema=1
+status=IMPLEMENTING

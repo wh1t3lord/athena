@@ -1,0 +1,15 @@
+behavior=Parse and render the RCSS property with its documented CSS differences
+css=input/site.css
+css_fnv1a=0x080DE197
+evidence=
+family=RCSS
+feature=letter-spacing
+html=input/index.html
+html_fnv1a=0xE79CBEC9
+id=001084
+key=001084_rcss_letter_spacing
+profiles=RCSS
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss/text.html#letter-spacing
+schema=1
+status=IMPLEMENTING

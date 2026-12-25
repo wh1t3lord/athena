@@ -1,0 +1,15 @@
+behavior=RCSS language and differences
+css=input/site.css
+css_fnv1a=0xFF60FDFD
+evidence=
+family=RML
+feature=module-behavior
+html=input/index.html
+html_fnv1a=0xBD3CC38F
+id=000386
+key=000386_behavior_rcss_language_module_behavior
+profiles=RCSS_LANGUAGE
+reason=
+reference=https://mikke89.github.io/RmlUiDoc/pages/rcss.html
+schema=1
+status=IMPLEMENTING

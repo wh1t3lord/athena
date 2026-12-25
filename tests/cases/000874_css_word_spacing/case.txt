@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x2B06F6CF
+evidence=
+family=CSS
+feature=word-spacing
+html=input/index.html
+html_fnv1a=0x969A2DEF
+id=000874
+key=000874_css_word_spacing
+profiles=CSS_1,CSS_2_0,CSS_2_1,CSS_TEXT_3
+reason=
+reference=https://www.w3.org/TR/2008/REC-CSS1-20080411/#word-spacing
+schema=1
+status=IMPLEMENTING

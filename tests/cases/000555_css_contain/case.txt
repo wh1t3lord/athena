@@ -1,0 +1,15 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x5653662B
+evidence=
+family=CSS
+feature=contain
+html=input/index.html
+html_fnv1a=0xB28D7D85
+id=000555
+key=000555_css_contain
+profiles=CSS_CONTAIN_1
+reason=
+reference=https://www.w3.org/TR/css-contain-1/#contain-property
+schema=1
+status=IMPLEMENTING

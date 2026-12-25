@@ -118,7 +118,7 @@
   - Win32 per-instance window без mutable globals и external GUI dependency; Athena/Brave/diff panes, Tab view cycle, Left/Right wrap и 350/90 ms held-key repeat.
   - `--case`, `--view`, `--ppm` и автоматический native window smoke с real HWND и closing. Non-Windows output и mismatch model не выдаются за native GUI coverage.
   - C++20 documentation, committed solutions, VS2022 end-to-end, полная compiler/sanitizer matrix и `git acp` с hosted verification.
-- [pending] **3.6. Browser-style document zoom.**
+- [in progress] **3.6. Browser-style document zoom.**
   - Per-session `uint16_t` zoom percent с default 100, `ATHENA_ZOOM_ENABLED` и runtime switch; отделить document zoom от OS DPR и других sessions.
   - Проверить и зафиксировать Brave step ladder, Ctrl+plus/minus/0, Ctrl+wheel и held-key repeat. Effective CSS viewport и matched precomputed variants/offline rebake, 100% identity; не подменять browser layout простым растяжением bitmap.
   - Numbered tests независимых sessions, wrapping/clips/images и bounded cache при repeated switching. Сравнить screenshots/pixel-diff с pinned Brave для каждого zoom step и задокументировать browser version, environment и tolerances.

@@ -184,11 +184,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 43),
-        "vs17": ("v141", 43),
-        "vs19": ("v142", 68),
-        "vs22": ("v143", 68),
-        "vs26": ("v145", 68),
+        "vs13": ("v120", 48),
+        "vs17": ("v141", 48),
+        "vs19": ("v142", 75),
+        "vs22": ("v143", 75),
+        "vs26": ("v145", 75),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -215,9 +215,9 @@ def validate_ide_solutions():
     return len(expected)
 
 
-def golden_fields(directory):
+def golden_fields(directory, manifest_name="manifest.txt"):
     fields = {}
-    for number, raw in enumerate((directory / "manifest.txt").read_text(
+    for number, raw in enumerate((directory / manifest_name).read_text(
             encoding="utf-8").splitlines(), 1):
         line = raw.strip()
         if not line or line.startswith("#"):
@@ -231,9 +231,9 @@ def golden_fields(directory):
     return fields
 
 
-def validate_golden(case_name, binary_name):
+def validate_golden(case_name, binary_name, manifest_name="manifest.txt"):
     directory = ROOT / "tests/cases" / case_name / "golden"
-    fields = golden_fields(directory)
+    fields = golden_fields(directory, manifest_name)
     required = ("format_major", "format_minor", "format_patch",
                 "serialization_abi", "directory_version", "size", "fnv1a", "source")
     for key in required:
@@ -241,7 +241,8 @@ def validate_golden(case_name, binary_name):
             fail("missing golden manifest key: " + key)
     if not (ROOT / fields["source"]).is_file():
         fail("golden source manifest is missing: " + fields["source"])
-    binary = (directory / binary_name).read_bytes()
+    binary_path = ROOT / fields["package"] if "package" in fields else directory / binary_name
+    binary = binary_path.read_bytes()
     expected_size = int(fields["size"], 0)
     if len(binary) != expected_size:
         fail("golden size mismatch: expected {}, got {}".format(
@@ -505,11 +506,92 @@ def validate_source_to_pixel():
     return width, height, rgba_id
 
 
+def validate_zoom_visual(case, binary_name, manifest_name, percent, suffix="", lines=None):
+    directory = ROOT / "tests/cases" / case / "golden"
+    validate_golden(case, binary_name, manifest_name)
+    fields = golden_fields(directory, manifest_name)
+    browser = json.loads((directory / ("browser" + suffix + ".json")).read_text(
+        encoding="utf-8"))
+    comparison = json.loads((directory / ("comparison" + suffix + ".json")).read_text(
+        encoding="utf-8"))
+    if int(fields["zoom_percent"], 0) != percent or browser.get("zoom_percent") != float(percent):
+        fail("zoom percent mismatch in " + case)
+    expected_factor = {33: 1 / 3, 67: 2 / 3, 133: 4 / 3, 140: 1.4}.get(
+        percent, percent / 100)
+    if abs(browser.get("actual_zoom_factor", 0.0) - expected_factor) > 0.0001 or \
+            not browser.get("from_surface") or browser.get("zoom_driver") not in \
+            ("native-win32-command", "native-win32-ctrl"):
+        fail("invalid native zoom provenance in " + case)
+    if browser.get("browser_version") != fields["browser_version"] or \
+            browser.get("capture") != fields["capture"] or \
+            browser.get("zoom_driver") != fields["zoom_driver"]:
+        fail("browser metadata mismatch in " + case)
+    for name in ("athena", "brave", "diff"):
+        binary = (directory / (name + suffix + ".png")).read_bytes()
+        if hashlib.sha256(binary).hexdigest() != comparison[name + "_png_sha256"] or \
+                fields[name + "_png_sha256"] != comparison[name + "_png_sha256"]:
+            fail(name + " PNG hash mismatch in " + case)
+    width, height, stride, athena = decode_png(directory / ("athena" + suffix + ".png"))
+    brave_width, brave_height, brave_stride, brave = decode_png(
+        directory / ("brave" + suffix + ".png"))
+    if (width, height, stride) != (640, 480, 2560) or \
+            (brave_width, brave_height, brave_stride) != (width, height, stride) or \
+            athena != brave:
+        fail("zoom pixel mismatch in " + case)
+    rgba_id = "0x{:08X}".format(fnv1a(athena))
+    if rgba_id != fields["rgba_fnv1a"] or comparison["athena_rgba_fnv1a"] != rgba_id or \
+            comparison["brave_rgba_fnv1a"] != rgba_id:
+        fail("zoom RGBA hash mismatch in " + case)
+    for key in ("different_pixels", "max_channel_delta", "total_channel_delta", "pixel_tolerance"):
+        if int(fields[key], 0) != 0 or comparison[key] != 0:
+            fail("zoom requires zero tolerance in " + case)
+    layout = browser["page_metrics"]["cssLayoutViewport"]
+    numerator, denominator = {33: (1, 3), 67: (2, 3), 133: (4, 3), 140: (7, 5)}.get(
+        percent, (percent, 100))
+    expected = (640 * denominator // numerator, 480 * denominator // numerator)
+    if (layout["clientWidth"], layout["clientHeight"]) != expected or \
+            (int(fields["css_viewport_width"], 0), int(fields["css_viewport_height"], 0)) != expected:
+        fail("effective viewport mismatch in " + case)
+    if percent == 100 and rgba_id != "0x1840DDC5" and lines is None:
+        fail("100 percent identity changed in " + case)
+    if lines is not None and (len(browser["text_rects"]) != lines or
+            int(fields["browser_text_rects"], 0) != lines or
+            int(fields["expected_lines"], 0) != lines):
+        fail("wrapping line count mismatch in " + case)
+
+
+def validate_zoom_cases():
+    cases = ((48, 25), (49, 50), (50, 75), (51, 100), (52, 125), (53, 150),
+             (54, 200), (55, 250), (56, 300), (57, 400), (58, 500))
+    for case_id, percent in cases:
+        case = "{:06d}_zoom_{:03d}".format(case_id, percent)
+        validate_zoom_visual(case, "zoom-variants-v1.athb", "manifest.txt", percent)
+    interactive = json.loads((ROOT / "tests/cases/000048_zoom_025/golden/interactive.json").read_text(
+        encoding="utf-8"))
+    if len(interactive) != 8:
+        fail("eight additional interactive zoom references are required")
+    for entry in interactive:
+        percent = entry["percent"]
+        if percent in {selected[1] for selected in cases}:
+            fail("unexpected numbered-case duplication in interactive references")
+        comparison = entry["comparison"]
+        if comparison["different_pixels"] != 0 or comparison["max_channel_delta"] != 0:
+            fail("interactive zoom mismatch at {} percent".format(percent))
+        browser = entry["browser"]
+        if browser["zoom_driver"] not in ("native-win32-command", "native-win32-ctrl"):
+            fail("invalid interactive zoom driver")
+    for percent, lines in ((100, 3), (125, 6)):
+        validate_zoom_visual("000061_zoom_wrapping", "wrapping-v1.athb",
+            "manifest-{}.txt".format(percent), percent,
+            suffix="-{}".format(percent), lines=lines)
+    return len(cases) + len(interactive) + 2
+
+
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 37:
-        fail("VS2013 runner must invoke 37 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 42:
+        fail("VS2013 runner must invoke 42 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -518,6 +600,11 @@ def validate_native_runners():
         "athena_reference_clips_cpp11_smoke.exe",
         "athena_d3d11_offscreen_smoke.exe",
         "athena_source_to_pixel_smoke.exe",
+        "athena_zoom_smoke.exe",
+        "athena_zoom_d3d11_smoke.exe",
+        "athena_zoom_session_smoke.exe",
+        "athena_zoom_wrapping_smoke.exe",
+        "athena_zoom_cpp11_smoke.exe",
     )
     for name in legacy_render:
         if name not in legacy_tests:
@@ -531,6 +618,9 @@ def validate_native_runners():
         "athena_d3d11_offscreen_cpp20_smoke.exe",
         "athena_source_to_pixel_cpp20_smoke.exe",
         "athena_source_to_pixel_bake_smoke.exe",
+        "athena_zoom_cpp20_smoke.exe",
+        "athena_zoom_controls_smoke.exe",
+        "athena_zoom_bake_smoke.exe",
     )
     for name in legacy_render + modern_render:
         if name not in common:
@@ -589,6 +679,7 @@ def main():
             "000044_reference_image", "image-v1.athb")
         reference_width, reference_height, reference_id = validate_reference_png()
         browser_width, browser_height, browser_id = validate_source_to_pixel()
+        zoom_visual_count = validate_zoom_cases()
         sidecar_size, sidecar_id, chunk_count = validate_stream_sidecar()
         validate_source_contracts()
     except (OSError, ValueError, zlib.error) as error:
@@ -622,6 +713,8 @@ def main():
         reference_width, reference_height, reference_id))
     print("Brave source-to-pixel: {}x{}, RGBA FNV-1a 0x{:08X}, 0 differences: PASS".format(
         browser_width, browser_height, browser_id))
+    print("Zoom and wrapping browser comparisons: {}/{} zero-diff: PASS".format(
+        zoom_visual_count, zoom_visual_count))
     print("Stream sidecar: {} bytes, FNV-1a 0x{:08X}, {} chunks: PASS".format(
         sidecar_size, sidecar_id, chunk_count))
     print("Native runner registration: {} VS2013 tests and all render targets: PASS".format(

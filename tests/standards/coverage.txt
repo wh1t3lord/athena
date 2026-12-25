@@ -10,3 +10,17 @@ HTML5.3|NOTE-html53-20210128|text-content|N/A:renderer-primitive|Baked codepoint
 CSS3|css-backgrounds-3@fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a|background-color|background-color|Source bake two reads precomputed rect rendering and exact Brave pixel parity|000047|PASS|BRAVE_LOCAL 1.101.67; https://www.w3.org/TR/css-backgrounds-3/#background-color
 CSS3|css-overflow-3@fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a|overflow|overflow:hidden|Oversized child clipped at exact parent boundary with zero pixel differences|000047|PASS|BRAVE_LOCAL 1.101.67; https://www.w3.org/TR/css-overflow-3/#valdef-overflow-hidden
 CSS3|css-box-3@fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a|block-box-geometry|width height margin|Explicit 16px margin and content geometry preserved from HTML CSS through binary rendering|000047|PASS|BRAVE_LOCAL 1.101.67; https://www.w3.org/TR/css-box-3/#box-dimensions
+BRAVE_PAGE_ZOOM|159.1.101.67|document-zoom|N/A:per-session-percent|25 percent effective viewport clip and 1x1 BMP|000048|PASS|BRAVE_LOCAL 1.101.67; native-win32-command
+BRAVE_PAGE_ZOOM|159.1.101.67|document-zoom|N/A:per-session-percent|50 percent effective viewport and image geometry|000049|PASS|BRAVE_LOCAL 1.101.67; native-win32-command
+BRAVE_PAGE_ZOOM|159.1.101.67|document-zoom|N/A:per-session-percent|75 percent fractional CSS viewport|000050|PASS|BRAVE_LOCAL 1.101.67; native-win32-command
+BRAVE_PAGE_ZOOM|159.1.101.67|document-zoom|N/A:per-session-percent|100 percent original-section and RGBA identity|000051|PASS|BRAVE_LOCAL 1.101.67; native-win32-command
+BRAVE_PAGE_ZOOM|159.1.101.67|document-zoom|N/A:per-session-percent|125 percent reduced CSS viewport|000052|PASS|BRAVE_LOCAL 1.101.67; native-win32-command
+BRAVE_PAGE_ZOOM|159.1.101.67|document-zoom|N/A:per-session-percent|150 percent fractional CSS client and stored physical target|000053|PASS|BRAVE_LOCAL 1.101.67; native-win32-command
+BRAVE_PAGE_ZOOM|159.1.101.67|document-zoom|N/A:per-session-percent|200 percent clipped image geometry|000054|PASS|BRAVE_LOCAL 1.101.67; native-win32-command
+BRAVE_PAGE_ZOOM|159.1.101.67|document-zoom|N/A:per-session-percent|250 percent parent and viewport clipping|000055|PASS|BRAVE_LOCAL 1.101.67; native-win32-command
+BRAVE_PAGE_ZOOM|159.1.101.67|document-zoom|N/A:per-session-percent|300 percent fractional CSS viewport|000056|PASS|BRAVE_LOCAL 1.101.67; native-win32-command
+BRAVE_PAGE_ZOOM|159.1.101.67|document-zoom|N/A:per-session-percent|400 percent measured keyboard factor four|000057|PASS|BRAVE_LOCAL 1.101.67; native-win32-command
+BRAVE_PAGE_ZOOM|159.1.101.67|document-zoom|N/A:per-session-percent|500 percent maximum measured keyboard factor five|000058|PASS|BRAVE_LOCAL 1.101.67; native-win32-command
+ATHENA_C99|athena.h@1|document-zoom|percent enabled|Independent 8-byte sessions bounded variant lookup and repeated rendering|000059|IMPLEMENTING|docs/document-zoom.md
+ATHENA_C99|athena.h@1|document-zoom|percent enabled|Measured ladder Ctrl wheel reset and held-key repeat model|000060|IMPLEMENTING|docs/conformance-application.md
+CSS3|css-text-3@fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a|line-breaking|width font-size color|Transparent monospace tokens wrap into 3 lines at 100 and 6 at 125 percent|000061|PASS|BRAVE_LOCAL 1.101.67; https://www.w3.org/TR/css-text-3/#line-breaking

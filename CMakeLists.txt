@@ -480,7 +480,55 @@ if(ATHENA_BUILD_TESTS)
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000047_source_to_pixel/golden/source-to-pixel-v1.athb"
     )
 
+    add_executable(athena_zoom_smoke
+        tests/cases/000048_zoom_025/zoom_smoke.c
+    )
+    target_link_libraries(athena_zoom_smoke PRIVATE athena_implementation_bake_cpp11)
+    athena_configure_c(athena_zoom_smoke)
+    set_target_properties(athena_zoom_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    set(ATHENA_ZOOM_PACKAGE
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000048_zoom_025/golden/zoom-variants-v1.athb")
+    add_test(NAME athena_zoom_smoke COMMAND athena_zoom_smoke "${ATHENA_ZOOM_PACKAGE}" 25)
+    if(WIN32)
+        add_executable(athena_zoom_d3d11_smoke
+            tests/cases/000048_zoom_025/zoom_d3d11_smoke.c)
+        target_link_libraries(athena_zoom_d3d11_smoke PRIVATE athena_implementation_bake_cpp11)
+        athena_configure_c(athena_zoom_d3d11_smoke)
+        set_target_properties(athena_zoom_d3d11_smoke PROPERTIES LINKER_LANGUAGE CXX)
+        add_test(NAME athena_zoom_d3d11_smoke
+            COMMAND athena_zoom_d3d11_smoke "${ATHENA_ZOOM_PACKAGE}")
+    endif()
+    foreach(step IN ITEMS 050 075 100 125 150 200 250 300 400 500)
+        string(REGEX REPLACE "^0+" "" percent "${step}")
+        add_test(NAME athena_zoom_${step}_smoke
+            COMMAND athena_zoom_smoke "${ATHENA_ZOOM_PACKAGE}" ${percent})
+    endforeach()
+    add_executable(athena_zoom_session_smoke
+        tests/cases/000059_zoom_sessions/zoom_sessions_smoke.c)
+    target_link_libraries(athena_zoom_session_smoke PRIVATE athena_implementation_bake_cpp11)
+    athena_configure_c(athena_zoom_session_smoke)
+    set_target_properties(athena_zoom_session_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_zoom_session_smoke
+        COMMAND athena_zoom_session_smoke "${ATHENA_ZOOM_PACKAGE}")
+    add_executable(athena_zoom_wrapping_smoke
+        tests/cases/000061_zoom_wrapping/wrapping_smoke.c)
+    target_link_libraries(athena_zoom_wrapping_smoke PRIVATE athena_implementation_bake_cpp11)
+    athena_configure_c(athena_zoom_wrapping_smoke)
+    set_target_properties(athena_zoom_wrapping_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    set(ATHENA_ZOOM_WRAPPING_PACKAGE
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000061_zoom_wrapping/golden/wrapping-v1.athb")
+    add_test(NAME athena_zoom_wrapping_smoke
+        COMMAND athena_zoom_wrapping_smoke "${ATHENA_ZOOM_WRAPPING_PACKAGE}" 100 -)
+    add_test(NAME athena_zoom_wrapping_125_smoke
+        COMMAND athena_zoom_wrapping_smoke "${ATHENA_ZOOM_WRAPPING_PACKAGE}" 125 -)
+
     if(NOT ATHENA_CPP20_AVAILABLE)
+        add_executable(athena_zoom_cpp11_smoke
+            tests/cases/000048_zoom_025/zoom_consumer.cpp)
+        target_link_libraries(athena_zoom_cpp11_smoke PRIVATE athena_implementation_bake_cpp11)
+        athena_configure_cxx(athena_zoom_cpp11_smoke 11)
+        add_test(NAME athena_zoom_cpp11_smoke
+            COMMAND athena_zoom_cpp11_smoke "${ATHENA_ZOOM_PACKAGE}" 500)
         add_executable(athena_reference_image_cpp11_smoke
             tests/cases/000044_reference_image/reference_image_consumer.cpp
         )
@@ -588,6 +636,18 @@ if(ATHENA_BUILD_TESTS)
                 "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000047_source_to_pixel/golden/source-to-pixel-v1.athb"
         )
 
+        add_executable(athena_zoom_cpp20_smoke
+            tests/cases/000048_zoom_025/zoom_consumer.cpp)
+        target_link_libraries(athena_zoom_cpp20_smoke PRIVATE athena_implementation_bake_cpp11)
+        athena_configure_cxx(athena_zoom_cpp20_smoke 20)
+        add_test(NAME athena_zoom_cpp20_smoke
+            COMMAND athena_zoom_cpp20_smoke "${ATHENA_ZOOM_PACKAGE}" 500)
+        add_executable(athena_zoom_controls_smoke
+            tests/cases/000060_zoom_controls/zoom_controls_smoke.cpp)
+        target_link_libraries(athena_zoom_controls_smoke PRIVATE athena_implementation_bake_cpp11)
+        athena_configure_cxx(athena_zoom_controls_smoke 20)
+        add_test(NAME athena_zoom_controls_smoke COMMAND athena_zoom_controls_smoke)
+
         if(ATHENA_BUILD_TOOLS)
             add_executable(athena_source_to_pixel_bake_smoke
                 tests/cases/000047_source_to_pixel/source_to_pixel_bake_smoke.cpp
@@ -617,6 +677,16 @@ if(ATHENA_BUILD_TESTS)
                     "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000044_reference_image/input"
                     "${CMAKE_CURRENT_BINARY_DIR}/reference-image-bake-work"
             )
+
+            add_executable(athena_zoom_bake_smoke
+                tests/cases/000048_zoom_025/zoom_bake_smoke.cpp)
+            target_link_libraries(athena_zoom_bake_smoke PRIVATE athena_implementation_bake_cpp11)
+            athena_configure_cxx(athena_zoom_bake_smoke 20)
+            add_test(NAME athena_zoom_bake_smoke
+                COMMAND athena_zoom_bake_smoke $<TARGET_FILE:athena_bake>
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000048_zoom_025/input"
+                    "${ATHENA_ZOOM_PACKAGE}"
+                    "${CMAKE_CURRENT_BINARY_DIR}/zoom-bake-work")
 
             add_executable(athena_bake_cli_smoke
                 tests/cases/000026_bake_cli/bake_cli_smoke.cpp

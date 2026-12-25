@@ -6,11 +6,11 @@ This directory contains **ready-to-open `.sln` and `.vcxproj` files**, plus gene
 
 | Directory | IDE/toolchain | Solution | Projects |
 | --- | --- | --- | --- |
-| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 43 core |
-| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 43 core |
-| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 68 core + tools/applications |
-| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 68 core + tools/applications |
-| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 68 core + tools/applications |
+| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 48 core |
+| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 48 core |
+| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 75 core + tools/applications |
+| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 75 core + tools/applications |
+| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 75 core + tools/applications |
 
 All projects use relative source and include paths. Object files, libraries, executables, and logs are written only to `build/ide/<version>`, never next to the sources.
 
@@ -91,6 +91,12 @@ VS2019, VS2022, and VS2026 additionally include:
 - `athena_d3d11_offscreen_cpp20_smoke` — C++20 D3D11/WARP and reference parity;
 - `athena_source_to_pixel_cpp20_smoke` — C++20 source-to-pixel output and `char8_t` interop;
 - `athena_source_to_pixel_bake_smoke` — repeated/reverse-order real baker integration and two-read loading.
+- `athena_zoom_smoke`, `athena_zoom_cpp11_smoke`, and `athena_zoom_cpp20_smoke` — exact precomputed zoom variants and identity checks.
+- `athena_zoom_d3d11_smoke` — D3D11/reference parity for fractional and maximum zoom.
+- `athena_zoom_session_smoke` — independent sessions, repeated lookup, and bounded switching.
+- `athena_zoom_controls_smoke` — the measured 19-step ladder and repeat model.
+- `athena_zoom_wrapping_smoke` — transparent-text reflow at 100% and 125%.
+- `athena_zoom_bake_smoke` — repeated, reversed-percent, and CRLF package determinism.
 
 Project references connect each consumer to the appropriate implementation library. C++20 projects use `/std:c++20`, `/utf-8`, and `/Zc:__cplusplus`, matching the CMake language-mode checks. `athena_conformance` links `athena_implementation_bake_cpp11` plus system `user32`, `gdi32`, and `windowscodecs` for its interactive visual comparison.
 

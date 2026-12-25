@@ -22,6 +22,7 @@
 /*   07C. Semantic chunk streaming types                                      */
 /*   07D. Offline layout types                                                */
 /*   07E. Display list and batching types                                     */
+/*   07E1. Per-session document zoom                                          */
 /*   07F. Reference rendering types                                           */
 /*   08. Public API                                                           */
 /*   09. C++ convenience API                                                  */
@@ -221,6 +222,12 @@
 #ifndef ATHENA_BACKEND_D3D10_ENABLED
     #define ATHENA_BACKEND_D3D10_ENABLED 0
 #endif
+#ifndef ATHENA_ZOOM_ENABLED
+    #define ATHENA_ZOOM_ENABLED 0
+#endif
+#ifndef ATHENA_BMP_ENABLED
+    #define ATHENA_BMP_ENABLED 0
+#endif
 #ifndef ATHENA_BACKEND_D3D11_ENABLED
     #define ATHENA_BACKEND_D3D11_ENABLED 0
 #endif
@@ -337,7 +344,9 @@ enum
     ATHENA_FEATURE_SEMANTIC_STREAM = 26,
     ATHENA_FEATURE_LAYOUT = 27,
     ATHENA_FEATURE_PAINT = 28,
-    ATHENA_FEATURE_REFERENCE_RENDERER = 29
+    ATHENA_FEATURE_REFERENCE_RENDERER = 29,
+    ATHENA_FEATURE_ZOOM = 30,
+    ATHENA_FEATURE_BMP = 31
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -624,6 +633,15 @@ enum
     ATHENA_PACKAGE_SECTION_LAYOUT_PROFILE = 26,
     ATHENA_PACKAGE_SECTION_PAINT_BATCHES = 27,
     ATHENA_PACKAGE_SECTION_PAINT_CLIPS = 28,
+    ATHENA_PACKAGE_SECTION_ZOOM_VARIANTS = 29,
+    ATHENA_PACKAGE_SECTION_ZOOM_DIRECTORIES = 30,
+    ATHENA_PACKAGE_SECTION_ZOOM_LAYOUT = 31,
+    ATHENA_PACKAGE_SECTION_ZOOM_TEXT = 32,
+    ATHENA_PACKAGE_SECTION_ZOOM_GLYPHS = 33,
+    ATHENA_PACKAGE_SECTION_ZOOM_PROFILE = 34,
+    ATHENA_PACKAGE_SECTION_ZOOM_PAINT = 35,
+    ATHENA_PACKAGE_SECTION_ZOOM_BATCHES = 36,
+    ATHENA_PACKAGE_SECTION_ZOOM_CLIPS = 37,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -1362,6 +1380,45 @@ typedef struct athena_paint_frame_t
     athena_package_section_view_t clips;
 } athena_paint_frame_t;
 
+/* ========================================================================== */
+/* SECTION 07E1 — PER-SESSION DOCUMENT ZOOM                                   */
+/*                                                                            */
+/* Percent and enable state belong to the caller's session. Variant lookup    */
+/* uses only versioned, sorted package records; no global cache or relayout.  */
+/* ========================================================================== */
+
+#define ATHENA_ZOOM_CONFIG_VERSION 1u
+#define ATHENA_ZOOM_MIN_PERCENT 25u
+#define ATHENA_ZOOM_MAX_PERCENT 500u
+#define ATHENA_ZOOM_VARIANT_VERSION 1u
+#define ATHENA_PAINT_FRAME_ZOOMED 0x0001u
+
+typedef struct athena_zoom_config_t
+{
+    uint16_t struct_version;
+    uint16_t percent;
+    uint8_t enabled;
+    uint8_t reserved[3];
+} athena_zoom_config_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_zoom_config_t) == 8u,
+    "athena_zoom_config_t must remain exactly 8 bytes");
+
+typedef struct athena_zoom_variant_t
+{
+    uint16_t base_viewport_width;
+    uint16_t base_viewport_height;
+    uint16_t percent;
+    uint16_t document_id;
+    uint32_t directory_offset;
+    uint32_t directory_size;
+} athena_zoom_variant_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_zoom_variant_t) == 16u,
+    "athena_zoom_variant_t must remain exactly 16 bytes");
+
+/* ======================== END SECTION 07E1 ================================ */
+
 /* ======================== END SECTION 07E ================================= */
 
 /* ========================================================================== */
@@ -1385,13 +1442,16 @@ enum
 {
     ATHENA_RENDER_RUNTIME_ALLOW_WARP = 0x01,
     ATHENA_RENDER_RUNTIME_DIRECT_TARGET = 0x02,
-    ATHENA_RENDER_RUNTIME_FORCE_WARP = 0x04
+    ATHENA_RENDER_RUNTIME_FORCE_WARP = 0x04,
+    ATHENA_RENDER_RUNTIME_ZOOM = 0x08,
+    ATHENA_RENDER_RUNTIME_BMP = 0x10
 };
 
 enum
 {
     ATHENA_RENDER_TARGET_NATIVE_BORROWED = 0x0001,
-    ATHENA_RENDER_TARGET_INTERNAL_NATIVE = 0x0002
+    ATHENA_RENDER_TARGET_INTERNAL_NATIVE = 0x0002,
+    ATHENA_RENDER_TARGET_ZOOMED = 0x0004
 };
 
 typedef struct athena_render_config_t
@@ -1756,6 +1816,39 @@ athena_status_t athena_paint_open(const athena_package_t* package,
     const athena_layout_profile_t* expected, athena_paint_frame_t* frame)
     ATHENA_NOEXCEPT;
 
+/** Creates independent per-session zoom state: 100 percent and enabled.
+ * Requires ATHENA_ZOOM_ENABLED for mutations and zoomed frame lookup. */
+athena_zoom_config_t athena_zoom_create(void) ATHENA_NOEXCEPT;
+
+/** Enables or disables application of the stored percent for this session only. */
+athena_status_t athena_zoom_set_enabled(athena_zoom_config_t* zoom,
+    uint8_t enabled) ATHENA_NOEXCEPT;
+
+/** Stores a percent in 25..500. A disabled session still renders at 100. */
+athena_status_t athena_zoom_set_percent(athena_zoom_config_t* zoom,
+    uint16_t percent) ATHENA_NOEXCEPT;
+
+/** Moves by one measured Chromium ladder step. direction is -1, 0 or +1;
+ * endpoints saturate. Returns the selected percent, or zero for invalid input. */
+uint16_t athena_zoom_step(athena_zoom_config_t* zoom, int8_t direction)
+    ATHENA_NOEXCEPT;
+
+/** Restores 100 percent without changing the independent enabled switch. */
+athena_status_t athena_zoom_reset(athena_zoom_config_t* zoom) ATHENA_NOEXCEPT;
+
+/** Computes the effective CSS viewport for the selected zoom. Ladder ratios
+ * use measured thirds; other percents use integer floor division. */
+athena_status_t athena_zoom_effective_viewport(const athena_zoom_config_t* zoom,
+    uint16_t base_width, uint16_t base_height, uint16_t* width, uint16_t* height)
+    ATHENA_NOEXCEPT;
+
+/** Selects a precomputed variant by binary lookup. 100 percent uses the
+ * original sections; no runtime layout, allocations or bitmap stretching is
+ * performed. Missing percent/profile variants return PROFILE_MISMATCH. */
+athena_status_t athena_paint_open_zoom(const athena_package_t* package,
+    const athena_layout_profile_t* expected, const athena_zoom_config_t* zoom,
+    athena_paint_frame_t* frame) ATHENA_NOEXCEPT;
+
 /** Copies one paint command after validating its 16-bit index. */
 uint8_t athena_paint_command(const athena_paint_frame_t* frame,
     uint16_t command_index, athena_paint_command_t* command) ATHENA_NOEXCEPT;
@@ -1800,8 +1893,10 @@ athena_status_t athena_render_target_init(athena_render_target_t* target,
     uint16_t width, uint16_t height, uint8_t* pixels, uint32_t pixels_size,
     uint32_t stride_bytes) ATHENA_NOEXCEPT;
 
-/** Executes precomputed batches into an offscreen target. The frame and target
- * stay borrowed until target_release. stats may be null. */
+/** Executes precomputed batches into an offscreen target. A zoomed frame uses
+ * its variant base dimensions and requires ATHENA_RENDER_TARGET_ZOOMED plus the
+ * independent runtime zoom flag. The frame and target stay borrowed until
+ * target_release. stats may be null. */
 athena_status_t athena_render_draw(athena_render_context_t* context,
     const athena_paint_frame_t* frame, athena_render_target_t* target,
     athena_render_stats_t* stats) ATHENA_NOEXCEPT;
@@ -2185,6 +2280,19 @@ athena_feature_set_t athena_get_compiled_features(void) ATHENA_NOEXCEPT
     set.words[ATHENA_FEATURE_PAINT / ATHENA_FEATURE_BITS_PER_WORD] |=
         (uint16_t)((uint16_t)1u <<
                    (ATHENA_FEATURE_PAINT % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_ZOOM_ENABLED && ATHENA_PAINT_ENABLED && ATHENA_LAYOUT_ENABLED && \
+    ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    set.words[ATHENA_FEATURE_ZOOM / ATHENA_FEATURE_BITS_PER_WORD] |=
+        (uint16_t)((uint16_t)1u <<
+                   (ATHENA_FEATURE_ZOOM % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_BMP_ENABLED && (ATHENA_BACKEND_REFERENCE_ENABLED || \
+    ATHENA_BACKEND_D3D11_ENABLED) && ATHENA_PAINT_ENABLED && ATHENA_LAYOUT_ENABLED && \
+    ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    set.words[ATHENA_FEATURE_BMP / ATHENA_FEATURE_BITS_PER_WORD] |=
+        (uint16_t)((uint16_t)1u <<
+                   (ATHENA_FEATURE_BMP % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
 #if ATHENA_BACKEND_REFERENCE_ENABLED && ATHENA_PAINT_ENABLED && \
     ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
@@ -11964,8 +12072,142 @@ static uint8_t athena_detail_layout_section(const athena_package_t* package,
 }
 #endif
 
-athena_status_t athena_layout_open(const athena_package_t* package,
-    const athena_layout_profile_t* expected, athena_layout_image_t* image)
+#if ATHENA_ZOOM_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && \
+    ATHENA_PACKAGE_LOADER_ENABLED
+static athena_status_t athena_detail_zoom_section(const athena_package_t* package,
+    uint16_t percent, uint16_t id, uint16_t stride,
+    athena_package_section_view_t* view, uint16_t* base_width,
+    uint16_t* base_height) ATHENA_NOEXCEPT
+{
+    if ((percent == 0u) || (percent == 100u))
+    {
+        return athena_detail_layout_section(package, id, stride, view) ?
+            (athena_status_t)ATHENA_STATUS_SUCCESS :
+            (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    }
+    athena_package_section_view_t variants;
+    athena_package_section_view_t directories;
+    if (!athena_detail_layout_section(package, ATHENA_PACKAGE_SECTION_ZOOM_VARIANTS,
+            (uint16_t)sizeof(athena_zoom_variant_t), &variants) ||
+        !athena_detail_layout_section(package, ATHENA_PACKAGE_SECTION_ZOOM_DIRECTORIES,
+            (uint16_t)sizeof(athena_package_section_t), &directories) ||
+        (variants.count == 0u))
+    {
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    }
+    uint16_t previous_percent = 0u;
+    for (uint16_t index = 0u; index < variants.count; ++index)
+    {
+        athena_zoom_variant_t variant;
+        memcpy(&variant, variants.data + (size_t)index * sizeof(variant),
+            sizeof(variant));
+        if ((variant.percent <= previous_percent) || (variant.percent == 100u) ||
+            (variant.percent < ATHENA_ZOOM_MIN_PERCENT) ||
+            (variant.percent > ATHENA_ZOOM_MAX_PERCENT) ||
+            (variant.document_id != 0u) || (variant.base_viewport_width == 0u) ||
+            (variant.base_viewport_height == 0u) ||
+            (variant.directory_size != 7u * sizeof(athena_package_section_t)) ||
+            ((variant.directory_offset % 4u) != 0u) ||
+            (variant.directory_offset > directories.size) ||
+            (variant.directory_size > directories.size - variant.directory_offset))
+        {
+            return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+        previous_percent = variant.percent;
+    }
+    uint32_t left = 0u;
+    uint32_t right = variants.count;
+    while (left < right)
+    {
+        const uint32_t middle = left + (right - left) / 2u;
+        athena_zoom_variant_t variant;
+        memcpy(&variant, variants.data + (size_t)middle * sizeof(variant),
+            sizeof(variant));
+        if (variant.percent < percent)
+        {
+            left = middle + 1u;
+        }
+        else
+        {
+            right = middle;
+        }
+    }
+    if (left >= variants.count)
+    {
+        return (athena_status_t)ATHENA_STATUS_PROFILE_MISMATCH;
+    }
+    athena_zoom_variant_t selected;
+    memcpy(&selected, variants.data + (size_t)left * sizeof(selected),
+        sizeof(selected));
+    if (selected.percent != percent)
+    {
+        return (athena_status_t)ATHENA_STATUS_PROFILE_MISMATCH;
+    }
+    uint16_t stored_id = 0u;
+    switch (id)
+    {
+        case ATHENA_PACKAGE_SECTION_LAYOUT: stored_id = ATHENA_PACKAGE_SECTION_ZOOM_LAYOUT; break;
+        case ATHENA_PACKAGE_SECTION_LAYOUT_TEXT: stored_id = ATHENA_PACKAGE_SECTION_ZOOM_TEXT; break;
+        case ATHENA_PACKAGE_SECTION_LAYOUT_GLYPHS: stored_id = ATHENA_PACKAGE_SECTION_ZOOM_GLYPHS; break;
+        case ATHENA_PACKAGE_SECTION_LAYOUT_PROFILE: stored_id = ATHENA_PACKAGE_SECTION_ZOOM_PROFILE; break;
+        case ATHENA_PACKAGE_SECTION_PAINT: stored_id = ATHENA_PACKAGE_SECTION_ZOOM_PAINT; break;
+        case ATHENA_PACKAGE_SECTION_PAINT_BATCHES: stored_id = ATHENA_PACKAGE_SECTION_ZOOM_BATCHES; break;
+        case ATHENA_PACKAGE_SECTION_PAINT_CLIPS: stored_id = ATHENA_PACKAGE_SECTION_ZOOM_CLIPS; break;
+        default: return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    }
+    athena_package_section_view_t stored;
+    if (!athena_detail_layout_section(package, stored_id, stride, &stored))
+    {
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    }
+    uint16_t previous_id = 0u;
+    athena_package_section_t match;
+    memset(&match, 0, sizeof(match));
+    for (uint16_t index = 0u; index < 7u; ++index)
+    {
+        athena_package_section_t record;
+        memcpy(&record, directories.data + selected.directory_offset +
+            (size_t)index * sizeof(record), sizeof(record));
+        if ((record.id <= previous_id) || (record.version != ATHENA_ZOOM_VARIANT_VERSION) ||
+            (record.flags != 0u) || (record.reserved != 0u) || (record.alignment != 4u) ||
+            (record.stride == 0u) || (record.size % record.stride != 0u) ||
+            (record.size / record.stride != record.count) ||
+            (record.chunk_count != (record.count != 0u ? 1u : 0u)))
+        {
+            return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+        if (record.id == id)
+        {
+            if ((record.stride != stride) || (record.offset > stored.size) ||
+                (record.size > stored.size - record.offset) ||
+                ((record.offset % 4u) != 0u))
+            {
+                return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            }
+            match = record;
+        }
+        previous_id = record.id;
+    }
+    if (match.id != id)
+    {
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    }
+    memset(view, 0, sizeof(*view));
+    view->data = match.size != 0u ? stored.data + match.offset : 0;
+    view->size = match.size;
+    view->count = match.count;
+    view->chunk_count = match.chunk_count;
+    view->stride = match.stride;
+    view->version = match.version;
+    if (base_width != 0) *base_width = selected.base_viewport_width;
+    if (base_height != 0) *base_height = selected.base_viewport_height;
+    return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+#endif
+
+static athena_status_t athena_detail_layout_open(const athena_package_t* package,
+    const athena_layout_profile_t* expected, athena_layout_image_t* image,
+    uint16_t zoom_percent, uint16_t* base_width, uint16_t* base_height)
     ATHENA_NOEXCEPT
 {
 #if ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
@@ -11986,6 +12228,37 @@ athena_status_t athena_layout_open(const athena_package_t* package,
         return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
     }
     athena_package_section_view_t profile_view;
+#if ATHENA_ZOOM_ENABLED
+    const athena_status_t profile_status = athena_detail_zoom_section(package,
+        zoom_percent, ATHENA_PACKAGE_SECTION_LAYOUT_PROFILE,
+        (uint16_t)sizeof(athena_layout_profile_t), &profile_view,
+        base_width, base_height);
+    if (profile_status != ATHENA_STATUS_SUCCESS)
+    {
+        memset(image, 0, sizeof(*image));
+        return profile_status;
+    }
+    for (uint8_t part = 0u; part < 3u; ++part)
+    {
+        const uint16_t ids[3] = {ATHENA_PACKAGE_SECTION_LAYOUT,
+            ATHENA_PACKAGE_SECTION_LAYOUT_TEXT, ATHENA_PACKAGE_SECTION_LAYOUT_GLYPHS};
+        const uint16_t strides[3] = {(uint16_t)sizeof(athena_layout_box_t),
+            (uint16_t)sizeof(athena_layout_text_t),
+            (uint16_t)sizeof(athena_layout_glyph_t)};
+        athena_package_section_view_t* views[3] = {&image->boxes, &image->texts,
+            &image->glyphs};
+        const athena_status_t section_status = athena_detail_zoom_section(package,
+            zoom_percent, ids[part], strides[part], views[part], 0, 0);
+        if (section_status != ATHENA_STATUS_SUCCESS)
+        {
+            memset(image, 0, sizeof(*image));
+            return section_status;
+        }
+    }
+#else
+    (void)zoom_percent;
+    (void)base_width;
+    (void)base_height;
     if (!athena_detail_layout_section(package, ATHENA_PACKAGE_SECTION_LAYOUT_PROFILE,
             (uint16_t)sizeof(athena_layout_profile_t), &profile_view) ||
         !athena_detail_layout_section(package, ATHENA_PACKAGE_SECTION_LAYOUT,
@@ -11998,6 +12271,7 @@ athena_status_t athena_layout_open(const athena_package_t* package,
         memset(image, 0, sizeof(*image));
         return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
     }
+#endif
     if ((profile_view.count != 1u) || (image->boxes.count == 0u))
     {
         memset(image, 0, sizeof(*image));
@@ -12017,6 +12291,23 @@ athena_status_t athena_layout_open(const athena_package_t* package,
         memset(image, 0, sizeof(*image));
         return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
     }
+#if ATHENA_ZOOM_ENABLED
+    if ((zoom_percent != 0u) && (zoom_percent != 100u))
+    {
+        athena_zoom_config_t zoom = athena_zoom_create();
+        uint16_t expected_width = 0u;
+        uint16_t expected_height = 0u;
+        if ((athena_zoom_set_percent(&zoom, zoom_percent) != ATHENA_STATUS_SUCCESS) ||
+            (athena_zoom_effective_viewport(&zoom, *base_width, *base_height,
+                &expected_width, &expected_height) != ATHENA_STATUS_SUCCESS) ||
+            (expected_width != profile.viewport_width) ||
+            (expected_height != profile.viewport_height))
+        {
+            memset(image, 0, sizeof(*image));
+            return (athena_status_t)ATHENA_STATUS_PROFILE_MISMATCH;
+        }
+    }
+#endif
     if ((expected != 0) && (memcmp(expected, &profile, sizeof(profile)) != 0))
     {
         memset(image, 0, sizeof(*image));
@@ -12149,8 +12440,18 @@ athena_status_t athena_layout_open(const athena_package_t* package,
     (void)package;
     (void)expected;
     (void)image;
+    (void)zoom_percent;
+    (void)base_width;
+    (void)base_height;
     return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
 #endif
+}
+
+athena_status_t athena_layout_open(const athena_package_t* package,
+    const athena_layout_profile_t* expected, athena_layout_image_t* image)
+    ATHENA_NOEXCEPT
+{
+    return athena_detail_layout_open(package, expected, image, 0u, 0, 0);
 }
 
 uint8_t athena_layout_box(const athena_layout_image_t* image,
@@ -12218,6 +12519,219 @@ athena_status_t athena_layout_glyphs(const athena_layout_image_t* image,
 #endif
 }
 
+#if ATHENA_ZOOM_ENABLED
+static const uint16_t athena_detail_zoom_ladder[19] = {
+    25u, 33u, 50u, 67u, 75u, 80u, 90u, 100u, 110u, 125u, 133u, 140u,
+    150u, 175u, 200u, 250u, 300u, 400u, 500u
+};
+
+static uint16_t athena_detail_zoom_index(uint16_t percent) ATHENA_NOEXCEPT
+{
+    uint16_t left = 0u;
+    uint16_t right = 19u;
+    while (left < right)
+    {
+        const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+        if (athena_detail_zoom_ladder[middle] < percent)
+        {
+            left = (uint16_t)(middle + 1u);
+        }
+        else
+        {
+            right = middle;
+        }
+    }
+    return left;
+}
+
+static uint8_t athena_detail_zoom_ratio(uint16_t percent,
+    uint16_t* numerator, uint16_t* denominator) ATHENA_NOEXCEPT
+{
+    if ((percent == 33u) || (percent == 133u))
+    {
+        *numerator = percent == 33u ? 1u : 4u;
+        *denominator = 3u;
+        return 1u;
+    }
+    if (percent == 67u)
+    {
+        *numerator = 2u;
+        *denominator = 3u;
+        return 1u;
+    }
+    if (percent == 140u)
+    {
+        *numerator = 7u;
+        *denominator = 5u;
+        return 1u;
+    }
+    if (athena_detail_zoom_index(percent) < 19u)
+    {
+        *numerator = percent;
+        *denominator = 100u;
+        return 1u;
+    }
+    return 0u;
+}
+#endif
+
+athena_zoom_config_t athena_zoom_create(void) ATHENA_NOEXCEPT
+{
+    athena_zoom_config_t zoom;
+    memset(&zoom, 0, sizeof(zoom));
+    zoom.struct_version = (uint16_t)ATHENA_ZOOM_CONFIG_VERSION;
+    zoom.percent = 100u;
+#if ATHENA_ZOOM_ENABLED
+    zoom.enabled = 1u;
+#endif
+    return zoom;
+}
+
+athena_status_t athena_zoom_set_enabled(athena_zoom_config_t* zoom,
+    uint8_t enabled) ATHENA_NOEXCEPT
+{
+#if ATHENA_ZOOM_ENABLED
+    if ((zoom == 0) || (zoom->struct_version != ATHENA_ZOOM_CONFIG_VERSION) ||
+        (enabled > 1u) || (zoom->reserved[0] != 0u) || (zoom->reserved[1] != 0u) ||
+        (zoom->reserved[2] != 0u))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    zoom->enabled = enabled;
+    return (athena_status_t)ATHENA_STATUS_SUCCESS;
+#else
+    (void)zoom;
+    (void)enabled;
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
+athena_status_t athena_zoom_set_percent(athena_zoom_config_t* zoom,
+    uint16_t percent) ATHENA_NOEXCEPT
+{
+#if ATHENA_ZOOM_ENABLED
+    if ((zoom == 0) || (zoom->struct_version != ATHENA_ZOOM_CONFIG_VERSION) ||
+        (zoom->enabled > 1u) || (zoom->reserved[0] != 0u) ||
+        (zoom->reserved[1] != 0u) || (zoom->reserved[2] != 0u))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    if ((percent < ATHENA_ZOOM_MIN_PERCENT) ||
+        (percent > ATHENA_ZOOM_MAX_PERCENT))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    zoom->percent = percent;
+    return (athena_status_t)ATHENA_STATUS_SUCCESS;
+#else
+    (void)zoom;
+    (void)percent;
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
+uint16_t athena_zoom_step(athena_zoom_config_t* zoom, int8_t direction)
+    ATHENA_NOEXCEPT
+{
+#if ATHENA_ZOOM_ENABLED
+    if ((zoom == 0) || (zoom->struct_version != ATHENA_ZOOM_CONFIG_VERSION) ||
+        (zoom->enabled > 1u) || (zoom->percent < ATHENA_ZOOM_MIN_PERCENT) ||
+        (zoom->percent > ATHENA_ZOOM_MAX_PERCENT) || (direction < -1) ||
+        (direction > 1))
+    {
+        return 0u;
+    }
+    uint16_t index = athena_detail_zoom_index(zoom->percent);
+    const uint8_t exact = (index < 19u) &&
+        (athena_detail_zoom_ladder[index] == zoom->percent);
+    if (direction > 0)
+    {
+        if (index < 19u)
+        {
+            index = (uint16_t)(index + (exact ? 1u : 0u));
+        }
+    }
+    else if ((direction < 0) && (index != 0u))
+    {
+        --index;
+    }
+    else if (direction == 0)
+    {
+        return zoom->percent;
+    }
+    if (index >= 19u)
+    {
+        return zoom->percent;
+    }
+    zoom->percent = athena_detail_zoom_ladder[index];
+    return zoom->percent;
+#else
+    (void)zoom;
+    (void)direction;
+    return 0u;
+#endif
+}
+
+athena_status_t athena_zoom_reset(athena_zoom_config_t* zoom) ATHENA_NOEXCEPT
+{
+    return athena_zoom_set_percent(zoom, 100u);
+}
+
+athena_status_t athena_zoom_effective_viewport(const athena_zoom_config_t* zoom,
+    uint16_t base_width, uint16_t base_height, uint16_t* width, uint16_t* height)
+    ATHENA_NOEXCEPT
+{
+#if ATHENA_ZOOM_ENABLED
+    if ((zoom == 0) || (zoom->struct_version != ATHENA_ZOOM_CONFIG_VERSION) ||
+        (zoom->enabled > 1u) || (zoom->percent < ATHENA_ZOOM_MIN_PERCENT) ||
+        (zoom->percent > ATHENA_ZOOM_MAX_PERCENT) || (base_width == 0u) ||
+        (base_height == 0u) || (width == 0) || (height == 0))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    if (zoom->enabled == 0u)
+    {
+        *width = base_width;
+        *height = base_height;
+        return (athena_status_t)ATHENA_STATUS_SUCCESS;
+    }
+    uint16_t numerator = zoom->percent;
+    uint16_t denominator = 100u;
+    if ((zoom->percent == 33u) || (zoom->percent == 133u))
+    {
+        numerator = zoom->percent == 33u ? 1u : 4u;
+        denominator = 3u;
+    }
+    else if (zoom->percent == 67u)
+    {
+        numerator = 2u;
+        denominator = 3u;
+    }
+    else if (zoom->percent == 140u)
+    {
+        numerator = 7u;
+        denominator = 5u;
+    }
+    const uint32_t css_width = (uint32_t)base_width * denominator / numerator;
+    const uint32_t css_height = (uint32_t)base_height * denominator / numerator;
+    if ((css_width == 0u) || (css_height == 0u) || (css_width > 65535u) ||
+        (css_height > 65535u))
+    {
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    }
+    *width = (uint16_t)css_width;
+    *height = (uint16_t)css_height;
+    return (athena_status_t)ATHENA_STATUS_SUCCESS;
+#else
+    (void)zoom;
+    (void)base_width;
+    (void)base_height;
+    (void)width;
+    (void)height;
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
 /* ======================== END SECTION 31 ================================== */
 
 /* ========================================================================== */
@@ -12233,7 +12747,11 @@ static uint8_t athena_detail_paint_valid(const athena_paint_frame_t* frame)
 {
     return (frame != 0) && (frame->struct_size == sizeof(athena_paint_frame_t)) &&
         (frame->struct_version == ATHENA_PAINT_FRAME_VERSION) &&
-        (frame->flags == 0u) && (frame->reserved == 0u) &&
+        (((frame->flags == 0u) && (frame->reserved == 0u)) ||
+         ((frame->flags == ATHENA_PAINT_FRAME_ZOOMED) &&
+          (frame->reserved >= ATHENA_ZOOM_MIN_PERCENT) &&
+          (frame->reserved <= ATHENA_ZOOM_MAX_PERCENT) &&
+          (frame->reserved != 100u))) &&
         athena_detail_layout_valid(&frame->layout);
 }
 
@@ -12297,9 +12815,9 @@ static uint16_t athena_detail_paint_nearest_clip(const athena_paint_frame_t* fra
 }
 #endif
 
-athena_status_t athena_paint_open(const athena_package_t* package,
-    const athena_layout_profile_t* expected, athena_paint_frame_t* frame)
-    ATHENA_NOEXCEPT
+static athena_status_t athena_detail_paint_open(const athena_package_t* package,
+    const athena_layout_profile_t* expected, athena_paint_frame_t* frame,
+    uint16_t zoom_percent) ATHENA_NOEXCEPT
 {
 #if ATHENA_PAINT_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && \
     ATHENA_PACKAGE_LOADER_ENABLED
@@ -12319,12 +12837,33 @@ athena_status_t athena_paint_open(const athena_package_t* package,
     {
         return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
     }
-    const athena_status_t layout_status = athena_layout_open(package, expected,
-        &frame->layout);
+    uint16_t base_width = 0u;
+    uint16_t base_height = 0u;
+    const athena_status_t layout_status = athena_detail_layout_open(package, expected,
+        &frame->layout, zoom_percent, &base_width, &base_height);
     if (layout_status != ATHENA_STATUS_SUCCESS)
     {
         return athena_detail_paint_fail(frame, layout_status);
     }
+#if ATHENA_ZOOM_ENABLED
+    for (uint8_t part = 0u; part < 3u; ++part)
+    {
+        const uint16_t ids[3] = {ATHENA_PACKAGE_SECTION_PAINT,
+            ATHENA_PACKAGE_SECTION_PAINT_BATCHES, ATHENA_PACKAGE_SECTION_PAINT_CLIPS};
+        const uint16_t strides[3] = {(uint16_t)sizeof(athena_paint_command_t),
+            (uint16_t)sizeof(athena_paint_batch_t),
+            (uint16_t)sizeof(athena_paint_clip_t)};
+        athena_package_section_view_t* views[3] = {&frame->commands, &frame->batches,
+            &frame->clips};
+        const athena_status_t section_status = athena_detail_zoom_section(package,
+            zoom_percent, ids[part], strides[part], views[part], 0, 0);
+        if (section_status != ATHENA_STATUS_SUCCESS)
+        {
+            return athena_detail_paint_fail(frame, section_status);
+        }
+    }
+#else
+    (void)zoom_percent;
     if (!athena_detail_layout_section(package, ATHENA_PACKAGE_SECTION_PAINT,
             (uint16_t)sizeof(athena_paint_command_t), &frame->commands) ||
         !athena_detail_layout_section(package, ATHENA_PACKAGE_SECTION_PAINT_BATCHES,
@@ -12335,8 +12874,14 @@ athena_status_t athena_paint_open(const athena_package_t* package,
         return athena_detail_paint_fail(frame,
             (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT);
     }
+#endif
     frame->struct_size = (uint16_t)sizeof(*frame);
     frame->struct_version = (uint16_t)ATHENA_PAINT_FRAME_VERSION;
+    if ((zoom_percent != 0u) && (zoom_percent != 100u))
+    {
+        frame->flags = (uint16_t)ATHENA_PAINT_FRAME_ZOOMED;
+        frame->reserved = zoom_percent;
+    }
     athena_semantic_image_t semantic;
     const athena_status_t semantic_status = athena_semantic_open(package, &semantic);
     if (semantic_status != ATHENA_STATUS_SUCCESS)
@@ -12520,6 +13065,38 @@ athena_status_t athena_paint_open(const athena_package_t* package,
 #else
     (void)package;
     (void)expected;
+    (void)frame;
+    (void)zoom_percent;
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
+athena_status_t athena_paint_open(const athena_package_t* package,
+    const athena_layout_profile_t* expected, athena_paint_frame_t* frame)
+    ATHENA_NOEXCEPT
+{
+    return athena_detail_paint_open(package, expected, frame, 0u);
+}
+
+athena_status_t athena_paint_open_zoom(const athena_package_t* package,
+    const athena_layout_profile_t* expected, const athena_zoom_config_t* zoom,
+    athena_paint_frame_t* frame) ATHENA_NOEXCEPT
+{
+#if ATHENA_ZOOM_ENABLED && ATHENA_PAINT_ENABLED && ATHENA_LAYOUT_ENABLED && \
+    ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    if ((zoom == 0) || (zoom->struct_version != ATHENA_ZOOM_CONFIG_VERSION) ||
+        (zoom->enabled > 1u) || (zoom->percent < ATHENA_ZOOM_MIN_PERCENT) ||
+        (zoom->percent > ATHENA_ZOOM_MAX_PERCENT) || (zoom->reserved[0] != 0u) ||
+        (zoom->reserved[1] != 0u) || (zoom->reserved[2] != 0u))
+    {
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    return athena_detail_paint_open(package, expected, frame,
+        zoom->enabled != 0u ? zoom->percent : 100u);
+#else
+    (void)package;
+    (void)expected;
+    (void)zoom;
     (void)frame;
     return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
 #endif
@@ -12728,8 +13305,153 @@ static const uint8_t* athena_detail_render_glyph(uint32_t codepoint)
 }
 #endif
 
-#if ATHENA_BACKEND_REFERENCE_ENABLED && ATHENA_PAINT_ENABLED && \
-    ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+#if (ATHENA_BACKEND_REFERENCE_ENABLED || ATHENA_BACKEND_D3D11_ENABLED) && \
+    ATHENA_PAINT_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && \
+    ATHENA_PACKAGE_LOADER_ENABLED
+static void athena_detail_render_zoom(const athena_paint_frame_t* frame,
+    uint16_t* numerator, uint16_t* denominator) ATHENA_NOEXCEPT
+{
+    *numerator = 1u;
+    *denominator = 1u;
+    if ((frame->flags & ATHENA_PAINT_FRAME_ZOOMED) == 0u) return;
+#if ATHENA_ZOOM_ENABLED
+    if (!athena_detail_zoom_ratio(frame->reserved, numerator, denominator))
+#endif
+    {
+        *numerator = frame->reserved;
+        *denominator = 100u;
+    }
+}
+
+static float athena_detail_render_snap(float value) ATHENA_NOEXCEPT
+{
+    if (value >= 65535.0f) return 65535.0f;
+    if (value <= -32768.0f) return -32768.0f;
+    return value < 0.0f ? (float)(int16_t)(value - 0.5f) :
+        (float)(uint16_t)(value + 0.5f);
+}
+
+static void athena_detail_render_zoom_rect(const athena_paint_frame_t* frame,
+    float* x, float* y, float* width, float* height) ATHENA_NOEXCEPT
+{
+    if ((frame->flags & ATHENA_PAINT_FRAME_ZOOMED) == 0u) return;
+    uint16_t numerator;
+    uint16_t denominator;
+    athena_detail_render_zoom(frame, &numerator, &denominator);
+    const float scale = (float)numerator / (float)denominator;
+    const float right = athena_detail_render_snap((*x + *width) * scale);
+    const float bottom = athena_detail_render_snap((*y + *height) * scale);
+    *x = athena_detail_render_snap(*x * scale);
+    *y = athena_detail_render_snap(*y * scale);
+    *width = right - *x;
+    *height = bottom - *y;
+}
+
+static uint8_t athena_detail_render_target_matches(const athena_paint_frame_t* frame,
+    const athena_render_target_t* target, uint8_t runtime_flags) ATHENA_NOEXCEPT
+{
+    uint16_t width = frame->layout.profile.viewport_width;
+    uint16_t height = frame->layout.profile.viewport_height;
+    if ((frame->flags & ATHENA_PAINT_FRAME_ZOOMED) != 0u)
+    {
+#if ATHENA_ZOOM_ENABLED
+        athena_package_section_view_t profile;
+        if (athena_detail_zoom_section(frame->layout.package, frame->reserved,
+                ATHENA_PACKAGE_SECTION_LAYOUT_PROFILE,
+                (uint16_t)sizeof(athena_layout_profile_t), &profile,
+                &width, &height) != ATHENA_STATUS_SUCCESS)
+        {
+            return 0u;
+        }
+#else
+        return 0u;
+#endif
+    }
+    const uint16_t zoomed = (uint16_t)(target->flags & ATHENA_RENDER_TARGET_ZOOMED);
+    return (target->width == width) && (target->height == height) &&
+        (((frame->flags & ATHENA_PAINT_FRAME_ZOOMED) == 0u) ? (zoomed == 0u) :
+         ((zoomed != 0u) && ((runtime_flags & ATHENA_RENDER_RUNTIME_ZOOM) != 0u)));
+}
+
+static athena_status_t athena_detail_image_color(const athena_package_t* package,
+    uint16_t resource_index, uint8_t runtime_flags, uint32_t* color,
+    const uint8_t** rgba) ATHENA_NOEXCEPT
+{
+    athena_resource_record_t resource;
+    athena_resource_data_view_t data;
+    if (!athena_resource_find(package, resource_index, &resource) ||
+        (athena_resource_data(package, &resource, &data) != ATHENA_STATUS_SUCCESS))
+    {
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    }
+    if (data.size == 4u)
+    {
+        *rgba = data.data;
+        *color = ((uint32_t)data.data[0] << 24u) | ((uint32_t)data.data[1] << 16u) |
+            ((uint32_t)data.data[2] << 8u) | data.data[3];
+        return (athena_status_t)ATHENA_STATUS_SUCCESS;
+    }
+#if ATHENA_BMP_ENABLED
+    if ((runtime_flags & ATHENA_RENDER_RUNTIME_BMP) == 0u)
+    {
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    }
+    {
+        if (data.size != 58u)
+        {
+            return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        }
+        const uint8_t* bytes = data.data;
+        const uint8_t valid = (bytes[0] == (uint8_t)'B') &&
+            (bytes[1] == (uint8_t)'M') && (bytes[2] == 58u) &&
+            (bytes[3] == 0u) && (bytes[4] == 0u) && (bytes[5] == 0u) &&
+            (bytes[6] == 0u) && (bytes[7] == 0u) && (bytes[8] == 0u) &&
+            (bytes[9] == 0u) && (bytes[10] == 54u) && (bytes[11] == 0u) &&
+            (bytes[12] == 0u) && (bytes[13] == 0u) && (bytes[14] == 40u) &&
+            (bytes[15] == 0u) && (bytes[16] == 0u) && (bytes[17] == 0u) &&
+            (bytes[18] == 1u) && (bytes[19] == 0u) && (bytes[20] == 0u) &&
+            (bytes[21] == 0u) && (bytes[22] == 1u) && (bytes[23] == 0u) &&
+            (bytes[24] == 0u) && (bytes[25] == 0u) && (bytes[26] == 1u) &&
+            (bytes[27] == 0u) && (bytes[28] == 24u) && (bytes[29] == 0u);
+        if (!valid)
+        {
+            return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+        for (uint16_t index = 30u; index < 34u; ++index)
+        {
+            if (bytes[index] != 0u)
+            {
+                return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            }
+        }
+        if (((bytes[34] != 0u) && (bytes[34] != 4u)) || (bytes[35] != 0u) ||
+            (bytes[36] != 0u) || (bytes[37] != 0u))
+        {
+            return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+        for (uint16_t index = 38u; index < 54u; ++index)
+        {
+            if (bytes[index] != 0u)
+            {
+                return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            }
+        }
+        if (bytes[57] != 0u)
+        {
+            return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+        *rgba = 0;
+        *color = ((uint32_t)bytes[56] << 24u) | ((uint32_t)bytes[55] << 16u) |
+            ((uint32_t)bytes[54] << 8u) | 255u;
+        return (athena_status_t)ATHENA_STATUS_SUCCESS;
+    }
+#else
+    (void)runtime_flags;
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
+#if ATHENA_BACKEND_REFERENCE_ENABLED
 struct athena_detail_reference_state
 {
     athena_render_config_t config;
@@ -12869,15 +13591,20 @@ static athena_status_t athena_detail_render_text(athena_render_context_t* contex
             {
                 if ((rows[row] & (uint8_t)(1u << (4u - column))) != 0u)
                 {
-                    athena_detail_render_fill(target,
-                        glyph.x + (float)(column * 2u), glyph.y + (float)(row * 2u),
-                        2.0f, 2.0f, command->color, clip);
+                    float x = glyph.x + (float)(column * 2u);
+                    float y = glyph.y + (float)(row * 2u);
+                    float width = 2.0f;
+                    float height = 2.0f;
+                    athena_detail_render_zoom_rect(frame, &x, &y, &width, &height);
+                    athena_detail_render_fill(target, x, y, width, height,
+                        command->color, clip);
                 }
             }
         }
     }
     return ATHENA_STATUS_SUCCESS;
 }
+#endif
 #endif
 
 #if ATHENA_BACKEND_D3D11_ENABLED && ATHENA_PAINT_ENABLED && \
@@ -13364,17 +14091,26 @@ static athena_status_t athena_detail_d3d_image(athena_detail_d3d_state* state,
     {
         return (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
     }
-    athena_resource_record_t resource;
-    athena_resource_data_view_t data;
-    if (!athena_resource_find(frame->layout.package, resource_index, &resource) ||
-        (athena_resource_data(frame->layout.package, &resource, &data) !=
-            ATHENA_STATUS_SUCCESS) || (data.size != 4u))
+    uint32_t color;
+    const uint8_t* rgba;
+    const athena_status_t status = athena_detail_image_color(frame->layout.package,
+        resource_index, state->config.runtime_flags, &color, &rgba);
+    if (status != ATHENA_STATUS_SUCCESS)
     {
-        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        return status;
+    }
+    uint8_t decoded[4];
+    if (rgba == 0)
+    {
+        decoded[0] = (uint8_t)(color >> 24u);
+        decoded[1] = (uint8_t)(color >> 16u);
+        decoded[2] = (uint8_t)(color >> 8u);
+        decoded[3] = (uint8_t)color;
+        rgba = decoded;
     }
     const uint16_t index = state->image_count;
     const HRESULT hr = athena_detail_d3d_texture(state->device, 1u, 1u,
-        DXGI_FORMAT_R8G8B8A8_UNORM, D3D11_BIND_SHADER_RESOURCE, data.data, 4u,
+        DXGI_FORMAT_R8G8B8A8_UNORM, D3D11_BIND_SHADER_RESOURCE, rgba, 4u,
         &state->image_textures[index], &state->image_views[index]);
     if (FAILED(hr))
     {
@@ -13613,10 +14349,10 @@ static athena_status_t athena_detail_d3d_draw(athena_render_context_t* context,
     if (!athena_detail_d3d_valid(context) || !athena_detail_paint_valid(frame) ||
         (target == 0) || (target->struct_size != sizeof(athena_render_target_t)) ||
         (target->struct_version != ATHENA_RENDER_TARGET_VERSION) ||
-        (target->width != frame->layout.profile.viewport_width) ||
-        (target->height != frame->layout.profile.viewport_height) ||
+        !athena_detail_render_target_matches(frame, target,
+            ((athena_detail_d3d_state*)context->state)->config.runtime_flags) ||
         ((target->flags & (uint16_t)~(ATHENA_RENDER_TARGET_NATIVE_BORROWED |
-             ATHENA_RENDER_TARGET_INTERNAL_NATIVE)) != 0u) ||
+             ATHENA_RENDER_TARGET_INTERNAL_NATIVE | ATHENA_RENDER_TARGET_ZOOMED)) != 0u) ||
         ((target->pixels == 0) && (target->pixels_size != 0u)) ||
         ((target->native_texture != 0) && (target->native_render_target_view == 0)) ||
         ((target->native_shader_resource_view != 0) && (target->native_texture == 0)))
@@ -13750,6 +14486,8 @@ static athena_status_t athena_detail_d3d_draw(athena_render_context_t* context,
             athena_paint_command_t command;
             memcpy(&command, commands.data + (size_t)index * sizeof(command),
                 sizeof(command));
+            athena_detail_render_zoom_rect(frame, &command.x, &command.y,
+                &command.width, &command.height);
             athena_status_t status = ATHENA_STATUS_SUCCESS;
             if (command.kind == ATHENA_PAINT_IMAGE)
             {
@@ -13788,9 +14526,13 @@ static athena_status_t athena_detail_d3d_draw(athena_render_context_t* context,
                             (uint16_t)glyph.codepoint : 127u;
                         const float u0 = (float)(codepoint % 16u) / 16.0f;
                         const float v0 = (float)(codepoint / 16u) / 8.0f;
-                        status = athena_detail_d3d_quad(state, &count,
-                            glyph.x, glyph.y, 16.0f, 16.0f,
-                            u0, v0, u0 + 0.0625f, v0 + 1.0f / 8.0f,
+                        float x = glyph.x;
+                        float y = glyph.y;
+                        float width = 16.0f;
+                        float height = 16.0f;
+                        athena_detail_render_zoom_rect(frame, &x, &y, &width, &height);
+                        status = athena_detail_d3d_quad(state, &count, x, y, width,
+                            height, u0, v0, u0 + 0.0625f, v0 + 1.0f / 8.0f,
                             command.color);
                         if (status != ATHENA_STATUS_SUCCESS) break;
                     }
@@ -13842,12 +14584,12 @@ static athena_status_t athena_detail_d3d_draw(athena_render_context_t* context,
                 athena_detail_d3d_target_free(target);
                 return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
             }
+            athena_detail_render_zoom_rect(frame, &clip.x, &clip.y,
+                &clip.width, &clip.height);
             scissor.left = athena_detail_d3d_floor(clip.x, target->width);
             scissor.top = athena_detail_d3d_floor(clip.y, target->height);
-            scissor.right = athena_detail_d3d_ceil(clip.x + clip.width,
-                target->width);
-            scissor.bottom = athena_detail_d3d_ceil(clip.y + clip.height,
-                target->height);
+            scissor.right = athena_detail_d3d_ceil(clip.x + clip.width, target->width);
+            scissor.bottom = athena_detail_d3d_ceil(clip.y + clip.height, target->height);
         }
         if ((scissor.right <= scissor.left) || (scissor.bottom <= scissor.top))
         {
@@ -13928,6 +14670,12 @@ athena_render_config_t athena_render_config_create(void) ATHENA_NOEXCEPT
     config.struct_version = (uint16_t)ATHENA_RENDER_CONFIG_VERSION;
     config.backend = ATHENA_RENDER_BACKEND_REFERENCE;
     config.runtime_flags = ATHENA_RENDER_RUNTIME_ALLOW_WARP;
+#if ATHENA_ZOOM_ENABLED
+    config.runtime_flags = (uint8_t)(config.runtime_flags | ATHENA_RENDER_RUNTIME_ZOOM);
+#endif
+#if ATHENA_BMP_ENABLED
+    config.runtime_flags = (uint8_t)(config.runtime_flags | ATHENA_RENDER_RUNTIME_BMP);
+#endif
     config.max_vertices = 16384u;
     config.scratch_bytes = (uint32_t)config.max_vertices * 24u;
     return config;
@@ -13940,7 +14688,8 @@ athena_status_t athena_render_context_layout(const athena_render_config_t* confi
         (config->struct_size != sizeof(athena_render_config_t)) ||
         (config->struct_version != ATHENA_RENDER_CONFIG_VERSION) ||
         ((config->runtime_flags & (uint8_t)~(ATHENA_RENDER_RUNTIME_ALLOW_WARP |
-             ATHENA_RENDER_RUNTIME_DIRECT_TARGET | ATHENA_RENDER_RUNTIME_FORCE_WARP)) != 0u))
+             ATHENA_RENDER_RUNTIME_DIRECT_TARGET | ATHENA_RENDER_RUNTIME_FORCE_WARP |
+             ATHENA_RENDER_RUNTIME_ZOOM | ATHENA_RENDER_RUNTIME_BMP)) != 0u))
     {
         return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
     }
@@ -13989,6 +14738,18 @@ athena_status_t athena_render_init(athena_render_context_t* context,
     {
         return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
     }
+#if !ATHENA_ZOOM_ENABLED
+    if ((config->runtime_flags & ATHENA_RENDER_RUNTIME_ZOOM) != 0u)
+    {
+        return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+    }
+#endif
+#if !ATHENA_BMP_ENABLED
+    if ((config->runtime_flags & ATHENA_RENDER_RUNTIME_BMP) != 0u)
+    {
+        return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+    }
+#endif
     memset(context, 0, sizeof(*context));
     context->struct_size = (uint16_t)sizeof(*context);
     context->struct_version = (uint16_t)ATHENA_RENDER_CONFIG_VERSION;
@@ -14066,8 +14827,9 @@ athena_status_t athena_render_draw(athena_render_context_t* context,
     if (!athena_detail_reference_valid(context) || !athena_detail_paint_valid(frame) ||
         (target == 0) || (target->struct_size != sizeof(athena_render_target_t)) ||
         (target->struct_version != ATHENA_RENDER_TARGET_VERSION) ||
-        (target->width != frame->layout.profile.viewport_width) ||
-        (target->height != frame->layout.profile.viewport_height) ||
+        !athena_detail_render_target_matches(frame, target,
+            ((athena_detail_reference_state*)context->state)->config.runtime_flags) ||
+        ((target->flags & (uint16_t)~ATHENA_RENDER_TARGET_ZOOMED) != 0u) ||
         (target->pixels == 0) ||
         (target->stride_bytes < (uint32_t)target->width * 4u) ||
         ((uint32_t)target->height > 0xFFFFFFFFu / target->stride_bytes) ||
@@ -14092,14 +14854,14 @@ athena_status_t athena_render_draw(athena_render_context_t* context,
         }
         if (command.kind == ATHENA_PAINT_IMAGE)
         {
-            athena_resource_record_t resource;
-            athena_resource_data_view_t data;
-            if (!athena_resource_find(frame->layout.package, command.source_index,
-                    &resource) ||
-                (athena_resource_data(frame->layout.package, &resource, &data) !=
-                    ATHENA_STATUS_SUCCESS) || (data.size != 4u))
+            uint32_t color;
+            const uint8_t* rgba;
+            const athena_status_t status = athena_detail_image_color(
+                frame->layout.package, command.source_index,
+                state->config.runtime_flags, &color, &rgba);
+            if (status != ATHENA_STATUS_SUCCESS)
             {
-                return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+                return status;
             }
         }
     }
@@ -14142,6 +14904,8 @@ athena_status_t athena_render_draw(athena_render_context_t* context,
             {
                 continue;
             }
+            athena_detail_render_zoom_rect(frame, &clip.x, &clip.y,
+                &clip.width, &clip.height);
             clip_pointer = &clip;
         }
         for (uint16_t index = 0u; index < commands.count; ++index)
@@ -14149,6 +14913,8 @@ athena_status_t athena_render_draw(athena_render_context_t* context,
             athena_paint_command_t command;
             memcpy(&command, commands.data + (size_t)index * sizeof(command),
                 sizeof(command));
+            athena_detail_render_zoom_rect(frame, &command.x, &command.y,
+                &command.width, &command.height);
             if (command.kind == ATHENA_PAINT_RECT)
             {
                 has_geometry = 1u;
@@ -14157,18 +14923,15 @@ athena_status_t athena_render_draw(athena_render_context_t* context,
             }
             else if (command.kind == ATHENA_PAINT_IMAGE)
             {
-                athena_resource_record_t resource;
-                athena_resource_data_view_t data;
-                if (!athena_resource_find(frame->layout.package, command.source_index,
-                        &resource) ||
-                    (athena_resource_data(frame->layout.package, &resource, &data) !=
-                        ATHENA_STATUS_SUCCESS) || (data.size != 4u))
+                uint32_t color;
+                const uint8_t* rgba;
+                const athena_status_t status = athena_detail_image_color(
+                    frame->layout.package, command.source_index,
+                    state->config.runtime_flags, &color, &rgba);
+                if (status != ATHENA_STATUS_SUCCESS)
                 {
-                    return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+                    return status;
                 }
-                const uint32_t color = ((uint32_t)data.data[0] << 24u) |
-                    ((uint32_t)data.data[1] << 16u) |
-                    ((uint32_t)data.data[2] << 8u) | data.data[3];
                 has_geometry = 1u;
                 athena_detail_render_fill(target, command.x, command.y,
                     command.width, command.height,

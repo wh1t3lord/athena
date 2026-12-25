@@ -1,0 +1,70 @@
+{
+  "actual_zoom_factor": 1.25,
+  "browser_version": "Brave Browser 159.1.101.67",
+  "capture": "Page.captureScreenshot",
+  "capture_attempts": 1,
+  "device_scale_factor": 1.0,
+  "from_surface": true,
+  "height": 480,
+  "html": "tests/cases/000048_zoom_025/input/index.html",
+  "layout_metrics": {
+    "clientHeight": 384,
+    "clientWidth": 512,
+    "innerHeight": 384,
+    "innerWidth": 512,
+    "scale": 1
+  },
+  "page_metrics": {
+    "contentSize": {
+      "height": 480,
+      "width": 640,
+      "x": 0,
+      "y": 0
+    },
+    "cssContentSize": {
+      "height": 384,
+      "width": 512,
+      "x": 0,
+      "y": 0
+    },
+    "cssLayoutViewport": {
+      "clientHeight": 384,
+      "clientWidth": 512,
+      "pageX": 0,
+      "pageY": 0
+    },
+    "cssVisualViewport": {
+      "clientHeight": 384,
+      "clientWidth": 512,
+      "offsetX": 0,
+      "offsetY": 0,
+      "pageX": 0,
+      "pageY": 0,
+      "scale": 1,
+      "zoom": 1.25
+    },
+    "layoutViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "pageX": 0,
+      "pageY": 0
+    },
+    "visualViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "offsetX": 0,
+      "offsetY": 0,
+      "pageX": 0,
+      "pageY": 0,
+      "scale": 1,
+      "zoom": 1.25
+    }
+  },
+  "png_bytes": 2015,
+  "png_sha256": "e3e29f8dd8cbb13915cda0b3e575ac9bbaa0c0b3a925bf2a322c603fddf4ff21",
+  "text_rects": null,
+  "viewport": "640x480",
+  "width": 640,
+  "zoom_driver": "native-win32-command",
+  "zoom_percent": 125.0
+}

@@ -2,7 +2,7 @@
 
 ## Visual comparison
 
-`athena_conformance` exposes the ordered numbered manifest and the first interactive visual case, `000047_source_to_pixel`. The visual path loads the baked package through two reads, opens its precomputed paint frame, renders caller-owned RGBA8 through the reference backend, and decodes the pinned Brave screenshot with Windows Imaging Component (WIC).
+`athena_conformance` exposes the ordered numbered manifest and interactive visual cases `000047`–`000058`. The visual path loads a baked package through two reads, opens its precomputed paint frame or per-session zoom variant, renders caller-owned RGBA8 through the reference backend, and decodes the pinned Brave screenshot with Windows Imaging Component (WIC). The shared zoom package contains all 19 measured levels; additional intermediate levels use the validated shared references in `000048_zoom_025/golden`.
 
 The left pane cycles through **Athena**, **Brave**, and **diff**. The right pane always shows Brave. Matching diff pixels are black; mismatches are magenta. The current fixture has zero different pixels and zero maximum channel delta at 640×480/DPR 1.
 
@@ -13,7 +13,13 @@ The application links `athena_implementation_bake_cpp11` because the visual path
 - **Left/Right**: move through the ordered manifest with wraparound.
 - **Held Left/Right**: immediate step, then a 350 ms delay and repeats every 90 ms using the shared `case_navigation` state.
 - **Tab**: cycle the left pane through Athena, Brave, and diff.
+- **Ctrl+plus/minus**: move through the measured 19-step zoom ladder with endpoint saturation.
+- **Ctrl+wheel**: move one zoom step per notch.
+- **Ctrl+0**: restore 100% and the original package sections.
+- **Held zoom keys**: use the same immediate action, 350 ms delay, and 90 ms repeat interval.
 - **Escape**: close the window.
+
+Every changed percent selects a precomputed frame and matching real browser capture. The window owns its 8-byte zoom session and bounded scene. Case `000047` remains the identity baseline; zoom controls apply to `000048`–`000058`.
 
 The native Win32 window has per-instance state through `GWLP_USERDATA`. Rendering uses `SetDIBitsToDevice` with top-down 32-bit pixels converted from RGBA to the Windows channel order. No mutable global application state or external GUI library is used. `user32`, `gdi32`, and `windowscodecs` are system libraries.
 

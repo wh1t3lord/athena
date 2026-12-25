@@ -1,0 +1,70 @@
+{
+  "actual_zoom_factor": 0.800000011920929,
+  "browser_version": "Brave Browser 159.1.101.67",
+  "capture": "Page.captureScreenshot",
+  "capture_attempts": 1,
+  "device_scale_factor": 1.0,
+  "from_surface": true,
+  "height": 480,
+  "html": "tests/cases/000048_zoom_025/input/index.html",
+  "layout_metrics": {
+    "clientHeight": 600,
+    "clientWidth": 800,
+    "innerHeight": 600,
+    "innerWidth": 800,
+    "scale": 1
+  },
+  "page_metrics": {
+    "contentSize": {
+      "height": 480,
+      "width": 640,
+      "x": 0,
+      "y": 0
+    },
+    "cssContentSize": {
+      "height": 600,
+      "width": 800,
+      "x": 0,
+      "y": 0
+    },
+    "cssLayoutViewport": {
+      "clientHeight": 600,
+      "clientWidth": 800,
+      "pageX": 0,
+      "pageY": 0
+    },
+    "cssVisualViewport": {
+      "clientHeight": 600,
+      "clientWidth": 800,
+      "offsetX": 0,
+      "offsetY": 0,
+      "pageX": 0,
+      "pageY": 0,
+      "scale": 1,
+      "zoom": 0.800000011920929
+    },
+    "layoutViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "pageX": 0,
+      "pageY": 0
+    },
+    "visualViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "offsetX": 0,
+      "offsetY": 0,
+      "pageX": 0,
+      "pageY": 0,
+      "scale": 1,
+      "zoom": 0.800000011920929
+    }
+  },
+  "png_bytes": 2020,
+  "png_sha256": "46a4d24413fd17eeb786c0091f0a13ae785bff070a385f6c8f1a56c0ae8c2c5f",
+  "text_rects": null,
+  "viewport": "640x480",
+  "width": 640,
+  "zoom_driver": "native-win32-command",
+  "zoom_percent": 80.0
+}

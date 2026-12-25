@@ -1976,3 +1976,42 @@
 - Финальная локальная матрица: **605/605 successful invocations** — VS2013 4×37, VS2017 37, VS2019/2022/2026 по 60, GCC/Clang Debug по 60, GCC/Clang ASan+UBSan по 60. Дополнительно WSL GCC Release **60/60**, VS2022 CMake Debug **60/60** и Release **60/60**.
 - Manifest validator подтвердил 47 cases, 9 coverage mappings, 5/5 solutions, 37 native runner tests и все browser/diff golden checks. Offline generator сохранил проектные references без whitespace-only diffs; `git diff --check` и fxc reproducibility успешны. Корневая папка не содержит `.obj` или generated artifacts.
 - **Этап 3.5 завершён.** Следующий пункт — 3.6: browser-style document zoom с per-session percent, matched precomputed variants, controls и сравнением с pinned Brave.
+
+
+## 2026-12-25 — Этап 3.6: реализация document zoom и расширение плана
+
+### Реализация zoom
+
+1. **Per-session API и binary variants.**
+   - Добавлены `ATHENA_ZOOM_ENABLED`, feature ID 30, caller-owned `athena_zoom_config_t` размером 8 bytes и C99 API create/set_enabled/set_percent/step/reset/effective_viewport/paint_open_zoom.
+   - Zoom percent хранится как `uint16_t`, default 100; runtime-disabled session сохраняет percent, но открывает исходный 100% frame. Изменение одной session не влияет на другие sessions или OS DPR.
+   - `athena_bake --zoom` сортирует и deduplicates до 18 non-default variants. Non-default percent требует `--paint`; отсутствие опции сохраняет прежние packages byte-identical.
+   - Optional sections 29–37 содержат 16-byte variant records и nested 24-byte directories. Общие DOM/CSS/resources не дублируются. Lookup возвращает direct views без runtime DOM/layout/display-list rebuilding и allocations.
+   - Общий package имеет 16 064 bytes, 34 sections и 19 levels: 25, 33, 50, 67, 75, 80, 90, 100, 110, 125, 133, 140, 150, 175, 200, 250, 300, 400, 500.
+   - Effective CSS viewport использует integer floor и рациональные ratios 33=1/3, 67=2/3, 133=4/3, 140=7/5. Physical target сохраняет base dimensions, поэтому 150% получает CSS viewport 426×320 при physical 640×480.
+
+2. **Rendering и BMP.**
+   - `ATHENA_RENDER_RUNTIME_ZOOM=0x08`, `ATHENA_RENDER_RUNTIME_BMP=0x10`, `ATHENA_RENDER_TARGET_ZOOMED=0x0004` управляют runtime behavior и явным target state.
+   - Reference и D3D11 используют одинаковый nearest-physical-pixel snapping. RGBA FNV 100% identity — `0x1840DDC5`, 25% — `0x9982A5C5`, 500% — `0x621C31C5`.
+   - Добавлен feature ID 31 и bounded BMP decoder для 58-byte uncompressed 24-bit 1×1 BMP: BGR→RGBA8, alpha 255, `biSizeImage` 0 или 4. Raw 4-byte RGBA path не изменён.
+
+3. **Application и controls.**
+   - Conformance application получил numbered visual cases `000048–000058`, Ctrl+plus/minus/0, Ctrl+wheel, Left/Right и held repeat 350/90 ms. HWND владеет bounded scene и собственным zoom state.
+   - Native smoke проходит реальные Ctrl/wheel/reset/held transitions и проверяет изменённые frames для `000047` и `000051`, а не только default 100%.
+   - Independent session test выполняет 19 steps, 2 048 lookups и 96 alternating renders с bounded storage. D3D11 WARP/reference parity подтверждён для 25%, 133% и 500%.
+   - Baker integration проверяет deterministic repeated/reversed-percent/CRLF output и сохранение прежних packages.
+
+4. **Brave references и документация.**
+   - Brave 159.1.101.67, physical viewport 640×480, DPR 1 и `Page.captureScreenshot(fromSurface=true)` зафиксированы в manifests. Golden capture использует direct native Win32 zoom commands; настоящие Ctrl shortcuts отдельно проверяются application smoke.
+   - Все 19/19 zoom levels получили реальные Brave screenshots и zero pixel/channel/total diff. Wrapping fixture получил 3 lines при 100% и 6 lines при 125%, оба zero-diff.
+   - Добавлены `docs/document-zoom.md`, `tools/verify_zoom.py`, `tools/verify_zoom_wrapping.py` и cases `000048–000061` с English README. Shared package и дополнительные intermediate references не дублируются без необходимости.
+   - Manifest validator исправлен для repository-relative shared packages и suffix wrapping manifests. Он подтвердил 61 case, 23 partial feature mappings, 5/5 solutions, 42 VS2013 runner tests и 21/21 zero-diff zoom/wrapping comparisons.
+   - `py -3 tools/embed_d3d_shaders.py --require-fxc` подтвердил исходный HLSL и embedded VS 916 bytes/PS 1 268 bytes через pinned fxc.
+   - VS2022 Debug build и полный CTest прошли **78/78**. Остальные compilers, Release, sanitizers и hosted CI выполняются перед отметкой 3.6 `[done]`.
+
+### Новые архитектурные требования в плане
+
+- `AGENTS.md` сокращён с 43,7 KB до 22,4 KiB; сохранены memory/ABI/no-exceptions/no-mutable-globals, testing, package/render/input и publication rules. Добавлены запрет собственного `std::string`, bounded shared strings, input-independent core, external GAPI ownership, Vulkan 1.0 baseline и evidence-based benchmarks.
+- В `TASKS.md` добавлены 1.8 bounded shared-string storage, 2.9 runtime text→binary/from-memory compilation, 9.0 external graphics contexts, 9.18 Apple/mobile, 9.19 custom image codecs, 9.20 heavy CSS3 GPU stress. Vulkan 1.0 core отделён от optional device-address/synchronization2 capabilities.
+- Этап 7.1 заменяет HarfBuzz на собственный bounded OpenType shaping; HarfBuzz не используется. Добавлены последовательные этапы 13–17: unified input и простая интеграция, embedded Brave-like DevTools/Elements/device toolbar, dependency policy, воспроизводимые benchmarks против RmlUi/webview/saucer/webui/CEF и расширенный acceptance.
+- DevTools будет использовать встроенные HTML/CSS/binary assets, собственный renderer и per-session Ctrl+Shift+I. Первый scope — Elements/Styles/Computed/Layout/device toolbar; Console запланирован только после scripting. Измерения производительности публикуются с raw provenance и фактическими результатами без заранее заданного победителя.

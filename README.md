@@ -21,7 +21,7 @@ C99 API · C++11 implementation · C++20 integration · no external dependencies
 
 Athena is designed as a data-oriented UI library: linear DOM, layout, and paint structures, compact indices, bounded memory pools, precomputed binary packages, and batching for multiple graphics backends.
 
-**Infrastructure, memory/streaming, binary packages, semantic images, deterministic basic layout, precomputed display lists, portable RGBA8 rendering, a basic D3D11 offscreen path, and a zero-difference Brave rect/clip comparison are implemented.** Athena provides deterministic C99 package writing, a C++20 `athena_bake` CLI, multi-document resources, offline HTML/CSS semantic tables, bounded external chunks, validated precomputed boxes/text/glyph records, and reference/D3D11 pixel parity.
+**Infrastructure, memory/streaming, binary packages, semantic images, deterministic basic layout, precomputed display lists, per-session document zoom with 19 precomputed variants, portable RGBA8 rendering, a basic D3D11 offscreen path, and zero-difference Brave rect/clip/zoom comparisons are implemented.** Athena provides deterministic C99 package writing, a C++20 `athena_bake` CLI, multi-document resources, offline HTML/CSS semantic tables, bounded external chunks, validated precomputed boxes/text/glyph records, and reference/D3D11 pixel parity.
 
 > Complete HTML tree construction, full CSS conformance, general image decoding, font shaping, broader browser comparisons, and additional graphics backends belong to later stages in [`TASKS.md`](TASKS.md). The supported grammars and rendering limits are specified in [`docs/semantic-image.md`](docs/semantic-image.md), [`docs/layout-image.md`](docs/layout-image.md), [`docs/reference-renderer.md`](docs/reference-renderer.md), and [`docs/browser-comparison.md`](docs/browser-comparison.md).
 
@@ -45,7 +45,7 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | Browser comparison | Actual Brave DevTools capture, decoded RGB/RGBA comparison, versioned metadata, and zero-difference rect/clip golden |
 | Visual Studio | Ready-to-open solutions for VS2013–VS2026 and offline regeneration |
 | Applications | `athena_conformance`, `athena_stress`, `athena_profiler` |
-| Tests | 47 numbered cases with dedicated README files and 60 hosted CTest invocations |
+| Tests | 61 numbered cases with dedicated README files and 78 tests in the local VS2022 CTest run |
 | Standards inventory | HTML/XHTML, 66 CSS records, 36/36 Level 3 modules, RML/RCSS |
 | CI | Windows, Linux, macOS; Debug/Release; hosted and legacy workflows |
 
@@ -165,6 +165,7 @@ athena_bake --manifest site.athbake --output site-semantic.athb --semantic
 athena_bake --manifest site.athbake --output site-stream.athb --semantic-stream --chunk-bytes 256
 athena_bake --manifest site.athbake --output site-layout.athb --layout --viewport 640x480 --font-size 16
 athena_bake --manifest site.athbake --output site-paint.athb --paint
+athena_bake --manifest site.athbake --output site-zoom.athb --paint --zoom 25,50,75,100,125,150,200,300,400,500
 ```
 
 Repeated inputs produce byte-identical files. Source paths are normalized to relative UTF-8 with `/`; absolute paths, parent traversal, duplicates, and missing inputs are rejected before output is created. The package contains a deterministic source manifest and FNV-1a content IDs. Debug maps are optional sections and do not affect release packages.
@@ -307,7 +308,7 @@ athena_conformance --root . --case 000005
 athena_conformance --root . --smoke
 ```
 
-Provides an ordered manifest, README validation, case selection, cyclic Left/Right navigation, and held-key repeat with a 350 ms delay and a 90 ms interval. Case `000047` opens a real Win32 visual comparison with Athena/Brave/diff views, Tab view switching, and PPM export. `--smoke` also validates native window creation and closes it automatically. See [`docs/conformance-application.md`](docs/conformance-application.md).
+Provides an ordered manifest, README validation, case selection, cyclic Left/Right navigation, and held-key repeat with a 350 ms delay and a 90 ms interval. Cases `000047`–`000058` open real Win32 visual comparisons with Athena/Brave/diff views, Tab switching, and PPM export. The zoom fixture supports Ctrl+plus/minus/0, Ctrl+wheel, and the measured 19-step ladder with precomputed variants. `--smoke` validates both the original comparison and native zoom controls before closing the windows. See [`docs/conformance-application.md`](docs/conformance-application.md) and [`docs/document-zoom.md`](docs/document-zoom.md).
 
 ### `athena_stress`
 
@@ -406,6 +407,7 @@ docs/semantic-streaming.md Chunk format, bounded residency, ranges, and cancella
 docs/layout-image.md    Precomputed block/inline boxes, text, glyphs, and profiles
 docs/paint-frame.md      Ordered display lists, batches, clips, and resource views
 docs/reference-renderer.md Reference RGBA8 and D3D11 offscreen rendering
+docs/document-zoom.md   Per-session zoom and precomputed viewport variants
 docs/browser-comparison.md Brave DevTools capture and zero-tolerance pixel comparison
 docs/conformance-application.md Interactive visual cases and Win32 controls
 tools/shaders/          Versioned HLSL source
@@ -428,6 +430,7 @@ HISTORY.md               Changes and verification (Russian)
 - [`docs/reference-renderer.md`](docs/reference-renderer.md) — caller-owned RGBA8 targets, primitive limits, D3D11/WARP parity, and offline shader generation.
 - [`docs/browser-comparison.md`](docs/browser-comparison.md) — actual Brave capture, RGB/RGBA decoding, zero-tolerance comparison, and provenance metadata.
 - [`docs/conformance-application.md`](docs/conformance-application.md) — interactive Athena/Brave/diff views, Win32 controls, and automated window smoke.
+- [`docs/document-zoom.md`](docs/document-zoom.md) — independent zoom sessions, effective CSS viewports, precomputed variants, bounded BMP input, controls, and real Brave comparisons.
 
 Applicable compiler checks and application runs are required before every `git acp`.
 

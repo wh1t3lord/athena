@@ -299,11 +299,10 @@ int main(int argc, char** argv)
             std::cerr << "case not found: " << case_id << '\n';
             return 1;
         }
-        if (case_id == "000047")
+        if ((case_id >= "000047") && (case_id <= "000058"))
         {
             return athena::apps::run_visual(root, view, ppm_path, false,
-                (uint16_t)std::distance(cases.begin(), found),
-                (uint16_t)cases.size()) ? 0 : 1;
+                (uint16_t)std::stoul(case_id), (uint16_t)cases.size()) ? 0 : 1;
         }
         print_case(*found);
         return 0;
@@ -319,8 +318,9 @@ int main(int argc, char** argv)
         const auto visual = std::find_if(cases.begin(), cases.end(),
             [](const case_record& record) { return record.id == "000047"; });
         if (visual == cases.end() || !athena::apps::run_visual(root,
-                athena::apps::visual_view::athena, {}, true,
-                (uint16_t)std::distance(cases.begin(), visual),
+                athena::apps::visual_view::athena, {}, true, 47u,
+                (uint16_t)cases.size()) || !athena::apps::run_visual(root,
+                athena::apps::visual_view::athena, {}, true, 51u,
                 (uint16_t)cases.size()))
         {
             std::cerr << "visual smoke failed\n";

@@ -7,4 +7,5 @@ RMLUI|8f7729032e65c6c805c13c432f8f8e27d492f1f8|https://github.com/mikke89/RmlUi/
 WPT_REFTEST_GUIDE|2026-12-19 retrieval|https://web-platform-tests.org/writing-tests/reftests.html|Reftest and fuzzy comparison rules
 BRAVE_LOCAL|1.101.67 engine major 159 file 159.1.101.67|C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe|Local Chromium-based visual reference
 BRAVE_RELEASE|1.101.67|https://github.com/brave/brave-browser/releases/tag/v1.101.67|Reproducible browser release identity
+BRAVE_ZOOM_LADDER|159.1.101.67 native measurement|docs/document-zoom.md|19 steps 25 33 50 67 75 80 90 100 110 125 133 140 150 175 200 250 300 400 500 percent
 CSS_SNAPSHOT_2023|2023-12-07|https://www.w3.org/TR/css-2023/|CSS modular scope guidance

@@ -8,6 +8,9 @@
 #define ATHENA_CPU_STREAMING_ENABLED 1
 #define ATHENA_SEMANTIC_STREAM_ENABLED 1
 #define ATHENA_LAYOUT_ENABLED 1
+#define ATHENA_PAINT_ENABLED 1
+#define ATHENA_ZOOM_ENABLED 1
+#define ATHENA_BMP_ENABLED 1
 #include "athena.h"
 
 #include <stdio.h>
@@ -3427,6 +3430,7 @@ namespace
     class layout_builder
     {
         friend class paint_builder;
+        friend class zoom_builder;
 
     public:
         struct dimension
@@ -3581,6 +3585,19 @@ namespace
         bool ready() const ATHENA_NOEXCEPT
         {
             return ready_;
+        }
+
+        void reset() ATHENA_NOEXCEPT
+        {
+            boxes_.clear();
+            image_requests_.clear();
+            clip_requests_.clear();
+            texts_.clear();
+            glyphs_.clear();
+            box_map_.clear();
+            candidates_.clear();
+            word_.clear();
+            depth_ = 0u;
         }
 
         athena_status_t build(const semantic_builder& semantic,
@@ -4864,6 +4881,7 @@ namespace
 
     class paint_builder
     {
+        friend class zoom_builder;
         athena::vector<athena_paint_command_t> commands_;
         athena::vector<athena_paint_batch_t> batches_;
         athena::vector<athena_paint_clip_t> clips_;
@@ -5023,6 +5041,15 @@ namespace
             return ready_;
         }
 
+        void reset() ATHENA_NOEXCEPT
+        {
+            commands_.clear();
+            batches_.clear();
+            clips_.clear();
+            images_.clear();
+            clip_for_box_.clear();
+        }
+
         athena_status_t build(const source_collection& sources,
             const semantic_builder& semantic, const layout_builder& layout)
             ATHENA_NOEXCEPT
@@ -5175,6 +5202,186 @@ namespace
         }
     };
 
+    class zoom_builder
+    {
+        athena::vector<athena_zoom_variant_t> variants_;
+        athena::vector<athena_package_section_t> directories_;
+        athena::vector<athena_layout_box_t> boxes_;
+        athena::vector<athena_layout_text_t> texts_;
+        athena::vector<athena_layout_glyph_t> glyphs_;
+        athena::vector<athena_layout_profile_t> profiles_;
+        athena::vector<athena_paint_command_t> commands_;
+        athena::vector<athena_paint_batch_t> batches_;
+        athena::vector<athena_paint_clip_t> clips_;
+        bool ready_;
+
+        template <typename T>
+        athena_status_t append_records(const athena::vector<T>& source,
+            athena::vector<T>& destination, uint16_t id, uint32_t offset,
+            athena_package_section_t& record) ATHENA_NOEXCEPT
+        {
+            if ((source.size() != 0u) &&
+                (destination.size() > 65535u - source.size()))
+            {
+                return ATHENA_STATUS_OUT_OF_MEMORY;
+            }
+            memset(&record, 0, sizeof(record));
+            record.id = id;
+            record.version = (uint16_t)ATHENA_ZOOM_VARIANT_VERSION;
+            record.stride = (uint16_t)sizeof(T);
+            record.offset = offset;
+            record.size = (uint32_t)sizeof(T) * source.size();
+            record.count = source.size();
+            record.chunk_count = source.size() != 0u ? 1u : 0u;
+            record.alignment = 4u;
+            for (uint16_t index = 0u; index < source.size(); ++index)
+            {
+                const athena_status_t status = destination.push_back(source[index]);
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+            }
+            return ATHENA_STATUS_SUCCESS;
+        }
+
+        athena_status_t add(section_storage& sections, uint16_t id,
+            const void* data, uint16_t stride, uint16_t count) ATHENA_NOEXCEPT
+        {
+            const uint32_t bytes = (uint32_t)stride * count;
+            athena_status_t status = sections.add(id, 0u, stride, bytes, count,
+                count != 0u ? 1u : 0u, 4u);
+            if ((status == ATHENA_STATUS_SUCCESS) && (bytes != 0u))
+            {
+                const uint16_t index = sections.find(id);
+                status = sections.assign(index, bytes, 4u);
+                if (status == ATHENA_STATUS_SUCCESS)
+                {
+                    memcpy(const_cast<void*>(sections.items[index].data), data, bytes);
+                }
+            }
+            return status;
+        }
+
+    public:
+        explicit zoom_builder(athena::memory_resource& memory) ATHENA_NOEXCEPT
+            : variants_(memory), directories_(memory), boxes_(memory), texts_(memory),
+              glyphs_(memory), profiles_(memory), commands_(memory), batches_(memory),
+              clips_(memory), ready_(false)
+        {
+            ready_ = variants_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                directories_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                boxes_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                texts_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                glyphs_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                profiles_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                commands_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                batches_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                clips_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                variants_.reserve(18u) == ATHENA_STATUS_SUCCESS &&
+                directories_.reserve(126u) == ATHENA_STATUS_SUCCESS &&
+                boxes_.reserve(256u) == ATHENA_STATUS_SUCCESS &&
+                texts_.reserve(256u) == ATHENA_STATUS_SUCCESS &&
+                glyphs_.reserve(1024u) == ATHENA_STATUS_SUCCESS &&
+                profiles_.reserve(18u) == ATHENA_STATUS_SUCCESS &&
+                commands_.reserve(256u) == ATHENA_STATUS_SUCCESS &&
+                batches_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
+                clips_.reserve(64u) == ATHENA_STATUS_SUCCESS;
+        }
+
+        bool ready() const ATHENA_NOEXCEPT { return ready_; }
+        uint16_t count() const ATHENA_NOEXCEPT { return variants_.size(); }
+
+        athena_status_t append(const layout_builder& layout,
+            const paint_builder& paint, uint16_t base_width, uint16_t base_height,
+            uint16_t percent) ATHENA_NOEXCEPT
+        {
+            if (!ready_ || (variants_.size() == 18u))
+            {
+                return ATHENA_STATUS_OUT_OF_MEMORY;
+            }
+            athena_package_section_t records[7];
+            athena_status_t status = append_records(layout.boxes_, boxes_,
+                ATHENA_PACKAGE_SECTION_LAYOUT,
+                (uint32_t)boxes_.size() * sizeof(athena_layout_box_t), records[0]);
+            if (status == ATHENA_STATUS_SUCCESS) status = append_records(layout.texts_,
+                texts_, ATHENA_PACKAGE_SECTION_LAYOUT_TEXT,
+                (uint32_t)texts_.size() * sizeof(athena_layout_text_t), records[2]);
+            if (status == ATHENA_STATUS_SUCCESS) status = append_records(layout.glyphs_,
+                glyphs_, ATHENA_PACKAGE_SECTION_LAYOUT_GLYPHS,
+                (uint32_t)glyphs_.size() * sizeof(athena_layout_glyph_t), records[3]);
+            if (status == ATHENA_STATUS_SUCCESS)
+            {
+                memset(&records[4], 0, sizeof(records[4]));
+                records[4].id = ATHENA_PACKAGE_SECTION_LAYOUT_PROFILE;
+                records[4].version = (uint16_t)ATHENA_ZOOM_VARIANT_VERSION;
+                records[4].stride = (uint16_t)sizeof(athena_layout_profile_t);
+                records[4].offset = (uint32_t)profiles_.size() *
+                    sizeof(athena_layout_profile_t);
+                records[4].size = (uint32_t)sizeof(athena_layout_profile_t);
+                records[4].count = 1u;
+                records[4].chunk_count = 1u;
+                records[4].alignment = 4u;
+                status = profiles_.push_back(layout.profile_);
+            }
+            if (status == ATHENA_STATUS_SUCCESS) status = append_records(paint.commands_,
+                commands_, ATHENA_PACKAGE_SECTION_PAINT,
+                (uint32_t)commands_.size() * sizeof(athena_paint_command_t), records[1]);
+            if (status == ATHENA_STATUS_SUCCESS) status = append_records(paint.batches_,
+                batches_, ATHENA_PACKAGE_SECTION_PAINT_BATCHES,
+                (uint32_t)batches_.size() * sizeof(athena_paint_batch_t), records[5]);
+            if (status == ATHENA_STATUS_SUCCESS) status = append_records(paint.clips_,
+                clips_, ATHENA_PACKAGE_SECTION_PAINT_CLIPS,
+                (uint32_t)clips_.size() * sizeof(athena_paint_clip_t), records[6]);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+            athena_zoom_variant_t variant;
+            memset(&variant, 0, sizeof(variant));
+            variant.base_viewport_width = base_width;
+            variant.base_viewport_height = base_height;
+            variant.percent = percent;
+            variant.document_id = 0u;
+            variant.directory_offset = (uint32_t)directories_.size() *
+                sizeof(athena_package_section_t);
+            variant.directory_size = 7u * sizeof(athena_package_section_t);
+            status = variants_.push_back(variant);
+            for (uint16_t index = 0u; (index < 7u) &&
+                (status == ATHENA_STATUS_SUCCESS); ++index)
+            {
+                status = directories_.push_back(records[index]);
+            }
+            return status;
+        }
+
+        athena_status_t attach(section_storage& sections) ATHENA_NOEXCEPT
+        {
+            if (variants_.size() == 0u) return ATHENA_STATUS_SUCCESS;
+            athena_status_t status = add(sections, ATHENA_PACKAGE_SECTION_ZOOM_VARIANTS,
+                variants_.data(), (uint16_t)sizeof(athena_zoom_variant_t), variants_.size());
+            if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
+                ATHENA_PACKAGE_SECTION_ZOOM_DIRECTORIES, directories_.data(),
+                (uint16_t)sizeof(athena_package_section_t), directories_.size());
+            if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
+                ATHENA_PACKAGE_SECTION_ZOOM_LAYOUT, boxes_.data(),
+                (uint16_t)sizeof(athena_layout_box_t), boxes_.size());
+            if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
+                ATHENA_PACKAGE_SECTION_ZOOM_TEXT, texts_.data(),
+                (uint16_t)sizeof(athena_layout_text_t), texts_.size());
+            if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
+                ATHENA_PACKAGE_SECTION_ZOOM_GLYPHS, glyphs_.data(),
+                (uint16_t)sizeof(athena_layout_glyph_t), glyphs_.size());
+            if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
+                ATHENA_PACKAGE_SECTION_ZOOM_PROFILE, profiles_.data(),
+                (uint16_t)sizeof(athena_layout_profile_t), profiles_.size());
+            if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
+                ATHENA_PACKAGE_SECTION_ZOOM_PAINT, commands_.data(),
+                (uint16_t)sizeof(athena_paint_command_t), commands_.size());
+            if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
+                ATHENA_PACKAGE_SECTION_ZOOM_BATCHES, batches_.data(),
+                (uint16_t)sizeof(athena_paint_batch_t), batches_.size());
+            if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
+                ATHENA_PACKAGE_SECTION_ZOOM_CLIPS, clips_.data(),
+                (uint16_t)sizeof(athena_paint_clip_t), clips_.size());
+            return status;
+        }
+    };
+
     struct layout_options
     {
         bool enabled;
@@ -5182,13 +5389,16 @@ namespace
         uint16_t viewport_width;
         uint16_t viewport_height;
         uint16_t font_size;
+        uint16_t zoom_count;
+        uint16_t zoom_percent[18];
     };
 
     athena_status_t build_sections(source_collection& sources,
         document_collection& documents, resource_collection& resources,
         resource_sidecar& sidecar, section_storage& sections,
         semantic_builder& semantic, semantic_chunk_output& chunks,
-        layout_builder& layout, paint_builder& paint, athena_bake_config_t& config,
+        layout_builder& layout, paint_builder& paint, zoom_builder& zoom,
+        athena_bake_config_t& config,
         bool debug_maps,
         bool runtime_sources, bool generate_semantic, uint32_t chunk_bytes,
         const layout_options& options) ATHENA_NOEXCEPT
@@ -5214,6 +5424,17 @@ namespace
         for (uint16_t index = 0u; index < source_count; ++index)
         {
             const source_file& source = sources.items[index];
+            if ((source.kind == ATHENA_SOURCE_KIND_RESOURCE) &&
+                (source.byte_size == 58u) && (source.bytes != 0) &&
+                (source.bytes[0] == (uint8_t)'B') && (source.bytes[1] == (uint8_t)'M'))
+            {
+                config.optional_features[
+                    ATHENA_FEATURE_BMP / ATHENA_FEATURE_BITS_PER_WORD] =
+                    (uint16_t)(config.optional_features[
+                        ATHENA_FEATURE_BMP / ATHENA_FEATURE_BITS_PER_WORD] |
+                    (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_BMP %
+                        ATHENA_FEATURE_BITS_PER_WORD)));
+            }
             if (string_bytes > 0xFFFFFFFFu - ((uint32_t)source.path_size + 1u))
             {
                 return ATHENA_STATUS_OUT_OF_MEMORY;
@@ -5738,6 +5959,50 @@ namespace
                     return paint_attach;
                 }
             }
+            for (uint16_t index = 0u; index < options.zoom_count; ++index)
+            {
+                athena_zoom_config_t zoom_state = athena_zoom_create();
+                uint16_t viewport_width = 0u;
+                uint16_t viewport_height = 0u;
+                status = athena_zoom_set_percent(&zoom_state, options.zoom_percent[index]);
+                if (status == ATHENA_STATUS_SUCCESS)
+                {
+                    status = athena_zoom_effective_viewport(&zoom_state,
+                        options.viewport_width, options.viewport_height,
+                        &viewport_width, &viewport_height);
+                }
+                layout.reset();
+                paint.reset();
+                if (status == ATHENA_STATUS_SUCCESS)
+                {
+                    status = layout.build(semantic, viewport_width, viewport_height,
+                        options.font_size);
+                }
+                if ((status == ATHENA_STATUS_SUCCESS) && options.paint)
+                {
+                    status = paint.build(sources, semantic, layout);
+                }
+                if (status == ATHENA_STATUS_SUCCESS)
+                {
+                    status = zoom.append(layout, paint, options.viewport_width,
+                        options.viewport_height, options.zoom_percent[index]);
+                }
+                if (status != ATHENA_STATUS_SUCCESS)
+                {
+                    return status;
+                }
+            }
+            if (zoom.count() != 0u)
+            {
+                status = zoom.attach(sections);
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+                config.optional_features[
+                    ATHENA_FEATURE_ZOOM / ATHENA_FEATURE_BITS_PER_WORD] =
+                    (uint16_t)(config.optional_features[
+                        ATHENA_FEATURE_ZOOM / ATHENA_FEATURE_BITS_PER_WORD] |
+                    (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_ZOOM %
+                        ATHENA_FEATURE_BITS_PER_WORD)));
+            }
         }
         sections.sort();
         return ATHENA_STATUS_SUCCESS;
@@ -5915,6 +6180,54 @@ namespace
         return ATHENA_STATUS_SUCCESS;
     }
 
+    athena_status_t zoom_percents(const char* text, layout_options& options)
+        ATHENA_NOEXCEPT
+    {
+        if ((text == 0) || (*text == '\0')) return ATHENA_STATUS_INVALID_ARGUMENT;
+        const char* cursor = text;
+        for (;;)
+        {
+            uint32_t value = 0u;
+            uint16_t digits = 0u;
+            while ((*cursor >= '0') && (*cursor <= '9'))
+            {
+                value = value * 10u + (uint32_t)(*cursor - '0');
+                if (value > ATHENA_ZOOM_MAX_PERCENT) return ATHENA_STATUS_INVALID_ARGUMENT;
+                ++cursor;
+                ++digits;
+            }
+            if ((digits == 0u) || (value < ATHENA_ZOOM_MIN_PERCENT) ||
+                ((*cursor != ',') && (*cursor != '\0')))
+            {
+                return ATHENA_STATUS_INVALID_ARGUMENT;
+            }
+            bool duplicate = false;
+            for (uint16_t index = 0u; index < options.zoom_count; ++index)
+            {
+                if (options.zoom_percent[index] == value) duplicate = true;
+            }
+            if ((value != 100u) && !duplicate)
+            {
+                if (options.zoom_count == 18u) return ATHENA_STATUS_OUT_OF_MEMORY;
+                options.zoom_percent[options.zoom_count++] = (uint16_t)value;
+            }
+            if (*cursor == '\0') break;
+            ++cursor;
+        }
+        for (uint16_t index = 1u; index < options.zoom_count; ++index)
+        {
+            const uint16_t value = options.zoom_percent[index];
+            uint16_t position = index;
+            while ((position != 0u) && (options.zoom_percent[position - 1u] > value))
+            {
+                options.zoom_percent[position] = options.zoom_percent[position - 1u];
+                --position;
+            }
+            options.zoom_percent[position] = value;
+        }
+        return ATHENA_STATUS_SUCCESS;
+    }
+
     void usage() ATHENA_NOEXCEPT
     {
         printf("athena_bake 0.0.1\n"
@@ -5928,6 +6241,7 @@ namespace
                "  --paint                   Bake display list, batches and clips\n"
                "  --viewport <WxH>          Layout viewport (implies layout)\n"
                "  --font-size <N>           Base font size (implies layout)\n"
+               "  --zoom <N[,N...]>         Precomputed zoom variants (requires paint)\n"
                "  --html-profile <profile>  Override manifest HTML profile\n"
                "  --css-profile <profile>   Override manifest CSS profile\n"
                "  --version                 Print library and format versions\n"
@@ -5955,7 +6269,7 @@ namespace
         bool generate_semantic = false;
         bool stream_semantic = false;
         uint32_t chunk_bytes = 0u;
-        layout_options layout_config = {false, false, 640u, 480u, 16u};
+        layout_options layout_config = {false, false, 640u, 480u, 16u, 0u, {0u}};
         bool viewport_seen = false;
         bool font_seen = false;
         for (int index = 1; index < argc; ++index)
@@ -5988,6 +6302,19 @@ namespace
                 generate_semantic = true;
                 layout_config.enabled = true;
                 layout_config.paint = true;
+            }
+            else if (strcmp(argument, "--zoom") == 0)
+            {
+                if (index + 1 >= argc) return report(ATHENA_STATUS_INVALID_ARGUMENT,
+                    argument);
+                const athena_status_t zoom_status = zoom_percents(argv[++index],
+                    layout_config);
+                if (zoom_status != ATHENA_STATUS_SUCCESS)
+                {
+                    return report(zoom_status, argument);
+                }
+                generate_semantic = true;
+                layout_config.enabled = true;
             }
             else if (strcmp(argument, "--chunk-bytes") == 0)
             {
@@ -6083,6 +6410,10 @@ namespace
             return report(ATHENA_STATUS_UNSUPPORTED_FEATURE,
                 "layout requires inline semantic sections");
         }
+        if ((layout_config.zoom_count != 0u) && !layout_config.paint)
+        {
+            return report(ATHENA_STATUS_UNSUPPORTED_FEATURE, "zoom requires paint");
+        }
         if ((manifest_path == 0) || (output_path == 0) ||
             (strcmp(manifest_path, output_path) == 0))
         {
@@ -6100,6 +6431,7 @@ namespace
         semantic_chunk_output chunks(memory);
         layout_builder layout(memory);
         paint_builder paint(memory);
+        zoom_builder zoom(memory);
         athena_bake_config_t config = athena_bake_config_create();
         config.runtime_flags = ATHENA_BAKE_RUNTIME_WRITE;
         athena_status_t status = parse_manifest(
@@ -6132,7 +6464,7 @@ namespace
             }
         }
         status = build_sections(sources, documents, resources, sidecar,
-            sections, semantic, chunks, layout, paint, config, debug_maps, runtime_sources,
+            sections, semantic, chunks, layout, paint, zoom, config, debug_maps, runtime_sources,
             generate_semantic, stream_semantic ? chunk_bytes : 0u, layout_config);
         if (status != ATHENA_STATUS_SUCCESS)
         {

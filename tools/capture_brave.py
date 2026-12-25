@@ -36,7 +36,7 @@ class DevTools:
     def __init__(self, url):
         parsed = urllib.parse.urlsplit(url)
         self.socket = socket.create_connection((parsed.hostname, parsed.port), timeout=10.0)
-        self.socket.settimeout(10.0)
+        self.socket.settimeout(30.0)
         key = base64.b64encode(bytes(range(16))).decode("ascii")
         request = (
             "GET {} HTTP/1.1\r\nHost: {}\r\nUpgrade: websocket\r\n"
@@ -135,6 +135,159 @@ class DevTools:
         self.events.remove(name)
 
 
+ZOOM_LADDER = (25, 33, 50, 67, 75, 80, 90, 100, 110, 125, 133, 140,
+               150, 175, 200, 250, 300, 400, 500)
+
+
+def zoom_factor(percent):
+    if percent == 33:
+        return 1.0 / 3.0
+    if percent == 67:
+        return 2.0 / 3.0
+    if percent == 133:
+        return 4.0 / 3.0
+    if percent == 140:
+        return 7.0 / 5.0
+    return percent / 100.0
+
+
+def dispatch_key(tools, key, code, virtual_key, modifiers=0):
+    tools.call("Input.dispatchKeyEvent", {
+        "type": "keyDown", "key": key, "code": code,
+        "windowsVirtualKeyCode": virtual_key, "modifiers": modifiers,
+    })
+    tools.call("Input.dispatchKeyEvent", {
+        "type": "keyUp", "key": key, "code": code,
+        "windowsVirtualKeyCode": virtual_key, "modifiers": modifiers,
+    })
+
+
+def drive_browser_zoom(tools, percent, native, trace=False, process_id=None,
+                       command=False):
+    if percent not in ZOOM_LADDER:
+        raise ValueError("zoom must match the Chromium ladder: " + str(ZOOM_LADDER))
+    if native:
+        title = tools.call("Runtime.evaluate", {
+            "expression": "document.title", "returnByValue": True,
+        })["result"].get("value", "")
+        drive_native_zoom(percent, tools, trace, process_id, title, command)
+    else:
+        tools.call("Emulation.setPageScaleFactor", {
+            "pageScaleFactor": percent / 100.0,
+        })
+
+
+def drive_native_zoom(percent, tools=None, trace=False, process_id=None,
+                      expected_title="", command=False):
+    import ctypes
+    from ctypes import wintypes
+
+    class MOUSEINPUT(ctypes.Structure):
+        _fields_ = (("dx", wintypes.LONG), ("dy", wintypes.LONG),
+                    ("mouseData", wintypes.DWORD), ("dwFlags", wintypes.DWORD),
+                    ("time", wintypes.DWORD), ("dwExtraInfo", ctypes.c_size_t))
+
+    class KEYBDINPUT(ctypes.Structure):
+        _fields_ = (("wVk", wintypes.WORD), ("wScan", wintypes.WORD),
+                    ("dwFlags", wintypes.DWORD), ("time", wintypes.DWORD),
+                    ("dwExtraInfo", ctypes.c_size_t))
+
+    class HARDWAREINPUT(ctypes.Structure):
+        _fields_ = (("uMsg", wintypes.DWORD), ("wParamL", wintypes.WORD),
+                    ("wParamH", wintypes.WORD))
+
+    class INPUT_UNION(ctypes.Union):
+        _fields_ = (("mi", MOUSEINPUT), ("ki", KEYBDINPUT), ("hi", HARDWAREINPUT))
+
+    class INPUT(ctypes.Structure):
+        _fields_ = (("type", wintypes.DWORD), ("union", INPUT_UNION))
+
+    user32 = ctypes.WinDLL("user32", use_last_error=True)
+    user32.SendInput.argtypes = (wintypes.UINT, ctypes.POINTER(INPUT), ctypes.c_int)
+    user32.SendInput.restype = wintypes.UINT
+    windows = []
+    callback_type = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
+    def enum_window(window, _):
+        owner = wintypes.DWORD()
+        user32.GetWindowThreadProcessId(window, ctypes.byref(owner))
+        if owner.value == process_id and user32.IsWindowVisible(window):
+            class_name = ctypes.create_unicode_buffer(256)
+            user32.GetClassNameW(window, class_name, 256)
+            if class_name.value.startswith("Chrome_WidgetWin_"):
+                title = ctypes.create_unicode_buffer(1024)
+                user32.GetWindowTextW(window, title, 1024)
+                if not expected_title or expected_title in title.value:
+                    windows.append(window)
+        return True
+
+    callback = callback_type(enum_window)
+    user32.EnumWindows(callback, 0)
+    if trace:
+        print("native zoom process/windows:", process_id, windows)
+    if len(windows) != 1:
+        raise RuntimeError("could not identify the isolated Brave window: {}".format(
+            len(windows)))
+    window = windows[0]
+    if not command:
+        current_thread = ctypes.windll.kernel32.GetCurrentThreadId()
+        browser_thread = user32.GetWindowThreadProcessId(window, 0)
+        attached = browser_thread != current_thread and user32.AttachThreadInput(
+            current_thread, browser_thread, True)
+        try:
+            user32.ShowWindow(window, 9)
+            user32.BringWindowToTop(window)
+            user32.SetForegroundWindow(window)
+            user32.SetActiveWindow(window)
+            user32.SetFocus(window)
+        finally:
+            if attached:
+                user32.AttachThreadInput(current_thread, browser_thread, False)
+        if user32.GetForegroundWindow() != window:
+            raise RuntimeError("could not activate the isolated Brave window")
+        time.sleep(0.2)
+
+    def send_key(virtual_key, down):
+        value = INPUT(type=1, union=INPUT_UNION(ki=KEYBDINPUT(
+            wVk=virtual_key, wScan=0, dwFlags=0 if down else 2,
+            time=0, dwExtraInfo=0)))
+        if user32.SendInput(1, ctypes.byref(value), ctypes.sizeof(INPUT)) != 1:
+            raise RuntimeError("SendInput failed: {}".format(ctypes.get_last_error()))
+
+    if not command:
+        send_key(0x11, True)
+    try:
+        if command:
+            user32.SendMessageW(window, 0x111, 38002, 0)
+        else:
+            send_key(0x30, True)
+            send_key(0x30, False)
+        time.sleep(0.2)
+        if trace:
+            print("zoom reset: reported {}".format(
+                tools.call("Page.getLayoutMetrics")["cssVisualViewport"]["zoom"]))
+        current = ZOOM_LADDER.index(100)
+        target = ZOOM_LADDER.index(percent)
+        while current != target:
+            key = 0xBB if current < target else 0xBD
+            if command:
+                user32.SendMessageW(window, 0x111,
+                    38001 if current < target else 38003, 0)
+            else:
+                send_key(key, True)
+                send_key(key, False)
+            time.sleep(0.15)
+            current += 1 if current < target else -1
+            if trace:
+                print("zoom key {}: intended {}%, reported {}".format(
+                    current, ZOOM_LADDER[current],
+                    tools.call("Page.getLayoutMetrics")["cssVisualViewport"]["zoom"]))
+    finally:
+        if not command:
+            send_key(0x11, False)
+    time.sleep(0.3)
+
+
 def free_port():
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
         listener.bind(("127.0.0.1", 0))
@@ -169,12 +322,25 @@ def main():
     parser.add_argument("--width", type=int, default=640)
     parser.add_argument("--height", type=int, default=480)
     parser.add_argument("--dpr", type=float, default=1.0)
+    parser.add_argument("--zoom", type=float, default=100.0)
+    parser.add_argument("--headful", action="store_true")
+    parser.add_argument("--native-zoom", action="store_true",
+                        help="Send real Ctrl shortcuts to the isolated headful Brave window")
+    parser.add_argument("--trace-zoom", action="store_true")
+    parser.add_argument("--command-zoom", action="store_true",
+                        help="Send IDC_ZOOM commands directly to the isolated Brave HWND")
+    parser.add_argument("--geometry-selector")
+    parser.add_argument("--from-surface", action="store_true")
     args = parser.parse_args()
+    args.native_zoom = args.native_zoom or args.command_zoom
     process = None
     tools = None
     try:
-        if args.width <= 0 or args.height <= 0 or args.dpr <= 0.0:
-            raise ValueError("viewport dimensions and DPR must be positive")
+        if args.width <= 0 or args.height <= 0 or args.dpr <= 0.0 or \
+                args.zoom < 25.0 or args.zoom > 500.0:
+            raise ValueError("viewport dimensions/DPR must be positive and zoom must be 25..500")
+        if (args.zoom != 100.0) and (not args.headful or not args.native_zoom):
+            raise ValueError("non-identity zoom requires --headful --native-zoom")
         browser = args.browser.resolve()
         html = args.html.resolve()
         work = args.work.resolve()
@@ -183,10 +349,14 @@ def main():
             raise ValueError("browser and HTML input must exist")
         work.mkdir(parents=True, exist_ok=True)
         output.parent.mkdir(parents=True, exist_ok=True)
-        version = subprocess.check_output([str(browser), "--version"], text=True).strip()
+        version = subprocess.check_output([str(browser), "--version"], text=True,
+                                          timeout=30.0).strip()
         port = free_port()
-        command = [
-            str(browser), "--headless", "--no-sandbox", "--no-first-run",
+        command = [str(browser)]
+        if not args.headful:
+            command.append("--headless")
+        command += [
+            "--no-sandbox", "--no-first-run",
             "--no-default-browser-check", "--disable-extensions",
             "--disable-background-networking", "--disable-component-update",
             "--disable-gpu", "--hide-scrollbars",
@@ -208,14 +378,44 @@ def main():
             })
             tools.call("Page.navigate", {"url": html.as_uri()})
             tools.wait_event("Page.loadEventFired", 30.0)
-            screenshot = tools.call("Page.captureScreenshot", {
-                "format": "png", "fromSurface": True, "captureBeyondViewport": False,
+            tools.call("Page.bringToFront")
+            drive_browser_zoom(tools, args.zoom, args.native_zoom, args.trace_zoom,
+                               process.pid, args.command_zoom)
+            actual_zoom = tools.call("Page.getLayoutMetrics")["cssVisualViewport"]["zoom"]
+            if abs(actual_zoom - zoom_factor(args.zoom)) > 0.0001:
+                raise RuntimeError("requested zoom {} but Brave reports {}".format(
+                    args.zoom, actual_zoom))
+            layout_metrics = tools.call("Runtime.evaluate", {
+                "expression": "JSON.stringify({innerWidth: window.innerWidth, innerHeight: window.innerHeight, clientWidth: document.documentElement.clientWidth, clientHeight: document.documentElement.clientHeight, scale: visualViewport.scale})",
+                "returnByValue": True,
             })
-            png = base64.b64decode(screenshot["data"])
-            if png[:8] != b"\x89PNG\r\n\x1a\n" or len(png) < 33:
-                raise RuntimeError("DevTools returned an invalid PNG")
-            if struct.unpack(">II", png[16:24]) != (args.width, args.height):
-                raise RuntimeError("browser screenshot dimensions do not match the viewport")
+            text_rects = None
+            if args.geometry_selector:
+                geometry = tools.call("Runtime.evaluate", {
+                    "expression": "JSON.stringify((()=>{const e=document.querySelector(" +
+                        json.dumps(args.geometry_selector) + ");if(!e)return null;" +
+                        "const r=document.createRange();r.selectNodeContents(e);" +
+                        "return Array.from(r.getClientRects()).map(v=>({x:v.x,y:v.y," +
+                        "width:v.width,height:v.height}));})())",
+                    "returnByValue": True,
+                })
+                text_rects = json.loads(geometry["result"]["value"])
+            png = b""
+            capture_attempts = 0
+            for capture_attempts in range(1, 4):
+                screenshot = tools.call("Page.captureScreenshot", {
+                    "format": "png", "fromSurface": args.from_surface, "captureBeyondViewport": False,
+                })
+                png = base64.b64decode(screenshot["data"])
+                if png[:8] != b"\x89PNG\r\n\x1a\n" or len(png) < 33:
+                    raise RuntimeError("DevTools returned an invalid PNG")
+                dimensions = struct.unpack(">II", png[16:24])
+                if dimensions == (args.width, args.height):
+                    break
+                if capture_attempts == 3:
+                    raise RuntimeError("browser screenshot dimensions {} do not match {}".format(
+                        dimensions, (args.width, args.height)))
+                time.sleep(0.25)
             output.write_bytes(png)
             metadata = {
                 "browser_version": version,
@@ -223,10 +423,19 @@ def main():
                 "device_scale_factor": args.dpr,
                 "height": args.height,
                 "html": html.relative_to(Path.cwd()).as_posix() if html.is_relative_to(Path.cwd()) else str(html),
+                "layout_metrics": json.loads(layout_metrics["result"]["value"]),
+                "page_metrics": tools.call("Page.getLayoutMetrics"),
                 "png_bytes": len(png),
                 "png_sha256": hashlib.sha256(png).hexdigest(),
                 "viewport": "{}x{}".format(args.width, args.height),
                 "width": args.width,
+                "zoom_percent": args.zoom,
+                "actual_zoom_factor": actual_zoom,
+                "zoom_driver": ("native-win32-command" if args.command_zoom else
+                                "native-win32-ctrl") if args.native_zoom else "identity",
+                "from_surface": args.from_surface,
+                "capture_attempts": capture_attempts,
+                "text_rects": text_rects,
             }
             if args.metadata:
                 metadata_path = args.metadata.resolve()
@@ -238,7 +447,15 @@ def main():
                 tools.call("Browser.close")
             except (EOFError, OSError):
                 pass
-            process.wait(timeout=10.0)
+            try:
+                process.wait(timeout=10.0)
+            except subprocess.TimeoutExpired:
+                process.terminate()
+                try:
+                    process.wait(timeout=5.0)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait(timeout=5.0)
     except Exception as error:
         print("Brave capture failed: {}".format(error), file=sys.stderr)
         return_code = 1

@@ -1,0 +1,13 @@
+{
+  "athena_png_sha256": "aed4a42894b8d67c7d534f77e8b6ec235de6acf3c25a9ef99e8343834bf64f85",
+  "athena_rgba_fnv1a": "0x438055C5",
+  "brave_png_sha256": "5fa2a769da9497b295c8f5ca60af84a3b6bd050eb0a45651b1fbd5fc55178c86",
+  "brave_rgba_fnv1a": "0x438055C5",
+  "diff_png_sha256": "bfcf19121a21f3b707e5a8fcb757c4011f40e138cc823f32866454c4671027db",
+  "different_pixels": 0,
+  "height": 480,
+  "max_channel_delta": 0,
+  "pixel_tolerance": 0,
+  "total_channel_delta": 0,
+  "width": 640
+}

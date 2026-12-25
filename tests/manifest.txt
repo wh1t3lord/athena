@@ -47,3 +47,17 @@
 000045|athena_reference_clips_smoke|000045_reference_clips|C99_REFERENCE_CLIPS|parent nested and zero-area clipping with preserved background
 000046|athena_d3d11_offscreen_smoke|000046_d3d11_offscreen|C99_CPP20_D3D11|real WARP pipeline CPU parity native offscreen lifetime and non-Windows status
 000047|athena_source_to_pixel_smoke|000047_source_to_pixel|C99_CPP20_BROWSER_COMPARISON|source bake two reads precomputed render and zero-tolerance Brave pixel parity
+000048|athena_zoom_smoke|000048_zoom_025|C99_CPP20_ZOOM_BROWSER|25 percent variant two reads BMP clip and exact Brave pixel parity
+000049|athena_zoom_050_smoke|000049_zoom_050|C99_ZOOM_BROWSER|50 percent effective viewport and exact Brave pixel parity
+000050|athena_zoom_075_smoke|000050_zoom_075|C99_ZOOM_BROWSER|75 percent effective viewport and exact Brave pixel parity
+000051|athena_zoom_100_smoke|000051_zoom_100|C99_ZOOM_IDENTITY|100 percent original-section identity and exact Brave pixel parity
+000052|athena_zoom_125_smoke|000052_zoom_125|C99_ZOOM_BROWSER|125 percent reduced CSS viewport and exact Brave pixel parity
+000053|athena_zoom_150_smoke|000053_zoom_150|C99_ZOOM_ROUNDING|150 percent fractional CSS viewport and physical target preservation
+000054|athena_zoom_200_smoke|000054_zoom_200|C99_ZOOM_BROWSER|200 percent clips images and exact Brave pixel parity
+000055|athena_zoom_250_smoke|000055_zoom_250|C99_ZOOM_BROWSER|250 percent viewport-bound clipping and exact Brave pixel parity
+000056|athena_zoom_300_smoke|000056_zoom_300|C99_ZOOM_BROWSER|300 percent fractional viewport and exact Brave pixel parity
+000057|athena_zoom_400_smoke|000057_zoom_400|C99_ZOOM_BROWSER|400 percent keyboard step and exact Brave pixel parity
+000058|athena_zoom_500_smoke|000058_zoom_500|C99_ZOOM_BROWSER|500 percent endpoint and exact Brave pixel parity
+000059|athena_zoom_session_smoke|000059_zoom_sessions|C99_ZOOM_MEMORY|independent sessions repeated lookup bounded memory and runtime switches
+000060|athena_zoom_controls_smoke|000060_zoom_controls|CPP20_ZOOM_CONTROLS|measured ladder Ctrl wheel reset and 350/90 millisecond repeat
+000061|athena_zoom_wrapping_smoke|000061_zoom_wrapping|C99_ZOOM_REFLOW|transparent text wrapping geometry and zero-tolerance Brave pixel parity

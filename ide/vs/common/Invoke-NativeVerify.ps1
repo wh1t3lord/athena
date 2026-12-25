@@ -104,8 +104,28 @@ $tests = @(
     ) },
     @{ Name = 'athena_source_to_pixel_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\000047_source_to_pixel\golden\source-to-pixel-v1.athb')
+    ) },
+    @{ Name = 'athena_zoom_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\000048_zoom_025\golden\zoom-variants-v1.athb'), '25'
+    ) },
+    @{ Name = 'athena_zoom_d3d11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\000048_zoom_025\golden\zoom-variants-v1.athb')
+    ) },
+    @{ Name = 'athena_zoom_session_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\000048_zoom_025\golden\zoom-variants-v1.athb')
+    ) },
+    @{ Name = 'athena_zoom_wrapping_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\000061_zoom_wrapping\golden\wrapping-v1.athb'), '100', '-'
     ) }
 )
+foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {
+    $tests += @{ Name = 'athena_zoom_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\000048_zoom_025\golden\zoom-variants-v1.athb'), $percent
+    ) }
+}
+$tests += @{ Name = 'athena_zoom_wrapping_smoke.exe'; Arguments = @(
+    (Join-Path $root 'tests\cases\000061_zoom_wrapping\golden\wrapping-v1.athb'), '125', '-'
+) }
 if (-not $IncludeCpp20) {
     $tests += @(
         @{ Name = 'athena_reference_image_cpp11_smoke.exe'; Arguments = @(
@@ -113,6 +133,9 @@ if (-not $IncludeCpp20) {
         ) },
         @{ Name = 'athena_reference_clips_cpp11_smoke.exe'; Arguments = @(
             (Join-Path $root 'tests\cases\000040_paint_frame\golden\paint-v1.athb')
+        ) },
+        @{ Name = 'athena_zoom_cpp11_smoke.exe'; Arguments = @(
+            (Join-Path $root 'tests\cases\000048_zoom_025\golden\zoom-variants-v1.athb'), '500'
         ) }
     )
 }
@@ -214,6 +237,16 @@ if ($IncludeCpp20) {
             (Join-Path $root 'tests\cases\000047_source_to_pixel\input'),
             (Join-Path $root 'tests\cases\000047_source_to_pixel\golden\source-to-pixel-v1.athb'),
             (Join-Path $root "build\ide\$Version\source-to-pixel-bake-work")
+        ) },
+        @{ Name = 'athena_zoom_cpp20_smoke.exe'; Arguments = @(
+            (Join-Path $root 'tests\cases\000048_zoom_025\golden\zoom-variants-v1.athb'), '500'
+        ) },
+        @{ Name = 'athena_zoom_controls_smoke.exe'; Arguments = @() },
+        @{ Name = 'athena_zoom_bake_smoke.exe'; Arguments = @(
+            (Join-Path $executableDir 'athena_bake.exe'),
+            (Join-Path $root 'tests\cases\000048_zoom_025\input'),
+            (Join-Path $root 'tests\cases\000048_zoom_025\golden\zoom-variants-v1.athb'),
+            (Join-Path $root "build\ide\$Version\zoom-bake-work")
         ) }
     )
 }

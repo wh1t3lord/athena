@@ -6,7 +6,7 @@ Stage 3.3 consumes a validated `athena_paint_frame_t` and renders its existing r
 
 The portable reference backend writes caller-owned RGBA8 memory. The optional Windows D3D11 backend creates an actual device and pipeline and can render into an Athena-owned offscreen texture. Both produce identical bytes for the pinned paint fixture using opaque white clear color.
 
-This is a bounded rendering slice: images are embedded 1×1 raw RGBA8 resources, glyphs use a built-in 5×7 lookup at 2× scale, and clips are axis-aligned rectangles. General image decoding, font shaping, atlas packing, transforms, and full browser comparison belong to subsequent stages.
+This is a bounded rendering slice: images are embedded 1×1 raw RGBA8 resources or the explicitly enabled 58-byte 24-bit BMP profile, glyphs use a built-in 5×7 lookup at 2× scale, and clips are axis-aligned rectangles. General image decoding, font shaping, atlas packing, transforms, and full browser comparison belong to subsequent stages. [Document zoom](document-zoom.md) adds precomputed viewport variants and per-session compile/runtime switches.
 
 ## Compilation and runtime selection
 
@@ -65,11 +65,11 @@ The library performs no hidden heap allocation for context, pixel, or scratch st
 
 ## Batches, primitives, and clipping
 
-Batches retain their original order and command coverage. Rectangles use a white 1×1 texture on D3D11 or direct pixel filling in the reference backend. Text looks up each positioned glyph, skips spaces, and uses an outlined fallback for codepoints outside the built-in table. Images resolve their resource index and require exactly four embedded bytes.
+Batches retain their original order and command coverage. Rectangles use a white 1×1 texture on D3D11 or direct pixel filling in the reference backend. Text looks up each positioned glyph, skips spaces, and uses an outlined fallback for codepoints outside the built-in table. Images resolve their resource index and require exactly four embedded bytes or the bounded 58-byte BMP profile.
 
 The current image path samples one RGBA8 texel across the command rectangle and multiplies it by the command tint. Invalid resource sizes return `ATHENA_STATUS_UNSUPPORTED_FEATURE` before drawing. External image resources are not decoded by this slice.
 
-Clip coordinates use floor for the left/top and ceil for the right/bottom, bounded by the target. Parent clips are already intersected by the offline paint builder. Empty clips suppress drawing but leave their commands and batches visible in statistics. `draw_call_count` counts emitted nonempty batches, while `batch_count` reports all baked batches.
+Clip coordinates use floor for the left/top and ceil for the right/bottom, bounded by the target. Zoomed geometry and clips first map CSS edges through the variant ratio and snap them to the nearest physical pixel. Parent clips are already intersected by the offline paint builder. Empty clips suppress drawing but leave their commands and batches visible in statistics. `draw_call_count` counts emitted nonempty batches, while `batch_count` reports all baked batches.
 
 ## D3D11 shader contract
 

@@ -2088,3 +2088,10 @@
 - `git check-attr` показал `text: unspecified`, `eol: unspecified` для generated `case.txt` и HTML/CSS. CRLF-копия `000062_behavior_css_1_anchor_pseudo/input` вызвала `registry HTML input mismatch` с exit code 2, подтвердив failure mode при checkout EOL conversion.
 - `.gitattributes` теперь закрепляет `/tests/cases/*/case.txt text eol=lf`, `/tests/cases/**/input/*.html text eol=lf` и `/tests/cases/**/input/*.css text eol=lf`. Binary resources и существующие golden contracts не изменены.
 - `tools/check_manifests.py` отклоняет удаление этих EOL rules. `AGENTS.md` содержит обязательный LF contract. Повторный validator и generator `--check` обязаны пройти перед новым hosted run; acceptance не отмечается до **11/11 jobs success**.
+
+
+### Этап 3.7: hosted EOL confirmation и infrastructure retry
+
+- EOL fix `eccdf33e930293c70d21d505faf45e32c92ee123` подтверждён hosted run `51846974664`: **MSVC Debug и Release успешны**, как manifests, GCC/Clang Debug/Release и оба sanitizer jobs. Всего 9/11 jobs успешны.
+- AppleClang Debug после длительного ожидания runner был отменён до checkout: **Internal server error, correlation ID `d6e5be22-7502-4d91-a6cc-c11673702800`**, **This job was cancelled**. AppleClang Release ожидал per-OS очередь. Compiler/test failure в public annotations отсутствует, поэтому run не засчитан как PASS.
+- Для повторной полной проверки публикуется verification-progress commit. Локальная матрица и исходная реализация не изменяются; 3.7 остаётся `[in progress]` до получения 11/11 success.

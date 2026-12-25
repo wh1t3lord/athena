@@ -381,7 +381,7 @@ The backend architecture uses mapped heaps partitioned by Athena's offset alloca
 | Ubuntu | Clang | Debug, Release |
 | macOS | AppleClang | Debug, Release |
 
-Every platform job performs configure, build, CTest, and an applications-only build. GCC and Clang sanitizer jobs additionally run the complete CTest suite with AddressSanitizer, UndefinedBehaviorSanitizer, and leak detection.
+Every platform job performs configure, build, CTest, and an applications-only build. Build jobs are serialized within each OS through a run-scoped concurrency group with a bounded multi-entry queue; different operating systems still run concurrently, and no job is cancelled by the queue policy. This limits simultaneous requests for scarce hosted runners without removing any matrix configuration. GCC and Clang sanitizer jobs additionally run the complete CTest suite with AddressSanitizer, UndefinedBehaviorSanitizer, and leak detection.
 
 ### Legacy toolchains
 

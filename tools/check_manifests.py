@@ -654,6 +654,10 @@ def validate_source_contracts():
                      "UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1"):
         if required not in workflow:
             fail("missing sanitizer CI contract: " + required)
+    for required in ("group: athena-build-${{ github.run_id }}-${{ matrix.os }}",
+                     "queue: max", "cancel-in-progress: false"):
+        if required not in workflow:
+            fail("missing per-OS hosted runner queue contract: " + required)
 
 
 def main():

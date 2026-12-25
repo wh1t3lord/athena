@@ -2038,3 +2038,12 @@
 - Все **19/19 zoom levels** имеют настоящие Brave 159.1.101.67 captures и zero pixel/channel/total diff. Wrapping fixture даёт 3 lines при 100% и 6 lines при 125%, оба zero-diff; всего validator проверяет **21/21 browser comparisons**. 100% RGBA FNV остаётся `0x1840DDC5`.
 - Manifest/source guards: 61 case, 23 partial feature mappings, 5/5 solutions, 42 VS2013 unique test targets. Shader source и VS 916/PS 1 268 bytes воспроизводятся pinned fxc. `git diff --check` проходит, root `.obj`/build artifacts отсутствуют.
 - **Этап 3.6 завершён.** Реализованы per-session `uint16_t` zoom, independent compile/runtime switches, effective CSS viewport, versioned precomputed variants, 100% identity, controls и bounded lookup без bitmap-stretch substitution. Следующий пункт — 3.7: полный per-feature conformance registry с отдельными numbered cases и English README.
+
+
+### Hosted runner scheduling после acceptance
+
+- Итоговый acceptance commit `64c23c2c813f64236df3c89828f8dbfa47069a5e` получил 10/11 success в run [`51829486425`](https://github.com/wh1t3lord/athena/actions/runs/51829486425), включая AppleClang Release. AppleClang Debug был отменён до checkout с **Internal server error, correlation ID `9235799d-ce5b-4623-af6c-1503267853eb`**. Compiler/test output отсутствует. Это второй infrastructure cancellation после аналогичного AppleClang Release в `51825701553`; полный run `51827811993` между ними прошёл 11/11.
+- Для устранения одновременных длительных запросов двух macOS runners `.github/workflows/ci.yml` получил per-OS, run-scoped `concurrency` для build matrix: `athena-build-${{ github.run_id }}-${{ matrix.os }}`, `queue: max`, `cancel-in-progress: false`. Jobs одной OS выполняются последовательно, разные OS остаются параллельными. Все восемь build configurations, manifests и два sanitizer jobs сохранены; общее число jobs остаётся 11.
+- `queue: max` допускает все ожидающие matrix jobs без вытеснения pending job, а run ID исключает взаимодную отмену разных commits. Это соответствует официальному GitHub Actions contract для `jobs.<job_id>.concurrency` с `matrix` context.
+- Root README документирует scheduling. `tools/check_manifests.py` теперь отклоняет удаление run-scoped group, multi-entry queue или запрет cancellation. Локальный C++ код и goldens этой CI-only правкой не затронуты.
+- Acceptance остаётся опубликованным, но новый CI scheduling обязан пройти полный hosted run **11/11**, прежде чем цель 3.6 будет закрыта окончательно.

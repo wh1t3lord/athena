@@ -81,6 +81,10 @@ jobs:
             cc: clang
             cxx: clang++
     runs-on: ${{ matrix.os }}
+    concurrency:
+      group: athena-build-${{ github.run_id }}-${{ matrix.os }}
+      queue: max
+      cancel-in-progress: false
     name: ${{ matrix.compiler }} / ${{ matrix.configuration }}
     env:
       CC: ${{ matrix.cc }}

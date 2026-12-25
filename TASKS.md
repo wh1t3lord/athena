@@ -122,7 +122,7 @@
   - Per-session `uint16_t` zoom percent с default 100, `ATHENA_ZOOM_ENABLED` и runtime switch; отделить document zoom от OS DPR и других sessions.
   - Проверить и зафиксировать Brave step ladder, Ctrl+plus/minus/0, Ctrl+wheel и held-key repeat. Effective CSS viewport и matched precomputed variants/offline rebake, 100% identity; не подменять browser layout простым растяжением bitmap.
   - Numbered tests независимых sessions, wrapping/clips/images и bounded cache при repeated switching. Сравнить screenshots/pixel-diff с pinned Brave для каждого zoom step и задокументировать browser version, environment и tolerances.
-- [in progress] **3.7. Per-feature conformance registry.**
+- [done] **3.7. Per-feature conformance registry.**
   - Создан `tests/standards/coverage.txt` со связью standard/revision/feature/property/behavior/case/status/reference: 2 205 baseline mappings плюс 23 focused evidence mappings.
   - Созданы 1 094 feature cases `000062–001155` с append-only IDs, English README, inputs, expected behavior, references, environment и pass criteria. Добавлен infrastructure case `001156_feature_registry`.
   - Добавлены pinned source extractor, behavior-only inventory, deterministic generator, input hashes и standalone C99 runner. Validator отклоняет missing mappings, placeholder PASS и скрытые skips; `N/A` требует машинно читаемой причины и spec evidence. Registry metadata не объявляется полной feature conformance.

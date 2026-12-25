@@ -2095,3 +2095,14 @@
 - EOL fix `eccdf33e930293c70d21d505faf45e32c92ee123` подтверждён hosted run `51846974664`: **MSVC Debug и Release успешны**, как manifests, GCC/Clang Debug/Release и оба sanitizer jobs. Всего 9/11 jobs успешны.
 - AppleClang Debug после длительного ожидания runner был отменён до checkout: **Internal server error, correlation ID `d6e5be22-7502-4d91-a6cc-c11673702800`**, **This job was cancelled**. AppleClang Release ожидал per-OS очередь. Compiler/test failure в public annotations отсутствует, поэтому run не засчитан как PASS.
 - Для повторной полной проверки публикуется verification-progress commit. Локальная матрица и исходная реализация не изменяются; 3.7 остаётся `[in progress]` до получения 11/11 success.
+
+
+## 2026-12-26 — Этап 3.7 hosted verification и acceptance
+
+- Functional registry commit — `50af30294955352e0344e780ac4ba0b240622061`; EOL contract — `eccdf33e930293c70d21d505faf45e32c92ee123`; verification progress — `fb830d0063ccf5f30cc26102c4826a5c98276d25`.
+- GitHub Actions run [`51850798554`](https://github.com/wh1t3lord/athena/actions/runs/51850798554) для точного SHA `fb830d0063ccf5f30cc26102c4826a5c98276d25` завершился **completed successfully**. Все **11/11 jobs успешны**: manifests, MSVC/GCC/Clang/AppleClang × Debug/Release, GCC и Clang ASan+UBSan.
+- Hosted MSVC failure исправлен обязательными LF attributes для `case.txt` и generated HTML/CSS. Свежий hosted checkout подтвердил оба MSVC jobs. AppleClang Debug cancellation `d6e5be22-7502-4d91-a6cc-c11673702800` был infrastructure error до checkout и не засчитан как regression; retry выполнил все tests успешно.
+- Локальная финальная матрица: VS2013 Win32/x64 × Debug/Release, VS2017/2019/2022/2026 committed solutions и VS2022 Release — success; VS2022 Debug и Release CTest — **1 174/1 174** каждый. WSL GCC Debug, Clang Debug, GCC Release, GCC ASan+UBSan и Clang ASan+UBSan — **1 173/1 173** каждый.
+- Реестр содержит **1 094 feature cases** и **2 205 baseline mappings**, всего **1 156 numbered cases** и **2 228 coverage mappings**. C99 aggregate подтверждает все metadata: **1 069 IMPLEMENTING, 25 N/A, zero unsupported PASS claims**. Generator `--check` возвращает zero changed files.
+- Conformance application показывает весь ordered manifest и проходит real HWND smoke `000047`, `000051`, `000062`. Committed solutions содержат 49 projects VS2013/2017 и 76 VS2019/2022/2026. Manifests и fxc shader checks успешны, root artifacts отсутствуют.
+- **Этап 3.7 завершён.** Полный per-feature inventory, stable append-only IDs, executable metadata validation и evidence policy опубликованы. Полная behavioral conformance по профилям продолжается последовательно с этапа 4.1 (HTML 1.0 draft), а не объявляется завершённой этим реестром.

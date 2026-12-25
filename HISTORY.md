@@ -2119,3 +2119,14 @@
 - По запросу пользователя приоритет изменён: сначала выполняются доступные локальные compilers, applications, sanitizers и goldens. Hosted CI проверяется после **каждых 5 завершённых задач/этапов** и обязательно перед release по точному SHA.
 - Очередь hosted runner больше не приостанавливает последовательную локальную работу при зелёной локальной матрице и отсутствии известных CI failures. Найденные CI errors исправляются и перезапускаются; infrastructure cancellation явно отделяется от compiler/test failure.
 - Этап 3.7 имеет полную локальную матрицу и успешный hosted run `51850798554` со **11/11 jobs** после EOL fix. Текущий acceptance run `51857334342` отслеживается в фоне и будет разобран на следующей периодической проверке; дополнительных functional changes нет.
+
+
+### CI retry note перед этапом 4.1
+
+- Acceptance run `51857334342` для `6984dff`: **10/11 jobs успешны**, включая AppleClang Release. AppleClang Debug отменён до checkout с **Internal server error, correlation ID `e052cae1-2cb2-4246-9330-40ae2b84ee80`**, **This job was cancelled**. Compiler/test failure отсутствует. Retry отложен до периодической hosted проверки по новой cadence; локальная работа продолжается с этапа 4.1.
+
+
+### CI cadence: 15 локальных задач
+
+- Пользователь скорректировал cadence из-за GitHub capacity warning для macOS arm64 runners. Hosted CI теперь проверяется после **15 завершённых задач/этапов** и обязательно перед release по точному SHA.
+- Локальная матрица использует те же MSVC/GCC/Clang language modes, warnings-as-errors, applications, goldens и sanitizer hooks, что hosted matrix, и остаётся основным регулярным gate. Известные CI failures по-прежнему анализируются и исправляются, а infrastructure queue/cancellation не считается compiler/test failure.

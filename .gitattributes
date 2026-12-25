@@ -19,3 +19,7 @@
 /tests/cases/000047_source_to_pixel/input/*.athbake text eol=lf
 /tests/cases/000047_source_to_pixel/golden/*.athb binary
 /tests/cases/000047_source_to_pixel/golden/*.png binary
+
+/tests/cases/*/case.txt text eol=lf
+/tests/cases/**/input/*.html text eol=lf
+/tests/cases/**/input/*.css text eol=lf

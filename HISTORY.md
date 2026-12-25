@@ -2079,3 +2079,12 @@
    - CMake регистрирует отдельный test для каждого feature case плюс aggregate/self tests. Offline solutions получили standalone `athena_feature_registry_smoke`: **49 projects VS2013/2017 и 76 VS2019/2022/2026**. Native runners вызывают self-test и aggregate traversal.
    - Полный VS2022 Debug build и CTest: **1 174/1 174 успешно**, включая 1 094 per-feature invocations и все прежние renderer/zoom/application tests. `feature_registry` label: 1 094 tests.
    - Добавлены `docs/feature-registry.md`, обновления root/IDE/standards/conformance docs и правила `AGENTS.md`. Полная compiler/sanitizer matrix, Release, offline runners и hosted CI выполняются перед отметкой 3.7 `[done]`.
+
+
+### Этап 3.7: локальная матрица и hosted EOL regression
+
+- Полная локальная матрица завершена успешно на `50af302`: VS2013 Win32/x64 × Debug/Release, VS2017/2019/2022/2026 committed solutions и VS2022 CMake Release — success. VS2022 Debug и Release CTest — **1 174/1 174** каждый. WSL GCC Debug, Clang Debug, GCC Release, GCC ASan+UBSan и Clang ASan+UBSan — **1 173/1 173** каждый. Все applications, native metadata HWND и aggregate registry traversal завершаются корректно.
+- Hosted run `51845714692` для `50af302`: manifests, GCC/Clang Debug/Release и оба sanitizer jobs успешны; MSVC Debug/Release завершились с `Validate manifests` exit code 1. Public job annotations не содержат конкретной строки mismatch, поэтому причина воспроизведена локально, а не приписана логу без доказательства.
+- `git check-attr` показал `text: unspecified`, `eol: unspecified` для generated `case.txt` и HTML/CSS. CRLF-копия `000062_behavior_css_1_anchor_pseudo/input` вызвала `registry HTML input mismatch` с exit code 2, подтвердив failure mode при checkout EOL conversion.
+- `.gitattributes` теперь закрепляет `/tests/cases/*/case.txt text eol=lf`, `/tests/cases/**/input/*.html text eol=lf` и `/tests/cases/**/input/*.css text eol=lf`. Binary resources и существующие golden contracts не изменены.
+- `tools/check_manifests.py` отклоняет удаление этих EOL rules. `AGENTS.md` содержит обязательный LF contract. Повторный validator и generator `--check` обязаны пройти перед новым hosted run; acceptance не отмечается до **11/11 jobs success**.

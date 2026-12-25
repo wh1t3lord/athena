@@ -679,6 +679,12 @@ def validate_feature_registry(case_entries, coverage_entries):
     if "include(tests/feature_registry.cmake)" not in cmake or \
             "add_executable(athena_feature_registry_smoke" not in cmake:
         fail("feature registry runner is not connected to CMake")
+    attributes = (ROOT / ".gitattributes").read_text(encoding="utf-8")
+    for required in ("/tests/cases/*/case.txt text eol=lf",
+                     "/tests/cases/**/input/*.html text eol=lf",
+                     "/tests/cases/**/input/*.css text eol=lf"):
+        if required not in attributes:
+            fail("missing feature registry EOL contract: " + required)
     result = subprocess.run([sys.executable, str(ROOT / "tools/generate_feature_registry.py"),
                              "--check"], cwd=str(ROOT), stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, text=True, check=False)

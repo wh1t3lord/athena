@@ -2106,3 +2106,9 @@
 - Реестр содержит **1 094 feature cases** и **2 205 baseline mappings**, всего **1 156 numbered cases** и **2 228 coverage mappings**. C99 aggregate подтверждает все metadata: **1 069 IMPLEMENTING, 25 N/A, zero unsupported PASS claims**. Generator `--check` возвращает zero changed files.
 - Conformance application показывает весь ordered manifest и проходит real HWND smoke `000047`, `000051`, `000062`. Committed solutions содержат 49 projects VS2013/2017 и 76 VS2019/2022/2026. Manifests и fxc shader checks успешны, root artifacts отсутствуют.
 - **Этап 3.7 завершён.** Полный per-feature inventory, stable append-only IDs, executable metadata validation и evidence policy опубликованы. Полная behavioral conformance по профилям продолжается последовательно с этапа 4.1 (HTML 1.0 draft), а не объявляется завершённой этим реестром.
+
+
+### Этап 3.7: повторный acceptance infrastructure retry
+
+- Acceptance commit `886e4e7ed752102d24aa58dcbdcc33d40e47f6a9` в run `51853704501` получил 9/11 success, включая оба MSVC jobs. AppleClang Debug был отменён до checkout: **Internal server error, correlation ID `ec6ff86f-55dd-429c-8596-6bd93c6096e0`**, **This job was cancelled**. Compiler/test failure отсутствует; AppleClang Release ожидал per-OS очередь.
+- Полный run `51850798554` уже подтвердил все 11 configurations и MSVC EOL fix. Публикуется ещё один verification commit для получения полного hosted результата на итоговом acceptance tree. Дополнительных functional changes нет.

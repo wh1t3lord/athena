@@ -61,7 +61,8 @@ int main(int argc, char** argv)
         ATHENA_TEST_RENDER_PIXEL_BYTES, 64u));
     WRAP_CHECK(athena_render_target_init(&target, 640u, 480u, pixels.data,
         ATHENA_TEST_RENDER_PIXEL_BYTES, 0u) == ATHENA_STATUS_SUCCESS);
-    target.flags = percent == 100u ? 0u : ATHENA_RENDER_TARGET_ZOOMED;
+    target.flags = (uint16_t)(percent == 100u ? 0u :
+        (unsigned int)ATHENA_RENDER_TARGET_ZOOMED);
     WRAP_CHECK(athena_render_draw(&context, &frame, &target, &stats) ==
         ATHENA_STATUS_SUCCESS);
     WRAP_CHECK(athena_test_render_pixel(&target, 0u, 0u, 0x204060FFu));

@@ -153,7 +153,8 @@ namespace apps
         {
             return false;
         }
-        target.flags = percent == 100u ? 0u : ATHENA_RENDER_TARGET_ZOOMED;
+        target.flags = static_cast<uint16_t>(percent == 100u ? 0u :
+            static_cast<unsigned int>(ATHENA_RENDER_TARGET_ZOOMED));
         if (athena_render_draw(&context, &scene.frame, &target, &scene.stats) !=
                 ATHENA_STATUS_SUCCESS ||
             athena_render_readback(&context, &target) != ATHENA_STATUS_SUCCESS)

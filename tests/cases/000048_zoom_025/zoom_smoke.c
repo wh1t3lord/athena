@@ -123,7 +123,8 @@ int main(int argc, char** argv)
         &config) == ATHENA_STATUS_SUCCESS);
     ZOOM_CHECK(athena_render_target_init(&target, 640u, 480u, pixels.data,
         ATHENA_TEST_RENDER_PIXEL_BYTES, 0u) == ATHENA_STATUS_SUCCESS);
-    target.flags = percent == 100u ? 0u : ATHENA_RENDER_TARGET_ZOOMED;
+    target.flags = (uint16_t)(percent == 100u ? 0u :
+        (unsigned int)ATHENA_RENDER_TARGET_ZOOMED);
     ZOOM_CHECK(athena_render_draw(&context, &frame, &target, &stats) ==
         ATHENA_STATUS_SUCCESS);
     ZOOM_CHECK(stats.command_count == 3u && stats.batch_count == 2u &&

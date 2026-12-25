@@ -142,7 +142,8 @@ int main(int argc, char** argv)
             &frame) == ATHENA_STATUS_SUCCESS);
         SESSION_CHECK(athena_render_target_init(&target, 640u, 480u, pixels.data,
             ATHENA_TEST_RENDER_PIXEL_BYTES, 0u) == ATHENA_STATUS_SUCCESS);
-        target.flags = percent == 100u ? 0u : ATHENA_RENDER_TARGET_ZOOMED;
+        target.flags = (uint16_t)(percent == 100u ? 0u :
+            (unsigned int)ATHENA_RENDER_TARGET_ZOOMED);
         SESSION_CHECK(athena_render_draw(&context, &frame, &target, 0) ==
             ATHENA_STATUS_SUCCESS);
         SESSION_CHECK(athena_test_render_hash(&target) == expected);

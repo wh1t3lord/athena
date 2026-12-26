@@ -126,6 +126,22 @@ $tests = @(
     ) },
     @{ Name = 'athena_shared_strings_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001158_shared_strings\golden\shared-v1.athb')
+    ) },
+    @{ Name = 'athena_from_memory_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\000047_source_to_pixel\input\index.html'),
+        (Join-Path $root 'tests\cases\000047_source_to_pixel\input\site.css'),
+        (Join-Path $root 'tests\cases\000047_source_to_pixel\golden\source-to-pixel-v1.athb')
+    ) },
+    @{ Name = 'athena_from_memory_disabled_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_from_memory_cpp11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\000047_source_to_pixel\input\index.html'),
+        (Join-Path $root 'tests\cases\000047_source_to_pixel\input\site.css'),
+        (Join-Path $root 'tests\cases\000047_source_to_pixel\golden\source-to-pixel-v1.athb')
+    ) },
+    @{ Name = 'athena_from_memory_fixed_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\000047_source_to_pixel\input\index.html'),
+        (Join-Path $root 'tests\cases\000047_source_to_pixel\input\site.css'),
+        (Join-Path $root 'tests\cases\000047_source_to_pixel\golden\source-to-pixel-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {
@@ -281,7 +297,9 @@ if ($IncludeCpp20) {
             (Join-Path $root 'tests\cases\001158_shared_strings\input'),
             (Join-Path $root 'tests\cases\001158_shared_strings\golden\shared-v1.athb'),
             (Join-Path $root "build\ide\$Version\shared-strings-bake-work")
-        ) }
+        ) },
+        @{ Name = 'athena_from_memory_cpp20_smoke.exe'; Arguments = @() },
+        @{ Name = 'athena_from_memory_fixed_cpp20_smoke.exe'; Arguments = @() }
     )
 }
 

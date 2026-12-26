@@ -6,11 +6,11 @@ This directory contains **ready-to-open `.sln` and `.vcxproj` files**, plus gene
 
 | Directory | IDE/toolchain | Solution | Projects |
 | --- | --- | --- | --- |
-| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 53 core |
-| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 53 core |
-| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 74 core + tools/applications |
-| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 74 core + tools/applications |
-| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 74 core + tools/applications |
+| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 58 core |
+| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 58 core |
+| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 89 core + tools/applications |
+| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 89 core + tools/applications |
+| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 89 core + tools/applications |
 
 All projects use relative source and include paths. Object files, libraries, executables, and logs are written only to `build/ide/<version>`, never next to the sources.
 
@@ -66,6 +66,10 @@ VS2013 and VS2017 include:
 - `athena_html10_cpp11_smoke` — C++11 consumer for the same historical package.
 - `athena_shared_strings_smoke` — C99 collision, stable ID, and full-byte lookup checks.
 - `athena_shared_strings_cpp11_smoke` — C++11 shared-string consumer.
+- `athena_from_memory_smoke` — C99 runtime compilation, offline binary parity, two reads, and exact RGBA output.
+- `athena_from_memory_cpp11_smoke` — C++11 consumer for the same from-memory scenario.
+- `athena_from_memory_disabled_smoke` — physical feature removal and `NOT_COMPILED` behavior.
+- `athena_implementation_from_memory_fixed_cpp11` and `athena_from_memory_fixed_smoke` — bounded source compilation with compile-time reallocation disabled.
 
 VS2019, VS2022, and VS2026 additionally include:
 
@@ -106,6 +110,8 @@ VS2019, VS2022, and VS2026 additionally include:
 - `athena_html10_bake_smoke` — deterministic HTML 1.0 baking, rejection cases, Latin-1, old-style documents, and two-document navigation.
 - `athena_shared_strings_cpp20_smoke` — C++20 shared-string consumer and `char8_t` interop.
 - `athena_shared_strings_bake_smoke` — huge streamed strings, collision/determinism checks, lookup timing, lease blocking, eviction, and fixed session memory.
+- `athena_from_memory_cpp20_smoke` — independent/reordered multi-document sessions, shared resources, external I/O, `char8_t`, growth callbacks, and bounded streamed text.
+- `athena_from_memory_fixed_cpp20_smoke` — the same advanced scenarios with compile-time reallocation disabled and bounded caller storage.
 
 Project references connect each consumer to the appropriate implementation library. C++20 projects use `/std:c++20`, `/utf-8`, and `/Zc:__cplusplus`, matching the CMake language-mode checks. `athena_conformance` links `athena_implementation_bake_cpp11` plus system `user32`, `gdi32`, and `windowscodecs` for its interactive visual comparison.
 
@@ -160,8 +166,8 @@ To verify a committed solution without regenerating it, call `Invoke-NativeVerif
 
 Coverage:
 
-- VS2013: `Debug/Release × Win32/x64`, 47 executables per configuration.
-- VS2017: x64 Debug, 47 core executables.
+- VS2013: `Debug/Release × Win32/x64`, 51 executables per configuration.
+- VS2017: x64 Debug, 51 core executables.
 - VS2019/2022/2026: x64 Debug Rebuild and all registered core/tool/application test executables. The `athena_bake` tool is also built and exercised by its integration tests.
 
 ## Requirements

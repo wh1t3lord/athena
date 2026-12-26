@@ -126,6 +126,12 @@ int main()
                       ATHENA_STATUS_NOT_COMPILED);
     ATHENA_TEST_CHECK(resource_vector.push_back(1u) ==
                       ATHENA_STATUS_OUT_OF_MEMORY);
+    ATHENA_TEST_CHECK(resource_vector.enable_bounded_growth(1u) ==
+                      ATHENA_STATUS_SUCCESS);
+    ATHENA_TEST_CHECK(resource_vector.push_back(1u) == ATHENA_STATUS_SUCCESS);
+    ATHENA_TEST_CHECK(resource_vector.size() == 1u);
+    ATHENA_TEST_CHECK(resource_vector.enable_bounded_growth(0u) ==
+                      ATHENA_STATUS_SUCCESS);
 
     std::printf("athena fixed vector smoke: success\n");
     return 0;

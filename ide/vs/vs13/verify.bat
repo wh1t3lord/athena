@@ -73,6 +73,10 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html10_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001157_html10_draft\golden\html10-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_shared_strings_smoke.exe" "%ATHENA_ROOT%\tests\cases\001158_shared_strings\golden\shared-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_shared_strings_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001158_shared_strings\golden\shared-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_from_memory_smoke.exe" "%ATHENA_ROOT%\tests\cases\000047_source_to_pixel\input\index.html" "%ATHENA_ROOT%\tests\cases\000047_source_to_pixel\input\site.css" "%ATHENA_ROOT%\tests\cases\000047_source_to_pixel\golden\source-to-pixel-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_from_memory_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\000047_source_to_pixel\input\index.html" "%ATHENA_ROOT%\tests\cases\000047_source_to_pixel\input\site.css" "%ATHENA_ROOT%\tests\cases\000047_source_to_pixel\golden\source-to-pixel-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_from_memory_disabled_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_from_memory_fixed_smoke.exe" "%ATHENA_ROOT%\tests\cases\000047_source_to_pixel\input\index.html" "%ATHENA_ROOT%\tests\cases\000047_source_to_pixel\input\site.css" "%ATHENA_ROOT%\tests\cases\000047_source_to_pixel\golden\source-to-pixel-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

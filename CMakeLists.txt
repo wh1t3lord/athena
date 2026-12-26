@@ -86,6 +86,11 @@ if(ATHENA_BUILD_TESTS OR
 endif()
 
 if(ATHENA_BUILD_TESTS)
+    add_library(athena_implementation_from_memory_fixed_cpp11 STATIC
+        tests/support/implementation_from_memory_fixed_cpp11.cpp)
+    target_link_libraries(athena_implementation_from_memory_fixed_cpp11 PUBLIC athena)
+    athena_configure_cxx(athena_implementation_from_memory_fixed_cpp11 11)
+
     enable_testing()
     find_package(Threads REQUIRED)
 
@@ -543,6 +548,40 @@ if(ATHENA_BUILD_TESTS)
     set_target_properties(athena_shared_strings_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_shared_strings_smoke COMMAND athena_shared_strings_smoke
         "${ATHENA_SHARED_STRINGS_PACKAGE}")
+    add_executable(athena_from_memory_fixed_smoke
+        tests/cases/001159_from_memory/from_memory_smoke.c)
+    target_link_libraries(athena_from_memory_fixed_smoke PRIVATE
+        athena_implementation_from_memory_fixed_cpp11)
+    athena_configure_c(athena_from_memory_fixed_smoke)
+    set_target_properties(athena_from_memory_fixed_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_from_memory_fixed_smoke COMMAND athena_from_memory_fixed_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000047_source_to_pixel/input/index.html"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000047_source_to_pixel/input/site.css"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000047_source_to_pixel/golden/source-to-pixel-v1.athb")
+    add_executable(athena_from_memory_disabled_smoke
+        tests/cases/001159_from_memory/from_memory_disabled_smoke.c)
+    target_link_libraries(athena_from_memory_disabled_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_from_memory_disabled_smoke)
+    set_target_properties(athena_from_memory_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_from_memory_disabled_smoke COMMAND athena_from_memory_disabled_smoke)
+    add_executable(athena_from_memory_smoke
+        tests/cases/001159_from_memory/from_memory_smoke.c)
+    target_link_libraries(athena_from_memory_smoke PRIVATE athena_implementation_bake_cpp11)
+    athena_configure_c(athena_from_memory_smoke)
+    set_target_properties(athena_from_memory_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_from_memory_smoke COMMAND athena_from_memory_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000047_source_to_pixel/input/index.html"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000047_source_to_pixel/input/site.css"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000047_source_to_pixel/golden/source-to-pixel-v1.athb")
+
+    add_executable(athena_from_memory_cpp11_smoke
+        tests/cases/001159_from_memory/from_memory_cpp11_consumer.cpp)
+    target_link_libraries(athena_from_memory_cpp11_smoke PRIVATE athena_implementation_bake_cpp11)
+    athena_configure_cxx(athena_from_memory_cpp11_smoke 11)
+    add_test(NAME athena_from_memory_cpp11_smoke COMMAND athena_from_memory_cpp11_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000047_source_to_pixel/input/index.html"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000047_source_to_pixel/input/site.css"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000047_source_to_pixel/golden/source-to-pixel-v1.athb")
 
     if(NOT ATHENA_CPP20_AVAILABLE)
         add_executable(athena_html10_cpp11_smoke
@@ -590,6 +629,17 @@ if(ATHENA_BUILD_TESTS)
     endif()
 
     if(ATHENA_CPP20_AVAILABLE)
+        add_executable(athena_from_memory_fixed_cpp20_smoke
+            tests/cases/001159_from_memory/from_memory_consumer.cpp)
+        target_link_libraries(athena_from_memory_fixed_cpp20_smoke PRIVATE
+            athena_implementation_from_memory_fixed_cpp11)
+        athena_configure_cxx(athena_from_memory_fixed_cpp20_smoke 20)
+        add_test(NAME athena_from_memory_fixed_cpp20_smoke COMMAND athena_from_memory_fixed_cpp20_smoke)
+        add_executable(athena_from_memory_cpp20_smoke
+            tests/cases/001159_from_memory/from_memory_consumer.cpp)
+        target_link_libraries(athena_from_memory_cpp20_smoke PRIVATE athena_implementation_bake_cpp11)
+        athena_configure_cxx(athena_from_memory_cpp20_smoke 20)
+        add_test(NAME athena_from_memory_cpp20_smoke COMMAND athena_from_memory_cpp20_smoke)
         add_executable(athena_html10_cpp20_smoke
             tests/cases/001157_html10_draft/html10_consumer.cpp)
         target_link_libraries(athena_html10_cpp20_smoke PRIVATE athena_implementation_bake_cpp11)

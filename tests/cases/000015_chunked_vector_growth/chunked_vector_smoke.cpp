@@ -73,11 +73,13 @@ int main()
 		ATHENA_TEST_CHECK(values.push_back(index) == ATHENA_STATUS_SUCCESS);
 	}
 	ATHENA_TEST_CHECK(values.chunk_data(0u) == stable_first_chunk);
+	ATHENA_TEST_CHECK(values.size() == 18u);
 	ATHENA_TEST_CHECK(values.chunk_count() == 5u);
 	ATHENA_TEST_CHECK(values.chunk_allocation_count() == 5u);
 	ATHENA_TEST_CHECK(values.directory_capacity() >= 5u);
 	ATHENA_TEST_CHECK(values.chunk_size(0u) == values.chunk_capacity());
 	ATHENA_TEST_CHECK(values.chunk_size(4u) == 2u);
+	ATHENA_TEST_CHECK(values.size() == 18u);
 	ATHENA_TEST_CHECK(values.back_index().chunk == 4u);
 	ATHENA_TEST_CHECK(values.back_index().element == 1u);
 	ATHENA_TEST_CHECK(values.chunk_data(0u)[0] == 0u);
@@ -108,8 +110,10 @@ int main()
 	ATHENA_TEST_CHECK(values.owns_chunk(5u) == 0u);
 	ATHENA_TEST_CHECK(values.chunk_data(5u) == external && external[0] == 20u);
 	values.pop_back();
+	ATHENA_TEST_CHECK(values.size() == 20u);
 	ATHENA_TEST_CHECK(values.back_index().chunk == 4u);
 	values.clear();
+	ATHENA_TEST_CHECK(values.size() == 0u);
 	ATHENA_TEST_CHECK(values.empty() != 0u && values.chunk_count() == 6u);
 	ATHENA_TEST_CHECK(values.push_back(200u) == ATHENA_STATUS_SUCCESS);
 	ATHENA_TEST_CHECK(values.chunk_allocation_count() == 5u);
@@ -122,6 +126,21 @@ int main()
 	ATHENA_TEST_CHECK(upstream.stats().used_bytes != 0u);
 	values.release();
 	ATHENA_TEST_CHECK(upstream.stats().used_bytes == 0u);
+	{
+		athena::chunked_vector<uint32_t, 4u> sized(upstream);
+		ATHENA_TEST_CHECK(sized.enable_growth(1u) == ATHENA_STATUS_SUCCESS);
+		for (uint32_t index = 0u; index < 3u; ++index)
+			ATHENA_TEST_CHECK(sized.push_back(index) == ATHENA_STATUS_SUCCESS);
+		ATHENA_TEST_CHECK(sized.resize(6u) == ATHENA_STATUS_SUCCESS);
+		ATHENA_TEST_CHECK(sized.size() == 6u && sized.chunk_count() == 2u &&
+			sized.chunk_size(1u) == 2u && sized.chunk_data(1u)[0] == 0u &&
+			sized.chunk_data(1u)[1] == 0u);
+		ATHENA_TEST_CHECK(sized.resize(4u) == ATHENA_STATUS_SUCCESS);
+		ATHENA_TEST_CHECK(sized.size() == 4u && sized.chunk_size(1u) == 0u);
+		ATHENA_TEST_CHECK(sized.resize(0u) == ATHENA_STATUS_SUCCESS && sized.empty() != 0u);
+		sized.release();
+		ATHENA_TEST_CHECK(upstream.stats().used_bytes == 0u);
+	}
 
 	uint32_t alive = 0u;
 	{
@@ -137,7 +156,11 @@ int main()
 		ATHENA_TEST_CHECK(objects.chunk_count() == 0u);
 		ATHENA_TEST_CHECK(moved.chunk_allocation_count() == 3u);
 		moved.pop_back();
-		ATHENA_TEST_CHECK(alive == 4u);
+		ATHENA_TEST_CHECK(alive == 4u && moved.size() == 4u);
+		ATHENA_TEST_CHECK(moved.resize(1u) == ATHENA_STATUS_SUCCESS);
+		ATHENA_TEST_CHECK(alive == 1u && moved.size() == 1u);
+		ATHENA_TEST_CHECK(moved.resize(3u) == ATHENA_STATUS_SUCCESS);
+		ATHENA_TEST_CHECK(alive == 1u && moved.size() == 3u);
 		moved.release_chunks();
 		ATHENA_TEST_CHECK(alive == 0u);
 		objects = std::move(moved);

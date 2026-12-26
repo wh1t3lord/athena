@@ -21,7 +21,7 @@ C99 API · C++11 implementation · C++20 integration · no external dependencies
 
 Athena is designed as a data-oriented UI library: linear DOM, layout, and paint structures, compact indices, bounded memory pools, precomputed binary packages, and batching for multiple graphics backends.
 
-**Infrastructure, memory/streaming, binary packages, the 44-element HTML 1.0 draft profile, semantic images, deterministic basic layout, precomputed display lists, per-session document zoom with 19 precomputed variants, portable RGBA8 rendering, a basic D3D11 offscreen path, and zero-difference Brave rect/clip/zoom comparisons are implemented.** Athena provides deterministic C99 package writing, a C++20 `athena_bake` CLI, multi-document resources, offline HTML/CSS semantic tables, bounded external chunks, validated precomputed boxes/text/glyph records, and reference/D3D11 pixel parity.
+**Infrastructure, memory/streaming, binary packages, the 44-element HTML 1.0 draft profile, semantic images, deterministic basic layout, precomputed display lists, per-session document zoom with 19 precomputed variants, portable RGBA8 rendering, a basic D3D11 offscreen path, and zero-difference Brave rect/clip/zoom comparisons are implemented.** Athena provides deterministic C99 package writing, a C++20 `athena_bake` CLI, multi-document resources, offline HTML/CSS semantic tables, bounded external chunks, validated precomputed boxes/text/glyph records, and reference/D3D11 pixel parity. A C99 from-memory compiler turns the supported HTML/CSS source subset into the same binary package, including shared multi-document resources and bounded streamed strings.
 
 > Remaining HTML profiles, full CSS conformance, general image decoding, font shaping, broader browser comparisons, and additional graphics backends belong to later stages in [`TASKS.md`](TASKS.md). The supported grammars and rendering limits are specified in [`docs/html-1.0.md`](docs/html-1.0.md), [`docs/semantic-image.md`](docs/semantic-image.md), [`docs/layout-image.md`](docs/layout-image.md), [`docs/reference-renderer.md`](docs/reference-renderer.md), and [`docs/browser-comparison.md`](docs/browser-comparison.md).
 
@@ -35,6 +35,7 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | Unicode | UTF-8 views and validation, `char8_t`, `std::u8string` |
 | Binary contract | 64-byte header, 24-byte section records, deterministic caller-memory writing, source/document/resource manifests, two-read loading, and direct views |
 | Offline baker | C++20 `athena_bake`, multiple documents, shared sources, embedded/external resource modes, dependency graphs, and debug source maps |
+| From-memory compiler | C99 source descriptors, deterministic multi-document packages, independent caller-owned sessions, external resource policies, and streamed large strings |
 | Compatibility | Pinned golden package, version matrix, unknown-section handling, and documented offline migration |
 | HTML 1.0 profile | All 44 draft elements, DTD attributes/content models, Latin-1, old-style documents, explicit navigation, intrinsic RGBA4/BMP images, and spec-derived RGBA8 evidence |
 | Semantic image | Linear preorder DOM, interned UTF-8 strings, CSS source tables, and binary lookup without runtime DOM construction |
@@ -47,7 +48,7 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | Browser comparison | Actual Brave DevTools capture, decoded RGB/RGBA comparison, versioned metadata, and zero-difference rect/clip golden |
 | Visual Studio | Ready-to-open solutions for VS2013–VS2026 and offline regeneration |
 | Applications | `athena_conformance`, `athena_stress`, `athena_profiler` |
-| Tests | 1,158 numbered cases with dedicated README files and 1,180 tests in the local VS2022 CTest run |
+| Tests | 1,159 numbered cases with dedicated README files and 1,186 tests in the local VS2022 CTest run |
 | Feature registry | 1,094 feature cases with 2,205 baseline mappings, input hashes, explicit per-profile statuses, shared evidence, and a bounded C99 runner |
 | Standards inventory | HTML/XHTML, 66 CSS records, 36/36 Level 3 modules, RML/RCSS |
 | CI | Windows, Linux, macOS; Debug/Release; hosted and legacy workflows |
@@ -201,6 +202,8 @@ depends site.css packed.bin prefetch
 Embedded resources are returned as direct views by `athena_resource_data`. External resources use `athena_resource_read` on the caller's I/O thread with validated offsets and short-read detection. `athena_resource_find` and `athena_resource_find_content` provide binary index/content lookup, while `athena_resource_dependencies` returns bounded graph edges. Cycles, missing dependencies, and conflicting modes are rejected before output.
 
 The reusable C99 API exposes `athena_bake_measure` and `athena_bake_write` for canonical caller-memory serialization. Compile with `ATHENA_BAKER_ENABLED=1`, enable `ATHENA_BAKE_RUNTIME_WRITE` in the bake configuration, and provide sections sorted by unique ID. The writer performs no allocation; generated packages load through the two-read API.
+
+With `ATHENA_SOURCE_COMPILE_ENABLED=1`, raw HTML/CSS byte arrays can be compiled directly into the same binary package. Independent caller-owned sessions support canonical multi-document output, shared sources, resource sidecars, runtime growth callbacks, and streamed large strings. See [`docs/from-memory.md`](docs/from-memory.md) for the C99 descriptors, ownership, feature switches, and exact source-subset limits.
 
 With `ATHENA_SEMANTIC_ENABLED=1`, `athena_semantic_open` validates a baked semantic image once. C99 callers can then use binary string/ID/CSS lookup and constant-time subtree, selector-part, and declaration views. `athena_bake --semantic` controls generation independently of compilation; omitting it preserves the original package bytes. [`docs/shared-strings.md`](docs/shared-strings.md) documents stable IDs, collision-safe full-byte lookup, huge streamed strings, explicit leases, and fixed session memory.
 
@@ -414,6 +417,7 @@ tests/standards/         Pinned standards inventory
 tests/support/           Shared implementation translation units
 tools/check_manifests.py Metadata, solutions, and golden validator
 docs/binary-format.md    Binary layout, compatibility, and offline migration
+docs/from-memory.md     Runtime source descriptors, ownership, and streaming
 docs/html-1.0.md         Historical DTD, encoding, navigation, and rendering profile
 docs/semantic-image.md   Semantic records, grammar, limits, and lookup APIs
 docs/shared-strings.md   Stable IDs, collision handling, huge strings, and fixed memory
@@ -438,6 +442,7 @@ HISTORY.md               Changes and verification (Russian)
 - [`TASKS.md`](TASKS.md) — roadmap for memory, binary packages, HTML/CSS/RML, SVG, Lottie, video, and backends.
 - [`HISTORY.md`](HISTORY.md) — completed work and verification results.
 - [`docs/binary-format.md`](docs/binary-format.md) — binary layout, version compatibility, and offline migration policy.
+- [`docs/from-memory.md`](docs/from-memory.md) — runtime source compilation, caller ownership, resource policies, and bounded streaming.
 - [`docs/html-1.0.md`](docs/html-1.0.md) — the 44-element historical profile, DTD behavior, Latin-1, navigation, and rendering evidence.
 - [`docs/semantic-image.md`](docs/semantic-image.md) — linear DOM/CSS records, bounded grammar, and direct lookup APIs.
 - [`docs/shared-strings.md`](docs/shared-strings.md) — stable IDs, collision-safe lookup, huge streamed strings, and bounded memory.

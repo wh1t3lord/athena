@@ -117,6 +117,10 @@ Resource records support metadata-only, embedded, external-baked, and external-r
 
 External reads use `athena_resource_read` on the caller's I/O thread, with identity/path/range validation and short-read detection. The library does not perform blocking file I/O on the render thread. External-baked and runtime callbacks are instrumented separately from package reads.
 
+## Runtime source compilation
+
+Feature bit **33** identifies the optional from-memory source compiler. It produces this same format from caller-provided HTML/CSS bytes; existing section IDs, strides, version fields, and two-read loading are unchanged. Independent caller-owned sessions support shared multi-document resources, external-baked/runtime policies, and ATCH streaming. See [`from-memory.md`](from-memory.md) for descriptors, ownership, runtime switches, and the current source-subset limits.
+
 ## Offline migration policy
 
 Runtime migration between incompatible major formats is intentionally unsupported. Use an offline converter or rebake from original sources:

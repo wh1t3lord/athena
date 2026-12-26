@@ -1,5 +1,85 @@
 # Athena — история выполненной работы
 
+## 2026-12-26 — Этап 2.9: runtime text compilation и from-memory input
+
+### Реализовано
+
+1. **C99 compiler session и независимые runtime switches.**
+   - Добавлены `ATHENA_SOURCE_COMPILE_ENABLED`, stable feature ID `33` (`ATHENA_FEATURE_SOURCE_COMPILER`), versioned config/session, input/document/reference/dependency/output descriptors и statistics.
+   - Реализованы `config_create`, `init`, `add_document`, `set_default`, `add_source`, `add_reference`, `add_dependency`, `finish`, `cancel` и `release`.
+   - Source descriptors содержат logical UTF-8 path, byte array/size, kind, storage mode и external size. STL strings, exceptions, RTTI, globals и serialized pointers отсутствуют.
+   - Compile-time source compiler требует baker/semantic/layout/paint/package loader; streamed mode дополнительно проверяет CPU semantic streaming. Physically disabled API возвращает `NOT_COMPILED`, включая все operations.
+   - Runtime flags независимо управляют semantic/layout/paint, debug/runtime sources, ATCH streaming и upstream reallocation. Повторный `finish`, cancellation, malformed UTF-8, invalid profiles, invalid paths и OOM имеют явные statuses.
+
+2. **Единый file/raw-memory pipeline и binary parity.**
+   - `add_source` копирует входные bytes до возврата; caller может уничтожить исходные arrays до `finish`. HTML/CSS нормализуются к LF, binary resources не изменяются.
+   - File input передаётся через тот же C99 descriptor после caller-controlled read; отдельного расходящегося text-render path нет.
+   - Для `000047_source_to_pixel` runtime compiler создаёт ровно **3 008 bytes и 23 sections**, FNV-1a `0x564C3601`, полностью совпадающие с текущим offline baker и committed golden.
+   - Matched package загружается двумя sequential reads; `athena_paint_open` использует готовые records без HTML/CSS parsing, DOM/layout/paint reconstruction или pointer fixups.
+   - Reference renderer создаёт один draw call и RGBA FNV-1a `0x1840DDC5`, совпадающий с ранее проверенным Brave 159.1.101.67 fixture при 640×480/DPR 1.
+
+3. **Canonical multi-document packages и shared sources.**
+   - Logical paths нормализуются; absolute/drive/traversal/control/malformed paths отклоняются. Documents/sources/references/mappings/dependencies сортируются детерминированно.
+   - Default document remapping выполняется после canonical sort, поэтому reversed input order не меняет `default_document_id` или output bytes.
+   - Одна и та же CSS/resource может присоединяться к нескольким documents только при полном совпадении path/kind/mode/external size/bytes. Conflicting duplicates отклоняются.
+   - CSS matching ограничен mappings конкретного document ID; shared HTML получает DOM root для каждого attached document.
+   - Source path storage повторно используется для совпадающего document name. Document shared-style/resource flags вычисляются по фактическому source usage, а не по наличию любых resources в других documents.
+   - Advanced fixture содержит два documents, два navigation edges, shared CSS/logo, external-baked RGBA4 и 16-byte external-runtime resource. Две independent sessions в прямом и обратном порядке дают идентичные package/sidecar bytes.
+
+4. **Resource policies и external I/O.**
+   - Поддержаны metadata, embedded, external-baked и external-runtime modes; output package/resources/chunks имеют отдельные caller-owned buffers/capacities.
+   - External-baked resources получают deterministic `ATHR` sidecar с 16-byte header, absolute offsets и payload в canonical source order. Test sidecar содержит 20 bytes с RGBA4 payload.
+   - External-runtime resources сохраняют declared size/path и читаются через `athena_resource_read` с checked offsets и short-read protection на caller I/O thread.
+   - Debug/runtime-source flags больше не встраивают external resources: `source_is_embedded` учитывает сначала external mode. Metadata/embedded sources могут получать embedded/source-map/runtime-source records.
+   - Empty optional sections не добавляются в directory; byte blobs получают canonical chunk descriptors и ABI alignment, включая 4-byte document mappings/resource lookup/paint batches.
+
+5. **Chunked string pool и bounded streamed output.**
+   - Внутренний pool использует `athena::chunked_vector<uint8_t>`: stable chunks, 16-bit string IDs и 32-bit serialized offsets; insertion-order bytes сохраняются для binary parity, lexical table сортируется отдельно.
+   - `chunked_vector` получил 32-bit `size()` и bounded `resize()`: grow default-initializes values, shrink вызывает destructors, clear/release сохраняют ownership rules.
+   - Исправлен общий `vector_operations::move_construct`: mutable source позволяет настоящий move вместо попытки copy move-only records. Для VS2013 добавлены явные move-only constructors/assignments для source records.
+   - Internal layout/CSS lookup читает original contiguous string, поэтому переход serialized string через chunk boundary не влияет на поведение. Обычный package использует bounded flatten; streamed output читает pool напрямую по chunks без дополнительного плоского source buffer.
+   - `EXTERNAL` sections не требуют main-package data pointer. ATCH содержит header и последовательные bounded chunks; main package сохраняет two-read contract, sidecar имеет отдельный I/O callback.
+   - Test компилирует ровно **65 400 bytes текста** и aggregate pool свыше 65 535 bytes. Восемь range passes по 256-byte chunks возвращают каждый byte; stream session — **4 400 bytes**, **2 045 evictions**, zero leases after each pass. Эти цифры не выдаются за минимальный compile-arena размер.
+
+6. **Memory lifecycle, errors и C++ interoperability.**
+   - Caller arena используется без скрытых allocations; при `ATHENA_SOURCE_COMPILE_REALLOCATION` разрешены только явные upstream callbacks при включённом compile-time reallocation.
+   - Advanced test подтверждает фактический upstream growth, balanced allocate/deallocate counts, independent sessions и byte-identical output.
+   - `release` безопасен после failed init; finished/cancelled states отслеживаются per session. Output sizes инициализируются перед `finish`, повреждённое состояние не используется.
+   - При `ATHENA_REALLOCATION_ENABLED=0` прежний `enable_growth` сохраняет `NOT_COMPILED`; отдельный `enable_bounded_growth` разрешает chunks только для `has_bounded_storage()` resources. Fixed C99/C++20 targets подтверждают ordinary parity и huge streaming без upstream allocations, а запрос runtime reallocation возвращает `NOT_COMPILED`.
+   - Все selector/declaration interning failures проверяются и возвращаются наружу. C99, C++11 wrapper и C++20 consumer проходят один scenario; C++20 `char8_t` adapter проверен compile-time и runtime без STL strings.
+   - Текущий grammar/layout subset и ограничения явно зафиксированы в `docs/from-memory.md`; полный HTML5/CSS3 conformance не объявляется.
+
+7. **Tests, manifests и offline integration.**
+   - Создан `001159_from_memory` с English README, C99, C++11, C++20, disabled и fixed targets. Existing chunked-vector test дополнен grow/shrink/destructor checks; fixed-vector test проверяет старый и новый bounded-growth contracts.
+   - Добавлены `docs/from-memory.md`, updates для root README, binary format, shared strings, semantic streaming, `AGENTS.md`, `TASKS.md` и native docs.
+   - `tests/manifest.txt` содержит 1 159 cases. Validator проверяет feature ID 33, six targets, exact parity golden, streamed assertions, 5/5 solutions и 51 unique VS2013 executable.
+   - Offline solutions перегенерированы с append-only GUID `82–88`: **58 projects** для VS2013/VS2017 и **89 projects** для VS2019/VS2022/VS2026. Все paths относительные, outputs только под `build/`.
+
+### Исправленные проблемы verification
+
+- Устранены class-scope и chunk-header initializer errors в первоначальном builder, повторные method declarations и mismatched conditional sections.
+- Локальные source vectors получили доступ к caller arena; local metadata records используют тот же bounded growth path.
+- Канонические string-pool insertion order, attribute lexical sort и section alignment приведены к offline builder; optional empty sections устранили лишние 64 bytes directory/padding.
+- Исправлены default-document remap, shared CSS scope, canonical dependency/reference ordering и external-baked offset assignment.
+- Устранён capture copy semantics для move-only records и добавлена VS2013 совместимость; C99 declarations перенесены в начало блоков для v120.
+- Проверены warnings-as-errors: enum/status conversions, 16-bit counters/indices, constructor declaration order и Release GCC maybe-uninitialized remap.
+- Фоновые compiler jobs переведены на стабильный source snapshot, чтобы исключить чтение частично записанного header.
+
+### Фактическая проверка
+
+| Проверка | Результат |
+| --- | --- |
+| VS2022 Debug / Release | **1 186/1 186** каждый |
+| WSL GCC 13.3 Debug / Release | **1 185/1 185** каждый |
+| WSL Clang 20.1 Debug / Release | **1 185/1 185** каждый |
+| GCC / Clang ASan+UBSan | **1 185/1 185** каждый |
+| Committed offline solutions | **5/5**: VS2013–VS2026 build и registered native tests успешны |
+| VS2013 configurations | Debug/Release × Win32/x64, **51 executable** в каждой; C99/C++11/fixed binary parity успешна |
+| Applications | Conformance, stress и profiler smoke успешны; deterministic output сохранён |
+| Manifests и registry | 1 159 cases, 2 228 mappings, 5/5 solutions, 51 VS2013 test, feature generator 0 changed files |
+
+Следующий пункт — **4.2: HTML 2.0, forms и базовая document structure**. Hosted CI проверяется по cadence после 15 завершённых задач и обязательно перед release; текущий локальный gate завершён без известных failures.
+
 ## 2026-12-26 — Этап 1.8: bounded shared-string storage
 
 ### Восстановление последовательности

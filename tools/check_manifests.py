@@ -188,11 +188,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 53),
-        "vs17": ("v141", 53),
-        "vs19": ("v142", 82),
-        "vs22": ("v143", 82),
-        "vs26": ("v145", 82),
+        "vs13": ("v120", 58),
+        "vs17": ("v141", 58),
+        "vs19": ("v142", 89),
+        "vs22": ("v143", 89),
+        "vs26": ("v145", 89),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -730,6 +730,35 @@ def validate_shared_strings():
     return package_size, package_id
 
 
+def validate_from_memory():
+    case = ROOT / "tests/cases/001159_from_memory"
+    for name in ("from_memory_smoke.c", "from_memory_cpp11_consumer.cpp",
+                 "from_memory_consumer.cpp", "from_memory_disabled_smoke.c", "README.md"):
+        if not (case / name).is_file():
+            fail("from-memory case is missing " + name)
+    if not (ROOT / "docs/from-memory.md").is_file():
+        fail("from-memory public contract is missing")
+    header = (ROOT / "athena.h").read_text(encoding="utf-8")
+    if "ATHENA_FEATURE_SOURCE_COMPILER = 33" not in header:
+        fail("from-memory feature ID 33 is missing or changed")
+    smoke = (case / "from_memory_smoke.c").read_text(encoding="utf-8")
+    if "golden_size == 3008u" not in smoke or "0x1840DDC5u" not in smoke:
+        fail("from-memory package/RGBA parity assertions are missing")
+    consumer = (case / "from_memory_consumer.cpp").read_text(encoding="utf-8")
+    if "text_size = 65400u" not in consumer or "stats.evictions != 0u" not in consumer:
+        fail("from-memory huge streamed-text assertions are missing")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_from_memory_smoke", "athena_from_memory_cpp11_smoke",
+                   "athena_from_memory_cpp20_smoke", "athena_from_memory_disabled_smoke",
+                   "athena_from_memory_fixed_smoke", "athena_from_memory_fixed_cpp20_smoke"):
+        if target not in cmake:
+            fail("from-memory target is not registered: " + target)
+    package_size, package_id = validate_golden(
+        "000047_source_to_pixel", "source-to-pixel-v1.athb")
+    if (package_size, package_id) != (3008, 0x564C3601):
+        fail("from-memory offline parity golden changed without reviewed evidence")
+
+
 def validate_feature_registry(case_entries, coverage_entries):
     inventory = json.loads((ROOT / "tests/standards/inventory.json").read_text(encoding="utf-8"))
     expected_counts = {
@@ -856,8 +885,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 47:
-        fail("VS2013 runner must invoke 47 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 51:
+        fail("VS2013 runner must invoke 51 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -875,6 +904,10 @@ def validate_native_runners():
         "athena_html10_cpp11_smoke.exe",
         "athena_shared_strings_smoke.exe",
         "athena_shared_strings_cpp11_smoke.exe",
+        "athena_from_memory_smoke.exe",
+        "athena_from_memory_cpp11_smoke.exe",
+        "athena_from_memory_disabled_smoke.exe",
+        "athena_from_memory_fixed_smoke.exe",
         "athena_feature_registry_smoke.exe",
     )
     for name in legacy_render:
@@ -896,6 +929,8 @@ def validate_native_runners():
         "athena_html10_bake_smoke.exe",
         "athena_shared_strings_cpp20_smoke.exe",
         "athena_shared_strings_bake_smoke.exe",
+        "athena_from_memory_cpp20_smoke.exe",
+        "athena_from_memory_fixed_cpp20_smoke.exe",
     )
     for name in legacy_render + modern_render:
         if name not in common:
@@ -972,6 +1007,7 @@ def main():
         zoom_visual_count = validate_zoom_cases()
         html10_size, html10_id, html10_rgba = validate_html10()
         shared_size, shared_id = validate_shared_strings()
+        validate_from_memory()
         feature_case_count, feature_mapping_count = validate_feature_registry(cases, coverage)
         sidecar_size, sidecar_id, chunk_count = validate_stream_sidecar()
         validate_source_contracts()
@@ -1012,6 +1048,7 @@ def main():
         html10_size, html10_id, html10_rgba))
     print("Shared strings: collision 0x1B75C11C, {} bytes, FNV-1a 0x{:08X}: PASS".format(
         shared_size, shared_id))
+    print("From-memory compiler: feature 33, six targets, exact 3,008-byte parity golden: PASS")
     print("Per-feature registry: {} cases, {} baseline mappings: PASS".format(
         feature_case_count, feature_mapping_count))
     print("Stream sidecar: {} bytes, FNV-1a 0x{:08X}, {} chunks: PASS".format(

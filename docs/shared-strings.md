@@ -37,6 +37,7 @@ The C++20 runner measures 32,768 linear stack searches and 32,768 binary table l
 - `athena_shared_strings_smoke` — C99 two-read, collision, stable ID, and full-byte checks.
 - `athena_shared_strings_cpp11_smoke` and `athena_shared_strings_cpp20_smoke` — language interoperability.
 - `athena_shared_strings_bake_smoke` — deterministic rebuild, huge streamed ranges, lease blocking, repeated eviction, memory ceiling, and timing.
+- `athena_from_memory_cpp20_smoke` — the same bounded reader contract after runtime source compilation, including a 65,400-byte text node and chunked string-pool serialization. See [`from-memory.md`](from-memory.md).
 - `tools/check_manifests.py` — package/collision/input evidence and source string policy.
 - Existing `000036_semantic_stream` and `000037_semantic_stream_cli` goldens remain byte-identical.
 

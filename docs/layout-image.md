@@ -25,6 +25,8 @@ Boxes are in preorder. They contain float CSS-pixel position/size, four padding 
 
 Text runs contain their initial float position, RGBA8 color, 16-bit source DOM/text/glyph indices, font size, flags, and zero reserved data. Glyph ranges are contiguous across all runs: every glyph belongs to exactly one run. `athena_layout_glyphs` returns a direct bounded view into this array.
 
+`ATHENA_LAYOUT_TEXT_CONTROL` (`0x0001`) identifies an HTML 2.0 run whose `node_index` is an `INPUT` or `SELECT` element rather than a TEXT node. Its `text_id` references the visible label/value generated during baking. The package must have HTML profile 2 and optional feature ID 34. Other profiles, element kinds, and flag bits fail layout validation. The original control/value text remains available through the semantic DOM and the bounded FORM encoding API.
+
 Glyph records contain float position, a Unicode codepoint, a 16-bit owning text index, and bit flags:
 
 - `ATHENA_LAYOUT_GLYPH_WHITESPACE` identifies collapsed whitespace retained for positioning;

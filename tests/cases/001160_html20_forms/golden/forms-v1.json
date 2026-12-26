@@ -1,0 +1,173 @@
+{
+  "form_submission": {
+    "allocations": 0,
+    "caller_output_bounded": true,
+    "content_type": "application/x-www-form-urlencoded",
+    "fallback": {
+      "checked_checkbox_included": true,
+      "field_count": 6,
+      "get_target": "http://host/base?q=a+b%26c&token=H&enabled=yes&multi=a&multi=B%0D%0A&lines=one%0D%0Atwo",
+      "hidden_included": true,
+      "multiple_option_values": [
+        "a",
+        "B\n"
+      ],
+      "post_body": "q=a+b%26c&token=H&enabled=yes&multi=a&multi=B%0D%0A&lines=one%0D%0Atwo",
+      "post_target": "http://host/base"
+    },
+    "hexadecimal": "uppercase",
+    "line_break_encoding": "%0D%0A",
+    "main": {
+      "field_count": 7,
+      "get_target": "http://www.w3.org/sample?name=&gender=male&family=&other=&flavor=Peach+and+Orange%0D%0A&password=secret&nickname=",
+      "password_glyphs": "******",
+      "post_body": "name=&gender=male&family=&other=&flavor=Peach+and+Orange%0D%0A&password=secret&nickname=",
+      "post_target": "http://www.w3.org/sample",
+      "selected_option_text": "Peach and Orange\n"
+    },
+    "submit_reset_omitted": true,
+    "unchecked_choices_omitted": true
+  },
+  "inputs": {
+    "fallback.athbake": {
+      "fnv1a": "0xEB1A63C1",
+      "path": "tests/cases/001160_html20_forms/input/fallback.athbake"
+    },
+    "fallback.html": {
+      "fnv1a": "0x5169614D",
+      "path": "tests/cases/001160_html20_forms/input/fallback.html"
+    },
+    "forms.athbake": {
+      "fnv1a": "0xCDC3A0F3",
+      "path": "tests/cases/001160_html20_forms/input/forms.athbake"
+    },
+    "index.html": {
+      "fnv1a": "0x4DAB68F7",
+      "path": "tests/cases/001160_html20_forms/input/index.html"
+    },
+    "site.css": {
+      "fnv1a": "0x289A6646",
+      "path": "tests/cases/001160_html20_forms/input/site.css"
+    }
+  },
+  "packages": {
+    "fallback-v1": {
+      "batches": 8,
+      "boxes": 8,
+      "bytes": 3776,
+      "clips": 0,
+      "commands": 10,
+      "css_profile": 4,
+      "documents": 1,
+      "feature_id": 34,
+      "feature_presence": "optional",
+      "fnv1a": "0x11F8EDEC",
+      "glyphs": 22,
+      "html_profile": 2,
+      "nodes": 30,
+      "path": "tests/cases/001160_html20_forms/golden/fallback-v1.athb",
+      "sections": 23,
+      "sequential_reads": 2,
+      "sources": 2,
+      "texts": 5
+    },
+    "forms-v1": {
+      "batches": 21,
+      "boxes": 26,
+      "bytes": 10240,
+      "clips": 0,
+      "commands": 45,
+      "css_profile": 4,
+      "documents": 1,
+      "feature_id": 34,
+      "feature_presence": "optional",
+      "fnv1a": "0xBE6355F4",
+      "glyphs": 132,
+      "html_profile": 2,
+      "nodes": 65,
+      "path": "tests/cases/001160_html20_forms/golden/forms-v1.athb",
+      "sections": 23,
+      "sequential_reads": 2,
+      "sources": 2,
+      "texts": 33
+    }
+  },
+  "profile": "HTML_2_0_FORMS_AND_DOCUMENT_STRUCTURE",
+  "reference": {
+    "kind": "SPEC_GOLDEN",
+    "publication": "https://www.rfc-editor.org/rfc/rfc1866.txt",
+    "revision": "RFC 1866; Hypertext Markup Language - 2.0; November 1995",
+    "sections": [
+      "5.1-5.3",
+      "8.1-8.2"
+    ],
+    "source_sha256": "fb868a2d946c25b621ee8afaa1cbf0e4d609ffc26f88bcd188f9684e9be7152c"
+  },
+  "render": {
+    "fallback-v1": {
+      "backend": "reference",
+      "channels": 4,
+      "height": 480,
+      "pixel_tolerance": 0,
+      "png": "fallback-v1.png",
+      "png_bytes": 2275,
+      "png_fnv1a": "0x024A7384",
+      "rgba_bytes": 1228800,
+      "rgba_fnv1a": "0xC8D915C5",
+      "stride": 2560,
+      "width": 640
+    },
+    "forms-v1": {
+      "backend": "reference",
+      "channels": 4,
+      "height": 480,
+      "pixel_tolerance": 0,
+      "png": "forms-v1.png",
+      "png_bytes": 3688,
+      "png_fnv1a": "0xB5E63576",
+      "rgba_bytes": 1228800,
+      "rgba_fnv1a": "0x34870B45",
+      "stride": 2560,
+      "width": 640
+    }
+  },
+  "schema": 1,
+  "scope": {
+    "brave_html2_emulation_claimed": false,
+    "general_sgml_parser": false,
+    "historical_spec_golden": true,
+    "mutable_form_editing": false,
+    "network_submission": false
+  },
+  "status": "PASS",
+  "validation": {
+    "crlf_identical": true,
+    "deterministic_rebuild": true,
+    "disabled_feature_status": "NOT_COMPILED",
+    "doctype_variants": [
+      "default",
+      "Level 1",
+      "Strict",
+      "Strict Level 1"
+    ],
+    "empty_text_has_no_value_run": true,
+    "hidden_has_no_layout_box": true,
+    "later_radio_unchecked": true,
+    "malformed_utf8_rejected": true,
+    "nested_first_radio_selected": true,
+    "radio_has_no_value_run": true,
+    "raw_end_whitespace": true,
+    "rejection_inputs": 26,
+    "reordered_manifest": true,
+    "select_visual_glyphs": 16,
+    "targets": [
+      "athena_html20_smoke",
+      "athena_html20_cpp11_smoke",
+      "athena_html20_cpp20_smoke",
+      "athena_html20_bake_smoke",
+      "athena_html20_disabled_smoke"
+    ],
+    "textarea_visual_runs": 2,
+    "unknown_doctype_rejected": true
+  }
+}

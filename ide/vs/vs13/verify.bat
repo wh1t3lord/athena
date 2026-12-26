@@ -77,6 +77,9 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_from_memory_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\000047_source_to_pixel\input\index.html" "%ATHENA_ROOT%\tests\cases\000047_source_to_pixel\input\site.css" "%ATHENA_ROOT%\tests\cases\000047_source_to_pixel\golden\source-to-pixel-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_from_memory_disabled_smoke.exe" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_from_memory_fixed_smoke.exe" "%ATHENA_ROOT%\tests\cases\000047_source_to_pixel\input\index.html" "%ATHENA_ROOT%\tests\cases\000047_source_to_pixel\input\site.css" "%ATHENA_ROOT%\tests\cases\000047_source_to_pixel\golden\source-to-pixel-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html20_smoke.exe" "%ATHENA_ROOT%\tests\cases\001160_html20_forms\golden\forms-v1.athb" "%ATHENA_ROOT%\tests\cases\001160_html20_forms\golden\fallback-v1.athb" "%ATHENA_ROOT%\tests\cases\000047_source_to_pixel\golden\source-to-pixel-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html20_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001160_html20_forms\golden\forms-v1.athb" "%ATHENA_ROOT%\tests\cases\001160_html20_forms\golden\fallback-v1.athb" "%ATHENA_ROOT%\tests\cases\000047_source_to_pixel\golden\source-to-pixel-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html20_disabled_smoke.exe" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

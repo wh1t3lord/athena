@@ -235,6 +235,11 @@
 #ifndef ATHENA_HTML10_ENABLED
     #define ATHENA_HTML10_ENABLED 0
 #endif
+/* Offline RFC 1866 HTML 2.0 DTD/forms parsing. Binary consumers may read
+ * precomputed sections and form state without the offline parser feature. */
+#ifndef ATHENA_HTML20_ENABLED
+    #define ATHENA_HTML20_ENABLED 0
+#endif
 #ifndef ATHENA_SOURCE_COMPILE_ENABLED
     #define ATHENA_SOURCE_COMPILE_ENABLED 0
 #endif
@@ -358,7 +363,8 @@ enum
     ATHENA_FEATURE_ZOOM = 30,
     ATHENA_FEATURE_BMP = 31,
     ATHENA_FEATURE_HTML_1_0 = 32,
-    ATHENA_FEATURE_SOURCE_COMPILER = 33
+    ATHENA_FEATURE_SOURCE_COMPILER = 33,
+    ATHENA_FEATURE_HTML_2_0 = 34
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -1213,6 +1219,33 @@ typedef struct athena_semantic_image_t
 /* ======================== END SECTION 07B ================================= */
 
 /* ========================================================================== */
+/* SECTION 07B1 — RFC 1866 FORM REQUEST TYPES                                  */
+/*                                                                            */
+/* Form requests borrow the loaded semantic image and caller output storage. */
+/* No network operation, DOM mutation, source parsing, or allocation occurs.  */
+/* ========================================================================== */
+
+typedef uint8_t athena_html20_form_method_t;
+enum
+{
+    ATHENA_HTML20_FORM_METHOD_GET = 1,
+    ATHENA_HTML20_FORM_METHOD_POST = 2
+};
+
+typedef struct athena_html20_form_request_t
+{
+    athena_text_view_t target;
+    athena_text_view_t body;
+    athena_text_view_t content_type;
+    athena_html20_form_method_t method;
+    uint8_t reserved8;
+    uint16_t field_count;
+    uint32_t reserved;
+} athena_html20_form_request_t;
+
+/* ======================== END SECTION 07B1 ================================ */
+
+/* ========================================================================== */
 /* SECTION 07C — SEMANTIC CHUNK STREAMING TYPES                               */
 /*                                                                            */
 /* Chunk offsets are absolute in the ATCH sidecar. Main-package semantic      */
@@ -1342,6 +1375,13 @@ enum
     ATHENA_LAYOUT_GLYPH_WHITESPACE = 0x0001,
     ATHENA_LAYOUT_GLYPH_LINE_BREAK = 0x0002,
     ATHENA_LAYOUT_GLYPH_FALLBACK = 0x0004
+};
+
+/* text.node_index is an INPUT/SELECT element rather than a TEXT node.
+ * text_id is the visible label/value string; valid only for HTML 2.0. */
+enum
+{
+    ATHENA_LAYOUT_TEXT_CONTROL = 0x0001
 };
 
 typedef struct athena_layout_profile_t
@@ -1879,6 +1919,16 @@ athena_status_t athena_css_declarations(const athena_semantic_image_t* image,
 athena_status_t athena_css_lookup(const athena_semantic_image_t* image,
     athena_text_view_t name, uint16_t kind,
     athena_package_section_view_t* matches) ATHENA_NOEXCEPT;
+
+/** Encodes the initial RFC 1866 form data set in document order. GET appends
+ * the encoded data to ACTION, BASE, or the document's logical path. POST returns
+ * the same data as the body. Submit/reset controls and unchecked choices are
+ * omitted. Output views borrow output; semantic strings are never mutated.
+ * Requires ATHENA_HTML20_ENABLED and a matching HTML 2.0 semantic image. */
+athena_status_t athena_html20_form_encode(const athena_semantic_image_t* image,
+    uint16_t form_node, athena_html20_form_method_t method,
+    char* output, uint32_t output_size,
+    athena_html20_form_request_t* request) ATHENA_NOEXCEPT;
 
 /** Creates bounded CPU semantic-stream defaults. Runtime CPU is independent
  * from compile-time semantic streaming support. */
@@ -2475,6 +2525,10 @@ athena_feature_set_t athena_get_compiled_features(void) ATHENA_NOEXCEPT
     set.words[ATHENA_FEATURE_HTML_1_0 / ATHENA_FEATURE_BITS_PER_WORD] |=
         (uint16_t)((uint16_t)1u <<
                    (ATHENA_FEATURE_HTML_1_0 % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_HTML20_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    set.words[ATHENA_FEATURE_HTML_2_0 / ATHENA_FEATURE_BITS_PER_WORD] |=
+        (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_HTML_2_0 % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
 #if ATHENA_SOURCE_COMPILE_ENABLED && ATHENA_BAKER_ENABLED && \
     ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED && \
@@ -11076,6 +11130,392 @@ athena_status_t athena_css_lookup(const athena_semantic_image_t* image,
 #endif
 }
 
+/* ========================================================================== */
+/* SECTION 29A — RFC 1866 FORM STATE AND URLENCODING                           */
+/* ========================================================================== */
+
+#if ATHENA_HTML20_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+static uint8_t athena_detail_html20_is(const athena_semantic_image_t* image,
+    const athena_dom_node_t& node, const char* name) ATHENA_NOEXCEPT
+{
+    athena_text_view_t text;
+    return ((node.flags & ATHENA_DOM_NODE_KIND_MASK) == ATHENA_DOM_NODE_ELEMENT) &&
+        athena_semantic_string(image, node.name_id, &text) &&
+        athena_text_view_equal(text, athena_text_view_from_z(name));
+}
+
+static uint8_t athena_detail_html20_fold_equal(athena_text_view_t left,
+    const char* right) ATHENA_NOEXCEPT
+{
+    const uint32_t size = (uint32_t)strlen(right);
+    if (left.size != size) return 0u;
+    for (uint32_t index = 0u; index < size; ++index)
+        if (athena_detail_semantic_fold((uint8_t)left.data[index]) !=
+            athena_detail_semantic_fold((uint8_t)right[index])) return 0u;
+    return 1u;
+}
+
+static uint16_t athena_detail_html20_attr(const athena_semantic_image_t* image,
+    uint16_t node_index, const char* name) ATHENA_NOEXCEPT
+{
+    athena_dom_attribute_t attribute;
+    return athena_dom_attribute_find(image, node_index,
+        athena_text_view_from_z(name), &attribute) ? attribute.value_id : ATHENA_INVALID_ID16;
+}
+
+static uint8_t athena_detail_html20_has(const athena_semantic_image_t* image,
+    uint16_t node_index, const char* name) ATHENA_NOEXCEPT
+{
+    return athena_detail_html20_attr(image, node_index, name) != ATHENA_INVALID_ID16;
+}
+
+static athena_text_view_t athena_detail_html20_value(const athena_semantic_image_t* image,
+    uint16_t node_index, const char* name, const char* fallback) ATHENA_NOEXCEPT
+{
+    const uint16_t id = athena_detail_html20_attr(image, node_index, name);
+    athena_text_view_t text;
+    if ((id != ATHENA_INVALID_ID16) && athena_semantic_string(image, id, &text)) return text;
+    return athena_text_view_from_z(fallback);
+}
+
+static athena_text_view_t athena_detail_html20_type(const athena_semantic_image_t* image,
+    uint16_t node_index) ATHENA_NOEXCEPT
+{
+    return athena_detail_html20_value(image, node_index, "type", "text");
+}
+
+static athena_status_t athena_detail_html20_action(const athena_semantic_image_t* image,
+    const athena_dom_node_t& form, uint16_t form_index, athena_text_view_t* action)
+    ATHENA_NOEXCEPT
+{
+    const uint16_t id = athena_detail_html20_attr(image, form_index, "action");
+    if ((id != ATHENA_INVALID_ID16) && athena_semantic_string(image, id, action))
+        return ATHENA_STATUS_SUCCESS;
+    for (uint16_t index = 0u; index < image->nodes.count; ++index)
+    {
+        athena_dom_node_t node;
+        if (!athena_dom_node(image, index, &node) || node.document_id != form.document_id)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        if (athena_detail_html20_is(image, node, "base"))
+        {
+            const uint16_t href = athena_detail_html20_attr(image, index, "href");
+            if (href != ATHENA_INVALID_ID16 && athena_semantic_string(image, href, action))
+                return ATHENA_STATUS_SUCCESS;
+        }
+    }
+    athena_document_record_t document;
+    if (!athena_package_document_find(image->package, form.document_id, &document))
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    athena_package_section_t manifest_section;
+    athena_package_section_t strings_section;
+    athena_package_section_view_t manifest;
+    athena_package_section_view_t strings;
+    if (!athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_SOURCE_MANIFEST, &manifest_section) ||
+        !athena_package_section_find(&image->package->header, image->package->payload,
+            ATHENA_PACKAGE_SECTION_SOURCE_STRINGS, &strings_section) ||
+        athena_package_section_view(&image->package->header, image->package->payload,
+            &manifest_section, &manifest) != ATHENA_STATUS_SUCCESS ||
+        athena_package_section_view(&image->package->header, image->package->payload,
+            &strings_section, &strings) != ATHENA_STATUS_SUCCESS ||
+        document.html_source_index >= manifest.count)
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    athena_source_record_t source;
+    memcpy(&source, manifest.data + document.html_source_index * sizeof(source), sizeof(source));
+    if (source.path_offset > strings.size || source.path_size > strings.size - source.path_offset)
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    *action = athena_text_view_make((const char*)strings.data + source.path_offset,
+        source.path_size);
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_html20_byte(char* output, uint32_t capacity,
+    uint32_t* used, uint8_t value) ATHENA_NOEXCEPT
+{
+    if (*used >= capacity) return ATHENA_STATUS_OUT_OF_MEMORY;
+    output[*used] = (char)value;
+    ++*used;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_html20_bytes(char* output, uint32_t capacity,
+    uint32_t* used, athena_text_view_t text) ATHENA_NOEXCEPT
+{
+    for (uint32_t index = 0u; index < text.size; ++index)
+    {
+        const athena_status_t status = athena_detail_html20_byte(output, capacity,
+            used, (uint8_t)text.data[index]);
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+    }
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_html20_escape(char* output, uint32_t capacity,
+    uint32_t* used, athena_text_view_t text) ATHENA_NOEXCEPT
+{
+    static const char hex[] = "0123456789ABCDEF";
+    for (uint32_t index = 0u; index < text.size; ++index)
+    {
+        const uint8_t value = (uint8_t)text.data[index];
+        if (value == (uint8_t)'\r' || value == (uint8_t)'\n')
+        {
+            if (value == (uint8_t)'\n' && index != 0u &&
+                text.data[index - 1u] == '\r') continue;
+            const athena_status_t status = athena_detail_html20_bytes(output, capacity,
+                used, athena_text_view_from_z("%0D%0A"));
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+            continue;
+        }
+        if (value == (uint8_t)' ')
+        {
+            const athena_status_t status = athena_detail_html20_byte(output, capacity,
+                used, (uint8_t)'+');
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+            continue;
+        }
+        const uint8_t alpha = (value >= (uint8_t)'A' && value <= (uint8_t)'Z') ||
+            (value >= (uint8_t)'a' && value <= (uint8_t)'z');
+        const uint8_t digit = value >= (uint8_t)'0' && value <= (uint8_t)'9';
+        if (alpha || digit || value == (uint8_t)'-' || value == (uint8_t)'_' ||
+            value == (uint8_t)'.' || value == (uint8_t)'~')
+        {
+            const athena_status_t status = athena_detail_html20_byte(output, capacity,
+                used, value);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+            continue;
+        }
+        athena_status_t status = athena_detail_html20_byte(output, capacity,
+            used, (uint8_t)'%');
+        if (status == ATHENA_STATUS_SUCCESS)
+            status = athena_detail_html20_byte(output, capacity, used, (uint8_t)hex[value >> 4u]);
+        if (status == ATHENA_STATUS_SUCCESS)
+            status = athena_detail_html20_byte(output, capacity, used,
+                (uint8_t)hex[value & 0x0Fu]);
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+    }
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_html20_pair(const athena_semantic_image_t* image,
+    athena_text_view_t name, athena_text_view_t value, char* output, uint32_t capacity,
+    uint32_t* used, uint16_t* fields, uint8_t* first) ATHENA_NOEXCEPT
+{
+    (void)image;
+    if (*first == 0u)
+    {
+        const athena_status_t status = athena_detail_html20_byte(output, capacity,
+            used, (uint8_t)'&');
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+    }
+    *first = 0u;
+    athena_status_t status = athena_detail_html20_escape(output, capacity, used, name);
+    if (status == ATHENA_STATUS_SUCCESS)
+        status = athena_detail_html20_byte(output, capacity, used, (uint8_t)'=');
+    if (status == ATHENA_STATUS_SUCCESS)
+        status = athena_detail_html20_escape(output, capacity, used, value);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (*fields == 65535u) return ATHENA_STATUS_OUT_OF_MEMORY;
+    ++*fields;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_html20_content(const athena_semantic_image_t* image,
+    const athena_dom_node_t& node, char* output, uint32_t capacity, uint32_t* used)
+    ATHENA_NOEXCEPT
+{
+    uint16_t child = node.first_child;
+    while (child != ATHENA_INVALID_ID16)
+    {
+        athena_dom_node_t text;
+        memcpy(&text, image->nodes.data + (size_t)child * sizeof(text), sizeof(text));
+        if ((text.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_TEXT)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        athena_text_view_t content;
+        if (!athena_semantic_string(image, text.text_id, &content))
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        const athena_status_t status = athena_detail_html20_escape(output, capacity,
+            used, content);
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+        child = text.next_sibling;
+    }
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static uint8_t athena_detail_html20_selected(const athena_semantic_image_t* image,
+    const athena_dom_node_t& form, uint16_t form_index, uint16_t input_index) ATHENA_NOEXCEPT
+{
+    if (athena_detail_html20_has(image, input_index, "checked")) return 1u;
+    const athena_text_view_t name = athena_detail_html20_value(image, input_index, "name", "");
+    uint8_t has_checked = 0u;
+    for (uint16_t index = (uint16_t)(form_index + 1u); index < form.subtree_end; ++index)
+    {
+        athena_dom_node_t other;
+        memcpy(&other, image->nodes.data + (size_t)index * sizeof(other), sizeof(other));
+        if (!athena_detail_html20_is(image, other, "input")) continue;
+        const athena_text_view_t type = athena_detail_html20_type(image, index);
+        if (!athena_detail_html20_fold_equal(type, "radio") ||
+            !athena_text_view_equal(athena_detail_html20_value(image, index, "name", ""), name))
+            continue;
+        if (athena_detail_html20_has(image, index, "checked")) has_checked = 1u;
+        if (has_checked != 0u) return 0u;
+        return (uint8_t)(index == input_index);
+    }
+    return 0u;
+}
+
+athena_status_t athena_html20_form_encode(const athena_semantic_image_t* image,
+    uint16_t form_index, athena_html20_form_method_t method,
+    char* output, uint32_t output_size, athena_html20_form_request_t* request)
+    ATHENA_NOEXCEPT
+{
+    if (!athena_detail_semantic_valid(image) || request == 0 ||
+        (method != ATHENA_HTML20_FORM_METHOD_GET &&
+            method != ATHENA_HTML20_FORM_METHOD_POST) ||
+        (output == 0 && output_size != 0u))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(request, 0, sizeof(*request));
+    if (image->package->header.html_profile != ATHENA_HTML_PROFILE_HTML_2_0)
+        return ATHENA_STATUS_PROFILE_MISMATCH;
+    if (form_index >= image->nodes.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_dom_node_t form;
+    if (!athena_dom_node(image, form_index, &form))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    if (!athena_detail_html20_is(image, form, "form") || form.subtree_end > image->nodes.count)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_text_view_t action;
+    athena_status_t status = athena_detail_html20_action(image, form, form_index, &action);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    uint32_t used = 0u;
+    status = athena_detail_html20_bytes(output, output_size, &used, action);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    const uint32_t action_size = used;
+    if (method == ATHENA_HTML20_FORM_METHOD_GET)
+    {
+        status = athena_detail_html20_byte(output, output_size, &used, (uint8_t)'?');
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+    }
+    uint16_t fields = 0u;
+    uint8_t first = 1u;
+    for (uint16_t index = (uint16_t)(form_index + 1u); index < form.subtree_end; ++index)
+    {
+        athena_dom_node_t node;
+        memcpy(&node, image->nodes.data + (size_t)index * sizeof(node), sizeof(node));
+        const athena_text_view_t name = athena_detail_html20_value(image, index, "name", "");
+        if (athena_detail_html20_is(image, node, "input"))
+        {
+            const athena_text_view_t type = athena_detail_html20_type(image, index);
+            if (athena_detail_html20_fold_equal(type, "submit") ||
+                athena_detail_html20_fold_equal(type, "reset") ||
+                athena_detail_html20_fold_equal(type, "image")) continue;
+            if (athena_detail_html20_fold_equal(type, "checkbox") &&
+                !athena_detail_html20_has(image, index, "checked")) continue;
+            if (athena_detail_html20_fold_equal(type, "radio") &&
+                !athena_detail_html20_selected(image, form, form_index, index)) continue;
+            const athena_text_view_t value = athena_detail_html20_value(image, index, "value", "");
+            status = athena_detail_html20_pair(image, name, value, output, output_size,
+                &used, &fields, &first);
+        }
+        else if (athena_detail_html20_is(image, node, "textarea"))
+        {
+            const uint32_t begin = used;
+            status = athena_detail_html20_pair(image, name,
+                athena_text_view_make(output + begin, 0u), output, output_size,
+                &used, &fields, &first);
+            if (status == ATHENA_STATUS_SUCCESS)
+                status = athena_detail_html20_content(image, node, output, output_size, &used);
+        }
+        else if (athena_detail_html20_is(image, node, "select"))
+        {
+            uint16_t first_option = ATHENA_INVALID_ID16;
+            uint16_t selected = 0u;
+            athena_dom_node_t option;
+            for (uint16_t option_index = node.first_child; option_index != ATHENA_INVALID_ID16;)
+            {
+                memcpy(&option, image->nodes.data + (size_t)option_index * sizeof(option),
+                    sizeof(option));
+                if (!athena_detail_html20_is(image, option, "option"))
+                {
+                    option_index = option.next_sibling;
+                    continue;
+                }
+                if (first_option == ATHENA_INVALID_ID16) first_option = option_index;
+                if (athena_detail_html20_has(image, option_index, "selected")) ++selected;
+                option_index = option.next_sibling;
+            }
+            const uint8_t multiple = athena_detail_html20_has(image, index, "multiple");
+            uint8_t included = 0u;
+            for (uint16_t option_index = node.first_child; option_index != ATHENA_INVALID_ID16;)
+            {
+                memcpy(&option, image->nodes.data + (size_t)option_index * sizeof(option),
+                    sizeof(option));
+                if (!athena_detail_html20_is(image, option, "option"))
+                {
+                    option_index = option.next_sibling;
+                    continue;
+                }
+                const uint8_t chosen = athena_detail_html20_has(image, option_index, "selected") ||
+                    (selected == 0u && option_index == first_option);
+                if (!chosen || (multiple == 0u && included != 0u))
+                {
+                    option_index = option.next_sibling;
+                    continue;
+                }
+                const uint16_t value_id = athena_detail_html20_attr(image, option_index, "value");
+                if (value_id != ATHENA_INVALID_ID16)
+                {
+                    athena_text_view_t value;
+                    if (!athena_semantic_string(image, value_id, &value))
+                        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    status = athena_detail_html20_pair(image, name, value, output, output_size,
+                        &used, &fields, &first);
+                }
+                else
+                {
+                    status = athena_detail_html20_pair(image, name,
+                        athena_text_view_make(0, 0u), output, output_size,
+                        &used, &fields, &first);
+                    if (status == ATHENA_STATUS_SUCCESS)
+                        status = athena_detail_html20_content(image, option, output,
+                            output_size, &used);
+                }
+                if (status != ATHENA_STATUS_SUCCESS) break;
+                included = 1u;
+                option_index = option.next_sibling;
+            }
+        }
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+    }
+    if (method == ATHENA_HTML20_FORM_METHOD_GET)
+    {
+        request->target = athena_text_view_make(output, used);
+        request->body = athena_text_view_make(0, 0u);
+    }
+    else
+    {
+        request->target = athena_text_view_make(output, action_size);
+        request->body = athena_text_view_make(output + action_size, used - action_size);
+    }
+    request->content_type = athena_text_view_from_z("application/x-www-form-urlencoded");
+    request->method = method;
+    request->field_count = fields;
+    return ATHENA_STATUS_SUCCESS;
+}
+#else
+athena_status_t athena_html20_form_encode(const athena_semantic_image_t* image,
+    uint16_t form_index, athena_html20_form_method_t method,
+    char* output, uint32_t output_size, athena_html20_form_request_t* request)
+    ATHENA_NOEXCEPT
+{
+    (void)image;
+    (void)form_index;
+    (void)method;
+    (void)output;
+    (void)output_size;
+    (void)request;
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+}
+#endif
+
 /* ======================== END SECTION 29 ================================== */
 #endif
 #endif
@@ -12643,13 +13083,28 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
         athena_layout_text_t text;
         memcpy(&text, image->texts.data + (size_t)index * sizeof(text), sizeof(text));
         athena_dom_node_t node;
+        const uint8_t control = (text.flags & ATHENA_LAYOUT_TEXT_CONTROL) != 0u;
+        athena_text_view_t control_name;
+        const uint8_t control_input = athena_dom_node(&semantic, text.node_index, &node) &&
+            ((node.flags & ATHENA_DOM_NODE_KIND_MASK) == ATHENA_DOM_NODE_ELEMENT) &&
+            athena_semantic_string(&semantic, node.name_id, &control_name) &&
+            (athena_text_view_equal(control_name, athena_text_view_from_z("input")) ||
+                athena_text_view_equal(control_name, athena_text_view_from_z("select"))) &&
+            athena_semantic_string(&semantic, text.text_id, &control_name) &&
+            (semantic.package->header.html_profile == ATHENA_HTML_PROFILE_HTML_2_0) &&
+            (semantic.package->header.optional_features[
+                ATHENA_FEATURE_HTML_2_0 / ATHENA_FEATURE_BITS_PER_WORD] &
+                (uint16_t)(1u << (ATHENA_FEATURE_HTML_2_0 % ATHENA_FEATURE_BITS_PER_WORD))) != 0u;
         if ((athena_dom_node(&semantic, text.node_index, &node) == 0u) ||
-            ((node.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_TEXT) ||
-            (text.text_id != node.text_id) || (text.first_glyph != next_glyph) ||
+            (control != 0u && !control_input) ||
+            (control == 0u && (((node.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_TEXT) ||
+                (text.text_id != node.text_id))) ||
+            (text.first_glyph != next_glyph) ||
             (text.glyph_count == 0u) ||
             ((uint32_t)text.first_glyph + text.glyph_count > image->glyphs.count) ||
             (text.font_size == 0u) || (text.font_size > 256u) ||
-            (text.flags != 0u) || (text.reserved != 0u) ||
+            ((text.flags & (uint16_t)~ATHENA_LAYOUT_TEXT_CONTROL) != 0u) ||
+            (text.reserved != 0u) ||
             !athena_detail_layout_number(text.x) || !athena_detail_layout_number(text.y))
         {
             memset(image, 0, sizeof(*image));

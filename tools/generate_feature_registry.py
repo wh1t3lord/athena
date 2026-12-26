@@ -106,8 +106,20 @@ def html10_evidence(group):
         html10_record(module) for module, _ in group["records"])
 
 
+def html20_record(module):
+    return module["id"] == "HTML_2_0"
+
+
+def html20_evidence(group):
+    return group["kind"] == "behavior" and html20_record(group["records"][0][0]) and \
+        group["feature"] in {"document-parsing", "dom-tree", "encoding"}
+
+
 def profile_status(group, module):
     if html10_record(module) and group["kind"] in ("html", "behavior"):
+        return "PASS"
+    if html20_record(module) and group["kind"] == "behavior" and \
+            group["feature"] in {"document-parsing", "dom-tree", "encoding"}:
         return "PASS"
     return case_status(group)
 
@@ -116,12 +128,15 @@ def profile_reference(module, record):
     reference = record["reference"] if "reference" in record else record["href"]
     if html10_record(module):
         return "SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; " + reference
+    if html20_record(module) and record.get("feature") in {
+            "document-parsing", "dom-tree", "encoding"}:
+        return "SPEC_GOLDEN tests/cases/001160_html20_forms/golden/forms-v1.json; " + reference
     return reference
 
 
 def case_status(group):
     if group["kind"] == "behavior":
-        if html10_record(group["records"][0][0]):
+        if html10_record(group["records"][0][0]) or html20_evidence(group):
             return "PASS"
         return group["status"]
     if group["kind"] == "css":
@@ -248,6 +263,10 @@ def case_readme(case_id, directory, group):
             "The pinned historical package and RGBA8 output are in `001157_html10_draft/golden`.")
         if status != "PASS":
             lines.append("The overall case remains `IMPLEMENTING` because its other linked HTML profiles still require behavioral evidence.")
+    elif html20_evidence(group):
+        lines.append(
+            "HTML 2.0 has profile-specific `PASS` [executable and spec-derived evidence](../001160_html20_forms/golden/forms-v1.json). "
+            "The pinned packages, FORM requests, and RGBA8 outputs are in `001160_html20_forms/golden`.")
     else:
         lines.append("Current status is `IMPLEMENTING`; no full-feature conformance is claimed. Existing evidence-linked cases remain separate and keep their own measured results.")
     lines += [
@@ -321,8 +340,10 @@ def manifest_text(case_id, directory, group):
         "css": "input/site.css",
         "html_fnv1a": fnv1a(html),
         "css_fnv1a": fnv1a(css),
-        "evidence": "golden/html10-v1.json" if html10_evidence(group) else "",
-        "evidence_case": "001157_html10_draft" if html10_evidence(group) else "",
+        "evidence": "golden/html10-v1.json" if html10_evidence(group) else
+            "golden/forms-v1.json" if html20_evidence(group) else "",
+        "evidence_case": "001157_html10_draft" if html10_evidence(group) else
+            "001160_html20_forms" if html20_evidence(group) else "",
     }
     return "".join("{}={}\n".format(key, fields[key]) for key in sorted(fields))
 

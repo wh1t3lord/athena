@@ -1,7 +1,7 @@
 # Athena HTML/XHTML manifest v1
 # id|family|level|publication URL|source path|implementation status
 HTML_1_0|HTML|1.0 draft|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt|historical|PASS
-HTML_2_0|HTML|2.0|https://www.rfc-editor.org/rfc/rfc1866|historical|PLANNED
+HTML_2_0|HTML|2.0|https://www.rfc-editor.org/rfc/rfc1866|historical|IMPLEMENTING
 HTML_3_2|HTML|3.2|https://www.w3.org/TR/REC-html32|historical|PLANNED
 HTML_4_01|HTML|4.01|https://www.w3.org/TR/1999/REC-html401-19991224|historical|PLANNED
 XHTML_1_0|XHTML|1.0 Second Edition|https://www.w3.org/TR/2002/REC-xhtml1-20020801|historical|PLANNED

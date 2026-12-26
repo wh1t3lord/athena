@@ -12,6 +12,7 @@
 #define ATHENA_ZOOM_ENABLED 1
 #define ATHENA_BMP_ENABLED 1
 #define ATHENA_HTML10_ENABLED 1
+#define ATHENA_HTML20_ENABLED 1
 #include "athena.h"
 
 #include <stdio.h>
@@ -1665,6 +1666,7 @@ namespace
         athena::vector<uint8_t> pool_;
         athena::vector<uint8_t> scratch_;
         athena::vector<uint8_t> encoding_scratch_;
+        athena::vector<uint8_t> html20_normalized_;
         athena::vector<athena_dom_node_t> nodes_;
         athena::vector<athena_dom_attribute_t> attributes_;
         athena::vector<athena_dom_id_lookup_t> id_lookup_;
@@ -1674,6 +1676,7 @@ namespace
         athena::vector<athena_css_lookup_t> lookup_;
         athena::vector<uint16_t> classes_;
         uint16_t html_profile_;
+        uint8_t html20_mode_;
         bool ready_;
 
         static uint8_t fold(uint8_t value) ATHENA_NOEXCEPT
@@ -1992,8 +1995,10 @@ namespace
                 else if (equal_literal(entity, entity_size, "gt", 2u)) codepoint = 62u;
                 else if (equal_literal(entity, entity_size, "quot", 4u)) codepoint = 34u;
                 else if ((html_profile_ != ATHENA_HTML_PROFILE_HTML_1_0) &&
+                    (html_profile_ != ATHENA_HTML_PROFILE_HTML_2_0) &&
                     equal_literal(entity, entity_size, "apos", 4u)) codepoint = 39u;
-                else if ((html_profile_ == ATHENA_HTML_PROFILE_HTML_1_0) &&
+                else if (((html_profile_ == ATHENA_HTML_PROFILE_HTML_1_0) ||
+                    (html_profile_ == ATHENA_HTML_PROFILE_HTML_2_0)) &&
                     html1_entity(entity, entity_size, &codepoint)) {}
                 else if ((entity_size > 1u) && (entity[0] == (uint8_t)'#'))
                 {
@@ -2033,7 +2038,8 @@ namespace
                     known = false;
                 }
                 athena_status_t status;
-                if ((html_profile_ == ATHENA_HTML_PROFILE_HTML_1_0) &&
+                if (((html_profile_ == ATHENA_HTML_PROFILE_HTML_1_0) ||
+                    (html_profile_ == ATHENA_HTML_PROFILE_HTML_2_0)) &&
                     (!known || (codepoint == 0u) || (codepoint > 255u)))
                     return ATHENA_STATUS_UNSUPPORTED_FORMAT;
                 if (known)
@@ -2480,6 +2486,8 @@ namespace
         {
             if (html_profile_ == ATHENA_HTML_PROFILE_HTML_1_0)
                 return html1_void(name, size);
+            if (html_profile_ == ATHENA_HTML_PROFILE_HTML_2_0)
+                return html20_void(name, size);
             return equal_literal(name, size, "area", 4u) ||
                 equal_literal(name, size, "base", 4u) ||
                 equal_literal(name, size, "br", 2u) ||
@@ -2523,12 +2531,761 @@ namespace
             return ATHENA_STATUS_SUCCESS;
         }
 
+        bool html20_named(const uint8_t* name, uint32_t size,
+            const char* literal, uint32_t literal_size) const ATHENA_NOEXCEPT
+        {
+            return html1_named(name, size, literal, literal_size);
+        }
+
+        bool html20_declaration(const uint8_t* data, uint32_t size) ATHENA_NOEXCEPT
+        {
+            uint32_t cursor = 7u;
+            if (size < cursor || !equal_literal(data, cursor, "doctype", cursor, true) ||
+                cursor == size || !space(data[cursor])) return false;
+            while (cursor < size && space(data[cursor])) ++cursor;
+            if (cursor + 4u > size || !html20_named(data + cursor, 4u, "html", 4u))
+                return false;
+            cursor += 4u;
+            while (cursor < size && space(data[cursor])) ++cursor;
+            if (cursor == size)
+            {
+                html20_mode_ = 0u;
+                return true;
+            }
+            if (cursor + 6u > size || !html20_named(data + cursor, 6u, "public", 6u))
+                return false;
+            cursor += 6u;
+            if (cursor == size || !space(data[cursor])) return false;
+            while (cursor < size && space(data[cursor])) ++cursor;
+            if (cursor == size || (data[cursor] != (uint8_t)'\"' &&
+                data[cursor] != (uint8_t)'\'')) return false;
+            const uint8_t quote = data[cursor++];
+            const uint32_t identifier = cursor;
+            while (cursor < size && data[cursor] != quote) ++cursor;
+            if (cursor == size) return false;
+            const uint8_t* text = data + identifier;
+            const uint32_t text_size = cursor - identifier;
+            ++cursor;
+            while (cursor < size && space(data[cursor])) ++cursor;
+            if (cursor != size) return false;
+            uint8_t mode = 0u;
+            if (equal_literal(text, text_size, "-//IETF//DTD HTML 2.0 Strict Level 1//EN",
+                sizeof("-//IETF//DTD HTML 2.0 Strict Level 1//EN") - 1u))
+                mode = 3u;
+            else if (equal_literal(text, text_size, "-//IETF//DTD HTML 2.0 Strict//EN",
+                sizeof("-//IETF//DTD HTML 2.0 Strict//EN") - 1u))
+                mode = 2u;
+            else if (equal_literal(text, text_size, "-//IETF//DTD HTML 2.0 Level 1//EN",
+                sizeof("-//IETF//DTD HTML 2.0 Level 1//EN") - 1u))
+                mode = 1u;
+            else if (!equal_literal(text, text_size, "-//IETF//DTD HTML 2.0//EN",
+                sizeof("-//IETF//DTD HTML 2.0//EN") - 1u))
+                return false;
+            html20_mode_ = mode;
+            return true;
+        }
+
+        bool html20_void(const uint8_t* name, uint32_t size) const ATHENA_NOEXCEPT
+        {
+            return html20_named(name, size, "base", 4u) ||
+                html20_named(name, size, "br", 2u) ||
+                html20_named(name, size, "hr", 2u) ||
+                html20_named(name, size, "img", 3u) ||
+                html20_named(name, size, "input", 5u) ||
+                html20_named(name, size, "isindex", 7u) ||
+                html20_named(name, size, "link", 4u) ||
+                html20_named(name, size, "meta", 4u) ||
+                html20_named(name, size, "nextid", 6u);
+        }
+
+        bool html20_rawtext(const uint8_t* name, uint32_t size) const ATHENA_NOEXCEPT
+        {
+            return html20_named(name, size, "title", 5u) ||
+                html20_named(name, size, "textarea", 8u) ||
+                html20_named(name, size, "xmp", 3u) ||
+                html20_named(name, size, "listing", 7u) ||
+                html20_named(name, size, "plaintext", 9u);
+        }
+
+        bool html20_preformatted(const uint8_t* name, uint32_t size) const ATHENA_NOEXCEPT
+        {
+            return html20_named(name, size, "pre", 3u) ||
+                html20_named(name, size, "textarea", 8u) ||
+                html20_named(name, size, "xmp", 3u) ||
+                html20_named(name, size, "listing", 7u) ||
+                html20_named(name, size, "plaintext", 9u);
+        }
+
+        bool html20_inline(const uint8_t* name, uint32_t size) const ATHENA_NOEXCEPT
+        {
+            return html20_named(name, size, "a", 1u) ||
+                html20_named(name, size, "b", 1u) ||
+                html20_named(name, size, "br", 2u) ||
+                html20_named(name, size, "cite", 4u) ||
+                html20_named(name, size, "code", 4u) ||
+                html20_named(name, size, "em", 2u) ||
+                html20_named(name, size, "i", 1u) ||
+                html20_named(name, size, "img", 3u) ||
+                html20_named(name, size, "input", 5u) ||
+                html20_named(name, size, "kbd", 3u) ||
+                html20_named(name, size, "samp", 4u) ||
+                html20_named(name, size, "select", 6u) ||
+                html20_named(name, size, "strong", 6u) ||
+                html20_named(name, size, "textarea", 8u) ||
+                html20_named(name, size, "tt", 2u) ||
+                html20_named(name, size, "var", 3u);
+        }
+
+        bool html20_heading(const uint8_t* name, uint32_t size) const ATHENA_NOEXCEPT
+        {
+            return (size == 2u) && (fold(name[0]) == (uint8_t)'h') &&
+                (name[1] >= (uint8_t)'1') && (name[1] <= (uint8_t)'6');
+        }
+
+        bool html20_head_element(const uint8_t* name, uint32_t size) const ATHENA_NOEXCEPT
+        {
+            return html20_named(name, size, "title", 5u) ||
+                html20_named(name, size, "isindex", 7u) ||
+                html20_named(name, size, "base", 4u) ||
+                html20_named(name, size, "nextid", 6u) ||
+                html20_named(name, size, "meta", 4u) ||
+                html20_named(name, size, "link", 4u);
+        }
+
+        bool html20_body_child(const uint8_t* name, uint32_t size) const ATHENA_NOEXCEPT
+        {
+            return html20_inline(name, size) || html20_heading(name, size) ||
+                html20_named(name, size, "p", 1u) ||
+                html20_named(name, size, "dl", 2u) ||
+                html20_named(name, size, "ul", 2u) ||
+                html20_named(name, size, "ol", 2u) ||
+                html20_named(name, size, "dir", 3u) ||
+                html20_named(name, size, "menu", 4u) ||
+                html20_named(name, size, "address", 7u) ||
+                html20_named(name, size, "pre", 3u) ||
+                html20_named(name, size, "blockquote", 10u) ||
+                html20_named(name, size, "xmp", 3u) ||
+                html20_named(name, size, "listing", 7u) ||
+                html20_named(name, size, "form", 4u) ||
+                html20_named(name, size, "hr", 2u) ||
+                html20_named(name, size, "plaintext", 9u);
+        }
+
+        bool html20_known(const uint8_t* name, uint32_t size) const ATHENA_NOEXCEPT
+        {
+            static const char* const names[] = {
+                "a", "address", "b", "base", "blockquote", "body", "br", "cite",
+                "code", "dd", "dir", "dl", "dt", "em", "form", "h1", "h2", "h3",
+                "h4", "h5", "h6", "head", "hr", "html", "i", "img", "input",
+                "isindex", "kbd", "li", "link", "listing", "menu", "meta", "nextid",
+                "ol", "option", "p", "plaintext", "pre", "samp", "select", "strong",
+                "textarea", "title", "tt", "ul", "var", "xmp"
+            };
+            for (uint16_t index = 0u; index < sizeof(names) / sizeof(names[0]); ++index)
+                if (html20_named(name, size, names[index], (uint32_t)strlen(names[index])))
+                {
+                    if ((html20_mode_ & 1u) != 0u &&
+                        (html20_named(name, size, "form", 4u) ||
+                            html20_named(name, size, "input", 5u) ||
+                            html20_named(name, size, "select", 6u) ||
+                            html20_named(name, size, "option", 6u) ||
+                            html20_named(name, size, "textarea", 8u))) return false;
+                    if ((html20_mode_ & 2u) != 0u &&
+                        (html20_named(name, size, "xmp", 3u) ||
+                            html20_named(name, size, "listing", 7u) ||
+                            html20_named(name, size, "plaintext", 9u))) return false;
+                    return true;
+                }
+            return false;
+        }
+
+        bool html20_child_allowed(const athena_dom_node_t& parent,
+            const uint8_t* child, uint32_t child_size) const ATHENA_NOEXCEPT
+        {
+            if ((parent.flags & ATHENA_DOM_NODE_KIND_MASK) == ATHENA_DOM_NODE_DOCUMENT)
+                return html20_named(child, child_size, "html", 4u) ||
+                    html20_named(child, child_size, "head", 4u) ||
+                    html20_named(child, child_size, "body", 4u) ||
+                    html20_head_element(child, child_size) ||
+                    html20_body_child(child, child_size);
+            const athena_interned_string_t& tag = strings_[parent.name_id];
+            const uint8_t* name = bytes(tag);
+            if (html20_named(name, tag.size, "html", 4u))
+                return html20_named(child, child_size, "head", 4u) ||
+                    html20_named(child, child_size, "body", 4u) ||
+                    html20_head_element(child, child_size) ||
+                    html20_body_child(child, child_size);
+            if (html20_named(name, tag.size, "head", 4u))
+                return html20_head_element(child, child_size);
+            if (html20_named(name, tag.size, "body", 4u) ||
+                html20_named(name, tag.size, "blockquote", 10u) ||
+                html20_named(name, tag.size, "address", 7u))
+                return html20_body_child(child, child_size);
+            if (html20_named(name, tag.size, "form", 4u))
+                return html20_body_child(child, child_size) &&
+                    !html20_named(child, child_size, "form", 4u);
+            if (html20_named(name, tag.size, "select", 6u))
+                return html20_named(child, child_size, "option", 6u);
+            if (html20_named(name, tag.size, "p", 1u) ||
+                html20_named(name, tag.size, "dt", 2u))
+                return html20_inline(child, child_size);
+            if (html20_named(name, tag.size, "li", 2u) ||
+                html20_named(name, tag.size, "dd", 2u))
+                return html20_body_child(child, child_size);
+            if (html20_named(name, tag.size, "dl", 2u))
+                return html20_named(child, child_size, "dt", 2u) ||
+                    html20_named(child, child_size, "dd", 2u);
+            if (html20_named(name, tag.size, "ul", 2u) ||
+                html20_named(name, tag.size, "ol", 2u) ||
+                html20_named(name, tag.size, "dir", 3u) ||
+                html20_named(name, tag.size, "menu", 4u))
+                return html20_named(child, child_size, "li", 2u);
+            if (html20_named(name, tag.size, "pre", 3u))
+                return html20_inline(child, child_size) ||
+                    html20_named(child, child_size, "form", 4u) ||
+                    html20_named(child, child_size, "hr", 2u);
+            if (html20_named(name, tag.size, "a", 1u))
+                return html20_inline(child, child_size) &&
+                    !html20_named(child, child_size, "a", 1u);
+            if (html20_heading(name, tag.size))
+                return html20_inline(child, child_size);
+            return false;
+        }
+
+        athena_status_t html20_append(const uint8_t* data, uint32_t size) ATHENA_NOEXCEPT
+        {
+            for (uint32_t index = 0u; index < size; ++index)
+            {
+                const athena_status_t status = html20_normalized_.push_back(data[index]);
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+            }
+            return ATHENA_STATUS_SUCCESS;
+        }
+
+        athena_status_t html20_literal(const char* text, uint32_t size) ATHENA_NOEXCEPT
+        {
+            return html20_append(reinterpret_cast<const uint8_t*>(text), size);
+        }
+
+        athena_status_t html20_prepare(const source_file& source, source_file& normalized)
+            ATHENA_NOEXCEPT
+        {
+            (void)html20_normalized_.resize(0u);
+            html20_mode_ = 0u;
+            uint32_t cursor = 0u;
+            uint32_t first_content = source.byte_size;
+            uint32_t first_body = source.byte_size;
+            bool has_head = false;
+            bool has_body = false;
+            while (cursor < source.byte_size)
+            {
+                if (source.bytes[cursor] != (uint8_t)'<')
+                {
+                    ++cursor;
+                    continue;
+                }
+                if (cursor + 4u <= source.byte_size &&
+                    memcmp(source.bytes + cursor, "<!--", 4u) == 0)
+                {
+                    cursor += 4u;
+                    bool closed = false;
+                    while (cursor + 2u <= source.byte_size)
+                    {
+                        if (source.bytes[cursor] == (uint8_t)'-' &&
+                            source.bytes[cursor + 1u] == (uint8_t)'-')
+                        {
+                            uint32_t end = cursor + 2u;
+                            while (end < source.byte_size && space(source.bytes[end])) ++end;
+                            if (end < source.byte_size && source.bytes[end] == (uint8_t)'>')
+                            {
+                                cursor = end + 1u;
+                                closed = true;
+                                break;
+                            }
+                        }
+                        ++cursor;
+                    }
+                    if (!closed) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    continue;
+                }
+                const uint32_t tag_begin = cursor++;
+                const bool closing = cursor < source.byte_size && source.bytes[cursor] == (uint8_t)'/';
+                if (closing) ++cursor;
+                if (cursor < source.byte_size && source.bytes[cursor] == (uint8_t)'!')
+                {
+                    if (closing || cursor + 8u > source.byte_size ||
+                        !equal_literal(source.bytes + cursor + 1u, 7u, "doctype", 7u, true))
+                        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    const uint32_t declaration = cursor + 1u;
+                    cursor += 8u;
+                    while (cursor < source.byte_size && source.bytes[cursor] != (uint8_t)'>')
+                        ++cursor;
+                    if (cursor == source.byte_size) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    const uint8_t* text = source.bytes + declaration;
+                    const uint32_t size = cursor - declaration;
+                    if (!html20_declaration(text, size)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    if (first_content == source.byte_size) first_content = cursor + 1u;
+                    ++cursor;
+                    continue;
+                }
+                const uint32_t name_begin = cursor;
+                while (cursor < source.byte_size && name_byte(source.bytes[cursor])) ++cursor;
+                if (cursor == name_begin || !name_start(source.bytes[name_begin])) continue;
+                const uint32_t name_size = cursor - name_begin;
+                const uint8_t* name = source.bytes + name_begin;
+                while (cursor < source.byte_size && source.bytes[cursor] != (uint8_t)'>') ++cursor;
+                if (cursor == source.byte_size) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                const uint32_t tag_end = cursor + 1u;
+                if (html20_named(name, name_size, "html", 4u))
+                {
+                    if (closing)
+                    {
+                        if (first_body == source.byte_size) first_body = tag_begin;
+                    }
+                    else if (first_content == source.byte_size) first_content = tag_end;
+                }
+                else if (html20_named(name, name_size, "head", 4u)) has_head = true;
+                else if (html20_named(name, name_size, "body", 4u))
+                {
+                    has_body = true;
+                    if (first_body == source.byte_size) first_body = tag_begin;
+                }
+                if (first_content == source.byte_size && !closing &&
+                    !html20_named(name, name_size, "html", 4u) &&
+                    !html20_named(name, name_size, "head", 4u) &&
+                    !html20_named(name, name_size, "body", 4u)) first_content = tag_begin;
+                if (first_body == source.byte_size && !closing &&
+                    !html20_named(name, name_size, "html", 4u) &&
+                    !html20_named(name, name_size, "head", 4u) &&
+                    !html20_named(name, name_size, "body", 4u) &&
+                    !html20_head_element(name, name_size)) first_body = tag_begin;
+                cursor = tag_end;
+                if (!closing && (html20_named(name, name_size, "title", 5u) ||
+                    html20_named(name, name_size, "textarea", 8u)))
+                {
+                    while (cursor < source.byte_size &&
+                        !html1_raw_end(source.bytes, source.byte_size, cursor, name, name_size))
+                        ++cursor;
+                    if (cursor == source.byte_size) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    cursor += name_size + 2u;
+                    while (cursor < source.byte_size && space(source.bytes[cursor])) ++cursor;
+                    if (cursor == source.byte_size || source.bytes[cursor] != (uint8_t)'>')
+                        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    ++cursor;
+                }
+            }
+            if (has_head && has_body)
+            {
+                normalized = source;
+                return ATHENA_STATUS_SUCCESS;
+            }
+            if (first_content > source.byte_size || first_body > source.byte_size ||
+                first_body < first_content) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            athena_status_t status = html20_append(source.bytes, first_content);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+            if (!has_head)
+            {
+                status = html20_literal("<head>", 6u);
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+            }
+            if (!has_body)
+            {
+                status = html20_append(source.bytes + first_content, first_body - first_content);
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+                status = has_head ? html20_literal("<body>", 6u) :
+                    html20_literal("</head><body>", 13u);
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+                status = html20_append(source.bytes + first_body, source.byte_size - first_body);
+                normalized = source;
+                normalized.bytes = html20_normalized_.data();
+                normalized.byte_size = html20_normalized_.size();
+                return status;
+            }
+            status = html20_append(source.bytes + first_content, first_body - first_content);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+            status = html20_literal("</head>", 7u);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+            status = html20_append(source.bytes + first_body, source.byte_size - first_body);
+            normalized = source;
+            normalized.bytes = html20_normalized_.data();
+            normalized.byte_size = html20_normalized_.size();
+            return status;
+        }
+
+        uint16_t html20_attribute(const athena_dom_node_t& node,
+            const char* name, uint32_t name_size) const ATHENA_NOEXCEPT
+        {
+            for (uint16_t index = node.first_attribute;
+                index < node.first_attribute + node.attribute_count; ++index)
+            {
+                const athena_dom_attribute_t& attribute = attributes_[index];
+                if (html20_named(bytes(strings_[attribute.name_id]),
+                    strings_[attribute.name_id].size, name, name_size)) return attribute.value_id;
+            }
+            return ATHENA_INVALID_ID16;
+        }
+
+        bool html20_number(uint16_t id) const ATHENA_NOEXCEPT
+        {
+            return id != ATHENA_INVALID_ID16 && html1_ascii_number(strings_[id]);
+        }
+
+        bool html20_attributes(const athena_dom_node_t& node) const ATHENA_NOEXCEPT
+        {
+            const athena_interned_string_t& tag = strings_[node.name_id];
+            const uint8_t* tag_name = bytes(tag);
+            for (uint16_t index = node.first_attribute;
+                index < node.first_attribute + node.attribute_count; ++index)
+            {
+                const athena_dom_attribute_t& attribute = attributes_[index];
+                const athena_interned_string_t& name_record = strings_[attribute.name_id];
+                const uint8_t* name = bytes(name_record);
+                const uint16_t size = name_record.size;
+                bool allowed = false;
+                if (html20_named(tag_name, tag.size, "a", 1u) ||
+                    html20_named(tag_name, tag.size, "link", 4u))
+                    allowed = html20_named(name, size, "name", 4u) ||
+                        html20_named(name, size, "href", 4u) ||
+                        html20_named(name, size, "rel", 3u) ||
+                        html20_named(name, size, "rev", 3u) ||
+                        html20_named(name, size, "urn", 3u) ||
+                        html20_named(name, size, "title", 5u) ||
+                        html20_named(name, size, "methods", 7u);
+                else if (html20_named(tag_name, tag.size, "img", 3u))
+                    allowed = html20_named(name, size, "src", 3u) ||
+                        html20_named(name, size, "alt", 3u) ||
+                        html20_named(name, size, "align", 5u) ||
+                        html20_named(name, size, "ismap", 5u);
+                else if (html20_named(tag_name, tag.size, "input", 5u))
+                    allowed = html20_named(name, size, "type", 4u) ||
+                        html20_named(name, size, "name", 4u) ||
+                        html20_named(name, size, "value", 5u) ||
+                        html20_named(name, size, "src", 3u) ||
+                        html20_named(name, size, "checked", 7u) ||
+                        html20_named(name, size, "size", 4u) ||
+                        html20_named(name, size, "maxlength", 9u) ||
+                        html20_named(name, size, "align", 5u);
+                else if (html20_named(tag_name, tag.size, "form", 4u))
+                    allowed = html20_named(name, size, "action", 6u) ||
+                        html20_named(name, size, "method", 6u) ||
+                        html20_named(name, size, "enctype", 7u);
+                else if (html20_named(tag_name, tag.size, "select", 6u))
+                    allowed = html20_named(name, size, "name", 4u) ||
+                        html20_named(name, size, "size", 4u) ||
+                        html20_named(name, size, "multiple", 8u);
+                else if (html20_named(tag_name, tag.size, "option", 6u))
+                    allowed = html20_named(name, size, "selected", 8u) ||
+                        html20_named(name, size, "value", 5u);
+                else if (html20_named(tag_name, tag.size, "textarea", 8u))
+                    allowed = html20_named(name, size, "name", 4u) ||
+                        html20_named(name, size, "rows", 4u) ||
+                        html20_named(name, size, "cols", 4u);
+                else if (html20_named(tag_name, tag.size, "base", 4u))
+                    allowed = html20_named(name, size, "href", 4u);
+                else if (html20_named(tag_name, tag.size, "nextid", 6u))
+                    allowed = html20_named(name, size, "n", 1u);
+                else if (html20_named(tag_name, tag.size, "meta", 4u))
+                    allowed = html20_named(name, size, "http-equiv", 10u) ||
+                        html20_named(name, size, "name", 4u) ||
+                        html20_named(name, size, "content", 7u);
+                else if (html20_named(tag_name, tag.size, "pre", 3u))
+                    allowed = html20_named(name, size, "width", 5u);
+                else if (html20_named(tag_name, tag.size, "ul", 2u) ||
+                    html20_named(tag_name, tag.size, "ol", 2u) ||
+                    html20_named(tag_name, tag.size, "dir", 3u) ||
+                    html20_named(tag_name, tag.size, "menu", 4u) ||
+                    html20_named(tag_name, tag.size, "dl", 2u))
+                    allowed = html20_named(name, size, "compact", 7u);
+                if (!allowed) return false;
+                if (html20_named(name, size, "align", 5u) &&
+                    !html20_named(bytes(strings_[attribute.value_id]),
+                        strings_[attribute.value_id].size, "top", 3u) &&
+                    !html20_named(bytes(strings_[attribute.value_id]),
+                        strings_[attribute.value_id].size, "middle", 6u) &&
+                    !html20_named(bytes(strings_[attribute.value_id]),
+                        strings_[attribute.value_id].size, "bottom", 6u)) return false;
+                if ((html20_named(name, size, "maxlength", 9u) ||
+                    html20_named(name, size, "rows", 4u) ||
+                    html20_named(name, size, "cols", 4u) ||
+                    html20_named(name, size, "width", 5u) ||
+                    html20_named(name, size, "size", 4u)) &&
+                    !html20_number(attribute.value_id)) return false;
+                if (html20_named(name, size, "n", 1u) &&
+                    !html1_ascii_name(strings_[attribute.value_id], false)) return false;
+                if ((html20_named(name, size, "http-equiv", 10u) ||
+                    (html20_named(name, size, "name", 4u) &&
+                        html20_named(tag_name, tag.size, "meta", 4u))) &&
+                    !html1_ascii_name(strings_[attribute.value_id], true)) return false;
+                if ((html20_named(name, size, "checked", 7u) ||
+                    html20_named(name, size, "selected", 8u) ||
+                    html20_named(name, size, "multiple", 8u) ||
+                    html20_named(name, size, "ismap", 5u) ||
+                    html20_named(name, size, "compact", 7u)) &&
+                    strings_[attribute.value_id].size != 0u &&
+                    !html20_named(bytes(strings_[attribute.value_id]),
+                        strings_[attribute.value_id].size,
+                        reinterpret_cast<const char*>(name), size)) return false;
+            }
+            if (html20_named(tag_name, tag.size, "img", 3u))
+                return html20_attribute(node, "src", 3u) != ATHENA_INVALID_ID16;
+            if (html20_named(tag_name, tag.size, "base", 4u) ||
+                html20_named(tag_name, tag.size, "link", 4u))
+                return html20_attribute(node, "href", 4u) != ATHENA_INVALID_ID16;
+            if (html20_named(tag_name, tag.size, "nextid", 6u))
+                return html20_attribute(node, "n", 1u) != ATHENA_INVALID_ID16;
+            if (html20_named(tag_name, tag.size, "meta", 4u))
+                return html20_attribute(node, "content", 7u) != ATHENA_INVALID_ID16;
+            if (html20_named(tag_name, tag.size, "select", 6u))
+                return html20_attribute(node, "name", 4u) != ATHENA_INVALID_ID16;
+            if (html20_named(tag_name, tag.size, "textarea", 8u))
+                return html20_attribute(node, "name", 4u) != ATHENA_INVALID_ID16 &&
+                    html20_attribute(node, "rows", 4u) != ATHENA_INVALID_ID16 &&
+                    html20_attribute(node, "cols", 4u) != ATHENA_INVALID_ID16;
+            if (html20_named(tag_name, tag.size, "form", 4u))
+            {
+                const uint16_t method = html20_attribute(node, "method", 6u);
+                if (method != ATHENA_INVALID_ID16 &&
+                    !html20_named(bytes(strings_[method]), strings_[method].size, "get", 3u) &&
+                    !html20_named(bytes(strings_[method]), strings_[method].size, "post", 4u))
+                    return false;
+                const uint16_t enctype = html20_attribute(node, "enctype", 7u);
+                if (enctype != ATHENA_INVALID_ID16 &&
+                    !html20_named(bytes(strings_[enctype]), strings_[enctype].size,
+                        "application/x-www-form-urlencoded",
+                        sizeof("application/x-www-form-urlencoded") - 1u)) return false;
+                return true;
+            }
+            if (!html20_named(tag_name, tag.size, "input", 5u)) return true;
+            const uint16_t type = html20_attribute(node, "type", 4u);
+            const athena_interned_string_t empty = {0u, 0u, 0u};
+            const athena_interned_string_t& value = type == ATHENA_INVALID_ID16 ? empty : strings_[type];
+            const bool text = type == ATHENA_INVALID_ID16 ||
+                html20_named(bytes(value), value.size, "text", 4u);
+            const bool password = html20_named(bytes(value), value.size, "password", 8u);
+            const bool checkbox = html20_named(bytes(value), value.size, "checkbox", 8u);
+            const bool radio = html20_named(bytes(value), value.size, "radio", 5u);
+            const bool submit = html20_named(bytes(value), value.size, "submit", 6u);
+            const bool reset = html20_named(bytes(value), value.size, "reset", 5u);
+            const bool image = html20_named(bytes(value), value.size, "image", 5u);
+            const bool hidden = html20_named(bytes(value), value.size, "hidden", 6u);
+            if (!text && !password && !checkbox && !radio && !submit && !reset && !image && !hidden)
+                return false;
+            const uint16_t name = html20_attribute(node, "name", 4u);
+            const uint16_t initial = html20_attribute(node, "value", 5u);
+            if ((text || password || checkbox || radio || image || hidden) &&
+                name == ATHENA_INVALID_ID16)
+                return false;
+            if ((checkbox || radio || hidden) && initial == ATHENA_INVALID_ID16) return false;
+            if (image && html20_attribute(node, "src", 3u) == ATHENA_INVALID_ID16) return false;
+            return true;
+        }
+
+        uint16_t html20_form_ancestor(uint16_t index) const ATHENA_NOEXCEPT
+        {
+            while (index != ATHENA_INVALID_ID16)
+            {
+                const athena_dom_node_t& node = nodes_[index];
+                if ((node.flags & ATHENA_DOM_NODE_KIND_MASK) == ATHENA_DOM_NODE_DOCUMENT)
+                    return ATHENA_INVALID_ID16;
+                if (html20_named(bytes(strings_[node.name_id]), strings_[node.name_id].size,
+                    "form", 4u)) return index;
+                index = node.parent;
+            }
+            return ATHENA_INVALID_ID16;
+        }
+
+        athena_status_t html20_validate() ATHENA_NOEXCEPT
+        {
+            uint16_t html = ATHENA_INVALID_ID16;
+            for (uint16_t index = 0u; index < nodes_.size(); ++index)
+            {
+                const athena_dom_node_t& node = nodes_[index];
+                if ((node.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT)
+                    continue;
+                if (html20_named(bytes(strings_[node.name_id]), strings_[node.name_id].size,
+                    "html", 4u))
+                {
+                    if (html != ATHENA_INVALID_ID16) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    html = index;
+                }
+                if (!html20_attributes(node)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                if (html20_void(bytes(strings_[node.name_id]), strings_[node.name_id].size) &&
+                    node.first_child != ATHENA_INVALID_ID16) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                if (html20_named(bytes(strings_[node.name_id]), strings_[node.name_id].size,
+                    "a", 1u))
+                {
+                    uint16_t parent = node.parent;
+                    while (parent != ATHENA_INVALID_ID16)
+                    {
+                        if ((nodes_[parent].flags & ATHENA_DOM_NODE_KIND_MASK) == ATHENA_DOM_NODE_DOCUMENT)
+                            break;
+                        if (html20_named(bytes(strings_[nodes_[parent].name_id]),
+                            strings_[nodes_[parent].name_id].size, "a", 1u))
+                            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                        parent = nodes_[parent].parent;
+                    }
+                }
+                if (html20_named(bytes(strings_[node.name_id]), strings_[node.name_id].size,
+                    "a", 1u))
+                {
+                    const uint16_t anchor_name = html20_attribute(node, "name", 4u);
+                    if (anchor_name != ATHENA_INVALID_ID16)
+                    {
+                        if (strings_[anchor_name].size == 0u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                        for (uint16_t other = 0u; other < index; ++other)
+                        {
+                            const athena_dom_node_t& candidate = nodes_[other];
+                            if ((candidate.flags & ATHENA_DOM_NODE_KIND_MASK) == ATHENA_DOM_NODE_ELEMENT &&
+                                candidate.document_id == node.document_id &&
+                                html20_named(bytes(strings_[candidate.name_id]),
+                                    strings_[candidate.name_id].size, "a", 1u) &&
+                                html20_attribute(candidate, "name", 4u) == anchor_name)
+                                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                        }
+                    }
+                }
+                if (html20_named(bytes(strings_[node.name_id]), strings_[node.name_id].size,
+                    "img", 3u) && html20_attribute(node, "ismap", 5u) != ATHENA_INVALID_ID16)
+                {
+                    bool linked = false;
+                    uint16_t parent = node.parent;
+                    while (parent != ATHENA_INVALID_ID16)
+                    {
+                        if ((nodes_[parent].flags & ATHENA_DOM_NODE_KIND_MASK) == ATHENA_DOM_NODE_DOCUMENT)
+                            break;
+                        if (html20_named(bytes(strings_[nodes_[parent].name_id]),
+                            strings_[nodes_[parent].name_id].size, "a", 1u) &&
+                            html20_attribute(nodes_[parent], "href", 4u) != ATHENA_INVALID_ID16)
+                        {
+                            linked = true;
+                            break;
+                        }
+                        parent = nodes_[parent].parent;
+                    }
+                    if (!linked) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                }
+                if (html20_named(bytes(strings_[node.name_id]), strings_[node.name_id].size,
+                    "select", 6u))
+                {
+                    uint16_t child = node.first_child;
+                    if (child == ATHENA_INVALID_ID16) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    while (child != ATHENA_INVALID_ID16)
+                    {
+                        const athena_dom_node_t& option = nodes_[child];
+                        if ((option.flags & ATHENA_DOM_NODE_KIND_MASK) == ATHENA_DOM_NODE_TEXT)
+                        {
+                            const athena_interned_string_t& text = strings_[option.text_id];
+                            for (uint16_t text_index = 0u; text_index < text.size; ++text_index)
+                                if (!space(bytes(text)[text_index])) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                        }
+                        else if (!html20_named(bytes(strings_[option.name_id]),
+                            strings_[option.name_id].size, "option", 6u))
+                            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                        child = nodes_[child].next_sibling;
+                    }
+                }
+                if (html20_named(bytes(strings_[node.name_id]), strings_[node.name_id].size,
+                    "input", 5u))
+                {
+                    const uint16_t type = html20_attribute(node, "type", 4u);
+                    if (type != ATHENA_INVALID_ID16 &&
+                        html20_named(bytes(strings_[type]), strings_[type].size, "radio", 5u) &&
+                        html20_attribute(node, "checked", 7u) != ATHENA_INVALID_ID16)
+                    {
+                        const uint16_t name = html20_attribute(node, "name", 4u);
+                        for (uint16_t other = 0u; other < index; ++other)
+                        {
+                            const athena_dom_node_t& candidate = nodes_[other];
+                            if ((candidate.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT ||
+                                candidate.document_id != node.document_id ||
+                                !html20_named(bytes(strings_[candidate.name_id]),
+                                    strings_[candidate.name_id].size, "input", 5u))
+                                continue;
+                            const uint16_t other_type = html20_attribute(candidate, "type", 4u);
+                            if (other_type == ATHENA_INVALID_ID16 ||
+                                !html20_named(bytes(strings_[other_type]),
+                                    strings_[other_type].size, "radio", 5u) ||
+                                html20_attribute(candidate, "name", 4u) != name ||
+                                html20_attribute(candidate, "checked", 7u) == ATHENA_INVALID_ID16)
+                                continue;
+                            const uint16_t left = html20_form_ancestor(node.parent);
+                            const uint16_t right = html20_form_ancestor(candidate.parent);
+                            if (left == right) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                        }
+                    }
+                }
+            }
+            if (html == ATHENA_INVALID_ID16) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            uint16_t head = ATHENA_INVALID_ID16;
+            uint16_t body = ATHENA_INVALID_ID16;
+            for (uint16_t child = nodes_[html].first_child; child != ATHENA_INVALID_ID16;
+                child = nodes_[child].next_sibling)
+            {
+                const athena_dom_node_t& node = nodes_[child];
+                if ((node.flags & ATHENA_DOM_NODE_KIND_MASK) == ATHENA_DOM_NODE_TEXT)
+                {
+                    const athena_interned_string_t& text = strings_[node.text_id];
+                    for (uint16_t index = 0u; index < text.size; ++index)
+                        if (!space(bytes(text)[index])) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    continue;
+                }
+                if (html20_named(bytes(strings_[node.name_id]), strings_[node.name_id].size,
+                    "head", 4u))
+                {
+                    if (head != ATHENA_INVALID_ID16 || body != ATHENA_INVALID_ID16)
+                        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    head = child;
+                }
+                else if (html20_named(bytes(strings_[node.name_id]), strings_[node.name_id].size,
+                    "body", 4u))
+                {
+                    if (body != ATHENA_INVALID_ID16) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    body = child;
+                }
+                else return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            }
+            if (head == ATHENA_INVALID_ID16 || body == ATHENA_INVALID_ID16)
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            uint16_t titles = 0u;
+            uint16_t isindex = 0u;
+            uint16_t base = 0u;
+            uint16_t nextid = 0u;
+            for (uint16_t child = nodes_[head].first_child; child != ATHENA_INVALID_ID16;
+                child = nodes_[child].next_sibling)
+            {
+                const athena_dom_node_t& node = nodes_[child];
+                if ((node.flags & ATHENA_DOM_NODE_KIND_MASK) == ATHENA_DOM_NODE_TEXT)
+                {
+                    const athena_interned_string_t& text = strings_[node.text_id];
+                    for (uint16_t index = 0u; index < text.size; ++index)
+                        if (!space(bytes(text)[index])) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    continue;
+                }
+                if (html20_named(bytes(strings_[node.name_id]), strings_[node.name_id].size,
+                    "title", 5u)) ++titles;
+                else if (html20_named(bytes(strings_[node.name_id]), strings_[node.name_id].size,
+                    "isindex", 7u)) ++isindex;
+                else if (html20_named(bytes(strings_[node.name_id]), strings_[node.name_id].size,
+                    "base", 4u)) ++base;
+                else if (html20_named(bytes(strings_[node.name_id]), strings_[node.name_id].size,
+                    "nextid", 6u)) ++nextid;
+                else if (!html20_named(bytes(strings_[node.name_id]), strings_[node.name_id].size,
+                    "meta", 4u) && !html20_named(bytes(strings_[node.name_id]),
+                        strings_[node.name_id].size, "link", 4u))
+                    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            }
+            if (titles != 1u || isindex > 1u || base > 1u || nextid > 1u)
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            return ATHENA_STATUS_SUCCESS;
+        }
+
         athena_status_t parse_html(const source_file& source, uint16_t document_id,
             uint16_t source_index) ATHENA_NOEXCEPT
         {
             if (source.bytes == 0 && source.byte_size != 0u)
                 return ATHENA_STATUS_UNSUPPORTED_FEATURE;
-            if (html_profile_ != ATHENA_HTML_PROFILE_HTML_1_0)
+            if (html_profile_ != ATHENA_HTML_PROFILE_HTML_1_0 &&
+                html_profile_ != ATHENA_HTML_PROFILE_HTML_2_0)
                 return parse_html_bytes(source, document_id, source_index);
             (void)encoding_scratch_.resize(0u);
             for (uint32_t index = 0u; index < source.byte_size; ++index)
@@ -2552,7 +3309,79 @@ namespace
             source_file decoded = source;
             decoded.bytes = encoding_scratch_.data();
             decoded.byte_size = encoding_scratch_.size();
+            if (html_profile_ == ATHENA_HTML_PROFILE_HTML_2_0)
+            {
+                source_file normalized;
+                const athena_status_t prepare_status = html20_prepare(decoded, normalized);
+                if (prepare_status != ATHENA_STATUS_SUCCESS) return prepare_status;
+                const athena_status_t parse_status = parse_html_bytes(normalized,
+                    document_id, source_index);
+                const athena_status_t validation_status = parse_status == ATHENA_STATUS_SUCCESS ?
+                    html20_validate() : parse_status;
+                return validation_status;
+            }
             return parse_html_bytes(decoded, document_id, source_index);
+        }
+
+        bool html_rawtext(const uint8_t* name, uint32_t size) const ATHENA_NOEXCEPT
+        {
+            return html_profile_ == ATHENA_HTML_PROFILE_HTML_2_0 ?
+                html20_rawtext(name, size) : html1_rawtext(name, size);
+        }
+
+        bool html_preformatted(const uint8_t* name, uint32_t size) const ATHENA_NOEXCEPT
+        {
+            return html_profile_ == ATHENA_HTML_PROFILE_HTML_2_0 ?
+                html20_preformatted(name, size) : html1_preformatted(name, size);
+        }
+
+        bool html_raw_entities(const uint8_t* name, uint32_t size) const ATHENA_NOEXCEPT
+        {
+            return html_profile_ == ATHENA_HTML_PROFILE_HTML_2_0 ?
+                (html20_named(name, size, "title", 5u) ||
+                    html20_named(name, size, "textarea", 8u)) :
+                html1_named(name, size, "title", 5u);
+        }
+
+        bool html20_optional(const athena_interned_string_t& tag) const ATHENA_NOEXCEPT
+        {
+            const uint8_t* name = bytes(tag);
+            return html20_named(name, tag.size, "html", 4u) ||
+                html20_named(name, tag.size, "head", 4u) ||
+                html20_named(name, tag.size, "body", 4u) ||
+                html20_named(name, tag.size, "p", 1u) ||
+                html20_named(name, tag.size, "li", 2u) ||
+                html20_named(name, tag.size, "dt", 2u) ||
+                html20_named(name, tag.size, "dd", 2u) ||
+                html20_named(name, tag.size, "option", 6u);
+        }
+
+        bool html20_implicit_end(const athena_interned_string_t& current,
+            const uint8_t* next, uint32_t next_size) const ATHENA_NOEXCEPT
+        {
+            const uint8_t* name = bytes(current);
+            if (html20_named(name, current.size, "p", 1u))
+                return html20_named(next, next_size, "p", 1u) ||
+                    html20_heading(next, next_size) ||
+                    html20_named(next, next_size, "dl", 2u) ||
+                    html20_named(next, next_size, "ul", 2u) ||
+                    html20_named(next, next_size, "ol", 2u) ||
+                    html20_named(next, next_size, "dir", 3u) ||
+                    html20_named(next, next_size, "menu", 4u) ||
+                    html20_named(next, next_size, "address", 7u) ||
+                    html20_named(next, next_size, "pre", 3u) ||
+                    html20_named(next, next_size, "blockquote", 10u) ||
+                    html20_named(next, next_size, "form", 4u) ||
+                    html20_named(next, next_size, "hr", 2u);
+            if (html20_named(name, current.size, "li", 2u))
+                return html20_named(next, next_size, "li", 2u);
+            if (html20_named(name, current.size, "dt", 2u) ||
+                html20_named(name, current.size, "dd", 2u))
+                return html20_named(next, next_size, "dt", 2u) ||
+                    html20_named(next, next_size, "dd", 2u);
+            if (html20_named(name, current.size, "option", 6u))
+                return html20_named(next, next_size, "option", 6u);
+            return false;
         }
 
         athena_status_t parse_html_bytes(const source_file& source, uint16_t document_id,
@@ -2575,6 +3404,10 @@ namespace
             if (html_profile_ == ATHENA_HTML_PROFILE_HTML_1_0)
                 return ATHENA_STATUS_NOT_COMPILED;
 #endif
+#if !ATHENA_HTML20_ENABLED
+            if (html_profile_ == ATHENA_HTML_PROFILE_HTML_2_0)
+                return ATHENA_STATUS_NOT_COMPILED;
+#endif
             uint16_t root = 0u;
             athena_status_t status = push_node(ATHENA_DOM_NODE_DOCUMENT,
                 document_id, source_index, &root);
@@ -2592,11 +3425,12 @@ namespace
             uint32_t cursor = 0u;
             while (cursor < source.byte_size)
             {
-                if ((html_profile_ == ATHENA_HTML_PROFILE_HTML_1_0) && (depth > 1u))
+                if (((html_profile_ == ATHENA_HTML_PROFILE_HTML_1_0) ||
+                        (html_profile_ == ATHENA_HTML_PROFILE_HTML_2_0)) && (depth > 1u))
                 {
                     const athena_dom_node_t& parent = nodes_[open[depth - 1u]];
                     const athena_interned_string_t& tag = strings_[parent.name_id];
-                    if (plaintext_document || html1_rawtext(bytes(tag), tag.size))
+                    if (plaintext_document || html_rawtext(bytes(tag), tag.size))
                     {
                         const uint32_t begin = cursor;
                         while ((cursor < source.byte_size) && (plaintext_document ||
@@ -2606,7 +3440,7 @@ namespace
                         {
                             uint32_t text_begin = begin;
                             uint32_t text_end = cursor;
-                            if (html1_preformatted(bytes(tag), tag.size) &&
+                            if (html_preformatted(bytes(tag), tag.size) &&
                                 !plaintext_document)
                             {
                                 if ((parent.first_child == ATHENA_INVALID_ID16) &&
@@ -2622,7 +3456,7 @@ namespace
                                     document_id, source_index, &last_child[depth - 1u],
                                     &text_index);
                                 if (status != ATHENA_STATUS_SUCCESS) return status;
-                                status = html1_named(bytes(tag), tag.size, "title", 5u) ?
+                                status = html_raw_entities(bytes(tag), tag.size) ?
                                     intern_html_text(source.bytes + text_begin,
                                         text_end - text_begin, false, &nodes_[text_index].text_id) :
                                     intern(source.bytes + text_begin, text_end - text_begin,
@@ -2650,7 +3484,8 @@ namespace
                         }
                         if (non_space && top_element)
                             return ATHENA_STATUS_UNSUPPORTED_FORMAT;
-                        if ((html_profile_ == ATHENA_HTML_PROFILE_HTML_1_0) && non_space)
+                        if (((html_profile_ == ATHENA_HTML_PROFILE_HTML_1_0) ||
+                            (html_profile_ == ATHENA_HTML_PROFILE_HTML_2_0)) && non_space)
                         {
                             status = push_html1_root(document_id, source_index,
                                 open, last_child, depth);
@@ -2663,7 +3498,8 @@ namespace
                     }
                     uint32_t text_begin = begin;
                     uint32_t text_end = cursor;
-                    if ((html_profile_ == ATHENA_HTML_PROFILE_HTML_1_0) && (depth > 1u))
+                    if (((html_profile_ == ATHENA_HTML_PROFILE_HTML_1_0) ||
+                        (html_profile_ == ATHENA_HTML_PROFILE_HTML_2_0)) && (depth > 1u))
                     {
                         const athena_dom_node_t& parent = nodes_[open[depth - 1u]];
                         const athena_interned_string_t& tag = strings_[parent.name_id];
@@ -2766,6 +3602,16 @@ namespace
                     {
                         return status;
                     }
+                    if (html_profile_ == ATHENA_HTML_PROFILE_HTML_2_0)
+                    {
+                        while ((depth > 1u) &&
+                            (nodes_[open[depth - 1u]].name_id != name_id) &&
+                            html20_optional(strings_[nodes_[open[depth - 1u]].name_id]))
+                        {
+                            nodes_[open[depth - 1u]].subtree_end = nodes_.size();
+                            --depth;
+                        }
+                    }
                     while ((cursor < source.byte_size) && space(source.bytes[cursor]))
                     {
                         ++cursor;
@@ -2797,7 +3643,15 @@ namespace
                 if ((depth == 1u) && top_element)
                     return ATHENA_STATUS_UNSUPPORTED_FORMAT;
                 const uint32_t name_size = cursor - name_begin;
-                if ((html_profile_ == ATHENA_HTML_PROFILE_HTML_1_0) && (depth == 1u) &&
+                if ((html_profile_ == ATHENA_HTML_PROFILE_HTML_2_0) && (depth > 1u) &&
+                    html20_implicit_end(strings_[nodes_[open[depth - 1u]].name_id],
+                        source.bytes + name_begin, name_size))
+                {
+                    nodes_[open[depth - 1u]].subtree_end = nodes_.size();
+                    --depth;
+                }
+                if (((html_profile_ == ATHENA_HTML_PROFILE_HTML_1_0) ||
+                        (html_profile_ == ATHENA_HTML_PROFILE_HTML_2_0)) && (depth == 1u) &&
                     !html1_named(source.bytes + name_begin, name_size, "html", 4u))
                 {
                     status = push_html1_root(document_id, source_index,
@@ -2822,7 +3676,13 @@ namespace
                     !html1_child_allowed(nodes_[open[depth - 1u]],
                         source.bytes + name_begin, name_size)))
                     return ATHENA_STATUS_UNSUPPORTED_FORMAT;
-                if ((html_profile_ == ATHENA_HTML_PROFILE_HTML_1_0) &&
+                if ((html_profile_ == ATHENA_HTML_PROFILE_HTML_2_0) &&
+                    (!html20_known(source.bytes + name_begin, name_size) ||
+                    !html20_child_allowed(nodes_[open[depth - 1u]],
+                        source.bytes + name_begin, name_size)))
+                    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                if (((html_profile_ == ATHENA_HTML_PROFILE_HTML_1_0) ||
+                        (html_profile_ == ATHENA_HTML_PROFILE_HTML_2_0)) &&
                     html1_named(source.bytes + name_begin, name_size, "plaintext", 9u))
                     plaintext_document = true;
                 const uint16_t first_attribute = attributes_.size();
@@ -2986,11 +3846,21 @@ namespace
                         strings_[nodes_[open[1]].name_id].size, "html", 4u))
                     return ATHENA_STATUS_UNSUPPORTED_FORMAT;
             }
+            else if (html_profile_ == ATHENA_HTML_PROFILE_HTML_2_0)
+            {
+                while ((depth > 1u) && html20_optional(strings_[nodes_[open[depth - 1u]].name_id]))
+                {
+                    nodes_[open[depth - 1u]].subtree_end = nodes_.size();
+                    --depth;
+                }
+                if (depth != 1u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            }
             else if ((depth != 1u) || !top_element)
             {
                 return ATHENA_STATUS_UNSUPPORTED_FORMAT;
             }
-            if ((html_profile_ == ATHENA_HTML_PROFILE_HTML_1_0) && (depth > 1u))
+            if (((html_profile_ == ATHENA_HTML_PROFILE_HTML_1_0) ||
+                        (html_profile_ == ATHENA_HTML_PROFILE_HTML_2_0)) && (depth > 1u))
                 nodes_[open[depth - 1u]].subtree_end = nodes_.size();
             nodes_[root].subtree_end = nodes_.size();
             return ATHENA_STATUS_SUCCESS;
@@ -3017,10 +3887,10 @@ namespace
         explicit semantic_builder(athena::memory_resource& memory) ATHENA_NOEXCEPT
             : strings_(memory), string_lookup_(memory),
               remap_(memory), sorted_strings_(memory), pool_(memory), scratch_(memory),
-              encoding_scratch_(memory),
+              encoding_scratch_(memory), html20_normalized_(memory),
               nodes_(memory), attributes_(memory), id_lookup_(memory), rules_(memory),
               parts_(memory), declarations_(memory), lookup_(memory), classes_(memory),
-              html_profile_(ATHENA_HTML_PROFILE_HTML_5_3), ready_(false)
+              html_profile_(ATHENA_HTML_PROFILE_HTML_5_3), html20_mode_(0u), ready_(false)
         {
             ready_ = strings_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 string_lookup_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -3029,6 +3899,7 @@ namespace
                 pool_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 scratch_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 encoding_scratch_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                html20_normalized_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 nodes_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 attributes_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 id_lookup_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -3041,6 +3912,7 @@ namespace
                 string_lookup_.reserve(128u) == ATHENA_STATUS_SUCCESS &&
                 pool_.reserve(1024u) == ATHENA_STATUS_SUCCESS &&
                 encoding_scratch_.reserve(1024u) == ATHENA_STATUS_SUCCESS &&
+                html20_normalized_.reserve(1024u) == ATHENA_STATUS_SUCCESS &&
                 nodes_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
                 attributes_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
                 rules_.reserve(32u) == ATHENA_STATUS_SUCCESS;
@@ -4109,6 +4981,17 @@ namespace
             const athena_css_rule_t& rule, const athena_css_declaration_t& declaration)
             ATHENA_NOEXCEPT;
         static bool better(priority value, priority current) ATHENA_NOEXCEPT;
+        static float html20_number(const semantic_builder& semantic,
+            const athena_dom_node_t& node, const char* name, float fallback)
+            ATHENA_NOEXCEPT;
+        static bool html20_type(const semantic_builder& semantic,
+            const athena_dom_node_t& node, const char* type) ATHENA_NOEXCEPT;
+        static bool html20_hidden(const semantic_builder& semantic,
+            const athena_dom_node_t& node) ATHENA_NOEXCEPT;
+        static bool html20_input_checked(const semantic_builder& semantic,
+            const athena_dom_node_t& node) ATHENA_NOEXCEPT;
+        static uint16_t html20_selected_text(const semantic_builder& semantic,
+            const athena_dom_node_t& node) ATHENA_NOEXCEPT;
         static computed_style default_style(const semantic_builder& semantic,
             const athena_dom_node_t& node, uint16_t font_size) ATHENA_NOEXCEPT;
         static athena_status_t html1_image(const semantic_builder& semantic,
@@ -4137,9 +5020,12 @@ namespace
         athena_status_t close_box(const computed_style& style) ATHENA_NOEXCEPT;
         athena_status_t new_line() ATHENA_NOEXCEPT;
         athena_status_t append_run(const semantic_builder& semantic,
-            const athena_dom_node_t& node, const computed_style& style)
-            ATHENA_NOEXCEPT;
+            const athena_dom_node_t& node, const computed_style& style,
+            uint16_t node_index = ATHENA_INVALID_ID16) ATHENA_NOEXCEPT;
         athena_status_t append_word(const semantic_builder& semantic,
+            const athena_dom_node_t& node, const computed_style& style,
+            uint16_t node_index = ATHENA_INVALID_ID16) ATHENA_NOEXCEPT;
+        athena_status_t html20_control_text(const semantic_builder& semantic,
             const athena_dom_node_t& node, const computed_style& style)
             ATHENA_NOEXCEPT;
         athena_status_t append_pre_word(const semantic_builder& semantic,
@@ -4561,6 +5447,118 @@ namespace
         return value.order >= current.order;
     }
 
+    float layout_builder::html20_number(const semantic_builder& semantic,
+        const athena_dom_node_t& node,
+        const char* name, float fallback) ATHENA_NOEXCEPT
+    {
+        const uint16_t id = attribute(semantic, node, name);
+        if (id == ATHENA_INVALID_ID16) return fallback;
+        const athena_interned_string_t& string = semantic.strings_[id];
+        const uint8_t* data = semantic.bytes(string);
+        float value = 0.0f;
+        for (uint16_t index = 0u; index < string.size; ++index)
+        {
+            if (data[index] < (uint8_t)'0' || data[index] > (uint8_t)'9') return fallback;
+            value = value * 10.0f + (float)(data[index] - (uint8_t)'0');
+        }
+        return value;
+    }
+
+    bool layout_builder::html20_type(const semantic_builder& semantic,
+        const athena_dom_node_t& node,
+        const char* type) ATHENA_NOEXCEPT
+    {
+        const uint16_t id = attribute(semantic, node, "type");
+        if (id == ATHENA_INVALID_ID16) return strcmp(type, "text") == 0;
+        const athena_interned_string_t& value = semantic.strings_[id];
+        const uint32_t size = (uint32_t)strlen(type);
+        if (value.size != size) return false;
+        const uint8_t* data = semantic.bytes(value);
+        for (uint32_t index = 0u; index < size; ++index)
+        {
+            uint8_t folded = data[index];
+            if (folded >= (uint8_t)'A' && folded <= (uint8_t)'Z')
+                folded = (uint8_t)(folded + 32u);
+            if (folded != (uint8_t)type[index]) return false;
+        }
+        return true;
+    }
+
+    bool layout_builder::html20_hidden(const semantic_builder& semantic,
+        const athena_dom_node_t& node)
+        ATHENA_NOEXCEPT
+    {
+        return html20_type(semantic, node, "hidden");
+    }
+
+    bool layout_builder::html20_input_checked(const semantic_builder& semantic,
+        const athena_dom_node_t& node)
+        ATHENA_NOEXCEPT
+    {
+        if (attribute(semantic, node, "checked") != ATHENA_INVALID_ID16) return true;
+        if (!html20_type(semantic, node, "radio")) return false;
+        const uint16_t input_index = (uint16_t)(&node - semantic.nodes_.data());
+        uint16_t form_index = input_index;
+        while (semantic.nodes_[form_index].parent != ATHENA_INVALID_ID16)
+        {
+            form_index = semantic.nodes_[form_index].parent;
+            const athena_dom_node_t& parent = semantic.nodes_[form_index];
+            if ((parent.flags & ATHENA_DOM_NODE_KIND_MASK) == ATHENA_DOM_NODE_DOCUMENT)
+                return false;
+            if (is_tag(semantic, parent, "form")) break;
+        }
+        const athena_dom_node_t& form = semantic.nodes_[form_index];
+        const uint16_t name = attribute(semantic, node, "name");
+        uint16_t first = ATHENA_INVALID_ID16;
+        bool has_checked = false;
+        for (uint16_t index = (uint16_t)(form_index + 1u); index < form.subtree_end; ++index)
+        {
+            const athena_dom_node_t& candidate = semantic.nodes_[index];
+            if (!is_tag(semantic, candidate, "input") ||
+                !html20_type(semantic, candidate, "radio") ||
+                attribute(semantic, candidate, "name") != name) continue;
+            if (first == ATHENA_INVALID_ID16) first = index;
+            if (attribute(semantic, candidate, "checked") != ATHENA_INVALID_ID16)
+                has_checked = true;
+        }
+        return !has_checked && first == input_index;
+    }
+
+    uint16_t layout_builder::html20_selected_text(const semantic_builder& semantic,
+        const athena_dom_node_t& node) ATHENA_NOEXCEPT
+    {
+        if (is_tag(semantic, node, "input"))
+        {
+            const uint16_t value = attribute(semantic, node, "value");
+            if (html20_type(semantic, node, "text") ||
+                html20_type(semantic, node, "password")) return value;
+            if (html20_type(semantic, node, "submit") ||
+                html20_type(semantic, node, "reset"))
+                return value != ATHENA_INVALID_ID16 ? value :
+                    attribute(semantic, node, "type");
+            return ATHENA_INVALID_ID16;
+        }
+        if (!is_tag(semantic, node, "select")) return ATHENA_INVALID_ID16;
+        uint16_t first = ATHENA_INVALID_ID16;
+        uint16_t first_selected = ATHENA_INVALID_ID16;
+        for (uint16_t index = node.first_child; index != ATHENA_INVALID_ID16;
+            index = semantic.nodes_[index].next_sibling)
+        {
+            const athena_dom_node_t& option = semantic.nodes_[index];
+            if (!is_tag(semantic, option, "option")) continue;
+            if (first == ATHENA_INVALID_ID16) first = index;
+            if (first_selected == ATHENA_INVALID_ID16 &&
+                attribute(semantic, option, "selected") != ATHENA_INVALID_ID16)
+                first_selected = index;
+        }
+        const uint16_t selected = first_selected != ATHENA_INVALID_ID16 ? first_selected : first;
+        if (selected == ATHENA_INVALID_ID16) return ATHENA_INVALID_ID16;
+        const athena_dom_node_t& option = semantic.nodes_[selected];
+        if (option.first_child != ATHENA_INVALID_ID16)
+            return semantic.nodes_[option.first_child].text_id;
+        return attribute(semantic, option, "value");
+    }
+
     layout_builder::computed_style layout_builder::default_style(
         const semantic_builder& semantic, const athena_dom_node_t& node,
         uint16_t font_size) ATHENA_NOEXCEPT
@@ -4610,6 +5608,98 @@ namespace
                 is_tag(semantic, node, "listing") || is_tag(semantic, node, "plaintext"))
             {
                 style.preserve_space = 1u;
+            }
+            return style;
+        }
+        if (semantic.html_profile() == ATHENA_HTML_PROFILE_HTML_2_0)
+        {
+            style.color = 0x000000FFu;
+            style.preserve_space = 2u;
+            if (is_tag(semantic, node, "head") || is_tag(semantic, node, "title") ||
+                is_tag(semantic, node, "isindex") || is_tag(semantic, node, "nextid") ||
+                is_tag(semantic, node, "link") || is_tag(semantic, node, "base") ||
+                is_tag(semantic, node, "meta") || is_tag(semantic, node, "option"))
+            {
+                style.display = 0u;
+            }
+            else if (is_tag(semantic, node, "html") || is_tag(semantic, node, "body") ||
+                is_tag(semantic, node, "h1") || is_tag(semantic, node, "h2") ||
+                is_tag(semantic, node, "h3") || is_tag(semantic, node, "h4") ||
+                is_tag(semantic, node, "h5") || is_tag(semantic, node, "h6") ||
+                is_tag(semantic, node, "dl") || is_tag(semantic, node, "ul") ||
+                is_tag(semantic, node, "ol") || is_tag(semantic, node, "dir") ||
+                is_tag(semantic, node, "menu") || is_tag(semantic, node, "blockquote") ||
+                is_tag(semantic, node, "address") || is_tag(semantic, node, "pre") ||
+                is_tag(semantic, node, "xmp") || is_tag(semantic, node, "listing") ||
+                is_tag(semantic, node, "plaintext") || is_tag(semantic, node, "p") ||
+                is_tag(semantic, node, "dt") || is_tag(semantic, node, "dd") ||
+                is_tag(semantic, node, "li") || is_tag(semantic, node, "form"))
+            {
+                style.display = ATHENA_LAYOUT_DISPLAY_BLOCK;
+            }
+            if (is_tag(semantic, node, "p"))
+            {
+                style.margin[0] = (float)font_size;
+                style.margin[2] = (float)font_size;
+            }
+            if (is_tag(semantic, node, "pre") || is_tag(semantic, node, "xmp") ||
+                is_tag(semantic, node, "listing") || is_tag(semantic, node, "plaintext") ||
+                is_tag(semantic, node, "textarea")) style.preserve_space = 1u;
+            if (is_tag(semantic, node, "input"))
+            {
+                if (html20_hidden(semantic, node))
+                {
+                    style.display = 0u;
+                    return style;
+                }
+                style.width.kind = 1u;
+                style.height.kind = 1u;
+                style.height.value = (float)font_size + 4.0f;
+                if (html20_type(semantic, node, "checkbox") ||
+                    html20_type(semantic, node, "radio"))
+                {
+                    style.width.value = (float)font_size;
+                    style.height.value = (float)font_size;
+                    style.background = html20_input_checked(semantic, node) ?
+                        0x202020FFu : 0xA0A0A0FFu;
+                }
+                else
+                {
+                    style.width.value = html20_number(semantic, node, "size", 20.0f) *
+                        (float)font_size * 0.5f;
+                    style.background = 0xE0E0E0FFu;
+                    if (html20_type(semantic, node, "submit") ||
+                        html20_type(semantic, node, "reset"))
+                    {
+                        const uint16_t label = html20_selected_text(semantic, node);
+                        style.width.value = label == ATHENA_INVALID_ID16 ?
+                            style.width.value : (float)semantic.strings_[label].size *
+                                (float)font_size * 0.5f + 8.0f;
+                    }
+                }
+            }
+            else if (is_tag(semantic, node, "select") || is_tag(semantic, node, "textarea"))
+            {
+                style.background = 0xE0E0E0FFu;
+                style.height.kind = 1u;
+                style.height.value = (float)font_size + 4.0f;
+                style.width.kind = 1u;
+                style.width.value = html20_number(semantic, node, "size", 20.0f) *
+                    (float)font_size * 0.5f;
+                if (is_tag(semantic, node, "textarea"))
+                {
+                    style.width.value = html20_number(semantic, node, "cols", 20.0f) *
+                        (float)font_size * 0.5f;
+                    style.height.value = html20_number(semantic, node, "rows", 1.0f) *
+                        (float)font_size;
+                }
+                else
+                {
+                    const uint16_t label = html20_selected_text(semantic, node);
+                    if (label != ATHENA_INVALID_ID16)
+                        style.width.value = (float)semantic.strings_[label].size *
+                            (float)font_size * 0.5f + 8.0f;
+                }
             }
             return style;
         }
@@ -5226,8 +6316,8 @@ namespace
     }
 
     athena_status_t layout_builder::append_run(const semantic_builder& semantic,
-        const athena_dom_node_t& node, const computed_style& style)
-        ATHENA_NOEXCEPT
+        const athena_dom_node_t& node, const computed_style& style,
+        uint16_t node_index) ATHENA_NOEXCEPT
     {
         if ((depth_ <= 1u) || (texts_.size() == 65535u))
         {
@@ -5239,17 +6329,20 @@ namespace
         text.x = current.cursor_x;
         text.y = current.cursor_y;
         text.color = style.color;
-        text.node_index = node.text_id == ATHENA_INVALID_ID16 ? 0u :
-            (uint16_t)(&node - semantic.nodes_.data());
+        text.node_index = node_index != ATHENA_INVALID_ID16 ? node_index :
+            (node.text_id == ATHENA_INVALID_ID16 ? 0u :
+                (uint16_t)(&node - semantic.nodes_.data()));
         text.text_id = node.text_id;
+        text.flags = node_index != ATHENA_INVALID_ID16 ?
+            (uint16_t)ATHENA_LAYOUT_TEXT_CONTROL : 0u;
         text.first_glyph = glyphs_.size();
         text.font_size = style.font_size;
         return texts_.push_back(text);
     }
 
     athena_status_t layout_builder::append_word(const semantic_builder& semantic,
-        const athena_dom_node_t& node, const computed_style& style)
-        ATHENA_NOEXCEPT
+        const athena_dom_node_t& node, const computed_style& style,
+        uint16_t node_index) ATHENA_NOEXCEPT
     {
         if (word_.size() == 0u)
         {
@@ -5268,7 +6361,7 @@ namespace
             }
             first_glyph_flags = ATHENA_LAYOUT_GLYPH_LINE_BREAK;
         }
-        const athena_status_t run_status = append_run(semantic, node, style);
+        const athena_status_t run_status = append_run(semantic, node, style, node_index);
         if (run_status != ATHENA_STATUS_SUCCESS)
         {
             return run_status;
@@ -5344,6 +6437,44 @@ namespace
         }
         codepoint = value;
         return true;
+    }
+
+    athena_status_t layout_builder::html20_control_text(const semantic_builder& semantic,
+        const athena_dom_node_t& node, const computed_style& style) ATHENA_NOEXCEPT
+    {
+        if (semantic.html_profile() != ATHENA_HTML_PROFILE_HTML_2_0 ||
+            (!is_tag(semantic, node, "input") && !is_tag(semantic, node, "select")))
+            return ATHENA_STATUS_SUCCESS;
+        const uint16_t text_id = html20_selected_text(semantic, node);
+        if (text_id == ATHENA_INVALID_ID16) return ATHENA_STATUS_SUCCESS;
+        const athena_interned_string_t& string = semantic.strings_[text_id];
+        const uint8_t* data = semantic.bytes(string);
+        athena_dom_node_t display = node;
+        display.text_id = text_id;
+        (void)word_.resize(0u);
+        const bool password = is_tag(semantic, node, "input") &&
+            html20_type(semantic, node, "password");
+        const bool select = is_tag(semantic, node, "select");
+        uint32_t cursor = 0u;
+        while (cursor < string.size)
+        {
+            uint32_t codepoint = 0u;
+            if (!layout_next_utf8(data, string.size, cursor, codepoint))
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            if (select && (codepoint == 0x20u || codepoint == 0x09u ||
+                codepoint == 0x0Au || codepoint == 0x0Du || codepoint == 0x0Cu))
+            {
+                if (word_.size() == 0u || word_[word_.size() - 1u] == 0x20u) continue;
+                codepoint = 0x20u;
+            }
+            if (word_.size() == 65535u) return ATHENA_STATUS_OUT_OF_MEMORY;
+            const athena_status_t status = word_.push_back(password ? 0x2Au : codepoint);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+        }
+        if (select && word_.size() != 0u && word_[word_.size() - 1u] == 0x20u)
+            (void)word_.resize(word_.size() - 1u);
+        return append_word(semantic, display, style,
+            (uint16_t)(&node - semantic.nodes_.data()));
     }
 
     athena_status_t layout_builder::append_pre_word(const semantic_builder& semantic,
@@ -5593,8 +6724,12 @@ namespace
                     continue;
                 }
                 uint16_t image_resource = ATHENA_INVALID_ID16;
-                if ((semantic.html_profile() == ATHENA_HTML_PROFILE_HTML_1_0) &&
-                    is_tag(semantic, node, "img"))
+                if (((semantic.html_profile() == ATHENA_HTML_PROFILE_HTML_1_0) &&
+                    is_tag(semantic, node, "img")) ||
+                    ((semantic.html_profile() == ATHENA_HTML_PROFILE_HTML_2_0) &&
+                        (is_tag(semantic, node, "img") ||
+                            (is_tag(semantic, node, "input") &&
+                                html20_type(semantic, node, "image")))))
                 {
                     status = html1_image(semantic, sources, node, style, &image_resource);
                     if (status != ATHENA_STATUS_SUCCESS) return status;
@@ -5604,6 +6739,8 @@ namespace
                 {
                     return status;
                 }
+                status = html20_control_text(semantic, node, style);
+                if (status != ATHENA_STATUS_SUCCESS) return status;
                 if (image_resource != ATHENA_INVALID_ID16)
                 {
                     image_request request;
@@ -5626,7 +6763,8 @@ namespace
                 memset(&style, 0, sizeof(style));
                 style.color = parent.color;
                 style.font_size = parent.font_size;
-                if (semantic.html_profile() == ATHENA_HTML_PROFILE_HTML_1_0)
+                if (semantic.html_profile() == ATHENA_HTML_PROFILE_HTML_1_0 ||
+                    semantic.html_profile() == ATHENA_HTML_PROFILE_HTML_2_0)
                 {
                     style.preserve_space = 2u;
                     uint16_t ancestor = node.parent;
@@ -5636,7 +6774,9 @@ namespace
                         const athena_dom_node_t& item = semantic.nodes_[ancestor];
                         if (is_tag(semantic, item, "pre") || is_tag(semantic, item, "xmp") ||
                             is_tag(semantic, item, "listing") ||
-                            is_tag(semantic, item, "plaintext"))
+                            is_tag(semantic, item, "plaintext") ||
+                            (semantic.html_profile() == ATHENA_HTML_PROFILE_HTML_2_0 &&
+                                is_tag(semantic, item, "textarea")))
                         {
                             style.preserve_space = 1u;
                             break;
@@ -5644,16 +6784,19 @@ namespace
                         ancestor = item.parent;
                         ++level;
                     }
-                    uint16_t sibling = node.previous_sibling;
-                    while ((style.preserve_space == 2u) &&
-                        (sibling != ATHENA_INVALID_ID16))
+                    if (semantic.html_profile() == ATHENA_HTML_PROFILE_HTML_1_0)
                     {
-                        if (is_tag(semantic, semantic.nodes_[sibling], "plaintext"))
+                        uint16_t sibling = node.previous_sibling;
+                        while ((style.preserve_space == 2u) &&
+                            (sibling != ATHENA_INVALID_ID16))
                         {
-                            style.preserve_space = 1u;
-                            break;
+                            if (is_tag(semantic, semantic.nodes_[sibling], "plaintext"))
+                            {
+                                style.preserve_space = 1u;
+                                break;
+                            }
+                            sibling = semantic.nodes_[sibling].previous_sibling;
                         }
-                        sibling = semantic.nodes_[sibling].previous_sibling;
                     }
                 }
                 status = append_text(semantic, node, style);
@@ -6760,6 +7903,15 @@ namespace
                     (uint16_t)(config.optional_features[
                         ATHENA_FEATURE_HTML_1_0 / ATHENA_FEATURE_BITS_PER_WORD] |
                     (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_HTML_1_0 %
+                        ATHENA_FEATURE_BITS_PER_WORD)));
+            }
+            if (config.html_profile == ATHENA_HTML_PROFILE_HTML_2_0)
+            {
+                config.optional_features[
+                    ATHENA_FEATURE_HTML_2_0 / ATHENA_FEATURE_BITS_PER_WORD] =
+                    (uint16_t)(config.optional_features[
+                        ATHENA_FEATURE_HTML_2_0 / ATHENA_FEATURE_BITS_PER_WORD] |
+                    (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_HTML_2_0 %
                         ATHENA_FEATURE_BITS_PER_WORD)));
             }
             const athena_status_t semantic_status = semantic.build(sources, documents,

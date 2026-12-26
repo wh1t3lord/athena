@@ -142,7 +142,18 @@ $tests = @(
         (Join-Path $root 'tests\cases\000047_source_to_pixel\input\index.html'),
         (Join-Path $root 'tests\cases\000047_source_to_pixel\input\site.css'),
         (Join-Path $root 'tests\cases\000047_source_to_pixel\golden\source-to-pixel-v1.athb')
-    ) }
+    ) },
+    @{ Name = 'athena_html20_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001160_html20_forms\golden\forms-v1.athb'),
+        (Join-Path $root 'tests\cases\001160_html20_forms\golden\fallback-v1.athb'),
+        (Join-Path $root 'tests\cases\000047_source_to_pixel\golden\source-to-pixel-v1.athb')
+    ) },
+    @{ Name = 'athena_html20_cpp11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001160_html20_forms\golden\forms-v1.athb'),
+        (Join-Path $root 'tests\cases\001160_html20_forms\golden\fallback-v1.athb'),
+        (Join-Path $root 'tests\cases\000047_source_to_pixel\golden\source-to-pixel-v1.athb')
+    ) },
+    @{ Name = 'athena_html20_disabled_smoke.exe'; Arguments = @() }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {
     $tests += @{ Name = 'athena_zoom_smoke.exe'; Arguments = @(
@@ -299,7 +310,19 @@ if ($IncludeCpp20) {
             (Join-Path $root "build\ide\$Version\shared-strings-bake-work")
         ) },
         @{ Name = 'athena_from_memory_cpp20_smoke.exe'; Arguments = @() },
-        @{ Name = 'athena_from_memory_fixed_cpp20_smoke.exe'; Arguments = @() }
+        @{ Name = 'athena_from_memory_fixed_cpp20_smoke.exe'; Arguments = @() },
+        @{ Name = 'athena_html20_cpp20_smoke.exe'; Arguments = @(
+            (Join-Path $root 'tests\cases\001160_html20_forms\golden\forms-v1.athb'),
+            (Join-Path $root 'tests\cases\001160_html20_forms\golden\fallback-v1.athb'),
+            (Join-Path $root 'tests\cases\000047_source_to_pixel\golden\source-to-pixel-v1.athb')
+        ) },
+        @{ Name = 'athena_html20_bake_smoke.exe'; Arguments = @(
+            (Join-Path $executableDir 'athena_bake.exe'),
+            (Join-Path $root 'tests\cases\001160_html20_forms\input'),
+            (Join-Path $root 'tests\cases\001160_html20_forms\golden\forms-v1.athb'),
+            (Join-Path $root 'tests\cases\001160_html20_forms\golden\fallback-v1.athb'),
+            (Join-Path $root "build\ide\$Version\html20-bake-work")
+        ) }
     )
 }
 

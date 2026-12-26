@@ -264,9 +264,9 @@ BEHAVIOR:HTML_1_0:HTML_1_0:document-parsing|000322|000322_behavior_html_1_0_docu
 BEHAVIOR:HTML_1_0:HTML_1_0:dom-tree|000323|000323_behavior_html_1_0_dom_tree|HTML_1_0|dom-tree|PASS
 BEHAVIOR:HTML_1_0:HTML_1_0:encoding|000324|000324_behavior_html_1_0_encoding|HTML_1_0|encoding|PASS
 BEHAVIOR:HTML_1_0:HTML_1_0:navigation|000325|000325_behavior_html_1_0_navigation|HTML_1_0|navigation|PASS
-BEHAVIOR:HTML_2_0:HTML_2_0:document-parsing|000326|000326_behavior_html_2_0_document_parsing|HTML_2_0|document-parsing|IMPLEMENTING
-BEHAVIOR:HTML_2_0:HTML_2_0:dom-tree|000327|000327_behavior_html_2_0_dom_tree|HTML_2_0|dom-tree|IMPLEMENTING
-BEHAVIOR:HTML_2_0:HTML_2_0:encoding|000328|000328_behavior_html_2_0_encoding|HTML_2_0|encoding|IMPLEMENTING
+BEHAVIOR:HTML_2_0:HTML_2_0:document-parsing|000326|000326_behavior_html_2_0_document_parsing|HTML_2_0|document-parsing|PASS
+BEHAVIOR:HTML_2_0:HTML_2_0:dom-tree|000327|000327_behavior_html_2_0_dom_tree|HTML_2_0|dom-tree|PASS
+BEHAVIOR:HTML_2_0:HTML_2_0:encoding|000328|000328_behavior_html_2_0_encoding|HTML_2_0|encoding|PASS
 BEHAVIOR:HTML_2_0:HTML_2_0:navigation|000329|000329_behavior_html_2_0_navigation|HTML_2_0|navigation|IMPLEMENTING
 BEHAVIOR:HTML_3_2:HTML_3_2:document-parsing|000330|000330_behavior_html_3_2_document_parsing|HTML_3_2|document-parsing|IMPLEMENTING
 BEHAVIOR:HTML_3_2:HTML_3_2:dom-tree|000331|000331_behavior_html_3_2_dom_tree|HTML_3_2|dom-tree|IMPLEMENTING

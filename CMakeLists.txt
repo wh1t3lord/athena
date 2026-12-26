@@ -539,6 +539,32 @@ if(ATHENA_BUILD_TESTS)
     athena_configure_c(athena_html10_smoke)
     set_target_properties(athena_html10_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_html10_smoke COMMAND athena_html10_smoke "${ATHENA_HTML10_PACKAGE}")
+    set(ATHENA_HTML20_PACKAGE
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001160_html20_forms/golden/forms-v1.athb")
+    set(ATHENA_HTML20_FALLBACK_PACKAGE
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001160_html20_forms/golden/fallback-v1.athb")
+    set(ATHENA_HTML20_HTML5_PACKAGE
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000047_source_to_pixel/golden/source-to-pixel-v1.athb")
+    add_executable(athena_html20_smoke tests/cases/001160_html20_forms/html20_smoke.c)
+    target_link_libraries(athena_html20_smoke PRIVATE athena_implementation_bake_cpp11)
+    athena_configure_c(athena_html20_smoke)
+    set_target_properties(athena_html20_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_html20_smoke COMMAND athena_html20_smoke
+        "${ATHENA_HTML20_PACKAGE}" "${ATHENA_HTML20_FALLBACK_PACKAGE}"
+        "${ATHENA_HTML20_HTML5_PACKAGE}")
+    add_executable(athena_html20_cpp11_smoke
+        tests/cases/001160_html20_forms/html20_consumer.cpp)
+    target_link_libraries(athena_html20_cpp11_smoke PRIVATE athena_implementation_bake_cpp11)
+    athena_configure_cxx(athena_html20_cpp11_smoke 11)
+    add_test(NAME athena_html20_cpp11_smoke COMMAND athena_html20_cpp11_smoke
+        "${ATHENA_HTML20_PACKAGE}" "${ATHENA_HTML20_FALLBACK_PACKAGE}"
+        "${ATHENA_HTML20_HTML5_PACKAGE}")
+    add_executable(athena_html20_disabled_smoke
+        tests/cases/001160_html20_forms/html20_disabled_smoke.c)
+    target_link_libraries(athena_html20_disabled_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_html20_disabled_smoke)
+    set_target_properties(athena_html20_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_html20_disabled_smoke COMMAND athena_html20_disabled_smoke)
     set(ATHENA_SHARED_STRINGS_PACKAGE
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001158_shared_strings/golden/shared-v1.athb")
     add_executable(athena_shared_strings_smoke
@@ -629,6 +655,22 @@ if(ATHENA_BUILD_TESTS)
     endif()
 
     if(ATHENA_CPP20_AVAILABLE)
+        add_executable(athena_html20_cpp20_smoke
+            tests/cases/001160_html20_forms/html20_consumer.cpp)
+        target_link_libraries(athena_html20_cpp20_smoke PRIVATE athena_implementation_bake_cpp11)
+        athena_configure_cxx(athena_html20_cpp20_smoke 20)
+        add_test(NAME athena_html20_cpp20_smoke COMMAND athena_html20_cpp20_smoke
+            "${ATHENA_HTML20_PACKAGE}" "${ATHENA_HTML20_FALLBACK_PACKAGE}"
+            "${ATHENA_HTML20_HTML5_PACKAGE}")
+        add_executable(athena_html20_bake_smoke
+            tests/cases/001160_html20_forms/html20_bake_smoke.cpp)
+        target_link_libraries(athena_html20_bake_smoke PRIVATE athena_implementation_bake_cpp11)
+        athena_configure_cxx(athena_html20_bake_smoke 20)
+        add_test(NAME athena_html20_bake_smoke COMMAND athena_html20_bake_smoke
+            $<TARGET_FILE:athena_bake>
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001160_html20_forms/input"
+            "${ATHENA_HTML20_PACKAGE}" "${ATHENA_HTML20_FALLBACK_PACKAGE}"
+            "${CMAKE_CURRENT_BINARY_DIR}/html20-bake-work")
         add_executable(athena_from_memory_fixed_cpp20_smoke
             tests/cases/001159_from_memory/from_memory_consumer.cpp)
         target_link_libraries(athena_from_memory_fixed_cpp20_smoke PRIVATE

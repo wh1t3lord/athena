@@ -145,7 +145,12 @@
   - Реализованы historical display defaults, preformatted/tab layout, intrinsic RGBA4/BMP `IMG`, linear DOM/layout/paint baking и two-read C99 access без runtime rebuilding. Добавлен `ATHENA_HTML10_ENABLED` и optional feature ID 32.
   - Case `001157_html10_draft` содержит English README, deterministic package/PNG/JSON evidence, C99/C++11/C++20 tests, 22 rejection inputs, old-style и two-document navigation. Registry различает HTML1 PASS и незавершённые later profiles.
   - Проверены VS2022 Debug/Release (1 177/1 177 каждый), committed solutions VS2013–VS2026, WSL GCC/Clang Debug/Release (1 176/1 176 каждый) и GCC/Clang ASan+UBSan (1 176/1 176 каждый). Все три applications проходят smoke. Hosted CI проверяется по cadence после 15 задач и перед release.
-- [pending] **4.2. HTML 2.0.** Forms и базовая document structure.
+- [done] **4.2. HTML 2.0.** Forms и базовая document structure.
+  - Реализован RFC 1866 profile: exact DOCTYPE variants, document normalization, Latin-1, DTD/content checks, optional/raw tags, iterative linear DOM и optional feature ID 34. Raw-end/document-root boundaries имеют отдельные regressions.
+  - C99 `athena_html20_form_encode` формирует initial-state GET/POST в caller buffer без allocations: ACTION→BASE→logical path, nested radio groups, hidden/checked/selected values, MULTIPLE и CR LF/urlencoding.
+  - Control layout/rendering поддерживает password bullets, radio state, hidden, empty text, SELECT whitespace и TEXTAREA lines через `ATHENA_LAYOUT_TEXT_CONTROL`. Два spec-derived packages и RGBA/PNG evidence воспроизводятся детерминированно.
+  - Case `001160_html20_forms` покрывает 26 rejections, malformed UTF-8, C99/C++11/C++20/disabled и repeated/reordered/CRLF builds. Registry cases `000326–000328` связаны с evidence; navigation и полный later-profile corpus остаются в следующих пунктах.
+  - Проверены VS2022 Debug/Release (1 191/1 191 каждый), committed solutions VS2013–VS2026, WSL GCC/Clang Debug/Release (1 190/1 190 каждый) и GCC/Clang ASan+UBSan (1 190/1 190 каждый). Applications, manifests и 5/5 native solutions успешны. Hosted CI проверяется по cadence после 15 задач и перед release.
 - [pending] **4.3. HTML 3.2.** Tables и legacy presentation behavior.
 - [pending] **4.4. HTML 4.01.** Strict/Transitional/Frameset и quirks-related rules.
 - [pending] **4.5. XHTML 1.0/1.1.** XML parsing, namespaces, well-formedness и XML-specific errors.

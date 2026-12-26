@@ -1,5 +1,59 @@
 # Athena — история выполненной работы
 
+## 2026-12-26 — Этап 4.2: HTML 2.0, FORM и document structure
+
+### Реализовано
+
+1. **RFC 1866 profile и линейный DOM.**
+   - Добавлены `ATHENA_HTML20_ENABLED`, stable optional feature ID `34`, HTML profile `2` и offline normalization поддерживаемых old-style `HEAD`/`BODY`.
+   - Общий iterative tokenizer используется после bounded normalization; preorder DOM не содержит serialized pointers и не требует runtime reconstruction.
+   - Проверяются четыре точных IETF DOCTYPE: default, Level 1, Strict, Strict Level 1. Level 1 отклоняет FORM controls, Strict — `XMP`, `LISTING`, `PLAINTEXT`; HTML 3.0 и неизвестные declarations не принимаются по подстроке.
+   - Реализованы Latin-1→UTF-8, historical entities, required attributes, content/EMPTY rules, optional `HTML`/`HEAD`/`BODY`/`P`/`LI`/`DT`/`DD`/`OPTION`, unique anchors, nested FORM/A restrictions и `ISMAP` ancestor validation.
+   - Raw TITLE/TEXTAREA scanner и общий parser согласованы для whitespace перед `>`; comments принимают whitespace между `--` и `>`. Ancestor traversal останавливается на document root, включая radio groups вне FORM.
+
+2. **C99 FORM initial-state encoding.**
+   - Добавлены `athena_html20_form_request_t`, GET/POST method IDs и `athena_html20_form_encode` с caller-provided output и 16-bit field count.
+   - Target выбирается ACTION→BASE→logical document path; GET добавляет query, POST возвращает отдельные target/body и `application/x-www-form-urlencoded`.
+   - Поддержаны empty text/password, hidden, checked checkbox, default-first radio во всём FORM subtree, selected/first option, MULTIPLE и TEXTAREA. Unchecked choices, submit/reset и initial image-submit исключаются.
+   - Кодирование сохраняет document order и empty values, заменяет spaces на `+`, использует uppercase `%HH`, CR LF как `%0D%0A`; output ограничен capacity и не создаёт allocations или network operations.
+   - Основной RFC questionnaire имеет 7 fields и POST body `name=&gender=male&family=&other=&flavor=Peach+and+Orange%0D%0A&password=secret&nickname=`. Расширенный fallback — 6 fields и body `q=a+b%26c&token=H&enabled=yes&multi=a&multi=B%0D%0A&lines=one%0D%0Atwo`.
+
+3. **Precomputed control layout и reference rendering.**
+   - Добавлен `ATHENA_LAYOUT_TEXT_CONTROL`: run ссылается на INPUT/SELECT element и generated visible text ID, validation разрешает flag только при HTML2 profile и optional feature bit 34.
+   - Password создаёт `*` glyphs; empty TEXT и radio VALUE не создают value run; hidden не создаёт box; submit/reset получают compact labels.
+   - Radio layout повторяет FORM encoder: первый unchecked group member выбирается во всём subtree, последующий остаётся unchecked. Проверены цвета `0x202020FF` и `0xA0A0A0FF`.
+   - SELECT сохраняет исходный text для encoding, но collapses presentation whitespace и не рисует trailing newline; TEXTAREA сохраняет `one\\ntwo` и создаёт два content runs с настоящим line advance.
+   - HTML2 defaults используют RGBA8 `0xRRGGBBAA`: opaque black text, light-gray fields и grayscale choices. PNG визуально проверены после исправления alpha/channel order.
+
+4. **Два deterministic packages и доказательства.**
+   - Main package: **10 240 bytes**, FNV-1a `0xBE6355F4`, 23 sections, 65 nodes, 26 boxes, 33 texts, 132 glyphs, 45 commands, 21 batches. RGBA8 640×480 — `0x34870B45`; PNG — 3 688 bytes, `0xB5E63576`.
+   - Expanded package: **3 776 bytes**, FNV-1a `0x11F8EDEC`, 23 sections, 30 nodes, 8 boxes, 5 texts, 22 glyphs, 10 commands, 8 batches. RGBA8 — `0xC8D915C5`; PNG — 2 275 bytes, `0x024A7384`.
+   - Каждый package загружается одним header read и одним payload read. Rebuild/reordered/CRLF builds побайтово совпадают с goldens; 26 invalid documents и malformed UTF-8 отклоняются без output package.
+   - Созданы `001160_html20_forms`, English README, `docs/html-2.0.md`, `tools/html20_evidence.py`, package/PNG/JSON evidence и C99/C++11/C++20/bake/disabled tests.
+   - Registry cases `000326–000328` связаны с исполняемым evidence без дублирующих папок; добавлены четыре focused FORM/document mappings. Navigation и полный later-profile corpus не отмечены как завершённые.
+
+5. **Offline integration и исправления verification.**
+   - Committed solutions получили append-only GUID `89–93`: **61 projects** для VS2013/VS2017 и **94 projects** для VS2019/VS2022/VS2026; VS2013 runner — **54 unique tests** per configuration.
+   - Устранены duplicate-anchor/document-root assertion, принятие HTML 3.0 по substring, missing HIDDEN NAME, raw-end whitespace mismatch и stale rejection output.
+   - Исправлены RGBA8 defaults, nested radio rendering, empty TEXT/radio value rendering, SELECT/TEXTAREA whitespace и GCC `dangling-else` macro warning.
+   - VS2013 обнаружил constant conditional в тестовом failure guard; test-only fix через `ATHENA_INVALID_ID16` прошёл полный committed-solutions rerun.
+
+### Фактическая проверка
+
+| Проверка | Результат |
+| --- | --- |
+| VS2022 Debug / Release | **1 191/1 191** каждый |
+| WSL GCC 13.3 Debug / Release | **1 190/1 190** каждый |
+| WSL Clang 20.1 Debug / Release | **1 190/1 190** каждый |
+| GCC / Clang ASan+UBSan | **1 190/1 190** каждый |
+| Committed offline solutions | **5/5**: VS2013–VS2026 build и registered native tests успешны |
+| VS2013 configurations | Debug/Release × Win32/x64, **54 executable** в каждой; C99/C++11/fixed binary parity успешна |
+| Applications | Conformance, stress и profiler smoke успешны; deterministic output сохранён |
+| Manifests и registry | 1 160 cases, 2 232 focused mappings, 2 205 baseline mappings, 5/5 solutions, 54 VS2013 tests, feature generator 0 changed files |
+| Evidence regeneration | Оба packages и оба RGBA/PNG outputs byte-identical; HTML2 rejection suite 26/26 |
+
+Следующий пункт — **4.3: HTML 3.2, tables и legacy presentation behavior**. Hosted CI проверяется по cadence после 15 завершённых задач и обязательно перед release; текущий локальный gate завершён без известных failures.
+
 ## 2026-12-26 — Этап 2.9: runtime text compilation и from-memory input
 
 ### Реализовано

@@ -13,8 +13,9 @@ import zlib
 from png_rgba import decode_png, encode_png, fnv1a
 from generate_feature_registry import (
     group_inventory, case_status, module_status, profile_status, profile_reference,
-    html10_evidence,
+    html10_evidence, html20_evidence,
 )
+from html20_evidence import outputs as generate_html20_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_README_SECTIONS = (
@@ -188,11 +189,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 58),
-        "vs17": ("v141", 58),
-        "vs19": ("v142", 89),
-        "vs22": ("v143", 89),
-        "vs26": ("v145", 89),
+        "vs13": ("v120", 61),
+        "vs17": ("v141", 61),
+        "vs19": ("v142", 94),
+        "vs22": ("v143", 94),
+        "vs26": ("v145", 94),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -684,6 +685,80 @@ def validate_html10():
     return package_size, package_id, rgba_id
 
 
+def validate_html20():
+    case = "001160_html20_forms"
+    directory = ROOT / "tests/cases" / case / "golden"
+    main = validate_golden(case, "forms-v1.athb")
+    fallback = validate_golden(case, "fallback-v1.athb", "fallback-manifest.txt")
+    if main != (10240, 0xBE6355F4) or fallback != (3776, 0x11F8EDEC):
+        fail("HTML 2.0 package size/content ID changed without reviewed evidence")
+    for manifest_name, counts in (
+            ("manifest.txt", {"nodes": 65, "boxes": 26, "texts": 33, "glyphs": 132,
+                              "commands": 45, "batches": 21, "clips": 0}),
+            ("fallback-manifest.txt", {"nodes": 30, "boxes": 8, "texts": 5, "glyphs": 22,
+                                       "commands": 10, "batches": 8, "clips": 0})):
+        fields = golden_fields(directory, manifest_name)
+        for key, expected in counts.items():
+            if int(fields[key], 0) != expected:
+                fail("HTML 2.0 count mismatch: " + key)
+        for key, expected in (("html_profile", 2), ("css_profile", 4), ("feature_id", 34),
+                              ("sections", 23), ("documents", 1), ("sources", 2),
+                              ("sequential_reads", 2), ("width", 640), ("height", 480),
+                              ("channels", 4), ("stride", 2560), ("rgba_size", 1228800),
+                              ("pixel_tolerance", 0)):
+            if int(fields[key], 0) != expected:
+                fail("HTML 2.0 manifest field mismatch: " + key)
+        if fields["feature_presence"] != "optional" or fields["status"] != "PASS":
+            fail("HTML 2.0 feature presence/status mismatch")
+    for filename in ("forms-v1.athb", "fallback-v1.athb"):
+        binary = (directory / filename).read_bytes()
+        if int.from_bytes(binary[24:26], "little") != 2 or \
+                int.from_bytes(binary[26:28], "little") != 4 or \
+                int.from_bytes(binary[40:42], "little") & 4 == 0:
+            fail("HTML 2.0 binary profile or optional feature bit mismatch")
+    decoded = []
+    for filename, rgba_id in (("forms-v1.png", 0x34870B45),
+                              ("fallback-v1.png", 0xC8D915C5)):
+        fields = golden_fields(directory, "manifest.txt" if filename == "forms-v1.png"
+                               else "fallback-manifest.txt")
+        png = (directory / filename).read_bytes()
+        if len(png) != int(fields["png_size"], 0) or \
+                fnv1a(png) != int(fields["png_fnv1a"], 0):
+            fail("HTML 2.0 PNG size/content ID mismatch")
+        width, height, stride, rgba = decode_png(directory / filename)
+        if (width, height, stride) != (640, 480, 2560) or len(rgba) != 1228800 or \
+                fnv1a(rgba) != rgba_id or fnv1a(rgba) != int(fields["rgba_fnv1a"], 0):
+            fail("HTML 2.0 decoded RGBA evidence mismatch")
+        decoded.append(rgba)
+    generated = generate_html20_evidence(decoded[0], decoded[1])
+    for path, content in generated.items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("HTML 2.0 reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "forms-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "HTML_2_0_FORMS_AND_DOCUMENT_STRUCTURE" or \
+            evidence["status"] != "PASS":
+        fail("HTML 2.0 evidence identity/status mismatch")
+    reference = evidence["reference"]
+    if reference["kind"] != "SPEC_GOLDEN" or \
+            reference["publication"] != "https://www.rfc-editor.org/rfc/rfc1866.txt" or \
+            reference["source_sha256"] != "fb868a2d946c25b621ee8afaa1cbf0e4d609ffc26f88bcd188f9684e9be7152c":
+        fail("HTML 2.0 historical source provenance mismatch")
+    forms = evidence["form_submission"]
+    if forms["main"]["field_count"] != 7 or forms["fallback"]["field_count"] != 6 or \
+            not forms["caller_output_bounded"] or forms["allocations"] != 0:
+        fail("HTML 2.0 FORM evidence mismatch")
+    if evidence["validation"]["rejection_inputs"] != 26 or \
+            not evidence["validation"]["malformed_utf8_rejected"] or \
+            not evidence["validation"]["deterministic_rebuild"] or \
+            not evidence["validation"]["nested_first_radio_selected"] or \
+            not evidence["validation"]["hidden_has_no_layout_box"]:
+        fail("HTML 2.0 behavioral validation evidence mismatch")
+    for name, item in evidence["inputs"].items():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("HTML 2.0 input hash mismatch: " + name)
+    return main[0], main[1], fallback[0], fallback[1], decoded
+
+
 def validate_shared_strings():
     case = "001158_shared_strings"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -813,6 +888,9 @@ def validate_feature_registry(case_entries, coverage_entries):
         if html10_evidence(group) and (fields.get("evidence_case") != "001157_html10_draft" or
                 fields.get("evidence") != "golden/html10-v1.json"):
             fail("HTML 1.0 linked evidence mismatch: " + str(case_file))
+        if html20_evidence(group) and (fields.get("evidence_case") != "001160_html20_forms" or
+                fields.get("evidence") != "golden/forms-v1.json"):
+            fail("HTML 2.0 linked evidence mismatch: " + str(case_file))
         if fields.get("evidence"):
             evidence_case = fields.get("evidence_case", "")
             if evidence_case:
@@ -885,8 +963,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 51:
-        fail("VS2013 runner must invoke 51 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 54:
+        fail("VS2013 runner must invoke 54 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -908,6 +986,9 @@ def validate_native_runners():
         "athena_from_memory_cpp11_smoke.exe",
         "athena_from_memory_disabled_smoke.exe",
         "athena_from_memory_fixed_smoke.exe",
+        "athena_html20_smoke.exe",
+        "athena_html20_cpp11_smoke.exe",
+        "athena_html20_disabled_smoke.exe",
         "athena_feature_registry_smoke.exe",
     )
     for name in legacy_render:
@@ -931,6 +1012,8 @@ def validate_native_runners():
         "athena_shared_strings_bake_smoke.exe",
         "athena_from_memory_cpp20_smoke.exe",
         "athena_from_memory_fixed_cpp20_smoke.exe",
+        "athena_html20_cpp20_smoke.exe",
+        "athena_html20_bake_smoke.exe",
     )
     for name in legacy_render + modern_render:
         if name not in common:
@@ -1006,6 +1089,8 @@ def main():
         browser_width, browser_height, browser_id = validate_source_to_pixel()
         zoom_visual_count = validate_zoom_cases()
         html10_size, html10_id, html10_rgba = validate_html10()
+        html20_size, html20_id, html20_fallback_size, html20_fallback_id, html20_rgba = \
+            validate_html20()
         shared_size, shared_id = validate_shared_strings()
         validate_from_memory()
         feature_case_count, feature_mapping_count = validate_feature_registry(cases, coverage)
@@ -1046,6 +1131,9 @@ def main():
         zoom_visual_count, zoom_visual_count))
     print("HTML 1.0: 44 elements, {} bytes, FNV-1a 0x{:08X}, RGBA 0x{:08X}: PASS".format(
         html10_size, html10_id, html10_rgba))
+    print("HTML 2.0: {} bytes / {} bytes, FNV-1a 0x{:08X} / 0x{:08X}, RGBA 0x{:08X} / 0x{:08X}: PASS".format(
+        html20_size, html20_fallback_size, html20_id, html20_fallback_id,
+        fnv1a(html20_rgba[0]), fnv1a(html20_rgba[1])))
     print("Shared strings: collision 0x1B75C11C, {} bytes, FNV-1a 0x{:08X}: PASS".format(
         shared_size, shared_id))
     print("From-memory compiler: feature 33, six targets, exact 3,008-byte parity golden: PASS")

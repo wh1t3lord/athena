@@ -30,13 +30,14 @@ Use:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\Verify-LocalMatrix.ps1
 ```
 
-The runner executes these steps in sequence:
+The default focused runner executes these steps in sequence:
 
-1. Visual Studio 2013–2026 incremental builds and application tests with `/m:4`.
-2. WSL GCC/Clang Debug and Release, then GCC/Clang ASan+UBSan with leak detection and UBSan failure handling.
+1. Visual Studio 2013 incremental builds and application tests with `/m:4`.
+2. Visual Studio 2026 incremental builds and application tests with `/m:4`.
 3. Manifest and Apache license validation.
-4. VS2022 Debug and Release builds and full CTest suites.
-5. `git diff --check`.
+4. `git diff --check`.
+
+After **10 completed `TASKS.md` items**, `tools/Verify-LocalMatrix.ps1 -Full` runs the full Visual Studio matrix, six WSL compiler/sanitizer configurations, manifest validation, and VS2022 Debug/Release builds/tests. `-HostedCI` additionally starts and watches the hosted workflow on the published SHA. Release requires the full path regardless of the current task counter.
 
 WSL defaults to `-j8`, which gave the fastest measured clean-first build in this comparison. Override it only with a positive integer:
 
@@ -46,6 +47,18 @@ ATHENA_WSL_JOBS=4 bash tools/verify_wsl.sh
 
 Set `ATHENA_NATIVE_REBUILD=1` when a forced native rebuild is specifically required. Normal verification uses incremental builds and still runs every test. No clean build, PCH, external cache, or reduced test selection is required by the standard gate.
 
+## Focused-gate evidence
+
+The current focused runner completed VS2013, VS2026, and manifest validation in **4:50.901**:
+
+- VS2013 build and all applicable tests: **90.772 seconds**.
+- VS2026 build and all applicable tests: **91.189 seconds**.
+- Manifest and Apache license validation: **108.819 seconds**.
+- External Boost smoke and explicit opt-out: both successful.
+- Boost differential: **879 comparisons, 0 mismatches**, and four duplicate-key serialization checks.
+
+This is the expected every-stage gate. The full **20:05.308** matrix and hosted CI belong to the 10-task cadence and release, not to every intermediate stage.
+
 ## Full-gate evidence
 
 The sequential runner completed the complete matrix in **20:05.308**:
@@ -54,6 +67,6 @@ The sequential runner completed the complete matrix in **20:05.308**:
 - Six WSL configurations: **612 seconds**, including manifest validation. Every configuration passed **1211/1211** tests.
 - VS2022 Debug: **51.009 seconds**, **1212/1212** tests.
 - VS2022 Release: **56.486 seconds**, **1212/1212** tests.
-- Manifest validation: **1166 cases**, **71 projects** for VS2013/2017, **112 projects** for modern IDEs, **67 unique VS2013 tests**, and all golden/license/source guards passed.
+- Manifest validation: **1167 cases**, **72 projects** for VS2013/2017, **113 projects** for modern IDEs, **68 unique VS2013 tests**, and all golden/license/source guards passed.
 
 The default-on feature policy, Apache-2.0 license header, JSON DOM/serialization, and sequential build optimization all passed on the same final source snapshot.

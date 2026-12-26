@@ -74,8 +74,21 @@ def main():
         str(root / "tests" / "support" / "implementation_minimal_cpp11.cpp"),
         str(repositories["charconv"] / "src" / "to_chars.cpp"),
         "-I{}".format(root), "-o", str(output_root / "json_oracle")])
+    source_index = command.index(str(root / "tests" / "cases" / "001164_stream_json" / "json_oracle.cpp"))
+    adapter_command = command[:]
+    adapter_command[source_index] = str(root / "tests" / "cases" / "001167_boost_json_adapter" / "boost_json_adapter_smoke.cpp")
+    adapter_command[source_index + 1] = str(root / "tests" / "cases" / "001167_boost_json_adapter" / "implementation_external.cpp")
+    adapter_command[-1] = str(output_root / "boost_json_adapter")
+    optout_command = command[:]
+    optout_command[source_index] = str(root / "tests" / "cases" / "001167_boost_json_adapter" / "boost_json_adapter_optout.cpp")
+    del optout_command[source_index + 1]
+    optout_command[-1] = str(output_root / "boost_json_adapter_optout")
     run(command, root)
+    run(adapter_command, root)
+    run(optout_command, root)
     run([str(output_root / "json_oracle")], root)
+    run([str(output_root / "boost_json_adapter")], root)
+    run([str(output_root / "boost_json_adapter_optout")], root)
 
 
 if __name__ == "__main__":

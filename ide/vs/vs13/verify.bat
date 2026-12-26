@@ -93,6 +93,7 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_json_stream_smoke.exe" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_json_fixed_smoke.exe" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_json_serialize_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_json_external_default_smoke.exe" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

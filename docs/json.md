@@ -8,6 +8,29 @@ Athena provides an incremental SAX parser, a bounded DOM producer, shared read-o
 
 No global allocator, parser singleton, mutable global cache, exception, RTTI, `std::string`, or external Boost dependency is used. Boost is required only by the optional build-time differential oracle.
 
+## External Boost.JSON adapter
+
+Default Athena core does not require Boost and does not advertise feature 40. For an explicit external integration, include the Boost declarations before Athena:
+
+```cpp
+#include <boost/json/stream_parser.hpp>
+#include "athena.h"
+```
+
+In exactly one implementation translation unit, include the Boost implementation once:
+
+```cpp
+#include <boost/json/src.hpp>
+#define ATHENA_IMPLEMENTATION
+#include "athena.h"
+```
+
+This activates `athena::json::external::stream_parser` and `ATHENA_FEATURE_JSON_EXTERNAL_BOOST` when `ATHENA_JSON_EXTERNAL_BOOST_ENABLED=1`. Setting that macro to `0` removes the adapter and feature 40 even if Boost headers are present. No Boost header is included automatically by Athena.
+
+The adapter supports `reset`, chunked `write_some`, `write`, `finish`, `done`, `release`, parse options, and runtime `enable(false)`. Reset preserves the runtime disabled state. `boost::json::storage_ptr` and `boost::json::value` retain Boost ownership and allocation behavior; they are not converted into Athena's immutable value storage. Allocation behavior belongs to the supplied Boost resource.
+
+`source_revision()` returns `926b8eda434bf76d0beb7ab2c49a9102cc60faf9`, and `source_url()` identifies the upstream Boost.JSON repository. Case `001167_boost_json_adapter` checks default core without Boost, explicit physical opt-out, resource ownership, chunking, `finish`/`release`, options, and runtime switching through the pinned oracle script.
+
 ## SAX parser
 
 `athena::json::basic_parser<Handler>` accepts any buffer split, including every byte individually. Its handler receives synchronous `on_*` callbacks and transient `string_view` ranges; those ranges must not be retained after the callback.

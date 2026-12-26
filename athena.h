@@ -2732,7 +2732,7 @@ athena_feature_set_t athena_get_compiled_features(void) ATHENA_NOEXCEPT
     set.words[ATHENA_FEATURE_JSON_PRECISE / ATHENA_FEATURE_BITS_PER_WORD] |=
         (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_JSON_PRECISE % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
-#if ATHENA_JSON_EXTERNAL_BOOST_ENABLED
+#if ATHENA_JSON_EXTERNAL_BOOST_ENABLED && defined(BOOST_JSON_STREAM_PARSER_HPP)
     set.words[ATHENA_FEATURE_JSON_EXTERNAL_BOOST / ATHENA_FEATURE_BITS_PER_WORD] |=
         (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_JSON_EXTERNAL_BOOST % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
@@ -8997,6 +8997,197 @@ private:
         return 0u;
     }
 };
+
+/* External Boost declarations are opt-in through user-provided headers.      */
+/* boost/json/src.hpp belongs in exactly one implementation translation unit. */
+#if ATHENA_JSON_EXTERNAL_BOOST_ENABLED && defined(BOOST_JSON_STREAM_PARSER_HPP) && \
+    defined(__cplusplus)
+namespace external {
+
+typedef boost::json::value value;
+typedef boost::json::storage_ptr storage_ptr;
+
+inline boost::json::parse_options convert_options(const ::athena::json::parse_options& options)
+    ATHENA_NOEXCEPT
+{
+    boost::json::parse_options converted;
+    converted.max_depth = options.max_depth;
+    converted.numbers = (boost::json::number_precision)(uint8_t)options.numbers;
+    converted.allow_comments = options.allow_comments;
+    converted.allow_trailing_commas = options.allow_trailing_commas;
+    converted.allow_invalid_utf8 = options.allow_invalid_utf8;
+    converted.allow_invalid_utf16 = options.allow_invalid_utf16;
+    converted.allow_infinity_and_nan = options.allow_infinity_and_nan;
+    return converted;
+}
+
+inline ::athena::json::error_code convert_error(const boost::system::error_code& error)
+    ATHENA_NOEXCEPT
+{
+    if (!error) return ::athena::json::error_code();
+    if (error == boost::json::error::exception)
+        return ::athena::json::error_code(::athena::json::error::out_of_memory);
+    return ::athena::json::error_code((::athena::json::error)error.value());
+}
+
+inline const char* source_revision() ATHENA_NOEXCEPT
+{
+    return "926b8eda434bf76d0beb7ab2c49a9102cc60faf9";
+}
+
+inline const char* source_url() ATHENA_NOEXCEPT
+{
+    return "https://github.com/boostorg/json";
+}
+
+class stream_parser
+{
+public:
+    stream_parser() ATHENA_NOEXCEPT
+        : resource_(), parser_(), enabled_(true), released_(false) {}
+    explicit stream_parser(storage_ptr resource,
+        const ::athena::json::parse_options& options = ::athena::json::parse_options())
+        ATHENA_NOEXCEPT
+        : resource_(resource), parser_(resource, convert_options(options)),
+          enabled_(true), released_(false) {}
+    stream_parser(storage_ptr resource, const ::athena::json::parse_options& options,
+        unsigned char* scratch, size_t scratch_size) ATHENA_NOEXCEPT
+        : resource_(resource), parser_(resource, convert_options(options), scratch, scratch_size),
+          enabled_(true), released_(false) {}
+    template<size_t N>
+    stream_parser(storage_ptr resource, const ::athena::json::parse_options& options,
+        unsigned char (&scratch)[N]) ATHENA_NOEXCEPT
+        : stream_parser(resource, options, scratch, N) {}
+    ~stream_parser() ATHENA_NOEXCEPT {}
+    stream_parser(const stream_parser&) = delete;
+    stream_parser& operator=(const stream_parser&) = delete;
+
+    void reset(storage_ptr resource = storage_ptr()) ATHENA_NOEXCEPT
+    {
+        resource_ = resource;
+        parser_.reset(resource_);
+        released_ = false;
+        last_error_.clear();
+    }
+    bool done() const ATHENA_NOEXCEPT
+    {
+        return enabled_ && !released_ && !last_error_ && parser_.done();
+    }
+    bool enabled() const ATHENA_NOEXCEPT { return enabled_; }
+    void enable(bool enabled) ATHENA_NOEXCEPT
+    {
+        if (enabled_ == enabled) return;
+        enabled_ = enabled;
+        released_ = false;
+        last_error_.clear();
+        parser_.reset(resource_);
+    }
+    ::athena::json::error_code last_error() const ATHENA_NOEXCEPT { return last_error_; }
+
+    size_t write_some(const char* data, size_t size, ::athena::json::error_code& error)
+        ATHENA_NOEXCEPT
+    {
+        if (!enabled_)
+        {
+            error = ::athena::json::error::disabled;
+            last_error_ = error;
+            return 0u;
+        }
+        if (released_)
+        {
+            error = ::athena::json::error::invalid_state;
+            last_error_ = error;
+            return 0u;
+        }
+        boost::system::error_code boost_error;
+        const size_t consumed = parser_.write_some(data, size, boost_error);
+        error = convert_error(boost_error);
+        last_error_ = error;
+        return consumed;
+    }
+    size_t write_some(::athena::json::string_view input, ::athena::json::error_code& error)
+        ATHENA_NOEXCEPT
+    {
+        return write_some(input.data(), input.size(), error);
+    }
+    size_t write(const char* data, size_t size, ::athena::json::error_code& error)
+        ATHENA_NOEXCEPT
+    {
+        if (!enabled_)
+        {
+            error = ::athena::json::error::disabled;
+            last_error_ = error;
+            return 0u;
+        }
+        if (released_)
+        {
+            error = ::athena::json::error::invalid_state;
+            last_error_ = error;
+            return 0u;
+        }
+        boost::system::error_code boost_error;
+        const size_t consumed = parser_.write(data, size, boost_error);
+        error = convert_error(boost_error);
+        last_error_ = error;
+        return consumed;
+    }
+    size_t write(::athena::json::string_view input, ::athena::json::error_code& error)
+        ATHENA_NOEXCEPT
+    {
+        return write(input.data(), input.size(), error);
+    }
+    void finish(::athena::json::error_code& error) ATHENA_NOEXCEPT
+    {
+        if (!enabled_)
+        {
+            error = ::athena::json::error::disabled;
+            last_error_ = error;
+            return;
+        }
+        if (released_)
+        {
+            error = ::athena::json::error::invalid_state;
+            last_error_ = error;
+            return;
+        }
+        boost::system::error_code boost_error;
+        parser_.finish(boost_error);
+        error = convert_error(boost_error);
+        last_error_ = error;
+    }
+    value release(::athena::json::error_code& error) ATHENA_NOEXCEPT
+    {
+        if (!done()) finish(error);
+        if (error || !done())
+        {
+            if (!error)
+            {
+                error = ::athena::json::error::incomplete;
+                last_error_ = error;
+            }
+            return value();
+        }
+        released_ = true;
+        last_error_.clear();
+        return parser_.release();
+    }
+    value release() ATHENA_NOEXCEPT
+    {
+        ::athena::json::error_code error;
+        value result = release(error);
+        last_error_ = error;
+        return result;
+    }
+private:
+    storage_ptr resource_;
+    boost::json::stream_parser parser_;
+    ::athena::json::error_code last_error_;
+    bool enabled_;
+    bool released_;
+};
+
+} // namespace athena::json::external
+#endif
 
 /* ATHENA_JSON_SERIALIZER_CONTINUATION */
 

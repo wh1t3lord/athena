@@ -51,7 +51,7 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | Browser comparison | Actual Brave DevTools capture, decoded RGB/RGBA comparison, versioned metadata, and zero-difference rect/clip golden |
 | Visual Studio | Ready-to-open solutions for VS2013–VS2026 and offline regeneration |
 | Applications | `athena_conformance`, `athena_stress`, `athena_profiler` |
-| Tests | 1,166 numbered cases with dedicated README files and 1,212 tests in the local VS2022 CTest run |
+| Tests | 1,167 numbered cases with dedicated README files and 1,213 tests in the local VS2022 CTest run |
 | Feature registry | 1,094 feature cases with 2,205 baseline mappings, input hashes, explicit per-profile statuses, shared evidence, and a bounded C99 runner |
 | Standards inventory | HTML/XHTML, 66 CSS records, 36/36 Level 3 modules, RML/RCSS |
 | CI | Windows, Linux, macOS; Debug/Release; hosted and legacy workflows |
@@ -149,7 +149,7 @@ if (text.assign("a short inline value") == ATHENA_STATUS_SUCCESS &&
 
 ### Streaming JSON
 
-JSON SAX, bounded DOM/value, and streaming serialization are enabled by default. `athena::json::stream_parser` accepts arbitrary input chunks and uses an explicit caller resource for DOM storage; `athena::json::serializer` supports output reads as small as one byte and exact shortest round-trip scientific doubles. See [`docs/json.md`](docs/json.md) for ownership, precise-number behavior, `write`/`finish`/`release`, duplicate keys, runtime opt-out, and the pinned Boost differential harness.
+JSON SAX, bounded DOM/value, and streaming serialization are enabled by default. `athena::json::stream_parser` accepts arbitrary input chunks and uses an explicit caller resource for DOM storage; `athena::json::serializer` supports output reads as small as one byte and exact shortest round-trip scientific doubles. See [`docs/json.md`](docs/json.md) for ownership, precise-number behavior, `write`/`finish`/`release`, duplicate keys, runtime opt-out, the conditional external Boost adapter, and the pinned Boost differential harness. Default core needs no Boost headers; explicit external integrations include `boost/json/stream_parser.hpp` before `athena.h` and `boost/json/src.hpp` once in the implementation translation unit.
 
 ### Optional offset allocator
 
@@ -265,13 +265,19 @@ Case `000047_source_to_pixel` additionally compares the full source → bake →
 
 ## Build performance
 
-Run the complete native/WSL verification through the sequential runner:
+Run focused verification through the sequential runner:
 
 ```bat
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\Verify-LocalMatrix.ps1
 ```
 
-It runs native Visual Studio solutions, six WSL compiler/sanitizer configurations, VS2022 Debug/Release, applications, and manifest validation one after another. This avoids I/O contention on `/mnt/d` (9p) while preserving the complete test matrix.
+It builds and tests **VS2013 and VS2026**, then validates manifests. After **10 completed `TASKS.md` items**, run the complete matrix and hosted CI:
+
+```bat
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\Verify-LocalMatrix.ps1 -Full -HostedCI
+```
+
+The full path runs all Visual Studio solutions, six WSL compiler/sanitizer configurations, VS2022 Debug/Release, applications, manifest validation, and the hosted workflow on the published SHA. Steps run sequentially to avoid I/O contention on `/mnt/d` (9p). Release always requires the full path regardless of the current task counter.
 
 Default-on features share one full implementation library; minimal, disabled, and fixed-reallocation variants remain separate. Native builds are incremental by default with `/m:4`. Set `ATHENA_NATIVE_REBUILD=1` for an explicit full rebuild. WSL builds use `-j8`; override it with `ATHENA_WSL_JOBS=<positive integer>` when tuning a different machine.
 
@@ -283,11 +289,11 @@ Open the required `athena.sln` directly. No CMake configuration is needed.
 
 | IDE | Toolset | Solution | Projects |
 | --- | --- | --- | --- |
-| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 71 core |
-| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 71 core |
-| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 112 core + tools/apps |
-| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 112 core + tools/apps |
-| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 112 core + tools/apps |
+| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 72 core |
+| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 72 core |
+| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 113 core + tools/apps |
+| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 113 core + tools/apps |
+| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 113 core + tools/apps |
 
 All projects use relative paths. Build output is written only to `build/ide/<version>`.
 

@@ -189,7 +189,8 @@ $tests = @(
     @{ Name = 'athena_json_disabled_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_json_stream_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_json_fixed_smoke.exe'; Arguments = @() },
-    @{ Name = 'athena_json_serialize_smoke.exe'; Arguments = @() }
+    @{ Name = 'athena_json_serialize_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_json_external_default_smoke.exe'; Arguments = @() }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {
     $tests += @{ Name = 'athena_zoom_smoke.exe'; Arguments = @(

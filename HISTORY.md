@@ -1,5 +1,28 @@
 # Athena — история выполненной работы
 
+## 2026-12-27 — Verification cadence update
+
+- Обычный gate теперь состоит из **VS2013 и VS2026** с последующей manifest/license validation. Полная локальная compiler matrix и hosted CI обязательны после **10 завершённых пунктов `TASKS.md`** с момента предыдущей полной проверки и перед release независимо от counter.
+- `tools/Verify-LocalMatrix.ps1` по умолчанию запускает focused gate; `-Full` добавляет все native/WSL configurations и VS2022 Debug/Release, `-HostedCI` запускает и ожидает hosted workflow по опубликованному SHA.
+- Запущенный ранее full gate был остановлен по новому правилу до завершения всех compilers. Пункт **1.10.3** является первым в текущей cadence group; предыдущая полная проверка **20:05.308** сохранена в evidence.
+
+## 2026-12-27 — Этап 1.10.3: External Boost header adapter (завершено)
+
+1. **Conditional external API без default dependency.**
+   - `athena::json::external::stream_parser` объявляется только при user-provided `boost/json/stream_parser.hpp` и `ATHENA_JSON_EXTERNAL_BOOST_ENABLED=1`. Default core без Boost headers не содержит adapter и не получает feature 40.
+   - `boost/json/src.hpp` включается ровно один раз в implementation TU. Это устраняет multiple definitions и сохраняет единый C++11/C++20 integration path.
+   - `boost::json::storage_ptr` и `boost::json::value` сохраняют Boost ownership/allocation behavior; native immutable values не подменяют external types. `source_revision()` и `source_url()` возвращают pinned Boost.JSON revision/repository.
+
+2. **Runtime behavior и error mapping.**
+   - Реализованы `reset`, chunked `write_some`, `write`, `finish`, `done`, `release`, scratch constructors, parse options conversion и `enable(false)`. Reset сохраняет runtime disabled state. Errors преобразуются в Athena `error_code`, включая `extra_data`, `incomplete`, `invalid_state` и `disabled`.
+   - `release(error_code&)` вызывает `finish` при необходимости и не использует throwing Boost path для обычных grammar errors. Boost exception category преобразуется в `out_of_memory`.
+
+3. **Numbered case и oracle coverage.**
+   - `001167_boost_json_adapter` проверяет default C99 core без Boost, external parser с `monotonic_resource`/`storage_ptr`, chunk boundaries, `finish`/`release`, extra data, precise options и runtime disable/reset.
+   - `boost_json_adapter_optout.cpp` доказывает physical opt-out при уже подключённых Boost headers. `boost_json_default_smoke.c` доказывает отсутствие обязательной Boost dependency в обычной матрице.
+   - `tools/check_json_oracle.py` выполняет три executables: обычный differential **879 comparisons, 0 mismatches**, external smoke success и explicit opt-out success. Manifest: **1 167 cases**, **72 projects VS2013/2017**, **113 projects modern IDEs**, **68 VS2013 tests**, все golden/license/source guards PASS.
+   - Focused VS2013 завершён за **90.772 s**, VS2026 — за **91.189 s**; все targets успешны. External smoke и explicit opt-out также успешны. Manifest/license validation завершена за **108.819 s**; весь focused gate — **4:50.901** против **20:05.308** полной матрицы. Полная матрица и hosted CI будут обязательны после 10 завершённых пунктов и перед release.
+
 ## 2026-12-27 — Build-system optimization
 
 1. **Измеренный baseline и I/O bottleneck.**

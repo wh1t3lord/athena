@@ -2,6 +2,7 @@ behavior=Generate the predefined simp-chinese-informal counter style across its 
 css=input/site.css
 css_fnv1a=0xE64C2DE4
 evidence=
+evidence_case=
 family=CSS3
 feature=predefined-simp-chinese-informal
 html=input/index.html

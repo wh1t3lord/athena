@@ -2,6 +2,7 @@ behavior=Reject non-well-formed XML markup
 css=input/site.css
 css_fnv1a=0x8492CA23
 evidence=
+evidence_case=
 family=XHTML
 feature=xml-well-formedness
 html=input/index.html

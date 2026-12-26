@@ -2,6 +2,7 @@ behavior=Generate the predefined japanese-informal counter style across its rang
 css=input/site.css
 css_fnv1a=0xC6ABF828
 evidence=
+evidence_case=
 family=CSS3
 feature=predefined-japanese-informal
 html=input/index.html

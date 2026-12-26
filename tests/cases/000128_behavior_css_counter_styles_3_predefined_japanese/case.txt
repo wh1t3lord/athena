@@ -2,6 +2,7 @@ behavior=Generate the predefined japanese counter style across its range and fal
 css=input/site.css
 css_fnv1a=0xB8094EB9
 evidence=
+evidence_case=
 family=CSS3
 feature=predefined-japanese
 html=input/index.html

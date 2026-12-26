@@ -2,6 +2,7 @@ behavior=Generate the predefined lower-roman counter style across its range and 
 css=input/site.css
 css_fnv1a=0x6CEA73B1
 evidence=
+evidence_case=
 family=CSS3
 feature=predefined-lower-roman
 html=input/index.html

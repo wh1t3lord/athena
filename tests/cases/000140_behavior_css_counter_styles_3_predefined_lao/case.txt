@@ -2,6 +2,7 @@ behavior=Generate the predefined lao counter style across its range and fallback
 css=input/site.css
 css_fnv1a=0x1444A952
 evidence=
+evidence_case=
 family=CSS3
 feature=predefined-lao
 html=input/index.html

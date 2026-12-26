@@ -260,10 +260,10 @@ BEHAVIOR:CSS3:SELECTORS_3:selector-target|000318|000318_behavior_selectors_3_sel
 BEHAVIOR:CSS3:SELECTORS_3:selector-type-selector|000319|000319_behavior_selectors_3_selector_type_selector|CSS3|selector-type-selector|IMPLEMENTING
 BEHAVIOR:CSS3:SELECTORS_3:selector-universal-selector|000320|000320_behavior_selectors_3_selector_universal_selector|CSS3|selector-universal-selector|IMPLEMENTING
 BEHAVIOR:CSS3:SELECTORS_3:selector-visited|000321|000321_behavior_selectors_3_selector_visited|CSS3|selector-visited|IMPLEMENTING
-BEHAVIOR:HTML_1_0:HTML_1_0:document-parsing|000322|000322_behavior_html_1_0_document_parsing|HTML_1_0|document-parsing|IMPLEMENTING
-BEHAVIOR:HTML_1_0:HTML_1_0:dom-tree|000323|000323_behavior_html_1_0_dom_tree|HTML_1_0|dom-tree|IMPLEMENTING
-BEHAVIOR:HTML_1_0:HTML_1_0:encoding|000324|000324_behavior_html_1_0_encoding|HTML_1_0|encoding|IMPLEMENTING
-BEHAVIOR:HTML_1_0:HTML_1_0:navigation|000325|000325_behavior_html_1_0_navigation|HTML_1_0|navigation|IMPLEMENTING
+BEHAVIOR:HTML_1_0:HTML_1_0:document-parsing|000322|000322_behavior_html_1_0_document_parsing|HTML_1_0|document-parsing|PASS
+BEHAVIOR:HTML_1_0:HTML_1_0:dom-tree|000323|000323_behavior_html_1_0_dom_tree|HTML_1_0|dom-tree|PASS
+BEHAVIOR:HTML_1_0:HTML_1_0:encoding|000324|000324_behavior_html_1_0_encoding|HTML_1_0|encoding|PASS
+BEHAVIOR:HTML_1_0:HTML_1_0:navigation|000325|000325_behavior_html_1_0_navigation|HTML_1_0|navigation|PASS
 BEHAVIOR:HTML_2_0:HTML_2_0:document-parsing|000326|000326_behavior_html_2_0_document_parsing|HTML_2_0|document-parsing|IMPLEMENTING
 BEHAVIOR:HTML_2_0:HTML_2_0:dom-tree|000327|000327_behavior_html_2_0_dom_tree|HTML_2_0|dom-tree|IMPLEMENTING
 BEHAVIOR:HTML_2_0:HTML_2_0:encoding|000328|000328_behavior_html_2_0_encoding|HTML_2_0|encoding|IMPLEMENTING

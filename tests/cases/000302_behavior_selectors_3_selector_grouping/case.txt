@@ -2,6 +2,7 @@ behavior=Apply a declaration to every selector in a group
 css=input/site.css
 css_fnv1a=0xEAE2B932
 evidence=
+evidence_case=
 family=CSS3
 feature=selector-grouping
 html=input/index.html

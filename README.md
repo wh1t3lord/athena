@@ -21,9 +21,9 @@ C99 API · C++11 implementation · C++20 integration · no external dependencies
 
 Athena is designed as a data-oriented UI library: linear DOM, layout, and paint structures, compact indices, bounded memory pools, precomputed binary packages, and batching for multiple graphics backends.
 
-**Infrastructure, memory/streaming, binary packages, semantic images, deterministic basic layout, precomputed display lists, per-session document zoom with 19 precomputed variants, portable RGBA8 rendering, a basic D3D11 offscreen path, and zero-difference Brave rect/clip/zoom comparisons are implemented.** Athena provides deterministic C99 package writing, a C++20 `athena_bake` CLI, multi-document resources, offline HTML/CSS semantic tables, bounded external chunks, validated precomputed boxes/text/glyph records, and reference/D3D11 pixel parity.
+**Infrastructure, memory/streaming, binary packages, the 44-element HTML 1.0 draft profile, semantic images, deterministic basic layout, precomputed display lists, per-session document zoom with 19 precomputed variants, portable RGBA8 rendering, a basic D3D11 offscreen path, and zero-difference Brave rect/clip/zoom comparisons are implemented.** Athena provides deterministic C99 package writing, a C++20 `athena_bake` CLI, multi-document resources, offline HTML/CSS semantic tables, bounded external chunks, validated precomputed boxes/text/glyph records, and reference/D3D11 pixel parity.
 
-> Complete HTML tree construction, full CSS conformance, general image decoding, font shaping, broader browser comparisons, and additional graphics backends belong to later stages in [`TASKS.md`](TASKS.md). The supported grammars and rendering limits are specified in [`docs/semantic-image.md`](docs/semantic-image.md), [`docs/layout-image.md`](docs/layout-image.md), [`docs/reference-renderer.md`](docs/reference-renderer.md), and [`docs/browser-comparison.md`](docs/browser-comparison.md).
+> Remaining HTML profiles, full CSS conformance, general image decoding, font shaping, broader browser comparisons, and additional graphics backends belong to later stages in [`TASKS.md`](TASKS.md). The supported grammars and rendering limits are specified in [`docs/html-1.0.md`](docs/html-1.0.md), [`docs/semantic-image.md`](docs/semantic-image.md), [`docs/layout-image.md`](docs/layout-image.md), [`docs/reference-renderer.md`](docs/reference-renderer.md), and [`docs/browser-comparison.md`](docs/browser-comparison.md).
 
 ### What works today
 
@@ -36,6 +36,7 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | Binary contract | 64-byte header, 24-byte section records, deterministic caller-memory writing, source/document/resource manifests, two-read loading, and direct views |
 | Offline baker | C++20 `athena_bake`, multiple documents, shared sources, embedded/external resource modes, dependency graphs, and debug source maps |
 | Compatibility | Pinned golden package, version matrix, unknown-section handling, and documented offline migration |
+| HTML 1.0 profile | All 44 draft elements, DTD attributes/content models, Latin-1, old-style documents, explicit navigation, intrinsic RGBA4/BMP images, and spec-derived RGBA8 evidence |
 | Semantic image | Linear preorder DOM, interned UTF-8 strings, CSS source tables, and binary lookup without runtime DOM construction |
 | Semantic streaming | Bounded external chunks, fixed-slot residency, LRU, read-ahead, range reads, and generation-safe cancellation |
 | Basic layout | Deterministic block/inline boxes, bounded cascade, inherited colors/font sizes, UTF-8 wrapping, and allocation-free validated lookup |
@@ -45,8 +46,8 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | Browser comparison | Actual Brave DevTools capture, decoded RGB/RGBA comparison, versioned metadata, and zero-difference rect/clip golden |
 | Visual Studio | Ready-to-open solutions for VS2013–VS2026 and offline regeneration |
 | Applications | `athena_conformance`, `athena_stress`, `athena_profiler` |
-| Tests | 1,156 numbered cases with dedicated README files and 1,174 tests in the local VS2022 CTest run |
-| Feature registry | 1,094 feature cases with 2,205 baseline mappings, input hashes, explicit statuses, and a bounded C99 runner |
+| Tests | 1,157 numbered cases with dedicated README files and 1,177 tests in the local VS2022 CTest run |
+| Feature registry | 1,094 feature cases with 2,205 baseline mappings, input hashes, explicit per-profile statuses, shared evidence, and a bounded C99 runner |
 | Standards inventory | HTML/XHTML, 66 CSS records, 36/36 Level 3 modules, RML/RCSS |
 | CI | Windows, Linux, macOS; Debug/Release; hosted and legacy workflows |
 
@@ -202,6 +203,8 @@ The reusable C99 API exposes `athena_bake_measure` and `athena_bake_write` for c
 
 With `ATHENA_SEMANTIC_ENABLED=1`, `athena_semantic_open` validates a baked semantic image once. C99 callers can then use binary string/ID/CSS lookup and constant-time subtree, selector-part, and declaration views. `athena_bake --semantic` controls generation independently of compilation; omitting it preserves the original package bytes.
 
+With `ATHENA_HTML10_ENABLED=1`, the offline baker accepts the June 1993 HTML 1.0 draft through `html-profile html1.0`. The profile covers its 44 elements, DTD content and attributes, old-style documents, ISO Latin-1 decoding, explicit document navigation, and bounded RGBA4/BMP images. Case `001157_html10_draft` pins the source, binary, and actual 640×480 RGBA8 output; [`docs/html-1.0.md`](docs/html-1.0.md) specifies behavior and limits.
+
 With `ATHENA_LAYOUT_ENABLED=1` plus semantic/package loading, `athena_layout_open` validates a matched basic layout image without runtime layout or allocation. The baker computes bounded block/inline geometry, cascade results, and positioned UTF-8 codepoint records. The environment includes viewport and base font size; mismatches return `ATHENA_STATUS_PROFILE_MISMATCH`. See [`docs/layout-image.md`](docs/layout-image.md) for record layouts, the supported property subset, and text-model limits.
 
 With `ATHENA_PAINT_ENABLED=1`, `athena_paint_open` validates a precomputed display list and its batches. Rect/text/image commands preserve paint order and reference layout boxes, text runs, resources, and nearest clips. Consecutive commands batch by pipeline, atlas resource, clip, and blend. See [`docs/paint-frame.md`](docs/paint-frame.md) for the frame ABI, resource rules, and validation APIs.
@@ -216,11 +219,11 @@ Open the required `athena.sln` directly. No CMake configuration is needed.
 
 | IDE | Toolset | Solution | Projects |
 | --- | --- | --- | --- |
-| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 43 core |
-| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 43 core |
-| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 68 core + tools/apps |
-| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 68 core + tools/apps |
-| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 68 core + tools/apps |
+| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 51 core |
+| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 51 core |
+| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 71 core + tools/apps |
+| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 71 core + tools/apps |
+| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 71 core + tools/apps |
 
 All projects use relative paths. Build output is written only to `build/ide/<version>`.
 
@@ -410,6 +413,7 @@ tests/standards/         Pinned standards inventory
 tests/support/           Shared implementation translation units
 tools/check_manifests.py Metadata, solutions, and golden validator
 docs/binary-format.md    Binary layout, compatibility, and offline migration
+docs/html-1.0.md         Historical DTD, encoding, navigation, and rendering profile
 docs/semantic-image.md   Semantic records, grammar, limits, and lookup APIs
 docs/semantic-streaming.md Chunk format, bounded residency, ranges, and cancellation
 docs/layout-image.md    Precomputed block/inline boxes, text, glyphs, and profiles
@@ -432,6 +436,7 @@ HISTORY.md               Changes and verification (Russian)
 - [`TASKS.md`](TASKS.md) — roadmap for memory, binary packages, HTML/CSS/RML, SVG, Lottie, video, and backends.
 - [`HISTORY.md`](HISTORY.md) — completed work and verification results.
 - [`docs/binary-format.md`](docs/binary-format.md) — binary layout, version compatibility, and offline migration policy.
+- [`docs/html-1.0.md`](docs/html-1.0.md) — the 44-element historical profile, DTD behavior, Latin-1, navigation, and rendering evidence.
 - [`docs/semantic-image.md`](docs/semantic-image.md) — linear DOM/CSS records, bounded grammar, and direct lookup APIs.
 - [`docs/semantic-streaming.md`](docs/semantic-streaming.md) — external chunks, bounded residency, ranges, and cancellation.
 - [`docs/layout-image.md`](docs/layout-image.md) — deterministic basic layout records, bounded cascade/text behavior, and validation APIs.

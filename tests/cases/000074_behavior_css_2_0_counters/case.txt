@@ -2,6 +2,7 @@ behavior=Increment, reset and render nested counters
 css=input/site.css
 css_fnv1a=0xC3DA267F
 evidence=
+evidence_case=
 family=CSS2.0
 feature=counters
 html=input/index.html

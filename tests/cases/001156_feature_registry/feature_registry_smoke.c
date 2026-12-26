@@ -28,6 +28,7 @@ typedef struct registry_case_t
     char html_hash[11];
     char css_hash[11];
     char evidence[256];
+    char evidence_case[96];
 } registry_case_t;
 
 static int copy_text(char* destination, size_t capacity, const char* source)
@@ -118,6 +119,7 @@ static int parse_case_line(registry_case_t* item, const char* line)
     REGISTRY_FIELD("html_fnv1a", 0x1000u, html_hash);
     REGISTRY_FIELD("css_fnv1a", 0x2000u, css_hash);
     REGISTRY_FIELD("evidence", 0x4000u, evidence);
+    REGISTRY_FIELD("evidence_case", 0x8000u, evidence_case);
 #undef REGISTRY_FIELD
     if (key_size == 6u && memcmp(line, "reason", 6u) == 0 && value[0] == '\0')
     {
@@ -255,13 +257,35 @@ static int read_sections(const char* path, const char* id)
     return found == 15u;
 }
 
-static int evidence_file(const char* directory, const char* evidence)
+static int evidence_file(const char* directory, const char* evidence_case,
+    const char* evidence)
 {
     char path[REGISTRY_PATH_CAP];
+    char base[REGISTRY_PATH_CAP];
     char line[REGISTRY_LINE_CAP];
+    const char* slash = strrchr(directory, '/');
+    const char* windows_slash = strrchr(directory, '\\');
+    size_t base_size;
+    size_t index;
     FILE* file;
     int pass = 0;
-    if (!relative_path(evidence) || !join_path(path, sizeof(path), directory, evidence)) return 0;
+    if (windows_slash != 0 && (slash == 0 || windows_slash > slash)) slash = windows_slash;
+    base_size = slash == 0 ? strlen(directory) : (size_t)(slash - directory);
+    if (base_size >= sizeof(base)) return 0;
+    memcpy(base, directory, base_size);
+    base[base_size] = '\0';
+    if (evidence_case[0] != '\0')
+    {
+        if (slash == 0 || strlen(evidence_case) < 8u || evidence_case[6] != '_') return 0;
+        for (index = 0u; evidence_case[index] != '\0'; ++index)
+        {
+            const unsigned char value = (unsigned char)evidence_case[index];
+            if ((index < 6u && !isdigit(value)) ||
+                (index >= 7u && !isalnum(value) && value != '_')) return 0;
+        }
+        if (!join_path(base, sizeof(base), base, evidence_case)) return 0;
+    }
+    if (!relative_path(evidence) || !join_path(path, sizeof(path), base, evidence)) return 0;
     file = fopen(path, "rb");
     if (file == 0) return 0;
     while (fgets(line, (int)sizeof(line), file) != 0)
@@ -339,7 +363,7 @@ static int validate_case(const char* directory, const char* expected_id,
     else if (strcmp(item.status, "PASS") == 0)
     {
         *status_kind = 1u;
-        if (!evidence_file(directory, item.evidence))
+        if (!evidence_file(directory, item.evidence_case, item.evidence))
         {
             printf("registry PASS lacks evidence: %s\n", directory);
             return 0;

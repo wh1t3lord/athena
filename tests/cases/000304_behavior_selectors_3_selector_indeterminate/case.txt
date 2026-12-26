@@ -2,6 +2,7 @@ behavior=Match indeterminate controls and progress
 css=input/site.css
 css_fnv1a=0x4A6081E9
 evidence=
+evidence_case=
 family=CSS3
 feature=selector-indeterminate
 html=input/index.html

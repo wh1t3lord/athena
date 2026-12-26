@@ -1,7 +1,8 @@
 behavior=Parse and construct the element with profile-specific content models, attributes, defaults and DOM behavior
 css=input/site.css
 css_fnv1a=0x75CA6E7B
-evidence=
+evidence=golden/html10-v1.json
+evidence_case=001157_html10_draft
 family=HTML
 feature=dfn
 html=input/index.html

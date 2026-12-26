@@ -2,6 +2,7 @@ behavior=Align float behavior with CSS2.1 and the pinned Level 3 notes
 css=input/site.css
 css_fnv1a=0x602455FB
 evidence=
+evidence_case=
 family=CSS3
 feature=float-layout-notes
 html=input/index.html

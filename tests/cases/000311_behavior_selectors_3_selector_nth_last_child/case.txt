@@ -2,6 +2,7 @@ behavior=Evaluate nth-last-child An+B expressions
 css=input/site.css
 css_fnv1a=0xC2F783E9
 evidence=
+evidence_case=
 family=CSS3
 feature=selector-nth-last-child
 html=input/index.html

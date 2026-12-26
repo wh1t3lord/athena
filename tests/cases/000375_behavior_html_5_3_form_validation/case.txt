@@ -2,6 +2,7 @@ behavior=Apply form submission, constraints and control state
 css=input/site.css
 css_fnv1a=0x8053CF00
 evidence=
+evidence_case=
 family=HTML_5_3
 feature=form-validation
 html=input/index.html

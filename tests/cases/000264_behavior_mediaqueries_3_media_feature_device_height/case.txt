@@ -2,6 +2,7 @@ behavior=Evaluate the device-height media feature including min/max prefixes and
 css=input/site.css
 css_fnv1a=0xB114F474
 evidence=
+evidence_case=
 family=CSS3
 feature=media-feature-device-height
 html=input/index.html

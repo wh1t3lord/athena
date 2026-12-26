@@ -2,6 +2,7 @@ behavior=Match universal selectors and namespaces
 css=input/site.css
 css_fnv1a=0xB3E11DE0
 evidence=
+evidence_case=
 family=CSS3
 feature=selector-universal-selector
 html=input/index.html

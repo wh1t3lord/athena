@@ -2,6 +2,7 @@ behavior=Parse, cascade, compute, lay out and paint the property across the link
 css=input/site.css
 css_fnv1a=0xA45127C2
 evidence=
+evidence_case=
 family=CSS
 feature=scroll-snap-type
 html=input/index.html

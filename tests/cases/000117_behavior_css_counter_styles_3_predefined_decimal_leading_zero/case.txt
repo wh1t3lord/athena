@@ -2,6 +2,7 @@ behavior=Generate the predefined decimal-leading-zero counter style across its r
 css=input/site.css
 css_fnv1a=0x6F497183
 evidence=
+evidence_case=
 family=CSS3
 feature=predefined-decimal-leading-zero
 html=input/index.html

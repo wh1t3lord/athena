@@ -2,6 +2,7 @@ behavior=Generate the predefined malayalam counter style across its range and fa
 css=input/site.css
 css_fnv1a=0xA2520427
 evidence=
+evidence_case=
 family=CSS3
 feature=predefined-malayalam
 html=input/index.html

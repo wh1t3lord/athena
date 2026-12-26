@@ -58,6 +58,7 @@
 - Source/stream sidecars versioned и deterministic. External I/O имеет отдельный instrumented callback contract; two-read относится только к self-contained package. Package хранит полный dependency graph, external resources не теряются.
 - Semantic DOM/CSS, basic layout, paint, zoom variants — versioned linear sections с direct views. Текущие grammar/raster profiles ограничены и описаны в docs; они не выдаются за полный browser/font/image conformance.
 - Zoom: feature ID 30, per-session `uint16_t` percent/default 100, independent compile/runtime flags, effective CSS viewport, до 18 non-default variants, optional sections 29–37. 100% identity, no bitmap-stretch substitute, no mutable global/cache/layout on lookup. BMP feature ID 31 — bounded 58-byte 24-bit 1×1 profile; raw RGBA4 остаётся byte-exact.
+- HTML 1.0: `ATHENA_HTML10_ENABLED`, optional feature ID 32 и profile 1 выбираются только при offline bake. Pinned `draft-ietf-iiir-html-01` (June 1993, version 1.2) задаёт 44 элемента, DTD attrs/content/EMPTY, old-style implied `HTML`, Latin-1→UTF-8 и preformatted rules. `IMG` использует declared resource с intrinsic RGBA4/BMP 1×1; navigation — explicit baked reference records. Evidence и PASS разделяются по profile; HTML1 PASS не распространяется на later revisions. Поведение и limits зафиксированы в `docs/html-1.0.md` и case `001157`.
 
 ## 7. Rendering и GAPI integration
 

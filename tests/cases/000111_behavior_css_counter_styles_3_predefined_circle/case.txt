@@ -2,6 +2,7 @@ behavior=Generate the predefined circle counter style across its range and fallb
 css=input/site.css
 css_fnv1a=0xE2DBABCC
 evidence=
+evidence_case=
 family=CSS3
 feature=predefined-circle
 html=input/index.html

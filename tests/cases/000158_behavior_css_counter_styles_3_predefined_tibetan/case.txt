@@ -2,6 +2,7 @@ behavior=Generate the predefined tibetan counter style across its range and fall
 css=input/site.css
 css_fnv1a=0x2CDB1085
 evidence=
+evidence_case=
 family=CSS3
 feature=predefined-tibetan
 html=input/index.html

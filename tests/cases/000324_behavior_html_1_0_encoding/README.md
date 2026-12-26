@@ -4,7 +4,7 @@
 
 Decode and validate the profile's text encoding.
 
-Registry key: `000324_behavior_html_1_0_encoding`. Profiles: **HTML_1_0**. Status: **IMPLEMENTING**.
+Registry key: `000324_behavior_html_1_0_encoding`. Profiles: **HTML_1_0**. Status: **PASS**.
 
 The numbered case covers the complete feature behavior across its linked revisions. Existing focused cases cover individual evidence slices and are not duplicated here.
 
@@ -24,7 +24,7 @@ Probe input:
 
 A conformance `PASS` requires executable coverage of the linked behavior and applicable reference output. Visual cases use pinned Brave, RmlUi, WPT, or specification goldens with explicit environment and tolerances. Registry metadata validation alone is not a conformance pass.
 
-Current status is `IMPLEMENTING`; no full-feature conformance is claimed. Existing evidence-linked cases remain separate and keep their own measured results.
+HTML 1.0 has profile-specific `PASS` [executable and spec-derived evidence](../001157_html10_draft/golden/html10-v1.json). The pinned historical package and RGBA8 output are in `001157_html10_draft/golden`.
 
 `case.txt` binds the stable case ID, status, profile list and input hashes. Changing the inputs requires regenerating the registry and adding real behavioral evidence before changing the status to `PASS`.
 

@@ -2,6 +2,7 @@ behavior=Generate the predefined gurmukhi counter style across its range and fal
 css=input/site.css
 css_fnv1a=0x250C4092
 evidence=
+evidence_case=
 family=CSS3
 feature=predefined-gurmukhi
 html=input/index.html

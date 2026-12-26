@@ -2,6 +2,7 @@ behavior=Generate the predefined gujarati counter style across its range and fal
 css=input/site.css
 css_fnv1a=0x26AA1BE5
 evidence=
+evidence_case=
 family=CSS3
 feature=predefined-gujarati
 html=input/index.html

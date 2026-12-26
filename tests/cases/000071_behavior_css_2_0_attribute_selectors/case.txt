@@ -2,6 +2,7 @@ behavior=Match presence, exact, includes and dash attribute selectors
 css=input/site.css
 css_fnv1a=0x9CB2336B
 evidence=
+evidence_case=
 family=CSS2.0
 feature=attribute-selectors
 html=input/index.html

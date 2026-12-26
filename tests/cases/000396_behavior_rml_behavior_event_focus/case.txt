@@ -2,6 +2,7 @@ behavior=Route focus, blur and keyboard events
 css=input/site.css
 css_fnv1a=0x129BDF4D
 evidence=
+evidence_case=
 family=RML
 feature=event-focus
 html=input/index.html

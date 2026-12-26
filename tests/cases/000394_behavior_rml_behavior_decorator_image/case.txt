@@ -2,6 +2,7 @@ behavior=Render image and sprite decorators
 css=input/site.css
 css_fnv1a=0x510C4810
 evidence=
+evidence_case=
 family=RML
 feature=decorator-image
 html=input/index.html

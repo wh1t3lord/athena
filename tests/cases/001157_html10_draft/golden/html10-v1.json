@@ -1,0 +1,253 @@
+{
+  "attribute_coverage": {
+    "a": [
+      "name",
+      "href",
+      "rel",
+      "rev",
+      "urn",
+      "title",
+      "methods"
+    ],
+    "base": [
+      "href"
+    ],
+    "dir": [
+      "compact"
+    ],
+    "img": [
+      "src"
+    ],
+    "link": [
+      "name",
+      "href",
+      "rel",
+      "rev",
+      "urn",
+      "title",
+      "methods"
+    ],
+    "menu": [
+      "compact"
+    ],
+    "nextid": [
+      "n"
+    ],
+    "ol": [
+      "compact"
+    ],
+    "pre": [
+      "width"
+    ],
+    "ul": [
+      "compact"
+    ]
+  },
+  "document_behaviors": {
+    "document-parsing": "000322",
+    "dom-tree": "000323",
+    "encoding": "000324",
+    "navigation": "000325"
+  },
+  "element_coverage": {
+    "assertions": [
+      "case-insensitive tokenization",
+      "linear preorder and sibling DOM links",
+      "DTD attributes and content models",
+      "historical EMPTY declarations",
+      "hidden, inline, or block defaults"
+    ],
+    "block": [
+      "address",
+      "blockquote",
+      "body",
+      "dd",
+      "dir",
+      "dl",
+      "dt",
+      "h1",
+      "h2",
+      "h3",
+      "h4",
+      "h5",
+      "h6",
+      "html",
+      "li",
+      "listing",
+      "menu",
+      "ol",
+      "p",
+      "plaintext",
+      "pre",
+      "ul",
+      "xmp"
+    ],
+    "count": 44,
+    "empty": [
+      "base",
+      "dd",
+      "dt",
+      "img",
+      "isindex",
+      "li",
+      "link",
+      "nextid",
+      "p",
+      "plaintext"
+    ],
+    "hidden": [
+      "base",
+      "head",
+      "isindex",
+      "link",
+      "nextid",
+      "title"
+    ],
+    "inline": [
+      "a",
+      "b",
+      "cite",
+      "code",
+      "dfn",
+      "em",
+      "i",
+      "img",
+      "kbd",
+      "key",
+      "samp",
+      "strong",
+      "tt",
+      "u",
+      "var"
+    ],
+    "names": [
+      "a",
+      "address",
+      "b",
+      "base",
+      "blockquote",
+      "body",
+      "cite",
+      "code",
+      "dd",
+      "dfn",
+      "dir",
+      "dl",
+      "dt",
+      "em",
+      "h1",
+      "h2",
+      "h3",
+      "h4",
+      "h5",
+      "h6",
+      "head",
+      "html",
+      "i",
+      "img",
+      "isindex",
+      "kbd",
+      "key",
+      "li",
+      "link",
+      "listing",
+      "menu",
+      "nextid",
+      "ol",
+      "p",
+      "plaintext",
+      "pre",
+      "samp",
+      "strong",
+      "title",
+      "tt",
+      "u",
+      "ul",
+      "var",
+      "xmp"
+    ]
+  },
+  "embedded_image": {
+    "dependency": "index.html -> pixel.rgba (uses, prefetch)",
+    "intrinsic_height": 1,
+    "intrinsic_width": 1,
+    "path": "tests/cases/001157_html10_draft/input/pixel.rgba",
+    "rgba": "0x41424344"
+  },
+  "inputs": {
+    "html10.athbake": {
+      "fnv1a": "0x3E99558C",
+      "path": "tests/cases/001157_html10_draft/input/html10.athbake"
+    },
+    "index.html": {
+      "fnv1a": "0xE71A9281",
+      "path": "tests/cases/001157_html10_draft/input/index.html"
+    },
+    "pixel.rgba": {
+      "fnv1a": "0xD31646FD",
+      "path": "tests/cases/001157_html10_draft/input/pixel.rgba"
+    },
+    "site.css": {
+      "fnv1a": "0xB53024E2",
+      "path": "tests/cases/001157_html10_draft/input/site.css"
+    }
+  },
+  "package": {
+    "batches": 12,
+    "boxes": 45,
+    "bytes": 17024,
+    "clips": 0,
+    "commands": 49,
+    "css_profile": 1,
+    "documents": 1,
+    "feature_id": 32,
+    "feature_presence": "optional",
+    "fnv1a": "0xC8117CFE",
+    "glyphs": 297,
+    "html_profile": 1,
+    "nodes": 121,
+    "path": "tests/cases/001157_html10_draft/golden/html10-v1.athb",
+    "sections": 25,
+    "sequential_reads": 2,
+    "sources": 3,
+    "texts": 43
+  },
+  "profile": "HTML_1_0",
+  "reference": {
+    "kind": "SPEC_GOLDEN",
+    "publication": "https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt",
+    "revision": "draft-ietf-iiir-html-01; June 1993; draft version 1.2",
+    "source_sha256": "77e9ffd0d0433da9e4f7c525c6ed7f204ad804d877063e3c8eceaca09d1c8908"
+  },
+  "render": {
+    "backend": "reference",
+    "channels": 4,
+    "height": 480,
+    "pixel_tolerance": 0,
+    "png": "html10-v1.png",
+    "png_bytes": 4153,
+    "png_fnv1a": "0x638DB172",
+    "rgba_bytes": 1228800,
+    "rgba_fnv1a": "0x564B5E3A",
+    "stride": 2560,
+    "width": 640
+  },
+  "schema": 1,
+  "status": "PASS",
+  "validation": {
+    "image_pixel": true,
+    "latin1_decode": true,
+    "matrix_rejection_inputs": 19,
+    "navigation_documents": 2,
+    "nul_rejection": true,
+    "old_style_nodes": 14,
+    "old_style_texts": 6,
+    "rejection_inputs": 22,
+    "targets": [
+      "athena_html10_smoke",
+      "athena_html10_cpp11_smoke",
+      "athena_html10_cpp20_smoke",
+      "athena_html10_bake_smoke"
+    ]
+  }
+}

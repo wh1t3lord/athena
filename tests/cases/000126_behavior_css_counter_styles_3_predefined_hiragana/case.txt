@@ -2,6 +2,7 @@ behavior=Generate the predefined hiragana counter style across its range and fal
 css=input/site.css
 css_fnv1a=0x03154F1D
 evidence=
+evidence_case=
 family=CSS3
 feature=predefined-hiragana
 html=input/index.html

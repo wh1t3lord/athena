@@ -2,6 +2,7 @@ behavior=Track the function removed from the pinned Level 3 revision
 css=input/site.css
 css_fnv1a=0x0F0C6CDD
 evidence=
+evidence_case=
 family=CSS3
 feature=attr-removed
 html=input/index.html

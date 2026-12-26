@@ -2,6 +2,7 @@ behavior=Match hover state
 css=input/site.css
 css_fnv1a=0x54B1F4E6
 evidence=
+evidence_case=
 family=CSS3
 feature=selector-hover
 html=input/index.html

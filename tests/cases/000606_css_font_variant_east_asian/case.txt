@@ -2,6 +2,7 @@ behavior=Parse, cascade, compute, lay out and paint the property across the link
 css=input/site.css
 css_fnv1a=0x8858671B
 evidence=
+evidence_case=
 family=CSS
 feature=font-variant-east-asian
 html=input/index.html

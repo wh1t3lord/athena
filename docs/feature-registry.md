@@ -2,7 +2,7 @@
 
 ## Scope and evidence
 
-The registry covers the declared HTML/XHTML, CSS, and RML/RCSS profiles at feature granularity. It contains **1,094 generated feature cases** and **2,205 baseline mappings**, plus 23 focused evidence mappings. Including infrastructure and earlier tests, the project has **1,156 numbered cases**.
+The registry covers the declared HTML/XHTML, CSS, and RML/RCSS profiles at feature granularity. It contains **1,094 generated feature cases** and **2,205 baseline mappings**, plus focused evidence mappings. Including infrastructure and earlier tests, the project has **1,157 numbered cases**.
 
 The current inventory contains:
 
@@ -28,7 +28,7 @@ tests/cases/NNNNNN_slug/
     └── site.css
 ```
 
-`case.txt` stores schema version, stable identity, family, feature, status, reason, expected behavior, normative HTTPS reference, profile IDs, relative input paths, and FNV-1a input hashes. README files describe expected behavior, profile revisions, grammar metadata, environment, pass criteria, and run commands in English.
+`case.txt` stores schema version, stable identity, family, feature, status, reason, expected behavior, normative HTTPS reference, profile IDs, relative input paths, and FNV-1a input hashes. Optional `evidence_case` identifies a sibling numbered case and `evidence` selects a validated file within it, allowing shared measured evidence without duplicated goldens or parent traversal. README files describe expected behavior, profile revisions, grammar metadata, environment, pass criteria, and run commands in English. A profile-specific `PASS`, such as HTML 1.0, does not complete other profiles linked to the same element case.
 
 ## Normative sources
 
@@ -60,12 +60,12 @@ athena_feature_registry_smoke --case tests/cases/000544_css_color
 
 The standalone runner uses bounded stack buffers and C99 file I/O, with no STL strings, dynamic containers, or mutable globals. It verifies identities, required fields, statuses, references, input paths and hashes, required README sections, and evidence required for `PASS`. Inputs are capped at 65,535 bytes and manifest lines at 4,095 bytes. `FAIL` records and `PASS` records without evidence are rejected.
 
-The current aggregate result is **1,094 cases: 1,069 `IMPLEMENTING`, 25 `N/A`, and zero unsupported `PASS` claims**. Existing focused evidence cases retain their own real renderer, browser, or specification results.
+The current aggregate result is **1,094 cases: 1,065 `IMPLEMENTING`, 25 `N/A`, and four HTML 1.0 document-behavior cases with evidence-backed `PASS`**. Forty-four HTML 1.0 element-profile coverage rows link to the same historical spec golden; later profiles retain their independent status. Existing focused evidence cases retain their own real renderer, browser, or specification results.
 
 ## Application and build integration
 
-`athena_conformance --root . --list` prints the complete ordered manifest. `--case ID` opens the appropriate view: real Athena/Brave/diff rendering for `000047`–`000058`, and a clearly labeled metadata/input view for other cases. Left/Right and 350/90 ms held-key repeat traverse all 1,156 cases. The smoke run creates real Win32 windows for `000047`, `000051`, and `000062`, including the metadata view, and closes them automatically.
+`athena_conformance --root . --list` prints the complete ordered manifest. `--case ID` opens the appropriate view: real Athena/Brave/diff rendering for `000047`–`000058`, and a clearly labeled metadata/input view for other cases. Left/Right and 350/90 ms held-key repeat traverse all 1,157 cases. The smoke run creates real Win32 windows for `000047`, `000051`, and `000062`, including the metadata view, and closes them automatically.
 
-CMake registers one CTest per feature case plus aggregate and parser self-tests. Offline solutions contain one standalone `athena_feature_registry_smoke` project; their native runners execute the parser self-test and aggregate registry traversal. VS2013/2017 solutions contain 49 projects and VS2019/2022/2026 contain 76.
+CMake registers one CTest per feature case plus aggregate and parser self-tests. Offline solutions contain one standalone `athena_feature_registry_smoke` project; their native runners execute the parser self-test and aggregate registry traversal. VS2013/2017 solutions contain 51 projects and VS2019/2022/2026 contain 79.
 
-The full VS2022 Debug run currently passes **1,174/1,174 tests**. Full HTML/CSS/RML behavioral implementation continues in the profile-specific stages of `TASKS.md`.
+The full VS2022 Debug run currently passes **1,177/1,177 tests**. Full HTML/CSS/RML behavioral implementation continues in the profile-specific stages of `TASKS.md`.

@@ -2,6 +2,7 @@ behavior=Evaluate the width media feature including min/max prefixes and discret
 css=input/site.css
 css_fnv1a=0xA92EA53E
 evidence=
+evidence_case=
 family=CSS3
 feature=media-feature-width
 html=input/index.html

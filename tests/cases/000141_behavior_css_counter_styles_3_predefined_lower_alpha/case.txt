@@ -2,6 +2,7 @@ behavior=Generate the predefined lower-alpha counter style across its range and 
 css=input/site.css
 css_fnv1a=0x9723F2EA
 evidence=
+evidence_case=
 family=CSS3
 feature=predefined-lower-alpha
 html=input/index.html

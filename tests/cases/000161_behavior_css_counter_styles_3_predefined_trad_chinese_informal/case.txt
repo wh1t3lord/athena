@@ -2,6 +2,7 @@ behavior=Generate the predefined trad-chinese-informal counter style across its 
 css=input/site.css
 css_fnv1a=0x37E3A2D2
 evidence=
+evidence_case=
 family=CSS3
 feature=predefined-trad-chinese-informal
 html=input/index.html

@@ -2,6 +2,7 @@ behavior=Include templates and instantiate named bodies
 css=input/site.css
 css_fnv1a=0xEF5954B7
 evidence=
+evidence_case=
 family=RML
 feature=template-include
 html=input/index.html

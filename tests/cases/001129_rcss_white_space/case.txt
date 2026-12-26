@@ -2,6 +2,7 @@ behavior=Parse and render the RCSS property with its documented CSS differences
 css=input/site.css
 css_fnv1a=0xEEC48B0D
 evidence=
+evidence_case=
 family=RCSS
 feature=white-space
 html=input/index.html

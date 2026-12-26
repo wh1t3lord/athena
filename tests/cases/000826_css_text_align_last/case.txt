@@ -2,6 +2,7 @@ behavior=Parse, cascade, compute, lay out and paint the property across the link
 css=input/site.css
 css_fnv1a=0x1C3EB2C1
 evidence=
+evidence_case=
 family=CSS
 feature=text-align-last
 html=input/index.html

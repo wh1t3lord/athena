@@ -2,6 +2,7 @@ behavior=Evaluate media query grammar and boolean ordering for media-not
 css=input/site.css
 css_fnv1a=0x8419FCE8
 evidence=
+evidence_case=
 family=CSS3
 feature=media-not
 html=input/index.html

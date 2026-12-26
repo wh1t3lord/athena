@@ -2,6 +2,7 @@ behavior=Use the parent computed value
 css=input/site.css
 css_fnv1a=0x45CBC246
 evidence=
+evidence_case=
 family=CSS3
 feature=keyword-inherit
 html=input/index.html

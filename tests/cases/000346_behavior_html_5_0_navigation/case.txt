@@ -2,6 +2,7 @@ behavior=Resolve document navigation and resource references
 css=input/site.css
 css_fnv1a=0x60E9CA5B
 evidence=
+evidence_case=
 family=HTML_5_0
 feature=navigation
 html=input/index.html

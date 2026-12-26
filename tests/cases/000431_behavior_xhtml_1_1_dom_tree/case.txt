@@ -2,6 +2,7 @@ behavior=Expose linear document order and parent-child relationships
 css=input/site.css
 css_fnv1a=0xE9B7A5A1
 evidence=
+evidence_case=
 family=XHTML
 feature=dom-tree
 html=input/index.html

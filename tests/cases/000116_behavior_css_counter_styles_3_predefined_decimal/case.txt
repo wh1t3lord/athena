@@ -2,6 +2,7 @@ behavior=Generate the predefined decimal counter style across its range and fall
 css=input/site.css
 css_fnv1a=0x02021D87
 evidence=
+evidence_case=
 family=CSS3
 feature=predefined-decimal
 html=input/index.html

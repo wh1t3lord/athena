@@ -2,6 +2,7 @@ behavior=Generate the predefined lower-armenian counter style across its range a
 css=input/site.css
 css_fnv1a=0xD8F33241
 evidence=
+evidence_case=
 family=CSS3
 feature=predefined-lower-armenian
 html=input/index.html

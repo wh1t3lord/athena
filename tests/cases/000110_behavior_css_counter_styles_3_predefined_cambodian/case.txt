@@ -2,6 +2,7 @@ behavior=Generate the predefined cambodian counter style across its range and fa
 css=input/site.css
 css_fnv1a=0x669A512E
 evidence=
+evidence_case=
 family=CSS3
 feature=predefined-cambodian
 html=input/index.html

@@ -2,6 +2,7 @@ behavior=Check whether requested fonts are available
 css=input/site.css
 css_fnv1a=0x0F0C6CDD
 evidence=
+evidence_case=
 family=CSS3
 feature=font-face-set-check
 html=input/index.html

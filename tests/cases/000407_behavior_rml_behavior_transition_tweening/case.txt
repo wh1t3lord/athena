@@ -2,6 +2,7 @@ behavior=Interpolate supported RCSS properties
 css=input/site.css
 css_fnv1a=0x6D924442
 evidence=
+evidence_case=
 family=RML
 feature=transition-tweening
 html=input/index.html

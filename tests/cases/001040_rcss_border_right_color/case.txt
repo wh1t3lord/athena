@@ -2,6 +2,7 @@ behavior=Parse and render the RCSS property with its documented CSS differences
 css=input/site.css
 css_fnv1a=0x6FA7CDA6
 evidence=
+evidence_case=
 family=RCSS
 feature=border-right-color
 html=input/index.html

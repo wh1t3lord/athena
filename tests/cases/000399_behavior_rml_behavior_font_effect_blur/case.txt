@@ -2,6 +2,7 @@ behavior=Render blur font effects
 css=input/site.css
 css_fnv1a=0x74F31319
 evidence=
+evidence_case=
 family=RML
 feature=font-effect-blur
 html=input/index.html

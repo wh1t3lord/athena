@@ -2,6 +2,7 @@ behavior=Evaluate supports conditions and nested groups
 css=input/site.css
 css_fnv1a=0x3C414DD7
 evidence=
+evidence_case=
 family=CSS3
 feature=at-supports
 html=input/index.html

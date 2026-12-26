@@ -2,6 +2,7 @@ behavior=Resolve the deg unit with normative conversion and range behavior
 css=input/site.css
 css_fnv1a=0x4C2D68AD
 evidence=
+evidence_case=
 family=CSS3
 feature=unit-deg
 html=input/index.html

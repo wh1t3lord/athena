@@ -2,6 +2,7 @@ behavior=Construct the document according to this profile's grammar and error ru
 css=input/site.css
 css_fnv1a=0xE689A7E7
 evidence=
+evidence_case=
 family=XHTML
 feature=document-parsing
 html=input/index.html

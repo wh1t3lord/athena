@@ -2,6 +2,7 @@ behavior=Parse HTML fragments with a context element
 css=input/site.css
 css_fnv1a=0x8053CF00
 evidence=
+evidence_case=
 family=HTML_5_1
 feature=fragment-parsing
 html=input/index.html

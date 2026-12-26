@@ -228,6 +228,11 @@
 #ifndef ATHENA_BMP_ENABLED
     #define ATHENA_BMP_ENABLED 0
 #endif
+/* Offline June 1993 HTML 1.0 DTD parsing. Binary consumers may read the
+ * resulting precomputed sections without this parser feature. */
+#ifndef ATHENA_HTML10_ENABLED
+    #define ATHENA_HTML10_ENABLED 0
+#endif
 #ifndef ATHENA_BACKEND_D3D11_ENABLED
     #define ATHENA_BACKEND_D3D11_ENABLED 0
 #endif
@@ -346,7 +351,8 @@ enum
     ATHENA_FEATURE_PAINT = 28,
     ATHENA_FEATURE_REFERENCE_RENDERER = 29,
     ATHENA_FEATURE_ZOOM = 30,
-    ATHENA_FEATURE_BMP = 31
+    ATHENA_FEATURE_BMP = 31,
+    ATHENA_FEATURE_HTML_1_0 = 32
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -2293,6 +2299,11 @@ athena_feature_set_t athena_get_compiled_features(void) ATHENA_NOEXCEPT
     set.words[ATHENA_FEATURE_BMP / ATHENA_FEATURE_BITS_PER_WORD] |=
         (uint16_t)((uint16_t)1u <<
                    (ATHENA_FEATURE_BMP % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_HTML10_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    set.words[ATHENA_FEATURE_HTML_1_0 / ATHENA_FEATURE_BITS_PER_WORD] |=
+        (uint16_t)((uint16_t)1u <<
+                   (ATHENA_FEATURE_HTML_1_0 % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
 #if ATHENA_BACKEND_REFERENCE_ENABLED && ATHENA_PAINT_ENABLED && \
     ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED

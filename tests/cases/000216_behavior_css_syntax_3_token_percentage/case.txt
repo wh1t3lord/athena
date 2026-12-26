@@ -2,6 +2,7 @@ behavior=Consume the percentage token with its normative codepoint and error rul
 css=input/site.css
 css_fnv1a=0x5066BB7E
 evidence=
+evidence_case=
 family=CSS3
 feature=token-percentage
 html=input/index.html

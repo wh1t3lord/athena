@@ -2,6 +2,7 @@ behavior=Generate the predefined korean-hanja-informal counter style across its 
 css=input/site.css
 css_fnv1a=0x103059B4
 evidence=
+evidence_case=
 family=CSS3
 feature=predefined-korean-hanja-informal
 html=input/index.html

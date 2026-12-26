@@ -2,6 +2,7 @@ behavior=Parse and construct the element with profile-specific content models, a
 css=input/site.css
 css_fnv1a=0x75CA6E7B
 evidence=
+evidence_case=
 family=HTML
 feature=ruby
 html=input/index.html

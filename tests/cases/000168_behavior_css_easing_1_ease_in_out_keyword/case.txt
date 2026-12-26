@@ -2,6 +2,7 @@ behavior=ease in out keyword timing behavior
 css=input/site.css
 css_fnv1a=0xB8840285
 evidence=
+evidence_case=
 family=CSS3
 feature=ease-in-out-keyword
 html=input/index.html

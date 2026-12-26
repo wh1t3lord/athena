@@ -1,7 +1,8 @@
 behavior=Decode and validate the profile's text encoding
 css=input/site.css
 css_fnv1a=0x1A4F20C7
-evidence=
+evidence=golden/html10-v1.json
+evidence_case=001157_html10_draft
 family=HTML_1_0
 feature=encoding
 html=input/index.html
@@ -12,4 +13,4 @@ profiles=HTML_1_0
 reason=
 reference=https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt#encoding
 schema=1
-status=IMPLEMENTING
+status=PASS

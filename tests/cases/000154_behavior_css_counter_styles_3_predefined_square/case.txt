@@ -2,6 +2,7 @@ behavior=Generate the predefined square counter style across its range and fallb
 css=input/site.css
 css_fnv1a=0x7A851DFD
 evidence=
+evidence_case=
 family=CSS3
 feature=predefined-square
 html=input/index.html

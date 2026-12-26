@@ -42,7 +42,7 @@ Every generated case also contains `case.txt` with schema version, stable identi
 - `N/A:<reason>` — behavior is outside the UI scope; a reason is required.
 - `BLOCKED:<reason>` — external blockage with evidence and a reason.
 
-A record in this manifest must never be interpreted as a support claim.
+A record in this manifest must never be interpreted as a support claim. Coverage is evaluated per profile and behavior: an HTML 1.0 `PASS` does not complete a multi-profile element case. Shared evidence uses the optional `evidence_case` field plus a validated relative evidence path; it must contain executable or measured results rather than metadata alone.
 
 ## Test rules
 

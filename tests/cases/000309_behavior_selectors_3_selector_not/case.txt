@@ -2,6 +2,7 @@ behavior=Evaluate negation with simple selectors
 css=input/site.css
 css_fnv1a=0x3CC9AE68
 evidence=
+evidence_case=
 family=CSS3
 feature=selector-not
 html=input/index.html

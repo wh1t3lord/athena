@@ -2,6 +2,7 @@ behavior=Generate the predefined khmer counter style across its range and fallba
 css=input/site.css
 css_fnv1a=0xA5D836C9
 evidence=
+evidence_case=
 family=CSS3
 feature=predefined-khmer
 html=input/index.html

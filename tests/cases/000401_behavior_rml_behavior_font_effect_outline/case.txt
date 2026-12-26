@@ -2,6 +2,7 @@ behavior=Render outline font effects
 css=input/site.css
 css_fnv1a=0x93D866D0
 evidence=
+evidence_case=
 family=RML
 feature=font-effect-outline
 html=input/index.html

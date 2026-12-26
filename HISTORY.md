@@ -1,5 +1,92 @@
 # Athena — история выполненной работы
 
+## 2026-12-26 — Этап 4.1: HTML 1.0 draft
+
+### Реализовано
+
+1. **Versioned offline HTML 1.0 profile.**
+   - Добавлены `ATHENA_HTML10_ENABLED`, HTML profile `1` и stable optional feature ID `32` (`ATHENA_FEATURE_HTML_1_0`).
+   - Offline baker выбирает профиль через `html-profile html1.0` или `--html-profile html1.0`.
+   - Optional marker позволяет consumer без offline parser открывать уже вычисленные semantic/layout/paint sections; текстовый HTML 1.0 bake требует compile-time feature.
+   - Существующие binary records, feature IDs и goldens не изменены.
+
+2. **Все 44 элемента pinned inventory.**
+   - Источник: `draft-ietf-iiir-html-01`, June 1993, document version 1.2; SHA-256 исходника `77e9ffd0d0433da9e4f7c525c6ed7f204ad804d877063e3c8eceaca09d1c8908`.
+   - Реализованы compact lookup для 44 element names, их DTD attributes, content models, raw text и historical EMPTY declarations.
+   - Поддерживаются document/metadata, hypertext, character highlighting, headings, lists, `PRE`, `XMP`, `LISTING` и `PLAINTEXT`.
+   - `P`, `DT`, `DD`, `LI`, `PLAINTEXT`, `ISINDEX`, `NEXTID`, `LINK`, `BASE` и `IMG` сохраняют historical EMPTY semantics; современные HTML5 implied end tags не подменяют этот профиль.
+
+3. **Tokenizer, content validation и linear DOM.**
+   - Tag/attribute names ASCII case-insensitive; значения атрибутов остаются case-sensitive.
+   - Old-style input получает настоящий implied `HTML` element в preorder DOM, включая корректные parent/sibling/subtree ranges и optional unclosed root at EOF.
+   - `HEAD` проверяет допустимые children и уникальность singleton metadata; проверяются inline-only content, anchors, headings, `DL`, list variants, quotations, `ADDRESS` и `PRE`.
+   - `NEXTID N` требует NAME, `A NAME` — NMTOKEN и document-wide uniqueness, `PRE WIDTH` — NUMBER. Duplicate/unknown attributes и required nonempty groups отклоняются.
+   - SGML comments принимают whitespace между closing `--` и `>`.
+   - `TITLE` раскрывает character references; `XMP`, `LISTING` и `PLAINTEXT` сохраняют `&lt;` буквально как CDATA/raw bytes.
+
+4. **Encoding и historical text layout.**
+   - ASCII/ISO Latin-1 source bytes через bounded scratch декодируются в UTF-8; null source проверяется до decode.
+   - Поддержаны 65 named entity mappings из DTD tables, `&quot;`, decimal/hex references через 255. Undeclared entities, `&apos;`, zero, out-of-range values и embedded NUL отклоняются.
+   - Ordinary text сохраняет repeated ASCII spaces. Preformatted text учитывает boundary newlines, nested inline ancestors и 8-column tab stops.
+   - `PLAINTEXT` остаётся raw text через EOF; его DOM relation учитывается при layout без добавления children в EMPTY marker.
+   - Historical defaults разделены на hidden metadata, inline и block boxes; `P` имеет отдельные margins внутри и вне `PRE`.
+
+5. **Image resources, navigation и precomputed rendering.**
+   - `IMG SRC` разрешается offline в declared resource; missing resource отклоняется, omitted optional `SRC` допускается.
+   - RGBA4 и bounded 1×1 24-bit BMP получают intrinsic 1×1 geometry. Test проверяет source bytes, HTML→image `uses|prefetch` dependency, image command и exact alpha-blended pixel.
+   - `BASE`/`LINK`/`A` attributes сохраняются. Два HTML documents используют shared CSS и explicit baked navigation records; C99 tests проверяют roots, source mappings, forward edge и отсутствие reverse edge.
+   - Semantic/layout/glyph/paint/batch/resource sections формируются offline. Loading выполняет header+payload reads; runtime DOM/layout/batch rebuilding и pointer fixups отсутствуют.
+
+6. **Executable evidence и feature registry.**
+   - Создан case `001157_html10_draft` с English README, inputs, `html10_smoke.c`, C++11/C++20 consumers и C++20 bake suite.
+   - C99 test итеративно проверяет все DOM preorder/sibling/subtree relations, 44 element display groups, attributes, EMPTY nodes, exact text, glyphs и actual image pixel.
+   - Проверены 22 rejected documents: 19 matrix cases, missing `NEXTID N`, empty heading и embedded NUL. Отдельные valid fixtures покрывают Latin-1, old-style documents, optional `SRC`, navigation и repeated/reordered/CRLF deterministic baking.
+   - Финальный package: **17 024 bytes**, 25 sections, 121 DOM nodes, 45 boxes, 43 text runs, 297 glyphs, 49 commands, 12 batches, FNV-1a `0xC8117CFE`.
+   - Reference RGBA8: 640×480, stride 2560, FNV-1a `0x564B5E3A`; PNG 4 153 bytes, FNV-1a `0x638DB172`; zero pixel tolerance.
+   - `tools/html10_evidence.py` детерминированно создаёт manifest/JSON/PNG. `tools/check_manifests.py` проверяет exact source revision, binary sections/counts/hashes, decoded pixels, inputs, evidence links и прежние goldens.
+   - Behavior cases `000322–000325` получили evidence-backed PASS. 44 HTML 1.0 element coverage mappings связаны с shared spec golden; later HTML profiles не помечаются завершёнными.
+   - Добавлен optional `evidence_case` в schema1. Python validator и bounded C99 runner без heap/recursive paths проверяют sibling evidence links; прежний required mask совместим.
+   - Registry: 1 094 cases, 2 205 baseline mappings, 4 behavior PASS with evidence, 25 N/A; всего 1 157 numbered cases и 2 228 coverage mappings.
+
+7. **Документация и offline solutions.**
+   - Добавлены `docs/html-1.0.md` и подробный English README с revision, inputs, expected behavior, limits, commands и pass criteria.
+   - Root README, `AGENTS.md`, `TASKS.md`, `tests/standards/README` contract и `ide/vs/README.md` актуализированы.
+   - Committed solutions перегенерированы: VS2013/VS2017 — 51 project, VS2019/2022/2026 — 79 projects; все source paths относительные, artifacts только под `build/`.
+   - Добавлены native C99/C++11/C++20/bake runners; VS2013 runner проверяет 45 unique executables в каждой из четырёх configurations.
+
+### Исправленные проблемы verification
+
+- Initial synthetic document box заменён настоящим implied `HTML` element, поскольку serialized layout требует element root и полные preorder ranges.
+- Добавлены actual image resource resolution и intrinsic sizing вместо attribute-only coverage.
+- CDATA/PLAINTEXT entity expansion исправлен на literal raw storage; Latin-1 null source проверяется до scratch decode.
+- Bounded test package capacity увеличена до 32 KiB после явного boundary failure на 16 384 bytes; overflow rejection сохранён.
+- Для VS2013 test macros переведены с `do/while(0)` на project-compatible `if/else`; dangling-else в image assertion получил explicit braces.
+- Для GCC/Clang добавлены explicit `<cstring>`, enum/status casts и warnings-as-errors fixes без изменения ABI.
+- Offline runner gate дополнительно проверяет success marker, чтобы partial MSBuild output не считался успешным. Пути запуска через переменные используют forward slashes для Git Bash/CMD interop.
+
+### Фактическая проверка
+
+| Проверка | Результат |
+| --- | --- |
+| VS2022 CMake Debug | **1 177/1 177** |
+| VS2022 CMake Release | **1 177/1 177** |
+| VS2022 committed offline solution | Build и все registered native tests успешны |
+| VS2026 committed offline solution | Build и все registered native tests успешны |
+| VS2019 committed offline solution | Build и все registered native tests успешны |
+| VS2017 committed offline solution | Build и 45 core executables успешны |
+| VS2013 committed offline solution | Debug/Release × Win32/x64, 45 executables per configuration успешны |
+| WSL GCC 13.3 Debug / Release | **1 176/1 176** каждый |
+| WSL Clang 20.1 Debug / Release | **1 176/1 176** каждый |
+| GCC ASan+UBSan, leak detection | **1 176/1 176** |
+| Clang ASan+UBSan, leak detection | **1 176/1 176** |
+| `athena_conformance --smoke` | 1 157 cases, README validation, real Win32 visual/registry views и held-key repeat успешны |
+| `athena_stress --smoke` | simulation/render/task modes имеют одинаковый checksum/operations/frames |
+| `athena_profiler --smoke` | synthetic history и integrated overlay успешны |
+| `tools/check_manifests.py` | 1 157 cases, 2 228 mappings, 5/5 solutions, previous goldens и HTML 1.0 evidence PASS |
+| `tools/embed_d3d_shaders.py --require-fxc` | VS 916 bytes, PS 1 268 bytes; source/arrays совпадают |
+
+Следующий profile по `TASKS.md` — этап 4.2, HTML 2.0. Hosted CI проверяется по установленному cadence после 15 завершённых задач и обязательно перед release; новый hosted run в этом пункте не заявляется.
+
 ## 2026-12-19 — Этап 0.1–0.3: базовый single-header и language interoperability
 
 ### Реализовано

@@ -2,6 +2,7 @@ behavior=Generate and style the after pseudo-element
 css=input/site.css
 css_fnv1a=0xAF8F0D19
 evidence=
+evidence_case=
 family=CSS3
 feature=selector-after
 html=input/index.html

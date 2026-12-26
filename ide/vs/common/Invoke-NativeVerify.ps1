@@ -120,6 +120,9 @@ $tests = @(
     @{ Name = 'athena_feature_registry_smoke.exe'; Arguments = @('--self-test') },
     @{ Name = 'athena_feature_registry_smoke.exe'; Arguments = @(
         '--all', (Join-Path $root 'tests'), 'standards\feature-cases.txt'
+    ) },
+    @{ Name = 'athena_html10_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001157_html10_draft\golden\html10-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {
@@ -140,6 +143,9 @@ if (-not $IncludeCpp20) {
         ) },
         @{ Name = 'athena_zoom_cpp11_smoke.exe'; Arguments = @(
             (Join-Path $root 'tests\cases\000048_zoom_025\golden\zoom-variants-v1.athb'), '500'
+        ) },
+        @{ Name = 'athena_html10_cpp11_smoke.exe'; Arguments = @(
+            (Join-Path $root 'tests\cases\001157_html10_draft\golden\html10-v1.athb')
         ) }
     )
 }
@@ -251,6 +257,15 @@ if ($IncludeCpp20) {
             (Join-Path $root 'tests\cases\000048_zoom_025\input'),
             (Join-Path $root 'tests\cases\000048_zoom_025\golden\zoom-variants-v1.athb'),
             (Join-Path $root "build\ide\$Version\zoom-bake-work")
+        ) },
+        @{ Name = 'athena_html10_cpp20_smoke.exe'; Arguments = @(
+            (Join-Path $root 'tests\cases\001157_html10_draft\golden\html10-v1.athb')
+        ) },
+        @{ Name = 'athena_html10_bake_smoke.exe'; Arguments = @(
+            (Join-Path $executableDir 'athena_bake.exe'),
+            (Join-Path $root 'tests\cases\001157_html10_draft\input'),
+            (Join-Path $root 'tests\cases\001157_html10_draft\golden\html10-v1.athb'),
+            (Join-Path $root "build\ide\$Version\html10-bake-work")
         ) }
     )
 }

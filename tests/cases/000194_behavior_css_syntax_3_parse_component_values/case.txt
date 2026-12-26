@@ -2,6 +2,7 @@ behavior=Parse nested component values and preserve token boundaries
 css=input/site.css
 css_fnv1a=0x5066BB7E
 evidence=
+evidence_case=
 family=CSS3
 feature=parse-component-values
 html=input/index.html

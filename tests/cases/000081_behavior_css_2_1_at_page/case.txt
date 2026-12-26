@@ -2,6 +2,7 @@ behavior=Apply named page rules and page margins
 css=input/site.css
 css_fnv1a=0x3CEFFE6E
 evidence=
+evidence_case=
 family=CSS2.1
 feature=at-page
 html=input/index.html

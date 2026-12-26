@@ -285,10 +285,10 @@ CSS3|3|selector-target|N/A:behavior-only|Match the document target element|00031
 CSS3|3|selector-type-selector|N/A:behavior-only|Match element type names|000319|IMPLEMENTING|https://www.w3.org/TR/selectors-3/#type-selector
 CSS3|3|selector-universal-selector|N/A:behavior-only|Match universal selectors and namespaces|000320|IMPLEMENTING|https://www.w3.org/TR/selectors-3/#universal-selector
 CSS3|3|selector-visited|N/A:behavior-only|Match visited links with privacy restrictions|000321|IMPLEMENTING|https://www.w3.org/TR/selectors-3/#visited-pseudo
-HTML_1_0|1.0 draft|document-parsing|N/A:behavior-only|Construct the document according to this profile's grammar and error rules|000322|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt#document-parsing
-HTML_1_0|1.0 draft|dom-tree|N/A:behavior-only|Expose linear document order and parent-child relationships|000323|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt#dom-tree
-HTML_1_0|1.0 draft|encoding|N/A:behavior-only|Decode and validate the profile's text encoding|000324|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt#encoding
-HTML_1_0|1.0 draft|navigation|N/A:behavior-only|Resolve document navigation and resource references|000325|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt#navigation
+HTML_1_0|1.0 draft|document-parsing|N/A:behavior-only|Construct the document according to this profile's grammar and error rules|000322|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt#document-parsing
+HTML_1_0|1.0 draft|dom-tree|N/A:behavior-only|Expose linear document order and parent-child relationships|000323|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt#dom-tree
+HTML_1_0|1.0 draft|encoding|N/A:behavior-only|Decode and validate the profile's text encoding|000324|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt#encoding
+HTML_1_0|1.0 draft|navigation|N/A:behavior-only|Resolve document navigation and resource references|000325|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt#navigation
 HTML_2_0|2.0|document-parsing|N/A:behavior-only|Construct the document according to this profile's grammar and error rules|000326|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866#document-parsing
 HTML_2_0|2.0|dom-tree|N/A:behavior-only|Expose linear document order and parent-child relationships|000327|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866#dom-tree
 HTML_2_0|2.0|encoding|N/A:behavior-only|Decode and validate the profile's text encoding|000328|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866#encoding
@@ -1145,7 +1145,7 @@ CSS_TEXT_3|3|word-spacing|word-spacing|Registry baseline for grammar, cascade, c
 CSS_WRITING_MODES_3|3|writing-mode|writing-mode|Registry baseline for grammar, cascade, computed value, layout and paint|000875|IMPLEMENTING|https://www.w3.org/TR/css-writing-modes-3/#block-flow
 CSS_2_0|2.0 original|z-index|z-index|Registry baseline for grammar, cascade, computed value, layout and paint|000876|IMPLEMENTING|https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-z-index
 CSS_2_1|2.1|z-index|z-index|Registry baseline for grammar, cascade, computed value, layout and paint|000876|IMPLEMENTING|https://www.w3.org/TR/2011/REC-CSS2-20110607/#propdef-z-index
-HTML_1_0|1.0 draft|element-a|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000877|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-a|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000877|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-a|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000877|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-a|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000877|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-a|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000877|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
@@ -1168,7 +1168,7 @@ HTML_4_01|4.01|element-acronym|N/A:html-element|Element content model, attribute
 XHTML_1_0|1.0 Second Edition|element-acronym|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000879|IMPLEMENTING|https://www.w3.org/TR/2002/REC-xhtml1-20020801
 XHTML_1_1|1.1 Second Edition|element-acronym|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000879|IMPLEMENTING|https://www.w3.org/TR/2010/REC-xhtml11-20101123
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-acronym|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000879|IMPLEMENTING|https://html.spec.whatwg.org/#the-acronym-element
-HTML_1_0|1.0 draft|element-address|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000880|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-address|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000880|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-address|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000880|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-address|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000880|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-address|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000880|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
@@ -1208,7 +1208,7 @@ HTML_5_1|5.1|element-audio|N/A:html-element|Element content model, attributes, d
 HTML_5_2|5.2|element-audio|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000885|IMPLEMENTING|https://www.w3.org/TR/2017/REC-html52-20171214/#the-audio-element
 HTML_5_3|5.3 final note|element-audio|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000885|IMPLEMENTING|https://www.w3.org/TR/2021/NOTE-html53-20210128/#the-audio-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-audio|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000885|IMPLEMENTING|https://html.spec.whatwg.org/#the-audio-element
-HTML_1_0|1.0 draft|element-b|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000886|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-b|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000886|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-b|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000886|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-b|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000886|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-b|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000886|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
@@ -1219,7 +1219,7 @@ HTML_5_1|5.1|element-b|N/A:html-element|Element content model, attributes, defau
 HTML_5_2|5.2|element-b|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000886|IMPLEMENTING|https://www.w3.org/TR/2017/REC-html52-20171214/#the-b-element
 HTML_5_3|5.3 final note|element-b|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000886|IMPLEMENTING|https://www.w3.org/TR/2021/NOTE-html53-20210128/#the-b-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-b|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000886|IMPLEMENTING|https://html.spec.whatwg.org/#the-b-element
-HTML_1_0|1.0 draft|element-base|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000887|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-base|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000887|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-base|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000887|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-base|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000887|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-base|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000887|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
@@ -1252,7 +1252,7 @@ XHTML_1_0|1.0 Second Edition|element-big|N/A:html-element|Element content model,
 XHTML_1_1|1.1 Second Edition|element-big|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000892|IMPLEMENTING|https://www.w3.org/TR/2010/REC-xhtml11-20101123
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-big|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000892|IMPLEMENTING|https://html.spec.whatwg.org/#the-big-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-blink|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000893|IMPLEMENTING|https://html.spec.whatwg.org/#the-blink-element
-HTML_1_0|1.0 draft|element-blockquote|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000894|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-blockquote|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000894|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-blockquote|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000894|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-blockquote|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000894|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-blockquote|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000894|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
@@ -1263,7 +1263,7 @@ HTML_5_1|5.1|element-blockquote|N/A:html-element|Element content model, attribut
 HTML_5_2|5.2|element-blockquote|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000894|IMPLEMENTING|https://www.w3.org/TR/2017/REC-html52-20171214/#the-blockquote-element
 HTML_5_3|5.3 final note|element-blockquote|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000894|IMPLEMENTING|https://www.w3.org/TR/2021/NOTE-html53-20210128/#the-blockquote-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-blockquote|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000894|IMPLEMENTING|https://html.spec.whatwg.org/#the-blockquote-element
-HTML_1_0|1.0 draft|element-body|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000895|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-body|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000895|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-body|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000895|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-body|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000895|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-body|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000895|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
@@ -1307,7 +1307,7 @@ HTML_5_3|5.3 final note|element-caption|N/A:html-element|Element content model, 
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-caption|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000899|IMPLEMENTING|https://html.spec.whatwg.org/#the-caption-element
 HTML_3_2|3.2|element-center|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000900|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-center|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000900|IMPLEMENTING|https://html.spec.whatwg.org/#the-center-element
-HTML_1_0|1.0 draft|element-cite|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000901|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-cite|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000901|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-cite|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000901|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-cite|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000901|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-cite|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000901|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
@@ -1318,7 +1318,7 @@ HTML_5_1|5.1|element-cite|N/A:html-element|Element content model, attributes, de
 HTML_5_2|5.2|element-cite|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000901|IMPLEMENTING|https://www.w3.org/TR/2017/REC-html52-20171214/#the-cite-element
 HTML_5_3|5.3 final note|element-cite|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000901|IMPLEMENTING|https://www.w3.org/TR/2021/NOTE-html53-20210128/#the-cite-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-cite|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000901|IMPLEMENTING|https://html.spec.whatwg.org/#the-cite-element
-HTML_1_0|1.0 draft|element-code|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000902|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-code|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000902|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-code|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000902|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-code|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000902|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-code|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000902|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
@@ -1355,7 +1355,7 @@ HTML_5_1|5.1|element-datalist|N/A:html-element|Element content model, attributes
 HTML_5_2|5.2|element-datalist|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000906|IMPLEMENTING|https://www.w3.org/TR/2017/REC-html52-20171214/#the-datalist-element
 HTML_5_3|5.3 final note|element-datalist|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000906|IMPLEMENTING|https://www.w3.org/TR/2021/NOTE-html53-20210128/#the-datalist-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-datalist|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000906|IMPLEMENTING|https://html.spec.whatwg.org/#the-datalist-element
-HTML_1_0|1.0 draft|element-dd|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000907|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-dd|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000907|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-dd|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000907|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-dd|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000907|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-dd|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000907|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
@@ -1378,7 +1378,7 @@ HTML_5_1|5.1|element-details|N/A:html-element|Element content model, attributes,
 HTML_5_2|5.2|element-details|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000909|IMPLEMENTING|https://www.w3.org/TR/2017/REC-html52-20171214/#the-details-element
 HTML_5_3|5.3 final note|element-details|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000909|IMPLEMENTING|https://www.w3.org/TR/2021/NOTE-html53-20210128/#the-details-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-details|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000909|IMPLEMENTING|https://html.spec.whatwg.org/#the-details-element
-HTML_1_0|1.0 draft|element-dfn|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000910|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-dfn|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000910|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_3_2|3.2|element-dfn|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000910|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-dfn|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000910|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
 XHTML_1_0|1.0 Second Edition|element-dfn|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000910|IMPLEMENTING|https://www.w3.org/TR/2002/REC-xhtml1-20020801
@@ -1391,7 +1391,7 @@ WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc25
 HTML_5_2|5.2|element-dialog|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000911|IMPLEMENTING|https://www.w3.org/TR/2017/REC-html52-20171214/#the-dialog-element
 HTML_5_3|5.3 final note|element-dialog|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000911|IMPLEMENTING|https://www.w3.org/TR/2021/NOTE-html53-20210128/#the-dialog-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-dialog|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000911|IMPLEMENTING|https://html.spec.whatwg.org/#the-dialog-element
-HTML_1_0|1.0 draft|element-dir|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000912|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-dir|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000912|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-dir|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000912|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-dir|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000912|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-dir|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000912|IMPLEMENTING|https://html.spec.whatwg.org/#the-dir-element
@@ -1404,7 +1404,7 @@ HTML_5_1|5.1|element-div|N/A:html-element|Element content model, attributes, def
 HTML_5_2|5.2|element-div|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000913|IMPLEMENTING|https://www.w3.org/TR/2017/REC-html52-20171214/#the-div-element
 HTML_5_3|5.3 final note|element-div|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000913|IMPLEMENTING|https://www.w3.org/TR/2021/NOTE-html53-20210128/#the-div-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-div|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000913|IMPLEMENTING|https://html.spec.whatwg.org/#the-div-element
-HTML_1_0|1.0 draft|element-dl|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000914|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-dl|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000914|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-dl|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000914|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-dl|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000914|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-dl|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000914|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
@@ -1415,7 +1415,7 @@ HTML_5_1|5.1|element-dl|N/A:html-element|Element content model, attributes, defa
 HTML_5_2|5.2|element-dl|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000914|IMPLEMENTING|https://www.w3.org/TR/2017/REC-html52-20171214/#the-dl-element
 HTML_5_3|5.3 final note|element-dl|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000914|IMPLEMENTING|https://www.w3.org/TR/2021/NOTE-html53-20210128/#the-dl-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-dl|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000914|IMPLEMENTING|https://html.spec.whatwg.org/#the-dl-element
-HTML_1_0|1.0 draft|element-dt|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000915|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-dt|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000915|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-dt|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000915|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-dt|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000915|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-dt|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000915|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
@@ -1426,7 +1426,7 @@ HTML_5_1|5.1|element-dt|N/A:html-element|Element content model, attributes, defa
 HTML_5_2|5.2|element-dt|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000915|IMPLEMENTING|https://www.w3.org/TR/2017/REC-html52-20171214/#the-dt-element
 HTML_5_3|5.3 final note|element-dt|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000915|IMPLEMENTING|https://www.w3.org/TR/2021/NOTE-html53-20210128/#the-dt-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-dt|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000915|IMPLEMENTING|https://html.spec.whatwg.org/#the-dt-element
-HTML_1_0|1.0 draft|element-em|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000916|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-em|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000916|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-em|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000916|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-em|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000916|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-em|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000916|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
@@ -1479,43 +1479,43 @@ HTML_5_3|5.3 final note|element-form|N/A:html-element|Element content model, att
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-form|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000923|IMPLEMENTING|https://html.spec.whatwg.org/#the-form-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-frame|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000924|IMPLEMENTING|https://html.spec.whatwg.org/#the-frame-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-frameset|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000925|IMPLEMENTING|https://html.spec.whatwg.org/#the-frameset-element
-HTML_1_0|1.0 draft|element-h1|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000926|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-h1|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000926|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-h1|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000926|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-h1|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000926|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-h1|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000926|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
 XHTML_1_0|1.0 Second Edition|element-h1|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000926|IMPLEMENTING|https://www.w3.org/TR/2002/REC-xhtml1-20020801
 XHTML_1_1|1.1 Second Edition|element-h1|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000926|IMPLEMENTING|https://www.w3.org/TR/2010/REC-xhtml11-20101123
-HTML_1_0|1.0 draft|element-h2|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000927|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-h2|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000927|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-h2|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000927|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-h2|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000927|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-h2|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000927|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
 XHTML_1_0|1.0 Second Edition|element-h2|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000927|IMPLEMENTING|https://www.w3.org/TR/2002/REC-xhtml1-20020801
 XHTML_1_1|1.1 Second Edition|element-h2|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000927|IMPLEMENTING|https://www.w3.org/TR/2010/REC-xhtml11-20101123
-HTML_1_0|1.0 draft|element-h3|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000928|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-h3|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000928|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-h3|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000928|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-h3|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000928|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-h3|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000928|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
 XHTML_1_0|1.0 Second Edition|element-h3|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000928|IMPLEMENTING|https://www.w3.org/TR/2002/REC-xhtml1-20020801
 XHTML_1_1|1.1 Second Edition|element-h3|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000928|IMPLEMENTING|https://www.w3.org/TR/2010/REC-xhtml11-20101123
-HTML_1_0|1.0 draft|element-h4|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000929|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-h4|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000929|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-h4|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000929|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-h4|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000929|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-h4|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000929|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
 XHTML_1_0|1.0 Second Edition|element-h4|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000929|IMPLEMENTING|https://www.w3.org/TR/2002/REC-xhtml1-20020801
 XHTML_1_1|1.1 Second Edition|element-h4|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000929|IMPLEMENTING|https://www.w3.org/TR/2010/REC-xhtml11-20101123
-HTML_1_0|1.0 draft|element-h5|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000930|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-h5|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000930|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-h5|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000930|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-h5|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000930|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-h5|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000930|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
 XHTML_1_0|1.0 Second Edition|element-h5|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000930|IMPLEMENTING|https://www.w3.org/TR/2002/REC-xhtml1-20020801
 XHTML_1_1|1.1 Second Edition|element-h5|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000930|IMPLEMENTING|https://www.w3.org/TR/2010/REC-xhtml11-20101123
-HTML_1_0|1.0 draft|element-h6|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000931|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-h6|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000931|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-h6|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000931|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-h6|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000931|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-h6|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000931|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
 XHTML_1_0|1.0 Second Edition|element-h6|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000931|IMPLEMENTING|https://www.w3.org/TR/2002/REC-xhtml1-20020801
 XHTML_1_1|1.1 Second Edition|element-h6|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000931|IMPLEMENTING|https://www.w3.org/TR/2010/REC-xhtml11-20101123
-HTML_1_0|1.0 draft|element-head|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000932|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-head|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000932|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-head|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000932|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-head|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000932|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-head|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000932|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
@@ -1542,7 +1542,7 @@ HTML_5_1|5.1|element-hr|N/A:html-element|Element content model, attributes, defa
 HTML_5_2|5.2|element-hr|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000935|IMPLEMENTING|https://www.w3.org/TR/2017/REC-html52-20171214/#the-hr-element
 HTML_5_3|5.3 final note|element-hr|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000935|IMPLEMENTING|https://www.w3.org/TR/2021/NOTE-html53-20210128/#the-hr-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-hr|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000935|IMPLEMENTING|https://html.spec.whatwg.org/#the-hr-element
-HTML_1_0|1.0 draft|element-html|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000936|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-html|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000936|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-html|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000936|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-html|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000936|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-html|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000936|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
@@ -1553,7 +1553,7 @@ HTML_5_1|5.1|element-html|N/A:html-element|Element content model, attributes, de
 HTML_5_2|5.2|element-html|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000936|IMPLEMENTING|https://www.w3.org/TR/2017/REC-html52-20171214/#the-html-element
 HTML_5_3|5.3 final note|element-html|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000936|IMPLEMENTING|https://www.w3.org/TR/2021/NOTE-html53-20210128/#the-html-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-html|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000936|IMPLEMENTING|https://html.spec.whatwg.org/#the-html-element
-HTML_1_0|1.0 draft|element-i|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000937|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-i|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000937|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-i|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000937|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-i|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000937|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-i|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000937|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
@@ -1569,7 +1569,7 @@ HTML_5_1|5.1|element-iframe|N/A:html-element|Element content model, attributes, 
 HTML_5_2|5.2|element-iframe|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000938|IMPLEMENTING|https://www.w3.org/TR/2017/REC-html52-20171214/#the-iframe-element
 HTML_5_3|5.3 final note|element-iframe|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000938|IMPLEMENTING|https://www.w3.org/TR/2021/NOTE-html53-20210128/#the-iframe-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-iframe|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000938|IMPLEMENTING|https://html.spec.whatwg.org/#the-iframe-element
-HTML_1_0|1.0 draft|element-img|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000939|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-img|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000939|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-img|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000939|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-img|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000939|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-img|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000939|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
@@ -1598,11 +1598,11 @@ HTML_5_1|5.1|element-ins|N/A:html-element|Element content model, attributes, def
 HTML_5_2|5.2|element-ins|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000941|IMPLEMENTING|https://www.w3.org/TR/2017/REC-html52-20171214/#the-ins-element
 HTML_5_3|5.3 final note|element-ins|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000941|IMPLEMENTING|https://www.w3.org/TR/2021/NOTE-html53-20210128/#the-ins-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-ins|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000941|IMPLEMENTING|https://html.spec.whatwg.org/#the-ins-element
-HTML_1_0|1.0 draft|element-isindex|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000942|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-isindex|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000942|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-isindex|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000942|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-isindex|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000942|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-isindex|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000942|IMPLEMENTING|https://html.spec.whatwg.org/#the-isindex-element
-HTML_1_0|1.0 draft|element-kbd|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000943|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-kbd|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000943|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-kbd|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000943|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-kbd|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000943|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-kbd|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000943|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
@@ -1613,7 +1613,7 @@ HTML_5_1|5.1|element-kbd|N/A:html-element|Element content model, attributes, def
 HTML_5_2|5.2|element-kbd|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000943|IMPLEMENTING|https://www.w3.org/TR/2017/REC-html52-20171214/#the-kbd-element
 HTML_5_3|5.3 final note|element-kbd|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000943|IMPLEMENTING|https://www.w3.org/TR/2021/NOTE-html53-20210128/#the-kbd-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-kbd|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000943|IMPLEMENTING|https://html.spec.whatwg.org/#the-kbd-element
-HTML_1_0|1.0 draft|element-key|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000944|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-key|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000944|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_5_0|5.0|element-keygen|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000945|IMPLEMENTING|https://www.w3.org/TR/2014/REC-html5-20141028/#the-keygen-element
 HTML_5_1|5.1|element-keygen|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000945|IMPLEMENTING|https://www.w3.org/TR/2016/REC-html51-20161101/#the-keygen-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-keygen|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000945|IMPLEMENTING|https://html.spec.whatwg.org/#the-keygen-element
@@ -1633,7 +1633,7 @@ HTML_5_1|5.1|element-legend|N/A:html-element|Element content model, attributes, 
 HTML_5_2|5.2|element-legend|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000947|IMPLEMENTING|https://www.w3.org/TR/2017/REC-html52-20171214/#the-legend-element
 HTML_5_3|5.3 final note|element-legend|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000947|IMPLEMENTING|https://www.w3.org/TR/2021/NOTE-html53-20210128/#the-legend-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-legend|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000947|IMPLEMENTING|https://html.spec.whatwg.org/#the-legend-element
-HTML_1_0|1.0 draft|element-li|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000948|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-li|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000948|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-li|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000948|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-li|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000948|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-li|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000948|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
@@ -1644,7 +1644,7 @@ HTML_5_1|5.1|element-li|N/A:html-element|Element content model, attributes, defa
 HTML_5_2|5.2|element-li|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000948|IMPLEMENTING|https://www.w3.org/TR/2017/REC-html52-20171214/#the-li-element
 HTML_5_3|5.3 final note|element-li|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000948|IMPLEMENTING|https://www.w3.org/TR/2021/NOTE-html53-20210128/#the-li-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-li|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000948|IMPLEMENTING|https://html.spec.whatwg.org/#the-li-element
-HTML_1_0|1.0 draft|element-link|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000949|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-link|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000949|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-link|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000949|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-link|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000949|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-link|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000949|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
@@ -1655,7 +1655,7 @@ HTML_5_1|5.1|element-link|N/A:html-element|Element content model, attributes, de
 HTML_5_2|5.2|element-link|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000949|IMPLEMENTING|https://www.w3.org/TR/2017/REC-html52-20171214/#the-link-element
 HTML_5_3|5.3 final note|element-link|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000949|IMPLEMENTING|https://www.w3.org/TR/2021/NOTE-html53-20210128/#the-link-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-link|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000949|IMPLEMENTING|https://html.spec.whatwg.org/#the-link-element
-HTML_1_0|1.0 draft|element-listing|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000950|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-listing|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000950|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-listing|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000950|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-listing|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000950|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-listing|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000950|IMPLEMENTING|https://html.spec.whatwg.org/#the-listing-element
@@ -1682,7 +1682,7 @@ HTML_5_1|5.1|element-marquee|N/A:html-element|Element content model, attributes,
 HTML_5_2|5.2|element-marquee|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000954|IMPLEMENTING|https://www.w3.org/TR/2017/REC-html52-20171214/#the-marquee-element
 HTML_5_3|5.3 final note|element-marquee|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000954|IMPLEMENTING|https://www.w3.org/TR/2021/NOTE-html53-20210128/#the-marquee-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-marquee|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000954|IMPLEMENTING|https://html.spec.whatwg.org/#the-marquee-element
-HTML_1_0|1.0 draft|element-menu|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000955|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-menu|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000955|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-menu|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000955|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-menu|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000955|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_5_1|5.1|element-menu|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000955|IMPLEMENTING|https://www.w3.org/TR/2016/REC-html51-20161101/#the-menu-element
@@ -1710,7 +1710,7 @@ HTML_5_1|5.1|element-nav|N/A:html-element|Element content model, attributes, def
 HTML_5_2|5.2|element-nav|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000960|IMPLEMENTING|https://www.w3.org/TR/2017/REC-html52-20171214/#the-nav-element
 HTML_5_3|5.3 final note|element-nav|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000960|IMPLEMENTING|https://www.w3.org/TR/2021/NOTE-html53-20210128/#the-nav-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-nav|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000960|IMPLEMENTING|https://html.spec.whatwg.org/#the-nav-element
-HTML_1_0|1.0 draft|element-nextid|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000961|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-nextid|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000961|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-nextid|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000961|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-nextid|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000961|IMPLEMENTING|https://html.spec.whatwg.org/#the-nextid-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-nobr|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000962|IMPLEMENTING|https://html.spec.whatwg.org/#the-nobr-element
@@ -1732,7 +1732,7 @@ HTML_5_1|5.1|element-object|N/A:html-element|Element content model, attributes, 
 HTML_5_2|5.2|element-object|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000966|IMPLEMENTING|https://www.w3.org/TR/2017/REC-html52-20171214/#the-object-element
 HTML_5_3|5.3 final note|element-object|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000966|IMPLEMENTING|https://www.w3.org/TR/2021/NOTE-html53-20210128/#the-object-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-object|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000966|IMPLEMENTING|https://html.spec.whatwg.org/#the-object-element
-HTML_1_0|1.0 draft|element-ol|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000967|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-ol|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000967|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-ol|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000967|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-ol|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000967|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-ol|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000967|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
@@ -1766,7 +1766,7 @@ HTML_5_1|5.1|element-output|N/A:html-element|Element content model, attributes, 
 HTML_5_2|5.2|element-output|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000970|IMPLEMENTING|https://www.w3.org/TR/2017/REC-html52-20171214/#the-output-element
 HTML_5_3|5.3 final note|element-output|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000970|IMPLEMENTING|https://www.w3.org/TR/2021/NOTE-html53-20210128/#the-output-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-output|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000970|IMPLEMENTING|https://html.spec.whatwg.org/#the-output-element
-HTML_1_0|1.0 draft|element-p|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000971|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-p|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000971|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-p|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000971|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-p|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000971|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-p|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000971|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
@@ -1790,11 +1790,11 @@ HTML_5_1|5.1|element-picture|N/A:html-element|Element content model, attributes,
 HTML_5_2|5.2|element-picture|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000973|IMPLEMENTING|https://www.w3.org/TR/2017/REC-html52-20171214/#the-picture-element
 HTML_5_3|5.3 final note|element-picture|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000973|IMPLEMENTING|https://www.w3.org/TR/2021/NOTE-html53-20210128/#the-picture-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-picture|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000973|IMPLEMENTING|https://html.spec.whatwg.org/#the-picture-element
-HTML_1_0|1.0 draft|element-plaintext|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000974|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-plaintext|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000974|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-plaintext|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000974|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-plaintext|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000974|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-plaintext|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000974|IMPLEMENTING|https://html.spec.whatwg.org/#the-plaintext-element
-HTML_1_0|1.0 draft|element-pre|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000975|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-pre|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000975|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-pre|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000975|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-pre|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000975|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-pre|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000975|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
@@ -1854,7 +1854,7 @@ HTML_5_1|5.1|element-s|N/A:html-element|Element content model, attributes, defau
 HTML_5_2|5.2|element-s|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000984|IMPLEMENTING|https://www.w3.org/TR/2017/REC-html52-20171214/#the-s-element
 HTML_5_3|5.3 final note|element-s|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000984|IMPLEMENTING|https://www.w3.org/TR/2021/NOTE-html53-20210128/#the-s-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-s|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000984|IMPLEMENTING|https://html.spec.whatwg.org/#the-s-element
-HTML_1_0|1.0 draft|element-samp|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000985|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-samp|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000985|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-samp|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000985|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-samp|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000985|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-samp|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000985|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
@@ -1917,7 +1917,7 @@ HTML_5_3|5.3 final note|element-span|N/A:html-element|Element content model, att
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-span|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000995|IMPLEMENTING|https://html.spec.whatwg.org/#the-span-element
 HTML_3_2|3.2|element-strike|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000996|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-strike|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000996|IMPLEMENTING|https://html.spec.whatwg.org/#the-strike-element
-HTML_1_0|1.0 draft|element-strong|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000997|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-strong|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000997|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-strong|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000997|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-strong|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000997|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-strong|N/A:html-element|Element content model, attributes, defaults and DOM behavior|000997|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
@@ -2020,7 +2020,7 @@ HTML_5_1|5.1|element-time|N/A:html-element|Element content model, attributes, de
 HTML_5_2|5.2|element-time|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001010|IMPLEMENTING|https://www.w3.org/TR/2017/REC-html52-20171214/#the-time-element
 HTML_5_3|5.3 final note|element-time|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001010|IMPLEMENTING|https://www.w3.org/TR/2021/NOTE-html53-20210128/#the-time-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-time|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001010|IMPLEMENTING|https://html.spec.whatwg.org/#the-time-element
-HTML_1_0|1.0 draft|element-title|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001011|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-title|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001011|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-title|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001011|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-title|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001011|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-title|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001011|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
@@ -2045,21 +2045,21 @@ HTML_5_1|5.1|element-track|N/A:html-element|Element content model, attributes, d
 HTML_5_2|5.2|element-track|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001013|IMPLEMENTING|https://www.w3.org/TR/2017/REC-html52-20171214/#the-track-element
 HTML_5_3|5.3 final note|element-track|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001013|IMPLEMENTING|https://www.w3.org/TR/2021/NOTE-html53-20210128/#the-track-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-track|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001013|IMPLEMENTING|https://html.spec.whatwg.org/#the-track-element
-HTML_1_0|1.0 draft|element-tt|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001014|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-tt|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001014|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-tt|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001014|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-tt|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001014|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-tt|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001014|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
 XHTML_1_0|1.0 Second Edition|element-tt|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001014|IMPLEMENTING|https://www.w3.org/TR/2002/REC-xhtml1-20020801
 XHTML_1_1|1.1 Second Edition|element-tt|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001014|IMPLEMENTING|https://www.w3.org/TR/2010/REC-xhtml11-20101123
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-tt|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001014|IMPLEMENTING|https://html.spec.whatwg.org/#the-tt-element
-HTML_1_0|1.0 draft|element-u|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001015|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-u|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001015|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_3_2|3.2|element-u|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001015|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_5_0|5.0|element-u|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001015|IMPLEMENTING|https://www.w3.org/TR/2014/REC-html5-20141028/#the-u-element
 HTML_5_1|5.1|element-u|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001015|IMPLEMENTING|https://www.w3.org/TR/2016/REC-html51-20161101/#the-u-element
 HTML_5_2|5.2|element-u|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001015|IMPLEMENTING|https://www.w3.org/TR/2017/REC-html52-20171214/#the-u-element
 HTML_5_3|5.3 final note|element-u|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001015|IMPLEMENTING|https://www.w3.org/TR/2021/NOTE-html53-20210128/#the-u-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-u|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001015|IMPLEMENTING|https://html.spec.whatwg.org/#the-u-element
-HTML_1_0|1.0 draft|element-ul|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001016|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-ul|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001016|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-ul|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001016|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-ul|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001016|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-ul|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001016|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
@@ -2070,7 +2070,7 @@ HTML_5_1|5.1|element-ul|N/A:html-element|Element content model, attributes, defa
 HTML_5_2|5.2|element-ul|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001016|IMPLEMENTING|https://www.w3.org/TR/2017/REC-html52-20171214/#the-ul-element
 HTML_5_3|5.3 final note|element-ul|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001016|IMPLEMENTING|https://www.w3.org/TR/2021/NOTE-html53-20210128/#the-ul-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-ul|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001016|IMPLEMENTING|https://html.spec.whatwg.org/#the-ul-element
-HTML_1_0|1.0 draft|element-var|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001017|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-var|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001017|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-var|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001017|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-var|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001017|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 HTML_4_01|4.01|element-var|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001017|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224
@@ -2091,7 +2091,7 @@ HTML_5_1|5.1|element-wbr|N/A:html-element|Element content model, attributes, def
 HTML_5_2|5.2|element-wbr|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001019|IMPLEMENTING|https://www.w3.org/TR/2017/REC-html52-20171214/#the-wbr-element
 HTML_5_3|5.3 final note|element-wbr|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001019|IMPLEMENTING|https://www.w3.org/TR/2021/NOTE-html53-20210128/#the-wbr-element
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-wbr|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001019|IMPLEMENTING|https://html.spec.whatwg.org/#the-wbr-element
-HTML_1_0|1.0 draft|element-xmp|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001020|IMPLEMENTING|https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
+HTML_1_0|1.0 draft|element-xmp|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001020|PASS|SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt
 HTML_2_0|2.0|element-xmp|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001020|IMPLEMENTING|https://www.rfc-editor.org/rfc/rfc1866
 HTML_3_2|3.2|element-xmp|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001020|IMPLEMENTING|https://www.w3.org/TR/REC-html32
 WHATWG_HTML_ORACLE|Living Standard commit da2035843288f2058aadf19d7b9bba80e7bc2502|element-xmp|N/A:html-element|Element content model, attributes, defaults and DOM behavior|001020|IMPLEMENTING|https://html.spec.whatwg.org/#the-xmp-element

@@ -2,6 +2,7 @@ behavior=Resolve the ex unit with normative conversion and range behavior
 css=input/site.css
 css_fnv1a=0xFC9A6F6A
 evidence=
+evidence_case=
 family=CSS3
 feature=unit-ex
 html=input/index.html

@@ -2,6 +2,7 @@ behavior=Resolve the ready promise after layout and loading
 css=input/site.css
 css_fnv1a=0x0F0C6CDD
 evidence=
+evidence_case=
 family=CSS3
 feature=font-face-set-ready
 html=input/index.html

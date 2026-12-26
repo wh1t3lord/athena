@@ -2,6 +2,7 @@ behavior=Match element type names
 css=input/site.css
 css_fnv1a=0x310A4D6B
 evidence=
+evidence_case=
 family=CSS3
 feature=selector-type-selector
 html=input/index.html

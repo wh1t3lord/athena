@@ -2,6 +2,7 @@ behavior=Evaluate the color-index media feature including min/max prefixes and d
 css=input/site.css
 css_fnv1a=0x07EC4958
 evidence=
+evidence_case=
 family=CSS3
 feature=media-feature-color-index
 html=input/index.html

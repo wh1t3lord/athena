@@ -2,6 +2,7 @@ behavior=Resolve RCSS custom properties and var() references
 css=input/site.css
 css_fnv1a=0xF3CDA7A1
 evidence=
+evidence_case=
 family=RML
 feature=custom-properties
 html=input/index.html

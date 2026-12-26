@@ -2,6 +2,7 @@ behavior=Generate the predefined disclosure-open counter style across its range 
 css=input/site.css
 css_fnv1a=0x9790780A
 evidence=
+evidence_case=
 family=CSS3
 feature=predefined-disclosure-open
 html=input/index.html

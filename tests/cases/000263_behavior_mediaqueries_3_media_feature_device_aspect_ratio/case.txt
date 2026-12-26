@@ -2,6 +2,7 @@ behavior=Evaluate the device-aspect-ratio media feature including min/max prefix
 css=input/site.css
 css_fnv1a=0x92D68905
 evidence=
+evidence_case=
 family=CSS3
 feature=media-feature-device-aspect-ratio
 html=input/index.html

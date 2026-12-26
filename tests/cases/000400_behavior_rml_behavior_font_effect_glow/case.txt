@@ -2,6 +2,7 @@ behavior=Render glow font effects
 css=input/site.css
 css_fnv1a=0xDB28FF0C
 evidence=
+evidence_case=
 family=RML
 feature=font-effect-glow
 html=input/index.html

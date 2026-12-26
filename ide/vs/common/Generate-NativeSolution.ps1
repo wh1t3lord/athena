@@ -233,14 +233,16 @@ $projects = @(
     @{ Name = 'athena_zoom_d3d11_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000072}'; Type = 'Application'; Source = 'tests\cases\000048_zoom_025\zoom_d3d11_smoke.c'; ReferenceName = 'athena_implementation_bake_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Header = $false; Cpp20 = $false },
     @{ Name = 'athena_zoom_session_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000073}'; Type = 'Application'; Source = 'tests\cases\000059_zoom_sessions\zoom_sessions_smoke.c'; ReferenceName = 'athena_implementation_bake_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Header = $false; Cpp20 = $false },
     @{ Name = 'athena_zoom_wrapping_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000074}'; Type = 'Application'; Source = 'tests\cases\000061_zoom_wrapping\wrapping_smoke.c'; ReferenceName = 'athena_implementation_bake_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Header = $false; Cpp20 = $false },
-    @{ Name = 'athena_feature_registry_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000079}'; Type = 'Application'; Source = 'tests\cases\001156_feature_registry\feature_registry_smoke.c'; ReferenceName = ''; ReferenceGuid = ''; Header = $false; Cpp20 = $false }
+    @{ Name = 'athena_feature_registry_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000079}'; Type = 'Application'; Source = 'tests\cases\001156_feature_registry\feature_registry_smoke.c'; ReferenceName = ''; ReferenceGuid = ''; Header = $false; Cpp20 = $false },
+    @{ Name = 'athena_html10_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-00000000007A}'; Type = 'Application'; Source = 'tests\cases\001157_html10_draft\html10_smoke.c'; ReferenceName = 'athena_implementation_bake_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Header = $false; Cpp20 = $false }
 )
 
 if (-not $IncludeCpp20) {
     $projects += @(
         @{ Name = 'athena_reference_image_cpp11_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000059}'; Type = 'Application'; Source = 'tests\cases\000044_reference_image\reference_image_consumer.cpp'; ReferenceName = 'athena_implementation_bake_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Header = $false; Cpp20 = $false },
         @{ Name = 'athena_reference_clips_cpp11_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000061}'; Type = 'Application'; Source = 'tests\cases\000045_reference_clips\reference_clips_consumer.cpp'; ReferenceName = 'athena_implementation_bake_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Header = $false; Cpp20 = $false },
-        @{ Name = 'athena_zoom_cpp11_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000075}'; Type = 'Application'; Source = 'tests\cases\000048_zoom_025\zoom_consumer.cpp'; ReferenceName = 'athena_implementation_bake_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Header = $false; Cpp20 = $false }
+        @{ Name = 'athena_zoom_cpp11_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000075}'; Type = 'Application'; Source = 'tests\cases\000048_zoom_025\zoom_consumer.cpp'; ReferenceName = 'athena_implementation_bake_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Header = $false; Cpp20 = $false },
+        @{ Name = 'athena_html10_cpp11_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-00000000007B}'; Type = 'Application'; Source = 'tests\cases\001157_html10_draft\html10_consumer.cpp'; ReferenceName = 'athena_implementation_bake_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Header = $false; Cpp20 = $false }
     )
 }
 
@@ -275,7 +277,9 @@ if ($IncludeCpp20) {
         @{ Name = 'athena_source_to_pixel_bake_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000070}'; Type = 'Application'; Source = 'tests\cases\000047_source_to_pixel\source_to_pixel_bake_smoke.cpp'; ReferenceName = 'athena_implementation_bake_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Header = $false; Cpp20 = $true },
         @{ Name = 'athena_zoom_cpp20_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000076}'; Type = 'Application'; Source = 'tests\cases\000048_zoom_025\zoom_consumer.cpp'; ReferenceName = 'athena_implementation_bake_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Header = $false; Cpp20 = $true },
         @{ Name = 'athena_zoom_controls_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000077}'; Type = 'Application'; Source = 'tests\cases\000060_zoom_controls\zoom_controls_smoke.cpp'; ReferenceName = 'athena_implementation_bake_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Header = $false; Cpp20 = $true },
-        @{ Name = 'athena_zoom_bake_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000078}'; Type = 'Application'; Source = 'tests\cases\000048_zoom_025\zoom_bake_smoke.cpp'; ReferenceName = 'athena_implementation_bake_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Header = $false; Cpp20 = $true }
+        @{ Name = 'athena_zoom_bake_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-000000000078}'; Type = 'Application'; Source = 'tests\cases\000048_zoom_025\zoom_bake_smoke.cpp'; ReferenceName = 'athena_implementation_bake_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Header = $false; Cpp20 = $true },
+        @{ Name = 'athena_html10_cpp20_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-00000000007C}'; Type = 'Application'; Source = 'tests\cases\001157_html10_draft\html10_consumer.cpp'; ReferenceName = 'athena_implementation_bake_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Header = $false; Cpp20 = $true },
+        @{ Name = 'athena_html10_bake_smoke'; Guid = '{0D7A950B-C582-4B8C-9301-00000000007D}'; Type = 'Application'; Source = 'tests\cases\001157_html10_draft\html10_bake_smoke.cpp'; ReferenceName = 'athena_implementation_bake_cpp11'; ReferenceGuid = '{0D7A950B-C582-4B8C-9301-000000000029}'; Header = $false; Cpp20 = $true }
     )
 }
 

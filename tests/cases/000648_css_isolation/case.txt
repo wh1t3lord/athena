@@ -2,6 +2,7 @@ behavior=Parse, cascade, compute, lay out and paint the property across the link
 css=input/site.css
 css_fnv1a=0xA1285CD3
 evidence=
+evidence_case=
 family=CSS
 feature=isolation
 html=input/index.html

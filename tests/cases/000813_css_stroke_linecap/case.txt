@@ -2,6 +2,7 @@ behavior=Parse, cascade, compute, lay out and paint the property across the link
 css=input/site.css
 css_fnv1a=0xDF793B42
 evidence=
+evidence_case=
 family=CSS
 feature=stroke-linecap
 html=input/index.html

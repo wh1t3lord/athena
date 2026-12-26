@@ -2,6 +2,7 @@ behavior=Match link, visited and active anchor states
 css=input/site.css
 css_fnv1a=0x6FAF5418
 evidence=
+evidence_case=
 family=CSS1
 feature=anchor-pseudo
 html=input/index.html

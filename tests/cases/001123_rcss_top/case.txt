@@ -2,6 +2,7 @@ behavior=Parse and render the RCSS property with its documented CSS differences
 css=input/site.css
 css_fnv1a=0xE8BBC896
 evidence=
+evidence_case=
 family=RCSS
 feature=top
 html=input/index.html

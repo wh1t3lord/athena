@@ -2,6 +2,7 @@ behavior=Match an only sibling of a type
 css=input/site.css
 css_fnv1a=0xE4A8789F
 evidence=
+evidence_case=
 family=CSS3
 feature=selector-only-of-type
 html=input/index.html

@@ -2,6 +2,7 @@ behavior=Generate the predefined devanagari counter style across its range and f
 css=input/site.css
 css_fnv1a=0x75296696
 evidence=
+evidence_case=
 family=CSS3
 feature=predefined-devanagari
 html=input/index.html

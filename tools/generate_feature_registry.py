@@ -95,8 +95,34 @@ def group_inventory(inventory):
     return groups
 
 
+def html10_record(module):
+    return module["id"] == "HTML_1_0"
+
+
+def html10_evidence(group):
+    if group["kind"] == "behavior":
+        return html10_record(group["records"][0][0])
+    return group["kind"] == "html" and any(
+        html10_record(module) for module, _ in group["records"])
+
+
+def profile_status(group, module):
+    if html10_record(module) and group["kind"] in ("html", "behavior"):
+        return "PASS"
+    return case_status(group)
+
+
+def profile_reference(module, record):
+    reference = record["reference"] if "reference" in record else record["href"]
+    if html10_record(module):
+        return "SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; " + reference
+    return reference
+
+
 def case_status(group):
     if group["kind"] == "behavior":
+        if html10_record(group["records"][0][0]):
+            return "PASS"
         return group["status"]
     if group["kind"] == "css":
         statuses = {module_status(module["id"]) for module, _ in group["records"]}
@@ -216,6 +242,12 @@ def case_readme(case_id, directory, group):
     ]
     if status.startswith("N/A:"):
         lines.append("Current exclusion: `{}`. The reason and normative reference must remain machine-readable.".format(status[4:]))
+    elif html10_evidence(group):
+        lines.append(
+            "HTML 1.0 has profile-specific `PASS` [executable and spec-derived evidence](../001157_html10_draft/golden/html10-v1.json). "
+            "The pinned historical package and RGBA8 output are in `001157_html10_draft/golden`.")
+        if status != "PASS":
+            lines.append("The overall case remains `IMPLEMENTING` because its other linked HTML profiles still require behavioral evidence.")
     else:
         lines.append("Current status is `IMPLEMENTING`; no full-feature conformance is claimed. Existing evidence-linked cases remain separate and keep their own measured results.")
     lines += [
@@ -289,7 +321,8 @@ def manifest_text(case_id, directory, group):
         "css": "input/site.css",
         "html_fnv1a": fnv1a(html),
         "css_fnv1a": fnv1a(css),
-        "evidence": "",
+        "evidence": "golden/html10-v1.json" if html10_evidence(group) else "",
+        "evidence_case": "001157_html10_draft" if html10_evidence(group) else "",
     }
     return "".join("{}={}\n".format(key, fields[key]) for key in sorted(fields))
 
@@ -311,7 +344,7 @@ def coverage_lines(case_entries):
                 result.append("|".join((
                     module["id"], module["revision"], "element-" + group["feature"],
                     "N/A:html-element", "Element content model, attributes, defaults and DOM behavior",
-                    case_id, "IMPLEMENTING", record["href"],
+                    case_id, profile_status(group, module), profile_reference(module, record),
                 )))
             elif kind == "rcss":
                 result.append("|".join((
@@ -328,7 +361,7 @@ def coverage_lines(case_entries):
             else:
                 result.append("|".join((
                     group["family"], module["revision"], group["feature"], "N/A:behavior-only",
-                    group["behavior"], case_id, status, record["reference"],
+                    group["behavior"], case_id, status, profile_reference(module, record),
                 )))
     return result
 

@@ -2,6 +2,7 @@ behavior=Apply the @counter-style fallback descriptor including defaults and inv
 css=input/site.css
 css_fnv1a=0xE7BB22EC
 evidence=
+evidence_case=
 family=CSS3
 feature=descriptor-fallback
 html=input/index.html

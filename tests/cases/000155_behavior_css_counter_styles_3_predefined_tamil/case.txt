@@ -2,6 +2,7 @@ behavior=Generate the predefined tamil counter style across its range and fallba
 css=input/site.css
 css_fnv1a=0x253D25BF
 evidence=
+evidence_case=
 family=CSS3
 feature=predefined-tamil
 html=input/index.html

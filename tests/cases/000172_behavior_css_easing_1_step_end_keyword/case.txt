@@ -2,6 +2,7 @@ behavior=step end keyword timing behavior
 css=input/site.css
 css_fnv1a=0x00AC5B18
 evidence=
+evidence_case=
 family=CSS3
 feature=step-end-keyword
 html=input/index.html

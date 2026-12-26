@@ -2,6 +2,7 @@ behavior=Decode and validate the profile's text encoding
 css=input/site.css
 css_fnv1a=0x1A4F20C7
 evidence=
+evidence_case=
 family=XHTML
 feature=encoding
 html=input/index.html

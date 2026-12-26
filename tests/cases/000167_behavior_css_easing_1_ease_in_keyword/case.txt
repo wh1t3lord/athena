@@ -2,6 +2,7 @@ behavior=ease in keyword timing behavior
 css=input/site.css
 css_fnv1a=0xB0300B80
 evidence=
+evidence_case=
 family=CSS3
 feature=ease-in-keyword
 html=input/index.html

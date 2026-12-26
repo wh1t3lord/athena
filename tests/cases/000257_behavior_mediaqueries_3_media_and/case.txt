@@ -2,6 +2,7 @@ behavior=Evaluate media query grammar and boolean ordering for media-and
 css=input/site.css
 css_fnv1a=0xD4A8C77F
 evidence=
+evidence_case=
 family=CSS3
 feature=media-and
 html=input/index.html

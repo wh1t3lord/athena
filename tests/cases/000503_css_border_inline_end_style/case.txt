@@ -2,6 +2,7 @@ behavior=Parse, cascade, compute, lay out and paint the property across the link
 css=input/site.css
 css_fnv1a=0xD0D54DDF
 evidence=
+evidence_case=
 family=CSS
 feature=border-inline-end-style
 html=input/index.html

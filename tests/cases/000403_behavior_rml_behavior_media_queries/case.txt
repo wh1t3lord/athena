@@ -2,6 +2,7 @@ behavior=Evaluate RCSS media queries against the context
 css=input/site.css
 css_fnv1a=0x61BCFFB8
 evidence=
+evidence_case=
 family=RML
 feature=media-queries
 html=input/index.html

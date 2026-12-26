@@ -2,6 +2,7 @@ behavior=Execute script plugin behavior
 css=input/site.css
 css_fnv1a=0xBB832AED
 evidence=
+evidence_case=
 family=RML
 feature=script-plugin
 html=input/index.html

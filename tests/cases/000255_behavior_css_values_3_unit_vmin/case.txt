@@ -2,6 +2,7 @@ behavior=Resolve the vmin unit with normative conversion and range behavior
 css=input/site.css
 css_fnv1a=0xC9608C11
 evidence=
+evidence_case=
 family=CSS3
 feature=unit-vmin
 html=input/index.html

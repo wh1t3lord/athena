@@ -2,6 +2,7 @@ behavior=Match attribute substrings
 css=input/site.css
 css_fnv1a=0x0A4D823A
 evidence=
+evidence_case=
 family=CSS3
 feature=selector-attribute-substring
 html=input/index.html

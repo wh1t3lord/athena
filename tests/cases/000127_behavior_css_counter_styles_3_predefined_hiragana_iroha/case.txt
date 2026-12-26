@@ -2,6 +2,7 @@ behavior=Generate the predefined hiragana-iroha counter style across its range a
 css=input/site.css
 css_fnv1a=0x62030473
 evidence=
+evidence_case=
 family=CSS3
 feature=predefined-hiragana-iroha
 html=input/index.html

@@ -2,6 +2,7 @@ behavior=Match exact attribute values
 css=input/site.css
 css_fnv1a=0x87664FCB
 evidence=
+evidence_case=
 family=CSS3
 feature=selector-attribute-equals
 html=input/index.html

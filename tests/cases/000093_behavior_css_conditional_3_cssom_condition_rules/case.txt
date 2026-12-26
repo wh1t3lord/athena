@@ -2,6 +2,7 @@ behavior=Expose conditional rule objects through the CSSOM
 css=input/site.css
 css_fnv1a=0x0F0C6CDD
 evidence=
+evidence_case=
 family=CSS3
 feature=cssom-condition-rules
 html=input/index.html

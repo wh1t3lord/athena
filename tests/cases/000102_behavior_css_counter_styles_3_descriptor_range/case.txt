@@ -2,6 +2,7 @@ behavior=Apply the @counter-style range descriptor including defaults and invali
 css=input/site.css
 css_fnv1a=0xE7BB22EC
 evidence=
+evidence_case=
 family=CSS3
 feature=descriptor-range
 html=input/index.html

@@ -2,6 +2,7 @@ behavior=Generate the predefined korean-hangul counter style across its range an
 css=input/site.css
 css_fnv1a=0xEA6E33D0
 evidence=
+evidence_case=
 family=CSS3
 feature=predefined-korean-hangul
 html=input/index.html

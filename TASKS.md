@@ -132,7 +132,11 @@
 
 Для каждого profile реализовать tokenizer/tree construction, default behavior, DOM API, bake/runtime behavior и последовательные rendering tests с README.
 
-- [pending] **4.1. HTML 1.0 draft.** Historical element inventory и spec-derived goldens.
+- [done] **4.1. HTML 1.0 draft.** Historical element inventory и spec-derived goldens.
+  - Реализован versioned offline profile для всех 44 элементов `draft-ietf-iiir-html-01` (June 1993, version 1.2): DTD attrs/content/EMPTY, old-style implied `HTML`, Latin-1→UTF-8, raw/preformatted text, unique anchors и navigation records.
+  - Реализованы historical display defaults, preformatted/tab layout, intrinsic RGBA4/BMP `IMG`, linear DOM/layout/paint baking и two-read C99 access без runtime rebuilding. Добавлен `ATHENA_HTML10_ENABLED` и optional feature ID 32.
+  - Case `001157_html10_draft` содержит English README, deterministic package/PNG/JSON evidence, C99/C++11/C++20 tests, 22 rejection inputs, old-style и two-document navigation. Registry различает HTML1 PASS и незавершённые later profiles.
+  - Проверены VS2022 Debug/Release (1 177/1 177 каждый), committed solutions VS2013–VS2026, WSL GCC/Clang Debug/Release (1 176/1 176 каждый) и GCC/Clang ASan+UBSan (1 176/1 176 каждый). Все три applications проходят smoke. Hosted CI проверяется по cadence после 15 задач и перед release.
 - [pending] **4.2. HTML 2.0.** Forms и базовая document structure.
 - [pending] **4.3. HTML 3.2.** Tables и legacy presentation behavior.
 - [pending] **4.4. HTML 4.01.** Strict/Transitional/Frameset и quirks-related rules.

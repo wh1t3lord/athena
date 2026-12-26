@@ -2,6 +2,7 @@ behavior=Generate the predefined myanmar counter style across its range and fall
 css=input/site.css
 css_fnv1a=0xD706F08B
 evidence=
+evidence_case=
 family=CSS3
 feature=predefined-myanmar
 html=input/index.html

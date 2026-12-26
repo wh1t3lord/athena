@@ -2,6 +2,7 @@ behavior=Apply first-line and first-letter restrictions
 css=input/site.css
 css_fnv1a=0x572154BF
 evidence=
+evidence_case=
 family=CSS1
 feature=pseudo-line-letter
 html=input/index.html

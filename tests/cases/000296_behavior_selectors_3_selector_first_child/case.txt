@@ -2,6 +2,7 @@ behavior=Match the first child
 css=input/site.css
 css_fnv1a=0xBB4C9B8F
 evidence=
+evidence_case=
 family=CSS3
 feature=selector-first-child
 html=input/index.html

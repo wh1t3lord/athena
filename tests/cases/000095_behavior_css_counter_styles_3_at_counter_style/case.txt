@@ -2,6 +2,7 @@ behavior=Register and resolve named counter styles
 css=input/site.css
 css_fnv1a=0xE7BB22EC
 evidence=
+evidence_case=
 family=CSS3
 feature=at-counter-style
 html=input/index.html

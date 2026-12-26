@@ -11,7 +11,10 @@ import tempfile
 import zlib
 
 from png_rgba import decode_png, encode_png, fnv1a
-from generate_feature_registry import group_inventory, case_status, module_status
+from generate_feature_registry import (
+    group_inventory, case_status, module_status, profile_status, profile_reference,
+    html10_evidence,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_README_SECTIONS = (
@@ -134,8 +137,8 @@ def validate_coverage(case_entries):
             fail("coverage references an unknown test case: " + case_id)
         if status not in ("IMPLEMENTING", "PASS", "FAIL") and not status.startswith("N/A:"):
             fail("unsupported coverage status for case " + case_id + ": " + status)
-        if status == "PASS" and "BRAVE_LOCAL" not in reference:
-            fail("visual PASS requires pinned BRAVE_LOCAL evidence: " + case_id)
+        if status == "PASS" and "BRAVE_LOCAL" not in reference and "SPEC_GOLDEN" not in reference:
+            fail("visual PASS requires pinned BRAVE_LOCAL or SPEC_GOLDEN evidence: " + case_id)
         if status.startswith("N/A:") and not status[4:].strip():
             fail("N/A coverage requires a machine-readable reason: " + case_id)
         if prop.startswith("N/A:") and not prop[4:].strip():
@@ -185,11 +188,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 49),
-        "vs17": ("v141", 49),
-        "vs19": ("v142", 76),
-        "vs22": ("v143", 76),
-        "vs26": ("v145", 76),
+        "vs13": ("v120", 51),
+        "vs17": ("v141", 51),
+        "vs19": ("v142", 79),
+        "vs22": ("v143", 79),
+        "vs26": ("v145", 79),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -588,6 +591,99 @@ def validate_zoom_cases():
     return len(cases) + len(interactive) + 2
 
 
+def validate_html10():
+    case = "001157_html10_draft"
+    directory = ROOT / "tests/cases" / case / "golden"
+    package_size, package_id = validate_golden(case, "html10-v1.athb")
+    if (package_size, package_id) != (17024, 0xC8117CFE):
+        fail("HTML 1.0 package size/content ID changed without reviewed evidence")
+    fields = golden_fields(directory)
+    counts = {"nodes": 121, "boxes": 45, "texts": 43, "glyphs": 297,
+              "commands": 49, "batches": 12, "clips": 0}
+    for key, expected in counts.items():
+        if int(fields[key], 0) != expected:
+            fail("HTML 1.0 count mismatch: " + key)
+    for key, expected in (("html_profile", 1), ("css_profile", 1), ("feature_id", 32),
+                          ("sections", 25), ("documents", 1), ("sources", 3),
+                          ("sequential_reads", 2), ("width", 640), ("height", 480),
+                          ("channels", 4), ("stride", 2560), ("rgba_size", 1228800),
+                          ("pixel_tolerance", 0)):
+        if int(fields[key], 0) != expected:
+            fail("HTML 1.0 manifest field mismatch: " + key)
+    if fields["feature_presence"] != "optional" or fields["status"] != "PASS":
+        fail("HTML 1.0 feature presence/status mismatch")
+    binary = (directory / "html10-v1.athb").read_bytes()
+    if int.from_bytes(binary[24:26], "little") != 1 or \
+            int.from_bytes(binary[26:28], "little") != 1 or \
+            int.from_bytes(binary[40:42], "little") & 1 == 0:
+        fail("HTML 1.0 binary profile or optional feature bit mismatch")
+    png = (directory / "html10-v1.png").read_bytes()
+    if len(png) != int(fields["png_size"], 0) or fnv1a(png) != int(fields["png_fnv1a"], 0):
+        fail("HTML 1.0 PNG size/content ID mismatch")
+    width, height, stride, rgba = decode_png(directory / "html10-v1.png")
+    if (width, height, stride) != (640, 480, 2560) or len(rgba) != 1228800:
+        fail("HTML 1.0 reference dimensions mismatch")
+    rgba_id = fnv1a(rgba)
+    if rgba_id != 0x564B5E3A or rgba_id != int(fields["rgba_fnv1a"], 0):
+        fail("HTML 1.0 reference RGBA hash mismatch")
+    evidence = json.loads((directory / "html10-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "HTML_1_0" or \
+            evidence["status"] != "PASS":
+        fail("HTML 1.0 evidence identity/status mismatch")
+    reference = evidence["reference"]
+    if reference["kind"] != "SPEC_GOLDEN" or \
+            reference["publication"] != "https://www.w3.org/MarkUp/draft-ietf-iiir-html-01.txt" or \
+            reference["revision"] != "draft-ietf-iiir-html-01; June 1993; draft version 1.2" or \
+            reference["source_sha256"] != "77e9ffd0d0433da9e4f7c525c6ed7f204ad804d877063e3c8eceaca09d1c8908":
+        fail("HTML 1.0 historical source provenance mismatch")
+    inventory = json.loads((ROOT / "tests/standards/inventory.json").read_text(encoding="utf-8"))
+    html1 = next(item for item in inventory["html"] if item["id"] == "HTML_1_0")
+    names = [item["name"] for item in html1["elements"]]
+    if len(names) != 44 or evidence["element_coverage"]["names"] != names or \
+            evidence["element_coverage"]["count"] != 44:
+        fail("HTML 1.0 element inventory/evidence mismatch")
+    if set(evidence["element_coverage"]["empty"]) != {
+            "isindex", "nextid", "link", "base", "img", "p", "dt", "dd", "li", "plaintext"}:
+        fail("HTML 1.0 EMPTY element evidence mismatch")
+    if evidence["document_behaviors"] != {"document-parsing": "000322", "dom-tree": "000323",
+            "encoding": "000324", "navigation": "000325"}:
+        fail("HTML 1.0 document behavior evidence mismatch")
+    for key in ("bytes", "fnv1a", "html_profile", "css_profile", "feature_id",
+                "feature_presence", "sections", "documents", "sources", "sequential_reads"):
+        manifest_key = "size" if key == "bytes" else key
+        expected = fields[manifest_key] if key in ("fnv1a", "feature_presence") else \
+            int(fields[manifest_key], 0)
+        if evidence["package"][key] != expected:
+            fail("HTML 1.0 JSON/manifest package mismatch: " + key)
+    for key, value in counts.items():
+        if evidence["package"][key] != value:
+            fail("HTML 1.0 JSON count mismatch: " + key)
+    if evidence["render"]["rgba_fnv1a"] != "0x564B5E3A" or \
+            evidence["render"]["pixel_tolerance"] != 0 or \
+            evidence["render"]["png_bytes"] != len(png) or \
+            evidence["render"]["png_fnv1a"] != fields["png_fnv1a"]:
+        fail("HTML 1.0 JSON rendering evidence mismatch")
+    if evidence["validation"]["rejection_inputs"] != 22 or \
+            evidence["validation"]["matrix_rejection_inputs"] != 19 or \
+            not evidence["validation"]["nul_rejection"] or \
+            not evidence["validation"]["latin1_decode"] or \
+            not evidence["validation"]["image_pixel"] or \
+            evidence["validation"]["old_style_nodes"] != 14 or \
+            evidence["validation"]["old_style_texts"] != 6 or \
+            evidence["validation"]["navigation_documents"] != 2:
+        fail("HTML 1.0 behavioral validation evidence mismatch")
+    if evidence["embedded_image"] != {
+            "path": "tests/cases/001157_html10_draft/input/pixel.rgba",
+            "rgba": "0x41424344", "intrinsic_width": 1, "intrinsic_height": 1,
+            "dependency": "index.html -> pixel.rgba (uses, prefetch)"}:
+        fail("HTML 1.0 embedded image evidence mismatch")
+    for name, item in evidence["inputs"].items():
+        data = (ROOT / item["path"]).read_bytes()
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a(data)):
+            fail("HTML 1.0 input hash mismatch: " + name)
+    return package_size, package_id, rgba_id
+
+
 def validate_feature_registry(case_entries, coverage_entries):
     inventory = json.loads((ROOT / "tests/standards/inventory.json").read_text(encoding="utf-8"))
     expected_counts = {
@@ -639,6 +735,23 @@ def validate_feature_registry(case_entries, coverage_entries):
             fail("feature case N/A reason mismatch: " + str(case_file))
         if status == "PASS" and not fields.get("evidence"):
             fail("feature case PASS lacks evidence: " + str(case_file))
+        if html10_evidence(group) and (fields.get("evidence_case") != "001157_html10_draft" or
+                fields.get("evidence") != "golden/html10-v1.json"):
+            fail("HTML 1.0 linked evidence mismatch: " + str(case_file))
+        if fields.get("evidence"):
+            evidence_case = fields.get("evidence_case", "")
+            if evidence_case:
+                if not re.fullmatch(r"[0-9]{6}_[a-z0-9_]+", evidence_case):
+                    fail("unsafe linked evidence case: " + evidence_case)
+                evidence_directory = ROOT / "tests/cases" / evidence_case
+            else:
+                evidence_directory = ROOT / "tests/cases" / directory
+            evidence_path = evidence_directory / fields["evidence"]
+            if fields["evidence"].startswith(("/", "\\")) or ".." in fields["evidence"] or \
+                    "\\" in fields["evidence"] or not evidence_path.is_file():
+                fail("missing or unsafe feature evidence: " + str(evidence_path))
+        elif fields.get("evidence_case"):
+            fail("linked evidence case without evidence: " + str(case_file))
         for input_name, hash_name in (("html", "html_fnv1a"), ("css", "css_fnv1a")):
             relative = fields[input_name]
             if relative.startswith(("/", "\\")) or ".." in relative or "\\" in relative:
@@ -662,14 +775,15 @@ def validate_feature_registry(case_entries, coverage_entries):
             feature = "element-" + group["feature"] if kind in ("html", "rml") else group["feature"]
             prop = group["feature"] if kind in ("css", "rcss") else \
                 "N/A:behavior-only" if kind == "behavior" else "N/A:{}-element".format(kind)
-            reference = record["reference"] if kind == "behavior" else record["href"]
+            reference = profile_reference(module, record)
             expected_standard = group["family"] if kind == "behavior" else module["id"]
             matches = [entry for entry in baseline
                        if entry[0] == expected_standard and entry[2] == feature and
                        entry[3] == prop and entry[5] == case_id and entry[7] == reference]
             if len(matches) != 1:
                 fail("missing or duplicate feature coverage for {} in {}".format(key, module["id"]))
-            expected_status = module_status(module["id"]) if kind == "css" else case_status(group)
+            expected_status = module_status(module["id"]) if kind == "css" else \
+                profile_status(group, module)
             if matches[0][6] != expected_status:
                 fail("feature coverage status mismatch for " + key)
     if len(baseline) != expected_mappings:
@@ -696,8 +810,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 43:
-        fail("VS2013 runner must invoke 43 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 45:
+        fail("VS2013 runner must invoke 45 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -711,6 +825,8 @@ def validate_native_runners():
         "athena_zoom_session_smoke.exe",
         "athena_zoom_wrapping_smoke.exe",
         "athena_zoom_cpp11_smoke.exe",
+        "athena_html10_smoke.exe",
+        "athena_html10_cpp11_smoke.exe",
         "athena_feature_registry_smoke.exe",
     )
     for name in legacy_render:
@@ -728,6 +844,8 @@ def validate_native_runners():
         "athena_zoom_cpp20_smoke.exe",
         "athena_zoom_controls_smoke.exe",
         "athena_zoom_bake_smoke.exe",
+        "athena_html10_cpp20_smoke.exe",
+        "athena_html10_bake_smoke.exe",
     )
     for name in legacy_render + modern_render:
         if name not in common:
@@ -791,10 +909,11 @@ def main():
         reference_width, reference_height, reference_id = validate_reference_png()
         browser_width, browser_height, browser_id = validate_source_to_pixel()
         zoom_visual_count = validate_zoom_cases()
+        html10_size, html10_id, html10_rgba = validate_html10()
         feature_case_count, feature_mapping_count = validate_feature_registry(cases, coverage)
         sidecar_size, sidecar_id, chunk_count = validate_stream_sidecar()
         validate_source_contracts()
-    except (OSError, ValueError, zlib.error) as error:
+    except (OSError, ValueError, KeyError, StopIteration, zlib.error) as error:
         print("manifest validation failed: {}".format(error), file=sys.stderr)
         return 1
     print("manifest validation: {} cases, {} HTML, {} CSS, {} RML records".format(
@@ -827,6 +946,8 @@ def main():
         browser_width, browser_height, browser_id))
     print("Zoom and wrapping browser comparisons: {}/{} zero-diff: PASS".format(
         zoom_visual_count, zoom_visual_count))
+    print("HTML 1.0: 44 elements, {} bytes, FNV-1a 0x{:08X}, RGBA 0x{:08X}: PASS".format(
+        html10_size, html10_id, html10_rgba))
     print("Per-feature registry: {} cases, {} baseline mappings: PASS".format(
         feature_case_count, feature_mapping_count))
     print("Stream sidecar: {} bytes, FNV-1a 0x{:08X}, {} chunks: PASS".format(

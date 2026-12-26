@@ -2,6 +2,7 @@ behavior=Evaluate the resolution media feature including min/max prefixes and di
 css=input/site.css
 css_fnv1a=0x0FD1CE76
 evidence=
+evidence_case=
 family=CSS3
 feature=media-feature-resolution
 html=input/index.html

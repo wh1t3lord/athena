@@ -2,6 +2,7 @@ behavior=Resolve float clearance and positioned stacking
 css=input/site.css
 css_fnv1a=0xF5529659
 evidence=
+evidence_case=
 family=CSS2.0
 feature=float-position
 html=input/index.html

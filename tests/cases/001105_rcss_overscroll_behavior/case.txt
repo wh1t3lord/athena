@@ -2,6 +2,7 @@ behavior=Parse and render the RCSS property with its documented CSS differences
 css=input/site.css
 css_fnv1a=0x0B31DADB
 evidence=
+evidence_case=
 family=RCSS
 feature=overscroll-behavior
 html=input/index.html

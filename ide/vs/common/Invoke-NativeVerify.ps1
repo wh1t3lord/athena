@@ -181,7 +181,9 @@ $tests = @(
         (Join-Path $root 'tests\cases\001162_html401_profiles\golden\transitional-v1.athb'),
         (Join-Path $root 'tests\cases\001162_html401_profiles\golden\frameset-v1.athb')
     ) },
-    @{ Name = 'athena_html401_disabled_smoke.exe'; Arguments = @() }
+    @{ Name = 'athena_html401_disabled_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_pmr_string_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_pmr_string_disabled_smoke.exe'; Arguments = @() }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {
     $tests += @{ Name = 'athena_zoom_smoke.exe'; Arguments = @(
@@ -375,7 +377,8 @@ if ($IncludeCpp20) {
             (Join-Path $root 'tests\cases\001162_html401_profiles\golden\transitional-v1.athb'),
             (Join-Path $root 'tests\cases\001162_html401_profiles\golden\frameset-v1.athb'),
             (Join-Path $root "build\ide\$Version\html401-bake-work")
-        ) }
+        ) },
+        @{ Name = 'athena_pmr_string_cpp20_smoke.exe'; Arguments = @() }
     )
 }
 

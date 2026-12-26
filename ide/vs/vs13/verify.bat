@@ -86,6 +86,8 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html401_smoke.exe" "%ATHENA_ROOT%\tests\cases\001162_html401_profiles\golden\strict-v1.athb" "%ATHENA_ROOT%\tests\cases\001162_html401_profiles\golden\transitional-v1.athb" "%ATHENA_ROOT%\tests\cases\001162_html401_profiles\golden\frameset-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html401_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001162_html401_profiles\golden\strict-v1.athb" "%ATHENA_ROOT%\tests\cases\001162_html401_profiles\golden\transitional-v1.athb" "%ATHENA_ROOT%\tests\cases\001162_html401_profiles\golden\frameset-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html401_disabled_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_pmr_string_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_pmr_string_disabled_smoke.exe" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

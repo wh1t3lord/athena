@@ -1,5 +1,46 @@
 # Athena — история выполненной работы
 
+## 2026-12-26 — Этап 1.9: VS2013-compatible PMR string
+
+### Реализовано
+
+1. **Single-header `athena::pmr::string` и feature 37.**
+   - Добавлены `ATHENA_STRING_ENABLED` и append-only `ATHENA_FEATURE_STRING=37`. C++11/VS2013 API расположен в section 16A `athena.h`; `athena.cpp` и новые implementation files не требуются.
+   - Inline capacity — 15 bytes с trailing null. `size`/`capacity`/`npos` — 32-bit, поэтому строки больше 65 535 байт не упираются в 16-bit vector index. Текущий object — 48 bytes x64/40 bytes x86, без serialization ABI.
+   - Короткие строки работают без resource и allocations. Большие строки используют один contiguous resource allocation, а не linked character list или неявный chunk cache.
+   - Copy/move/swap сохраняют resource ownership. Move между одинаковыми resources крадёт heap buffer; cross-resource assignment копирует через destination resource и очищает source только после успеха. `swap()` требует одинаковый resource.
+
+2. **Runtime memory policy и failures.**
+   - `ATHENA_REALLOCATION_ENABLED=1` физически включает growth, а per-instance `enable_growth(1)` разрешает его во время выполнения. Resource pointer не является владельцем и должен пережить строку и views.
+   - Глобального default allocator нет. Null resource разрешает inline operations и возвращает `ATHENA_STATUS_OUT_OF_MEMORY` при необходимости роста.
+   - Capacity growth начинается с 31/63/127 и использует exact requested value при необходимости. `clear()` сохраняет capacity, `shrink_to_fit()` возвращает inline storage при возможности.
+   - Fallible operations возвращают `athena_status_t` и сохраняют прежнее содержимое при ошибке. `status()` возвращает результат последнего mutating call. Исключения, STL ownership и mutable global state отсутствуют.
+
+3. **C++20-compatible operations и alias safety.**
+   - Реализованы constructors, copy/move assignment, `assign`/`append` включая ranges, count+char `insert`/`replace`, `erase`, `resize`, `reserve`, `shrink_to_fit`, `push_back`/`pop_back` и `clear`.
+   - Read-only API включает data/iterators, `at`, `try_at`, positional `compare`, `find`/`rfind`, first/last-of and first/last-not-of, `substr`, `view`, C++20 `contains`, `starts_with`, `ends_with`.
+   - Embedded NUL поддерживается explicit length. `char8_t` используется только byte-preserving conversion, без `char8_t` в C99 ABI.
+   - Self-insert/replace использует bounded temporary string с тем же resource, поэтому reallocation не портит source range. Compare/lookup использует прямые bounded ranges без temporary allocation.
+
+4. **Shared-string policy.**
+   - Обычный mutable string автоматически не дедуплицируется: hash/collision/lease costs были бы больше выгоды для одноразовых значений. Immutable keys могут передаваться в существующий shared-string pipeline через allocation-free `view()` без второго владельца или скрытого cache.
+   - Документированы отличия от `std::pmr::string`: отсутствие global new/delete default allocator и status-based replacements для throwing paths. Другие safe call forms остаются привычными C++ operations.
+
+5. **Tests, docs и offline integration.**
+   - Создан `001163_pmr_string` с English README. C++11 проверяет SSO, aliases, copy/move/swap, ranges, positional compare, lookup, growth/fixed exhaustion и resource lifetime. C++20 дополнительно сравнивает результаты с `std::pmr::string` и проверяет `contains`/prefix/suffix/`char8_t`.
+   - Disabled C target подтверждает отсутствие feature 37. Тесты не требуют package/pixel goldens и не создают artifacts.
+   - Добавлены `docs/pmr-string.md`, root README usage и IDE documentation. Offline projects получили append-only GUID `62–64`: **69 projects VS2013/2017**, **107 projects VS2019/2022/2026**, **62 unique VS2013 tests**.
+   - Test manifest содержит **1 163 cases** и **1 204 VS2022 tests**. Manifest validator подтверждает все 1 094 registry cases, 2 205 baseline mappings и 5/5 solutions.
+
+### Проверка на текущем дереве
+
+- VS2022 Debug и Release: **1 204/1 204** каждый, включая C++11/C++20/disabled targets и `std::pmr::string` differential behavior.
+- WSL GCC Debug: **1 203/1 203**.
+- VS2013 выявил `C4127` в test macro `do { ... } while (false)`; macro заменён на проектный `if/else` pattern. GCC Release выявил optimizer warning на записи trailing null. После `reserve` добавлена проверка `count <= capacity_`, а завершение строки выбирает storage по `size_`. Дополнительно union heap/local заменён отдельными полями, исключая union aliasing; move обнуляет source heap pointer. Layout — 48 bytes x64/40 bytes x86.
+- Финальный review подтвердил probe: после heap growth `resize(2)` оставлял stale byte вместо null. `terminate()` теперь использует inline storage только при `size_ <= 15 && capacity_ <= 15`, иначе записывает null в heap. `resize` и `clear` после роста покрыты отдельным regression test и повторной матрицей.
+- Native matrix после trailing-null fix завершена: VS2013 Win32/x64 × Debug/Release, VS2017/2019/2022/2026 committed solutions и все applications успешны; PMR smoke подтверждён на каждой студии. WSL GCC/Clang Debug/Release и обе ASan+UBSan конфигурации — **1 203/1 203** каждая; всего шесть успешных WSL runners. Manifest validation: 1 163 cases, 1 094 registry cases, 2 205 baseline mappings, 62 VS2013 tests и 5/5 solutions — PASS. `git diff --check`, отсутствие root artifacts и `athena.cpp` подтверждены.
+- В `TASKS.md` добавлен этап 18: измеряемый cache audit всех секций `athena.h`, pinned Emscripten/WASM gallery со всеми ordered cases и held-key navigation, отдельный Debug UI control для Athena DevTools, GitHub Pages workflow/deploy и Brave acceptance. Responsive проверка охватывает 12 заданных разрешений при DPR 1 с настоящим relayout, screenshots и console evidence. Правила измерений и публикации зафиксированы в `AGENTS.md`.
+
 ## 2026-12-26 — Этап 4.4: HTML 4.01 profiles и table sections
 
 ### Реализовано

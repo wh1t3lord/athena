@@ -192,11 +192,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 67),
-        "vs17": ("v141", 67),
-        "vs19": ("v142", 104),
-        "vs22": ("v143", 104),
-        "vs26": ("v145", 104),
+        "vs13": ("v120", 69),
+        "vs17": ("v141", 69),
+        "vs19": ("v142", 107),
+        "vs22": ("v143", 107),
+        "vs26": ("v145", 107),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -1116,8 +1116,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 60:
-        fail("VS2013 runner must invoke 60 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 62:
+        fail("VS2013 runner must invoke 62 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -1148,6 +1148,8 @@ def validate_native_runners():
         "athena_html401_smoke.exe",
         "athena_html401_cpp11_smoke.exe",
         "athena_html401_disabled_smoke.exe",
+        "athena_pmr_string_smoke.exe",
+        "athena_pmr_string_disabled_smoke.exe",
         "athena_feature_registry_smoke.exe",
     )
     for name in legacy_render:
@@ -1177,6 +1179,7 @@ def validate_native_runners():
         "athena_html32_bake_smoke.exe",
         "athena_html401_cpp20_smoke.exe",
         "athena_html401_bake_smoke.exe",
+        "athena_pmr_string_cpp20_smoke.exe",
     )
     for name in legacy_render + modern_render:
         if name not in common:

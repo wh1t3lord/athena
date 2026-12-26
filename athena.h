@@ -34,6 +34,7 @@
 /*   14. Implementation: memory resources                                     */
 /*   15. C++ vector declaration                                               */
 /*   16. C++ vector implementation                                            */
+/*   16A. C++ PMR string                                                      */
 /*   17. C++ inplace vector and span                                          */
 /*   18. C++ chunked vector                                                   */
 /*   19. Offset allocator declaration                                         */
@@ -246,6 +247,9 @@
 #ifndef ATHENA_HTML401_ENABLED
     #define ATHENA_HTML401_ENABLED 0
 #endif
+#ifndef ATHENA_STRING_ENABLED
+    #define ATHENA_STRING_ENABLED 0
+#endif
 #ifndef ATHENA_SOURCE_COMPILE_ENABLED
     #define ATHENA_SOURCE_COMPILE_ENABLED 0
 #endif
@@ -372,7 +376,8 @@ enum
     ATHENA_FEATURE_SOURCE_COMPILER = 33,
     ATHENA_FEATURE_HTML_2_0 = 34,
     ATHENA_FEATURE_HTML_3_2 = 35,
-    ATHENA_FEATURE_HTML_4_01 = 36
+    ATHENA_FEATURE_HTML_4_01 = 36,
+    ATHENA_FEATURE_STRING = 37
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -2547,6 +2552,10 @@ athena_feature_set_t athena_get_compiled_features(void) ATHENA_NOEXCEPT
     set.words[ATHENA_FEATURE_HTML_4_01 / ATHENA_FEATURE_BITS_PER_WORD] |=
         (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_HTML_4_01 % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
+#if ATHENA_STRING_ENABLED
+    set.words[ATHENA_FEATURE_STRING / ATHENA_FEATURE_BITS_PER_WORD] |=
+        (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_STRING % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
 #if ATHENA_SOURCE_COMPILE_ENABLED && ATHENA_BAKER_ENABLED && \
     ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED && \
     ATHENA_LAYOUT_ENABLED && ATHENA_PAINT_ENABLED
@@ -4561,6 +4570,925 @@ namespace athena
 } // namespace athena
 
 /* ======================== END SECTION 16 ================================== */
+
+/* ========================================================================== */
+/* SECTION 16A — C++ PMR STRING                                               */
+/*                                                                            */
+/* Inline storage covers 15 bytes. Larger contiguous buffers use an explicit  */
+/* caller resource and opt-in growth. No implicit interning or global default  */
+/* resource exists. Fallible operations return athena_status_t.               */
+/* ========================================================================== */
+
+#if defined(__cplusplus) && ATHENA_STRING_ENABLED
+namespace athena
+{
+    namespace pmr
+    {
+        class string
+        {
+        public:
+            typedef uint32_t size_type;
+            typedef char* iterator;
+            typedef const char* const_iterator;
+            static const size_type npos = (size_type)-1;
+            static const size_type inline_capacity = 15u;
+
+            explicit string(memory_resource* resource = 0) ATHENA_NOEXCEPT
+            {
+                initialize(resource);
+            }
+
+            string(const char* source, memory_resource* resource = 0) ATHENA_NOEXCEPT
+            {
+                initialize(resource);
+                status_ = assign(source);
+            }
+
+            string(const char* source, size_type count,
+                memory_resource* resource = 0) ATHENA_NOEXCEPT
+            {
+                initialize(resource);
+                status_ = assign(source, count);
+            }
+
+            string(size_type count, char value,
+                memory_resource* resource = 0) ATHENA_NOEXCEPT
+            {
+                initialize(resource);
+                status_ = assign(count, value);
+            }
+
+            string(const string& other) ATHENA_NOEXCEPT
+            {
+                initialize(other.resource_);
+                growth_ = other.growth_;
+                status_ = assign(other);
+            }
+
+            string(const string& other, memory_resource& resource) ATHENA_NOEXCEPT
+            {
+                initialize(&resource);
+                growth_ = other.growth_;
+                status_ = assign(other);
+            }
+
+            string(string&& other) ATHENA_NOEXCEPT
+            {
+                initialize(other.resource_);
+                move_from(other);
+            }
+
+            string(string&& other, memory_resource& resource) ATHENA_NOEXCEPT
+            {
+                initialize(&resource);
+                growth_ = other.growth_;
+                if (resource_ == other.resource_) move_from(other);
+                else
+                {
+                    status_ = assign(other);
+                    if (status_ == ATHENA_STATUS_SUCCESS) other.clear();
+                }
+            }
+
+            ~string() ATHENA_NOEXCEPT
+            {
+                release();
+            }
+
+            string& operator=(const string& other) ATHENA_NOEXCEPT
+            {
+                status_ = assign(other);
+                return *this;
+            }
+
+            string& operator=(string&& other) ATHENA_NOEXCEPT
+            {
+                if (this != &other)
+                {
+                    if (resource_ == other.resource_)
+                    {
+                        release();
+                        move_from(other);
+                    }
+                    else
+                    {
+                        status_ = assign(other);
+                        if (status_ == ATHENA_STATUS_SUCCESS) other.clear();
+                    }
+                }
+                return *this;
+            }
+
+            string& operator=(const char* source) ATHENA_NOEXCEPT
+            {
+                status_ = assign(source);
+                return *this;
+            }
+
+            string& operator=(char value) ATHENA_NOEXCEPT
+            {
+                status_ = assign(1u, value);
+                return *this;
+            }
+
+            athena_status_t assign(const string& other) ATHENA_NOEXCEPT
+            {
+                return this == &other ? report(ATHENA_STATUS_SUCCESS) : assign(other.data(), other.size_);
+            }
+
+            athena_status_t assign(const char* source) ATHENA_NOEXCEPT
+            {
+                return source != 0 ? assign(source, (size_type)strlen(source)) :
+                    report(ATHENA_STATUS_INVALID_ARGUMENT);
+            }
+
+            athena_status_t assign(const char* source, size_type count) ATHENA_NOEXCEPT
+            {
+                if (source == 0 && count != 0u) return report(ATHENA_STATUS_INVALID_ARGUMENT);
+                const uint8_t alias = aliases(source);
+                const size_type offset = alias ? (size_type)(source - data()) : 0u;
+                const athena_status_t status = reserve(count);
+                if (status != ATHENA_STATUS_SUCCESS) return report(status);
+                if (alias) source = data() + offset;
+                if (count != 0u) memmove(data(), source, count);
+                size_ = count;
+                terminate();
+                return report(ATHENA_STATUS_SUCCESS);
+            }
+
+            athena_status_t assign(size_type count, char value) ATHENA_NOEXCEPT
+            {
+                const athena_status_t status = reserve(count);
+                if (status != ATHENA_STATUS_SUCCESS) return report(status);
+                if (count > capacity_) return report(ATHENA_STATUS_OUT_OF_MEMORY);
+                if (count != 0u) memset(data(), (int)(uint8_t)value, count);
+                size_ = count;
+                terminate();
+                return report(ATHENA_STATUS_SUCCESS);
+            }
+
+            athena_status_t append(const string& other) ATHENA_NOEXCEPT
+            {
+                return append(other.data(), other.size_);
+            }
+
+            athena_status_t append(const char* source) ATHENA_NOEXCEPT
+            {
+                return source != 0 ? append(source, (size_type)strlen(source)) :
+                    report(ATHENA_STATUS_INVALID_ARGUMENT);
+            }
+
+            athena_status_t append(const_iterator first, const_iterator last) ATHENA_NOEXCEPT
+            {
+                return first != 0 && last >= first ? append(first, (size_type)(last - first)) :
+                    report(ATHENA_STATUS_INVALID_ARGUMENT);
+            }
+
+            athena_status_t append(const char* source, size_type count) ATHENA_NOEXCEPT
+            {
+                if (source == 0 && count != 0u) return report(ATHENA_STATUS_INVALID_ARGUMENT);
+                if (count > npos - size_) return report(ATHENA_STATUS_OUT_OF_MEMORY);
+                const uint8_t alias = aliases(source);
+                const size_type offset = alias ? (size_type)(source - data()) : 0u;
+                const athena_status_t status = reserve(size_ + count);
+                if (status != ATHENA_STATUS_SUCCESS) return report(status);
+                if (alias) source = data() + offset;
+                if (count != 0u) memmove(data() + size_, source, count);
+                size_ += count;
+                terminate();
+                return report(ATHENA_STATUS_SUCCESS);
+            }
+
+            athena_status_t append(size_type count, char value) ATHENA_NOEXCEPT
+            {
+                if (count > npos - size_) return report(ATHENA_STATUS_OUT_OF_MEMORY);
+                const athena_status_t status = reserve(size_ + count);
+                if (status != ATHENA_STATUS_SUCCESS) return report(status);
+                if (count != 0u) memset(data() + size_, (int)(uint8_t)value, count);
+                size_ += count;
+                terminate();
+                return report(ATHENA_STATUS_SUCCESS);
+            }
+
+            string& operator+=(const string& other) ATHENA_NOEXCEPT
+            {
+                status_ = append(other);
+                return *this;
+            }
+
+            string& operator+=(const char* source) ATHENA_NOEXCEPT
+            {
+                status_ = append(source);
+                return *this;
+            }
+
+            string& operator+=(char value) ATHENA_NOEXCEPT
+            {
+                status_ = append(1u, value);
+                return *this;
+            }
+
+            athena_status_t push_back(char value) ATHENA_NOEXCEPT
+            {
+                return append(1u, value);
+            }
+
+            void pop_back() ATHENA_NOEXCEPT
+            {
+                ATHENA_ASSERT(size_ != 0u);
+                if (size_ != 0u)
+                {
+                    --size_;
+                    terminate();
+                }
+                status_ = ATHENA_STATUS_SUCCESS;
+            }
+
+            athena_status_t insert(size_type position, const string& other) ATHENA_NOEXCEPT
+            {
+                return insert(position, other.data(), other.size_);
+            }
+
+            athena_status_t insert(size_type position, const char* source) ATHENA_NOEXCEPT
+            {
+                return source != 0 ? insert(position, source, (size_type)strlen(source)) :
+                    report(ATHENA_STATUS_INVALID_ARGUMENT);
+            }
+
+            athena_status_t insert(size_type position, size_type count, char value) ATHENA_NOEXCEPT
+            {
+                if (position > size_) return report(ATHENA_STATUS_INVALID_ARGUMENT);
+                if (count > npos - size_) return report(ATHENA_STATUS_OUT_OF_MEMORY);
+                const athena_status_t status = reserve(size_ + count);
+                if (status != ATHENA_STATUS_SUCCESS) return report(status);
+                memmove(data() + position + count, data() + position, size_ - position + 1u);
+                if (count != 0u) memset(data() + position, (int)(uint8_t)value, count);
+                size_ += count;
+                return report(ATHENA_STATUS_SUCCESS);
+            }
+
+            athena_status_t insert(size_type position, const char* source,
+                size_type count) ATHENA_NOEXCEPT
+            {
+                if (position > size_ || (source == 0 && count != 0u))
+                    return report(ATHENA_STATUS_INVALID_ARGUMENT);
+                if (aliases(source))
+                {
+                    string temporary(resource_);
+                    temporary.growth_ = growth_;
+                    const athena_status_t copied = temporary.assign(source, count);
+                    if (copied != ATHENA_STATUS_SUCCESS) return report(copied);
+                    return insert(position, temporary.data(), temporary.size_);
+                }
+                if (count > npos - size_) return report(ATHENA_STATUS_OUT_OF_MEMORY);
+                const athena_status_t status = reserve(size_ + count);
+                if (status != ATHENA_STATUS_SUCCESS) return report(status);
+                memmove(data() + position + count, data() + position, size_ - position + 1u);
+                if (count != 0u) memmove(data() + position, source, count);
+                size_ += count;
+                return report(ATHENA_STATUS_SUCCESS);
+            }
+
+            athena_status_t erase(size_type position = 0u, size_type count = npos) ATHENA_NOEXCEPT
+            {
+                if (position > size_) return report(ATHENA_STATUS_INVALID_ARGUMENT);
+                const size_type remaining = size_ - position;
+                if (count > remaining) count = remaining;
+                memmove(data() + position, data() + position + count, remaining - count + 1u);
+                size_ -= count;
+                return report(ATHENA_STATUS_SUCCESS);
+            }
+
+            athena_status_t replace(size_type position, size_type count,
+                const string& other) ATHENA_NOEXCEPT
+            {
+                return replace(position, count, other.data(), other.size_);
+            }
+
+            athena_status_t replace(size_type position, size_type count,
+                const char* source) ATHENA_NOEXCEPT
+            {
+                return source != 0 ? replace(position, count, source, (size_type)strlen(source)) :
+                    report(ATHENA_STATUS_INVALID_ARGUMENT);
+            }
+
+            athena_status_t replace(size_type position, size_type count,
+                const char* source, size_type source_count) ATHENA_NOEXCEPT
+            {
+                if (position > size_ || (source == 0 && source_count != 0u))
+                    return report(ATHENA_STATUS_INVALID_ARGUMENT);
+                const size_type remaining = size_ - position;
+                if (count > remaining) count = remaining;
+                if (aliases(source))
+                {
+                    string temporary(resource_);
+                    temporary.growth_ = growth_;
+                    const athena_status_t copied = temporary.assign(source, source_count);
+                    if (copied != ATHENA_STATUS_SUCCESS) return report(copied);
+                    return replace(position, count, temporary.data(), temporary.size_);
+                }
+                if (source_count > npos - (size_ - count))
+                    return report(ATHENA_STATUS_OUT_OF_MEMORY);
+                const size_type final_size = size_ - count + source_count;
+                const athena_status_t status = reserve(final_size);
+                if (status != ATHENA_STATUS_SUCCESS) return report(status);
+                memmove(data() + position + source_count, data() + position + count,
+                    remaining - count + 1u);
+                if (source_count != 0u) memmove(data() + position, source, source_count);
+                size_ = final_size;
+                return report(ATHENA_STATUS_SUCCESS);
+            }
+
+            void clear() ATHENA_NOEXCEPT
+            {
+                size_ = 0u;
+                terminate();
+                status_ = ATHENA_STATUS_SUCCESS;
+            }
+
+            athena_status_t reserve(size_type requested) ATHENA_NOEXCEPT
+            {
+                if (requested <= capacity_) return report(ATHENA_STATUS_SUCCESS);
+                if (resource_ == 0 || growth_ == 0u || requested == npos)
+                    return report(ATHENA_STATUS_OUT_OF_MEMORY);
+                size_type next = inline_capacity * 2u + 1u;
+                while (next < requested)
+                {
+                    if (next > 0x7FFFFFFFu)
+                    {
+                        next = requested;
+                        break;
+                    }
+                    next = next * 2u + 1u;
+                }
+                if (next == npos) return report(ATHENA_STATUS_OUT_OF_MEMORY);
+                char* replacement = (char*)resource_->allocate(next + 1u, 1u);
+                if (replacement == 0) return report(ATHENA_STATUS_OUT_OF_MEMORY);
+                memcpy(replacement, data(), size_ + 1u);
+                if (capacity_ > inline_capacity)
+                    resource_->deallocate(storage_.heap, capacity_ + 1u, 1u);
+                storage_.heap = replacement;
+                capacity_ = next;
+                return report(ATHENA_STATUS_SUCCESS);
+            }
+
+            athena_status_t resize(size_type count, char value = '\0') ATHENA_NOEXCEPT
+            {
+                const athena_status_t status = reserve(count);
+                if (status != ATHENA_STATUS_SUCCESS) return report(status);
+                if (count > size_) memset(data() + size_, (int)(uint8_t)value, count - size_);
+                size_ = count;
+                terminate();
+                return report(ATHENA_STATUS_SUCCESS);
+            }
+
+            athena_status_t shrink_to_fit() ATHENA_NOEXCEPT
+            {
+                if (size_ == capacity_) return report(ATHENA_STATUS_SUCCESS);
+                if (size_ <= inline_capacity)
+                {
+                    char small[inline_capacity + 1u];
+                    memcpy(small, data(), size_ + 1u);
+                    if (capacity_ > inline_capacity)
+                        resource_->deallocate(storage_.heap, capacity_ + 1u, 1u);
+                    memcpy(storage_.local, small, size_ + 1u);
+                    storage_.heap = 0;
+                    capacity_ = inline_capacity;
+                    return report(ATHENA_STATUS_SUCCESS);
+                }
+                if (resource_ == 0 || growth_ == 0u) return report(ATHENA_STATUS_OUT_OF_MEMORY);
+                char* replacement = (char*)resource_->allocate(size_ + 1u, 1u);
+                if (replacement == 0) return report(ATHENA_STATUS_OUT_OF_MEMORY);
+                memcpy(replacement, data(), size_ + 1u);
+                resource_->deallocate(storage_.heap, capacity_ + 1u, 1u);
+                storage_.heap = replacement;
+                capacity_ = size_;
+                return report(ATHENA_STATUS_SUCCESS);
+            }
+
+            athena_status_t enable_growth(uint8_t enabled) ATHENA_NOEXCEPT
+            {
+#if ATHENA_REALLOCATION_ENABLED
+                growth_ = enabled != 0u ? 1u : 0u;
+                return report(ATHENA_STATUS_SUCCESS);
+#else
+                (void)enabled;
+                growth_ = 0u;
+                return report(ATHENA_STATUS_NOT_COMPILED);
+#endif
+            }
+
+            uint8_t growth_enabled() const ATHENA_NOEXCEPT
+            {
+                return growth_;
+            }
+
+            memory_resource* resource() const ATHENA_NOEXCEPT
+            {
+                return resource_;
+            }
+
+            memory_resource* get_allocator() const ATHENA_NOEXCEPT
+            {
+                return resource_;
+            }
+
+            athena_status_t status() const ATHENA_NOEXCEPT
+            {
+                return status_;
+            }
+
+            size_type size() const ATHENA_NOEXCEPT { return size_; }
+            size_type length() const ATHENA_NOEXCEPT { return size_; }
+            size_type capacity() const ATHENA_NOEXCEPT { return capacity_; }
+            size_type max_size() const ATHENA_NOEXCEPT { return npos - 1u; }
+            uint8_t empty() const ATHENA_NOEXCEPT { return size_ == 0u ? 1u : 0u; }
+
+            char* data() ATHENA_NOEXCEPT
+            {
+                return capacity_ <= inline_capacity ? storage_.local : storage_.heap;
+            }
+
+            const char* data() const ATHENA_NOEXCEPT
+            {
+                return capacity_ <= inline_capacity ? storage_.local : storage_.heap;
+            }
+
+            const char* c_str() const ATHENA_NOEXCEPT { return data(); }
+            iterator begin() ATHENA_NOEXCEPT { return data(); }
+            iterator end() ATHENA_NOEXCEPT { return data() + size_; }
+            const_iterator begin() const ATHENA_NOEXCEPT { return data(); }
+            const_iterator end() const ATHENA_NOEXCEPT { return data() + size_; }
+            const_iterator cbegin() const ATHENA_NOEXCEPT { return begin(); }
+            const_iterator cend() const ATHENA_NOEXCEPT { return end(); }
+
+            char& operator[](size_type position) ATHENA_NOEXCEPT
+            {
+                ATHENA_ASSERT(position < size_);
+                return data()[position];
+            }
+
+            const char& operator[](size_type position) const ATHENA_NOEXCEPT
+            {
+                ATHENA_ASSERT(position < size_);
+                return data()[position];
+            }
+
+            char& at(size_type position) ATHENA_NOEXCEPT
+            {
+                ATHENA_ASSERT(position < size_);
+                return data()[position];
+            }
+
+            const char& at(size_type position) const ATHENA_NOEXCEPT
+            {
+                ATHENA_ASSERT(position < size_);
+                return data()[position];
+            }
+
+            char* try_at(size_type position, athena_status_t* status = 0) ATHENA_NOEXCEPT
+            {
+                if (status != 0) *status = position < size_ ? (athena_status_t)ATHENA_STATUS_SUCCESS :
+                    (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+                return position < size_ ? data() + position : 0;
+            }
+
+            const char* try_at(size_type position, athena_status_t* status = 0) const ATHENA_NOEXCEPT
+            {
+                if (status != 0) *status = position < size_ ? (athena_status_t)ATHENA_STATUS_SUCCESS :
+                    (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+                return position < size_ ? data() + position : 0;
+            }
+
+            char& front() ATHENA_NOEXCEPT { return (*this)[0u]; }
+            const char& front() const ATHENA_NOEXCEPT { return (*this)[0u]; }
+            char& back() ATHENA_NOEXCEPT { return (*this)[size_ - 1u]; }
+            const char& back() const ATHENA_NOEXCEPT { return (*this)[size_ - 1u]; }
+
+            int compare(const string& other) const ATHENA_NOEXCEPT
+            {
+                return compare(other.data(), other.size_);
+            }
+
+            int compare(size_type position, size_type count, const string& other) const ATHENA_NOEXCEPT
+            {
+                ATHENA_ASSERT(position <= size_);
+                const size_type remaining = position <= size_ ? size_ - position : 0u;
+                if (count > remaining) count = remaining;
+                return compare_range(data() + position, count, other.data(), other.size_);
+            }
+
+            int compare(size_type position, size_type count, const string& other,
+                size_type other_position, size_type other_count) const ATHENA_NOEXCEPT
+            {
+                ATHENA_ASSERT(position <= size_ && other_position <= other.size_);
+                const size_type left_size = position <= size_ ? size_ - position : 0u;
+                const size_type right_size = other_position <= other.size_ ?
+                    other.size_ - other_position : 0u;
+                if (count > left_size) count = left_size;
+                if (other_count > right_size) other_count = right_size;
+                return compare_range(data() + position, count,
+                    other.data() + other_position, other_count);
+            }
+
+            int compare(size_type position, size_type count, const char* other) const ATHENA_NOEXCEPT
+            {
+                ATHENA_ASSERT(position <= size_ && other != 0);
+                const size_type remaining = position <= size_ ? size_ - position : 0u;
+                if (count > remaining) count = remaining;
+                return compare_range(data() + position, count, other, (size_type)strlen(other));
+            }
+
+            int compare(size_type position, size_type count, const char* other,
+                size_type other_count) const ATHENA_NOEXCEPT
+            {
+                ATHENA_ASSERT(position <= size_ && other != 0);
+                const size_type remaining = position <= size_ ? size_ - position : 0u;
+                if (count > remaining) count = remaining;
+                return compare_range(data() + position, count, other, other_count);
+            }
+
+            int compare(const char* other) const ATHENA_NOEXCEPT
+            {
+                return other != 0 ? compare(other, (size_type)strlen(other)) : -1;
+            }
+
+            int compare(const char* other, size_type count) const ATHENA_NOEXCEPT
+            {
+                return compare_range(data(), size_, other, count);
+            }
+
+            size_type find(const string& needle, size_type position = 0u) const ATHENA_NOEXCEPT
+            {
+                return find(needle.data(), position, needle.size_);
+            }
+
+            size_type find(const char* needle, size_type position = 0u) const ATHENA_NOEXCEPT
+            {
+                return needle != 0 ? find(needle, position, (size_type)strlen(needle)) : npos;
+            }
+
+            size_type find(const char* needle, size_type position,
+                size_type count) const ATHENA_NOEXCEPT
+            {
+                if (position > size_ || (needle == 0 && count != 0u)) return npos;
+                if (count == 0u) return position;
+                if (count > size_ - position) return npos;
+                for (size_type index = position; index + count <= size_; ++index)
+                    if (memcmp(data() + index, needle, count) == 0) return index;
+                return npos;
+            }
+
+            size_type find(char value, size_type position = 0u) const ATHENA_NOEXCEPT
+            {
+                for (size_type index = position; index < size_; ++index)
+                    if (data()[index] == value) return index;
+                return npos;
+            }
+
+            size_type rfind(const string& needle, size_type position = npos) const ATHENA_NOEXCEPT
+            {
+                return rfind(needle.data(), position, needle.size_);
+            }
+
+            size_type rfind(const char* needle, size_type position = npos) const ATHENA_NOEXCEPT
+            {
+                return needle != 0 ? rfind(needle, position, (size_type)strlen(needle)) : npos;
+            }
+
+            size_type rfind(const char* needle, size_type position,
+                size_type count) const ATHENA_NOEXCEPT
+            {
+                if (count == 0u) return position < size_ ? position : size_;
+                if (count > size_ || (needle == 0 && count != 0u)) return npos;
+                size_type index = position < size_ - count ? position : size_ - count;
+                for (++index; index != 0u; --index)
+                    if (memcmp(data() + index - 1u, needle, count) == 0)
+                        return index - 1u;
+                return npos;
+            }
+
+            size_type rfind(char value, size_type position = npos) const ATHENA_NOEXCEPT
+            {
+                if (size_ == 0u) return npos;
+                size_type index = position < size_ ? position + 1u : size_;
+                while (index != 0u)
+                {
+                    --index;
+                    if (data()[index] == value) return index;
+                }
+                return npos;
+            }
+
+            size_type find_first_of(const char* characters,
+                size_type position = 0u) const ATHENA_NOEXCEPT
+            {
+                if (characters == 0) return npos;
+                for (size_type index = position; index < size_; ++index)
+                    if (character_in(data()[index], characters)) return index;
+                return npos;
+            }
+
+            size_type find_last_of(const char* characters,
+                size_type position = npos) const ATHENA_NOEXCEPT
+            {
+                if (characters == 0 || size_ == 0u) return npos;
+                size_type index = position < size_ ? position + 1u : size_;
+                while (index != 0u)
+                {
+                    --index;
+                    if (character_in(data()[index], characters)) return index;
+                }
+                return npos;
+            }
+
+            size_type find_first_not_of(const char* characters,
+                size_type position = 0u) const ATHENA_NOEXCEPT
+            {
+                if (characters == 0) return position < size_ ? position : npos;
+                for (size_type index = position; index < size_; ++index)
+                    if (!character_in(data()[index], characters)) return index;
+                return npos;
+            }
+
+            size_type find_last_not_of(const char* characters,
+                size_type position = npos) const ATHENA_NOEXCEPT
+            {
+                if (size_ == 0u) return npos;
+                size_type index = position < size_ ? position + 1u : size_;
+                while (index != 0u)
+                {
+                    --index;
+                    if (characters == 0 || !character_in(data()[index], characters)) return index;
+                }
+                return npos;
+            }
+
+#if ATHENA_HAS_CHAR8_T
+            bool starts_with(const string& prefix) const ATHENA_NOEXCEPT
+            {
+                return size_ >= prefix.size_ && compare_range(data(), prefix.size_,
+                    prefix.data(), prefix.size_) == 0;
+            }
+
+            bool starts_with(const char* prefix) const ATHENA_NOEXCEPT
+            {
+                if (prefix == 0) return false;
+                const size_type count = (size_type)strlen(prefix);
+                return size_ >= count && compare_range(data(), count, prefix, count) == 0;
+            }
+
+            bool starts_with(char value) const ATHENA_NOEXCEPT
+            {
+                return size_ != 0u && data()[0] == value;
+            }
+
+            bool ends_with(const string& suffix) const ATHENA_NOEXCEPT
+            {
+                return size_ >= suffix.size_ &&
+                    compare_range(data() + size_ - suffix.size_, suffix.size_,
+                        suffix.data(), suffix.size_) == 0;
+            }
+
+            bool ends_with(const char* suffix) const ATHENA_NOEXCEPT
+            {
+                if (suffix == 0) return false;
+                const size_type count = (size_type)strlen(suffix);
+                return size_ >= count && compare_range(data() + size_ - count, count,
+                    suffix, count) == 0;
+            }
+
+            bool ends_with(char value) const ATHENA_NOEXCEPT
+            {
+                return size_ != 0u && data()[size_ - 1u] == value;
+            }
+
+            bool contains(const string& needle) const ATHENA_NOEXCEPT
+            {
+                return find(needle) != npos;
+            }
+
+            bool contains(const char* needle) const ATHENA_NOEXCEPT
+            {
+                return find(needle) != npos;
+            }
+
+            bool contains(char value) const ATHENA_NOEXCEPT
+            {
+                return find(value) != npos;
+            }
+#endif
+
+            string substr(size_type position = 0u, size_type count = npos) const ATHENA_NOEXCEPT
+            {
+                string result(resource_);
+                result.growth_ = growth_;
+                if (position > size_)
+                {
+                    result.status_ = ATHENA_STATUS_INVALID_ARGUMENT;
+                    return result;
+                }
+                const size_type remaining = size_ - position;
+                if (count > remaining) count = remaining;
+                result.status_ = result.assign(data() + position, count);
+                return result;
+            }
+
+            athena_text_view_t view() const ATHENA_NOEXCEPT
+            {
+                return athena_text_view_make(data(), size_);
+            }
+
+            void swap(string& other) ATHENA_NOEXCEPT
+            {
+                ATHENA_ASSERT(resource_ == other.resource_);
+                storage temporary = storage_;
+                storage_ = other.storage_;
+                other.storage_ = temporary;
+                const size_type saved_size = size_;
+                size_ = other.size_;
+                other.size_ = saved_size;
+                const size_type saved_capacity = capacity_;
+                capacity_ = other.capacity_;
+                other.capacity_ = saved_capacity;
+                const athena_status_t saved_status = status_;
+                status_ = other.status_;
+                other.status_ = saved_status;
+                const uint8_t saved_growth = growth_;
+                growth_ = other.growth_;
+                other.growth_ = saved_growth;
+            }
+
+        private:
+            struct storage
+            {
+                char* heap;
+                char local[inline_capacity + 1u];
+            };
+
+            storage storage_;
+            memory_resource* resource_;
+            size_type size_;
+            size_type capacity_;
+            athena_status_t status_;
+            uint8_t growth_;
+
+            void initialize(memory_resource* resource) ATHENA_NOEXCEPT
+            {
+                storage_.heap = 0;
+                storage_.local[0] = '\0';
+                resource_ = resource;
+                size_ = 0u;
+                capacity_ = inline_capacity;
+                status_ = ATHENA_STATUS_SUCCESS;
+                growth_ = 0u;
+            }
+
+            void release() ATHENA_NOEXCEPT
+            {
+                if (capacity_ > inline_capacity && resource_ != 0)
+                    resource_->deallocate(storage_.heap, capacity_ + 1u, 1u);
+                storage_.heap = 0;
+                storage_.local[0] = '\0';
+                size_ = 0u;
+                capacity_ = inline_capacity;
+                status_ = ATHENA_STATUS_SUCCESS;
+            }
+
+            void move_from(string& other) ATHENA_NOEXCEPT
+            {
+                resource_ = other.resource_;
+                size_ = other.size_;
+                capacity_ = other.capacity_;
+                status_ = other.status_;
+                growth_ = other.growth_;
+                if (other.capacity_ <= inline_capacity)
+                    memcpy(storage_.local, other.storage_.local, other.size_ + 1u);
+                else
+                    storage_.heap = other.storage_.heap;
+                other.storage_.heap = 0;
+                other.storage_.local[0] = '\0';
+                other.size_ = 0u;
+                other.capacity_ = inline_capacity;
+                other.status_ = ATHENA_STATUS_SUCCESS;
+            }
+
+            athena_status_t report(athena_status_t status) ATHENA_NOEXCEPT
+            {
+                status_ = status;
+                return status;
+            }
+
+            void terminate() ATHENA_NOEXCEPT
+            {
+                if (size_ <= inline_capacity && capacity_ <= inline_capacity)
+                    storage_.local[size_] = '\0';
+                else
+                    storage_.heap[size_] = '\0';
+            }
+
+            uint8_t aliases(const char* source) const ATHENA_NOEXCEPT
+            {
+                const uintptr_t address = (uintptr_t)source;
+                const uintptr_t begin = (uintptr_t)data();
+                const uintptr_t end = begin + size_;
+                return source != 0 && address >= begin && address <= end ? 1u : 0u;
+            }
+
+            static int compare_range(const char* left, size_type left_size,
+                const char* right, size_type right_size) ATHENA_NOEXCEPT
+            {
+                const size_type common = left_size < right_size ? left_size : right_size;
+                for (size_type index = 0u; index < common; ++index)
+                {
+                    const uint8_t left_byte = (uint8_t)left[index];
+                    const uint8_t right_byte = (uint8_t)right[index];
+                    if (left_byte != right_byte) return left_byte < right_byte ? -1 : 1;
+                }
+                return left_size < right_size ? -1 : left_size > right_size ? 1 : 0;
+            }
+
+            static uint8_t character_in(char value, const char* characters) ATHENA_NOEXCEPT
+            {
+                for (size_type index = 0u; characters[index] != '\0'; ++index)
+                    if (characters[index] == value) return 1u;
+                return 0u;
+            }
+        };
+
+        inline bool operator==(const string& left, const string& right) ATHENA_NOEXCEPT
+        {
+            return left.compare(right) == 0;
+        }
+
+        inline bool operator!=(const string& left, const string& right) ATHENA_NOEXCEPT
+        {
+            return !(left == right);
+        }
+
+        inline bool operator<(const string& left, const string& right) ATHENA_NOEXCEPT
+        {
+            return left.compare(right) < 0;
+        }
+
+        inline bool operator>(const string& left, const string& right) ATHENA_NOEXCEPT
+        {
+            return right < left;
+        }
+
+        inline bool operator<=(const string& left, const string& right) ATHENA_NOEXCEPT
+        {
+            return !(right < left);
+        }
+
+        inline bool operator>=(const string& left, const string& right) ATHENA_NOEXCEPT
+        {
+            return !(left < right);
+        }
+
+        inline string operator+(const string& left, const string& right) ATHENA_NOEXCEPT
+        {
+            string result(left);
+            result += right;
+            return result;
+        }
+
+        inline string operator+(const char* left, const string& right) ATHENA_NOEXCEPT
+        {
+            string result(right.resource());
+            result.enable_growth(right.growth_enabled());
+            result.assign(left);
+            result += right;
+            return result;
+        }
+
+        inline string operator+(const string& left, const char* right) ATHENA_NOEXCEPT
+        {
+            string result(left);
+            result += right;
+            return result;
+        }
+
+        inline string operator+(char left, const string& right) ATHENA_NOEXCEPT
+        {
+            string result(right.resource());
+            result.enable_growth(right.growth_enabled());
+            result.assign(1u, left);
+            result += right;
+            return result;
+        }
+
+        inline string operator+(const string& left, char right) ATHENA_NOEXCEPT
+        {
+            string result(left);
+            result += right;
+            return result;
+        }
+    }
+}
+#endif
+
+/* ======================== END SECTION 16A ================================= */
 
 /* ========================================================================== */
 /* SECTION 17 — C++ INPLACE VECTOR AND SPAN                                   */

@@ -23,14 +23,14 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 
 **Infrastructure, memory/streaming, binary packages, the 44-element HTML 1.0 draft profile, RFC 1866 HTML 2.0 forms/document structure, the 70-element HTML 3.2 table/legacy presentation profile, HTML 4.01 Strict/Transitional/Frameset profiles with table sections, semantic images, deterministic basic layout, precomputed display lists, per-session document zoom with 19 precomputed variants, portable RGBA8 rendering, a basic D3D11 offscreen path, and zero-difference Brave rect/clip/zoom comparisons are implemented.** Athena provides deterministic C99 package writing, a C++20 `athena_bake` CLI, multi-document resources, offline HTML/CSS semantic tables, bounded external chunks, validated precomputed boxes/text/glyph records, and reference/D3D11 pixel parity. A C99 from-memory compiler turns the supported HTML/CSS source subset into the same binary package, including shared multi-document resources and bounded streamed strings.
 
-> Remaining HTML profiles, full CSS conformance, general image decoding, font shaping, broader browser comparisons, and additional graphics backends belong to later stages in [`TASKS.md`](TASKS.md). The supported grammars and rendering limits are specified in [`docs/html-1.0.md`](docs/html-1.0.md), [`docs/html-2.0.md`](docs/html-2.0.md), [`docs/html-3.2.md`](docs/html-3.2.md), [`docs/html-4.01.md`](docs/html-4.01.md), [`docs/semantic-image.md`](docs/semantic-image.md), [`docs/layout-image.md`](docs/layout-image.md), [`docs/reference-renderer.md`](docs/reference-renderer.md), and [`docs/browser-comparison.md`](docs/browser-comparison.md).
+> Remaining HTML profiles, full CSS conformance, general image decoding, font shaping, broader browser comparisons, and additional graphics backends belong to later stages in [`TASKS.md`](TASKS.md). The supported grammars and rendering limits are specified in [`docs/html-1.0.md`](docs/html-1.0.md), [`docs/html-2.0.md`](docs/html-2.0.md), [`docs/html-3.2.md`](docs/html-3.2.md), [`docs/html-4.01.md`](docs/html-4.01.md), [`docs/pmr-string.md`](docs/pmr-string.md), [`docs/semantic-image.md`](docs/semantic-image.md), [`docs/layout-image.md`](docs/layout-image.md), [`docs/reference-renderer.md`](docs/reference-renderer.md), and [`docs/browser-comparison.md`](docs/browser-comparison.md).
 
 ### What works today
 
 | Area | Current implementation |
 | --- | --- |
 | Single header | `athena.h`, `ATHENA_IMPLEMENTATION`, no `athena.cpp` |
-| Memory and containers | Fixed/monotonic/pool resources, 16-bit vectors, aligned inline storage, spans, stable chunks, opt-in counters, offset allocation, adaptive policy, bounded CPU streaming, and a GPU fence-lifecycle model |
+| Memory and containers | Fixed/monotonic/pool resources, 16-bit vectors, aligned inline storage, spans, stable chunks, opt-in counters, offset allocation, adaptive policy, bounded CPU streaming, a GPU fence-lifecycle model, and VS2013 PMR string with SSO and contiguous 32-bit storage |
 | Languages | C99 declarations, C++11 implementation, C++20 consumers |
 | Unicode | UTF-8 views and validation, `char8_t`, `std::u8string` |
 | Binary contract | 64-byte header, 24-byte section records, deterministic caller-memory writing, source/document/resource manifests, two-read loading, and direct views |
@@ -51,7 +51,7 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | Browser comparison | Actual Brave DevTools capture, decoded RGB/RGBA comparison, versioned metadata, and zero-difference rect/clip golden |
 | Visual Studio | Ready-to-open solutions for VS2013–VS2026 and offline regeneration |
 | Applications | `athena_conformance`, `athena_stress`, `athena_profiler` |
-| Tests | 1,162 numbered cases with dedicated README files and 1,201 tests in the local VS2022 CTest run |
+| Tests | 1,163 numbered cases with dedicated README files and 1,204 tests in the local VS2022 CTest run |
 | Feature registry | 1,094 feature cases with 2,205 baseline mappings, input hashes, explicit per-profile statuses, shared evidence, and a bounded C99 runner |
 | Standards inventory | HTML/XHTML, 66 CSS records, 36/36 Level 3 modules, RML/RCSS |
 | CI | Windows, Linux, macOS; Debug/Release; hosted and legacy workflows |
@@ -113,6 +113,24 @@ int main()
 ```
 
 The C ABI carries only UTF-8 bytes and an explicit size. `char8_t` and STL types stay outside the ABI. For C99 and MSVC v120, non-ASCII data is passed through UTF-8 byte arrays or resources.
+
+### PMR string
+
+Enable `ATHENA_STRING_ENABLED=1` and `ATHENA_REALLOCATION_ENABLED=1` in every translation unit that uses the class. Inline strings up to 15 bytes need no resource; larger contiguous strings use an explicit resource and runtime growth opt-in.
+
+```cpp
+athena::system_memory_resource memory;
+athena::pmr::string text(&memory);
+text.enable_growth(1u);
+if (text.assign("a short inline value") == ATHENA_STATUS_SUCCESS &&
+    text.append(" with contiguous growth") == ATHENA_STATUS_SUCCESS)
+{
+    const athena_text_view_t view = text.view();
+    (void)view;
+}
+```
+
+`athena_status_t` reports failures without exceptions. The caller keeps the resource alive for the string and all views. See [`docs/pmr-string.md`](docs/pmr-string.md) for the API and ownership rules.
 
 ### Optional offset allocator
 
@@ -232,11 +250,11 @@ Open the required `athena.sln` directly. No CMake configuration is needed.
 
 | IDE | Toolset | Solution | Projects |
 | --- | --- | --- | --- |
-| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 67 core |
-| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 67 core |
-| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 104 core + tools/apps |
-| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 104 core + tools/apps |
-| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 104 core + tools/apps |
+| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 69 core |
+| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 69 core |
+| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 107 core + tools/apps |
+| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 107 core + tools/apps |
+| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 107 core + tools/apps |
 
 All projects use relative paths. Build output is written only to `build/ide/<version>`.
 
@@ -431,6 +449,7 @@ docs/html-1.0.md         Historical DTD, encoding, navigation, and rendering pro
 docs/html-2.0.md         RFC 1866 document structure, FORM encoding, and rendering
 docs/html-3.2.md         HTML 3.2 table grid, legacy presentation, and rendering
 docs/html-4.01.md        HTML 4.01 profiles, table sections, and rendering
+docs/pmr-string.md       VS2013 PMR string, ownership, SSO, and checked operations
 docs/semantic-image.md   Semantic records, grammar, limits, and lookup APIs
 docs/shared-strings.md   Stable IDs, collision handling, huge strings, and fixed memory
 docs/semantic-streaming.md Chunk format, bounded residency, ranges, and cancellation
@@ -459,6 +478,7 @@ HISTORY.md               Changes and verification (Russian)
 - [`docs/html-2.0.md`](docs/html-2.0.md) — RFC 1866 document structure, initial FORM encoding, control rendering, and two-package evidence.
 - [`docs/html-3.2.md`](docs/html-3.2.md) — the 70-element profile, table spans, nested grid geometry, legacy presentation, and evidence.
 - [`docs/html-4.01.md`](docs/html-4.01.md) — Strict/Transitional/Frameset profiles, table sections, forms, and three-package evidence.
+- [`docs/pmr-string.md`](docs/pmr-string.md) — VS2013 PMR string, SSO, contiguous resources, checked operations, and C++20 parity.
 - [`docs/semantic-image.md`](docs/semantic-image.md) — linear DOM/CSS records, bounded grammar, and direct lookup APIs.
 - [`docs/shared-strings.md`](docs/shared-strings.md) — stable IDs, collision-safe lookup, huge streamed strings, and bounded memory.
 - [`docs/semantic-streaming.md`](docs/semantic-streaming.md) — external chunks, bounded residency, ranges, and cancellation.

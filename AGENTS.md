@@ -119,3 +119,10 @@
 - dav1d, miniaudio, Tracy и новые lightweight codecs имеют явно задокументированный embedded/external adapter policy до интеграции. Каждый embedded adapter имеет opt-out/external-include override; user version подключается до `athena.h`, а bundled code не объявляет конфликтующие symbols/dependencies.
 - Новая dependency требует pinned source/revision, license/attribution URL, compiler/allocation/threading review и C++11-compatible boundary. Third-party global state не считается Athena-owned, но lifecycle/threading документируются.
 - Авторство и исходные URLs сохраняются в header/notice, bundled source не удаляет upstream license. Обновление dependency не меняет binary/C ABI без versioned extension.
+
+## 12. Cache audit и WebAssembly acceptance
+
+- Cache audit `athena.h` выполняется по секциям с измерениями working set, времени и cache misses до/после на одинаковых fixtures. Оптимизации layout/lookup/stack-vs-cache подтверждаются raw results, полной применимой matrix и отсутствием regressions; количественные claims требуют среды и методики измерения.
+- WASM использует pinned Emscripten и reference RGBA8→Canvas, сохраняя single-header C99/C++11 core. Ordered web gallery показывает все visual cases через versioned precomputed packages/variants и остальные cases с фактическим executable/metadata status. Навигация Left/Right и held-key 350/90 ms совпадает с native.
+- Отдельный Debug UI control вызывает Athena DevTools без перехвата browser Ctrl+Shift+I. GitHub Pages публикуется через pinned reproducible workflow; `https://wh1t3lord.github.io/athena/` добавляется в README как доступная ссылка только после фактического deploy и проверки в Brave.
+- Responsive acceptance выполняет настоящий relayout при DPR 1 на всех 12 разрешениях из `TASKS.md` 18.5, включая `320×568` и `2560×1440`. Bitmap scaling не заменяет layout; screenshots, controls, Athena DevTools, browser console и tolerances проверяются после каждого resize.

@@ -610,6 +610,17 @@ if(ATHENA_BUILD_TESTS)
     athena_configure_c(athena_html401_disabled_smoke)
     set_target_properties(athena_html401_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_html401_disabled_smoke COMMAND athena_html401_disabled_smoke)
+    add_executable(athena_pmr_string_smoke tests/cases/001163_pmr_string/pmr_string_smoke.cpp)
+    target_link_libraries(athena_pmr_string_smoke PRIVATE athena_implementation_bake_cpp11)
+    target_compile_definitions(athena_pmr_string_smoke PRIVATE ATHENA_STRING_ENABLED=1 ATHENA_REALLOCATION_ENABLED=1)
+    athena_configure_cxx(athena_pmr_string_smoke 11)
+    add_test(NAME athena_pmr_string_smoke COMMAND athena_pmr_string_smoke)
+    add_executable(athena_pmr_string_disabled_smoke
+        tests/cases/001163_pmr_string/pmr_string_disabled_smoke.c)
+    target_link_libraries(athena_pmr_string_disabled_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_pmr_string_disabled_smoke)
+    set_target_properties(athena_pmr_string_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_pmr_string_disabled_smoke COMMAND athena_pmr_string_disabled_smoke)
     set(ATHENA_SHARED_STRINGS_PACKAGE
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001158_shared_strings/golden/shared-v1.athb")
     add_executable(athena_shared_strings_smoke
@@ -746,6 +757,12 @@ if(ATHENA_BUILD_TESTS)
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001162_html401_profiles/input"
             "${ATHENA_HTML401_STRICT_PACKAGE}" "${ATHENA_HTML401_TRANSITIONAL_PACKAGE}"
             "${ATHENA_HTML401_FRAMESET_PACKAGE}" "${CMAKE_CURRENT_BINARY_DIR}/html401-bake-work")
+        add_executable(athena_pmr_string_cpp20_smoke
+            tests/cases/001163_pmr_string/pmr_string_smoke.cpp)
+        target_link_libraries(athena_pmr_string_cpp20_smoke PRIVATE athena_implementation_bake_cpp11)
+        target_compile_definitions(athena_pmr_string_cpp20_smoke PRIVATE ATHENA_STRING_ENABLED=1 ATHENA_REALLOCATION_ENABLED=1)
+        athena_configure_cxx(athena_pmr_string_cpp20_smoke 20)
+        add_test(NAME athena_pmr_string_cpp20_smoke COMMAND athena_pmr_string_cpp20_smoke)
         add_executable(athena_from_memory_fixed_cpp20_smoke
             tests/cases/001159_from_memory/from_memory_consumer.cpp)
         target_link_libraries(athena_from_memory_fixed_cpp20_smoke PRIVATE

@@ -1,0 +1,370 @@
+{
+  "element_coverage": {
+    "assertions": [
+      "exact DOCTYPE selection",
+      "linear preorder DOM",
+      "raw STYLE/SCRIPT",
+      "optional ends and implied TBODY",
+      "required attributes and unique IDs",
+      "disabled OPTION/OPTGROUP in initial FORM encoding"
+    ],
+    "frameset_additions": [
+      "frame",
+      "frameset",
+      "noframes"
+    ],
+    "strict_count": 77,
+    "strict_names": [
+      "a",
+      "abbr",
+      "acronym",
+      "address",
+      "area",
+      "b",
+      "base",
+      "bdo",
+      "big",
+      "blockquote",
+      "body",
+      "br",
+      "button",
+      "caption",
+      "cite",
+      "code",
+      "col",
+      "colgroup",
+      "dd",
+      "del",
+      "dfn",
+      "div",
+      "dl",
+      "dt",
+      "em",
+      "fieldset",
+      "form",
+      "h1",
+      "h2",
+      "h3",
+      "h4",
+      "h5",
+      "h6",
+      "head",
+      "hr",
+      "html",
+      "i",
+      "img",
+      "input",
+      "ins",
+      "kbd",
+      "label",
+      "legend",
+      "li",
+      "link",
+      "map",
+      "meta",
+      "noscript",
+      "object",
+      "ol",
+      "optgroup",
+      "option",
+      "p",
+      "param",
+      "pre",
+      "q",
+      "samp",
+      "script",
+      "select",
+      "small",
+      "span",
+      "strong",
+      "style",
+      "sub",
+      "sup",
+      "table",
+      "tbody",
+      "td",
+      "textarea",
+      "tfoot",
+      "th",
+      "thead",
+      "title",
+      "tr",
+      "tt",
+      "ul",
+      "var"
+    ],
+    "transitional_additions": [
+      "applet",
+      "basefont",
+      "center",
+      "dir",
+      "font",
+      "iframe",
+      "isindex",
+      "listing",
+      "menu",
+      "plaintext",
+      "s",
+      "strike",
+      "u",
+      "xmp"
+    ]
+  },
+  "form": {
+    "allocations": 0,
+    "body": "field=value&readonly=read&choice=Option&area=Text",
+    "caller_output_bounded": true,
+    "excluded": [
+      "disabled input",
+      "file input",
+      "disabled select",
+      "disabled option",
+      "option in disabled optgroup",
+      "BUTTON initial submission"
+    ],
+    "field_count": 4,
+    "method": "POST",
+    "target": "submit"
+  },
+  "packages": [
+    {
+      "doctype": "-//W3C//DTD HTML 4.01//EN",
+      "dtd": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd",
+      "dtd_sha256": "b286ff1eaa438fd4a8510000e0acb2e6568ecb8d1406157f509e957e6070f9cc",
+      "inputs": {
+        "pixel.rgba": {
+          "fnv1a": "0xD31646FD",
+          "path": "tests/cases/001162_html401_profiles/input/pixel.rgba"
+        },
+        "site.css": {
+          "fnv1a": "0x289A6646",
+          "path": "tests/cases/001162_html401_profiles/input/site.css"
+        },
+        "strict.athbake": {
+          "fnv1a": "0x4A9052F2",
+          "path": "tests/cases/001162_html401_profiles/input/strict.athbake"
+        },
+        "strict.html": {
+          "fnv1a": "0xFA0E9B6E",
+          "path": "tests/cases/001162_html401_profiles/input/strict.html"
+        }
+      },
+      "name": "strict",
+      "package": {
+        "batches": 29,
+        "boxes": 83,
+        "bytes": 24640,
+        "clips": 0,
+        "commands": 77,
+        "css_profile": 4,
+        "documents": 1,
+        "feature_id": 36,
+        "feature_presence": "optional",
+        "fnv1a": "0x05E9714F",
+        "glyphs": 292,
+        "html_profile": 4,
+        "nodes": 208,
+        "path": "tests/cases/001162_html401_profiles/golden/strict-v1.athb",
+        "sections": 25,
+        "sequential_reads": 2,
+        "sources": 3,
+        "texts": 61
+      },
+      "render": {
+        "backend": "reference",
+        "channels": 4,
+        "height": 480,
+        "pixel_tolerance": 0,
+        "png": "strict-v1.png",
+        "png_bytes": 5045,
+        "png_fnv1a": "0xFF860266",
+        "rgba_bytes": 1228800,
+        "rgba_fnv1a": "0xF6702265",
+        "stride": 2560,
+        "width": 640
+      }
+    },
+    {
+      "doctype": "-//W3C//DTD HTML 4.01 Transitional//EN",
+      "dtd": "https://www.w3.org/TR/1999/REC-html401-19991224/loose.dtd",
+      "dtd_sha256": "193c294dd5df542297dd8f6109916776f7ef274691a3cb98c9fcc7a4a00cfb49",
+      "inputs": {
+        "site.css": {
+          "fnv1a": "0x289A6646",
+          "path": "tests/cases/001162_html401_profiles/input/site.css"
+        },
+        "transitional.athbake": {
+          "fnv1a": "0x3DDDDB62",
+          "path": "tests/cases/001162_html401_profiles/input/transitional.athbake"
+        },
+        "transitional.html": {
+          "fnv1a": "0xC4B7C102",
+          "path": "tests/cases/001162_html401_profiles/input/transitional.html"
+        }
+      },
+      "name": "transitional",
+      "package": {
+        "batches": 2,
+        "boxes": 17,
+        "bytes": 8512,
+        "clips": 0,
+        "commands": 29,
+        "css_profile": 4,
+        "documents": 1,
+        "feature_id": 36,
+        "feature_presence": "optional",
+        "fnv1a": "0x4C391442",
+        "glyphs": 151,
+        "html_profile": 4,
+        "nodes": 52,
+        "path": "tests/cases/001162_html401_profiles/golden/transitional-v1.athb",
+        "sections": 23,
+        "sequential_reads": 2,
+        "sources": 2,
+        "texts": 28
+      },
+      "render": {
+        "backend": "reference",
+        "channels": 4,
+        "height": 480,
+        "pixel_tolerance": 0,
+        "png": "transitional-v1.png",
+        "png_bytes": 3261,
+        "png_fnv1a": "0x95458DD9",
+        "rgba_bytes": 1228800,
+        "rgba_fnv1a": "0x32DB6F45",
+        "stride": 2560,
+        "width": 640
+      }
+    },
+    {
+      "doctype": "-//W3C//DTD HTML 4.01 Frameset//EN",
+      "dtd": "https://www.w3.org/TR/1999/REC-html401-19991224/frameset.dtd",
+      "dtd_sha256": "5be98c2e61b4ebc90244cb8891c28764258406d0edbac56fc705dacaa2f56cef",
+      "inputs": {
+        "frameset.athbake": {
+          "fnv1a": "0x40F29B7B",
+          "path": "tests/cases/001162_html401_profiles/input/frameset.athbake"
+        },
+        "frameset.html": {
+          "fnv1a": "0xC6AD9974",
+          "path": "tests/cases/001162_html401_profiles/input/frameset.html"
+        },
+        "site.css": {
+          "fnv1a": "0x289A6646",
+          "path": "tests/cases/001162_html401_profiles/input/site.css"
+        }
+      },
+      "name": "frameset",
+      "package": {
+        "batches": 1,
+        "boxes": 5,
+        "bytes": 2368,
+        "clips": 0,
+        "commands": 3,
+        "css_profile": 4,
+        "documents": 1,
+        "feature_id": 36,
+        "feature_presence": "optional",
+        "fnv1a": "0x8CA04F76",
+        "glyphs": 9,
+        "html_profile": 4,
+        "nodes": 19,
+        "path": "tests/cases/001162_html401_profiles/golden/frameset-v1.athb",
+        "sections": 23,
+        "sequential_reads": 2,
+        "sources": 2,
+        "texts": 3
+      },
+      "render": {
+        "backend": "reference",
+        "channels": 4,
+        "height": 480,
+        "pixel_tolerance": 0,
+        "png": "frameset-v1.png",
+        "png_bytes": 2044,
+        "png_fnv1a": "0x3AD37954",
+        "rgba_bytes": 1228800,
+        "rgba_fnv1a": "0x17C860E5",
+        "stride": 2560,
+        "width": 640
+      }
+    }
+  ],
+  "profile": "HTML_4_01_PROFILES_AND_TABLE_SECTIONS",
+  "reference": {
+    "dtd_sha256": {
+      "frameset": "5be98c2e61b4ebc90244cb8891c28764258406d0edbac56fc705dacaa2f56cef",
+      "strict": "b286ff1eaa438fd4a8510000e0acb2e6568ecb8d1406157f509e957e6070f9cc",
+      "transitional": "193c294dd5df542297dd8f6109916776f7ef274691a3cb98c9fcc7a4a00cfb49"
+    },
+    "kind": "SPEC_GOLDEN",
+    "publication": "https://www.w3.org/TR/1999/REC-html401-19991224",
+    "revision": "W3C Recommendation HTML 4.01; 24 December 1999",
+    "sections": [
+      "document structure",
+      "forms",
+      "tables",
+      "frames"
+    ]
+  },
+  "schema": 1,
+  "scope": {
+    "complete_css2_table_algorithm_claimed": false,
+    "event_attributes_preserved": true,
+    "external_frame_navigation": false,
+    "full_html401_attribute_and_error_recovery_conformance_claimed": false,
+    "historical_spec_golden": true,
+    "javascript_execution": false,
+    "mutable_dom": false
+  },
+  "status": "PASS",
+  "table_geometry": {
+    "caption": {
+      "position": "top",
+      "width": 508
+    },
+    "implied_tbody": true,
+    "outer": {
+      "border": 2,
+      "cellpadding": 2,
+      "cellspacing": 2,
+      "height": 132,
+      "width": 512,
+      "x": 0
+    },
+    "rowspan": {
+      "height": 42,
+      "next_cell_shares_second_column": true,
+      "rows": 2,
+      "same_section_only": true
+    },
+    "source_group_order": [
+      "thead",
+      "tfoot",
+      "tbody[0]",
+      "tbody[1]"
+    ],
+    "visual_group_order": [
+      "thead",
+      "tbody[0]",
+      "tbody[1]",
+      "tfoot"
+    ]
+  },
+  "validation": {
+    "crlf_identical": true,
+    "deterministic_rebuild": true,
+    "disabled_feature_status": "NOT_COMPILED",
+    "malformed_utf8_rejected": true,
+    "rejection_inputs": 38,
+    "reordered_manifest": true,
+    "targets": [
+      "athena_html401_smoke",
+      "athena_html401_cpp11_smoke",
+      "athena_html401_cpp20_smoke",
+      "athena_html401_bake_smoke",
+      "athena_html401_disabled_smoke"
+    ]
+  }
+}

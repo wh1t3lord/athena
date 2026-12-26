@@ -185,7 +185,7 @@ int main(int argc, char** argv)
         const uint16_t caption = html32_child(&semantic, table, "caption");
         const uint16_t header = html32_child(&semantic, row, "th");
         HTML32_CHECK(caption != ATHENA_INVALID_ID16 && header != ATHENA_INVALID_ID16);
-        HTML32_CHECK(html32_number(&semantic, header, "colspan") == 2u);
+        HTML32_CHECK(html32_number(&semantic, header, "colspan") == 3u);
         HTML32_CHECK(html32_box(&frame.layout, table, &table_box));
         HTML32_CHECK(html32_box(&frame.layout, caption, &caption_box));
         HTML32_CHECK(html32_near(table_box.x, 64.0f) && html32_near(table_box.width, 512.0f));
@@ -229,9 +229,17 @@ int main(int argc, char** argv)
     row = html32_next(&semantic, row, "tr");
     HTML32_CHECK(row != ATHENA_INVALID_ID16);
     {
+        const uint16_t continuation = html32_child(&semantic, row, "td");
+        athena_layout_box_t continuation_box;
+        HTML32_CHECK(continuation != ATHENA_INVALID_ID16);
+        HTML32_CHECK(html32_box(&frame.layout, continuation, &continuation_box));
+        HTML32_CHECK(continuation_box.x > cell_box.x);
+        HTML32_CHECK(html32_near(continuation_box.x, other_box.x));
+    }
+    {
         const uint16_t wide_row = html32_next(&semantic, row, "tr");
         const uint16_t wide = html32_child(&semantic, wide_row, "td");
-        HTML32_CHECK(wide != ATHENA_INVALID_ID16 && html32_number(&semantic, wide, "colspan") == 2u);
+        HTML32_CHECK(wide != ATHENA_INVALID_ID16 && html32_number(&semantic, wide, "colspan") == 3u);
         HTML32_CHECK(html32_box(&frame.layout, wide, &other_box));
         HTML32_CHECK(html32_near(other_box.width, 504.0f));
     }
@@ -282,7 +290,7 @@ int main(int argc, char** argv)
     HTML32_CHECK(athena_render_readback(&context, &target) == ATHENA_STATUS_SUCCESS);
     rgba_hash = athena_test_render_hash(&target);
     if (argc == 3) { HTML32_CHECK(html32_write(argv[2], pixels.data)); }
-    HTML32_CHECK(rgba_hash == 0x0B70365Du);
+    HTML32_CHECK(rgba_hash == 0xCF963BE4u);
     HTML32_CHECK(athena_render_target_release(&context, &target) == ATHENA_STATUS_SUCCESS);
     HTML32_CHECK(athena_render_release(&context) == ATHENA_STATUS_SUCCESS);
     athena_test_render_free(&pixels);

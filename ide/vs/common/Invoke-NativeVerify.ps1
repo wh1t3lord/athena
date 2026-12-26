@@ -170,7 +170,18 @@ $tests = @(
     @{ Name = 'athena_html32_cpp11_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001161_html32_tables\golden\tables-v1.athb')
     ) },
-    @{ Name = 'athena_html32_disabled_smoke.exe'; Arguments = @() }
+    @{ Name = 'athena_html32_disabled_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_html401_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001162_html401_profiles\golden\strict-v1.athb'),
+        (Join-Path $root 'tests\cases\001162_html401_profiles\golden\transitional-v1.athb'),
+        (Join-Path $root 'tests\cases\001162_html401_profiles\golden\frameset-v1.athb')
+    ) },
+    @{ Name = 'athena_html401_cpp11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001162_html401_profiles\golden\strict-v1.athb'),
+        (Join-Path $root 'tests\cases\001162_html401_profiles\golden\transitional-v1.athb'),
+        (Join-Path $root 'tests\cases\001162_html401_profiles\golden\frameset-v1.athb')
+    ) },
+    @{ Name = 'athena_html401_disabled_smoke.exe'; Arguments = @() }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {
     $tests += @{ Name = 'athena_zoom_smoke.exe'; Arguments = @(
@@ -351,6 +362,19 @@ if ($IncludeCpp20) {
             (Join-Path $root 'tests\cases\001161_html32_tables\input'),
             (Join-Path $root 'tests\cases\001161_html32_tables\golden\tables-v1.athb'),
             (Join-Path $root "build\ide\$Version\html32-bake-work")
+        ) },
+        @{ Name = 'athena_html401_cpp20_smoke.exe'; Arguments = @(
+            (Join-Path $root 'tests\cases\001162_html401_profiles\golden\strict-v1.athb'),
+            (Join-Path $root 'tests\cases\001162_html401_profiles\golden\transitional-v1.athb'),
+            (Join-Path $root 'tests\cases\001162_html401_profiles\golden\frameset-v1.athb')
+        ) },
+        @{ Name = 'athena_html401_bake_smoke.exe'; Arguments = @(
+            (Join-Path $executableDir 'athena_bake.exe'),
+            (Join-Path $root 'tests\cases\001162_html401_profiles\input'),
+            (Join-Path $root 'tests\cases\001162_html401_profiles\golden\strict-v1.athb'),
+            (Join-Path $root 'tests\cases\001162_html401_profiles\golden\transitional-v1.athb'),
+            (Join-Path $root 'tests\cases\001162_html401_profiles\golden\frameset-v1.athb'),
+            (Join-Path $root "build\ide\$Version\html401-bake-work")
         ) }
     )
 }

@@ -91,7 +91,7 @@
   },
   "inputs": {
     "index.html": {
-      "fnv1a": "0xFBC5699F",
+      "fnv1a": "0x54ADEFC9",
       "path": "tests/cases/001161_html32_tables/input/index.html"
     },
     "pixel.rgba": {
@@ -117,8 +117,8 @@
     "documents": 1,
     "feature_id": 35,
     "feature_presence": "optional",
-    "fnv1a": "0xBBEA95F3",
-    "glyphs": 399,
+    "fnv1a": "0xE5AB314F",
+    "glyphs": 398,
     "html_profile": 3,
     "nodes": 192,
     "path": "tests/cases/001161_html32_tables/golden/tables-v1.athb",
@@ -146,10 +146,10 @@
     "height": 480,
     "pixel_tolerance": 0,
     "png": "tables-v1.png",
-    "png_bytes": 6118,
-    "png_fnv1a": "0xE166DE5F",
+    "png_bytes": 6202,
+    "png_fnv1a": "0x480434A3",
     "rgba_bytes": 1228800,
-    "rgba_fnv1a": "0x0B70365D",
+    "rgba_fnv1a": "0xCF963BE4",
     "stride": 2560,
     "width": 640
   },
@@ -173,7 +173,7 @@
       "width": 508
     },
     "header": {
-      "colspan": 2,
+      "colspan": 3,
       "first_glyph_x": 299,
       "width": 504,
       "x": 68
@@ -194,11 +194,13 @@
       "y": 0
     },
     "rowspan": {
+      "continuation_cell_shares_second_column": true,
       "height": 38,
+      "occupies_first_column_on_next_row": true,
       "rows": 2
     },
     "wide": {
-      "colspan": 2,
+      "colspan": 3,
       "width": 504
     }
   },

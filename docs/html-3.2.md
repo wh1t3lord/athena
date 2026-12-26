@@ -46,11 +46,11 @@ FORM behavior is inherited from RFC 1866. `athena_html20_form_encode` accepts bo
 
 ## Executable evidence
 
-The package is **26,048 bytes**, FNV-1a **`0xBBEA95F3`**, with 25 sections, 192 DOM nodes, 69 boxes, 81 text runs, 399 glyphs, 96 commands, and 26 batches. It contains all 70 element names and a table with a bottom caption, `COLSPAN=2`, `ROWSPAN=2`, a nested table, and a `NOWRAP` overflow fixture.
+The package is **26,048 bytes**, FNV-1a **`0xE5AB314F`**, with 25 sections, 192 DOM nodes, 69 boxes, 81 text runs, 398 glyphs, 96 commands, and 26 batches. It contains all 70 element names and a three-column table with a bottom caption, `COLSPAN=3`, `ROWSPAN=2`, a nested table, and a `NOWRAP` overflow fixture. The spanning cell occupies the first column on the following row, whose first cell shares the second column with the previous row's nonspanning cell.
 
 The outer table is 512×100 at x=64. Its first row is 508×18, the spanning header is 504 wide, the two-row cell is 38 high, and the nested table is 40×20. The centered header's first glyph is at x=299. The nested nowrap text crosses its cell's right edge without a line-break flag.
 
-The reference 640×480 RGBA8 output has FNV-1a **`0x0B70365D`**. The PNG is 6,118 bytes with FNV-1a **`0xE166DE5F`**. FORM encoding produces target `submit` and body `field=value&choice=Option&area=Text` with three fields.
+The reference 640×480 RGBA8 output has FNV-1a **`0xCF963BE4`**. The PNG is 6,202 bytes with FNV-1a **`0x480434A3`**. FORM encoding produces target `submit` and body `field=value&choice=Option&area=Text` with three fields.
 
 Repeated builds, reordered manifests, and CRLF text inputs are byte-identical. The bake suite rejects 26 invalid documents plus malformed UTF-8 without producing output. C99, C++11, C++20, and physically disabled targets validate the implementation and binary image.
 

@@ -1,5 +1,54 @@
 # Athena — история выполненной работы
 
+## 2026-12-26 — Этап 4.4: HTML 4.01 profiles и table sections
+
+### Реализовано
+
+1. **Strict/Transitional/Frameset и binary feature.**
+   - Добавлены `ATHENA_HTML401_ENABLED`, optional feature ID `36`, HTML profile `4` и baker selection `html-profile html4.01`. Exact public identifiers выбирают Strict, Transitional или Frameset; несовместимые declarations отклоняются.
+   - Strict fixture покрывает все 77 элементов pinned inventory. Transitional добавляет 14 legacy элементов и presentation attributes; Frameset добавляет `FRAMESET`, `FRAME`, `NOFRAMES` и запрещает обычный root `BODY`.
+   - Источники — W3C HTML 4.01 Recommendation 24-Dec-1999 и опубликованные DTD. Strict SHA-256 `b286ff1eaa438fd4a8510000e0acb2e6568ecb8d1406157f509e957e6070f9cc`, Transitional `193c294dd5df542297dd8f6109916776f7ef274691a3cb98c9fcc7a4a00cfb49`, Frameset `5be98c2e61b4ebc90244cb8891c28764258406d0edbac56fc705dacaa2f56cef`.
+   - Iterative parser сохраняет preorder DOM, raw STYLE/SCRIPT, optional end tags, `PLAINTEXT` EOF, historical entities и supported implied document structure. Empty `FRAMESET`, misplaced `NOFRAMES` и DTD-incompatible content отклоняются без output.
+
+2. **Table groups, rowspan occupancy и layout.**
+   - `TABLE` принимает `CAPTION?`, leading `COL|COLGROUP*`, optional `THEAD`, optional `TFOOT` и nonempty `TBODY+`; captions внутри sections и columns после rows запрещены.
+   - Direct `TR` создаёт настоящий implied `TBODY` с корректными parent/sibling/subtree ranges. Optional `THEAD`/`TFOOT`/`TBODY`/`COLGROUP`/`OPTGROUP` и legacy inline content используют общий bounded stack без рекурсии.
+   - Fixed 256-column occupancy теперь сохраняет rowspan на следующую строку. Исправлена обработка direct rows: sibling traversal больше не повторяет одну и ту же строку и не завышает table height.
+   - Каждая section получает отдельный group ID, поэтому rowspan не может перейти в другой `TBODY`. Позитивный fixture имеет `ROWSPAN=2` и cell height 42; следующая cell располагается во второй колонке вместе с предыдущей nonspanning cell.
+   - Visual order `THEAD → TBODY → TFOOT` вычисляется offline через absolute section offsets. При закрытии section восстанавливается исходный table-flow, сохраняя preorder DOM и независимость nested tables.
+   - Strict table — width 512, height 132, top caption width 508. `COL`/`COLGROUP`/row sections не создают лишних independent paint primitives; geometry остаётся в существующих linear layout/paint records.
+
+3. **DTD attributes и FORM behavior.**
+   - Добавлены core/i18n и applicable event attributes, unique IDs, required `SCRIPT`/`STYLE TYPE`, `OPTGROUP LABEL`, `BDO DIR`, `PARAM NAME`, `IMG`/`AREA ALT`, `FORM ACTION`, `MAP NAME` и первый `FIELDSET LEGEND`.
+   - `FRAME`, `RULES`, `SCOPE`, input/button types и positive spans до 255 проверяются lookup/number validators. Strict deprecated elements/presentation attributes отклоняются; event attributes сохраняются как metadata без script execution.
+   - Обязательные ограничения отделены от набора разрешённых attributes, поэтому HTML4 additions не мешают legacy validation того же элемента.
+   - `athena_html20_form_encode` принимает HTML4.01 и сохраняет caller-output/no-allocation API. `OPTION` обходится в document order через `OPTGROUP`; disabled controls/options/groups исключаются, readonly сохраняется, file и неактивированный BUTTON не участвуют в initial submit.
+   - Strict FORM POST: target `submit`, body `field=value&readonly=read&choice=Option&area=Text`, field count 4. GET добавляет тот же query. `ATHENA_LAYOUT_TEXT_CONTROL` и public comments обновлены для feature 36 без изменения существующего ABI.
+
+4. **HTML 3.2 regression и executable evidence.**
+   - Исправлены rowspan occupancy и однократная обработка direct `TR`. HTML3.2 fixture теперь явно использует три колонки: `TH` и wide cell имеют `COLSPAN=3`; continuation cell разделяет вторую колонку с предыдущей nonspanning cell.
+   - HTML3.2 package — 26 048 bytes, `0xE5AB314F`, 192 nodes, 69 boxes, 81 texts, 398 glyphs, 96 commands, 26 batches. Table остаётся 512×100, rowspan 38, nested 40×20; RGBA — `0xCF963BE4`, PNG — 6 202 bytes / `0x480434A3`.
+   - HTML4.01 Strict: **24 640 bytes / `0x05E9714F`**, 25 sections, 208 nodes, 83 boxes, 61 texts, 292 glyphs, 77 commands, 29 batches, two reads. RGBA — `0xF6702265`; PNG — **5 045 bytes / `0xFF860266`**.
+   - Transitional: **8 512 bytes / `0x4C391442`**, 52 nodes, 17 boxes, 28 texts, 151 glyphs, 29 commands, two batches; RGBA `0x32DB6F45`, PNG **3 261 bytes / `0x95458DD9`**.
+   - Frameset: **2 368 bytes / `0x8CA04F76`**, 19 nodes, five boxes, three texts, nine glyphs, three commands, one batch; RGBA `0x17C860E5`, PNG **2 044 bytes / `0x3AD37954`**.
+   - `001162_html401_profiles` содержит English README, три input profiles, C99/C++11/C++20/disabled tests, deterministic package/PNG/JSON manifests и 38 rejection documents плюс malformed UTF-8. Rebuild/reordered/CRLF outputs побайтово совпадают.
+
+5. **Registry, offline solutions и документация.**
+   - Registry cases `000334–000336` получили shared `SPEC_GOLDEN` links; generator возвращает zero changed files. Registry имеет 13 PASS и сохраняет `IMPLEMENTING` для непроверенных later profiles.
+   - Committed solutions получили append-only GUID `5D–61`: **67 projects** для VS2013/VS2017 и **104 projects** для VS2019/VS2022/VS2026. VS2013 runner — **60 unique tests** per configuration.
+   - Добавлены `docs/html-4.01.md` и `tools/html401_evidence.py`; обновлены root README, IDE documentation, HTML3.2 evidence и project rules. Все PNG визуально проверены после генерации.
+
+### Проверка на текущем дереве
+
+- VS2022 Debug и Release: **1 201/1 201** tests каждый, включая все три applications.
+- WSL GCC 13.3 Debug и Clang 20.1 Debug: **1 200/1 200** каждый.
+- Manifest validator: **1 162 cases**, 2 236 focused mappings, 2 205 baseline mappings, 5/5 solutions и 60 VS2013 tests. HTML4.01/HTML3.2 evidence regeneration возвращает zero changed files.
+- WSL GCC 13.3 Release и Clang 20.1 Release: **1 200/1 200** каждый. GCC Release сначала выявил `-Werror=stringop-overflow` в `parse_color`; явный bound `index < 4` для short-form color устранил optimizer warning без изменения поведения, после чего повторная сборка и тесты прошли.
+- GCC и Clang ASan+UBSan: **1 200/1 200** каждый, `detect_leaks=1` и `halt_on_error=1`.
+- Committed native solutions: **5/5** успешно, включая VS2013 Debug/Release × Win32/x64 и VS2026 fallback. Повторные VS2019/2022/2026 после bound-fix также успешны.
+- Итоговая матрица и manifests зелёные; `git diff --check`, отсутствие root `.obj`/executables и `athena.cpp` подтверждены. Этап 4.4 готов к публикации через `git acp`.
+- В план добавлены **1.9 VS2013-compatible PMR string** и **1.10 Boost.JSON streaming**. Для string предусмотрены bounded SSO и explicit shared IDs без обязательной дедупликации. JSON адаптирует pinned Boost `926b8eda434bf76d0beb7ab2c49a9102cc60faf9` с BSL-1.0, caller stack scratch и запретом whole-document temporary/скрытого heap fallback. Следующий порядок: **1.9 → 1.10 → 4.5**.
+
 ## 2026-12-26 — Этап 4.3: HTML 3.2, tables и legacy presentation
 
 ### Реализовано

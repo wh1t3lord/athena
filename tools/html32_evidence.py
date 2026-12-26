@@ -16,8 +16,8 @@ GOLDEN = CASE / "golden"
 PUBLICATION = "https://www.w3.org/TR/REC-html32"
 SOURCE_SHA256 = "61e75644c6351f93fd5f8b0d4e92fbcd93686b8cdf5b3a5fe70a44155b9ff27d"
 EXPECTED = {
-    "bytes": 26048, "fnv1a": "0xBBEA95F3", "nodes": 192, "boxes": 69,
-    "texts": 81, "glyphs": 399, "commands": 96, "batches": 26, "clips": 0,
+    "bytes": 26048, "fnv1a": "0xE5AB314F", "nodes": 192, "boxes": 69,
+    "texts": 81, "glyphs": 398, "commands": 96, "batches": 26, "clips": 0,
 }
 
 
@@ -51,7 +51,7 @@ def outputs(rgba):
     for key, value in counts.items():
         if value != EXPECTED[key]:
             raise ValueError("unexpected " + key)
-    if len(rgba) != 640 * 480 * 4 or content_id(rgba) != "0x0B70365D":
+    if len(rgba) != 640 * 480 * 4 or content_id(rgba) != "0xCF963BE4":
         raise ValueError("actual reference RGBA differs from reviewed evidence")
     png = encode_png(width, height, rgba)
     inventory = json.loads((ROOT / "tests/standards/inventory.json").read_text(encoding="utf-8"))
@@ -87,9 +87,10 @@ def outputs(rgba):
                       "border": 2, "cellspacing": 2, "cellpadding": 2},
             "caption": {"align": "bottom", "width": 508, "bottom_equals_table_bottom": True},
             "first_row": {"width": 508, "height": 18},
-            "header": {"x": 68, "width": 504, "colspan": 2, "first_glyph_x": 299},
-            "rowspan": {"height": 38, "rows": 2},
-            "wide": {"width": 504, "colspan": 2},
+            "header": {"x": 68, "width": 504, "colspan": 3, "first_glyph_x": 299},
+            "rowspan": {"height": 38, "rows": 2, "occupies_first_column_on_next_row": True,
+                        "continuation_cell_shares_second_column": True},
+            "wide": {"width": 504, "colspan": 3},
             "nested": {"width": 40, "height": 20, "nowrap_overflow": True,
                        "line_break_glyphs": 0},
         },

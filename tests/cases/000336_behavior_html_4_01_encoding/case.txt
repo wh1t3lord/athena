@@ -1,8 +1,8 @@
 behavior=Decode and validate the profile's text encoding
 css=input/site.css
 css_fnv1a=0x1A4F20C7
-evidence=
-evidence_case=
+evidence=golden/html401-v1.json
+evidence_case=001162_html401_profiles
 family=HTML_4_01
 feature=encoding
 html=input/index.html
@@ -13,4 +13,4 @@ profiles=HTML_4_01
 reason=
 reference=https://www.w3.org/TR/1999/REC-html401-19991224#encoding
 schema=1
-status=IMPLEMENTING
+status=PASS

@@ -16,15 +16,15 @@ The supported profile and its limits are documented in [the HTML 3.2 guide](../.
 - [`tables.athbake`](input/tables.athbake) selects HTML 3.2, embeds the pixel, and records its dependency.
 - The C++20 bake test creates repeated, reversed-manifest, CRLF, and 26 invalid inputs plus malformed UTF-8 under the build directory.
 
-The outer table has `BORDER=2`, `CELLSPACING=2`, `CELLPADDING=2`, `WIDTH=80%`, and `ALIGN=CENTER`. It includes a bottom caption, a two-column `TH`, a two-row `TD`, a wide `TD`, and a nested fixed-width table with `NOWRAP` content. The rendering environment is 640×480, 16 px base font, white clear color, and Athena's 5×7 reference rasterizer. The fixture's BASEFONT level 3 selects 14 px table text.
+The outer table has `BORDER=2`, `CELLSPACING=2`, `CELLPADDING=2`, `WIDTH=80%`, and `ALIGN=CENTER`. It includes a bottom caption, a three-column `TH`, a two-row `TD`, a wide `TD`, and a nested fixed-width table with `NOWRAP` content. The rendering environment is 640×480, 16 px base font, white clear color, and Athena's 5×7 reference rasterizer. The fixture's BASEFONT level 3 selects 14 px table text.
 
 ## Expected behavior
 
 - All 70 element names are present; `NEXTID` is absent. STYLE/SCRIPT remain hidden raw content. `PLAINTEXT` retains literal markup through EOF. `&nbsp;&copy;&iexcl;` becomes UTF-8 `C2 A0 C2 A9 C2 A1`.
 - Table rows/cells close through the iterative optional-end stack. A nested table is measured independently from its containing cell and never changes another table's geometry range.
 - The outer table is x=64, y=0, width=512, height=100. Caption width is 508 and its bottom edge equals the table bottom.
-- The first row is 508×18. The two-column header is x=68, width=504, and its centered first glyph is at x=299.
-- The two-row cell is 38 high: 18 + 18 + 2 cellspacing. The wide cell is 504 wide. A spanning cell does not move subsequent cells to its bottom edge.
+- The first row is 508×18. The three-column header is x=68, width=504, and its centered first glyph is at x=299.
+- The two-row cell is 38 high: 18 + 18 + 2 cellspacing. It occupies the first column on the following row; that row's first cell shares the second column with the previous row's nonspanning cell. The wide cell is 504 wide. A spanning cell does not move subsequent cells to its bottom edge.
 - The nested table is 40×20. Its nowrap text extends beyond its right boundary without `ATHENA_LAYOUT_GLYPH_LINE_BREAK`.
 - Legacy colors remain `0xRRGGBBAA`. BASEFONT and relative font sizes use the bounded seven-level metric. FORM POST target is `submit`; body is `field=value&choice=Option&area=Text`, with three fields.
 - Package loading performs exactly one header read and one payload read. Semantic/layout/paint access uses precomputed records without runtime table measurement or pointer fixups.
@@ -33,8 +33,8 @@ The outer table has `BORDER=2`, `CELLSPACING=2`, `CELLPADDING=2`, `WIDTH=80%`, a
 
 - C99, C++11, and C++20 consumers validate every element name, entity text, table/cell geometry, caption position, center glyph, nowrap overflow, inherited FORM body, and exact RGBA hash.
 - Repeated builds, reordered manifests, and CRLF sources are byte-identical to the committed package. Twenty-six invalid documents and malformed UTF-8 are rejected without an output package.
-- Package: **26,048 bytes**, FNV-1a **`0xBBEA95F3`**; 25 sections, 192 nodes, 69 boxes, 81 text runs, 399 glyphs, 96 commands, 26 batches, no clips, one document, three sources.
-- Decoded RGBA8 is 640×480, stride 2,560, 1,228,800 bytes, FNV-1a **`0x0B70365D`**. PNG is 6,118 bytes, FNV-1a **`0xE166DE5F`**. Regeneration tolerance is zero.
+- Package: **26,048 bytes**, FNV-1a **`0xE5AB314F`**; 25 sections, 192 nodes, 69 boxes, 81 text runs, 398 glyphs, 96 commands, 26 batches, no clips, one document, three sources.
+- Decoded RGBA8 is 640×480, stride 2,560, 1,228,800 bytes, FNV-1a **`0xCF963BE4`**. PNG is 6,202 bytes, FNV-1a **`0x480434A3`**. Regeneration tolerance is zero.
 - The physically disabled build reports no HTML 3.2 compiled feature and returns `ATHENA_STATUS_NOT_COMPILED` for the historical FORM API.
 
 ## Run

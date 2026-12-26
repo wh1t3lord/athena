@@ -1,0 +1,50 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<head>
+<title>HTML 4.01 strict</title>
+<base href="http://host/document">
+<link rel="stylesheet" href="site.css">
+<meta name="description" content="Strict profile">
+<style type="text/css">p { color: #000000; }</style>
+<script type="text/javascript">if (1 < 2) { /* raw script */ }</script>
+</head>
+<body onload="loaded()" onunload="closed()">
+<h1>One</h1><h2>Two</h2><h3>Three</h3><h4>Four</h4><h5>Five</h5><h6>Six</h6>
+<p><abbr>Abbr</abbr><acronym>Acronym</acronym><bdo dir="rtl">Bdo</bdo>
+<strong>Strong</strong><em>Em</em><b>B</b><i>I</i><big>Big</big><small>Small</small><sub>Sub</sub><sup>Sup</sup><tt>TT</tt>
+<dfn>Dfn</dfn><code>Code</code><samp>Samp</samp><kbd>Kbd</kbd><var>Var</var><cite>Cite</cite>
+<span>Span</span><q cite="quote">Quote</q><del cite="deleted">Deleted</del><ins cite="inserted">Inserted</ins>
+<a href="next" title="Anchor">Anchor</a><br>
+<address>Address</address>
+<blockquote>Blockquote</blockquote>
+<div>Division</div>
+<ul><li>Unordered</li></ul>
+<ol><li>Ordered</li></ol>
+<dl><dt>Term</dt><dd>Definition</dd></dl>
+<pre>Preformatted</pre>
+<fieldset><legend>Legend</legend><label for="field">Label</label><button type="button" name="button">Button</button></fieldset>
+<form action="submit" method="post" enctype="application/x-www-form-urlencoded">
+<input id="field" type="text" name="field" value="value">
+<input type="hidden" name="disabled" value="skip" disabled>
+<input type="file" name="file">
+<input type="text" name="readonly" value="read" readonly>
+<select name="choice"><optgroup label="Group"><option selected disabled>Skip</option><option>Option</optgroup></select>
+<select name="blocked"><optgroup label="Blocked" disabled><option selected>Skip</optgroup></select>
+<select name="disabled-choice" disabled><option selected>Skip</select>
+<textarea name="area" rows="1" cols="4">Text</textarea>
+</form>
+<object data="demo" type="application/demo"><param name="mode" value="test"></object>
+<map name="map"><area shape="rect" coords="0,0,4,4" href="next" alt="Area"></map>
+<img src="pixel.rgba" width="4" height="4" alt="Pixel">
+<noscript>No script</noscript>
+<hr>
+<table summary="Sections" frame="border" rules="all" border="2" cellspacing="2" cellpadding="2" width="80%">
+<caption>Section caption</caption>
+<colgroup><col span="2" width="50%"></colgroup>
+<thead><tr><th scope="col">Header</th></tr></thead>
+<tfoot><tr><td>Footer</td></tr></tfoot>
+<tbody><tr><td rowspan="2">A<table><tr><td>Implicit body</td></tr></table></td><td>B</td></tr><tr><td>After</td></tr></tbody>
+<tbody><tr><td colspan="2">Wide</td></tr></tbody>
+</table>
+</body>
+</html>

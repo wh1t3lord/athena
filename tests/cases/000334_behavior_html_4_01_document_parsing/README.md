@@ -4,7 +4,7 @@
 
 Construct the document according to this profile's grammar and error rules.
 
-Registry key: `000334_behavior_html_4_01_document_parsing`. Profiles: **HTML_4_01**. Status: **IMPLEMENTING**.
+Registry key: `000334_behavior_html_4_01_document_parsing`. Profiles: **HTML_4_01**. Status: **PASS**.
 
 The numbered case covers the complete feature behavior across its linked revisions. Existing focused cases cover individual evidence slices and are not duplicated here.
 
@@ -24,7 +24,7 @@ Probe input:
 
 A conformance `PASS` requires executable coverage of the linked behavior and applicable reference output. Visual cases use pinned Brave, RmlUi, WPT, or specification goldens with explicit environment and tolerances. Registry metadata validation alone is not a conformance pass.
 
-Current status is `IMPLEMENTING`; no full-feature conformance is claimed. Existing evidence-linked cases remain separate and keep their own measured results.
+HTML 4.01 has profile-specific `PASS` [executable and spec-derived evidence](../001162_html401_profiles/golden/html401-v1.json). The three pinned profiles and RGBA8 outputs are in `001162_html401_profiles/golden`.
 
 `case.txt` binds the stable case ID, status, profile list and input hashes. Changing the inputs requires regenerating the registry and adding real behavioral evidence before changing the status to `PASS`.
 

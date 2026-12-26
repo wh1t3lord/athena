@@ -272,9 +272,9 @@ BEHAVIOR:HTML_3_2:HTML_3_2:document-parsing|000330|000330_behavior_html_3_2_docu
 BEHAVIOR:HTML_3_2:HTML_3_2:dom-tree|000331|000331_behavior_html_3_2_dom_tree|HTML_3_2|dom-tree|PASS
 BEHAVIOR:HTML_3_2:HTML_3_2:encoding|000332|000332_behavior_html_3_2_encoding|HTML_3_2|encoding|PASS
 BEHAVIOR:HTML_3_2:HTML_3_2:navigation|000333|000333_behavior_html_3_2_navigation|HTML_3_2|navigation|IMPLEMENTING
-BEHAVIOR:HTML_4_01:HTML_4_01:document-parsing|000334|000334_behavior_html_4_01_document_parsing|HTML_4_01|document-parsing|IMPLEMENTING
-BEHAVIOR:HTML_4_01:HTML_4_01:dom-tree|000335|000335_behavior_html_4_01_dom_tree|HTML_4_01|dom-tree|IMPLEMENTING
-BEHAVIOR:HTML_4_01:HTML_4_01:encoding|000336|000336_behavior_html_4_01_encoding|HTML_4_01|encoding|IMPLEMENTING
+BEHAVIOR:HTML_4_01:HTML_4_01:document-parsing|000334|000334_behavior_html_4_01_document_parsing|HTML_4_01|document-parsing|PASS
+BEHAVIOR:HTML_4_01:HTML_4_01:dom-tree|000335|000335_behavior_html_4_01_dom_tree|HTML_4_01|dom-tree|PASS
+BEHAVIOR:HTML_4_01:HTML_4_01:encoding|000336|000336_behavior_html_4_01_encoding|HTML_4_01|encoding|PASS
 BEHAVIOR:HTML_4_01:HTML_4_01:navigation|000337|000337_behavior_html_4_01_navigation|HTML_4_01|navigation|IMPLEMENTING
 BEHAVIOR:HTML_5_0:HTML_5_0:canvas-rendering|000338|000338_behavior_html_5_0_canvas_rendering|HTML_5_0|canvas-rendering|IMPLEMENTING
 BEHAVIOR:HTML_5_0:HTML_5_0:document-parsing|000339|000339_behavior_html_5_0_document_parsing|HTML_5_0|document-parsing|IMPLEMENTING

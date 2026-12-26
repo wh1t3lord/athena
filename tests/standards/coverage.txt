@@ -305,9 +305,9 @@ HTML_3_2|3.2|document-parsing|N/A:behavior-only|Construct the document according
 HTML_3_2|3.2|dom-tree|N/A:behavior-only|Expose linear document order and parent-child relationships|000331|PASS|SPEC_GOLDEN tests/cases/001161_html32_tables/golden/tables-v1.json; https://www.w3.org/TR/REC-html32#dom-tree
 HTML_3_2|3.2|encoding|N/A:behavior-only|Decode and validate the profile's text encoding|000332|PASS|SPEC_GOLDEN tests/cases/001161_html32_tables/golden/tables-v1.json; https://www.w3.org/TR/REC-html32#encoding
 HTML_3_2|3.2|navigation|N/A:behavior-only|Resolve document navigation and resource references|000333|IMPLEMENTING|https://www.w3.org/TR/REC-html32#navigation
-HTML_4_01|4.01|document-parsing|N/A:behavior-only|Construct the document according to this profile's grammar and error rules|000334|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224#document-parsing
-HTML_4_01|4.01|dom-tree|N/A:behavior-only|Expose linear document order and parent-child relationships|000335|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224#dom-tree
-HTML_4_01|4.01|encoding|N/A:behavior-only|Decode and validate the profile's text encoding|000336|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224#encoding
+HTML_4_01|4.01|document-parsing|N/A:behavior-only|Construct the document according to this profile's grammar and error rules|000334|PASS|SPEC_GOLDEN tests/cases/001162_html401_profiles/golden/html401-v1.json; https://www.w3.org/TR/1999/REC-html401-19991224#document-parsing
+HTML_4_01|4.01|dom-tree|N/A:behavior-only|Expose linear document order and parent-child relationships|000335|PASS|SPEC_GOLDEN tests/cases/001162_html401_profiles/golden/html401-v1.json; https://www.w3.org/TR/1999/REC-html401-19991224#dom-tree
+HTML_4_01|4.01|encoding|N/A:behavior-only|Decode and validate the profile's text encoding|000336|PASS|SPEC_GOLDEN tests/cases/001162_html401_profiles/golden/html401-v1.json; https://www.w3.org/TR/1999/REC-html401-19991224#encoding
 HTML_4_01|4.01|navigation|N/A:behavior-only|Resolve document navigation and resource references|000337|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224#navigation
 HTML_5_0|5.0|canvas-rendering|N/A:behavior-only|Preserve canvas bitmap and drawing behavior|000338|IMPLEMENTING|https://www.w3.org/TR/2014/REC-html5-20141028/#canvas-rendering
 HTML_5_0|5.0|document-parsing|N/A:behavior-only|Construct the document according to this profile's grammar and error rules|000339|IMPLEMENTING|https://www.w3.org/TR/2014/REC-html5-20141028/#document-parsing

@@ -6,11 +6,11 @@ This directory contains **ready-to-open `.sln` and `.vcxproj` files**, plus gene
 
 | Directory | IDE/toolchain | Solution | Projects |
 | --- | --- | --- | --- |
-| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 64 core |
-| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 64 core |
-| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 99 core + tools/applications |
-| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 99 core + tools/applications |
-| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 99 core + tools/applications |
+| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 67 core |
+| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 67 core |
+| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 104 core + tools/applications |
+| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 104 core + tools/applications |
+| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 104 core + tools/applications |
 
 All projects use relative source and include paths. Object files, libraries, executables, and logs are written only to `build/ide/<version>`, never next to the sources.
 
@@ -74,6 +74,8 @@ VS2013 and VS2017 include:
 - `athena_html20_disabled_smoke` — physical HTML 2.0 feature removal and `NOT_COMPILED` behavior.
 - `athena_html32_smoke` and `athena_html32_cpp11_smoke` — all 70 HTML 3.2 elements, table spans/alignment, nested geometry, inherited FORM, and RGBA8 checks.
 - `athena_html32_disabled_smoke` — physical HTML 3.2 feature removal and `NOT_COMPILED` behavior.
+- `athena_html401_smoke` and `athena_html401_cpp11_smoke` — Strict, Transitional, and Frameset packages, row groups, FORM encoding, and exact RGBA8 output.
+- `athena_html401_disabled_smoke` — physical HTML 4.01 feature removal and `NOT_COMPILED` behavior.
 
 VS2019, VS2022, and VS2026 additionally include:
 
@@ -120,6 +122,8 @@ VS2019, VS2022, and VS2026 additionally include:
 - `athena_html20_bake_smoke` — deterministic HTML 2.0 packages, DTD variants, whitespace boundaries, and 26 rejection cases.
 - `athena_html32_cpp20_smoke` — C++20 HTML 3.2 table/FORM consumer and `char8_t` interoperability.
 - `athena_html32_bake_smoke` — deterministic HTML 3.2 packages, table/legacy rejection cases, and 26 invalid documents.
+- `athena_html401_cpp20_smoke` — C++20 HTML 4.01 consumer for all three profiles and exact RGBA8 output.
+- `athena_html401_bake_smoke` — deterministic three-profile builds, reordered/CRLF inputs, and 38 invalid documents.
 
 Project references connect each consumer to the appropriate implementation library. C++20 projects use `/std:c++20`, `/utf-8`, and `/Zc:__cplusplus`, matching the CMake language-mode checks. `athena_conformance` links `athena_implementation_bake_cpp11` plus system `user32`, `gdi32`, and `windowscodecs` for its interactive visual comparison.
 
@@ -174,8 +178,8 @@ To verify a committed solution without regenerating it, call `Invoke-NativeVerif
 
 Coverage:
 
-- VS2013: `Debug/Release × Win32/x64`, 57 executables per configuration.
-- VS2017: x64 Debug, 57 core executables.
+- VS2013: `Debug/Release × Win32/x64`, 60 executables per configuration.
+- VS2017: x64 Debug, 60 core executables.
 - VS2019/2022/2026: x64 Debug Rebuild and all registered core/tool/application test executables. The `athena_bake` tool is also built and exercised by its integration tests.
 
 ## Requirements

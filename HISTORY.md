@@ -1,5 +1,58 @@
 # Athena — история выполненной работы
 
+## 2026-12-26 — Этап 4.3: HTML 3.2, tables и legacy presentation
+
+### Реализовано
+
+1. **HTML 3.2 profile и все 70 элементов.**
+   - Добавлены `ATHENA_HTML32_ENABLED`, optional feature ID `35`, HTML profile `3` и exact W3C `-//W3C//DTD HTML 3.2//EN` declaration. Источник — W3C HTML 3.2 Recommendation 14-Jan-1997, SHA-256 `61e75644c6351f93fd5f8b0d4e92fbcd93686b8cdf5b3a5fe70a44155b9ff27d`.
+   - Общий iterative builder поддерживает все 70 элементов pinned inventory: DTD attrs/content, APPLET/PARAM, AREA/MAP, STYLE/SCRIPT raw hidden content, legacy font/presentation и FORM без runtime reconstruction.
+   - Реализованы Latin-1 и дополнительные entity names (`&nbsp;`, `&copy;`, `&iexcl;` и остальные), optional `TR`/`TH`/`TD`, plaintext EOF и iterative nested FORM ancestor validation. `NEXTID` и `&apos;` отклоняются.
+   - Добавлены bounded attribute checks для pixel/percent lengths, positive spans до 255, 16 VGA colors/#RRGGBB, legacy font sizes, images, lists и FORM controls.
+
+2. **Linear table grid и nested tables.**
+   - Fixed 256-column occupancy размещает cells в preorder без рекурсии. Rowspan резервирует колонки для следующих rows; colspan охватывает только свободный contiguous range. Row/column/span и node indices — 16-bit.
+   - Content/declared widths вычисляют column shares, pixel/percentage table width ограничивает итоговый available width. После final widths считаются wrapped lines, content/row heights, covered spacing и vertical alignment.
+   - `TR`/`TH`/`TD` используют вычисленные geometry offsets; rowspan не сдвигает последующие cells к своему нижнему краю. `TH` центрирует glyph positions, `TD` по умолчанию left, `VALIGN` по умолчанию middle, `NOWRAP` разрешает overflow без line-break flags.
+   - Bottom caption остаётся первым DOM child, но позиционируется относительно table bottom. Nested tables измеряются отдельно при preorder traversal и используют containing content width; sorted binary lookup не полагается на positional ranges другой таблицы.
+   - Table/cell backgrounds формируют border/grid в обычных paint batches. Все geometry остаётся offline и превращается в существующие linear layout/paint records без новых serialized pointers.
+
+3. **Legacy presentation и FORM inheritance.**
+   - `BASEFONT` levels 1–7 и relative `FONT SIZE` используют bounded seven-step metric; `BIG`/`SMALL` меняют один шаг. Исправлена первоначальная ошибка трактовки абсолютного `size=3` как `+3`.
+   - Body `BGCOLOR`/`TEXT`, `FONT COLOR`, image dimensions, `BR`, `HR`, raw STYLE/SCRIPT, hidden MAP/AREA/PARAM и APPLET fallback реализованы в basic visual profile. Цвета — `0xRRGGBBAA`.
+   - `athena_html20_form_encode` принимает HTML2 и HTML3.2 без изменения C99 ABI. Fixture возвращает POST target `submit`, body `field=value&choice=Option&area=Text`, field count 3.
+   - `ATHENA_LAYOUT_TEXT_CONTROL` validation допускает HTML2 feature 34 или HTML3.2 feature 35; другие profiles/flags отклоняются.
+
+4. **70-element package и измеренные результаты.**
+   - Package: **26 048 bytes**, FNV-1a `0xBBEA95F3`, 25 sections, 192 nodes, 69 boxes, 81 texts, 399 glyphs, 96 commands, 26 batches, one document/three sources и two sequential reads.
+   - Outer table: x=64, y=0, width=512, height=100. First row — 508×18, header — x=68/width=504, centered first glyph x=299. Двухрядная cell — height=38, wide cell — width=504.
+   - Bottom caption имеет width=508 и нижний край на table bottom. Nested fixed-width table — 40×20; nowrap text выходит за её границу без line-break glyphs.
+   - Reference RGBA8 640×480 — FNV-1a `0x0B70365D`; PNG — 6 118 bytes, `0xE166DE5F`. Реальный PNG визуально проверен после генерации.
+   - Созданы `001161_html32_tables`, `docs/html-3.2.md`, English README, `tools/html32_evidence.py`, C99/C++11/C++20/bake/disabled tests и deterministic JSON/manifest/PNG evidence.
+   - Rebuild/reversed/CRLF packages побайтово совпадают. Rejection suite содержит 26 documents и malformed UTF-8: table structure, span past end, nested FORM, required attrs, bad values, wrong DTD/entity и другие ошибки не создают output.
+
+5. **Registry и offline integration.**
+   - Registry cases `000330–000332` связаны с исполняемым evidence без дублирующих папок; добавлены четыре focused mappings для table grid/spans/alignment/legacy presentation.
+   - Committed solutions получили append-only GUID `8E–92`: **64 projects** для VS2013/VS2017 и **99 projects** для VS2019/VS2022/VS2026. VS2013 runner — **57 unique tests** per configuration.
+   - При verification устранены HEAD singleton mismatch для STYLE/SCRIPT, optional plaintext EOF, attribute fallback к HTML2 validator, positional nested-table ranges, measure-before-presentation ordering и bottom-caption lifecycle.
+
+### Фактическая проверка
+
+| Проверка | Результат |
+| --- | --- |
+| VS2022 Debug / Release | **1 196/1 196** каждый |
+| WSL GCC 13.3 Debug / Release | **1 195/1 195** каждый |
+| WSL Clang 20.1 Debug / Release | **1 195/1 195** каждый |
+| GCC / Clang ASan+UBSan | **1 195/1 195** каждый |
+| Committed offline solutions | **5/5**: VS2013–VS2026 build и registered native tests успешны |
+| VS2013 configurations | Debug/Release × Win32/x64, **57 executable** в каждой; C99/C++11/fixed binary parity успешна |
+| VS2026 resolver | `vswhere` не перечислил существующую установку; direct committed build прошёл с **0 warnings**, затем fallback `18\Community\MSBuild\Current\Bin\MSBuild.exe` прошёл официальный runner со всеми tests |
+| Applications | Conformance, stress и profiler smoke успешны; deterministic output сохранён |
+| Manifests и registry | 1 161 cases, 2 236 focused mappings, 2 205 baseline mappings, 5/5 solutions, 57 VS2013 tests, feature generator 0 changed files |
+| Evidence regeneration | 70-element package и RGBA/PNG byte-identical; HTML3.2 rejection suite 26/26 |
+
+Следующий пункт — **4.4: HTML 4.01 Strict/Transitional/Frameset и quirks-related rules**. Hosted CI проверяется по cadence после 15 завершённых задач и обязательно перед release; текущий локальный gate завершён без известных failures.
+
 ## 2026-12-26 — Этап 4.2: HTML 2.0, FORM и document structure
 
 ### Реализовано

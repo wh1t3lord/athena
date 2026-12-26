@@ -151,7 +151,13 @@
   - Control layout/rendering поддерживает password bullets, radio state, hidden, empty text, SELECT whitespace и TEXTAREA lines через `ATHENA_LAYOUT_TEXT_CONTROL`. Два spec-derived packages и RGBA/PNG evidence воспроизводятся детерминированно.
   - Case `001160_html20_forms` покрывает 26 rejections, malformed UTF-8, C99/C++11/C++20/disabled и repeated/reordered/CRLF builds. Registry cases `000326–000328` связаны с evidence; navigation и полный later-profile corpus остаются в следующих пунктах.
   - Проверены VS2022 Debug/Release (1 191/1 191 каждый), committed solutions VS2013–VS2026, WSL GCC/Clang Debug/Release (1 190/1 190 каждый) и GCC/Clang ASan+UBSan (1 190/1 190 каждый). Applications, manifests и 5/5 native solutions успешны. Hosted CI проверяется по cadence после 15 задач и перед release.
-- [pending] **4.3. HTML 3.2.** Tables и legacy presentation behavior.
+- [done] **4.3. HTML 3.2.** Tables и legacy presentation behavior.
+  - Реализованы все 70 элементов pinned W3C profile: DTD attrs/content, additional Latin-1 entities, raw STYLE/SCRIPT, optional TR/TH/TD, plaintext EOF и iterative linear DOM. Добавлены `ATHENA_HTML32_ENABLED` и optional feature ID 35.
+  - Offline table grid использует fixed 256-column occupancy, 16-bit row/column/span, iterative nested tables и sorted binary lookup. Width/height учитывают spans и cellspacing; реализованы TH/cell alignment, vertical alignment, NOWRAP, bottom caption и border/grid.
+  - Legacy presentation включает BASEFONT/FONT metrics, body/font colors, image dimensions, BR/HR и APPLET fallback. HTML2 FORM encoder принимает HTML3.2; control validation допускает feature 35.
+  - Case `001161_html32_tables` содержит English README, deterministic package/PNG/JSON evidence, C99/C++11/C++20/disabled tests и 26 rejection cases. Registry cases `000330–000332` связаны с evidence.
+  - Package — 26 048 bytes / `0xBBEA95F3`, RGBA — `0x0B70365D`; table 512×100, rowspan 38, nested 40×20, bottom caption и nowrap overflow проверены actual boxes/glyphs.
+  - Проверены VS2022 Debug/Release (1 196/1 196 каждый), committed solutions VS2013–VS2026, WSL GCC/Clang Debug/Release (1 195/1 195 каждый) и GCC/Clang ASan+UBSan (1 195/1 195 каждый). Applications, manifests и 5/5 native solutions успешны. VS2026 resolver получил проверенный fallback для пропущенной vswhere installation. Hosted CI проверяется по cadence после 15 задач и перед release.
 - [pending] **4.4. HTML 4.01.** Strict/Transitional/Frameset и quirks-related rules.
 - [pending] **4.5. XHTML 1.0/1.1.** XML parsing, namespaces, well-formedness и XML-specific errors.
 - [pending] **4.6. HTML 5.0.** Tokenization, tree construction, semantics, forms и media elements в UI scope.

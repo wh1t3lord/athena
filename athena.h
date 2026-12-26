@@ -240,6 +240,9 @@
 #ifndef ATHENA_HTML20_ENABLED
     #define ATHENA_HTML20_ENABLED 0
 #endif
+#ifndef ATHENA_HTML32_ENABLED
+    #define ATHENA_HTML32_ENABLED 0
+#endif
 #ifndef ATHENA_SOURCE_COMPILE_ENABLED
     #define ATHENA_SOURCE_COMPILE_ENABLED 0
 #endif
@@ -364,7 +367,8 @@ enum
     ATHENA_FEATURE_BMP = 31,
     ATHENA_FEATURE_HTML_1_0 = 32,
     ATHENA_FEATURE_SOURCE_COMPILER = 33,
-    ATHENA_FEATURE_HTML_2_0 = 34
+    ATHENA_FEATURE_HTML_2_0 = 34,
+    ATHENA_FEATURE_HTML_3_2 = 35
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -1378,7 +1382,7 @@ enum
 };
 
 /* text.node_index is an INPUT/SELECT element rather than a TEXT node.
- * text_id is the visible label/value string; valid only for HTML 2.0. */
+ * text_id is the visible label/value string; valid for HTML 2.0 and HTML 3.2. */
 enum
 {
     ATHENA_LAYOUT_TEXT_CONTROL = 0x0001
@@ -1924,7 +1928,7 @@ athena_status_t athena_css_lookup(const athena_semantic_image_t* image,
  * the encoded data to ACTION, BASE, or the document's logical path. POST returns
  * the same data as the body. Submit/reset controls and unchecked choices are
  * omitted. Output views borrow output; semantic strings are never mutated.
- * Requires ATHENA_HTML20_ENABLED and a matching HTML 2.0 semantic image. */
+ * Requires ATHENA_HTML20_ENABLED or ATHENA_HTML32_ENABLED and an HTML 2.0/3.2 image. */
 athena_status_t athena_html20_form_encode(const athena_semantic_image_t* image,
     uint16_t form_node, athena_html20_form_method_t method,
     char* output, uint32_t output_size,
@@ -2529,6 +2533,10 @@ athena_feature_set_t athena_get_compiled_features(void) ATHENA_NOEXCEPT
 #if ATHENA_HTML20_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
     set.words[ATHENA_FEATURE_HTML_2_0 / ATHENA_FEATURE_BITS_PER_WORD] |=
         (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_HTML_2_0 % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_HTML32_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    set.words[ATHENA_FEATURE_HTML_3_2 / ATHENA_FEATURE_BITS_PER_WORD] |=
+        (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_HTML_3_2 % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
 #if ATHENA_SOURCE_COMPILE_ENABLED && ATHENA_BAKER_ENABLED && \
     ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED && \
@@ -11134,7 +11142,7 @@ athena_status_t athena_css_lookup(const athena_semantic_image_t* image,
 /* SECTION 29A — RFC 1866 FORM STATE AND URLENCODING                           */
 /* ========================================================================== */
 
-#if ATHENA_HTML20_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+#if (ATHENA_HTML20_ENABLED || ATHENA_HTML32_ENABLED) && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
 static uint8_t athena_detail_html20_is(const athena_semantic_image_t* image,
     const athena_dom_node_t& node, const char* name) ATHENA_NOEXCEPT
 {
@@ -11374,7 +11382,8 @@ athena_status_t athena_html20_form_encode(const athena_semantic_image_t* image,
         (output == 0 && output_size != 0u))
         return ATHENA_STATUS_INVALID_ARGUMENT;
     memset(request, 0, sizeof(*request));
-    if (image->package->header.html_profile != ATHENA_HTML_PROFILE_HTML_2_0)
+    if (image->package->header.html_profile != ATHENA_HTML_PROFILE_HTML_2_0 &&
+        image->package->header.html_profile != ATHENA_HTML_PROFILE_HTML_3_2)
         return ATHENA_STATUS_PROFILE_MISMATCH;
     if (form_index >= image->nodes.count) return ATHENA_STATUS_INVALID_ARGUMENT;
     athena_dom_node_t form;
@@ -13091,10 +13100,14 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
             (athena_text_view_equal(control_name, athena_text_view_from_z("input")) ||
                 athena_text_view_equal(control_name, athena_text_view_from_z("select"))) &&
             athena_semantic_string(&semantic, text.text_id, &control_name) &&
-            (semantic.package->header.html_profile == ATHENA_HTML_PROFILE_HTML_2_0) &&
-            (semantic.package->header.optional_features[
-                ATHENA_FEATURE_HTML_2_0 / ATHENA_FEATURE_BITS_PER_WORD] &
-                (uint16_t)(1u << (ATHENA_FEATURE_HTML_2_0 % ATHENA_FEATURE_BITS_PER_WORD))) != 0u;
+            ((semantic.package->header.html_profile == ATHENA_HTML_PROFILE_HTML_2_0 &&
+                (semantic.package->header.optional_features[
+                    ATHENA_FEATURE_HTML_2_0 / ATHENA_FEATURE_BITS_PER_WORD] &
+                    (uint16_t)(1u << (ATHENA_FEATURE_HTML_2_0 % ATHENA_FEATURE_BITS_PER_WORD))) != 0u) ||
+            (semantic.package->header.html_profile == ATHENA_HTML_PROFILE_HTML_3_2 &&
+                (semantic.package->header.optional_features[
+                    ATHENA_FEATURE_HTML_3_2 / ATHENA_FEATURE_BITS_PER_WORD] &
+                    (uint16_t)(1u << (ATHENA_FEATURE_HTML_3_2 % ATHENA_FEATURE_BITS_PER_WORD))) != 0u));
         if ((athena_dom_node(&semantic, text.node_index, &node) == 0u) ||
             (control != 0u && !control_input) ||
             (control == 0u && (((node.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_TEXT) ||

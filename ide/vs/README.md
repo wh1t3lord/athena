@@ -6,11 +6,11 @@ This directory contains **ready-to-open `.sln` and `.vcxproj` files**, plus gene
 
 | Directory | IDE/toolchain | Solution | Projects |
 | --- | --- | --- | --- |
-| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 61 core |
-| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 61 core |
-| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 94 core + tools/applications |
-| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 94 core + tools/applications |
-| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 94 core + tools/applications |
+| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 64 core |
+| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 64 core |
+| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 99 core + tools/applications |
+| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 99 core + tools/applications |
+| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 99 core + tools/applications |
 
 All projects use relative source and include paths. Object files, libraries, executables, and logs are written only to `build/ide/<version>`, never next to the sources.
 
@@ -72,6 +72,8 @@ VS2013 and VS2017 include:
 - `athena_implementation_from_memory_fixed_cpp11` and `athena_from_memory_fixed_smoke` — bounded source compilation with compile-time reallocation disabled.
 - `athena_html20_smoke` and `athena_html20_cpp11_smoke` — RFC 1866 DOM, initial FORM encoding, control layout, and RGBA8 checks.
 - `athena_html20_disabled_smoke` — physical HTML 2.0 feature removal and `NOT_COMPILED` behavior.
+- `athena_html32_smoke` and `athena_html32_cpp11_smoke` — all 70 HTML 3.2 elements, table spans/alignment, nested geometry, inherited FORM, and RGBA8 checks.
+- `athena_html32_disabled_smoke` — physical HTML 3.2 feature removal and `NOT_COMPILED` behavior.
 
 VS2019, VS2022, and VS2026 additionally include:
 
@@ -116,6 +118,8 @@ VS2019, VS2022, and VS2026 additionally include:
 - `athena_from_memory_fixed_cpp20_smoke` — the same advanced scenarios with compile-time reallocation disabled and bounded caller storage.
 - `athena_html20_cpp20_smoke` — C++20 HTML 2.0 FORM consumer and `char8_t` interoperability.
 - `athena_html20_bake_smoke` — deterministic HTML 2.0 packages, DTD variants, whitespace boundaries, and 26 rejection cases.
+- `athena_html32_cpp20_smoke` — C++20 HTML 3.2 table/FORM consumer and `char8_t` interoperability.
+- `athena_html32_bake_smoke` — deterministic HTML 3.2 packages, table/legacy rejection cases, and 26 invalid documents.
 
 Project references connect each consumer to the appropriate implementation library. C++20 projects use `/std:c++20`, `/utf-8`, and `/Zc:__cplusplus`, matching the CMake language-mode checks. `athena_conformance` links `athena_implementation_bake_cpp11` plus system `user32`, `gdi32`, and `windowscodecs` for its interactive visual comparison.
 
@@ -170,8 +174,8 @@ To verify a committed solution without regenerating it, call `Invoke-NativeVerif
 
 Coverage:
 
-- VS2013: `Debug/Release × Win32/x64`, 54 executables per configuration.
-- VS2017: x64 Debug, 54 core executables.
+- VS2013: `Debug/Release × Win32/x64`, 57 executables per configuration.
+- VS2017: x64 Debug, 57 core executables.
 - VS2019/2022/2026: x64 Debug Rebuild and all registered core/tool/application test executables. The `athena_bake` tool is also built and exercised by its integration tests.
 
 ## Requirements
@@ -187,5 +191,7 @@ The VS2013 root is detected through `VS120COMNTOOLS` or set explicitly:
 set ATHENA_VS13_ROOT=D:\Program Files (x86)\Microsoft Visual Studio 12.0
 ide\vs\vs13\verify.bat
 ```
+
+For VS2026, `Invoke-NativeVerify.ps1` first queries `vswhere`. If that query does not enumerate the installation, it uses the standard `18\Community` or `18\BuildTools` `MSBuild\Current\Bin\MSBuild.exe` path and prints the selected fallback. The direct committed-solution build and the complete native runner are both exercised during verification.
 
 Generated object and output directories are not committed. The `.sln/.vcxproj` files themselves are intentionally included in the repository.

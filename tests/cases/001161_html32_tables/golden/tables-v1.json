@@ -1,0 +1,220 @@
+{
+  "element_coverage": {
+    "assertions": [
+      "tokenization",
+      "linear preorder DOM",
+      "DTD attributes/content models",
+      "raw STYLE/SCRIPT",
+      "PLAINTEXT EOF",
+      "expanded Latin-1 entities"
+    ],
+    "count": 70,
+    "names": [
+      "a",
+      "address",
+      "applet",
+      "area",
+      "b",
+      "base",
+      "basefont",
+      "big",
+      "blockquote",
+      "body",
+      "br",
+      "caption",
+      "center",
+      "cite",
+      "code",
+      "dd",
+      "dfn",
+      "dir",
+      "div",
+      "dl",
+      "dt",
+      "em",
+      "font",
+      "form",
+      "h1",
+      "h2",
+      "h3",
+      "h4",
+      "h5",
+      "h6",
+      "head",
+      "hr",
+      "html",
+      "i",
+      "img",
+      "input",
+      "isindex",
+      "kbd",
+      "li",
+      "link",
+      "listing",
+      "map",
+      "menu",
+      "meta",
+      "ol",
+      "option",
+      "p",
+      "param",
+      "plaintext",
+      "pre",
+      "samp",
+      "script",
+      "select",
+      "small",
+      "strike",
+      "strong",
+      "style",
+      "sub",
+      "sup",
+      "table",
+      "td",
+      "textarea",
+      "th",
+      "title",
+      "tr",
+      "tt",
+      "u",
+      "ul",
+      "var",
+      "xmp"
+    ]
+  },
+  "form": {
+    "body": "field=value&choice=Option&area=Text",
+    "field_count": 3,
+    "inherited_from_rfc1866": true,
+    "method": "POST",
+    "target": "submit"
+  },
+  "inputs": {
+    "index.html": {
+      "fnv1a": "0xFBC5699F",
+      "path": "tests/cases/001161_html32_tables/input/index.html"
+    },
+    "pixel.rgba": {
+      "fnv1a": "0xD31646FD",
+      "path": "tests/cases/001161_html32_tables/input/pixel.rgba"
+    },
+    "site.css": {
+      "fnv1a": "0x289A6646",
+      "path": "tests/cases/001161_html32_tables/input/site.css"
+    },
+    "tables.athbake": {
+      "fnv1a": "0x645DAADE",
+      "path": "tests/cases/001161_html32_tables/input/tables.athbake"
+    }
+  },
+  "package": {
+    "batches": 26,
+    "boxes": 69,
+    "bytes": 26048,
+    "clips": 0,
+    "commands": 96,
+    "css_profile": 4,
+    "documents": 1,
+    "feature_id": 35,
+    "feature_presence": "optional",
+    "fnv1a": "0xBBEA95F3",
+    "glyphs": 399,
+    "html_profile": 3,
+    "nodes": 192,
+    "path": "tests/cases/001161_html32_tables/golden/tables-v1.athb",
+    "sections": 25,
+    "sequential_reads": 2,
+    "sources": 3,
+    "texts": 81
+  },
+  "profile": "HTML_3_2_TABLES_AND_LEGACY_PRESENTATION",
+  "reference": {
+    "kind": "SPEC_GOLDEN",
+    "publication": "https://www.w3.org/TR/REC-html32",
+    "revision": "W3C Recommendation HTML 3.2; 14 January 1997",
+    "sections": [
+      "5",
+      "6",
+      "7",
+      "tables"
+    ],
+    "source_sha256": "61e75644c6351f93fd5f8b0d4e92fbcd93686b8cdf5b3a5fe70a44155b9ff27d"
+  },
+  "render": {
+    "backend": "reference",
+    "channels": 4,
+    "height": 480,
+    "pixel_tolerance": 0,
+    "png": "tables-v1.png",
+    "png_bytes": 6118,
+    "png_fnv1a": "0xE166DE5F",
+    "rgba_bytes": 1228800,
+    "rgba_fnv1a": "0x0B70365D",
+    "stride": 2560,
+    "width": 640
+  },
+  "schema": 1,
+  "scope": {
+    "brave_html32_emulation_claimed": false,
+    "full_css_table_algorithm_claimed": false,
+    "historical_spec_golden": true,
+    "javascript_execution": false,
+    "mutable_dom": false
+  },
+  "status": "PASS",
+  "table_geometry": {
+    "caption": {
+      "align": "bottom",
+      "bottom_equals_table_bottom": true,
+      "width": 508
+    },
+    "first_row": {
+      "height": 18,
+      "width": 508
+    },
+    "header": {
+      "colspan": 2,
+      "first_glyph_x": 299,
+      "width": 504,
+      "x": 68
+    },
+    "nested": {
+      "height": 20,
+      "line_break_glyphs": 0,
+      "nowrap_overflow": true,
+      "width": 40
+    },
+    "outer": {
+      "border": 2,
+      "cellpadding": 2,
+      "cellspacing": 2,
+      "height": 100,
+      "width": 512,
+      "x": 64,
+      "y": 0
+    },
+    "rowspan": {
+      "height": 38,
+      "rows": 2
+    },
+    "wide": {
+      "colspan": 2,
+      "width": 504
+    }
+  },
+  "validation": {
+    "crlf_identical": true,
+    "deterministic_rebuild": true,
+    "disabled_feature_status": "NOT_COMPILED",
+    "malformed_utf8_rejected": true,
+    "rejection_inputs": 26,
+    "reordered_manifest": true,
+    "targets": [
+      "athena_html32_smoke",
+      "athena_html32_cpp11_smoke",
+      "athena_html32_cpp20_smoke",
+      "athena_html32_bake_smoke",
+      "athena_html32_disabled_smoke"
+    ]
+  }
+}

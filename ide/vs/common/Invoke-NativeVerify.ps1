@@ -26,6 +26,16 @@ if (-not $vswhere) {
 $msbuild = & $vswhere -version $VsWhereRange -products '*' `
     -requires Microsoft.Component.MSBuild `
     -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
+if (-not $msbuild -and $Version -eq 'vs26') {
+    $vs26Candidates = @(
+        "${env:ProgramFiles}\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe",
+        "${env:ProgramFiles}\Microsoft Visual Studio\18\BuildTools\MSBuild\Current\Bin\MSBuild.exe"
+    )
+    $msbuild = $vs26Candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if ($msbuild) {
+        Write-Output "Using VS2026 MSBuild fallback: $msbuild"
+    }
+}
 if (-not $msbuild -or -not (Test-Path $msbuild)) {
     throw "MSBuild was not found for $VsWhereRange"
 }
@@ -153,7 +163,14 @@ $tests = @(
         (Join-Path $root 'tests\cases\001160_html20_forms\golden\fallback-v1.athb'),
         (Join-Path $root 'tests\cases\000047_source_to_pixel\golden\source-to-pixel-v1.athb')
     ) },
-    @{ Name = 'athena_html20_disabled_smoke.exe'; Arguments = @() }
+    @{ Name = 'athena_html20_disabled_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_html32_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001161_html32_tables\golden\tables-v1.athb')
+    ) },
+    @{ Name = 'athena_html32_cpp11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001161_html32_tables\golden\tables-v1.athb')
+    ) },
+    @{ Name = 'athena_html32_disabled_smoke.exe'; Arguments = @() }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {
     $tests += @{ Name = 'athena_zoom_smoke.exe'; Arguments = @(
@@ -322,6 +339,18 @@ if ($IncludeCpp20) {
             (Join-Path $root 'tests\cases\001160_html20_forms\golden\forms-v1.athb'),
             (Join-Path $root 'tests\cases\001160_html20_forms\golden\fallback-v1.athb'),
             (Join-Path $root "build\ide\$Version\html20-bake-work")
+        ) },
+        @{ Name = 'athena_html32_cpp20_smoke.exe'; Arguments = @(
+            (Join-Path $root 'tests\cases\001161_html32_tables\golden\tables-v1.athb')
+        ) },
+        @{ Name = 'athena_html32_cpp20_smoke.exe'; Arguments = @(
+            (Join-Path $root 'tests\cases\001161_html32_tables\golden\tables-v1.athb')
+        ) },
+        @{ Name = 'athena_html32_bake_smoke.exe'; Arguments = @(
+            (Join-Path $executableDir 'athena_bake.exe'),
+            (Join-Path $root 'tests\cases\001161_html32_tables\input'),
+            (Join-Path $root 'tests\cases\001161_html32_tables\golden\tables-v1.athb'),
+            (Join-Path $root "build\ide\$Version\html32-bake-work")
         ) }
     )
 }

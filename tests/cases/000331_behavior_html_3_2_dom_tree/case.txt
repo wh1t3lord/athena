@@ -1,8 +1,8 @@
 behavior=Expose linear document order and parent-child relationships
 css=input/site.css
 css_fnv1a=0xE9B7A5A1
-evidence=
-evidence_case=
+evidence=golden/tables-v1.json
+evidence_case=001161_html32_tables
 family=HTML_3_2
 feature=dom-tree
 html=input/index.html
@@ -13,4 +13,4 @@ profiles=HTML_3_2
 reason=
 reference=https://www.w3.org/TR/REC-html32#dom-tree
 schema=1
-status=IMPLEMENTING
+status=PASS

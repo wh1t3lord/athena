@@ -115,10 +115,22 @@ def html20_evidence(group):
         group["feature"] in {"document-parsing", "dom-tree", "encoding"}
 
 
+def html32_record(module):
+    return module["id"] == "HTML_3_2"
+
+
+def html32_evidence(group):
+    return group["kind"] == "behavior" and html32_record(group["records"][0][0]) and \
+        group["feature"] in {"document-parsing", "dom-tree", "encoding"}
+
+
 def profile_status(group, module):
     if html10_record(module) and group["kind"] in ("html", "behavior"):
         return "PASS"
     if html20_record(module) and group["kind"] == "behavior" and \
+            group["feature"] in {"document-parsing", "dom-tree", "encoding"}:
+        return "PASS"
+    if html32_record(module) and group["kind"] == "behavior" and \
             group["feature"] in {"document-parsing", "dom-tree", "encoding"}:
         return "PASS"
     return case_status(group)
@@ -131,12 +143,16 @@ def profile_reference(module, record):
     if html20_record(module) and record.get("feature") in {
             "document-parsing", "dom-tree", "encoding"}:
         return "SPEC_GOLDEN tests/cases/001160_html20_forms/golden/forms-v1.json; " + reference
+    if html32_record(module) and record.get("feature") in {
+            "document-parsing", "dom-tree", "encoding"}:
+        return "SPEC_GOLDEN tests/cases/001161_html32_tables/golden/tables-v1.json; " + reference
     return reference
 
 
 def case_status(group):
     if group["kind"] == "behavior":
-        if html10_record(group["records"][0][0]) or html20_evidence(group):
+        if html10_record(group["records"][0][0]) or html20_evidence(group) or \
+                html32_evidence(group):
             return "PASS"
         return group["status"]
     if group["kind"] == "css":
@@ -267,6 +283,10 @@ def case_readme(case_id, directory, group):
         lines.append(
             "HTML 2.0 has profile-specific `PASS` [executable and spec-derived evidence](../001160_html20_forms/golden/forms-v1.json). "
             "The pinned packages, FORM requests, and RGBA8 outputs are in `001160_html20_forms/golden`.")
+    elif html32_evidence(group):
+        lines.append(
+            "HTML 3.2 has profile-specific `PASS` [executable and spec-derived evidence](../001161_html32_tables/golden/tables-v1.json). "
+            "The pinned table package and RGBA8 output are in `001161_html32_tables/golden`.")
     else:
         lines.append("Current status is `IMPLEMENTING`; no full-feature conformance is claimed. Existing evidence-linked cases remain separate and keep their own measured results.")
     lines += [
@@ -341,9 +361,11 @@ def manifest_text(case_id, directory, group):
         "html_fnv1a": fnv1a(html),
         "css_fnv1a": fnv1a(css),
         "evidence": "golden/html10-v1.json" if html10_evidence(group) else
-            "golden/forms-v1.json" if html20_evidence(group) else "",
+            "golden/forms-v1.json" if html20_evidence(group) else
+            "golden/tables-v1.json" if html32_evidence(group) else "",
         "evidence_case": "001157_html10_draft" if html10_evidence(group) else
-            "001160_html20_forms" if html20_evidence(group) else "",
+            "001160_html20_forms" if html20_evidence(group) else
+            "001161_html32_tables" if html32_evidence(group) else "",
     }
     return "".join("{}={}\n".format(key, fields[key]) for key in sorted(fields))
 

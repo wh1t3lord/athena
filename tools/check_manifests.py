@@ -13,9 +13,10 @@ import zlib
 from png_rgba import decode_png, encode_png, fnv1a
 from generate_feature_registry import (
     group_inventory, case_status, module_status, profile_status, profile_reference,
-    html10_evidence, html20_evidence,
+    html10_evidence, html20_evidence, html32_evidence,
 )
 from html20_evidence import outputs as generate_html20_evidence
+from html32_evidence import outputs as generate_html32_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_README_SECTIONS = (
@@ -189,11 +190,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 61),
-        "vs17": ("v141", 61),
-        "vs19": ("v142", 94),
-        "vs22": ("v143", 94),
-        "vs26": ("v145", 94),
+        "vs13": ("v120", 64),
+        "vs17": ("v141", 64),
+        "vs19": ("v142", 99),
+        "vs22": ("v143", 99),
+        "vs26": ("v145", 99),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -759,6 +760,72 @@ def validate_html20():
     return main[0], main[1], fallback[0], fallback[1], decoded
 
 
+def validate_html32():
+    case = "001161_html32_tables"
+    directory = ROOT / "tests/cases" / case / "golden"
+    package_size, package_id = validate_golden(case, "tables-v1.athb")
+    if (package_size, package_id) != (26048, 0xBBEA95F3):
+        fail("HTML 3.2 package size/content ID changed without reviewed evidence")
+    fields = golden_fields(directory)
+    counts = {"nodes": 192, "boxes": 69, "texts": 81, "glyphs": 399,
+              "commands": 96, "batches": 26, "clips": 0}
+    for key, expected in counts.items():
+        if int(fields[key], 0) != expected:
+            fail("HTML 3.2 count mismatch: " + key)
+    for key, expected in (("html_profile", 3), ("css_profile", 4), ("feature_id", 35),
+                          ("sections", 25), ("documents", 1), ("sources", 3),
+                          ("sequential_reads", 2), ("width", 640), ("height", 480),
+                          ("channels", 4), ("stride", 2560), ("rgba_size", 1228800),
+                          ("pixel_tolerance", 0)):
+        if int(fields[key], 0) != expected:
+            fail("HTML 3.2 manifest field mismatch: " + key)
+    if fields["feature_presence"] != "optional" or fields["status"] != "PASS":
+        fail("HTML 3.2 feature presence/status mismatch")
+    binary = (directory / "tables-v1.athb").read_bytes()
+    if int.from_bytes(binary[24:26], "little") != 3 or \
+            int.from_bytes(binary[26:28], "little") != 4 or \
+            int.from_bytes(binary[40:42], "little") & 8 == 0:
+        fail("HTML 3.2 binary profile or optional feature bit mismatch")
+    png = (directory / "tables-v1.png").read_bytes()
+    if len(png) != int(fields["png_size"], 0) or fnv1a(png) != int(fields["png_fnv1a"], 0):
+        fail("HTML 3.2 PNG size/content ID mismatch")
+    width, height, stride, rgba = decode_png(directory / "tables-v1.png")
+    if (width, height, stride) != (640, 480, 2560) or len(rgba) != 1228800 or \
+            fnv1a(rgba) != 0x0B70365D or fnv1a(rgba) != int(fields["rgba_fnv1a"], 0):
+        fail("HTML 3.2 decoded RGBA evidence mismatch")
+    generated = generate_html32_evidence(rgba)
+    for path, content in generated.items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("HTML 3.2 reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "tables-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "HTML_3_2_TABLES_AND_LEGACY_PRESENTATION" or \
+            evidence["status"] != "PASS" or evidence["element_coverage"]["count"] != 70:
+        fail("HTML 3.2 evidence identity/status mismatch")
+    reference = evidence["reference"]
+    if reference["kind"] != "SPEC_GOLDEN" or reference["publication"] != \
+            "https://www.w3.org/TR/REC-html32" or reference["source_sha256"] != \
+            "61e75644c6351f93fd5f8b0d4e92fbcd93686b8cdf5b3a5fe70a44155b9ff27d":
+        fail("HTML 3.2 historical source provenance mismatch")
+    geometry = evidence["table_geometry"]
+    if geometry["outer"] != {"x": 64, "y": 0, "width": 512, "height": 100,
+            "border": 2, "cellspacing": 2, "cellpadding": 2} or \
+            geometry["rowspan"]["height"] != 38 or geometry["header"]["first_glyph_x"] != 299 or \
+            geometry["nested"]["width"] != 40 or geometry["nested"]["height"] != 20 or \
+            not geometry["nested"]["nowrap_overflow"]:
+        fail("HTML 3.2 table geometry evidence mismatch")
+    if evidence["form"] != {"target": "submit", "body": "field=value&choice=Option&area=Text",
+            "field_count": 3, "method": "POST", "inherited_from_rfc1866": True}:
+        fail("HTML 3.2 inherited FORM evidence mismatch")
+    if evidence["validation"]["rejection_inputs"] != 26 or \
+            not evidence["validation"]["malformed_utf8_rejected"] or \
+            not evidence["validation"]["deterministic_rebuild"]:
+        fail("HTML 3.2 behavioral validation evidence mismatch")
+    for name, item in evidence["inputs"].items():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("HTML 3.2 input hash mismatch: " + name)
+    return package_size, package_id, fnv1a(rgba)
+
+
 def validate_shared_strings():
     case = "001158_shared_strings"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -891,6 +958,9 @@ def validate_feature_registry(case_entries, coverage_entries):
         if html20_evidence(group) and (fields.get("evidence_case") != "001160_html20_forms" or
                 fields.get("evidence") != "golden/forms-v1.json"):
             fail("HTML 2.0 linked evidence mismatch: " + str(case_file))
+        if html32_evidence(group) and (fields.get("evidence_case") != "001161_html32_tables" or
+                fields.get("evidence") != "golden/tables-v1.json"):
+            fail("HTML 3.2 linked evidence mismatch: " + str(case_file))
         if fields.get("evidence"):
             evidence_case = fields.get("evidence_case", "")
             if evidence_case:
@@ -963,8 +1033,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 54:
-        fail("VS2013 runner must invoke 54 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 57:
+        fail("VS2013 runner must invoke 57 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -989,6 +1059,9 @@ def validate_native_runners():
         "athena_html20_smoke.exe",
         "athena_html20_cpp11_smoke.exe",
         "athena_html20_disabled_smoke.exe",
+        "athena_html32_smoke.exe",
+        "athena_html32_cpp11_smoke.exe",
+        "athena_html32_disabled_smoke.exe",
         "athena_feature_registry_smoke.exe",
     )
     for name in legacy_render:
@@ -1014,6 +1087,8 @@ def validate_native_runners():
         "athena_from_memory_fixed_cpp20_smoke.exe",
         "athena_html20_cpp20_smoke.exe",
         "athena_html20_bake_smoke.exe",
+        "athena_html32_cpp20_smoke.exe",
+        "athena_html32_bake_smoke.exe",
     )
     for name in legacy_render + modern_render:
         if name not in common:
@@ -1091,6 +1166,7 @@ def main():
         html10_size, html10_id, html10_rgba = validate_html10()
         html20_size, html20_id, html20_fallback_size, html20_fallback_id, html20_rgba = \
             validate_html20()
+        html32_size, html32_id, html32_rgba = validate_html32()
         shared_size, shared_id = validate_shared_strings()
         validate_from_memory()
         feature_case_count, feature_mapping_count = validate_feature_registry(cases, coverage)
@@ -1134,6 +1210,8 @@ def main():
     print("HTML 2.0: {} bytes / {} bytes, FNV-1a 0x{:08X} / 0x{:08X}, RGBA 0x{:08X} / 0x{:08X}: PASS".format(
         html20_size, html20_fallback_size, html20_id, html20_fallback_id,
         fnv1a(html20_rgba[0]), fnv1a(html20_rgba[1])))
+    print("HTML 3.2: 70 elements, {} bytes, FNV-1a 0x{:08X}, RGBA 0x{:08X}: PASS".format(
+        html32_size, html32_id, html32_rgba))
     print("Shared strings: collision 0x1B75C11C, {} bytes, FNV-1a 0x{:08X}: PASS".format(
         shared_size, shared_id))
     print("From-memory compiler: feature 33, six targets, exact 3,008-byte parity golden: PASS")

@@ -1,5 +1,45 @@
 # Athena — история выполненной работы
 
+## 2026-12-27 — Этап 4.5: XHTML 1.0/1.1, реализация и evidence
+
+1. **Feature contract и общий binary path.**
+   - Добавлены default-on `ATHENA_XHTML_ENABLED`, optional feature ID 41, HTML profiles 5/6 и независимый runtime configuration bit. Physically disabled implementation возвращает `NOT_COMPILED` для XHTML-specific operations.
+   - Добавлен C99 `athena_dom_language`: для XHTML `xml:lang` имеет приоритет над `lang`, остальные profiles используют `lang`, отсутствие значения возвращает empty borrowed view. `athena_html20_form_encode` принимает XHTML images без изменения request ABI.
+   - XHTML использует существующие linear preorder DOM, layout/paint sections, 64-byte header и two-read matched loading. Package pointers и runtime DOM construction не требуются.
+
+2. **Строгий iterative XML parser.**
+   - `tools/athena_bake.cpp` получил bounded 256-entry stack и source-cursor parsing без рекурсии. Реализованы XML declaration/UTF-8 BOM, non-reserved PI, comments, CDATA, exact public/system DOCTYPE, required root namespace, lowercase element/attribute lookup и exact end-tag matching.
+   - Quoted attributes, полные boolean values, required end tags, proper nesting и запрет HTML implied ends/unknown recovery обязательны. Поддержаны `<p />`, `<br></br>` и обычные empty-element forms.
+   - XML character scanner отклоняет malformed UTF-8, NUL, form feed, surrogates и noncharacters. Entity pipeline поддерживает predefined XML entities, `&apos;`, lowercase decimal/hex references и полный HTML/XHTML named set через sorted lookup; Latin-1 tables переиспользуются.
+   - Attribute whitespace нормализуется до interning; non-CDATA language/ID trimming/collapse и unique-ID validation исполняются до binary serialization.
+
+3. **DTD profiles, Ruby и tables.**
+   - XHTML 1.0 Strict содержит 77 элементов, Transitional добавляет 14, Frameset — `frame`, `frameset`, `noframes`. XHTML 1.1 содержит 83 элемента, включая `ruby/rbc/rtc/rb/rt/rp`, и отклоняет legacy/frames/target/applicable `name` behavior.
+   - Проверяются deep `a`, `pre`, `button`, `label`, `form` exclusions, required attributes, simple/complex Ruby и positive `rbspan`.
+   - Direct `TR` остаётся direct child без implied `TBODY`; смешивание direct rows и `TBODY`, пустые tables/rows отклоняются. Existing bounded table measurement и visual section order сохранены.
+
+4. **Официальные источники и registry.**
+   - `tools/spec_inventory.py` больше не подменяет XHTML DTD HTML 4.01 Strict. XHTML 1.0 извлекается из официального `xhtml1-strict.dtd`; XHTML 1.1 — из `xhtml11.dtd` и модулей struct/text/inline/block/forms/tables/Ruby.
+   - Inventory сохраняет 950 HTML records и 144 unique elements, XHTML 1.0/1.1 — 77/83. `.url` sidecars остаются в `build/spec-sources`.
+   - Registry behaviors `000423–000425`, `000427–000429`, `000430–000432`, `000434–000436` связаны с executable evidence; navigation `000426/000433` остаётся `IMPLEMENTING`. Общий coverage — 2 236 mappings.
+
+5. **Numbered case и deterministic evidence.**
+   - `001168_xhtml_profiles` содержит четыре input profiles, English README, C99/C++11/C++20/disabled consumers и C++20 bake test. Проверены repeated/reversed/CRLF determinism, explicit empty-end forms, optional-attributes positive case, 60 malformed documents и malformed UTF-8.
+   - Strict: 25 600 bytes / `0x687490CA`, RGBA `0x0A404765`, PNG 5 128 / `0xB16F8F4B`; 205 nodes, 82 boxes, 71 runs, 306 glyphs, 87 commands, 29 batches.
+   - Transitional: 7 808 / `0x69B76149`, RGBA `0x1B157F65`, PNG 3 046 / `0xC81B6D4B`; 53 nodes, 17 boxes, 24 runs, 117 glyphs, 25 commands, two batches.
+   - Frameset: 2 368 / `0x4DEB6CF1`, RGBA `0x17C860E5`, PNG 2 044 / `0x3AD37954`; 17 nodes, five boxes, three runs, nine glyphs, three commands, one batch.
+   - XHTML 1.1: 9 344 / `0x6CDB8243`, RGBA `0x31691CB5`, PNG 3 146 / `0xC861CE81`; 71 nodes, 33 boxes, 24 runs, 84 glyphs, 30 commands, 13 batches.
+   - `tools/xhtml_evidence.py --check` воспроизводит все четыре packages/PNGs/manifests/JSON с zero changed files. Disabled target загружает optional-feature package двумя reads и подтверждает `NOT_COMPILED` для language/FORM operations.
+
+6. **Интеграция и проверенные промежуточные результаты.**
+   - Добавлены targets во все committed solutions и native runners. Итоговые counts: **1 168 cases**, **75 projects VS2013/2017**, **118 projects VS2019/2022/2026**, **71 unique VS2013 test per configuration**.
+   - Полный VS2026 CMake Debug build и **1 218/1 218 CTest** успешны, включая applications, прежние HTML profiles, XHTML C99/C++11/C++20/disabled и 60 rejection inputs.
+   - `tools/check_manifests.py`, `tools/generate_feature_registry.py --check`, `tools/xhtml_evidence.py --check` успешны.
+   - DTD audit добавил optional `LINK/@href`, unnamed `SELECT`/`TEXTAREA`, optional `PARAM/@name`, `FIELDSET` без `LEGEND`, порядок direct-row sections, XML declaration position и Ruby text/stray-part restrictions. Число rejection inputs увеличено с 53 до **60**, positive optional-attributes package принят.
+   - Первая VS2013 сборка выявила `C4127` от `while (0)` в test macro; macro переведён на `else ((void)0`, повторная four-configuration проверка успешна. Предыдущий focused run был остановлен до manifest-фазы для этих DTD fixes, а не из-за нового compiler failure.
+   - Финальный focused gate завершён за **2:59.535**: VS2013 — **41.324 s**, VS2026 — **29.357 s**, manifest/license — **108.661 s**, whitespace — **0.178 s**. Все applications, committed solutions и guards успешны.
+   - Полный VS2026 CMake build/CTest повторён после DTD fixes: **1 218/1 218**, `0 tests failed`. Этап 4.5 отмечен `[done]`; это второй пункт текущей cadence group, поэтому полная matrix и hosted CI выполняются после 10 пунктов и обязательно перед release.
+
 ## 2026-12-27 — Verification cadence update
 
 - Обычный gate теперь состоит из **VS2013 и VS2026** с последующей manifest/license validation. Полная локальная compiler matrix и hosted CI обязательны после **10 завершённых пунктов `TASKS.md`** с момента предыдущей полной проверки и перед release независимо от counter.

@@ -183,6 +183,21 @@ $tests = @(
         (Join-Path $root 'tests\cases\001162_html401_profiles\golden\frameset-v1.athb')
     ) },
     @{ Name = 'athena_html401_disabled_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_xhtml_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001168_xhtml_profiles\golden\strict-v1.athb'),
+        (Join-Path $root 'tests\cases\001168_xhtml_profiles\golden\transitional-v1.athb'),
+        (Join-Path $root 'tests\cases\001168_xhtml_profiles\golden\frameset-v1.athb'),
+        (Join-Path $root 'tests\cases\001168_xhtml_profiles\golden\xhtml11-v1.athb')
+    ) },
+    @{ Name = 'athena_xhtml_cpp11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001168_xhtml_profiles\golden\strict-v1.athb'),
+        (Join-Path $root 'tests\cases\001168_xhtml_profiles\golden\transitional-v1.athb'),
+        (Join-Path $root 'tests\cases\001168_xhtml_profiles\golden\frameset-v1.athb'),
+        (Join-Path $root 'tests\cases\001168_xhtml_profiles\golden\xhtml11-v1.athb')
+    ) },
+    @{ Name = 'athena_xhtml_disabled_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001168_xhtml_profiles\golden\strict-v1.athb')
+    ) },
     @{ Name = 'athena_pmr_string_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_pmr_string_disabled_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_json_sax_smoke.exe'; Arguments = @() },
@@ -384,6 +399,21 @@ if ($IncludeCpp20) {
             (Join-Path $root 'tests\cases\001162_html401_profiles\golden\transitional-v1.athb'),
             (Join-Path $root 'tests\cases\001162_html401_profiles\golden\frameset-v1.athb'),
             (Join-Path $root "build\ide\$Version\html401-bake-work")
+        ) },
+        @{ Name = 'athena_xhtml_cpp20_smoke.exe'; Arguments = @(
+            (Join-Path $root 'tests\cases\001168_xhtml_profiles\golden\strict-v1.athb'),
+            (Join-Path $root 'tests\cases\001168_xhtml_profiles\golden\transitional-v1.athb'),
+            (Join-Path $root 'tests\cases\001168_xhtml_profiles\golden\frameset-v1.athb'),
+            (Join-Path $root 'tests\cases\001168_xhtml_profiles\golden\xhtml11-v1.athb')
+        ) },
+        @{ Name = 'athena_xhtml_bake_smoke.exe'; Arguments = @(
+            (Join-Path $executableDir 'athena_bake.exe'),
+            (Join-Path $root 'tests\cases\001168_xhtml_profiles\input'),
+            (Join-Path $root 'tests\cases\001168_xhtml_profiles\golden\strict-v1.athb'),
+            (Join-Path $root 'tests\cases\001168_xhtml_profiles\golden\transitional-v1.athb'),
+            (Join-Path $root 'tests\cases\001168_xhtml_profiles\golden\frameset-v1.athb'),
+            (Join-Path $root 'tests\cases\001168_xhtml_profiles\golden\xhtml11-v1.athb'),
+            (Join-Path $root "build\ide\$Version\xhtml-bake-work")
         ) },
         @{ Name = 'athena_pmr_string_cpp20_smoke.exe'; Arguments = @() },
         @{ Name = 'athena_json_sax_cpp20_smoke.exe'; Arguments = @() },

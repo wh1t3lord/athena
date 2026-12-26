@@ -94,7 +94,8 @@ if(ATHENA_BUILD_TESTS)
     target_link_libraries(athena_implementation_disabled_cpp11 PUBLIC athena)
     target_compile_definitions(athena_implementation_disabled_cpp11 PRIVATE
         ATHENA_HTML20_ENABLED=0 ATHENA_HTML32_ENABLED=0 ATHENA_HTML401_ENABLED=0
-        ATHENA_STRING_ENABLED=0 ATHENA_JSON_ENABLED=0 ATHENA_SOURCE_COMPILE_ENABLED=0)
+        ATHENA_XHTML_ENABLED=0 ATHENA_STRING_ENABLED=0 ATHENA_JSON_ENABLED=0
+        ATHENA_SOURCE_COMPILE_ENABLED=0)
     athena_configure_cxx(athena_implementation_disabled_cpp11 11)
 
     enable_testing()
@@ -595,6 +596,34 @@ if(ATHENA_BUILD_TESTS)
     athena_configure_c(athena_html401_disabled_smoke)
     set_target_properties(athena_html401_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_html401_disabled_smoke COMMAND athena_html401_disabled_smoke)
+    set(ATHENA_XHTML_STRICT_PACKAGE
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001168_xhtml_profiles/golden/strict-v1.athb")
+    set(ATHENA_XHTML_TRANSITIONAL_PACKAGE
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001168_xhtml_profiles/golden/transitional-v1.athb")
+    set(ATHENA_XHTML_FRAMESET_PACKAGE
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001168_xhtml_profiles/golden/frameset-v1.athb")
+    set(ATHENA_XHTML11_PACKAGE
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001168_xhtml_profiles/golden/xhtml11-v1.athb")
+    add_executable(athena_xhtml_smoke tests/cases/001168_xhtml_profiles/xhtml_smoke.c)
+    target_link_libraries(athena_xhtml_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_xhtml_smoke)
+    set_target_properties(athena_xhtml_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_xhtml_smoke COMMAND athena_xhtml_smoke
+        "${ATHENA_XHTML_STRICT_PACKAGE}" "${ATHENA_XHTML_TRANSITIONAL_PACKAGE}"
+        "${ATHENA_XHTML_FRAMESET_PACKAGE}" "${ATHENA_XHTML11_PACKAGE}")
+    add_executable(athena_xhtml_cpp11_smoke tests/cases/001168_xhtml_profiles/xhtml_consumer.cpp)
+    target_link_libraries(athena_xhtml_cpp11_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_cxx(athena_xhtml_cpp11_smoke 11)
+    add_test(NAME athena_xhtml_cpp11_smoke COMMAND athena_xhtml_cpp11_smoke
+        "${ATHENA_XHTML_STRICT_PACKAGE}" "${ATHENA_XHTML_TRANSITIONAL_PACKAGE}"
+        "${ATHENA_XHTML_FRAMESET_PACKAGE}" "${ATHENA_XHTML11_PACKAGE}")
+    add_executable(athena_xhtml_disabled_smoke tests/cases/001168_xhtml_profiles/xhtml_disabled_smoke.c)
+    target_link_libraries(athena_xhtml_disabled_smoke PRIVATE athena_implementation_disabled_cpp11)
+    target_compile_definitions(athena_xhtml_disabled_smoke PRIVATE ATHENA_XHTML_ENABLED=0)
+    athena_configure_c(athena_xhtml_disabled_smoke)
+    set_target_properties(athena_xhtml_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_xhtml_disabled_smoke COMMAND athena_xhtml_disabled_smoke
+        "${ATHENA_XHTML_STRICT_PACKAGE}")
     add_executable(athena_pmr_string_smoke tests/cases/001163_pmr_string/pmr_string_smoke.cpp)
     target_link_libraries(athena_pmr_string_smoke PRIVATE athena_implementation_cpp11)
     target_compile_definitions(athena_pmr_string_smoke PRIVATE ATHENA_STRING_ENABLED=1 ATHENA_REALLOCATION_ENABLED=1)
@@ -777,6 +806,20 @@ if(ATHENA_BUILD_TESTS)
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001162_html401_profiles/input"
             "${ATHENA_HTML401_STRICT_PACKAGE}" "${ATHENA_HTML401_TRANSITIONAL_PACKAGE}"
             "${ATHENA_HTML401_FRAMESET_PACKAGE}" "${CMAKE_CURRENT_BINARY_DIR}/html401-bake-work")
+        add_executable(athena_xhtml_cpp20_smoke tests/cases/001168_xhtml_profiles/xhtml_consumer.cpp)
+        target_link_libraries(athena_xhtml_cpp20_smoke PRIVATE athena_implementation_cpp11)
+        athena_configure_cxx(athena_xhtml_cpp20_smoke 20)
+        add_test(NAME athena_xhtml_cpp20_smoke COMMAND athena_xhtml_cpp20_smoke
+            "${ATHENA_XHTML_STRICT_PACKAGE}" "${ATHENA_XHTML_TRANSITIONAL_PACKAGE}"
+            "${ATHENA_XHTML_FRAMESET_PACKAGE}" "${ATHENA_XHTML11_PACKAGE}")
+        add_executable(athena_xhtml_bake_smoke tests/cases/001168_xhtml_profiles/xhtml_bake_smoke.cpp)
+        target_link_libraries(athena_xhtml_bake_smoke PRIVATE athena_implementation_cpp11)
+        athena_configure_cxx(athena_xhtml_bake_smoke 20)
+        add_test(NAME athena_xhtml_bake_smoke COMMAND athena_xhtml_bake_smoke
+            $<TARGET_FILE:athena_bake> "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001168_xhtml_profiles/input"
+            "${ATHENA_XHTML_STRICT_PACKAGE}" "${ATHENA_XHTML_TRANSITIONAL_PACKAGE}"
+            "${ATHENA_XHTML_FRAMESET_PACKAGE}" "${ATHENA_XHTML11_PACKAGE}"
+            "${CMAKE_CURRENT_BINARY_DIR}/xhtml-bake-work")
         add_executable(athena_pmr_string_cpp20_smoke
             tests/cases/001163_pmr_string/pmr_string_smoke.cpp)
         target_link_libraries(athena_pmr_string_cpp20_smoke PRIVATE athena_implementation_cpp11)

@@ -1,8 +1,8 @@
 behavior=Resolve XHTML and foreign namespaces
 css=input/site.css
 css_fnv1a=0x8492CA23
-evidence=
-evidence_case=
+evidence=golden/xhtml-v1.json
+evidence_case=001168_xhtml_profiles
 family=XHTML
 feature=xml-namespaces
 html=input/index.html
@@ -13,4 +13,4 @@ profiles=XHTML_1_0
 reason=
 reference=https://www.w3.org/TR/2002/REC-xhtml1-20020801#xml-namespaces
 schema=1
-status=IMPLEMENTING
+status=PASS

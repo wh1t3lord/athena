@@ -317,17 +317,26 @@ def download_html(entry, refs, offline):
             "HTML_2_0": ["https://www.rfc-editor.org/rfc/rfc1866.txt"],
             "HTML_3_2": [publication],
             "HTML_4_01": [publication.rstrip("/") + "/strict.dtd"],
-            "XHTML_1_0": ["https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"],
-            "XHTML_1_1": ["https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"],
+            "XHTML_1_0": ["https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"],
+            "XHTML_1_1": ["https://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd"],
         }
         text, url = fetch_first(urls[spec_id], CACHE / (safe + ".source"), offline)
         records = html_dtd_records(text, publication, url)
         if spec_id == "XHTML_1_1":
-            ruby_url = "https://www.w3.org/MarkUp/DTD/xhtml-ruby-1.mod"
-            ruby = fetch(ruby_url, CACHE / "xhtml11-ruby.mod", offline)
-            for name in dtd_elements(ruby):
-                if name not in {record["name"] for record in records}:
-                    records.append({"name": name, "href": publication, "source": ruby_url})
+            modules = (
+                "struct", "text", "inlstruct", "inlphras", "blkstruct", "blkphras",
+                "inlpres", "blkpres", "hypertext", "list", "edit", "bdo", "ruby", "pres",
+                "link", "meta", "base", "script", "style", "image", "csismap", "ssismap",
+                "param", "object", "table", "form",
+            )
+            known = {record["name"] for record in records}
+            for module in modules:
+                module_url = "https://www.w3.org/MarkUp/DTD/xhtml-{}-1.mod".format(module)
+                source = fetch(module_url, CACHE / ("xhtml11-" + module + ".mod"), offline)
+                for name in dtd_elements(source):
+                    if name not in known:
+                        records.append({"name": name, "href": publication, "source": module_url})
+                        known.add(name)
             records.sort(key=lambda record: record["name"])
     return {
         "id": spec_id, "revision": revision, "publication": publication,

@@ -1,8 +1,8 @@
 behavior=Expose linear document order and parent-child relationships
 css=input/site.css
 css_fnv1a=0xE9B7A5A1
-evidence=
-evidence_case=
+evidence=golden/xhtml-v1.json
+evidence_case=001168_xhtml_profiles
 family=XHTML
 feature=dom-tree
 html=input/index.html
@@ -13,4 +13,4 @@ profiles=XHTML_1_1
 reason=
 reference=https://www.w3.org/TR/2010/REC-xhtml11-20101123#dom-tree
 schema=1
-status=IMPLEMENTING
+status=PASS

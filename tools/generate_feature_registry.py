@@ -133,6 +133,16 @@ def html401_evidence(group):
         group["feature"] in {"document-parsing", "dom-tree", "encoding"}
 
 
+def xhtml_record(module):
+    return module["id"] in {"XHTML_1_0", "XHTML_1_1"}
+
+
+def xhtml_evidence(group):
+    return group["kind"] == "behavior" and xhtml_record(group["records"][0][0]) and \
+        group["feature"] in {"document-parsing", "dom-tree", "encoding", "xml-error-handling",
+                             "xml-namespaces", "xml-well-formedness"}
+
+
 def profile_status(group, module):
     if html10_record(module) and group["kind"] in ("html", "behavior"):
         return "PASS"
@@ -144,6 +154,10 @@ def profile_status(group, module):
         return "PASS"
     if html401_record(module) and group["kind"] == "behavior" and \
             group["feature"] in {"document-parsing", "dom-tree", "encoding"}:
+        return "PASS"
+    if xhtml_record(module) and group["kind"] == "behavior" and \
+            group["feature"] in {"document-parsing", "dom-tree", "encoding", "xml-error-handling",
+                                 "xml-namespaces", "xml-well-formedness"}:
         return "PASS"
     return case_status(group)
 
@@ -161,13 +175,17 @@ def profile_reference(module, record):
     if html401_record(module) and record.get("feature") in {
             "document-parsing", "dom-tree", "encoding"}:
         return "SPEC_GOLDEN tests/cases/001162_html401_profiles/golden/html401-v1.json; " + reference
+    if xhtml_record(module) and record.get("feature") in {
+            "document-parsing", "dom-tree", "encoding", "xml-error-handling",
+            "xml-namespaces", "xml-well-formedness"}:
+        return "SPEC_GOLDEN tests/cases/001168_xhtml_profiles/golden/xhtml-v1.json; " + reference
     return reference
 
 
 def case_status(group):
     if group["kind"] == "behavior":
         if html10_record(group["records"][0][0]) or html20_evidence(group) or \
-                html32_evidence(group) or html401_evidence(group):
+                html32_evidence(group) or html401_evidence(group) or xhtml_evidence(group):
             return "PASS"
         return group["status"]
     if group["kind"] == "css":
@@ -306,6 +324,10 @@ def case_readme(case_id, directory, group):
         lines.append(
             "HTML 4.01 has profile-specific `PASS` [executable and spec-derived evidence](../001162_html401_profiles/golden/html401-v1.json). "
             "The three pinned profiles and RGBA8 outputs are in `001162_html401_profiles/golden`.")
+    elif xhtml_evidence(group):
+        lines.append(
+            "XHTML has profile-specific `PASS` [executable and spec-derived evidence](../001168_xhtml_profiles/golden/xhtml-v1.json). "
+            "The four pinned profiles and RGBA8 outputs are in `001168_xhtml_profiles/golden`.")
     else:
         lines.append("Current status is `IMPLEMENTING`; no full-feature conformance is claimed. Existing evidence-linked cases remain separate and keep their own measured results.")
     lines += [
@@ -382,11 +404,13 @@ def manifest_text(case_id, directory, group):
         "evidence": "golden/html10-v1.json" if html10_evidence(group) else
             "golden/forms-v1.json" if html20_evidence(group) else
             "golden/tables-v1.json" if html32_evidence(group) else
-            "golden/html401-v1.json" if html401_evidence(group) else "",
+            "golden/html401-v1.json" if html401_evidence(group) else
+            "golden/xhtml-v1.json" if xhtml_evidence(group) else "",
         "evidence_case": "001157_html10_draft" if html10_evidence(group) else
             "001160_html20_forms" if html20_evidence(group) else
             "001161_html32_tables" if html32_evidence(group) else
-            "001162_html401_profiles" if html401_evidence(group) else "",
+            "001162_html401_profiles" if html401_evidence(group) else
+            "001168_xhtml_profiles" if xhtml_evidence(group) else "",
     }
     return "".join("{}={}\n".format(key, fields[key]) for key in sorted(fields))
 

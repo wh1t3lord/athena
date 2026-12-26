@@ -67,6 +67,6 @@ The sequential runner completed the complete matrix in **20:05.308**:
 - Six WSL configurations: **612 seconds**, including manifest validation. Every configuration passed **1211/1211** tests.
 - VS2022 Debug: **51.009 seconds**, **1212/1212** tests.
 - VS2022 Release: **56.486 seconds**, **1212/1212** tests.
-- Manifest validation: **1167 cases**, **72 projects** for VS2013/2017, **113 projects** for modern IDEs, **68 unique VS2013 tests**, and all golden/license/source guards passed.
+- Manifest validation after XHTML integration: **1168 cases**, **75 projects** for VS2013/2017, **118 projects** for modern IDEs, **71 unique VS2013 tests**, and all golden/license/source guards passed.
 
 The default-on feature policy, Apache-2.0 license header, JSON DOM/serialization, and sequential build optimization all passed on the same final source snapshot.

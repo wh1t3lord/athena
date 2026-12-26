@@ -272,6 +272,9 @@
 #ifndef ATHENA_HTML401_ENABLED
     #define ATHENA_HTML401_ENABLED 1
 #endif
+#ifndef ATHENA_XHTML_ENABLED
+    #define ATHENA_XHTML_ENABLED 1
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 1
 #endif
@@ -401,6 +404,9 @@
 #endif
 #ifndef ATHENA_HTML401_ENABLED
     #define ATHENA_HTML401_ENABLED 0
+#endif
+#ifndef ATHENA_XHTML_ENABLED
+    #define ATHENA_XHTML_ENABLED 0
 #endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 0
@@ -545,7 +551,8 @@ enum
     ATHENA_FEATURE_STRING = 37,
     ATHENA_FEATURE_JSON = 38,
     ATHENA_FEATURE_JSON_PRECISE = 39,
-    ATHENA_FEATURE_JSON_EXTERNAL_BOOST = 40
+    ATHENA_FEATURE_JSON_EXTERNAL_BOOST = 40,
+    ATHENA_FEATURE_XHTML = 41
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -2077,6 +2084,12 @@ uint8_t athena_dom_attribute_find(const athena_semantic_image_t* image,
     uint16_t node_index, athena_text_view_t name,
     athena_dom_attribute_t* attribute) ATHENA_NOEXCEPT;
 
+/** Returns the element language as a borrowed string. XHTML gives xml:lang
+ * precedence over lang; other profiles use lang. An absent language returns an
+ * empty view. XHTML images require ATHENA_XHTML_ENABLED. */
+athena_status_t athena_dom_language(const athena_semantic_image_t* image,
+    uint16_t node_index, athena_text_view_t* language) ATHENA_NOEXCEPT;
+
 /** Finds the first element with an exact ID value using binary lookup. */
 uint8_t athena_dom_find_id(const athena_semantic_image_t* image,
     athena_text_view_t id, athena_dom_node_t* node) ATHENA_NOEXCEPT;
@@ -2105,8 +2118,9 @@ athena_status_t athena_css_lookup(const athena_semantic_image_t* image,
  * the encoded data to ACTION, BASE, or the document's logical path. POST returns
  * the same data as the body. Submit/reset controls and unchecked choices are
  * omitted. Output views borrow output; semantic strings are never mutated.
- * Requires ATHENA_HTML20_ENABLED, ATHENA_HTML32_ENABLED, or ATHENA_HTML401_ENABLED
- * and a matching HTML 2.0, 3.2, or 4.01 image. */
+ * Requires ATHENA_HTML20_ENABLED, ATHENA_HTML32_ENABLED, ATHENA_HTML401_ENABLED,
+ * or ATHENA_XHTML_ENABLED. XHTML 1.0/1.1 use the same initial FORM state.
+ * A matching HTML 2.0, 3.2, 4.01, XHTML 1.0, or XHTML 1.1 image is required. */
 athena_status_t athena_html20_form_encode(const athena_semantic_image_t* image,
     uint16_t form_node, athena_html20_form_method_t method,
     char* output, uint32_t output_size,
@@ -2719,6 +2733,10 @@ athena_feature_set_t athena_get_compiled_features(void) ATHENA_NOEXCEPT
 #if ATHENA_HTML401_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
     set.words[ATHENA_FEATURE_HTML_4_01 / ATHENA_FEATURE_BITS_PER_WORD] |=
         (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_HTML_4_01 % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_XHTML_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    set.words[ATHENA_FEATURE_XHTML / ATHENA_FEATURE_BITS_PER_WORD] |=
+        (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_XHTML % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
 #if ATHENA_STRING_ENABLED
     set.words[ATHENA_FEATURE_STRING / ATHENA_FEATURE_BITS_PER_WORD] |=
@@ -15224,6 +15242,48 @@ uint8_t athena_dom_attribute_find(const athena_semantic_image_t* image,
 #endif
 }
 
+athena_status_t athena_dom_language(const athena_semantic_image_t* image,
+    uint16_t node_index, athena_text_view_t* language) ATHENA_NOEXCEPT
+{
+#if ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    athena_dom_attribute_t attribute;
+    athena_text_view_t name = athena_text_view_from_z("lang");
+    uint8_t found;
+    if (language == 0 || !athena_detail_semantic_valid(image))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    *language = athena_text_view_make(0, 0u);
+    if (node_index >= image->nodes.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+#if ATHENA_XHTML_ENABLED
+    if (image->package->header.html_profile == ATHENA_HTML_PROFILE_XHTML_1_0 ||
+        image->package->header.html_profile == ATHENA_HTML_PROFILE_XHTML_1_1)
+        name = athena_text_view_from_z("xml:lang");
+#else
+    if (image->package->header.html_profile == ATHENA_HTML_PROFILE_XHTML_1_0 ||
+        image->package->header.html_profile == ATHENA_HTML_PROFILE_XHTML_1_1)
+        return ATHENA_STATUS_NOT_COMPILED;
+#endif
+    found = athena_dom_attribute_find(image, node_index, name, &attribute);
+    if (found == 0u && name.size == 8u)
+        found = athena_dom_attribute_find(image, node_index,
+            athena_text_view_from_z("lang"), &attribute);
+    if (found == 0u)
+    {
+        athena_dom_node_t node;
+        if (!athena_dom_node(image, node_index, &node) ||
+            (node.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT)
+            return ATHENA_STATUS_INVALID_ARGUMENT;
+        return ATHENA_STATUS_SUCCESS;
+    }
+    return (athena_status_t)(athena_semantic_string(image, attribute.value_id, language) ?
+        ATHENA_STATUS_SUCCESS : ATHENA_STATUS_UNSUPPORTED_FORMAT);
+#else
+    (void)image;
+    (void)node_index;
+    (void)language;
+    return ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
 uint8_t athena_dom_find_id(const athena_semantic_image_t* image,
     athena_text_view_t id, athena_dom_node_t* node) ATHENA_NOEXCEPT
 {
@@ -15466,7 +15526,8 @@ athena_status_t athena_css_lookup(const athena_semantic_image_t* image,
 /* SECTION 29A — RFC 1866 FORM STATE AND URLENCODING                           */
 /* ========================================================================== */
 
-#if (ATHENA_HTML20_ENABLED || ATHENA_HTML32_ENABLED || ATHENA_HTML401_ENABLED) && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+#if (ATHENA_HTML20_ENABLED || ATHENA_HTML32_ENABLED || ATHENA_HTML401_ENABLED || \
+    ATHENA_XHTML_ENABLED) && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
 static uint8_t athena_detail_html20_is(const athena_semantic_image_t* image,
     const athena_dom_node_t& node, const char* name) ATHENA_NOEXCEPT
 {
@@ -15761,8 +15822,15 @@ athena_status_t athena_html20_form_encode(const athena_semantic_image_t* image,
     memset(request, 0, sizeof(*request));
     if (image->package->header.html_profile != ATHENA_HTML_PROFILE_HTML_2_0 &&
         image->package->header.html_profile != ATHENA_HTML_PROFILE_HTML_3_2 &&
-        image->package->header.html_profile != ATHENA_HTML_PROFILE_HTML_4_01)
+        image->package->header.html_profile != ATHENA_HTML_PROFILE_HTML_4_01 &&
+        image->package->header.html_profile != ATHENA_HTML_PROFILE_XHTML_1_0 &&
+        image->package->header.html_profile != ATHENA_HTML_PROFILE_XHTML_1_1)
         return ATHENA_STATUS_PROFILE_MISMATCH;
+#if !ATHENA_XHTML_ENABLED
+    if (image->package->header.html_profile == ATHENA_HTML_PROFILE_XHTML_1_0 ||
+        image->package->header.html_profile == ATHENA_HTML_PROFILE_XHTML_1_1)
+        return ATHENA_STATUS_NOT_COMPILED;
+#endif
     if (form_index >= image->nodes.count) return ATHENA_STATUS_INVALID_ARGUMENT;
     athena_dom_node_t form;
     if (!athena_dom_node(image, form_index, &form))
@@ -17492,7 +17560,12 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
             (semantic.package->header.html_profile == ATHENA_HTML_PROFILE_HTML_4_01 &&
                 (semantic.package->header.optional_features[
                     ATHENA_FEATURE_HTML_4_01 / ATHENA_FEATURE_BITS_PER_WORD] &
-                    (uint16_t)(1u << (ATHENA_FEATURE_HTML_4_01 % ATHENA_FEATURE_BITS_PER_WORD))) != 0u));
+                    (uint16_t)(1u << (ATHENA_FEATURE_HTML_4_01 % ATHENA_FEATURE_BITS_PER_WORD))) != 0u) ||
+            ((semantic.package->header.html_profile == ATHENA_HTML_PROFILE_XHTML_1_0 ||
+                semantic.package->header.html_profile == ATHENA_HTML_PROFILE_XHTML_1_1) &&
+                (semantic.package->header.optional_features[
+                    ATHENA_FEATURE_XHTML / ATHENA_FEATURE_BITS_PER_WORD] &
+                    (uint16_t)(1u << (ATHENA_FEATURE_XHTML % ATHENA_FEATURE_BITS_PER_WORD))) != 0u));
         if ((athena_dom_node(&semantic, text.node_index, &node) == 0u) ||
             (control != 0u && !control_input) ||
             (control == 0u && (((node.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_TEXT) ||

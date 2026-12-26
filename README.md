@@ -21,9 +21,9 @@ C99 API · C++11 implementation · C++20 integration · no external dependencies
 
 Athena is designed as a data-oriented UI library: linear DOM, layout, and paint structures, compact indices, bounded memory pools, precomputed binary packages, and batching for multiple graphics backends.
 
-**Infrastructure, memory/streaming, binary packages, the 44-element HTML 1.0 draft profile, RFC 1866 HTML 2.0 forms/document structure, the 70-element HTML 3.2 table/legacy presentation profile, HTML 4.01 Strict/Transitional/Frameset profiles with table sections, semantic images, deterministic basic layout, precomputed display lists, per-session document zoom with 19 precomputed variants, portable RGBA8 rendering, a basic D3D11 offscreen path, and zero-difference Brave rect/clip/zoom comparisons are implemented.** Athena provides deterministic C99 package writing, a C++20 `athena_bake` CLI, multi-document resources, offline HTML/CSS semantic tables, bounded external chunks, validated precomputed boxes/text/glyph records, and reference/D3D11 pixel parity. A C99 from-memory compiler turns the supported HTML/CSS source subset into the same binary package, including shared multi-document resources and bounded streamed strings.
+**Infrastructure, memory/streaming, binary packages, the 44-element HTML 1.0 draft profile, RFC 1866 HTML 2.0 forms/document structure, the 70-element HTML 3.2 table/legacy presentation profile, HTML 4.01 Strict/Transitional/Frameset profiles with table sections, XHTML 1.0/1.1 XML profiles with Ruby, semantic images, deterministic basic layout, precomputed display lists, per-session document zoom with 19 precomputed variants, portable RGBA8 rendering, a basic D3D11 offscreen path, and zero-difference Brave rect/clip/zoom comparisons are implemented.** Athena provides deterministic C99 package writing, a C++20 `athena_bake` CLI, multi-document resources, offline HTML/CSS semantic tables, bounded external chunks, validated precomputed boxes/text/glyph records, and reference/D3D11 pixel parity. A C99 from-memory compiler turns the supported HTML/CSS source subset into the same binary package, including shared multi-document resources and bounded streamed strings.
 
-> Remaining HTML profiles, full CSS conformance, general image decoding, font shaping, broader browser comparisons, and additional graphics backends belong to later stages in [`TASKS.md`](TASKS.md). The supported grammars and rendering limits are specified in [`docs/html-1.0.md`](docs/html-1.0.md), [`docs/html-2.0.md`](docs/html-2.0.md), [`docs/html-3.2.md`](docs/html-3.2.md), [`docs/html-4.01.md`](docs/html-4.01.md), [`docs/pmr-string.md`](docs/pmr-string.md), [`docs/semantic-image.md`](docs/semantic-image.md), [`docs/layout-image.md`](docs/layout-image.md), [`docs/reference-renderer.md`](docs/reference-renderer.md), and [`docs/browser-comparison.md`](docs/browser-comparison.md).
+> Remaining HTML profiles, full CSS conformance, general image decoding, font shaping, broader browser comparisons, and additional graphics backends belong to later stages in [`TASKS.md`](TASKS.md). The supported grammars and rendering limits are specified in [`docs/html-1.0.md`](docs/html-1.0.md), [`docs/html-2.0.md`](docs/html-2.0.md), [`docs/html-3.2.md`](docs/html-3.2.md), [`docs/html-4.01.md`](docs/html-4.01.md), [`docs/xhtml.md`](docs/xhtml.md), [`docs/pmr-string.md`](docs/pmr-string.md), [`docs/semantic-image.md`](docs/semantic-image.md), [`docs/layout-image.md`](docs/layout-image.md), [`docs/reference-renderer.md`](docs/reference-renderer.md), and [`docs/browser-comparison.md`](docs/browser-comparison.md).
 
 ### What works today
 
@@ -41,6 +41,7 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | HTML 2.0 profile | RFC 1866 document structure, FORM initial state, bounded GET/POST encoding, DTD/DOCTYPE variants, control layout, and two spec-derived RGBA8 evidence packages |
 | HTML 3.2 profile | All 70 inventory elements, DTD/entities, table spans and alignment, nested grids, legacy presentation, and spec-derived RGBA8 evidence |
 | HTML 4.01 profile | 77 Strict elements, Transitional and Frameset modes, required attributes, implied `TBODY`, ordered row groups, span validation, and three spec-derived RGBA8 evidence packages |
+| XHTML profiles | XHTML 1.0 Strict/Transitional/Frameset and XHTML 1.1 with Ruby, strict XML well-formedness, namespaces, CDATA, direct table rows, `xml:lang`, and four spec-derived RGBA8 evidence packages |
 | Semantic image | Linear preorder DOM, interned UTF-8 strings, CSS source tables, and binary lookup without runtime DOM construction |
 | Shared strings | Stable interned IDs, full-byte collision handling, deduplication, bounded char buffers, huge streamed strings, explicit leases, and fixed memory ceilings |
 | Semantic streaming | Bounded external chunks, fixed-slot residency, LRU, read-ahead, range reads, and generation-safe cancellation |
@@ -51,7 +52,7 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | Browser comparison | Actual Brave DevTools capture, decoded RGB/RGBA comparison, versioned metadata, and zero-difference rect/clip golden |
 | Visual Studio | Ready-to-open solutions for VS2013–VS2026 and offline regeneration |
 | Applications | `athena_conformance`, `athena_stress`, `athena_profiler` |
-| Tests | 1,167 numbered cases with dedicated README files and 1,213 tests in the local VS2022 CTest run |
+| Tests | 1,168 numbered cases with dedicated README files and 1,218 tests in the local VS2022 CTest run |
 | Feature registry | 1,094 feature cases with 2,205 baseline mappings, input hashes, explicit per-profile statuses, shared evidence, and a bounded C99 runner |
 | Standards inventory | HTML/XHTML, 66 CSS records, 36/36 Level 3 modules, RML/RCSS |
 | CI | Windows, Linux, macOS; Debug/Release; hosted and legacy workflows |
@@ -254,6 +255,8 @@ With the default-on `ATHENA_HTML20_ENABLED`, the offline baker accepts RFC 1866 
 With the default-on `ATHENA_HTML32_ENABLED`, the offline baker accepts the W3C HTML 3.2 profile through `html-profile html3.2`. The profile covers 70 inventory elements, DTD/entities, table spans, nested table geometry, alignment, legacy fonts/colors, and inherited FORM encoding. Case `001161_html32_tables` pins the package and actual 640×480 RGBA8 output; [`docs/html-3.2.md`](docs/html-3.2.md) specifies the grid algorithm and limits.
 
 With the default-on `ATHENA_HTML401_ENABLED`, the offline baker accepts HTML 4.01 through `html-profile html4.01`. Exact public identifiers select Strict, Transitional, or Frameset behavior. The profile covers the 77-element Strict inventory, legacy additions, required attributes, implied `TBODY`, ordered row groups, bounded spans, disabled form options, and `NOFRAMES` fallback. Case `001162_html401_profiles` pins three packages and their actual 640×480 RGBA8 output; [`docs/html-4.01.md`](docs/html-4.01.md) specifies the supported DTD behavior and limits.
+
+With the default-on `ATHENA_XHTML_ENABLED`, the offline baker accepts `xhtml1.0` and `xhtml1.1`. Exact public/system identifiers select XHTML 1.0 Strict, Transitional, or Frameset and XHTML 1.1 with simple/complex Ruby. The iterative XML parser enforces the root namespace, case-sensitive names, required end tags, quoted/full attributes, XML entities and whitespace, CDATA, unique IDs, and Appendix B exclusions. `athena_dom_language` gives `xml:lang` priority; direct table `TR` children do not acquire implied `TBODY`. Case `001168_xhtml_profiles` pins four packages and actual 640×480 RGBA8 output; [`docs/xhtml.md`](docs/xhtml.md) specifies the behavior and limits.
 
 With the default-on `ATHENA_LAYOUT_ENABLED` plus semantic/package loading, `athena_layout_open` validates a matched basic layout image without runtime layout or allocation. The baker computes bounded block/inline geometry, cascade results, and positioned UTF-8 codepoint records. The environment includes viewport and base font size; mismatches return `ATHENA_STATUS_PROFILE_MISMATCH`. See [`docs/layout-image.md`](docs/layout-image.md) for record layouts, the supported property subset, and text-model limits.
 
@@ -488,6 +491,7 @@ docs/html-1.0.md         Historical DTD, encoding, navigation, and rendering pro
 docs/html-2.0.md         RFC 1866 document structure, FORM encoding, and rendering
 docs/html-3.2.md         HTML 3.2 table grid, legacy presentation, and rendering
 docs/html-4.01.md        HTML 4.01 profiles, table sections, and rendering
+docs/xhtml.md           XHTML 1.0/1.1 XML profiles, Ruby, and rendering
 docs/pmr-string.md       VS2013 PMR string, ownership, SSO, and checked operations
 docs/semantic-image.md   Semantic records, grammar, limits, and lookup APIs
 docs/shared-strings.md   Stable IDs, collision handling, huge strings, and fixed memory
@@ -517,6 +521,7 @@ HISTORY.md               Changes and verification (Russian)
 - [`docs/html-2.0.md`](docs/html-2.0.md) — RFC 1866 document structure, initial FORM encoding, control rendering, and two-package evidence.
 - [`docs/html-3.2.md`](docs/html-3.2.md) — the 70-element profile, table spans, nested grid geometry, legacy presentation, and evidence.
 - [`docs/html-4.01.md`](docs/html-4.01.md) — Strict/Transitional/Frameset profiles, table sections, forms, and three-package evidence.
+- [`docs/xhtml.md`](docs/xhtml.md) — XHTML 1.0/1.1, strict XML parsing, namespaces, Ruby, and four-package evidence.
 - [`docs/pmr-string.md`](docs/pmr-string.md) — VS2013 PMR string, SSO, contiguous resources, checked operations, and C++20 parity.
 - [`docs/semantic-image.md`](docs/semantic-image.md) — linear DOM/CSS records, bounded grammar, and direct lookup APIs.
 - [`docs/shared-strings.md`](docs/shared-strings.md) — stable IDs, collision-safe lookup, huge streamed strings, and bounded memory.

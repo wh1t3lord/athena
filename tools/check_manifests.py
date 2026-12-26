@@ -13,12 +13,14 @@ import zlib
 from png_rgba import decode_png, encode_png, fnv1a
 from generate_feature_registry import (
     group_inventory, case_status, module_status, profile_status, profile_reference,
-    html10_evidence, html20_evidence, html32_evidence, html401_evidence,
+    html10_evidence, html20_evidence, html32_evidence, html401_evidence, xhtml_evidence,
 )
 from html20_evidence import outputs as generate_html20_evidence
 from html32_evidence import outputs as generate_html32_evidence
 from html401_evidence import EXPECTED as HTML401_EXPECTED
 from html401_evidence import outputs as generate_html401_evidence
+from xhtml_evidence import EXPECTED as XHTML_EXPECTED
+from xhtml_evidence import outputs as generate_xhtml_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_README_SECTIONS = (
@@ -192,11 +194,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 72),
-        "vs17": ("v141", 72),
-        "vs19": ("v142", 113),
-        "vs22": ("v143", 113),
-        "vs26": ("v145", 113),
+        "vs13": ("v120", 75),
+        "vs17": ("v141", 75),
+        "vs19": ("v142", 118),
+        "vs22": ("v143", 118),
+        "vs26": ("v145", 118),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -906,6 +908,76 @@ def validate_html401():
     return identities["strict"]
 
 
+def validate_xhtml():
+    case = "001168_xhtml_profiles"
+    directory = ROOT / "tests/cases" / case / "golden"
+    decoded = {}
+    for name, expected in XHTML_EXPECTED.items():
+        package_size, package_id = validate_golden(
+            case, name + "-v1.athb", name + "-manifest.txt")
+        if (package_size, package_id) != (expected["bytes"], int(expected["fnv1a"], 0)):
+            fail("XHTML package size/content ID changed: " + name)
+        fields = golden_fields(directory, name + "-manifest.txt")
+        for key in ("nodes", "boxes", "texts", "glyphs", "commands", "batches", "clips"):
+            if int(fields[key], 0) != expected[key]:
+                fail("XHTML count mismatch: " + name + "/" + key)
+        for key, value in (("html_profile", expected["profile"]), ("css_profile", 4),
+                ("feature_id", 41), ("sections", expected["sections"]), ("documents", 1),
+                ("sources", expected["sources"]), ("sequential_reads", 2),
+                ("width", 640), ("height", 480), ("channels", 4), ("stride", 2560),
+                ("rgba_size", 1228800), ("pixel_tolerance", 0)):
+            if int(fields[key], 0) != value:
+                fail("XHTML manifest field mismatch: " + name + "/" + key)
+        if fields["feature_presence"] != "optional" or fields["status"] != "PASS":
+            fail("XHTML feature presence/status mismatch: " + name)
+        binary = (directory / (name + "-v1.athb")).read_bytes()
+        if int.from_bytes(binary[24:26], "little") != expected["profile"] or \
+                int.from_bytes(binary[26:28], "little") != 4 or \
+                int.from_bytes(binary[40:42], "little") & (1 << (41 - 32)) == 0:
+            fail("XHTML binary profile or optional feature bit mismatch: " + name)
+        png = (directory / (name + "-v1.png")).read_bytes()
+        if len(png) != int(fields["png_size"], 0) or fnv1a(png) != int(fields["png_fnv1a"], 0):
+            fail("XHTML PNG size/content ID mismatch: " + name)
+        width, height, stride, rgba = decode_png(directory / (name + "-v1.png"))
+        if (width, height, stride) != (640, 480, 2560) or len(rgba) != 1228800 or \
+                fnv1a(rgba) != int(expected["rgba"], 0) or \
+                fnv1a(rgba) != int(fields["rgba_fnv1a"], 0):
+            fail("XHTML decoded RGBA evidence mismatch: " + name)
+        decoded[name] = rgba
+    generated = generate_xhtml_evidence(decoded)
+    for path, content in generated.items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("XHTML reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "xhtml-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "XHTML_1_0_AND_1_1_XML_PROFILES" or \
+            evidence["status"] != "PASS" or \
+            evidence["element_coverage"]["xhtml10_strict_count"] != 77 or \
+            evidence["element_coverage"]["xhtml11_count"] != 83 or \
+            evidence["validation"]["rejection_inputs"] != 60:
+        fail("XHTML evidence identity/coverage mismatch")
+    reference = evidence["reference"]
+    if reference["kind"] != "SPEC_GOLDEN" or reference["publications"] != [
+            "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
+            "https://www.w3.org/TR/2010/REC-xhtml11-20101123"] or \
+            reference["dtd_sha256"]["strict"] != \
+            "c477851fac23a922dcfdbde97d2f8c3cdc6dbf3e5abc298b31b6601369e71d40" or \
+            reference["dtd_sha256"]["xhtml11"] != \
+            "0665119e6d6ace3dd677f35dc673b2c9f685c3760ff4b5455f0f7b1a1756ba76":
+        fail("XHTML historical source provenance mismatch")
+    behavior = evidence["xml_behavior"]
+    if not behavior["case_sensitive_names_and_enumerated_values"] or \
+            not behavior["full_boolean_attributes"] or not behavior["cdata_script_style"] or \
+            not behavior["xml_lang_precedes_lang"] or behavior["explicit_tbody_inserted"] or \
+            not behavior["ruby_simple_and_complex"]:
+        fail("XHTML behavior evidence mismatch")
+    for package in evidence["packages"]:
+        for name, item in package["inputs"].items():
+            if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+                fail("XHTML input hash mismatch: " + name)
+    return (XHTML_EXPECTED["strict"]["bytes"], int(XHTML_EXPECTED["strict"]["fnv1a"], 0),
+            int(XHTML_EXPECTED["strict"]["rgba"], 0))
+
+
 def validate_shared_strings():
     case = "001158_shared_strings"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -1044,6 +1116,9 @@ def validate_feature_registry(case_entries, coverage_entries):
         if html401_evidence(group) and (fields.get("evidence_case") != "001162_html401_profiles" or
                 fields.get("evidence") != "golden/html401-v1.json"):
             fail("HTML 4.01 linked evidence mismatch: " + str(case_file))
+        if xhtml_evidence(group) and (fields.get("evidence_case") != "001168_xhtml_profiles" or
+                fields.get("evidence") != "golden/xhtml-v1.json"):
+            fail("XHTML linked evidence mismatch: " + str(case_file))
         if fields.get("evidence"):
             evidence_case = fields.get("evidence_case", "")
             if evidence_case:
@@ -1116,8 +1191,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 68:
-        fail("VS2013 runner must invoke 68 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 71:
+        fail("VS2013 runner must invoke 71 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -1148,6 +1223,9 @@ def validate_native_runners():
         "athena_html401_smoke.exe",
         "athena_html401_cpp11_smoke.exe",
         "athena_html401_disabled_smoke.exe",
+        "athena_xhtml_smoke.exe",
+        "athena_xhtml_cpp11_smoke.exe",
+        "athena_xhtml_disabled_smoke.exe",
         "athena_pmr_string_smoke.exe",
         "athena_pmr_string_disabled_smoke.exe",
         "athena_json_sax_smoke.exe",
@@ -1185,6 +1263,8 @@ def validate_native_runners():
         "athena_html32_bake_smoke.exe",
         "athena_html401_cpp20_smoke.exe",
         "athena_html401_bake_smoke.exe",
+        "athena_xhtml_cpp20_smoke.exe",
+        "athena_xhtml_bake_smoke.exe",
         "athena_pmr_string_cpp20_smoke.exe",
         "athena_json_sax_cpp20_smoke.exe",
         "athena_json_stream_cpp20_smoke.exe",
@@ -1275,6 +1355,7 @@ def main():
             validate_html20()
         html32_size, html32_id, html32_rgba = validate_html32()
         html401_size, html401_id, html401_rgba = validate_html401()
+        xhtml_size, xhtml_id, xhtml_rgba = validate_xhtml()
         shared_size, shared_id = validate_shared_strings()
         validate_from_memory()
         feature_case_count, feature_mapping_count = validate_feature_registry(cases, coverage)
@@ -1322,6 +1403,8 @@ def main():
         html32_size, html32_id, html32_rgba))
     print("HTML 4.01: three profiles, 77 Strict elements, {} bytes, FNV-1a 0x{:08X}, RGBA 0x{:08X}: PASS".format(
         html401_size, html401_id, html401_rgba))
+    print("XHTML: four profiles, 77/83 elements, {} bytes, FNV-1a 0x{:08X}, RGBA 0x{:08X}: PASS".format(
+        xhtml_size, xhtml_id, xhtml_rgba))
     print("Shared strings: collision 0x1B75C11C, {} bytes, FNV-1a 0x{:08X}: PASS".format(
         shared_size, shared_id))
     print("From-memory compiler: feature 33, six targets, exact 3,008-byte parity golden: PASS")

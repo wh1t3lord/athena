@@ -83,7 +83,7 @@
             <WarningLevel>Level4</WarningLevel>
             <TreatWarningAsError>true</TreatWarningAsError>
             <Optimization>Disabled</Optimization>
-            <PreprocessorDefinitions>_HAS_EXCEPTIONS=0;ATHENA_HTML20_ENABLED=0;ATHENA_HTML32_ENABLED=0;ATHENA_HTML401_ENABLED=0;ATHENA_STRING_ENABLED=0;ATHENA_JSON_ENABLED=0;ATHENA_SOURCE_COMPILE_ENABLED=0;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+            <PreprocessorDefinitions>_HAS_EXCEPTIONS=0;ATHENA_HTML20_ENABLED=0;ATHENA_HTML32_ENABLED=0;ATHENA_HTML401_ENABLED=0;ATHENA_XHTML_ENABLED=0;ATHENA_STRING_ENABLED=0;ATHENA_JSON_ENABLED=0;ATHENA_SOURCE_COMPILE_ENABLED=0;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
             <AdditionalIncludeDirectories>$(ProjectDir)..\..\..\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
             <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
             <ExceptionHandling>false</ExceptionHandling>
@@ -101,7 +101,7 @@
             <WarningLevel>Level4</WarningLevel>
             <TreatWarningAsError>true</TreatWarningAsError>
             <Optimization>MaxSpeed</Optimization>
-            <PreprocessorDefinitions>_HAS_EXCEPTIONS=0;ATHENA_HTML20_ENABLED=0;ATHENA_HTML32_ENABLED=0;ATHENA_HTML401_ENABLED=0;ATHENA_STRING_ENABLED=0;ATHENA_JSON_ENABLED=0;ATHENA_SOURCE_COMPILE_ENABLED=0;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+            <PreprocessorDefinitions>_HAS_EXCEPTIONS=0;ATHENA_HTML20_ENABLED=0;ATHENA_HTML32_ENABLED=0;ATHENA_HTML401_ENABLED=0;ATHENA_XHTML_ENABLED=0;ATHENA_STRING_ENABLED=0;ATHENA_JSON_ENABLED=0;ATHENA_SOURCE_COMPILE_ENABLED=0;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
             <AdditionalIncludeDirectories>$(ProjectDir)..\..\..\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
             <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
             <ExceptionHandling>false</ExceptionHandling>
@@ -119,7 +119,7 @@
             <WarningLevel>Level4</WarningLevel>
             <TreatWarningAsError>true</TreatWarningAsError>
             <Optimization>Disabled</Optimization>
-            <PreprocessorDefinitions>_HAS_EXCEPTIONS=0;ATHENA_HTML20_ENABLED=0;ATHENA_HTML32_ENABLED=0;ATHENA_HTML401_ENABLED=0;ATHENA_STRING_ENABLED=0;ATHENA_JSON_ENABLED=0;ATHENA_SOURCE_COMPILE_ENABLED=0;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+            <PreprocessorDefinitions>_HAS_EXCEPTIONS=0;ATHENA_HTML20_ENABLED=0;ATHENA_HTML32_ENABLED=0;ATHENA_HTML401_ENABLED=0;ATHENA_XHTML_ENABLED=0;ATHENA_STRING_ENABLED=0;ATHENA_JSON_ENABLED=0;ATHENA_SOURCE_COMPILE_ENABLED=0;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
             <AdditionalIncludeDirectories>$(ProjectDir)..\..\..\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
             <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
             <ExceptionHandling>false</ExceptionHandling>
@@ -137,7 +137,7 @@
             <WarningLevel>Level4</WarningLevel>
             <TreatWarningAsError>true</TreatWarningAsError>
             <Optimization>MaxSpeed</Optimization>
-            <PreprocessorDefinitions>_HAS_EXCEPTIONS=0;ATHENA_HTML20_ENABLED=0;ATHENA_HTML32_ENABLED=0;ATHENA_HTML401_ENABLED=0;ATHENA_STRING_ENABLED=0;ATHENA_JSON_ENABLED=0;ATHENA_SOURCE_COMPILE_ENABLED=0;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+            <PreprocessorDefinitions>_HAS_EXCEPTIONS=0;ATHENA_HTML20_ENABLED=0;ATHENA_HTML32_ENABLED=0;ATHENA_HTML401_ENABLED=0;ATHENA_XHTML_ENABLED=0;ATHENA_STRING_ENABLED=0;ATHENA_JSON_ENABLED=0;ATHENA_SOURCE_COMPILE_ENABLED=0;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
             <AdditionalIncludeDirectories>$(ProjectDir)..\..\..\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
             <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
             <ExceptionHandling>false</ExceptionHandling>

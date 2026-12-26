@@ -7792,7 +7792,7 @@
       "publication": "https://www.w3.org/TR/2011/WD-css3-exclusions-20111213/",
       "reference_only": false,
       "revision": "3 historical",
-      "source": "https://www.w3.org/TR/2011/WD-css3-exclusions-20111213/Overview.html"
+      "source": "https://www.w3.org/TR/2011/WD-css3-exclusions-20111213/"
     },
     {
       "id": "CSS_GRID_POSITIONING_3",
@@ -9288,675 +9288,675 @@
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "a",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "abbr",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "acronym",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "address",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "area",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "b",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "base",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "bdo",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "big",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "blockquote",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "body",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "br",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "button",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "caption",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "cite",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "code",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "col",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "colgroup",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "dd",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "del",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "dfn",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "div",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "dl",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "dt",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "em",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "fieldset",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "form",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "h1",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "h2",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "h3",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "h4",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "h5",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "h6",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "head",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "hr",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "html",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "i",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "img",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "input",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "ins",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "kbd",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "label",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "legend",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "li",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "link",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "map",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "meta",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "noscript",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "object",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "ol",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "optgroup",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "option",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "p",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "param",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "pre",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "q",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "samp",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "script",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "select",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "small",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "span",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "strong",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "style",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "sub",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "sup",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "table",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "tbody",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "td",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "textarea",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "tfoot",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "th",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "thead",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "title",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "tr",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "tt",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "ul",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         },
         {
           "href": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
           "name": "var",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
         }
       ],
       "id": "XHTML_1_0",
       "publication": "https://www.w3.org/TR/2002/REC-xhtml1-20020801",
       "revision": "1.0 Second Edition",
-      "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+      "source": "https://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
     },
     {
       "elements": [
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "a",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-hypertext-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "abbr",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-inlphras-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "acronym",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-inlphras-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "address",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-blkphras-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "area",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-csismap-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "b",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-inlpres-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "base",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-base-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "bdo",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-bdo-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "big",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-inlpres-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "blockquote",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-blkphras-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "body",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-struct-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "br",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-inlstruct-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "button",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-form-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "caption",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-table-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "cite",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-inlphras-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "code",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-inlphras-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "col",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-table-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "colgroup",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-table-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "dd",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-list-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "del",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-edit-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "dfn",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-inlphras-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "div",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-blkstruct-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "dl",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-list-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "dt",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-list-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "em",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-inlphras-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "fieldset",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-form-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "form",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-form-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "h1",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-blkphras-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "h2",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-blkphras-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "h3",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-blkphras-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "h4",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-blkphras-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "h5",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-blkphras-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "h6",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-blkphras-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "head",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-struct-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "hr",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-blkpres-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "html",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-struct-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "i",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-inlpres-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "img",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-image-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "input",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-form-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "ins",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-edit-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "kbd",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-inlphras-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "label",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-form-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "legend",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-form-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "li",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-list-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "link",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-link-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "map",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-csismap-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "meta",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-meta-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "noscript",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-script-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "object",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-object-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "ol",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-list-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "optgroup",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-form-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "option",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-form-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "p",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-blkstruct-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "param",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-param-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "pre",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-blkphras-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "q",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-inlphras-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
@@ -9991,113 +9991,113 @@
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "samp",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-inlphras-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "script",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-script-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "select",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-form-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "small",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-inlpres-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "span",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-inlstruct-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "strong",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-inlphras-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "style",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-style-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "sub",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-inlpres-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "sup",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-inlpres-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "table",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-table-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "tbody",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-table-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "td",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-table-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "textarea",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-form-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "tfoot",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-table-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "th",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-table-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "thead",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-table-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "title",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-struct-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "tr",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-table-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "tt",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-inlpres-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "ul",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-list-1.mod"
         },
         {
           "href": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
           "name": "var",
-          "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+          "source": "https://www.w3.org/MarkUp/DTD/xhtml-inlphras-1.mod"
         }
       ],
       "id": "XHTML_1_1",
       "publication": "https://www.w3.org/TR/2010/REC-xhtml11-20101123",
       "revision": "1.1 Second Edition",
-      "source": "https://www.w3.org/TR/1999/REC-html401-19991224/strict.dtd"
+      "source": "https://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd"
     },
     {
       "elements": [

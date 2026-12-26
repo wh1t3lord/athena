@@ -1,8 +1,8 @@
 behavior=Stop XML processing on normative fatal errors
 css=input/site.css
 css_fnv1a=0x8492CA23
-evidence=
-evidence_case=
+evidence=golden/xhtml-v1.json
+evidence_case=001168_xhtml_profiles
 family=XHTML
 feature=xml-error-handling
 html=input/index.html
@@ -13,4 +13,4 @@ profiles=XHTML_1_1
 reason=
 reference=https://www.w3.org/TR/2010/REC-xhtml11-20101123#xml-error-handling
 schema=1
-status=IMPLEMENTING
+status=PASS

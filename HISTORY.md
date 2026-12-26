@@ -1,5 +1,93 @@
 # Athena — история выполненной работы
 
+## 2026-12-27 — Build-system optimization
+
+1. **Измеренный baseline и I/O bottleneck.**
+   - Исходный GCC Debug clean-first: **71.25 s wall**, **101.78 s user**, **35.24 s sys**. `/mnt/d` использует 9p, поэтому повторное чтение/запись header и artifacts имеет заметную долю стоимости.
+   - Параллельный запуск native, WSL, Release и manifest матриц увеличивал contention. Последовательный `tools/Verify-LocalMatrix.ps1` выполняет все те же configurations и tests без их одновременной конкуренции за диск.
+
+2. **Unified default-on implementation.**
+   - Удалены пять избыточных full implementation libraries: bake/realloc/offset/streaming/package теперь используют общий `athena_implementation_cpp11`. Minimal/disabled/from-memory-fixed и C++20 variants остаются отдельными из-за macro profiles.
+   - Offline solutions содержат **71 project VS2013/2017** и **112 projects VS2019/2022/2026**. Все references обновлены, binary behavior и полный набор тестов сохранены.
+
+3. **PCH отклонён по фактическим замерам.**
+   - Unified без PCH на `-j4`: **75.52 s**. Shared PCH: **107.30 s**, при уменьшении user CPU увеличение I/O на 9p дало худший wall time. PCH файлы: **4.9 MB C99**, **16 MB C++11**, **26 MB C++20**. PCH implementation и helper files удалены.
+   - Feature defaults получили числовые `1/0` expansions, сохраняющие default-on и master opt-out с одинаковыми macro definitions в consumers.
+
+4. **Последовательный incremental runner.**
+   - Unified clean-first на `-j8`: **57.67 s wall**, **109.98 s user**, **55.75 s sys**; после него полный GCC Debug CTest завершил **1 211/1 211** успешно.
+   - Добавлены `tools/verify_wsl.sh` (шесть configurations, default `-j8`, sanitizers и manifest) и `tools/Verify-LocalMatrix.ps1` (native → WSL → VS2022 Debug/Release → whitespace). Native использует incremental `/m:4`; `ATHENA_NATIVE_REBUILD=1` включает explicit full rebuild.
+   - Методика и raw timings записаны в `docs/build-performance.md`; правила последовательной матрицы закреплены в `AGENTS.md`.
+   - Итоговый последовательный gate завершён за **20:05.308**: native **7:59.847**, WSL matrix **612 s**, VS2022 Debug **51.009 s**, Release **56.486 s**. VS2013–VS2026 успешны; все шесть WSL configurations — **1 211/1 211** каждая; VS2022 Debug/Release — **1 212/1 212** каждая. Manifest/license guards и `git diff --check` успешны.
+
+## 2026-12-27 — Default-on feature policy и JSON DOM/serialization (core завершено)
+
+### Реализовано
+
+1. **Default-on/opt-out policy.**
+   - Все 43 feature macros в section 02 теперь по умолчанию `ATHENA_FEATURES_DEFAULT=1`. Конкретный `ATHENA_..._ENABLED=0` физически отключает выбранную возможность во всех translation units. `ATHENA_FEATURES_DEFAULT=0` предоставляет явный minimal/embedded profile.
+   - `athena_config_create()` включает все compiled features по умолчанию; `athena_config_set_feature(..., 0)` реализует runtime opt-out. Operation-specific file/streaming/backend flags по-прежнему выбирают действия независимо.
+   - Добавлены `athena_implementation_minimal_cpp11` для master opt-out и `athena_implementation_disabled_cpp11` для targeted HTML/string/JSON/source-compiler opt-outs. Fixed tests явно задают disabled macros и проверяют bounded behavior без изменения обычного default.
+
+2. **Bounded DOM/value и stream parser.**
+   - Добавлены linear preorder nodes, shared key/text storage, caller-owned document lifetime, `value`/`array`/`object` read-only views и checked lookup. Duplicate keys получают last-key-wins semantics, superseded records пропускаются при iteration.
+   - `stream_parser` поддерживает independent temporary/value resources, `reset`, `write_some`, `write`, `finish`, `done`, `release`, `reserve`, runtime enable/growth и fixed memory. Initial capacity — 32 nodes/256 chars, рост ограничен compile/runtime switches.
+   - `001165_json_stream` проверяет embedded NUL, duplicate keys, traversal, ownership после reset, extra data, `finish`/`release`, fixed reservation и exhaustion.
+
+3. **Streaming serialization.**
+   - `serializer` использует bounded container frames и output buffers вплоть до одного байта. Strings имеют bounded escape handling, containers — caller scratch для большой глубины, whole-document temporary string не создаётся.
+   - Double formatting использует exact binary rational, bounded decimal scaling и shortest 1–17-digit round-trip candidates. Подтверждены `0e+00`, `-0e+00`, `1e+00`, `5e-324`, min normal, max finite и другие boundary cases. `Infinity`/`NaN` управляются независимой option.
+   - Исправлены decimal point placement, closing-quote completion, PowerShell conditional definitions, GCC type qualification и test fixtures. `001166_json_serialization` проходит C++11/C++20.
+
+4. **Boost serialization differential и docs.**
+   - `json_oracle.cpp` теперь дополнительно сравнивает Boost/Athena DOM serialization для каждого принятого vector с one-byte reads. Результат — **879 comparisons, 0 mismatches**, включая **4 duplicate-key serialization checks** и одну уже задокументированную upstream chunk anomaly.
+   - Добавлены `docs/json.md`, JSON section в root README, default-on правила во все связанные profile guides и `AGENTS.md`. Три новых README приведены к обязательным ID/section requirements.
+   - Offline solutions содержат **76 projects VS2013/2017** и **117 VS2019/2022/2026**, включая minimal/disabled implementations и все JSON targets. VS2013 runner содержит **67 unique tests**. Generated default projects сохраняют прежний preprocessor block.
+
+5. **Apache-2.0 license и авторство.**
+   - В начало `athena.h` добавлен license block с `Copyright (c) 2026 wh1t3lord`, Apache-2.0 terms, ссылкой на `LICENSE` и `SPDX-License-Identifier: Apache-2.0`; email отсутствует.
+   - `tools/check_manifests.py` проверяет обязательный copyright, license/SPDX terms и отсутствие email в начальном header. Правило закреплено в `AGENTS.md`.
+
+### Подтверждённая проверка
+
+- Полный VS2022 Debug: **1 212/1 212 tests passed**, включая applications и default-on baseline.
+- Boost differential: **879 comparisons, 0 mismatches** с exact serialization и pinned dependency revisions.
+- Manifest validation: **1 166 cases**, **1 094 registry cases**, **2 205 baseline mappings**, **5/5 solutions**, **67 VS2013 tests** — PASS.
+- Полный VS2022 Release: **1 212/1 212 tests passed**.
+- Первая VS2013 native сборка выявила unsupported `static constexpr` в DOM handler limits. Limits и SAX test limits переведены на 32-bit enum constants; итоговая VS2013 Win32/x64 × Debug/Release проверка успешна, включая SAX, DOM, fixed и serialization tests. Первая WSL GCC Debug конфигурация завершила **1 211/1 211** tests.
+- GCC Release дополнительно выявил `maybe-uninitialized` для digit/exponent arrays в scientific formatter. Массивы инициализируются нулями; targeted serialization tests успешно прошли на GCC и Clang Release перед повторной полной матрицей.
+
+## 2026-12-26 — Этап 1.10: streaming JSON, SAX и Boost differential (в работе)
+
+### Реализовано
+
+1. **Single-header SAX core и feature switches.**
+   - В section 17A добавлены `ATHENA_JSON_ENABLED`, `ATHENA_JSON_PRECISE_ENABLED`, `ATHENA_JSON_EXTERNAL_BOOST_ENABLED` и feature IDs 38–40. Реализованы `parse_options`, `number_precision`, `string_view`, `error_code` и `basic_parser<Handler>` с C++11 API.
+   - `reset`, `write`, `write_some`, `done`, `last_error`, `fail` и `handler()` работают без исключений и STL-владения. Ошибки sticky; последующий input после готового документа останавливается на первом не-whitespace байте.
+   - Default depth 32 использует inline frames. Большая глубина размещается в выровненном caller scratch или явном `memory_resource`; отсутствие бюджета возвращает `out_of_memory`, превышение `max_depth` — `too_deep`.
+
+2. **Итеративная grammar и continuation state.**
+   - Arrays/objects имеют compact phases с counts и trailing-comma policy. Литералы, строки, escapes, comments и numbers продолжаются на произвольной границе входа без рекурсии и whole-document temporary.
+   - UTF-8 проверяется по диапазонам с continuation bytes; UTF-16 surrogate pairs поддерживают replacement policy. Исправлены literal offset, escape-after-surrogate transition и обработка `/` внутри активных string/comment states.
+   - Comments допускаются только в whitespace positions, включая trailing comments после complete document. Незакрытый trailing comment возвращает `incomplete` при `finish`.
+   - Длинные строки передаются SAX частями с cumulative decoded size. Кейс с 20 000 байтами строки не требует document-sized scratch.
+
+3. **Числа и precise conversion.**
+   - Signed/unsigned integer selection сохраняет полный uint64 range. Нулевой integer остаётся integer, overflow 21-й цифры переводит число в double без отброшенной integer-семантики.
+   - Precise mode использует bounded 80-limb bigint, итеративное деление и round-to-nearest-even. Поддержаны 768 significant digits и sticky remainder без locale-dependent `strtod`.
+   - Исправлен carry при сдвиге bigint через 64-bit boundary. Проверены `0.1`, minimum normal/subnormal, maximum finite double, signed zero, overflow и discarded-precision tie.
+
+4. **Numbered tests и pinned Boost oracle.**
+   - `001164_stream_json` проверяет whole input, каждый двухчастный split и побайтовую подачу через normalized semantic digest. Отдельные C99 disabled target и English README включены в CMake/manifest.
+   - `tools/check_json_oracle.py` проверяет exact Git commits Boost.JSON и 15 transitive dependencies, записывает `build/json-oracle/revisions.txt` и собирает C++20 oracle только в `build/`.
+   - После исправлений получено **879 comparisons, 0 mismatches**. Duplicate-key DOM semantics отложены для `stream_parser`; SAX emission не подменяется deduplication.
+   - Зафиксирована одна upstream chunk anomaly: Boost `basic_parser_impl.hpp:1697` теряет replacement из local temporary при определённом split. Whole Boost и whole/byte Athena совпадают; one-byte Boost отличается и учитывается отдельным счётчиком с точным именем case и source evidence.
+
+### Промежуточная проверка
+
+- VS2022 C++11 SAX, C++20 SAX и disabled C99: **3/3 tests passed**. `git diff --check` успешен, artifacts остаются в `build/`.
+- Следующий implementation пункт — bounded linear `value`, `stream_parser` (`write_some`, `write`, `finish`, `release`) и serialization с последующей полной compiler/sanitizer matrix.
+
 ## 2026-12-26 — Этап 1.9: VS2013-compatible PMR string
 
 ### Реализовано

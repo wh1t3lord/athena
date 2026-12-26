@@ -4,7 +4,7 @@
 
 Athena's HTML 2.0 implementation targets [RFC 1866, *Hypertext Markup Language — 2.0*](https://www.rfc-editor.org/rfc/rfc1866.txt), November 1995, especially §§5.1–5.3 and 8.1–8.2. The reviewed RFC text has SHA-256 `fb868a2d946c25b621ee8afaa1cbf0e4d609ffc26f88bcd188f9684e9be7152c`.
 
-Enable the historical parser with `ATHENA_HTML20_ENABLED=1` and select `html-profile html2.0` in `.athbake`. The package records HTML profile 2 and optional feature ID 34 (`ATHENA_FEATURE_HTML_2_0`). A consumer can read precomputed sections without the historical text parser. Compiling textual HTML 2.0 requires the feature in the baker implementation.
+The historical parser is enabled by default; define `ATHENA_HTML20_ENABLED=0` to opt out. Select `html-profile html2.0` in `.athbake`. The package records HTML profile 2 and optional feature ID 34 (`ATHENA_FEATURE_HTML_2_0`). A consumer can read precomputed sections without the historical text parser. Compiling textual HTML 2.0 requires the feature in the baker implementation.
 
 This stage provides the RFC 1866 FORM data model, bounded document normalization, DTD-directed element/attribute checks, Latin-1 text, basic layout, paint, and reference rendering. The executable evidence is historical spec-derived evidence; a modern Brave render is not used as an HTML 2.0 parser oracle. Later HTML profiles and the broader test corpora remain separate roadmap items.
 

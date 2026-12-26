@@ -40,7 +40,8 @@ if (-not $msbuild -or -not (Test-Path $msbuild)) {
     throw "MSBuild was not found for $VsWhereRange"
 }
 
-& $msbuild $solution /nologo /m:2 /t:Rebuild /p:Configuration=Debug /p:Platform=x64
+$nativeTarget = if ($env:ATHENA_NATIVE_REBUILD -eq '1') { 'Rebuild' } else { 'Build' }
+& $msbuild $solution /nologo /m:4 /t:$nativeTarget /p:Configuration=Debug /p:Platform=x64
 if ($LASTEXITCODE -ne 0) {
     throw "MSBuild failed for $Version"
 }
@@ -183,7 +184,12 @@ $tests = @(
     ) },
     @{ Name = 'athena_html401_disabled_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_pmr_string_smoke.exe'; Arguments = @() },
-    @{ Name = 'athena_pmr_string_disabled_smoke.exe'; Arguments = @() }
+    @{ Name = 'athena_pmr_string_disabled_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_json_sax_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_json_disabled_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_json_stream_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_json_fixed_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_json_serialize_smoke.exe'; Arguments = @() }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {
     $tests += @{ Name = 'athena_zoom_smoke.exe'; Arguments = @(
@@ -378,7 +384,10 @@ if ($IncludeCpp20) {
             (Join-Path $root 'tests\cases\001162_html401_profiles\golden\frameset-v1.athb'),
             (Join-Path $root "build\ide\$Version\html401-bake-work")
         ) },
-        @{ Name = 'athena_pmr_string_cpp20_smoke.exe'; Arguments = @() }
+        @{ Name = 'athena_pmr_string_cpp20_smoke.exe'; Arguments = @() },
+        @{ Name = 'athena_json_sax_cpp20_smoke.exe'; Arguments = @() },
+        @{ Name = 'athena_json_stream_cpp20_smoke.exe'; Arguments = @() },
+        @{ Name = 'athena_json_serialize_cpp20_smoke.exe'; Arguments = @() }
     )
 }
 

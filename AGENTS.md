@@ -13,12 +13,14 @@
 ## 2. Языки, ABI и файл
 
 - `athena.h` — единственный файл библиотеки; `athena.cpp` не восстанавливать. `ATHENA_IMPLEMENTATION` определяется ровно в одном C++ translation unit.
+- В начале `athena.h` обязателен Apache-2.0 license header с `Copyright (c) 2026 wh1t3lord`, ссылкой на `LICENSE` и `SPDX-License-Identifier: Apache-2.0`; email не указывать.
 - Public declarations совместимы с C99, implementation — с C++11 и C++20. Applications/consumer tests используют C++20 там, где toolchain поддерживает; VS2013/2017 проверяют C++11 core.
-- MSVC v120 использует `ATHENA_NOEXCEPT=throw()`, `ATHENA_ALIGNAS=__declspec(align)` и `ATHENA_ALIGNOF=__alignof`; остальные C++ modes — `noexcept`, `alignas`, `alignof`. C99 использует compiler attributes через те же macros.
+- MSVC v120 использует `ATHENA_NOEXCEPT=throw()`, `ATHENA_ALIGNAS=__declspec(align)` и `ATHENA_ALIGNOF=__alignof`; остальные C++ modes — `noexcept`, `alignas`, `alignof`. C99 использует compiler attributes через те же macros. Handler/container limits в v120 задаются 32-bit enum constants, а не `static constexpr` data members.
 - C ABI не содержит STL/C++ objects, exceptions, RTTI или C++ destructors. Собственные `try`, `catch`, `throw` и RTTI запрещены; ошибки возвращаются через `athena_status_t`, отсутствие feature — `ATHENA_STATUS_NOT_COMPILED`.
 - `std::string` в собственном коде не использовать. Текст хранится как `char` arrays/views и compact pooled records; C++ adapters лишь преобразуют указатели внешних строк без владения. Переход существующего offline/runtime кода на этот контракт фиксируется в `TASKS.md`.
 - Исчерпание fixed pool сначала использует разрешённый streaming/admission path. При невозможности операции в budget — debug assert и `ATHENA_STATUS_OUT_OF_MEMORY`; повреждённое состояние не используется.
-- Каждая compile-time возможность имеет независимый runtime switch в config. Compile flag убирает код физически; runtime flag не меняет ABI и не вызывает скрытый рост памяти.
+- Все `ATHENA_..._ENABLED` по умолчанию равны **1** (`ATHENA_FEATURES_DEFAULT=1`). Отключение выполняется через конкретный `=0` согласованно во всех translation units. `ATHENA_FEATURES_DEFAULT=0` — явный whole-library opt-out для minimal/embedded profile, а не обычный default.
+- Каждая compile-time возможность имеет независимый runtime switch в config. `athena_config_create()` включает все скомпилированные features, `athena_config_set_feature(..., 0)` отключает выбранную. Compile flag убирает код физически; runtime flag не меняет ABI и не вызывает скрытый рост памяти.
 - `README.md`, public comments и вся документация — на English. Только `AGENTS.md`, `TASKS.md`, `HISTORY.md` — на Russian.
 - `athena.h` редактируется напрямую: usage example, table of contents без line numbers, крупные секции с обрамляющими multiline banners, стабильные section IDs, Doxygen ownership/lifetime/threading/errors/version, формат `.clang-format`, warnings как errors.
 
@@ -45,6 +47,7 @@
 - `ATHENA_CONTAINER_COUNTERS_ENABLED` и runtime `enable_counters` управляют opt-in per-container tracking; counters принадлежат container/resource и переносятся при move/swap.
 - `athena::pmr::string` реализуется на C++11/VS2013 с C++20-compatible безопасными API формами поверх Athena resources; `std::string`/`std::pmr` внутри библиотеки запрещены. Mutable strings используют bounded SSO/contiguous/chunk storage без автоматической дедупликации; immutable shared IDs применяются только при доказанной выгоде. Checked failures возвращают status, исключения не используются.
 - JSON — адаптация pinned Boost.JSON `926b8eda434bf76d0beb7ab2c49a9102cc60faf9` с BSL-1.0 notices. `basic_parser`/`stream_parser` сохраняет `reset/write/write_some/finish/done/release` semantics и получает status-based варианты вместо throwing overloads. Любой input читается chunks: caller stack `unsigned char temp[N]` хранит parser scratch, spill идёт только в явный bounded resource или streaming path; whole-document temporary и скрытый heap fallback запрещены. OOM, depth/token limits и ownership выходного value явны.
+- `tools/check_json_oracle.py` собирает C++20 differential oracle только в `build/`, проверяет exact commit каждой Boost dependency и записывает revisions. Обычные CTest/core targets не зависят от Boost или сети; precise numbers сравниваются побитово, duplicate-key DOM policy проверяется отдельно от SAX emission. Chunk-invariance Athena обязателен; расхождение с pinned Boost допускается только с exact case, upstream source evidence и отдельным anomaly counter, без скрытого whitelist.
 
 ## 5. Глобальное состояние и потоки
 
@@ -111,6 +114,7 @@
 - GCC/Clang `ATHENA_ENABLE_SANITIZERS=ON`, ASan/UBSan, `-fno-sanitize-recover=all`, `ASAN_OPTIONS=detect_leaks=1`, `UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1`. Stress включает TSan там, где доступен.
 - Недоступные toolchain/dependency/hardware фиксируются в verification notes и не выдаются за PASS. GitHub Actions покрывает Windows/Linux/macOS; старые MSVC и hardware performance требуют self-hosted runners.
 - Перед `[done]`: VS2013–VS2026 core, VS2019+ C++20, WSL GCC/Clang Debug/Release, sanitizers, applications и committed offline solutions. Hosted CI проверяется после каждых 15 завершённых задач/этапов и обязательно перед release по точному полному SHA.
+- Полный gate выполняется последовательно через `tools/Verify-LocalMatrix.ps1`; не запускать native, WSL, Release и manifest матрицы параллельно на `/mnt/d` (9p). Default-on использует одну full implementation library, minimal/disabled/fixed variants отдельны. WSL default `-j8` через `tools/verify_wsl.sh` (`ATHENA_WSL_JOBS` для другой машины), native incremental `/m:4`; `ATHENA_NATIVE_REBUILD=1` только для явного full rebuild. Не добавлять PCH на 9p без измеренного выигрыша: текущий PCH эксперимент замедлил build и был удалён.
 
 ## 11. Зависимости и лицензии
 

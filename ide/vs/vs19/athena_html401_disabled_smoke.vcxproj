@@ -83,7 +83,7 @@
             <WarningLevel>Level4</WarningLevel>
             <TreatWarningAsError>true</TreatWarningAsError>
             <Optimization>Disabled</Optimization>
-            <PreprocessorDefinitions>_HAS_EXCEPTIONS=0;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+            <PreprocessorDefinitions>_HAS_EXCEPTIONS=0;ATHENA_HTML401_ENABLED=0;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
             <AdditionalIncludeDirectories>$(ProjectDir)..\..\..\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
             <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
             <ExceptionHandling>false</ExceptionHandling>
@@ -101,7 +101,7 @@
             <WarningLevel>Level4</WarningLevel>
             <TreatWarningAsError>true</TreatWarningAsError>
             <Optimization>MaxSpeed</Optimization>
-            <PreprocessorDefinitions>_HAS_EXCEPTIONS=0;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+            <PreprocessorDefinitions>_HAS_EXCEPTIONS=0;ATHENA_HTML401_ENABLED=0;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
             <AdditionalIncludeDirectories>$(ProjectDir)..\..\..\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
             <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
             <ExceptionHandling>false</ExceptionHandling>
@@ -119,7 +119,7 @@
             <WarningLevel>Level4</WarningLevel>
             <TreatWarningAsError>true</TreatWarningAsError>
             <Optimization>Disabled</Optimization>
-            <PreprocessorDefinitions>_HAS_EXCEPTIONS=0;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+            <PreprocessorDefinitions>_HAS_EXCEPTIONS=0;ATHENA_HTML401_ENABLED=0;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
             <AdditionalIncludeDirectories>$(ProjectDir)..\..\..\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
             <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
             <ExceptionHandling>false</ExceptionHandling>
@@ -137,7 +137,7 @@
             <WarningLevel>Level4</WarningLevel>
             <TreatWarningAsError>true</TreatWarningAsError>
             <Optimization>MaxSpeed</Optimization>
-            <PreprocessorDefinitions>_HAS_EXCEPTIONS=0;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+            <PreprocessorDefinitions>_HAS_EXCEPTIONS=0;ATHENA_HTML401_ENABLED=0;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
             <AdditionalIncludeDirectories>$(ProjectDir)..\..\..\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
             <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
             <ExceptionHandling>false</ExceptionHandling>
@@ -155,8 +155,8 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="$(ProjectDir)athena_implementation_cpp11.vcxproj">
-            <Project>{0D7A950B-C582-4B8C-9301-000000000001}</Project>
+        <ProjectReference Include="$(ProjectDir)athena_implementation_disabled_cpp11.vcxproj">
+            <Project>{0D7A950B-C582-4B8C-9301-000000000094}</Project>
             <LinkLibraryDependencies>true</LinkLibraryDependencies>
         </ProjectReference>
     </ItemGroup>

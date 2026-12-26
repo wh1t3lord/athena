@@ -32,7 +32,7 @@ int main(void)
                           &config, ATHENA_FEATURE_REALLOCATION, 1u) ==
                       ATHENA_STATUS_SUCCESS);
     ATHENA_TEST_CHECK(athena_config_validate(&config) ==
-                      ATHENA_STATUS_NOT_COMPILED);
+                      ATHENA_STATUS_SUCCESS);
     ATHENA_TEST_CHECK(athena_config_set_feature(
                           &config, ATHENA_FEATURE_REALLOCATION, 0u) ==
                       ATHENA_STATUS_SUCCESS);

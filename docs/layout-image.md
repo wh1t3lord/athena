@@ -6,7 +6,7 @@ The basic layout image is a versioned, precomputed block/inline representation f
 
 This is `ATHENA_LAYOUT_PROFILE_BASIC`, version 1. It is an offline geometry slice for the first rendering stages. It does not claim complete HTML or CSS conformance, browser pixel equivalence, font shaping, painting, or GPU rendering. Reference rendering is implemented in stage 3.3. Stage 3.4 adds a [zero-difference Brave rect/clip comparison](browser-comparison.md) for a bounded fixture.
 
-The implementation requires `ATHENA_LAYOUT_ENABLED=1`, `ATHENA_SEMANTIC_ENABLED=1`, and `ATHENA_PACKAGE_LOADER_ENABLED=1`. Stable feature bit 27 advertises the required image. Runtime generation is independently selected with `--layout`, `--viewport WxH`, or `--font-size N`; the latter two imply layout. Default values are 640×480 and 16 px.
+The implementation uses the default-on `ATHENA_LAYOUT_ENABLED`, `ATHENA_SEMANTIC_ENABLED`, and `ATHENA_PACKAGE_LOADER_ENABLED`; each can be set to `0` to remove its support. Stable feature bit 27 advertises the required image. Runtime generation is independently selected with `--layout`, `--viewport WxH`, or `--font-size N`; the latter two imply layout. Default values are 640×480 and 16 px.
 
 ## Versioned records
 

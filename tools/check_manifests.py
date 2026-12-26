@@ -192,11 +192,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 69),
-        "vs17": ("v141", 69),
-        "vs19": ("v142", 107),
-        "vs22": ("v143", 107),
-        "vs26": ("v145", 107),
+        "vs13": ("v120", 71),
+        "vs17": ("v141", 71),
+        "vs19": ("v142", 112),
+        "vs22": ("v143", 112),
+        "vs26": ("v145", 112),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -1116,8 +1116,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 62:
-        fail("VS2013 runner must invoke 62 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 67:
+        fail("VS2013 runner must invoke 67 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -1150,6 +1150,11 @@ def validate_native_runners():
         "athena_html401_disabled_smoke.exe",
         "athena_pmr_string_smoke.exe",
         "athena_pmr_string_disabled_smoke.exe",
+        "athena_json_sax_smoke.exe",
+        "athena_json_disabled_smoke.exe",
+        "athena_json_stream_smoke.exe",
+        "athena_json_fixed_smoke.exe",
+        "athena_json_serialize_smoke.exe",
         "athena_feature_registry_smoke.exe",
     )
     for name in legacy_render:
@@ -1180,6 +1185,9 @@ def validate_native_runners():
         "athena_html401_cpp20_smoke.exe",
         "athena_html401_bake_smoke.exe",
         "athena_pmr_string_cpp20_smoke.exe",
+        "athena_json_sax_cpp20_smoke.exe",
+        "athena_json_stream_cpp20_smoke.exe",
+        "athena_json_serialize_cpp20_smoke.exe",
     )
     for name in legacy_render + modern_render:
         if name not in common:
@@ -1193,13 +1201,20 @@ def validate_source_contracts():
     header = (ROOT / "athena.h").read_text(encoding="utf-8")
     if "\0" in header:
         fail("athena.h contains a null byte")
+    license_header = header[:2048]
+    for required in ("Copyright (c) 2026 wh1t3lord", "Apache License, Version 2.0",
+                     "SPDX-License-Identifier: Apache-2.0", "LICENSE file"):
+        if required not in license_header:
+            fail("athena.h license header is missing: " + required)
+    if "@" in license_header:
+        fail("athena.h license header must not contain an email address")
     code = re.sub(r"/\*.*?\*/", "", header, flags=re.DOTALL)
     code = re.sub(r"//[^\n]*", "", code)
     forbidden = (r"\btry\s*\{", r"\bcatch\s*\(", r"\bthrow\s+")
     for number, line in enumerate(code.splitlines(), 1):
         if any(re.search(pattern, line) for pattern in forbidden):
             fail("athena.h:{}: exception construct is forbidden".format(number))
-        if re.match(r"\s*static\s+(?!const\b)(?!void\b)(?!.*\()", line):
+        if re.match(r"\s*static\s+(?!const(?:expr)?\b)(?!void\b)(?!.*\()", line):
             fail("athena.h:{}: mutable static declaration is forbidden".format(
                 number))
 

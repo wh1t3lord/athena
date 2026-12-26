@@ -76,13 +76,6 @@ if(ATHENA_BUILD_TESTS OR
     target_link_libraries(athena_implementation_cpp11 PUBLIC athena)
     athena_configure_cxx(athena_implementation_cpp11 11)
 
-    if(ATHENA_BUILD_TESTS OR ATHENA_BUILD_TOOLS)
-        add_library(athena_implementation_bake_cpp11 STATIC
-            tests/support/implementation_bake_cpp11.cpp
-        )
-        target_link_libraries(athena_implementation_bake_cpp11 PUBLIC athena)
-        athena_configure_cxx(athena_implementation_bake_cpp11 11)
-    endif()
 endif()
 
 if(ATHENA_BUILD_TESTS)
@@ -90,6 +83,19 @@ if(ATHENA_BUILD_TESTS)
         tests/support/implementation_from_memory_fixed_cpp11.cpp)
     target_link_libraries(athena_implementation_from_memory_fixed_cpp11 PUBLIC athena)
     athena_configure_cxx(athena_implementation_from_memory_fixed_cpp11 11)
+
+    add_library(athena_implementation_minimal_cpp11 STATIC
+        tests/support/implementation_minimal_cpp11.cpp)
+    target_link_libraries(athena_implementation_minimal_cpp11 PUBLIC athena)
+    athena_configure_cxx(athena_implementation_minimal_cpp11 11)
+
+    add_library(athena_implementation_disabled_cpp11 STATIC
+        tests/support/implementation_cpp11.cpp)
+    target_link_libraries(athena_implementation_disabled_cpp11 PUBLIC athena)
+    target_compile_definitions(athena_implementation_disabled_cpp11 PRIVATE
+        ATHENA_HTML20_ENABLED=0 ATHENA_HTML32_ENABLED=0 ATHENA_HTML401_ENABLED=0
+        ATHENA_STRING_ENABLED=0 ATHENA_JSON_ENABLED=0 ATHENA_SOURCE_COMPILE_ENABLED=0)
+    athena_configure_cxx(athena_implementation_disabled_cpp11 11)
 
     enable_testing()
     find_package(Threads REQUIRED)
@@ -112,17 +118,11 @@ if(ATHENA_BUILD_TESTS)
     add_test(NAME athena_c99_smoke COMMAND athena_c99_smoke)
     add_test(NAME athena_cpp11_smoke COMMAND athena_cpp11_smoke)
 
-    add_library(athena_implementation_realloc_cpp11 STATIC
-        tests/support/implementation_realloc_cpp11.cpp
-    )
-    target_link_libraries(athena_implementation_realloc_cpp11 PUBLIC athena)
-    athena_configure_cxx(athena_implementation_realloc_cpp11 11)
-
     add_executable(athena_fixed_memory_smoke
         tests/cases/000010_fixed_memory_resources/fixed_memory_smoke.cpp
     )
     target_link_libraries(athena_fixed_memory_smoke PRIVATE
-        athena_implementation_cpp11
+        athena_implementation_minimal_cpp11
     )
     athena_configure_cxx(athena_fixed_memory_smoke 11)
 
@@ -130,7 +130,7 @@ if(ATHENA_BUILD_TESTS)
         tests/cases/000011_monotonic_memory_growth/monotonic_memory_smoke.cpp
     )
     target_link_libraries(athena_monotonic_memory_smoke PRIVATE
-        athena_implementation_realloc_cpp11
+        athena_implementation_cpp11
     )
     athena_configure_cxx(athena_monotonic_memory_smoke 11)
 
@@ -143,7 +143,7 @@ if(ATHENA_BUILD_TESTS)
         tests/cases/000012_vector_fixed_storage/vector_fixed_smoke.cpp
     )
     target_link_libraries(athena_fixed_vector_smoke PRIVATE
-        athena_implementation_cpp11
+        athena_implementation_minimal_cpp11
     )
     athena_configure_cxx(athena_fixed_vector_smoke 11)
 
@@ -151,7 +151,7 @@ if(ATHENA_BUILD_TESTS)
         tests/cases/000013_vector_growth/vector_growth_smoke.cpp
     )
     target_link_libraries(athena_growth_vector_smoke PRIVATE
-        athena_implementation_realloc_cpp11
+        athena_implementation_cpp11
     )
     athena_configure_cxx(athena_growth_vector_smoke 11)
 
@@ -162,7 +162,7 @@ if(ATHENA_BUILD_TESTS)
         tests/cases/000014_inplace_vector_span/inplace_span_smoke.cpp
     )
     target_link_libraries(athena_inplace_span_smoke PRIVATE
-        athena_implementation_cpp11
+        athena_implementation_minimal_cpp11
     )
     athena_configure_cxx(athena_inplace_span_smoke 11)
 
@@ -170,7 +170,7 @@ if(ATHENA_BUILD_TESTS)
         tests/cases/000015_chunked_vector_growth/chunked_vector_smoke.cpp
     )
     target_link_libraries(athena_chunked_vector_smoke PRIVATE
-        athena_implementation_realloc_cpp11
+        athena_implementation_cpp11
     )
     athena_configure_cxx(athena_chunked_vector_smoke 11)
 
@@ -181,7 +181,7 @@ if(ATHENA_BUILD_TESTS)
         tests/cases/000016_container_counters/container_counters_smoke.cpp
     )
     target_link_libraries(athena_container_counters_smoke PRIVATE
-        athena_implementation_realloc_cpp11
+        athena_implementation_cpp11
     )
     athena_configure_cxx(athena_container_counters_smoke 11)
     add_test(NAME athena_container_counters_smoke
@@ -192,22 +192,16 @@ if(ATHENA_BUILD_TESTS)
         tests/cases/000017_memory_stress/memory_stress_smoke.cpp
     )
     target_link_libraries(athena_memory_stress_smoke PRIVATE
-        athena_implementation_realloc_cpp11
+        athena_implementation_cpp11
     )
     athena_configure_cxx(athena_memory_stress_smoke 11)
     add_test(NAME athena_memory_stress_smoke COMMAND athena_memory_stress_smoke)
-
-    add_library(athena_implementation_offset_cpp11 STATIC
-        tests/support/implementation_offset_cpp11.cpp
-    )
-    target_link_libraries(athena_implementation_offset_cpp11 PUBLIC athena)
-    athena_configure_cxx(athena_implementation_offset_cpp11 11)
 
     add_executable(athena_offset_allocator_smoke
         tests/cases/000018_offset_allocator/offset_allocator_smoke.cpp
     )
     target_link_libraries(athena_offset_allocator_smoke PRIVATE
-        athena_implementation_offset_cpp11
+        athena_implementation_cpp11
     )
     athena_configure_cxx(athena_offset_allocator_smoke 11)
 
@@ -215,7 +209,7 @@ if(ATHENA_BUILD_TESTS)
         tests/cases/000019_offset_allocator_model/offset_allocator_model_smoke.cpp
     )
     target_link_libraries(athena_offset_allocator_model_smoke PRIVATE
-        athena_implementation_offset_cpp11
+        athena_implementation_cpp11
     )
     athena_configure_cxx(athena_offset_allocator_model_smoke 11)
 
@@ -224,17 +218,11 @@ if(ATHENA_BUILD_TESTS)
         COMMAND athena_offset_allocator_model_smoke
     )
 
-    add_library(athena_implementation_streaming_cpp11 STATIC
-        tests/support/implementation_streaming_cpp11.cpp
-    )
-    target_link_libraries(athena_implementation_streaming_cpp11 PUBLIC athena)
-    athena_configure_cxx(athena_implementation_streaming_cpp11 11)
-
     add_executable(athena_streaming_policy_smoke
         tests/cases/000020_adaptive_streaming_policy/streaming_policy_smoke.c
     )
     target_link_libraries(athena_streaming_policy_smoke PRIVATE
-        athena_implementation_streaming_cpp11
+        athena_implementation_cpp11
     )
     athena_configure_c(athena_streaming_policy_smoke)
     set_target_properties(athena_streaming_policy_smoke PROPERTIES LINKER_LANGUAGE CXX)
@@ -244,7 +232,7 @@ if(ATHENA_BUILD_TESTS)
         tests/cases/000021_cpu_streaming/cpu_stream_smoke.cpp
     )
     target_link_libraries(athena_cpu_stream_smoke PRIVATE
-        athena_implementation_streaming_cpp11 Threads::Threads
+        athena_implementation_cpp11 Threads::Threads
     )
     athena_configure_cxx(athena_cpu_stream_smoke 11)
     add_test(NAME athena_cpu_stream_smoke COMMAND athena_cpu_stream_smoke)
@@ -253,22 +241,16 @@ if(ATHENA_BUILD_TESTS)
         tests/cases/000022_gpu_streaming/gpu_stream_smoke.cpp
     )
     target_link_libraries(athena_gpu_stream_smoke PRIVATE
-        athena_implementation_streaming_cpp11
+        athena_implementation_cpp11
     )
     athena_configure_cxx(athena_gpu_stream_smoke 11)
     add_test(NAME athena_gpu_stream_smoke COMMAND athena_gpu_stream_smoke)
-
-    add_library(athena_implementation_package_cpp11 STATIC
-        tests/support/implementation_package_cpp11.cpp
-    )
-    target_link_libraries(athena_implementation_package_cpp11 PUBLIC athena)
-    athena_configure_cxx(athena_implementation_package_cpp11 11)
 
     add_executable(athena_package_directory_smoke
         tests/cases/000023_package_directory/package_directory_smoke.c
     )
     target_link_libraries(athena_package_directory_smoke PRIVATE
-        athena_implementation_package_cpp11
+        athena_implementation_cpp11
     )
     athena_configure_c(athena_package_directory_smoke)
     set_target_properties(athena_package_directory_smoke PROPERTIES LINKER_LANGUAGE CXX)
@@ -277,7 +259,7 @@ if(ATHENA_BUILD_TESTS)
         tests/cases/000024_two_read_loader/package_loader_smoke.c
     )
     target_link_libraries(athena_package_loader_smoke PRIVATE
-        athena_implementation_package_cpp11
+        athena_implementation_cpp11
     )
     athena_configure_c(athena_package_loader_smoke)
     set_target_properties(athena_package_loader_smoke PROPERTIES LINKER_LANGUAGE CXX)
@@ -289,7 +271,7 @@ if(ATHENA_BUILD_TESTS)
         tests/cases/000025_deterministic_bake/bake_writer_smoke.c
     )
     target_link_libraries(athena_bake_writer_smoke PRIVATE
-        athena_implementation_bake_cpp11
+        athena_implementation_cpp11
     )
     athena_configure_c(athena_bake_writer_smoke)
     set_target_properties(athena_bake_writer_smoke PROPERTIES LINKER_LANGUAGE CXX)
@@ -299,7 +281,7 @@ if(ATHENA_BUILD_TESTS)
         tests/cases/000027_document_manifest/document_manifest_smoke.c
     )
     target_link_libraries(athena_document_manifest_smoke PRIVATE
-        athena_implementation_bake_cpp11
+        athena_implementation_cpp11
     )
     athena_configure_c(athena_document_manifest_smoke)
     set_target_properties(athena_document_manifest_smoke PROPERTIES LINKER_LANGUAGE CXX)
@@ -309,7 +291,7 @@ if(ATHENA_BUILD_TESTS)
         tests/cases/000029_resource_graph/resource_graph_smoke.c
     )
     target_link_libraries(athena_resource_graph_smoke PRIVATE
-        athena_implementation_bake_cpp11
+        athena_implementation_cpp11
     )
     athena_configure_c(athena_resource_graph_smoke)
     set_target_properties(athena_resource_graph_smoke PROPERTIES LINKER_LANGUAGE CXX)
@@ -319,7 +301,7 @@ if(ATHENA_BUILD_TESTS)
         tests/cases/000031_compatibility/compatibility_smoke.c
     )
     target_link_libraries(athena_compatibility_smoke PRIVATE
-        athena_implementation_bake_cpp11
+        athena_implementation_cpp11
     )
     athena_configure_c(athena_compatibility_smoke)
     set_target_properties(athena_compatibility_smoke PROPERTIES LINKER_LANGUAGE CXX)
@@ -332,7 +314,7 @@ if(ATHENA_BUILD_TESTS)
         tests/cases/000032_unknown_sections/compat_consumer.cpp
     )
     target_link_libraries(athena_unknown_sections_cpp11_smoke PRIVATE
-        athena_implementation_bake_cpp11
+        athena_implementation_cpp11
     )
     athena_configure_cxx(athena_unknown_sections_cpp11_smoke 11)
     add_test(NAME athena_unknown_sections_cpp11_smoke
@@ -343,7 +325,7 @@ if(ATHENA_BUILD_TESTS)
     add_executable(athena_semantic_smoke
         tests/cases/000034_semantic_image/semantic_smoke.c
     )
-    target_link_libraries(athena_semantic_smoke PRIVATE athena_implementation_bake_cpp11)
+    target_link_libraries(athena_semantic_smoke PRIVATE athena_implementation_cpp11)
     athena_configure_c(athena_semantic_smoke)
     set_target_properties(athena_semantic_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_semantic_smoke COMMAND athena_semantic_smoke
@@ -354,7 +336,7 @@ if(ATHENA_BUILD_TESTS)
         tests/cases/000034_semantic_image/semantic_consumer.cpp
     )
     target_link_libraries(athena_semantic_cpp11_smoke PRIVATE
-        athena_implementation_bake_cpp11
+        athena_implementation_cpp11
     )
     athena_configure_cxx(athena_semantic_cpp11_smoke 11)
     add_test(NAME athena_semantic_cpp11_smoke COMMAND athena_semantic_cpp11_smoke
@@ -364,7 +346,7 @@ if(ATHENA_BUILD_TESTS)
     add_executable(athena_stream_smoke
         tests/cases/000036_semantic_stream/stream_smoke.c
     )
-    target_link_libraries(athena_stream_smoke PRIVATE athena_implementation_bake_cpp11)
+    target_link_libraries(athena_stream_smoke PRIVATE athena_implementation_cpp11)
     athena_configure_c(athena_stream_smoke)
     set_target_properties(athena_stream_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_stream_smoke COMMAND athena_stream_smoke
@@ -376,7 +358,7 @@ if(ATHENA_BUILD_TESTS)
         tests/cases/000036_semantic_stream/stream_consumer.cpp
     )
     target_link_libraries(athena_stream_cpp11_smoke PRIVATE
-        athena_implementation_bake_cpp11
+        athena_implementation_cpp11
     )
     athena_configure_cxx(athena_stream_cpp11_smoke 11)
     add_test(NAME athena_stream_cpp11_smoke COMMAND athena_stream_cpp11_smoke
@@ -388,7 +370,7 @@ if(ATHENA_BUILD_TESTS)
     add_executable(athena_layout_smoke
         tests/cases/000038_layout_image/layout_smoke.c
     )
-    target_link_libraries(athena_layout_smoke PRIVATE athena_implementation_bake_cpp11)
+    target_link_libraries(athena_layout_smoke PRIVATE athena_implementation_cpp11)
     athena_configure_c(athena_layout_smoke)
     set_target_properties(athena_layout_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_layout_smoke COMMAND athena_layout_smoke
@@ -399,7 +381,7 @@ if(ATHENA_BUILD_TESTS)
         tests/cases/000038_layout_image/layout_consumer.cpp
     )
     target_link_libraries(athena_layout_cpp11_smoke PRIVATE
-        athena_implementation_bake_cpp11
+        athena_implementation_cpp11
     )
     athena_configure_cxx(athena_layout_cpp11_smoke 11)
     add_test(NAME athena_layout_cpp11_smoke COMMAND athena_layout_cpp11_smoke
@@ -409,7 +391,7 @@ if(ATHENA_BUILD_TESTS)
     add_executable(athena_paint_smoke
         tests/cases/000040_paint_frame/paint_smoke.c
     )
-    target_link_libraries(athena_paint_smoke PRIVATE athena_implementation_bake_cpp11)
+    target_link_libraries(athena_paint_smoke PRIVATE athena_implementation_cpp11)
     athena_configure_c(athena_paint_smoke)
     set_target_properties(athena_paint_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_paint_smoke COMMAND athena_paint_smoke
@@ -420,7 +402,7 @@ if(ATHENA_BUILD_TESTS)
         tests/cases/000040_paint_frame/paint_consumer.cpp
     )
     target_link_libraries(athena_paint_cpp11_smoke PRIVATE
-        athena_implementation_bake_cpp11
+        athena_implementation_cpp11
     )
     athena_configure_cxx(athena_paint_cpp11_smoke 11)
     add_test(NAME athena_paint_cpp11_smoke COMMAND athena_paint_cpp11_smoke
@@ -431,7 +413,7 @@ if(ATHENA_BUILD_TESTS)
         tests/cases/000042_reference_offscreen/reference_offscreen_smoke.c
     )
     target_link_libraries(athena_reference_offscreen_smoke PRIVATE
-        athena_implementation_bake_cpp11
+        athena_implementation_cpp11
     )
     athena_configure_c(athena_reference_offscreen_smoke)
     set_target_properties(athena_reference_offscreen_smoke PROPERTIES LINKER_LANGUAGE CXX)
@@ -444,7 +426,7 @@ if(ATHENA_BUILD_TESTS)
         tests/cases/000043_reference_text/reference_text_consumer.cpp
     )
     target_link_libraries(athena_reference_text_cpp11_smoke PRIVATE
-        athena_implementation_bake_cpp11
+        athena_implementation_cpp11
     )
     athena_configure_cxx(athena_reference_text_cpp11_smoke 11)
     add_test(NAME athena_reference_text_cpp11_smoke
@@ -456,7 +438,7 @@ if(ATHENA_BUILD_TESTS)
         tests/cases/000045_reference_clips/reference_clips_smoke.c
     )
     target_link_libraries(athena_reference_clips_smoke PRIVATE
-        athena_implementation_bake_cpp11
+        athena_implementation_cpp11
     )
     athena_configure_c(athena_reference_clips_smoke)
     set_target_properties(athena_reference_clips_smoke PROPERTIES LINKER_LANGUAGE CXX)
@@ -469,7 +451,7 @@ if(ATHENA_BUILD_TESTS)
         tests/cases/000046_d3d11_offscreen/d3d11_offscreen_smoke.c
     )
     target_link_libraries(athena_d3d11_offscreen_smoke PRIVATE
-        athena_implementation_bake_cpp11
+        athena_implementation_cpp11
     )
     athena_configure_c(athena_d3d11_offscreen_smoke)
     set_target_properties(athena_d3d11_offscreen_smoke PROPERTIES LINKER_LANGUAGE CXX)
@@ -482,7 +464,7 @@ if(ATHENA_BUILD_TESTS)
         tests/cases/000047_source_to_pixel/source_to_pixel_smoke.c
     )
     target_link_libraries(athena_source_to_pixel_smoke PRIVATE
-        athena_implementation_bake_cpp11
+        athena_implementation_cpp11
     )
     athena_configure_c(athena_source_to_pixel_smoke)
     set_target_properties(athena_source_to_pixel_smoke PROPERTIES LINKER_LANGUAGE CXX)
@@ -494,7 +476,7 @@ if(ATHENA_BUILD_TESTS)
     add_executable(athena_zoom_smoke
         tests/cases/000048_zoom_025/zoom_smoke.c
     )
-    target_link_libraries(athena_zoom_smoke PRIVATE athena_implementation_bake_cpp11)
+    target_link_libraries(athena_zoom_smoke PRIVATE athena_implementation_cpp11)
     athena_configure_c(athena_zoom_smoke)
     set_target_properties(athena_zoom_smoke PROPERTIES LINKER_LANGUAGE CXX)
     set(ATHENA_ZOOM_PACKAGE
@@ -503,7 +485,7 @@ if(ATHENA_BUILD_TESTS)
     if(WIN32)
         add_executable(athena_zoom_d3d11_smoke
             tests/cases/000048_zoom_025/zoom_d3d11_smoke.c)
-        target_link_libraries(athena_zoom_d3d11_smoke PRIVATE athena_implementation_bake_cpp11)
+        target_link_libraries(athena_zoom_d3d11_smoke PRIVATE athena_implementation_cpp11)
         athena_configure_c(athena_zoom_d3d11_smoke)
         set_target_properties(athena_zoom_d3d11_smoke PROPERTIES LINKER_LANGUAGE CXX)
         add_test(NAME athena_zoom_d3d11_smoke
@@ -516,14 +498,14 @@ if(ATHENA_BUILD_TESTS)
     endforeach()
     add_executable(athena_zoom_session_smoke
         tests/cases/000059_zoom_sessions/zoom_sessions_smoke.c)
-    target_link_libraries(athena_zoom_session_smoke PRIVATE athena_implementation_bake_cpp11)
+    target_link_libraries(athena_zoom_session_smoke PRIVATE athena_implementation_cpp11)
     athena_configure_c(athena_zoom_session_smoke)
     set_target_properties(athena_zoom_session_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_zoom_session_smoke
         COMMAND athena_zoom_session_smoke "${ATHENA_ZOOM_PACKAGE}")
     add_executable(athena_zoom_wrapping_smoke
         tests/cases/000061_zoom_wrapping/wrapping_smoke.c)
-    target_link_libraries(athena_zoom_wrapping_smoke PRIVATE athena_implementation_bake_cpp11)
+    target_link_libraries(athena_zoom_wrapping_smoke PRIVATE athena_implementation_cpp11)
     athena_configure_c(athena_zoom_wrapping_smoke)
     set_target_properties(athena_zoom_wrapping_smoke PROPERTIES LINKER_LANGUAGE CXX)
     set(ATHENA_ZOOM_WRAPPING_PACKAGE
@@ -535,7 +517,7 @@ if(ATHENA_BUILD_TESTS)
     set(ATHENA_HTML10_PACKAGE
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001157_html10_draft/golden/html10-v1.athb")
     add_executable(athena_html10_smoke tests/cases/001157_html10_draft/html10_smoke.c)
-    target_link_libraries(athena_html10_smoke PRIVATE athena_implementation_bake_cpp11)
+    target_link_libraries(athena_html10_smoke PRIVATE athena_implementation_cpp11)
     athena_configure_c(athena_html10_smoke)
     set_target_properties(athena_html10_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_html10_smoke COMMAND athena_html10_smoke "${ATHENA_HTML10_PACKAGE}")
@@ -546,7 +528,7 @@ if(ATHENA_BUILD_TESTS)
     set(ATHENA_HTML20_HTML5_PACKAGE
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000047_source_to_pixel/golden/source-to-pixel-v1.athb")
     add_executable(athena_html20_smoke tests/cases/001160_html20_forms/html20_smoke.c)
-    target_link_libraries(athena_html20_smoke PRIVATE athena_implementation_bake_cpp11)
+    target_link_libraries(athena_html20_smoke PRIVATE athena_implementation_cpp11)
     athena_configure_c(athena_html20_smoke)
     set_target_properties(athena_html20_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_html20_smoke COMMAND athena_html20_smoke
@@ -554,33 +536,35 @@ if(ATHENA_BUILD_TESTS)
         "${ATHENA_HTML20_HTML5_PACKAGE}")
     add_executable(athena_html20_cpp11_smoke
         tests/cases/001160_html20_forms/html20_consumer.cpp)
-    target_link_libraries(athena_html20_cpp11_smoke PRIVATE athena_implementation_bake_cpp11)
+    target_link_libraries(athena_html20_cpp11_smoke PRIVATE athena_implementation_cpp11)
     athena_configure_cxx(athena_html20_cpp11_smoke 11)
     add_test(NAME athena_html20_cpp11_smoke COMMAND athena_html20_cpp11_smoke
         "${ATHENA_HTML20_PACKAGE}" "${ATHENA_HTML20_FALLBACK_PACKAGE}"
         "${ATHENA_HTML20_HTML5_PACKAGE}")
     add_executable(athena_html20_disabled_smoke
         tests/cases/001160_html20_forms/html20_disabled_smoke.c)
-    target_link_libraries(athena_html20_disabled_smoke PRIVATE athena_implementation_cpp11)
+    target_link_libraries(athena_html20_disabled_smoke PRIVATE athena_implementation_disabled_cpp11)
+    target_compile_definitions(athena_html20_disabled_smoke PRIVATE ATHENA_HTML20_ENABLED=0)
     athena_configure_c(athena_html20_disabled_smoke)
     set_target_properties(athena_html20_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_html20_disabled_smoke COMMAND athena_html20_disabled_smoke)
     set(ATHENA_HTML32_PACKAGE
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001161_html32_tables/golden/tables-v1.athb")
     add_executable(athena_html32_smoke tests/cases/001161_html32_tables/html32_smoke.c)
-    target_link_libraries(athena_html32_smoke PRIVATE athena_implementation_bake_cpp11)
+    target_link_libraries(athena_html32_smoke PRIVATE athena_implementation_cpp11)
     athena_configure_c(athena_html32_smoke)
     set_target_properties(athena_html32_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_html32_smoke COMMAND athena_html32_smoke "${ATHENA_HTML32_PACKAGE}")
     add_executable(athena_html32_cpp11_smoke
         tests/cases/001161_html32_tables/html32_consumer.cpp)
-    target_link_libraries(athena_html32_cpp11_smoke PRIVATE athena_implementation_bake_cpp11)
+    target_link_libraries(athena_html32_cpp11_smoke PRIVATE athena_implementation_cpp11)
     athena_configure_cxx(athena_html32_cpp11_smoke 11)
     add_test(NAME athena_html32_cpp11_smoke COMMAND athena_html32_cpp11_smoke
         "${ATHENA_HTML32_PACKAGE}")
     add_executable(athena_html32_disabled_smoke
         tests/cases/001161_html32_tables/html32_disabled_smoke.c)
-    target_link_libraries(athena_html32_disabled_smoke PRIVATE athena_implementation_cpp11)
+    target_link_libraries(athena_html32_disabled_smoke PRIVATE athena_implementation_disabled_cpp11)
+    target_compile_definitions(athena_html32_disabled_smoke PRIVATE ATHENA_HTML32_ENABLED=0)
     athena_configure_c(athena_html32_disabled_smoke)
     set_target_properties(athena_html32_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_html32_disabled_smoke COMMAND athena_html32_disabled_smoke)
@@ -591,7 +575,7 @@ if(ATHENA_BUILD_TESTS)
     set(ATHENA_HTML401_FRAMESET_PACKAGE
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001162_html401_profiles/golden/frameset-v1.athb")
     add_executable(athena_html401_smoke tests/cases/001162_html401_profiles/html401_smoke.c)
-    target_link_libraries(athena_html401_smoke PRIVATE athena_implementation_bake_cpp11)
+    target_link_libraries(athena_html401_smoke PRIVATE athena_implementation_cpp11)
     athena_configure_c(athena_html401_smoke)
     set_target_properties(athena_html401_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_html401_smoke COMMAND athena_html401_smoke
@@ -599,33 +583,62 @@ if(ATHENA_BUILD_TESTS)
         "${ATHENA_HTML401_FRAMESET_PACKAGE}")
     add_executable(athena_html401_cpp11_smoke
         tests/cases/001162_html401_profiles/html401_consumer.cpp)
-    target_link_libraries(athena_html401_cpp11_smoke PRIVATE athena_implementation_bake_cpp11)
+    target_link_libraries(athena_html401_cpp11_smoke PRIVATE athena_implementation_cpp11)
     athena_configure_cxx(athena_html401_cpp11_smoke 11)
     add_test(NAME athena_html401_cpp11_smoke COMMAND athena_html401_cpp11_smoke
         "${ATHENA_HTML401_STRICT_PACKAGE}" "${ATHENA_HTML401_TRANSITIONAL_PACKAGE}"
         "${ATHENA_HTML401_FRAMESET_PACKAGE}")
     add_executable(athena_html401_disabled_smoke
         tests/cases/001162_html401_profiles/html401_disabled_smoke.c)
-    target_link_libraries(athena_html401_disabled_smoke PRIVATE athena_implementation_cpp11)
+    target_link_libraries(athena_html401_disabled_smoke PRIVATE athena_implementation_disabled_cpp11)
+    target_compile_definitions(athena_html401_disabled_smoke PRIVATE ATHENA_HTML401_ENABLED=0)
     athena_configure_c(athena_html401_disabled_smoke)
     set_target_properties(athena_html401_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_html401_disabled_smoke COMMAND athena_html401_disabled_smoke)
     add_executable(athena_pmr_string_smoke tests/cases/001163_pmr_string/pmr_string_smoke.cpp)
-    target_link_libraries(athena_pmr_string_smoke PRIVATE athena_implementation_bake_cpp11)
+    target_link_libraries(athena_pmr_string_smoke PRIVATE athena_implementation_cpp11)
     target_compile_definitions(athena_pmr_string_smoke PRIVATE ATHENA_STRING_ENABLED=1 ATHENA_REALLOCATION_ENABLED=1)
     athena_configure_cxx(athena_pmr_string_smoke 11)
     add_test(NAME athena_pmr_string_smoke COMMAND athena_pmr_string_smoke)
     add_executable(athena_pmr_string_disabled_smoke
         tests/cases/001163_pmr_string/pmr_string_disabled_smoke.c)
-    target_link_libraries(athena_pmr_string_disabled_smoke PRIVATE athena_implementation_cpp11)
+    target_link_libraries(athena_pmr_string_disabled_smoke PRIVATE athena_implementation_disabled_cpp11)
+    target_compile_definitions(athena_pmr_string_disabled_smoke PRIVATE ATHENA_STRING_ENABLED=0)
     athena_configure_c(athena_pmr_string_disabled_smoke)
     set_target_properties(athena_pmr_string_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_pmr_string_disabled_smoke COMMAND athena_pmr_string_disabled_smoke)
+    add_executable(athena_json_sax_smoke tests/cases/001164_stream_json/json_sax_smoke.cpp)
+    target_link_libraries(athena_json_sax_smoke PRIVATE athena_implementation_cpp11)
+    target_compile_definitions(athena_json_sax_smoke PRIVATE ATHENA_JSON_ENABLED=1)
+    athena_configure_cxx(athena_json_sax_smoke 11)
+    add_test(NAME athena_json_sax_smoke COMMAND athena_json_sax_smoke)
+    add_executable(athena_json_disabled_smoke
+        tests/cases/001164_stream_json/json_disabled_smoke.c)
+    target_link_libraries(athena_json_disabled_smoke PRIVATE athena_implementation_disabled_cpp11)
+    target_compile_definitions(athena_json_disabled_smoke PRIVATE ATHENA_JSON_ENABLED=0)
+    athena_configure_c(athena_json_disabled_smoke)
+    set_target_properties(athena_json_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_json_disabled_smoke COMMAND athena_json_disabled_smoke)
+    add_executable(athena_json_stream_smoke tests/cases/001165_json_stream/json_stream_smoke.cpp)
+    target_link_libraries(athena_json_stream_smoke PRIVATE athena_implementation_cpp11)
+    target_compile_definitions(athena_json_stream_smoke PRIVATE ATHENA_JSON_ENABLED=1 ATHENA_REALLOCATION_ENABLED=1)
+    athena_configure_cxx(athena_json_stream_smoke 11)
+    add_test(NAME athena_json_stream_smoke COMMAND athena_json_stream_smoke)
+    add_executable(athena_json_fixed_smoke tests/cases/001165_json_stream/json_fixed_smoke.cpp)
+    target_link_libraries(athena_json_fixed_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_cxx(athena_json_fixed_smoke 11)
+    add_test(NAME athena_json_fixed_smoke COMMAND athena_json_fixed_smoke)
+    add_executable(athena_json_serialize_smoke
+        tests/cases/001166_json_serialization/json_serialize_smoke.cpp)
+    target_link_libraries(athena_json_serialize_smoke PRIVATE athena_implementation_cpp11)
+    target_compile_definitions(athena_json_serialize_smoke PRIVATE ATHENA_JSON_ENABLED=1 ATHENA_REALLOCATION_ENABLED=1)
+    athena_configure_cxx(athena_json_serialize_smoke 11)
+    add_test(NAME athena_json_serialize_smoke COMMAND athena_json_serialize_smoke)
     set(ATHENA_SHARED_STRINGS_PACKAGE
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001158_shared_strings/golden/shared-v1.athb")
     add_executable(athena_shared_strings_smoke
         tests/cases/001158_shared_strings/shared_strings_smoke.c)
-    target_link_libraries(athena_shared_strings_smoke PRIVATE athena_implementation_bake_cpp11)
+    target_link_libraries(athena_shared_strings_smoke PRIVATE athena_implementation_cpp11)
     athena_configure_c(athena_shared_strings_smoke)
     set_target_properties(athena_shared_strings_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_shared_strings_smoke COMMAND athena_shared_strings_smoke
@@ -642,13 +655,14 @@ if(ATHENA_BUILD_TESTS)
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000047_source_to_pixel/golden/source-to-pixel-v1.athb")
     add_executable(athena_from_memory_disabled_smoke
         tests/cases/001159_from_memory/from_memory_disabled_smoke.c)
-    target_link_libraries(athena_from_memory_disabled_smoke PRIVATE athena_implementation_cpp11)
+    target_link_libraries(athena_from_memory_disabled_smoke PRIVATE athena_implementation_disabled_cpp11)
+    target_compile_definitions(athena_from_memory_disabled_smoke PRIVATE ATHENA_SOURCE_COMPILE_ENABLED=0)
     athena_configure_c(athena_from_memory_disabled_smoke)
     set_target_properties(athena_from_memory_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_from_memory_disabled_smoke COMMAND athena_from_memory_disabled_smoke)
     add_executable(athena_from_memory_smoke
         tests/cases/001159_from_memory/from_memory_smoke.c)
-    target_link_libraries(athena_from_memory_smoke PRIVATE athena_implementation_bake_cpp11)
+    target_link_libraries(athena_from_memory_smoke PRIVATE athena_implementation_cpp11)
     athena_configure_c(athena_from_memory_smoke)
     set_target_properties(athena_from_memory_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_from_memory_smoke COMMAND athena_from_memory_smoke
@@ -658,7 +672,7 @@ if(ATHENA_BUILD_TESTS)
 
     add_executable(athena_from_memory_cpp11_smoke
         tests/cases/001159_from_memory/from_memory_cpp11_consumer.cpp)
-    target_link_libraries(athena_from_memory_cpp11_smoke PRIVATE athena_implementation_bake_cpp11)
+    target_link_libraries(athena_from_memory_cpp11_smoke PRIVATE athena_implementation_cpp11)
     athena_configure_cxx(athena_from_memory_cpp11_smoke 11)
     add_test(NAME athena_from_memory_cpp11_smoke COMMAND athena_from_memory_cpp11_smoke
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/000047_source_to_pixel/input/index.html"
@@ -668,20 +682,20 @@ if(ATHENA_BUILD_TESTS)
     if(NOT ATHENA_CPP20_AVAILABLE)
         add_executable(athena_html10_cpp11_smoke
             tests/cases/001157_html10_draft/html10_consumer.cpp)
-        target_link_libraries(athena_html10_cpp11_smoke PRIVATE athena_implementation_bake_cpp11)
+        target_link_libraries(athena_html10_cpp11_smoke PRIVATE athena_implementation_cpp11)
         athena_configure_cxx(athena_html10_cpp11_smoke 11)
         add_test(NAME athena_html10_cpp11_smoke COMMAND athena_html10_cpp11_smoke
             "${ATHENA_HTML10_PACKAGE}")
         add_executable(athena_shared_strings_cpp11_smoke
             tests/cases/001158_shared_strings/shared_strings_consumer.cpp)
         target_link_libraries(athena_shared_strings_cpp11_smoke PRIVATE
-            athena_implementation_bake_cpp11)
+            athena_implementation_cpp11)
         athena_configure_cxx(athena_shared_strings_cpp11_smoke 11)
         add_test(NAME athena_shared_strings_cpp11_smoke COMMAND
             athena_shared_strings_cpp11_smoke "${ATHENA_SHARED_STRINGS_PACKAGE}")
         add_executable(athena_zoom_cpp11_smoke
             tests/cases/000048_zoom_025/zoom_consumer.cpp)
-        target_link_libraries(athena_zoom_cpp11_smoke PRIVATE athena_implementation_bake_cpp11)
+        target_link_libraries(athena_zoom_cpp11_smoke PRIVATE athena_implementation_cpp11)
         athena_configure_cxx(athena_zoom_cpp11_smoke 11)
         add_test(NAME athena_zoom_cpp11_smoke
             COMMAND athena_zoom_cpp11_smoke "${ATHENA_ZOOM_PACKAGE}" 500)
@@ -689,7 +703,7 @@ if(ATHENA_BUILD_TESTS)
             tests/cases/000044_reference_image/reference_image_consumer.cpp
         )
         target_link_libraries(athena_reference_image_cpp11_smoke PRIVATE
-            athena_implementation_bake_cpp11
+            athena_implementation_cpp11
         )
         athena_configure_cxx(athena_reference_image_cpp11_smoke 11)
         add_test(NAME athena_reference_image_cpp11_smoke
@@ -701,7 +715,7 @@ if(ATHENA_BUILD_TESTS)
             tests/cases/000045_reference_clips/reference_clips_consumer.cpp
         )
         target_link_libraries(athena_reference_clips_cpp11_smoke PRIVATE
-            athena_implementation_bake_cpp11
+            athena_implementation_cpp11
         )
         athena_configure_cxx(athena_reference_clips_cpp11_smoke 11)
         add_test(NAME athena_reference_clips_cpp11_smoke
@@ -713,14 +727,14 @@ if(ATHENA_BUILD_TESTS)
     if(ATHENA_CPP20_AVAILABLE)
         add_executable(athena_html20_cpp20_smoke
             tests/cases/001160_html20_forms/html20_consumer.cpp)
-        target_link_libraries(athena_html20_cpp20_smoke PRIVATE athena_implementation_bake_cpp11)
+        target_link_libraries(athena_html20_cpp20_smoke PRIVATE athena_implementation_cpp11)
         athena_configure_cxx(athena_html20_cpp20_smoke 20)
         add_test(NAME athena_html20_cpp20_smoke COMMAND athena_html20_cpp20_smoke
             "${ATHENA_HTML20_PACKAGE}" "${ATHENA_HTML20_FALLBACK_PACKAGE}"
             "${ATHENA_HTML20_HTML5_PACKAGE}")
         add_executable(athena_html20_bake_smoke
             tests/cases/001160_html20_forms/html20_bake_smoke.cpp)
-        target_link_libraries(athena_html20_bake_smoke PRIVATE athena_implementation_bake_cpp11)
+        target_link_libraries(athena_html20_bake_smoke PRIVATE athena_implementation_cpp11)
         athena_configure_cxx(athena_html20_bake_smoke 20)
         add_test(NAME athena_html20_bake_smoke COMMAND athena_html20_bake_smoke
             $<TARGET_FILE:athena_bake>
@@ -729,13 +743,13 @@ if(ATHENA_BUILD_TESTS)
             "${CMAKE_CURRENT_BINARY_DIR}/html20-bake-work")
         add_executable(athena_html32_cpp20_smoke
             tests/cases/001161_html32_tables/html32_consumer.cpp)
-        target_link_libraries(athena_html32_cpp20_smoke PRIVATE athena_implementation_bake_cpp11)
+        target_link_libraries(athena_html32_cpp20_smoke PRIVATE athena_implementation_cpp11)
         athena_configure_cxx(athena_html32_cpp20_smoke 20)
         add_test(NAME athena_html32_cpp20_smoke COMMAND athena_html32_cpp20_smoke
             "${ATHENA_HTML32_PACKAGE}")
         add_executable(athena_html32_bake_smoke
             tests/cases/001161_html32_tables/html32_bake_smoke.cpp)
-        target_link_libraries(athena_html32_bake_smoke PRIVATE athena_implementation_bake_cpp11)
+        target_link_libraries(athena_html32_bake_smoke PRIVATE athena_implementation_cpp11)
         athena_configure_cxx(athena_html32_bake_smoke 20)
         add_test(NAME athena_html32_bake_smoke COMMAND athena_html32_bake_smoke
             $<TARGET_FILE:athena_bake>
@@ -743,14 +757,14 @@ if(ATHENA_BUILD_TESTS)
             "${ATHENA_HTML32_PACKAGE}" "${CMAKE_CURRENT_BINARY_DIR}/html32-bake-work")
         add_executable(athena_html401_cpp20_smoke
             tests/cases/001162_html401_profiles/html401_consumer.cpp)
-        target_link_libraries(athena_html401_cpp20_smoke PRIVATE athena_implementation_bake_cpp11)
+        target_link_libraries(athena_html401_cpp20_smoke PRIVATE athena_implementation_cpp11)
         athena_configure_cxx(athena_html401_cpp20_smoke 20)
         add_test(NAME athena_html401_cpp20_smoke COMMAND athena_html401_cpp20_smoke
             "${ATHENA_HTML401_STRICT_PACKAGE}" "${ATHENA_HTML401_TRANSITIONAL_PACKAGE}"
             "${ATHENA_HTML401_FRAMESET_PACKAGE}")
         add_executable(athena_html401_bake_smoke
             tests/cases/001162_html401_profiles/html401_bake_smoke.cpp)
-        target_link_libraries(athena_html401_bake_smoke PRIVATE athena_implementation_bake_cpp11)
+        target_link_libraries(athena_html401_bake_smoke PRIVATE athena_implementation_cpp11)
         athena_configure_cxx(athena_html401_bake_smoke 20)
         add_test(NAME athena_html401_bake_smoke COMMAND athena_html401_bake_smoke
             $<TARGET_FILE:athena_bake>
@@ -759,10 +773,28 @@ if(ATHENA_BUILD_TESTS)
             "${ATHENA_HTML401_FRAMESET_PACKAGE}" "${CMAKE_CURRENT_BINARY_DIR}/html401-bake-work")
         add_executable(athena_pmr_string_cpp20_smoke
             tests/cases/001163_pmr_string/pmr_string_smoke.cpp)
-        target_link_libraries(athena_pmr_string_cpp20_smoke PRIVATE athena_implementation_bake_cpp11)
+        target_link_libraries(athena_pmr_string_cpp20_smoke PRIVATE athena_implementation_cpp11)
         target_compile_definitions(athena_pmr_string_cpp20_smoke PRIVATE ATHENA_STRING_ENABLED=1 ATHENA_REALLOCATION_ENABLED=1)
         athena_configure_cxx(athena_pmr_string_cpp20_smoke 20)
         add_test(NAME athena_pmr_string_cpp20_smoke COMMAND athena_pmr_string_cpp20_smoke)
+        add_executable(athena_json_sax_cpp20_smoke
+            tests/cases/001164_stream_json/json_sax_smoke.cpp)
+        target_link_libraries(athena_json_sax_cpp20_smoke PRIVATE athena_implementation_cpp11)
+        target_compile_definitions(athena_json_sax_cpp20_smoke PRIVATE ATHENA_JSON_ENABLED=1)
+        athena_configure_cxx(athena_json_sax_cpp20_smoke 20)
+        add_test(NAME athena_json_sax_cpp20_smoke COMMAND athena_json_sax_cpp20_smoke)
+        add_executable(athena_json_stream_cpp20_smoke
+            tests/cases/001165_json_stream/json_stream_smoke.cpp)
+        target_link_libraries(athena_json_stream_cpp20_smoke PRIVATE athena_implementation_cpp11)
+        target_compile_definitions(athena_json_stream_cpp20_smoke PRIVATE ATHENA_JSON_ENABLED=1 ATHENA_REALLOCATION_ENABLED=1)
+        athena_configure_cxx(athena_json_stream_cpp20_smoke 20)
+        add_test(NAME athena_json_stream_cpp20_smoke COMMAND athena_json_stream_cpp20_smoke)
+        add_executable(athena_json_serialize_cpp20_smoke
+            tests/cases/001166_json_serialization/json_serialize_smoke.cpp)
+        target_link_libraries(athena_json_serialize_cpp20_smoke PRIVATE athena_implementation_cpp11)
+        target_compile_definitions(athena_json_serialize_cpp20_smoke PRIVATE ATHENA_JSON_ENABLED=1 ATHENA_REALLOCATION_ENABLED=1)
+        athena_configure_cxx(athena_json_serialize_cpp20_smoke 20)
+        add_test(NAME athena_json_serialize_cpp20_smoke COMMAND athena_json_serialize_cpp20_smoke)
         add_executable(athena_from_memory_fixed_cpp20_smoke
             tests/cases/001159_from_memory/from_memory_consumer.cpp)
         target_link_libraries(athena_from_memory_fixed_cpp20_smoke PRIVATE
@@ -771,18 +803,18 @@ if(ATHENA_BUILD_TESTS)
         add_test(NAME athena_from_memory_fixed_cpp20_smoke COMMAND athena_from_memory_fixed_cpp20_smoke)
         add_executable(athena_from_memory_cpp20_smoke
             tests/cases/001159_from_memory/from_memory_consumer.cpp)
-        target_link_libraries(athena_from_memory_cpp20_smoke PRIVATE athena_implementation_bake_cpp11)
+        target_link_libraries(athena_from_memory_cpp20_smoke PRIVATE athena_implementation_cpp11)
         athena_configure_cxx(athena_from_memory_cpp20_smoke 20)
         add_test(NAME athena_from_memory_cpp20_smoke COMMAND athena_from_memory_cpp20_smoke)
         add_executable(athena_html10_cpp20_smoke
             tests/cases/001157_html10_draft/html10_consumer.cpp)
-        target_link_libraries(athena_html10_cpp20_smoke PRIVATE athena_implementation_bake_cpp11)
+        target_link_libraries(athena_html10_cpp20_smoke PRIVATE athena_implementation_cpp11)
         athena_configure_cxx(athena_html10_cpp20_smoke 20)
         add_test(NAME athena_html10_cpp20_smoke COMMAND athena_html10_cpp20_smoke
             "${ATHENA_HTML10_PACKAGE}")
         add_executable(athena_html10_bake_smoke
             tests/cases/001157_html10_draft/html10_bake_smoke.cpp)
-        target_link_libraries(athena_html10_bake_smoke PRIVATE athena_implementation_bake_cpp11)
+        target_link_libraries(athena_html10_bake_smoke PRIVATE athena_implementation_cpp11)
         athena_configure_cxx(athena_html10_bake_smoke 20)
         add_test(NAME athena_html10_bake_smoke COMMAND athena_html10_bake_smoke
             $<TARGET_FILE:athena_bake>
@@ -792,14 +824,14 @@ if(ATHENA_BUILD_TESTS)
         add_executable(athena_shared_strings_cpp20_smoke
             tests/cases/001158_shared_strings/shared_strings_consumer.cpp)
         target_link_libraries(athena_shared_strings_cpp20_smoke PRIVATE
-            athena_implementation_bake_cpp11)
+            athena_implementation_cpp11)
         athena_configure_cxx(athena_shared_strings_cpp20_smoke 20)
         add_test(NAME athena_shared_strings_cpp20_smoke COMMAND
             athena_shared_strings_cpp20_smoke "${ATHENA_SHARED_STRINGS_PACKAGE}")
         add_executable(athena_shared_strings_bake_smoke
             tests/cases/001158_shared_strings/shared_strings_bake_smoke.cpp)
         target_link_libraries(athena_shared_strings_bake_smoke PRIVATE
-            athena_implementation_bake_cpp11)
+            athena_implementation_cpp11)
         athena_configure_cxx(athena_shared_strings_bake_smoke 20)
         add_test(NAME athena_shared_strings_bake_smoke COMMAND
             athena_shared_strings_bake_smoke $<TARGET_FILE:athena_bake>
@@ -831,7 +863,7 @@ if(ATHENA_BUILD_TESTS)
             tests/cases/000042_reference_offscreen/reference_offscreen_consumer.cpp
         )
         target_link_libraries(athena_reference_offscreen_cpp20_smoke PRIVATE
-            athena_implementation_bake_cpp11
+            athena_implementation_cpp11
         )
         athena_configure_cxx(athena_reference_offscreen_cpp20_smoke 20)
         add_test(NAME athena_reference_offscreen_cpp20_smoke
@@ -843,7 +875,7 @@ if(ATHENA_BUILD_TESTS)
             tests/cases/000043_reference_text/reference_text_consumer.cpp
         )
         target_link_libraries(athena_reference_text_cpp20_smoke PRIVATE
-            athena_implementation_bake_cpp11
+            athena_implementation_cpp11
         )
         athena_configure_cxx(athena_reference_text_cpp20_smoke 20)
         add_test(NAME athena_reference_text_cpp20_smoke
@@ -855,7 +887,7 @@ if(ATHENA_BUILD_TESTS)
             tests/cases/000044_reference_image/reference_image_consumer.cpp
         )
         target_link_libraries(athena_reference_image_cpp20_smoke PRIVATE
-            athena_implementation_bake_cpp11
+            athena_implementation_cpp11
         )
         athena_configure_cxx(athena_reference_image_cpp20_smoke 20)
         add_test(NAME athena_reference_image_cpp20_smoke
@@ -867,7 +899,7 @@ if(ATHENA_BUILD_TESTS)
             tests/cases/000046_d3d11_offscreen/d3d11_offscreen_consumer.cpp
         )
         target_link_libraries(athena_d3d11_offscreen_cpp20_smoke PRIVATE
-            athena_implementation_bake_cpp11
+            athena_implementation_cpp11
         )
         athena_configure_cxx(athena_d3d11_offscreen_cpp20_smoke 20)
         add_test(NAME athena_d3d11_offscreen_cpp20_smoke
@@ -879,7 +911,7 @@ if(ATHENA_BUILD_TESTS)
             tests/cases/000047_source_to_pixel/source_to_pixel_consumer.cpp
         )
         target_link_libraries(athena_source_to_pixel_cpp20_smoke PRIVATE
-            athena_implementation_bake_cpp11
+            athena_implementation_cpp11
         )
         athena_configure_cxx(athena_source_to_pixel_cpp20_smoke 20)
         add_test(NAME athena_source_to_pixel_cpp20_smoke
@@ -889,13 +921,13 @@ if(ATHENA_BUILD_TESTS)
 
         add_executable(athena_zoom_cpp20_smoke
             tests/cases/000048_zoom_025/zoom_consumer.cpp)
-        target_link_libraries(athena_zoom_cpp20_smoke PRIVATE athena_implementation_bake_cpp11)
+        target_link_libraries(athena_zoom_cpp20_smoke PRIVATE athena_implementation_cpp11)
         athena_configure_cxx(athena_zoom_cpp20_smoke 20)
         add_test(NAME athena_zoom_cpp20_smoke
             COMMAND athena_zoom_cpp20_smoke "${ATHENA_ZOOM_PACKAGE}" 500)
         add_executable(athena_zoom_controls_smoke
             tests/cases/000060_zoom_controls/zoom_controls_smoke.cpp)
-        target_link_libraries(athena_zoom_controls_smoke PRIVATE athena_implementation_bake_cpp11)
+        target_link_libraries(athena_zoom_controls_smoke PRIVATE athena_implementation_cpp11)
         athena_configure_cxx(athena_zoom_controls_smoke 20)
         add_test(NAME athena_zoom_controls_smoke COMMAND athena_zoom_controls_smoke)
 
@@ -904,7 +936,7 @@ if(ATHENA_BUILD_TESTS)
                 tests/cases/000047_source_to_pixel/source_to_pixel_bake_smoke.cpp
             )
             target_link_libraries(athena_source_to_pixel_bake_smoke PRIVATE
-                athena_implementation_bake_cpp11
+                athena_implementation_cpp11
             )
             athena_configure_cxx(athena_source_to_pixel_bake_smoke 20)
             add_test(NAME athena_source_to_pixel_bake_smoke
@@ -919,7 +951,7 @@ if(ATHENA_BUILD_TESTS)
                 tests/cases/000044_reference_image/reference_image_bake_smoke.cpp
             )
             target_link_libraries(athena_reference_image_bake_smoke PRIVATE
-                athena_implementation_bake_cpp11
+                athena_implementation_cpp11
             )
             athena_configure_cxx(athena_reference_image_bake_smoke 20)
             add_test(NAME athena_reference_image_bake_smoke
@@ -931,7 +963,7 @@ if(ATHENA_BUILD_TESTS)
 
             add_executable(athena_zoom_bake_smoke
                 tests/cases/000048_zoom_025/zoom_bake_smoke.cpp)
-            target_link_libraries(athena_zoom_bake_smoke PRIVATE athena_implementation_bake_cpp11)
+            target_link_libraries(athena_zoom_bake_smoke PRIVATE athena_implementation_cpp11)
             athena_configure_cxx(athena_zoom_bake_smoke 20)
             add_test(NAME athena_zoom_bake_smoke
                 COMMAND athena_zoom_bake_smoke $<TARGET_FILE:athena_bake>
@@ -943,7 +975,7 @@ if(ATHENA_BUILD_TESTS)
                 tests/cases/000026_bake_cli/bake_cli_smoke.cpp
             )
             target_link_libraries(athena_bake_cli_smoke PRIVATE
-                athena_implementation_bake_cpp11
+                athena_implementation_cpp11
             )
             athena_configure_cxx(athena_bake_cli_smoke 20)
             add_test(NAME athena_bake_cli_smoke
@@ -957,7 +989,7 @@ if(ATHENA_BUILD_TESTS)
                 tests/cases/000028_multi_document_cli/multi_document_cli_smoke.cpp
             )
             target_link_libraries(athena_multi_document_cli_smoke PRIVATE
-                athena_implementation_bake_cpp11
+                athena_implementation_cpp11
             )
             athena_configure_cxx(athena_multi_document_cli_smoke 20)
             add_test(NAME athena_multi_document_cli_smoke
@@ -971,7 +1003,7 @@ if(ATHENA_BUILD_TESTS)
                 tests/cases/000030_resource_cli/resource_cli_smoke.cpp
             )
             target_link_libraries(athena_resource_cli_smoke PRIVATE
-                athena_implementation_bake_cpp11
+                athena_implementation_cpp11
             )
             athena_configure_cxx(athena_resource_cli_smoke 20)
             add_test(NAME athena_resource_cli_smoke
@@ -985,7 +1017,7 @@ if(ATHENA_BUILD_TESTS)
                 tests/cases/000032_unknown_sections/compat_consumer.cpp
             )
             target_link_libraries(athena_unknown_sections_cpp20_smoke PRIVATE
-                athena_implementation_bake_cpp11
+                athena_implementation_cpp11
             )
             athena_configure_cxx(athena_unknown_sections_cpp20_smoke 20)
             add_test(NAME athena_unknown_sections_cpp20_smoke
@@ -997,7 +1029,7 @@ if(ATHENA_BUILD_TESTS)
                 tests/cases/000033_golden_rebuild/golden_rebuild_smoke.cpp
             )
             target_link_libraries(athena_golden_rebuild_smoke PRIVATE
-                athena_implementation_bake_cpp11
+                athena_implementation_cpp11
             )
             athena_configure_cxx(athena_golden_rebuild_smoke 20)
             add_test(NAME athena_golden_rebuild_smoke
@@ -1012,7 +1044,7 @@ if(ATHENA_BUILD_TESTS)
                 tests/cases/000034_semantic_image/semantic_consumer.cpp
             )
             target_link_libraries(athena_semantic_cpp20_smoke PRIVATE
-                athena_implementation_bake_cpp11
+                athena_implementation_cpp11
             )
             athena_configure_cxx(athena_semantic_cpp20_smoke 20)
             add_test(NAME athena_semantic_cpp20_smoke
@@ -1024,7 +1056,7 @@ if(ATHENA_BUILD_TESTS)
                 tests/cases/000035_semantic_cli/semantic_bake_smoke.cpp
             )
             target_link_libraries(athena_semantic_bake_smoke PRIVATE
-                athena_implementation_bake_cpp11
+                athena_implementation_cpp11
             )
             athena_configure_cxx(athena_semantic_bake_smoke 20)
             add_test(NAME athena_semantic_bake_smoke
@@ -1039,7 +1071,7 @@ if(ATHENA_BUILD_TESTS)
                 tests/cases/000036_semantic_stream/stream_consumer.cpp
             )
             target_link_libraries(athena_stream_cpp20_smoke PRIVATE
-                athena_implementation_bake_cpp11
+                athena_implementation_cpp11
             )
             athena_configure_cxx(athena_stream_cpp20_smoke 20)
             add_test(NAME athena_stream_cpp20_smoke
@@ -1053,7 +1085,7 @@ if(ATHENA_BUILD_TESTS)
                 tests/cases/000037_semantic_stream_cli/stream_bake_smoke.cpp
             )
             target_link_libraries(athena_stream_bake_smoke PRIVATE
-                athena_implementation_bake_cpp11
+                athena_implementation_cpp11
             )
             athena_configure_cxx(athena_stream_bake_smoke 20)
             add_test(NAME athena_stream_bake_smoke
@@ -1069,7 +1101,7 @@ if(ATHENA_BUILD_TESTS)
                 tests/cases/000038_layout_image/layout_consumer.cpp
             )
             target_link_libraries(athena_layout_cpp20_smoke PRIVATE
-                athena_implementation_bake_cpp11
+                athena_implementation_cpp11
             )
             athena_configure_cxx(athena_layout_cpp20_smoke 20)
             add_test(NAME athena_layout_cpp20_smoke COMMAND athena_layout_cpp20_smoke
@@ -1080,7 +1112,7 @@ if(ATHENA_BUILD_TESTS)
                 tests/cases/000039_layout_cli/layout_bake_smoke.cpp
             )
             target_link_libraries(athena_layout_bake_smoke PRIVATE
-                athena_implementation_bake_cpp11
+                athena_implementation_cpp11
             )
             athena_configure_cxx(athena_layout_bake_smoke 20)
             add_test(NAME athena_layout_bake_smoke
@@ -1097,7 +1129,7 @@ if(ATHENA_BUILD_TESTS)
                 tests/cases/000040_paint_frame/paint_consumer.cpp
             )
             target_link_libraries(athena_paint_cpp20_smoke PRIVATE
-                athena_implementation_bake_cpp11
+                athena_implementation_cpp11
             )
             athena_configure_cxx(athena_paint_cpp20_smoke 20)
             add_test(NAME athena_paint_cpp20_smoke COMMAND athena_paint_cpp20_smoke
@@ -1108,7 +1140,7 @@ if(ATHENA_BUILD_TESTS)
                 tests/cases/000041_paint_cli/paint_bake_smoke.cpp
             )
             target_link_libraries(athena_paint_bake_smoke PRIVATE
-                athena_implementation_bake_cpp11
+                athena_implementation_cpp11
             )
             athena_configure_cxx(athena_paint_bake_smoke 20)
             add_test(NAME athena_paint_bake_smoke
@@ -1129,7 +1161,7 @@ endif()
 
 if(ATHENA_BUILD_TOOLS AND ATHENA_CPP20_AVAILABLE)
     add_executable(athena_bake tools/athena_bake.cpp)
-    target_link_libraries(athena_bake PRIVATE athena_implementation_bake_cpp11)
+    target_link_libraries(athena_bake PRIVATE athena_implementation_cpp11)
     athena_configure_cxx(athena_bake 20)
 endif()
 
@@ -1137,7 +1169,7 @@ if(ATHENA_BUILD_APPLICATIONS AND ATHENA_CPP20_AVAILABLE)
     find_package(Threads REQUIRED)
 
     add_executable(athena_conformance apps/conformance/main.cpp)
-    target_link_libraries(athena_conformance PRIVATE athena_implementation_bake_cpp11)
+    target_link_libraries(athena_conformance PRIVATE athena_implementation_cpp11)
     if(WIN32)
         target_link_libraries(athena_conformance PRIVATE user32 gdi32 windowscodecs)
     endif()

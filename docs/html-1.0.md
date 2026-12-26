@@ -9,7 +9,8 @@ The implementation is an offline, bounded profile for document UI rendering. It 
 Enable the offline parser with:
 
 ```cpp
-#define ATHENA_HTML10_ENABLED 1
+// Enabled by default; opt out with:
+#define ATHENA_HTML10_ENABLED 0
 #define ATHENA_IMPLEMENTATION
 #include "athena.h"
 ```

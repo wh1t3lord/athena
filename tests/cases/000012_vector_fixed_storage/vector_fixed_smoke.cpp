@@ -1,3 +1,4 @@
+#define ATHENA_FEATURES_DEFAULT 0
 #include "athena.h"
 
 #include <cstdio>

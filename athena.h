@@ -1,3 +1,24 @@
+/*
+ * Athena — single-header UI infrastructure.
+ *
+ * Copyright (c) 2026 wh1t3lord
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * The full license text is available in the repository's LICENSE file.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 #ifndef ATHENA_H_INCLUDED
 #define ATHENA_H_INCLUDED
 
@@ -36,6 +57,7 @@
 /*   16. C++ vector implementation                                            */
 /*   16A. C++ PMR string                                                      */
 /*   17. C++ inplace vector and span                                          */
+/*   17A. Streaming JSON SAX parser                                           */
 /*   18. C++ chunked vector                                                   */
 /*   19. Offset allocator declaration                                         */
 /*   20. Offset allocator implementation                                      */
@@ -60,6 +82,7 @@
 /* ========================================================================== */
 
 #include <assert.h>
+#include <math.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
@@ -139,11 +162,147 @@
 /* ========================================================================== */
 /* SECTION 02 — COMPILE-TIME FEATURES                                         */
 /*                                                                            */
-/* Features default to zero. Runtime enablement is independently controlled  */
-/* by athena_config_t. A compiled macro does not imply that its subsystem is   */
-/* complete during early development stages.                                  */
+/* Every feature defaults to ATHENA_FEATURES_DEFAULT=1. Define an individual */
+/* feature to zero to opt out consistently in implementation and consumers.   */
+/* ATHENA_FEATURES_DEFAULT=0 is an explicit whole-library opt-out. Runtime    */
+/* enablement is independently controlled by athena_config_t.                */
 /* ========================================================================== */
 
+#ifndef ATHENA_FEATURES_DEFAULT
+    #define ATHENA_FEATURES_DEFAULT 1
+#endif
+
+#if ATHENA_FEATURES_DEFAULT
+#ifndef ATHENA_REALLOCATION_ENABLED
+    #define ATHENA_REALLOCATION_ENABLED 1
+#endif
+#ifndef ATHENA_SOURCE_LOADER_ENABLED
+    #define ATHENA_SOURCE_LOADER_ENABLED 1
+#endif
+#ifndef ATHENA_SLUG_ENABLED
+    #define ATHENA_SLUG_ENABLED 1
+#endif
+#ifndef ATHENA_FREETYPE_ENABLED
+    #define ATHENA_FREETYPE_ENABLED 1
+#endif
+#ifndef ATHENA_HARFBUZZ_ENABLED
+    #define ATHENA_HARFBUZZ_ENABLED 1
+#endif
+#ifndef ATHENA_DAV1D_ENABLED
+    #define ATHENA_DAV1D_ENABLED 1
+#endif
+#ifndef ATHENA_MINIAUDIO_ENABLED
+    #define ATHENA_MINIAUDIO_ENABLED 1
+#endif
+#ifndef ATHENA_SVG_ENABLED
+    #define ATHENA_SVG_ENABLED 1
+#endif
+#ifndef ATHENA_LOTTIE_ENABLED
+    #define ATHENA_LOTTIE_ENABLED 1
+#endif
+#ifndef ATHENA_VECTOR_GENERATIONS_ENABLED
+    #define ATHENA_VECTOR_GENERATIONS_ENABLED 1
+#endif
+#ifndef ATHENA_CONTAINER_COUNTERS_ENABLED
+    #define ATHENA_CONTAINER_COUNTERS_ENABLED 1
+#endif
+#ifndef ATHENA_OFFSET_ALLOCATOR_ENABLED
+    #define ATHENA_OFFSET_ALLOCATOR_ENABLED 1
+#endif
+#ifndef ATHENA_STREAMING_POLICY_ENABLED
+    #define ATHENA_STREAMING_POLICY_ENABLED 1
+#endif
+#ifndef ATHENA_CPU_STREAMING_ENABLED
+    #define ATHENA_CPU_STREAMING_ENABLED 1
+#endif
+#ifndef ATHENA_GPU_STREAMING_ENABLED
+    #define ATHENA_GPU_STREAMING_ENABLED 1
+#endif
+#ifndef ATHENA_PACKAGE_LOADER_ENABLED
+    #define ATHENA_PACKAGE_LOADER_ENABLED 1
+#endif
+#ifndef ATHENA_BAKER_ENABLED
+    #define ATHENA_BAKER_ENABLED 1
+#endif
+#ifndef ATHENA_SEMANTIC_ENABLED
+    #define ATHENA_SEMANTIC_ENABLED 1
+#endif
+#ifndef ATHENA_SEMANTIC_STREAM_ENABLED
+    #define ATHENA_SEMANTIC_STREAM_ENABLED 1
+#endif
+#ifndef ATHENA_LAYOUT_ENABLED
+    #define ATHENA_LAYOUT_ENABLED 1
+#endif
+#ifndef ATHENA_PAINT_ENABLED
+    #define ATHENA_PAINT_ENABLED 1
+#endif
+#ifndef ATHENA_BACKEND_REFERENCE_ENABLED
+    #define ATHENA_BACKEND_REFERENCE_ENABLED 1
+#endif
+#ifndef ATHENA_RML_ENABLED
+    #define ATHENA_RML_ENABLED 1
+#endif
+#ifndef ATHENA_PROFILING_ENABLED
+    #define ATHENA_PROFILING_ENABLED 1
+#endif
+#ifndef ATHENA_TRACY_ENABLED
+    #define ATHENA_TRACY_ENABLED 1
+#endif
+#ifndef ATHENA_BACKEND_D3D9_ENABLED
+    #define ATHENA_BACKEND_D3D9_ENABLED 1
+#endif
+#ifndef ATHENA_BACKEND_D3D10_ENABLED
+    #define ATHENA_BACKEND_D3D10_ENABLED 1
+#endif
+#ifndef ATHENA_ZOOM_ENABLED
+    #define ATHENA_ZOOM_ENABLED 1
+#endif
+#ifndef ATHENA_BMP_ENABLED
+    #define ATHENA_BMP_ENABLED 1
+#endif
+#ifndef ATHENA_HTML10_ENABLED
+    #define ATHENA_HTML10_ENABLED 1
+#endif
+#ifndef ATHENA_HTML20_ENABLED
+    #define ATHENA_HTML20_ENABLED 1
+#endif
+#ifndef ATHENA_HTML32_ENABLED
+    #define ATHENA_HTML32_ENABLED 1
+#endif
+#ifndef ATHENA_HTML401_ENABLED
+    #define ATHENA_HTML401_ENABLED 1
+#endif
+#ifndef ATHENA_STRING_ENABLED
+    #define ATHENA_STRING_ENABLED 1
+#endif
+#ifndef ATHENA_JSON_ENABLED
+    #define ATHENA_JSON_ENABLED 1
+#endif
+#ifndef ATHENA_JSON_EXTERNAL_BOOST_ENABLED
+    #define ATHENA_JSON_EXTERNAL_BOOST_ENABLED 1
+#endif
+#ifndef ATHENA_SOURCE_COMPILE_ENABLED
+    #define ATHENA_SOURCE_COMPILE_ENABLED 1
+#endif
+#ifndef ATHENA_BACKEND_D3D11_ENABLED
+    #define ATHENA_BACKEND_D3D11_ENABLED 1
+#endif
+#ifndef ATHENA_BACKEND_D3D12_ENABLED
+    #define ATHENA_BACKEND_D3D12_ENABLED 1
+#endif
+#ifndef ATHENA_BACKEND_VULKAN_ENABLED
+    #define ATHENA_BACKEND_VULKAN_ENABLED 1
+#endif
+#ifndef ATHENA_BACKEND_NRI_ENABLED
+    #define ATHENA_BACKEND_NRI_ENABLED 1
+#endif
+#ifndef ATHENA_BACKEND_BGFX_ENABLED
+    #define ATHENA_BACKEND_BGFX_ENABLED 1
+#endif
+#ifndef ATHENA_BACKEND_SOKOL_ENABLED
+    #define ATHENA_BACKEND_SOKOL_ENABLED 1
+#endif
+#else
 #ifndef ATHENA_REALLOCATION_ENABLED
     #define ATHENA_REALLOCATION_ENABLED 0
 #endif
@@ -231,13 +390,9 @@
 #ifndef ATHENA_BMP_ENABLED
     #define ATHENA_BMP_ENABLED 0
 #endif
-/* Offline June 1993 HTML 1.0 DTD parsing. Binary consumers may read the
- * resulting precomputed sections without this parser feature. */
 #ifndef ATHENA_HTML10_ENABLED
     #define ATHENA_HTML10_ENABLED 0
 #endif
-/* Offline RFC 1866 HTML 2.0 DTD/forms parsing. Binary consumers may read
- * precomputed sections and form state without the offline parser feature. */
 #ifndef ATHENA_HTML20_ENABLED
     #define ATHENA_HTML20_ENABLED 0
 #endif
@@ -249,6 +404,12 @@
 #endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 0
+#endif
+#ifndef ATHENA_JSON_ENABLED
+    #define ATHENA_JSON_ENABLED 0
+#endif
+#ifndef ATHENA_JSON_EXTERNAL_BOOST_ENABLED
+    #define ATHENA_JSON_EXTERNAL_BOOST_ENABLED 0
 #endif
 #ifndef ATHENA_SOURCE_COMPILE_ENABLED
     #define ATHENA_SOURCE_COMPILE_ENABLED 0
@@ -270,6 +431,10 @@
 #endif
 #ifndef ATHENA_BACKEND_SOKOL_ENABLED
     #define ATHENA_BACKEND_SOKOL_ENABLED 0
+#endif
+#endif
+#ifndef ATHENA_JSON_PRECISE_ENABLED
+    #define ATHENA_JSON_PRECISE_ENABLED ATHENA_JSON_ENABLED
 #endif
 
 /* ======================== END SECTION 02 ================================== */
@@ -377,7 +542,10 @@ enum
     ATHENA_FEATURE_HTML_2_0 = 34,
     ATHENA_FEATURE_HTML_3_2 = 35,
     ATHENA_FEATURE_HTML_4_01 = 36,
-    ATHENA_FEATURE_STRING = 37
+    ATHENA_FEATURE_STRING = 37,
+    ATHENA_FEATURE_JSON = 38,
+    ATHENA_FEATURE_JSON_PRECISE = 39,
+    ATHENA_FEATURE_JSON_EXTERNAL_BOOST = 40
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -2556,6 +2724,18 @@ athena_feature_set_t athena_get_compiled_features(void) ATHENA_NOEXCEPT
     set.words[ATHENA_FEATURE_STRING / ATHENA_FEATURE_BITS_PER_WORD] |=
         (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_STRING % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
+#if ATHENA_JSON_ENABLED
+    set.words[ATHENA_FEATURE_JSON / ATHENA_FEATURE_BITS_PER_WORD] |=
+        (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_JSON % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_JSON_ENABLED && ATHENA_JSON_PRECISE_ENABLED
+    set.words[ATHENA_FEATURE_JSON_PRECISE / ATHENA_FEATURE_BITS_PER_WORD] |=
+        (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_JSON_PRECISE % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_JSON_EXTERNAL_BOOST_ENABLED
+    set.words[ATHENA_FEATURE_JSON_EXTERNAL_BOOST / ATHENA_FEATURE_BITS_PER_WORD] |=
+        (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_JSON_EXTERNAL_BOOST % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
 #if ATHENA_SOURCE_COMPILE_ENABLED && ATHENA_BAKER_ENABLED && \
     ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED && \
     ATHENA_LAYOUT_ENABLED && ATHENA_PAINT_ENABLED
@@ -2599,13 +2779,14 @@ uint8_t athena_feature_set_contains(
 athena_config_t athena_config_create(void) ATHENA_NOEXCEPT
 {
     athena_config_t config;
+    const athena_feature_set_t compiled = athena_get_compiled_features();
     uint16_t index;
 
     config.struct_size = (uint16_t)sizeof(athena_config_t);
     config.struct_version = (uint16_t)ATHENA_CONFIG_VERSION;
     for (index = 0u; index < ATHENA_FEATURE_WORD_COUNT; ++index)
     {
-        config.enabled_features[index] = 0u;
+        config.enabled_features[index] = compiled.words[index];
         config.disabled_features[index] = 0u;
     }
     config.memory = 0;
@@ -5808,6 +5989,3021 @@ namespace athena
 } // namespace athena
 
 /* ======================== END SECTION 17 ================================== */
+
+/* ========================================================================== */
+/* SECTION 17A — STREAMING JSON SAX PARSER                                    */
+/*                                                                            */
+/* Adapted from Boost.JSON revision                                            */
+/* 926b8eda434bf76d0beb7ab2c49a9102cc60faf9.                                 */
+/* Copyright (c) 2019 Vinnie Falco (vinnie.falco@gmail.com).                  */
+/* Copyright (c) 2020 Krystian Stasiowski (sdkrystian@gmail.com).             */
+/* Distributed under the Boost Software License, Version 1.0.                 */
+/* https://www.boost.org/LICENSE_1_0.txt                                       */
+/*                                                                            */
+/* Athena owns no input bytes or global parser state. Handler callbacks are   */
+/* synchronous and receive transient views. A parser uses inline container    */
+/* frames for the default depth, then caller scratch or an explicit resource. */
+/* Fallible operations report error_code and never throw.                     */
+/* ========================================================================== */
+
+#if ATHENA_JSON_ENABLED && defined(__cplusplus)
+namespace athena { namespace json {
+
+class string_view
+{
+public:
+    string_view() ATHENA_NOEXCEPT : data_(0), size_(0u) {}
+    string_view(const char* data, size_t size) ATHENA_NOEXCEPT
+        : data_(data), size_(data != 0 ? size : 0u) {}
+    template<size_t N>
+    string_view(const char (&text)[N]) ATHENA_NOEXCEPT
+        : data_(text), size_(N - 1u) {}
+    const char* data() const ATHENA_NOEXCEPT { return data_; }
+    size_t size() const ATHENA_NOEXCEPT { return size_; }
+    bool empty() const ATHENA_NOEXCEPT { return size_ == 0u; }
+    char operator[](size_t index) const ATHENA_NOEXCEPT { return data_[index]; }
+    string_view substr(size_t offset, size_t count = (size_t)-1) const ATHENA_NOEXCEPT
+    {
+        if (offset > size_) return string_view();
+        if (count > size_ - offset) count = size_ - offset;
+        return string_view(data_ + offset, count);
+    }
+private:
+    const char* data_;
+    size_t size_;
+};
+
+enum class number_precision : uint8_t
+{
+    imprecise = 0,
+    precise = 1,
+    none = 2
+};
+
+struct parse_options
+{
+    parse_options() ATHENA_NOEXCEPT
+        : max_depth(32u), numbers(number_precision::imprecise),
+          allow_comments(false), allow_trailing_commas(false),
+          allow_invalid_utf8(false), allow_invalid_utf16(false),
+          allow_infinity_and_nan(false) {}
+    size_t max_depth;
+    number_precision numbers;
+    bool allow_comments;
+    bool allow_trailing_commas;
+    bool allow_invalid_utf8;
+    bool allow_invalid_utf16;
+    bool allow_infinity_and_nan;
+};
+
+enum class error : uint8_t
+{
+    success = 0,
+    syntax = 1,
+    extra_data = 2,
+    incomplete = 3,
+    exponent_overflow = 4,
+    too_deep = 5,
+    illegal_leading_surrogate = 6,
+    illegal_trailing_surrogate = 7,
+    expected_hex_digit = 8,
+    expected_utf16_escape = 9,
+    object_too_large = 10,
+    array_too_large = 11,
+    key_too_large = 12,
+    string_too_large = 13,
+    number_too_large = 14,
+    input_error = 15,
+    out_of_memory = 16,
+    out_of_range = 17,
+    test_failure = 18,
+    invalid_state = 19,
+    disabled = 20
+};
+
+class error_code
+{
+public:
+    error_code() ATHENA_NOEXCEPT : value_(0u) {}
+    error_code(error value) ATHENA_NOEXCEPT : value_((uint16_t)value) {}
+    void assign(error value) ATHENA_NOEXCEPT { value_ = (uint16_t)value; }
+    void clear() ATHENA_NOEXCEPT { value_ = 0u; }
+    int value() const ATHENA_NOEXCEPT { return (int)value_; }
+    bool failed() const ATHENA_NOEXCEPT { return value_ != 0u; }
+    explicit operator bool() const ATHENA_NOEXCEPT { return failed(); }
+    const char* message() const ATHENA_NOEXCEPT;
+private:
+    uint16_t value_;
+};
+
+inline bool operator==(const error_code& left, error right) ATHENA_NOEXCEPT
+{
+    return left.value() == (int)right;
+}
+inline bool operator==(error left, const error_code& right) ATHENA_NOEXCEPT
+{
+    return right == left;
+}
+inline bool operator!=(const error_code& left, error right) ATHENA_NOEXCEPT
+{
+    return !(left == right);
+}
+inline bool operator!=(error left, const error_code& right) ATHENA_NOEXCEPT
+{
+    return !(right == left);
+}
+
+inline const char* error_code::message() const ATHENA_NOEXCEPT
+{
+    static const char* const names[] = {
+        "success", "syntax", "extra data", "incomplete JSON",
+        "exponent overflow", "too deep", "illegal leading surrogate",
+        "illegal trailing surrogate", "expected hex digit", "expected UTF-16 escape",
+        "object too large", "array too large", "key too large", "string too large",
+        "number too large", "input error", "out of memory", "out of range",
+        "test failure", "invalid state", "disabled"
+    };
+    return names[value_ < (uint16_t)(sizeof(names) / sizeof(names[0])) ? value_ : 19u];
+}
+
+namespace detail
+{
+    enum { json_inline_depth = 32, json_bigint_limbs = 80, json_digit_limit = 768 };
+
+    struct json_frame
+    {
+        uint32_t count;
+        uint8_t phase;
+    };
+
+    enum json_phase : uint8_t
+    {
+        json_array_first = 0,
+        json_array_value = 1,
+        json_array_comma = 2,
+        json_object_first = 3,
+        json_object_key = 4,
+        json_object_colon = 5,
+        json_object_value = 6,
+        json_object_comma = 7
+    };
+
+    enum json_token : uint8_t
+    {
+        json_token_none = 0,
+        json_token_string = 1,
+        json_token_key = 2,
+        json_token_number = 3,
+        json_token_literal = 4,
+        json_token_comment = 5
+    };
+
+    enum json_string_state : uint8_t
+    {
+        json_string_run = 0,
+        json_string_escape = 1,
+        json_string_hex = 2,
+        json_string_surrogate_slash = 3,
+        json_string_surrogate_u = 4,
+        json_string_surrogate_hex = 5,
+        json_string_utf8 = 6
+    };
+
+    enum json_number_state : uint8_t
+    {
+        json_number_sign = 0,
+        json_number_zero = 1,
+        json_number_integer = 2,
+        json_number_dot = 3,
+        json_number_fraction = 4,
+        json_number_exponent = 5,
+        json_number_exponent_sign = 6,
+        json_number_exponent_digits = 7
+    };
+
+    struct json_bigint
+    {
+        uint64_t limbs[json_bigint_limbs];
+        uint16_t used;
+
+        void clear() ATHENA_NOEXCEPT
+        {
+            memset(limbs, 0, sizeof(limbs));
+            used = 0u;
+        }
+        uint16_t bits() const ATHENA_NOEXCEPT
+        {
+            if (used == 0u) return 0u;
+            uint64_t top = limbs[used - 1u];
+            uint16_t result = (uint16_t)((used - 1u) * 64u);
+            while (top != 0u) { ++result; top >>= 1; }
+            return result;
+        }
+        uint8_t bit(uint16_t index) const ATHENA_NOEXCEPT
+        {
+            const uint16_t word = (uint16_t)(index / 64u);
+            return word < used ? (uint8_t)((limbs[word] >> (index % 64u)) & 1u) : 0u;
+        }
+        bool multiply_small(uint32_t value) ATHENA_NOEXCEPT
+        {
+            uint64_t carry = 0u;
+            uint16_t index;
+            for (index = 0u; index < used; ++index)
+            {
+                const uint64_t low = (limbs[index] & 0xFFFFFFFFu) * (uint64_t)value + carry;
+                const uint64_t high = (limbs[index] >> 32) * (uint64_t)value + (low >> 32);
+                limbs[index] = (high << 32) | (low & 0xFFFFFFFFu);
+                carry = (high >> 32);
+            }
+            if (carry != 0u)
+            {
+                if (used == json_bigint_limbs) return false;
+                limbs[used++] = carry;
+            }
+            return true;
+        }
+        bool add_small(uint32_t value) ATHENA_NOEXCEPT
+        {
+            uint64_t carry = value;
+            uint16_t index = 0u;
+            while (carry != 0u && index < used)
+            {
+                const uint64_t previous = limbs[index];
+                limbs[index] += carry;
+                carry = limbs[index] < previous ? 1u : 0u;
+                ++index;
+            }
+            if (carry != 0u)
+            {
+                if (used == json_bigint_limbs) return false;
+                limbs[used++] = carry;
+            }
+            return true;
+        }
+        bool shift_left(uint16_t count) ATHENA_NOEXCEPT
+        {
+            if (used == 0u || count == 0u) return true;
+            const uint16_t words = (uint16_t)(count / 64u);
+            const uint16_t remainder = (uint16_t)(count % 64u);
+            const uint64_t carry = remainder != 0u ? limbs[used - 1u] >> (64u - remainder) : 0u;
+            uint16_t index = used;
+            if ((uint32_t)used + words + (remainder != 0u ? 1u : 0u) > json_bigint_limbs)
+                return false;
+            while (index-- > 0u)
+            {
+                const uint16_t destination = (uint16_t)(index + words);
+                uint64_t value = limbs[index] << remainder;
+                if (remainder != 0u && index != 0u)
+                    value |= limbs[index - 1u] >> (64u - remainder);
+                limbs[destination] = value;
+            }
+            for (index = 0u; index < words; ++index) limbs[index] = 0u;
+            used = (uint16_t)(used + words);
+            if (remainder != 0u)
+            {
+                limbs[used] = carry;
+                ++used;
+            }
+            while (used != 0u && limbs[used - 1u] == 0u) --used;
+            return true;
+        }
+        static int compare(const json_bigint& left, const json_bigint& right) ATHENA_NOEXCEPT
+        {
+            uint16_t index;
+            if (left.used != right.used) return left.used < right.used ? -1 : 1;
+            index = left.used;
+            while (index-- > 0u)
+            {
+                if (left.limbs[index] != right.limbs[index])
+                    return left.limbs[index] < right.limbs[index] ? -1 : 1;
+            }
+            return 0;
+        }
+        void subtract(const json_bigint& other) ATHENA_NOEXCEPT
+        {
+            uint64_t borrow = 0u;
+            uint16_t index;
+            for (index = 0u; index < used; ++index)
+            {
+                const uint64_t right = index < other.used ? other.limbs[index] : 0u;
+                const uint64_t previous = limbs[index];
+                const uint64_t next = previous - right - borrow;
+                borrow = previous < right || (borrow != 0u && previous == right) ? 1u : 0u;
+                limbs[index] = next;
+            }
+            while (used != 0u && limbs[used - 1u] == 0u) --used;
+        }
+    };
+
+    inline bool json_multiply_pow10(json_bigint& value, uint32_t exponent) ATHENA_NOEXCEPT
+    {
+        while (exponent-- != 0u)
+            if (!value.multiply_small(10u)) return false;
+        return true;
+    }
+
+    inline int json_compare_shifted(const json_bigint& left, uint16_t left_shift,
+        const json_bigint& right, uint16_t right_shift) ATHENA_NOEXCEPT
+    {
+        json_bigint a = left;
+        json_bigint b = right;
+        if (!a.shift_left(left_shift) || !b.shift_left(right_shift)) return 0;
+        return json_bigint::compare(a, b);
+    }
+
+    inline bool json_divide_ratio(const json_bigint& numerator, uint16_t numerator_shift,
+        const json_bigint& denominator, uint16_t denominator_shift,
+        uint64_t& quotient, bool& round_up, bool sticky) ATHENA_NOEXCEPT
+    {
+        json_bigint a = numerator;
+        json_bigint b = denominator;
+        json_bigint remainder;
+        uint16_t bit;
+        quotient = 0u;
+        if (!a.shift_left(numerator_shift) || !b.shift_left(denominator_shift)) return false;
+        remainder.clear();
+        bit = a.bits();
+        while (bit-- > 0u)
+        {
+            if (!remainder.shift_left(1u)) return false;
+            if (a.bit(bit) != 0u && !remainder.add_small(1u)) return false;
+            if (json_bigint::compare(remainder, b) >= 0)
+            {
+                remainder.subtract(b);
+                if (bit < 64u) quotient |= (uint64_t)1u << bit;
+            }
+        }
+        round_up = false;
+        if (remainder.used != 0u)
+        {
+            if (!remainder.shift_left(1u)) return false;
+            const int comparison = json_bigint::compare(remainder, b);
+            round_up = comparison > 0 || (comparison == 0 && (sticky || (quotient & 1u) != 0u));
+        }
+        else if (sticky)
+        {
+            round_up = true;
+        }
+        return true;
+    }
+
+    inline double json_double_from_bits(uint64_t bits) ATHENA_NOEXCEPT
+    {
+        double result;
+        memcpy(&result, &bits, sizeof(result));
+        return result;
+    }
+
+    inline double json_make_double(bool negative, uint16_t exponent, uint64_t fraction) ATHENA_NOEXCEPT
+    {
+        const uint64_t bits = ((uint64_t)(negative ? 1u : 0u) << 63) |
+            ((uint64_t)exponent << 52) | fraction;
+        return json_double_from_bits(bits);
+    }
+
+    inline double json_fast_double(uint64_t mantissa, int32_t exponent, bool negative) ATHENA_NOEXCEPT
+    {
+        double result = (double)mantissa;
+        if (result == 0.0) return json_make_double(negative, 0u, 0u);
+        if (exponent > 308) return json_make_double(negative, 0x7FFu, 0u);
+        if (exponent < -400) return json_make_double(negative, 0u, 0u);
+        if (exponent < -308)
+        {
+            const int32_t shift = exponent < -330 ? 22 : -308 - exponent;
+            result /= pow(10.0, (double)shift);
+            exponent += shift;
+        }
+        if (exponent > 308) return json_make_double(negative, 0x7FFu, 0u);
+        result *= pow(10.0, (double)exponent);
+        return negative ? -result : result;
+    }
+
+#if ATHENA_JSON_PRECISE_ENABLED
+    inline double json_precise_double(const json_bigint& integer, int32_t exponent,
+        uint32_t significant_digits, bool sticky, bool negative) ATHENA_NOEXCEPT
+    {
+        json_bigint numerator = integer;
+        json_bigint denominator;
+        uint64_t quotient;
+        bool round_up;
+        int32_t scientific;
+        int32_t binary_exponent;
+        int32_t shift;
+        denominator.clear();
+        denominator.add_small(1u);
+        if (integer.used == 0u) return json_make_double(negative, 0u, 0u);
+        scientific = exponent > 1000000 || exponent < -1000000 ||
+            significant_digits > 1000000u ? 1000001 :
+            (int32_t)significant_digits + exponent;
+        if (scientific > 309) return json_make_double(negative, 0x7FFu, 0u);
+        if (scientific < -324) return json_make_double(negative, 0u, 0u);
+        if (exponent >= 0)
+        {
+            if (!json_multiply_pow10(numerator, (uint32_t)exponent))
+                return json_make_double(negative, 0x7FFu, 0u);
+        }
+        else if (!json_multiply_pow10(denominator, (uint32_t)(-exponent)))
+        {
+            return json_make_double(negative, 0u, 0u);
+        }
+        binary_exponent = (int32_t)numerator.bits() - (int32_t)denominator.bits();
+        if (binary_exponent >= 0)
+        {
+            if (json_compare_shifted(numerator, 0u, denominator, (uint16_t)binary_exponent) < 0)
+                --binary_exponent;
+        }
+        else if (json_compare_shifted(numerator, (uint16_t)(-binary_exponent), denominator, 0u) < 0)
+        {
+            --binary_exponent;
+        }
+        if (binary_exponent > 1023) return json_make_double(negative, 0x7FFu, 0u);
+        if (binary_exponent < -1075) return json_make_double(negative, 0u, 0u);
+        shift = binary_exponent >= -1022 ? 52 - binary_exponent : 1074;
+        if (!json_divide_ratio(numerator, shift > 0 ? (uint16_t)shift : 0u,
+            denominator, shift < 0 ? (uint16_t)(-shift) : 0u, quotient, round_up, sticky))
+            return json_make_double(negative, 0x7FFu, 0u);
+        if (round_up) ++quotient;
+        if (binary_exponent >= -1022)
+        {
+            if (quotient == ((uint64_t)1u << 53))
+            {
+                quotient >>= 1;
+                ++binary_exponent;
+            }
+            if (binary_exponent > 1023) return json_make_double(negative, 0x7FFu, 0u);
+            return json_make_double(negative, (uint16_t)(binary_exponent + 1023),
+                quotient - ((uint64_t)1u << 52));
+        }
+        if (quotient >= ((uint64_t)1u << 52))
+            return json_make_double(negative, 1u, 0u);
+        return json_make_double(negative, 0u, quotient);
+    }
+#endif
+}
+
+template<class Handler>
+class basic_parser
+{
+public:
+    template<class... Args>
+    explicit basic_parser(const parse_options& options, Args&&... args) ATHENA_NOEXCEPT
+        : h_(std::forward<Args>(args)...), saved_options_(options),
+          frames_(inline_frames_), resource_(0),
+          frame_capacity_(detail::json_inline_depth), owns_frames_(false), enabled_(true)
+    {
+        reset();
+        prepare_frames(0, 0u);
+    }
+
+    template<class... Args>
+    basic_parser(const parse_options& options, memory_resource* resource,
+        unsigned char* scratch, size_t scratch_size, Args&&... args) ATHENA_NOEXCEPT
+        : h_(std::forward<Args>(args)...), saved_options_(options),
+          frames_(inline_frames_), resource_(resource),
+          frame_capacity_(detail::json_inline_depth), owns_frames_(false), enabled_(true)
+    {
+        reset();
+        prepare_frames(scratch, scratch_size);
+    }
+
+    ~basic_parser() ATHENA_NOEXCEPT
+    {
+        if (owns_frames_ && resource_ != 0)
+            resource_->deallocate(frames_, (uint32_t)(opt_.max_depth * sizeof(detail::json_frame)),
+                (uint16_t)ATHENA_ALIGNOF(detail::json_frame));
+    }
+
+    basic_parser(const basic_parser&) = delete;
+    basic_parser& operator=(const basic_parser&) = delete;
+
+    Handler& handler() ATHENA_NOEXCEPT { return h_; }
+    const Handler& handler() const ATHENA_NOEXCEPT { return h_; }
+    error_code last_error() const ATHENA_NOEXCEPT { return ec_; }
+    bool done() const ATHENA_NOEXCEPT { return (flags_ & json_flag_done) != 0u; }
+    uint16_t depth() const ATHENA_NOEXCEPT { return depth_; }
+    uint16_t frame_capacity() const ATHENA_NOEXCEPT { return frame_capacity_; }
+    bool enabled() const ATHENA_NOEXCEPT { return enabled_; }
+    void enable(bool enabled) ATHENA_NOEXCEPT
+    {
+        if (enabled_ == enabled) return;
+        reset();
+        enabled_ = enabled;
+    }
+    uint32_t scratch_bytes() const ATHENA_NOEXCEPT
+    {
+        return (uint32_t)(frame_capacity_ * sizeof(detail::json_frame));
+    }
+
+    void reset() ATHENA_NOEXCEPT
+    {
+        ec_.clear();
+        opt_ = saved_options_;
+        flags_ = 0u;
+        token_ = detail::json_token_none;
+        string_state_ = detail::json_string_run;
+        number_state_ = detail::json_number_sign;
+        literal_kind_ = 0u;
+        literal_offset_ = 0u;
+        utf8_need_ = 0u;
+        utf8_have_ = 0u;
+        utf8_first_ = 0u;
+        hex_index_ = 0u;
+        depth_ = 0u;
+        token_total_ = 0u;
+        unicode_ = 0u;
+        surrogate_ = 0u;
+        number_fast_ = 0u;
+        number_bias_ = 0;
+        number_exponent_ = 0;
+        number_digits_ = 0u;
+        number_fast_digits_ = 0u;
+#if ATHENA_JSON_PRECISE_ENABLED
+        number_integer_.clear();
+#endif
+    }
+
+    void fail(error_code code) ATHENA_NOEXCEPT
+    {
+        ec_ = code.failed() ? code : error_code(error::incomplete);
+        flags_ &= (uint16_t)~json_flag_done;
+    }
+
+    size_t write_some(bool more, const char* data, size_t size, error_code& error) ATHENA_NOEXCEPT;
+    size_t write(bool more, const char* data, size_t size, error_code& error) ATHENA_NOEXCEPT
+    {
+        return write_some(more, data, size, error);
+    }
+    size_t write_some(bool more, string_view input, error_code& error) ATHENA_NOEXCEPT
+    {
+        return write_some(more, input.data(), input.size(), error);
+    }
+
+private:
+    enum json_flags : uint16_t
+    {
+        json_flag_started = 0x001u,
+        json_flag_done = 0x002u,
+        json_flag_negative = 0x004u,
+        json_flag_fraction = 0x008u,
+        json_flag_exponent = 0x010u,
+        json_flag_exponent_negative = 0x020u,
+        json_flag_sticky = 0x040u,
+        json_flag_comment_block = 0x080u,
+        json_flag_comment_star = 0x100u,
+        json_flag_final = 0x200u,
+        json_flag_number_overflow = 0x400u,
+        json_flag_exponent_overflow = 0x800u,
+        json_flag_comment_open = 0x1000u
+    };
+
+    Handler h_;
+    parse_options saved_options_;
+    parse_options opt_;
+#if ATHENA_JSON_PRECISE_ENABLED
+    detail::json_bigint number_integer_;
+#endif
+    detail::json_frame inline_frames_[detail::json_inline_depth];
+    detail::json_frame* frames_;
+    memory_resource* resource_;
+    error_code ec_;
+    size_t token_total_;
+    uint64_t number_fast_;
+    int32_t number_bias_;
+    int32_t number_exponent_;
+    uint32_t number_digits_;
+    uint16_t frame_capacity_;
+    uint16_t flags_;
+    uint16_t depth_;
+    uint16_t unicode_;
+    uint16_t surrogate_;
+    uint8_t number_fast_digits_;
+    uint8_t token_;
+    uint8_t string_state_;
+    uint8_t number_state_;
+    uint8_t literal_kind_;
+    uint8_t literal_offset_;
+    uint8_t utf8_need_;
+    uint8_t utf8_have_;
+    uint8_t utf8_first_;
+    uint8_t hex_index_;
+    char utf8_bytes_[4];
+    bool owns_frames_;
+    bool enabled_;
+
+    void prepare_frames(unsigned char* scratch, size_t size) ATHENA_NOEXCEPT;
+    bool set_error(error value) ATHENA_NOEXCEPT;
+    bool check_handler(bool result) ATHENA_NOEXCEPT;
+    bool begin_document() ATHENA_NOEXCEPT;
+    bool finish_document() ATHENA_NOEXCEPT;
+    bool finish_scalar() ATHENA_NOEXCEPT;
+    bool begin_container(uint8_t c) ATHENA_NOEXCEPT;
+    bool end_container(uint8_t c) ATHENA_NOEXCEPT;
+    bool begin_value(uint8_t c) ATHENA_NOEXCEPT;
+    bool begin_literal(uint8_t c, bool negative) ATHENA_NOEXCEPT;
+    bool consume_literal(uint8_t c, bool& complete) ATHENA_NOEXCEPT;
+    bool finish_literal() ATHENA_NOEXCEPT;
+    bool begin_number(bool negative) ATHENA_NOEXCEPT;
+    bool number_digit(uint8_t digit, bool fraction) ATHENA_NOEXCEPT;
+    bool consume_number(uint8_t c, bool& accept, bool& consumed) ATHENA_NOEXCEPT;
+    bool finish_number(string_view trailing) ATHENA_NOEXCEPT;
+    bool emit_string(const char* data, size_t size, bool final) ATHENA_NOEXCEPT;
+    bool emit_unicode(uint32_t codepoint) ATHENA_NOEXCEPT;
+    bool finish_unicode(bool second) ATHENA_NOEXCEPT;
+    bool consume_string(uint8_t c, bool& consumed) ATHENA_NOEXCEPT;
+    size_t consume_comment(const char* data, size_t size) ATHENA_NOEXCEPT;
+    bool complete_token(string_view trailing) ATHENA_NOEXCEPT;
+};
+
+template<class Handler>
+void basic_parser<Handler>::prepare_frames(unsigned char* scratch, size_t size) ATHENA_NOEXCEPT
+{
+    const size_t bytes = opt_.max_depth * sizeof(detail::json_frame);
+    if (opt_.max_depth <= detail::json_inline_depth) return;
+    frames_ = 0;
+    frame_capacity_ = 0u;
+    if (opt_.max_depth > 65535u || bytes / sizeof(detail::json_frame) != opt_.max_depth) return;
+    if (scratch != 0)
+    {
+        const uintptr_t alignment = ATHENA_ALIGNOF(detail::json_frame);
+        const uintptr_t address = (uintptr_t)scratch;
+        const uintptr_t aligned = (address + alignment - 1u) & ~(alignment - 1u);
+        if (aligned >= address && aligned - address <= size && bytes <= size - (aligned - address))
+        {
+            frames_ = (detail::json_frame*)aligned;
+            frame_capacity_ = (uint16_t)opt_.max_depth;
+            return;
+        }
+    }
+    if (resource_ != 0 && bytes <= 0xFFFFFFFFu)
+    {
+        frames_ = (detail::json_frame*)resource_->allocate((uint32_t)bytes,
+            (uint16_t)ATHENA_ALIGNOF(detail::json_frame));
+        if (frames_ != 0)
+        {
+            frame_capacity_ = (uint16_t)opt_.max_depth;
+            owns_frames_ = true;
+        }
+    }
+}
+
+template<class Handler>
+bool basic_parser<Handler>::set_error(error value) ATHENA_NOEXCEPT
+{
+    if (!ec_) ec_ = value;
+    flags_ &= (uint16_t)~json_flag_done;
+    return false;
+}
+
+template<class Handler>
+bool basic_parser<Handler>::check_handler(bool result) ATHENA_NOEXCEPT
+{
+    return result ? true : set_error(ec_ ? error::syntax : error::test_failure);
+}
+
+template<class Handler>
+bool basic_parser<Handler>::begin_document() ATHENA_NOEXCEPT
+{
+    if ((flags_ & json_flag_started) != 0u) return true;
+    if (!enabled_) return set_error(error::disabled);
+    if (opt_.max_depth > detail::json_inline_depth && frames_ == 0)
+        return set_error(error::out_of_memory);
+    if (!check_handler(h_.on_document_begin(ec_))) return false;
+    flags_ |= json_flag_started;
+    return true;
+}
+
+template<class Handler>
+bool basic_parser<Handler>::finish_document() ATHENA_NOEXCEPT
+{
+    if (!check_handler(h_.on_document_end(ec_))) return false;
+    flags_ |= json_flag_done;
+    return true;
+}
+
+template<class Handler>
+bool basic_parser<Handler>::finish_scalar() ATHENA_NOEXCEPT
+{
+    token_ = detail::json_token_none;
+    if (depth_ == 0u) return finish_document();
+    if (frames_[depth_ - 1u].phase <= detail::json_array_comma)
+        frames_[depth_ - 1u].phase = detail::json_array_comma;
+    else
+        frames_[depth_ - 1u].phase = detail::json_object_comma;
+    return true;
+}
+
+template<class Handler>
+bool basic_parser<Handler>::begin_value(uint8_t c) ATHENA_NOEXCEPT
+{
+    (void)c;
+    if (depth_ == 0u) return true;
+    detail::json_frame& frame = frames_[depth_ - 1u];
+    if (frame.phase <= detail::json_array_comma)
+    {
+        if (frame.phase != detail::json_array_first && frame.phase != detail::json_array_value)
+            return set_error(error::syntax);
+        if (frame.count >= Handler::max_array_size) return set_error(error::array_too_large);
+        ++frame.count;
+        return true;
+    }
+    if (frame.phase != detail::json_object_value) return set_error(error::syntax);
+    if (frame.count >= Handler::max_object_size) return set_error(error::object_too_large);
+    ++frame.count;
+    return true;
+}
+
+template<class Handler>
+bool basic_parser<Handler>::begin_container(uint8_t c) ATHENA_NOEXCEPT
+{
+    if (!begin_value(c)) return false;
+    if ((size_t)depth_ >= opt_.max_depth || depth_ >= frame_capacity_)
+        return set_error(error::too_deep);
+    if (c == (uint8_t)'[')
+    {
+        if (!check_handler(h_.on_array_begin(ec_))) return false;
+        frames_[depth_].phase = detail::json_array_first;
+    }
+    else
+    {
+        if (!check_handler(h_.on_object_begin(ec_))) return false;
+        frames_[depth_].phase = detail::json_object_first;
+    }
+    frames_[depth_].count = 0u;
+    ++depth_;
+    return true;
+}
+
+template<class Handler>
+bool basic_parser<Handler>::end_container(uint8_t c) ATHENA_NOEXCEPT
+{
+    if (depth_ == 0u) return set_error(error::syntax);
+    detail::json_frame& frame = frames_[depth_ - 1u];
+    const bool array = frame.phase <= detail::json_array_comma;
+    const bool trailing = array ? frame.phase == detail::json_array_value :
+        frame.phase == detail::json_object_key;
+    const bool allowed = array ? (frame.phase == detail::json_array_first ||
+        frame.phase == detail::json_array_comma || trailing) :
+        (frame.phase == detail::json_object_first || frame.phase == detail::json_object_comma || trailing);
+    if ((array && c != (uint8_t)']') || (!array && c != (uint8_t)'}') || !allowed ||
+        (trailing && !opt_.allow_trailing_commas)) return set_error(error::syntax);
+    const uint32_t count = frame.count;
+    --depth_;
+    const bool result = array ? h_.on_array_end(count, ec_) : h_.on_object_end(count, ec_);
+    if (!check_handler(result)) return false;
+    return finish_scalar();
+}
+
+template<class Handler>
+bool basic_parser<Handler>::begin_literal(uint8_t c, bool negative) ATHENA_NOEXCEPT
+{
+    if (!begin_value(c)) return false;
+    token_ = detail::json_token_literal;
+    literal_offset_ = negative ? 2u : 1u;
+    literal_kind_ = c == (uint8_t)'n' ? 0u : c == (uint8_t)'t' ? 1u :
+        c == (uint8_t)'f' ? 2u : c == (uint8_t)'I' ? (negative ? 5u : 3u) : 4u;
+    return true;
+}
+
+template<class Handler>
+bool basic_parser<Handler>::consume_literal(uint8_t c, bool& complete) ATHENA_NOEXCEPT
+{
+    static const char null_text[] = "null";
+    static const char true_text[] = "true";
+    static const char false_text[] = "false";
+    static const char infinity_text[] = "Infinity";
+    static const char nan_text[] = "NaN";
+    static const char negative_infinity_text[] = "-Infinity";
+    const char* text = literal_kind_ == 0u ? null_text : literal_kind_ == 1u ? true_text :
+        literal_kind_ == 2u ? false_text : literal_kind_ == 3u ? infinity_text :
+        literal_kind_ == 4u ? nan_text : negative_infinity_text;
+    const uint8_t size = literal_kind_ == 0u ? 4u : literal_kind_ == 1u ? 4u :
+        literal_kind_ == 2u ? 5u : literal_kind_ == 4u ? 3u :
+        literal_kind_ == 5u ? 9u : 8u;
+    complete = false;
+    if (literal_offset_ >= size || c != (uint8_t)text[literal_offset_])
+        return set_error(error::syntax);
+    ++literal_offset_;
+    complete = literal_offset_ == size;
+    return true;
+}
+
+template<class Handler>
+bool basic_parser<Handler>::finish_literal() ATHENA_NOEXCEPT
+{
+    bool result;
+    token_ = detail::json_token_none;
+    if (literal_kind_ == 0u) result = h_.on_null(ec_);
+    else if (literal_kind_ == 1u) result = h_.on_bool(true, ec_);
+    else if (literal_kind_ == 2u) result = h_.on_bool(false, ec_);
+    else
+    {
+        const bool infinity = literal_kind_ != 4u;
+        const bool negative = literal_kind_ == 5u;
+        const double value = infinity ? detail::json_make_double(negative, 0x7FFu, 0u) :
+            detail::json_make_double(false, 0x7FFu, (uint64_t)1u << 51);
+        const char* text = literal_kind_ == 3u ? "Infinity" : literal_kind_ == 4u ? "NaN" : "-Infinity";
+        const size_t size = literal_kind_ == 3u ? 8u : literal_kind_ == 4u ? 3u : 9u;
+        result = h_.on_double(value, string_view(text, size), ec_);
+    }
+    return check_handler(result) && finish_scalar();
+}
+
+template<class Handler>
+bool basic_parser<Handler>::begin_number(bool negative) ATHENA_NOEXCEPT
+{
+    if (!begin_value((uint8_t)'0')) return false;
+    token_ = detail::json_token_number;
+    number_state_ = negative ? detail::json_number_sign : detail::json_number_integer;
+    if (negative) flags_ |= json_flag_negative;
+    else flags_ &= (uint16_t)~json_flag_negative;
+    number_fast_ = 0u;
+    number_bias_ = 0;
+    number_exponent_ = 0;
+    number_digits_ = 0u;
+    number_fast_digits_ = 0u;
+    flags_ &= (uint16_t)~(json_flag_fraction | json_flag_exponent |
+        json_flag_exponent_negative | json_flag_sticky |
+        json_flag_number_overflow | json_flag_exponent_overflow);
+#if ATHENA_JSON_PRECISE_ENABLED
+    number_integer_.clear();
+#endif
+    return true;
+}
+
+template<class Handler>
+bool basic_parser<Handler>::number_digit(uint8_t digit, bool fraction) ATHENA_NOEXCEPT
+{
+    if (fraction && number_bias_ > -1000000) --number_bias_;
+    if (digit != 0u || number_digits_ != 0u)
+    {
+        if (number_digits_ < 1000000u) ++number_digits_;
+        if (number_fast_digits_ < 20u && (flags_ & json_flag_number_overflow) == 0u)
+        {
+            if (number_fast_ > (UINT64_MAX - digit) / 10u)
+                flags_ |= json_flag_number_overflow;
+            else
+            {
+                number_fast_ = number_fast_ * 10u + digit;
+                ++number_fast_digits_;
+            }
+        }
+#if ATHENA_JSON_PRECISE_ENABLED
+        if (number_digits_ <= detail::json_digit_limit)
+        {
+            if (!number_integer_.multiply_small(10u) || !number_integer_.add_small(digit))
+                return set_error(error::number_too_large);
+        }
+        else
+        {
+            if (!fraction && number_bias_ < 1000000) ++number_bias_;
+            if (digit != 0u) flags_ |= json_flag_sticky;
+        }
+#else
+        if (number_digits_ > detail::json_digit_limit && digit != 0u)
+            flags_ |= json_flag_sticky;
+#endif
+    }
+    return true;
+}
+
+template<class Handler>
+bool basic_parser<Handler>::consume_number(uint8_t c, bool& accept, bool& consumed) ATHENA_NOEXCEPT
+{
+    accept = false;
+    consumed = false;
+    const uint8_t digit = c >= (uint8_t)'0' && c <= (uint8_t)'9' ?
+        (uint8_t)(c - (uint8_t)'0') : 0xFFu;
+    if (number_state_ == detail::json_number_sign)
+    {
+        if (c == (uint8_t)'I' && opt_.allow_infinity_and_nan)
+        {
+            token_ = detail::json_token_literal;
+            literal_kind_ = 5u;
+            literal_offset_ = 2u;
+            consumed = true;
+            return true;
+        }
+        if (digit == 0xFFu) return set_error(error::syntax);
+        number_state_ = digit == 0u ? detail::json_number_zero : detail::json_number_integer;
+        consumed = true;
+        return number_digit(digit, false);
+    }
+    if ((number_state_ == detail::json_number_exponent ||
+        number_state_ == detail::json_number_exponent_sign) && digit == 0xFFu)
+    {
+        if (number_state_ == detail::json_number_exponent && (c == (uint8_t)'+' || c == (uint8_t)'-'))
+        {
+            if (c == (uint8_t)'-') flags_ |= json_flag_exponent_negative;
+            number_state_ = detail::json_number_exponent_sign;
+            consumed = true;
+            return true;
+        }
+        return set_error(error::syntax);
+    }
+    if (number_state_ == detail::json_number_dot && digit == 0xFFu)
+        return set_error(error::syntax);
+    if (digit != 0xFFu)
+    {
+        if (number_state_ == detail::json_number_zero) return set_error(error::syntax);
+        if (number_state_ == detail::json_number_dot)
+        {
+            number_state_ = detail::json_number_fraction;
+            flags_ |= json_flag_fraction;
+        }
+        else if (number_state_ == detail::json_number_exponent ||
+            number_state_ == detail::json_number_exponent_sign)
+        {
+            number_state_ = detail::json_number_exponent_digits;
+            number_exponent_ = digit;
+            consumed = true;
+            return true;
+        }
+        if (number_state_ == detail::json_number_exponent_digits)
+        {
+            if (number_exponent_ >= 1000000) flags_ |= json_flag_exponent_overflow;
+            else
+            {
+                number_exponent_ = number_exponent_ * 10 + digit;
+                if (number_exponent_ > 1000000)
+                {
+                    number_exponent_ = 1000000;
+                    flags_ |= json_flag_exponent_overflow;
+                }
+            }
+            consumed = true;
+            return true;
+        }
+        consumed = true;
+        return number_digit(digit, number_state_ == detail::json_number_fraction);
+    }
+    if (c == (uint8_t)'.' && (number_state_ == detail::json_number_zero ||
+        number_state_ == detail::json_number_integer))
+    {
+        number_state_ = detail::json_number_dot;
+        flags_ |= json_flag_fraction;
+        consumed = true;
+        return true;
+    }
+    if ((c == (uint8_t)'e' || c == (uint8_t)'E') &&
+        (number_state_ == detail::json_number_zero ||
+        number_state_ == detail::json_number_integer ||
+        number_state_ == detail::json_number_fraction))
+    {
+        number_state_ = detail::json_number_exponent;
+        flags_ |= json_flag_exponent;
+        consumed = true;
+        return true;
+    }
+    if (number_state_ == detail::json_number_zero ||
+        number_state_ == detail::json_number_integer ||
+        number_state_ == detail::json_number_fraction ||
+        number_state_ == detail::json_number_exponent_digits)
+    {
+        accept = true;
+        return true;
+    }
+    return set_error(error::syntax);
+}
+
+template<class Handler>
+bool basic_parser<Handler>::finish_number(string_view trailing) ATHENA_NOEXCEPT
+{
+    const int32_t exponent = (flags_ & json_flag_exponent_negative) != 0u ?
+        -number_exponent_ : number_exponent_;
+    const int32_t scientific = (int32_t)number_digits_ + number_bias_ + exponent;
+    bool result;
+    double value;
+    token_ = detail::json_token_none;
+    if ((flags_ & json_flag_exponent_overflow) != 0u && number_digits_ != 0u &&
+        scientific <= 309 && scientific >= -324) return set_error(error::exponent_overflow);
+    if (opt_.numbers == number_precision::none)
+        return check_handler(h_.on_double(0.0, trailing, ec_)) && finish_scalar();
+    if ((flags_ & (json_flag_fraction | json_flag_exponent | json_flag_number_overflow)) == 0u &&
+        number_fast_digits_ == number_digits_)
+    {
+        if ((flags_ & json_flag_negative) != 0u && number_fast_ <= ((uint64_t)1u << 63))
+        {
+            const int64_t integer = number_fast_ == ((uint64_t)1u << 63) ?
+                (-9223372036854775807LL - 1LL) : -(int64_t)number_fast_;
+            return check_handler(h_.on_int64(integer, trailing, ec_)) && finish_scalar();
+        }
+        if ((flags_ & json_flag_negative) == 0u)
+        {
+            if (number_fast_ <= 9223372036854775807ULL)
+                result = h_.on_int64((int64_t)number_fast_, trailing, ec_);
+            else
+                result = h_.on_uint64(number_fast_, trailing, ec_);
+            return check_handler(result) && finish_scalar();
+        }
+    }
+#if ATHENA_JSON_PRECISE_ENABLED
+    if (opt_.numbers == number_precision::precise)
+        value = detail::json_precise_double(number_integer_, number_bias_ + exponent,
+            number_digits_, (flags_ & json_flag_sticky) != 0u,
+            (flags_ & json_flag_negative) != 0u);
+    else
+#endif
+    {
+        const int32_t fast_exponent = scientific - (int32_t)number_fast_digits_;
+        value = detail::json_fast_double(number_fast_, fast_exponent,
+            (flags_ & json_flag_negative) != 0u);
+    }
+    return check_handler(h_.on_double(value, trailing, ec_)) && finish_scalar();
+}
+
+template<class Handler>
+bool basic_parser<Handler>::emit_string(const char* data, size_t size, bool final) ATHENA_NOEXCEPT
+{
+    const bool key = token_ == detail::json_token_key;
+    const size_t maximum = key ? Handler::max_key_size : Handler::max_string_size;
+    if (size > maximum - (token_total_ <= maximum ? token_total_ : maximum))
+        return set_error(key ? error::key_too_large : error::string_too_large);
+    token_total_ += size;
+    const bool result = key ? (final ? h_.on_key(string_view(data, size), token_total_, ec_) :
+        h_.on_key_part(string_view(data, size), token_total_, ec_)) :
+        (final ? h_.on_string(string_view(data, size), token_total_, ec_) :
+        h_.on_string_part(string_view(data, size), token_total_, ec_));
+    if (!check_handler(result)) return false;
+    if (final)
+    {
+        token_ = detail::json_token_none;
+        if (key)
+        {
+            if (depth_ == 0u) return set_error(error::syntax);
+            frames_[depth_ - 1u].phase = detail::json_object_colon;
+        }
+        else
+            return finish_scalar();
+    }
+    return true;
+}
+
+template<class Handler>
+bool basic_parser<Handler>::emit_unicode(uint32_t codepoint) ATHENA_NOEXCEPT
+{
+    char bytes[4];
+    size_t size;
+    if (codepoint <= 0x7Fu)
+    {
+        bytes[0] = (char)codepoint;
+        size = 1u;
+    }
+    else if (codepoint <= 0x7FFu)
+    {
+        bytes[0] = (char)(0xC0u | (codepoint >> 6));
+        bytes[1] = (char)(0x80u | (codepoint & 0x3Fu));
+        size = 2u;
+    }
+    else if (codepoint <= 0xFFFFu)
+    {
+        bytes[0] = (char)(0xE0u | (codepoint >> 12));
+        bytes[1] = (char)(0x80u | ((codepoint >> 6) & 0x3Fu));
+        bytes[2] = (char)(0x80u | (codepoint & 0x3Fu));
+        size = 3u;
+    }
+    else
+    {
+        bytes[0] = (char)(0xF0u | (codepoint >> 18));
+        bytes[1] = (char)(0x80u | ((codepoint >> 12) & 0x3Fu));
+        bytes[2] = (char)(0x80u | ((codepoint >> 6) & 0x3Fu));
+        bytes[3] = (char)(0x80u | (codepoint & 0x3Fu));
+        size = 4u;
+    }
+    return emit_string(bytes, size, false);
+}
+
+template<class Handler>
+bool basic_parser<Handler>::finish_unicode(bool second) ATHENA_NOEXCEPT
+{
+    if (second && unicode_ >= 0xDC00u && unicode_ <= 0xDFFFu)
+    {
+        const uint32_t codepoint = 0x10000u +
+            (((uint32_t)surrogate_ - 0xD800u) << 10) + ((uint32_t)unicode_ - 0xDC00u);
+        string_state_ = detail::json_string_run;
+        return emit_unicode(codepoint);
+    }
+    if (second)
+    {
+        if (!opt_.allow_invalid_utf16) return set_error(error::illegal_trailing_surrogate);
+        if (!emit_unicode(0xFFFDu)) return false;
+    }
+    if (unicode_ >= 0xD800u && unicode_ <= 0xDBFFu)
+    {
+        surrogate_ = unicode_;
+        string_state_ = detail::json_string_surrogate_slash;
+        return true;
+    }
+    string_state_ = detail::json_string_run;
+    if (unicode_ >= 0xDC00u && unicode_ <= 0xDFFFu)
+    {
+        if (!opt_.allow_invalid_utf16) return set_error(error::illegal_leading_surrogate);
+        return emit_unicode(0xFFFDu);
+    }
+    return emit_unicode(unicode_);
+}
+
+template<class Handler>
+bool basic_parser<Handler>::consume_string(uint8_t c, bool& consumed) ATHENA_NOEXCEPT
+{
+    consumed = true;
+    if (string_state_ == detail::json_string_utf8)
+    {
+        const bool second = utf8_have_ == 1u;
+        const bool range_valid = second && utf8_first_ == 0xE0u ? c >= 0xA0u && c <= 0xBFu :
+            second && utf8_first_ == 0xEDu ? c >= 0x80u && c <= 0x9Fu :
+            second && utf8_first_ == 0xF0u ? c >= 0x90u && c <= 0xBFu :
+            second && utf8_first_ == 0xF4u ? c >= 0x80u && c <= 0x8Fu :
+            c >= 0x80u && c <= 0xBFu;
+        if (!range_valid) return set_error(error::syntax);
+        utf8_bytes_[utf8_have_++] = (char)c;
+        if (utf8_have_ == utf8_need_)
+        {
+            const size_t size = utf8_first_ < 0xE0u ? 2u : utf8_first_ < 0xF0u ? 3u : 4u;
+            utf8_need_ = 0u;
+            utf8_have_ = 0u;
+            string_state_ = detail::json_string_run;
+            return emit_string(utf8_bytes_, size, false);
+        }
+        return true;
+    }
+    if (string_state_ == detail::json_string_escape)
+    {
+        if (c == (uint8_t)'u')
+        {
+            unicode_ = 0u;
+            hex_index_ = 0u;
+            string_state_ = detail::json_string_hex;
+            return true;
+        }
+        uint8_t value;
+        switch (c)
+        {
+            case (uint8_t)'\"': case (uint8_t)'\\': case (uint8_t)'/': value = c; break;
+            case (uint8_t)'b': value = 0x08u; break;
+            case (uint8_t)'f': value = 0x0Cu; break;
+            case (uint8_t)'n': value = 0x0Au; break;
+            case (uint8_t)'r': value = 0x0Du; break;
+            case (uint8_t)'t': value = 0x09u; break;
+            default: return set_error(error::syntax);
+        }
+        string_state_ = detail::json_string_run;
+        const char byte = (char)value;
+        return emit_string(&byte, 1u, false);
+    }
+    if (string_state_ == detail::json_string_hex ||
+        string_state_ == detail::json_string_surrogate_hex)
+    {
+        const uint8_t digit = c >= (uint8_t)'0' && c <= (uint8_t)'9' ? (uint8_t)(c - '0') :
+            c >= (uint8_t)'a' && c <= (uint8_t)'f' ? (uint8_t)(c - 'a' + 10u) :
+            c >= (uint8_t)'A' && c <= (uint8_t)'F' ? (uint8_t)(c - 'A' + 10u) : 0xFFu;
+        if (digit == 0xFFu) return set_error(error::expected_hex_digit);
+        unicode_ = (uint16_t)((unicode_ << 4) | digit);
+        ++hex_index_;
+        if (hex_index_ == 4u)
+            return finish_unicode(string_state_ == detail::json_string_surrogate_hex);
+        return true;
+    }
+    if (string_state_ == detail::json_string_surrogate_slash)
+    {
+        if (c == (uint8_t)'\\')
+        {
+            string_state_ = detail::json_string_surrogate_u;
+            return true;
+        }
+        if (!opt_.allow_invalid_utf16) return set_error(error::syntax);
+        if (!emit_unicode(0xFFFDu)) return false;
+        string_state_ = detail::json_string_run;
+        consumed = false;
+        return true;
+    }
+    if (string_state_ == detail::json_string_surrogate_u)
+    {
+        if (c == (uint8_t)'u')
+        {
+            unicode_ = 0u;
+            hex_index_ = 0u;
+            string_state_ = detail::json_string_surrogate_hex;
+            return true;
+        }
+        if (!opt_.allow_invalid_utf16) return set_error(error::syntax);
+        if (!emit_unicode(0xFFFDu)) return false;
+        string_state_ = detail::json_string_escape;
+        consumed = false;
+        return true;
+    }
+    if (c == (uint8_t)'\"') return emit_string("", 0u, true);
+    if (c == (uint8_t)'\\')
+    {
+        string_state_ = detail::json_string_escape;
+        return true;
+    }
+    if (c >= 0x80u && !opt_.allow_invalid_utf8)
+    {
+        if (c >= 0xC2u && c <= 0xDFu) utf8_need_ = 2u;
+        else if (c >= 0xE0u && c <= 0xEFu) utf8_need_ = 3u;
+        else if (c >= 0xF0u && c <= 0xF4u) utf8_need_ = 4u;
+        else return set_error(error::syntax);
+        utf8_first_ = c;
+        utf8_bytes_[0] = (char)c;
+        utf8_have_ = 1u;
+        string_state_ = detail::json_string_utf8;
+        return true;
+    }
+    return set_error(error::syntax);
+}
+
+template<class Handler>
+size_t basic_parser<Handler>::consume_comment(const char* data, size_t size) ATHENA_NOEXCEPT
+{
+    if ((flags_ & json_flag_comment_open) != 0u)
+    {
+        if (size == 0u) return 0u;
+        if (data[0] != '/' && data[0] != '*') { set_error(error::syntax); return 0u; }
+        if (data[0] == '*') flags_ |= json_flag_comment_block;
+        flags_ &= (uint16_t)~json_flag_comment_open;
+        return 1u;
+    }
+    if ((flags_ & json_flag_comment_star) != 0u)
+    {
+        if (size == 0u) return 0u;
+        flags_ &= (uint16_t)~json_flag_comment_star;
+        if (data[0] == '/')
+        {
+            token_ = detail::json_token_none;
+            check_handler(h_.on_comment(string_view(data, 0u), ec_));
+            return 1u;
+        }
+        const char star = '*';
+        check_handler(h_.on_comment_part(string_view(&star, 1u), ec_));
+        return 0u;
+    }
+    if (size != 0u && (flags_ & json_flag_comment_block) == 0u &&
+        (data[0] == '\r' || data[0] == '\n'))
+    {
+        token_ = detail::json_token_none;
+        check_handler(h_.on_comment(string_view(data, 0u), ec_));
+        return 0u;
+    }
+    size_t count = 0u;
+    while (count < size)
+    {
+        const char c = data[count];
+        if ((flags_ & json_flag_comment_block) != 0u)
+        {
+            if (c == '*') break;
+        }
+        else if (c == '\r' || c == '\n') break;
+        ++count;
+    }
+    if (count != 0u)
+    {
+        check_handler(h_.on_comment_part(string_view(data, count), ec_));
+        return count;
+    }
+    if (size != 0u && (flags_ & json_flag_comment_block) != 0u && data[0] == '*')
+    {
+        flags_ |= json_flag_comment_star;
+        return 1u;
+    }
+    return 0u;
+}
+
+template<class Handler>
+bool basic_parser<Handler>::complete_token(string_view trailing) ATHENA_NOEXCEPT
+{
+    if (token_ == detail::json_token_number)
+    {
+        if (number_state_ != detail::json_number_zero &&
+            number_state_ != detail::json_number_integer &&
+            number_state_ != detail::json_number_fraction &&
+            number_state_ != detail::json_number_exponent_digits)
+            return set_error(error::syntax);
+        return finish_number(trailing);
+    }
+    if (token_ == detail::json_token_comment &&
+        (flags_ & (json_flag_comment_open | json_flag_comment_block | json_flag_comment_star)) == 0u)
+    {
+        token_ = detail::json_token_none;
+        return check_handler(h_.on_comment(trailing, ec_));
+    }
+    return token_ == detail::json_token_none ? true : set_error(error::incomplete);
+}
+
+template<class Handler>
+size_t basic_parser<Handler>::write_some(bool more, const char* data, size_t size,
+    error_code& error) ATHENA_NOEXCEPT
+{
+    size_t index = 0u;
+    error.clear();
+    if (ec_) { error = ec_; return 0u; }
+    if (data == 0 && size != 0u)
+    {
+        error = error_code(json::error::input_error);
+        ec_ = error;
+        return 0u;
+    }
+    if (!begin_document()) { error = ec_; return 0u; }
+    if (more) flags_ &= (uint16_t)~json_flag_final;
+    else flags_ |= json_flag_final;
+    while (index < size)
+    {
+        const uint8_t current = (uint8_t)data[index];
+        if (token_ == detail::json_token_comment)
+        {
+            const size_t used = consume_comment(data + index, size - index);
+            index += used;
+            if (ec_) break;
+            continue;
+        }
+        if (done())
+        {
+            if (current == (uint8_t)' ' || current == (uint8_t)'\t' ||
+                current == (uint8_t)'\r' || current == (uint8_t)'\n')
+            {
+                ++index;
+                continue;
+            }
+            if (current == (uint8_t)'/' && opt_.allow_comments)
+            {
+                token_ = detail::json_token_comment;
+                flags_ |= json_flag_comment_open;
+                flags_ &= (uint16_t)~(json_flag_comment_block | json_flag_comment_star);
+                ++index;
+                continue;
+            }
+            break;
+        }
+        if (token_ == detail::json_token_literal)
+        {
+            bool complete;
+            if (!consume_literal(current, complete)) break;
+            ++index;
+            if (complete && !finish_literal()) break;
+            continue;
+        }
+        if (token_ == detail::json_token_number)
+        {
+            const size_t start = index;
+            bool accept = false;
+            while (index < size && !accept)
+            {
+                bool consumed;
+                if (!consume_number((uint8_t)data[index], accept, consumed)) break;
+                if (consumed) ++index;
+                if (token_ != detail::json_token_number) break;
+            }
+            if (ec_) break;
+            if (token_ != detail::json_token_number) continue;
+            if (accept)
+            {
+                if (!finish_number(string_view(data + start, index - start))) break;
+                continue;
+            }
+            if (more)
+            {
+                if (index != start)
+                    check_handler(h_.on_number_part(string_view(data + start, index - start), ec_));
+            }
+            else if (number_state_ != detail::json_number_zero &&
+                number_state_ != detail::json_number_integer &&
+                number_state_ != detail::json_number_fraction &&
+                number_state_ != detail::json_number_exponent_digits)
+            {
+                set_error(error::syntax);
+                break;
+            }
+            else if (!finish_number(string_view(data + start, index - start))) break;
+            break;
+        }
+        if (token_ == detail::json_token_string || token_ == detail::json_token_key)
+        {
+            const size_t start = index;
+            while (index < size && string_state_ == detail::json_string_run)
+            {
+                const uint8_t c = (uint8_t)data[index];
+                if (c == (uint8_t)'\"' || c == (uint8_t)'\\' ||
+                    (c >= 0x80u && !opt_.allow_invalid_utf8)) break;
+                if (c < 0x20u) { set_error(error::syntax); break; }
+                ++index;
+            }
+            if (index != start && !emit_string(data + start, index - start, false)) break;
+            if (ec_ || index == size) break;
+            bool consumed;
+            if (!consume_string((uint8_t)data[index], consumed)) break;
+            if (consumed) ++index;
+            continue;
+        }
+
+        if (current == (uint8_t)' ' || current == (uint8_t)'\t' ||
+            current == (uint8_t)'\r' || current == (uint8_t)'\n')
+        {
+            ++index;
+            continue;
+        }
+        if (current == (uint8_t)'/' && opt_.allow_comments)
+        {
+            token_ = detail::json_token_comment;
+            flags_ |= json_flag_comment_open;
+            flags_ &= (uint16_t)~(json_flag_comment_block | json_flag_comment_star);
+            ++index;
+            continue;
+        }
+        const uint8_t c = (uint8_t)data[index];
+        bool value_expected = depth_ == 0u;
+        if (depth_ != 0u)
+        {
+            const uint8_t phase = frames_[depth_ - 1u].phase;
+            if (phase == detail::json_array_comma || phase == detail::json_object_comma)
+            {
+                if (c == (uint8_t)',')
+                {
+                    frames_[depth_ - 1u].phase = phase == detail::json_array_comma ?
+                        detail::json_array_value : detail::json_object_key;
+                    ++index;
+                }
+                else if (!end_container(c)) break;
+                else ++index;
+                continue;
+            }
+            if (phase == detail::json_object_colon)
+            {
+                if (c != (uint8_t)':') { set_error(error::syntax); break; }
+                frames_[depth_ - 1u].phase = detail::json_object_value;
+                ++index;
+                continue;
+            }
+            if (phase == detail::json_object_first || phase == detail::json_object_key)
+            {
+                if (c == (uint8_t)'}')
+                {
+                    if (!end_container(c)) break;
+                    ++index;
+                    continue;
+                }
+                if (c != (uint8_t)'\"') { set_error(error::syntax); break; }
+                token_ = detail::json_token_key;
+                token_total_ = 0u;
+                string_state_ = detail::json_string_run;
+                ++index;
+                continue;
+            }
+            value_expected = phase == detail::json_array_first ||
+                phase == detail::json_array_value || phase == detail::json_object_value;
+            if ((phase == detail::json_array_first || phase == detail::json_array_value) &&
+                c == (uint8_t)']')
+            {
+                if (!end_container(c)) break;
+                ++index;
+                continue;
+            }
+        }
+        if (!value_expected) { set_error(error::syntax); break; }
+        if (c == (uint8_t)'[' || c == (uint8_t)'{')
+        {
+            if (!begin_container(c)) break;
+            ++index;
+        }
+        else if (c == (uint8_t)'\"')
+        {
+            if (!begin_value(c)) break;
+            token_ = detail::json_token_string;
+            token_total_ = 0u;
+            string_state_ = detail::json_string_run;
+            ++index;
+        }
+        else if (c == (uint8_t)'n' || c == (uint8_t)'t' || c == (uint8_t)'f' ||
+            ((c == (uint8_t)'I' || c == (uint8_t)'N') && opt_.allow_infinity_and_nan))
+        {
+            if (!begin_literal(c, false)) break;
+            ++index;
+        }
+        else if (c == (uint8_t)'-' || (c >= (uint8_t)'0' && c <= (uint8_t)'9'))
+        {
+            if (!begin_number(c == (uint8_t)'-')) break;
+            ++index;
+            if (c != (uint8_t)'-')
+            {
+                const uint8_t digit = (uint8_t)(c - (uint8_t)'0');
+                if (digit == 0u) number_state_ = detail::json_number_zero;
+                if (!number_digit(digit, false)) break;
+            }
+        }
+        else
+        {
+            set_error(error::syntax);
+            break;
+        }
+    }
+    if (!more && !ec_)
+    {
+        if (!complete_token(string_view()) || !done())
+        {
+            if (!ec_) set_error(error::incomplete);
+        }
+    }
+    error = ec_;
+    return index;
+}
+
+enum class kind : uint8_t
+{
+    null = 0,
+    bool_ = 1,
+    boolean = bool_,
+    int64 = 2,
+    uint64 = 3,
+    double_ = 4,
+    string = 5,
+    array = 6,
+    object = 7
+};
+
+class value;
+class array;
+class object;
+class stream_parser;
+class serializer;
+
+namespace detail
+{
+    enum : uint32_t { json_invalid_index = 0xFFFFFFFFu, json_superseded = 1u };
+
+    struct json_node
+    {
+        uint64_t scalar;
+        uint32_t key_offset;
+        uint32_t key_size;
+        uint32_t text_offset;
+        uint32_t text_size;
+        uint32_t first_child;
+        uint32_t last_child;
+        uint32_t next_sibling;
+        uint32_t parent;
+        uint32_t count;
+        uint8_t type;
+        uint8_t flags;
+        uint16_t reserved;
+    };
+
+    struct json_document
+    {
+        memory_resource* resource;
+        json_node* nodes;
+        char* chars;
+        uint32_t node_count;
+        uint32_t node_capacity;
+        uint32_t char_count;
+        uint32_t char_capacity;
+        uint32_t references;
+        uint8_t growth;
+
+        explicit json_document(memory_resource* memory) ATHENA_NOEXCEPT
+            : resource(memory), nodes(0), chars(0), node_count(0u), node_capacity(0u),
+              char_count(0u), char_capacity(0u), references(1u), growth(0u) {}
+    };
+
+    inline bool json_fail(error_code& ec, error value) ATHENA_NOEXCEPT
+    {
+        ec = value;
+        return false;
+    }
+
+    inline json_document* json_create_document(memory_resource* resource, error_code& ec) ATHENA_NOEXCEPT
+    {
+        if (resource == 0)
+        {
+            json_fail(ec, error::out_of_memory);
+            return 0;
+        }
+        void* memory = resource->allocate((uint32_t)sizeof(json_document),
+            (uint16_t)ATHENA_ALIGNOF(json_document));
+        if (memory == 0)
+        {
+            json_fail(ec, error::out_of_memory);
+            return 0;
+        }
+        return new (memory) json_document(resource);
+    }
+
+    inline void json_destroy_document(json_document* document) ATHENA_NOEXCEPT
+    {
+        if (document == 0) return;
+        memory_resource* resource = document->resource;
+        if (document->nodes != 0)
+            resource->deallocate(document->nodes, document->node_capacity * (uint32_t)sizeof(json_node),
+                (uint16_t)ATHENA_ALIGNOF(json_node));
+        if (document->chars != 0)
+            resource->deallocate(document->chars, document->char_capacity, 1u);
+        resource->deallocate(document, (uint32_t)sizeof(json_document),
+            (uint16_t)ATHENA_ALIGNOF(json_document));
+    }
+
+    inline void json_acquire_document(json_document* document) ATHENA_NOEXCEPT
+    {
+        if (document != 0)
+        {
+            ATHENA_ASSERT(document->references != 0xFFFFFFFFu);
+            ++document->references;
+        }
+    }
+
+    inline void json_release_document(json_document* document) ATHENA_NOEXCEPT
+    {
+        if (document != 0 && --document->references == 0u) json_destroy_document(document);
+    }
+
+    template<class T>
+    bool json_reserve_array(memory_resource* resource, T*& data, uint32_t& capacity,
+        uint32_t used, uint32_t needed, uint32_t minimum, bool growth, error_code& ec) ATHENA_NOEXCEPT
+    {
+        if (needed <= capacity) return true;
+        if (resource == 0 || (capacity != 0u && !growth))
+            return json_fail(ec, error::out_of_memory);
+        const uint32_t maximum = 0xFFFFFFFFu / (uint32_t)sizeof(T);
+        if (needed > maximum) return json_fail(ec, error::out_of_memory);
+        uint32_t next = capacity == 0u ? minimum : capacity;
+        if (next < needed)
+        {
+            if (capacity == 0u) next = needed;
+            while (next < needed)
+            {
+                if (next > maximum / 2u) { next = needed; break; }
+                next *= 2u;
+            }
+        }
+        T* replacement = (T*)resource->allocate(next * (uint32_t)sizeof(T),
+            (uint16_t)ATHENA_ALIGNOF(T));
+        if (replacement == 0) return json_fail(ec, error::out_of_memory);
+        if (used != 0u) memcpy(replacement, data, used * (uint32_t)sizeof(T));
+        if (data != 0)
+            resource->deallocate(data, capacity * (uint32_t)sizeof(T), (uint16_t)ATHENA_ALIGNOF(T));
+        data = replacement;
+        capacity = next;
+        return true;
+    }
+
+    inline bool json_reserve_nodes(json_document* document, uint32_t needed, error_code& ec) ATHENA_NOEXCEPT
+    {
+        const bool growth = document->growth != 0u && ATHENA_REALLOCATION_ENABLED != 0;
+        return json_reserve_array(document->resource, document->nodes, document->node_capacity,
+            document->node_count, needed, 32u, growth, ec);
+    }
+
+    inline bool json_reserve_chars(json_document* document, uint32_t needed, error_code& ec) ATHENA_NOEXCEPT
+    {
+        const bool growth = document->growth != 0u && ATHENA_REALLOCATION_ENABLED != 0;
+        return json_reserve_array(document->resource, document->chars, document->char_capacity,
+            document->char_count, needed, 256u, growth, ec);
+    }
+
+    inline uint32_t json_add_node(json_document* document, kind type, uint32_t parent,
+        error_code& ec) ATHENA_NOEXCEPT
+    {
+        if (document == 0 || document->node_count == 0xFFFFFFFFu ||
+            !json_reserve_nodes(document, document->node_count + 1u, ec))
+        {
+            json_fail(ec, error::out_of_memory);
+            return json_invalid_index;
+        }
+        const uint32_t index = document->node_count++;
+        json_node& node = document->nodes[index];
+        memset(&node, 0, sizeof(node));
+        node.type = (uint8_t)type;
+        node.parent = parent;
+        node.next_sibling = json_invalid_index;
+        node.first_child = json_invalid_index;
+        node.last_child = json_invalid_index;
+        if (parent != json_invalid_index)
+        {
+            json_node& container = document->nodes[parent];
+            if (container.first_child == json_invalid_index) container.first_child = index;
+            else document->nodes[container.last_child].next_sibling = index;
+            container.last_child = index;
+            ++container.count;
+        }
+        return index;
+    }
+
+    inline uint32_t json_append_text(json_document* document, const char* data,
+        size_t size, error_code& ec) ATHENA_NOEXCEPT
+    {
+        if (size > 0xFFFFFFFFu - document->char_count ||
+            !json_reserve_chars(document, document->char_count + (uint32_t)size, ec))
+        {
+            json_fail(ec, error::out_of_memory);
+            return 0u;
+        }
+        const uint32_t offset = document->char_count;
+        if (size != 0u) memcpy(document->chars + offset, data, size);
+        document->char_count += (uint32_t)size;
+        return offset;
+    }
+
+    inline const json_node& json_node_at(const json_document* document, uint32_t index) ATHENA_NOEXCEPT
+    {
+        ATHENA_ASSERT(document != 0 && index < document->node_count);
+        return document->nodes[index];
+    }
+
+    inline string_view json_key(const json_document* document, const json_node& node) ATHENA_NOEXCEPT
+    {
+        return node.key_size == 0u ? string_view("", 0u) :
+            string_view(document->chars + node.key_offset, node.key_size);
+    }
+
+    inline uint32_t json_visible_child(const json_document* document, uint32_t index) ATHENA_NOEXCEPT
+    {
+        while (index != json_invalid_index && (json_node_at(document, index).flags & json_superseded) != 0u)
+            index = json_node_at(document, index).next_sibling;
+        return index;
+    }
+
+    struct json_access;
+}
+
+class value
+{
+public:
+    value() ATHENA_NOEXCEPT : document_(0), index_(detail::json_invalid_index) {}
+    value(const value& other) ATHENA_NOEXCEPT : document_(other.document_), index_(other.index_)
+    {
+        detail::json_acquire_document(document_);
+    }
+    value(value&& other) ATHENA_NOEXCEPT : document_(other.document_), index_(other.index_)
+    {
+        other.document_ = 0;
+        other.index_ = detail::json_invalid_index;
+    }
+    value& operator=(const value& other) ATHENA_NOEXCEPT
+    {
+        if (this != &other)
+        {
+            detail::json_acquire_document(other.document_);
+            detail::json_release_document(document_);
+            document_ = other.document_;
+            index_ = other.index_;
+        }
+        return *this;
+    }
+    value& operator=(value&& other) ATHENA_NOEXCEPT
+    {
+        if (this != &other)
+        {
+            detail::json_release_document(document_);
+            document_ = other.document_;
+            index_ = other.index_;
+            other.document_ = 0;
+            other.index_ = detail::json_invalid_index;
+        }
+        return *this;
+    }
+    ~value() ATHENA_NOEXCEPT { detail::json_release_document(document_); }
+
+    json::kind type() const ATHENA_NOEXCEPT
+    {
+        return document_ == 0 ? json::kind::null : (json::kind)detail::json_node_at(document_, index_).type;
+    }
+    bool is_null() const ATHENA_NOEXCEPT { return type() == json::kind::null; }
+    json::kind kind() const ATHENA_NOEXCEPT { return type(); }
+    bool is_bool() const ATHENA_NOEXCEPT { return type() == json::kind::bool_; }
+    bool is_int64() const ATHENA_NOEXCEPT { return type() == json::kind::int64; }
+    bool is_uint64() const ATHENA_NOEXCEPT { return type() == json::kind::uint64; }
+    bool is_double() const ATHENA_NOEXCEPT { return type() == json::kind::double_; }
+    bool is_string() const ATHENA_NOEXCEPT { return type() == json::kind::string; }
+    bool is_array() const ATHENA_NOEXCEPT { return type() == json::kind::array; }
+    bool is_object() const ATHENA_NOEXCEPT { return type() == json::kind::object; }
+    bool is_number() const ATHENA_NOEXCEPT { return is_int64() || is_uint64() || is_double(); }
+    bool as_bool() const ATHENA_NOEXCEPT
+    {
+        ATHENA_ASSERT(is_bool());
+        return detail::json_node_at(document_, index_).scalar != 0u;
+    }
+    int64_t as_int64() const ATHENA_NOEXCEPT
+    {
+        ATHENA_ASSERT(is_int64());
+        int64_t result;
+        const uint64_t bits = detail::json_node_at(document_, index_).scalar;
+        memcpy(&result, &bits, sizeof(result));
+        return result;
+    }
+    uint64_t as_uint64() const ATHENA_NOEXCEPT
+    {
+        ATHENA_ASSERT(is_uint64());
+        return detail::json_node_at(document_, index_).scalar;
+    }
+    double as_double() const ATHENA_NOEXCEPT
+    {
+        ATHENA_ASSERT(is_double());
+        double result;
+        const uint64_t bits = detail::json_node_at(document_, index_).scalar;
+        memcpy(&result, &bits, sizeof(result));
+        return result;
+    }
+    string_view as_string() const ATHENA_NOEXCEPT
+    {
+        ATHENA_ASSERT(is_string());
+        const detail::json_node& node = detail::json_node_at(document_, index_);
+        return node.text_size == 0u ? string_view("", 0u) :
+            string_view(document_->chars + node.text_offset, node.text_size);
+    }
+    array as_array() const ATHENA_NOEXCEPT;
+    object as_object() const ATHENA_NOEXCEPT;
+    value try_at(size_t index, error_code& ec) const ATHENA_NOEXCEPT;
+    value try_at(string_view key, error_code& ec) const ATHENA_NOEXCEPT;
+    value operator[](size_t index) const ATHENA_NOEXCEPT
+    {
+        error_code ec;
+        return try_at(index, ec);
+    }
+    value operator[](string_view key) const ATHENA_NOEXCEPT
+    {
+        error_code ec;
+        return try_at(key, ec);
+    }
+    memory_resource* resource() const ATHENA_NOEXCEPT
+    {
+        return document_ != 0 ? document_->resource : 0;
+    }
+
+private:
+    value(detail::json_document* document, uint32_t index, bool acquire) ATHENA_NOEXCEPT
+        : document_(document), index_(index)
+    {
+        if (acquire) detail::json_acquire_document(document_);
+    }
+    detail::json_document* document_;
+    uint32_t index_;
+    friend struct detail::json_access;
+};
+
+namespace detail
+{
+    struct json_access
+    {
+        static value make(json_document* document, uint32_t index) ATHENA_NOEXCEPT
+        {
+            return value(document, index, true);
+        }
+        static value own(json_document* document, uint32_t index) ATHENA_NOEXCEPT
+        {
+            return value(document, index, false);
+        }
+        static json_document* document(const value& value) ATHENA_NOEXCEPT { return value.document_; }
+        static uint32_t index(const value& value) ATHENA_NOEXCEPT { return value.index_; }
+    };
+}
+
+class key_value_pair
+{
+public:
+    key_value_pair(string_view key, const json::value& value) ATHENA_NOEXCEPT
+        : key_(key), value_(value) {}
+    string_view key() const ATHENA_NOEXCEPT { return key_; }
+    const json::value& value() const ATHENA_NOEXCEPT { return value_; }
+private:
+    string_view key_;
+    json::value value_;
+};
+
+class array
+{
+public:
+    class const_iterator
+    {
+    public:
+        typedef json::value value_type;
+        const_iterator() ATHENA_NOEXCEPT : document_(0), index_(detail::json_invalid_index) {}
+        const_iterator(const detail::json_document* document, uint32_t index) ATHENA_NOEXCEPT
+            : document_(document), index_(index) {}
+        json::value operator*() const ATHENA_NOEXCEPT
+        {
+            return detail::json_access::make((detail::json_document*)document_, index_);
+        }
+        const_iterator& operator++() ATHENA_NOEXCEPT
+        {
+            if (index_ != detail::json_invalid_index)
+                index_ = detail::json_node_at(document_, index_).next_sibling;
+            return *this;
+        }
+        bool operator==(const const_iterator& other) const ATHENA_NOEXCEPT
+        {
+            return document_ == other.document_ && index_ == other.index_;
+        }
+        bool operator!=(const const_iterator& other) const ATHENA_NOEXCEPT { return !(*this == other); }
+    private:
+        const detail::json_document* document_;
+        uint32_t index_;
+    };
+    typedef const_iterator iterator;
+
+    array() ATHENA_NOEXCEPT {}
+    explicit array(const json::value& root) ATHENA_NOEXCEPT : root_(root)
+    {
+        ATHENA_ASSERT(root_.is_array());
+    }
+    size_t size() const ATHENA_NOEXCEPT
+    {
+        return root_.is_array() ? detail::json_node_at(detail::json_access::document(root_),
+            detail::json_access::index(root_)).count : 0u;
+    }
+    bool empty() const ATHENA_NOEXCEPT { return size() == 0u; }
+    const_iterator begin() const ATHENA_NOEXCEPT
+    {
+        if (!root_.is_array()) return const_iterator();
+        const detail::json_document* document = detail::json_access::document(root_);
+        return const_iterator(document, detail::json_node_at(document,
+            detail::json_access::index(root_)).first_child);
+    }
+    const_iterator end() const ATHENA_NOEXCEPT
+    {
+        return const_iterator(root_.is_array() ? detail::json_access::document(root_) : 0,
+            detail::json_invalid_index);
+    }
+    json::value at(size_t position, error_code& ec) const ATHENA_NOEXCEPT
+    {
+        ec.clear();
+        if (position >= size())
+        {
+            detail::json_fail(ec, error::out_of_range);
+            return json::value();
+        }
+        const_iterator iterator = begin();
+        while (position-- != 0u) ++iterator;
+        return *iterator;
+    }
+    json::value operator[](size_t position) const ATHENA_NOEXCEPT
+    {
+        error_code ec;
+        return at(position, ec);
+    }
+private:
+    json::value root_;
+};
+
+class object
+{
+public:
+    class const_iterator
+    {
+    public:
+        typedef json::key_value_pair value_type;
+        const_iterator() ATHENA_NOEXCEPT : document_(0), index_(detail::json_invalid_index) {}
+        const_iterator(const detail::json_document* document, uint32_t index) ATHENA_NOEXCEPT
+            : document_(document), index_(index) {}
+        json::key_value_pair operator*() const ATHENA_NOEXCEPT
+        {
+            const detail::json_node& node = detail::json_node_at(document_, index_);
+            return json::key_value_pair(detail::json_key(document_, node),
+                detail::json_access::make((detail::json_document*)document_, index_));
+        }
+        const_iterator& operator++() ATHENA_NOEXCEPT
+        {
+            if (index_ != detail::json_invalid_index)
+                index_ = detail::json_visible_child(document_,
+                    detail::json_node_at(document_, index_).next_sibling);
+            return *this;
+        }
+        bool operator==(const const_iterator& other) const ATHENA_NOEXCEPT
+        {
+            return document_ == other.document_ && index_ == other.index_;
+        }
+        bool operator!=(const const_iterator& other) const ATHENA_NOEXCEPT { return !(*this == other); }
+    private:
+        const detail::json_document* document_;
+        uint32_t index_;
+    };
+    typedef const_iterator iterator;
+
+    object() ATHENA_NOEXCEPT {}
+    explicit object(const json::value& root) ATHENA_NOEXCEPT : root_(root)
+    {
+        ATHENA_ASSERT(root_.is_object());
+    }
+    size_t size() const ATHENA_NOEXCEPT
+    {
+        return root_.is_object() ? detail::json_node_at(detail::json_access::document(root_),
+            detail::json_access::index(root_)).count : 0u;
+    }
+    bool empty() const ATHENA_NOEXCEPT { return size() == 0u; }
+    const_iterator begin() const ATHENA_NOEXCEPT
+    {
+        if (!root_.is_object()) return const_iterator();
+        const detail::json_document* document = detail::json_access::document(root_);
+        const uint32_t first = detail::json_node_at(document,
+            detail::json_access::index(root_)).first_child;
+        return const_iterator(document, detail::json_visible_child(document, first));
+    }
+    const_iterator end() const ATHENA_NOEXCEPT
+    {
+        return const_iterator(root_.is_object() ? detail::json_access::document(root_) : 0,
+            detail::json_invalid_index);
+    }
+    const_iterator find(string_view key) const ATHENA_NOEXCEPT
+    {
+        const_iterator iterator = begin();
+        const_iterator last = end();
+        for (; iterator != last; ++iterator)
+        {
+            const json::key_value_pair pair = *iterator;
+            const string_view candidate = pair.key();
+            if (candidate.size() == key.size() &&
+                (key.size() == 0u || memcmp(candidate.data(), key.data(), key.size()) == 0))
+                break;
+        }
+        return iterator;
+    }
+    json::value at(string_view key, error_code& ec) const ATHENA_NOEXCEPT
+    {
+        ec.clear();
+        const_iterator iterator = find(key);
+        if (iterator == end())
+        {
+            detail::json_fail(ec, error::out_of_range);
+            return json::value();
+        }
+        return (*iterator).value();
+    }
+private:
+    json::value root_;
+};
+
+inline array value::as_array() const ATHENA_NOEXCEPT
+{
+    ATHENA_ASSERT(is_array());
+    return array(*this);
+}
+
+inline object value::as_object() const ATHENA_NOEXCEPT
+{
+    ATHENA_ASSERT(is_object());
+    return object(*this);
+}
+
+inline value value::try_at(size_t index, error_code& ec) const ATHENA_NOEXCEPT
+{
+    if (!is_array())
+    {
+        ec = error::out_of_range;
+        return value();
+    }
+    return as_array().at(index, ec);
+}
+
+inline value value::try_at(string_view key, error_code& ec) const ATHENA_NOEXCEPT
+{
+    if (!is_object())
+    {
+        ec = error::out_of_range;
+        return value();
+    }
+    return as_object().at(key, ec);
+}
+
+namespace detail
+{
+    class dom_handler
+    {
+    public:
+        enum : uint32_t
+        {
+            max_array_size = 0xFFFFFFFFu,
+            max_object_size = 0xFFFFFFFFu,
+            max_string_size = 0xFFFFFFFFu,
+            max_key_size = 0xFFFFFFFFu
+        };
+
+        explicit dom_handler(memory_resource* resource = 0) ATHENA_NOEXCEPT
+            : document_(0), current_parent_(json_invalid_index), active_string_(json_invalid_index),
+              pending_key_offset_(0u), pending_key_size_(0u),
+              growth_(ATHENA_REALLOCATION_ENABLED != 0 ? 1u : 0u)
+        {
+            reset(resource);
+        }
+        ~dom_handler() ATHENA_NOEXCEPT { json_release_document(document_); }
+
+        void reset(memory_resource* resource) ATHENA_NOEXCEPT
+        {
+            json_release_document(document_);
+            document_ = 0;
+            initial_error_.clear();
+            if (resource != 0)
+            {
+                document_ = json_create_document(resource, initial_error_);
+                if (document_ != 0) document_->growth = growth_;
+            }
+            else
+                initial_error_ = error::out_of_memory;
+            current_parent_ = json_invalid_index;
+            active_string_ = json_invalid_index;
+            pending_key_offset_ = 0u;
+            pending_key_size_ = 0u;
+        }
+        value release_value() ATHENA_NOEXCEPT
+        {
+            json_document* document = document_;
+            document_ = 0;
+            return json_access::own(document, 0u);
+        }
+        json_document* document() ATHENA_NOEXCEPT { return document_; }
+        void set_growth(bool enabled) ATHENA_NOEXCEPT
+        {
+            growth_ = enabled ? 1u : 0u;
+            if (document_ != 0) document_->growth = growth_;
+        }
+        bool reserve(uint32_t nodes, uint32_t chars, error_code& ec) ATHENA_NOEXCEPT
+        {
+            ec.clear();
+            if (document_ == 0) return json_fail(ec, error::out_of_memory);
+            return json_reserve_nodes(document_, nodes, ec) && json_reserve_chars(document_, chars, ec);
+        }
+        bool on_document_begin(error_code& ec) ATHENA_NOEXCEPT
+        {
+            current_parent_ = json_invalid_index;
+            active_string_ = json_invalid_index;
+            pending_key_size_ = 0u;
+            if (document_ == 0)
+            {
+                ec = initial_error_.failed() ? initial_error_ : error_code(error::out_of_memory);
+                return false;
+            }
+            document_->node_count = 0u;
+            document_->char_count = 0u;
+            return true;
+        }
+        bool on_document_end(error_code& ec) ATHENA_NOEXCEPT
+        {
+            if (document_ != 0 && document_->node_count != 0u) return true;
+            return json_fail(ec, error::invalid_state);
+        }
+        bool on_array_begin(error_code& ec) ATHENA_NOEXCEPT
+        {
+            const uint32_t index = json_add_node(document_, kind::array, current_parent_, ec);
+            if (index == json_invalid_index) return false;
+            assign_key(index);
+            current_parent_ = index;
+            return true;
+        }
+        bool on_array_end(size_t, error_code& ec) ATHENA_NOEXCEPT { return end_container(kind::array, ec); }
+        bool on_object_begin(error_code& ec) ATHENA_NOEXCEPT
+        {
+            const uint32_t index = json_add_node(document_, kind::object, current_parent_, ec);
+            if (index == json_invalid_index) return false;
+            assign_key(index);
+            current_parent_ = index;
+            return true;
+        }
+        bool on_object_end(size_t, error_code& ec) ATHENA_NOEXCEPT { return end_container(kind::object, ec); }
+        bool on_key_part(string_view value, size_t total, error_code& ec) ATHENA_NOEXCEPT
+        {
+            if (document_ == 0) return json_fail(ec, error::out_of_memory);
+            if (value.size() == total)
+            {
+                pending_key_offset_ = document_->char_count;
+                pending_key_size_ = 0u;
+            }
+            json_append_text(document_, value.data(), value.size(), ec);
+            if (ec) return false;
+            pending_key_size_ += (uint32_t)value.size();
+            return true;
+        }
+        bool on_key(string_view value, size_t total, error_code& ec) ATHENA_NOEXCEPT
+        {
+            if (!on_key_part(value, total, ec)) return false;
+            if (current_parent_ == json_invalid_index ||
+                json_node_at(document_, current_parent_).type != (uint8_t)kind::object)
+                return json_fail(ec, error::syntax);
+            json_node& parent = document_->nodes[current_parent_];
+            uint32_t child = parent.first_child;
+            while (child != json_invalid_index)
+            {
+                json_node& node = document_->nodes[child];
+                if ((node.flags & json_superseded) == 0u && node.key_size == pending_key_size_)
+                {
+                    const string_view key = json_key(document_, node);
+                    if (pending_key_size_ == 0u || memcmp(key.data(),
+                        document_->chars + pending_key_offset_, pending_key_size_) == 0)
+                    {
+                        node.flags |= json_superseded;
+                        if (parent.count != 0u) --parent.count;
+                    }
+                }
+                child = node.next_sibling;
+            }
+            return true;
+        }
+        bool on_string_part(string_view value, size_t total, error_code& ec) ATHENA_NOEXCEPT
+        {
+            if (document_ == 0) return json_fail(ec, error::out_of_memory);
+            if (value.size() == total)
+            {
+                active_string_ = json_add_node(document_, kind::string, current_parent_, ec);
+                if (active_string_ == json_invalid_index) return false;
+                json_node& node = document_->nodes[active_string_];
+                node.text_offset = document_->char_count;
+                node.text_size = 0u;
+                assign_key(active_string_);
+            }
+            if (active_string_ == json_invalid_index) return json_fail(ec, error::invalid_state);
+            json_append_text(document_, value.data(), value.size(), ec);
+            if (ec) return false;
+            document_->nodes[active_string_].text_size += (uint32_t)value.size();
+            return true;
+        }
+        bool on_string(string_view value, size_t total, error_code& ec) ATHENA_NOEXCEPT
+        {
+            if (!on_string_part(value, total, ec)) return false;
+            active_string_ = json_invalid_index;
+            return true;
+        }
+        bool on_number_part(string_view, error_code&) ATHENA_NOEXCEPT { return true; }
+        bool on_int64(int64_t value, string_view, error_code& ec) ATHENA_NOEXCEPT
+        {
+            uint64_t bits;
+            memcpy(&bits, &value, sizeof(bits));
+            return scalar(kind::int64, bits, ec);
+        }
+        bool on_uint64(uint64_t value, string_view, error_code& ec) ATHENA_NOEXCEPT
+        {
+            return scalar(kind::uint64, value, ec);
+        }
+        bool on_double(double value, string_view, error_code& ec) ATHENA_NOEXCEPT
+        {
+            uint64_t bits;
+            memcpy(&bits, &value, sizeof(bits));
+            return scalar(kind::double_, bits, ec);
+        }
+        bool on_bool(bool value, error_code& ec) ATHENA_NOEXCEPT
+        {
+            return scalar(kind::bool_, value ? 1u : 0u, ec);
+        }
+        bool on_null(error_code& ec) ATHENA_NOEXCEPT { return scalar(kind::null, 0u, ec); }
+        bool on_comment_part(string_view, error_code&) ATHENA_NOEXCEPT { return true; }
+        bool on_comment(string_view, error_code&) ATHENA_NOEXCEPT { return true; }
+
+    private:
+        json_document* document_;
+        error_code initial_error_;
+        uint32_t current_parent_;
+        uint32_t active_string_;
+        uint32_t pending_key_offset_;
+        uint32_t pending_key_size_;
+        uint8_t growth_;
+
+        bool end_container(kind expected, error_code& ec) ATHENA_NOEXCEPT
+        {
+            if (document_ == 0 || current_parent_ == json_invalid_index ||
+                json_node_at(document_, current_parent_).type != (uint8_t)expected)
+                return json_fail(ec, error::syntax);
+            current_parent_ = json_node_at(document_, current_parent_).parent;
+            return true;
+        }
+        void assign_key(uint32_t index) ATHENA_NOEXCEPT
+        {
+            if (current_parent_ != json_invalid_index)
+            {
+                document_->nodes[index].key_offset = pending_key_offset_;
+                document_->nodes[index].key_size = pending_key_size_;
+            }
+            pending_key_size_ = 0u;
+        }
+        bool scalar(kind type, uint64_t bits, error_code& ec) ATHENA_NOEXCEPT
+        {
+            const uint32_t index = json_add_node(document_, type, current_parent_, ec);
+            if (index == json_invalid_index) return false;
+            json_node& node = document_->nodes[index];
+            node.scalar = bits;
+            if (current_parent_ != json_invalid_index)
+            {
+                node.key_offset = pending_key_offset_;
+                node.key_size = pending_key_size_;
+            }
+            pending_key_size_ = 0u;
+            return true;
+        }
+    };
+}
+
+class stream_parser
+{
+public:
+    typedef memory_resource* storage_ptr;
+
+    stream_parser() ATHENA_NOEXCEPT
+        : p_(parse_options(), static_cast<memory_resource*>(0), static_cast<unsigned char*>(0),
+          static_cast<size_t>(0u), static_cast<memory_resource*>(0)),
+          value_resource_(0), released_(false) {}
+    explicit stream_parser(memory_resource* resource) ATHENA_NOEXCEPT
+        : p_(parse_options(), resource, static_cast<unsigned char*>(0), static_cast<size_t>(0u), resource),
+          value_resource_(resource), released_(false) {}
+    stream_parser(memory_resource* resource, const parse_options& options) ATHENA_NOEXCEPT
+        : p_(options, resource, static_cast<unsigned char*>(0), static_cast<size_t>(0u), resource),
+          value_resource_(resource), released_(false) {}
+    stream_parser(memory_resource* resource, const parse_options& options,
+        unsigned char* scratch, size_t scratch_size, memory_resource* value_resource = 0) ATHENA_NOEXCEPT
+        : p_(options, resource, scratch, scratch_size,
+          value_resource != 0 ? value_resource : resource),
+          value_resource_(value_resource != 0 ? value_resource : resource), released_(false) {}
+    template<size_t N>
+    stream_parser(memory_resource* resource, const parse_options& options,
+        unsigned char (&scratch)[N], memory_resource* value_resource = 0) ATHENA_NOEXCEPT
+        : stream_parser(resource, options, scratch, N, value_resource) {}
+    ~stream_parser() ATHENA_NOEXCEPT {}
+    stream_parser(const stream_parser&) = delete;
+    stream_parser& operator=(const stream_parser&) = delete;
+
+    void reset(memory_resource* resource = 0) ATHENA_NOEXCEPT
+    {
+        value_resource_ = resource;
+        p_.reset();
+        p_.handler().reset(resource);
+        released_ = false;
+    }
+    bool done() const ATHENA_NOEXCEPT { return !released_ && p_.done(); }
+    bool enabled() const ATHENA_NOEXCEPT { return p_.enabled(); }
+    void enable(bool enabled) ATHENA_NOEXCEPT { p_.enable(enabled); }
+    athena_status_t enable_growth(bool enabled) ATHENA_NOEXCEPT
+    {
+#if ATHENA_REALLOCATION_ENABLED
+        p_.handler().set_growth(enabled);
+        return ATHENA_STATUS_SUCCESS;
+#else
+        (void)enabled;
+        return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+#endif
+    }
+    bool reserve(uint32_t nodes, uint32_t chars, error_code& ec) ATHENA_NOEXCEPT
+    {
+        return p_.handler().reserve(nodes, chars, ec);
+    }
+    error_code last_error() const ATHENA_NOEXCEPT { return p_.last_error(); }
+    size_t write_some(const char* data, size_t size, error_code& ec) ATHENA_NOEXCEPT
+    {
+        if (released_)
+        {
+            ec = error::invalid_state;
+            return 0u;
+        }
+        return p_.write_some(true, data, size, ec);
+    }
+    size_t write_some(string_view input, error_code& ec) ATHENA_NOEXCEPT
+    {
+        return write_some(input.data(), input.size(), ec);
+    }
+    size_t write(const char* data, size_t size, error_code& ec) ATHENA_NOEXCEPT
+    {
+        const size_t consumed = write_some(data, size, ec);
+        if (!ec && p_.done() && consumed != size)
+        {
+            ec = error::extra_data;
+            p_.fail(ec);
+        }
+        return consumed;
+    }
+    size_t write(string_view input, error_code& ec) ATHENA_NOEXCEPT
+    {
+        return write(input.data(), input.size(), ec);
+    }
+    void finish(error_code& ec) ATHENA_NOEXCEPT
+    {
+        if (released_) { ec = error::invalid_state; return; }
+        p_.write_some(false, 0, 0u, ec);
+    }
+    value release(error_code& ec) ATHENA_NOEXCEPT
+    {
+        ec.clear();
+        if (released_)
+        {
+            ec = error::invalid_state;
+            return value();
+        }
+        if (!done()) finish(ec);
+        if (ec || !done())
+        {
+            if (!ec) ec = error::incomplete;
+            p_.fail(ec);
+            return value();
+        }
+        released_ = true;
+        return p_.handler().release_value();
+    }
+    value release() ATHENA_NOEXCEPT
+    {
+        error_code ec;
+        value result = release(ec);
+        if (ec) p_.fail(ec);
+        return result;
+    }
+private:
+    basic_parser<detail::dom_handler> p_;
+    memory_resource* value_resource_;
+    bool released_;
+};
+
+namespace detail
+{
+    inline uint8_t json_u64_chars(char* output, uint64_t value) ATHENA_NOEXCEPT
+    {
+        char reverse[20];
+        uint8_t count = 0u;
+        do
+        {
+            reverse[count++] = (char)('0' + value % 10u);
+            value /= 10u;
+        } while (value != 0u);
+        for (uint8_t index = 0u; index < count; ++index)
+            output[index] = reverse[count - index - 1u];
+        return count;
+    }
+
+    inline uint8_t json_i64_chars(char* output, int64_t value) ATHENA_NOEXCEPT
+    {
+        const bool negative = value < 0;
+        const uint64_t magnitude = negative ? (uint64_t)(-(value + 1)) + 1u : (uint64_t)value;
+        if (negative)
+        {
+            output[0] = '-';
+            return (uint8_t)(1u + json_u64_chars(output + 1, magnitude));
+        }
+        return json_u64_chars(output, magnitude);
+    }
+
+    inline void json_binary_ratio(uint64_t mantissa, int32_t exponent,
+        json_bigint& numerator, json_bigint& denominator) ATHENA_NOEXCEPT
+    {
+        numerator.clear();
+        denominator.clear();
+        if (mantissa != 0u)
+        {
+            numerator.used = 1u;
+            numerator.limbs[0] = mantissa;
+        }
+        denominator.used = 1u;
+        denominator.limbs[0] = 1u;
+        if (exponent >= 0) numerator.shift_left((uint16_t)exponent);
+        else denominator.shift_left((uint16_t)(-exponent));
+    }
+
+    inline bool json_round_decimal(const json_bigint& numerator,
+        const json_bigint& denominator, int32_t decimal_exponent,
+        uint64_t& result) ATHENA_NOEXCEPT
+    {
+        json_bigint a = numerator;
+        json_bigint b = denominator;
+        bool round_up;
+        if (decimal_exponent >= 0)
+        {
+            if (!json_multiply_pow10(a, (uint32_t)decimal_exponent)) return false;
+        }
+        else if (!json_multiply_pow10(b, (uint32_t)(-decimal_exponent))) return false;
+        if (!json_divide_ratio(a, 0u, b, 0u, result, round_up, false)) return false;
+        if (round_up) ++result;
+        return true;
+    }
+
+    inline int32_t json_decimal_exponent(const json_bigint& numerator,
+        const json_bigint& denominator, int32_t estimate) ATHENA_NOEXCEPT
+    {
+        int32_t exponent = estimate;
+        json_bigint a = numerator;
+        json_bigint b = denominator;
+        if (exponent >= 0) json_multiply_pow10(b, (uint32_t)exponent);
+        else json_multiply_pow10(a, (uint32_t)(-exponent));
+        const int comparison = json_bigint::compare(a, b);
+        if (comparison < 0) --exponent;
+        else
+        {
+            json_bigint next_a = numerator;
+            json_bigint next_b = denominator;
+            if (exponent >= 0) json_multiply_pow10(next_b, (uint32_t)(exponent + 1));
+            else json_multiply_pow10(next_a, (uint32_t)(-exponent - 1));
+            if (json_bigint::compare(next_a, next_b) >= 0) ++exponent;
+        }
+        return exponent;
+    }
+
+    inline int32_t json_double_scientific_exponent(double value) ATHENA_NOEXCEPT
+    {
+        const double logarithm = log10(value);
+        return logarithm >= 0.0 ? (int32_t)logarithm : (int32_t)logarithm - 1;
+    }
+
+#if ATHENA_JSON_PRECISE_ENABLED
+    inline bool json_roundtrips(uint64_t significand, int32_t exponent,
+        bool negative, uint64_t expected) ATHENA_NOEXCEPT
+    {
+        json_bigint integer;
+        integer.clear();
+        if (significand != 0u)
+        {
+            integer.used = 1u;
+            integer.limbs[0] = significand;
+        }
+        uint8_t digits = 0u;
+        uint64_t copy = significand;
+        do { ++digits; copy /= 10u; } while (copy != 0u);
+        uint64_t bits;
+        const double value = json_precise_double(integer, exponent, digits, false, negative);
+        memcpy(&bits, &value, sizeof(bits));
+        return bits == expected;
+    }
+#endif
+
+    inline uint8_t json_format_double(char* output, double value, bool allow_special) ATHENA_NOEXCEPT
+    {
+        uint64_t bits;
+        memcpy(&bits, &value, sizeof(bits));
+        const bool negative = (bits >> 63) != 0u;
+        const uint16_t exponent_bits = (uint16_t)((bits >> 52) & 0x7FFu);
+        const uint64_t fraction = bits & 0xFFFFFFFFFFFFFu;
+        if (exponent_bits == 0x7FFu)
+        {
+            if (fraction != 0u)
+            {
+                if (allow_special) { memcpy(output, "NaN", 3u); return 3u; }
+                memcpy(output, "null", 4u);
+                return 4u;
+            }
+            if (allow_special)
+            {
+                if (negative) { memcpy(output, "-Infinity", 9u); return 9u; }
+                memcpy(output, "Infinity", 8u);
+                return 8u;
+            }
+            if (negative) { memcpy(output, "-1e99999", 8u); return 8u; }
+            memcpy(output, "1e99999", 7u);
+            return 7u;
+        }
+        uint8_t offset = 0u;
+        if (negative) output[offset++] = '-';
+        const uint64_t mantissa = exponent_bits == 0u ? fraction : fraction | ((uint64_t)1u << 52);
+        if (mantissa == 0u)
+        {
+            memcpy(output + offset, "0e+00", 5u);
+            return (uint8_t)(offset + 5u);
+        }
+        const int32_t binary_exponent = exponent_bits == 0u ? -1074 : (int32_t)exponent_bits - 1075;
+        json_bigint numerator;
+        json_bigint denominator;
+        json_binary_ratio(mantissa, binary_exponent, numerator, denominator);
+        const int32_t scientific = (int32_t)json_decimal_exponent(numerator, denominator,
+            (int32_t)json_double_scientific_exponent(value < 0.0 ? -value : value));
+        static const uint64_t powers[] = {
+            1ULL, 10ULL, 100ULL, 1000ULL, 10000ULL, 100000ULL, 1000000ULL,
+            10000000ULL, 100000000ULL, 1000000000ULL, 10000000000ULL,
+            100000000000ULL, 1000000000000ULL, 10000000000000ULL,
+            100000000000000ULL, 1000000000000000ULL, 10000000000000000ULL,
+            100000000000000000ULL
+        };
+        uint64_t significand = 0u;
+        int32_t decimal_exponent = 0;
+#if ATHENA_JSON_PRECISE_ENABLED
+        for (uint8_t precision = 1u; precision <= 17u; ++precision)
+        {
+            uint64_t candidate;
+            if (!json_round_decimal(numerator, denominator, (int32_t)precision - 1 - scientific, candidate))
+                continue;
+            int32_t exponent = scientific - ((int32_t)precision - 1);
+            if (candidate == powers[precision])
+            {
+                candidate /= 10u;
+                ++exponent;
+            }
+            if (json_roundtrips(candidate, exponent, negative, bits))
+            {
+                significand = candidate;
+                decimal_exponent = exponent;
+                break;
+            }
+            if (candidate > powers[precision - 1u] &&
+                json_roundtrips(candidate - 1u, exponent, negative, bits))
+            {
+                significand = candidate - 1u;
+                decimal_exponent = exponent;
+                break;
+            }
+            if (candidate + 1u < powers[precision] &&
+                json_roundtrips(candidate + 1u, exponent, negative, bits))
+            {
+                significand = candidate + 1u;
+                decimal_exponent = exponent;
+                break;
+            }
+        }
+#else
+        return 0u;
+#endif
+        if (significand == 0u) return 0u;
+        while (significand >= 10u && significand % 10u == 0u)
+        {
+            significand /= 10u;
+            ++decimal_exponent;
+        }
+        char digits[20] = {0};
+        const uint8_t count = json_u64_chars(digits, significand);
+        output[offset++] = digits[0];
+        if (count > 1u)
+        {
+            output[offset++] = '.';
+            memcpy(output + offset, digits + 1, (size_t)(count - 1u));
+            offset = (uint8_t)(offset + count - 1u);
+        }
+        output[offset++] = 'e';
+        const int32_t scientific_exponent = decimal_exponent + (int32_t)count - 1;
+        uint32_t magnitude;
+        if (scientific_exponent < 0)
+        {
+            output[offset++] = '-';
+            magnitude = (uint32_t)(-scientific_exponent);
+        }
+        else
+        {
+            output[offset++] = '+';
+            magnitude = (uint32_t)scientific_exponent;
+        }
+        char exponent[10] = {0};
+        const uint8_t exponent_count = json_u64_chars(exponent, magnitude);
+        if (exponent_count == 1u) output[offset++] = '0';
+        memcpy(output + offset, exponent, exponent_count);
+        return (uint8_t)(offset + exponent_count);
+    }
+
+    struct json_write_frame
+    {
+        uint32_t node;
+        uint32_t next;
+        uint32_t emitted;
+    };
+}
+
+struct serialize_options
+{
+    serialize_options() ATHENA_NOEXCEPT : allow_infinity_and_nan(false) {}
+    bool allow_infinity_and_nan;
+};
+
+class serializer
+{
+public:
+    explicit serializer(const serialize_options& options = serialize_options()) ATHENA_NOEXCEPT
+        : serializer(0, 0u, options) {}
+    serializer(unsigned char* scratch, size_t scratch_size,
+        const serialize_options& options = serialize_options()) ATHENA_NOEXCEPT
+        : options_(options), frames_(inline_frames_), root_(0), document_(0),
+          current_(detail::json_invalid_index), text_data_(0), text_size_(0u),
+          text_offset_(0u), depth_(0u), frame_capacity_(detail::json_inline_depth),
+          pending_size_(0u), pending_offset_(0u), text_phase_(0u), flags_(0u)
+    {
+        if (scratch != 0)
+        {
+            const uintptr_t alignment = ATHENA_ALIGNOF(detail::json_write_frame);
+            const uintptr_t address = (uintptr_t)scratch;
+            const uintptr_t aligned = (address + alignment - 1u) & ~(alignment - 1u);
+            if (aligned >= address && aligned - address < scratch_size)
+            {
+                const size_t capacity = (scratch_size - (aligned - address)) /
+                    sizeof(detail::json_write_frame);
+                if (capacity != 0u)
+                {
+                    frames_ = (detail::json_write_frame*)aligned;
+                    frame_capacity_ = capacity > 65535u ? 65535u : (uint16_t)capacity;
+                }
+            }
+        }
+    }
+    serializer(const serializer&) = delete;
+    serializer& operator=(const serializer&) = delete;
+
+    void reset() ATHENA_NOEXCEPT
+    {
+        root_ = 0;
+        document_ = 0;
+        current_ = detail::json_invalid_index;
+        text_data_ = 0;
+        text_size_ = 0u;
+        text_offset_ = 0u;
+        depth_ = 0u;
+        pending_size_ = 0u;
+        pending_offset_ = 0u;
+        text_phase_ = 0u;
+        flags_ = json_root_done;
+        ec_.clear();
+    }
+    void reset(std::nullptr_t) ATHENA_NOEXCEPT
+    {
+        reset();
+        set_pending("null", 4u);
+    }
+    void reset(const value* root) ATHENA_NOEXCEPT
+    {
+        if (root == 0) { reset(nullptr); return; }
+        reset();
+        root_ = root;
+        document_ = detail::json_access::document(*root);
+        current_ = 0u;
+        flags_ = 0u;
+    }
+    void reset(const value& root) ATHENA_NOEXCEPT { reset(&root); }
+    void reset(string_view text) ATHENA_NOEXCEPT
+    {
+        reset();
+        if (text.size() > 0xFFFFFFFFu)
+        {
+            ec_ = error::string_too_large;
+            return;
+        }
+        raw_string_ = text;
+        flags_ = json_raw_string;
+    }
+    bool done() const ATHENA_NOEXCEPT
+    {
+        return !ec_ && (flags_ & json_root_done) != 0u && pending_offset_ == pending_size_ &&
+            text_data_ == 0 && depth_ == 0u;
+    }
+    error_code last_error() const ATHENA_NOEXCEPT { return ec_; }
+
+    string_view read(char* destination, size_t size) ATHENA_NOEXCEPT
+    {
+        size_t written = 0u;
+        if (ec_ || (destination == 0 && size != 0u))
+        {
+            if (!ec_ && size != 0u) ec_ = error::input_error;
+            return string_view(destination, 0u);
+        }
+        while (written < size && !done())
+        {
+            if (pending_offset_ != pending_size_)
+            {
+                const size_t remaining = (size_t)(pending_size_ - pending_offset_);
+                const size_t available = size - written;
+                const size_t count = remaining < available ? remaining : available;
+                memcpy(destination + written, pending_ + pending_offset_, count);
+                pending_offset_ = (uint16_t)(pending_offset_ + count);
+                written += count;
+                continue;
+            }
+            if (text_data_ != 0)
+            {
+                written += write_text(destination + written, size - written);
+                if (ec_) break;
+                continue;
+            }
+            if ((flags_ & json_raw_string) != 0u)
+            {
+                flags_ &= (uint16_t)~json_raw_string;
+                begin_text(raw_string_.data(), (uint32_t)raw_string_.size(), false);
+                continue;
+            }
+            if (current_ != detail::json_invalid_index)
+            {
+                write_current();
+                if (ec_) break;
+                continue;
+            }
+            if (depth_ != 0u)
+            {
+                write_container();
+                if (ec_) break;
+                continue;
+            }
+            flags_ |= json_root_done;
+        }
+        return string_view(destination, written);
+    }
+    template<size_t N>
+    string_view read(char (&destination)[N]) ATHENA_NOEXCEPT
+    {
+        return read(destination, N);
+    }
+
+private:
+    enum json_write_flags : uint16_t
+    {
+        json_root_done = 0x01u,
+        json_raw_string = 0x02u,
+        json_text_key = 0x04u
+    };
+
+    serialize_options options_;
+    detail::json_write_frame inline_frames_[detail::json_inline_depth];
+    detail::json_write_frame* frames_;
+    const value* root_;
+    detail::json_document* document_;
+    string_view raw_string_;
+    error_code ec_;
+    uint32_t current_;
+    const char* text_data_;
+    uint32_t text_size_;
+    uint32_t text_offset_;
+    uint16_t depth_;
+    uint16_t frame_capacity_;
+    uint16_t pending_size_;
+    uint16_t pending_offset_;
+    uint8_t text_phase_;
+    uint16_t flags_;
+    char pending_[64];
+
+    void set_pending(const char* data, size_t size) ATHENA_NOEXCEPT
+    {
+        ATHENA_ASSERT(size <= sizeof(pending_));
+        memcpy(pending_, data, size);
+        pending_size_ = (uint16_t)size;
+        pending_offset_ = 0u;
+    }
+    void begin_text(const char* data, uint32_t size, bool key) ATHENA_NOEXCEPT
+    {
+        text_data_ = data != 0 ? data : "";
+        text_size_ = size;
+        text_offset_ = 0u;
+        text_phase_ = 0u;
+        if (key) flags_ |= json_text_key;
+        else flags_ &= (uint16_t)~json_text_key;
+    }
+    json::kind current_kind() const ATHENA_NOEXCEPT
+    {
+        return document_ != 0 ? (json::kind)detail::json_node_at(document_, current_).type :
+            (root_ != 0 ? root_->type() : json::kind::null);
+    }
+    void write_current() ATHENA_NOEXCEPT
+    {
+        const json::kind type = current_kind();
+        if (type == json::kind::null)
+        {
+            set_pending("null", 4u);
+            complete_scalar();
+            return;
+        }
+        if (type == json::kind::bool_)
+        {
+            const bool boolean = detail::json_node_at(document_, current_).scalar != 0u;
+            if (boolean) set_pending("true", 4u);
+            else set_pending("false", 5u);
+            complete_scalar();
+            return;
+        }
+        if (type == json::kind::int64 || type == json::kind::uint64)
+        {
+            char number[24];
+            uint8_t size;
+            if (type == json::kind::int64)
+            {
+                int64_t integer;
+                const uint64_t bits = detail::json_node_at(document_, current_).scalar;
+                memcpy(&integer, &bits, sizeof(integer));
+                size = detail::json_i64_chars(number, integer);
+            }
+            else
+                size = detail::json_u64_chars(number, detail::json_node_at(document_, current_).scalar);
+            set_pending(number, size);
+            complete_scalar();
+            return;
+        }
+        if (type == json::kind::double_)
+        {
+            double number;
+            const uint64_t bits = detail::json_node_at(document_, current_).scalar;
+            memcpy(&number, &bits, sizeof(number));
+            char text[32];
+            const uint8_t size = detail::json_format_double(text, number, options_.allow_infinity_and_nan);
+            if (size == 0u) { ec_ = error::disabled; return; }
+            set_pending(text, size);
+            complete_scalar();
+            return;
+        }
+        if (type == json::kind::string)
+        {
+            const detail::json_node& node = detail::json_node_at(document_, current_);
+            begin_text(node.text_size == 0u ? "" : document_->chars + node.text_offset,
+                node.text_size, false);
+            current_ = detail::json_invalid_index;
+            return;
+        }
+        if (depth_ == frame_capacity_)
+        {
+            ec_ = error::too_deep;
+            return;
+        }
+        const detail::json_node& node = detail::json_node_at(document_, current_);
+        set_pending(type == json::kind::array ? "[" : "{", 1u);
+        detail::json_write_frame& frame = frames_[depth_++];
+        frame.node = current_;
+        frame.next = type == json::kind::object ? detail::json_visible_child(document_, node.first_child) :
+            node.first_child;
+        frame.emitted = 0u;
+        current_ = detail::json_invalid_index;
+    }
+    void complete_scalar() ATHENA_NOEXCEPT
+    {
+        current_ = detail::json_invalid_index;
+        if (depth_ == 0u) flags_ |= json_root_done;
+    }
+    void write_container() ATHENA_NOEXCEPT
+    {
+        detail::json_write_frame& frame = frames_[depth_ - 1u];
+        const detail::json_node& container = detail::json_node_at(document_, frame.node);
+        if (frame.next == detail::json_invalid_index)
+        {
+            set_pending(container.type == (uint8_t)json::kind::array ? "]" : "}", 1u);
+            --depth_;
+            if (depth_ == 0u) flags_ |= json_root_done;
+            return;
+        }
+        const uint32_t child = frame.next;
+        const detail::json_node& node = detail::json_node_at(document_, child);
+        frame.next = container.type == (uint8_t)json::kind::object ?
+            detail::json_visible_child(document_, node.next_sibling) : node.next_sibling;
+        if (frame.emitted != 0u) set_pending(",", 1u);
+        ++frame.emitted;
+        if (container.type == (uint8_t)json::kind::object)
+            begin_text(detail::json_key(document_, node).data(), node.key_size, true);
+        current_ = child;
+    }
+    size_t write_text(char* destination, size_t size) ATHENA_NOEXCEPT
+    {
+        if (text_phase_ == 0u)
+        {
+            set_pending("\"", 1u);
+            text_phase_ = 1u;
+            return 0u;
+        }
+        if (text_phase_ == 1u)
+        {
+            uint32_t run = 0u;
+            while (text_offset_ + run < text_size_)
+            {
+                const uint8_t c = (uint8_t)text_data_[text_offset_ + run];
+                if (c < 0x20u || c == (uint8_t)'\"' || c == (uint8_t)'\\') break;
+                ++run;
+            }
+            if (run != 0u)
+            {
+                const size_t count = run < size ? run : size;
+                memcpy(destination, text_data_ + text_offset_, count);
+                text_offset_ += (uint32_t)count;
+                return count;
+            }
+            if (text_offset_ == text_size_)
+            {
+                text_phase_ = 2u;
+                return 0u;
+            }
+            const uint8_t c = (uint8_t)text_data_[text_offset_++];
+            static const char hex[] = "0123456789abcdef";
+            if (c == (uint8_t)'\"' || c == (uint8_t)'\\')
+            {
+                pending_[0] = '\\';
+                pending_[1] = (char)c;
+                pending_size_ = 2u;
+            }
+            else
+            {
+                pending_[0] = '\\';
+                if (c == 0x08u) { pending_[1] = 'b'; pending_size_ = 2u; }
+                else if (c == 0x09u) { pending_[1] = 't'; pending_size_ = 2u; }
+                else if (c == 0x0Au) { pending_[1] = 'n'; pending_size_ = 2u; }
+                else if (c == 0x0Cu) { pending_[1] = 'f'; pending_size_ = 2u; }
+                else if (c == 0x0Du) { pending_[1] = 'r'; pending_size_ = 2u; }
+                else
+                {
+                    pending_[1] = 'u';
+                    pending_[2] = '0';
+                    pending_[3] = '0';
+                    pending_[4] = hex[c >> 4];
+                    pending_[5] = hex[c & 15u];
+                    pending_size_ = 6u;
+                }
+            }
+            pending_offset_ = 0u;
+            return 0u;
+        }
+        if (text_phase_ == 2u)
+        {
+            set_pending("\"", 1u);
+            text_phase_ = 3u;
+            if ((flags_ & json_text_key) == 0u)
+            {
+                text_data_ = 0;
+                if (depth_ == 0u) flags_ |= json_root_done;
+            }
+            return 0u;
+        }
+        if ((flags_ & json_text_key) != 0u)
+        {
+            set_pending(":", 1u);
+            text_data_ = 0;
+            return 0u;
+        }
+        text_data_ = 0;
+        if (depth_ == 0u) flags_ |= json_root_done;
+        return 0u;
+    }
+};
+
+/* ATHENA_JSON_SERIALIZER_CONTINUATION */
+
+} } // namespace athena::json
+#endif
+
+/* ======================== END SECTION 17A ================================= */
 
 /* ========================================================================== */
 /* SECTION 18 — C++ CHUNKED VECTOR                                            */

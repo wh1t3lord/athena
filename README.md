@@ -51,7 +51,7 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | Browser comparison | Actual Brave DevTools capture, decoded RGB/RGBA comparison, versioned metadata, and zero-difference rect/clip golden |
 | Visual Studio | Ready-to-open solutions for VS2013–VS2026 and offline regeneration |
 | Applications | `athena_conformance`, `athena_stress`, `athena_profiler` |
-| Tests | 1,163 numbered cases with dedicated README files and 1,204 tests in the local VS2022 CTest run |
+| Tests | 1,166 numbered cases with dedicated README files and 1,212 tests in the local VS2022 CTest run |
 | Feature registry | 1,094 feature cases with 2,205 baseline mappings, input hashes, explicit per-profile statuses, shared evidence, and a bounded C99 runner |
 | Standards inventory | HTML/XHTML, 66 CSS records, 36/36 Level 3 modules, RML/RCSS |
 | CI | Windows, Linux, macOS; Debug/Release; hosted and legacy workflows |
@@ -74,6 +74,21 @@ In every other file:
 ```
 
 The core does not require FreeType, Boost, ANTLR, or any other package.
+
+### Feature defaults and opt-out
+
+All `ATHENA_..._ENABLED` feature macros default to **1**. No feature-enable definitions are needed for a normal integration. To remove a feature's physical code, define it to `0` consistently in the implementation and consumer translation units:
+
+```cpp
+#define ATHENA_STRING_ENABLED 0
+#define ATHENA_BACKEND_D3D11_ENABLED 0
+#define ATHENA_IMPLEMENTATION
+#include "athena.h"
+```
+
+`athena_config_create()` enables every feature compiled into the implementation. Call `athena_config_set_feature(&config, ATHENA_FEATURE_..., 0)` for a runtime opt-out. Operation-specific flags for file output, streaming, and backend execution still select those actions independently.
+
+For an explicit minimal build, `ATHENA_FEATURES_DEFAULT=0` opts out of all defaults at once; individual features can then be enabled with `=1`. Tests cover the normal default-on integration, targeted disabled features, and this explicit minimal profile. External SDKs and oracle tools are never downloaded by including the header.
 
 ### 2. Use the C99 API
 
@@ -116,7 +131,7 @@ The C ABI carries only UTF-8 bytes and an explicit size. `char8_t` and STL types
 
 ### PMR string
 
-Enable `ATHENA_STRING_ENABLED=1` and `ATHENA_REALLOCATION_ENABLED=1` in every translation unit that uses the class. Inline strings up to 15 bytes need no resource; larger contiguous strings use an explicit resource and runtime growth opt-in.
+`ATHENA_STRING_ENABLED` and `ATHENA_REALLOCATION_ENABLED` are enabled by default; define either to `0` to remove that support. Inline strings up to 15 bytes need no resource; larger contiguous strings use an explicit resource and runtime growth opt-in.
 
 ```cpp
 athena::system_memory_resource memory;
@@ -132,9 +147,13 @@ if (text.assign("a short inline value") == ATHENA_STATUS_SUCCESS &&
 
 `athena_status_t` reports failures without exceptions. The caller keeps the resource alive for the string and all views. See [`docs/pmr-string.md`](docs/pmr-string.md) for the API and ownership rules.
 
+### Streaming JSON
+
+JSON SAX, bounded DOM/value, and streaming serialization are enabled by default. `athena::json::stream_parser` accepts arbitrary input chunks and uses an explicit caller resource for DOM storage; `athena::json::serializer` supports output reads as small as one byte and exact shortest round-trip scientific doubles. See [`docs/json.md`](docs/json.md) for ownership, precise-number behavior, `write`/`finish`/`release`, duplicate keys, runtime opt-out, and the pinned Boost differential harness.
+
 ### Optional offset allocator
 
-Enable `ATHENA_OFFSET_ALLOCATOR_ENABLED=1` consistently in the implementation and consumer translation units. The allocator owns only its metadata, allocated once from the selected resource; the addressed byte range can belong to a CPU buffer, GPU heap, or another owner.
+`ATHENA_OFFSET_ALLOCATOR_ENABLED` is enabled by default and can be set to `0` consistently in the implementation and consumers to remove it. The allocator owns only its metadata, allocated once from the selected resource; the addressed byte range can belong to a CPU buffer, GPU heap, or another owner.
 
 ```cpp
 athena::system_memory_resource memory;
@@ -167,7 +186,7 @@ athena_streaming_policy_admit(&policy, 256u,
     ATHENA_STREAM_HINT_SEQUENTIAL, &decision);
 ```
 
-Enable `ATHENA_STREAMING_POLICY_ENABLED` and the required CPU/GPU streaming macros in the implementation translation unit. Runtime streaming remains independently opt-in.
+`ATHENA_STREAMING_POLICY_ENABLED` and the CPU/GPU streaming macros are enabled by default. Runtime streaming remains independently opt-in.
 
 ### Deterministic offline baker
 
@@ -222,27 +241,41 @@ depends site.css packed.bin prefetch
 
 Embedded resources are returned as direct views by `athena_resource_data`. External resources use `athena_resource_read` on the caller's I/O thread with validated offsets and short-read detection. `athena_resource_find` and `athena_resource_find_content` provide binary index/content lookup, while `athena_resource_dependencies` returns bounded graph edges. Cycles, missing dependencies, and conflicting modes are rejected before output.
 
-The reusable C99 API exposes `athena_bake_measure` and `athena_bake_write` for canonical caller-memory serialization. Compile with `ATHENA_BAKER_ENABLED=1`, enable `ATHENA_BAKE_RUNTIME_WRITE` in the bake configuration, and provide sections sorted by unique ID. The writer performs no allocation; generated packages load through the two-read API.
+The reusable C99 API exposes `athena_bake_measure` and `athena_bake_write` for canonical caller-memory serialization. The baker is compiled by default; enable `ATHENA_BAKE_RUNTIME_WRITE` in the bake configuration and provide sections sorted by unique ID. The writer performs no allocation; generated packages load through the two-read API.
 
-With `ATHENA_SOURCE_COMPILE_ENABLED=1`, raw HTML/CSS byte arrays can be compiled directly into the same binary package. Independent caller-owned sessions support canonical multi-document output, shared sources, resource sidecars, runtime growth callbacks, and streamed large strings. See [`docs/from-memory.md`](docs/from-memory.md) for the C99 descriptors, ownership, feature switches, and exact source-subset limits.
+With the default-on `ATHENA_SOURCE_COMPILE_ENABLED`, raw HTML/CSS byte arrays can be compiled directly into the same binary package. Independent caller-owned sessions support canonical multi-document output, shared sources, resource sidecars, runtime growth callbacks, and streamed large strings. See [`docs/from-memory.md`](docs/from-memory.md) for the C99 descriptors, ownership, feature switches, and exact source-subset limits.
 
-With `ATHENA_SEMANTIC_ENABLED=1`, `athena_semantic_open` validates a baked semantic image once. C99 callers can then use binary string/ID/CSS lookup and constant-time subtree, selector-part, and declaration views. `athena_bake --semantic` controls generation independently of compilation; omitting it preserves the original package bytes. [`docs/shared-strings.md`](docs/shared-strings.md) documents stable IDs, collision-safe full-byte lookup, huge streamed strings, explicit leases, and fixed session memory.
+With the default-on `ATHENA_SEMANTIC_ENABLED`, `athena_semantic_open` validates a baked semantic image once. C99 callers can then use binary string/ID/CSS lookup and constant-time subtree, selector-part, and declaration views. `athena_bake --semantic` controls generation independently of compilation; omitting it preserves the original package bytes. [`docs/shared-strings.md`](docs/shared-strings.md) documents stable IDs, collision-safe full-byte lookup, huge streamed strings, explicit leases, and fixed session memory.
 
-With `ATHENA_HTML10_ENABLED=1`, the offline baker accepts the June 1993 HTML 1.0 draft through `html-profile html1.0`. The profile covers its 44 elements, DTD content and attributes, old-style documents, ISO Latin-1 decoding, explicit document navigation, and bounded RGBA4/BMP images. Case `001157_html10_draft` pins the source, binary, and actual 640×480 RGBA8 output; [`docs/html-1.0.md`](docs/html-1.0.md) specifies behavior and limits.
+With the default-on `ATHENA_HTML10_ENABLED`, the offline baker accepts the June 1993 HTML 1.0 draft through `html-profile html1.0`. The profile covers its 44 elements, DTD content and attributes, old-style documents, ISO Latin-1 decoding, explicit document navigation, and bounded RGBA4/BMP images. Case `001157_html10_draft` pins the source, binary, and actual 640×480 RGBA8 output; [`docs/html-1.0.md`](docs/html-1.0.md) specifies behavior and limits.
 
-With `ATHENA_HTML20_ENABLED=1`, the offline baker accepts RFC 1866 through `html-profile html2.0`. The profile handles document structure, FORM initial state, bounded GET/POST urlencoding, exact DTD variants, Latin-1, control layout, and reference rendering. Case `001160_html20_forms` pins two packages and their actual 640×480 RGBA8 output; [`docs/html-2.0.md`](docs/html-2.0.md) specifies the C99 request API, behavior, and limits.
+With the default-on `ATHENA_HTML20_ENABLED`, the offline baker accepts RFC 1866 through `html-profile html2.0`. The profile handles document structure, FORM initial state, bounded GET/POST urlencoding, exact DTD variants, Latin-1, control layout, and reference rendering. Case `001160_html20_forms` pins two packages and their actual 640×480 RGBA8 output; [`docs/html-2.0.md`](docs/html-2.0.md) specifies the C99 request API, behavior, and limits.
 
-With `ATHENA_HTML32_ENABLED=1`, the offline baker accepts the W3C HTML 3.2 profile through `html-profile html3.2`. The profile covers 70 inventory elements, DTD/entities, table spans, nested table geometry, alignment, legacy fonts/colors, and inherited FORM encoding. Case `001161_html32_tables` pins the package and actual 640×480 RGBA8 output; [`docs/html-3.2.md`](docs/html-3.2.md) specifies the grid algorithm and limits.
+With the default-on `ATHENA_HTML32_ENABLED`, the offline baker accepts the W3C HTML 3.2 profile through `html-profile html3.2`. The profile covers 70 inventory elements, DTD/entities, table spans, nested table geometry, alignment, legacy fonts/colors, and inherited FORM encoding. Case `001161_html32_tables` pins the package and actual 640×480 RGBA8 output; [`docs/html-3.2.md`](docs/html-3.2.md) specifies the grid algorithm and limits.
 
-With `ATHENA_HTML401_ENABLED=1`, the offline baker accepts HTML 4.01 through `html-profile html4.01`. Exact public identifiers select Strict, Transitional, or Frameset behavior. The profile covers the 77-element Strict inventory, legacy additions, required attributes, implied `TBODY`, ordered row groups, bounded spans, disabled form options, and `NOFRAMES` fallback. Case `001162_html401_profiles` pins three packages and their actual 640×480 RGBA8 output; [`docs/html-4.01.md`](docs/html-4.01.md) specifies the supported DTD behavior and limits.
+With the default-on `ATHENA_HTML401_ENABLED`, the offline baker accepts HTML 4.01 through `html-profile html4.01`. Exact public identifiers select Strict, Transitional, or Frameset behavior. The profile covers the 77-element Strict inventory, legacy additions, required attributes, implied `TBODY`, ordered row groups, bounded spans, disabled form options, and `NOFRAMES` fallback. Case `001162_html401_profiles` pins three packages and their actual 640×480 RGBA8 output; [`docs/html-4.01.md`](docs/html-4.01.md) specifies the supported DTD behavior and limits.
 
-With `ATHENA_LAYOUT_ENABLED=1` plus semantic/package loading, `athena_layout_open` validates a matched basic layout image without runtime layout or allocation. The baker computes bounded block/inline geometry, cascade results, and positioned UTF-8 codepoint records. The environment includes viewport and base font size; mismatches return `ATHENA_STATUS_PROFILE_MISMATCH`. See [`docs/layout-image.md`](docs/layout-image.md) for record layouts, the supported property subset, and text-model limits.
+With the default-on `ATHENA_LAYOUT_ENABLED` plus semantic/package loading, `athena_layout_open` validates a matched basic layout image without runtime layout or allocation. The baker computes bounded block/inline geometry, cascade results, and positioned UTF-8 codepoint records. The environment includes viewport and base font size; mismatches return `ATHENA_STATUS_PROFILE_MISMATCH`. See [`docs/layout-image.md`](docs/layout-image.md) for record layouts, the supported property subset, and text-model limits.
 
-With `ATHENA_PAINT_ENABLED=1`, `athena_paint_open` validates a precomputed display list and its batches. Rect/text/image commands preserve paint order and reference layout boxes, text runs, resources, and nearest clips. Consecutive commands batch by pipeline, atlas resource, clip, and blend. See [`docs/paint-frame.md`](docs/paint-frame.md) for the frame ABI, resource rules, and validation APIs.
+With the default-on `ATHENA_PAINT_ENABLED`, `athena_paint_open` validates a precomputed display list and its batches. Rect/text/image commands preserve paint order and reference layout boxes, text runs, resources, and nearest clips. Consecutive commands batch by pipeline, atlas resource, clip, and blend. See [`docs/paint-frame.md`](docs/paint-frame.md) for the frame ABI, resource rules, and validation APIs.
 
-With `ATHENA_BACKEND_REFERENCE_ENABLED=1`, `athena_render_draw` executes the prepared batches into caller-owned RGBA8 memory. On Windows, `ATHENA_BACKEND_D3D11_ENABLED=1` adds an actual D3D11 device/pipeline with embedded offline shader bytes and Athena-owned offscreen textures. Runtime backend and WARP/direct-target flags are selected independently. [`docs/reference-renderer.md`](docs/reference-renderer.md) documents ownership, resource limits, shader reproduction, and exact CPU/GPU parity tests.
+With the default-on `ATHENA_BACKEND_REFERENCE_ENABLED`, `athena_render_draw` executes the prepared batches into caller-owned RGBA8 memory. On Windows, the default-on `ATHENA_BACKEND_D3D11_ENABLED` adds an actual D3D11 device/pipeline with embedded offline shader bytes and Athena-owned offscreen textures. Runtime backend and WARP/direct-target flags are selected independently. [`docs/reference-renderer.md`](docs/reference-renderer.md) documents ownership, resource limits, shader reproduction, and exact CPU/GPU parity tests.
 
 Case `000047_source_to_pixel` additionally compares the full source → bake → two-read → render path with a real Brave DevTools screenshot. Both decoded images have FNV-1a `0x1840DDC5` and zero channel differences at 640×480/DPR 1. [`docs/browser-comparison.md`](docs/browser-comparison.md) documents the bounded fixture, reproducible capture, comparison tool, and provenance validation.
+
+## Build performance
+
+Run the complete native/WSL verification through the sequential runner:
+
+```bat
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\Verify-LocalMatrix.ps1
+```
+
+It runs native Visual Studio solutions, six WSL compiler/sanitizer configurations, VS2022 Debug/Release, applications, and manifest validation one after another. This avoids I/O contention on `/mnt/d` (9p) while preserving the complete test matrix.
+
+Default-on features share one full implementation library; minimal, disabled, and fixed-reallocation variants remain separate. Native builds are incremental by default with `/m:4`. Set `ATHENA_NATIVE_REBUILD=1` for an explicit full rebuild. WSL builds use `-j8`; override it with `ATHENA_WSL_JOBS=<positive integer>` when tuning a different machine.
+
+[`docs/build-performance.md`](docs/build-performance.md) records the local GCC clean-first measurement: **71.25 s** at `-j4` before these changes and **57.67 s** at `-j8` after unification. A shared-PCH experiment was removed because its 4.9/16/26 MB PCH files increased I/O on 9p and took **107.30 s** instead of **75.52 s** without PCH.
 
 ## Ready-to-use Visual Studio solutions
 
@@ -250,11 +283,11 @@ Open the required `athena.sln` directly. No CMake configuration is needed.
 
 | IDE | Toolset | Solution | Projects |
 | --- | --- | --- | --- |
-| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 69 core |
-| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 69 core |
-| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 107 core + tools/apps |
-| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 107 core + tools/apps |
-| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 107 core + tools/apps |
+| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 71 core |
+| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 71 core |
+| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 112 core + tools/apps |
+| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 112 core + tools/apps |
+| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 112 core + tools/apps |
 
 All projects use relative paths. Build output is written only to `build/ide/<version>`.
 

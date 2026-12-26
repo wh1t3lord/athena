@@ -4,7 +4,7 @@
 
 `athena::pmr::string` is a C++11-compatible, polymorphic-memory-resource string with an API shaped after safe `std::pmr::string` operations. It provides inline storage for short strings and contiguous caller-resource storage for larger text without introducing a global allocator or an implicit interning cache.
 
-Enable `ATHENA_STRING_ENABLED=1` in every translation unit that uses the class. `ATHENA_FEATURE_STRING` has append-only feature ID 37. `ATHENA_REALLOCATION_ENABLED=1` physically enables growth; each string also requires the runtime `enable_growth(1)` opt-in before reserve can grow its allocation. Both switches can be independently disabled. The disabled target reports no feature 37.
+`ATHENA_STRING_ENABLED` and `ATHENA_REALLOCATION_ENABLED` are enabled by default; define either to `0` to remove that support. `ATHENA_FEATURE_STRING` has append-only feature ID 37. Physical growth also requires the runtime `enable_growth(1)` opt-in before reserve can grow an allocation. The targeted disabled target explicitly sets `ATHENA_STRING_ENABLED=0` and reports no feature 37.
 
 The class is not serialized and is not part of the C99 ABI. Existing packages and their layouts are unchanged.
 

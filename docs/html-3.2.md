@@ -4,7 +4,7 @@
 
 Athena's HTML 3.2 profile targets the [W3C HTML 3.2 Reference Specification](https://www.w3.org/TR/REC-html32), Recommendation of 14 January 1997. The reviewed source has SHA-256 `61e75644c6351f93fd5f8b0d4e92fbcd93686b8cdf5b3a5fe70a44155b9ff27d`.
 
-Enable `ATHENA_HTML32_ENABLED=1` and select `html-profile html3.2`. Packages record HTML profile 3 and optional feature ID 35 (`ATHENA_FEATURE_HTML_3_2`). Existing package section layouts and older feature IDs are unchanged.
+`ATHENA_HTML32_ENABLED` is enabled by default and can be set to `0` to opt out. Select `html-profile html3.2`. Packages record HTML profile 3 and optional feature ID 35 (`ATHENA_FEATURE_HTML_3_2`). Existing package section layouts and older feature IDs are unchanged.
 
 The offline parser handles all 70 elements in the pinned inventory, including tables, legacy font/presentation elements, image maps, APPLET/PARAM, and raw STYLE/SCRIPT placeholders. It supports the exact `-//W3C//DTD HTML 3.2//EN` declaration, omitted supported structure, Latin-1, historical and additional Latin-1 entities, and iterative preorder DOM construction. `NEXTID` is rejected because it is not part of this DTD.
 

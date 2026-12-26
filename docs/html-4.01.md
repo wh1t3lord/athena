@@ -2,7 +2,7 @@
 
 ## Revision and profile selection
 
-Athena's HTML 4.01 profile targets the [W3C HTML 4.01 Specification](https://www.w3.org/TR/1999/REC-html401-19991224), Recommendation of 24 December 1999. Enable `ATHENA_HTML401_ENABLED=1` and select `html-profile html4.01`. Packages record HTML profile 4 and optional feature ID 36 (`ATHENA_FEATURE_HTML_4_01`). Existing package section layouts and feature IDs are unchanged.
+Athena's HTML 4.01 profile targets the [W3C HTML 4.01 Specification](https://www.w3.org/TR/1999/REC-html401-19991224), Recommendation of 24 December 1999. `ATHENA_HTML401_ENABLED` is enabled by default and can be set to `0` to opt out. Select `html-profile html4.01`. Packages record HTML profile 4 and optional feature ID 36 (`ATHENA_FEATURE_HTML_4_01`). Existing package section layouts and feature IDs are unchanged.
 
 The exact public identifier selects the document mode:
 

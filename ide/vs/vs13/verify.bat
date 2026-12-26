@@ -22,7 +22,7 @@ if not defined ATHENA_VS13_ROOT (
 call "%ATHENA_VS13_ROOT%\VC\vcvarsall.bat" x86 || exit /b 1
 for %%P in (Win32 x64) do (
     for %%C in (Debug Release) do (
-        msbuild "%ATHENA_BUILD%\athena.sln" /nologo /m:2 /p:Configuration=%%C /p:Platform=%%P || exit /b 1
+        msbuild "%ATHENA_BUILD%\athena.sln" /nologo /m:4 /p:Configuration=%%C /p:Platform=%%P || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_c99_smoke.exe" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_cpp11_smoke.exe" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_fixed_memory_smoke.exe" || exit /b 1
@@ -88,6 +88,11 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html401_disabled_smoke.exe" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_pmr_string_smoke.exe" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_pmr_string_disabled_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_json_sax_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_json_disabled_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_json_stream_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_json_fixed_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_json_serialize_smoke.exe" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

@@ -6,7 +6,7 @@ The semantic image is an optional, deterministic, offline representation of docu
 
 The semantic layer itself does not implement complete HTML tree construction, CSS cascade, computed styles, or rendering. The separate bounded basic layout profile computes a limited cascade and geometry offline; its records and restrictions are specified in [`layout-image.md`](layout-image.md). Complete HTML/CSS conformance and painting belong to later stages.
 
-Enable the implementation with `ATHENA_SEMANTIC_ENABLED=1` together with `ATHENA_PACKAGE_LOADER_ENABLED=1`. The compiled feature has stable bit ID 25. `athena_bake --semantic` independently enables semantic generation for an invocation. Packages without semantic data retain their existing bytes and behavior.
+The implementation uses the default-on `ATHENA_SEMANTIC_ENABLED` and `ATHENA_PACKAGE_LOADER_ENABLED`; define either to `0` to opt out. The compiled feature has stable bit ID 25. `athena_bake --semantic` independently enables semantic generation for an invocation. Packages without semantic data retain their existing bytes and behavior.
 
 ## Sections and record layouts
 

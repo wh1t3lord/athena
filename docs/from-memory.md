@@ -2,7 +2,7 @@
 
 ## Scope
 
-`ATHENA_SOURCE_COMPILE_ENABLED` adds a C99 compiler for the currently supported HTML/CSS source subset. It turns caller-provided bytes into the same versioned ATHB package used by the offline tools. The binary loader and renderer consume that package without parsing text or rebuilding DOM, layout, or paint structures.
+The default-on `ATHENA_SOURCE_COMPILE_ENABLED` adds a C99 compiler for the currently supported HTML/CSS source subset; define it to `0` to remove the compiler. It turns caller-provided bytes into the same versioned ATHB package used by the offline tools. The binary loader and renderer consume that package without parsing text or rebuilding DOM, layout, or paint structures.
 
 Feature bit **33**, `ATHENA_FEATURE_SOURCE_COMPILER`, reports availability when the compiler, baker, semantic image, basic layout, paint, and package loader are compiled. The implementation is C++11; declarations are C99. The public C ABI contains no STL objects, exceptions, RTTI, serialized pointers, or `char8_t` types.
 

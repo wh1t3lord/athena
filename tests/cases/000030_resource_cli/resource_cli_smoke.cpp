@@ -5,6 +5,7 @@
 #define ATHENA_BAKER_ENABLED 1
 #include "athena.h"
 #include "../../support/text_test.h"
+#include "../../support/path_test.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -12,7 +13,6 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
-#include <string>
 #include <vector>
 
 #define ATHENA_TEST_CHECK(expression)                              \
@@ -59,7 +59,7 @@ namespace
         loaded.storage = memory.allocate((uint32_t)size, 64u);
         ATHENA_TEST_CHECK(loaded.storage != 0);
         loaded.allocated = (uint32_t)size;
-        FILE* file = std::fopen(path.string().c_str(), "rb");
+        FILE* file = athena_test_paths::open_file(path, "rb");
         ATHENA_TEST_CHECK(file != 0);
         athena_package_reader_t reader;
         memset(&reader, 0, sizeof(reader));
@@ -104,18 +104,9 @@ namespace
 
     int invoke(const std::filesystem::path& baker,
         const std::filesystem::path& manifest,
-        const std::filesystem::path& output, const std::string& options = "")
+        const std::filesystem::path& output, const char* options = "")
     {
-        std::string command = "\"" + baker.string() + "\" --manifest \"" +
-            manifest.string() + "\" --output \"" + output.string() + "\"";
-        if (!options.empty())
-        {
-            command += " " + options;
-        }
-#if defined(_WIN32)
-        command = "\"" + command + "\"";
-#endif
-        return std::system(command.c_str());
+        return athena_test_paths::invoke(baker, manifest, output, options);
     }
 
     bool rejects(const std::filesystem::path& baker,
@@ -124,12 +115,12 @@ namespace
     {
         std::error_code error;
         std::filesystem::remove(output, error);
-        std::filesystem::remove(output.string() + ".tmp", error);
-        std::filesystem::remove(output.string() + ".resources", error);
+        std::filesystem::remove(athena_test_paths::suffix(output, ".tmp"), error);
+        std::filesystem::remove(athena_test_paths::suffix(output, ".resources"), error);
         ATHENA_TEST_CHECK(invoke(baker, manifest, output) != 0);
         ATHENA_TEST_CHECK(!std::filesystem::exists(output));
-        ATHENA_TEST_CHECK(!std::filesystem::exists(output.string() + ".tmp"));
-        ATHENA_TEST_CHECK(!std::filesystem::exists(output.string() + ".resources"));
+        ATHENA_TEST_CHECK(!std::filesystem::exists(athena_test_paths::suffix(output, ".tmp")));
+        ATHENA_TEST_CHECK(!std::filesystem::exists(athena_test_paths::suffix(output, ".resources")));
         return true;
     }
 
@@ -139,7 +130,7 @@ namespace
         uint32_t last_offset;
         uint16_t calls;
         uint16_t max_read;
-        std::string path;
+        athena_text_view_t path = {};
     };
 
     size_t external_read(void* user_data,
@@ -149,7 +140,7 @@ namespace
         external_state& state = *static_cast<external_state*>(user_data);
         ++state.calls;
         state.last_offset = offset;
-        state.path.assign(path.data, path.size);
+        state.path = path;
         const uint8_t* source = resource->mode == ATHENA_RESOURCE_MODE_EXTERNAL_BAKED ?
             state.sidecar + offset :
             reinterpret_cast<const uint8_t*>("RUN!!") + offset;
@@ -257,14 +248,16 @@ namespace
             baked, 3u, external_read, &state) == ATHENA_STATUS_SUCCESS);
         ATHENA_TEST_CHECK(std::memcmp(baked, "ACK", 3u) == 0);
         ATHENA_TEST_CHECK(state.calls == 1u && state.last_offset == 17u);
-        ATHENA_TEST_CHECK(state.path == "packed.bin");
+        ATHENA_TEST_CHECK(athena_text_view_equal(state.path,
+            athena_text_view_from_z("packed.bin")));
         ATHENA_TEST_CHECK(athena_resource_find(&loaded.package, 3u, &records[3]) != 0u);
         uint8_t runtime[5];
         ATHENA_TEST_CHECK(athena_resource_read(&loaded.package, &records[3], 0u,
             runtime, 5u, external_read, &state) == ATHENA_STATUS_SUCCESS);
         ATHENA_TEST_CHECK(std::memcmp(runtime, "RUN!!", 5u) == 0);
         ATHENA_TEST_CHECK(state.calls == 2u && state.last_offset == 0u);
-        ATHENA_TEST_CHECK(state.path == "runtime/missing.bin");
+        ATHENA_TEST_CHECK(athena_text_view_equal(state.path,
+            athena_text_view_from_z("runtime/missing.bin")));
         state.max_read = 1u;
         ATHENA_TEST_CHECK(athena_resource_read(&loaded.package, &records[3], 0u,
             runtime, 5u, external_read, &state) == ATHENA_STATUS_IO_ERROR);
@@ -314,25 +307,25 @@ namespace
         ATHENA_TEST_CHECK(invoke(baker, input / "resources.athbake", first) == 0);
         ATHENA_TEST_CHECK(invoke(baker, input / "reordered.athbake", second) == 0);
         ATHENA_TEST_CHECK(same_file(first, second));
-        ATHENA_TEST_CHECK(same_file(first.string() + ".resources",
-            second.string() + ".resources"));
+        ATHENA_TEST_CHECK(same_file(athena_test_paths::suffix(first, ".resources"),
+            athena_test_paths::suffix(second, ".resources")));
         ATHENA_TEST_CHECK(invoke(baker, input / "resources.athbake", debug,
             "--debug-source-maps") == 0);
         ATHENA_TEST_CHECK(invoke(baker, input / "reordered.athbake", debug_second,
             "--debug-source-maps") == 0);
         ATHENA_TEST_CHECK(same_file(debug, debug_second));
-        ATHENA_TEST_CHECK(same_file(debug.string() + ".resources",
-            debug_second.string() + ".resources"));
+        ATHENA_TEST_CHECK(same_file(athena_test_paths::suffix(debug, ".resources"),
+            athena_test_paths::suffix(debug_second, ".resources")));
         athena::system_memory_resource memory;
         loaded_package release;
         ATHENA_TEST_CHECK(load_package(first, memory, release));
         ATHENA_TEST_CHECK(verify_package(release, input,
-            std::filesystem::path(first.string() + ".resources"), false));
+            athena_test_paths::suffix(first, ".resources"), false));
         release_package(memory, release);
         loaded_package debug_loaded;
         ATHENA_TEST_CHECK(load_package(debug, memory, debug_loaded));
         ATHENA_TEST_CHECK(verify_package(debug_loaded, input,
-            std::filesystem::path(debug.string() + ".resources"), true));
+            athena_test_paths::suffix(debug, ".resources"), true));
         release_package(memory, debug_loaded);
         ATHENA_TEST_CHECK(memory.stats().used_bytes == 0u);
         const char* invalid[] = {"cycle.athbake", "missing-dependency.athbake",
@@ -340,7 +333,7 @@ namespace
         for (uint16_t index = 0u; index < sizeof(invalid) / sizeof(invalid[0]); ++index)
         {
             ATHENA_TEST_CHECK(rejects(baker, input / invalid[index],
-                work / (std::string(invalid[index]) + ".athb")));
+                athena_test_paths::suffix(work / invalid[index], ".athb")));
         }
         return true;
     }

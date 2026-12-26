@@ -1,12 +1,12 @@
 #ifndef ATHENA_APPS_PROFILING_HPP
 #define ATHENA_APPS_PROFILING_HPP
 
+#include "apps/common/text.hpp"
+
 #include <algorithm>
 #include <array>
 #include <cstdint>
-#include <iomanip>
-#include <sstream>
-#include <string>
+#include <cstdio>
 #include <vector>
 
 namespace athena::apps
@@ -99,35 +99,33 @@ namespace athena::apps
         return sample;
     }
 
-    inline std::string make_overlay(const profile_history& history)
+    inline text<4096u> make_overlay(const profile_history& history)
     {
-        std::ostringstream out;
+        text<4096u> out;
         if (history.size() == 0u)
         {
-            return "profiler: no samples";
+            (void)out.assign("profiler: no samples");
+            return out;
         }
 
         const profile_sample& latest = history.at(history.size() - 1u);
-        out << std::fixed << std::setprecision(2)
-            << "FPS(simulated): " << history.average_fps()
-            << " | CPU(simulated): "
-            << static_cast<double>(latest.cpu_ns) / 1.0e6
-            << " ms | GPU(simulated): "
-            << static_cast<double>(latest.gpu_ns) / 1.0e6 << " ms\n"
-            << "Nodes: " << latest.nodes << " | Draw calls: "
-            << latest.draw_calls << " | Batches: " << latest.batches
-            << " | GPU p95: "
-            << static_cast<double>(history.percentile_gpu(95u)) / 1.0e6
-            << " ms\n";
+        bool valid = out.append_format(
+            "FPS(simulated): %.2f | CPU(simulated): %.2f ms | GPU(simulated): %.2f ms\n",
+            history.average_fps(), static_cast<double>(latest.cpu_ns) / 1.0e6,
+            static_cast<double>(latest.gpu_ns) / 1.0e6);
+        valid = out.append_format(
+            "Nodes: %u | Draw calls: %u | Batches: %u | GPU p95: %.2f ms\n",
+            static_cast<unsigned int>(latest.nodes), static_cast<unsigned int>(latest.draw_calls),
+            static_cast<unsigned int>(latest.batches),
+            static_cast<double>(history.percentile_gpu(95u)) / 1.0e6) && valid;
 
-        out << "GPU  MainUI   |";
+        valid = out.append("GPU  MainUI   |") && valid;
         const std::size_t gpu_bars =
             1u + static_cast<std::size_t>(latest.gpu_ns / 250000u) % 24u;
         for (std::size_t index = 0u; index < gpu_bars; ++index)
-        {
-            out << '#';
-        }
-        out << "| " << static_cast<double>(latest.gpu_ns) / 1.0e6 << " ms\n";
+            valid = out.append('#') && valid;
+        valid = out.append_format("| %.2f ms\n",
+            static_cast<double>(latest.gpu_ns) / 1.0e6) && valid;
 
         const std::array<std::uint64_t, 4u> cpu_parts = {
             latest.cpu_ns / 8u,
@@ -139,18 +137,16 @@ namespace athena::apps
             "DOM", "Style", "Layout", "Paint"};
         for (std::size_t part = 0u; part < cpu_parts.size(); ++part)
         {
-            out << "CPU  " << std::left << std::setw(8u) << names[part]
-                << std::right << "|";
+            valid = out.append_format("CPU  %-8s|", names[part]) && valid;
             const std::size_t bars =
                 1u + static_cast<std::size_t>(cpu_parts[part] / 250000u) % 24u;
             for (std::size_t index = 0u; index < bars; ++index)
-            {
-                out << '#';
-            }
-            out << "| " << static_cast<double>(cpu_parts[part]) / 1.0e6
-                << " ms\n";
+                valid = out.append('#') && valid;
+            valid = out.append_format("| %.2f ms\n",
+                static_cast<double>(cpu_parts[part]) / 1.0e6) && valid;
         }
-        return out.str();
+        if (!valid) (void)out.assign("");
+        return out;
     }
 }
 

@@ -75,7 +75,10 @@
   - [done] **1.7.1. C99 adaptive policy.** Fixed/growth/adaptive decisions, 16-sample window, EMA, sustained hysteresis и pinned reserve.
   - [done] **1.7.2. CPU streaming primitives.** Fixed-layout caller memory, bounded request/payload slots, chunk ranges, generation-cancel, I/O pump и double-buffered scratch.
   - [done] **1.7.3. GPU lifecycle model.** Bounded staging ring, upload packets, fence-delayed reuse, backpressure и tests без synchronous waits; backend integration остаётся в 9.13.
-- [pending] **1.8. Bounded shared-string storage.** Полностью исключить `std::string` из собственного runtime/offline кода; использовать char arrays/views и stable numeric string IDs. Реализовать compact records, full-byte collision resolution, bounded external chunk directory, explicit leases и streaming без роста cache. Измерить stack lookup против cache, проверить huge strings, duplicate/collision cases, eviction, repeated access и memory ceiling.
+- [done] **1.8. Bounded shared-string storage.** Полностью исключить `std::string` из собственного runtime/offline кода; использовать char arrays/views и stable numeric string IDs. Реализовать compact records, full-byte collision resolution, bounded external chunk directory, explicit leases и streaming без роста cache. Измерить stack lookup против cache, проверить huge strings, duplicate/collision cases, eviction, repeated access и memory ceiling.
+  - `std::string`/`path.string()` удалены из applications, tools и tests через bounded text/path helpers с сохранением CLI/rendered output. Добавлен `001158_shared_strings` с C99/C++11/C++20 coverage colliding IDs, deduplication и deterministic package.
+  - Sidecar writer переведён на bounded chunks с 32-bit size; 65 400-byte string проходит 8 ranges по 256-byte chunks с lease blocking, 2 045 evictions и fixed 4 400-byte session. Empty sections инициализируют expected offsets корректно.
+  - VS2022 CTest проходит 1 180/1 180; committed offline solutions, WSL compilers, Release и ASan/UBSan перед `[done]` и `git acp` завершены успешно.
 
 ## Этап 2 — бинарный package и baker
 

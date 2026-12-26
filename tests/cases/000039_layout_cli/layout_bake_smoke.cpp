@@ -2,6 +2,7 @@
     #define _CRT_SECURE_NO_WARNINGS
 #endif
 #include "athena.h"
+#include "../../support/path_test.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -9,7 +10,6 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
-#include <string>
 #include <vector>
 
 namespace
@@ -31,14 +31,9 @@ namespace
 
     int execute(const std::filesystem::path& baker,
         const std::filesystem::path& manifest, const std::filesystem::path& output,
-        const std::string& options)
+        const char* options)
     {
-        std::string command = "\"" + baker.string() + "\" --manifest \"" +
-            manifest.string() + "\" --output \"" + output.string() + "\"" + options;
-#if defined(_WIN32)
-        command = "\"" + command + "\"";
-#endif
-        return std::system(command.c_str());
+        return athena_test_paths::invoke(baker, manifest, output, options);
     }
 
     bool matches_golden(const std::filesystem::path& path,
@@ -109,7 +104,7 @@ namespace
 
     bool invalid_input(const std::filesystem::path& baker,
         const std::filesystem::path& manifest, const std::filesystem::path& output,
-        const std::string& options = " --layout")
+        const char* options = " --layout")
     {
         std::error_code error;
         std::filesystem::remove(output, error);

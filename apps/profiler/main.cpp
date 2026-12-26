@@ -2,30 +2,21 @@
 #include "apps/common/profiling.hpp"
 
 #include <cstdint>
+#include <cstring>
 #include <iostream>
-#include <string>
 
 namespace
 {
-    bool parse_u32(const std::string& text, std::uint32_t& value)
+    bool parse_u32(const char* text, std::uint32_t& value)
     {
-        if (text.empty())
-        {
-            return false;
-        }
+        if (text[0] == '\0') return false;
         std::uint32_t parsed = 0u;
-        for (const char character : text)
+        for (size_t index = 0u; text[index] != '\0'; ++index)
         {
-            if (character < '0' || character > '9')
-            {
-                return false;
-            }
-            const std::uint32_t digit =
-                static_cast<std::uint32_t>(character - '0');
-            if (parsed > (0xFFFFFFFFu - digit) / 10u)
-            {
-                return false;
-            }
+            const char character = text[index];
+            if (character < '0' || character > '9') return false;
+            const std::uint32_t digit = static_cast<std::uint32_t>(character - '0');
+            if (parsed > (0xFFFFFFFFu - digit) / 10u) return false;
             parsed = parsed * 10u + digit;
         }
         value = parsed;
@@ -48,17 +39,18 @@ int main(int argc, char** argv)
 
     for (int index = 1; index < argc; ++index)
     {
-        const std::string argument = argv[index];
-        if (argument == "--smoke")
+        const char* argument = argv[index];
+        if (std::strcmp(argument, "--smoke") == 0)
         {
             continue;
         }
-        if (argument == "--help")
+        if (std::strcmp(argument, "--help") == 0)
         {
             print_help();
             return 0;
         }
-        if ((argument == "--frames" || argument == "--nodes") &&
+        if ((std::strcmp(argument, "--frames") == 0 ||
+            std::strcmp(argument, "--nodes") == 0) &&
             index + 1 < argc)
         {
             std::uint32_t value = 0u;
@@ -67,7 +59,7 @@ int main(int argc, char** argv)
                 std::cerr << "invalid numeric argument\n";
                 return 2;
             }
-            if (argument == "--frames")
+            if (std::strcmp(argument, "--frames") == 0)
             {
                 frames = value;
             }
@@ -101,9 +93,9 @@ int main(int argc, char** argv)
         return 1;
     }
 
-    const std::string overlay = athena::apps::make_overlay(history);
-    if (overlay.find("GPU(simulated)") == std::string::npos ||
-        overlay.find("CPU(simulated)") == std::string::npos)
+    const athena::apps::text<4096u> overlay = athena::apps::make_overlay(history);
+    if (std::strstr(overlay.data, "GPU(simulated)") == nullptr ||
+        std::strstr(overlay.data, "CPU(simulated)") == nullptr)
     {
         std::cerr << "overlay source labels are missing\n";
         return 1;
@@ -116,7 +108,7 @@ int main(int argc, char** argv)
               << " attributes=" << nodes * 4u
               << " declarations=" << nodes * 3u
               << " selectors=" << 1u + nodes / 6u << '\n'
-              << overlay
+              << overlay.data
               << "athena_profiler: synthetic history and integrated overlay: "
                  "success\n";
     return 0;

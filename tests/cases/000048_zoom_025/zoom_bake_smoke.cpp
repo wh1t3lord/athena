@@ -3,12 +3,12 @@
 #endif
 #include "athena.h"
 #include "../../support/render_test.h"
+#include "../../support/path_test.h"
 
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
-#include <string>
 #include <vector>
 
 namespace
@@ -39,14 +39,11 @@ namespace
     {
         const char* forward = "25,33,50,67,75,80,90,100,110,125,133,140,150,175,200,250,300,400,500";
         const char* backward = "500,400,300,250,200,175,150,140,133,125,110,100,90,80,75,67,50,33,25";
-        std::string command = "\"" + baker.string() + "\" --manifest \"" +
-            manifest.string() + "\" --output \"" + output.string() +
-            "\" --paint --viewport 640x480 --font-size 16 --zoom " +
-            (reverse ? backward : forward);
-#if defined(_WIN32)
-        command = "\"" + command + "\"";
-#endif
-        return std::system(command.c_str());
+        char options[512];
+        std::snprintf(options, sizeof(options),
+            "--paint --viewport 640x480 --font-size 16 --zoom %s",
+            reverse ? backward : forward);
+        return athena_test_paths::invoke(baker, manifest, output, options);
     }
 }
 
@@ -84,7 +81,9 @@ int main(int argc, char** argv)
     athena_package_t package;
     athena_paint_frame_t frame;
     athena_test_render_io_t io;
-    BAKE_CHECK(athena_test_render_open((work / "first.athb").string().c_str(), bytes,
+    athena_test_paths::text first_path;
+    BAKE_CHECK(athena_test_paths::path_text(work / "first.athb", first_path));
+    BAKE_CHECK(athena_test_render_open(first_path.data, bytes,
         (uint32_t)sizeof(bytes), &package, &frame, &io) == ATHENA_STATUS_SUCCESS);
     BAKE_CHECK(package.read_calls == 2u && io.read_calls == 2u &&
         frame.layout.profile.viewport_width == 640u);

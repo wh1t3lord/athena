@@ -11169,6 +11169,12 @@ athena_status_t athena_semantic_stream_open(const athena_package_t* package,
     memset(next_offsets, 0, sizeof(next_offsets));
     memset(next_records, 0, sizeof(next_records));
     memset(chunk_counts, 0, sizeof(chunk_counts));
+    for (uint16_t id = 1u; id <= 22u; ++id)
+    {
+        if ((id > ATHENA_PACKAGE_SECTION_STRINGS) &&
+            (id < ATHENA_PACKAGE_SECTION_STRING_TABLE)) continue;
+        next_offsets[id] = sections[id].offset;
+    }
     uint16_t previous_section = 0u;
     for (uint16_t index = 0u; index < directory.count; ++index)
     {

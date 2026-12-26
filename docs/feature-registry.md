@@ -2,7 +2,7 @@
 
 ## Scope and evidence
 
-The registry covers the declared HTML/XHTML, CSS, and RML/RCSS profiles at feature granularity. It contains **1,094 generated feature cases** and **2,205 baseline mappings**, plus focused evidence mappings. Including infrastructure and earlier tests, the project has **1,157 numbered cases**.
+The registry covers the declared HTML/XHTML, CSS, and RML/RCSS profiles at feature granularity. It contains **1,094 generated feature cases** and **2,205 baseline mappings**, plus focused evidence mappings. Including infrastructure and earlier tests, the project has **1,158 numbered cases**.
 
 The current inventory contains:
 
@@ -64,8 +64,8 @@ The current aggregate result is **1,094 cases: 1,065 `IMPLEMENTING`, 25 `N/A`, a
 
 ## Application and build integration
 
-`athena_conformance --root . --list` prints the complete ordered manifest. `--case ID` opens the appropriate view: real Athena/Brave/diff rendering for `000047`–`000058`, and a clearly labeled metadata/input view for other cases. Left/Right and 350/90 ms held-key repeat traverse all 1,157 cases. The smoke run creates real Win32 windows for `000047`, `000051`, and `000062`, including the metadata view, and closes them automatically.
+`athena_conformance --root . --list` prints the complete ordered manifest. `--case ID` opens the appropriate view: real Athena/Brave/diff rendering for `000047`–`000058`, and a clearly labeled metadata/input view for other cases. Left/Right and 350/90 ms held-key repeat traverse all 1,158 cases. The smoke run creates real Win32 windows for `000047`, `000051`, and `000062`, including the metadata view, and closes them automatically.
 
-CMake registers one CTest per feature case plus aggregate and parser self-tests. Offline solutions contain one standalone `athena_feature_registry_smoke` project; their native runners execute the parser self-test and aggregate registry traversal. VS2013/2017 solutions contain 51 projects and VS2019/2022/2026 contain 79.
+CMake registers one CTest per feature case plus aggregate and parser self-tests. Offline solutions contain one standalone `athena_feature_registry_smoke` project; their native runners execute the parser self-test and aggregate registry traversal. VS2013/2017 solutions contain 53 projects and VS2019/2022/2026 contain 82.
 
-The full VS2022 Debug run currently passes **1,177/1,177 tests**. Full HTML/CSS/RML behavioral implementation continues in the profile-specific stages of `TASKS.md`.
+The full VS2022 Debug run currently passes **1,180/1,180 tests**. Full HTML/CSS/RML behavioral implementation continues in the profile-specific stages of `TASKS.md`.

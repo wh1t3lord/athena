@@ -27,6 +27,7 @@
 - `ATHENA_TEXT` добавляет `u8` только при поддержке literals. Для strict C99/MSVC v120 non-ASCII передаются UTF-8 byte arrays/resources.
 - Обязательны C99→C++11, C++11→C++11, C++20→C++11 и implementation-as-C++20 mixed-link tests; ASCII, Cyrillic, Chinese, Arabic, combining, emoji, empty, embedded NUL и malformed UTF-8.
 - String interning не создаёт unbounded cache: stable numeric IDs, compact string/chunk records, bounded lookup, full-byte collision checks и явные leases. External string chunks имеют sidecar directory, streaming/residency budgets и eviction только после release. Lookup на stack, если она дешевле cache.
+- `std::string`, `std::to_string`, `std::stoul` и `path.string()` запрещены в apps/tools/tests; используются bounded char arrays/views и native path handles. `001158_shared_strings` проверяет colliding IDs, huge 65 400-byte string, repeated ranges, fixed session memory и linear-vs-binary lookup. Sidecar writer использует bounded chunks с 32-bit size, empty sections начинают validation со своего offset.
 - Runtime text/HTML/CSS/ARCSS сначала компилируется в тот же versioned binary IR/package; render работает с binary representation. From-memory и file input используют один pipeline, caller memory остаётся у caller, источники не обязаны жить после compile, если package self-contained.
 
 ## 4. Память и контейнеры

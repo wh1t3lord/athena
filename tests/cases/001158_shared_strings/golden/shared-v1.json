@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "case": "001158_shared_strings",
+  "status": "PASS",
+  "package": {
+    "bytes": 1408,
+    "sections": 16,
+    "documents": 1,
+    "sources": 2,
+    "sequential_reads": 2,
+    "fnv1a": "0xBC35FB0C"
+  },
+  "collision": {
+    "left": "LGKDIUXG",
+    "right": "GMIIZGAK",
+    "fnv1a": "0x1B75C11C",
+    "distinct_ids": true,
+    "full_byte_comparison": true
+  },
+  "shared_text": {
+    "value": "shared",
+    "node_count": 2,
+    "same_string_id": true
+  },
+  "inputs": {
+    "index.html": {
+      "path": "tests/cases/001158_shared_strings/input/index.html",
+      "fnv1a": "0xFF664DD8"
+    },
+    "site.css": {
+      "path": "tests/cases/001158_shared_strings/input/site.css",
+      "fnv1a": "0x8DECE789"
+    }
+  },
+  "huge_string": {
+    "bytes": 65400,
+    "chunk_bytes": 256,
+    "repeated_ranges": 8,
+    "session_bytes": 4400,
+    "evictions": 2045,
+    "lease_busy_checked": true
+  },
+  "lookup_measurement": {
+    "repetitions": 32768,
+    "methods": ["linear-stack", "binary-table"],
+    "timing_is_environment_specific": true,
+    "performance_threshold": false
+  },
+  "determinism": {
+    "repeated_build": true,
+    "reordered_manifest": true,
+    "previous_stream_golden_byte_identical": true
+  }
+}

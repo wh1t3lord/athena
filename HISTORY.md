@@ -1,5 +1,57 @@
 # Athena — история выполненной работы
 
+## 2026-12-26 — Этап 1.8: bounded shared-string storage
+
+### Восстановление последовательности
+
+- Пункт 1.8 был добавлен в план позже первоначальных этапов и ошибочно оставался `pending` при переходе к 4.x. Он реализован и опубликован до 2.9 и дальнейших HTML profiles; пропуск зафиксирован как процессная ошибка.
+
+### Реализовано
+
+1. **Char arrays/views вместо STL strings.**
+   - `std::string` и `path.string()` исключены из applications, tools и test C++ sources.
+   - Добавлены bounded `apps/common/text.hpp` и `tests/support/path_test.h`: checked assign/append/trim/format, native file opening, path suffixes и bounded command construction.
+   - Stress/profiler/conformance сохраняют CLI, native visual/registry views и exact rendered output. Одиннадцать CLI test targets переведены на общий helper; C++20 `char8_t` interop сохранён.
+   - `tools/check_manifests.py` отклоняет `std::string`, `std::to_string`, `std::stoul` и `.string()` в apps/tools/tests.
+
+2. **Executable shared-string case.**
+   - Создан `001158_shared_strings` с English README, C99/C++11/C++20 consumers и C++20 bake/evidence runner.
+   - `LGKDIUXG` и `GMIIZGAK` имеют одинаковый FNV-1a `0x1B75C11C`, но разные DOM/interned IDs; lookup использует full-byte comparison и case-sensitive identity.
+   - Два `shared` text nodes используют один stable string ID. Linear stack search и binary interned-table lookup возвращают одинаковые IDs.
+   - Package: 1 408 bytes, 16 sections, FNV-1a `0xBC35FB0C`; repeated/reordered builds byte-identical, две sequential reads.
+
+3. **Huge streamed strings и bounded writer.**
+   - C++20 runner создаёт 65 400-byte text node и external sidecar с 256-byte chunks.
+   - `semantic_chunk_output` переведён с одного 16-bit contiguous vector на `athena::chunked_vector<uint8_t>` и 32-bit payload size. Header и chunks записываются одним output stream; internal 16-byte header placeholder не дублируется.
+   - Sidecar может превышать 65 535 bytes после padding/header без изменения `ATCH`/directory ABI. Прежний `000036/000037` stream golden остаётся byte-identical.
+   - Исправлен reader guard для empty sections: `next_offsets` инициализируется при регистрации каждой секции, поэтому documents без attributes/classes не отклоняются.
+
+4. **Leases, repeated access и memory ceiling.**
+   - Восемь ranges по 65 400 bytes проверяют каждый byte, lease busy path, `first_record` offsets и generation-safe eviction.
+   - Default stream session: 4 400 bytes, four slots; 2 045 evictions, zero leased chunks after each pass и отсутствие роста с размером строки.
+   - Linear stack lookup и binary lookup измерены на 32 768 queries каждый. Один VS2022 x64 Debug run: 9 679 µs и 5 746 µs соответственно; результаты не используются как machine-independent performance threshold.
+
+5. **Документация и offline integration.**
+   - Добавлены `docs/shared-strings.md` и case evidence `shared-v1.json`/`manifest.txt`; `docs/semantic-streaming.md` описывает chunked writer и empty-section validation.
+   - Root README, `AGENTS.md`, `TASKS.md`, `ide/vs/README.md`, `docs/feature-registry.md` обновлены до 1 158 cases и 1 180 VS2022 tests.
+   - Offline solutions содержат 53 projects для VS2013/VS2017 и 82 projects для VS2019/2022/2026; VS2013 runner вызывает 47 executables per configuration.
+
+### Фактическая проверка
+
+| Проверка | Результат |
+| --- | --- |
+| VS2022 Debug / Release | **1 180/1 180** каждый |
+| VS2026 / VS2019 committed solutions | Build и registered native tests успешны |
+| VS2017 committed solution | Build и 47 core executables успешны |
+| VS2013 committed solution | Debug/Release × Win32/x64, 47 executables per configuration успешны |
+| WSL GCC 13.3 Debug / Release | **1 179/1 179** каждый |
+| WSL Clang 20.1 Debug / Release | **1 179/1 179** каждый |
+| GCC / Clang ASan+UBSan | **1 179/1 179** каждый |
+| Applications | Stress, profiler и conformance smoke успешны, прежний output сохранён |
+| Manifests | 1 158 cases, 2 228 mappings, 5/5 solutions, shared evidence и прежние goldens PASS |
+
+Следующий пункт по восстановленной последовательности — **2.9: runtime text compilation и from-memory input**. Hosted CI проверяется по cadence после 15 завершённых задач и перед release.
+
 ## 2026-12-26 — Этап 4.1: HTML 1.0 draft
 
 ### Реализовано

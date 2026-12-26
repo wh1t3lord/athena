@@ -71,6 +71,8 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_feature_registry_smoke.exe" --all "%ATHENA_ROOT%\tests" standards\feature-cases.txt || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html10_smoke.exe" "%ATHENA_ROOT%\tests\cases\001157_html10_draft\golden\html10-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html10_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001157_html10_draft\golden\html10-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_shared_strings_smoke.exe" "%ATHENA_ROOT%\tests\cases\001158_shared_strings\golden\shared-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_shared_strings_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001158_shared_strings\golden\shared-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

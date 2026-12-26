@@ -534,6 +534,15 @@ if(ATHENA_BUILD_TESTS)
     athena_configure_c(athena_html10_smoke)
     set_target_properties(athena_html10_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_html10_smoke COMMAND athena_html10_smoke "${ATHENA_HTML10_PACKAGE}")
+    set(ATHENA_SHARED_STRINGS_PACKAGE
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001158_shared_strings/golden/shared-v1.athb")
+    add_executable(athena_shared_strings_smoke
+        tests/cases/001158_shared_strings/shared_strings_smoke.c)
+    target_link_libraries(athena_shared_strings_smoke PRIVATE athena_implementation_bake_cpp11)
+    athena_configure_c(athena_shared_strings_smoke)
+    set_target_properties(athena_shared_strings_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_shared_strings_smoke COMMAND athena_shared_strings_smoke
+        "${ATHENA_SHARED_STRINGS_PACKAGE}")
 
     if(NOT ATHENA_CPP20_AVAILABLE)
         add_executable(athena_html10_cpp11_smoke
@@ -542,6 +551,13 @@ if(ATHENA_BUILD_TESTS)
         athena_configure_cxx(athena_html10_cpp11_smoke 11)
         add_test(NAME athena_html10_cpp11_smoke COMMAND athena_html10_cpp11_smoke
             "${ATHENA_HTML10_PACKAGE}")
+        add_executable(athena_shared_strings_cpp11_smoke
+            tests/cases/001158_shared_strings/shared_strings_consumer.cpp)
+        target_link_libraries(athena_shared_strings_cpp11_smoke PRIVATE
+            athena_implementation_bake_cpp11)
+        athena_configure_cxx(athena_shared_strings_cpp11_smoke 11)
+        add_test(NAME athena_shared_strings_cpp11_smoke COMMAND
+            athena_shared_strings_cpp11_smoke "${ATHENA_SHARED_STRINGS_PACKAGE}")
         add_executable(athena_zoom_cpp11_smoke
             tests/cases/000048_zoom_025/zoom_consumer.cpp)
         target_link_libraries(athena_zoom_cpp11_smoke PRIVATE athena_implementation_bake_cpp11)
@@ -589,6 +605,23 @@ if(ATHENA_BUILD_TESTS)
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001157_html10_draft/input"
             "${ATHENA_HTML10_PACKAGE}"
             "${CMAKE_CURRENT_BINARY_DIR}/html10-bake-work")
+        add_executable(athena_shared_strings_cpp20_smoke
+            tests/cases/001158_shared_strings/shared_strings_consumer.cpp)
+        target_link_libraries(athena_shared_strings_cpp20_smoke PRIVATE
+            athena_implementation_bake_cpp11)
+        athena_configure_cxx(athena_shared_strings_cpp20_smoke 20)
+        add_test(NAME athena_shared_strings_cpp20_smoke COMMAND
+            athena_shared_strings_cpp20_smoke "${ATHENA_SHARED_STRINGS_PACKAGE}")
+        add_executable(athena_shared_strings_bake_smoke
+            tests/cases/001158_shared_strings/shared_strings_bake_smoke.cpp)
+        target_link_libraries(athena_shared_strings_bake_smoke PRIVATE
+            athena_implementation_bake_cpp11)
+        athena_configure_cxx(athena_shared_strings_bake_smoke 20)
+        add_test(NAME athena_shared_strings_bake_smoke COMMAND
+            athena_shared_strings_bake_smoke $<TARGET_FILE:athena_bake>
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001158_shared_strings/input"
+            "${ATHENA_SHARED_STRINGS_PACKAGE}"
+            "${CMAKE_CURRENT_BINARY_DIR}/shared-strings-bake-work")
         add_library(athena_implementation_cpp20 STATIC
             tests/support/implementation_cpp20.cpp
         )

@@ -188,11 +188,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 51),
-        "vs17": ("v141", 51),
-        "vs19": ("v142", 79),
-        "vs22": ("v143", 79),
-        "vs26": ("v145", 79),
+        "vs13": ("v120", 53),
+        "vs17": ("v141", 53),
+        "vs19": ("v142", 82),
+        "vs22": ("v143", 82),
+        "vs26": ("v145", 82),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -684,6 +684,52 @@ def validate_html10():
     return package_size, package_id, rgba_id
 
 
+def validate_shared_strings():
+    case = "001158_shared_strings"
+    directory = ROOT / "tests/cases" / case / "golden"
+    package_size, package_id = validate_golden(case, "shared-v1.athb")
+    if (package_size, package_id) != (1408, 0xBC35FB0C):
+        fail("shared-string package size/content ID changed without reviewed evidence")
+    fields = golden_fields(directory)
+    for key, expected in (("sections", 16), ("documents", 1), ("sources", 2),
+                          ("sequential_reads", 2), ("collision_fnv1a", 0x1B75C11C),
+                          ("huge_bytes", 65400), ("session_bytes", 4400)):
+        if int(fields[key], 0) != expected:
+            fail("shared-string manifest mismatch: " + key)
+    if fields["status"] != "PASS":
+        fail("shared-string status must be PASS")
+    evidence = json.loads((directory / "shared-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["case"] != case or evidence["status"] != "PASS":
+        fail("shared-string evidence identity/status mismatch")
+    if evidence["package"] != {"bytes": 1408, "sections": 16, "documents": 1,
+            "sources": 2, "sequential_reads": 2, "fnv1a": "0xBC35FB0C"}:
+        fail("shared-string JSON package mismatch")
+    if evidence["collision"] != {"left": "LGKDIUXG", "right": "GMIIZGAK",
+            "fnv1a": "0x1B75C11C", "distinct_ids": True, "full_byte_comparison": True}:
+        fail("shared-string collision evidence mismatch")
+    for name in ("LGKDIUXG", "GMIIZGAK"):
+        if fnv1a(name.encode("ascii")) != 0x1B75C11C:
+            fail("shared-string collision inputs no longer match the pinned FNV-1a")
+    if evidence["shared_text"] != {"value": "shared", "node_count": 2, "same_string_id": True}:
+        fail("shared-string deduplication evidence mismatch")
+    if evidence["huge_string"] != {"bytes": 65400, "chunk_bytes": 256,
+            "repeated_ranges": 8, "session_bytes": 4400, "evictions": 2045,
+            "lease_busy_checked": True}:
+        fail("shared-string huge/eviction evidence mismatch")
+    for name, item in evidence["inputs"].items():
+        data = (ROOT / item["path"]).read_bytes()
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a(data)):
+            fail("shared-string input hash mismatch: " + name)
+    if evidence["lookup_measurement"]["repetitions"] != 32768 or \
+            evidence["lookup_measurement"]["performance_threshold"] is not False:
+        fail("shared-string lookup measurement policy mismatch")
+    if not evidence["determinism"]["repeated_build"] or \
+            not evidence["determinism"]["reordered_manifest"] or \
+            not evidence["determinism"]["previous_stream_golden_byte_identical"]:
+        fail("shared-string determinism evidence mismatch")
+    return package_size, package_id
+
+
 def validate_feature_registry(case_entries, coverage_entries):
     inventory = json.loads((ROOT / "tests/standards/inventory.json").read_text(encoding="utf-8"))
     expected_counts = {
@@ -810,8 +856,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 45:
-        fail("VS2013 runner must invoke 45 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 47:
+        fail("VS2013 runner must invoke 47 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -827,6 +873,8 @@ def validate_native_runners():
         "athena_zoom_cpp11_smoke.exe",
         "athena_html10_smoke.exe",
         "athena_html10_cpp11_smoke.exe",
+        "athena_shared_strings_smoke.exe",
+        "athena_shared_strings_cpp11_smoke.exe",
         "athena_feature_registry_smoke.exe",
     )
     for name in legacy_render:
@@ -846,6 +894,8 @@ def validate_native_runners():
         "athena_zoom_bake_smoke.exe",
         "athena_html10_cpp20_smoke.exe",
         "athena_html10_bake_smoke.exe",
+        "athena_shared_strings_cpp20_smoke.exe",
+        "athena_shared_strings_bake_smoke.exe",
     )
     for name in legacy_render + modern_render:
         if name not in common:
@@ -884,6 +934,17 @@ def validate_source_contracts():
         if required not in workflow:
             fail("missing per-OS hosted runner queue contract: " + required)
 
+    forbidden_text = re.compile(r"\bstd::string(?![A-Za-z_])|\bstd::to_string\s*\(|\bstd::stoul\s*\(|\.string\s*\(\s*\)")
+    for group in ("apps", "tools", "tests"):
+        for path in (ROOT / group).rglob("*"):
+            if path.suffix not in (".c", ".cpp", ".h"):
+                continue
+            text = path.read_text(encoding="utf-8")
+            match = forbidden_text.search(text)
+            if match:
+                fail("{}: forbidden owning/converted string use: {}".format(
+                    path.relative_to(ROOT), match.group(0)))
+
 
 def main():
     try:
@@ -910,6 +971,7 @@ def main():
         browser_width, browser_height, browser_id = validate_source_to_pixel()
         zoom_visual_count = validate_zoom_cases()
         html10_size, html10_id, html10_rgba = validate_html10()
+        shared_size, shared_id = validate_shared_strings()
         feature_case_count, feature_mapping_count = validate_feature_registry(cases, coverage)
         sidecar_size, sidecar_id, chunk_count = validate_stream_sidecar()
         validate_source_contracts()
@@ -948,6 +1010,8 @@ def main():
         zoom_visual_count, zoom_visual_count))
     print("HTML 1.0: 44 elements, {} bytes, FNV-1a 0x{:08X}, RGBA 0x{:08X}: PASS".format(
         html10_size, html10_id, html10_rgba))
+    print("Shared strings: collision 0x1B75C11C, {} bytes, FNV-1a 0x{:08X}: PASS".format(
+        shared_size, shared_id))
     print("Per-feature registry: {} cases, {} baseline mappings: PASS".format(
         feature_case_count, feature_mapping_count))
     print("Stream sidecar: {} bytes, FNV-1a 0x{:08X}, {} chunks: PASS".format(

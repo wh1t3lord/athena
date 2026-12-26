@@ -22,7 +22,7 @@ Every 16-byte directory record contains a 32-bit absolute sidecar offset and siz
 
 External section offsets are absolute in the sidecar and are never converted into main-payload pointers. `athena_package_section_view` returns `ATHENA_STATUS_UNSUPPORTED_FEATURE` for them. Generic section views reject direct pointer access, while stream open uses the section records as metadata.
 
-Raw string sections use a compact stride chosen by the baker. Chunks have a uniform stride; the last chunk contains deterministic zero padding where necessary. This preserves `size % stride == 0` and full sidecar coverage without changing interned string lengths. String range reads expose only requested bytes, excluding padding.
+Raw string sections use a compact stride chosen by the baker. Chunks have a uniform stride; the last chunk contains deterministic zero padding where necessary. This preserves `size % stride == 0` and full sidecar coverage without changing interned string lengths. String range reads expose only requested bytes, excluding padding. The writer uses bounded chunk storage and a 32-bit sidecar size, so padded payloads and the 16-byte header may exceed 65,535 bytes without requiring one contiguous 16-bit vector. Empty sections initialize validation at their own offsets, including documents with no attributes or class names.
 
 ## Opening and ownership
 
@@ -64,6 +64,6 @@ Acquire, prefetch, release, range operations, and cancellation are serialized by
 
 ## Determinism and verification
 
-Test `000036_semantic_stream` pins a 1,024-byte main package and 1,886-byte sidecar with 15 chunks. It checks priority ordering, LRU, leases, read-ahead, multi-chunk byte ranges, EOF, in-flight cancellation, stale generations, and independent sessions. Test `000037_semantic_stream_cli` proves repeated/reverse-order reproducibility, alternate sizes, and stale sidecar removal. Existing inline and compatibility goldens remain unchanged.
+Test `000036_semantic_stream` pins a 1,024-byte main package and 1,886-byte sidecar with 15 chunks. It checks priority ordering, LRU, leases, read-ahead, multi-chunk byte ranges, EOF, in-flight cancellation, stale generations, and independent sessions. Test `000037_semantic_stream_cli` proves repeated/reverse-order reproducibility, alternate sizes, and stale sidecar removal. Test `001158_shared_strings` additionally streams a 65,400-byte string with repeated eviction and a fixed session ceiling. Existing inline and compatibility goldens remain unchanged.
 
 New chunk metadata belongs in parallel optional sections and independent bit flags. Existing IDs, strides, and record meanings are stable. Incompatible format changes use the documented offline migration process.

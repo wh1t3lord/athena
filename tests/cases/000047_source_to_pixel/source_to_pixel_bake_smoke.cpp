@@ -3,13 +3,13 @@
 #endif
 #include "athena.h"
 #include "../../support/render_test.h"
+#include "../../support/path_test.h"
 
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
-#include <string>
 #include <vector>
 
 namespace
@@ -41,13 +41,8 @@ namespace
     int bake(const std::filesystem::path& baker, const std::filesystem::path& manifest,
         const std::filesystem::path& output)
     {
-        std::string command = "\"" + baker.string() + "\" --manifest \"" +
-            manifest.string() + "\" --output \"" + output.string() +
-            "\" --paint --viewport 640x480 --font-size 16";
-#if defined(_WIN32)
-        command = "\"" + command + "\"";
-#endif
-        return std::system(command.c_str());
+        return athena_test_paths::invoke(baker, manifest, output,
+            "--paint --viewport 640x480 --font-size 16");
     }
 }
 
@@ -89,7 +84,9 @@ int main(int argc, char** argv)
     athena_package_t package;
     athena_paint_frame_t frame;
     athena_test_render_io_t io;
-    ATHENA_TEST_CHECK(athena_test_render_open((work / "first.athb").string().c_str(),
+    athena_test_paths::text first_path;
+    ATHENA_TEST_CHECK(athena_test_paths::path_text(work / "first.athb", first_path));
+    ATHENA_TEST_CHECK(athena_test_render_open(first_path.data,
         bytes, (uint32_t)sizeof(bytes), &package, &frame, &io) == ATHENA_STATUS_SUCCESS);
     ATHENA_TEST_CHECK(package.read_calls == 2u && io.read_calls == 2u &&
         frame.commands.count == 3u && frame.batches.count == 1u &&

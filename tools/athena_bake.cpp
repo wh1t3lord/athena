@@ -1498,18 +1498,26 @@ namespace
     {
     public:
         explicit semantic_chunk_output(athena::memory_resource& memory)
-            ATHENA_NOEXCEPT : chunks(memory), bytes(memory), ready_(false)
+            ATHENA_NOEXCEPT : chunks(memory), bytes(memory), byte_size_(0u), ready_(false)
         {
             ready_ = chunks.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 bytes.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 chunks.reserve(64u) == ATHENA_STATUS_SUCCESS &&
-                bytes.reserve(1024u) == ATHENA_STATUS_SUCCESS &&
-                bytes.resize(16u) == ATHENA_STATUS_SUCCESS;
+                bytes.reserve_chunks(64u) == ATHENA_STATUS_SUCCESS;
+            for (uint16_t index = 0u; ready_ && index < 16u; ++index)
+                ready_ = append(0u) == ATHENA_STATUS_SUCCESS;
         }
 
         bool ready() const ATHENA_NOEXCEPT
         {
             return ready_;
+        }
+
+        athena_status_t append(uint8_t value) ATHENA_NOEXCEPT
+        {
+            const athena_status_t status = bytes.push_back(value);
+            if (status == ATHENA_STATUS_SUCCESS) ++byte_size_;
+            return status;
         }
 
         athena_status_t add_section(section_storage& sections, uint16_t id,
@@ -1547,16 +1555,16 @@ namespace
             {
                 return status;
             }
-            while ((bytes.size() % alignment) != 0u)
+            while ((byte_size_ % alignment) != 0u)
             {
-                status = bytes.push_back(0u);
+                status = append(0u);
                 if (status != ATHENA_STATUS_SUCCESS)
                 {
                     return status;
                 }
             }
             const uint16_t section_index = sections.find(id);
-            sections.items[section_index].section.offset = bytes.size();
+            sections.items[section_index].section.offset = byte_size_;
             if (!byte_range && (byte_size != (uint32_t)stride * record_count))
             {
                 return ATHENA_STATUS_INVALID_ARGUMENT;
@@ -1572,7 +1580,7 @@ namespace
                         (chunk_bytes / stride) * stride);
                 const uint32_t stored_current = byte_range ? stored_stride : current;
                 athena_semantic_chunk_t chunk;
-                chunk.offset = bytes.size();
+                chunk.offset = byte_size_;
                 chunk.size = stored_current;
                 chunk.section_id = id;
                 chunk.first_record = byte_range ? 0u : first_record;
@@ -1588,7 +1596,7 @@ namespace
                 const uint8_t* source = static_cast<const uint8_t*>(data) + cursor;
                 for (uint32_t index = 0u; index < current; ++index)
                 {
-                    status = bytes.push_back(source[index]);
+                    status = append(source[index]);
                     if (status != ATHENA_STATUS_SUCCESS)
                     {
                         return status;
@@ -1596,7 +1604,7 @@ namespace
                 }
                 for (uint32_t index = current; index < stored_current; ++index)
                 {
-                    status = bytes.push_back(0u);
+                    status = append(0u);
                     if (status != ATHENA_STATUS_SUCCESS)
                     {
                         return status;
@@ -1608,7 +1616,7 @@ namespace
             return ATHENA_STATUS_SUCCESS;
         }
 
-        void finish() ATHENA_NOEXCEPT
+        athena_chunk_file_header_t header() const ATHENA_NOEXCEPT
         {
             athena_chunk_file_header_t header;
             memset(&header, 0, sizeof(header));
@@ -1618,14 +1626,18 @@ namespace
             header.magic[3] = (uint8_t)'H';
             header.format_version = (uint16_t)ATHENA_CHUNK_FILE_VERSION;
             header.chunk_count = chunks.size();
-            header.payload_size = bytes.size() - 16u;
-            memcpy(bytes.data(), &header, sizeof(header));
+            header.payload_size = byte_size_ - 16u;
+            return header;
         }
 
+        athena_status_t write(athena::memory_resource& memory, const char* path) const
+            ATHENA_NOEXCEPT;
+
         athena::vector<athena_semantic_chunk_t> chunks;
-        athena::vector<uint8_t> bytes;
+        athena::chunked_vector<uint8_t> bytes;
 
     private:
+        uint32_t byte_size_;
         bool ready_;
     };
 
@@ -6899,6 +6911,51 @@ namespace
         return status;
     }
 
+    athena_status_t semantic_chunk_output::write(athena::memory_resource& memory,
+        const char* path) const ATHENA_NOEXCEPT
+    {
+        const size_t path_size = strlen(path);
+        if (path_size > 65527u) return ATHENA_STATUS_INVALID_ARGUMENT;
+        char* temporary = static_cast<char*>(memory.allocate((uint32_t)path_size + 5u, 1u));
+        if (temporary == 0) return ATHENA_STATUS_OUT_OF_MEMORY;
+        memcpy(temporary, path, path_size);
+        memcpy(temporary + path_size, ".tmp", 5u);
+        FILE* file = fopen(temporary, "wb");
+        athena_status_t status = ATHENA_STATUS_SUCCESS;
+        if (file == 0)
+        {
+            status = ATHENA_STATUS_IO_ERROR;
+        }
+        else
+        {
+            const athena_chunk_file_header_t file_header = header();
+            if (fwrite(&file_header, 1u, sizeof(file_header), file) != sizeof(file_header))
+                status = ATHENA_STATUS_IO_ERROR;
+            uint32_t skip = 16u;
+            for (uint16_t index = 0u; (status == ATHENA_STATUS_SUCCESS) &&
+                (index < bytes.chunk_count()); ++index)
+            {
+                const uint16_t chunk_size = bytes.chunk_size(index);
+                const uint16_t offset = (uint16_t)(skip < chunk_size ? skip : chunk_size);
+                const uint16_t size = (uint16_t)(chunk_size - offset);
+                if ((size != 0u) && (fwrite(bytes.chunk_data(index) + offset,
+                    1u, size, file) != size)) status = ATHENA_STATUS_IO_ERROR;
+                skip -= offset;
+            }
+            if (fclose(file) != 0) status = ATHENA_STATUS_IO_ERROR;
+        }
+        if (status == ATHENA_STATUS_SUCCESS)
+        {
+#if defined(_WIN32)
+            remove(path);
+#endif
+            if (rename(temporary, path) != 0) status = ATHENA_STATUS_IO_ERROR;
+        }
+        if (status != ATHENA_STATUS_SUCCESS) remove(temporary);
+        free_block(memory, temporary, (uint32_t)path_size + 5u, 1u);
+        return status;
+    }
+
     athena_status_t write_resource_sidecar(athena::memory_resource& memory,
         const char* output_path, const resource_sidecar& sidecar) ATHENA_NOEXCEPT
     {
@@ -6947,9 +7004,7 @@ namespace
         athena_status_t status = ATHENA_STATUS_SUCCESS;
         if (chunks != 0)
         {
-            chunks->finish();
-            status = write_file(memory, path, chunks->bytes.data(),
-                chunks->bytes.size());
+            status = chunks->write(memory, path);
         }
         else
         {

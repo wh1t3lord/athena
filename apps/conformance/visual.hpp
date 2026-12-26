@@ -2,6 +2,7 @@
 #define ATHENA_APPS_CONFORMANCE_VISUAL_HPP
 
 #include "apps/common/navigation.hpp"
+#include "apps/common/text.hpp"
 #include "tests/support/render_test.h"
 
 #include <algorithm>
@@ -12,7 +13,6 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
-#include <string>
 #include <vector>
 
 #if defined(_WIN32)
@@ -45,11 +45,11 @@ namespace apps
 
     struct conformance_case_record
     {
-        std::string id;
-        std::string target;
-        std::string directory;
-        std::string mode;
-        std::string purpose;
+        text<7u> id;
+        text<96u> target;
+        text<192u> directory;
+        text<96u> mode;
+        text<640u> purpose;
     };
 
     struct visual_scene
@@ -120,8 +120,10 @@ namespace apps
             root / "tests/cases/000047_source_to_pixel/golden/source-to-pixel-v1.athb" :
             root / "tests/cases/000048_zoom_025/golden/zoom-variants-v1.athb";
         athena_test_render_io_t io;
-        if (!athena_test_render_allocate(&scene.package_storage, 65536u, 64u) ||
-            athena_test_render_open(path.string().c_str(), scene.package_storage.data,
+        text<4096u> native_path;
+        const bool path_ready = native_path_text(path, native_path);
+        if (!path_ready || !athena_test_render_allocate(&scene.package_storage, 65536u, 64u) ||
+            athena_test_render_open(native_path.data, scene.package_storage.data,
                 65536u, &scene.package, &scene.frame, &io) != ATHENA_STATUS_SUCCESS ||
             scene.package.read_calls != 2u || io.read_calls != 2u)
         {
@@ -212,11 +214,11 @@ namespace apps
         wic_objects objects = {0, 0, 0, 0};
         bool success = SUCCEEDED(CoCreateInstance(CLSID_WICImagingFactory, 0,
             CLSCTX_INPROC_SERVER, IID_IWICImagingFactory, (void**)&objects.factory));
-        const std::wstring native_path = path.wstring();
+        const wchar_t* native_path = path.c_str();
         if (success)
         {
             success = SUCCEEDED(objects.factory->CreateDecoderFromFilename(
-                native_path.c_str(), 0, GENERIC_READ, WICDecodeMetadataCacheOnLoad,
+                native_path, 0, GENERIC_READ, WICDecodeMetadataCacheOnLoad,
                 &objects.decoder));
         }
         if (success) success = SUCCEEDED(objects.decoder->GetFrame(0u, &objects.frame));
@@ -339,7 +341,7 @@ namespace apps
     {
         const std::vector<uint8_t>& pixels = visual_pixels(scene, view);
         if (pixels.size() != ATHENA_TEST_RENDER_PIXEL_BYTES) return false;
-        std::FILE* output = std::fopen(path.string().c_str(), "wb");
+        std::FILE* output = open_file(path, "wb");
         if (output == 0) return false;
         std::fprintf(output, "P6\n%u %u\n255\n", scene.width, scene.height);
         for (size_t index = 0u; index < pixels.size(); index += 4u)
@@ -359,39 +361,48 @@ namespace apps
     }
 
     inline bool read_registry_lines(const std::filesystem::path& path,
-        std::vector<std::string>& lines, size_t width)
+        registry_lines& lines, size_t width)
     {
         std::ifstream input(path);
-        if (!input) return false;
-        std::string line;
-        while (std::getline(input, line))
+        if (!input || width == 0u || width > 512u) return false;
+        registry_line line;
+        while (input.getline(line.data, 513))
         {
-            if (line.size() > 512u || lines.size() >= 48u) return false;
-            if (!line.empty() && line.back() == '\r') line.pop_back();
-            if (line.empty())
+            line.size = static_cast<uint16_t>(std::strlen(line.data));
+            if (line.size > 512u || lines.size() >= 48u) return false;
+            if (line.size != 0u && line.data[line.size - 1u] == '\r')
+                line.data[--line.size] = '\0';
+            if (line.size == 0u)
             {
                 lines.emplace_back();
                 continue;
             }
-            for (size_t offset = 0u; offset < line.size(); offset += width)
+            for (size_t offset = 0u; offset < line.size; offset += width)
             {
                 if (lines.size() >= 48u) return false;
-                lines.push_back(line.substr(offset, width));
+                registry_line part;
+                if (!part.assign(line.data + offset,
+                    (std::min)(width, static_cast<size_t>(line.size) - offset))) return false;
+                lines.push_back(part);
             }
         }
-        return !input.bad() && !lines.empty();
+        return !input.bad() && !(input.fail() && !input.eof()) && !lines.empty();
     }
 
     inline bool load_registry_case(const std::filesystem::path& root,
-        const conformance_case_record& record, std::vector<std::string>& manifest,
-        std::vector<std::string>& html, std::vector<std::string>& css)
+        const conformance_case_record& record, registry_lines& manifest,
+        registry_lines& html, registry_lines& css)
     {
         manifest.clear();
         html.clear();
         css.clear();
-        const std::filesystem::path directory = root / "tests/cases" / record.directory;
-        manifest.push_back(record.id + " | " + record.target);
-        manifest.push_back(record.mode + " | registry metadata view");
+        const std::filesystem::path directory = root / "tests/cases" / record.directory.data;
+        registry_line title;
+        registry_line mode;
+        if (!title.append_format("%s | %s", record.id.data, record.target.data) ||
+            !mode.append_format("%s | registry metadata view", record.mode.data)) return false;
+        manifest.push_back(title);
+        manifest.push_back(mode);
         return read_registry_lines(directory / "case.txt", manifest, 72u) &&
             read_registry_lines(directory / "input/index.html", html, 64u) &&
             read_registry_lines(directory / "input/site.css", css, 64u);
@@ -403,9 +414,9 @@ namespace apps
         const std::filesystem::path& root_;
         const std::vector<conformance_case_record>& cases_;
         visual_scene& scene_;
-        std::vector<std::string> registry_manifest_;
-        std::vector<std::string> registry_html_;
-        std::vector<std::string> registry_css_;
+        registry_lines registry_manifest_;
+        registry_lines registry_html_;
+        registry_lines registry_css_;
         case_navigation navigation_;
         case_navigation zoom_repeat_;
         visual_view left_view_;
@@ -497,25 +508,25 @@ namespace apps
             TextOutA(device, 8, 8, "ATHENA | REGISTRY METADATA", 26);
             TextOutA(device, 656, 8, "INPUT | HTML / CSS", 18);
             int line = 0;
-            for (const std::string& text : registry_manifest_)
+            for (const registry_line& text : registry_manifest_)
             {
-                TextOutA(device, 8, 40 + line * 17, text.c_str(), (int)text.size());
+                TextOutA(device, 8, 40 + line * 17, text.data, (int)text.size);
                 ++line;
             }
             line = 0;
-            for (const std::string& text : registry_html_)
+            for (const registry_line& text : registry_html_)
             {
-                TextOutA(device, 656, 40 + line * 17, text.c_str(), (int)text.size());
+                TextOutA(device, 656, 40 + line * 17, text.data, (int)text.size);
                 ++line;
             }
             ++line;
-            for (const std::string& text : registry_css_)
+            for (const registry_line& text : registry_css_)
             {
-                TextOutA(device, 656, 40 + line * 17, text.c_str(), (int)text.size());
+                TextOutA(device, 656, 40 + line * 17, text.data, (int)text.size);
                 ++line;
             }
-            const std::string footer = "Left/Right: case | Esc: exit | metadata only, no feature conformance claim";
-            TextOutA(device, 8, 524, footer.c_str(), (int)footer.size());
+            const char footer[] = "Left/Right: case | Esc: exit | metadata only, no feature conformance claim";
+            TextOutA(device, 8, 524, footer, (int)(sizeof(footer) - 1u));
         }
 
         void paint(HDC device)
@@ -563,14 +574,13 @@ namespace apps
                 (unsigned int)scene_.frame.layout.profile.viewport_width,
                 (unsigned int)scene_.frame.layout.profile.viewport_height);
             TextOutA(device, 8, 500, label, (int)std::strlen(label));
-            const std::string right_label =
-                "BRAVE | 159.1.101.67 | Left/Right: case | Esc: exit";
-            TextOutA(device, 656, 500, right_label.c_str(), (int)right_label.size());
-            const std::string status = "different pixels: " +
-                std::to_string(scene_.different_pixels) + " | max channel delta: " +
-                std::to_string(scene_.max_channel_delta) +
-                " | Ctrl+plus/minus/0 or Ctrl+wheel: zoom";
-            TextOutA(device, 8, 524, status.c_str(), (int)status.size());
+            const char right_label[] = "BRAVE | 159.1.101.67 | Left/Right: case | Esc: exit";
+            TextOutA(device, 656, 500, right_label, (int)(sizeof(right_label) - 1u));
+            char status[256];
+            std::snprintf(status, sizeof(status),
+                "different pixels: %u | max channel delta: %u | Ctrl+plus/minus/0 or Ctrl+wheel: zoom",
+                scene_.different_pixels, scene_.max_channel_delta);
+            TextOutA(device, 8, 524, status, (int)std::strlen(status));
         }
 
         static LRESULT CALLBACK procedure(HWND window, UINT message, WPARAM wparam,
@@ -730,7 +740,10 @@ namespace apps
                 {
                     last_index_ = navigation_.index();
                     case_index_ = last_index_;
-                    scene_.case_id = (uint16_t)std::stoul(cases_[case_index_].id);
+                    scene_.case_id = 0u;
+                    for (uint16_t digit = 0u; digit < 6u; ++digit)
+                        scene_.case_id = static_cast<uint16_t>(scene_.case_id * 10u +
+                            cases_[case_index_].id.data[digit] - '0');
                     const uint16_t percent = visual_case_id(scene_.case_id) ?
                         visual_default_percent(scene_.case_id) : 100u;
                     if (athena_zoom_set_percent(&zoom_, percent) != ATHENA_STATUS_SUCCESS ||
@@ -794,17 +807,24 @@ namespace apps
         const std::vector<conformance_case_record>& cases)
     {
         size_t case_index = 0u;
-        while (case_index < cases.size() &&
-            (uint16_t)std::stoul(cases[case_index].id) != case_id) ++case_index;
+        while (case_index < cases.size())
+        {
+            uint16_t current = 0u;
+            for (uint16_t digit = 0u; digit < 6u; ++digit)
+                current = static_cast<uint16_t>(current * 10u +
+                    cases[case_index].id.data[digit] - '0');
+            if (current == case_id) break;
+            ++case_index;
+        }
         if (case_index == cases.size()) return false;
         visual_scene scene;
         scene.case_id = case_id;
         if (!visual_case_id(case_id))
         {
             if (!output.empty()) return false;
-            std::vector<std::string> manifest;
-            std::vector<std::string> html;
-            std::vector<std::string> css;
+            registry_lines manifest;
+            registry_lines html;
+            registry_lines css;
             if (!load_registry_case(root, cases[case_index], manifest, html, css)) return false;
 #if defined(_WIN32)
             native_visual_window window(root, scene, (uint16_t)case_index, view, cases);
@@ -817,9 +837,9 @@ namespace apps
             }
             else
             {
-                for (const std::string& line : manifest) std::printf("%s\n", line.c_str());
-                for (const std::string& line : html) std::printf("%s\n", line.c_str());
-                for (const std::string& line : css) std::printf("%s\n", line.c_str());
+                for (const registry_line& line : manifest) std::printf("%s\n", line.data);
+                for (const registry_line& line : html) std::printf("%s\n", line.data);
+                for (const registry_line& line : css) std::printf("%s\n", line.data);
             }
             return true;
 #endif

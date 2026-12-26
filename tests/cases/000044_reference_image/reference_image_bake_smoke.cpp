@@ -3,23 +3,18 @@
 #endif
 #include "athena.h"
 #include "../../support/render_test.h"
+#include "../../support/path_test.h"
 
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
-#include <string>
 
 namespace
 {
     bool bake(const std::filesystem::path& baker, const std::filesystem::path& input,
         const std::filesystem::path& output)
     {
-        std::string command = "\"" + baker.string() + "\" --manifest \"" +
-            input.string() + "\" --output \"" + output.string() + "\" --paint";
-#if defined(_WIN32)
-        command = "\"" + command + "\"";
-#endif
-        return std::system(command.c_str()) == 0;
+        return athena_test_paths::invoke(baker, input, output, "--paint") == 0;
     }
 }
 
@@ -49,7 +44,9 @@ int main(int argc, char** argv)
     athena_render_context_t context;
     athena_render_target_t target;
     athena_test_render_buffer_t pixels = {0, 0};
-    ATHENA_TEST_CHECK(athena_test_render_open(output.string().c_str(), bytes,
+    athena_test_paths::text output_path;
+    ATHENA_TEST_CHECK(athena_test_paths::path_text(output, output_path));
+    ATHENA_TEST_CHECK(athena_test_render_open(output_path.data, bytes,
         (uint32_t)sizeof(bytes), &package, &frame, &io) == ATHENA_STATUS_SUCCESS);
     athena_paint_command_t command;
     bool found = false;

@@ -3,144 +3,147 @@
 #endif
 #include "athena.h"
 #include "apps/common/navigation.hpp"
+#include "apps/common/text.hpp"
 #include "apps/conformance/visual.hpp"
 
-#include <algorithm>
 #include <array>
 #include <cstdint>
+#include <cstring>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <iterator>
-#include <string>
 #include <vector>
 
 namespace
 {
     using case_record = athena::apps::conformance_case_record;
 
-    std::string trim(std::string value)
+    template <size_t Capacity>
+    bool assign_trimmed(athena::apps::text<Capacity>& output,
+        const char* source, size_t size)
     {
-        const std::string whitespace = " \t\r\n";
-        const std::size_t first = value.find_first_not_of(whitespace);
-        if (first == std::string::npos)
-        {
-            return {};
-        }
-        const std::size_t last = value.find_last_not_of(whitespace);
-        return value.substr(first, last - first + 1u);
+        if (!output.assign(source, size)) return false;
+        output.trim();
+        return true;
     }
 
-    std::vector<std::string> split(const std::string& line)
+    uint16_t split_record(char* line, athena_text_view_t* parts, uint16_t capacity)
     {
-        std::vector<std::string> parts;
-        std::size_t begin = 0u;
+        uint16_t count = 0u;
+        size_t begin = 0u;
         for (;;)
         {
-            const std::size_t separator = line.find('|', begin);
-            parts.push_back(line.substr(
-                begin, separator == std::string::npos
-                           ? std::string::npos
-                           : separator - begin));
-            if (separator == std::string::npos)
-            {
-                break;
-            }
-            begin = separator + 1u;
+            if (count >= capacity) return 0u;
+            const char* separator = std::strchr(line + begin, '|');
+            parts[count].data = line + begin;
+            parts[count].size = separator != nullptr ?
+                static_cast<uint32_t>(separator - (line + begin)) :
+                static_cast<uint32_t>(std::strlen(line + begin));
+            ++count;
+            if (separator == nullptr) return count;
+            begin = static_cast<size_t>(separator - line) + 1u;
         }
-        return parts;
     }
 
-    bool load_cases(const std::string& root,
-                    std::vector<case_record>& cases,
-                    std::string& error)
+    bool load_cases(const std::filesystem::path& root,
+        std::vector<case_record>& cases, athena::apps::text<4096u>& error)
     {
-        const std::string manifest_path = root + "/tests/manifest.txt";
-        std::ifstream input(manifest_path);
+        std::ifstream input(root / "tests/manifest.txt");
         if (!input)
         {
-            error = "cannot open " + manifest_path;
+            (void)error.assign("cannot open tests/manifest.txt");
             return false;
         }
 
-        std::string line;
-        std::size_t line_number = 0u;
-        while (std::getline(input, line))
+        athena::apps::text<4096u> line;
+        size_t line_number = 0u;
+        while (input.getline(line.data, 4096))
         {
             ++line_number;
-            line = trim(line);
-            if (line.empty() || line.front() == '#')
+            line.size = static_cast<uint16_t>(std::strlen(line.data));
+            line.trim();
+            if (line.empty() || line.data[0] == '#') continue;
+            athena_text_view_t parts[5];
+            if (split_record(line.data, parts, 5u) != 5u)
             {
-                continue;
-            }
-            const std::vector<std::string> parts = split(line);
-            if (parts.size() != 5u)
-            {
-                error = "invalid record at manifest line " +
-                        std::to_string(line_number);
+                (void)error.append_format("invalid record at manifest line %u",
+                    static_cast<unsigned int>(line_number));
                 return false;
             }
             case_record record;
-            record.id = trim(parts[0]);
-            record.target = trim(parts[1]);
-            record.directory = trim(parts[2]);
-            record.mode = trim(parts[3]);
-            record.purpose = trim(parts[4]);
-            if ((record.id.size() != 6u) ||
-                !std::all_of(record.id.begin(), record.id.end(), [](char c) {
-                    return c >= '0' && c <= '9';
-                }))
+            if (!assign_trimmed(record.id, parts[0].data, parts[0].size) ||
+                !assign_trimmed(record.target, parts[1].data, parts[1].size) ||
+                !assign_trimmed(record.directory, parts[2].data, parts[2].size) ||
+                !assign_trimmed(record.mode, parts[3].data, parts[3].size) ||
+                !assign_trimmed(record.purpose, parts[4].data, parts[4].size))
             {
-                error = "invalid test ID at manifest line " +
-                        std::to_string(line_number);
+                (void)error.append_format("oversized field at manifest line %u",
+                    static_cast<unsigned int>(line_number));
                 return false;
             }
-            const auto duplicate = std::find_if(
-                cases.begin(), cases.end(), [&](const case_record& existing) {
-                    return existing.id == record.id ||
-                           existing.target == record.target;
-                });
-            if (duplicate != cases.end())
+            if (record.id.size != 6u)
             {
-                error = "duplicate test ID or target: " + record.id;
+                (void)error.append_format("invalid test ID at manifest line %u",
+                    static_cast<unsigned int>(line_number));
+                return false;
+            }
+            for (uint16_t index = 0u; index < 6u; ++index)
+            {
+                if (record.id.data[index] < '0' || record.id.data[index] > '9')
+                {
+                    (void)error.append_format("invalid test ID at manifest line %u",
+                        static_cast<unsigned int>(line_number));
+                    return false;
+                }
+            }
+            bool duplicate = false;
+            for (const case_record& existing : cases)
+                duplicate = duplicate || existing.id.equal(record.id) ||
+                    existing.target.equal(record.target);
+            if (duplicate)
+            {
+                (void)error.append_format("duplicate test ID or target: %s", record.id.data);
                 return false;
             }
             cases.push_back(record);
         }
+        if (input.bad() || (input.fail() && !input.eof()))
+        {
+            (void)error.assign("manifest line exceeds 4095 bytes");
+            return false;
+        }
         if (cases.empty() || cases.size() > 65535u)
         {
-            error = "manifest must contain between 1 and 65535 cases";
+            (void)error.assign("manifest must contain between 1 and 65535 cases");
             return false;
         }
         return true;
     }
 
-    bool validate_cases(const std::string& root,
-                        const std::vector<case_record>& cases,
-                        std::string& error)
+    bool validate_cases(const std::filesystem::path& root,
+        const std::vector<case_record>& cases, athena::apps::text<4096u>& error)
     {
         for (const case_record& record : cases)
         {
-            const std::string readme_path = root + "/tests/cases/" +
-                                            record.directory + "/README.md";
+            const std::filesystem::path readme_path = root / "tests/cases" /
+                record.directory.data / "README.md";
             std::ifstream readme(readme_path);
             if (!readme)
             {
-                error = "cannot open " + readme_path;
+                (void)error.append_format("cannot open README for case %s", record.id.data);
                 return false;
             }
-            const std::string contents(
-                (std::istreambuf_iterator<char>(readme)),
+            const std::vector<uint8_t> contents((std::istreambuf_iterator<char>(readme)),
                 std::istreambuf_iterator<char>());
             const std::array<const char*, 4u> required = {
-                "What is tested",
-                "Expected behavior",
-                "Pass criteria",
-                "Run"};
+                "What is tested", "Expected behavior", "Pass criteria", "Run"};
             for (const char* section : required)
             {
-                if (contents.find(section) == std::string::npos)
+                if (!athena::apps::contains_bytes(contents, section))
                 {
-                    error = readme_path + ": missing section " + section;
+                    (void)error.append_format("case %s: missing section %s",
+                        record.id.data, section);
                     return false;
                 }
             }
@@ -150,50 +153,26 @@ namespace
 
     void print_case(const case_record& record)
     {
-        std::cout << record.id << " | " << record.target << " | "
-                  << record.mode << " | " << record.purpose << '\n';
+        std::cout << record.id.data << " | " << record.target.data << " | "
+                  << record.mode.data << " | " << record.purpose.data << '\n';
     }
 
-    bool smoke_navigation(std::size_t count)
+    bool smoke_navigation(size_t count)
     {
         athena::apps::case_navigation navigation;
         navigation.reset(static_cast<std::uint16_t>(count));
         navigation.next();
-        if (navigation.index() != 1u)
-        {
-            return false;
-        }
+        if (navigation.index() != 1u) return false;
         navigation.previous();
-        if (navigation.index() != 0u)
-        {
-            return false;
-        }
+        if (navigation.index() != 0u) return false;
         navigation.previous();
-        if (navigation.index() != count - 1u)
-        {
-            return false;
-        }
+        if (navigation.index() != count - 1u) return false;
         navigation.next();
-        if (navigation.index() != 0u)
-        {
-            return false;
-        }
-        if (navigation.update(1, 1000u) != 1u || navigation.index() != 1u)
-        {
-            return false;
-        }
-        if (navigation.update(1, 1200u) != 0u)
-        {
-            return false;
-        }
-        if (navigation.update(1, 1350u) != 1u || navigation.index() != 2u)
-        {
-            return false;
-        }
-        if (navigation.update(1, 1530u) != 2u || navigation.index() != 4u)
-        {
-            return false;
-        }
+        if (navigation.index() != 0u) return false;
+        if (navigation.update(1, 1000u) != 1u || navigation.index() != 1u) return false;
+        if (navigation.update(1, 1200u) != 0u) return false;
+        if (navigation.update(1, 1350u) != 1u || navigation.index() != 2u) return false;
+        if (navigation.update(1, 1530u) != 2u || navigation.index() != 4u) return false;
         navigation.update(0, 1600u);
         return navigation.update(-1, 2000u) == 1u && navigation.index() == 3u;
     }
@@ -212,44 +191,48 @@ namespace
 
 int main(int argc, char** argv)
 {
-    std::string root = ".";
-    std::string mode = "--list";
-    std::string case_id;
-    std::string ppm_path;
+    std::filesystem::path root = ".";
+    const char* mode = "--list";
+    athena::apps::text<7u> case_id;
+    std::filesystem::path ppm_path;
     athena::apps::visual_view view = athena::apps::visual_view::athena;
     bool view_selected = false;
 
     for (int index = 1; index < argc; ++index)
     {
-        const std::string argument = argv[index];
-        if (argument == "--root" && index + 1 < argc)
+        const char* argument = argv[index];
+        if (std::strcmp(argument, "--root") == 0 && index + 1 < argc)
         {
             root = argv[++index];
         }
-        else if (argument == "--case" && index + 1 < argc)
+        else if (std::strcmp(argument, "--case") == 0 && index + 1 < argc)
         {
             mode = argument;
-            case_id = argv[++index];
+            if (!case_id.assign(argv[++index]))
+            {
+                std::cerr << "case ID must contain six digits\n";
+                return 2;
+            }
         }
-        else if (argument == "--view" && index + 1 < argc)
+        else if (std::strcmp(argument, "--view") == 0 && index + 1 < argc)
         {
-            const std::string selected = argv[++index];
+            const char* selected = argv[++index];
             view_selected = true;
-            if (selected == "athena") view = athena::apps::visual_view::athena;
-            else if (selected == "brave") view = athena::apps::visual_view::brave;
-            else if (selected == "diff") view = athena::apps::visual_view::diff;
+            if (std::strcmp(selected, "athena") == 0) view = athena::apps::visual_view::athena;
+            else if (std::strcmp(selected, "brave") == 0) view = athena::apps::visual_view::brave;
+            else if (std::strcmp(selected, "diff") == 0) view = athena::apps::visual_view::diff;
             else
             {
                 std::cerr << "unknown visual view: " << selected << '\n';
                 return 2;
             }
         }
-        else if (argument == "--ppm" && index + 1 < argc)
+        else if (std::strcmp(argument, "--ppm") == 0 && index + 1 < argc)
         {
             ppm_path = argv[++index];
         }
-        else if (argument == "--list" || argument == "--smoke" ||
-                 argument == "--help")
+        else if (std::strcmp(argument, "--list") == 0 ||
+            std::strcmp(argument, "--smoke") == 0 || std::strcmp(argument, "--help") == 0)
         {
             mode = argument;
         }
@@ -261,51 +244,51 @@ int main(int argc, char** argv)
         }
     }
 
-    if (mode == "--help")
+    if (std::strcmp(mode, "--help") == 0)
     {
         print_help();
         return 0;
     }
-    if ((mode != "--case") && (view_selected || !ppm_path.empty()))
+    if (std::strcmp(mode, "--case") != 0 && (view_selected || !ppm_path.empty()))
     {
         std::cerr << "--view and --ppm require --case\n";
         return 2;
     }
 
     std::vector<case_record> cases;
-    std::string error;
-    if (!load_cases(root, cases, error) ||
-        !validate_cases(root, cases, error))
+    athena::apps::text<4096u> error;
+    if (!load_cases(root, cases, error) || !validate_cases(root, cases, error))
     {
-        std::cerr << "athena_conformance: " << error << '\n';
+        std::cerr << "athena_conformance: " << error.data << '\n';
         return 1;
     }
 
-    if (mode == "--case")
+    if (std::strcmp(mode, "--case") == 0)
     {
-        const auto found = std::find_if(
-            cases.begin(), cases.end(), [&](const case_record& record) {
-                return record.id == case_id;
-            });
-        if (found == cases.end())
+        size_t found = 0u;
+        while (found < cases.size() && !cases[found].id.equal(case_id)) ++found;
+        if (found == cases.size())
         {
-            std::cerr << "case not found: " << case_id << '\n';
+            std::cerr << "case not found: " << case_id.data << '\n';
             return 1;
         }
+        uint16_t numeric_id = 0u;
+        for (uint16_t index = 0u; index < 6u; ++index)
+            numeric_id = static_cast<uint16_t>(numeric_id * 10u + case_id.data[index] - '0');
         return athena::apps::run_visual(root, view, ppm_path, false,
-            (uint16_t)std::stoul(case_id), cases) ? 0 : 1;
+            numeric_id, cases) ? 0 : 1;
     }
 
-    if (mode == "--smoke")
+    if (std::strcmp(mode, "--smoke") == 0)
     {
         if (!smoke_navigation(cases.size()))
         {
             std::cerr << "navigation smoke failed\n";
             return 1;
         }
-        const auto visual = std::find_if(cases.begin(), cases.end(),
-            [](const case_record& record) { return record.id == "000047"; });
-        if (visual == cases.end() || !athena::apps::run_visual(root,
+        size_t visual = 0u;
+        while (visual < cases.size() && !cases[visual].id.equal("000047")) ++visual;
+        if (visual == cases.size() || !athena::apps::run_visual(root,
                 athena::apps::visual_view::athena, {}, true, 47u, cases) ||
             !athena::apps::run_visual(root, athena::apps::visual_view::athena,
                 {}, true, 51u, cases) || !athena::apps::run_visual(root,
@@ -322,9 +305,6 @@ int main(int argc, char** argv)
         return 0;
     }
 
-    for (const case_record& record : cases)
-    {
-        print_case(record);
-    }
+    for (const case_record& record : cases) print_case(record);
     return 0;
 }

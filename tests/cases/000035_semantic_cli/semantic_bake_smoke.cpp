@@ -3,13 +3,13 @@
 #endif
 #define ATHENA_BAKER_ENABLED 1
 #include "athena.h"
+#include "../../support/path_test.h"
 
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
-#include <string>
 #include <vector>
 
 namespace
@@ -25,12 +25,7 @@ namespace
         const std::filesystem::path& manifest,
         const std::filesystem::path& output)
     {
-        std::string command = "\"" + baker.string() + "\" --manifest \"" +
-            manifest.string() + "\" --output \"" + output.string() + "\" --semantic";
-#if defined(_WIN32)
-        command = "\"" + command + "\"";
-#endif
-        return std::system(command.c_str());
+        return athena_test_paths::invoke(baker, manifest, output, "--semantic");
     }
 
     bool matches_golden(const std::filesystem::path& path,

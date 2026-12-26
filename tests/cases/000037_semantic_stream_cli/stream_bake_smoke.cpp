@@ -2,13 +2,13 @@
     #define _CRT_SECURE_NO_WARNINGS
 #endif
 #include "athena.h"
+#include "../../support/path_test.h"
 
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
-#include <string>
 #include <vector>
 
 namespace
@@ -24,21 +24,14 @@ namespace
         const std::filesystem::path& manifest,
         const std::filesystem::path& output, bool stream, uint32_t chunk_bytes)
     {
-        std::string command = "\"" + baker.string() + "\" --manifest \"" +
-            manifest.string() + "\" --output \"" + output.string() + "\"";
+        char options[96] = {};
         if (stream)
         {
-            command += " --semantic-stream --chunk-bytes " +
-                std::to_string(chunk_bytes);
+            std::snprintf(options, sizeof(options),
+                "--semantic-stream --chunk-bytes %u", (unsigned int)chunk_bytes);
         }
-        else
-        {
-            command += " --semantic";
-        }
-#if defined(_WIN32)
-        command = "\"" + command + "\"";
-#endif
-        return std::system(command.c_str());
+        return athena_test_paths::invoke(baker, manifest, output,
+            stream ? options : "--semantic");
     }
 
     bool same_file(const std::filesystem::path& left,
@@ -76,7 +69,7 @@ int main(int argc, char** argv)
     const std::filesystem::path inline_golden = argv[4];
     const std::filesystem::path work = argv[5];
     if (read_bytes(golden).size() != 1024u ||
-        read_bytes(golden.string() + ".chunks").size() != 1886u ||
+        read_bytes(athena_test_paths::suffix(golden, ".chunks")).size() != 1886u ||
         read_bytes(inline_golden).size() != 2624u)
     {
         return 1;
@@ -91,14 +84,14 @@ int main(int argc, char** argv)
     const std::filesystem::path second = work / "second.athb";
     const std::filesystem::path reverse = work / "reverse.athb";
     if (execute(baker, input / "semantic.athbake", first, true, 256u) != 0 ||
-        !same_file(first, golden) || !same_file(first.string() + ".chunks",
-            golden.string() + ".chunks") ||
+        !same_file(first, golden) || !same_file(athena_test_paths::suffix(first, ".chunks"),
+            athena_test_paths::suffix(golden, ".chunks")) ||
         execute(baker, input / "semantic.athbake", second, true, 256u) != 0 ||
-        !same_file(second, golden) || !same_file(second.string() + ".chunks",
-            golden.string() + ".chunks") ||
+        !same_file(second, golden) || !same_file(athena_test_paths::suffix(second, ".chunks"),
+            athena_test_paths::suffix(golden, ".chunks")) ||
         execute(baker, input / "reverse.athbake", reverse, true, 256u) != 0 ||
-        !same_file(reverse, golden) || !same_file(reverse.string() + ".chunks",
-            golden.string() + ".chunks"))
+        !same_file(reverse, golden) || !same_file(athena_test_paths::suffix(reverse, ".chunks"),
+            athena_test_paths::suffix(golden, ".chunks")))
     {
         return 1;
     }
@@ -108,14 +101,15 @@ int main(int argc, char** argv)
     if (execute(baker, input / "semantic.athbake", small_a, true, 128u) != 0 ||
         execute(baker, input / "semantic.athbake", small_b, true, 128u) != 0 ||
         !same_file(small_a, small_b) ||
-        !same_file(small_a.string() + ".chunks", small_b.string() + ".chunks"))
+        !same_file(athena_test_paths::suffix(small_a, ".chunks"),
+            athena_test_paths::suffix(small_b, ".chunks")))
     {
         return 1;
     }
 
     if (execute(baker, input / "semantic.athbake", first, false, 0u) != 0 ||
         !same_file(first, inline_golden) ||
-        std::filesystem::exists(first.string() + ".chunks"))
+        std::filesystem::exists(athena_test_paths::suffix(first, ".chunks")))
     {
         return 1;
     }
@@ -131,7 +125,7 @@ int main(int argc, char** argv)
         const uint32_t value = (uint32_t)std::strtoul(size, 0, 10);
         if ((execute(baker, input / "semantic.athbake", output, true, value) == 0) ||
             std::filesystem::exists(output) ||
-            std::filesystem::exists(output.string() + ".chunks"))
+            std::filesystem::exists(athena_test_paths::suffix(output, ".chunks")))
         {
             std::fprintf(stderr, "stream chunk-size check failed: %s\n", size);
             return 1;

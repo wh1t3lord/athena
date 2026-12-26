@@ -38,6 +38,7 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | Compatibility | Pinned golden package, version matrix, unknown-section handling, and documented offline migration |
 | HTML 1.0 profile | All 44 draft elements, DTD attributes/content models, Latin-1, old-style documents, explicit navigation, intrinsic RGBA4/BMP images, and spec-derived RGBA8 evidence |
 | Semantic image | Linear preorder DOM, interned UTF-8 strings, CSS source tables, and binary lookup without runtime DOM construction |
+| Shared strings | Stable interned IDs, full-byte collision handling, deduplication, bounded char buffers, huge streamed strings, explicit leases, and fixed memory ceilings |
 | Semantic streaming | Bounded external chunks, fixed-slot residency, LRU, read-ahead, range reads, and generation-safe cancellation |
 | Basic layout | Deterministic block/inline boxes, bounded cascade, inherited colors/font sizes, UTF-8 wrapping, and allocation-free validated lookup |
 | Display list | Ordered rect/text/image commands, maximal consecutive pipeline/atlas/clip batches, nested clips, and direct glyph/resource views |
@@ -46,7 +47,7 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | Browser comparison | Actual Brave DevTools capture, decoded RGB/RGBA comparison, versioned metadata, and zero-difference rect/clip golden |
 | Visual Studio | Ready-to-open solutions for VS2013–VS2026 and offline regeneration |
 | Applications | `athena_conformance`, `athena_stress`, `athena_profiler` |
-| Tests | 1,157 numbered cases with dedicated README files and 1,177 tests in the local VS2022 CTest run |
+| Tests | 1,158 numbered cases with dedicated README files and 1,180 tests in the local VS2022 CTest run |
 | Feature registry | 1,094 feature cases with 2,205 baseline mappings, input hashes, explicit per-profile statuses, shared evidence, and a bounded C99 runner |
 | Standards inventory | HTML/XHTML, 66 CSS records, 36/36 Level 3 modules, RML/RCSS |
 | CI | Windows, Linux, macOS; Debug/Release; hosted and legacy workflows |
@@ -201,7 +202,7 @@ Embedded resources are returned as direct views by `athena_resource_data`. Exter
 
 The reusable C99 API exposes `athena_bake_measure` and `athena_bake_write` for canonical caller-memory serialization. Compile with `ATHENA_BAKER_ENABLED=1`, enable `ATHENA_BAKE_RUNTIME_WRITE` in the bake configuration, and provide sections sorted by unique ID. The writer performs no allocation; generated packages load through the two-read API.
 
-With `ATHENA_SEMANTIC_ENABLED=1`, `athena_semantic_open` validates a baked semantic image once. C99 callers can then use binary string/ID/CSS lookup and constant-time subtree, selector-part, and declaration views. `athena_bake --semantic` controls generation independently of compilation; omitting it preserves the original package bytes.
+With `ATHENA_SEMANTIC_ENABLED=1`, `athena_semantic_open` validates a baked semantic image once. C99 callers can then use binary string/ID/CSS lookup and constant-time subtree, selector-part, and declaration views. `athena_bake --semantic` controls generation independently of compilation; omitting it preserves the original package bytes. [`docs/shared-strings.md`](docs/shared-strings.md) documents stable IDs, collision-safe full-byte lookup, huge streamed strings, explicit leases, and fixed session memory.
 
 With `ATHENA_HTML10_ENABLED=1`, the offline baker accepts the June 1993 HTML 1.0 draft through `html-profile html1.0`. The profile covers its 44 elements, DTD content and attributes, old-style documents, ISO Latin-1 decoding, explicit document navigation, and bounded RGBA4/BMP images. Case `001157_html10_draft` pins the source, binary, and actual 640×480 RGBA8 output; [`docs/html-1.0.md`](docs/html-1.0.md) specifies behavior and limits.
 
@@ -219,11 +220,11 @@ Open the required `athena.sln` directly. No CMake configuration is needed.
 
 | IDE | Toolset | Solution | Projects |
 | --- | --- | --- | --- |
-| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 51 core |
-| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 51 core |
-| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 71 core + tools/apps |
-| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 71 core + tools/apps |
-| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 71 core + tools/apps |
+| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 53 core |
+| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 53 core |
+| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 74 core + tools/apps |
+| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 74 core + tools/apps |
+| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 74 core + tools/apps |
 
 All projects use relative paths. Build output is written only to `build/ide/<version>`.
 
@@ -415,6 +416,7 @@ tools/check_manifests.py Metadata, solutions, and golden validator
 docs/binary-format.md    Binary layout, compatibility, and offline migration
 docs/html-1.0.md         Historical DTD, encoding, navigation, and rendering profile
 docs/semantic-image.md   Semantic records, grammar, limits, and lookup APIs
+docs/shared-strings.md   Stable IDs, collision handling, huge strings, and fixed memory
 docs/semantic-streaming.md Chunk format, bounded residency, ranges, and cancellation
 docs/layout-image.md    Precomputed block/inline boxes, text, glyphs, and profiles
 docs/paint-frame.md      Ordered display lists, batches, clips, and resource views
@@ -438,6 +440,7 @@ HISTORY.md               Changes and verification (Russian)
 - [`docs/binary-format.md`](docs/binary-format.md) — binary layout, version compatibility, and offline migration policy.
 - [`docs/html-1.0.md`](docs/html-1.0.md) — the 44-element historical profile, DTD behavior, Latin-1, navigation, and rendering evidence.
 - [`docs/semantic-image.md`](docs/semantic-image.md) — linear DOM/CSS records, bounded grammar, and direct lookup APIs.
+- [`docs/shared-strings.md`](docs/shared-strings.md) — stable IDs, collision-safe lookup, huge streamed strings, and bounded memory.
 - [`docs/semantic-streaming.md`](docs/semantic-streaming.md) — external chunks, bounded residency, ranges, and cancellation.
 - [`docs/layout-image.md`](docs/layout-image.md) — deterministic basic layout records, bounded cascade/text behavior, and validation APIs.
 - [`docs/paint-frame.md`](docs/paint-frame.md) — ordered display lists, maximal consecutive batches, nested clips, and direct resource/glyph views.

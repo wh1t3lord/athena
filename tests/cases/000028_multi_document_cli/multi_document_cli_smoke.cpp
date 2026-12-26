@@ -5,6 +5,7 @@
 #define ATHENA_BAKER_ENABLED 1
 #include "athena.h"
 #include "../../support/text_test.h"
+#include "../../support/path_test.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -12,7 +13,6 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
-#include <string>
 #include <vector>
 
 #define ATHENA_TEST_CHECK(expression)                                    \
@@ -59,7 +59,7 @@ namespace
         loaded.storage = memory.allocate((uint32_t)size, 64u);
         ATHENA_TEST_CHECK(loaded.storage != 0);
         loaded.allocated = (uint32_t)size;
-        FILE* file = std::fopen(path.string().c_str(), "rb");
+        FILE* file = athena_test_paths::open_file(path, "rb");
         ATHENA_TEST_CHECK(file != 0);
         athena_package_reader_t reader;
         memset(&reader, 0, sizeof(reader));
@@ -104,18 +104,9 @@ namespace
 
     int invoke(const std::filesystem::path& baker,
         const std::filesystem::path& manifest,
-        const std::filesystem::path& output, const std::string& options = "")
+        const std::filesystem::path& output, const char* options = "")
     {
-        std::string command = "\"" + baker.string() + "\" --manifest \"" +
-            manifest.string() + "\" --output \"" + output.string() + "\"";
-        if (!options.empty())
-        {
-            command += " " + options;
-        }
-#if defined(_WIN32)
-        command = "\"" + command + "\"";
-#endif
-        return std::system(command.c_str());
+        return athena_test_paths::invoke(baker, manifest, output, options);
     }
 
     bool rejects(const std::filesystem::path& baker,
@@ -124,10 +115,10 @@ namespace
     {
         std::error_code error;
         std::filesystem::remove(output, error);
-        std::filesystem::remove(output.string() + ".tmp", error);
+        std::filesystem::remove(athena_test_paths::suffix(output, ".tmp"), error);
         ATHENA_TEST_CHECK(invoke(baker, manifest, output) != 0);
         ATHENA_TEST_CHECK(!std::filesystem::exists(output));
-        ATHENA_TEST_CHECK(!std::filesystem::exists(output.string() + ".tmp"));
+        ATHENA_TEST_CHECK(!std::filesystem::exists(athena_test_paths::suffix(output, ".tmp")));
         return true;
     }
 
@@ -236,9 +227,9 @@ namespace
             "index.html", "shared/site.css"};
         for (uint16_t index = 0u; index < 5u; ++index)
         {
-            ATHENA_TEST_CHECK(std::string(
+            ATHENA_TEST_CHECK(athena_text_view_equal(athena_text_view_make(
                 reinterpret_cast<const char*>(strings.data) + records[index].path_offset,
-                records[index].path_size) == expected[index]);
+                records[index].path_size), athena_text_view_from_z(expected[index])));
             const bool expect_embedded = embedded ||
                 (records[index].kind == ATHENA_SOURCE_KIND_RESOURCE);
             ATHENA_TEST_CHECK(((records[index].flags &
@@ -318,7 +309,7 @@ namespace
         for (uint16_t index = 0u; index < sizeof(invalid) / sizeof(invalid[0]); ++index)
         {
             ATHENA_TEST_CHECK(rejects(baker, input / invalid[index],
-                work / (std::string(invalid[index]) + ".athb")));
+                athena_test_paths::suffix(work / invalid[index], ".athb")));
         }
         return true;
     }

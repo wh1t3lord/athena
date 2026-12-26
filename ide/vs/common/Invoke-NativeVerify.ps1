@@ -123,6 +123,9 @@ $tests = @(
     ) },
     @{ Name = 'athena_html10_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001157_html10_draft\golden\html10-v1.athb')
+    ) },
+    @{ Name = 'athena_shared_strings_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001158_shared_strings\golden\shared-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {
@@ -146,6 +149,9 @@ if (-not $IncludeCpp20) {
         ) },
         @{ Name = 'athena_html10_cpp11_smoke.exe'; Arguments = @(
             (Join-Path $root 'tests\cases\001157_html10_draft\golden\html10-v1.athb')
+        ) },
+        @{ Name = 'athena_shared_strings_cpp11_smoke.exe'; Arguments = @(
+            (Join-Path $root 'tests\cases\001158_shared_strings\golden\shared-v1.athb')
         ) }
     )
 }
@@ -266,6 +272,15 @@ if ($IncludeCpp20) {
             (Join-Path $root 'tests\cases\001157_html10_draft\input'),
             (Join-Path $root 'tests\cases\001157_html10_draft\golden\html10-v1.athb'),
             (Join-Path $root "build\ide\$Version\html10-bake-work")
+        ) },
+        @{ Name = 'athena_shared_strings_cpp20_smoke.exe'; Arguments = @(
+            (Join-Path $root 'tests\cases\001158_shared_strings\golden\shared-v1.athb')
+        ) },
+        @{ Name = 'athena_shared_strings_bake_smoke.exe'; Arguments = @(
+            (Join-Path $executableDir 'athena_bake.exe'),
+            (Join-Path $root 'tests\cases\001158_shared_strings\input'),
+            (Join-Path $root 'tests\cases\001158_shared_strings\golden\shared-v1.athb'),
+            (Join-Path $root "build\ide\$Version\shared-strings-bake-work")
         ) }
     )
 }

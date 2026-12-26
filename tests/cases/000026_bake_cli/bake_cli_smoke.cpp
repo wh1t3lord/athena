@@ -5,6 +5,7 @@
 #define ATHENA_BAKER_ENABLED 1
 #include "athena.h"
 #include "../../support/text_test.h"
+#include "../../support/path_test.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -12,7 +13,6 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
-#include <string>
 #include <vector>
 
 #define ATHENA_TEST_CHECK(expression)                              \
@@ -60,7 +60,7 @@ namespace
         loaded.storage = memory.allocate((uint32_t)size, 64u);
         ATHENA_TEST_CHECK(loaded.storage != 0);
         loaded.allocated = (uint32_t)size;
-        FILE* file = std::fopen(path.string().c_str(), "rb");
+        FILE* file = athena_test_paths::open_file(path, "rb");
         ATHENA_TEST_CHECK(file != 0);
         athena_package_reader_t reader;
         memset(&reader, 0, sizeof(reader));
@@ -106,18 +106,9 @@ namespace
 
     int invoke(const std::filesystem::path& baker,
         const std::filesystem::path& manifest,
-        const std::filesystem::path& output, const std::string& options = "")
+        const std::filesystem::path& output, const char* options = "")
     {
-        std::string command = "\"" + baker.string() + "\" --manifest \"" +
-            manifest.string() + "\" --output \"" + output.string() + "\"";
-        if (!options.empty())
-        {
-            command += " " + options;
-        }
-#if defined(_WIN32)
-        command = "\"" + command + "\"";
-#endif
-        return std::system(command.c_str());
+        return athena_test_paths::invoke(baker, manifest, output, options);
     }
 
     bool verify_manifest(const loaded_package& loaded, uint16_t expected_flags,
@@ -141,9 +132,10 @@ namespace
             records[0].path_offset;
         const char* second = reinterpret_cast<const char*>(strings.data) +
             records[1].path_offset;
-        ATHENA_TEST_CHECK(std::string(first, records[0].path_size) == "index.html");
-        ATHENA_TEST_CHECK(std::string(second, records[1].path_size) ==
-            "styles/site.css");
+        ATHENA_TEST_CHECK(athena_text_view_equal(athena_text_view_make(first,
+            records[0].path_size), athena_text_view_from_z("index.html")));
+        ATHENA_TEST_CHECK(athena_text_view_equal(athena_text_view_make(second,
+            records[1].path_size), athena_text_view_from_z("styles/site.css")));
         ATHENA_TEST_CHECK(records[0].kind == ATHENA_SOURCE_KIND_HTML);
         ATHENA_TEST_CHECK(records[1].kind == ATHENA_SOURCE_KIND_CSS);
         ATHENA_TEST_CHECK(records[0].content_id != 0u &&
@@ -215,14 +207,14 @@ namespace
 
     bool rejects(const std::filesystem::path& baker,
         const std::filesystem::path& manifest,
-        const std::filesystem::path& output, const std::string& options = "")
+        const std::filesystem::path& output, const char* options = "")
     {
         std::error_code error;
         std::filesystem::remove(output, error);
-        std::filesystem::remove(output.string() + ".tmp", error);
+        std::filesystem::remove(athena_test_paths::suffix(output, ".tmp"), error);
         ATHENA_TEST_CHECK(invoke(baker, manifest, output, options) != 0);
         ATHENA_TEST_CHECK(!std::filesystem::exists(output));
-        ATHENA_TEST_CHECK(!std::filesystem::exists(output.string() + ".tmp"));
+        ATHENA_TEST_CHECK(!std::filesystem::exists(athena_test_paths::suffix(output, ".tmp")));
         return true;
     }
 

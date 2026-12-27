@@ -8,5 +8,7 @@ RMLUI_DOC|c5910cceeeacd008cae70ff9290dc8cc38b13f28|https://github.com/mikke89/Rm
 WPT_REFTEST_GUIDE|2026-12-19 retrieval|https://web-platform-tests.org/writing-tests/reftests.html|Reftest and fuzzy comparison rules
 BRAVE_LOCAL|1.101.67 engine major 159 file 159.1.101.67|C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe|Local Chromium-based visual reference
 BRAVE_RELEASE|1.101.67|https://github.com/brave/brave-browser/releases/tag/v1.101.67|Reproducible browser release identity
+BRAVE_LOCAL_HTML50|1.101.68 engine major 159 file 159.1.101.68|C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe|HTML 5.0 canonical DOM reference
+BRAVE_RELEASE_HTML50|1.101.68|https://github.com/brave/brave-browser/releases/tag/v1.101.68|HTML 5.0 browser release identity
 BRAVE_ZOOM_LADDER|159.1.101.67 native measurement|docs/document-zoom.md|19 steps 25 33 50 67 75 80 90 100 110 125 133 140 150 175 200 250 300 400 500 percent
 CSS_SNAPSHOT_2023|2023-12-07|https://www.w3.org/TR/css-2023/|CSS modular scope guidance

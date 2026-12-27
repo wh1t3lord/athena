@@ -1,0 +1,382 @@
+{
+  "dom_comparison": {
+    "browser_metadata": [
+      "browser-index.json",
+      "browser-implied.json",
+      "browser-recovery.json",
+      "browser-tokens.json"
+    ],
+    "comments_and_doctype_outside_semantic_node_kinds": true,
+    "differences": 0,
+    "documents": 4,
+    "summary": "dom-summary.json",
+    "template_children_read_from_content": true,
+    "whitespace_only_text_nodes_ignored": true
+  },
+  "element_coverage": {
+    "count": 101,
+    "names": [
+      "a",
+      "abbr",
+      "address",
+      "applet",
+      "area",
+      "article",
+      "aside",
+      "audio",
+      "b",
+      "base",
+      "bdi",
+      "bdo",
+      "blockquote",
+      "body",
+      "br",
+      "button",
+      "canvas",
+      "caption",
+      "cite",
+      "code",
+      "col",
+      "colgroup",
+      "data",
+      "datalist",
+      "dd",
+      "del",
+      "dfn",
+      "div",
+      "dl",
+      "dt",
+      "em",
+      "embed",
+      "fieldset",
+      "figcaption",
+      "figure",
+      "footer",
+      "form",
+      "head",
+      "header",
+      "hr",
+      "html",
+      "i",
+      "iframe",
+      "img",
+      "input",
+      "ins",
+      "kbd",
+      "keygen",
+      "label",
+      "legend",
+      "li",
+      "link",
+      "main",
+      "map",
+      "mark",
+      "meta",
+      "meter",
+      "nav",
+      "noscript",
+      "object",
+      "ol",
+      "optgroup",
+      "option",
+      "output",
+      "p",
+      "param",
+      "pre",
+      "progress",
+      "q",
+      "rb",
+      "rp",
+      "rt",
+      "rtc",
+      "ruby",
+      "s",
+      "samp",
+      "script",
+      "section",
+      "select",
+      "small",
+      "source",
+      "span",
+      "strong",
+      "style",
+      "table",
+      "tbody",
+      "td",
+      "template",
+      "textarea",
+      "tfoot",
+      "th",
+      "thead",
+      "time",
+      "title",
+      "tr",
+      "track",
+      "u",
+      "ul",
+      "var",
+      "video",
+      "wbr"
+    ]
+  },
+  "packages": [
+    {
+      "inputs": {
+        "index.athbake": {
+          "fnv1a": "0x3FCA9ACA",
+          "path": "tests/cases/001169_html50_parser/input/index.athbake"
+        },
+        "index.html": {
+          "fnv1a": "0x4F5697EE",
+          "path": "tests/cases/001169_html50_parser/input/index.html"
+        },
+        "pixel.rgba": {
+          "fnv1a": "0xD31646FD",
+          "path": "tests/cases/001169_html50_parser/input/pixel.rgba"
+        },
+        "site.css": {
+          "fnv1a": "0x2EF33B67",
+          "path": "tests/cases/001169_html50_parser/input/site.css"
+        }
+      },
+      "name": "index",
+      "package": {
+        "batches": 1,
+        "boxes": 104,
+        "bytes": 25856,
+        "clips": 0,
+        "commands": 70,
+        "css_profile": 4,
+        "documents": 1,
+        "feature_id": 42,
+        "feature_presence": "optional",
+        "fnv1a": "0x41D4BDFC",
+        "glyphs": 335,
+        "html_profile": 7,
+        "nodes": 179,
+        "path": "tests/cases/001169_html50_parser/golden/index-v1.athb",
+        "sections": 25,
+        "sequential_reads": 2,
+        "sources": 3,
+        "texts": 70
+      },
+      "render": {
+        "backend": "reference",
+        "channels": 4,
+        "height": 480,
+        "pixel_tolerance": 0,
+        "png": "index-v1.png",
+        "png_bytes": 3861,
+        "png_fnv1a": "0x8AAF054F",
+        "rgba_bytes": 1228800,
+        "rgba_fnv1a": "0x5F474A15",
+        "stride": 2560,
+        "width": 640
+      }
+    },
+    {
+      "inputs": {
+        "implied.athbake": {
+          "fnv1a": "0x1225B7E0",
+          "path": "tests/cases/001169_html50_parser/input/implied.athbake"
+        },
+        "implied.html": {
+          "fnv1a": "0xD5AD907E",
+          "path": "tests/cases/001169_html50_parser/input/implied.html"
+        },
+        "site.css": {
+          "fnv1a": "0x2EF33B67",
+          "path": "tests/cases/001169_html50_parser/input/site.css"
+        }
+      },
+      "name": "implied",
+      "package": {
+        "batches": 1,
+        "boxes": 3,
+        "bytes": 2048,
+        "clips": 0,
+        "commands": 7,
+        "css_profile": 4,
+        "documents": 1,
+        "feature_id": 42,
+        "feature_presence": "optional",
+        "fnv1a": "0xDB6D3B41",
+        "glyphs": 11,
+        "html_profile": 7,
+        "nodes": 7,
+        "path": "tests/cases/001169_html50_parser/golden/implied-v1.athb",
+        "sections": 23,
+        "sequential_reads": 2,
+        "sources": 2,
+        "texts": 7
+      },
+      "render": {
+        "backend": "reference",
+        "channels": 4,
+        "height": 480,
+        "pixel_tolerance": 0,
+        "png": "implied-v1.png",
+        "png_bytes": 2042,
+        "png_fnv1a": "0x1D2F241D",
+        "rgba_bytes": 1228800,
+        "rgba_fnv1a": "0xE97FB9D5",
+        "stride": 2560,
+        "width": 640
+      }
+    },
+    {
+      "inputs": {
+        "recovery.athbake": {
+          "fnv1a": "0x837F83A5",
+          "path": "tests/cases/001169_html50_parser/input/recovery.athbake"
+        },
+        "recovery.html": {
+          "fnv1a": "0x45D79525",
+          "path": "tests/cases/001169_html50_parser/input/recovery.html"
+        },
+        "site.css": {
+          "fnv1a": "0x2EF33B67",
+          "path": "tests/cases/001169_html50_parser/input/site.css"
+        }
+      },
+      "name": "recovery",
+      "package": {
+        "batches": 1,
+        "boxes": 15,
+        "bytes": 3712,
+        "clips": 0,
+        "commands": 6,
+        "css_profile": 4,
+        "documents": 1,
+        "feature_id": 42,
+        "feature_presence": "optional",
+        "fnv1a": "0xA0D9833D",
+        "glyphs": 11,
+        "html_profile": 7,
+        "nodes": 25,
+        "path": "tests/cases/001169_html50_parser/golden/recovery-v1.athb",
+        "sections": 23,
+        "sequential_reads": 2,
+        "sources": 2,
+        "texts": 6
+      },
+      "render": {
+        "backend": "reference",
+        "channels": 4,
+        "height": 480,
+        "pixel_tolerance": 0,
+        "png": "recovery-v1.png",
+        "png_bytes": 2069,
+        "png_fnv1a": "0x9902FAF0",
+        "rgba_bytes": 1228800,
+        "rgba_fnv1a": "0x4BF99BA5",
+        "stride": 2560,
+        "width": 640
+      }
+    },
+    {
+      "inputs": {
+        "site.css": {
+          "fnv1a": "0x2EF33B67",
+          "path": "tests/cases/001169_html50_parser/input/site.css"
+        },
+        "tokens.athbake": {
+          "fnv1a": "0xC09DAAD4",
+          "path": "tests/cases/001169_html50_parser/input/tokens.athbake"
+        },
+        "tokens.html": {
+          "fnv1a": "0x0E450722",
+          "path": "tests/cases/001169_html50_parser/input/tokens.html"
+        }
+      },
+      "name": "tokens",
+      "package": {
+        "batches": 1,
+        "boxes": 6,
+        "bytes": 3136,
+        "clips": 0,
+        "commands": 12,
+        "css_profile": 4,
+        "documents": 1,
+        "feature_id": 42,
+        "feature_presence": "optional",
+        "fnv1a": "0x1C9B378F",
+        "glyphs": 36,
+        "html_profile": 7,
+        "nodes": 12,
+        "path": "tests/cases/001169_html50_parser/golden/tokens-v1.athb",
+        "sections": 23,
+        "sequential_reads": 2,
+        "sources": 2,
+        "texts": 12
+      },
+      "render": {
+        "backend": "reference",
+        "channels": 4,
+        "height": 480,
+        "pixel_tolerance": 0,
+        "png": "tokens-v1.png",
+        "png_bytes": 2205,
+        "png_fnv1a": "0xBC62890F",
+        "rgba_bytes": 1228800,
+        "rgba_fnv1a": "0x9071C7E5",
+        "stride": 2560,
+        "width": 640
+      }
+    }
+  ],
+  "profile": "HTML_5_0_TOKENIZATION_AND_TREE_CONSTRUCTION",
+  "reference": {
+    "browser_engine": "Chromium 159",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "capture": "Runtime.evaluate canonical DOM",
+    "device_scale_factor": 1,
+    "kind": "BRAVE_LOCAL_HTML50",
+    "publication": "https://www.w3.org/TR/2014/REC-html5-20141028/",
+    "revision": "W3C HTML 5.0; 28 October 2014",
+    "viewport": [
+      640,
+      480
+    ]
+  },
+  "schema": 1,
+  "scope": {
+    "browser_pixel_parity_claimed": false,
+    "forms_media_and_playback_pending": true,
+    "fragment_parsing_pending": true,
+    "full_html50_conformance_claimed": false,
+    "html5lib_corpus_pending": true,
+    "javascript_execution": false,
+    "runtime_xml_or_html_parsing_at_matched_load": false
+  },
+  "status": "PASS",
+  "tree_behavior": {
+    "attribute_first_wins_on_duplicates": true,
+    "caption_text_not_foster_parented": true,
+    "direct_rows_have_implied_tbody": true,
+    "formatting_reconstructed_before_text_and_inline_start": true,
+    "foster_text_precedes_table": true,
+    "implied_html_head_body": true,
+    "invalid_numeric_reference_replaced": true,
+    "non_void_self_closing_ignored": true,
+    "plaintext_literal_end_tag": true,
+    "raw_text_preserved": true,
+    "rcdata_entity_decoding": true
+  },
+  "validation": {
+    "crlf_identical": true,
+    "deterministic_rebuild": true,
+    "disabled_feature_status": "NOT_COMPILED",
+    "malformed_utf8_rejected": true,
+    "nul_rejected": true,
+    "recovery_inputs_accepted": true,
+    "reordered_manifest": true,
+    "targets": [
+      "athena_html50_smoke",
+      "athena_html50_cpp11_smoke",
+      "athena_html50_cpp20_smoke",
+      "athena_html50_bake_smoke",
+      "athena_html50_disabled_smoke"
+    ]
+  }
+}

@@ -1,5 +1,39 @@
 # Athena — история выполненной работы
 
+## 2026-12-27 — Этап 4.6.1: HTML 5.0 tokenizer/tree construction и Brave DOM parity
+
+1. **Feature и потоковый tokenizer.**
+   - Добавлены default-on `ATHENA_HTML50_ENABLED`, optional feature ID 42 и HTML profile 7. `athena_config_create()` включает compiled feature, disabled configuration не может его включить.
+   - Tokenizer потребляет один token без token array: tag/attribute states, comments/DOCTYPE, RCDATA, RAWTEXT и PLAINTEXT. Duplicate attributes сохраняют первое значение, non-void self-closing не закрывает HTML element.
+   - Named/numeric entities используют общий lookup; invalid scalar references получают U+FFFD. Malformed UTF-8 и embedded NUL отклоняются. PLAINTEXT сохраняет literal apparent end tag без entity decoding.
+
+2. **Bounded tree construction и binary compatibility.**
+   - Tree builder имеет 256 open-element records, 64 foster records и 32 active-formatting records. Реализованы implied `HTML/HEAD/BODY`, optional ends, direct `TBODY`, optional table groups и adjacent text merge.
+   - Foster insertion перемещает preorder records и обновляет parent/sibling/subtree/attribute/open/foster indices. `CAPTION` имеет отдельный mode, поэтому его текст остаётся внутри caption.
+   - Active formatting восстанавливается перед text/inline starts и не создаёт безусловный дополнительный node после end tag. Reconstruction копирует node value перед vector insertion, исключая dangling reference при reallocation.
+   - Исправлены raw close по bounded byte view, ASCII case-insensitive uppercase raw end tags через stack canonical name, implied head-level, attribute ownership/first ranges, merge scratch и attribute ownership после foster insertion. Пакеты используют прежние 64-byte header/sections и two-read matched loading без runtime HTML parsing.
+
+3. **Canonical Brave oracle.**
+   - `tools/capture_brave.py --dom` получает canonical tree через `Runtime.evaluate`, не меняя прежний screenshot workflow. `tools/html50_dom.py` сравнивает browser tree с ATHB preorder и поддерживает repository-relative и absolute Windows paths через `rsplit(":", 1)`.
+   - Pinned **Brave Browser 159.1.101.68 (Chromium 159)**, 640×480, DPR 1. Четыре canonical DOM documents имеют **0 differences**. Whitespace-only text и comment/DOCTYPE node kinds исключены; template children читаются из `template.content`.
+   - Actual browser metadata сохранены в `golden/browser-*.json`. Проверка повторяется без browser/network; RGBA renderer output отделён и не выдаётся за browser pixel parity.
+
+4. **Numbered case и executable evidence.**
+   - `001169_html50_parser` содержит все 101 inventory elements, implied/recovery/tokens/index, English README, C99/C++11/C++20/disabled targets и deterministic bake test. Recovery принимается, malformed UTF-8 и NUL отклоняются.
+   - Index: 25 856 bytes / `0x41D4BDFC`, RGBA `0x5F474A15`, PNG 3 861 / `0x8AAF054F`; 179 nodes, 104 boxes, 70 runs, 335 glyphs, 70 commands, one batch.
+   - Implied: 2 048 / `0xDB6D3B41`, RGBA `0xE97FB9D5`, PNG 2 042 / `0x1D2F241D`; seven nodes, three boxes, seven runs, 11 glyphs, seven commands, one batch.
+   - Recovery: 3 712 / `0xA0D9833D`, RGBA `0x4BF99BA5`, PNG 2 069 / `0x9902FAF0`; 25 nodes, 15 boxes, six runs, 11 glyphs, six commands, one batch.
+   - Tokens: 3 136 / `0x1C9B378F`, RGBA `0x9071C7E5`, PNG 2 205 / `0xBC62890F`; 12 nodes, six boxes, 12 runs, 36 glyphs, 12 commands, one batch. `</TEXTAREA>` и `</SCRIPT>` проверяют ASCII case-insensitive raw-end recognition и повторный Brave capture.
+   - Registry behaviors `000339–000341`, `000344`, `000348` получили `PASS` с shared evidence. Fragment parsing, forms/media, canvas и navigation остаются `IMPLEMENTING`; script execution сохраняет `N/A:scripting-stage-12.6`. Полный HTML5/html5lib и UA stylesheet не заявлены завершёнными.
+
+5. **Integration и уже подтверждённая проверка.**
+   - `tools/html50_evidence.py` проверяет profile/feature bit 42, binary/layout/paint counts, browser metadata/version, zero DOM differences и actual RGBA перед генерацией PNG/manifests/JSON. `tools/check_manifests.py` повторяет DOM parity и regenerates evidence без изменений.
+   - Все committed solutions содержат новые targets: **78 projects VS2013/2017**, **123 projects VS2019/2022/2026**, **74 unique VS2013 tests per configuration**.
+   - Полный VS2026 CMake Debug build и **1 223/1 223 CTest** успешны, включая applications и прежние HTML/XHTML profiles. Manifest: **1 169 cases**, **2 236 mappings**, generator/evidence — zero changed files.
+   - Полный VS2026 CMake Debug CTest после uppercase raw-end regression — **1 223/1 223**, `0 tests failed`. `html50_evidence.py --check` подтверждает actual RGBA/PNG/manifest/JSON без изменений.
+   - Финальный focused VS2013→VS2026→manifest gate завершён за **2:42.664**: VS2013 — **40.087 s**, VS2026 — **24.737 s**, manifest/license — **97.700 s**, whitespace — **0.125 s**. Manifest — **1 169 cases**, **2 236 mappings**, **5/5 solutions**, **74 VS2013 tests**, все guards успешны.
+   - Этап **4.6.1** — третий пункт текущей cadence group; полная matrix/hosted CI выполняются после 10 пунктов и перед release. Этапы **4.6.2 forms/media/resources** и **4.6.3 extended corpus** остаются следующими задачами.
+
 ## 2026-12-27 — Этап 4.5: XHTML 1.0/1.1, реализация и evidence
 
 1. **Feature contract и общий binary path.**

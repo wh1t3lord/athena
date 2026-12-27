@@ -1,0 +1,1433 @@
+{
+  "actual_zoom_factor": 1,
+  "browser_version": "Brave Browser 159.1.101.68",
+  "capture": "Page.captureScreenshot",
+  "capture_attempts": 1,
+  "device_scale_factor": 1.0,
+  "dom": {
+    "children": [
+      {
+        "children": [],
+        "type": 10
+      },
+      {
+        "attributes": [
+          {
+            "name": "lang",
+            "value": "en"
+          }
+        ],
+        "children": [
+          {
+            "attributes": [],
+            "children": [
+              {
+                "attributes": [],
+                "children": [
+                  {
+                    "children": [],
+                    "text": "HTML5 & < > '",
+                    "type": 3
+                  }
+                ],
+                "name": "title",
+                "type": 1
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "href",
+                    "value": "http://host/"
+                  }
+                ],
+                "children": [],
+                "name": "base",
+                "type": 1
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "rel",
+                    "value": "stylesheet"
+                  },
+                  {
+                    "name": "href",
+                    "value": "site.css"
+                  }
+                ],
+                "children": [],
+                "name": "link",
+                "type": 1
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "name",
+                    "value": "description"
+                  },
+                  {
+                    "name": "content",
+                    "value": "HTML5"
+                  }
+                ],
+                "children": [],
+                "name": "meta",
+                "type": 1
+              },
+              {
+                "attributes": [],
+                "children": [
+                  {
+                    "children": [],
+                    "text": "p > q { color: #000000; }",
+                    "type": 3
+                  }
+                ],
+                "name": "style",
+                "type": 1
+              },
+              {
+                "attributes": [],
+                "children": [
+                  {
+                    "children": [],
+                    "text": "if (1 < 2) { /* raw */ }",
+                    "type": 3
+                  }
+                ],
+                "name": "script",
+                "type": 1
+              },
+              {
+                "attributes": [],
+                "children": [
+                  {
+                    "children": [],
+                    "text": "fallback",
+                    "type": 3
+                  }
+                ],
+                "name": "noscript",
+                "type": 1
+              }
+            ],
+            "name": "head",
+            "type": 1
+          },
+          {
+            "children": [],
+            "text": "\n",
+            "type": 3
+          },
+          {
+            "attributes": [],
+            "children": [
+              {
+                "attributes": [],
+                "children": [
+                  {
+                    "attributes": [],
+                    "children": [
+                      {
+                        "attributes": [],
+                        "children": [
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "Header",
+                                "type": 3
+                              }
+                            ],
+                            "name": "h1",
+                            "type": 1
+                          }
+                        ],
+                        "name": "header",
+                        "type": 1
+                      },
+                      {
+                        "attributes": [],
+                        "children": [
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "Navigation",
+                                "type": 3
+                              }
+                            ],
+                            "name": "nav",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "Aside",
+                                "type": 3
+                              }
+                            ],
+                            "name": "aside",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "attributes": [
+                                  {
+                                    "name": "href",
+                                    "value": "next"
+                                  }
+                                ],
+                                "children": [
+                                  {
+                                    "children": [],
+                                    "text": "Link",
+                                    "type": 3
+                                  }
+                                ],
+                                "name": "a",
+                                "type": 1
+                              },
+                              {
+                                "attributes": [],
+                                "children": [
+                                  {
+                                    "children": [],
+                                    "text": "Abbr",
+                                    "type": 3
+                                  }
+                                ],
+                                "name": "abbr",
+                                "type": 1
+                              }
+                            ],
+                            "name": "p",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "Address",
+                                "type": 3
+                              }
+                            ],
+                            "name": "address",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "B",
+                                "type": 3
+                              }
+                            ],
+                            "name": "b",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "Bdi",
+                                "type": 3
+                              }
+                            ],
+                            "name": "bdi",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [
+                              {
+                                "name": "dir",
+                                "value": "rtl"
+                              }
+                            ],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "Bdo",
+                                "type": 3
+                              }
+                            ],
+                            "name": "bdo",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "Quote",
+                                "type": 3
+                              }
+                            ],
+                            "name": "blockquote",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "Cite",
+                                "type": 3
+                              }
+                            ],
+                            "name": "cite",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "Code",
+                                "type": 3
+                              }
+                            ],
+                            "name": "code",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [
+                              {
+                                "name": "value",
+                                "value": "1"
+                              }
+                            ],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "Data",
+                                "type": 3
+                              }
+                            ],
+                            "name": "data",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "Deleted",
+                                "type": 3
+                              }
+                            ],
+                            "name": "del",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "Dfn",
+                                "type": 3
+                              }
+                            ],
+                            "name": "dfn",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "Em",
+                                "type": 3
+                              }
+                            ],
+                            "name": "em",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "I",
+                                "type": 3
+                              }
+                            ],
+                            "name": "i",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "Kbd",
+                                "type": 3
+                              }
+                            ],
+                            "name": "kbd",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "Mark",
+                                "type": 3
+                              }
+                            ],
+                            "name": "mark",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "Q",
+                                "type": 3
+                              }
+                            ],
+                            "name": "q",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "attributes": [],
+                                "children": [
+                                  {
+                                    "children": [],
+                                    "text": "Base",
+                                    "type": 3
+                                  }
+                                ],
+                                "name": "rb",
+                                "type": 1
+                              },
+                              {
+                                "attributes": [],
+                                "children": [
+                                  {
+                                    "children": [],
+                                    "text": "Text",
+                                    "type": 3
+                                  }
+                                ],
+                                "name": "rt",
+                                "type": 1
+                              },
+                              {
+                                "attributes": [],
+                                "children": [
+                                  {
+                                    "children": [],
+                                    "text": "Complex",
+                                    "type": 3
+                                  }
+                                ],
+                                "name": "rtc",
+                                "type": 1
+                              },
+                              {
+                                "attributes": [],
+                                "children": [
+                                  {
+                                    "children": [],
+                                    "text": "(",
+                                    "type": 3
+                                  }
+                                ],
+                                "name": "rp",
+                                "type": 1
+                              }
+                            ],
+                            "name": "ruby",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "S",
+                                "type": 3
+                              }
+                            ],
+                            "name": "s",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "Samp",
+                                "type": 3
+                              }
+                            ],
+                            "name": "samp",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "Small",
+                                "type": 3
+                              }
+                            ],
+                            "name": "small",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "Span",
+                                "type": 3
+                              }
+                            ],
+                            "name": "span",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "Strong",
+                                "type": 3
+                              }
+                            ],
+                            "name": "strong",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [
+                              {
+                                "name": "datetime",
+                                "value": "2026-01-01"
+                              }
+                            ],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "Time",
+                                "type": 3
+                              }
+                            ],
+                            "name": "time",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "U",
+                                "type": 3
+                              }
+                            ],
+                            "name": "u",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "Var",
+                                "type": 3
+                              }
+                            ],
+                            "name": "var",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [],
+                            "name": "wbr",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "Inserted",
+                                "type": 3
+                              }
+                            ],
+                            "name": "ins",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [],
+                            "name": "br",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [],
+                            "name": "p",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "Division",
+                                "type": 3
+                              }
+                            ],
+                            "name": "div",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [],
+                            "name": "hr",
+                            "type": 1
+                          }
+                        ],
+                        "name": "section",
+                        "type": 1
+                      },
+                      {
+                        "attributes": [],
+                        "children": [
+                          {
+                            "children": [],
+                            "text": "Footer",
+                            "type": 3
+                          }
+                        ],
+                        "name": "footer",
+                        "type": 1
+                      }
+                    ],
+                    "name": "article",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [],
+                    "children": [
+                      {
+                        "attributes": [],
+                        "children": [
+                          {
+                            "children": [],
+                            "text": "Unordered",
+                            "type": 3
+                          }
+                        ],
+                        "name": "li",
+                        "type": 1
+                      }
+                    ],
+                    "name": "ul",
+                    "type": 1
+                  },
+                  {
+                    "attributes": [],
+                    "children": [
+                      {
+                        "attributes": [],
+                        "children": [
+                          {
+                            "children": [],
+                            "text": "Ordered",
+                            "type": 3
+                          }
+                        ],
+                        "name": "li",
+                        "type": 1
+                      }
+                    ],
+                    "name": "ol",
+                    "type": 1
+                  },
+                  {
+                    "attributes": [],
+                    "children": [
+                      {
+                        "attributes": [],
+                        "children": [
+                          {
+                            "children": [],
+                            "text": "Term",
+                            "type": 3
+                          }
+                        ],
+                        "name": "dt",
+                        "type": 1
+                      },
+                      {
+                        "attributes": [],
+                        "children": [
+                          {
+                            "children": [],
+                            "text": "Definition",
+                            "type": 3
+                          }
+                        ],
+                        "name": "dd",
+                        "type": 1
+                      }
+                    ],
+                    "name": "dl",
+                    "type": 1
+                  },
+                  {
+                    "attributes": [],
+                    "children": [
+                      {
+                        "children": [],
+                        "text": "Pre",
+                        "type": 3
+                      }
+                    ],
+                    "name": "pre",
+                    "type": 1
+                  },
+                  {
+                    "attributes": [],
+                    "children": [
+                      {
+                        "attributes": [
+                          {
+                            "name": "src",
+                            "value": "pixel.rgba"
+                          },
+                          {
+                            "name": "alt",
+                            "value": "Pixel"
+                          }
+                        ],
+                        "children": [],
+                        "name": "img",
+                        "type": 1
+                      },
+                      {
+                        "attributes": [],
+                        "children": [
+                          {
+                            "children": [],
+                            "text": "Caption",
+                            "type": 3
+                          }
+                        ],
+                        "name": "figcaption",
+                        "type": 1
+                      }
+                    ],
+                    "name": "figure",
+                    "type": 1
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "name",
+                        "value": "map"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "attributes": [
+                          {
+                            "name": "href",
+                            "value": "next"
+                          },
+                          {
+                            "name": "alt",
+                            "value": "Area"
+                          }
+                        ],
+                        "children": [],
+                        "name": "area",
+                        "type": 1
+                      }
+                    ],
+                    "name": "map",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "action",
+                        "value": "submit"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "attributes": [],
+                        "children": [
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "Fields",
+                                "type": 3
+                              }
+                            ],
+                            "name": "legend",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [
+                              {
+                                "name": "for",
+                                "value": "field"
+                              }
+                            ],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "Label",
+                                "type": 3
+                              }
+                            ],
+                            "name": "label",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [
+                              {
+                                "name": "id",
+                                "value": "field"
+                              },
+                              {
+                                "name": "name",
+                                "value": "field"
+                              },
+                              {
+                                "name": "value",
+                                "value": "value"
+                              }
+                            ],
+                            "children": [],
+                            "name": "input",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [
+                              {
+                                "name": "name",
+                                "value": "choice"
+                              }
+                            ],
+                            "children": [
+                              {
+                                "attributes": [
+                                  {
+                                    "name": "label",
+                                    "value": "Group"
+                                  }
+                                ],
+                                "children": [
+                                  {
+                                    "attributes": [
+                                      {
+                                        "name": "selected",
+                                        "value": ""
+                                      }
+                                    ],
+                                    "children": [
+                                      {
+                                        "children": [],
+                                        "text": "Option",
+                                        "type": 3
+                                      }
+                                    ],
+                                    "name": "option",
+                                    "type": 1
+                                  }
+                                ],
+                                "name": "optgroup",
+                                "type": 1
+                              }
+                            ],
+                            "name": "select",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "attributes": [
+                                  {
+                                    "name": "value",
+                                    "value": "Data"
+                                  }
+                                ],
+                                "children": [],
+                                "name": "option",
+                                "type": 1
+                              }
+                            ],
+                            "name": "datalist",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [
+                              {
+                                "name": "name",
+                                "value": "area"
+                              },
+                              {
+                                "name": "rows",
+                                "value": "1"
+                              },
+                              {
+                                "name": "cols",
+                                "value": "4"
+                              }
+                            ],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "A&B",
+                                "type": 3
+                              }
+                            ],
+                            "name": "textarea",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [
+                              {
+                                "name": "type",
+                                "value": "submit"
+                              }
+                            ],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "Submit",
+                                "type": 3
+                              }
+                            ],
+                            "name": "button",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "Output",
+                                "type": 3
+                              }
+                            ],
+                            "name": "output",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [
+                              {
+                                "name": "value",
+                                "value": "1"
+                              },
+                              {
+                                "name": "max",
+                                "value": "2"
+                              }
+                            ],
+                            "children": [],
+                            "name": "progress",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [
+                              {
+                                "name": "value",
+                                "value": "1"
+                              },
+                              {
+                                "name": "max",
+                                "value": "2"
+                              }
+                            ],
+                            "children": [],
+                            "name": "meter",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [
+                              {
+                                "name": "name",
+                                "value": "key"
+                              }
+                            ],
+                            "children": [],
+                            "name": "keygen",
+                            "type": 1
+                          }
+                        ],
+                        "name": "fieldset",
+                        "type": 1
+                      }
+                    ],
+                    "name": "form",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "controls",
+                        "value": ""
+                      }
+                    ],
+                    "children": [
+                      {
+                        "attributes": [
+                          {
+                            "name": "src",
+                            "value": "audio.av1"
+                          },
+                          {
+                            "name": "type",
+                            "value": "audio/av1"
+                          }
+                        ],
+                        "children": [],
+                        "name": "source",
+                        "type": 1
+                      },
+                      {
+                        "attributes": [
+                          {
+                            "name": "src",
+                            "value": "audio.vtt"
+                          },
+                          {
+                            "name": "kind",
+                            "value": "captions"
+                          }
+                        ],
+                        "children": [],
+                        "name": "track",
+                        "type": 1
+                      },
+                      {
+                        "children": [],
+                        "text": "Audio fallback",
+                        "type": 3
+                      }
+                    ],
+                    "name": "audio",
+                    "type": 1
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "controls",
+                        "value": ""
+                      },
+                      {
+                        "name": "poster",
+                        "value": "pixel.rgba"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "attributes": [
+                          {
+                            "name": "src",
+                            "value": "video.av1"
+                          },
+                          {
+                            "name": "type",
+                            "value": "video/av1"
+                          }
+                        ],
+                        "children": [],
+                        "name": "source",
+                        "type": 1
+                      },
+                      {
+                        "attributes": [
+                          {
+                            "name": "src",
+                            "value": "video.vtt"
+                          },
+                          {
+                            "name": "kind",
+                            "value": "subtitles"
+                          }
+                        ],
+                        "children": [],
+                        "name": "track",
+                        "type": 1
+                      },
+                      {
+                        "children": [],
+                        "text": "Video fallback",
+                        "type": 3
+                      }
+                    ],
+                    "name": "video",
+                    "type": 1
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "width",
+                        "value": "8"
+                      },
+                      {
+                        "name": "height",
+                        "value": "8"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "children": [],
+                        "text": "Canvas fallback",
+                        "type": 3
+                      }
+                    ],
+                    "name": "canvas",
+                    "type": 1
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "data",
+                        "value": "demo"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "attributes": [
+                          {
+                            "name": "name",
+                            "value": "mode"
+                          },
+                          {
+                            "name": "value",
+                            "value": "test"
+                          }
+                        ],
+                        "children": [],
+                        "name": "param",
+                        "type": 1
+                      },
+                      {
+                        "children": [],
+                        "text": "Object fallback",
+                        "type": 3
+                      }
+                    ],
+                    "name": "object",
+                    "type": 1
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "src",
+                        "value": "demo"
+                      }
+                    ],
+                    "children": [],
+                    "name": "embed",
+                    "type": 1
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "srcdoc",
+                        "value": "Frame"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "children": [],
+                        "text": "Frame fallback",
+                        "type": 3
+                      }
+                    ],
+                    "name": "iframe",
+                    "type": 1
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "code",
+                        "value": "demo"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "attributes": [
+                          {
+                            "name": "name",
+                            "value": "mode"
+                          },
+                          {
+                            "name": "value",
+                            "value": "test"
+                          }
+                        ],
+                        "children": [],
+                        "name": "param",
+                        "type": 1
+                      },
+                      {
+                        "children": [],
+                        "text": "Applet fallback",
+                        "type": 3
+                      }
+                    ],
+                    "name": "applet",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [],
+                    "children": [
+                      {
+                        "attributes": [],
+                        "children": [
+                          {
+                            "children": [],
+                            "text": "Table",
+                            "type": 3
+                          }
+                        ],
+                        "name": "caption",
+                        "type": 1
+                      },
+                      {
+                        "attributes": [],
+                        "children": [
+                          {
+                            "attributes": [],
+                            "children": [],
+                            "name": "col",
+                            "type": 1
+                          }
+                        ],
+                        "name": "colgroup",
+                        "type": 1
+                      },
+                      {
+                        "attributes": [],
+                        "children": [
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "attributes": [],
+                                "children": [
+                                  {
+                                    "children": [],
+                                    "text": "Head",
+                                    "type": 3
+                                  }
+                                ],
+                                "name": "th",
+                                "type": 1
+                              }
+                            ],
+                            "name": "tr",
+                            "type": 1
+                          }
+                        ],
+                        "name": "thead",
+                        "type": 1
+                      },
+                      {
+                        "attributes": [],
+                        "children": [
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "attributes": [],
+                                "children": [
+                                  {
+                                    "children": [],
+                                    "text": "Body",
+                                    "type": 3
+                                  }
+                                ],
+                                "name": "td",
+                                "type": 1
+                              }
+                            ],
+                            "name": "tr",
+                            "type": 1
+                          }
+                        ],
+                        "name": "tbody",
+                        "type": 1
+                      },
+                      {
+                        "attributes": [],
+                        "children": [
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "attributes": [],
+                                "children": [
+                                  {
+                                    "children": [],
+                                    "text": "Foot",
+                                    "type": 3
+                                  }
+                                ],
+                                "name": "td",
+                                "type": 1
+                              }
+                            ],
+                            "name": "tr",
+                            "type": 1
+                          }
+                        ],
+                        "name": "tfoot",
+                        "type": 1
+                      }
+                    ],
+                    "name": "table",
+                    "type": 1
+                  },
+                  {
+                    "attributes": [],
+                    "children": [
+                      {
+                        "attributes": [],
+                        "children": [
+                          {
+                            "children": [],
+                            "text": "Template",
+                            "type": 3
+                          }
+                        ],
+                        "name": "p",
+                        "type": 1
+                      }
+                    ],
+                    "name": "template",
+                    "type": 1
+                  }
+                ],
+                "name": "main",
+                "type": 1
+              },
+              {
+                "children": [],
+                "text": "\n",
+                "type": 3
+              }
+            ],
+            "name": "body",
+            "type": 1
+          }
+        ],
+        "name": "html",
+        "type": 1
+      }
+    ],
+    "type": 9
+  },
+  "from_surface": false,
+  "height": 480,
+  "html": "tests/cases/001169_html50_parser/input/index.html",
+  "layout_metrics": {
+    "clientHeight": 480,
+    "clientWidth": 640,
+    "innerHeight": 480,
+    "innerWidth": 640,
+    "scale": 1
+  },
+  "page_metrics": {
+    "contentSize": {
+      "height": 1199,
+      "width": 640,
+      "x": 0,
+      "y": 0
+    },
+    "cssContentSize": {
+      "height": 1199,
+      "width": 640,
+      "x": 0,
+      "y": 0
+    },
+    "cssLayoutViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "pageX": 0,
+      "pageY": 0
+    },
+    "cssVisualViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "offsetX": 0,
+      "offsetY": 0,
+      "pageX": 0,
+      "pageY": 0,
+      "scale": 1,
+      "zoom": 1
+    },
+    "layoutViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "pageX": 0,
+      "pageY": 0
+    },
+    "visualViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "offsetX": 0,
+      "offsetY": 0,
+      "pageX": 0,
+      "pageY": 0,
+      "scale": 1,
+      "zoom": 1
+    }
+  },
+  "png_bytes": 2328,
+  "png_sha256": "dbc8f9b0dc0d2b6f49b6227164e94ee1b7042b0b6976f70060fd039658624a78",
+  "text_rects": null,
+  "viewport": "640x480",
+  "width": 640,
+  "zoom_driver": "identity",
+  "zoom_percent": 100.0
+}

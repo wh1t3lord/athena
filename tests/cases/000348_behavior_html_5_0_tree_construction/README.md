@@ -4,7 +4,7 @@
 
 Apply insertion modes, adoption agency and foster parenting.
 
-Registry key: `000348_behavior_html_5_0_tree_construction`. Profiles: **HTML_5_0**. Status: **IMPLEMENTING**.
+Registry key: `000348_behavior_html_5_0_tree_construction`. Profiles: **HTML_5_0**. Status: **PASS**.
 
 The numbered case covers the complete feature behavior across its linked revisions. Existing focused cases cover individual evidence slices and are not duplicated here.
 
@@ -24,7 +24,7 @@ Probe input:
 
 A conformance `PASS` requires executable coverage of the linked behavior and applicable reference output. Visual cases use pinned Brave, RmlUi, WPT, or specification goldens with explicit environment and tolerances. Registry metadata validation alone is not a conformance pass.
 
-Current status is `IMPLEMENTING`; no full-feature conformance is claimed. Existing evidence-linked cases remain separate and keep their own measured results.
+HTML 5.0 tokenization/tree construction has `PASS` [executable and browser DOM evidence](../001169_html50_parser/golden/html50-v1.json). The four pinned profiles and RGBA8 outputs are in `001169_html50_parser/golden`.
 
 `case.txt` binds the stable case ID, status, profile list and input hashes. Changing the inputs requires regenerating the registry and adding real behavioral evidence before changing the status to `PASS`.
 

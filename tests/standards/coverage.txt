@@ -310,16 +310,16 @@ HTML_4_01|4.01|dom-tree|N/A:behavior-only|Expose linear document order and paren
 HTML_4_01|4.01|encoding|N/A:behavior-only|Decode and validate the profile's text encoding|000336|PASS|SPEC_GOLDEN tests/cases/001162_html401_profiles/golden/html401-v1.json; https://www.w3.org/TR/1999/REC-html401-19991224#encoding
 HTML_4_01|4.01|navigation|N/A:behavior-only|Resolve document navigation and resource references|000337|IMPLEMENTING|https://www.w3.org/TR/1999/REC-html401-19991224#navigation
 HTML_5_0|5.0|canvas-rendering|N/A:behavior-only|Preserve canvas bitmap and drawing behavior|000338|IMPLEMENTING|https://www.w3.org/TR/2014/REC-html5-20141028/#canvas-rendering
-HTML_5_0|5.0|document-parsing|N/A:behavior-only|Construct the document according to this profile's grammar and error rules|000339|IMPLEMENTING|https://www.w3.org/TR/2014/REC-html5-20141028/#document-parsing
-HTML_5_0|5.0|dom-tree|N/A:behavior-only|Expose linear document order and parent-child relationships|000340|IMPLEMENTING|https://www.w3.org/TR/2014/REC-html5-20141028/#dom-tree
-HTML_5_0|5.0|encoding|N/A:behavior-only|Decode and validate the profile's text encoding|000341|IMPLEMENTING|https://www.w3.org/TR/2014/REC-html5-20141028/#encoding
+HTML_5_0|5.0|document-parsing|N/A:behavior-only|Construct the document according to this profile's grammar and error rules|000339|PASS|BRAVE_LOCAL_HTML50 tests/cases/001169_html50_parser/golden/html50-v1.json; https://www.w3.org/TR/2014/REC-html5-20141028/#document-parsing
+HTML_5_0|5.0|dom-tree|N/A:behavior-only|Expose linear document order and parent-child relationships|000340|PASS|BRAVE_LOCAL_HTML50 tests/cases/001169_html50_parser/golden/html50-v1.json; https://www.w3.org/TR/2014/REC-html5-20141028/#dom-tree
+HTML_5_0|5.0|encoding|N/A:behavior-only|Decode and validate the profile's text encoding|000341|PASS|BRAVE_LOCAL_HTML50 tests/cases/001169_html50_parser/golden/html50-v1.json; https://www.w3.org/TR/2014/REC-html5-20141028/#encoding
 HTML_5_0|5.0|form-validation|N/A:behavior-only|Apply form submission, constraints and control state|000342|IMPLEMENTING|https://www.w3.org/TR/2014/REC-html5-20141028/#form-validation
 HTML_5_0|5.0|fragment-parsing|N/A:behavior-only|Parse HTML fragments with a context element|000343|IMPLEMENTING|https://www.w3.org/TR/2014/REC-html5-20141028/#fragment-parsing
-HTML_5_0|5.0|html-tokenization|N/A:behavior-only|Consume HTML tokens, character references and raw text states|000344|IMPLEMENTING|https://www.w3.org/TR/2014/REC-html5-20141028/#html-tokenization
+HTML_5_0|5.0|html-tokenization|N/A:behavior-only|Consume HTML tokens, character references and raw text states|000344|PASS|BRAVE_LOCAL_HTML50 tests/cases/001169_html50_parser/golden/html50-v1.json; https://www.w3.org/TR/2014/REC-html5-20141028/#html-tokenization
 HTML_5_0|5.0|media-playback|N/A:behavior-only|Apply media element loading and playback state|000345|IMPLEMENTING|https://www.w3.org/TR/2014/REC-html5-20141028/#media-playback
 HTML_5_0|5.0|navigation|N/A:behavior-only|Resolve document navigation and resource references|000346|IMPLEMENTING|https://www.w3.org/TR/2014/REC-html5-20141028/#navigation
 HTML_5_0|5.0|script-execution|N/A:behavior-only|Execute script-dependent document behavior|000347|N/A:scripting-stage-12.6|https://www.w3.org/TR/2014/REC-html5-20141028/#script-execution
-HTML_5_0|5.0|tree-construction|N/A:behavior-only|Apply insertion modes, adoption agency and foster parenting|000348|IMPLEMENTING|https://www.w3.org/TR/2014/REC-html5-20141028/#tree-construction
+HTML_5_0|5.0|tree-construction|N/A:behavior-only|Apply insertion modes, adoption agency and foster parenting|000348|PASS|BRAVE_LOCAL_HTML50 tests/cases/001169_html50_parser/golden/html50-v1.json; https://www.w3.org/TR/2014/REC-html5-20141028/#tree-construction
 HTML_5_1|5.1|canvas-rendering|N/A:behavior-only|Preserve canvas bitmap and drawing behavior|000349|IMPLEMENTING|https://www.w3.org/TR/2016/REC-html51-20161101/#canvas-rendering
 HTML_5_1|5.1|document-parsing|N/A:behavior-only|Construct the document according to this profile's grammar and error rules|000350|IMPLEMENTING|https://www.w3.org/TR/2016/REC-html51-20161101/#document-parsing
 HTML_5_1|5.1|dom-tree|N/A:behavior-only|Expose linear document order and parent-child relationships|000351|IMPLEMENTING|https://www.w3.org/TR/2016/REC-html51-20161101/#dom-tree

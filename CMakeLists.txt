@@ -94,7 +94,8 @@ if(ATHENA_BUILD_TESTS)
     target_link_libraries(athena_implementation_disabled_cpp11 PUBLIC athena)
     target_compile_definitions(athena_implementation_disabled_cpp11 PRIVATE
         ATHENA_HTML20_ENABLED=0 ATHENA_HTML32_ENABLED=0 ATHENA_HTML401_ENABLED=0
-        ATHENA_XHTML_ENABLED=0 ATHENA_STRING_ENABLED=0 ATHENA_JSON_ENABLED=0
+        ATHENA_XHTML_ENABLED=0 ATHENA_HTML50_ENABLED=0
+        ATHENA_STRING_ENABLED=0 ATHENA_JSON_ENABLED=0
         ATHENA_SOURCE_COMPILE_ENABLED=0)
     athena_configure_cxx(athena_implementation_disabled_cpp11 11)
 
@@ -624,6 +625,34 @@ if(ATHENA_BUILD_TESTS)
     set_target_properties(athena_xhtml_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_xhtml_disabled_smoke COMMAND athena_xhtml_disabled_smoke
         "${ATHENA_XHTML_STRICT_PACKAGE}")
+    set(ATHENA_HTML50_PACKAGE
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001169_html50_parser/golden/index-v1.athb")
+    set(ATHENA_HTML50_IMPLIED_PACKAGE
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001169_html50_parser/golden/implied-v1.athb")
+    set(ATHENA_HTML50_RECOVERY_PACKAGE
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001169_html50_parser/golden/recovery-v1.athb")
+    set(ATHENA_HTML50_TOKENS_PACKAGE
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001169_html50_parser/golden/tokens-v1.athb")
+    add_executable(athena_html50_smoke tests/cases/001169_html50_parser/html50_smoke.c)
+    target_link_libraries(athena_html50_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_html50_smoke)
+    set_target_properties(athena_html50_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_html50_smoke COMMAND athena_html50_smoke
+        "${ATHENA_HTML50_PACKAGE}" "${ATHENA_HTML50_IMPLIED_PACKAGE}"
+        "${ATHENA_HTML50_RECOVERY_PACKAGE}" "${ATHENA_HTML50_TOKENS_PACKAGE}")
+    add_executable(athena_html50_cpp11_smoke tests/cases/001169_html50_parser/html50_consumer.cpp)
+    target_link_libraries(athena_html50_cpp11_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_cxx(athena_html50_cpp11_smoke 11)
+    add_test(NAME athena_html50_cpp11_smoke COMMAND athena_html50_cpp11_smoke
+        "${ATHENA_HTML50_PACKAGE}" "${ATHENA_HTML50_IMPLIED_PACKAGE}"
+        "${ATHENA_HTML50_RECOVERY_PACKAGE}" "${ATHENA_HTML50_TOKENS_PACKAGE}")
+    add_executable(athena_html50_disabled_smoke tests/cases/001169_html50_parser/html50_disabled_smoke.c)
+    target_link_libraries(athena_html50_disabled_smoke PRIVATE athena_implementation_disabled_cpp11)
+    target_compile_definitions(athena_html50_disabled_smoke PRIVATE ATHENA_HTML50_ENABLED=0)
+    athena_configure_c(athena_html50_disabled_smoke)
+    set_target_properties(athena_html50_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_html50_disabled_smoke COMMAND athena_html50_disabled_smoke
+        "${ATHENA_HTML50_PACKAGE}")
     add_executable(athena_pmr_string_smoke tests/cases/001163_pmr_string/pmr_string_smoke.cpp)
     target_link_libraries(athena_pmr_string_smoke PRIVATE athena_implementation_cpp11)
     target_compile_definitions(athena_pmr_string_smoke PRIVATE ATHENA_STRING_ENABLED=1 ATHENA_REALLOCATION_ENABLED=1)
@@ -820,6 +849,20 @@ if(ATHENA_BUILD_TESTS)
             "${ATHENA_XHTML_STRICT_PACKAGE}" "${ATHENA_XHTML_TRANSITIONAL_PACKAGE}"
             "${ATHENA_XHTML_FRAMESET_PACKAGE}" "${ATHENA_XHTML11_PACKAGE}"
             "${CMAKE_CURRENT_BINARY_DIR}/xhtml-bake-work")
+        add_executable(athena_html50_cpp20_smoke tests/cases/001169_html50_parser/html50_consumer.cpp)
+        target_link_libraries(athena_html50_cpp20_smoke PRIVATE athena_implementation_cpp11)
+        athena_configure_cxx(athena_html50_cpp20_smoke 20)
+        add_test(NAME athena_html50_cpp20_smoke COMMAND athena_html50_cpp20_smoke
+            "${ATHENA_HTML50_PACKAGE}" "${ATHENA_HTML50_IMPLIED_PACKAGE}"
+            "${ATHENA_HTML50_RECOVERY_PACKAGE}" "${ATHENA_HTML50_TOKENS_PACKAGE}")
+        add_executable(athena_html50_bake_smoke tests/cases/001169_html50_parser/html50_bake_smoke.cpp)
+        target_link_libraries(athena_html50_bake_smoke PRIVATE athena_implementation_cpp11)
+        athena_configure_cxx(athena_html50_bake_smoke 20)
+        add_test(NAME athena_html50_bake_smoke COMMAND athena_html50_bake_smoke
+            $<TARGET_FILE:athena_bake> "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001169_html50_parser/input"
+            "${ATHENA_HTML50_PACKAGE}" "${ATHENA_HTML50_IMPLIED_PACKAGE}"
+            "${ATHENA_HTML50_RECOVERY_PACKAGE}" "${ATHENA_HTML50_TOKENS_PACKAGE}"
+            "${CMAKE_CURRENT_BINARY_DIR}/html50-bake-work")
         add_executable(athena_pmr_string_cpp20_smoke
             tests/cases/001163_pmr_string/pmr_string_smoke.cpp)
         target_link_libraries(athena_pmr_string_cpp20_smoke PRIVATE athena_implementation_cpp11)

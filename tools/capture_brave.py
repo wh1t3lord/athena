@@ -331,6 +331,8 @@ def main():
                         help="Send IDC_ZOOM commands directly to the isolated Brave HWND")
     parser.add_argument("--geometry-selector")
     parser.add_argument("--from-surface", action="store_true")
+    parser.add_argument("--dom", action="store_true",
+                        help="Include a canonical DOM tree from Runtime.evaluate")
     args = parser.parse_args()
     args.native_zoom = args.native_zoom or args.command_zoom
     process = None
@@ -437,6 +439,30 @@ def main():
                 "capture_attempts": capture_attempts,
                 "text_rects": text_rects,
             }
+            if args.dom:
+                expression = """JSON.stringify((()=>{
+                    function walk(node) {
+                        const result = {type: node.nodeType};
+                        if (node.nodeType === 1) {
+                            result.name = node.localName;
+                            result.attributes = Array.from(node.attributes).map(a => ({
+                                name: a.name, value: a.value}));
+                        } else if (node.nodeType === 3 || node.nodeType === 8) {
+                            result.text = node.data;
+                        }
+                        if (node.localName === 'template') {
+                            result.children = Array.from(node.content.childNodes).map(walk);
+                        } else {
+                            result.children = Array.from(node.childNodes).map(walk);
+                        }
+                        return result;
+                    }
+                    return walk(document);
+                })())"""
+                tree = tools.call("Runtime.evaluate", {
+                    "expression": expression, "returnByValue": True,
+                })
+                metadata["dom"] = json.loads(tree["result"]["value"])
             if args.metadata:
                 metadata_path = args.metadata.resolve()
                 metadata_path.parent.mkdir(parents=True, exist_ok=True)

@@ -14,6 +14,7 @@ from png_rgba import decode_png, encode_png, fnv1a
 from generate_feature_registry import (
     group_inventory, case_status, module_status, profile_status, profile_reference,
     html10_evidence, html20_evidence, html32_evidence, html401_evidence, xhtml_evidence,
+    html50_evidence,
 )
 from html20_evidence import outputs as generate_html20_evidence
 from html32_evidence import outputs as generate_html32_evidence
@@ -21,6 +22,8 @@ from html401_evidence import EXPECTED as HTML401_EXPECTED
 from html401_evidence import outputs as generate_html401_evidence
 from xhtml_evidence import EXPECTED as XHTML_EXPECTED
 from xhtml_evidence import outputs as generate_xhtml_evidence
+from html50_evidence import EXPECTED as HTML50_EXPECTED
+from html50_evidence import outputs as generate_html50_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_README_SECTIONS = (
@@ -194,11 +197,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 75),
-        "vs17": ("v141", 75),
-        "vs19": ("v142", 118),
-        "vs22": ("v143", 118),
-        "vs26": ("v145", 118),
+        "vs13": ("v120", 78),
+        "vs17": ("v141", 78),
+        "vs19": ("v142", 123),
+        "vs22": ("v143", 123),
+        "vs26": ("v145", 123),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -978,6 +981,75 @@ def validate_xhtml():
             int(XHTML_EXPECTED["strict"]["rgba"], 0))
 
 
+def validate_html50():
+    case = "001169_html50_parser"
+    directory = ROOT / "tests/cases" / case / "golden"
+    decoded = {}
+    for name, expected in HTML50_EXPECTED.items():
+        package_size, package_id = validate_golden(
+            case, name + "-v1.athb", name + "-manifest.txt")
+        if (package_size, package_id) != (expected["bytes"], int(expected["fnv1a"], 0)):
+            fail("HTML 5.0 package size/content ID changed: " + name)
+        fields = golden_fields(directory, name + "-manifest.txt")
+        for key in ("nodes", "boxes", "texts", "glyphs", "commands", "batches", "clips"):
+            if int(fields[key], 0) != expected[key]:
+                fail("HTML 5.0 count mismatch: " + name + "/" + key)
+        for key, value in (("html_profile", 7), ("css_profile", 4), ("feature_id", 42),
+                ("sections", expected["sections"]), ("documents", 1),
+                ("sources", expected["sources"]), ("sequential_reads", 2),
+                ("width", 640), ("height", 480), ("channels", 4), ("stride", 2560),
+                ("rgba_size", 1228800), ("pixel_tolerance", 0)):
+            if int(fields[key], 0) != value:
+                fail("HTML 5.0 manifest field mismatch: " + name + "/" + key)
+        if fields["feature_presence"] != "optional" or fields["status"] != "PASS":
+            fail("HTML 5.0 feature presence/status mismatch: " + name)
+        binary = (directory / (name + "-v1.athb")).read_bytes()
+        if int.from_bytes(binary[24:26], "little") != 7 or \
+                int.from_bytes(binary[26:28], "little") != 4 or \
+                int.from_bytes(binary[40:42], "little") & (1 << (42 - 32)) == 0:
+            fail("HTML 5.0 binary profile or optional feature bit mismatch: " + name)
+        png = (directory / (name + "-v1.png")).read_bytes()
+        if len(png) != int(fields["png_size"], 0) or fnv1a(png) != int(fields["png_fnv1a"], 0):
+            fail("HTML 5.0 PNG size/content ID mismatch: " + name)
+        width, height, stride, rgba = decode_png(directory / (name + "-v1.png"))
+        if (width, height, stride) != (640, 480, 2560) or len(rgba) != 1228800 or \
+                fnv1a(rgba) != int(expected["rgba"], 0) or \
+                fnv1a(rgba) != int(fields["rgba_fnv1a"], 0):
+            fail("HTML 5.0 decoded RGBA evidence mismatch: " + name)
+        decoded[name] = rgba
+    generated = generate_html50_evidence(decoded)
+    for path, content in generated.items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("HTML 5.0 reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "html50-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "HTML_5_0_TOKENIZATION_AND_TREE_CONSTRUCTION" or \
+            evidence["status"] != "PASS" or evidence["element_coverage"]["count"] != 101 or \
+            evidence["dom_comparison"]["differences"] != 0:
+        fail("HTML 5.0 evidence identity/coverage mismatch")
+    reference = evidence["reference"]
+    if reference["kind"] != "BRAVE_LOCAL_HTML50" or reference["browser_version"] != \
+            "Brave Browser 159.1.101.68" or reference["publication"] != \
+            "https://www.w3.org/TR/2014/REC-html5-20141028/":
+        fail("HTML 5.0 browser/source provenance mismatch")
+    if evidence["scope"]["full_html50_conformance_claimed"] or \
+            evidence["scope"]["browser_pixel_parity_claimed"]:
+        fail("HTML 5.0 scope must not claim full or pixel conformance")
+    arguments = [sys.executable, str(ROOT / "tools/html50_dom.py")]
+    for name in HTML50_EXPECTED:
+        arguments += ["--pair", (directory / ("browser-" + name + ".json")).relative_to(ROOT).as_posix() +
+                      ":" + (directory / (name + "-v1.athb")).relative_to(ROOT).as_posix()]
+    result = subprocess.run(arguments, cwd=ROOT, stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT, text=True, check=False)
+    if result.returncode != 0:
+        fail("HTML 5.0 Brave DOM comparison failed: " + result.stdout)
+    for package in evidence["packages"]:
+        for name, item in package["inputs"].items():
+            if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+                fail("HTML 5.0 input hash mismatch: " + name)
+    return (HTML50_EXPECTED["index"]["bytes"], int(HTML50_EXPECTED["index"]["fnv1a"], 0),
+            int(HTML50_EXPECTED["index"]["rgba"], 0))
+
+
 def validate_shared_strings():
     case = "001158_shared_strings"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -1119,6 +1191,9 @@ def validate_feature_registry(case_entries, coverage_entries):
         if xhtml_evidence(group) and (fields.get("evidence_case") != "001168_xhtml_profiles" or
                 fields.get("evidence") != "golden/xhtml-v1.json"):
             fail("XHTML linked evidence mismatch: " + str(case_file))
+        if html50_evidence(group) and (fields.get("evidence_case") != "001169_html50_parser" or
+                fields.get("evidence") != "golden/html50-v1.json"):
+            fail("HTML 5.0 linked evidence mismatch: " + str(case_file))
         if fields.get("evidence"):
             evidence_case = fields.get("evidence_case", "")
             if evidence_case:
@@ -1191,8 +1266,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 71:
-        fail("VS2013 runner must invoke 71 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 74:
+        fail("VS2013 runner must invoke 74 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -1226,6 +1301,9 @@ def validate_native_runners():
         "athena_xhtml_smoke.exe",
         "athena_xhtml_cpp11_smoke.exe",
         "athena_xhtml_disabled_smoke.exe",
+        "athena_html50_smoke.exe",
+        "athena_html50_cpp11_smoke.exe",
+        "athena_html50_disabled_smoke.exe",
         "athena_pmr_string_smoke.exe",
         "athena_pmr_string_disabled_smoke.exe",
         "athena_json_sax_smoke.exe",
@@ -1265,6 +1343,8 @@ def validate_native_runners():
         "athena_html401_bake_smoke.exe",
         "athena_xhtml_cpp20_smoke.exe",
         "athena_xhtml_bake_smoke.exe",
+        "athena_html50_cpp20_smoke.exe",
+        "athena_html50_bake_smoke.exe",
         "athena_pmr_string_cpp20_smoke.exe",
         "athena_json_sax_cpp20_smoke.exe",
         "athena_json_stream_cpp20_smoke.exe",
@@ -1314,6 +1394,10 @@ def validate_source_contracts():
         if required not in workflow:
             fail("missing per-OS hosted runner queue contract: " + required)
 
+    capture = (ROOT / "tools/capture_brave.py").read_text(encoding="utf-8")
+    if '"--dom"' not in capture or 'metadata["dom"] = json.loads(tree["result"]["value"])' not in capture:
+        fail("Brave canonical DOM capture contract is missing")
+
     forbidden_text = re.compile(r"\bstd::string(?![A-Za-z_])|\bstd::to_string\s*\(|\bstd::stoul\s*\(|\.string\s*\(\s*\)")
     for group in ("apps", "tools", "tests"):
         for path in (ROOT / group).rglob("*"):
@@ -1356,6 +1440,7 @@ def main():
         html32_size, html32_id, html32_rgba = validate_html32()
         html401_size, html401_id, html401_rgba = validate_html401()
         xhtml_size, xhtml_id, xhtml_rgba = validate_xhtml()
+        html50_size, html50_id, html50_rgba = validate_html50()
         shared_size, shared_id = validate_shared_strings()
         validate_from_memory()
         feature_case_count, feature_mapping_count = validate_feature_registry(cases, coverage)
@@ -1405,6 +1490,8 @@ def main():
         html401_size, html401_id, html401_rgba))
     print("XHTML: four profiles, 77/83 elements, {} bytes, FNV-1a 0x{:08X}, RGBA 0x{:08X}: PASS".format(
         xhtml_size, xhtml_id, xhtml_rgba))
+    print("HTML 5.0: 101 elements, four DOM-parity documents, {} bytes, FNV-1a 0x{:08X}, RGBA 0x{:08X}: PASS".format(
+        html50_size, html50_id, html50_rgba))
     print("Shared strings: collision 0x1B75C11C, {} bytes, FNV-1a 0x{:08X}: PASS".format(
         shared_size, shared_id))
     print("From-memory compiler: feature 33, six targets, exact 3,008-byte parity golden: PASS")

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html><head><title>HTML 5.1 temporal inputs</title>
+<link rel="stylesheet" href="site.css"></head><body>
+<form id="temporal" action="temporal">
+<input id="legacy_datetime" name="legacy_datetime" type="datetime" value="2026-02-03T04:05Z">
+<input id="month_valid" name="month_valid" type="month" value="2026-02">
+<input id="month_invalid" name="month_invalid" type="month" value="2026-13">
+<input id="month_under" name="month_under" type="month" value="2026-01" min="2026-02">
+<input id="month_over" name="month_over" type="month" value="2026-03" max="2026-02">
+<input id="month_step_ok" name="month_step_ok" type="month" value="2026-03" min="2026-01" step="2">
+<input id="month_step_bad" name="month_step_bad" type="month" value="2026-02" min="2026-01" step="2">
+<input id="month_fraction" name="month_fraction" type="month" value="2026-03" min="2026-01" step="0.5">
+<input id="month_step_any" name="month_step_any" type="month" value="2026-02" min="2026-01" step="any">
+<input id="week_valid" name="week_valid" type="week" value="2020-W53">
+<input id="week_invalid" name="week_invalid" type="week" value="2021-W53">
+<input id="week_zero" name="week_zero" type="week" value="2020-W00">
+<input id="week_under" name="week_under" type="week" value="2020-W52" min="2021-W01">
+<input id="week_over" name="week_over" type="week" value="2021-W02" max="2021-W01">
+<input id="week_step_ok" name="week_step_ok" type="week" value="2021-W03" min="2021-W01" step="2">
+<input id="week_step_bad" name="week_step_bad" type="week" value="2021-W02" min="2021-W01" step="2">
+<input id="week_fraction" name="week_fraction" type="week" value="2021-W03" min="2021-W01" step="0.5">
+<input id="local_space" name="local_space" type="datetime-local" value="2024-02-29 23:59:01.500">
+<input id="local_zero_seconds" name="local_zero_seconds" type="datetime-local" value="2024-02-29T23:59:00.000">
+<input id="local_invalid" name="local_invalid" type="datetime-local" value="2026-02-30T04:05">
+<input id="local_under" name="local_under" type="datetime-local" value="2026-02-03T04:04" min="2026-02-03T04:05">
+<input id="local_over" name="local_over" type="datetime-local" value="2026-02-03T04:06" max="2026-02-03T04:05">
+<input id="local_step_ok" name="local_step_ok" type="datetime-local" value="2026-02-03T04:04" min="2026-02-03T04:00" step="120">
+<input id="local_step_bad" name="local_step_bad" type="datetime-local" value="2026-02-03T04:05" min="2026-02-03T04:00" step="120">
+<input id="local_fraction_step" name="local_fraction_step" type="datetime-local" value="2026-02-03T04:00:01.500" min="2026-02-03T04:00:00.000" step="0.5">
+<input id="local_fraction_bad" name="local_fraction_bad" type="datetime-local" value="2026-02-03T04:00:01.400" min="2026-02-03T04:00:00.000" step="0.5">
+<input id="local_step_any" name="local_step_any" type="datetime-local" value="2026-02-03T04:05" min="2026-02-03T04:00" step="any">
+<input id="local_no_seconds" name="local_no_seconds" type="datetime-local" value="2026-02-03T04:05">
+<input id="local_fraction_trim" name="local_fraction_trim" type="datetime-local" value="2026-02-03T04:05:06.500">
+<input id="local_fraction_under" name="local_fraction_under" type="datetime-local" value="2026-02-03T04:00:00.400" min="2026-02-03T04:00:00.500">
+<input id="month_bad_min" name="month_bad_min" type="month" value="2026-02" min="2026-13">
+<input id="month_bad_step" name="month_bad_step" type="month" value="2026-03" min="2026-01" step="bogus">
+<input id="week_bad_step" name="week_bad_step" type="week" value="2021-W03" min="2021-W01" step="bogus">
+<input id="local_bad_step" name="local_bad_step" type="datetime-local" value="2026-02-03T04:05" min="2026-02-03T04:00" step="bogus">
+<input id="month_required" name="month_required" type="month" value="" required>
+<input id="month_zero_year" name="month_zero_year" type="month" value="0000-01">
+<input id="week_2009_53" name="week_2009_53" type="week" value="2009-W53">
+<input id="local_year_zero" name="local_year_zero" type="datetime-local" value="0000-01-01T00:00">
+</form></body></html>

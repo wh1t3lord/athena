@@ -54,6 +54,7 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | HTML 5.0 tokenizer corpus | Pinned html5lib test1/test2 with 114 exact token comparisons, UTF-8 stdin, DOCTYPE/comments/references, and one explicit literal-NUL limitation |
 | HTML 5.0 extended adoption agency | 20 exact WPT DOM/preorder comparisons, clone chains, foster parenting, formatting markers, repeated `a`/`nobr`, and two explicit exclusions |
 | HTML 5.0 fragment contexts | 19 exact WPT document/preorder comparisons across `html`/`body`/`div`/`table`, synthetic context removal, and explicit remaining insertion modes |
+| HTML 5.1 temporal inputs | Optional feature 45, month/week/datetime-local sanitization, scalar min/max/fractional step constraints, and 38 exact Brave comparisons |
 | Semantic image | Linear preorder DOM, interned UTF-8 strings, CSS source tables, and binary lookup without runtime DOM construction |
 | Shared strings | Stable interned IDs, full-byte collision handling, deduplication, bounded char buffers, huge streamed strings, explicit leases, and fixed memory ceilings |
 | Semantic streaming | Bounded external chunks, fixed-slot residency, LRU, read-ahead, range reads, and generation-safe cancellation |
@@ -289,6 +290,8 @@ The offline `athena_bake --html5-tokenize` mode exposes the same tokenizer used 
 The extended adoption-agency slice rebalances linear DOM records through iterative subtree moves and exact open/active index remapping. Case `001179_html50_adoption` matches 20 supported WPT trees with zero DOM differences and validates physical preorder, parent ranges, sibling links, and subtree ends. It covers the eight-iteration outer loop, Noah's Ark clause, foster parenting, table-cell/marquee markers, repeated paragraphs, and duplicate `a`/`nobr` recovery. SVG foreign content and document fragments remain explicit exclusions. See [`docs/html-5.0-adoption.md`](docs/html-5.0-adoption.md).
 
 Offline `athena_bake --html5-fragment <html|body|div|table>` produces an ordinary semantic package with all fragment children and no synthetic context wrapper. Case `001180_html50_fragments` matches 19 supported WPT trees with zero DOM differences and validates physical preorder; the other 63 insertion-mode cases remain explicitly `IMPLEMENTING`. See [`docs/html-5.0-fragments.md`](docs/html-5.0-fragments.md).
+
+Default-on `ATHENA_HTML51_ENABLED` adds optional feature 45 for `html-profile html5.1`. Month, week, and datetime-local inputs receive bounded sanitization and exact scalar min/max/step constraints through the existing C99 form APIs. Case `001181_html51_temporal` matches 38 Brave values, validity records, and GET fields with zero unexpected differences; compile and runtime switches are independent. See [`docs/html-5.1-temporal.md`](docs/html-5.1-temporal.md).
 
 With the default-on `ATHENA_LAYOUT_ENABLED` plus semantic/package loading, `athena_layout_open` validates a matched basic layout image without runtime layout or allocation. The baker computes bounded block/inline geometry, cascade results, and positioned UTF-8 codepoint records. The environment includes viewport and base font size; mismatches return `ATHENA_STATUS_PROFILE_MISMATCH`. See [`docs/layout-image.md`](docs/layout-image.md) for record layouts, the supported property subset, and text-model limits.
 
@@ -534,7 +537,9 @@ docs/html-5.0-form-snapshots.md HTML 5.0 caller-owned control snapshots and Brav
 docs/html-5.0-controls.md HTML 5.0 control layout/paint and reference/D3D11 parity
 docs/html-5.0-media.md HTML 5.0 media source selection and bounded resource I/O
 docs/html-5.0-tokenizer.md HTML 5.0 upstream token differential and exact input contract
-docs/html-5.0-adoption.md HTML 5.0 basic adoption agency and linear DOM rebalancing
+docs/html-5.0-adoption.md HTML 5.0 extended adoption agency and linear DOM rebalancing
+docs/html-5.0-fragments.md HTML 5.0 fragment contexts and synthetic context removal
+docs/html-5.1-temporal.md HTML 5.1 temporal values, constraints, and Brave evidence
 docs/pmr-string.md       VS2013 PMR string, ownership, SSO, and checked operations
 docs/semantic-image.md   Semantic records, grammar, limits, and lookup APIs
 docs/shared-strings.md   Stable IDs, collision handling, huge strings, and fixed memory
@@ -576,6 +581,8 @@ HISTORY.md               Changes and verification (Russian)
 - [`docs/html-5.0-media.md`](docs/html-5.0-media.md) — optional feature 44 source selection, media sessions, bounded resource I/O, and Brave URL evidence.
 - [`docs/html-5.0-tokenizer.md`](docs/html-5.0-tokenizer.md) — pinned html5lib token differential, UTF-8 stdin, 114 comparisons, and explicit limits.
 - [`docs/html-5.0-adoption.md`](docs/html-5.0-adoption.md) — supported WPT adoption cases, linear subtree moves, and explicit advanced limits.
+- [`docs/html-5.0-fragments.md`](docs/html-5.0-fragments.md) — fragment contexts, synthetic context removal, and exact document/preorder evidence.
+- [`docs/html-5.1-temporal.md`](docs/html-5.1-temporal.md) — feature 45 temporal values, scalar constraints, and exact Brave evidence.
 - [`docs/pmr-string.md`](docs/pmr-string.md) — VS2013 PMR string, SSO, contiguous resources, checked operations, and C++20 parity.
 - [`docs/semantic-image.md`](docs/semantic-image.md) — linear DOM/CSS records, bounded grammar, and direct lookup APIs.
 - [`docs/shared-strings.md`](docs/shared-strings.md) — stable IDs, collision-safe lookup, huge streamed strings, and bounded memory.

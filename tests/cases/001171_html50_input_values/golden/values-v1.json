@@ -3,7 +3,7 @@
     "color_lowercase_and_invalid_black": true,
     "compile_and_runtime_disable": true,
     "date_and_time_grammar": true,
-    "html51_temporal_states_reserved": true,
+    "html51_temporal_states_implemented_in_001181": true,
     "initial_textarea_lf_regression_preserved": true,
     "invalid_html50_temporal_values_become_empty": true,
     "legacy_datetime_html50_text_fallback": true,

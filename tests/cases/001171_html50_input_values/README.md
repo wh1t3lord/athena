@@ -22,7 +22,7 @@ The package is **9,856 bytes**, FNV-1a **`0xE10D068E`**, with 23 sections, one d
 
 - Legacy `datetime` uses the HTML 5.0 unknown-type text fallback: offsets, invalid dates, spaces, and source spelling are preserved instead of being converted to UTC.
 - `date` and `time` enforce calendar-day, hour/minute/second, and one-to-three-digit fraction rules. The `month`/`week` controls are raw text in this profile, including invalid week strings.
-- HTML 5.1 `month`, `week`, and `datetime-local` controls use the HTML 5.0 unknown-type text fallback: their source spelling, spaces, zero seconds, and invalid dates are preserved. Valid `time` input preserves its original fraction spelling.
+- HTML 5.1 `month`, `week`, and `datetime-local` controls use the HTML 5.0 unknown-type text fallback: their source spelling, spaces, zero seconds, and invalid dates are preserved. Valid `time` input preserves its original fraction spelling. The actual HTML 5.1 implementation is covered separately by `001181_html51_temporal`.
 - Number accepts the W3C floating grammar, including `.5` and `-0.25e+2`; `nan`, `1e`, and a leading-space value become empty.
 - Range produces default `50`, clamp `0`/`100`, midpoint `15`, reversed-range minimum `20`, exact `0.3` for `0.26` with step `0.1`, and preserves `0.26` with `step=any`. With `step=20`, `value=50` is exactly halfway and rounds to **60 toward positive infinity**.
 - Color lowercases valid `#RRGGBB`; missing or invalid values use `#000000`. Under the pinned W3C simple-color grammar, `red` is invalid and becomes `#000000`.

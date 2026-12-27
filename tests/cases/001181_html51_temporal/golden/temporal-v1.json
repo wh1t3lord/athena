@@ -1,0 +1,99 @@
+{
+  "behavior": {
+    "compile_and_runtime_disable": true,
+    "default_steps": true,
+    "fractional_and_any_step": true,
+    "invalid_boundaries_ignored": true,
+    "legacy_datetime_text_fallback": true,
+    "local_date_time_normalization": true,
+    "month_grammar_sanitization": true,
+    "month_week_local_min_max": true,
+    "month_week_local_step": true,
+    "week_grammar_and_53_week_years": true
+  },
+  "bounds": {
+    "heap_allocations": 0,
+    "intermediate_overflow_status": "UNSUPPORTED_FEATURE",
+    "local_fractional_digits": 3,
+    "normalization_storage_bytes": 64,
+    "year_digits": 9
+  },
+  "browser_comparison": {
+    "documents": 1,
+    "dom_differences": 0,
+    "exact_matches": 38,
+    "field_count": 38,
+    "invalid_controls": 12,
+    "real_get_submissions": 1,
+    "unexpected_differences": 0,
+    "validity_controls": 38
+  },
+  "inputs": {
+    "site.css": {
+      "fnv1a": "0x123F31D6",
+      "path": "tests/cases/001181_html51_temporal/input/site.css"
+    },
+    "temporal.athbake": {
+      "fnv1a": "0x10A6B99B",
+      "path": "tests/cases/001181_html51_temporal/input/temporal.athbake"
+    },
+    "temporal.html": {
+      "fnv1a": "0xC621DEBF",
+      "path": "tests/cases/001181_html51_temporal/input/temporal.html"
+    }
+  },
+  "package": {
+    "base_feature_id": 42,
+    "bytes": 9536,
+    "css_profile": 4,
+    "delta_feature_id": 45,
+    "documents": 1,
+    "feature_presence": "optional",
+    "fnv1a": "0xD1B53E2A",
+    "html_profile": 8,
+    "path": "tests/cases/001181_html51_temporal/golden/temporal-v1.athb",
+    "sections": 23,
+    "sequential_reads": 2,
+    "sources": 2
+  },
+  "profile": "HTML_5_1_TEMPORAL_INPUT_STATES",
+  "reference": {
+    "browser_engine": "Chromium 159",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "capture": "Runtime.evaluate, FormData, validity and Network.requestWillBeSent",
+    "device_scale_factor": 1,
+    "kind": "BRAVE_LOCAL_HTML51",
+    "publication": "https://www.w3.org/TR/2016/REC-html51-20161101/",
+    "revision": "W3C HTML 5.1; 1 November 2016",
+    "viewport": [
+      640,
+      480
+    ]
+  },
+  "request": {
+    "body": "legacy_datetime=2026-02-03T04%3A05Z&month_valid=2026-02&month_invalid=&month_under=2026-01&month_over=2026-03&month_step_ok=2026-03&month_step_bad=2026-02&month_fraction=2026-03&month_step_any=2026-02&week_valid=2020-W53&week_invalid=&week_zero=&week_under=2020-W52&week_over=2021-W02&week_step_ok=2021-W03&week_step_bad=2021-W02&week_fraction=2021-W03&local_space=2024-02-29T23%3A59%3A01.5&local_zero_seconds=2024-02-29T23%3A59&local_invalid=&local_under=2026-02-03T04%3A04&local_over=2026-02-03T04%3A06&local_step_ok=2026-02-03T04%3A04&local_step_bad=2026-02-03T04%3A05&local_fraction_step=2026-02-03T04%3A00%3A01.5&local_fraction_bad=2026-02-03T04%3A00%3A01.4&local_step_any=2026-02-03T04%3A05&local_no_seconds=2026-02-03T04%3A05&local_fraction_trim=2026-02-03T04%3A05%3A06.5&local_fraction_under=2026-02-03T04%3A00%3A00.4&month_bad_min=2026-02&month_bad_step=2026-03&week_bad_step=2021-W03&local_bad_step=2026-02-03T04%3A05&month_required=&month_zero_year=&week_2009_53=2009-W53&local_year_zero=",
+    "body_fnv1a": "0xFA7BEF4A",
+    "content_type": "application/x-www-form-urlencoded",
+    "field_count": 38,
+    "target": "temporal"
+  },
+  "schema": 1,
+  "scope": {
+    "browser_pixel_parity_claimed": false,
+    "full_html51_conformance_claimed": false,
+    "global_datetime_input_state_claimed": false,
+    "other_html51_delta_claimed": false,
+    "unbounded_decimal_arithmetic_claimed": false
+  },
+  "status": "PASS",
+  "validation": {
+    "browser_metadata": "browser-temporal.json",
+    "c99_cpp11_cpp20_consumers": true,
+    "compile_disabled_variant": true,
+    "crlf_identical": true,
+    "deterministic_rebuild": true,
+    "dom_comparison": "html50_dom.py",
+    "negative_option_checks": 0,
+    "reordered_manifest": true
+  }
+}

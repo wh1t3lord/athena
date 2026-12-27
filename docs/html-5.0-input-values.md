@@ -38,6 +38,8 @@ The pinned browser is **Brave Browser 159.1.101.68 (Chromium 159)** at 640×480 
 - `month_invalid=2026-13`, `week_invalid_53=2021-W53`, and `week_zero=2020-W00`, removed by HTML 5.1 sanitization but preserved by the HTML 5.0 text fallback;
 - `local_space`, normalized by HTML 5.1 to `T` and a shorter fraction but preserved with a space and `.500` by the HTML 5.0 text fallback;
 - `local_zero_seconds`, shortened by HTML 5.1 but preserved with `:00.000` by the HTML 5.0 text fallback;
+
+The HTML 5.1 behavior referenced by these deltas is implemented and verified separately in [`html-5.1-temporal.md`](html-5.1-temporal.md) and case `001181_html51_temporal`; this document still describes the HTML 5.0 fallback.
 - named `red`, converted to `#ff0000` by Chromium but to `#000000` by the W3C simple-color sanitizer.
 
 The generator rejects every unexpected ninth difference. Full form validation, unbounded arithmetic, and browser pixel parity are not claimed. The earlier `001170_html50_forms` case also checks nine valid advanced reference fields. `tools/html50_values_evidence.py --check` reproduces all machine-readable evidence.

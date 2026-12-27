@@ -1,5 +1,35 @@
 # Athena — история выполненной работы
 
+## 2026-12-27 — Этап 4.7: HTML 5.1 temporal inputs
+
+1. **Feature/profile и binary compatibility.**
+   - Добавлены default-on `ATHENA_HTML51_ENABLED`, optional feature **45** и HTML profile **8**. Базовый feature 42 остаётся обязательным; compile/runtime switches независимы. `ATHENA_HTML51_ENABLED=0` возвращает `NOT_COMPILED`, runtime disable — `UNSUPPORTED_FEATURE`.
+   - Baker использует общий HTML5 tree builder для 5.1 и записывает optional bits 42/45. Public C99 structs, binary header/sections и HTML5.0 behavior не изменены; прежние goldens сохраняются.
+   - Legacy `datetime` остаётся text fallback; HTML5.0 fallback для month/week/local не изменён. Form APIs принимают HTML5.1 через общий profile/status lookup.
+
+2. **Sanitization и scalar constraints.**
+   - Month/week/local grammar и normalization используют bounded stack storage: month `year*12+month-1`, week `year*52+week-1`, local — date milliseconds + time milliseconds. Поддержаны 52/53-week years, zero-year rejection, space→T и shortest local time.
+   - Единый temporal algorithm покрывает min/max underflow/overflow, default steps (month/week 1, local 60 seconds), valid-min base, positive/fractional/`any` steps и invalid boundary fallbacks. Years >9 digits и excessive fractions возвращают `UNSUPPORTED_FEATURE`; heap allocations отсутствуют.
+   - Добавлена отдельная `athena_implementation_html51_disabled_cpp11` и C99 disabled consumer, подтверждающая физическое отключение delta.
+
+3. **001181 и реальный Brave differential.**
+   - `tools/html51_temporal_evidence.py` — единый behavior manifest для **38 fields**, генерирующий HTML, C expected tables, request body и machine-readable evidence. Проверены значения, типы, все standard validity flags и `athena_html50_form_validate`: **12 invalid controls**.
+   - Реальный **Brave Browser 159.1.101.68 / Chromium 159**, 640×480 DPR 1: **38/38 exact values and validity records**, **38/38 GET fields**, canonical DOM **0 differences**, неожиданных deltas нет. Browser pixel parity не заявляется.
+   - Добавлены English docs/case README, C99 main, compile-disabled, deterministic/reordered/CRLF C++20 bake и Python evidence tests. Coverage увеличен до **2 260 mappings**, manifest — **1 181 cases**.
+
+4. **Offline solutions и полная верификация.**
+   - Обновлён явный `Generate-NativeSolution.ps1`: **105 projects VS2013/2017**, **167 modern**, **100 VS2013 tests**, **5/5 solutions**. Исправлен запуск генератора через `cmd.exe //c` из Git Bash; committed solutions содержат только relative paths.
+   - Полный VS2026 Debug CTest — **1 270/1 270**. Focused VS2013/VS2026 gate — **6:46.251**: VS2013 **3:10.284**, VS2026 **1:52.080**, manifest/license **103.495 s**, whitespace **0.374 s**.
+   - Manifest/source/license guards успешны. `AGENTS.md` остаётся ниже 32 KB; `git diff --check` проходит, build artifacts остаются только в `build/`.
+   - WSL Clang Debug и ASan+UBSan — **1 269/1 269 tests** каждый, включая все HTML5.1 targets; последовательное время двух build/test runs — **6 m 55 s**. Debug test time **24.34 s**, ASan test time **32.16 s**.
+
+## 2026-12-27 — Hosted Clang disabled-consumer follow-up
+
+- Runs `52126778974` и `52130341193` подтвердили успешные MSVC Debug/Release, GCC Debug/Release, GCC ASan и manifests, включая прежний Windows LF fix. Clang Debug/Release/ASan и AppleClang падали только на `html50_constraints_disabled_smoke.c:17:43`: `semantic` передавался const pointer без инициализации. AppleClang Debug/Release в разных runs отменялись infrastructure scheduler.
+- `semantic = {0}` добавлен во все шесть аналогичных disabled consumers: constraints, pattern, activated, snapshots, media и HTML5.1 temporal. Это устраняет последовательные одинаковые hosted failures без изменения behavior.
+- VS2026 и WSL Clang Debug/ASan подтвердили все затронутые targets в полном CTest; VS2013 focused gate также прошёл после добавления новых tests. `AGENTS.md` — **32 691 bytes**, ниже 32 KB.
+- HTML5.0 values docs сохраняют fallback, но теперь ссылаются на реализованный `001181_html51_temporal`; ключ evidence обновлён на `html51_temporal_states_implemented_in_001181`.
+
 ## 2026-12-27 — Этап 4.6.3.3: HTML 5.0 fragment parsing
 
 1. **Pinned fragment corpus и supported slice.**

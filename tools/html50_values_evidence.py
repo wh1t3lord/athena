@@ -135,7 +135,7 @@ def outputs():
             "legacy_datetime_html50_text_fallback": True,
             "date_and_time_grammar": True,
             "month_week_local_html50_text_fallback": True,
-            "html51_temporal_states_reserved": True,
+            "html51_temporal_states_implemented_in_001181": True,
             "invalid_html50_temporal_values_become_empty": True,
             "number_grammar_invalid_becomes_empty": True,
             "range_default_clamp_and_midpoint": True,

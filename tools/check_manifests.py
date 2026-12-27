@@ -61,6 +61,9 @@ from html50_adoption_evidence import REVISION as HTML50_ADOPTION_REVISION
 from html50_adoption_evidence import outputs as generate_html50_adoption_evidence
 from html50_fragment_evidence import REVISION as HTML50_FRAGMENT_REVISION
 from html50_fragment_evidence import outputs as generate_html50_fragment_evidence
+from html51_temporal_evidence import EXPECTED_BODY as HTML51_TEMPORAL_BODY
+from html51_temporal_evidence import support_outputs as generate_html51_temporal_support
+from html51_temporal_evidence import outputs as generate_html51_temporal_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_README_SECTIONS = (
@@ -234,11 +237,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 102),
-        "vs17": ("v141", 102),
-        "vs19": ("v142", 163),
-        "vs22": ("v143", 163),
-        "vs26": ("v145", 163),
+        "vs13": ("v120", 105),
+        "vs17": ("v141", 105),
+        "vs19": ("v142", 167),
+        "vs22": ("v143", 167),
+        "vs26": ("v145", 167),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -1537,6 +1540,50 @@ def validate_html50_fragments():
         fail("HTML 5.0 fragment CTest is not registered")
 
 
+def validate_html51_temporal():
+    case = "001181_html51_temporal"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "temporal-manifest.txt")
+    for key, value in (("html_profile", 8), ("css_profile", 4), ("base_feature_id", 42),
+            ("delta_feature_id", 45), ("field_count", 38), ("exact_matches", 38),
+            ("unexpected_differences", 0), ("invalid_controls", 12),
+            ("real_get_submissions", 1), ("dom_documents", 1), ("dom_differences", 0)):
+        if int(fields[key], 0) != value:
+            fail("HTML 5.1 temporal manifest mismatch: " + key)
+    size, identity = validate_golden(case, "temporal-v1.athb", "temporal-manifest.txt")
+    if int(fields["size"], 0) != size or int(fields["fnv1a"], 0) != identity or \
+            int(fields["post_body_fnv1a"], 0) != fnv1a(HTML51_TEMPORAL_BODY.encode("ascii")):
+        fail("HTML 5.1 temporal package/body identity mismatch")
+    for generated in (generate_html51_temporal_support(), generate_html51_temporal_evidence()):
+        for path, content in generated.items():
+            if not path.is_file() or path.read_bytes() != content:
+                fail("HTML 5.1 temporal reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "temporal-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "HTML_5_1_TEMPORAL_INPUT_STATES" or \
+            evidence["status"] != "PASS" or evidence["package"]["delta_feature_id"] != 45 or \
+            evidence["browser_comparison"]["exact_matches"] != 38 or \
+            evidence["browser_comparison"]["unexpected_differences"] != 0 or \
+            evidence["browser_comparison"]["validity_controls"] != 38 or \
+            evidence["browser_comparison"]["invalid_controls"] != 12:
+        fail("HTML 5.1 temporal comparison inventory mismatch")
+    if evidence["scope"]["full_html51_conformance_claimed"] or \
+            evidence["scope"]["other_html51_delta_claimed"] or \
+            evidence["scope"]["global_datetime_input_state_claimed"] or \
+            evidence["scope"]["browser_pixel_parity_claimed"]:
+        fail("HTML 5.1 temporal scope exceeds implemented behavior")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("HTML 5.1 temporal input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_html51_temporal_smoke", "athena_html51_temporal_disabled_smoke",
+                   "athena_html51_temporal_bake_smoke", "athena_html51_temporal_corpus"):
+        if target not in cmake:
+            fail("HTML 5.1 temporal target is not registered: " + target)
+    if "athena_implementation_html51_disabled_cpp11" not in cmake or \
+            "ATHENA_HTML51_ENABLED=0" not in cmake:
+        fail("HTML 5.1 compile-disabled variant is not registered")
+
+
 def validate_shared_strings():
     case = "001158_shared_strings"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -1755,8 +1802,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 98:
-        fail("VS2013 runner must invoke 98 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 100:
+        fail("VS2013 runner must invoke 100 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -1976,6 +2023,7 @@ def main():
         validate_html50_tokenizer()
         validate_html50_adoption()
         validate_html50_fragments()
+        validate_html51_temporal()
         shared_size, shared_id = validate_shared_strings()
         validate_from_memory()
         feature_case_count, feature_mapping_count = validate_feature_registry(cases, coverage)
@@ -2046,6 +2094,7 @@ def main():
     print("HTML 5.0 tokenizer: 114 exact upstream comparisons, 0 differences, 1 explicit unsupported: PASS")
     print("HTML 5.0 adoption: 20 supported comparisons, 0 differences, 0 pending, 2 excluded: PASS")
     print("HTML 5.0 fragments: 19 supported comparisons, 0 differences, 63 pending, 1 excluded: PASS")
+    print("HTML 5.1 temporal: 38 exact Brave comparisons, 12 invalid controls, feature 45: PASS")
     print("Shared strings: collision 0x1B75C11C, {} bytes, FNV-1a 0x{:08X}: PASS".format(
         shared_size, shared_id))
     print("From-memory compiler: feature 33, six targets, exact 3,008-byte parity golden: PASS")

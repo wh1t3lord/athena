@@ -27,7 +27,7 @@ int main(int argc, char** argv)
     ATHENA_ALIGNAS(64) uint8_t bytes[ATHENA_TEST_RENDER_PACKAGE_CAPACITY];
     athena_package_t package;
     athena_test_render_io_t io;
-    athena_semantic_image_t semantic;
+    athena_semantic_image_t semantic = {0};
     athena_config_t config = athena_config_create();
     athena_media_session_t session;
     uint32_t done = 0u;

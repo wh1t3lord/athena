@@ -6,7 +6,7 @@ int main(int argc, char** argv)
     athena_package_t package;
     athena_paint_frame_t frame;
     athena_test_render_io_t io;
-    athena_semantic_image_t semantic;
+    athena_semantic_image_t semantic = {0};
     athena_config_t config = athena_config_create();
     athena_html50_form_validity_t state;
     uint16_t count = 0u;

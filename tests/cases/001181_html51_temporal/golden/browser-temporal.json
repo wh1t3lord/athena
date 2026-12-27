@@ -1,0 +1,2579 @@
+{
+  "actual_zoom_factor": 1,
+  "browser_version": "Brave Browser 159.1.101.68",
+  "capture": "Page.captureScreenshot",
+  "capture_attempts": 1,
+  "device_scale_factor": 1.0,
+  "dom": {
+    "children": [
+      {
+        "children": [],
+        "type": 10
+      },
+      {
+        "attributes": [],
+        "children": [
+          {
+            "attributes": [],
+            "children": [
+              {
+                "attributes": [],
+                "children": [
+                  {
+                    "children": [],
+                    "text": "HTML 5.1 temporal inputs",
+                    "type": 3
+                  }
+                ],
+                "name": "title",
+                "type": 1
+              },
+              {
+                "children": [],
+                "text": "\n",
+                "type": 3
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "rel",
+                    "value": "stylesheet"
+                  },
+                  {
+                    "name": "href",
+                    "value": "site.css"
+                  }
+                ],
+                "children": [],
+                "name": "link",
+                "type": 1
+              }
+            ],
+            "name": "head",
+            "type": 1
+          },
+          {
+            "attributes": [],
+            "children": [
+              {
+                "children": [],
+                "text": "\n",
+                "type": 3
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "id",
+                    "value": "temporal"
+                  },
+                  {
+                    "name": "action",
+                    "value": "temporal"
+                  }
+                ],
+                "children": [
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "legacy_datetime"
+                      },
+                      {
+                        "name": "name",
+                        "value": "legacy_datetime"
+                      },
+                      {
+                        "name": "type",
+                        "value": "datetime"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2026-02-03T04:05Z"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "month_valid"
+                      },
+                      {
+                        "name": "name",
+                        "value": "month_valid"
+                      },
+                      {
+                        "name": "type",
+                        "value": "month"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2026-02"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "month_invalid"
+                      },
+                      {
+                        "name": "name",
+                        "value": "month_invalid"
+                      },
+                      {
+                        "name": "type",
+                        "value": "month"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2026-13"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "month_under"
+                      },
+                      {
+                        "name": "name",
+                        "value": "month_under"
+                      },
+                      {
+                        "name": "type",
+                        "value": "month"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2026-01"
+                      },
+                      {
+                        "name": "min",
+                        "value": "2026-02"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "month_over"
+                      },
+                      {
+                        "name": "name",
+                        "value": "month_over"
+                      },
+                      {
+                        "name": "type",
+                        "value": "month"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2026-03"
+                      },
+                      {
+                        "name": "max",
+                        "value": "2026-02"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "month_step_ok"
+                      },
+                      {
+                        "name": "name",
+                        "value": "month_step_ok"
+                      },
+                      {
+                        "name": "type",
+                        "value": "month"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2026-03"
+                      },
+                      {
+                        "name": "min",
+                        "value": "2026-01"
+                      },
+                      {
+                        "name": "step",
+                        "value": "2"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "month_step_bad"
+                      },
+                      {
+                        "name": "name",
+                        "value": "month_step_bad"
+                      },
+                      {
+                        "name": "type",
+                        "value": "month"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2026-02"
+                      },
+                      {
+                        "name": "min",
+                        "value": "2026-01"
+                      },
+                      {
+                        "name": "step",
+                        "value": "2"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "month_fraction"
+                      },
+                      {
+                        "name": "name",
+                        "value": "month_fraction"
+                      },
+                      {
+                        "name": "type",
+                        "value": "month"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2026-03"
+                      },
+                      {
+                        "name": "min",
+                        "value": "2026-01"
+                      },
+                      {
+                        "name": "step",
+                        "value": "0.5"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "month_step_any"
+                      },
+                      {
+                        "name": "name",
+                        "value": "month_step_any"
+                      },
+                      {
+                        "name": "type",
+                        "value": "month"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2026-02"
+                      },
+                      {
+                        "name": "min",
+                        "value": "2026-01"
+                      },
+                      {
+                        "name": "step",
+                        "value": "any"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "week_valid"
+                      },
+                      {
+                        "name": "name",
+                        "value": "week_valid"
+                      },
+                      {
+                        "name": "type",
+                        "value": "week"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2020-W53"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "week_invalid"
+                      },
+                      {
+                        "name": "name",
+                        "value": "week_invalid"
+                      },
+                      {
+                        "name": "type",
+                        "value": "week"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2021-W53"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "week_zero"
+                      },
+                      {
+                        "name": "name",
+                        "value": "week_zero"
+                      },
+                      {
+                        "name": "type",
+                        "value": "week"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2020-W00"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "week_under"
+                      },
+                      {
+                        "name": "name",
+                        "value": "week_under"
+                      },
+                      {
+                        "name": "type",
+                        "value": "week"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2020-W52"
+                      },
+                      {
+                        "name": "min",
+                        "value": "2021-W01"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "week_over"
+                      },
+                      {
+                        "name": "name",
+                        "value": "week_over"
+                      },
+                      {
+                        "name": "type",
+                        "value": "week"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2021-W02"
+                      },
+                      {
+                        "name": "max",
+                        "value": "2021-W01"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "week_step_ok"
+                      },
+                      {
+                        "name": "name",
+                        "value": "week_step_ok"
+                      },
+                      {
+                        "name": "type",
+                        "value": "week"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2021-W03"
+                      },
+                      {
+                        "name": "min",
+                        "value": "2021-W01"
+                      },
+                      {
+                        "name": "step",
+                        "value": "2"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "week_step_bad"
+                      },
+                      {
+                        "name": "name",
+                        "value": "week_step_bad"
+                      },
+                      {
+                        "name": "type",
+                        "value": "week"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2021-W02"
+                      },
+                      {
+                        "name": "min",
+                        "value": "2021-W01"
+                      },
+                      {
+                        "name": "step",
+                        "value": "2"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "week_fraction"
+                      },
+                      {
+                        "name": "name",
+                        "value": "week_fraction"
+                      },
+                      {
+                        "name": "type",
+                        "value": "week"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2021-W03"
+                      },
+                      {
+                        "name": "min",
+                        "value": "2021-W01"
+                      },
+                      {
+                        "name": "step",
+                        "value": "0.5"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "local_space"
+                      },
+                      {
+                        "name": "name",
+                        "value": "local_space"
+                      },
+                      {
+                        "name": "type",
+                        "value": "datetime-local"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2024-02-29 23:59:01.500"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "local_zero_seconds"
+                      },
+                      {
+                        "name": "name",
+                        "value": "local_zero_seconds"
+                      },
+                      {
+                        "name": "type",
+                        "value": "datetime-local"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2024-02-29T23:59:00.000"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "local_invalid"
+                      },
+                      {
+                        "name": "name",
+                        "value": "local_invalid"
+                      },
+                      {
+                        "name": "type",
+                        "value": "datetime-local"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2026-02-30T04:05"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "local_under"
+                      },
+                      {
+                        "name": "name",
+                        "value": "local_under"
+                      },
+                      {
+                        "name": "type",
+                        "value": "datetime-local"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2026-02-03T04:04"
+                      },
+                      {
+                        "name": "min",
+                        "value": "2026-02-03T04:05"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "local_over"
+                      },
+                      {
+                        "name": "name",
+                        "value": "local_over"
+                      },
+                      {
+                        "name": "type",
+                        "value": "datetime-local"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2026-02-03T04:06"
+                      },
+                      {
+                        "name": "max",
+                        "value": "2026-02-03T04:05"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "local_step_ok"
+                      },
+                      {
+                        "name": "name",
+                        "value": "local_step_ok"
+                      },
+                      {
+                        "name": "type",
+                        "value": "datetime-local"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2026-02-03T04:04"
+                      },
+                      {
+                        "name": "min",
+                        "value": "2026-02-03T04:00"
+                      },
+                      {
+                        "name": "step",
+                        "value": "120"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "local_step_bad"
+                      },
+                      {
+                        "name": "name",
+                        "value": "local_step_bad"
+                      },
+                      {
+                        "name": "type",
+                        "value": "datetime-local"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2026-02-03T04:05"
+                      },
+                      {
+                        "name": "min",
+                        "value": "2026-02-03T04:00"
+                      },
+                      {
+                        "name": "step",
+                        "value": "120"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "local_fraction_step"
+                      },
+                      {
+                        "name": "name",
+                        "value": "local_fraction_step"
+                      },
+                      {
+                        "name": "type",
+                        "value": "datetime-local"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2026-02-03T04:00:01.500"
+                      },
+                      {
+                        "name": "min",
+                        "value": "2026-02-03T04:00:00.000"
+                      },
+                      {
+                        "name": "step",
+                        "value": "0.5"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "local_fraction_bad"
+                      },
+                      {
+                        "name": "name",
+                        "value": "local_fraction_bad"
+                      },
+                      {
+                        "name": "type",
+                        "value": "datetime-local"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2026-02-03T04:00:01.400"
+                      },
+                      {
+                        "name": "min",
+                        "value": "2026-02-03T04:00:00.000"
+                      },
+                      {
+                        "name": "step",
+                        "value": "0.5"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "local_step_any"
+                      },
+                      {
+                        "name": "name",
+                        "value": "local_step_any"
+                      },
+                      {
+                        "name": "type",
+                        "value": "datetime-local"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2026-02-03T04:05"
+                      },
+                      {
+                        "name": "min",
+                        "value": "2026-02-03T04:00"
+                      },
+                      {
+                        "name": "step",
+                        "value": "any"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "local_no_seconds"
+                      },
+                      {
+                        "name": "name",
+                        "value": "local_no_seconds"
+                      },
+                      {
+                        "name": "type",
+                        "value": "datetime-local"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2026-02-03T04:05"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "local_fraction_trim"
+                      },
+                      {
+                        "name": "name",
+                        "value": "local_fraction_trim"
+                      },
+                      {
+                        "name": "type",
+                        "value": "datetime-local"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2026-02-03T04:05:06.500"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "local_fraction_under"
+                      },
+                      {
+                        "name": "name",
+                        "value": "local_fraction_under"
+                      },
+                      {
+                        "name": "type",
+                        "value": "datetime-local"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2026-02-03T04:00:00.400"
+                      },
+                      {
+                        "name": "min",
+                        "value": "2026-02-03T04:00:00.500"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "month_bad_min"
+                      },
+                      {
+                        "name": "name",
+                        "value": "month_bad_min"
+                      },
+                      {
+                        "name": "type",
+                        "value": "month"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2026-02"
+                      },
+                      {
+                        "name": "min",
+                        "value": "2026-13"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "month_bad_step"
+                      },
+                      {
+                        "name": "name",
+                        "value": "month_bad_step"
+                      },
+                      {
+                        "name": "type",
+                        "value": "month"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2026-03"
+                      },
+                      {
+                        "name": "min",
+                        "value": "2026-01"
+                      },
+                      {
+                        "name": "step",
+                        "value": "bogus"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "week_bad_step"
+                      },
+                      {
+                        "name": "name",
+                        "value": "week_bad_step"
+                      },
+                      {
+                        "name": "type",
+                        "value": "week"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2021-W03"
+                      },
+                      {
+                        "name": "min",
+                        "value": "2021-W01"
+                      },
+                      {
+                        "name": "step",
+                        "value": "bogus"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "local_bad_step"
+                      },
+                      {
+                        "name": "name",
+                        "value": "local_bad_step"
+                      },
+                      {
+                        "name": "type",
+                        "value": "datetime-local"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2026-02-03T04:05"
+                      },
+                      {
+                        "name": "min",
+                        "value": "2026-02-03T04:00"
+                      },
+                      {
+                        "name": "step",
+                        "value": "bogus"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "month_required"
+                      },
+                      {
+                        "name": "name",
+                        "value": "month_required"
+                      },
+                      {
+                        "name": "type",
+                        "value": "month"
+                      },
+                      {
+                        "name": "value",
+                        "value": ""
+                      },
+                      {
+                        "name": "required",
+                        "value": ""
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "month_zero_year"
+                      },
+                      {
+                        "name": "name",
+                        "value": "month_zero_year"
+                      },
+                      {
+                        "name": "type",
+                        "value": "month"
+                      },
+                      {
+                        "name": "value",
+                        "value": "0000-01"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "week_2009_53"
+                      },
+                      {
+                        "name": "name",
+                        "value": "week_2009_53"
+                      },
+                      {
+                        "name": "type",
+                        "value": "week"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2009-W53"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "local_year_zero"
+                      },
+                      {
+                        "name": "name",
+                        "value": "local_year_zero"
+                      },
+                      {
+                        "name": "type",
+                        "value": "datetime-local"
+                      },
+                      {
+                        "name": "value",
+                        "value": "0000-01-01T00:00"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  }
+                ],
+                "name": "form",
+                "type": 1
+              },
+              {
+                "children": [],
+                "text": "\n",
+                "type": 3
+              }
+            ],
+            "name": "body",
+            "type": 1
+          }
+        ],
+        "name": "html",
+        "type": 1
+      }
+    ],
+    "type": 9
+  },
+  "form_submissions": [
+    {
+      "form": 0,
+      "url": "http://127.0.0.1:53738/form-0?legacy_datetime=2026-02-03T04%3A05Z&month_valid=2026-02&month_invalid=&month_under=2026-01&month_over=2026-03&month_step_ok=2026-03&month_step_bad=2026-02&month_fraction=2026-03&month_step_any=2026-02&week_valid=2020-W53&week_invalid=&week_zero=&week_under=2020-W52&week_over=2021-W02&week_step_ok=2021-W03&week_step_bad=2021-W02&week_fraction=2021-W03&local_space=2024-02-29T23%3A59%3A01.5&local_zero_seconds=2024-02-29T23%3A59&local_invalid=&local_under=2026-02-03T04%3A04&local_over=2026-02-03T04%3A06&local_step_ok=2026-02-03T04%3A04&local_step_bad=2026-02-03T04%3A05&local_fraction_step=2026-02-03T04%3A00%3A01.5&local_fraction_bad=2026-02-03T04%3A00%3A01.4&local_step_any=2026-02-03T04%3A05&local_no_seconds=2026-02-03T04%3A05&local_fraction_trim=2026-02-03T04%3A05%3A06.5&local_fraction_under=2026-02-03T04%3A00%3A00.4&month_bad_min=2026-02&month_bad_step=2026-03&week_bad_step=2021-W03&local_bad_step=2026-02-03T04%3A05&month_required=&month_zero_year=&week_2009_53=2009-W53&local_year_zero="
+    }
+  ],
+  "forms": {
+    "controls": [
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "legacy_datetime",
+        "index": 0,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "2026-02-03T04:05Z",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "month_valid",
+        "index": 1,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "month",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "2026-02",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "month_invalid",
+        "index": 2,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "month",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "month_under",
+        "index": 3,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "month",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": true,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "2026-01",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "month_over",
+        "index": 4,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "month",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": true,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "2026-03",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "month_step_ok",
+        "index": 5,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "month",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "2026-03",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "month_step_bad",
+        "index": 6,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "month",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": true,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "2026-02",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "month_fraction",
+        "index": 7,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "month",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "2026-03",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "month_step_any",
+        "index": 8,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "month",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "2026-02",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "week_valid",
+        "index": 9,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "week",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "2020-W53",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "week_invalid",
+        "index": 10,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "week",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "week_zero",
+        "index": 11,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "week",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "week_under",
+        "index": 12,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "week",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": true,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "2020-W52",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "week_over",
+        "index": 13,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "week",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": true,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "2021-W02",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "week_step_ok",
+        "index": 14,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "week",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "2021-W03",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "week_step_bad",
+        "index": 15,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "week",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": true,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "2021-W02",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "week_fraction",
+        "index": 16,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "week",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "2021-W03",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "local_space",
+        "index": 17,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "datetime-local",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "2024-02-29T23:59:01.5",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "local_zero_seconds",
+        "index": 18,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "datetime-local",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "2024-02-29T23:59",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "local_invalid",
+        "index": 19,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "datetime-local",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "local_under",
+        "index": 20,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "datetime-local",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": true,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "2026-02-03T04:04",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "local_over",
+        "index": 21,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "datetime-local",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": true,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "2026-02-03T04:06",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "local_step_ok",
+        "index": 22,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "datetime-local",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "2026-02-03T04:04",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "local_step_bad",
+        "index": 23,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "datetime-local",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": true,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "2026-02-03T04:05",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "local_fraction_step",
+        "index": 24,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "datetime-local",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "2026-02-03T04:00:01.5",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "local_fraction_bad",
+        "index": 25,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "datetime-local",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": true,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "2026-02-03T04:00:01.4",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "local_step_any",
+        "index": 26,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "datetime-local",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "2026-02-03T04:05",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "local_no_seconds",
+        "index": 27,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "datetime-local",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "2026-02-03T04:05",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "local_fraction_trim",
+        "index": 28,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "datetime-local",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "2026-02-03T04:05:06.5",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "local_fraction_under",
+        "index": 29,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "datetime-local",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": true,
+          "stepMismatch": true,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "2026-02-03T04:00:00.4",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "month_bad_min",
+        "index": 30,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "month",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "2026-02",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "month_bad_step",
+        "index": 31,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "month",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "2026-03",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "week_bad_step",
+        "index": 32,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "week",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "2021-W03",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "local_bad_step",
+        "index": 33,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "datetime-local",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "2026-02-03T04:05",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "month_required",
+        "index": 34,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": true,
+        "type": "month",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": false,
+          "valueMissing": true
+        },
+        "value": "",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "month_zero_year",
+        "index": 35,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "month",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "week_2009_53",
+        "index": 36,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "week",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "2009-W53",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "temporal",
+        "id": "local_year_zero",
+        "index": 37,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "datetime-local",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "",
+        "willValidate": true
+      }
+    ],
+    "forms": [
+      {
+        "entries": [
+          [
+            "legacy_datetime",
+            "2026-02-03T04:05Z"
+          ],
+          [
+            "month_valid",
+            "2026-02"
+          ],
+          [
+            "month_invalid",
+            ""
+          ],
+          [
+            "month_under",
+            "2026-01"
+          ],
+          [
+            "month_over",
+            "2026-03"
+          ],
+          [
+            "month_step_ok",
+            "2026-03"
+          ],
+          [
+            "month_step_bad",
+            "2026-02"
+          ],
+          [
+            "month_fraction",
+            "2026-03"
+          ],
+          [
+            "month_step_any",
+            "2026-02"
+          ],
+          [
+            "week_valid",
+            "2020-W53"
+          ],
+          [
+            "week_invalid",
+            ""
+          ],
+          [
+            "week_zero",
+            ""
+          ],
+          [
+            "week_under",
+            "2020-W52"
+          ],
+          [
+            "week_over",
+            "2021-W02"
+          ],
+          [
+            "week_step_ok",
+            "2021-W03"
+          ],
+          [
+            "week_step_bad",
+            "2021-W02"
+          ],
+          [
+            "week_fraction",
+            "2021-W03"
+          ],
+          [
+            "local_space",
+            "2024-02-29T23:59:01.5"
+          ],
+          [
+            "local_zero_seconds",
+            "2024-02-29T23:59"
+          ],
+          [
+            "local_invalid",
+            ""
+          ],
+          [
+            "local_under",
+            "2026-02-03T04:04"
+          ],
+          [
+            "local_over",
+            "2026-02-03T04:06"
+          ],
+          [
+            "local_step_ok",
+            "2026-02-03T04:04"
+          ],
+          [
+            "local_step_bad",
+            "2026-02-03T04:05"
+          ],
+          [
+            "local_fraction_step",
+            "2026-02-03T04:00:01.5"
+          ],
+          [
+            "local_fraction_bad",
+            "2026-02-03T04:00:01.4"
+          ],
+          [
+            "local_step_any",
+            "2026-02-03T04:05"
+          ],
+          [
+            "local_no_seconds",
+            "2026-02-03T04:05"
+          ],
+          [
+            "local_fraction_trim",
+            "2026-02-03T04:05:06.5"
+          ],
+          [
+            "local_fraction_under",
+            "2026-02-03T04:00:00.4"
+          ],
+          [
+            "month_bad_min",
+            "2026-02"
+          ],
+          [
+            "month_bad_step",
+            "2026-03"
+          ],
+          [
+            "week_bad_step",
+            "2021-W03"
+          ],
+          [
+            "local_bad_step",
+            "2026-02-03T04:05"
+          ],
+          [
+            "month_required",
+            ""
+          ],
+          [
+            "month_zero_year",
+            ""
+          ],
+          [
+            "week_2009_53",
+            "2009-W53"
+          ],
+          [
+            "local_year_zero",
+            ""
+          ]
+        ],
+        "id": "temporal",
+        "urlencoded": "legacy_datetime=2026-02-03T04%3A05Z&month_valid=2026-02&month_invalid=&month_under=2026-01&month_over=2026-03&month_step_ok=2026-03&month_step_bad=2026-02&month_fraction=2026-03&month_step_any=2026-02&week_valid=2020-W53&week_invalid=&week_zero=&week_under=2020-W52&week_over=2021-W02&week_step_ok=2021-W03&week_step_bad=2021-W02&week_fraction=2021-W03&local_space=2024-02-29T23%3A59%3A01.5&local_zero_seconds=2024-02-29T23%3A59&local_invalid=&local_under=2026-02-03T04%3A04&local_over=2026-02-03T04%3A06&local_step_ok=2026-02-03T04%3A04&local_step_bad=2026-02-03T04%3A05&local_fraction_step=2026-02-03T04%3A00%3A01.5&local_fraction_bad=2026-02-03T04%3A00%3A01.4&local_step_any=2026-02-03T04%3A05&local_no_seconds=2026-02-03T04%3A05&local_fraction_trim=2026-02-03T04%3A05%3A06.5&local_fraction_under=2026-02-03T04%3A00%3A00.4&month_bad_min=2026-02&month_bad_step=2026-03&week_bad_step=2021-W03&local_bad_step=2026-02-03T04%3A05&month_required=&month_zero_year=&week_2009_53=2009-W53&local_year_zero="
+      }
+    ]
+  },
+  "from_surface": false,
+  "height": 480,
+  "html": "tests/cases/001181_html51_temporal/input/temporal.html",
+  "layout_metrics": {
+    "clientHeight": 480,
+    "clientWidth": 640,
+    "innerHeight": 480,
+    "innerWidth": 640,
+    "scale": 1
+  },
+  "page_metrics": {
+    "contentSize": {
+      "height": 480,
+      "width": 640,
+      "x": 0,
+      "y": 0
+    },
+    "cssContentSize": {
+      "height": 480,
+      "width": 640,
+      "x": 0,
+      "y": 0
+    },
+    "cssLayoutViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "pageX": 0,
+      "pageY": 0
+    },
+    "cssVisualViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "offsetX": 0,
+      "offsetY": 0,
+      "pageX": 0,
+      "pageY": 0,
+      "scale": 1,
+      "zoom": 1
+    },
+    "layoutViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "pageX": 0,
+      "pageY": 0
+    },
+    "visualViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "offsetX": 0,
+      "offsetY": 0,
+      "pageX": 0,
+      "pageY": 0,
+      "scale": 1,
+      "zoom": 1
+    }
+  },
+  "png_bytes": 2328,
+  "png_sha256": "dbc8f9b0dc0d2b6f49b6227164e94ee1b7042b0b6976f70060fd039658624a78",
+  "text_rects": null,
+  "viewport": "640x480",
+  "width": 640,
+  "zoom_driver": "identity",
+  "zoom_percent": 100.0
+}

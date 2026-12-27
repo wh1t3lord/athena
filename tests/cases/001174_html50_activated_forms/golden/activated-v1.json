@@ -1,0 +1,194 @@
+{
+  "behavior": {
+    "bounded_utf8_runs_without_temporary_strings": true,
+    "compile_and_runtime_disable": true,
+    "descriptor_and_coordinate_validation": true,
+    "external_form_owner": true,
+    "formaction_and_formmethod_overrides": true,
+    "hidden_charset_uses_selected_canonical_name": true,
+    "input_submit_and_button_submit": true,
+    "iso_8859_1_maps_to_windows_1252": true,
+    "named_and_nameless_image_coordinates": true,
+    "old_api_remains_no_submitter_wrapper": true,
+    "unrepresentable_codepoints_use_numeric_character_references": true,
+    "unsupported_charset_returns_unsupported_feature": true,
+    "unsupported_enctype_and_override_return_unsupported_feature": true,
+    "utf8_output_unchanged": true,
+    "versioned_submission_descriptor": true,
+    "windows_1252_lookup": true,
+    "wrong_owner_disabled_and_non_submit_rejected": true
+  },
+  "browser_comparison": {
+    "activated_submissions": 9,
+    "documents": 1,
+    "dom_differences": 0,
+    "no_submitter_payload_compared_independently_of_caller_method": true,
+    "real_mouse_coordinates": [
+      {
+        "submitter": "image",
+        "x": 7,
+        "y": 9
+      },
+      {
+        "submitter": "image_plain",
+        "x": 2,
+        "y": 3
+      }
+    ],
+    "request_records": 10,
+    "unexpected_differences": 0
+  },
+  "inputs": {
+    "activated.athbake": {
+      "fnv1a": "0xDAAA07D0",
+      "path": "tests/cases/001174_html50_activated_forms/input/activated.athbake"
+    },
+    "activated.html": {
+      "fnv1a": "0xCA31DE52",
+      "path": "tests/cases/001174_html50_activated_forms/input/activated.html"
+    },
+    "pixel.bmp": {
+      "fnv1a": "0xAACBB681",
+      "path": "tests/cases/001174_html50_activated_forms/input/pixel.bmp"
+    },
+    "site.css": {
+      "fnv1a": "0x64B9FF1D",
+      "path": "tests/cases/001174_html50_activated_forms/input/site.css"
+    }
+  },
+  "package": {
+    "batches": 1,
+    "boxes": 27,
+    "bytes": 8064,
+    "commands": 5,
+    "css_profile": 4,
+    "documents": 1,
+    "feature_id": 42,
+    "feature_presence": "optional",
+    "fnv1a": "0xB94A7F5C",
+    "glyphs": 32,
+    "html_profile": 7,
+    "nodes": 60,
+    "path": "tests/cases/001174_html50_activated_forms/golden/activated-v1.athb",
+    "sections": 25,
+    "sequential_reads": 2,
+    "sources": 3,
+    "texts": 5
+  },
+  "profile": "HTML_5_0_ACTIVATED_FORM_SUBMISSION",
+  "reference": {
+    "browser_engine": "Chromium 159",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "capture": "requestSubmit, Input.dispatchMouseEvent and Network.requestWillBeSent",
+    "device_scale_factor": 1,
+    "kind": "BRAVE_LOCAL_HTML50",
+    "publication": "https://www.w3.org/TR/2014/REC-html5-20141028/",
+    "revision": "W3C HTML 5.0; 28 October 2014",
+    "viewport": [
+      640,
+      480
+    ]
+  },
+  "requests": [
+    {
+      "body": "field=value",
+      "field_count": 1,
+      "form": "activated",
+      "method": "POST",
+      "submitter": "-",
+      "target": "form-action"
+    },
+    {
+      "body": "",
+      "field_count": 2,
+      "form": "activated",
+      "method": "GET",
+      "submitter": "first",
+      "target": "form-action?field=value&first=one"
+    },
+    {
+      "body": "field=value&second=two",
+      "field_count": 2,
+      "form": "activated",
+      "method": "POST",
+      "submitter": "second",
+      "target": "second-action"
+    },
+    {
+      "body": "",
+      "field_count": 2,
+      "form": "activated",
+      "method": "GET",
+      "submitter": "button",
+      "target": "button-action?field=value&button=three"
+    },
+    {
+      "body": "",
+      "field_count": 3,
+      "form": "activated",
+      "method": "GET",
+      "submitter": "image",
+      "target": "image-action?field=value&image.x=7&image.y=9"
+    },
+    {
+      "body": "",
+      "field_count": 3,
+      "form": "activated",
+      "method": "GET",
+      "submitter": "image_plain",
+      "target": "plain-action?field=value&x=2&y=3"
+    },
+    {
+      "body": "",
+      "field_count": 2,
+      "form": "activated",
+      "method": "GET",
+      "submitter": "external",
+      "target": "external-action?field=value&external=outside"
+    },
+    {
+      "body": "caf%E9=A%E9%80%26%23128512%3B&area=line1%0D%0Aline2&_charset_=windows-1252",
+      "field_count": 3,
+      "form": "cp1252",
+      "method": "POST",
+      "submitter": "-",
+      "target": "cp1252"
+    },
+    {
+      "body": "",
+      "field_count": 4,
+      "form": "cp1252",
+      "method": "GET",
+      "submitter": "cp_button",
+      "target": "cp1252?caf%E9=A%E9%80%26%23128512%3B&area=line1%0D%0Aline2&_charset_=windows-1252&go=%E9"
+    },
+    {
+      "body": "currency=%80",
+      "field_count": 1,
+      "form": "latin_alias",
+      "method": "POST",
+      "submitter": "-",
+      "target": "latin_alias"
+    }
+  ],
+  "schema": 1,
+  "scope": {
+    "browser_pixel_parity_claimed": false,
+    "control_rendering_claimed": false,
+    "keygen_and_plugin_values_pending": true,
+    "multipart_and_text_plain_pending": true,
+    "mutable_control_snapshots_pending": true,
+    "network_transport_executed_by_athena": false
+  },
+  "status": "PASS",
+  "validation": {
+    "browser_metadata": "browser-activated.json",
+    "c99_cpp11_cpp20_consumers": true,
+    "crlf_identical": true,
+    "deterministic_rebuild": true,
+    "disabled_consumer": true,
+    "dom_summary": "dom-summary.json",
+    "reordered_manifest": true,
+    "request_dump": "request-summary.json"
+  }
+}

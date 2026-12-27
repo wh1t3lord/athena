@@ -108,7 +108,9 @@ int main(int argc, char** argv)
         request.field_count == 1u);
     HTML50_FORMS_CHECK(athena_html50_form_encode(&semantic, &config, non_utf8,
         ATHENA_HTML20_FORM_METHOD_POST, output, (uint32_t)sizeof(output),
-        &request) == ATHENA_STATUS_UNSUPPORTED_FEATURE);
+        &request) == ATHENA_STATUS_SUCCESS);
+    HTML50_FORMS_CHECK(html50_forms_equal(request.body, "ascii=ascii") &&
+        request.field_count == 1u);
     HTML50_FORMS_CHECK(athena_config_set_feature(&config, ATHENA_FEATURE_HTML_5_0, 0u) ==
         ATHENA_STATUS_SUCCESS);
     HTML50_FORMS_CHECK(athena_html50_form_encode(&semantic, &config, core,

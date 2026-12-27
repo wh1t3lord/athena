@@ -1,0 +1,6 @@
+html-profile html5.0
+css-profile css3
+source html activated.html
+source css site.css
+source resource embedded pixel.bmp
+depends site.css pixel.bmp prefetch

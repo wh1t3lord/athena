@@ -1,5 +1,36 @@
 # Athena — история выполненной работы
 
+## 2026-12-27 — Этап 4.6.2.3.1: HTML 5.0 activated forms and encodings
+
+1. **Append-only activated C99 API.**
+   - Добавлены 12-byte `athena_html50_form_submission_t` с `struct_size`, version 1, `submitter_node`, `uint16_t image_x/image_y` и reserved flags. `athena_html50_form_encode_submission` принимает descriptor; прежний `athena_html50_form_encode` сохранён как no-submitter wrapper без ABI/output changes.
+   - Submitter проверяется по element type, form owner, disabled/datalist state и document. Wrong-owner, disabled, non-submit, missing, malformed descriptor и non-image coordinates возвращают `INVALID_ARGUMENT`; physical feature removal — `NOT_COMPILED`.
+   - `formaction` и `formmethod=get/post` применяются без DOM mutation. `application/x-www-form-urlencoded` остаётся supported content type; `multipart/form-data`, `text/plain` и соответствующий `formenctype` получают явный `UNSUPPORTED_FEATURE`.
+
+2. **Submit/button/image data set.**
+   - Selected INPUT submit и submit-type BUTTON включаются со своим name/value в tree-order position; остальные submit/reset/button controls пропускаются. External `form=` submitter использует тот же binary owner lookup.
+   - Named image создаёт `name.x/name.y`, nameless — `x/y`; decimal coordinates формируются из bounded stack digits без temporary strings. Value у image не добавляется.
+   - C99 consumer выводит десять machine-readable request records и проверяет no-submitter output, шесть activated submissions, activated Windows-1252 request и два encoding-only requests.
+
+3. **Windows-1252 и numeric references.**
+   - `accept-charset` обрабатывается как ordered label list. UTF-8 aliases сохраняют прежний byte-wise output; `windows-1252` и `iso-8859-1` выбирают canonical Windows-1252. Hidden `_charset_` получает canonical selected name.
+   - Добавлены 32-entry lookup для `0x80–0x9F`, direct Latin-1 mappings и numeric character references для unrepresentable codepoints. `€` сериализуется как `%80`, U+1F600 — `%26%23128512%3B`.
+   - Исправлена разрезка UTF-8 в старом byte-at-a-time sanitizer: text/options теперь обрабатываются bounded runs без временных строк. Прежний 20-field UTF-8 golden остаётся byte-identical, а `001170` `non_utf8` regression стал positive `ascii=ascii` check.
+
+4. **Реальный Brave GET/POST и mouse coordinates.**
+   - `tools/capture_brave.py --activated-forms` вызывает `requestSubmit`, отправляет настоящие `Input.dispatchMouseEvent` для image и сохраняет `Network.requestWillBeSent` URLs/method/postData. Form/submitter attributes восстанавливаются перед canonical DOM capture.
+   - **Brave Browser 159.1.101.68**, Chromium 159, 640×480, DPR 1: **9 real submissions**, **10 Athena request records**, **0 unexpected differences**, canonical DOM **1 document / 0 differences**. Image clicks дают точные `image.x=7&image.y=9` и `x=2&y=3`.
+   - `tools/html50_activated_evidence.py --smoke` сравнивает фактические C99 methods/targets/bodies/field counts с Network evidence; `--check` воспроизводит request summary, JSON и manifest с **0 changed**.
+
+5. **Binary и repository integration.**
+   - Package `001174_html50_activated_forms` — **8 064 bytes / `0xB94A7F5C`**, 25 sections, one document, three sources, two sequential reads. C99/C++11/C++20/disabled consumers и repeated/reordered/CRLF deterministic builds проверены. Полный VS2022 CMake Debug CTest — **1 247/1 247**.
+   - Manifest — **1 174 cases**, **2 246 mappings**, **92 projects VS2013/2017**, **147 modern projects**, **88 VS2013 tests**, **5/5 solutions**. Registry generator — **1 094 cases / 4 380 files / zero changed**; golden/license/source guards успешны.
+   - `AGENTS.md` остаётся ниже 32 KB: **31 924 bytes**. Этап — восьмой пункт текущей cadence group; mutable snapshots/keygen/plugin statuses и control rendering выделены в 4.6.2.3.2/4.6.2.3.3.
+
+6. **Финальная проверка activated forms.**
+   - Focused gate завершён за **5:57.279**: VS2013 — **143.097 s**, VS2026 — **117.496 s**, manifest/license — **96.565 s**, whitespace — **0.107 s**. VS2013 выполнил 88 tests в каждой из четырёх Debug/Release × Win32/x64 configurations.
+   - Committed VS2013/VS2026 project files побайтово совпадают с regenerated solutions. Полный CTest **1 247/1 247**, registry/evidence/manifest guards и `git diff --check` успешны; полная matrix/hosted CI выполняются после десятого пункта и перед release.
+
 ## 2026-12-27 — Этап 4.6.2.2.2.2: HTML 5.0 bounded pattern validation
 
 1. **Bounded Thompson NFA и исправление fragment exits.**

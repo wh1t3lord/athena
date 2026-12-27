@@ -370,6 +370,120 @@ def capture_form_submissions(tools, port):
     return submissions
 
 
+def capture_activated_submissions(tools, port):
+    tools.call("Network.enable")
+    descriptors = [
+        {"form": "activated", "submitter": "first", "method": "GET"},
+        {"form": "activated", "submitter": "second", "method": "POST"},
+        {"form": "activated", "submitter": "button", "method": "GET"},
+        {"form": "activated", "submitter": "image", "method": "GET", "click": [7, 9]},
+        {"form": "activated", "submitter": "image_plain", "method": "GET", "click": [2, 3]},
+        {"form": "activated", "submitter": "external", "method": "GET"},
+        {"form": "cp1252", "method": "GET"},
+        {"form": "cp1252", "submitter": "cp_button", "method": "GET"},
+        {"form": "latin_alias", "method": "GET"},
+    ]
+    submissions = []
+    for index, descriptor in enumerate(descriptors):
+        prefix = "http://127.0.0.1:{}/activated-{}".format(port, index)
+        form_id = descriptor["form"]
+        submitter_id = descriptor.get("submitter")
+        setup = """(()=>{
+            const form = document.getElementById(%s);
+            const submitter = %s;
+            window.__athenaActivatedRestore = {
+                action: form.getAttribute('action'), method: form.getAttribute('method'),
+                noValidate: form.getAttribute('novalidate'),
+                submitterAction: submitter ? submitter.getAttribute('formaction') : null
+            };
+            form.action = %s;
+            form.noValidate = true;
+            if (submitter && window.__athenaActivatedRestore.submitterAction !== null)
+                submitter.setAttribute('formaction', %s);
+            return true;
+        })()""" % (json.dumps(form_id),
+                   "document.getElementById({})".format(json.dumps(submitter_id))
+                   if submitter_id else "null", json.dumps(prefix), json.dumps(prefix))
+        result = tools.call("Runtime.evaluate", {"expression": setup, "returnByValue": True})
+        if "exceptionDetails" in result:
+            raise RuntimeError("activated form setup failed: " + form_id)
+        driver = "submit"
+        if submitter_id and "click" in descriptor:
+            driver = "mouse"
+            geometry = tools.call("Runtime.evaluate", {
+                "expression": "JSON.stringify((()=>{const e=document.getElementById(" +
+                    json.dumps(submitter_id) + ");const r=e.getBoundingClientRect();" +
+                    "return {left:r.left,top:r.top,width:r.width,height:r.height};})())",
+                "returnByValue": True,
+            })
+            rect = json.loads(geometry["result"]["value"])
+            if rect["width"] != 24 or rect["height"] != 24:
+                raise RuntimeError("unexpected image submitter geometry: " + submitter_id)
+            x = rect["left"] + descriptor["click"][0]
+            y = rect["top"] + descriptor["click"][1]
+            for event_type in ("mousePressed", "mouseReleased"):
+                tools.call("Input.dispatchMouseEvent", {
+                    "type": event_type, "x": x, "y": y, "button": "left", "clickCount": 1,
+                })
+        elif submitter_id:
+            driver = "requestSubmit"
+            expression = "document.getElementById({}).requestSubmit(document.getElementById({}))".format(
+                json.dumps(form_id), json.dumps(submitter_id))
+            result = tools.call("Runtime.evaluate", {"expression": expression, "returnByValue": True})
+            if "exceptionDetails" in result:
+                raise RuntimeError("requestSubmit failed: " + submitter_id)
+        else:
+            expression = "HTMLFormElement.prototype.submit.call(document.getElementById({}))".format(
+                json.dumps(form_id))
+            result = tools.call("Runtime.evaluate", {"expression": expression, "returnByValue": True})
+            if "exceptionDetails" in result:
+                raise RuntimeError("activated form submission failed: " + form_id)
+        while True:
+            params = tools.network_requests.pop(0) if tools.network_requests else None
+            if params is None:
+                message = tools.receive()
+                if message.get("method") != "Network.requestWillBeSent":
+                    continue
+                params = message["params"]
+            if params["request"]["url"].startswith(prefix):
+                break
+        request = params["request"]
+        if request.get("method") != descriptor["method"]:
+            raise RuntimeError("unexpected activated form method: " + json.dumps(request))
+        if descriptor["method"] == "GET" and not request["url"].startswith(prefix + "?"):
+            raise RuntimeError("unexpected activated GET URL: " + request["url"])
+        submissions.append({
+            "form": form_id, "submitter": submitter_id, "driver": driver,
+            "method": request["method"], "url": request["url"],
+            "postData": request.get("postData", ""),
+        })
+        tools.call("Page.stopLoading")
+        restore = """(()=>{
+            const form = document.getElementById(%s);
+            const submitter = %s;
+            const state = window.__athenaActivatedRestore;
+            for (const name of ['action', 'method']) {
+                if (state[name] === null) form.removeAttribute(name);
+                else form.setAttribute(name, state[name]);
+            }
+            if (state.noValidate === null) form.removeAttribute('novalidate');
+            else form.setAttribute('novalidate', state.noValidate);
+            if (submitter) {
+                if (state.submitterAction === null) submitter.removeAttribute('formaction');
+                else submitter.setAttribute('formaction', state.submitterAction);
+            }
+            delete window.__athenaActivatedRestore;
+            return true;
+        })()""" % (json.dumps(form_id),
+                   "document.getElementById({})".format(json.dumps(submitter_id))
+                   if submitter_id else "null")
+        result = tools.call("Runtime.evaluate", {"expression": restore, "returnByValue": True})
+        if "exceptionDetails" in result:
+            raise RuntimeError("activated form restoration failed: " + form_id)
+    tools.call("Network.disable")
+    return submissions
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--browser", type=Path, required=True)
@@ -395,6 +509,8 @@ def main():
                         help="Include initial form controls and FormData from Runtime.evaluate")
     parser.add_argument("--forms-submit", action="store_true",
                         help="Capture real GET submission URLs without external network access")
+    parser.add_argument("--activated-forms", action="store_true",
+                        help="Capture requestSubmit and image-click GET/POST submissions")
     args = parser.parse_args()
     args.native_zoom = args.native_zoom or args.command_zoom
     process = None
@@ -542,6 +658,8 @@ def main():
                 metadata["forms"] = json.loads(state["result"]["value"])
             if args.forms_submit:
                 metadata["form_submissions"] = capture_form_submissions(tools, free_port())
+            if args.activated_forms:
+                metadata["activated_submissions"] = capture_activated_submissions(tools, free_port())
             if args.dom:
                 expression = """JSON.stringify((()=>{
                     function walk(node) {

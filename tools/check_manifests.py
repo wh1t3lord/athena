@@ -41,6 +41,9 @@ from html50_pattern_evidence import EXPECTED_UNSUPPORTED as HTML50_PATTERN_UNSUP
 from html50_pattern_evidence import PACKAGE_BYTES as HTML50_PATTERN_BYTES
 from html50_pattern_evidence import PACKAGE_ID as HTML50_PATTERN_ID
 from html50_pattern_evidence import outputs as generate_html50_pattern_evidence
+from html50_activated_evidence import PACKAGE_BYTES as HTML50_ACTIVATED_BYTES
+from html50_activated_evidence import PACKAGE_ID as HTML50_ACTIVATED_ID
+from html50_activated_evidence import outputs as generate_html50_activated_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_README_SECTIONS = (
@@ -214,11 +217,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 89),
-        "vs17": ("v141", 89),
-        "vs19": ("v142", 142),
-        "vs22": ("v143", 142),
-        "vs26": ("v145", 142),
+        "vs13": ("v120", 92),
+        "vs17": ("v141", 92),
+        "vs19": ("v142", 147),
+        "vs22": ("v143", 147),
+        "vs26": ("v145", 147),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -1235,6 +1238,46 @@ def validate_html50_pattern():
     return package_size, package_id
 
 
+def validate_html50_activated():
+    case = "001174_html50_activated_forms"
+    directory = ROOT / "tests/cases" / case / "golden"
+    package_size, package_id = validate_golden(case, "activated-v1.athb", "activated-manifest.txt")
+    if (package_size, package_id) != (HTML50_ACTIVATED_BYTES, int(HTML50_ACTIVATED_ID, 0)):
+        fail("HTML 5.0 activated package size/content ID changed")
+    fields = golden_fields(directory, "activated-manifest.txt")
+    for key, value in (("html_profile", 7), ("css_profile", 4), ("feature_id", 42),
+            ("sections", 25), ("documents", 1), ("sources", 3), ("sequential_reads", 2),
+            ("activated_submissions", 9), ("request_records", 10), ("unexpected_differences", 0),
+            ("dom_documents", 1), ("dom_differences", 0)):
+        if int(fields[key], 0) != value:
+            fail("HTML 5.0 activated manifest mismatch: " + key)
+    if fields["feature_presence"] != "optional" or fields["status"] != "PASS":
+        fail("HTML 5.0 activated feature presence/status mismatch")
+    for path, content in generate_html50_activated_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("HTML 5.0 activated reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "activated-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "HTML_5_0_ACTIVATED_FORM_SUBMISSION" or \
+            evidence["status"] != "PASS" or len(evidence["requests"]) != 10 or \
+            evidence["browser_comparison"]["activated_submissions"] != 9 or \
+            evidence["browser_comparison"]["unexpected_differences"] != 0:
+        fail("HTML 5.0 activated identity or coverage mismatch")
+    if evidence["scope"]["control_rendering_claimed"] or \
+            not evidence["scope"]["mutable_control_snapshots_pending"]:
+        fail("HTML 5.0 activated scope exceeds implemented behavior")
+    arguments = [sys.executable, str(ROOT / "tools/html50_dom.py"), "--pair",
+        (directory / "browser-activated.json").relative_to(ROOT).as_posix() + ":" +
+        (directory / "activated-v1.athb").relative_to(ROOT).as_posix()]
+    result = subprocess.run(arguments, cwd=ROOT, stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT, text=True, check=False)
+    if result.returncode != 0:
+        fail("HTML 5.0 activated DOM comparison failed: " + result.stdout)
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("HTML 5.0 activated input hash mismatch")
+    return package_size, package_id
+
+
 def validate_shared_strings():
     case = "001158_shared_strings"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -1451,8 +1494,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 85:
-        fail("VS2013 runner must invoke 85 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 88:
+        fail("VS2013 runner must invoke 88 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -1500,6 +1543,9 @@ def validate_native_runners():
         "athena_html50_pattern_smoke.exe",
         "athena_html50_pattern_cpp11_smoke.exe",
         "athena_html50_pattern_disabled_smoke.exe",
+        "athena_html50_activated_smoke.exe",
+        "athena_html50_activated_cpp11_smoke.exe",
+        "athena_html50_activated_disabled_smoke.exe",
         "athena_pmr_string_smoke.exe",
         "athena_pmr_string_disabled_smoke.exe",
         "athena_json_sax_smoke.exe",
@@ -1549,6 +1595,8 @@ def validate_native_runners():
         "athena_html50_constraints_bake_smoke.exe",
         "athena_html50_pattern_cpp20_smoke.exe",
         "athena_html50_pattern_bake_smoke.exe",
+        "athena_html50_activated_cpp20_smoke.exe",
+        "athena_html50_activated_bake_smoke.exe",
         "athena_pmr_string_cpp20_smoke.exe",
         "athena_json_sax_cpp20_smoke.exe",
         "athena_json_stream_cpp20_smoke.exe",
@@ -1649,6 +1697,7 @@ def main():
         html50_values_size, html50_values_id, html50_values_body_id = validate_html50_values()
         html50_constraints_size, html50_constraints_id = validate_html50_constraints()
         html50_pattern_size, html50_pattern_id = validate_html50_pattern()
+        html50_activated_size, html50_activated_id = validate_html50_activated()
         shared_size, shared_id = validate_shared_strings()
         validate_from_memory()
         feature_case_count, feature_mapping_count = validate_feature_registry(cases, coverage)
@@ -1708,6 +1757,8 @@ def main():
         html50_constraints_size, html50_constraints_id))
     print("HTML 5.0 pattern: 39 states, 15 invalid controls, 4 unsupported constructs, {} bytes, FNV-1a 0x{:08X}: PASS".format(
         html50_pattern_size, html50_pattern_id))
+    print("HTML 5.0 activated: 9 submissions, 10 request records, {} bytes, FNV-1a 0x{:08X}: PASS".format(
+        html50_activated_size, html50_activated_id))
     print("Shared strings: collision 0x1B75C11C, {} bytes, FNV-1a 0x{:08X}: PASS".format(
         shared_size, shared_id))
     print("From-memory compiler: feature 33, six targets, exact 3,008-byte parity golden: PASS")

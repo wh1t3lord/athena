@@ -6,11 +6,11 @@ This directory contains **ready-to-open `.sln` and `.vcxproj` files**, plus gene
 
 | Directory | IDE/toolchain | Solution | Projects |
 | --- | --- | --- | --- |
-| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 89 core |
-| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 89 core |
-| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 142 core + tools/applications |
-| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 142 core + tools/applications |
-| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 142 core + tools/applications |
+| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 92 core |
+| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 92 core |
+| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 147 core + tools/applications |
+| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 147 core + tools/applications |
+| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 147 core + tools/applications |
 
 All projects use relative source and include paths. Object files, libraries, executables, and logs are written only to `build/ide/<version>`, never next to the sources.
 
@@ -91,6 +91,8 @@ VS2013 and VS2017 include:
 - `athena_html50_constraints_disabled_smoke` — physical removal of the HTML 5.0 constraint API and `NOT_COMPILED` behavior.
 - `athena_html50_pattern_smoke` and `athena_html50_pattern_cpp11_smoke` — 39 bounded pattern states, 15 invalid controls, Unicode/escapes, multiple email tokens, and four explicit unsupported constructs.
 - `athena_html50_pattern_disabled_smoke` — physical removal of the HTML 5.0 pattern/constraint API.
+- `athena_html50_activated_smoke` and `athena_html50_activated_cpp11_smoke` — submit/button/image activation, overrides, Windows-1252/NCR, and real GET/POST evidence.
+- `athena_html50_activated_disabled_smoke` — physical removal of the activated submission API.
 - `athena_pmr_string_smoke` — C++11 PMR string SSO, contiguous resource growth, aliases, mutations, lookup, and bounded errors.
 - `athena_pmr_string_disabled_smoke` — physical PMR string feature removal.
 
@@ -153,6 +155,8 @@ VS2019, VS2022, and VS2026 additionally include:
 - `athena_html50_constraints_bake_smoke` — repeated, reversed-manifest, and CRLF-identical constraint package builds.
 - `athena_html50_pattern_cpp20_smoke` — C++20 bounded-pattern consumer and shared state dump.
 - `athena_html50_pattern_bake_smoke` — repeated, reversed-manifest, and CRLF-identical pattern package builds.
+- `athena_html50_activated_cpp20_smoke` — C++20 activated-form consumer and request dump.
+- `athena_html50_activated_bake_smoke` — repeated, reversed-manifest, and CRLF-identical activated-form package builds.
 - `athena_pmr_string_cpp20_smoke` — C++20 `std::pmr::string` differential behavior, `char8_t`, `starts_with`, `ends_with`, and `contains`.
 
 Project references connect each consumer to the appropriate implementation library. C++20 projects use `/std:c++20`, `/utf-8`, and `/Zc:__cplusplus`, matching the CMake language-mode checks. `athena_conformance` links `athena_implementation_bake_cpp11` plus system `user32`, `gdi32`, and `windowscodecs` for its interactive visual comparison.
@@ -208,8 +212,8 @@ To verify a committed solution without regenerating it, call `Invoke-NativeVerif
 
 Coverage:
 
-- VS2013: `Debug/Release × Win32/x64`, 85 unique test executables per configuration.
-- VS2017: x64 Debug, 85 unique core test executables.
+- VS2013: `Debug/Release × Win32/x64`, 88 unique test executables per configuration.
+- VS2017: x64 Debug, 88 unique core test executables.
 - VS2019/2022/2026: x64 Debug Rebuild and all registered core/tool/application test executables. The `athena_bake` tool is also built and exercised by its integration tests.
 
 ## Requirements

@@ -1,0 +1,84 @@
+{
+  "requests": [
+    {
+      "body": "field=value",
+      "field_count": 1,
+      "form": "activated",
+      "method": "POST",
+      "submitter": "-",
+      "target": "form-action"
+    },
+    {
+      "body": "",
+      "field_count": 2,
+      "form": "activated",
+      "method": "GET",
+      "submitter": "first",
+      "target": "form-action?field=value&first=one"
+    },
+    {
+      "body": "field=value&second=two",
+      "field_count": 2,
+      "form": "activated",
+      "method": "POST",
+      "submitter": "second",
+      "target": "second-action"
+    },
+    {
+      "body": "",
+      "field_count": 2,
+      "form": "activated",
+      "method": "GET",
+      "submitter": "button",
+      "target": "button-action?field=value&button=three"
+    },
+    {
+      "body": "",
+      "field_count": 3,
+      "form": "activated",
+      "method": "GET",
+      "submitter": "image",
+      "target": "image-action?field=value&image.x=7&image.y=9"
+    },
+    {
+      "body": "",
+      "field_count": 3,
+      "form": "activated",
+      "method": "GET",
+      "submitter": "image_plain",
+      "target": "plain-action?field=value&x=2&y=3"
+    },
+    {
+      "body": "",
+      "field_count": 2,
+      "form": "activated",
+      "method": "GET",
+      "submitter": "external",
+      "target": "external-action?field=value&external=outside"
+    },
+    {
+      "body": "caf%E9=A%E9%80%26%23128512%3B&area=line1%0D%0Aline2&_charset_=windows-1252",
+      "field_count": 3,
+      "form": "cp1252",
+      "method": "POST",
+      "submitter": "-",
+      "target": "cp1252"
+    },
+    {
+      "body": "",
+      "field_count": 4,
+      "form": "cp1252",
+      "method": "GET",
+      "submitter": "cp_button",
+      "target": "cp1252?caf%E9=A%E9%80%26%23128512%3B&area=line1%0D%0Aline2&_charset_=windows-1252&go=%E9"
+    },
+    {
+      "body": "currency=%80",
+      "field_count": 1,
+      "form": "latin_alias",
+      "method": "POST",
+      "submitter": "-",
+      "target": "latin_alias"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><title>HTML5 activated forms</title><base href="http://host/base/"><link rel="stylesheet" href="site.css"></head><body>
+<form id="activated" action="form-action" method="post">
+<input id="field" name="field" value="value">
+<input id="first" type="submit" name="first" value="one" formmethod="get">
+<input id="second" type="submit" name="second" value="two" formaction="second-action" formmethod="post">
+<button id="button" name="button" value="three" formaction="button-action" formmethod="get">Go</button>
+<button id="button_reset" type="reset" name="reset" value="no">Reset</button>
+<input id="image" class="image" type="image" name="image" src="pixel.bmp" width="24" height="24" formaction="image-action" formmethod="get">
+<input id="image_plain" class="image" type="image" src="pixel.bmp" width="24" height="24" formaction="plain-action" formmethod="get">
+<input id="disabled_submit" type="submit" name="disabled_submit" value="no" disabled>
+<input id="enctype_override" type="submit" formenctype="multipart/form-data">
+<input id="wrong" value="not-submit">
+</form>
+<input id="external" form="activated" type="submit" name="external" value="outside" formaction="external-action" formmethod="get">
+<form id="other" action="other"><input id="other_submit" type="submit" name="other" value="no"></form>
+<form id="cp1252" action="cp1252" method="get" accept-charset="windows-1252">
+<input name="café" value="Aé€😀">
+<textarea name="area">line1
+line2</textarea>
+<input type="hidden" name="_charset_" value="ignored">
+<input id="cp_button" type="submit" name="go" value="é" formmethod="get">
+</form>
+<form id="latin_alias" action="latin_alias" method="get" accept-charset="iso-8859-1"><input name="currency" value="€"></form>
+<form id="unsupported_charset" action="unsupported" accept-charset="utf-16"><input name="x" value="y"></form>
+<form id="unsupported_enctype" action="unsupported" enctype="text/plain"><input name="x" value="y"></form>
+</body></html>

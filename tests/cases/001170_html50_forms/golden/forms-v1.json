@@ -14,9 +14,9 @@
     "get_and_post": true,
     "hidden_charset_uses_utf8": true,
     "initial_textarea_lf_ignored": true,
-    "non_utf8_accept_charset_rejected": true,
     "single_select_uses_last_selected": true,
-    "unchecked_choices_omitted": true
+    "unchecked_choices_omitted": true,
+    "windows_1252_accept_charset_supported": true
   },
   "browser_comparison": {
     "all_other_fields_match": true,
@@ -95,7 +95,8 @@
   },
   "schema": 1,
   "scope": {
-    "accept_charset": "UTF-8 only in this slice",
+    "accept_charset": "UTF-8 and windows-1252/iso-8859-1",
+    "activated_submission_evidence_case": "001174_html50_activated_forms",
     "advanced_input_sanitization_claimed": false,
     "advanced_states_return_unsupported_feature": false,
     "advanced_values_evidence_case": "001171_html50_input_values",
@@ -104,8 +105,8 @@
     "control_rendering_claimed": false,
     "full_html50_forms_claimed": false,
     "keygen_and_plugin_values_pending": true,
+    "mutable_submission_pending": true,
     "network_transport_executed_by_athena": false,
-    "submitter_coordinates_and_mutation_pending": true,
     "valid_advanced_states_supported": true
   },
   "status": "PASS",

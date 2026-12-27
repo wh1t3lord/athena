@@ -23,7 +23,7 @@ The caller owns all storage. The target/body views borrow `output`; content type
 - Checked checkbox/radio controls use their `value` or `on`; unchecked choices are omitted. An empty file control has the specified empty file entry and becomes `file=` in URL encoding.
 - Single selection uses the last selected enabled option, or the first enabled option when none is selected. Multiple selection emits each selected enabled option. Disabled options/groups are omitted. Option text whitespace collapses without a temporary string.
 - `TEXTAREA` uses initial text content, with the parser's initial-LF rule, and emits CRLF in the encoded request. `dirname` contributes `ltr`/`rtl` through inherited explicit direction.
-- A hidden `_charset_` entry uses `UTF-8`. This slice accepts UTF-8 only and reports `UNSUPPORTED_FEATURE` for other `accept-charset` values.
+- A hidden `_charset_` entry uses the selected canonical encoding name. UTF-8 and Windows-1252/`iso-8859-1` are supported; `001174_html50_activated_forms` covers non-UTF-8 lookup and numeric character references.
 - The output follows the W3C URL-encoded form algorithm: spaces become `+`, alphanumeric bytes and `* - . _` remain literal, other bytes use uppercase `%HH`, and newlines become CRLF. GET and POST share the same encoded body.
 
 The `core` fixture produces 20 fields. Its POST target is `submit`; its exact body is stored in [`forms-v1.json`](../tests/cases/001170_html50_forms/golden/forms-v1.json). Its GET target is `submit?` followed by the same bytes.
@@ -40,6 +40,6 @@ Chromium 159 includes the `datalist_child=no` control, whereas W3C HTML 5.0 sect
 
 ## Bounded errors and pending work
 
-Runtime disable returns `UNSUPPORTED_FEATURE`; physical removal returns `NOT_COMPILED`. A small caller buffer returns `OUT_OF_MEMORY`. Valid advanced reference values use the shared bounded sanitizer. [`001171_html50_input_values`](html-5.0-input-values.md) covers advanced grammar, HTML5.0 type fallback, range rounding, and version-specific browser deltas. Activated submit/image coordinates, mutable controls, constraint validation, non-UTF-8 encodings, plugin/keygen values, media, and control-rendering conformance remain subsequent work. The general `form-validation` registry remains `IMPLEMENTING`.
+Runtime disable returns `UNSUPPORTED_FEATURE`; physical removal returns `NOT_COMPILED`. A small caller buffer returns `OUT_OF_MEMORY`. Valid advanced reference values use the shared bounded sanitizer. [`001171_html50_input_values`](html-5.0-input-values.md) covers advanced grammar, HTML5.0 type fallback, range rounding, and version-specific browser deltas. Activated submit/image coordinates and non-UTF-8 encodings are covered by [`001174_html50_activated_forms`](html-5.0-activated-forms.md). Mutable controls, plugin/keygen values, media, and control-rendering conformance remain subsequent work. The general `form-validation` registry remains `IMPLEMENTING`.
 
 The package is **13,440 bytes**, FNV-1a **`0x54EDCF7C`**, with 23 sections and two sources. C99, C++11, C++20, and physically disabled consumers run against it. Repeated, reversed-manifest, and CRLF builds are byte-identical. `tools/html50_forms_evidence.py --check` regenerates the machine-readable evidence without changes. See [`001170_html50_forms`](../tests/cases/001170_html50_forms/README.md) for commands and pass criteria.

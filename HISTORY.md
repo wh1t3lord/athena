@@ -1,5 +1,50 @@
 # Athena — история выполненной работы
 
+## 2026-12-27 — Этап 4.10: bounded live DOM mutations
+
+1. **Feature 48 и caller-owned arena.**
+   - Добавлены default-on `ATHENA_DOM_MUTATIONS_ENABLED`, feature **48** и независимые runtime switches для session, events и growth. Feature не добавляется в serialized bitmap: старые packages, section IDs/strides, header и двухпроходная загрузка не изменены.
+   - `athena_dom_session_config_create/layout/open/release` используют exact aligned caller layout с checked 32-bit extents и 16-bit node/string/slot limits. Нулевые capacities наследуют source counts; тест задаёт 32 исходных nodes + 16 reserve slots, 16 dirty ranges и 32 form scratch records.
+   - Видимые preorder nodes хранятся в одном массиве с detached subtrees после visible range. Generation slots отделены от transient indices. String IDs стабильны: исходная sorted lookup сохранена, дополнительные строки ищутся полным byte comparison без unbounded cache.
+   - Mutable semantic image использует host-only lookup перед string bytes; он содержит arena pointers и никогда не сериализуется. `athena_dom_find_id`, form owner resolution и новые ID attributes работают с live nodes, включая input вне form subtree через `form=`. Baked `id_lookup` view обнуляется, чтобы caller не прочитал устаревшие node indices после мутаций.
+
+2. **Structural mutations и generation-safe handles.**
+   - Реализованы create element/text, insert-before, attribute/text edits, detach/reattach и destroy. Table helpers создают implicit `tbody`, строки и ячейки по `HTMLTableElement` behavior. Detach сохраняет handle/subtree, destroy инвалидирует поколение; повторное использование slot выдаёт новое поколение.
+   - Rotation выполняется без temporary subtree buffer: linear reversal, in-place cycle-leader inversion permutation `new→old` в `old→new`, remapping links и обратное распространение `subtree_end`. Empty-node attribute sentinels сдвигаются вместе со вставкой, исключая перекрёстные ranges.
+   - Dirty ranges coalesced и bounded. Structural edits консервативно инвалидируют visible document, чтобы прежние ranges не указывали на перемещённые nodes. Consume с insufficient capacity сохраняет очередь.
+   - Тест проверяет `parent < child`, `first_child == index + 1`, `next_sibling == subtree_end`, reorder двух строк/ячеек, два одновременных live ID lookups и detached external form owner.
+
+3. **Forms, constraints и synchronous events.**
+   - `athena_dom_set_value`, checked/selected setters используют существующие HTML5 form algorithms и mutable lookup. Radio/select groups обновляются согласованно; reset восстанавливает defaults и сохраняет custom validity. `form=` dynamic owner добавляет поле в data set, destroy удаляет его.
+   - `ATHENA_DOM_MUTATION_USER_EDIT` отделяет реальный ввод от programmatic assignments для `tooShort`/`tooLong`; UTF-16 units вычисляются из UTF-8. `setCustomValidity` выставляет 16-bit custom error, form validation возвращает generation-safe invalid handles с size query/capacity behavior.
+   - `athena_dom_form_encode` переиспользует snapshot/submission pipeline, включая exact textarea CRLF. C99 callbacks синхронны и принадлежат caller thread; это mutation notifications, а не JavaScript bubbling. Reentrant mutation возвращает `BUSY`.
+
+4. **Fixed capacity и bounded reserve.**
+   - Fixed arena без allocator возвращает `OUT_OF_MEMORY`. `ATHENA_REALLOCATION_ENABLED=0` сохраняет compiled DOM, но reserve возвращает `NOT_COMPILED`. `ATHENA_DOM_MUTATIONS_ENABLED=0` физически убирает session implementation; minimal/disabled compile guards отдельно проверены.
+   - Reserve требует matched allocate/deallocate callbacks, runtime reallocation и явный `max_memory_bytes`. Новый arena полностью строится до публикации, failure сохраняет прежний state. Handles, detached nodes, strings, form state и dirty ranges сохраняются; borrowed views должны быть получены заново.
+   - Основной тест использует fixed 65 536-byte buffer и 131 072-byte growth budget; failed second allocation оставляет session рабочей. Отдельный fixed consumer проверяет compile-off reserve.
+
+5. **001184 и фактический Brave differential.**
+   - Package — **4 096 bytes**, 32 initial nodes, profile 10/CSS3, два sequential reads. Добавлены English docs/case README, C99 main, compile-disabled, no-reallocation, C++20 repeated/reordered/CRLF bake и воспроизводимый JSON/manifest.
+   - **Brave Browser 159.1.101.68**, 640×480 DPR 1: **11 CDP/network records**. `Input.insertText` подтверждает user `tooShort`/`tooLong`; programmatic length changes игнорируются, custom error переживает reset, real GET содержит exact CRLF, table detach сохраняет JS reference, reattach восстанавливает порядок.
+   - Все пять focused tests проходят, включая Python evidence (`0 changed`) и deterministic bake. Focused Clang ASan+UBSan также прошёл все пять tests. Динамический CSS/layout, JavaScript execution и полный DOM conformance не объявляются.
+   - Manifest — **1 184 cases / 2 266 mappings**, committed solutions — **116 projects VS2013/2017**, **181 modern**, **107 VS2013 tests**, **5/5 solutions**. `AGENTS.md` — **32 400 bytes**, ниже 32 KiB. Source/license/solution/evidence guards успешны.
+
+6. **Фактическая native verification.**
+   - Полный VS2026 Debug CTest на итоговом коде — **1 283/1 283**, **51.05 s**. Все прежние immutable package/render/parser regressions и 1 094 registry invocations проходят.
+   - Финальный focused gate — **6:26.120**: VS2013 **2:57.784**, VS2026 **1:51.801**, manifest/license **1:36.419**, whitespace **0.100 s**. VS2013 Win32/x64 × Debug/Release и VS2026 configurations успешны, включая no-reallocation и compile-disabled consumers.
+   - VS2013 C4127 от macros устранён typed `span/take` helpers с проверкой overflow, без warning suppressions. Minimal/disabled configurations получили отдельные compile guards для live-only helpers.
+   - Non-HTML5 images получают `PROFILE_MISMATCH`; zero-length initialization копии не вызывается с null source. Reentrant reserve и повторная form validation из invalid callback возвращают `BUSY`, исключая recursive dispatch. `git diff --check` успешен, artifacts остаются только в `build/`.
+
+7. **Финальная Clang verification.**
+   - Полный WSL Clang Debug на итоговом дереве — **1 282/1 282 tests**, **23.94 s**. Полный Clang ASan+UBSan с leak detection и `halt_on_error` — **1 282/1 282 tests**, **30.46 s**. Общее время build/test runs — **6:05**.
+   - Reentrant value/reserve/invalid-validation checks выполняются и под sanitizer. Compiler errors, ASan, UBSan и leak reports отсутствуют.
+
+## 2026-12-27 — HTML 5.3 hosted acceptance
+
+- Commit `e5176839e9279cff91e0f04d9a81e5612542c697` проверен run [`52151576569`](https://github.com/wh1t3lord/athena/actions/runs/52151576569): **11/11 jobs success**, включая manifests, MSVC/GCC/Clang/AppleClang Debug/Release и GCC/Clang ASan+UBSan.
+- AppleClang Debug в этом run также успешен; прежняя отмена job `161235034078` была связана только с недоступностью hosted runner и не воспроизвелась. Новых compiler/test failures в HTML5.3 delta нет.
+
 ## 2026-12-27 — Этап 4.9: HTML 5.3 delta behavior
 
 1. **Feature/profile и совместимость binary packages.**

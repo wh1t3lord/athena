@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head><title>Bounded DOM mutations</title><link rel="stylesheet" href="site.css"></head><body>
+<form id="form" action="mutations" method="get">
+<input id="text" name="text" value="initial" required minlength="5" maxlength="8" pattern="[a-z]+">
+<input id="check" type="checkbox" name="check" value="yes" checked required>
+<input id="radio_a" type="radio" name="choice" value="a" checked required>
+<input id="radio_b" type="radio" name="choice" value="b">
+<select id="single" name="single" required><option id="option_a" value="a" selected>A</option><option id="option_b" value="b">B</option></select>
+<textarea id="area" name="area" required minlength="5" maxlength="12">initial</textarea>
+</form>
+<table id="grid"></table>
+</body></html>

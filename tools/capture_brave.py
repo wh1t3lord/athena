@@ -576,6 +576,147 @@ def capture_snapshot_submissions(tools, port):
     return submissions
 
 
+def capture_dom_mutations(tools):
+    records = []
+
+    def evaluate(expression):
+        result = tools.call("Runtime.evaluate", {
+            "expression": expression, "returnByValue": True,
+        })
+        if "exceptionDetails" in result:
+            raise RuntimeError("DOM mutation evaluation failed: " + json.dumps(
+                result["exceptionDetails"], sort_keys=True))
+        return result
+
+    def record(label, check=False):
+        setup = """(()=>{
+            const form = document.getElementById('form');
+            window.__athenaInvalidEvents = window.__athenaInvalidEvents || 0;
+            window.__athenaResetEvents = window.__athenaResetEvents || 0;
+            if (!window.__athenaMutationListeners) {
+                for (const control of form.elements)
+                    control.addEventListener('invalid', () => ++window.__athenaInvalidEvents);
+                form.addEventListener('reset', () => ++window.__athenaResetEvents);
+                window.__athenaMutationListeners = true;
+            }
+            window.__athenaFormValid = %s;
+        })()""" % ("form.checkValidity()" if check else "null")
+        evaluate(setup)
+        expression = """JSON.stringify((()=>{
+            const form = document.getElementById('form');
+            const text = document.getElementById('text');
+            const grid = document.getElementById('grid');
+            const names = ['valueMissing', 'typeMismatch', 'patternMismatch', 'tooLong',
+                'tooShort', 'customError', 'valid'];
+            const validity = Object.fromEntries(names.map(name => [name, text.validity[name]]));
+            const row1 = window.__athenaRow1;
+            return {
+                label: %s,
+                body: new URLSearchParams(new FormData(form)).toString(),
+                text: text.value,
+                textValidity: validity,
+                check: document.getElementById('check').checked,
+                radioA: document.getElementById('radio_a').checked,
+                radioB: document.getElementById('radio_b').checked,
+                optionA: document.getElementById('option_a').selected,
+                optionB: document.getElementById('option_b').selected,
+                formValid: window.__athenaFormValid,
+                invalidEvents: window.__athenaInvalidEvents,
+                resetEvents: window.__athenaResetEvents,
+                rows: Array.from(grid.rows).map(row => Array.from(row.cells).map(cell => cell.textContent)),
+                row1Connected: row1 ? row1.isConnected : null,
+                row1Reference: row1 ? row1.localName : null,
+                tbodyCount: grid.tBodies.length
+            };
+        })())""" % json.dumps(label)
+        result = evaluate(expression)
+        records.append(json.loads(result["result"]["value"]))
+
+    evaluate("""(()=>{
+        const text = document.getElementById('text');
+        text.removeAttribute('maxlength');
+        text.focus();
+        text.select();
+    })()""")
+    tools.call("Input.insertText", {"text": "ab"})
+    record("user_short", True)
+    evaluate("document.getElementById('text').select()")
+    tools.call("Input.insertText", {"text": "abcdefghijk"})
+    evaluate("document.getElementById('text').maxLength = 8")
+    record("user_long", True)
+    evaluate("document.getElementById('text').value = 'a'")
+    record("programmatic_length", True)
+    evaluate("document.getElementById('text').setCustomValidity('bad')")
+    record("custom_error")
+    evaluate("""(()=>{
+        const text = document.getElementById('text');
+        text.setCustomValidity('');
+        text.value = 'changed';
+        document.getElementById('check').checked = false;
+        document.getElementById('radio_b').checked = true;
+        document.getElementById('option_b').selected = true;
+        document.getElementById('area').value = 'line1\\nline2';
+    })()""")
+    record("changed", True)
+    prefix = "http://127.0.0.1:{}/mutations".format(free_port())
+    evaluate("document.getElementById('form').action = " + json.dumps(prefix))
+    tools.call("Network.enable")
+    evaluate("HTMLFormElement.prototype.submit.call(document.getElementById('form'))")
+    while True:
+        params = tools.network_requests.pop(0) if tools.network_requests else None
+        if params is None:
+            message = tools.receive()
+            if message.get("method") != "Network.requestWillBeSent":
+                continue
+            params = message["params"]
+        if params["request"]["url"].startswith(prefix + "?"):
+            break
+    request = params["request"]
+    records.append({"label": "changed_get", "method": request["method"],
+                    "url": request["url"]})
+    tools.call("Page.stopLoading")
+    tools.call("Network.disable")
+    evaluate("document.getElementById('form').action = 'mutations'")
+    evaluate("""(()=>{
+        document.getElementById('text').setCustomValidity('custom');
+        document.getElementById('form').reset();
+    })()""")
+    record("reset")
+    evaluate("""(()=>{
+        const text = document.getElementById('text');
+        text.setCustomValidity('');
+        text.setAttribute('value', 'default');
+        text.setAttribute('minlength', '1');
+        text.setAttribute('maxlength', '3');
+        document.getElementById('form').reset();
+    })()""")
+    record("default_value")
+    evaluate("""(()=>{
+        const grid = document.getElementById('grid');
+        const row1 = grid.insertRow();
+        row1.id = 'row1';
+        const cell11 = row1.insertCell();
+        cell11.id = 'cell11';
+        cell11.textContent = 'R1C1';
+        const cell12 = row1.insertCell();
+        cell12.id = 'cell12';
+        cell12.textContent = 'R1C2';
+        const row0 = grid.insertRow(0);
+        const cell01 = row0.insertCell();
+        cell01.textContent = 'R0C1';
+        window.__athenaRow1 = row1;
+    })()""")
+    record("table_insert")
+    evaluate("window.__athenaRow1.remove()")
+    record("table_detach")
+    evaluate("""(()=>{
+        const grid = document.getElementById('grid');
+        grid.rows[0].parentNode.insertBefore(window.__athenaRow1, grid.rows[0]);
+    })()""")
+    record("table_reattach")
+    return records
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--browser", type=Path, required=True)
@@ -605,6 +746,8 @@ def main():
                         help="Capture requestSubmit and image-click GET/POST submissions")
     parser.add_argument("--snapshot-forms", action="store_true",
                         help="Capture initial, changed and all-off form snapshots")
+    parser.add_argument("--mutation-forms", action="store_true",
+                        help="Capture user edits, constraint state and DOM table mutations")
     parser.add_argument("--controls", action="store_true",
                         help="Capture control rectangles and initial state")
     parser.add_argument("--dialogs", action="store_true",
@@ -762,6 +905,8 @@ def main():
                 metadata["activated_submissions"] = capture_activated_submissions(tools, free_port())
             if args.snapshot_forms:
                 metadata["snapshot_submissions"] = capture_snapshot_submissions(tools, free_port())
+            if args.mutation_forms:
+                metadata["mutation_forms"] = capture_dom_mutations(tools)
             if args.controls:
                 expression = """JSON.stringify(Array.from(document.querySelectorAll(
                     'input,select,textarea,button')).map(e => {

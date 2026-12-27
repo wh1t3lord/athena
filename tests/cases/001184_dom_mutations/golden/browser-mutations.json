@@ -1,0 +1,357 @@
+{
+  "actual_zoom_factor": 1,
+  "browser_version": "Brave Browser 159.1.101.68",
+  "capture": "Page.captureScreenshot",
+  "capture_attempts": 1,
+  "device_scale_factor": 1.0,
+  "from_surface": false,
+  "height": 480,
+  "html": "tests/cases/001184_dom_mutations/input/mutations.html",
+  "layout_metrics": {
+    "clientHeight": 480,
+    "clientWidth": 640,
+    "innerHeight": 480,
+    "innerWidth": 640,
+    "scale": 1
+  },
+  "mutation_forms": [
+    {
+      "body": "text=ab&check=yes&choice=a&single=a&area=initial",
+      "check": true,
+      "formValid": false,
+      "invalidEvents": 1,
+      "label": "user_short",
+      "optionA": true,
+      "optionB": false,
+      "radioA": true,
+      "radioB": false,
+      "resetEvents": 0,
+      "row1Connected": null,
+      "row1Reference": null,
+      "rows": [],
+      "tbodyCount": 0,
+      "text": "ab",
+      "textValidity": {
+        "customError": false,
+        "patternMismatch": false,
+        "tooLong": false,
+        "tooShort": true,
+        "typeMismatch": false,
+        "valid": false,
+        "valueMissing": false
+      }
+    },
+    {
+      "body": "text=abcdefghijk&check=yes&choice=a&single=a&area=initial",
+      "check": true,
+      "formValid": false,
+      "invalidEvents": 2,
+      "label": "user_long",
+      "optionA": true,
+      "optionB": false,
+      "radioA": true,
+      "radioB": false,
+      "resetEvents": 0,
+      "row1Connected": null,
+      "row1Reference": null,
+      "rows": [],
+      "tbodyCount": 0,
+      "text": "abcdefghijk",
+      "textValidity": {
+        "customError": false,
+        "patternMismatch": false,
+        "tooLong": true,
+        "tooShort": false,
+        "typeMismatch": false,
+        "valid": false,
+        "valueMissing": false
+      }
+    },
+    {
+      "body": "text=a&check=yes&choice=a&single=a&area=initial",
+      "check": true,
+      "formValid": true,
+      "invalidEvents": 2,
+      "label": "programmatic_length",
+      "optionA": true,
+      "optionB": false,
+      "radioA": true,
+      "radioB": false,
+      "resetEvents": 0,
+      "row1Connected": null,
+      "row1Reference": null,
+      "rows": [],
+      "tbodyCount": 0,
+      "text": "a",
+      "textValidity": {
+        "customError": false,
+        "patternMismatch": false,
+        "tooLong": false,
+        "tooShort": false,
+        "typeMismatch": false,
+        "valid": true,
+        "valueMissing": false
+      }
+    },
+    {
+      "body": "text=a&check=yes&choice=a&single=a&area=initial",
+      "check": true,
+      "formValid": null,
+      "invalidEvents": 2,
+      "label": "custom_error",
+      "optionA": true,
+      "optionB": false,
+      "radioA": true,
+      "radioB": false,
+      "resetEvents": 0,
+      "row1Connected": null,
+      "row1Reference": null,
+      "rows": [],
+      "tbodyCount": 0,
+      "text": "a",
+      "textValidity": {
+        "customError": true,
+        "patternMismatch": false,
+        "tooLong": false,
+        "tooShort": false,
+        "typeMismatch": false,
+        "valid": false,
+        "valueMissing": false
+      }
+    },
+    {
+      "body": "text=changed&choice=b&single=b&area=line1%0Aline2",
+      "check": false,
+      "formValid": false,
+      "invalidEvents": 3,
+      "label": "changed",
+      "optionA": false,
+      "optionB": true,
+      "radioA": false,
+      "radioB": true,
+      "resetEvents": 0,
+      "row1Connected": null,
+      "row1Reference": null,
+      "rows": [],
+      "tbodyCount": 0,
+      "text": "changed",
+      "textValidity": {
+        "customError": false,
+        "patternMismatch": false,
+        "tooLong": false,
+        "tooShort": false,
+        "typeMismatch": false,
+        "valid": true,
+        "valueMissing": false
+      }
+    },
+    {
+      "label": "changed_get",
+      "method": "GET",
+      "url": "http://127.0.0.1:52994/mutations?text=changed&choice=b&single=b&area=line1%0D%0Aline2"
+    },
+    {
+      "body": "text=initial&check=yes&choice=a&single=a&area=initial",
+      "check": true,
+      "formValid": null,
+      "invalidEvents": 3,
+      "label": "reset",
+      "optionA": true,
+      "optionB": false,
+      "radioA": true,
+      "radioB": false,
+      "resetEvents": 1,
+      "row1Connected": null,
+      "row1Reference": null,
+      "rows": [],
+      "tbodyCount": 0,
+      "text": "initial",
+      "textValidity": {
+        "customError": true,
+        "patternMismatch": false,
+        "tooLong": false,
+        "tooShort": false,
+        "typeMismatch": false,
+        "valid": false,
+        "valueMissing": false
+      }
+    },
+    {
+      "body": "text=default&check=yes&choice=a&single=a&area=initial",
+      "check": true,
+      "formValid": null,
+      "invalidEvents": 3,
+      "label": "default_value",
+      "optionA": true,
+      "optionB": false,
+      "radioA": true,
+      "radioB": false,
+      "resetEvents": 2,
+      "row1Connected": null,
+      "row1Reference": null,
+      "rows": [],
+      "tbodyCount": 0,
+      "text": "default",
+      "textValidity": {
+        "customError": false,
+        "patternMismatch": false,
+        "tooLong": false,
+        "tooShort": false,
+        "typeMismatch": false,
+        "valid": true,
+        "valueMissing": false
+      }
+    },
+    {
+      "body": "text=default&check=yes&choice=a&single=a&area=initial",
+      "check": true,
+      "formValid": null,
+      "invalidEvents": 3,
+      "label": "table_insert",
+      "optionA": true,
+      "optionB": false,
+      "radioA": true,
+      "radioB": false,
+      "resetEvents": 2,
+      "row1Connected": true,
+      "row1Reference": "tr",
+      "rows": [
+        [
+          "R0C1"
+        ],
+        [
+          "R1C1",
+          "R1C2"
+        ]
+      ],
+      "tbodyCount": 1,
+      "text": "default",
+      "textValidity": {
+        "customError": false,
+        "patternMismatch": false,
+        "tooLong": false,
+        "tooShort": false,
+        "typeMismatch": false,
+        "valid": true,
+        "valueMissing": false
+      }
+    },
+    {
+      "body": "text=default&check=yes&choice=a&single=a&area=initial",
+      "check": true,
+      "formValid": null,
+      "invalidEvents": 3,
+      "label": "table_detach",
+      "optionA": true,
+      "optionB": false,
+      "radioA": true,
+      "radioB": false,
+      "resetEvents": 2,
+      "row1Connected": false,
+      "row1Reference": "tr",
+      "rows": [
+        [
+          "R0C1"
+        ]
+      ],
+      "tbodyCount": 1,
+      "text": "default",
+      "textValidity": {
+        "customError": false,
+        "patternMismatch": false,
+        "tooLong": false,
+        "tooShort": false,
+        "typeMismatch": false,
+        "valid": true,
+        "valueMissing": false
+      }
+    },
+    {
+      "body": "text=default&check=yes&choice=a&single=a&area=initial",
+      "check": true,
+      "formValid": null,
+      "invalidEvents": 3,
+      "label": "table_reattach",
+      "optionA": true,
+      "optionB": false,
+      "radioA": true,
+      "radioB": false,
+      "resetEvents": 2,
+      "row1Connected": true,
+      "row1Reference": "tr",
+      "rows": [
+        [
+          "R1C1",
+          "R1C2"
+        ],
+        [
+          "R0C1"
+        ]
+      ],
+      "tbodyCount": 1,
+      "text": "default",
+      "textValidity": {
+        "customError": false,
+        "patternMismatch": false,
+        "tooLong": false,
+        "tooShort": false,
+        "typeMismatch": false,
+        "valid": true,
+        "valueMissing": false
+      }
+    }
+  ],
+  "page_metrics": {
+    "contentSize": {
+      "height": 480,
+      "width": 640,
+      "x": 0,
+      "y": 0
+    },
+    "cssContentSize": {
+      "height": 480,
+      "width": 640,
+      "x": 0,
+      "y": 0
+    },
+    "cssLayoutViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "pageX": 0,
+      "pageY": 0
+    },
+    "cssVisualViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "offsetX": 0,
+      "offsetY": 0,
+      "pageX": 0,
+      "pageY": 0,
+      "scale": 1,
+      "zoom": 1
+    },
+    "layoutViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "pageX": 0,
+      "pageY": 0
+    },
+    "visualViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "offsetX": 0,
+      "offsetY": 0,
+      "pageX": 0,
+      "pageY": 0,
+      "scale": 1,
+      "zoom": 1
+    }
+  },
+  "png_bytes": 2328,
+  "png_sha256": "dbc8f9b0dc0d2b6f49b6227164e94ee1b7042b0b6976f70060fd039658624a78",
+  "text_rects": null,
+  "viewport": "640x480",
+  "width": 640,
+  "zoom_driver": "identity",
+  "zoom_percent": 100.0
+}

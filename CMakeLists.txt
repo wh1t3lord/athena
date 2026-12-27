@@ -120,6 +120,20 @@ if(ATHENA_BUILD_TESTS)
         ATHENA_HTML53_ENABLED=0)
     athena_configure_cxx(athena_implementation_html53_disabled_cpp11 11)
 
+    add_library(athena_implementation_dom_disabled_cpp11 STATIC
+        tests/support/implementation_cpp11.cpp)
+    target_link_libraries(athena_implementation_dom_disabled_cpp11 PUBLIC athena)
+    target_compile_definitions(athena_implementation_dom_disabled_cpp11 PRIVATE
+        ATHENA_DOM_MUTATIONS_ENABLED=0)
+    athena_configure_cxx(athena_implementation_dom_disabled_cpp11 11)
+
+    add_library(athena_implementation_dom_fixed_cpp11 STATIC
+        tests/support/implementation_cpp11.cpp)
+    target_link_libraries(athena_implementation_dom_fixed_cpp11 PUBLIC athena)
+    target_compile_definitions(athena_implementation_dom_fixed_cpp11 PRIVATE
+        ATHENA_REALLOCATION_ENABLED=0)
+    athena_configure_cxx(athena_implementation_dom_fixed_cpp11 11)
+
     enable_testing()
     find_package(Threads REQUIRED)
 
@@ -758,6 +772,34 @@ if(ATHENA_BUILD_TESTS)
     set_target_properties(athena_html53_delta_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_html53_delta_disabled_smoke COMMAND athena_html53_delta_disabled_smoke
         "${ATHENA_HTML53_DELTA_PACKAGE}")
+    set(ATHENA_DOM_MUTATION_PACKAGE
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001184_dom_mutations/golden/mutations-v1.athb")
+    add_executable(athena_dom_mutation_smoke tests/cases/001184_dom_mutations/dom_mutation_smoke.c)
+    target_link_libraries(athena_dom_mutation_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_dom_mutation_smoke)
+    set_target_properties(athena_dom_mutation_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_dom_mutation_smoke COMMAND athena_dom_mutation_smoke
+        "${ATHENA_DOM_MUTATION_PACKAGE}")
+    add_executable(athena_dom_mutation_disabled_smoke
+        tests/cases/001184_dom_mutations/dom_mutation_disabled_smoke.c)
+    target_link_libraries(athena_dom_mutation_disabled_smoke PRIVATE
+        athena_implementation_dom_disabled_cpp11)
+    target_compile_definitions(athena_dom_mutation_disabled_smoke PRIVATE
+        ATHENA_DOM_MUTATIONS_ENABLED=0)
+    athena_configure_c(athena_dom_mutation_disabled_smoke)
+    set_target_properties(athena_dom_mutation_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_dom_mutation_disabled_smoke COMMAND athena_dom_mutation_disabled_smoke
+        "${ATHENA_DOM_MUTATION_PACKAGE}")
+    add_executable(athena_dom_mutation_fixed_smoke
+        tests/cases/001184_dom_mutations/dom_mutation_fixed_smoke.c)
+    target_link_libraries(athena_dom_mutation_fixed_smoke PRIVATE
+        athena_implementation_dom_fixed_cpp11)
+    target_compile_definitions(athena_dom_mutation_fixed_smoke PRIVATE
+        ATHENA_REALLOCATION_ENABLED=0)
+    athena_configure_c(athena_dom_mutation_fixed_smoke)
+    set_target_properties(athena_dom_mutation_fixed_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_dom_mutation_fixed_smoke COMMAND athena_dom_mutation_fixed_smoke
+        "${ATHENA_DOM_MUTATION_PACKAGE}")
     set(ATHENA_HTML50_CONSTRAINTS_PACKAGE
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001172_html50_constraints/golden/constraints-v1.athb")
     add_executable(athena_html50_constraints_smoke tests/cases/001172_html50_constraints/html50_constraints_smoke.c)
@@ -1222,6 +1264,15 @@ if(ATHENA_BUILD_TESTS)
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/html52_delta_evidence.py" --check)
         add_test(NAME athena_html53_delta_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/html53_delta_evidence.py" --check)
+        add_test(NAME athena_dom_mutation_corpus COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/dom_mutation_evidence.py" --check)
+        add_executable(athena_dom_mutation_bake_smoke
+            tests/cases/001184_dom_mutations/dom_mutation_bake_smoke.cpp)
+        target_link_libraries(athena_dom_mutation_bake_smoke PRIVATE athena_implementation_cpp11)
+        athena_configure_cxx(athena_dom_mutation_bake_smoke 20)
+        add_test(NAME athena_dom_mutation_bake_smoke COMMAND athena_dom_mutation_bake_smoke
+            $<TARGET_FILE:athena_bake> "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001184_dom_mutations/input"
+            "${ATHENA_DOM_MUTATION_PACKAGE}" "${CMAKE_CURRENT_BINARY_DIR}/dom-mutation-bake-work")
         add_executable(athena_pmr_string_cpp20_smoke
             tests/cases/001163_pmr_string/pmr_string_smoke.cpp)
         target_link_libraries(athena_pmr_string_cpp20_smoke PRIVATE athena_implementation_cpp11)

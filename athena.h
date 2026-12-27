@@ -41,6 +41,7 @@
 /*   07A. Deterministic baking types                                          */
 /*   07A1. From-memory source compilation types                               */
 /*   07B. Semantic image types                                                */
+/*   07B2. Bounded live DOM mutations                                         */
 /*   07C. Semantic chunk streaming types                                      */
 /*   07D. Offline layout types                                                */
 /*   07E. Display list and batching types                                     */
@@ -70,6 +71,7 @@
 /*   27. Two-read package loader implementation                               */
 /*   28. Deterministic package writer implementation                          */
 /*   29. Semantic image implementation                                        */
+/*   29B. Bounded live DOM mutations                                          */
 /*   30. Semantic chunk streaming implementation                              */
 /*   31. Offline layout implementation                                        */
 /*   32. Display list and batching implementation                             */
@@ -287,6 +289,9 @@
 #ifndef ATHENA_HTML53_ENABLED
     #define ATHENA_HTML53_ENABLED 1
 #endif
+#ifndef ATHENA_DOM_MUTATIONS_ENABLED
+    #define ATHENA_DOM_MUTATIONS_ENABLED 1
+#endif
 #ifndef ATHENA_HTML50_CONTROLS_ENABLED
     #define ATHENA_HTML50_CONTROLS_ENABLED 1
 #endif
@@ -437,6 +442,9 @@
 #endif
 #ifndef ATHENA_HTML53_ENABLED
     #define ATHENA_HTML53_ENABLED 0
+#endif
+#ifndef ATHENA_DOM_MUTATIONS_ENABLED
+    #define ATHENA_DOM_MUTATIONS_ENABLED 0
 #endif
 #ifndef ATHENA_HTML50_CONTROLS_ENABLED
     #define ATHENA_HTML50_CONTROLS_ENABLED 0
@@ -594,7 +602,8 @@ enum
     ATHENA_FEATURE_HTML_5_0_MEDIA = 44,
     ATHENA_FEATURE_HTML_5_1 = 45,
     ATHENA_FEATURE_HTML_5_2 = 46,
-    ATHENA_FEATURE_HTML_5_3 = 47
+    ATHENA_FEATURE_HTML_5_3 = 47,
+    ATHENA_FEATURE_DOM_MUTATIONS = 48
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -2343,6 +2352,208 @@ athena_status_t athena_html50_form_validate(const athena_semantic_image_t* image
     const athena_config_t* config, uint16_t form_node, uint16_t* invalid_nodes,
     uint16_t capacity, uint16_t* invalid_count, uint8_t* valid) ATHENA_NOEXCEPT;
 
+/* ========================================================================== */
+/* SECTION 07B2 — BOUNDED LIVE DOM MUTATIONS                                  */
+/*                                                                            */
+/* The baked image stays immutable. A live session owns a linear, caller-     */
+/* provided DOM arena. Handles address stable slots, not transient preorder   */
+/* indices. Structural edits preserve preorder and all form lookup invariants.*/
+/* ========================================================================== */
+
+#define ATHENA_DOM_SESSION_VERSION 1u
+#define ATHENA_DOM_IMAGE_MUTABLE 0x0001u
+#define ATHENA_DOM_RUNTIME_ENABLED 0x0001u
+#define ATHENA_DOM_RUNTIME_GROWTH 0x0002u
+#define ATHENA_DOM_RUNTIME_EVENTS 0x0004u
+#define ATHENA_DOM_MUTATION_USER_EDIT 0x0001u
+
+typedef struct athena_dom_handle_t
+{
+    uint16_t index;
+    uint16_t generation;
+} athena_dom_handle_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_dom_handle_t) == 4u,
+    "athena_dom_handle_t must remain exactly 4 bytes");
+
+enum
+{
+    ATHENA_DOM_EVENT_VALUE = 0x0001,
+    ATHENA_DOM_EVENT_CHECKED = 0x0002,
+    ATHENA_DOM_EVENT_SELECTED = 0x0004,
+    ATHENA_DOM_EVENT_ATTRIBUTE = 0x0008,
+    ATHENA_DOM_EVENT_STRUCTURE = 0x0010,
+    ATHENA_DOM_EVENT_CUSTOM_VALIDITY = 0x0020,
+    ATHENA_DOM_EVENT_INVALID = 0x0040,
+    ATHENA_DOM_EVENT_RESET = 0x0080
+};
+
+enum
+{
+    ATHENA_DOM_DIRTY_STRUCTURE = 0x0001,
+    ATHENA_DOM_DIRTY_ATTRIBUTES = 0x0002,
+    ATHENA_DOM_DIRTY_VALUE = 0x0004,
+    ATHENA_DOM_DIRTY_STYLE = 0x0008,
+    ATHENA_DOM_DIRTY_LAYOUT = 0x0010,
+    ATHENA_DOM_DIRTY_FORM = 0x0020
+};
+
+typedef struct athena_dom_dirty_range_t
+{
+    uint16_t first;
+    uint16_t last;
+    uint16_t flags;
+    uint16_t reserved;
+} athena_dom_dirty_range_t;
+
+typedef struct athena_dom_event_t
+{
+    athena_dom_handle_t handle;
+    uint16_t type;
+    uint16_t reserved;
+    athena_text_view_t value;
+} athena_dom_event_t;
+
+typedef void (*athena_dom_event_callback_t)(void* user_data,
+    const athena_dom_event_t* event);
+typedef void* (*athena_dom_allocate_callback_t)(void* user_data,
+    uint32_t bytes, uint16_t alignment);
+typedef void (*athena_dom_deallocate_callback_t)(void* user_data,
+    void* pointer, uint32_t bytes, uint16_t alignment);
+
+typedef struct athena_dom_session_config_t
+{
+    uint16_t struct_size;
+    uint16_t struct_version;
+    uint16_t node_capacity;
+    uint16_t attribute_capacity;
+    uint16_t string_capacity;
+    uint16_t slot_capacity;
+    uint16_t dirty_capacity;
+    uint16_t control_capacity;
+    uint16_t flags;
+    uint16_t reserved;
+    uint32_t string_bytes;
+    uint32_t max_memory_bytes;
+    athena_dom_allocate_callback_t allocate;
+    athena_dom_deallocate_callback_t deallocate;
+    void* user_data;
+    athena_dom_event_callback_t event_callback;
+    void* event_user_data;
+} athena_dom_session_config_t;
+
+typedef struct athena_dom_session_t
+{
+    void* state;
+    uint32_t state_bytes;
+    uint16_t struct_size;
+    uint16_t struct_version;
+} athena_dom_session_t;
+
+typedef struct athena_dom_session_stats_t
+{
+    uint32_t string_bytes;
+    uint32_t memory_bytes;
+    uint16_t node_count;
+    uint16_t attached_count;
+    uint16_t attribute_count;
+    uint16_t string_count;
+    uint16_t slot_count;
+    uint16_t dirty_count;
+    uint16_t generation;
+    uint16_t reserved;
+} athena_dom_session_stats_t;
+
+/** All session functions return athena_status_t and never throw. The package
+ * outlives the session. A session is confined to its caller thread; callbacks
+ * are synchronous and reentrant mutation returns BUSY. Raw preorder indices
+ * and borrowed images are invalidated by structural edits and reserve. */
+athena_dom_session_config_t athena_dom_session_config_create(void) ATHENA_NOEXCEPT;
+athena_status_t athena_dom_session_layout(const athena_semantic_image_t* image,
+    const athena_dom_session_config_t* config, uint32_t* bytes,
+    uint16_t* alignment) ATHENA_NOEXCEPT;
+athena_status_t athena_dom_session_open(const athena_semantic_image_t* image,
+    const athena_config_t* config, const athena_dom_session_config_t* session_config,
+    void* memory, uint32_t memory_bytes, athena_dom_session_t* session) ATHENA_NOEXCEPT;
+void athena_dom_session_release(athena_dom_session_t* session) ATHENA_NOEXCEPT;
+athena_status_t athena_dom_session_set_enabled(athena_dom_session_t* session,
+    uint8_t enabled) ATHENA_NOEXCEPT;
+/** Reserve uses a fresh callback allocation bounded by max_memory_bytes and
+ * preserves handles, detached state, forms, and dirty ranges. Failure leaves
+ * the original session intact. Compile-disabled growth returns NOT_COMPILED. */
+athena_status_t athena_dom_session_reserve(athena_dom_session_t* session,
+    uint16_t node_capacity, uint16_t attribute_capacity, uint16_t string_capacity,
+    uint32_t string_bytes) ATHENA_NOEXCEPT;
+const athena_semantic_image_t* athena_dom_session_image(
+    const athena_dom_session_t* session) ATHENA_NOEXCEPT;
+athena_status_t athena_dom_session_stats(const athena_dom_session_t* session,
+    athena_dom_session_stats_t* stats) ATHENA_NOEXCEPT;
+athena_status_t athena_dom_session_handle(const athena_dom_session_t* session,
+    uint16_t node_index, athena_dom_handle_t* handle) ATHENA_NOEXCEPT;
+athena_status_t athena_dom_session_index(const athena_dom_session_t* session,
+    athena_dom_handle_t handle, uint16_t* node_index,
+    uint8_t* attached) ATHENA_NOEXCEPT;
+athena_status_t athena_dom_session_node(const athena_dom_session_t* session,
+    athena_dom_handle_t handle, athena_dom_node_t* node) ATHENA_NOEXCEPT;
+athena_status_t athena_dom_session_find_id(const athena_dom_session_t* session,
+    athena_text_view_t id, athena_dom_handle_t* handle) ATHENA_NOEXCEPT;
+athena_status_t athena_dom_create_element(athena_dom_session_t* session,
+    athena_text_view_t name, athena_dom_handle_t* element) ATHENA_NOEXCEPT;
+athena_status_t athena_dom_create_text(athena_dom_session_t* session,
+    athena_text_view_t text, athena_dom_handle_t* node) ATHENA_NOEXCEPT;
+athena_status_t athena_dom_insert(athena_dom_session_t* session,
+    athena_dom_handle_t parent, athena_dom_handle_t child,
+    const athena_dom_handle_t* before) ATHENA_NOEXCEPT;
+/** Detach preserves the subtree and its handle outside the visible image.
+ * Destroy releases the subtree and invalidates its generation-safe handles. */
+athena_status_t athena_dom_detach(athena_dom_session_t* session,
+    athena_dom_handle_t node) ATHENA_NOEXCEPT;
+athena_status_t athena_dom_destroy(athena_dom_session_t* session,
+    athena_dom_handle_t node) ATHENA_NOEXCEPT;
+athena_status_t athena_dom_set_attribute(athena_dom_session_t* session,
+    athena_dom_handle_t node, athena_text_view_t name,
+    athena_text_view_t value) ATHENA_NOEXCEPT;
+athena_status_t athena_dom_remove_attribute(athena_dom_session_t* session,
+    athena_dom_handle_t node, athena_text_view_t name) ATHENA_NOEXCEPT;
+athena_status_t athena_dom_set_text(athena_dom_session_t* session,
+    athena_dom_handle_t text_node, athena_text_view_t text) ATHENA_NOEXCEPT;
+/** USER_EDIT enables user length constraints; programmatic changes do not
+ * synthesize them. File values return UNSUPPORTED_FEATURE. Input text is copied
+ * into the bounded session string arena before the function returns. */
+athena_status_t athena_dom_set_value(athena_dom_session_t* session,
+    athena_dom_handle_t control, athena_text_view_t value,
+    uint16_t flags) ATHENA_NOEXCEPT;
+athena_status_t athena_dom_set_checked(athena_dom_session_t* session,
+    athena_dom_handle_t control, uint8_t checked) ATHENA_NOEXCEPT;
+athena_status_t athena_dom_set_selected(athena_dom_session_t* session,
+    athena_dom_handle_t option, uint8_t selected) ATHENA_NOEXCEPT;
+athena_status_t athena_dom_set_custom_validity(athena_dom_session_t* session,
+    athena_dom_handle_t control, athena_text_view_t message) ATHENA_NOEXCEPT;
+athena_status_t athena_dom_table_insert_row(athena_dom_session_t* session,
+    athena_dom_handle_t table, const athena_dom_handle_t* before,
+    athena_dom_handle_t* row) ATHENA_NOEXCEPT;
+athena_status_t athena_dom_row_insert_cell(athena_dom_session_t* session,
+    athena_dom_handle_t row, const athena_dom_handle_t* before,
+    athena_dom_handle_t* cell) ATHENA_NOEXCEPT;
+athena_status_t athena_dom_form_encode(athena_dom_session_t* session,
+    athena_dom_handle_t form, const athena_html50_form_submission_t* submission,
+    athena_html50_form_method_t method, char* output, uint32_t output_size,
+    athena_html50_form_request_t* request) ATHENA_NOEXCEPT;
+athena_status_t athena_dom_control_state(athena_dom_session_t* session,
+    athena_dom_handle_t control, athena_html50_form_validity_t* state) ATHENA_NOEXCEPT;
+athena_status_t athena_dom_form_validate(athena_dom_session_t* session,
+    athena_dom_handle_t form, athena_dom_handle_t* invalid_nodes,
+    uint16_t capacity, uint16_t* invalid_count, uint8_t* valid) ATHENA_NOEXCEPT;
+athena_status_t athena_dom_reset_form(athena_dom_session_t* session,
+    athena_dom_handle_t form) ATHENA_NOEXCEPT;
+/** Copies and clears dirty ranges only when caller capacity is sufficient.
+ * count receives the required number on OUT_OF_MEMORY; the queue is retained. */
+athena_status_t athena_dom_consume_dirty(athena_dom_session_t* session,
+    athena_dom_dirty_range_t* ranges, uint16_t capacity,
+    uint16_t* count) ATHENA_NOEXCEPT;
+
+/* ======================== END SECTION 07B2 ================================ */
+
 #define ATHENA_MEDIA_SESSION_VERSION 1u
 
 typedef uint8_t athena_media_kind_t;
@@ -3038,6 +3249,12 @@ athena_feature_set_t athena_get_compiled_features(void) ATHENA_NOEXCEPT
     ATHENA_HTML50_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
     set.words[ATHENA_FEATURE_HTML_5_3 / ATHENA_FEATURE_BITS_PER_WORD] |=
         (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_HTML_5_3 % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_DOM_MUTATIONS_ENABLED && ATHENA_HTML50_ENABLED && ATHENA_SEMANTIC_ENABLED && \
+    ATHENA_PACKAGE_LOADER_ENABLED
+    set.words[ATHENA_FEATURE_DOM_MUTATIONS / ATHENA_FEATURE_BITS_PER_WORD] |=
+        (uint16_t)((uint16_t)1u <<
+            (ATHENA_FEATURE_DOM_MUTATIONS % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
 #if ATHENA_HTML50_CONTROLS_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_PAINT_ENABLED && \
     ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
@@ -14819,13 +15036,103 @@ uint32_t athena_bake_content_id(const void* data, uint32_t size) ATHENA_NOEXCEPT
 /* ========================================================================== */
 
 #if ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+struct athena_detail_dom_control_t
+{
+    uint16_t node_index;
+    uint16_t generation;
+    uint16_t value_id;
+    uint16_t default_value_id;
+    uint16_t custom_error_id;
+    uint16_t flags;
+    uint16_t next_free;
+    uint16_t reserved;
+};
+
+struct athena_detail_dom_lookup_t
+{
+    const uint16_t* node_slots;
+    const athena_detail_dom_control_t* controls;
+    const void* owner;
+    uint16_t total_count;
+    uint16_t base_string_count;
+};
+
+enum
+{
+    ATHENA_DETAIL_DOM_ACTIVE = 0x0001,
+    ATHENA_DETAIL_DOM_HAS_VALUE = 0x0002,
+    ATHENA_DETAIL_DOM_DIRTY_VALUE = 0x0004,
+    ATHENA_DETAIL_DOM_USER_EDIT = 0x0008,
+    ATHENA_DETAIL_DOM_HAS_CHECKED = 0x0010,
+    ATHENA_DETAIL_DOM_CHECKED = 0x0020,
+    ATHENA_DETAIL_DOM_HAS_SELECTED = 0x0040,
+    ATHENA_DETAIL_DOM_SELECTED = 0x0080
+};
+
+#if ATHENA_DOM_MUTATIONS_ENABLED && ATHENA_HTML50_ENABLED
+static athena_detail_dom_lookup_t athena_detail_dom_lookup(
+    const athena_semantic_image_t* image) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_lookup_t lookup = {0, 0, 0, 0u, 0u};
+    if (image != 0 && (image->flags & ATHENA_DOM_IMAGE_MUTABLE) != 0u &&
+        image->strings.data != 0)
+        memcpy(&lookup, image->strings.data - sizeof(lookup), sizeof(lookup));
+    return lookup;
+}
+
+static const athena_detail_dom_control_t* athena_detail_dom_control(
+    const athena_semantic_image_t* image, uint16_t node_index) ATHENA_NOEXCEPT
+{
+    const athena_detail_dom_lookup_t lookup = athena_detail_dom_lookup(image);
+    if (lookup.node_slots == 0 || lookup.controls == 0 ||
+        node_index >= lookup.total_count) return 0;
+    const uint16_t slot = lookup.node_slots[node_index];
+    if (slot == ATHENA_INVALID_ID16 || (lookup.controls[slot].flags &
+        ATHENA_DETAIL_DOM_ACTIVE) == 0u) return 0;
+    return lookup.controls + slot;
+}
+
+static uint8_t athena_detail_dom_selected(const athena_semantic_image_t* image,
+    uint16_t option_index, uint8_t* overridden) ATHENA_NOEXCEPT
+{
+    const athena_detail_dom_control_t* control = athena_detail_dom_control(image, option_index);
+    if (control != 0 && (control->flags & ATHENA_DETAIL_DOM_HAS_SELECTED) != 0u)
+    {
+        if (overridden != 0) *overridden = 1u;
+        return (uint8_t)((control->flags & ATHENA_DETAIL_DOM_SELECTED) != 0u);
+    }
+    return 0u;
+}
+#else
+#if ATHENA_HTML20_ENABLED || ATHENA_HTML32_ENABLED || ATHENA_HTML401_ENABLED || \
+    ATHENA_XHTML_ENABLED || ATHENA_HTML50_ENABLED
+static const athena_detail_dom_control_t* athena_detail_dom_control(
+    const athena_semantic_image_t* image, uint16_t node_index) ATHENA_NOEXCEPT
+{
+    (void)image;
+    (void)node_index;
+    return 0;
+}
+#endif
+#if ATHENA_HTML50_ENABLED
+static uint8_t athena_detail_dom_selected(const athena_semantic_image_t* image,
+    uint16_t option_index, uint8_t* overridden) ATHENA_NOEXCEPT
+{
+    (void)image;
+    (void)option_index;
+    if (overridden != 0) *overridden = 0u;
+    return 0u;
+}
+#endif
+#endif
+
 static uint8_t athena_detail_semantic_valid(
     const athena_semantic_image_t* image) ATHENA_NOEXCEPT
 {
     return (image != 0) &&
         (image->struct_size == sizeof(athena_semantic_image_t)) &&
         (image->struct_version == ATHENA_SEMANTIC_IMAGE_VERSION) &&
-        (image->flags == 0u) && (image->reserved == 0u) &&
+        ((image->flags & (uint16_t)(0xFFFFu ^ ATHENA_DOM_IMAGE_MUTABLE)) == 0u) &&
         (image->package != 0);
 }
 
@@ -14886,7 +15193,7 @@ static uint8_t athena_detail_semantic_string_at(
     return 1u;
 }
 
-static uint8_t athena_detail_semantic_string_find(
+static uint8_t athena_detail_semantic_string_find_base(
     const athena_semantic_image_t* image, athena_text_view_t text, uint8_t fold,
     uint16_t* string_id) ATHENA_NOEXCEPT
 {
@@ -14925,6 +15232,34 @@ static uint8_t athena_detail_semantic_string_find(
         if (athena_detail_semantic_compare(bytes, string.size, text, fold) == 0)
         {
             *string_id = (uint16_t)left;
+            return 1u;
+        }
+    }
+    *string_id = ATHENA_INVALID_ID16;
+    return 0u;
+}
+
+static uint8_t athena_detail_semantic_string_find(
+    const athena_semantic_image_t* image, athena_text_view_t text, uint8_t fold,
+    uint16_t* string_id) ATHENA_NOEXCEPT
+{
+    if ((image->flags & ATHENA_DOM_IMAGE_MUTABLE) == 0u)
+        return athena_detail_semantic_string_find_base(image, text, fold, string_id);
+    athena_semantic_image_t base = *image;
+    base.flags = 0u;
+    base.string_table.count = image->reserved;
+    if (athena_detail_semantic_string_find_base(&base, text, fold, string_id) != 0u)
+        return 1u;
+    for (uint16_t index = image->reserved; index < image->string_table.count; ++index)
+    {
+        athena_interned_string_t string;
+        memcpy(&string, image->string_table.data +
+            (size_t)index * sizeof(string), sizeof(string));
+        const uint8_t* bytes = image->strings.data != 0 ?
+            image->strings.data + string.offset : 0;
+        if (athena_detail_semantic_compare(bytes, string.size, text, fold) == 0)
+        {
+            *string_id = index;
             return 1u;
         }
     }
@@ -15812,6 +16147,27 @@ uint8_t athena_dom_attribute_find(const athena_semantic_image_t* image,
 #endif
 }
 
+#if ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+static uint16_t athena_detail_semantic_find_id(const athena_semantic_image_t* image,
+    athena_text_view_t id) ATHENA_NOEXCEPT;
+
+static uint16_t athena_detail_semantic_find_live_id(
+    const athena_semantic_image_t* image, athena_text_view_t id) ATHENA_NOEXCEPT
+{
+    if ((image->flags & ATHENA_DOM_IMAGE_MUTABLE) == 0u)
+        return athena_detail_semantic_find_id(image, id);
+    for (uint16_t index = 0u; index < image->nodes.count; ++index)
+    {
+        athena_dom_attribute_t attribute;
+        athena_text_view_t value;
+        if (athena_dom_attribute_find(image, index, athena_text_view_from_z("id"),
+            &attribute) && athena_semantic_string(image, attribute.value_id, &value) &&
+            athena_text_view_equal(value, id)) return index;
+    }
+    return ATHENA_INVALID_ID16;
+}
+#endif
+
 athena_status_t athena_dom_language(const athena_semantic_image_t* image,
     uint16_t node_index, athena_text_view_t* language) ATHENA_NOEXCEPT
 {
@@ -15890,7 +16246,7 @@ uint8_t athena_dom_find_id(const athena_semantic_image_t* image,
 #if ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
     if ((node == 0) || !athena_detail_semantic_valid(image)) return 0u;
     memset(node, 0, sizeof(*node));
-    return athena_dom_node(image, athena_detail_semantic_find_id(image, id), node);
+    return athena_dom_node(image, athena_detail_semantic_find_live_id(image, id), node);
 #else
     (void)image;
     (void)id;
@@ -16124,12 +16480,28 @@ static uint16_t athena_detail_html20_attr(const athena_semantic_image_t* image,
 static uint8_t athena_detail_html20_has(const athena_semantic_image_t* image,
     uint16_t node_index, const char* name) ATHENA_NOEXCEPT
 {
+    const athena_detail_dom_control_t* control = athena_detail_dom_control(image, node_index);
+    if (control != 0 && strcmp(name, "checked") == 0 &&
+        (control->flags & ATHENA_DETAIL_DOM_HAS_CHECKED) != 0u)
+        return (uint8_t)((control->flags & ATHENA_DETAIL_DOM_CHECKED) != 0u);
+    if (control != 0 && strcmp(name, "selected") == 0 &&
+        (control->flags & ATHENA_DETAIL_DOM_HAS_SELECTED) != 0u)
+        return (uint8_t)((control->flags & ATHENA_DETAIL_DOM_SELECTED) != 0u);
     return athena_detail_html20_attr(image, node_index, name) != ATHENA_INVALID_ID16;
 }
 
 static athena_text_view_t athena_detail_html20_value(const athena_semantic_image_t* image,
     uint16_t node_index, const char* name, const char* fallback) ATHENA_NOEXCEPT
 {
+    if (strcmp(name, "value") == 0)
+    {
+        const athena_detail_dom_control_t* control = athena_detail_dom_control(image, node_index);
+        if (control != 0 && (control->flags & ATHENA_DETAIL_DOM_HAS_VALUE) != 0u)
+        {
+            athena_text_view_t value;
+            if (athena_semantic_string(image, control->value_id, &value)) return value;
+        }
+    }
     const uint16_t id = athena_detail_html20_attr(image, node_index, name);
     athena_text_view_t text;
     if ((id != ATHENA_INVALID_ID16) && athena_semantic_string(image, id, &text)) return text;
@@ -16626,7 +16998,7 @@ static uint16_t athena_detail_html50_owner(const athena_semantic_image_t* image,
         athena_text_view_t id;
         athena_dom_node_t form;
         const uint16_t owner = athena_semantic_string(image, form_id, &id) ?
-            athena_detail_semantic_find_id(image, id) : ATHENA_INVALID_ID16;
+            athena_detail_semantic_find_live_id(image, id) : ATHENA_INVALID_ID16;
         if (owner == ATHENA_INVALID_ID16 || !athena_dom_node(image, owner, &form) ||
             form.document_id != node.document_id ||
             !athena_detail_html20_is(image, form, "form")) return ATHENA_INVALID_ID16;
@@ -19316,6 +19688,7 @@ static uint8_t athena_detail_html50_select_missing(const athena_semantic_image_t
     uint16_t selected_option = ATHENA_INVALID_ID16;
     uint16_t placeholder = ATHENA_INVALID_ID16;
     uint8_t selected = 0u;
+    uint8_t selected_overridden = 0u;
     uint32_t display_size = 1u;
     const athena_text_view_t size = athena_detail_html20_value(image, select_index, "size", "");
     if (size.size != 0u)
@@ -19344,13 +19717,18 @@ static uint8_t athena_detail_html50_select_missing(const athena_semantic_image_t
             if (option_node.parent == select_index && multiple == 0u && display_size == 1u &&
                 athena_detail_html50_option_empty(image, option)) placeholder = option;
         }
-        if (athena_detail_html20_has(image, option, "selected")) selected = 1u;
+        uint8_t overridden = 0u;
+        uint8_t current = athena_detail_dom_selected(image, option, &overridden);
+        if (overridden == 0u) current = athena_detail_html20_has(image, option, "selected");
+        else selected_overridden = 1u;
+        if (current != 0u) selected = 1u;
         if (athena_detail_html20_option_disabled(image, option, select_index)) continue;
         if (first_option == ATHENA_INVALID_ID16) first_option = option;
-        if (athena_detail_html20_has(image, option, "selected")) selected_option = option;
+        if (current != 0u) selected_option = option;
     }
     if (multiple != 0u) return selected == 0u;
-    if (selected_option == ATHENA_INVALID_ID16) selected_option = first_option;
+    if (selected_option == ATHENA_INVALID_ID16 && selected_overridden == 0u)
+        selected_option = first_option;
     return selected_option == ATHENA_INVALID_ID16 || selected_option == placeholder;
 }
 
@@ -19589,6 +19967,1753 @@ athena_status_t athena_html50_form_validate(const athena_semantic_image_t* image
     *valid = (uint8_t)(count == 0u);
     return (athena_status_t)(overflow != 0u ? ATHENA_STATUS_OUT_OF_MEMORY : ATHENA_STATUS_SUCCESS);
 }
+
+/* ========================================================================== */
+/* SECTION 29B — BOUNDED LIVE DOM MUTATIONS                                   */
+/*                                                                            */
+/* Mutable images borrow a host-only lookup before their string bytes. The    */
+/* lookup is never serialized and points only into the caller-owned arena.    */
+/* ========================================================================== */
+
+#if ATHENA_DOM_MUTATIONS_ENABLED && ATHENA_HTML50_ENABLED && \
+    ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+#define ATHENA_DETAIL_DOM_SIGNATURE 0x44415448u
+
+struct athena_detail_dom_state_t
+{
+    athena_semantic_image_t image;
+    athena_config_t config;
+    athena_dom_session_config_t limits;
+    athena_detail_dom_lookup_t lookup;
+    athena_dom_node_t* nodes;
+    athena_dom_attribute_t* attributes;
+    athena_interned_string_t* strings;
+    uint8_t* string_bytes;
+    uint16_t* node_slots;
+    athena_detail_dom_control_t* controls;
+    uint16_t* map;
+    athena_dom_dirty_range_t* dirty;
+    athena_html50_control_snapshot_t* form_controls;
+    void* memory;
+    uint32_t memory_bytes;
+    uint32_t string_used;
+    uint32_t signature;
+    uint16_t total_count;
+    uint16_t slot_count;
+    uint16_t slot_capacity;
+    uint16_t free_slot;
+    uint16_t dirty_count;
+    uint16_t revision;
+    uint16_t reserved;
+    uint8_t in_callback;
+    uint8_t owns_memory;
+};
+
+static athena_detail_dom_state_t* athena_detail_dom_state(
+    const athena_dom_session_t* session) ATHENA_NOEXCEPT
+{
+    if (session == 0 || session->struct_size != sizeof(athena_dom_session_t) ||
+        session->struct_version != ATHENA_DOM_SESSION_VERSION || session->state == 0)
+        return 0;
+    athena_detail_dom_state_t* state = (athena_detail_dom_state_t*)session->state;
+    return state->signature == ATHENA_DETAIL_DOM_SIGNATURE ? state : 0;
+}
+
+static athena_status_t athena_detail_dom_align(uint32_t* cursor,
+    uint16_t alignment) ATHENA_NOEXCEPT
+{
+    if (alignment == 0u || (alignment & (alignment - 1u)) != 0u)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    const uint32_t remainder = *cursor & (alignment - 1u);
+    const uint32_t padding = remainder != 0u ? alignment - remainder : 0u;
+    if (*cursor > 0xFFFFFFFFu - padding) return ATHENA_STATUS_OUT_OF_MEMORY;
+    *cursor += padding;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_dom_span(uint32_t* cursor, uint32_t count,
+    uint16_t stride, uint16_t alignment) ATHENA_NOEXCEPT
+{
+    const athena_status_t status = athena_detail_dom_align(cursor, alignment);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (stride != 0u && count > (0xFFFFFFFFu - *cursor) / stride)
+        return ATHENA_STATUS_OUT_OF_MEMORY;
+    *cursor += count * stride;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static void* athena_detail_dom_take(void* memory, uint32_t* cursor, uint32_t count,
+    uint16_t stride, uint16_t alignment) ATHENA_NOEXCEPT
+{
+    if (athena_detail_dom_span(cursor, count, stride, alignment) != ATHENA_STATUS_SUCCESS)
+        return 0;
+    return (uint8_t*)memory + *cursor - count * stride;
+}
+
+static athena_status_t athena_detail_dom_resolved(
+    const athena_semantic_image_t* image, const athena_dom_session_config_t* config,
+    athena_dom_session_config_t* resolved) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_semantic_valid(image) || config == 0 || resolved == 0 ||
+        config->struct_size != sizeof(athena_dom_session_config_t) ||
+        config->struct_version != ATHENA_DOM_SESSION_VERSION || config->reserved != 0u ||
+        (config->flags & (uint16_t)(0xFFFFu ^ (ATHENA_DOM_RUNTIME_ENABLED |
+            ATHENA_DOM_RUNTIME_GROWTH | ATHENA_DOM_RUNTIME_EVENTS))) != 0u ||
+        ((config->allocate == 0) != (config->deallocate == 0)))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    if (image->package->header.html_profile < ATHENA_HTML_PROFILE_HTML_5_0 ||
+        image->package->header.html_profile > ATHENA_HTML_PROFILE_HTML_5_3)
+        return ATHENA_STATUS_PROFILE_MISMATCH;
+    *resolved = *config;
+    const athena_detail_dom_lookup_t old = athena_detail_dom_lookup(image);
+    const uint32_t node_count = old.node_slots != 0 ? old.total_count : image->nodes.count;
+    if (resolved->node_capacity == 0u) resolved->node_capacity = (uint16_t)node_count;
+    if (resolved->slot_capacity == 0u) resolved->slot_capacity = resolved->node_capacity;
+    if (resolved->attribute_capacity == 0u)
+        resolved->attribute_capacity = image->attributes.count;
+    if (resolved->string_capacity == 0u)
+        resolved->string_capacity = (uint16_t)(image->string_table.count +
+            (image->string_table.count <= 65470u ? 64u : 65534u - image->string_table.count));
+    if (resolved->string_bytes == 0u)
+    {
+        if (image->strings.size > 0xFFFFFFFFu - 4096u) return ATHENA_STATUS_OUT_OF_MEMORY;
+        resolved->string_bytes = image->strings.size + 4096u;
+    }
+    if (resolved->dirty_capacity == 0u) resolved->dirty_capacity = 16u;
+    if (resolved->control_capacity == 0u) resolved->control_capacity = 32u;
+    if (resolved->node_capacity < node_count || resolved->node_capacity > 65534u ||
+        resolved->slot_capacity < resolved->node_capacity || resolved->slot_capacity > 65534u ||
+        resolved->attribute_capacity < image->attributes.count ||
+        resolved->string_capacity < image->string_table.count ||
+        resolved->string_capacity > 65534u || resolved->string_bytes < image->strings.size ||
+        resolved->string_bytes > 0x7FFFFFFFu)
+        return ATHENA_STATUS_OUT_OF_MEMORY;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_dom_layout(
+    const athena_semantic_image_t* image, const athena_dom_session_config_t* config,
+    athena_dom_session_config_t* resolved, uint32_t* bytes,
+    uint16_t* alignment) ATHENA_NOEXCEPT
+{
+    athena_status_t status = athena_detail_dom_resolved(image, config, resolved);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    uint32_t cursor = 0u;
+    const uint16_t align = (uint16_t)ATHENA_ALIGNOF(athena_detail_dom_state_t);
+    cursor = (uint16_t)((sizeof(athena_detail_dom_state_t) + align - 1u) / align * align);
+    status = athena_detail_dom_span(&cursor, resolved->node_capacity,
+        sizeof(athena_dom_node_t), (uint16_t)ATHENA_ALIGNOF(athena_dom_node_t));
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    status = athena_detail_dom_span(&cursor, resolved->attribute_capacity,
+        sizeof(athena_dom_attribute_t), (uint16_t)ATHENA_ALIGNOF(athena_dom_attribute_t));
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    status = athena_detail_dom_span(&cursor, resolved->string_capacity,
+        sizeof(athena_interned_string_t), (uint16_t)ATHENA_ALIGNOF(athena_interned_string_t));
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    status = athena_detail_dom_span(&cursor, resolved->node_capacity,
+        sizeof(uint16_t), (uint16_t)ATHENA_ALIGNOF(uint16_t));
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    status = athena_detail_dom_span(&cursor, resolved->slot_capacity,
+        sizeof(athena_detail_dom_control_t), (uint16_t)ATHENA_ALIGNOF(athena_detail_dom_control_t));
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    status = athena_detail_dom_span(&cursor, resolved->node_capacity,
+        sizeof(uint16_t), (uint16_t)ATHENA_ALIGNOF(uint16_t));
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    status = athena_detail_dom_span(&cursor, resolved->dirty_capacity,
+        sizeof(athena_dom_dirty_range_t), (uint16_t)ATHENA_ALIGNOF(athena_dom_dirty_range_t));
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    status = athena_detail_dom_span(&cursor, resolved->control_capacity,
+        sizeof(athena_html50_control_snapshot_t),
+        (uint16_t)ATHENA_ALIGNOF(athena_html50_control_snapshot_t));
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    const athena_status_t lookup_status = athena_detail_dom_align(&cursor,
+        (uint16_t)ATHENA_ALIGNOF(athena_detail_dom_lookup_t));
+    if (lookup_status != ATHENA_STATUS_SUCCESS) return lookup_status;
+    if (resolved->string_bytes > 0xFFFFFFFFu - cursor - sizeof(athena_detail_dom_lookup_t))
+        return ATHENA_STATUS_OUT_OF_MEMORY;
+    cursor += resolved->string_bytes + (uint32_t)sizeof(athena_detail_dom_lookup_t);
+    const athena_status_t end_status = athena_detail_dom_align(&cursor, align);
+    if (end_status != ATHENA_STATUS_SUCCESS) return end_status;
+    *bytes = cursor;
+    *alignment = align;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_dom_session_config_t athena_dom_session_config_create(void) ATHENA_NOEXCEPT
+{
+    athena_dom_session_config_t config;
+    memset(&config, 0, sizeof(config));
+    config.struct_size = (uint16_t)sizeof(config);
+    config.struct_version = ATHENA_DOM_SESSION_VERSION;
+    config.flags = ATHENA_DOM_RUNTIME_ENABLED | ATHENA_DOM_RUNTIME_GROWTH |
+        ATHENA_DOM_RUNTIME_EVENTS;
+    return config;
+}
+
+static void athena_detail_dom_sync(athena_detail_dom_state_t* state) ATHENA_NOEXCEPT
+{
+    state->lookup.node_slots = state->node_slots;
+    state->lookup.controls = state->controls;
+    state->lookup.owner = state;
+    state->lookup.total_count = state->total_count;
+    memcpy(state->string_bytes - sizeof(state->lookup), &state->lookup, sizeof(state->lookup));
+    state->image.nodes.size = (uint32_t)state->image.nodes.count * sizeof(athena_dom_node_t);
+    state->image.attributes.size = (uint32_t)state->image.attributes.count * sizeof(athena_dom_attribute_t);
+    state->image.string_table.size = (uint32_t)state->image.string_table.count * sizeof(athena_interned_string_t);
+    state->image.strings.size = state->string_used;
+}
+
+static athena_status_t athena_detail_dom_initialize(
+    const athena_semantic_image_t* source, const athena_config_t* config,
+    const athena_dom_session_config_t* limits, void* memory, uint32_t memory_bytes,
+    athena_dom_session_t* session) ATHENA_NOEXCEPT
+{
+    athena_dom_session_config_t resolved;
+    uint32_t bytes = 0u;
+    uint16_t alignment = 0u;
+    athena_status_t status = athena_detail_dom_layout(source, limits, &resolved,
+        &bytes, &alignment);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (memory == 0 || session == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    if (memory_bytes < bytes) return ATHENA_STATUS_OUT_OF_MEMORY;
+    if (((uintptr_t)memory & (alignment - 1u)) != 0u) return ATHENA_STATUS_INVALID_ARGUMENT;
+    const athena_detail_dom_lookup_t previous = athena_detail_dom_lookup(source);
+    if (previous.owner != 0 && previous.owner == memory) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(memory, 0, bytes);
+    athena_detail_dom_state_t* state = (athena_detail_dom_state_t*)memory;
+    uint32_t cursor = (uint16_t)((sizeof(*state) + alignment - 1u) / alignment * alignment);
+    state->nodes = (athena_dom_node_t*)athena_detail_dom_take(memory, &cursor,
+        resolved.node_capacity, sizeof(athena_dom_node_t),
+        (uint16_t)ATHENA_ALIGNOF(athena_dom_node_t));
+    state->attributes = (athena_dom_attribute_t*)athena_detail_dom_take(memory, &cursor,
+        resolved.attribute_capacity, sizeof(athena_dom_attribute_t),
+        (uint16_t)ATHENA_ALIGNOF(athena_dom_attribute_t));
+    state->strings = (athena_interned_string_t*)athena_detail_dom_take(memory, &cursor,
+        resolved.string_capacity, sizeof(athena_interned_string_t),
+        (uint16_t)ATHENA_ALIGNOF(athena_interned_string_t));
+    state->node_slots = (uint16_t*)athena_detail_dom_take(memory, &cursor,
+        resolved.node_capacity, sizeof(uint16_t), (uint16_t)ATHENA_ALIGNOF(uint16_t));
+    state->controls = (athena_detail_dom_control_t*)athena_detail_dom_take(memory, &cursor,
+        resolved.slot_capacity, sizeof(athena_detail_dom_control_t),
+        (uint16_t)ATHENA_ALIGNOF(athena_detail_dom_control_t));
+    state->map = (uint16_t*)athena_detail_dom_take(memory, &cursor,
+        resolved.node_capacity, sizeof(uint16_t), (uint16_t)ATHENA_ALIGNOF(uint16_t));
+    state->dirty = (athena_dom_dirty_range_t*)athena_detail_dom_take(memory, &cursor,
+        resolved.dirty_capacity, sizeof(athena_dom_dirty_range_t),
+        (uint16_t)ATHENA_ALIGNOF(athena_dom_dirty_range_t));
+    state->form_controls = (athena_html50_control_snapshot_t*)athena_detail_dom_take(
+        memory, &cursor, resolved.control_capacity, sizeof(athena_html50_control_snapshot_t),
+        (uint16_t)ATHENA_ALIGNOF(athena_html50_control_snapshot_t));
+    if (state->nodes == 0 || state->attributes == 0 || state->strings == 0 ||
+        state->node_slots == 0 || state->controls == 0 || state->map == 0 ||
+        state->dirty == 0 || state->form_controls == 0) return ATHENA_STATUS_OUT_OF_MEMORY;
+    status = athena_detail_dom_align(&cursor,
+        (uint16_t)ATHENA_ALIGNOF(athena_detail_dom_lookup_t));
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    state->string_bytes = (uint8_t*)memory + cursor + sizeof(athena_detail_dom_lookup_t);
+    state->memory = memory;
+    state->memory_bytes = bytes;
+    state->limits = resolved;
+    state->config = *config;
+    state->signature = ATHENA_DETAIL_DOM_SIGNATURE;
+    state->free_slot = ATHENA_INVALID_ID16;
+    state->slot_capacity = resolved.slot_capacity;
+    state->image = *source;
+    memset(&state->image.id_lookup, 0, sizeof(state->image.id_lookup));
+    state->image.id_lookup.stride = (uint16_t)sizeof(athena_dom_id_lookup_t);
+    state->image.id_lookup.version = ATHENA_PACKAGE_SECTION_VERSION;
+    state->image.flags = ATHENA_DOM_IMAGE_MUTABLE;
+    state->image.reserved = (source->flags & ATHENA_DOM_IMAGE_MUTABLE) != 0u ?
+        source->reserved : source->string_table.count;
+    state->lookup.base_string_count = state->image.reserved;
+    const athena_detail_dom_lookup_t old = athena_detail_dom_lookup(source);
+    const athena_detail_dom_state_t* old_state =
+        (const athena_detail_dom_state_t*)old.owner;
+    if (old_state != 0)
+    {
+        state->total_count = old.total_count;
+        state->slot_count = old_state->slot_count;
+        state->free_slot = old_state->free_slot;
+        state->dirty_count = old_state->dirty_count;
+        state->revision = old_state->revision;
+        state->string_used = old_state->string_used;
+    }
+    else
+    {
+        state->total_count = source->nodes.count;
+        state->slot_count = source->nodes.count;
+        state->string_used = source->strings.size;
+    }
+    memcpy(state->nodes, source->nodes.data,
+        (size_t)state->total_count * sizeof(athena_dom_node_t));
+    if (source->attributes.count != 0u)
+        memcpy(state->attributes, source->attributes.data,
+            (size_t)source->attributes.count * sizeof(athena_dom_attribute_t));
+    if (source->string_table.count != 0u)
+        memcpy(state->strings, source->string_table.data,
+            (size_t)source->string_table.count * sizeof(athena_interned_string_t));
+    if (state->string_used != 0u)
+        memcpy(state->string_bytes, source->strings.data, state->string_used);
+    state->image.nodes.data = (const uint8_t*)state->nodes;
+    state->image.nodes.count = source->nodes.count;
+    state->image.attributes.data = (const uint8_t*)state->attributes;
+    state->image.string_table.data = (const uint8_t*)state->strings;
+    state->image.strings.data = state->string_bytes;
+    if (old_state != 0)
+    {
+        memcpy(state->node_slots, old.node_slots,
+            (size_t)state->total_count * sizeof(uint16_t));
+        memcpy(state->controls, old.controls,
+            (size_t)state->slot_count * sizeof(athena_detail_dom_control_t));
+        if (state->dirty_count != 0u)
+            memcpy(state->dirty, old_state->dirty,
+                (size_t)state->dirty_count * sizeof(athena_dom_dirty_range_t));
+    }
+    else
+    {
+        for (uint16_t index = 0u; index < state->total_count; ++index)
+        {
+            state->node_slots[index] = index;
+            athena_detail_dom_control_t& control = state->controls[index];
+            control.node_index = index;
+            control.generation = 1u;
+            control.value_id = ATHENA_INVALID_ID16;
+            control.default_value_id = athena_detail_html20_attr(source, index, "value");
+            control.custom_error_id = ATHENA_INVALID_ID16;
+            control.flags = ATHENA_DETAIL_DOM_ACTIVE;
+            control.next_free = ATHENA_INVALID_ID16;
+        }
+    }
+    athena_detail_dom_sync(state);
+    session->state = state;
+    session->state_bytes = bytes;
+    session->struct_size = (uint16_t)sizeof(athena_dom_session_t);
+    session->struct_version = ATHENA_DOM_SESSION_VERSION;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_dom_session_layout(const athena_semantic_image_t* image,
+    const athena_dom_session_config_t* config, uint32_t* bytes,
+    uint16_t* alignment) ATHENA_NOEXCEPT
+{
+    if (bytes == 0 || alignment == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    *bytes = 0u;
+    *alignment = 0u;
+    athena_dom_session_config_t resolved;
+    return athena_detail_dom_layout(image, config, &resolved, bytes, alignment);
+}
+
+athena_status_t athena_dom_session_open(const athena_semantic_image_t* image,
+    const athena_config_t* config, const athena_dom_session_config_t* session_config,
+    void* memory, uint32_t memory_bytes, athena_dom_session_t* session) ATHENA_NOEXCEPT
+{
+    if (session == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(session, 0, sizeof(*session));
+    const athena_status_t status = athena_config_validate(config);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if ((config->enabled_features[ATHENA_FEATURE_DOM_MUTATIONS / ATHENA_FEATURE_BITS_PER_WORD] &
+        (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_DOM_MUTATIONS %
+            ATHENA_FEATURE_BITS_PER_WORD))) == 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    if (session_config == 0 || (session_config->flags & ATHENA_DOM_RUNTIME_ENABLED) == 0u)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    return athena_detail_dom_initialize(image, config, session_config, memory,
+        memory_bytes, session);
+}
+
+void athena_dom_session_release(athena_dom_session_t* session) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    if (state != 0 && state->owns_memory != 0u && state->limits.deallocate != 0)
+        state->limits.deallocate(state->limits.user_data, state->memory,
+            state->memory_bytes, (uint16_t)ATHENA_ALIGNOF(athena_detail_dom_state_t));
+    if (session != 0) memset(session, 0, sizeof(*session));
+}
+
+const athena_semantic_image_t* athena_dom_session_image(
+    const athena_dom_session_t* session) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    return state != 0 ? &state->image : 0;
+}
+
+athena_status_t athena_dom_session_set_enabled(athena_dom_session_t* session,
+    uint8_t enabled) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    if (state == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    const athena_status_t status = athena_config_set_feature(&state->config,
+        ATHENA_FEATURE_DOM_MUTATIONS, enabled);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (enabled != 0u) state->limits.flags |= ATHENA_DOM_RUNTIME_ENABLED;
+    else state->limits.flags &= (uint16_t)(0xFFFFu ^ ATHENA_DOM_RUNTIME_ENABLED);
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_dom_session_reserve(athena_dom_session_t* session,
+    uint16_t node_capacity, uint16_t attribute_capacity, uint16_t string_capacity,
+    uint32_t string_bytes) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    if (state == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    if (state->in_callback != 0u) return ATHENA_STATUS_BUSY;
+#if ATHENA_REALLOCATION_ENABLED
+    if ((state->config.enabled_features[ATHENA_FEATURE_REALLOCATION /
+        ATHENA_FEATURE_BITS_PER_WORD] & (uint16_t)((uint16_t)1u <<
+        (ATHENA_FEATURE_REALLOCATION % ATHENA_FEATURE_BITS_PER_WORD))) == 0u ||
+        (state->limits.flags & ATHENA_DOM_RUNTIME_GROWTH) == 0u ||
+        state->limits.allocate == 0) return ATHENA_STATUS_OUT_OF_MEMORY;
+    athena_dom_session_config_t limits = state->limits;
+    if (node_capacity < state->limits.node_capacity)
+        node_capacity = state->limits.node_capacity;
+    if (attribute_capacity < state->limits.attribute_capacity)
+        attribute_capacity = state->limits.attribute_capacity;
+    if (string_capacity < state->limits.string_capacity)
+        string_capacity = state->limits.string_capacity;
+    if (string_bytes < state->string_used) string_bytes = state->string_used;
+    if (node_capacity == state->limits.node_capacity &&
+        attribute_capacity == state->limits.attribute_capacity &&
+        string_capacity == state->limits.string_capacity &&
+        string_bytes <= state->limits.string_bytes) return ATHENA_STATUS_SUCCESS;
+    limits.node_capacity = node_capacity;
+    limits.slot_capacity = (uint16_t)(node_capacity > state->slot_capacity ?
+        node_capacity : state->slot_capacity);
+    limits.attribute_capacity = attribute_capacity;
+    limits.string_capacity = string_capacity;
+    limits.string_bytes = string_bytes;
+    uint32_t bytes = 0u;
+    uint16_t alignment = 0u;
+    athena_dom_session_config_t resolved;
+    athena_status_t status = athena_detail_dom_layout(&state->image, &limits,
+        &resolved, &bytes, &alignment);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (state->limits.max_memory_bytes == 0u || bytes > state->limits.max_memory_bytes)
+        return ATHENA_STATUS_OUT_OF_MEMORY;
+    void* memory = state->limits.allocate(state->limits.user_data, bytes, alignment);
+    if (memory == 0) return ATHENA_STATUS_OUT_OF_MEMORY;
+    athena_dom_session_t replacement;
+    status = athena_detail_dom_initialize(&state->image, &state->config, &limits,
+        memory, bytes, &replacement);
+    if (status != ATHENA_STATUS_SUCCESS)
+    {
+        state->limits.deallocate(state->limits.user_data, memory, bytes, alignment);
+        return status;
+    }
+    athena_detail_dom_state_t* next = (athena_detail_dom_state_t*)replacement.state;
+    next->owns_memory = 1u;
+    if (state->owns_memory != 0u)
+        state->limits.deallocate(state->limits.user_data, state->memory,
+            state->memory_bytes, (uint16_t)ATHENA_ALIGNOF(athena_detail_dom_state_t));
+    *session = replacement;
+    return ATHENA_STATUS_SUCCESS;
+#else
+    (void)node_capacity;
+    (void)attribute_capacity;
+    (void)string_capacity;
+    (void)string_bytes;
+    return ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
+static athena_status_t athena_detail_dom_mutable(
+    athena_detail_dom_state_t* state) ATHENA_NOEXCEPT
+{
+    if (state == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    if ((state->limits.flags & ATHENA_DOM_RUNTIME_ENABLED) == 0u ||
+        (state->config.enabled_features[ATHENA_FEATURE_DOM_MUTATIONS /
+        ATHENA_FEATURE_BITS_PER_WORD] & (uint16_t)((uint16_t)1u <<
+        (ATHENA_FEATURE_DOM_MUTATIONS % ATHENA_FEATURE_BITS_PER_WORD))) == 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    if (state->in_callback != 0u) return ATHENA_STATUS_BUSY;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_detail_dom_control_t* athena_detail_dom_resolve(
+    athena_detail_dom_state_t* state, athena_dom_handle_t handle) ATHENA_NOEXCEPT
+{
+    if (handle.index >= state->slot_count || handle.generation == 0u) return 0;
+    athena_detail_dom_control_t* control = state->controls + handle.index;
+    if ((control->flags & ATHENA_DETAIL_DOM_ACTIVE) == 0u ||
+        control->generation != handle.generation || control->node_index >= state->total_count)
+        return 0;
+    return control;
+}
+
+static athena_status_t athena_detail_dom_resolve_status(
+    athena_detail_dom_state_t* state, athena_dom_handle_t handle,
+    athena_detail_dom_control_t** control, uint8_t attached) ATHENA_NOEXCEPT
+{
+    const athena_status_t status = athena_detail_dom_mutable(state);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    *control = athena_detail_dom_resolve(state, handle);
+    if (*control == 0) return ATHENA_STATUS_INVALID_STATE;
+    if (attached != 0u && (*control)->node_index >= state->image.nodes.count)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static void athena_detail_dom_event(athena_detail_dom_state_t* state,
+    uint16_t type, uint16_t slot, athena_text_view_t value) ATHENA_NOEXCEPT
+{
+    if ((state->limits.flags & ATHENA_DOM_RUNTIME_EVENTS) == 0u ||
+        state->limits.event_callback == 0) return;
+    athena_dom_event_t event;
+    event.handle.index = slot;
+    event.handle.generation = state->controls[slot].generation;
+    event.type = type;
+    event.reserved = 0u;
+    event.value = value;
+    state->in_callback = 1u;
+    state->limits.event_callback(state->limits.event_user_data, &event);
+    state->in_callback = 0u;
+}
+
+static void athena_detail_dom_dirty(athena_detail_dom_state_t* state,
+    uint16_t first, uint16_t last, uint16_t flags) ATHENA_NOEXCEPT
+{
+    if (last <= first) return;
+    uint16_t index = 0u;
+    while (index < state->dirty_count)
+    {
+        athena_dom_dirty_range_t& range = state->dirty[index];
+        if (first <= range.last && range.first <= last)
+        {
+            if (range.first < first) first = range.first;
+            if (range.last > last) last = range.last;
+            flags |= range.flags;
+            memmove(state->dirty + index, state->dirty + index + 1,
+                (size_t)(state->dirty_count - index - 1u) * sizeof(athena_dom_dirty_range_t));
+            --state->dirty_count;
+        }
+        else ++index;
+    }
+    athena_dom_dirty_range_t item = {first, last, flags, 0u};
+    if (state->dirty_count == state->limits.dirty_capacity)
+    {
+        athena_dom_dirty_range_t& range = state->dirty[state->dirty_count - 1u];
+        if (range.first < item.first) item.first = range.first;
+        if (range.last > item.last) item.last = range.last;
+        item.flags |= range.flags;
+        --state->dirty_count;
+    }
+    uint16_t position = state->dirty_count;
+    while (position != 0u && state->dirty[position - 1u].first > item.first)
+    {
+        state->dirty[position] = state->dirty[position - 1u];
+        --position;
+    }
+    state->dirty[position] = item;
+    ++state->dirty_count;
+}
+
+static athena_status_t athena_detail_dom_ensure(athena_dom_session_t* session,
+    uint16_t nodes, uint16_t attributes, uint16_t strings,
+    uint32_t string_bytes) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    if (nodes <= state->limits.node_capacity && attributes <= state->limits.attribute_capacity &&
+        strings <= state->limits.string_capacity && string_bytes <= state->limits.string_bytes)
+        return ATHENA_STATUS_SUCCESS;
+    uint32_t node_capacity = state->limits.node_capacity + state->limits.node_capacity / 2u + 1u;
+    uint32_t attribute_capacity = state->limits.attribute_capacity +
+        state->limits.attribute_capacity / 2u + 1u;
+    uint32_t string_capacity = state->limits.string_capacity + state->limits.string_capacity / 2u + 1u;
+    if (node_capacity < nodes) node_capacity = nodes;
+    if (attribute_capacity < attributes) attribute_capacity = attributes;
+    if (string_capacity < strings) string_capacity = strings;
+    if (node_capacity > 65534u || attribute_capacity > 65535u || string_capacity > 65534u)
+        return ATHENA_STATUS_OUT_OF_MEMORY;
+    const uint32_t byte_capacity = string_bytes > state->limits.string_bytes ? string_bytes :
+        state->limits.string_bytes + state->limits.string_bytes / 2u + 1u;
+    return athena_dom_session_reserve(session, (uint16_t)node_capacity,
+        (uint16_t)attribute_capacity, (uint16_t)string_capacity, byte_capacity);
+}
+
+static athena_status_t athena_detail_dom_intern(athena_dom_session_t* session,
+    athena_text_view_t text, uint8_t fold, uint16_t* id) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    if (id == 0 || (text.data == 0 && text.size != 0u) || text.size > 65535u ||
+        !athena_text_view_is_valid_utf8(text)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    if (athena_detail_semantic_string_find(&state->image, text, fold, id) != 0u)
+        return ATHENA_STATUS_SUCCESS;
+    if (state->image.string_table.count == 65534u) return ATHENA_STATUS_OUT_OF_MEMORY;
+    const athena_status_t status = athena_detail_dom_ensure(session,
+        state->total_count, state->image.attributes.count,
+        (uint16_t)(state->image.string_table.count + 1u), state->string_used + text.size);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    state = athena_detail_dom_state(session);
+    *id = state->image.string_table.count;
+    athena_interned_string_t& string = state->strings[*id];
+    string.offset = state->string_used;
+    string.size = (uint16_t)text.size;
+    string.reserved = 0u;
+    for (uint32_t index = 0u; index < text.size; ++index)
+        state->string_bytes[state->string_used + index] = fold != 0u ?
+            athena_detail_semantic_fold((uint8_t)text.data[index]) : (uint8_t)text.data[index];
+    state->string_used += text.size;
+    ++state->image.string_table.count;
+    athena_detail_dom_sync(state);
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static void athena_detail_dom_reverse(athena_detail_dom_state_t* state,
+    uint16_t first, uint16_t last) ATHENA_NOEXCEPT
+{
+    while (first < last)
+    {
+        --last;
+        if (first >= last) break;
+        athena_dom_node_t node = state->nodes[first];
+        state->nodes[first] = state->nodes[last];
+        state->nodes[last] = node;
+        uint16_t value = state->node_slots[first];
+        state->node_slots[first] = state->node_slots[last];
+        state->node_slots[last] = value;
+        value = state->map[first];
+        state->map[first] = state->map[last];
+        state->map[last] = value;
+        ++first;
+    }
+}
+
+static void athena_detail_dom_rotate(athena_detail_dom_state_t* state,
+    uint16_t first, uint16_t middle, uint16_t last) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_reverse(state, first, middle);
+    athena_detail_dom_reverse(state, middle, last);
+    athena_detail_dom_reverse(state, first, last);
+    for (uint16_t index = 0u; index < state->total_count; ++index)
+    {
+        if ((state->map[index] & 0x8000u) != 0u) continue;
+        uint16_t current = index;
+        uint16_t old = state->map[index];
+        while (old != index)
+        {
+            const uint16_t next = (uint16_t)(state->map[old] & 0x7FFFu);
+            state->map[old] = (uint16_t)(current | 0x8000u);
+            current = old;
+            old = next;
+        }
+        state->map[index] = (uint16_t)(current | 0x8000u);
+    }
+    for (uint16_t index = 0u; index < state->total_count; ++index)
+        state->map[index] &= 0x7FFFu;
+}
+
+static void athena_detail_dom_refresh(athena_detail_dom_state_t* state) ATHENA_NOEXCEPT
+{
+    for (uint16_t index = 0u; index < state->total_count; ++index)
+    {
+        athena_dom_node_t& node = state->nodes[index];
+        if (node.parent != ATHENA_INVALID_ID16) node.parent = state->map[node.parent];
+        if (node.first_child != ATHENA_INVALID_ID16)
+            node.first_child = state->map[node.first_child];
+        if (node.next_sibling != ATHENA_INVALID_ID16)
+            node.next_sibling = state->map[node.next_sibling];
+        if (node.previous_sibling != ATHENA_INVALID_ID16)
+            node.previous_sibling = state->map[node.previous_sibling];
+        node.first_child = ATHENA_INVALID_ID16;
+        node.next_sibling = ATHENA_INVALID_ID16;
+        node.previous_sibling = ATHENA_INVALID_ID16;
+        node.subtree_end = (uint16_t)(index + 1u);
+        state->controls[state->node_slots[index]].node_index = index;
+    }
+    for (uint16_t index = 0u; index < state->image.attributes.count; ++index)
+        if (state->attributes[index].node_index < state->total_count)
+            state->attributes[index].node_index = state->map[state->attributes[index].node_index];
+    for (uint16_t index = 0u; index < state->total_count; ++index)
+    {
+        state->map[index] = ATHENA_INVALID_ID16;
+        const uint16_t parent = state->nodes[index].parent;
+        if (parent == ATHENA_INVALID_ID16) continue;
+        const uint16_t previous = state->map[parent];
+        if (previous == ATHENA_INVALID_ID16) state->nodes[parent].first_child = index;
+        else
+        {
+            state->nodes[previous].next_sibling = index;
+            state->nodes[index].previous_sibling = previous;
+        }
+        state->map[parent] = index;
+    }
+    for (uint16_t index = state->total_count; index != 0u; --index)
+    {
+        const uint16_t parent = state->nodes[index - 1u].parent;
+        if (parent != ATHENA_INVALID_ID16 &&
+            state->nodes[parent].subtree_end < state->nodes[index - 1u].subtree_end)
+            state->nodes[parent].subtree_end = state->nodes[index - 1u].subtree_end;
+    }
+    athena_detail_dom_sync(state);
+    ++state->revision;
+}
+
+athena_status_t athena_dom_session_stats(const athena_dom_session_t* session,
+    athena_dom_session_stats_t* stats) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    if (state == 0 || stats == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(stats, 0, sizeof(*stats));
+    stats->string_bytes = state->string_used;
+    stats->memory_bytes = state->memory_bytes;
+    stats->node_count = state->total_count;
+    stats->attached_count = state->image.nodes.count;
+    stats->attribute_count = state->image.attributes.count;
+    stats->string_count = state->image.string_table.count;
+    stats->slot_count = state->slot_count;
+    stats->dirty_count = state->dirty_count;
+    stats->generation = state->revision;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_dom_session_handle(const athena_dom_session_t* session,
+    uint16_t node_index, athena_dom_handle_t* handle) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    if (state == 0 || handle == 0 || node_index >= state->total_count)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    const uint16_t slot = state->node_slots[node_index];
+    if (slot == ATHENA_INVALID_ID16) return ATHENA_STATUS_INVALID_STATE;
+    handle->index = slot;
+    handle->generation = state->controls[slot].generation;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_dom_session_index(const athena_dom_session_t* session,
+    athena_dom_handle_t handle, uint16_t* node_index, uint8_t* attached) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    if (state == 0 || node_index == 0 || attached == 0)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_detail_dom_control_t* control = athena_detail_dom_resolve(state, handle);
+    if (control == 0) return ATHENA_STATUS_INVALID_STATE;
+    *node_index = control->node_index;
+    *attached = (uint8_t)(control->node_index < state->image.nodes.count);
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_dom_session_node(const athena_dom_session_t* session,
+    athena_dom_handle_t handle, athena_dom_node_t* node) ATHENA_NOEXCEPT
+{
+    uint16_t index = 0u;
+    uint8_t attached = 0u;
+    if (node == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    const athena_status_t status = athena_dom_session_index(session, handle, &index, &attached);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    *node = state->nodes[index];
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_dom_session_find_id(const athena_dom_session_t* session,
+    athena_text_view_t id, athena_dom_handle_t* handle) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    if (state == 0 || handle == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    for (uint16_t index = 0u; index < state->image.nodes.count; ++index)
+    {
+        const uint16_t value_id = athena_detail_html20_attr(&state->image, index, "id");
+        athena_text_view_t value;
+        if (value_id != ATHENA_INVALID_ID16 &&
+            athena_semantic_string(&state->image, value_id, &value) &&
+            athena_text_view_equal(value, id))
+            return athena_dom_session_handle(session, index, handle);
+    }
+    handle->index = ATHENA_INVALID_ID16;
+    handle->generation = 0u;
+    return ATHENA_STATUS_INVALID_ARGUMENT;
+}
+
+static athena_status_t athena_detail_dom_new_node(athena_dom_session_t* session,
+    uint16_t name_id, uint16_t text_id, uint16_t kind,
+    athena_dom_handle_t* handle) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    if (state->total_count == 65534u) return ATHENA_STATUS_OUT_OF_MEMORY;
+    athena_status_t status = athena_detail_dom_ensure(session,
+        (uint16_t)(state->total_count + 1u), state->image.attributes.count,
+        state->image.string_table.count, state->string_used);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    state = athena_detail_dom_state(session);
+    uint16_t slot = state->free_slot;
+    if (slot != ATHENA_INVALID_ID16) state->free_slot = state->controls[slot].next_free;
+    else
+    {
+        if (state->slot_count == state->slot_capacity) return ATHENA_STATUS_OUT_OF_MEMORY;
+        slot = state->slot_count++;
+    }
+    const uint16_t index = state->total_count++;
+    athena_dom_node_t& node = state->nodes[index];
+    memset(&node, 0, sizeof(node));
+    node.name_id = name_id;
+    node.text_id = text_id;
+    node.parent = ATHENA_INVALID_ID16;
+    node.first_child = ATHENA_INVALID_ID16;
+    node.next_sibling = ATHENA_INVALID_ID16;
+    node.previous_sibling = ATHENA_INVALID_ID16;
+    node.subtree_end = (uint16_t)(index + 1u);
+    node.first_attribute = state->image.attributes.count;
+    node.document_id = state->image.package->header.default_document_id;
+    node.flags = kind;
+    state->node_slots[index] = slot;
+    athena_detail_dom_control_t& control = state->controls[slot];
+    control.node_index = index;
+    if (control.generation == 0u) control.generation = 1u;
+    control.value_id = ATHENA_INVALID_ID16;
+    control.default_value_id = ATHENA_INVALID_ID16;
+    control.custom_error_id = ATHENA_INVALID_ID16;
+    control.flags = ATHENA_DETAIL_DOM_ACTIVE;
+    control.next_free = ATHENA_INVALID_ID16;
+    control.reserved = 0u;
+    athena_detail_dom_sync(state);
+    handle->index = slot;
+    handle->generation = control.generation;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_dom_create_element(athena_dom_session_t* session,
+    athena_text_view_t name, athena_dom_handle_t* element) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    if (element == 0 || name.size == 0u) return ATHENA_STATUS_INVALID_ARGUMENT;
+    const athena_status_t status = athena_detail_dom_mutable(state);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    for (uint32_t index = 0u; index < name.size; ++index)
+        if ((uint8_t)name.data[index] <= 0x20u || strchr("\"'>/=", name.data[index]) != 0)
+            return ATHENA_STATUS_INVALID_ARGUMENT;
+    uint16_t name_id = ATHENA_INVALID_ID16;
+    const athena_status_t intern_status = athena_detail_dom_intern(session, name, 1u, &name_id);
+    if (intern_status != ATHENA_STATUS_SUCCESS) return intern_status;
+    return athena_detail_dom_new_node(session, name_id, ATHENA_INVALID_ID16,
+        ATHENA_DOM_NODE_ELEMENT, element);
+}
+
+athena_status_t athena_dom_create_text(athena_dom_session_t* session,
+    athena_text_view_t text, athena_dom_handle_t* node) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    if (node == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    const athena_status_t status = athena_detail_dom_mutable(state);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    uint16_t text_id = ATHENA_INVALID_ID16;
+    const athena_status_t intern_status = athena_detail_dom_intern(session, text, 0u, &text_id);
+    if (intern_status != ATHENA_STATUS_SUCCESS) return intern_status;
+    return athena_detail_dom_new_node(session, ATHENA_INVALID_ID16, text_id,
+        ATHENA_DOM_NODE_TEXT, node);
+}
+
+athena_status_t athena_dom_insert(athena_dom_session_t* session,
+    athena_dom_handle_t parent_handle, athena_dom_handle_t child_handle,
+    const athena_dom_handle_t* before) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    athena_detail_dom_control_t* parent = 0;
+    athena_detail_dom_control_t* child = 0;
+    athena_status_t status = athena_detail_dom_resolve_status(state, parent_handle, &parent, 1u);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    status = athena_detail_dom_resolve_status(state, child_handle, &child, 0u);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    const uint16_t parent_index = parent->node_index;
+    const uint16_t child_index = child->node_index;
+    if (child_index < state->image.nodes.count || state->nodes[child_index].parent != ATHENA_INVALID_ID16 ||
+        (state->nodes[parent_index].flags & ATHENA_DOM_NODE_KIND_MASK) == ATHENA_DOM_NODE_TEXT)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    uint16_t destination = state->nodes[parent_index].subtree_end;
+    if (before != 0)
+    {
+        athena_detail_dom_control_t* sibling = athena_detail_dom_resolve(state, *before);
+        if (sibling == 0) return ATHENA_STATUS_INVALID_STATE;
+        if (sibling->node_index >= state->image.nodes.count ||
+            state->nodes[sibling->node_index].parent != parent_index)
+            return ATHENA_STATUS_INVALID_ARGUMENT;
+        destination = sibling->node_index;
+    }
+    const uint16_t count = (uint16_t)(state->nodes[child_index].subtree_end - child_index);
+    for (uint16_t index = 0u; index < state->total_count; ++index) state->map[index] = index;
+    athena_detail_dom_rotate(state, destination, child_index, (uint16_t)(child_index + count));
+    state->image.nodes.count = (uint16_t)(state->image.nodes.count + count);
+    state->nodes[destination].parent = parent_index;
+    state->nodes[destination].document_id = state->nodes[parent_index].document_id;
+    state->nodes[destination].source_index = state->nodes[parent_index].source_index;
+    athena_detail_dom_refresh(state);
+    state->dirty_count = 0u;
+    athena_detail_dom_dirty(state, 0u, state->image.nodes.count,
+        ATHENA_DOM_DIRTY_STRUCTURE | ATHENA_DOM_DIRTY_STYLE |
+        ATHENA_DOM_DIRTY_LAYOUT | ATHENA_DOM_DIRTY_FORM);
+    athena_detail_dom_dirty(state, parent_index, state->nodes[parent_index].subtree_end,
+        ATHENA_DOM_DIRTY_STRUCTURE | ATHENA_DOM_DIRTY_STYLE |
+        ATHENA_DOM_DIRTY_LAYOUT | ATHENA_DOM_DIRTY_FORM);
+    athena_detail_dom_event(state, ATHENA_DOM_EVENT_STRUCTURE, child_handle.index,
+        athena_text_view_make(0, 0u));
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_dom_detach(athena_dom_session_t* session,
+    athena_dom_handle_t node_handle) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    athena_detail_dom_control_t* control = 0;
+    const athena_status_t status = athena_detail_dom_resolve_status(state, node_handle, &control, 1u);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    const uint16_t index = control->node_index;
+    const uint16_t parent = state->nodes[index].parent;
+    const uint16_t count = (uint16_t)(state->nodes[index].subtree_end - index);
+    for (uint16_t current = 0u; current < state->total_count; ++current) state->map[current] = current;
+    athena_detail_dom_rotate(state, index, (uint16_t)(index + count), state->total_count);
+    state->image.nodes.count = (uint16_t)(state->image.nodes.count - count);
+    state->nodes[state->total_count - count].parent = ATHENA_INVALID_ID16;
+    athena_detail_dom_refresh(state);
+    state->dirty_count = 0u;
+    athena_detail_dom_dirty(state, 0u, state->image.nodes.count,
+        ATHENA_DOM_DIRTY_STRUCTURE | ATHENA_DOM_DIRTY_STYLE |
+        ATHENA_DOM_DIRTY_LAYOUT | ATHENA_DOM_DIRTY_FORM);
+    if (parent != ATHENA_INVALID_ID16)
+        athena_detail_dom_dirty(state, parent, state->nodes[parent].subtree_end,
+            ATHENA_DOM_DIRTY_STRUCTURE | ATHENA_DOM_DIRTY_STYLE |
+            ATHENA_DOM_DIRTY_LAYOUT | ATHENA_DOM_DIRTY_FORM);
+    athena_detail_dom_event(state, ATHENA_DOM_EVENT_STRUCTURE, node_handle.index,
+        athena_text_view_make(0, 0u));
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static void athena_detail_dom_erase_attributes(athena_detail_dom_state_t* state,
+    uint16_t node_index) ATHENA_NOEXCEPT
+{
+    const athena_dom_node_t& node = state->nodes[node_index];
+    const uint16_t first = node.first_attribute;
+    const uint16_t count = node.attribute_count;
+    if (count == 0u) return;
+    memmove(state->attributes + first, state->attributes + first + count,
+        (size_t)(state->image.attributes.count - first - count) * sizeof(athena_dom_attribute_t));
+    state->image.attributes.count = (uint16_t)(state->image.attributes.count - count);
+    for (uint16_t index = 0u; index < state->total_count; ++index)
+        if (state->nodes[index].first_attribute > first)
+            state->nodes[index].first_attribute = (uint16_t)(state->nodes[index].first_attribute - count);
+    athena_detail_dom_sync(state);
+}
+
+athena_status_t athena_dom_destroy(athena_dom_session_t* session,
+    athena_dom_handle_t node_handle) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    athena_detail_dom_control_t* control = 0;
+    const athena_status_t status = athena_detail_dom_resolve_status(state, node_handle, &control, 0u);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (control->node_index < state->image.nodes.count)
+    {
+        const athena_status_t detach_status = athena_dom_detach(session, node_handle);
+        if (detach_status != ATHENA_STATUS_SUCCESS) return detach_status;
+    }
+    control = athena_detail_dom_resolve(state, node_handle);
+    if (state->nodes[control->node_index].subtree_end != state->total_count)
+    {
+        const uint16_t first = control->node_index;
+        const uint16_t last = state->nodes[first].subtree_end;
+        for (uint16_t index = 0u; index < state->total_count; ++index) state->map[index] = index;
+        athena_detail_dom_rotate(state, first, last, state->total_count);
+        athena_detail_dom_refresh(state);
+    }
+    control = athena_detail_dom_resolve(state, node_handle);
+    const uint16_t first = control->node_index;
+    const uint16_t last = state->nodes[first].subtree_end;
+    for (uint16_t index = first; index < last; ++index)
+        athena_detail_dom_erase_attributes(state, index);
+    for (uint16_t index = first; index < last; ++index)
+    {
+        const uint16_t slot = state->node_slots[index];
+        athena_detail_dom_control_t& removed = state->controls[slot];
+        removed.flags = 0u;
+        removed.next_free = state->free_slot;
+        state->free_slot = slot;
+        ++removed.generation;
+        if (removed.generation == 0u) removed.generation = 1u;
+    }
+    state->total_count = (uint16_t)(state->total_count - (last - first));
+    athena_detail_dom_sync(state);
+    ++state->revision;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static uint16_t athena_detail_dom_attribute_position(athena_detail_dom_state_t* state,
+    uint16_t node_index, uint16_t name_id, uint8_t* found) ATHENA_NOEXCEPT
+{
+    const athena_dom_node_t& node = state->nodes[node_index];
+    uint16_t position = 0u;
+    *found = 0u;
+    while (position < node.attribute_count)
+    {
+        const uint16_t current = state->attributes[node.first_attribute + position].name_id;
+        if (current >= name_id) break;
+        ++position;
+    }
+    if (position < node.attribute_count &&
+        state->attributes[node.first_attribute + position].name_id == name_id) *found = 1u;
+    return position;
+}
+
+static uint8_t athena_detail_dom_length_value(athena_text_view_t text,
+    uint16_t* result) ATHENA_NOEXCEPT
+{
+    if (text.size == 0u) return 0u;
+    uint32_t value = 0u;
+    for (uint32_t index = 0u; index < text.size; ++index)
+    {
+        if (!athena_detail_html50_digit(text.data[index])) return 0u;
+        if (value < 65535u) value = value * 10u + (uint8_t)(text.data[index] - '0');
+        if (value > 65535u) value = 65535u;
+    }
+    *result = (uint16_t)value;
+    return 1u;
+}
+
+athena_status_t athena_dom_set_attribute(athena_dom_session_t* session,
+    athena_dom_handle_t node_handle, athena_text_view_t name,
+    athena_text_view_t value) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    athena_detail_dom_control_t* control = 0;
+    athena_status_t status = athena_detail_dom_resolve_status(state, node_handle, &control, 0u);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (name.size == 0u || (state->nodes[control->node_index].flags &
+        ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    for (uint32_t index = 0u; index < name.size; ++index)
+        if ((uint8_t)name.data[index] <= 0x20u || strchr("\"'>/=", name.data[index]) != 0)
+            return ATHENA_STATUS_INVALID_ARGUMENT;
+    if (value.data == 0 && value.size != 0u) return ATHENA_STATUS_INVALID_ARGUMENT;
+    uint16_t name_id = ATHENA_INVALID_ID16;
+    status = athena_detail_dom_intern(session, name, 1u, &name_id);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    state = athena_detail_dom_state(session);
+    control = athena_detail_dom_resolve(state, node_handle);
+    const uint16_t index = control->node_index;
+    uint8_t found = 0u;
+    const uint16_t position = athena_detail_dom_attribute_position(state, index, name_id, &found);
+    if (found == 0u)
+    {
+        status = athena_detail_dom_ensure(session, state->total_count,
+            (uint16_t)(state->image.attributes.count + 1u),
+            state->image.string_table.count, state->string_used);
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+        state = athena_detail_dom_state(session);
+    }
+    uint16_t value_id = ATHENA_INVALID_ID16;
+    status = athena_detail_dom_intern(session, value, 0u, &value_id);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    state = athena_detail_dom_state(session);
+    control = athena_detail_dom_resolve(state, node_handle);
+    athena_dom_node_t& node = state->nodes[index];
+    if (found != 0u) state->attributes[node.first_attribute + position].value_id = value_id;
+    else
+    {
+        const uint16_t attribute = (uint16_t)(node.first_attribute + position);
+        memmove(state->attributes + attribute + 1u, state->attributes + attribute,
+            (size_t)(state->image.attributes.count - attribute) * sizeof(athena_dom_attribute_t));
+        state->attributes[attribute].name_id = name_id;
+        state->attributes[attribute].value_id = value_id;
+        state->attributes[attribute].node_index = index;
+        state->attributes[attribute].flags = 0u;
+        ++state->image.attributes.count;
+        ++node.attribute_count;
+        for (uint16_t current = 0u; current < state->total_count; ++current)
+            if (state->nodes[current].first_attribute > attribute ||
+                (current != index && state->nodes[current].attribute_count == 0u &&
+                state->nodes[current].first_attribute == attribute))
+                ++state->nodes[current].first_attribute;
+    }
+    if (athena_detail_html20_fold_equal(name, "value"))
+    {
+        control->default_value_id = value_id;
+        if ((control->flags & ATHENA_DETAIL_DOM_DIRTY_VALUE) == 0u)
+            control->flags &= (uint16_t)(0xFFFFu ^ ATHENA_DETAIL_DOM_HAS_VALUE);
+    }
+    athena_detail_dom_sync(state);
+    ++state->revision;
+    athena_detail_dom_dirty(state, index, (uint16_t)(index + 1u),
+        ATHENA_DOM_DIRTY_ATTRIBUTES | ATHENA_DOM_DIRTY_STYLE |
+        ATHENA_DOM_DIRTY_LAYOUT | ATHENA_DOM_DIRTY_FORM);
+    athena_text_view_t event_value;
+    athena_semantic_string(&state->image, value_id, &event_value);
+    athena_detail_dom_event(state, ATHENA_DOM_EVENT_ATTRIBUTE, node_handle.index, event_value);
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_dom_remove_attribute(athena_dom_session_t* session,
+    athena_dom_handle_t node_handle, athena_text_view_t name) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    athena_detail_dom_control_t* control = 0;
+    const athena_status_t status = athena_detail_dom_resolve_status(state, node_handle, &control, 0u);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    uint16_t name_id = ATHENA_INVALID_ID16;
+    if (!athena_detail_semantic_string_find(&state->image, name, 1u, &name_id))
+        return ATHENA_STATUS_SUCCESS;
+    const uint16_t index = control->node_index;
+    uint8_t found = 0u;
+    const uint16_t position = athena_detail_dom_attribute_position(state, index, name_id, &found);
+    if (found == 0u) return ATHENA_STATUS_SUCCESS;
+    const uint16_t attribute = (uint16_t)(state->nodes[index].first_attribute + position);
+    memmove(state->attributes + attribute, state->attributes + attribute + 1u,
+        (size_t)(state->image.attributes.count - attribute - 1u) * sizeof(athena_dom_attribute_t));
+    --state->image.attributes.count;
+    --state->nodes[index].attribute_count;
+    for (uint16_t current = 0u; current < state->total_count; ++current)
+        if (state->nodes[current].first_attribute > attribute)
+            --state->nodes[current].first_attribute;
+    if (athena_detail_html20_fold_equal(name, "value"))
+    {
+        control->default_value_id = ATHENA_INVALID_ID16;
+        if ((control->flags & ATHENA_DETAIL_DOM_DIRTY_VALUE) == 0u)
+            control->flags &= (uint16_t)(0xFFFFu ^ ATHENA_DETAIL_DOM_HAS_VALUE);
+    }
+    athena_detail_dom_sync(state);
+    ++state->revision;
+    athena_detail_dom_dirty(state, index, (uint16_t)(index + 1u),
+        ATHENA_DOM_DIRTY_ATTRIBUTES | ATHENA_DOM_DIRTY_STYLE |
+        ATHENA_DOM_DIRTY_LAYOUT | ATHENA_DOM_DIRTY_FORM);
+    athena_detail_dom_event(state, ATHENA_DOM_EVENT_ATTRIBUTE, node_handle.index,
+        athena_text_view_make(0, 0u));
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_dom_set_text(athena_dom_session_t* session,
+    athena_dom_handle_t text_handle, athena_text_view_t text) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    athena_detail_dom_control_t* control = 0;
+    const athena_status_t status = athena_detail_dom_resolve_status(state, text_handle, &control, 0u);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    const uint16_t index = control->node_index;
+    if ((state->nodes[index].flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_TEXT)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    uint16_t text_id = ATHENA_INVALID_ID16;
+    const athena_status_t intern_status = athena_detail_dom_intern(session, text, 0u, &text_id);
+    if (intern_status != ATHENA_STATUS_SUCCESS) return intern_status;
+    state = athena_detail_dom_state(session);
+    state->nodes[index].text_id = text_id;
+    ++state->revision;
+    athena_detail_dom_dirty(state, index, (uint16_t)(index + 1u),
+        ATHENA_DOM_DIRTY_VALUE | ATHENA_DOM_DIRTY_LAYOUT | ATHENA_DOM_DIRTY_FORM);
+    athena_detail_dom_event(state, ATHENA_DOM_EVENT_VALUE, text_handle.index, text);
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static void athena_detail_dom_set_selected_state(athena_detail_dom_state_t* state,
+    uint16_t index, uint8_t selected) ATHENA_NOEXCEPT
+{
+    const uint16_t slot = state->node_slots[index];
+    athena_detail_dom_control_t& control = state->controls[slot];
+    const uint8_t previous = athena_detail_html20_has(&state->image, index, "selected");
+    control.flags |= ATHENA_DETAIL_DOM_HAS_SELECTED;
+    if (selected != 0u) control.flags |= ATHENA_DETAIL_DOM_SELECTED;
+    else control.flags &= (uint16_t)(0xFFFFu ^ ATHENA_DETAIL_DOM_SELECTED);
+    ++state->revision;
+    athena_detail_dom_dirty(state, index, (uint16_t)(index + 1u),
+        ATHENA_DOM_DIRTY_VALUE | ATHENA_DOM_DIRTY_FORM);
+    if (previous != selected)
+        athena_detail_dom_event(state, ATHENA_DOM_EVENT_SELECTED, slot,
+            athena_text_view_make(0, 0u));
+}
+
+athena_status_t athena_dom_set_selected(athena_dom_session_t* session,
+    athena_dom_handle_t option_handle, uint8_t selected) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    athena_detail_dom_control_t* control = 0;
+    const athena_status_t status = athena_detail_dom_resolve_status(state, option_handle, &control, 1u);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (selected > 1u || !athena_detail_html20_is(&state->image,
+        state->nodes[control->node_index], "option")) return ATHENA_STATUS_INVALID_ARGUMENT;
+    uint16_t select = state->nodes[control->node_index].parent;
+    uint16_t depth = 0u;
+    while (select != ATHENA_INVALID_ID16 && depth++ < 256u &&
+        !athena_detail_html20_is(&state->image, state->nodes[select], "select"))
+        select = state->nodes[select].parent;
+    if (select == ATHENA_INVALID_ID16 || depth >= 256u) return ATHENA_STATUS_INVALID_ARGUMENT;
+    if (selected != 0u && !athena_detail_html20_has(&state->image, select, "multiple"))
+    {
+        for (uint16_t index = select + 1u; index < state->nodes[select].subtree_end; ++index)
+            if (index != control->node_index && athena_detail_html20_is(&state->image,
+                state->nodes[index], "option"))
+                athena_detail_dom_set_selected_state(state, index, 0u);
+    }
+    athena_detail_dom_set_selected_state(state, control->node_index, selected);
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_dom_set_checked(athena_dom_session_t* session,
+    athena_dom_handle_t control_handle, uint8_t checked) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    athena_detail_dom_control_t* control = 0;
+    const athena_status_t status = athena_detail_dom_resolve_status(state, control_handle, &control, 1u);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    const uint16_t index = control->node_index;
+    const uint8_t type = athena_detail_html50_type(&state->image, index);
+    if (checked > 1u || !athena_detail_html20_is(&state->image, state->nodes[index], "input") ||
+        (type != ATHENA_DETAIL_HTML50_CHECKBOX && type != ATHENA_DETAIL_HTML50_RADIO))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    const uint16_t form = athena_detail_html50_owner(&state->image, index);
+    const athena_text_view_t name = athena_detail_html20_value(&state->image, index, "name", "");
+    if (checked != 0u && type == ATHENA_DETAIL_HTML50_RADIO && name.size != 0u)
+    {
+        for (uint16_t current = 0u; current < state->image.nodes.count; ++current)
+        {
+            if (current == index || !athena_detail_html20_is(&state->image,
+                state->nodes[current], "input") ||
+                athena_detail_html50_type(&state->image, current) != ATHENA_DETAIL_HTML50_RADIO ||
+                athena_detail_html50_owner(&state->image, current) != form ||
+                !athena_text_view_equal(name, athena_detail_html20_value(&state->image,
+                    current, "name", ""))) continue;
+            athena_detail_dom_control_t& sibling = state->controls[state->node_slots[current]];
+            const uint8_t previous = athena_detail_html20_has(&state->image, current, "checked");
+            sibling.flags |= ATHENA_DETAIL_DOM_HAS_CHECKED;
+            sibling.flags &= (uint16_t)(0xFFFFu ^ ATHENA_DETAIL_DOM_CHECKED);
+            if (previous != 0u)
+                athena_detail_dom_event(state, ATHENA_DOM_EVENT_CHECKED,
+                    state->node_slots[current], athena_text_view_make(0, 0u));
+        }
+    }
+    const uint8_t previous = athena_detail_html20_has(&state->image, index, "checked");
+    control->flags |= ATHENA_DETAIL_DOM_HAS_CHECKED;
+    if (checked != 0u) control->flags |= ATHENA_DETAIL_DOM_CHECKED;
+    else control->flags &= (uint16_t)(0xFFFFu ^ ATHENA_DETAIL_DOM_CHECKED);
+    ++state->revision;
+    athena_detail_dom_dirty(state, index, (uint16_t)(index + 1u),
+        ATHENA_DOM_DIRTY_VALUE | ATHENA_DOM_DIRTY_FORM);
+    if (previous != checked)
+        athena_detail_dom_event(state, ATHENA_DOM_EVENT_CHECKED, control_handle.index,
+            athena_text_view_make(0, 0u));
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static uint8_t athena_detail_dom_option_value(const athena_semantic_image_t* image,
+    uint16_t option, athena_text_view_t wanted) ATHENA_NOEXCEPT
+{
+    const uint16_t id = athena_detail_html20_attr(image, option, "value");
+    if (id != ATHENA_INVALID_ID16)
+    {
+        athena_text_view_t value;
+        return athena_semantic_string(image, id, &value) && athena_text_view_equal(value, wanted);
+    }
+    const athena_dom_node_t& node = ((const athena_dom_node_t*)image->nodes.data)[option];
+    uint16_t child = node.first_child;
+    if (child == ATHENA_INVALID_ID16) return wanted.size == 0u;
+    const athena_dom_node_t& text = ((const athena_dom_node_t*)image->nodes.data)[child];
+    athena_text_view_t value;
+    return text.next_sibling == ATHENA_INVALID_ID16 &&
+        (text.flags & ATHENA_DOM_NODE_KIND_MASK) == ATHENA_DOM_NODE_TEXT &&
+        athena_semantic_string(image, text.text_id, &value) && athena_text_view_equal(value, wanted);
+}
+
+athena_status_t athena_dom_set_value(athena_dom_session_t* session,
+    athena_dom_handle_t control_handle, athena_text_view_t value,
+    uint16_t flags) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    athena_detail_dom_control_t* control = 0;
+    const athena_status_t status = athena_detail_dom_resolve_status(state, control_handle, &control, 1u);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if ((flags & (uint16_t)(0xFFFFu ^ ATHENA_DOM_MUTATION_USER_EDIT)) != 0u ||
+        (value.data == 0 && value.size != 0u)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    const uint16_t index = control->node_index;
+    if (athena_detail_html20_is(&state->image, state->nodes[index], "option"))
+        return athena_dom_set_attribute(session, control_handle, athena_text_view_from_z("value"), value);
+    if (athena_detail_html20_is(&state->image, state->nodes[index], "select"))
+    {
+        uint8_t matched = 0u;
+        for (uint16_t current = index + 1u; current < state->nodes[index].subtree_end; ++current)
+        {
+            if (!athena_detail_html20_is(&state->image, state->nodes[current], "option")) continue;
+            const uint8_t selected = (uint8_t)(matched == 0u &&
+                athena_detail_dom_option_value(&state->image, current, value));
+            if (selected != 0u) matched = 1u;
+            athena_detail_dom_set_selected_state(state, current, selected);
+        }
+        return ATHENA_STATUS_SUCCESS;
+    }
+    if (athena_detail_html50_associated(&state->image, index, state->nodes[index]) == 0u)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    if (athena_detail_html20_is(&state->image, state->nodes[index], "input") &&
+        athena_detail_html50_type(&state->image, index) == ATHENA_DETAIL_HTML50_FILE)
+        return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    uint16_t value_id = ATHENA_INVALID_ID16;
+    const athena_status_t intern_status = athena_detail_dom_intern(session, value, 0u, &value_id);
+    if (intern_status != ATHENA_STATUS_SUCCESS) return intern_status;
+    state = athena_detail_dom_state(session);
+    control = athena_detail_dom_resolve(state, control_handle);
+    control->value_id = value_id;
+    control->flags |= ATHENA_DETAIL_DOM_HAS_VALUE | ATHENA_DETAIL_DOM_DIRTY_VALUE;
+    if ((flags & ATHENA_DOM_MUTATION_USER_EDIT) != 0u)
+        control->flags |= ATHENA_DETAIL_DOM_USER_EDIT;
+    else control->flags &= (uint16_t)(0xFFFFu ^ ATHENA_DETAIL_DOM_USER_EDIT);
+    ++state->revision;
+    athena_detail_dom_dirty(state, index, (uint16_t)(index + 1u),
+        ATHENA_DOM_DIRTY_VALUE | ATHENA_DOM_DIRTY_LAYOUT | ATHENA_DOM_DIRTY_FORM);
+    athena_detail_dom_event(state, ATHENA_DOM_EVENT_VALUE, control_handle.index, value);
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_dom_set_custom_validity(athena_dom_session_t* session,
+    athena_dom_handle_t control_handle, athena_text_view_t message) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    athena_detail_dom_control_t* control = 0;
+    const athena_status_t status = athena_detail_dom_resolve_status(state, control_handle, &control, 1u);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (athena_detail_html50_associated(&state->image, control->node_index,
+        state->nodes[control->node_index]) == 0u) return ATHENA_STATUS_INVALID_ARGUMENT;
+    uint16_t message_id = ATHENA_INVALID_ID16;
+    const athena_status_t intern_status = athena_detail_dom_intern(session, message, 0u, &message_id);
+    if (intern_status != ATHENA_STATUS_SUCCESS) return intern_status;
+    state = athena_detail_dom_state(session);
+    control = athena_detail_dom_resolve(state, control_handle);
+    control->custom_error_id = message_id;
+    ++state->revision;
+    athena_detail_dom_dirty(state, control->node_index, (uint16_t)(control->node_index + 1u),
+        ATHENA_DOM_DIRTY_VALUE | ATHENA_DOM_DIRTY_FORM);
+    athena_detail_dom_event(state, ATHENA_DOM_EVENT_CUSTOM_VALIDITY,
+        control_handle.index, message);
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_dom_table_insert_row(athena_dom_session_t* session,
+    athena_dom_handle_t table_handle, const athena_dom_handle_t* before,
+    athena_dom_handle_t* row) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    athena_detail_dom_control_t* table = 0;
+    const athena_status_t status = athena_detail_dom_resolve_status(state, table_handle, &table, 1u);
+    if (status != ATHENA_STATUS_SUCCESS || row == 0) return status;
+    if (row == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    if (!athena_detail_html20_is(&state->image, state->nodes[table->node_index], "table"))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    const uint16_t table_index = table->node_index;
+    athena_dom_handle_t parent = table_handle;
+    if (before != 0)
+    {
+        athena_detail_dom_control_t* sibling = athena_detail_dom_resolve(state, *before);
+        if (sibling == 0) return ATHENA_STATUS_INVALID_STATE;
+        const athena_dom_node_t& node = state->nodes[sibling->node_index];
+        if (!athena_detail_html20_is(&state->image, node, "tr") ||
+            node.parent == ATHENA_INVALID_ID16) return ATHENA_STATUS_INVALID_ARGUMENT;
+        uint16_t owner = node.parent;
+        if (!athena_detail_html20_is(&state->image, state->nodes[owner], "table"))
+        {
+            if (state->nodes[owner].parent == ATHENA_INVALID_ID16)
+                return ATHENA_STATUS_INVALID_ARGUMENT;
+            owner = state->nodes[owner].parent;
+        }
+        if (owner != table_index) return ATHENA_STATUS_INVALID_ARGUMENT;
+        parent.index = state->node_slots[node.parent];
+        parent.generation = state->controls[parent.index].generation;
+    }
+    else
+    {
+        uint16_t body = ATHENA_INVALID_ID16;
+        for (uint16_t child = state->nodes[table_index].first_child;
+            child != ATHENA_INVALID_ID16; child = state->nodes[child].next_sibling)
+            if (athena_detail_html20_is(&state->image, state->nodes[child], "tbody")) body = child;
+        if (body == ATHENA_INVALID_ID16)
+        {
+            athena_dom_handle_t created;
+            athena_status_t create_status = athena_dom_create_element(session,
+                athena_text_view_from_z("tbody"), &created);
+            if (create_status != ATHENA_STATUS_SUCCESS) return create_status;
+            create_status = athena_dom_insert(session, table_handle, created, 0);
+            if (create_status != ATHENA_STATUS_SUCCESS)
+            {
+                athena_dom_destroy(session, created);
+                return create_status;
+            }
+            body = athena_detail_dom_resolve(state, created)->node_index;
+        }
+        parent.index = state->node_slots[body];
+        parent.generation = state->controls[parent.index].generation;
+    }
+    athena_dom_handle_t created;
+    athena_status_t create_status = athena_dom_create_element(session,
+        athena_text_view_from_z("tr"), &created);
+    if (create_status != ATHENA_STATUS_SUCCESS) return create_status;
+    create_status = athena_dom_insert(session, parent, created, before);
+    if (create_status != ATHENA_STATUS_SUCCESS)
+    {
+        athena_dom_destroy(session, created);
+        return create_status;
+    }
+    *row = created;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_dom_row_insert_cell(athena_dom_session_t* session,
+    athena_dom_handle_t row_handle, const athena_dom_handle_t* before,
+    athena_dom_handle_t* cell) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    athena_detail_dom_control_t* row = 0;
+    const athena_status_t status = athena_detail_dom_resolve_status(state, row_handle, &row, 1u);
+    if (status != ATHENA_STATUS_SUCCESS || cell == 0) return status;
+    if (cell == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    if (!athena_detail_html20_is(&state->image, state->nodes[row->node_index], "tr"))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    if (before != 0)
+    {
+        athena_detail_dom_control_t* sibling = athena_detail_dom_resolve(state, *before);
+        if (sibling == 0) return ATHENA_STATUS_INVALID_STATE;
+        const athena_dom_node_t& node = state->nodes[sibling->node_index];
+        if (node.parent != row->node_index ||
+            (!athena_detail_html20_is(&state->image, node, "td") &&
+            !athena_detail_html20_is(&state->image, node, "th")))
+            return ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    athena_dom_handle_t created;
+    athena_status_t create_status = athena_dom_create_element(session,
+        athena_text_view_from_z("td"), &created);
+    if (create_status != ATHENA_STATUS_SUCCESS) return create_status;
+    create_status = athena_dom_insert(session, row_handle, created, before);
+    if (create_status != ATHENA_STATUS_SUCCESS)
+    {
+        athena_dom_destroy(session, created);
+        return create_status;
+    }
+    *cell = created;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_dom_form_encode(athena_dom_session_t* session,
+    athena_dom_handle_t form_handle, const athena_html50_form_submission_t* submission,
+    athena_html50_form_method_t method, char* output, uint32_t output_size,
+    athena_html50_form_request_t* request) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    athena_detail_dom_control_t* form = state != 0 ? athena_detail_dom_resolve(state, form_handle) : 0;
+    if (form == 0) return ATHENA_STATUS_INVALID_STATE;
+    if (form->node_index >= state->image.nodes.count ||
+        !athena_detail_html20_is(&state->image, state->nodes[form->node_index], "form"))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    uint16_t count = 0u;
+    for (uint16_t index = 0u; index < state->image.nodes.count; ++index)
+    {
+        const athena_detail_dom_control_t& control = state->controls[state->node_slots[index]];
+        uint16_t flags = 0u;
+        if ((control.flags & ATHENA_DETAIL_DOM_HAS_VALUE) != 0u)
+            flags |= ATHENA_HTML50_CONTROL_SNAPSHOT_VALUE;
+        if ((control.flags & ATHENA_DETAIL_DOM_HAS_CHECKED) != 0u)
+            flags |= ATHENA_HTML50_CONTROL_SNAPSHOT_CHECKEDNESS;
+        if ((control.flags & ATHENA_DETAIL_DOM_HAS_SELECTED) != 0u)
+            flags |= ATHENA_HTML50_CONTROL_SNAPSHOT_SELECTEDNESS;
+        if (flags == 0u) continue;
+        if (count == state->limits.control_capacity) return ATHENA_STATUS_OUT_OF_MEMORY;
+        athena_html50_control_snapshot_t& item = state->form_controls[count++];
+        memset(&item, 0, sizeof(item));
+        item.struct_size = (uint16_t)sizeof(item);
+        item.struct_version = ATHENA_HTML50_CONTROL_SNAPSHOT_VERSION;
+        item.node_index = index;
+        item.flags = flags;
+        item.state = (uint16_t)(((control.flags & (ATHENA_DETAIL_DOM_CHECKED |
+            ATHENA_DETAIL_DOM_SELECTED)) != 0u) ? 1u : 0u);
+        if ((flags & ATHENA_HTML50_CONTROL_SNAPSHOT_VALUE) != 0u &&
+            !athena_semantic_string(&state->image, control.value_id, &item.value))
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    }
+    athena_html50_form_snapshot_t snapshot;
+    snapshot.struct_size = (uint16_t)sizeof(snapshot);
+    snapshot.struct_version = ATHENA_HTML50_CONTROL_SNAPSHOT_VERSION;
+    snapshot.control_count = count;
+    snapshot.reserved = 0u;
+    snapshot.controls = state->form_controls;
+    return athena_html50_form_encode_snapshot(&state->image, &state->config,
+        form->node_index, submission, &snapshot, method, output, output_size, request);
+}
+
+static uint16_t athena_detail_dom_text_length(athena_text_view_t text) ATHENA_NOEXCEPT
+{
+    uint32_t cursor = 0u;
+    uint16_t length = 0u;
+    while (cursor < text.size)
+    {
+        uint32_t codepoint = 0u;
+        if (!athena_detail_html50_utf8_cp(text, &cursor, &codepoint)) return 0u;
+        const uint16_t units = (uint16_t)(codepoint > 0xFFFFu ? 2u : 1u);
+        if (length > 65535u - units) return 65535u;
+        length = (uint16_t)(length + units);
+    }
+    return length;
+}
+
+static uint16_t athena_detail_dom_length_limit(const athena_semantic_image_t* image,
+    uint16_t index, const char* name, uint8_t* present) ATHENA_NOEXCEPT
+{
+    const athena_text_view_t text = athena_detail_html20_value(image, index, name, "");
+    uint16_t value = 0u;
+    *present = athena_detail_dom_length_value(text, &value);
+    return value;
+}
+
+athena_status_t athena_dom_control_state(athena_dom_session_t* session,
+    athena_dom_handle_t control_handle, athena_html50_form_validity_t* state_out) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    athena_detail_dom_control_t* control = state != 0 ? athena_detail_dom_resolve(state, control_handle) : 0;
+    if (control == 0) return ATHENA_STATUS_INVALID_STATE;
+    if (control->node_index >= state->image.nodes.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    const athena_status_t status = athena_html50_form_control_state(&state->image,
+        &state->config, control->node_index, state_out);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (control->custom_error_id != ATHENA_INVALID_ID16)
+    {
+        athena_text_view_t message;
+        if (!athena_semantic_string(&state->image, control->custom_error_id, &message))
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        if (message.size != 0u) state_out->validity |= ATHENA_HTML50_FORM_VALIDITY_CUSTOM_ERROR;
+    }
+    const uint8_t text_control = (uint8_t)(state_out->control_kind == ATHENA_HTML50_CONTROL_TEXT ||
+        state_out->control_kind == ATHENA_HTML50_CONTROL_SEARCH ||
+        state_out->control_kind == ATHENA_HTML50_CONTROL_TEL ||
+        state_out->control_kind == ATHENA_HTML50_CONTROL_URL ||
+        state_out->control_kind == ATHENA_HTML50_CONTROL_EMAIL ||
+        state_out->control_kind == ATHENA_HTML50_CONTROL_PASSWORD ||
+        state_out->control_kind == ATHENA_HTML50_CONTROL_TEXTAREA);
+    if ((control->flags & (ATHENA_DETAIL_DOM_DIRTY_VALUE | ATHENA_DETAIL_DOM_USER_EDIT)) ==
+        (ATHENA_DETAIL_DOM_DIRTY_VALUE | ATHENA_DETAIL_DOM_USER_EDIT) && text_control != 0u &&
+        (state_out->flags & ATHENA_HTML50_FORM_CONTROL_READONLY) == 0u)
+    {
+        const athena_text_view_t value = athena_detail_html20_value(&state->image,
+            control->node_index, "value", "");
+        const uint16_t length = athena_detail_dom_text_length(value);
+        uint8_t present = 0u;
+        const uint16_t minimum = athena_detail_dom_length_limit(&state->image,
+            control->node_index, "minlength", &present);
+        if (present != 0u && length < minimum)
+            state_out->validity |= ATHENA_HTML50_FORM_VALIDITY_TOO_SHORT;
+        const uint16_t maximum = athena_detail_dom_length_limit(&state->image,
+            control->node_index, "maxlength", &present);
+        if (present != 0u && length > maximum)
+            state_out->validity |= ATHENA_HTML50_FORM_VALIDITY_TOO_LONG;
+    }
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_dom_form_validate(athena_dom_session_t* session,
+    athena_dom_handle_t form_handle, athena_dom_handle_t* invalid_nodes,
+    uint16_t capacity, uint16_t* invalid_count, uint8_t* valid) ATHENA_NOEXCEPT
+{
+    if (invalid_count != 0) *invalid_count = 0u;
+    if (valid != 0) *valid = 0u;
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    if (state != 0 && state->in_callback != 0u) return ATHENA_STATUS_BUSY;
+    athena_detail_dom_control_t* form = state != 0 ? athena_detail_dom_resolve(state, form_handle) : 0;
+    if (invalid_count == 0 || valid == 0 || (invalid_nodes == 0 && capacity != 0u))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    if (form == 0) return ATHENA_STATUS_INVALID_STATE;
+    if (form->node_index >= state->image.nodes.count ||
+        !athena_detail_html20_is(&state->image, state->nodes[form->node_index], "form"))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    uint16_t count = 0u;
+    uint8_t overflow = 0u;
+    for (uint16_t index = 0u; index < state->image.nodes.count; ++index)
+    {
+        athena_dom_node_t& node = state->nodes[index];
+        if (!athena_detail_html50_associated(&state->image, index, node) ||
+            athena_detail_html50_owner(&state->image, index) != form->node_index) continue;
+        athena_dom_handle_t handle = {state->node_slots[index],
+            state->controls[state->node_slots[index]].generation};
+        athena_html50_form_validity_t control;
+        const athena_status_t status = athena_dom_control_state(session, handle, &control);
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+        if ((control.flags & ATHENA_HTML50_FORM_CONTROL_CANDIDATE) == 0u ||
+            control.validity == 0u) continue;
+        athena_detail_dom_event(state, ATHENA_DOM_EVENT_INVALID, handle.index,
+            athena_text_view_make(0, 0u));
+        if (invalid_nodes != 0)
+        {
+            if (count < capacity) invalid_nodes[count] = handle;
+            else overflow = 1u;
+        }
+        if (count == 65535u) return ATHENA_STATUS_OUT_OF_MEMORY;
+        ++count;
+    }
+    *invalid_count = count;
+    *valid = (uint8_t)(count == 0u);
+    return (athena_status_t)(overflow != 0u ? ATHENA_STATUS_OUT_OF_MEMORY : ATHENA_STATUS_SUCCESS);
+}
+
+athena_status_t athena_dom_reset_form(athena_dom_session_t* session,
+    athena_dom_handle_t form_handle) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    athena_detail_dom_control_t* form = 0;
+    const athena_status_t status = athena_detail_dom_resolve_status(state, form_handle, &form, 1u);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (!athena_detail_html20_is(&state->image, state->nodes[form->node_index], "form"))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    const uint16_t form_index = form->node_index;
+    for (uint16_t index = 0u; index < state->image.nodes.count; ++index)
+    {
+        uint16_t owner = index;
+        uint16_t depth = 0u;
+        if (athena_detail_html20_is(&state->image, state->nodes[index], "option"))
+        {
+            while (owner != ATHENA_INVALID_ID16 && depth++ < 256u &&
+                !athena_detail_html20_is(&state->image, state->nodes[owner], "select"))
+                owner = state->nodes[owner].parent;
+            if (owner == ATHENA_INVALID_ID16 || depth >= 256u) continue;
+        }
+        if (!athena_detail_html50_associated(&state->image, owner, state->nodes[owner]) ||
+            athena_detail_html50_owner(&state->image, owner) != form_index) continue;
+        athena_detail_dom_control_t& control = state->controls[state->node_slots[index]];
+        control.flags &= (uint16_t)(0xFFFFu ^ (ATHENA_DETAIL_DOM_HAS_VALUE |
+            ATHENA_DETAIL_DOM_DIRTY_VALUE | ATHENA_DETAIL_DOM_USER_EDIT |
+            ATHENA_DETAIL_DOM_HAS_CHECKED | ATHENA_DETAIL_DOM_CHECKED |
+            ATHENA_DETAIL_DOM_HAS_SELECTED | ATHENA_DETAIL_DOM_SELECTED));
+    }
+    ++state->revision;
+    athena_detail_dom_dirty(state, form_index, state->nodes[form_index].subtree_end,
+        ATHENA_DOM_DIRTY_VALUE | ATHENA_DOM_DIRTY_LAYOUT | ATHENA_DOM_DIRTY_FORM);
+    athena_detail_dom_event(state, ATHENA_DOM_EVENT_RESET, form_handle.index,
+        athena_text_view_make(0, 0u));
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_dom_consume_dirty(athena_dom_session_t* session,
+    athena_dom_dirty_range_t* ranges, uint16_t capacity,
+    uint16_t* count) ATHENA_NOEXCEPT
+{
+    athena_detail_dom_state_t* state = athena_detail_dom_state(session);
+    if (count == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    *count = 0u;
+    const athena_status_t status = athena_detail_dom_mutable(state);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (state->dirty_count > capacity || (ranges == 0 && state->dirty_count != 0u))
+    {
+        *count = state->dirty_count;
+        return ATHENA_STATUS_OUT_OF_MEMORY;
+    }
+    if (state->dirty_count != 0u)
+        memcpy(ranges, state->dirty, (size_t)state->dirty_count * sizeof(*ranges));
+    *count = state->dirty_count;
+    state->dirty_count = 0u;
+    return ATHENA_STATUS_SUCCESS;
+}
+#else
+athena_dom_session_config_t athena_dom_session_config_create(void) ATHENA_NOEXCEPT
+{
+    athena_dom_session_config_t config;
+    memset(&config, 0, sizeof(config));
+    config.struct_size = (uint16_t)sizeof(config);
+    config.struct_version = ATHENA_DOM_SESSION_VERSION;
+    return config;
+}
+athena_status_t athena_dom_session_layout(const athena_semantic_image_t* image,
+    const athena_dom_session_config_t* config, uint32_t* bytes, uint16_t* alignment) ATHENA_NOEXCEPT
+{
+    (void)image; (void)config; (void)bytes; (void)alignment;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_dom_session_open(const athena_semantic_image_t* image,
+    const athena_config_t* config, const athena_dom_session_config_t* session_config,
+    void* memory, uint32_t memory_bytes, athena_dom_session_t* session) ATHENA_NOEXCEPT
+{
+    (void)image; (void)config; (void)session_config; (void)memory; (void)memory_bytes;
+    if (session != 0) memset(session, 0, sizeof(*session));
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+void athena_dom_session_release(athena_dom_session_t* session) ATHENA_NOEXCEPT
+{
+    if (session != 0) memset(session, 0, sizeof(*session));
+}
+athena_status_t athena_dom_session_set_enabled(athena_dom_session_t* session, uint8_t enabled) ATHENA_NOEXCEPT
+{ (void)session; (void)enabled; return ATHENA_STATUS_NOT_COMPILED; }
+athena_status_t athena_dom_session_reserve(athena_dom_session_t* session,
+    uint16_t nodes, uint16_t attributes, uint16_t strings, uint32_t bytes) ATHENA_NOEXCEPT
+{
+    (void)session; (void)nodes; (void)attributes; (void)strings; (void)bytes;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+const athena_semantic_image_t* athena_dom_session_image(const athena_dom_session_t* session) ATHENA_NOEXCEPT
+{ (void)session; return 0; }
+athena_status_t athena_dom_session_stats(const athena_dom_session_t* session,
+    athena_dom_session_stats_t* stats) ATHENA_NOEXCEPT
+{ (void)session; (void)stats; return ATHENA_STATUS_NOT_COMPILED; }
+athena_status_t athena_dom_session_handle(const athena_dom_session_t* session,
+    uint16_t index, athena_dom_handle_t* handle) ATHENA_NOEXCEPT
+{ (void)session; (void)index; (void)handle; return ATHENA_STATUS_NOT_COMPILED; }
+athena_status_t athena_dom_session_index(const athena_dom_session_t* session,
+    athena_dom_handle_t handle, uint16_t* index, uint8_t* attached) ATHENA_NOEXCEPT
+{ (void)session; (void)handle; (void)index; (void)attached; return ATHENA_STATUS_NOT_COMPILED; }
+athena_status_t athena_dom_session_node(const athena_dom_session_t* session,
+    athena_dom_handle_t handle, athena_dom_node_t* node) ATHENA_NOEXCEPT
+{ (void)session; (void)handle; (void)node; return ATHENA_STATUS_NOT_COMPILED; }
+athena_status_t athena_dom_session_find_id(const athena_dom_session_t* session,
+    athena_text_view_t id, athena_dom_handle_t* handle) ATHENA_NOEXCEPT
+{ (void)session; (void)id; (void)handle; return ATHENA_STATUS_NOT_COMPILED; }
+athena_status_t athena_dom_create_element(athena_dom_session_t* session,
+    athena_text_view_t name, athena_dom_handle_t* element) ATHENA_NOEXCEPT
+{ (void)session; (void)name; (void)element; return ATHENA_STATUS_NOT_COMPILED; }
+athena_status_t athena_dom_create_text(athena_dom_session_t* session,
+    athena_text_view_t text, athena_dom_handle_t* node) ATHENA_NOEXCEPT
+{ (void)session; (void)text; (void)node; return ATHENA_STATUS_NOT_COMPILED; }
+athena_status_t athena_dom_insert(athena_dom_session_t* session,
+    athena_dom_handle_t parent, athena_dom_handle_t child,
+    const athena_dom_handle_t* before) ATHENA_NOEXCEPT
+{ (void)session; (void)parent; (void)child; (void)before; return ATHENA_STATUS_NOT_COMPILED; }
+athena_status_t athena_dom_detach(athena_dom_session_t* session, athena_dom_handle_t node) ATHENA_NOEXCEPT
+{ (void)session; (void)node; return ATHENA_STATUS_NOT_COMPILED; }
+athena_status_t athena_dom_destroy(athena_dom_session_t* session, athena_dom_handle_t node) ATHENA_NOEXCEPT
+{ (void)session; (void)node; return ATHENA_STATUS_NOT_COMPILED; }
+athena_status_t athena_dom_set_attribute(athena_dom_session_t* session,
+    athena_dom_handle_t node, athena_text_view_t name, athena_text_view_t value) ATHENA_NOEXCEPT
+{ (void)session; (void)node; (void)name; (void)value; return ATHENA_STATUS_NOT_COMPILED; }
+athena_status_t athena_dom_remove_attribute(athena_dom_session_t* session,
+    athena_dom_handle_t node, athena_text_view_t name) ATHENA_NOEXCEPT
+{ (void)session; (void)node; (void)name; return ATHENA_STATUS_NOT_COMPILED; }
+athena_status_t athena_dom_set_text(athena_dom_session_t* session,
+    athena_dom_handle_t node, athena_text_view_t text) ATHENA_NOEXCEPT
+{ (void)session; (void)node; (void)text; return ATHENA_STATUS_NOT_COMPILED; }
+athena_status_t athena_dom_set_value(athena_dom_session_t* session,
+    athena_dom_handle_t control, athena_text_view_t value, uint16_t flags) ATHENA_NOEXCEPT
+{ (void)session; (void)control; (void)value; (void)flags; return ATHENA_STATUS_NOT_COMPILED; }
+athena_status_t athena_dom_set_checked(athena_dom_session_t* session,
+    athena_dom_handle_t control, uint8_t checked) ATHENA_NOEXCEPT
+{ (void)session; (void)control; (void)checked; return ATHENA_STATUS_NOT_COMPILED; }
+athena_status_t athena_dom_set_selected(athena_dom_session_t* session,
+    athena_dom_handle_t option, uint8_t selected) ATHENA_NOEXCEPT
+{ (void)session; (void)option; (void)selected; return ATHENA_STATUS_NOT_COMPILED; }
+athena_status_t athena_dom_set_custom_validity(athena_dom_session_t* session,
+    athena_dom_handle_t control, athena_text_view_t message) ATHENA_NOEXCEPT
+{ (void)session; (void)control; (void)message; return ATHENA_STATUS_NOT_COMPILED; }
+athena_status_t athena_dom_table_insert_row(athena_dom_session_t* session,
+    athena_dom_handle_t table, const athena_dom_handle_t* before,
+    athena_dom_handle_t* row) ATHENA_NOEXCEPT
+{ (void)session; (void)table; (void)before; (void)row; return ATHENA_STATUS_NOT_COMPILED; }
+athena_status_t athena_dom_row_insert_cell(athena_dom_session_t* session,
+    athena_dom_handle_t row, const athena_dom_handle_t* before,
+    athena_dom_handle_t* cell) ATHENA_NOEXCEPT
+{ (void)session; (void)row; (void)before; (void)cell; return ATHENA_STATUS_NOT_COMPILED; }
+athena_status_t athena_dom_form_encode(athena_dom_session_t* session,
+    athena_dom_handle_t form, const athena_html50_form_submission_t* submission,
+    athena_html50_form_method_t method, char* output, uint32_t size,
+    athena_html50_form_request_t* request) ATHENA_NOEXCEPT
+{
+    (void)session; (void)form; (void)submission; (void)method; (void)output; (void)size; (void)request;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_dom_control_state(athena_dom_session_t* session,
+    athena_dom_handle_t control, athena_html50_form_validity_t* state) ATHENA_NOEXCEPT
+{ (void)session; (void)control; (void)state; return ATHENA_STATUS_NOT_COMPILED; }
+athena_status_t athena_dom_form_validate(athena_dom_session_t* session,
+    athena_dom_handle_t form, athena_dom_handle_t* invalid, uint16_t capacity,
+    uint16_t* count, uint8_t* valid) ATHENA_NOEXCEPT
+{
+    (void)session; (void)form; (void)invalid; (void)capacity; (void)count; (void)valid;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_dom_reset_form(athena_dom_session_t* session,
+    athena_dom_handle_t form) ATHENA_NOEXCEPT
+{ (void)session; (void)form; return ATHENA_STATUS_NOT_COMPILED; }
+athena_status_t athena_dom_consume_dirty(athena_dom_session_t* session,
+    athena_dom_dirty_range_t* ranges, uint16_t capacity, uint16_t* count) ATHENA_NOEXCEPT
+{ (void)session; (void)ranges; (void)capacity; (void)count; return ATHENA_STATUS_NOT_COMPILED; }
+#endif
 
 static const athena_html50_control_snapshot_t* athena_detail_html50_snapshot_find(
     const athena_html50_form_snapshot_t* snapshot, uint16_t node_index) ATHENA_NOEXCEPT

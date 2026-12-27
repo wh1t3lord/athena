@@ -1,0 +1,104 @@
+{
+  "arena": {
+    "bounded_growth": true,
+    "control_capacity": 32,
+    "dirty_capacity": 16,
+    "fixed_buffer_bytes": 65536,
+    "growth_budget_bytes": 131072,
+    "hidden_allocations": 0,
+    "initial_nodes": 32,
+    "node_capacity": 48,
+    "reserve_preserves_handles": true
+  },
+  "browser_comparison": {
+    "exact_form_and_table_records": 10,
+    "real_get": true,
+    "real_user_edit": true,
+    "records": 11,
+    "unexpected_differences": 0
+  },
+  "forms": {
+    "changed_body": "text=changed&choice=b&single=b&area=line1%0D%0Aline2",
+    "changed_fields": 4,
+    "custom_error_survives_reset": true,
+    "default_body": "text=default&check=yes&choice=a&single=a&area=initial",
+    "initial_body": "text=initial&check=yes&choice=a&single=a&area=initial",
+    "initial_fields": 5,
+    "invalid_controls": 1,
+    "programmatic_length_ignored": true,
+    "textarea_crlf": true,
+    "user_long": true,
+    "user_short": true
+  },
+  "inputs": {
+    "mutations.athbake": {
+      "fnv1a": "0xCE2800DD",
+      "path": "tests/cases/001184_dom_mutations/input/mutations.athbake"
+    },
+    "mutations.html": {
+      "fnv1a": "0x77225262",
+      "path": "tests/cases/001184_dom_mutations/input/mutations.html"
+    },
+    "site.css": {
+      "fnv1a": "0x7E056A6F",
+      "path": "tests/cases/001184_dom_mutations/input/site.css"
+    }
+  },
+  "package": {
+    "bytes": 4096,
+    "css_profile": 4,
+    "documents": 1,
+    "fnv1a": "0x574D51FA",
+    "html53_feature_id": 47,
+    "html_profile": 10,
+    "mutation_feature_id": 48,
+    "mutation_feature_serialized": false,
+    "path": "tests/cases/001184_dom_mutations/golden/mutations-v1.athb",
+    "sections": 23,
+    "sequential_reads": 2,
+    "sources": 2
+  },
+  "profile": "BOUNDED_LIVE_DOM_MUTATIONS",
+  "reference": {
+    "browser_engine": "Chromium 159",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "capture": "Input.insertText, Runtime.evaluate, Network.requestWillBeSent",
+    "device_scale_factor": 1,
+    "kind": "BRAVE_LOCAL_CDP_MUTATIONS",
+    "publication": "https://html.spec.whatwg.org/multipage/dom.html",
+    "viewport": [
+      640,
+      480
+    ]
+  },
+  "schema": 1,
+  "scope": {
+    "binary_layout_mutation_claimed": false,
+    "dynamic_layout_or_css_claimed": false,
+    "full_dom_conformance_claimed": false,
+    "javascript_execution_claimed": false,
+    "js_event_bubbling_claimed": false
+  },
+  "status": "PASS",
+  "structure": {
+    "detached_handle_preserved": true,
+    "detached_rows": 1,
+    "external_form_owner": true,
+    "generation_stale_rejected": true,
+    "implicit_tbody": true,
+    "inserted_rows": 2,
+    "preorder_assertions": 7,
+    "semantic_id_lookups": 2
+  },
+  "validation": {
+    "bounded_reserve": true,
+    "c99_cpp11_consumers": true,
+    "compile_disabled_variant": true,
+    "cpp20_bake": true,
+    "crlf_identical": true,
+    "deterministic_rebuild": true,
+    "fixed_capacity_oom": true,
+    "reordered_manifest": true,
+    "runtime_disable": true
+  }
+}

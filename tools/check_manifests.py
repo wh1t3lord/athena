@@ -70,6 +70,8 @@ from html52_delta_evidence import outputs as generate_html52_delta_evidence
 from html53_delta_evidence import EXPECTED_BODY as HTML53_DELTA_BODY
 from html53_delta_evidence import support_outputs as generate_html53_delta_support
 from html53_delta_evidence import outputs as generate_html53_delta_evidence
+from dom_mutation_evidence import CHANGED as DOM_MUTATION_CHANGED_BODY
+from dom_mutation_evidence import outputs as generate_dom_mutation_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_README_SECTIONS = (
@@ -243,11 +245,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 111),
-        "vs17": ("v141", 111),
-        "vs19": ("v142", 175),
-        "vs22": ("v143", 175),
-        "vs26": ("v145", 175),
+        "vs13": ("v120", 116),
+        "vs17": ("v141", 116),
+        "vs19": ("v142", 181),
+        "vs22": ("v143", 181),
+        "vs26": ("v145", 181),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -1681,6 +1683,55 @@ def validate_html53_delta():
         fail("HTML 5.3 compile-disabled variant is not registered")
 
 
+def validate_dom_mutations():
+    case = "001184_dom_mutations"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "mutations-manifest.txt")
+    for key, value in (("html_profile", 10), ("css_profile", 4),
+            ("html53_feature_id", 47), ("mutation_feature_id", 48),
+            ("mutation_feature_serialized", 0), ("initial_nodes", 32),
+            ("node_capacity", 48), ("dirty_capacity", 16), ("control_capacity", 32),
+            ("fixed_buffer_bytes", 65536), ("growth_budget_bytes", 131072),
+            ("initial_fields", 5), ("changed_fields", 4), ("invalid_controls", 1),
+            ("browser_records", 11), ("exact_form_and_table_records", 10),
+            ("unexpected_differences", 0), ("inserted_rows", 2), ("detached_rows", 1),
+            ("preorder_assertions", 7), ("semantic_id_lookups", 2),
+            ("external_form_owner", 1)):
+        if int(fields[key], 0) != value:
+            fail("DOM mutation manifest mismatch: " + key)
+    size, identity = validate_golden(case, "mutations-v1.athb", "mutations-manifest.txt")
+    if int(fields["size"], 0) != size or int(fields["fnv1a"], 0) != identity:
+        fail("DOM mutation package identity mismatch")
+    for path, content in generate_dom_mutation_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("DOM mutation reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "mutations-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "BOUNDED_LIVE_DOM_MUTATIONS" or \
+            evidence["status"] != "PASS" or \
+            evidence["forms"]["changed_body"] != DOM_MUTATION_CHANGED_BODY or \
+            not evidence["structure"]["external_form_owner"]:
+        fail("DOM mutation behavior inventory mismatch")
+    for key in ("full_dom_conformance_claimed", "javascript_execution_claimed",
+                "js_event_bubbling_claimed", "dynamic_layout_or_css_claimed",
+                "binary_layout_mutation_claimed"):
+        if evidence["scope"][key]:
+            fail("DOM mutation scope exceeds implemented behavior: " + key)
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("DOM mutation input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_dom_mutation_smoke", "athena_dom_mutation_disabled_smoke",
+                   "athena_dom_mutation_fixed_smoke", "athena_dom_mutation_bake_smoke",
+                   "athena_dom_mutation_corpus", "athena_implementation_dom_disabled_cpp11",
+                   "athena_implementation_dom_fixed_cpp11"):
+        if target not in cmake:
+            fail("DOM mutation target is not registered: " + target)
+    header = (ROOT / "athena.h").read_text(encoding="utf-8")
+    if "ATHENA_FEATURE_DOM_MUTATIONS = 48" not in header or \
+            "ATHENA_DOM_MUTATIONS_ENABLED=0" not in cmake:
+        fail("DOM mutation feature/compile-disabled contract is missing")
+
+
 def validate_shared_strings():
     case = "001158_shared_strings"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -1900,8 +1951,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 104:
-        fail("VS2013 runner must invoke 104 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 107:
+        fail("VS2013 runner must invoke 107 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -2124,6 +2175,7 @@ def main():
         validate_html51_temporal()
         validate_html52_delta()
         validate_html53_delta()
+        validate_dom_mutations()
         shared_size, shared_id = validate_shared_strings()
         validate_from_memory()
         feature_case_count, feature_mapping_count = validate_feature_registry(cases, coverage)
@@ -2197,6 +2249,7 @@ def main():
     print("HTML 5.1 temporal: 38 exact Brave comparisons, 12 invalid controls, feature 45: PASS")
     print("HTML 5.2 delta: open/closed dialog, removed keygen, exact Brave DOM/rect/GET: PASS")
     print("HTML 5.3 delta: object removal, IDNA domain email, 11 exact comparisons, 9 invalid: PASS")
+    print("DOM mutations: bounded forms/tables, generation handles, 11 Brave records: PASS")
     print("Shared strings: collision 0x1B75C11C, {} bytes, FNV-1a 0x{:08X}: PASS".format(
         shared_size, shared_id))
     print("From-memory compiler: feature 33, six targets, exact 3,008-byte parity golden: PASS")

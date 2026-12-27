@@ -84,6 +84,8 @@
     ]
   },
   "requests": {
+    "advanced_body": "datetime=2026-02-03T04%3A05Z&date=2026-02-03&month=2026-02&week=2026-W05&time=04%3A05&datetime_local=2026-02-03T04%3A05&number=1e2&range=50&color=%23000000",
+    "advanced_field_count": 9,
     "body": "text=+A%26B%7E*C+&text.dir=ltr&hidden=H&search=+query+&tel=%2B7+123&url=http%3A%2F%2Fhost%2Fab&email=a%40example.com&multiple_email=first%40example.com%2Csecond%40example.com&password=secret&checkbox=on&radio=b&file=&select=b&multiple=a&multiple=b&default_select=a&area=A%26B%0D%0Anext&area.dir=ltr&legend=yes&external=outside",
     "body_fnv1a": "0xE8F65AC3",
     "content_type": "application/x-www-form-urlencoded",
@@ -95,14 +97,16 @@
   "scope": {
     "accept_charset": "UTF-8 only in this slice",
     "advanced_input_sanitization_claimed": false,
-    "advanced_states_return_unsupported_feature": true,
+    "advanced_states_return_unsupported_feature": false,
+    "advanced_values_evidence_case": "001171_html50_input_values",
     "browser_pixel_parity_claimed": false,
     "constraint_validation_claimed": false,
     "control_rendering_claimed": false,
     "full_html50_forms_claimed": false,
     "keygen_and_plugin_values_pending": true,
     "network_transport_executed_by_athena": false,
-    "submitter_coordinates_and_mutation_pending": true
+    "submitter_coordinates_and_mutation_pending": true,
+    "valid_advanced_states_supported": true
   },
   "status": "PASS",
   "validation": {

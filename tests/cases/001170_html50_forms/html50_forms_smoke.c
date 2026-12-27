@@ -43,6 +43,9 @@ int main(int argc, char** argv)
         "multiple_email=first%40example.com%2Csecond%40example.com&password=secret&"
         "checkbox=on&radio=b&file=&select=b&multiple=a&multiple=b&default_select=a&"
         "area=A%26B%0D%0Anext&area.dir=ltr&legend=yes&external=outside";
+    static const char expected_states[] =
+        "datetime=2026-02-03T04%3A05Z&date=2026-02-03&month=2026-02&week=2026-W05&"
+        "time=04%3A05&datetime_local=2026-02-03T04%3A05&number=1e2&range=50&color=%23000000";
     ATHENA_ALIGNAS(64) uint8_t bytes[ATHENA_TEST_RENDER_PACKAGE_CAPACITY];
     char output[2048];
     athena_test_render_io_t io;
@@ -94,7 +97,10 @@ int main(int argc, char** argv)
         request.field_count == 1u);
     HTML50_FORMS_CHECK(athena_html50_form_encode(&semantic, &config, states,
         ATHENA_HTML20_FORM_METHOD_POST, output, (uint32_t)sizeof(output),
-        &request) == ATHENA_STATUS_UNSUPPORTED_FEATURE);
+        &request) == ATHENA_STATUS_SUCCESS);
+    HTML50_FORMS_CHECK(html50_forms_equal(request.target, "states"));
+    HTML50_FORMS_CHECK(html50_forms_equal(request.body, expected_states) &&
+        request.field_count == 9u);
     HTML50_FORMS_CHECK(athena_html50_form_encode(&semantic, &config, charset,
         ATHENA_HTML20_FORM_METHOD_POST, output, (uint32_t)sizeof(output),
         &request) == ATHENA_STATUS_SUCCESS);

@@ -673,6 +673,19 @@ if(ATHENA_BUILD_TESTS)
     set_target_properties(athena_html50_forms_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_html50_forms_disabled_smoke COMMAND athena_html50_forms_disabled_smoke
         "${ATHENA_HTML50_FORMS_PACKAGE}")
+    set(ATHENA_HTML50_VALUES_PACKAGE
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001171_html50_input_values/golden/values-v1.athb")
+    add_executable(athena_html50_values_smoke tests/cases/001171_html50_input_values/html50_values_smoke.c)
+    target_link_libraries(athena_html50_values_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_html50_values_smoke)
+    set_target_properties(athena_html50_values_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_html50_values_smoke COMMAND athena_html50_values_smoke
+        "${ATHENA_HTML50_VALUES_PACKAGE}")
+    add_executable(athena_html50_values_cpp11_smoke tests/cases/001171_html50_input_values/html50_values_consumer.cpp)
+    target_link_libraries(athena_html50_values_cpp11_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_cxx(athena_html50_values_cpp11_smoke 11)
+    add_test(NAME athena_html50_values_cpp11_smoke COMMAND athena_html50_values_cpp11_smoke
+        "${ATHENA_HTML50_VALUES_PACKAGE}")
     add_executable(athena_pmr_string_smoke tests/cases/001163_pmr_string/pmr_string_smoke.cpp)
     target_link_libraries(athena_pmr_string_smoke PRIVATE athena_implementation_cpp11)
     target_compile_definitions(athena_pmr_string_smoke PRIVATE ATHENA_STRING_ENABLED=1 ATHENA_REALLOCATION_ENABLED=1)
@@ -894,6 +907,17 @@ if(ATHENA_BUILD_TESTS)
         add_test(NAME athena_html50_forms_bake_smoke COMMAND athena_html50_forms_bake_smoke
             $<TARGET_FILE:athena_bake> "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001170_html50_forms/input"
             "${ATHENA_HTML50_FORMS_PACKAGE}" "${CMAKE_CURRENT_BINARY_DIR}/html50-forms-bake-work")
+        add_executable(athena_html50_values_cpp20_smoke tests/cases/001171_html50_input_values/html50_values_consumer.cpp)
+        target_link_libraries(athena_html50_values_cpp20_smoke PRIVATE athena_implementation_cpp11)
+        athena_configure_cxx(athena_html50_values_cpp20_smoke 20)
+        add_test(NAME athena_html50_values_cpp20_smoke COMMAND athena_html50_values_cpp20_smoke
+            "${ATHENA_HTML50_VALUES_PACKAGE}")
+        add_executable(athena_html50_values_bake_smoke tests/cases/001171_html50_input_values/html50_values_bake_smoke.cpp)
+        target_link_libraries(athena_html50_values_bake_smoke PRIVATE athena_implementation_cpp11)
+        athena_configure_cxx(athena_html50_values_bake_smoke 20)
+        add_test(NAME athena_html50_values_bake_smoke COMMAND athena_html50_values_bake_smoke
+            $<TARGET_FILE:athena_bake> "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001171_html50_input_values/input"
+            "${ATHENA_HTML50_VALUES_PACKAGE}" "${CMAKE_CURRENT_BINARY_DIR}/html50-values-bake-work")
         add_executable(athena_pmr_string_cpp20_smoke
             tests/cases/001163_pmr_string/pmr_string_smoke.cpp)
         target_link_libraries(athena_pmr_string_cpp20_smoke PRIVATE athena_implementation_cpp11)

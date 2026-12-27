@@ -6,7 +6,7 @@ This case executes `html-profile html5.0` and the C99 `athena_html50_form_encode
 
 The normative reference is [W3C HTML 5.0, 28 October 2014](https://www.w3.org/TR/2014/REC-html5-20141028/), especially form ownership, constructing the form data set, and URL-encoded form data. The browser oracle is **Brave Browser 159.1.101.68 (Chromium 159)** at 640×480 and DPR 1. `tools/capture_brave.py --forms --forms-submit --dom` captures initial controls, `FormData`, actual `Network.requestWillBeSent` GET URLs, and the restored canonical DOM. Oracle form attributes are restored after each observed local submission.
 
-This is an initial-form-data-set slice. Constraint validation, mutable submission, activated submit/image buttons, plugin/keygen values, non-UTF-8 `accept-charset`, advanced date/time/number/range/color value sanitization, media, and control-rendering conformance remain separate work. Advanced input states currently return `ATHENA_STATUS_UNSUPPORTED_FEATURE` rather than emitting an unsanitized value.
+This is an initial-form-data-set slice. Constraint validation, mutable submission, activated submit/image buttons, plugin/keygen values, non-UTF-8 `accept-charset`, advanced date/time/number/range/color value sanitization, media, and control-rendering conformance remain separate work. Valid advanced reference values are sanitized by the shared implementation; `001171_html50_input_values` covers their boundary grammar and scaled-decimal behavior.
 
 ## Inputs
 
@@ -24,7 +24,7 @@ The package is **13,440 bytes**, FNV-1a **`0x54EDCF7C`**, with 23 sections, one 
 - Text strips line breaks; URL and single email trim surrounding whitespace and strip line breaks; multiple email trims comma-separated addresses. A checked checkbox/radio without `value` uses `on`. An empty file contributes `file=` for URL encoding. Single selection uses the last selected option; without a selected option it uses the first enabled option.
 - The initial LF in `TEXTAREA` is ignored by tree construction. Submission newlines become CRLF. `text.dir=ltr` and `area.dir=ltr` are separate entries. Spaces become `+`, `~` becomes `%7E`, `*` remains literal, and percent escapes use uppercase hex.
 - Chromium 159 includes `datalist_child=no`, while the pinned W3C HTML 5.0 algorithm excludes datalist descendants. This one-field revision difference is recorded explicitly. After removing that field from the real browser GET URL, all **20 fields match exactly**.
-- The `empty` form contains only `empty_name=skip`: an empty `name` and a missing `name` are both omitted. The `states` form returns `UNSUPPORTED_FEATURE` until advanced value sanitization is implemented.
+- The `empty` form contains only `empty_name=skip`: an empty `name` and a missing `name` are both omitted. The `states` form emits nine valid advanced reference fields, including `range=50` and `color=%23000000`; boundary behavior is covered by `001171_html50_input_values`.
 - The `charset` form emits `_charset_=UTF-8` with one field; `non_utf8` rejects `accept-charset="windows-1252"` with `UNSUPPORTED_FEATURE` in this bounded slice.
 - Runtime disabling returns `ATHENA_STATUS_UNSUPPORTED_FEATURE`. Physical removal returns `ATHENA_STATUS_NOT_COMPILED`. Invalid arguments and bounded-output OOM are checked.
 

@@ -1,5 +1,32 @@
 # Athena — история выполненной работы
 
+## 2026-12-27 — Этап 4.6.2.2.1: HTML 5.0 advanced input sanitization
+
+1. **Итеративные temporal/number grammar.**
+   - Реализованы year/month/day parsing с произвольным числом year digits для validation, Gregorian leap rules, ISO 52/53-week lookup и bounded time components с 1–3 fractional digits.
+   - `datetime-local` выводит `T`, shortest time, опускает zero seconds и trim fractional trailing zeros. Обычный `time` сохраняет корректное исходное написание fraction.
+   - Legacy global `datetime` принимает `Z` или signed hour/minute offsets, переводит в UTC и обрабатывает day/month/year rollover, включая leap day. Переход до year 1 даёт empty value.
+   - Number принимает W3C sign/digits/fraction/exponent grammar, включая `.5` и signed exponent, а invalid values заменяет empty string. Date/month/week/time invalid values также становятся empty.
+
+2. **Exact scaled-decimal range и color.**
+   - Range использует signed scaled decimal records, а не `strtod`, locale-dependent formatter или binary floating output. Реализованы default midpoint, reversed bounds, underflow/overflow clamp, `step=any`, minimum step base и nearest rounding с exact ties toward positive infinity.
+   - Промежуточные расчёты ограничены 9 fractional digits и coefficient `2 147 483 647`; midpoint допускает дополнительный decimal digit. Excess возвращает `UNSUPPORTED_FEATURE`. Cross-year UTC conversion использует до 9 year digits и 64-byte normalization buffer; heap allocations отсутствуют.
+   - Исправлены scale инициализация для positive exponent, сохранение literal min/max после clamp и midpoint scaling. `step=20,value=50` даёт **60**, `0.26` со step `0.1` даёт **0.3**, `step=any` сохраняет `0.26`.
+   - Отдельный zero-exponent regression доказывает, что валидный `0e999` обрабатывается до промежуточного exponent limit и сохраняет исходную representation; excessive nonzero values по-прежнему отклоняются явно.
+   - Color принимает только `#RRGGBB`, lowercase-нормализует значение и заменяет missing/invalid на `#000000`; named `red` по W3C simple-color grammar становится black.
+
+3. **Brave evidence и version deltas.**
+   - `001171_html50_input_values` содержит 41 controls и реальный GET через `Network.requestWillBeSent`. Pinned **Brave Browser 159.1.101.68**, 640×480, DPR 1: canonical DOM **1 document / 0 differences**.
+   - **34 fields совпадают точно**, семь deltas задокументированы: четыре legacy `datetime` fields Chromium обрабатывает как text, range tie сохраняет `50` вместо W3C `60`, zero exponent нормализуется в `0` вместо сохранения `0e999`, named `red` превращается в `#ff0000` вместо W3C `#000000`. Любой eighth unexpected difference отклоняет evidence generator.
+   - `001170_html50_forms` больше не ожидает unsupported для valid advanced states: все девять fields сравниваются с прежним Brave body успешно. `tools/html50_forms_evidence.py --check` обновлён с `advanced_field_count=9`.
+
+4. **Consumers, binary и integration.**
+   - Package — **9 856 bytes / `0xE10D068E`**, 23 sections, two sources, two reads. C99/C++11/C++20 consumers проверяют 41 sanitized fields и runtime disable; physical disabled остаётся в shared `001170` target.
+   - Repeated/reordered/CRLF builds byte-identical. `tools/html50_values_evidence.py --check` воспроизводит JSON/manifest без изменений. `tools/check_manifests.py` проверяет package/body IDs, six-delta inventory, DOM, inputs и scope.
+   - Полный VS2026 CMake Debug CTest — **1 232/1 232**. Manifest — **1 171 cases**, **2 240 mappings**, **83 projects VS2013/2017**, **132 modern projects**, **79 VS2013 tests**, **5/5 solutions**. Registry generator — **1 094 cases / 4 380 files / zero changed**.
+   - Финальный focused gate завершён за **5:13.896**: VS2013 — **129.111 s**, VS2026 — **89.191 s**, manifest/license — **95.439 s**, whitespace — **0.140 s**. Предыдущий run был остановлен для zero-exponent regression, затем полный CTest и focused gate повторены на итоговом дереве.
+   - Constraint validation остаётся `IMPLEMENTING`; unbounded decimal arithmetic, mutable forms и control-rendering parity не объявляются завершёнными. Этап — пятый пункт текущей cadence group.
+
 ## 2026-12-27 — Этап 4.6.2.1: HTML 5.0 initial form data set
 
 1. **C99 API и bounded initial state.**

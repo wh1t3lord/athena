@@ -12,6 +12,7 @@ documents=1
 sources=2
 sequential_reads=2
 field_count=20
+advanced_field_count=9
 browser_field_count=21
 post_body_fnv1a=0xE8F65AC3
 dom_documents=1

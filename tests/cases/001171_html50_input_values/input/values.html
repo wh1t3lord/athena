@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><title>HTML5 advanced input values</title><link rel="stylesheet" href="site.css"></head><body><form id="values" action="values">
+<input id="datetime_utc" type="datetime" name="datetime_utc" value="2026-02-03T04:05Z">
+<input id="datetime_offset" type="datetime" name="datetime_offset" value="2026-02-03T04:05:06.007+02:30">
+<input id="datetime_previous" type="datetime" name="datetime_previous" value="2024-03-01T01:15+02:00">
+<input id="datetime_next" type="datetime" name="datetime_next" value="2024-12-31T23:30-01:00">
+<input id="datetime_invalid" type="datetime" name="datetime_invalid" value="2026-02-30T04:05Z">
+<input id="date_leap" type="date" name="date_leap" value="2024-02-29">
+<input id="date_invalid_leap" type="date" name="date_invalid_leap" value="2023-02-29">
+<input id="date_zero_year" type="date" name="date_zero_year" value="0000-01-01">
+<input id="month_valid" type="month" name="month_valid" value="2026-02">
+<input id="month_invalid" type="month" name="month_invalid" value="2026-13">
+<input id="week_53" type="week" name="week_53" value="2020-W53">
+<input id="week_invalid_53" type="week" name="week_invalid_53" value="2021-W53">
+<input id="week_zero" type="week" name="week_zero" value="2020-W00">
+<input id="time_fraction" type="time" name="time_fraction" value="23:59:59.009">
+<input id="time_trailing" type="time" name="time_trailing" value="04:05:06.500">
+<input id="time_hour" type="time" name="time_hour" value="24:00">
+<input id="time_minute" type="time" name="time_minute" value="12:60">
+<input id="time_second" type="time" name="time_second" value="12:30:60">
+<input id="local_space" type="datetime-local" name="local_space" value="2024-02-29 23:59:01.500">
+<input id="local_zero_seconds" type="datetime-local" name="local_zero_seconds" value="2024-02-29T23:59:00.000">
+<input id="number_exponent" type="number" name="number_exponent" value="1e2">
+<input id="number_decimal" type="number" name="number_decimal" value=".5">
+<input id="number_signed" type="number" name="number_signed" value="-0.25e+2">
+<input id="number_nan" type="number" name="number_nan" value="nan">
+<input id="number_exponent_invalid" type="number" name="number_exponent_invalid" value="1e">
+<input id="number_space" type="number" name="number_space" value=" 1">
+<input id="range_default" type="range" name="range_default">
+<input id="range_invalid" type="range" name="range_invalid" value="bogus">
+<input id="range_underflow" type="range" name="range_underflow" value="-10">
+<input id="range_overflow" type="range" name="range_overflow" value="150">
+<input id="range_step" type="range" name="range_step" step="20" value="50">
+<input id="range_clamp" type="range" name="range_clamp" min="10" max="20" value="25">
+<input id="range_midpoint" type="range" name="range_midpoint" min="10" max="20">
+<input id="range_reversed" type="range" name="range_reversed" min="20" max="10">
+<input id="range_fraction" type="range" name="range_fraction" min="0" max="1" step="0.1" value="0.26">
+<input id="range_zero_exponent" type="range" name="range_zero_exponent" value="0e999">
+<input id="range_any" type="range" name="range_any" min="0" max="1" step="any" value="0.26">
+<input id="color_default" type="color" name="color_default">
+<input id="color_named" type="color" name="color_named" value="red">
+<input id="color_upper" type="color" name="color_upper" value="#A0b1C2">
+<input id="color_short" type="color" name="color_short" value="#12345">
+</form></body></html>

@@ -23,6 +23,11 @@ EXPECTED_BODY = (
     "area=A%26B%0D%0Anext&area.dir=ltr&legend=yes&external=outside"
 )
 
+ADVANCED_BODY = (
+    "datetime=2026-02-03T04%3A05Z&date=2026-02-03&month=2026-02&week=2026-W05&"
+    "time=04%3A05&datetime_local=2026-02-03T04%3A05&number=1e2&range=50&color=%23000000"
+)
+
 
 def relative(path):
     return path.relative_to(ROOT).as_posix()
@@ -67,6 +72,8 @@ def outputs():
     if len(submissions) != 5:
         raise ValueError("expected five real GET submissions")
     query = submissions[0]["url"].split("?", 1)[1]
+    if submissions[2]["url"].split("?", 1)[1] != ADVANCED_BODY:
+        raise ValueError("Brave valid advanced form values mismatch")
     if submissions[3]["url"].split("?", 1)[1] != "_charset_=UTF-8":
         raise ValueError("Brave hidden _charset_ value mismatch")
     normalized = query.replace("datalist_child=no&", "")
@@ -110,6 +117,8 @@ def outputs():
             "body": EXPECTED_BODY,
             "body_fnv1a": content_id(EXPECTED_BODY.encode("ascii")),
             "field_count": 20,
+            "advanced_body": ADVANCED_BODY,
+            "advanced_field_count": 9,
             "content_type": "application/x-www-form-urlencoded",
         },
         "browser_comparison": {
@@ -149,7 +158,9 @@ def outputs():
             "full_html50_forms_claimed": False,
             "constraint_validation_claimed": False,
             "advanced_input_sanitization_claimed": False,
-            "advanced_states_return_unsupported_feature": True,
+            "advanced_states_return_unsupported_feature": False,
+            "valid_advanced_states_supported": True,
+            "advanced_values_evidence_case": "001171_html50_input_values",
             "submitter_coordinates_and_mutation_pending": True,
             "keygen_and_plugin_values_pending": True,
             "accept_charset": "UTF-8 only in this slice",
@@ -177,7 +188,7 @@ def outputs():
         ("html_profile", 7), ("css_profile", 4), ("feature_id", 42),
         ("feature_presence", "optional"), ("sections", len(sections)),
         ("documents", 1), ("sources", 2), ("sequential_reads", 2),
-        ("field_count", 20), ("browser_field_count", 21),
+        ("field_count", 20), ("advanced_field_count", 9), ("browser_field_count", 21),
         ("post_body_fnv1a", content_id(EXPECTED_BODY.encode("ascii"))),
         ("dom_documents", 1), ("dom_differences", 0),
         ("real_get_submissions", len(submissions)),

@@ -2141,8 +2141,9 @@ typedef athena_html20_form_request_t athena_html50_form_request_t;
  * Tree-order form ownership, disabled fieldsets, initial choices, selected
  * options, empty file state, direction entries, CRLF and urlencoding are
  * handled without allocation. Text/search/tel/url/email/password, hidden,
- * checkbox/radio, file, select and textarea states are supported. Other input
- * states return UNSUPPORTED_FEATURE until their value sanitization is covered.
+ * checkbox/radio, file, select and textarea states are supported. Date/time,
+ * number, range and color values use bounded grammar and exact scaled decimal
+ * arithmetic; excessive intermediate values return UNSUPPORTED_FEATURE.
  * A null submitter means buttons and image coordinates are omitted. Datalist
  * descendants follow the pinned W3C HTML 5.0 exclusion. No network, scripting,
  * constraint validation, DOM mutation or source parsing is performed. Output
@@ -16270,6 +16271,658 @@ static athena_status_t athena_detail_html50_value_bytes(char* output,
     return ATHENA_STATUS_SUCCESS;
 }
 
+typedef struct athena_detail_html50_buffer_t
+{
+    char* data;
+    uint32_t capacity;
+    uint32_t size;
+} athena_detail_html50_buffer_t;
+
+typedef struct athena_detail_html50_clock_t
+{
+    uint8_t hour;
+    uint8_t minute;
+    uint8_t second;
+    uint16_t millisecond;
+    uint8_t fraction_digits;
+} athena_detail_html50_clock_t;
+
+static uint8_t athena_detail_html50_digit(char value) ATHENA_NOEXCEPT
+{
+    return (uint8_t)(value >= '0' && value <= '9');
+}
+
+static uint8_t athena_detail_html50_year(athena_text_view_t text, uint32_t* cursor,
+    uint16_t* year_mod, uint32_t* year_size) ATHENA_NOEXCEPT
+{
+    const uint32_t begin = *cursor;
+    uint16_t modulo = 0u;
+    uint8_t nonzero = 0u;
+    while (*cursor < text.size && athena_detail_html50_digit(text.data[*cursor]))
+    {
+        modulo = (uint16_t)((modulo * 10u + (uint16_t)(text.data[*cursor] - '0')) % 400u);
+        nonzero = (uint8_t)(nonzero || text.data[*cursor] != '0');
+        ++*cursor;
+    }
+    if (*cursor - begin < 4u || nonzero == 0u) return 0u;
+    *year_mod = modulo;
+    *year_size = *cursor - begin;
+    return 1u;
+}
+
+static uint8_t athena_detail_html50_two(athena_text_view_t text, uint32_t* cursor,
+    uint8_t* value) ATHENA_NOEXCEPT
+{
+    if (*cursor + 2u > text.size || !athena_detail_html50_digit(text.data[*cursor]) ||
+        !athena_detail_html50_digit(text.data[*cursor + 1u])) return 0u;
+    *value = (uint8_t)((text.data[*cursor] - '0') * 10u + text.data[*cursor + 1u] - '0');
+    *cursor += 2u;
+    return 1u;
+}
+
+static uint8_t athena_detail_html50_month_part(athena_text_view_t text, uint32_t* cursor,
+    uint16_t* year_mod, uint32_t* year_size, uint8_t* month) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_html50_year(text, cursor, year_mod, year_size) ||
+        *cursor >= text.size || text.data[*cursor] != '-') return 0u;
+    ++*cursor;
+    return athena_detail_html50_two(text, cursor, month) && *month >= 1u && *month <= 12u;
+}
+
+static uint8_t athena_detail_html50_leap(uint16_t year_mod) ATHENA_NOEXCEPT
+{
+    return (uint8_t)((year_mod % 4u == 0u && year_mod % 100u != 0u) || year_mod == 0u);
+}
+
+static uint8_t athena_detail_html50_days(uint16_t year_mod, uint8_t month) ATHENA_NOEXCEPT
+{
+    static const uint8_t days[] = {31u, 28u, 31u, 30u, 31u, 30u, 31u, 31u, 30u, 31u, 30u, 31u};
+    return (uint8_t)(days[month - 1u] + ((month == 2u && athena_detail_html50_leap(year_mod)) ? 1u : 0u));
+}
+
+static uint8_t athena_detail_html50_date_part(athena_text_view_t text, uint32_t* cursor,
+    uint16_t* year_mod, uint32_t* year_size, uint8_t* month, uint8_t* day) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_html50_month_part(text, cursor, year_mod, year_size, month) ||
+        *cursor >= text.size || text.data[*cursor] != '-') return 0u;
+    ++*cursor;
+    return athena_detail_html50_two(text, cursor, day) && *day >= 1u &&
+        *day <= athena_detail_html50_days(*year_mod, *month);
+}
+
+static uint8_t athena_detail_html50_date(athena_text_view_t text) ATHENA_NOEXCEPT
+{
+    uint32_t cursor = 0u;
+    uint16_t year_mod = 0u;
+    uint32_t year_size = 0u;
+    uint8_t month = 0u;
+    uint8_t day = 0u;
+    return athena_detail_html50_date_part(text, &cursor, &year_mod, &year_size, &month, &day) &&
+        cursor == text.size;
+}
+
+static uint8_t athena_detail_html50_month(athena_text_view_t text) ATHENA_NOEXCEPT
+{
+    uint32_t cursor = 0u;
+    uint16_t year_mod = 0u;
+    uint32_t year_size = 0u;
+    uint8_t month = 0u;
+    return athena_detail_html50_month_part(text, &cursor, &year_mod, &year_size, &month) &&
+        cursor == text.size;
+}
+
+static uint8_t athena_detail_html50_week(athena_text_view_t text) ATHENA_NOEXCEPT
+{
+    uint32_t cursor = 0u;
+    uint16_t year_mod = 0u;
+    uint32_t year_size = 0u;
+    uint8_t week = 0u;
+    if (!athena_detail_html50_year(text, &cursor, &year_mod, &year_size) ||
+        cursor + 4u != text.size || text.data[cursor] != '-' || text.data[cursor + 1u] != 'W')
+        return 0u;
+    cursor += 2u;
+    if (!athena_detail_html50_two(text, &cursor, &week) || cursor != text.size || week == 0u)
+        return 0u;
+    const uint16_t previous = (uint16_t)((year_mod + 399u) % 400u);
+    const uint8_t january = (uint8_t)((previous + previous / 4u - previous / 100u +
+        previous / 400u + 1u) % 7u);
+    const uint8_t maximum = (uint8_t)((january == 4u ||
+        (january == 3u && athena_detail_html50_leap(year_mod))) ? 53u : 52u);
+    return week <= maximum;
+}
+
+static uint8_t athena_detail_html50_time_part(athena_text_view_t text, uint32_t* cursor,
+    athena_detail_html50_clock_t* clock) ATHENA_NOEXCEPT
+{
+    memset(clock, 0, sizeof(*clock));
+    if (!athena_detail_html50_two(text, cursor, &clock->hour) || clock->hour > 23u ||
+        *cursor >= text.size || text.data[*cursor] != ':') return 0u;
+    ++*cursor;
+    if (!athena_detail_html50_two(text, cursor, &clock->minute) || clock->minute > 59u)
+        return 0u;
+    if (*cursor < text.size && text.data[*cursor] == ':')
+    {
+        ++*cursor;
+        if (!athena_detail_html50_two(text, cursor, &clock->second) || clock->second > 59u)
+            return 0u;
+        if (*cursor < text.size && text.data[*cursor] == '.')
+        {
+            ++*cursor;
+            const uint32_t begin = *cursor;
+            while (*cursor < text.size && athena_detail_html50_digit(text.data[*cursor]) &&
+                *cursor - begin < 3u) ++*cursor;
+            clock->fraction_digits = (uint8_t)(*cursor - begin);
+            if (clock->fraction_digits == 0u) return 0u;
+            for (uint8_t index = 0u; index < clock->fraction_digits; ++index)
+                clock->millisecond = (uint16_t)(clock->millisecond * 10u +
+                    text.data[begin + index] - '0');
+            while (clock->fraction_digits < 3u)
+            {
+                clock->millisecond = (uint16_t)(clock->millisecond * 10u);
+                ++clock->fraction_digits;
+            }
+        }
+    }
+    return 1u;
+}
+
+static uint8_t athena_detail_html50_time(athena_text_view_t text) ATHENA_NOEXCEPT
+{
+    uint32_t cursor = 0u;
+    athena_detail_html50_clock_t clock;
+    return athena_detail_html50_time_part(text, &cursor, &clock) && cursor == text.size;
+}
+
+static athena_status_t athena_detail_html50_append(athena_detail_html50_buffer_t* buffer,
+    const char* data, uint32_t size) ATHENA_NOEXCEPT
+{
+    if (size > buffer->capacity - buffer->size) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    if (size != 0u) memcpy(buffer->data + buffer->size, data, size);
+    buffer->size += size;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_html50_byte_value(athena_detail_html50_buffer_t* buffer,
+    char value) ATHENA_NOEXCEPT
+{
+    return athena_detail_html50_append(buffer, &value, 1u);
+}
+
+static athena_status_t athena_detail_html50_two_value(athena_detail_html50_buffer_t* buffer,
+    uint8_t value) ATHENA_NOEXCEPT
+{
+    char text[2];
+    text[0] = (char)('0' + value / 10u);
+    text[1] = (char)('0' + value % 10u);
+    return athena_detail_html50_append(buffer, text, 2u);
+}
+
+static athena_status_t athena_detail_html50_clock_value(athena_detail_html50_buffer_t* buffer,
+    const athena_detail_html50_clock_t& clock) ATHENA_NOEXCEPT
+{
+    athena_status_t status = athena_detail_html50_two_value(buffer, clock.hour);
+    if (status == ATHENA_STATUS_SUCCESS) status = athena_detail_html50_byte_value(buffer, ':');
+    if (status == ATHENA_STATUS_SUCCESS) status = athena_detail_html50_two_value(buffer, clock.minute);
+    if (status != ATHENA_STATUS_SUCCESS || (clock.second == 0u && clock.millisecond == 0u))
+        return status;
+    status = athena_detail_html50_byte_value(buffer, ':');
+    if (status == ATHENA_STATUS_SUCCESS) status = athena_detail_html50_two_value(buffer, clock.second);
+    if (status != ATHENA_STATUS_SUCCESS || clock.millisecond == 0u) return status;
+    status = athena_detail_html50_byte_value(buffer, '.');
+    char digits[3] = {'0', '0', '0'};
+    uint16_t fraction = clock.millisecond;
+    for (uint8_t index = 3u; index != 0u; --index)
+    {
+        digits[index - 1u] = (char)('0' + fraction % 10u);
+        fraction = (uint16_t)(fraction / 10u);
+    }
+    uint8_t size = 3u;
+    while (size > 1u && digits[size - 1u] == '0') --size;
+    if (status == ATHENA_STATUS_SUCCESS) status = athena_detail_html50_append(buffer, digits, size);
+    return status;
+}
+
+static athena_status_t athena_detail_html50_local(athena_text_view_t text,
+    char* storage, uint32_t capacity, uint32_t* result_size) ATHENA_NOEXCEPT
+{
+    uint32_t cursor = 0u;
+    uint16_t year_mod = 0u;
+    uint32_t year_size = 0u;
+    uint8_t month = 0u;
+    uint8_t day = 0u;
+    athena_detail_html50_clock_t clock;
+    *result_size = 0u;
+    if (!athena_detail_html50_date_part(text, &cursor, &year_mod, &year_size, &month, &day) ||
+        cursor >= text.size || (text.data[cursor] != 'T' && text.data[cursor] != ' ')) return ATHENA_STATUS_SUCCESS;
+    ++cursor;
+    if (!athena_detail_html50_time_part(text, &cursor, &clock) || cursor != text.size)
+        return ATHENA_STATUS_SUCCESS;
+    athena_detail_html50_buffer_t buffer = {storage, capacity, 0u};
+    athena_status_t status = athena_detail_html50_append(&buffer, text.data, year_size);
+    if (status == ATHENA_STATUS_SUCCESS) status = athena_detail_html50_byte_value(&buffer, '-');
+    if (status == ATHENA_STATUS_SUCCESS) status = athena_detail_html50_two_value(&buffer, month);
+    if (status == ATHENA_STATUS_SUCCESS) status = athena_detail_html50_byte_value(&buffer, '-');
+    if (status == ATHENA_STATUS_SUCCESS) status = athena_detail_html50_two_value(&buffer, day);
+    if (status == ATHENA_STATUS_SUCCESS) status = athena_detail_html50_byte_value(&buffer, 'T');
+    if (status == ATHENA_STATUS_SUCCESS) status = athena_detail_html50_clock_value(&buffer, clock);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    *result_size = buffer.size;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_html50_year_value(athena_detail_html50_buffer_t* buffer,
+    athena_text_view_t text, uint32_t year_size, int16_t adjustment) ATHENA_NOEXCEPT
+{
+    if (adjustment == 0) return athena_detail_html50_append(buffer, text.data, year_size);
+    if (year_size > 9u) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    uint32_t year = 0u;
+    for (uint32_t index = 0u; index < year_size; ++index) year = year * 10u + text.data[index] - '0';
+    year = (uint32_t)((int32_t)year + adjustment);
+    if (year == 0u) return ATHENA_STATUS_SUCCESS;
+    char digits[10];
+    uint8_t size = 0u;
+    do
+    {
+        digits[size++] = (char)('0' + year % 10u);
+        year /= 10u;
+    } while (year != 0u);
+    while (size < 4u) digits[size++] = '0';
+    char ordered[10];
+    for (uint8_t index = 0u; index < size; ++index) ordered[index] = digits[size - index - 1u];
+    return athena_detail_html50_append(buffer, ordered, size);
+}
+
+static athena_status_t athena_detail_html50_global(athena_text_view_t text,
+    char* storage, uint32_t capacity, uint32_t* result_size) ATHENA_NOEXCEPT
+{
+    uint32_t cursor = 0u;
+    uint16_t year_mod = 0u;
+    uint32_t year_size = 0u;
+    uint8_t month = 0u;
+    uint8_t day = 0u;
+    athena_detail_html50_clock_t clock;
+    *result_size = 0u;
+    if (!athena_detail_html50_date_part(text, &cursor, &year_mod, &year_size, &month, &day) ||
+        cursor >= text.size || (text.data[cursor] != 'T' && text.data[cursor] != ' ')) return ATHENA_STATUS_SUCCESS;
+    ++cursor;
+    if (!athena_detail_html50_time_part(text, &cursor, &clock) || cursor == text.size)
+        return ATHENA_STATUS_SUCCESS;
+    int16_t zone = 0;
+    if (text.data[cursor] == 'Z')
+        ++cursor;
+    else
+    {
+        const char sign = text.data[cursor++];
+        if ((sign != '+' && sign != '-') || cursor + 5u != text.size || text.data[cursor + 2u] != ':')
+            return ATHENA_STATUS_SUCCESS;
+        uint8_t zone_hour = 0u;
+        uint8_t zone_minute = 0u;
+        if (!athena_detail_html50_two(text, &cursor, &zone_hour) || text.data[cursor++] != ':' ||
+            !athena_detail_html50_two(text, &cursor, &zone_minute) || zone_hour > 23u || zone_minute > 59u)
+            return ATHENA_STATUS_SUCCESS;
+        zone = (int16_t)(zone_hour * 60 + zone_minute);
+        if (sign == '-') zone = (int16_t)-zone;
+    }
+    if (cursor != text.size) return ATHENA_STATUS_SUCCESS;
+    int16_t minutes = (int16_t)(clock.hour * 60 + clock.minute - zone);
+    int16_t date_adjustment = 0;
+    if (minutes < 0)
+    {
+        minutes = (int16_t)(minutes + 1440);
+        date_adjustment = -1;
+    }
+    else if (minutes >= 1440)
+    {
+        minutes = (int16_t)(minutes - 1440);
+        date_adjustment = 1;
+    }
+    clock.hour = (uint8_t)(minutes / 60);
+    clock.minute = (uint8_t)(minutes % 60);
+    int16_t year_adjustment = 0;
+    if (date_adjustment < 0)
+    {
+        if (day > 1u) --day;
+        else
+        {
+            if (month == 1u)
+            {
+                month = 12u;
+                year_adjustment = -1;
+                year_mod = (uint16_t)((year_mod + 399u) % 400u);
+            }
+            else --month;
+            day = athena_detail_html50_days(year_mod, month);
+        }
+    }
+    else if (date_adjustment > 0)
+    {
+        if (day < athena_detail_html50_days(year_mod, month)) ++day;
+        else
+        {
+            day = 1u;
+            if (month == 12u)
+            {
+                month = 1u;
+                year_adjustment = 1;
+                year_mod = (uint16_t)((year_mod + 1u) % 400u);
+            }
+            else ++month;
+        }
+    }
+    athena_detail_html50_buffer_t buffer = {storage, capacity, 0u};
+    athena_status_t status = athena_detail_html50_year_value(&buffer, text, year_size, year_adjustment);
+    if (status != ATHENA_STATUS_SUCCESS || (year_adjustment != 0 && buffer.size == 0u))
+        return status;
+    if (status == ATHENA_STATUS_SUCCESS) status = athena_detail_html50_byte_value(&buffer, '-');
+    if (status == ATHENA_STATUS_SUCCESS) status = athena_detail_html50_two_value(&buffer, month);
+    if (status == ATHENA_STATUS_SUCCESS) status = athena_detail_html50_byte_value(&buffer, '-');
+    if (status == ATHENA_STATUS_SUCCESS) status = athena_detail_html50_two_value(&buffer, day);
+    if (status == ATHENA_STATUS_SUCCESS) status = athena_detail_html50_byte_value(&buffer, 'T');
+    if (status == ATHENA_STATUS_SUCCESS) status = athena_detail_html50_clock_value(&buffer, clock);
+    if (status == ATHENA_STATUS_SUCCESS) status = athena_detail_html50_byte_value(&buffer, 'Z');
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    *result_size = buffer.size;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static uint8_t athena_detail_html50_number(athena_text_view_t text) ATHENA_NOEXCEPT
+{
+    uint32_t cursor = 0u;
+    if (cursor < text.size && text.data[cursor] == '-') ++cursor;
+    uint32_t digits = 0u;
+    while (cursor < text.size && athena_detail_html50_digit(text.data[cursor]))
+    {
+        ++cursor;
+        ++digits;
+    }
+    if (cursor < text.size && text.data[cursor] == '.')
+    {
+        ++cursor;
+        const uint32_t fraction = cursor;
+        while (cursor < text.size && athena_detail_html50_digit(text.data[cursor]))
+        {
+            ++cursor;
+            ++digits;
+        }
+        if (cursor == fraction) return 0u;
+    }
+    if (digits == 0u) return 0u;
+    if (cursor < text.size && (text.data[cursor] == 'e' || text.data[cursor] == 'E'))
+    {
+        ++cursor;
+        if (cursor < text.size && (text.data[cursor] == '+' || text.data[cursor] == '-')) ++cursor;
+        const uint32_t begin = cursor;
+        while (cursor < text.size && athena_detail_html50_digit(text.data[cursor])) ++cursor;
+        if (cursor == begin) return 0u;
+    }
+    return cursor == text.size;
+}
+
+typedef struct athena_detail_html50_decimal_t
+{
+    int64_t value;
+    uint8_t scale;
+} athena_detail_html50_decimal_t;
+
+static char athena_detail_html50_decimal_digit(athena_text_view_t text,
+    uint32_t begin, uint32_t before, uint32_t index) ATHENA_NOEXCEPT
+{
+    return text.data[begin + index + (index < before ? 0u : 1u)];
+}
+
+static uint8_t athena_detail_html50_scaled(athena_text_view_t text,
+    athena_detail_html50_decimal_t* result) ATHENA_NOEXCEPT
+{
+    uint32_t cursor = 0u;
+    uint8_t negative = 0u;
+    if (cursor < text.size && text.data[cursor] == '-')
+    {
+        negative = 1u;
+        ++cursor;
+    }
+    const uint32_t begin = cursor;
+    while (cursor < text.size && athena_detail_html50_digit(text.data[cursor])) ++cursor;
+    const uint32_t before = cursor - begin;
+    uint32_t after = 0u;
+    if (cursor < text.size && text.data[cursor] == '.')
+    {
+        ++cursor;
+        const uint32_t fraction = cursor;
+        while (cursor < text.size && athena_detail_html50_digit(text.data[cursor])) ++cursor;
+        after = cursor - fraction;
+    }
+    int32_t exponent = 0;
+    if (cursor < text.size && (text.data[cursor] == 'e' || text.data[cursor] == 'E'))
+    {
+        ++cursor;
+        int32_t sign = 1;
+        if (text.data[cursor] == '+' || text.data[cursor] == '-') sign = text.data[cursor] == '-' ? -1 : 1;
+        if (text.data[cursor] == '+' || text.data[cursor] == '-') ++cursor;
+        while (cursor < text.size && athena_detail_html50_digit(text.data[cursor]))
+        {
+            if (exponent > 99) exponent = 100;
+            else exponent = exponent * 10 + text.data[cursor] - '0';
+            ++cursor;
+        }
+        exponent *= sign;
+    }
+    const uint32_t total = before + after;
+    uint32_t first = total;
+    uint32_t last = 0u;
+    for (uint32_t index = 0u; index < total; ++index)
+        if (athena_detail_html50_decimal_digit(text, begin, before, index) != '0')
+        {
+            if (first == total) first = index;
+            last = index;
+        }
+    if (first == total)
+    {
+        result->value = 0;
+        result->scale = 0u;
+        return 1u;
+    }
+    exponent += (int32_t)(total - 1u - last);
+    exponent -= (int32_t)after;
+    int64_t coefficient = 0;
+    for (uint32_t index = first; index <= last; ++index)
+    {
+        coefficient = coefficient * 10 + athena_detail_html50_decimal_digit(text, begin, before, index) - '0';
+        if (coefficient > 2147483647LL) return 0u;
+    }
+    if (exponent > 0)
+    {
+        result->scale = 0u;
+        while (exponent-- != 0)
+        {
+            if (coefficient > 214748364LL) return 0u;
+            coefficient *= 10;
+        }
+    }
+    else if (exponent < 0)
+    {
+        if (exponent < -9) return 0u;
+        result->scale = (uint8_t)-exponent;
+    }
+    else result->scale = 0u;
+    result->value = negative != 0u ? -coefficient : coefficient;
+    return 1u;
+}
+
+static athena_status_t athena_detail_html50_range_number(const athena_semantic_image_t* image,
+    uint16_t node_index, const char* name, const char* fallback,
+    athena_detail_html50_decimal_t* value, athena_text_view_t* literal) ATHENA_NOEXCEPT
+{
+    const uint16_t id = athena_detail_html20_attr(image, node_index, name);
+    athena_text_view_t text = athena_text_view_from_z(fallback);
+    if (id != ATHENA_INVALID_ID16 && !athena_semantic_string(image, id, &text))
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    if (!athena_detail_html50_number(text)) text = athena_text_view_from_z(fallback);
+    if (!athena_detail_html50_scaled(text, value)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    *literal = text;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static int64_t athena_detail_html50_rescale(athena_detail_html50_decimal_t value,
+    uint8_t scale) ATHENA_NOEXCEPT
+{
+    while (value.scale < scale)
+    {
+        value.value *= 10;
+        ++value.scale;
+    }
+    return value.value;
+}
+
+static athena_status_t athena_detail_html50_range_string(int64_t value, uint8_t scale,
+    char* storage, uint32_t capacity, uint32_t* result_size) ATHENA_NOEXCEPT
+{
+    athena_detail_html50_buffer_t buffer = {storage, capacity, 0u};
+    if (value < 0)
+    {
+        const athena_status_t status = athena_detail_html50_byte_value(&buffer, '-');
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+    }
+    uint64_t magnitude = (uint64_t)(value < 0 ? -value : value);
+    while (scale != 0u && magnitude % 10u == 0u)
+    {
+        magnitude /= 10u;
+        --scale;
+    }
+    char reverse[24];
+    uint8_t digits = 0u;
+    do
+    {
+        reverse[digits++] = (char)('0' + magnitude % 10u);
+        magnitude /= 10u;
+    } while (magnitude != 0u);
+    if (scale == 0u)
+    {
+        for (uint8_t index = digits; index != 0u; --index)
+        {
+            const athena_status_t status = athena_detail_html50_byte_value(&buffer, reverse[index - 1u]);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+        }
+    }
+    else if (digits <= scale)
+    {
+        athena_status_t status = athena_detail_html50_byte_value(&buffer, '0');
+        if (status == ATHENA_STATUS_SUCCESS) status = athena_detail_html50_byte_value(&buffer, '.');
+        for (uint8_t index = digits; index < scale; ++index)
+            if (status == ATHENA_STATUS_SUCCESS) status = athena_detail_html50_byte_value(&buffer, '0');
+        for (uint8_t index = digits; index != 0u; --index)
+            if (status == ATHENA_STATUS_SUCCESS) status = athena_detail_html50_byte_value(&buffer, reverse[index - 1u]);
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+    }
+    else
+    {
+        for (uint8_t index = digits; index > scale; --index)
+        {
+            const athena_status_t status = athena_detail_html50_byte_value(&buffer, reverse[index - 1u]);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+        }
+        athena_status_t status = athena_detail_html50_byte_value(&buffer, '.');
+        for (uint8_t index = scale; index != 0u; --index)
+            if (status == ATHENA_STATUS_SUCCESS) status = athena_detail_html50_byte_value(&buffer, reverse[index - 1u]);
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+    }
+    *result_size = buffer.size;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_html50_range(const athena_semantic_image_t* image,
+    uint16_t node_index, char* storage, uint32_t capacity, uint32_t* result_size)
+    ATHENA_NOEXCEPT
+{
+    athena_detail_html50_decimal_t minimum = {0, 0u};
+    athena_detail_html50_decimal_t maximum = {0, 0u};
+    athena_detail_html50_decimal_t step = {0, 0u};
+    athena_text_view_t minimum_literal = {0, 0u};
+    athena_text_view_t maximum_literal = {0, 0u};
+    athena_text_view_t step_literal = {0, 0u};
+    athena_status_t status = athena_detail_html50_range_number(image, node_index,
+        "min", "0", &minimum, &minimum_literal);
+    if (status == ATHENA_STATUS_SUCCESS)
+        status = athena_detail_html50_range_number(image, node_index, "max", "100",
+            &maximum, &maximum_literal);
+    if (status == ATHENA_STATUS_SUCCESS)
+        status = athena_detail_html50_range_number(image, node_index, "step", "1",
+            &step, &step_literal);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (step.value <= 0)
+    {
+        if (!athena_detail_html50_scaled(athena_text_view_from_z("1"), &step))
+            return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    }
+    const athena_text_view_t raw = athena_detail_html20_value(image, node_index, "value", "");
+    const uint8_t valid = athena_detail_html50_number(raw);
+    athena_detail_html50_decimal_t value = {0, 0u};
+    if (valid && !athena_detail_html50_scaled(raw, &value)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    uint8_t scale = minimum.scale > maximum.scale ? minimum.scale : maximum.scale;
+    if (step.scale > scale) scale = step.scale;
+    if (valid && value.scale > scale) scale = value.scale;
+    if (!valid) ++scale;
+    if (scale > 10u) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    const int64_t low = athena_detail_html50_rescale(minimum, scale);
+    const int64_t high = athena_detail_html50_rescale(maximum, scale);
+    const int64_t increment = athena_detail_html50_rescale(step, scale);
+    int64_t current;
+    if (valid) current = athena_detail_html50_rescale(value, scale);
+    else if (high < low) current = low;
+    else
+    {
+        const int64_t sum = athena_detail_html50_rescale(minimum, (uint8_t)(scale - 1u)) +
+            athena_detail_html50_rescale(maximum, (uint8_t)(scale - 1u));
+        if (sum > 1844674407370955161LL || sum < -1844674407370955161LL)
+            return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        current = sum * 5;
+    }
+    int64_t candidate = current;
+    athena_text_view_t literal = athena_text_view_make(0, 0u);
+    if (candidate < low)
+    {
+        candidate = low;
+        literal = minimum_literal;
+    }
+    else if (high >= low && candidate > high)
+    {
+        candidate = high;
+        literal = maximum_literal;
+    }
+    const int64_t clamped = candidate;
+    const athena_text_view_t step_text = athena_detail_html20_value(image, node_index, "step", "");
+    if (!athena_detail_html20_fold_equal(step_text, "any") && increment > 0)
+    {
+        const int64_t base = low;
+        const int64_t difference = candidate - base;
+        int64_t quotient = difference / increment;
+        int64_t remainder = difference % increment;
+        if (remainder < 0)
+        {
+            --quotient;
+            remainder += increment;
+        }
+        if (remainder * 2 >= increment) ++quotient;
+        candidate = base + quotient * increment;
+        if (candidate < low) candidate = low;
+        if (high >= low && candidate > high) candidate = high;
+    }
+    if (candidate == clamped && literal.size != 0u)
+    {
+        athena_detail_html50_buffer_t buffer = {storage, capacity, 0u};
+        const athena_status_t write_status = athena_detail_html50_append(&buffer, literal.data, literal.size);
+        if (write_status == ATHENA_STATUS_SUCCESS) *result_size = buffer.size;
+        return write_status;
+    }
+    if (valid && candidate == current)
+    {
+        athena_detail_html50_buffer_t buffer = {storage, capacity, 0u};
+        const athena_status_t write_status = athena_detail_html50_append(&buffer, raw.data, raw.size);
+        if (write_status == ATHENA_STATUS_SUCCESS) *result_size = buffer.size;
+        return write_status;
+    }
+    return athena_detail_html50_range_string(candidate, scale, storage, capacity, result_size);
+}
+
 static athena_status_t athena_detail_html50_value(const athena_semantic_image_t* image,
     uint16_t node_index, uint8_t type, char* output, uint32_t capacity, uint32_t* used)
     ATHENA_NOEXCEPT
@@ -16281,6 +16934,56 @@ static athena_status_t athena_detail_html50_value(const athena_semantic_image_t*
         value = athena_detail_html20_value(image, node_index, "value", "on");
     else
         value = athena_detail_html20_value(image, node_index, "value", "");
+    if (type >= ATHENA_DETAIL_HTML50_DATETIME && type <= ATHENA_DETAIL_HTML50_COLOR)
+    {
+        char normalized[64];
+        uint32_t normalized_size = 0u;
+        athena_status_t status = ATHENA_STATUS_SUCCESS;
+        if (type == ATHENA_DETAIL_HTML50_DATETIME)
+            status = athena_detail_html50_global(value, normalized,
+                (uint32_t)sizeof(normalized), &normalized_size);
+        else if (type == ATHENA_DETAIL_HTML50_DATETIME_LOCAL)
+            status = athena_detail_html50_local(value, normalized,
+                (uint32_t)sizeof(normalized), &normalized_size);
+        else if (type == ATHENA_DETAIL_HTML50_RANGE)
+            status = athena_detail_html50_range(image, node_index, normalized,
+                (uint32_t)sizeof(normalized), &normalized_size);
+        else if (type == ATHENA_DETAIL_HTML50_DATE && !athena_detail_html50_date(value))
+            value.size = 0u;
+        else if (type == ATHENA_DETAIL_HTML50_MONTH && !athena_detail_html50_month(value))
+            value.size = 0u;
+        else if (type == ATHENA_DETAIL_HTML50_WEEK && !athena_detail_html50_week(value))
+            value.size = 0u;
+        else if (type == ATHENA_DETAIL_HTML50_TIME && !athena_detail_html50_time(value))
+            value.size = 0u;
+        else if (type == ATHENA_DETAIL_HTML50_NUMBER && !athena_detail_html50_number(value))
+            value.size = 0u;
+        else if (type == ATHENA_DETAIL_HTML50_COLOR)
+        {
+            uint8_t valid = (uint8_t)(value.size == 7u && value.data[0] == '#');
+            for (uint32_t index = 0u; index < 6u && valid != 0u; ++index)
+            {
+                const char digit = value.data[index + 1u];
+                if (!athena_detail_html50_digit(digit) &&
+                    !((digit >= 'a' && digit <= 'f') || (digit >= 'A' && digit <= 'F'))) valid = 0u;
+                normalized[index + 1u] = (char)athena_detail_semantic_fold((uint8_t)digit);
+            }
+            if (valid == 0u)
+            {
+                value = athena_text_view_from_z("#000000");
+            }
+            else
+            {
+                normalized[0] = '#';
+                value = athena_text_view_make(normalized, 7u);
+            }
+        }
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+        if (type == ATHENA_DETAIL_HTML50_DATETIME ||
+            type == ATHENA_DETAIL_HTML50_DATETIME_LOCAL || type == ATHENA_DETAIL_HTML50_RANGE)
+            value = athena_text_view_make(normalized, normalized_size);
+        return athena_detail_html50_escape(output, capacity, used, value);
+    }
     if (type == ATHENA_DETAIL_HTML50_EMAIL &&
         athena_detail_html20_has(image, node_index, "multiple"))
     {
@@ -16516,8 +17219,6 @@ athena_status_t athena_html50_form_encode(const athena_semantic_image_t* image,
             if (type >= ATHENA_DETAIL_HTML50_SUBMIT) continue;
             if ((type == ATHENA_DETAIL_HTML50_CHECKBOX || type == ATHENA_DETAIL_HTML50_RADIO) &&
                 !athena_detail_html20_has(image, index, "checked")) continue;
-            if (type >= ATHENA_DETAIL_HTML50_DATETIME && type <= ATHENA_DETAIL_HTML50_COLOR)
-                return ATHENA_STATUS_UNSUPPORTED_FEATURE;
             if (type == ATHENA_DETAIL_HTML50_HIDDEN &&
                 athena_text_view_equal(name, athena_text_view_from_z("_charset_")))
                 status = athena_detail_html50_literal_pair(image, name,

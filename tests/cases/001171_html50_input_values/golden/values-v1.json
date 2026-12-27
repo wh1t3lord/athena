@@ -1,0 +1,150 @@
+{
+  "behavior": {
+    "color_lowercase_and_invalid_black": true,
+    "compile_and_runtime_disable": true,
+    "date_month_week_time_grammar": true,
+    "global_datetime_utc_normalization": true,
+    "initial_textarea_lf_regression_preserved": true,
+    "invalid_temporal_values_become_empty": true,
+    "local_datetime_shortest_time": true,
+    "number_grammar_invalid_becomes_empty": true,
+    "range_default_clamp_and_midpoint": true,
+    "range_exact_scaled_decimal_rounding": true,
+    "range_step_any_preserves_valid_value": true,
+    "range_tie_toward_positive_infinity": true,
+    "utc_year_and_leap_day_rollover": true
+  },
+  "bounds": {
+    "heap_allocations": 0,
+    "intermediate_overflow_status": "UNSUPPORTED_FEATURE",
+    "normalization_storage_bytes": 64,
+    "range_coefficient_limit": 2147483647,
+    "range_fractional_digits": 9,
+    "utc_cross_year_digits": 9
+  },
+  "browser_comparison": {
+    "documented_deltas": [
+      {
+        "athena": "2026-02-03T01:35:06.007Z",
+        "chromium": "2026-02-03T04:05:06.007+02:30",
+        "name": "datetime_offset",
+        "reason": "Chromium 159 treats legacy datetime as text and preserves the offset"
+      },
+      {
+        "athena": "2024-02-29T23:15Z",
+        "chromium": "2024-03-01T01:15+02:00",
+        "name": "datetime_previous",
+        "reason": "Chromium 159 treats legacy datetime as text and does not convert to UTC"
+      },
+      {
+        "athena": "2025-01-01T00:30Z",
+        "chromium": "2024-12-31T23:30-01:00",
+        "name": "datetime_next",
+        "reason": "Chromium 159 treats legacy datetime as text and does not convert to UTC"
+      },
+      {
+        "athena": "",
+        "chromium": "2026-02-30T04:05Z",
+        "name": "datetime_invalid",
+        "reason": "Chromium 159 treats legacy datetime as text and retains an invalid date"
+      },
+      {
+        "athena": "60",
+        "chromium": "50",
+        "name": "range_step",
+        "reason": "Chromium 159 retains 50; W3C step rounding selects 60 toward positive infinity"
+      },
+      {
+        "athena": "0e999",
+        "chromium": "0",
+        "name": "range_zero_exponent",
+        "reason": "Chromium 159 canonicalizes zero to 0; W3C preserves the valid 0e999 source representation"
+      },
+      {
+        "athena": "#000000",
+        "chromium": "#ff0000",
+        "name": "color_named",
+        "reason": "Chromium 159 accepts red as #ff0000; W3C simple-color sanitization yields #000000"
+      }
+    ],
+    "documents": 1,
+    "dom_differences": 0,
+    "exact_matches": 34,
+    "field_count": 41,
+    "real_get_submissions": 1,
+    "unexpected_differences": 0
+  },
+  "inputs": {
+    "site.css": {
+      "fnv1a": "0x2EF33B67",
+      "path": "tests/cases/001171_html50_input_values/input/site.css"
+    },
+    "values.athbake": {
+      "fnv1a": "0xB47D0D14",
+      "path": "tests/cases/001171_html50_input_values/input/values.athbake"
+    },
+    "values.html": {
+      "fnv1a": "0x0C00D193",
+      "path": "tests/cases/001171_html50_input_values/input/values.html"
+    }
+  },
+  "package": {
+    "batches": 0,
+    "boxes": 44,
+    "bytes": 9856,
+    "commands": 0,
+    "css_profile": 4,
+    "documents": 1,
+    "feature_id": 42,
+    "feature_presence": "optional",
+    "fnv1a": "0xE10D068E",
+    "glyphs": 0,
+    "html_profile": 7,
+    "nodes": 91,
+    "path": "tests/cases/001171_html50_input_values/golden/values-v1.athb",
+    "sections": 23,
+    "sequential_reads": 2,
+    "sources": 2,
+    "texts": 0
+  },
+  "profile": "HTML_5_0_ADVANCED_INPUT_VALUE_SANITIZATION",
+  "reference": {
+    "browser_engine": "Chromium 159",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "capture": "Runtime.evaluate and Network.requestWillBeSent",
+    "device_scale_factor": 1,
+    "kind": "BRAVE_LOCAL_HTML50",
+    "publication": "https://www.w3.org/TR/2014/REC-html5-20141028/",
+    "revision": "W3C HTML 5.0; 28 October 2014",
+    "viewport": [
+      640,
+      480
+    ]
+  },
+  "request": {
+    "body": "datetime_utc=2026-02-03T04%3A05Z&datetime_offset=2026-02-03T01%3A35%3A06.007Z&datetime_previous=2024-02-29T23%3A15Z&datetime_next=2025-01-01T00%3A30Z&datetime_invalid=&date_leap=2024-02-29&date_invalid_leap=&date_zero_year=&month_valid=2026-02&month_invalid=&week_53=2020-W53&week_invalid_53=&week_zero=&time_fraction=23%3A59%3A59.009&time_trailing=04%3A05%3A06.500&time_hour=&time_minute=&time_second=&local_space=2024-02-29T23%3A59%3A01.5&local_zero_seconds=2024-02-29T23%3A59&number_exponent=1e2&number_decimal=.5&number_signed=-0.25e%2B2&number_nan=&number_exponent_invalid=&number_space=&range_default=50&range_invalid=50&range_underflow=0&range_overflow=100&range_step=60&range_clamp=20&range_midpoint=15&range_reversed=20&range_fraction=0.3&range_zero_exponent=0e999&range_any=0.26&color_default=%23000000&color_named=%23000000&color_upper=%23a0b1c2&color_short=%23000000",
+    "body_fnv1a": "0xE00248BB",
+    "content_type": "application/x-www-form-urlencoded",
+    "field_count": 41,
+    "target": "values"
+  },
+  "schema": 1,
+  "scope": {
+    "browser_pixel_parity_claimed": false,
+    "constraint_validation_claimed": false,
+    "control_rendering_claimed": false,
+    "full_html50_forms_claimed": false,
+    "unbounded_decimal_arithmetic_claimed": false,
+    "valid_advanced_regression_in_001170": 9
+  },
+  "status": "PASS",
+  "validation": {
+    "browser_metadata": "browser-values.json",
+    "c99_cpp11_cpp20_consumers": true,
+    "crlf_identical": true,
+    "deterministic_rebuild": true,
+    "dom_comparison": "html50_dom.py",
+    "reordered_manifest": true,
+    "summary": "dom-summary.json"
+  }
+}

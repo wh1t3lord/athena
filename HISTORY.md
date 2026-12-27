@@ -1,6 +1,28 @@
 # Athena — история выполненной работы
 
-## 2026-12-28 — Этап 4.11.2: caption/colgroup fragment insertion modes
+## 2026-12-28 — Этап 4.11.3: colgroup/table-body/row/cell fragment modes
+
+1. **Synthetic table context и suppression по scope.**
+   - Добавлены `colgroup`, `tbody`, `tr`, `td` contexts. `colgroup` получает synthetic table context для `col`, tbody/row — для foster insertion и implicit `tbody/tr`. `td` остаётся cell mode: обычный text и inline content не foster-ятся наружу.
+   - Suppression выполняется только вне реального table в open stack: nested table сохраняет собственные `tbody/tr/td`. `tr` в row context и повторные cells в cell context подавляются только при отсутствии реальной table.
+   - Active `a` закрывается перед новой row/cell structure. Это сохраняет WPT order `a`, затем `tr`, без удаления fostered node при context removal.
+
+2. **Table-scoped close и nested cells.**
+   - `html5_close_table_scoped` закрывает `td/th/tr/tbody/thead/tfoot` только выше текущего table context, не пересекая synthetic fragment context и не закрывая nested real table. Обычный parser использует прежний `html5_close_to` fallback.
+   - Для structural tokens в cell mode отдельно ищется ближайший real table: `<table><td><td>` получает общий `tbody/tr` и две sibling cells. После `</table>` новая cell закрывает прежнюю и вставляется в fragment row.
+   - Все operations используют существующие bounded open/active/foster arrays и iterative linear remapping. Binary format, public C99 ABI и matched loading не изменены.
+
+3. **79-case differential и исправление labels.**
+   - Добавлены colgroup `#36–37`, tbody `#38–47`, tr `#48–58`, td `#59–74`: **79 supported comparisons / 0 DOM differences**, включая `adoption01#18`. Pending: `html#8/#79` — comment-node serialization, `html#81` — empty document structure. SVG exclusion сохранён.
+   - Предыдущий `001180` inventory ошибочно называл `colgroup#34–35`; фактически `#20–35` — caption, `#36–37` — colgroup. Документация и TASKS исправлены: 4.11.2 относится только к 16 caption cases, colgroup относится к 4.11.3. Счётчики 40/42 и 79/3 соответствуют фактическому corpus.
+   - MSVC baker повторно прошёл все 79 comparisons, physical preorder/subtree checks и три negative options. Evidence `--check` — **0 changed**. Manifest — **1 184 cases / 2 266 mappings**, **116+181 projects**, **107 native tests**, **5/5 solutions**. Полный fragment PASS не объявляется.
+
+4. **Compiler verification и evidence isolation.**
+   - Focused native gate — **2:51.118**: VS2013 **28.269 s**, VS2026 **30.298 s**, manifest/license **1:52.453**, whitespace **0.082 s**. Полный VS2026 CTest — **1 283/1 283**, **46.69 s**.
+   - Первый параллельный native/WSL run выявил общий `build/html50-fragment-evidence/case.athb` collision, а не parser regression. Work directory теперь включает platform и PID, поэтому independent native/WSL evidence writers не перезаписывают packages друг друга.
+   - Повторные Clang Debug — **1 282/1 282**, **26.80 s**, и Clang ASan+UBSan — **1 282/1 282**, **35.19 s**. `git diff --check` успешен, artifacts не публикуются.
+
+## 2026-12-28 — Этап 4.11.2: caption fragment insertion mode
 
 1. **Bounded caption/colgroup rules.**
    - Offline `--html5-fragment` принимает `caption` и `colgroup`. Caption использует lookup девяти table-structure tags (`caption/col/colgroup/tbody/tfoot/thead/td/th/tr`) только для fragment suppression; nested `table` и inline `span` обрабатываются существующим tree builder.
@@ -8,7 +30,7 @@
    - Negative unsupported-context check перенесён с поддерживаемого теперь `caption` на `noscript`, который остаётся вне registered fragment contexts.
 
 2. **001180 differential.**
-   - Cases `#20–33` caption и `#34–35` colgroup добавлены к corpus: **40 supported comparisons / 0 DOM differences**, **42 pending**, **1 excluded**. `adoption01#18` сохранён.
+   - Cases `#20–35` caption добавлены к corpus: **40 supported comparisons / 0 DOM differences**, **42 pending**, **1 excluded**. `adoption01#18` сохранён. Colgroup `#36–37` реализован и проверен отдельно в 4.11.3.
    - MSVC baker подтвердил все 40 comparisons, physical preorder/subtree invariants и три negative options. Evidence `--check` — **0 changed**. Manifest — **1 184 cases / 2 266 mappings**, **116+181 projects**, **107 native tests**, **5/5 solutions**.
    - Root/case docs, README и `AGENTS.md` обновлены на восемь contexts: `html/body/div/table/select/frameset/caption/colgroup`. Полный fragment PASS не объявляется.
 

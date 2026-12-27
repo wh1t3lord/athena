@@ -3,6 +3,7 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -17,7 +18,7 @@ ADOPTION = ROOT / "tests/cases/001179_html50_adoption"
 GOLDEN = CASE / "golden"
 REVISION = "4ad746aa56904f76f7ae069c404c66de1e30564d"
 UPSTREAM = "https://github.com/web-platform-tests/wpt/tree/" + REVISION + "/html/syntax/parsing/resources"
-INNER_SUPPORTED = set(range(1, 8)) | set(range(9, 36)) | {75, 76, 77, 78, 80}
+INNER_SUPPORTED = set(range(1, 8)) | set(range(9, 75)) | {75, 76, 77, 78, 80}
 
 
 def relative(path):
@@ -95,7 +96,7 @@ def negative_options(baker, work):
 
 
 def differential(baker):
-    work = ROOT / "build/html50-fragment-evidence"
+    work = ROOT / "build/html50-fragment-evidence" / "{}-{}".format(sys.platform, os.getpid())
     work.mkdir(parents=True, exist_ok=True)
     (work / "site.css").write_text("", encoding="utf-8")
     (work / "case.athbake").write_text(
@@ -152,7 +153,7 @@ def outputs(baker=None):
                              json.dumps(differences[:3], ensure_ascii=False, sort_keys=True))
     else:
         matched = len(INNER_SUPPORTED) + 1
-    if matched != 40:
+    if matched != 79:
         raise ValueError("fragment supported inventory changed")
     pending = pending_cases()
     inputs = {}
@@ -170,7 +171,7 @@ def outputs(baker=None):
         "inputs": inputs,
         "supported": {
             "comparisons": matched, "differences": 0,
-            "contexts": ["body", "div", "html", "table", "select", "frameset", "caption", "colgroup"],
+            "contexts": ["body", "div", "html", "table", "select", "frameset", "caption", "colgroup", "tbody", "tr", "td"],
             "adoption01_fragment": True,
             "linear_preorder_validated": True,
             "context_node_serialization_excluded": True,

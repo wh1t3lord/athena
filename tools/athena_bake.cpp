@@ -6502,6 +6502,23 @@ namespace
             return false;
         }
 
+        bool html5_close_table_scoped(const char* name, uint16_t* open, uint16_t& depth,
+            uint16_t table, uint16_t fragment) ATHENA_NOEXCEPT
+        {
+            if (fragment == ATHENA_INVALID_ID16) return html5_close_to(name, open, depth);
+            for (uint16_t level = depth; level > 1u; --level)
+            {
+                const uint16_t index = (uint16_t)(level - 1u);
+                if (index <= table) return false;
+                if (html5_named(nodes_[open[index]], name, (uint32_t)strlen(name)))
+                {
+                    while (depth > index) html5_close(open, depth);
+                    return true;
+                }
+            }
+            return false;
+        }
+
         bool html5_close_raw(const uint8_t* name, uint32_t size,
             uint16_t* open, uint16_t& depth) ATHENA_NOEXCEPT
         {
@@ -7494,6 +7511,9 @@ namespace
             bool fragment_select = false;
             bool fragment_caption = false;
             bool fragment_colgroup = false;
+            bool fragment_tbody = false;
+            bool fragment_row = false;
+            bool fragment_cell = false;
             if (fragment_context != 0 && *fragment_context != '\0')
             {
                 status = push_child(root, ATHENA_DOM_NODE_ELEMENT, document_id,
@@ -7509,6 +7529,11 @@ namespace
                 fragment_select = strcmp(fragment_context, "select") == 0;
                 fragment_caption = strcmp(fragment_context, "caption") == 0;
                 fragment_colgroup = strcmp(fragment_context, "colgroup") == 0;
+                fragment_tbody = strcmp(fragment_context, "tbody") == 0 ||
+                    strcmp(fragment_context, "thead") == 0 || strcmp(fragment_context, "tfoot") == 0;
+                fragment_row = strcmp(fragment_context, "tr") == 0;
+                fragment_cell = strcmp(fragment_context, "td") == 0 ||
+                    strcmp(fragment_context, "th") == 0;
             }
             uint32_t cursor = 0u;
             const uint8_t* raw_name = 0;
@@ -7525,6 +7550,10 @@ namespace
                 if (token.kind == html5_token_comment || token.kind == html5_token_doctype ||
                     token.kind == html5_token_processing || token.kind == html5_token_ignored)
                     continue;
+                uint16_t parsed_table = html5_table_context(open, depth);
+                bool actual_table = false;
+                for (uint16_t level = 1u; level < depth; ++level)
+                    if (html5_named(nodes_[open[level]], "table", 5u)) actual_table = true;
                 if (fragment_node != ATHENA_INVALID_ID16)
                 {
                     if (token.kind == html5_token_end && equal_literal(token.data, token.size,
@@ -7552,9 +7581,46 @@ namespace
                     }
                     if (fragment_colgroup && token.kind == html5_token_start &&
                         equal_literal(token.data, token.size, "a", 1u, true)) ignore = true;
+                    if ((fragment_tbody || fragment_row || fragment_cell) &&
+                        !actual_table && token.kind == html5_token_start)
+                    {
+                        static const char* const names[] = {
+                            "caption", "col", "colgroup", "tbody", "tfoot", "thead"
+                        };
+                        for (uint16_t index = 0u; index < sizeof(names) / sizeof(names[0]); ++index)
+                            if (equal_literal(token.data, token.size, names[index],
+                                (uint32_t)strlen(names[index]), true)) ignore = true;
+                    }
+                    if ((fragment_row || fragment_cell) && !actual_table &&
+                        token.kind == html5_token_start &&
+                        equal_literal(token.data, token.size, "tr", 2u, true)) ignore = true;
+                    if (fragment_cell && !actual_table && token.kind == html5_token_start &&
+                        (equal_literal(token.data, token.size, "td", 2u, true) ||
+                            equal_literal(token.data, token.size, "th", 2u, true))) ignore = true;
                     if (ignore) continue;
                 }
-                const uint16_t table = html5_table_context(open, depth);
+                uint16_t table = parsed_table;
+                if (table == 0u && (fragment_tbody || fragment_row || fragment_colgroup) &&
+                    !html5_named(nodes_[open[depth - 1u]], "td", 2u) &&
+                    !html5_named(nodes_[open[depth - 1u]], "th", 2u)) table = fragment_node;
+                if (table == 0u && (fragment_tbody || fragment_row || fragment_colgroup ||
+                    fragment_cell) && token.kind == html5_token_start && html5_table_related(token))
+                {
+                    table = fragment_node;
+                    for (uint16_t level = depth; level > 1u; --level)
+                        if (html5_named(nodes_[open[level - 1u]], "table", 5u))
+                        {
+                            table = open[level - 1u];
+                            break;
+                        }
+                }
+                if (table != 0u && (fragment_tbody || fragment_row) &&
+                    token.kind == html5_token_start &&
+                    (equal_literal(token.data, token.size, "tr", 2u, true) ||
+                        equal_literal(token.data, token.size, "td", 2u, true) ||
+                        equal_literal(token.data, token.size, "th", 2u, true)) &&
+                    html5_close_to("a", open, depth))
+                    html5_active_clear_marker(formatting, format_depth);
                 uint16_t foster_table = 0u;
                 if (table != 0u &&
                     ((token.kind == html5_token_start && !html5_table_related(token)) ||
@@ -7794,17 +7860,17 @@ namespace
                     equal_literal(token.data, token.size, "thead", 5u, true) ||
                     equal_literal(token.data, token.size, "tfoot", 5u, true))
                 {
-                    if (html5_table_context(open, depth) == 0u) continue;
+                    if (table == 0u) continue;
                     html5_active_clear_marker(formatting, format_depth);
                     if (!equal_literal(token.data, token.size, "caption", 7u, true) &&
                         !equal_literal(token.data, token.size, "colgroup", 8u, true))
                     {
-                        (void)html5_close_to("td", open, depth);
-                        (void)html5_close_to("th", open, depth);
-                        (void)html5_close_to("tr", open, depth);
-                        (void)html5_close_to("tbody", open, depth);
-                        (void)html5_close_to("thead", open, depth);
-                        (void)html5_close_to("tfoot", open, depth);
+                        (void)html5_close_table_scoped("td", open, depth, table, fragment_node);
+                        (void)html5_close_table_scoped("th", open, depth, table, fragment_node);
+                        (void)html5_close_table_scoped("tr", open, depth, table, fragment_node);
+                        (void)html5_close_table_scoped("tbody", open, depth, table, fragment_node);
+                        (void)html5_close_table_scoped("thead", open, depth, table, fragment_node);
+                        (void)html5_close_table_scoped("tfoot", open, depth, table, fragment_node);
                     }
                     html5_clear_table(open, depth);
                     status = html5_push_body_token(token, document_id, source_index, open, last, depth,
@@ -7812,17 +7878,17 @@ namespace
                 }
                 else if (equal_literal(token.data, token.size, "col", 3u, true))
                 {
-                    if (html5_table_context(open, depth) == 0u) continue;
+                    if (table == 0u) continue;
                     status = html5_push_body_token(token, document_id, source_index, open, last, depth,
                         foster_table, formatting, format_depth);
                 }
                 else if (equal_literal(token.data, token.size, "tr", 2u, true))
                 {
-                    if (html5_table_context(open, depth) == 0u) continue;
+                    if (table == 0u) continue;
                     html5_active_clear_marker(formatting, format_depth);
-                    (void)html5_close_to("td", open, depth);
-                    (void)html5_close_to("th", open, depth);
-                    (void)html5_close_to("tr", open, depth);
+                    (void)html5_close_table_scoped("td", open, depth, table, fragment_node);
+                    (void)html5_close_table_scoped("th", open, depth, table, fragment_node);
+                    (void)html5_close_table_scoped("tr", open, depth, table, fragment_node);
                     html5_clear_table(open, depth);
                     if (html5_named(nodes_[open[depth - 1u]], "table", 5u))
                     {
@@ -7835,10 +7901,10 @@ namespace
                 else if (equal_literal(token.data, token.size, "td", 2u, true) ||
                     equal_literal(token.data, token.size, "th", 2u, true))
                 {
-                    if (html5_table_context(open, depth) == 0u) continue;
+                    if (table == 0u) continue;
                     html5_active_clear_marker(formatting, format_depth);
-                    (void)html5_close_to("td", open, depth);
-                    (void)html5_close_to("th", open, depth);
+                    (void)html5_close_table_scoped("td", open, depth, table, fragment_node);
+                    (void)html5_close_table_scoped("th", open, depth, table, fragment_node);
                     html5_clear_table(open, depth);
                     if (!html5_named(nodes_[open[depth - 1u]], "tr", 2u))
                     {
@@ -8524,7 +8590,7 @@ namespace
             return ATHENA_STATUS_NOT_COMPILED;
 #else
             static const char* const names[] = { "html", "body", "div", "table", "select", "frameset",
-                "caption", "colgroup" };
+                "caption", "colgroup", "tbody", "tr", "td" };
             const size_t size = strlen(context);
             if (size >= sizeof(html5_fragment_context_)) return ATHENA_STATUS_INVALID_ARGUMENT;
             bool known = false;
@@ -13854,7 +13920,7 @@ namespace
                "  --html5-tokenize <html|--stdin> Print html5lib-compatible token JSON\n"
                "  --initial-state <state>  data, rawtext, rcdata, plaintext or script\n"
                "  --last-start-tag <name>  Appropriate raw-text end tag\n"
-               "  --html5-fragment <name>  Parse html/body/div/table/select/frameset/caption/colgroup fragment offline\n"
+               "  --html5-fragment <name>  Parse html/body/div/table/select/frameset/caption/colgroup/tbody/tr/td fragment offline\n"
                "  --html-profile <profile>  Override manifest HTML profile\n"
                "  --css-profile <profile>   Override manifest CSS profile\n"
                "  --version                 Print library and format versions\n"

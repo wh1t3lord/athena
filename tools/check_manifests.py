@@ -1513,8 +1513,8 @@ def validate_html50_fragments():
     case = "001180_html50_fragments"
     directory = ROOT / "tests/cases" / case / "golden"
     fields = golden_fields(directory, "fragment-manifest.txt")
-    for key, value in (("schema", 1), ("supported_comparisons", 40),
-            ("differences", 0), ("pending_cases", 42), ("excluded_cases", 1),
+    for key, value in (("schema", 1), ("supported_comparisons", 79),
+            ("differences", 0), ("pending_cases", 3), ("excluded_cases", 1),
             ("binary_format_changed", 0)):
         if int(fields[key], 0) != value:
             fail("HTML 5.0 fragment manifest mismatch: " + key)
@@ -1527,10 +1527,10 @@ def validate_html50_fragments():
             fail("HTML 5.0 fragment reproducible evidence mismatch: " + str(path))
     evidence = json.loads((directory / "fragment-v1.json").read_text(encoding="utf-8"))
     if evidence["schema"] != 1 or evidence["profile"] != "HTML_5_0_FRAGMENT_CONTEXTS" or \
-            evidence["status"] != "PASS" or evidence["supported"]["comparisons"] != 40 or \
-            evidence["supported"]["differences"] != 0 or len(evidence["pending"]) != 42 or \
+            evidence["status"] != "PASS" or evidence["supported"]["comparisons"] != 79 or \
+            evidence["supported"]["differences"] != 0 or len(evidence["pending"]) != 3 or \
             len(evidence["excluded"]) != 1 or \
-            evidence["supported"]["contexts"] != ["body", "div", "html", "table", "select", "frameset", "caption", "colgroup"] or \
+            evidence["supported"]["contexts"] != ["body", "div", "html", "table", "select", "frameset", "caption", "colgroup", "tbody", "tr", "td"] or \
             evidence["supported"]["negative_option_checks"] != 3 or \
             not evidence["supported"]["linear_preorder_validated"]:
         fail("HTML 5.0 fragment comparison inventory mismatch")
@@ -2245,7 +2245,7 @@ def main():
         html50_media_size, html50_media_id))
     print("HTML 5.0 tokenizer: 114 exact upstream comparisons, 0 differences, 1 explicit unsupported: PASS")
     print("HTML 5.0 adoption: 20 supported comparisons, 0 differences, 0 pending, 2 excluded: PASS")
-    print("HTML 5.0 fragments: 40 supported comparisons, 0 differences, 42 pending, 1 excluded: PASS")
+    print("HTML 5.0 fragments: 79 supported comparisons, 0 differences, 3 pending, 1 excluded: PASS")
     print("HTML 5.1 temporal: 38 exact Brave comparisons, 12 invalid controls, feature 45: PASS")
     print("HTML 5.2 delta: open/closed dialog, removed keygen, exact Brave DOM/rect/GET: PASS")
     print("HTML 5.3 delta: object removal, IDNA domain email, 11 exact comparisons, 9 invalid: PASS")

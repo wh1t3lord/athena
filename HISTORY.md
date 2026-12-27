@@ -1,5 +1,35 @@
 # Athena — история выполненной работы
 
+## 2026-12-27 — Этап 4.6.2.2.2.2: HTML 5.0 bounded pattern validation
+
+1. **Bounded Thompson NFA и исправление fragment exits.**
+   - Pattern компилируется итеративно через shunting-yard/postfix terms и explicit fragment stacks. Evaluation использует 64-bit active-state set и split-only closure без recursive backtracking, heap allocations или mutable globals.
+   - Жёсткие bounds: 64 states, 64 codepoint ranges, 64 postfix terms и 64 fragments; numeric repetition ограничен восемью copies. UTF-8 decode, ranges и scratch storage остаются bounded.
+   - Исправлена запись loop-выхода `split`: для `*`, `+`, `?` и unbounded repeat внешний выход переносится в `alt`, поэтому финальный match больше не перезаписывает цикл и `?` не создаёт ложный loop. Добавлены прямые nonempty pass/fail regressions для всех трёх quantifier forms.
+
+2. **Executable grammar и явные ограничения.**
+   - Поддержаны literals, dot, classes/ranges/negation, groups, alternation, `* + ? {m,n}`, empty-value bypass, multiple email tokens, escape classes, hex/Unicode/braced Unicode escapes, Unicode ranges, leading/trailing anchors и escaped syntax/control literals.
+   - Malformed pattern игнорируется для constraint validation. Backreferences, lookaround, internal anchors, lazy quantifiers и остальные конструкции вне bounded grammar возвращают `UNSUPPORTED_FEATURE`, а не частичный validity result.
+   - Исправлен escaped literal parser: используется сам escaped byte вместо следующего pattern byte. Отдельные `escaped_dot`/`escaped_dot_bad`, `anchor_middle` и `lazy_quantifier` controls закрепляют поведение.
+
+3. **Brave differential и DOM evidence.**
+   - **Brave Browser 159.1.101.68**, Chromium 159, 640×480, DPR 1: **39 supported states**, **15 invalid IDs**, **4 explicit unsupported constructs**, **0 unexpected differences**, canonical DOM **1 document / 0 differences**.
+   - Browser capture содержит 43 controls; четыре unsupported Athena outcomes сохранены отдельно от 39 supported state comparisons. `tools/html50_pattern_evidence.py --smoke` выполняет реальный C99 dump, а `--check` воспроизводит state summary, JSON evidence и manifest с **0 changed**.
+   - Basic constraints повторно проверены после общего parser refactor: **38 states / 16 invalid / 0 differences**. `tools/html50_constraints_evidence.py::parse_smoke` теперь принимает package path для повторного использования без изменения прежнего default.
+
+4. **Binary, consumers и integration.**
+   - Package `001173_html50_pattern` — **9 664 bytes / `0x33D0DBBF`**, 23 sections, one document, two sources, two sequential reads. C99/C++11/C++20/disabled consumers, size query, capacity four, runtime disable и physical `NOT_COMPILED` проверены.
+   - Repeated/reordered/CRLF builds byte-identical. Полный VS2022 CMake Debug CTest — **1 242/1 242**, из них пять новых pattern targets проходят на итоговом source snapshot.
+   - Manifest — **1 173 cases**, **2 244 mappings**, **89 projects VS2013/2017**, **142 modern projects**, **85 VS2013 tests**, **5/5 solutions**. Registry generator — **1 094 cases / 4 380 files / zero changed**. Все golden/license/source guards успешны.
+
+5. **Сокращение инструкций и cadence.**
+   - `AGENTS.md` уменьшен с **40 073 до 31 898 bytes** без удаления ABI, memory/binary, rendering, testing и dependency contracts. Повторы profile details заменены ссылками на public docs; добавлено актуальное bounded-pattern правило.
+   - `TASKS.md` синхронизирован с accepted cadence: focused VS2013/VS2026 gate на каждый пункт, полная compiler/hosted matrix после десяти пунктов и перед release. Этот этап — седьмой пункт текущей cadence group.
+
+6. **Финальная проверка pattern.**
+   - Focused gate завершён за **6:43.903**: VS2013 — **170.664 s**, VS2026 — **122.229 s**, manifest/license — **110.842 s**, whitespace — **0.145 s**. VS2013 выполнил 85 tests в каждой из четырёх Debug/Release × Win32/x64 configurations.
+   - Committed VS2013/VS2026 project files побайтово совпадают с regenerated solutions. Полный CTest **1 242/1 242**, registry/evidence/manifest guards и `git diff --check` успешны; полная matrix/hosted CI запланированы после десятого пункта и обязательны перед release.
+
 ## 2026-12-27 — Этап 4.6.2.2.2.1: HTML 5.0 basic constraint validation
 
 1. **C99 control state и bounded form validation.**
@@ -26,7 +56,7 @@
 5. **Follow-up: HTML 5.0/5.1 profile correction.**
    - Normative source audit подтвердил, что `datetime` не является HTML 5.0 input state, а `month/week/datetime-local` относятся к HTML 5.1. Все они используют HTML 5.0 unknown-type text fallback. `athena_detail_html50_type` возвращает `TEXT` для них в profile 7; существующие enum IDs сохранены для ABI и будущей profile 8 реализации.
    - Legacy `datetime` сохраняет offsets, invalid dates и source spelling вместо UTC conversion. Ещё пять значений (`month_invalid`, `week_invalid_53`, `week_zero`, `local_space`, `local_zero_seconds`) также сохраняют source spelling. Advanced evidence обновлено до **41 fields / 33 exact matches / 8 documented deltas**; binary package остаётся **9 856 / `0xE10D068E`**, меняется только expected form body/evidence. Предыдущие nine valid fields `001170` не изменились.
-   - Extended grammar в 4.6.2.2.2.2 ограничена pattern и dirty/custom-error behavior; month/week/datetime-local sanitization/constraints перенесены в HTML 5.1 (4.7) с отдельными profile-specific cases.
+   - Extended grammar в 4.6.2.2.2.2 ограничена pattern; dirty value/checkedness, custom validity и mutable length constraints перенесены в 4.10; month/week/datetime-local sanitization/constraints перенесены в HTML 5.1 (4.7) с отдельными profile-specific cases.
 
 6. **Финальная проверка basic constraints и profile corrections.**
    - Focused gate завершён за **5:46.515**: VS2013 — **145.159 s**, VS2026 — **101.501 s**, manifest/license — **99.528 s**, whitespace — **0.308 s**. Полный VS2026 CMake Debug CTest — **1 237/1 237**; manifests и все guards успешны.

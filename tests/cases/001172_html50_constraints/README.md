@@ -8,7 +8,7 @@ The C99 API uses compact 16-bit validity and control bit flags. Form validation 
 
 The normative reference is [W3C HTML 5.0 constraint validation](https://www.w3.org/TR/2014/REC-html5-20141028/#constraints). The browser oracle is **Brave Browser 159.1.101.68 (Chromium 159)** at 640×480 and DPR 1. All **38 validity/flag/kind/owner states** and **16 invalid controls** match. Canonical DOM has zero differences.
 
-This is the basic constraint slice. Pattern grammar, datetime/month/week/datetime-local constraints, mutable controls, custom errors, and control-rendering conformance remain separate work. A nonempty pattern value returns `ATHENA_STATUS_UNSUPPORTED_FEATURE` explicitly.
+This is the basic constraint slice. Bounded pattern grammar has dedicated evidence in [`001173_html50_pattern`](../001173_html50_pattern/README.md). Datetime/month/week/datetime-local constraints, mutable controls, custom errors, and control-rendering conformance remain separate work. A nonempty supported pattern value reports `PATTERN_MISMATCH` through the bounded NFA; unsupported JavaScript constructs return `ATHENA_STATUS_UNSUPPORTED_FEATURE`.
 
 ## Inputs
 
@@ -44,7 +44,7 @@ The size query returns the same count. Capacity four returns `OUT_OF_MEMORY` aft
 - `tools/html50_constraints_evidence.py --smoke <consumer>` executes the C99 consumer and writes the actual state dump. All 38 states and both form-validation summaries match the browser with zero unexpected differences.
 - `tools/html50_dom.py` reports one DOM document with zero differences.
 - `tools/html50_constraints_evidence.py --check` reproduces `state-summary.json`, `constraints-v1.json`, and `constraints-manifest.txt` with zero changed files.
-- Repeated, reversed-manifest, and CRLF builds match the committed package. `tools/generate_feature_registry.py --check` and `tools/check_manifests.py` pass. Full form validation remains `IMPLEMENTING` until pattern and remaining temporal constraints are covered.
+- Repeated, reversed-manifest, and CRLF builds match the committed package. `tools/generate_feature_registry.py --check` and `tools/check_manifests.py` pass. Full form validation remains `IMPLEMENTING` until temporal and mutable constraint behavior is covered.
 
 ## Run
 

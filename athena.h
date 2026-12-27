@@ -2229,9 +2229,10 @@ ATHENA_STATIC_ASSERT(sizeof(athena_html50_form_validity_t) == 8u,
 /** Computes the initial control state without allocation or DOM mutation.
  * Barred controls expose BARRED; datalist descendants can still report
  * valueMissing while remaining ineligible for form-level invalid iteration.
- * Initial dirty-value, custom-error and bad-input flags are clear. Nonempty pattern values return
- * UNSUPPORTED_FEATURE until their dedicated grammars are covered. Legacy datetime and
- * HTML5.1 month/week/datetime-local types use the HTML 5.0 unknown-type text fallback. */
+ * Initial dirty-value, custom-error and bad-input flags are clear. Pattern uses a bounded
+ * Thompson NFA for literals, classes, groups, alternation and quantifiers; unsupported
+ * JavaScript constructs return UNSUPPORTED_FEATURE. Legacy datetime and HTML5.1
+ * month/week/datetime-local types use the HTML 5.0 unknown-type text fallback. */
 athena_status_t athena_html50_form_control_state(
     const athena_semantic_image_t* image, const athena_config_t* config,
     uint16_t control_node, athena_html50_form_validity_t* state) ATHENA_NOEXCEPT;
@@ -17224,6 +17225,919 @@ static athena_status_t athena_detail_html50_option(const athena_semantic_image_t
     return athena_detail_html50_text(image, option, output, capacity, used, 1u);
 }
 
+#define ATHENA_DETAIL_HTML50_REGEX_LIMIT 64u
+#define ATHENA_DETAIL_HTML50_REGEX_INVALID_ID 0xFFFFu
+
+enum
+{
+    ATHENA_DETAIL_HTML50_REGEX_CLASS = 1,
+    ATHENA_DETAIL_HTML50_REGEX_SPLIT,
+    ATHENA_DETAIL_HTML50_REGEX_MATCH,
+    ATHENA_DETAIL_HTML50_REGEX_REPEAT,
+    ATHENA_DETAIL_HTML50_REGEX_CAT,
+    ATHENA_DETAIL_HTML50_REGEX_ALT,
+    ATHENA_DETAIL_HTML50_REGEX_STAR,
+    ATHENA_DETAIL_HTML50_REGEX_PLUS,
+    ATHENA_DETAIL_HTML50_REGEX_OPTIONAL
+};
+
+typedef struct athena_detail_html50_regex_state_t
+{
+    uint16_t next;
+    uint16_t alt;
+    uint16_t first_range;
+    uint8_t range_count;
+    uint8_t kind;
+    uint8_t negate;
+} athena_detail_html50_regex_state_t;
+
+typedef struct athena_detail_html50_regex_range_t
+{
+    uint32_t first;
+    uint32_t last;
+} athena_detail_html50_regex_range_t;
+
+typedef struct athena_detail_html50_regex_term_t
+{
+    uint16_t first;
+    uint16_t second;
+    uint16_t kind;
+    uint16_t flags;
+} athena_detail_html50_regex_term_t;
+
+typedef struct athena_detail_html50_regex_fragment_t
+{
+    uint16_t start;
+    uint64_t next_out;
+    uint64_t alt_out;
+    uint64_t states;
+} athena_detail_html50_regex_fragment_t;
+
+typedef struct athena_detail_html50_regex_t
+{
+    athena_detail_html50_regex_state_t states[ATHENA_DETAIL_HTML50_REGEX_LIMIT];
+    athena_detail_html50_regex_range_t ranges[ATHENA_DETAIL_HTML50_REGEX_LIMIT];
+    uint16_t state_count;
+    uint16_t range_count;
+    uint16_t start;
+    uint16_t match;
+} athena_detail_html50_regex_t;
+
+static int16_t athena_detail_html50_regex_state(athena_detail_html50_regex_t* regex,
+    uint16_t next, uint16_t alt, uint16_t first_range, uint8_t range_count,
+    uint8_t kind, uint8_t negate) ATHENA_NOEXCEPT
+{
+    if (regex->state_count == ATHENA_DETAIL_HTML50_REGEX_LIMIT) return -1;
+    const uint16_t index = regex->state_count++;
+    athena_detail_html50_regex_state_t* state = regex->states + index;
+    state->next = next;
+    state->alt = alt;
+    state->first_range = first_range;
+    state->range_count = range_count;
+    state->kind = kind;
+    state->negate = negate;
+    return (int16_t)index;
+}
+
+static int16_t athena_detail_html50_regex_range(athena_detail_html50_regex_t* regex,
+    uint32_t first, uint32_t last) ATHENA_NOEXCEPT
+{
+    if (regex->range_count == ATHENA_DETAIL_HTML50_REGEX_LIMIT || first > last) return -1;
+    const uint16_t index = regex->range_count++;
+    regex->ranges[index].first = first;
+    regex->ranges[index].last = last;
+    return (int16_t)index;
+}
+
+static athena_detail_html50_regex_fragment_t athena_detail_html50_regex_new_fragment(
+    uint16_t index) ATHENA_NOEXCEPT
+{
+    athena_detail_html50_regex_fragment_t result;
+    result.start = index < ATHENA_DETAIL_HTML50_REGEX_LIMIT ? index :
+        ATHENA_DETAIL_HTML50_REGEX_INVALID_ID;
+    result.next_out = index < ATHENA_DETAIL_HTML50_REGEX_LIMIT ? (uint64_t)1u << index : 0u;
+    result.alt_out = 0u;
+    result.states = index < ATHENA_DETAIL_HTML50_REGEX_LIMIT ? (uint64_t)1u << index : 0u;
+    return result;
+}
+
+static void athena_detail_html50_regex_patch(athena_detail_html50_regex_t* regex,
+    const athena_detail_html50_regex_fragment_t& fragment, uint16_t target) ATHENA_NOEXCEPT
+{
+    for (uint16_t index = 0u; index < regex->state_count; ++index)
+    {
+        if ((fragment.next_out & ((uint64_t)1u << index)) != 0u) regex->states[index].next = target;
+        if ((fragment.alt_out & ((uint64_t)1u << index)) != 0u) regex->states[index].alt = target;
+    }
+}
+
+static athena_detail_html50_regex_fragment_t athena_detail_html50_regex_concat(
+    athena_detail_html50_regex_t* regex, athena_detail_html50_regex_fragment_t left,
+    athena_detail_html50_regex_fragment_t right) ATHENA_NOEXCEPT
+{
+    athena_detail_html50_regex_patch(regex, left, right.start);
+    athena_detail_html50_regex_fragment_t result;
+    result.start = left.start;
+    result.next_out = right.next_out;
+    result.alt_out = right.alt_out;
+    result.states = left.states | right.states;
+    return result;
+}
+
+static athena_detail_html50_regex_fragment_t athena_detail_html50_regex_alternate(
+    athena_detail_html50_regex_t* regex, athena_detail_html50_regex_fragment_t left,
+    athena_detail_html50_regex_fragment_t right) ATHENA_NOEXCEPT
+{
+    const int16_t index = athena_detail_html50_regex_state(regex, left.start, right.start,
+        0u, 0u, ATHENA_DETAIL_HTML50_REGEX_SPLIT, 0u);
+    athena_detail_html50_regex_fragment_t result = athena_detail_html50_regex_new_fragment(
+        (uint16_t)index);
+    result.next_out = left.next_out | right.next_out;
+    result.alt_out = left.alt_out | right.alt_out;
+    result.states = left.states | right.states;
+    if (index >= 0) result.states |= (uint64_t)1u << index;
+    return result;
+}
+
+static athena_detail_html50_regex_fragment_t athena_detail_html50_regex_clone(
+    athena_detail_html50_regex_t* regex,
+    const athena_detail_html50_regex_fragment_t& fragment) ATHENA_NOEXCEPT
+{
+    uint16_t mapping[ATHENA_DETAIL_HTML50_REGEX_LIMIT];
+    uint8_t overflow = 0u;
+    for (uint16_t index = 0u; index < ATHENA_DETAIL_HTML50_REGEX_LIMIT; ++index)
+        mapping[index] = ATHENA_DETAIL_HTML50_REGEX_INVALID_ID;
+    for (uint16_t old = 0u; old < regex->state_count; ++old)
+        if ((fragment.states & ((uint64_t)1u << old)) != 0u)
+        {
+            const athena_detail_html50_regex_state_t& source = regex->states[old];
+            mapping[old] = (uint16_t)athena_detail_html50_regex_state(regex, 0u, 0u,
+                source.first_range, source.range_count, source.kind, source.negate);
+            if (mapping[old] >= ATHENA_DETAIL_HTML50_REGEX_LIMIT) overflow = 1u;
+        }
+    athena_detail_html50_regex_fragment_t result;
+    result.start = mapping[fragment.start] < ATHENA_DETAIL_HTML50_REGEX_LIMIT ?
+        mapping[fragment.start] : ATHENA_DETAIL_HTML50_REGEX_INVALID_ID;
+    if (overflow != 0u || result.start == ATHENA_DETAIL_HTML50_REGEX_INVALID_ID)
+    {
+        result.next_out = 0u;
+        result.alt_out = 0u;
+        result.states = 0u;
+        return result;
+    }
+    result.next_out = 0u;
+    result.alt_out = 0u;
+    result.states = 0u;
+    for (uint16_t old = 0u; old < regex->state_count; ++old)
+        if (mapping[old] != ATHENA_DETAIL_HTML50_REGEX_INVALID_ID)
+        {
+            const athena_detail_html50_regex_state_t& source = regex->states[old];
+            const uint16_t target = mapping[old];
+            regex->states[target].next = source.next < ATHENA_DETAIL_HTML50_REGEX_LIMIT ?
+                mapping[source.next] : ATHENA_DETAIL_HTML50_REGEX_INVALID_ID;
+            regex->states[target].alt = source.alt < ATHENA_DETAIL_HTML50_REGEX_LIMIT ?
+                mapping[source.alt] : ATHENA_DETAIL_HTML50_REGEX_INVALID_ID;
+            result.next_out |= ((fragment.next_out & ((uint64_t)1u << old)) != 0u ?
+                ((uint64_t)1u << target) : 0u);
+            result.alt_out |= ((fragment.alt_out & ((uint64_t)1u << old)) != 0u ?
+                ((uint64_t)1u << target) : 0u);
+            result.states |= (uint64_t)1u << target;
+        }
+    return result;
+}
+
+static athena_detail_html50_regex_fragment_t athena_detail_html50_regex_repeat(
+    athena_detail_html50_regex_t* regex, athena_detail_html50_regex_fragment_t fragment,
+    uint16_t minimum, uint16_t maximum) ATHENA_NOEXCEPT
+{
+    athena_detail_html50_regex_fragment_t result;
+    uint16_t count;
+    if (minimum == 0u)
+    {
+        const int16_t index = athena_detail_html50_regex_state(regex,
+            ATHENA_DETAIL_HTML50_REGEX_INVALID_ID, ATHENA_DETAIL_HTML50_REGEX_INVALID_ID,
+            0u, 0u, ATHENA_DETAIL_HTML50_REGEX_SPLIT, 0u);
+        result = athena_detail_html50_regex_new_fragment((uint16_t)index);
+        count = 0u;
+    }
+    else
+    {
+        result = fragment;
+        count = 1u;
+    }
+    while (count < minimum)
+    {
+        result = athena_detail_html50_regex_concat(regex, result,
+            athena_detail_html50_regex_clone(regex, fragment));
+        ++count;
+    }
+    if (maximum == ATHENA_DETAIL_HTML50_REGEX_INVALID_ID)
+    {
+        const int16_t index = athena_detail_html50_regex_state(regex, result.start,
+            ATHENA_DETAIL_HTML50_REGEX_INVALID_ID, 0u, 0u,
+            ATHENA_DETAIL_HTML50_REGEX_SPLIT, 0u);
+        const uint64_t owned = result.states;
+        athena_detail_html50_regex_patch(regex, result, (uint16_t)index);
+        result = athena_detail_html50_regex_new_fragment((uint16_t)index);
+        result.next_out = 0u;
+        result.alt_out = index >= 0 ? (uint64_t)1u << index : 0u;
+        result.states |= owned;
+        return result;
+    }
+    while (count < maximum)
+    {
+        athena_detail_html50_regex_fragment_t optional = athena_detail_html50_regex_clone(
+            regex, fragment);
+        const int16_t index = athena_detail_html50_regex_state(regex, optional.start,
+            ATHENA_DETAIL_HTML50_REGEX_INVALID_ID, 0u, 0u,
+            ATHENA_DETAIL_HTML50_REGEX_SPLIT, 0u);
+        if (index >= 0)
+        {
+            optional.start = (uint16_t)index;
+            optional.alt_out |= (uint64_t)1u << index;
+        }
+        else optional.start = ATHENA_DETAIL_HTML50_REGEX_INVALID_ID;
+        result = athena_detail_html50_regex_concat(regex, result, optional);
+        ++count;
+    }
+    return result;
+}
+
+static athena_detail_html50_regex_fragment_t athena_detail_html50_regex_repeat_kind(
+    athena_detail_html50_regex_t* regex, athena_detail_html50_regex_fragment_t fragment,
+    uint16_t kind) ATHENA_NOEXCEPT
+{
+    const int16_t index = athena_detail_html50_regex_state(regex, fragment.start,
+        ATHENA_DETAIL_HTML50_REGEX_INVALID_ID, 0u, 0u,
+        ATHENA_DETAIL_HTML50_REGEX_SPLIT, 0u);
+    if (index < 0) return athena_detail_html50_regex_new_fragment(
+        ATHENA_DETAIL_HTML50_REGEX_INVALID_ID);
+    athena_detail_html50_regex_fragment_t result;
+    result.start = kind == ATHENA_DETAIL_HTML50_REGEX_PLUS ? fragment.start : (uint16_t)index;
+    result.next_out = kind == ATHENA_DETAIL_HTML50_REGEX_OPTIONAL ? fragment.next_out : 0u;
+    result.alt_out = (uint64_t)1u << index;
+    result.states = fragment.states | ((uint64_t)1u << index);
+    if (kind == ATHENA_DETAIL_HTML50_REGEX_OPTIONAL)
+    {
+        result.alt_out |= fragment.alt_out;
+        return result;
+    }
+    athena_detail_html50_regex_patch(regex, fragment, (uint16_t)index);
+    return result;
+}
+
+static uint64_t athena_detail_html50_regex_closure(athena_detail_html50_regex_t* regex,
+    uint64_t active) ATHENA_NOEXCEPT
+{
+    for (;;)
+    {
+        uint64_t additions = 0u;
+        for (uint16_t index = 0u; index < regex->state_count; ++index)
+            if ((active & ((uint64_t)1u << index)) != 0u &&
+                regex->states[index].kind == ATHENA_DETAIL_HTML50_REGEX_SPLIT)
+            {
+                const uint16_t next = regex->states[index].next;
+                const uint16_t alt = regex->states[index].alt;
+                if (next != ATHENA_DETAIL_HTML50_REGEX_INVALID_ID &&
+                    (active & ((uint64_t)1u << next)) == 0u) additions |= (uint64_t)1u << next;
+                if (alt != ATHENA_DETAIL_HTML50_REGEX_INVALID_ID &&
+                    (active & ((uint64_t)1u << alt)) == 0u) additions |= (uint64_t)1u << alt;
+            }
+        if (additions == 0u) return active;
+        active |= additions;
+    }
+}
+
+static uint8_t athena_detail_html50_regex_cp(athena_text_view_t text, uint32_t* cursor,
+    uint32_t* codepoint) ATHENA_NOEXCEPT
+{
+    if (*cursor >= text.size) return 0u;
+    const uint8_t first = (uint8_t)text.data[(*cursor)++];
+    if (first < 0x80u)
+    {
+        *codepoint = first;
+        return 1u;
+    }
+    if (first < 0xC2u || first > 0xF4u) return 0u;
+    const uint8_t length = first < 0xE0u ? 2u : (first < 0xF0u ? 3u : 4u);
+    if (length - 1u > text.size - *cursor) return 0u;
+    uint32_t value = first & (length == 2u ? 0x1Fu : (length == 3u ? 0x0Fu : 0x07u));
+    for (uint8_t index = 1u; index < length; ++index)
+    {
+        const uint8_t next = (uint8_t)text.data[(*cursor)++];
+        if ((next & 0xC0u) != 0x80u) return 0u;
+        value = (value << 6u) | (next & 0x3Fu);
+    }
+    if ((length == 2u && value < 0x80u) || (length == 3u && value < 0x800u) ||
+        (length == 4u && value < 0x10000u) || value > 0x10FFFFu ||
+        (value >= 0xD800u && value <= 0xDFFFu)) return 0u;
+    *codepoint = value;
+    return 1u;
+}
+
+static uint8_t athena_detail_html50_regex_hex(athena_text_view_t pattern,
+    uint32_t* cursor, uint8_t digits, uint32_t* value) ATHENA_NOEXCEPT
+{
+    static const char hex[] = "0123456789abcdef";
+    *value = 0u;
+    for (uint8_t index = 0u; index < digits; ++index)
+    {
+        if (*cursor >= pattern.size) return 0u;
+        const char* found = strchr(hex, (char)athena_detail_semantic_fold(
+            (uint8_t)pattern.data[(*cursor)++]));
+        if (found == 0) return 0u;
+        *value = (*value << 4u) | (uint32_t)(found - hex);
+    }
+    return 1u;
+}
+
+static athena_status_t athena_detail_html50_regex_escape(athena_detail_html50_regex_t* regex,
+    athena_text_view_t pattern, uint32_t* cursor,
+    athena_detail_html50_regex_term_t* term) ATHENA_NOEXCEPT
+{
+    if (*cursor >= pattern.size) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    const char value = pattern.data[(*cursor)++];
+    uint8_t negate = 0u;
+    uint16_t first = 0u;
+    uint16_t count = 0u;
+    if (value == 'd' || value == 'D' || value == 'w' || value == 'W' ||
+        value == 's' || value == 'S')
+    {
+        negate = (uint8_t)(value == 'D' || value == 'W' || value == 'S');
+        if (value == 'd' || value == 'D')
+        {
+            first = regex->range_count;
+            if (athena_detail_html50_regex_range(regex, '0', '9') < 0)
+                return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+            count = 1u;
+        }
+        else if (value == 'w' || value == 'W')
+        {
+            first = regex->range_count;
+            if (athena_detail_html50_regex_range(regex, '0', '9') < 0 ||
+                athena_detail_html50_regex_range(regex, 'A', 'Z') < 0 ||
+                athena_detail_html50_regex_range(regex, 'a', 'z') < 0 ||
+                athena_detail_html50_regex_range(regex, '_', '_') < 0)
+                return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+            count = 4u;
+        }
+        else
+        {
+            first = regex->range_count;
+            if (athena_detail_html50_regex_range(regex, 9u, 13u) < 0 ||
+                athena_detail_html50_regex_range(regex, 32u, 32u) < 0)
+                return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+            count = 2u;
+        }
+    }
+    else
+    {
+        uint32_t codepoint = 0u;
+        if (value == 'b' || value == 'B' || value == 'p' || value == 'P' ||
+            value == 'k' || athena_detail_html50_digit(value)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        if (value == 'x')
+        {
+            if (!athena_detail_html50_regex_hex(pattern, cursor, 2u, &codepoint))
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+        else if (value == 'u')
+        {
+            if (*cursor < pattern.size && pattern.data[*cursor] == '{')
+            {
+                ++*cursor;
+                uint32_t begin = *cursor;
+                while (*cursor < pattern.size && pattern.data[*cursor] != '}')
+                {
+                    if (*cursor - begin > 6u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    ++*cursor;
+                }
+                if (*cursor == begin || *cursor >= pattern.size ||
+                    !athena_detail_html50_regex_hex(pattern, &begin,
+                        (uint8_t)(*cursor - begin), &codepoint))
+                    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                ++*cursor;
+            }
+            else if (!athena_detail_html50_regex_hex(pattern, cursor, 4u, &codepoint))
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+        else
+        {
+            const uint8_t byte = (uint8_t)(unsigned char)value;
+            if (byte >= 0x80u) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+            if (value == 'n') codepoint = 10u;
+            else if (value == 'r') codepoint = 13u;
+            else if (value == 't') codepoint = 9u;
+            else if (value == 'f') codepoint = 12u;
+            else if (value == 'v') codepoint = 11u;
+            else if (strchr("^$\\.*+?()[]{}|/-", value) != 0) codepoint = byte;
+            else return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        }
+        if (codepoint > 0x10FFFFu || (codepoint >= 0xD800u && codepoint <= 0xDFFFu))
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        first = regex->range_count;
+        if (athena_detail_html50_regex_range(regex, codepoint, codepoint) < 0)
+            return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        count = 1u;
+    }
+    term->kind = ATHENA_DETAIL_HTML50_REGEX_CLASS;
+    term->first = first;
+    term->second = count;
+    term->flags = negate;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_html50_regex_class(athena_detail_html50_regex_t* regex,
+    athena_text_view_t pattern, uint32_t* cursor,
+    athena_detail_html50_regex_term_t* term) ATHENA_NOEXCEPT
+{
+    uint8_t negate = 0u;
+    if (*cursor < pattern.size && pattern.data[*cursor] == '^')
+    {
+        negate = 1u;
+        ++*cursor;
+    }
+    const uint16_t first = regex->range_count;
+    uint16_t count = 0u;
+    if (*cursor < pattern.size && pattern.data[*cursor] == ']')
+    {
+        ++*cursor;
+        term->kind = ATHENA_DETAIL_HTML50_REGEX_CLASS;
+        term->first = first;
+        term->second = 0u;
+        term->flags = negate;
+        return ATHENA_STATUS_SUCCESS;
+    }
+    while (*cursor < pattern.size && pattern.data[*cursor] != ']')
+    {
+        uint32_t codepoint = 0u;
+        athena_detail_html50_regex_term_t part;
+        part.kind = ATHENA_DETAIL_HTML50_REGEX_CLASS;
+        part.first = regex->range_count;
+        part.second = 0u;
+        part.flags = 0u;
+        if (pattern.data[*cursor] == '\\')
+        {
+            ++*cursor;
+            const athena_status_t status = athena_detail_html50_regex_escape(regex,
+                pattern, cursor, &part);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+            for (uint16_t index = 0u; index < part.second; ++index)
+                if (regex->ranges[part.first + index].first ==
+                    regex->ranges[part.first + index].last)
+                    codepoint = regex->ranges[part.first + index].first;
+        }
+        else if (!athena_detail_html50_regex_cp(pattern, cursor, &codepoint))
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        if (*cursor < pattern.size && pattern.data[*cursor] == '-' &&
+            *cursor + 1u < pattern.size && pattern.data[*cursor + 1u] != ']' &&
+            (part.second == 0u || (part.second == 1u &&
+                regex->ranges[part.first].first == regex->ranges[part.first].last)))
+        {
+            ++*cursor;
+            uint32_t last = 0u;
+            if (*cursor < pattern.size && pattern.data[*cursor] == '\\')
+            {
+                ++*cursor;
+                athena_detail_html50_regex_term_t end;
+                const athena_status_t status = athena_detail_html50_regex_escape(regex,
+                    pattern, cursor, &end);
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+                if (end.second != 1u || regex->ranges[end.first].first !=
+                    regex->ranges[end.first].last) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                last = regex->ranges[end.first].first;
+            }
+            else if (!athena_detail_html50_regex_cp(pattern, cursor, &last))
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            if (codepoint > last) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            if (part.second != 0u) regex->range_count = part.first;
+            if (athena_detail_html50_regex_range(regex, codepoint, last) < 0)
+                return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+            ++count;
+        }
+        else
+        {
+            if (part.second != 0u) count = (uint16_t)(count + part.second);
+            else
+            {
+                if (athena_detail_html50_regex_range(regex, codepoint, codepoint) < 0)
+                    return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+                ++count;
+            }
+        }
+    }
+    if (*cursor >= pattern.size) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    ++*cursor;
+    term->kind = ATHENA_DETAIL_HTML50_REGEX_CLASS;
+    term->first = first;
+    term->second = count;
+    term->flags = negate;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_html50_regex_atom(athena_detail_html50_regex_t* regex,
+    athena_text_view_t pattern, uint32_t* cursor,
+    athena_detail_html50_regex_term_t* term) ATHENA_NOEXCEPT
+{
+    term->kind = ATHENA_DETAIL_HTML50_REGEX_CLASS;
+    term->flags = 0u;
+    if (*cursor >= pattern.size) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    if (pattern.data[*cursor] == '\\')
+    {
+        ++*cursor;
+        return athena_detail_html50_regex_escape(regex, pattern, cursor, term);
+    }
+    uint32_t codepoint = 0u;
+    if (!athena_detail_html50_regex_cp(pattern, cursor, &codepoint))
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    term->first = regex->range_count;
+    if (athena_detail_html50_regex_range(regex, codepoint, codepoint) < 0)
+        return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    term->second = 1u;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_html50_regex_push_term(
+    athena_detail_html50_regex_term_t* terms, uint16_t* count,
+    athena_detail_html50_regex_term_t term) ATHENA_NOEXCEPT
+{
+    if (*count == ATHENA_DETAIL_HTML50_REGEX_LIMIT) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    terms[(*count)++] = term;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_html50_regex_push_cat(
+    athena_detail_html50_regex_term_t* terms, uint16_t* count,
+    char* operators, uint16_t* depth) ATHENA_NOEXCEPT
+{
+    if (*depth != 0u && operators[*depth - 1u] == 'c')
+    {
+        --*depth;
+        athena_detail_html50_regex_term_t term = {0u, 0u, ATHENA_DETAIL_HTML50_REGEX_CAT, 0u};
+        const athena_status_t status = athena_detail_html50_regex_push_term(terms, count, term);
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+    }
+    if (*depth == ATHENA_DETAIL_HTML50_REGEX_LIMIT) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    operators[(*depth)++] = 'c';
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_html50_regex_pop(
+    athena_detail_html50_regex_term_t* terms, uint16_t* count,
+    char* operators, uint16_t* depth) ATHENA_NOEXCEPT
+{
+    if (*depth == 0u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    const char op = operators[--*depth];
+    if (op == '(') return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    athena_detail_html50_regex_term_t term = {0u, 0u,
+        (uint16_t)(op == 'c' ? ATHENA_DETAIL_HTML50_REGEX_CAT :
+            ATHENA_DETAIL_HTML50_REGEX_ALT), 0u};
+    return athena_detail_html50_regex_push_term(terms, count, term);
+}
+
+static athena_status_t athena_detail_html50_regex_number(athena_text_view_t pattern,
+    uint32_t* cursor, uint16_t* value) ATHENA_NOEXCEPT
+{
+    if (*cursor >= pattern.size || !athena_detail_html50_digit(pattern.data[*cursor]))
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    uint32_t result = 0u;
+    while (*cursor < pattern.size && athena_detail_html50_digit(pattern.data[*cursor]))
+    {
+        result = result * 10u + (uint32_t)(pattern.data[*cursor] - '0');
+        ++*cursor;
+        if (result > 65535u) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    }
+    *value = (uint16_t)result;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_html50_regex_compile(athena_detail_html50_regex_t* regex,
+    athena_text_view_t pattern) ATHENA_NOEXCEPT
+{
+    athena_detail_html50_regex_term_t terms[ATHENA_DETAIL_HTML50_REGEX_LIMIT];
+    athena_detail_html50_regex_fragment_t fragments[ATHENA_DETAIL_HTML50_REGEX_LIMIT];
+    char operators[ATHENA_DETAIL_HTML50_REGEX_LIMIT];
+    uint16_t term_count = 0u;
+    uint16_t fragment_count = 0u;
+    uint16_t depth = 0u;
+    uint32_t cursor = 0u;
+    uint8_t previous = 0u;
+    while (cursor < pattern.size)
+    {
+        const char current = pattern.data[cursor];
+        if (current == '*' || current == '+' || current == '?')
+        {
+            if (previous == 0u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            if (previous == 2u)
+            {
+                if (current == '?') return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            }
+            athena_detail_html50_regex_term_t term = {0u, 0u,
+                (uint16_t)(current == '*' ? ATHENA_DETAIL_HTML50_REGEX_STAR :
+                    (current == '+' ? ATHENA_DETAIL_HTML50_REGEX_PLUS :
+                        ATHENA_DETAIL_HTML50_REGEX_OPTIONAL)), 0u};
+            athena_status_t status = athena_detail_html50_regex_push_term(terms,
+                &term_count, term);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+            previous = 2u;
+            ++cursor;
+            continue;
+        }
+        if (current == '{')
+        {
+            if (previous != 1u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            ++cursor;
+            uint16_t minimum = 0u;
+            athena_status_t status = athena_detail_html50_regex_number(pattern, &cursor, &minimum);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+            uint16_t maximum = minimum;
+            if (cursor < pattern.size && pattern.data[cursor] == ',')
+            {
+                ++cursor;
+                if (cursor < pattern.size && pattern.data[cursor] == '}')
+                    maximum = ATHENA_DETAIL_HTML50_REGEX_INVALID_ID;
+                else
+                {
+                    status = athena_detail_html50_regex_number(pattern, &cursor, &maximum);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                }
+            }
+            if (cursor >= pattern.size || pattern.data[cursor] != '}' || minimum > 8u ||
+                (maximum != ATHENA_DETAIL_HTML50_REGEX_INVALID_ID &&
+                    (maximum > 8u || maximum < minimum))) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+            ++cursor;
+            athena_detail_html50_regex_term_t term = {minimum, maximum,
+                ATHENA_DETAIL_HTML50_REGEX_REPEAT, 0u};
+            status = athena_detail_html50_regex_push_term(terms, &term_count, term);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+            previous = 2u;
+            continue;
+        }
+        if (current != ')' && current != '|' && previous != 0u)
+        {
+            const athena_status_t status = athena_detail_html50_regex_push_cat(terms,
+                &term_count, operators, &depth);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+        }
+        if (current == '(')
+        {
+            if (cursor + 1u < pattern.size && pattern.data[cursor + 1u] == '?')
+                return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+            if (depth == ATHENA_DETAIL_HTML50_REGEX_LIMIT) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+            operators[depth++] = '(';
+            previous = 0u;
+            ++cursor;
+        }
+        else if (current == ')')
+        {
+            while (depth != 0u && operators[depth - 1u] != '(')
+            {
+                const athena_status_t status = athena_detail_html50_regex_pop(terms,
+                    &term_count, operators, &depth);
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+            }
+            if (depth == 0u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            --depth;
+            previous = 1u;
+            ++cursor;
+        }
+        else if (current == '|')
+        {
+            if (previous == 0u) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+            while (depth != 0u && operators[depth - 1u] != '(')
+            {
+                const athena_status_t status = athena_detail_html50_regex_pop(terms,
+                    &term_count, operators, &depth);
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+            }
+            if (depth == ATHENA_DETAIL_HTML50_REGEX_LIMIT) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+            operators[depth++] = '|';
+            previous = 0u;
+            ++cursor;
+        }
+        else if (current == '[')
+        {
+            ++cursor;
+            athena_detail_html50_regex_term_t term;
+            const athena_status_t status = athena_detail_html50_regex_class(regex,
+                pattern, &cursor, &term);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+            const athena_status_t push = athena_detail_html50_regex_push_term(terms,
+                &term_count, term);
+            if (push != ATHENA_STATUS_SUCCESS) return push;
+            previous = 1u;
+        }
+        else if (current == '.')
+        {
+            athena_detail_html50_regex_term_t term = {regex->range_count, 4u,
+                ATHENA_DETAIL_HTML50_REGEX_CLASS, 0u};
+            if (athena_detail_html50_regex_range(regex, 0u, 9u) < 0 ||
+                athena_detail_html50_regex_range(regex, 11u, 12u) < 0 ||
+                athena_detail_html50_regex_range(regex, 14u, 0x2027u) < 0 ||
+                athena_detail_html50_regex_range(regex, 0x202Au, 0x10FFFFu) < 0)
+                return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+            const athena_status_t status = athena_detail_html50_regex_push_term(terms,
+                &term_count, term);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+            previous = 1u;
+            ++cursor;
+        }
+        else if (current == '^' || current == '$')
+        {
+            if ((current == '^' && cursor != 0u) ||
+                (current == '$' && cursor + 1u != pattern.size))
+                return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+            athena_detail_html50_regex_term_t term = {0u, 0u,
+                ATHENA_DETAIL_HTML50_REGEX_SPLIT, 0u};
+            const athena_status_t status = athena_detail_html50_regex_push_term(terms,
+                &term_count, term);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+            previous = 1u;
+            ++cursor;
+        }
+        else
+        {
+            athena_detail_html50_regex_term_t term;
+            const athena_status_t status = athena_detail_html50_regex_atom(regex,
+                pattern, &cursor, &term);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+            const athena_status_t push = athena_detail_html50_regex_push_term(terms,
+                &term_count, term);
+            if (push != ATHENA_STATUS_SUCCESS) return push;
+            previous = 1u;
+        }
+    }
+    if (previous == 0u && term_count != 0u) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    while (depth != 0u)
+    {
+        const athena_status_t status = athena_detail_html50_regex_pop(terms,
+            &term_count, operators, &depth);
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+    }
+    if (term_count == 0u)
+    {
+        const int16_t start = athena_detail_html50_regex_state(regex, 1u,
+            ATHENA_DETAIL_HTML50_REGEX_INVALID_ID, 0u, 0u,
+            ATHENA_DETAIL_HTML50_REGEX_SPLIT, 0u);
+        const int16_t match = athena_detail_html50_regex_state(regex,
+            ATHENA_DETAIL_HTML50_REGEX_INVALID_ID, ATHENA_DETAIL_HTML50_REGEX_INVALID_ID,
+            0u, 0u, ATHENA_DETAIL_HTML50_REGEX_MATCH, 0u);
+        if (start < 0 || match < 0) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        regex->start = (uint16_t)start;
+        regex->match = (uint16_t)match;
+        return ATHENA_STATUS_SUCCESS;
+    }
+    for (uint16_t index = 0u; index < term_count; ++index)
+    {
+        const athena_detail_html50_regex_term_t& term = terms[index];
+        if (term.kind == ATHENA_DETAIL_HTML50_REGEX_CLASS ||
+            term.kind == ATHENA_DETAIL_HTML50_REGEX_SPLIT)
+        {
+            const int16_t state = athena_detail_html50_regex_state(regex,
+                ATHENA_DETAIL_HTML50_REGEX_INVALID_ID, ATHENA_DETAIL_HTML50_REGEX_INVALID_ID,
+                term.first, (uint8_t)term.second, (uint8_t)term.kind, (uint8_t)term.flags);
+            if (state < 0) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+            if (fragment_count == ATHENA_DETAIL_HTML50_REGEX_LIMIT)
+                return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+            fragments[fragment_count++] = athena_detail_html50_regex_new_fragment((uint16_t)state);
+        }
+        else if (term.kind == ATHENA_DETAIL_HTML50_REGEX_REPEAT)
+        {
+            if (fragment_count == 0u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            fragments[fragment_count - 1u] = athena_detail_html50_regex_repeat(regex,
+                fragments[fragment_count - 1u], term.first, term.second);
+            if (fragments[fragment_count - 1u].start == ATHENA_DETAIL_HTML50_REGEX_INVALID_ID)
+                return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        }
+        else if (term.kind == ATHENA_DETAIL_HTML50_REGEX_CAT ||
+            term.kind == ATHENA_DETAIL_HTML50_REGEX_ALT)
+        {
+            if (fragment_count < 2u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            const athena_detail_html50_regex_fragment_t right = fragments[--fragment_count];
+            const athena_detail_html50_regex_fragment_t left = fragments[--fragment_count];
+            fragments[fragment_count++] = term.kind == ATHENA_DETAIL_HTML50_REGEX_CAT ?
+                athena_detail_html50_regex_concat(regex, left, right) :
+                athena_detail_html50_regex_alternate(regex, left, right);
+            if (fragments[fragment_count - 1u].start == ATHENA_DETAIL_HTML50_REGEX_INVALID_ID)
+                return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        }
+        else
+        {
+            if (fragment_count == 0u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            fragments[fragment_count - 1u] = athena_detail_html50_regex_repeat_kind(regex,
+                fragments[fragment_count - 1u], term.kind);
+            if (fragments[fragment_count - 1u].start == ATHENA_DETAIL_HTML50_REGEX_INVALID_ID)
+                return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        }
+    }
+    if (fragment_count != 1u || fragments[0].start >= ATHENA_DETAIL_HTML50_REGEX_LIMIT)
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    const int16_t match = athena_detail_html50_regex_state(regex,
+        ATHENA_DETAIL_HTML50_REGEX_INVALID_ID, ATHENA_DETAIL_HTML50_REGEX_INVALID_ID,
+        0u, 0u, ATHENA_DETAIL_HTML50_REGEX_MATCH, 0u);
+    if (match < 0) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    athena_detail_html50_regex_patch(regex, fragments[0], (uint16_t)match);
+    regex->start = fragments[0].start;
+    regex->match = (uint16_t)match;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static uint8_t athena_detail_html50_regex_accept_filtered(athena_detail_html50_regex_t* regex,
+    athena_text_view_t text, uint8_t strip_newlines) ATHENA_NOEXCEPT
+{
+    uint64_t active = athena_detail_html50_regex_closure(regex, (uint64_t)1u << regex->start);
+    uint32_t cursor = 0u;
+    while (cursor < text.size)
+    {
+        if (strip_newlines != 0u && (text.data[cursor] == '\r' || text.data[cursor] == '\n'))
+        {
+            ++cursor;
+            continue;
+        }
+        uint32_t codepoint = 0u;
+        if (!athena_detail_html50_regex_cp(text, &cursor, &codepoint)) return 0u;
+        uint64_t following = 0u;
+        for (uint16_t index = 0u; index < regex->state_count; ++index)
+            if ((active & ((uint64_t)1u << index)) != 0u &&
+                regex->states[index].kind == ATHENA_DETAIL_HTML50_REGEX_CLASS)
+            {
+                const athena_detail_html50_regex_state_t& state = regex->states[index];
+                uint8_t found = 0u;
+                for (uint8_t range = 0u; range < state.range_count; ++range)
+                {
+                    const athena_detail_html50_regex_range_t& item = regex->ranges[
+                        state.first_range + range];
+                    if (codepoint >= item.first && codepoint <= item.last)
+                    {
+                        found = 1u;
+                        break;
+                    }
+                }
+                if (found != state.negate && state.next != ATHENA_DETAIL_HTML50_REGEX_INVALID_ID)
+                    following |= (uint64_t)1u << state.next;
+            }
+        active = athena_detail_html50_regex_closure(regex, following);
+    }
+    return (active & ((uint64_t)1u << regex->match)) != 0u;
+}
+
+static athena_status_t athena_detail_html50_regex_evaluate(athena_text_view_t pattern,
+    athena_text_view_t text, uint8_t strip_newlines, uint8_t* matches) ATHENA_NOEXCEPT
+{
+    athena_detail_html50_regex_t regex;
+    memset(&regex, 0, sizeof(regex));
+    const athena_status_t status = athena_detail_html50_regex_compile(&regex, pattern);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    *matches = athena_detail_html50_regex_accept_filtered(&regex, text, strip_newlines);
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static uint8_t athena_detail_html50_empty_text(const athena_semantic_image_t* image,
+    uint16_t node_index, uint8_t type) ATHENA_NOEXCEPT;
+
+static athena_status_t athena_detail_html50_pattern_mismatch(
+    const athena_semantic_image_t* image, uint16_t node_index, uint8_t type,
+    uint16_t* validity) ATHENA_NOEXCEPT
+{
+    const uint16_t pattern_id = athena_detail_html20_attr(image, node_index, "pattern");
+    if (pattern_id == ATHENA_INVALID_ID16) return ATHENA_STATUS_SUCCESS;
+    athena_text_view_t pattern;
+    if (!athena_semantic_string(image, pattern_id, &pattern)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    const athena_text_view_t raw = athena_detail_html20_value(image, node_index, "value", "");
+    if (type == ATHENA_DETAIL_HTML50_EMAIL &&
+        athena_detail_html20_has(image, node_index, "multiple"))
+    {
+        uint32_t begin = 0u;
+        for (uint32_t index = 0u; index <= raw.size; ++index)
+        {
+            if (index != raw.size && raw.data[index] != ',') continue;
+            const athena_text_view_t token = athena_detail_html50_trim(
+                athena_text_view_make(raw.data + begin, index - begin));
+            uint8_t matches = 0u;
+            const athena_status_t status = athena_detail_html50_regex_evaluate(pattern,
+                token, 1u, &matches);
+            if (status == ATHENA_STATUS_UNSUPPORTED_FORMAT) continue;
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+            if (matches == 0u)
+            {
+                *validity |= ATHENA_HTML50_FORM_VALIDITY_PATTERN_MISMATCH;
+                return ATHENA_STATUS_SUCCESS;
+            }
+            begin = index + 1u;
+        }
+        return ATHENA_STATUS_SUCCESS;
+    }
+    if (athena_detail_html50_empty_text(image, node_index, type)) return ATHENA_STATUS_SUCCESS;
+    const athena_text_view_t value = (type == ATHENA_DETAIL_HTML50_URL ||
+        type == ATHENA_DETAIL_HTML50_EMAIL) ? athena_detail_html50_trim(raw) : raw;
+    uint8_t matches = 0u;
+    const athena_status_t status = athena_detail_html50_regex_evaluate(pattern, value, 1u, &matches);
+    if (status == ATHENA_STATUS_UNSUPPORTED_FORMAT) return ATHENA_STATUS_SUCCESS;
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (matches == 0u) *validity |= ATHENA_HTML50_FORM_VALIDITY_PATTERN_MISMATCH;
+    return ATHENA_STATUS_SUCCESS;
+}
+
 static athena_html50_control_kind_t athena_detail_html50_associated(
     const athena_semantic_image_t* image, uint16_t node_index,
     const athena_dom_node_t& node) ATHENA_NOEXCEPT
@@ -17703,9 +18617,12 @@ athena_status_t athena_html50_form_control_state(const athena_semantic_image_t* 
             athena_detail_html20_has(image, control_index, "step"))) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
     if (input != 0u && (type == ATHENA_DETAIL_HTML50_TEXT || type == ATHENA_DETAIL_HTML50_SEARCH ||
         type == ATHENA_DETAIL_HTML50_TEL || type == ATHENA_DETAIL_HTML50_URL ||
-        type == ATHENA_DETAIL_HTML50_EMAIL || type == ATHENA_DETAIL_HTML50_PASSWORD) &&
-        athena_detail_html20_has(image, control_index, "pattern") &&
-        !athena_detail_html50_empty_text(image, control_index, type)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        type == ATHENA_DETAIL_HTML50_EMAIL || type == ATHENA_DETAIL_HTML50_PASSWORD))
+    {
+        const athena_status_t status = athena_detail_html50_pattern_mismatch(image,
+            control_index, type, &state->validity);
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+    }
     if ((state->flags & ATHENA_HTML50_FORM_CONTROL_REQUIRED) != 0u ||
         (input != 0u && type == ATHENA_DETAIL_HTML50_RADIO))
     {

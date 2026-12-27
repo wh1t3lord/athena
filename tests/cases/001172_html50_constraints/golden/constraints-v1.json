@@ -1,13 +1,13 @@
 {
   "behavior": {
     "absolute_url_scheme": true,
+    "bounded_nfa_pattern_mismatch": true,
     "compile_and_runtime_disable": true,
     "date_min_max": true,
     "disabled_fieldset_first_legend_exception": true,
     "email_abnf_and_multiple_list": true,
     "initial_bad_input_and_dirty_lengths_clear": true,
     "number_min_max_step": true,
-    "pattern_returns_unsupported_feature": true,
     "placeholder_label_option": true,
     "radio_group_required": true,
     "range_clamped_before_validity": true,
@@ -102,11 +102,11 @@
   "schema": 1,
   "scope": {
     "browser_pixel_parity_claimed": false,
+    "complex_javascript_constructs_pending": true,
     "control_rendering_claimed": false,
     "datetime_month_week_local_constraints_pending": true,
     "full_html50_form_validation_claimed": false,
     "mutable_controls_and_custom_error_pending": true,
-    "pattern_grammar_pending": true,
     "unbounded_decimal_arithmetic_claimed": false
   },
   "status": "PASS",

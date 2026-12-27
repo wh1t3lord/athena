@@ -1,0 +1,2371 @@
+{
+  "actual_zoom_factor": 1,
+  "browser_version": "Brave Browser 159.1.101.68",
+  "capture": "Page.captureScreenshot",
+  "capture_attempts": 1,
+  "device_scale_factor": 1.0,
+  "dom": {
+    "children": [
+      {
+        "children": [],
+        "type": 10
+      },
+      {
+        "attributes": [],
+        "children": [
+          {
+            "attributes": [],
+            "children": [
+              {
+                "attributes": [],
+                "children": [
+                  {
+                    "children": [],
+                    "text": "HTML5 pattern NFA",
+                    "type": 3
+                  }
+                ],
+                "name": "title",
+                "type": 1
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "rel",
+                    "value": "stylesheet"
+                  },
+                  {
+                    "name": "href",
+                    "value": "site.css"
+                  }
+                ],
+                "children": [],
+                "name": "link",
+                "type": 1
+              }
+            ],
+            "name": "head",
+            "type": 1
+          },
+          {
+            "attributes": [],
+            "children": [
+              {
+                "attributes": [
+                  {
+                    "name": "id",
+                    "value": "patterns"
+                  }
+                ],
+                "children": [
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "part"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "[0-9][A-Z]{3}"
+                      },
+                      {
+                        "name": "value",
+                        "value": "1ABC"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "part_bad"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "[0-9][A-Z]{3}"
+                      },
+                      {
+                        "name": "value",
+                        "value": "ABC"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "alt"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "a|b"
+                      },
+                      {
+                        "name": "value",
+                        "value": "a"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "alt_bad"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "a|b"
+                      },
+                      {
+                        "name": "value",
+                        "value": "ab"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "empty_plus"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "[A-Z]+"
+                      },
+                      {
+                        "name": "value",
+                        "value": ""
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "empty_star"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "[A-Z]*"
+                      },
+                      {
+                        "name": "value",
+                        "value": ""
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "empty_question"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "[A-Z]?"
+                      },
+                      {
+                        "name": "value",
+                        "value": ""
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "star"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "[A-Z]*"
+                      },
+                      {
+                        "name": "value",
+                        "value": "ABC"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "star_bad"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "[A-Z]*"
+                      },
+                      {
+                        "name": "value",
+                        "value": "ABC1"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "question"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "[A-Z]?"
+                      },
+                      {
+                        "name": "value",
+                        "value": "A"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "question_bad"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "[A-Z]?"
+                      },
+                      {
+                        "name": "value",
+                        "value": "AA"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "repeat"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "a{2,4}"
+                      },
+                      {
+                        "name": "value",
+                        "value": "aaa"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "repeat_short"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "a{2,4}"
+                      },
+                      {
+                        "name": "value",
+                        "value": "a"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "repeat_long"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "a{2,4}"
+                      },
+                      {
+                        "name": "value",
+                        "value": "aaaaa"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "class_email"
+                      },
+                      {
+                        "name": "type",
+                        "value": "email"
+                      },
+                      {
+                        "name": "multiple",
+                        "value": ""
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "[a-z@.,]+"
+                      },
+                      {
+                        "name": "value",
+                        "value": "a@example.com,b@example.com"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "class_email_bad"
+                      },
+                      {
+                        "name": "type",
+                        "value": "email"
+                      },
+                      {
+                        "name": "multiple",
+                        "value": ""
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "[A-Z]+"
+                      },
+                      {
+                        "name": "value",
+                        "value": "a@example.com,b@example.com"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "escape_digit"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "\\d{2}"
+                      },
+                      {
+                        "name": "value",
+                        "value": "42"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "escape_digit_bad"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "\\d{2}"
+                      },
+                      {
+                        "name": "value",
+                        "value": "4a"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "escape_word"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "\\w+"
+                      },
+                      {
+                        "name": "value",
+                        "value": "Az_09"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "escape_space"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "a\\sb"
+                      },
+                      {
+                        "name": "value",
+                        "value": "a b"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "escape_hex"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "\\x41+"
+                      },
+                      {
+                        "name": "value",
+                        "value": "AA"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "escape_unicode"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "\\u03B1+"
+                      },
+                      {
+                        "name": "value",
+                        "value": "\u03b1\u03b1"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "escape_unicode_brace"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "\\u{3B1}+"
+                      },
+                      {
+                        "name": "value",
+                        "value": "\u03b1\u03b1"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "unicode_class"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "[\u03b1-\u03c9]+"
+                      },
+                      {
+                        "name": "value",
+                        "value": "\u03b1\u03b2\u03b3"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "unicode_class_bad"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "[\u03b1-\u03c9]+"
+                      },
+                      {
+                        "name": "value",
+                        "value": "\u03b1\u03b21"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "anchored"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "^[A-Z]+$"
+                      },
+                      {
+                        "name": "value",
+                        "value": "ABC"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "anchored_bad"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "^[A-Z]+$"
+                      },
+                      {
+                        "name": "value",
+                        "value": "ABC1"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "class_escape"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "[\\dA-F]+"
+                      },
+                      {
+                        "name": "value",
+                        "value": "A09F"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "class_escape_bad"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "[\\dA-F]+"
+                      },
+                      {
+                        "name": "value",
+                        "value": "G"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "negated_escape"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "\\D+"
+                      },
+                      {
+                        "name": "value",
+                        "value": "abc"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "escaped_dot"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "a\\.c"
+                      },
+                      {
+                        "name": "value",
+                        "value": "a.c"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "escaped_dot_bad"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "a\\.c"
+                      },
+                      {
+                        "name": "value",
+                        "value": "abc"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "invalid_pattern"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "["
+                      },
+                      {
+                        "name": "value",
+                        "value": "x"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "group"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "(ab|c){2}"
+                      },
+                      {
+                        "name": "value",
+                        "value": "cab"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "group_bad"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "(ab|c){2}"
+                      },
+                      {
+                        "name": "value",
+                        "value": "abcc"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "negated"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "[^0-9]+"
+                      },
+                      {
+                        "name": "value",
+                        "value": "abc"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "negated_bad"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "[^0-9]+"
+                      },
+                      {
+                        "name": "value",
+                        "value": "a1"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "dot"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "a.c"
+                      },
+                      {
+                        "name": "value",
+                        "value": "abc"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "dot_newline"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "a.c"
+                      },
+                      {
+                        "name": "value",
+                        "value": "a\nc"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  }
+                ],
+                "name": "form",
+                "type": 1
+              },
+              {
+                "children": [],
+                "text": "\n",
+                "type": 3
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "id",
+                    "value": "unsupported"
+                  }
+                ],
+                "children": [
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "backref"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "(a)\\1"
+                      },
+                      {
+                        "name": "value",
+                        "value": "aa"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "lookahead"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "a(?=b)"
+                      },
+                      {
+                        "name": "value",
+                        "value": "ab"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "anchor_middle"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "a^b"
+                      },
+                      {
+                        "name": "value",
+                        "value": "ab"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "lazy_quantifier"
+                      },
+                      {
+                        "name": "pattern",
+                        "value": "a+?"
+                      },
+                      {
+                        "name": "value",
+                        "value": "aa"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  }
+                ],
+                "name": "form",
+                "type": 1
+              },
+              {
+                "children": [],
+                "text": "\n\n",
+                "type": 3
+              }
+            ],
+            "name": "body",
+            "type": 1
+          }
+        ],
+        "name": "html",
+        "type": 1
+      }
+    ],
+    "type": 9
+  },
+  "forms": {
+    "controls": [
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "part",
+        "index": 0,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "1ABC",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "part_bad",
+        "index": 1,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": true,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "ABC",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "alt",
+        "index": 2,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "a",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "alt_bad",
+        "index": 3,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": true,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "ab",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "empty_plus",
+        "index": 4,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "empty_star",
+        "index": 5,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "empty_question",
+        "index": 6,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "star",
+        "index": 7,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "ABC",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "star_bad",
+        "index": 8,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": true,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "ABC1",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "question",
+        "index": 9,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "A",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "question_bad",
+        "index": 10,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": true,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "AA",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "repeat",
+        "index": 11,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "aaa",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "repeat_short",
+        "index": 12,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": true,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "a",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "repeat_long",
+        "index": 13,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": true,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "aaaaa",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "class_email",
+        "index": 14,
+        "multiple": true,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "email",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "a@example.com,b@example.com",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "class_email_bad",
+        "index": 15,
+        "multiple": true,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "email",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": true,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "a@example.com,b@example.com",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "escape_digit",
+        "index": 16,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "42",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "escape_digit_bad",
+        "index": 17,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": true,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "4a",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "escape_word",
+        "index": 18,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "Az_09",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "escape_space",
+        "index": 19,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "a b",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "escape_hex",
+        "index": 20,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "AA",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "escape_unicode",
+        "index": 21,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "\u03b1\u03b1",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "escape_unicode_brace",
+        "index": 22,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "\u03b1\u03b1",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "unicode_class",
+        "index": 23,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "\u03b1\u03b2\u03b3",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "unicode_class_bad",
+        "index": 24,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": true,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "\u03b1\u03b21",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "anchored",
+        "index": 25,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "ABC",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "anchored_bad",
+        "index": 26,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": true,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "ABC1",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "class_escape",
+        "index": 27,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "A09F",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "class_escape_bad",
+        "index": 28,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": true,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "G",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "negated_escape",
+        "index": 29,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "abc",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "escaped_dot",
+        "index": 30,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "a.c",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "escaped_dot_bad",
+        "index": 31,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": true,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "abc",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "invalid_pattern",
+        "index": 32,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "x",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "group",
+        "index": 33,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "cab",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "group_bad",
+        "index": 34,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": true,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "abcc",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "negated",
+        "index": 35,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "abc",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "negated_bad",
+        "index": 36,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": true,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "a1",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "dot",
+        "index": 37,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "abc",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "patterns",
+        "id": "dot_newline",
+        "index": 38,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": true,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "ac",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "unsupported",
+        "id": "backref",
+        "index": 39,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "aa",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "unsupported",
+        "id": "lookahead",
+        "index": 40,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": true,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "ab",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "unsupported",
+        "id": "anchor_middle",
+        "index": 41,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": true,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "ab",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "unsupported",
+        "id": "lazy_quantifier",
+        "index": 42,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "aa",
+        "willValidate": true
+      }
+    ],
+    "forms": [
+      {
+        "entries": [],
+        "id": "patterns",
+        "urlencoded": ""
+      },
+      {
+        "entries": [],
+        "id": "unsupported",
+        "urlencoded": ""
+      }
+    ]
+  },
+  "from_surface": false,
+  "height": 480,
+  "html": "tests/cases/001173_html50_pattern/input/pattern.html",
+  "layout_metrics": {
+    "clientHeight": 480,
+    "clientWidth": 640,
+    "innerHeight": 480,
+    "innerWidth": 640,
+    "scale": 1
+  },
+  "page_metrics": {
+    "contentSize": {
+      "height": 480,
+      "width": 640,
+      "x": 0,
+      "y": 0
+    },
+    "cssContentSize": {
+      "height": 480,
+      "width": 640,
+      "x": 0,
+      "y": 0
+    },
+    "cssLayoutViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "pageX": 0,
+      "pageY": 0
+    },
+    "cssVisualViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "offsetX": 0,
+      "offsetY": 0,
+      "pageX": 0,
+      "pageY": 0,
+      "scale": 1,
+      "zoom": 1
+    },
+    "layoutViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "pageX": 0,
+      "pageY": 0
+    },
+    "visualViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "offsetX": 0,
+      "offsetY": 0,
+      "pageX": 0,
+      "pageY": 0,
+      "scale": 1,
+      "zoom": 1
+    }
+  },
+  "png_bytes": 2328,
+  "png_sha256": "dbc8f9b0dc0d2b6f49b6227164e94ee1b7042b0b6976f70060fd039658624a78",
+  "text_rects": null,
+  "viewport": "640x480",
+  "width": 640,
+  "zoom_driver": "identity",
+  "zoom_percent": 100.0
+}

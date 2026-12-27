@@ -1,0 +1,155 @@
+{
+  "behavior": {
+    "bounded_thompson_nfa_without_recursion_or_allocation": true,
+    "compile_and_runtime_disable": true,
+    "empty_value_skips_pattern": true,
+    "escape_classes_and_negation": true,
+    "hex_unicode_and_braced_unicode_escapes": true,
+    "implicit_full_match": true,
+    "line_terminator_excluded_from_dot": true,
+    "literal_class_group_alternation": true,
+    "malformed_pattern_ignored": true,
+    "multiple_email_validates_each_token": true,
+    "star_plus_question_and_bounded_repeat": true,
+    "unicode_ranges": true,
+    "unsupported_js_constructs_explicitly_rejected": true
+  },
+  "browser_comparison": {
+    "control_flags_match": true,
+    "control_kinds_match": true,
+    "control_states": 39,
+    "documents": 1,
+    "dom_differences": 0,
+    "form_owners_match": true,
+    "unexpected_differences": 0,
+    "unsupported_constructs": [
+      {
+        "athena_status": "UNSUPPORTED_FEATURE",
+        "chromium_flags": 1,
+        "chromium_form_node": 88,
+        "chromium_validity": 0,
+        "id": "backref"
+      },
+      {
+        "athena_status": "UNSUPPORTED_FEATURE",
+        "chromium_flags": 1,
+        "chromium_form_node": 88,
+        "chromium_validity": 4,
+        "id": "lookahead"
+      },
+      {
+        "athena_status": "UNSUPPORTED_FEATURE",
+        "chromium_flags": 1,
+        "chromium_form_node": 88,
+        "chromium_validity": 4,
+        "id": "anchor_middle"
+      },
+      {
+        "athena_status": "UNSUPPORTED_FEATURE",
+        "chromium_flags": 1,
+        "chromium_form_node": 88,
+        "chromium_validity": 0,
+        "id": "lazy_quantifier"
+      }
+    ],
+    "validity_flags_match": true
+  },
+  "form_validation": {
+    "capacity_oom": true,
+    "invalid_controls": [
+      "part_bad",
+      "alt_bad",
+      "star_bad",
+      "question_bad",
+      "repeat_short",
+      "repeat_long",
+      "class_email_bad",
+      "escape_digit_bad",
+      "unicode_class_bad",
+      "anchored_bad",
+      "class_escape_bad",
+      "escaped_dot_bad",
+      "group_bad",
+      "negated_bad",
+      "dot_newline"
+    ],
+    "invalid_count": 15,
+    "size_query": true,
+    "tree_order": true,
+    "unsupported_form_status": "UNSUPPORTED_FEATURE"
+  },
+  "inputs": {
+    "pattern.athbake": {
+      "fnv1a": "0x5616B07A",
+      "path": "tests/cases/001173_html50_pattern/input/pattern.athbake"
+    },
+    "pattern.html": {
+      "fnv1a": "0x6D5A9B9B",
+      "path": "tests/cases/001173_html50_pattern/input/pattern.html"
+    },
+    "site.css": {
+      "fnv1a": "0x2EF33B67",
+      "path": "tests/cases/001173_html50_pattern/input/site.css"
+    }
+  },
+  "limits": {
+    "bounded_repeat_maximum": 8,
+    "fragments": 64,
+    "full_javascript_regexp_claimed": false,
+    "postfix_terms": 64,
+    "ranges": 64,
+    "stack_utf8_decode": true,
+    "states": 64
+  },
+  "package": {
+    "batches": 0,
+    "boxes": 47,
+    "bytes": 9664,
+    "commands": 0,
+    "css_profile": 4,
+    "documents": 1,
+    "feature_id": 42,
+    "feature_presence": "optional",
+    "fnv1a": "0x33D0DBBF",
+    "glyphs": 0,
+    "html_profile": 7,
+    "nodes": 94,
+    "path": "tests/cases/001173_html50_pattern/golden/pattern-v1.athb",
+    "sections": 23,
+    "sequential_reads": 2,
+    "sources": 2,
+    "texts": 0
+  },
+  "profile": "HTML_5_0_PATTERN_VALIDATION",
+  "reference": {
+    "browser_engine": "Chromium 159",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "capture": "Runtime.evaluate",
+    "device_scale_factor": 1,
+    "kind": "BRAVE_LOCAL_HTML50",
+    "publication": "https://www.w3.org/TR/2014/REC-html5-20141028/",
+    "revision": "W3C HTML 5.0; 28 October 2014",
+    "viewport": [
+      640,
+      480
+    ]
+  },
+  "schema": 1,
+  "scope": {
+    "backreferences_lookaround_internal_anchors_and_lazy_quantifiers_pending": true,
+    "browser_pixel_parity_claimed": false,
+    "control_rendering_claimed": false,
+    "mutable_controls_and_custom_error_pending": true
+  },
+  "status": "PASS",
+  "validation": {
+    "browser_metadata": "browser-pattern.json",
+    "c99_cpp11_cpp20_consumers": true,
+    "crlf_identical": true,
+    "deterministic_rebuild": true,
+    "disabled_consumer": true,
+    "dom_summary": "dom-summary.json",
+    "reordered_manifest": true,
+    "state_dump": "state-summary.json"
+  }
+}

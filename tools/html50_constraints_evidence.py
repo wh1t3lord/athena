@@ -46,8 +46,10 @@ def relative(path):
     return path.relative_to(ROOT).as_posix()
 
 
-def parse_smoke(path):
-    result = subprocess.run([str(path), str(GOLDEN / "constraints-v1.athb")], cwd=ROOT,
+def parse_smoke(path, package=None):
+    if package is None:
+        package = GOLDEN / "constraints-v1.athb"
+    result = subprocess.run([str(path), str(package)], cwd=ROOT,
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False)
     if result.returncode != 0:
         raise ValueError("constraint smoke failed: " + result.stdout)
@@ -144,8 +146,8 @@ def outputs(smoke=None):
     disabled_ids = fieldset_disabled_ids(browser["dom"])
     expected = [expected_control(control, dump["forms"], disabled_ids)
                 for control in browser["forms"]["controls"]]
-    if len(expected) != 38 or len(dump["states"]) != 37 or len(dump["unsupported"]) != 1:
-        raise ValueError("expected 37 states and one explicit pattern status")
+    if len(expected) != 38 or len(dump["states"]) != 38 or len(dump["unsupported"]) != 0:
+        raise ValueError("expected 38 states with no explicit unsupported pattern status")
     differences = []
     for actual, reference in zip(dump["states"], expected):
         for key in ("validity", "flags", "control_kind", "form_node"):
@@ -156,9 +158,8 @@ def outputs(smoke=None):
     actual_ids = {item["id"] for item in dump["states"]} | {item["id"] for item in dump["unsupported"]}
     if actual_ids != {item["id"] for item in expected}:
         differences.append({"field": "control ids"})
-    if dump["unsupported"] != [{"id": "pattern_text", "status": 7}]:
-        differences.append({"field": "pattern status", "actual": dump["unsupported"]})
     if dump["validation"].get("constraints") != {"invalid_count": 16, "valid": 0} or \
+            dump["validation"].get("pattern") != {"invalid_count": 1, "valid": 0} or \
             dump["validation"].get("valid_empty") != {"invalid_count": 0, "valid": 1}:
         differences.append({"field": "form validation", "actual": dump["validation"]})
     if differences:
@@ -214,12 +215,12 @@ def outputs(smoke=None):
             "time_step_milliseconds": True,
             "step_base_uses_min_or_value": True,
             "initial_bad_input_and_dirty_lengths_clear": True,
-            "pattern_returns_unsupported_feature": True,
+            "bounded_nfa_pattern_mismatch": True,
             "compile_and_runtime_disable": True,
         },
         "scope": {
             "full_html50_form_validation_claimed": False,
-            "pattern_grammar_pending": True,
+            "complex_javascript_constructs_pending": True,
             "datetime_month_week_local_constraints_pending": True,
             "unbounded_decimal_arithmetic_claimed": False,
             "control_rendering_claimed": False,

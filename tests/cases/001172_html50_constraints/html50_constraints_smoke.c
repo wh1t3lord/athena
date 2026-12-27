@@ -186,10 +186,10 @@ int main(int argc, char** argv)
         ATHENA_STATUS_OUT_OF_MEMORY, 16u, 0u));
     HTML50_CONSTRAINTS_CHECK(html50_constraints_form(&semantic, &config, empty, 0u,
         ATHENA_STATUS_SUCCESS, 0u, 1u));
-    HTML50_CONSTRAINTS_CHECK(athena_html50_form_control_state(&semantic, &config,
-        html50_constraints_find(&semantic, "pattern_text"), &state) == ATHENA_STATUS_UNSUPPORTED_FEATURE);
+    HTML50_CONSTRAINTS_CHECK(html50_constraints_check(&semantic, &config, "pattern_text",
+        ATHENA_HTML50_FORM_VALIDITY_PATTERN_MISMATCH, ATHENA_HTML50_FORM_CONTROL_CANDIDATE));
     HTML50_CONSTRAINTS_CHECK(athena_html50_form_validate(&semantic, &config, pattern, 0, 0u,
-        &index, &state.reserved) == ATHENA_STATUS_UNSUPPORTED_FEATURE);
+        &index, &state.reserved) == ATHENA_STATUS_SUCCESS && index == 1u && state.reserved == 0u);
     HTML50_CONSTRAINTS_CHECK(athena_config_set_feature(&config, ATHENA_FEATURE_HTML_5_0, 0u) ==
         ATHENA_STATUS_SUCCESS);
     HTML50_CONSTRAINTS_CHECK(athena_html50_form_control_state(&semantic, &config,
@@ -215,18 +215,13 @@ int main(int argc, char** argv)
         status = athena_html50_form_control_state(&semantic, &config, index, &state);
         if (status == ATHENA_STATUS_INVALID_ARGUMENT) continue;
         HTML50_CONSTRAINTS_CHECK(html50_constraints_id(&semantic, index, &id));
-        if (status != ATHENA_STATUS_SUCCESS)
-        {
-            HTML50_CONSTRAINTS_CHECK(status == ATHENA_STATUS_UNSUPPORTED_FEATURE &&
-                html50_constraints_equal(id, "pattern_text"));
-            printf("unsupported|%.*s|%d\n", (int)id.size, id.data, (int)status);
-            continue;
-        }
+        HTML50_CONSTRAINTS_CHECK(status == ATHENA_STATUS_SUCCESS);
         printf("state|%.*s|%u|%04X|%04X|%u|%u\n", (int)id.size, id.data,
             (unsigned int)index, (unsigned int)state.validity, (unsigned int)state.flags,
             (unsigned int)state.control_kind, (unsigned int)state.form_node);
     }
     printf("validation|constraints|16|0\n");
+    printf("validation|pattern|1|0\n");
     printf("validation|valid_empty|0|1\n");
     printf("html5.0 constraints: 16 invalid controls, required/email/URL/number/date/time and bounded form validation: success\n");
     return 0;

@@ -300,17 +300,24 @@
       "id": "length_default",
       "node": 92,
       "validity": "0x0000"
-    }
-  ],
-  "unsupported": [
+    },
     {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 96,
       "id": "pattern_text",
-      "status": 7
+      "node": 97,
+      "validity": "0x0004"
     }
   ],
+  "unsupported": [],
   "validation": {
     "constraints": {
       "invalid_count": 16,
+      "valid": 0
+    },
+    "pattern": {
+      "invalid_count": 1,
       "valid": 0
     },
     "valid_empty": {

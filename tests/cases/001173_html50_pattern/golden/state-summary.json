@@ -1,0 +1,344 @@
+{
+  "forms": {
+    "patterns": 7,
+    "unsupported": 88
+  },
+  "states": [
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "part",
+      "node": 9,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "part_bad",
+      "node": 11,
+      "validity": "0x0004"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "alt",
+      "node": 13,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "alt_bad",
+      "node": 15,
+      "validity": "0x0004"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "empty_plus",
+      "node": 17,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "empty_star",
+      "node": 19,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "empty_question",
+      "node": 21,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "star",
+      "node": 23,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "star_bad",
+      "node": 25,
+      "validity": "0x0004"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "question",
+      "node": 27,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "question_bad",
+      "node": 29,
+      "validity": "0x0004"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "repeat",
+      "node": 31,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "repeat_short",
+      "node": 33,
+      "validity": "0x0004"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "repeat_long",
+      "node": 35,
+      "validity": "0x0004"
+    },
+    {
+      "control_kind": 5,
+      "flags": "0x0041",
+      "form_node": 7,
+      "id": "class_email",
+      "node": 37,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 5,
+      "flags": "0x0041",
+      "form_node": 7,
+      "id": "class_email_bad",
+      "node": 39,
+      "validity": "0x0004"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "escape_digit",
+      "node": 41,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "escape_digit_bad",
+      "node": 43,
+      "validity": "0x0004"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "escape_word",
+      "node": 45,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "escape_space",
+      "node": 47,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "escape_hex",
+      "node": 49,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "escape_unicode",
+      "node": 51,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "escape_unicode_brace",
+      "node": 53,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "unicode_class",
+      "node": 55,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "unicode_class_bad",
+      "node": 57,
+      "validity": "0x0004"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "anchored",
+      "node": 59,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "anchored_bad",
+      "node": 61,
+      "validity": "0x0004"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "class_escape",
+      "node": 63,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "class_escape_bad",
+      "node": 65,
+      "validity": "0x0004"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "negated_escape",
+      "node": 67,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "escaped_dot",
+      "node": 69,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "escaped_dot_bad",
+      "node": 71,
+      "validity": "0x0004"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "invalid_pattern",
+      "node": 73,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "group",
+      "node": 75,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "group_bad",
+      "node": 77,
+      "validity": "0x0004"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "negated",
+      "node": 79,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "negated_bad",
+      "node": 81,
+      "validity": "0x0004"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "dot",
+      "node": 83,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "dot_newline",
+      "node": 85,
+      "validity": "0x0004"
+    }
+  ],
+  "unsupported": [
+    {
+      "id": "backref",
+      "status": 7
+    },
+    {
+      "id": "lookahead",
+      "status": 7
+    },
+    {
+      "id": "anchor_middle",
+      "status": 7
+    },
+    {
+      "id": "lazy_quantifier",
+      "status": 7
+    }
+  ],
+  "validation": {
+    "patterns": {
+      "invalid_count": 15,
+      "valid": 0
+    }
+  }
+}

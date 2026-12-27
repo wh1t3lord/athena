@@ -1,0 +1,43 @@
+<!DOCTYPE html><html><head><title>HTML5 pattern NFA</title><link rel="stylesheet" href="site.css"></head><body><form id="patterns">
+<input id="part" pattern="[0-9][A-Z]{3}" value="1ABC">
+<input id="part_bad" pattern="[0-9][A-Z]{3}" value="ABC">
+<input id="alt" pattern="a|b" value="a">
+<input id="alt_bad" pattern="a|b" value="ab">
+<input id="empty_plus" pattern="[A-Z]+" value="">
+<input id="empty_star" pattern="[A-Z]*" value="">
+<input id="empty_question" pattern="[A-Z]?" value="">
+<input id="star" pattern="[A-Z]*" value="ABC">
+<input id="star_bad" pattern="[A-Z]*" value="ABC1">
+<input id="question" pattern="[A-Z]?" value="A">
+<input id="question_bad" pattern="[A-Z]?" value="AA">
+<input id="repeat" pattern="a{2,4}" value="aaa">
+<input id="repeat_short" pattern="a{2,4}" value="a">
+<input id="repeat_long" pattern="a{2,4}" value="aaaaa">
+<input id="class_email" type="email" multiple pattern="[a-z@.,]+" value="a@example.com,b@example.com">
+<input id="class_email_bad" type="email" multiple pattern="[A-Z]+" value="a@example.com,b@example.com">
+<input id="escape_digit" pattern="\d{2}" value="42">
+<input id="escape_digit_bad" pattern="\d{2}" value="4a">
+<input id="escape_word" pattern="\w+" value="Az_09">
+<input id="escape_space" pattern="a\sb" value="a b">
+<input id="escape_hex" pattern="\x41+" value="AA">
+<input id="escape_unicode" pattern="\u03B1+" value="αα">
+<input id="escape_unicode_brace" pattern="\u{3B1}+" value="αα">
+<input id="unicode_class" pattern="[α-ω]+" value="αβγ">
+<input id="unicode_class_bad" pattern="[α-ω]+" value="αβ1">
+<input id="anchored" pattern="^[A-Z]+$" value="ABC">
+<input id="anchored_bad" pattern="^[A-Z]+$" value="ABC1">
+<input id="class_escape" pattern="[\dA-F]+" value="A09F">
+<input id="class_escape_bad" pattern="[\dA-F]+" value="G">
+<input id="negated_escape" pattern="\D+" value="abc">
+<input id="escaped_dot" pattern="a\.c" value="a.c">
+<input id="escaped_dot_bad" pattern="a\.c" value="abc">
+<input id="invalid_pattern" pattern="[" value="x">
+<input id="group" pattern="(ab|c){2}" value="cab">
+<input id="group_bad" pattern="(ab|c){2}" value="abcc">
+<input id="negated" pattern="[^0-9]+" value="abc">
+<input id="negated_bad" pattern="[^0-9]+" value="a1">
+<input id="dot" pattern="a.c" value="abc">
+<input id="dot_newline" pattern="a.c" value="a&#10;c">
+</form>
+<form id="unsupported"><input id="backref" pattern="(a)\1" value="aa"><input id="lookahead" pattern="a(?=b)" value="ab"><input id="anchor_middle" pattern="a^b" value="ab"><input id="lazy_quantifier" pattern="a+?" value="aa"></form>
+</body></html>

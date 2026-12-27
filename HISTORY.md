@@ -1,5 +1,43 @@
 # Athena — история выполненной работы
 
+## 2026-12-27 — Этап 4.6.2.3.3: HTML 5.0 control layout and paint
+
+1. **Append-only control feature 43.**
+   - Добавлены `ATHENA_HTML50_CONTROLS_ENABLED` и `ATHENA_FEATURE_HTML_5_0_CONTROLS` с independent compile/runtime switches. Manifest `html5-controls` включает optional bit только в новом visual profile; семь прежних HTML5 deterministic bake tests подтвердили отсутствие изменений старых packages.
+   - `athena_html50_controls_open` проверяет config и optional feature до layout open: runtime disable — `UNSUPPORTED_FEATURE`, physical removal — `NOT_COMPILED`, ordinary package — `PROFILE_MISMATCH`. Disabled implementation и consumer macro sets согласованы во всех CMake/offline variants.
+   - Control text validation принимает HTML5 только при feature 43; package structure и прежние ABIs не изменены.
+
+2. **Bounded control layout и text runs.**
+   - Text-like INPUT, password bullets, checked/unchecked grayscale choices, last-selected option, multiline TEXTAREA, submit/reset/button labels и embedded BMP image реализованы через существующие linear boxes/text/glyph records. Hidden не создаёт box.
+   - Добавлены bounded `position:absolute`, `left/top` declarations и flow exclusion строго при feature 43. Полный CTest выявил изменение activated golden при первом unguarded варианте; offsets ограничены control profile, все прежние HTML5 bake tests повторно прошли. Text branches наследуют `preserve_space`, поэтому textarea lines получают независимые Y coordinates. `html20_input_checked`/`html20_selected_text` стали per-builder methods без изменения legacy behavior.
+   - Control runs используют `ATHENA_LAYOUT_TEXT_CONTROL` с исходным INPUT/SELECT node index; option/button/textarea ordinary text сохраняет обычные flags.
+
+3. **Brave DOMRect/state и canonical DOM.**
+   - `tools/capture_brave.py --controls` сохраняет actual `getBoundingClientRect`, display, value, checked и selected state для input/select/textarea/button.
+   - **Brave Browser 159.1.101.68**, Chromium 159, 640×480, DPR 1: **11 actual control records**, **0 geometry/state differences**, canonical DOM **1 document / 0 differences**. Hidden имеет `display:none`; single select показывает последний selected `B`.
+   - `tools/html50_controls_evidence.py --smoke` пересобирает RGBA и сравнивает каждый byte с committed golden; `--check` воспроизводит JSON/manifest с **0 changed**.
+
+4. **Reference/D3D11 parity и batching.**
+   - Fixture содержит 10 visible control boxes: `Hello`, six password `*`, selected `B`, textarea lines Y=50/66, `Go`, `Press` и embedded image. Paint — **19 commands**, **13 batches/draw calls**.
+   - RGBA golden — **1 228 800 bytes / `0xED077C05`**. Reference и D3D11 outputs побайтово совпадают; D3D11 runtime включает independent BMP и WARP flags.
+   - Package — **7 360 bytes / `0x6605AB34`**, 25 sections, one document, three sources, two sequential reads. C99/C++11/C++20/disabled/D3D11/deterministic-bake consumers проверены. Полный VS2022 CMake Debug CTest — **1 258/1 258**.
+
+5. **Repository integration и десятый cadence пункт.**
+   - Manifest — **1 176 cases**, **2 250 mappings**, **99 projects VS2013/2017**, **158 modern projects**, **95 VS2013 tests**, **5/5 solutions**. Registry generator — **1 094 cases / 4 380 files / zero changed**; golden/license/source guards успешны.
+   - `AGENTS.md` — **31 972 bytes**. Этап — десятый пункт текущей cadence group: после focused gate требуется полная VS2013–VS2026, WSL GCC/Clang Debug/Release, sanitizers и hosted CI проверка.
+
+6. **Focused verification.**
+   - Focused gate завершён за **10:30.144**: VS2013 — **402.907 s**, VS2026 — **117.908 s**, manifest/license — **109.158 s**, whitespace — **0.141 s**. VS2013 выполнил 95 tests в каждой из четырёх Debug/Release × Win32/x64 configurations.
+   - Полный VS2022 CMake Debug CTest — **1 258/1 258**. Полная matrix и hosted CI выполняются на следующем стабильном snapshot.
+
+7. **WSL GCC/Clang и sanitizer matrix.**
+   - GCC/Clang Debug/Release и GCC/Clang ASan завершили **1 257/1 257 tests** в каждой из шести конфигураций; platform-specific GUI count отличается от Windows на один test. Manifest/license/source guards успешны, общее время — **896 s**.
+   - Перед повторным успешным запуском исправлены GCC `dangling-else` в controls smoke и enum/non-enum conditional в существующем HTML5 attribute parser. Поведение не изменилось.
+
+8. **Полная compiler matrix.**
+   - Стандартный `tools/Verify-LocalMatrix.ps1 -Full` завершён за **11:43.450**: Visual Studio native matrix — **244.359 s**, WSL matrix — **302.084 s**, VS2022 Debug — **68.878 s**, VS2022 Release — **79.706 s**, whitespace — **0.151 s**.
+   - Все VS2013–VS2026 generators/tests, шесть WSL GCC/Clang Debug/Release/ASan configurations и VS2022 Debug/Release прошли. Committed project files всех пяти versions побайтово совпадают с regenerated solutions. Полный CTest — **1 258/1 258**, manifest/evidence/source guards успешны.
+
 ## 2026-12-27 — Этап 4.6.2.3.2: HTML 5.0 caller-owned form snapshots
 
 1. **Versioned snapshot API и binary lookup.**

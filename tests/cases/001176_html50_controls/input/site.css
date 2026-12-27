@@ -1,0 +1,14 @@
+html { font-family: monospace; font-size: 16px; }
+body { margin: 0px; padding: 0px; }
+.control { position: absolute; padding: 0px; border: 0px; margin: 0px; }
+#text { left: 10px; top: 10px; width: 80px; height: 20px; }
+#password { left: 100px; top: 10px; width: 80px; height: 20px; }
+#check { left: 200px; top: 10px; width: 16px; height: 16px; }
+#radio_a { left: 224px; top: 10px; width: 16px; height: 16px; }
+#radio_b { left: 248px; top: 10px; width: 16px; height: 16px; }
+#single { left: 300px; top: 10px; width: 60px; height: 20px; }
+#area { left: 10px; top: 50px; width: 80px; height: 32px; }
+#submit { left: 100px; top: 50px; width: 32px; height: 20px; }
+#button { left: 150px; top: 50px; width: 64px; height: 20px; }
+#image { left: 240px; top: 50px; width: 24px; height: 24px; }
+#hidden { left: 400px; top: 200px; }

@@ -278,6 +278,9 @@
 #ifndef ATHENA_HTML50_ENABLED
     #define ATHENA_HTML50_ENABLED 1
 #endif
+#ifndef ATHENA_HTML50_CONTROLS_ENABLED
+    #define ATHENA_HTML50_CONTROLS_ENABLED 1
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 1
 #endif
@@ -413,6 +416,9 @@
 #endif
 #ifndef ATHENA_HTML50_ENABLED
     #define ATHENA_HTML50_ENABLED 0
+#endif
+#ifndef ATHENA_HTML50_CONTROLS_ENABLED
+    #define ATHENA_HTML50_CONTROLS_ENABLED 0
 #endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 0
@@ -559,7 +565,8 @@ enum
     ATHENA_FEATURE_JSON_PRECISE = 39,
     ATHENA_FEATURE_JSON_EXTERNAL_BOOST = 40,
     ATHENA_FEATURE_XHTML = 41,
-    ATHENA_FEATURE_HTML_5_0 = 42
+    ATHENA_FEATURE_HTML_5_0 = 42,
+    ATHENA_FEATURE_HTML_5_0_CONTROLS = 43
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -1573,7 +1580,8 @@ enum
 };
 
 /* text.node_index is an INPUT/SELECT element rather than a TEXT node.
- * text_id is the visible label/value string; valid for HTML 2.0, 3.2, and 4.01. */
+ * text_id is the visible label/value string; valid for HTML 2.0, 3.2, 4.01,
+ * and HTML5 packages carrying optional control feature ID 43. */
 enum
 {
     ATHENA_LAYOUT_TEXT_CONTROL = 0x0001
@@ -2388,6 +2396,12 @@ athena_status_t athena_layout_open(const athena_package_t* package,
     const athena_layout_profile_t* expected, athena_layout_image_t* image)
     ATHENA_NOEXCEPT;
 
+/** Opens an HTML5 control-rendering profile with an independent runtime gate.
+ * The package must carry optional feature ID 43. Runtime disable returns
+ * UNSUPPORTED_FEATURE; physical removal returns NOT_COMPILED. */
+athena_status_t athena_html50_controls_open(const athena_package_t* package,
+    const athena_config_t* config, athena_layout_image_t* image) ATHENA_NOEXCEPT;
+
 /** Copies a preorder layout box after validating its 16-bit index. */
 uint8_t athena_layout_box(const athena_layout_image_t* image,
     uint16_t box_index, athena_layout_box_t* box) ATHENA_NOEXCEPT;
@@ -2921,6 +2935,11 @@ athena_feature_set_t athena_get_compiled_features(void) ATHENA_NOEXCEPT
 #if ATHENA_HTML50_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
     set.words[ATHENA_FEATURE_HTML_5_0 / ATHENA_FEATURE_BITS_PER_WORD] |=
         (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_HTML_5_0 % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_HTML50_CONTROLS_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_PAINT_ENABLED && \
+    ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    set.words[ATHENA_FEATURE_HTML_5_0_CONTROLS / ATHENA_FEATURE_BITS_PER_WORD] |=
+        (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_HTML_5_0_CONTROLS % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
 #if ATHENA_STRING_ENABLED
     set.words[ATHENA_FEATURE_STRING / ATHENA_FEATURE_BITS_PER_WORD] |=
@@ -20982,7 +21001,7 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
         athena_dom_node_t node;
         const uint8_t control = (text.flags & ATHENA_LAYOUT_TEXT_CONTROL) != 0u;
         athena_text_view_t control_name;
-        const uint8_t control_input = athena_dom_node(&semantic, text.node_index, &node) &&
+        const uint8_t control_input_base = athena_dom_node(&semantic, text.node_index, &node) &&
             ((node.flags & ATHENA_DOM_NODE_KIND_MASK) == ATHENA_DOM_NODE_ELEMENT) &&
             athena_semantic_string(&semantic, node.name_id, &control_name) &&
             (athena_text_view_equal(control_name, athena_text_view_from_z("input")) ||
@@ -21005,6 +21024,19 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
                 (semantic.package->header.optional_features[
                     ATHENA_FEATURE_XHTML / ATHENA_FEATURE_BITS_PER_WORD] &
                     (uint16_t)(1u << (ATHENA_FEATURE_XHTML % ATHENA_FEATURE_BITS_PER_WORD))) != 0u));
+        uint8_t control_html50 = 0u;
+#if ATHENA_HTML50_CONTROLS_ENABLED
+        control_html50 = (uint8_t)(((node.flags & ATHENA_DOM_NODE_KIND_MASK) == ATHENA_DOM_NODE_ELEMENT) &&
+            athena_semantic_string(&semantic, node.name_id, &control_name) &&
+            (athena_text_view_equal(control_name, athena_text_view_from_z("input")) ||
+                athena_text_view_equal(control_name, athena_text_view_from_z("select"))) &&
+            athena_semantic_string(&semantic, text.text_id, &control_name) &&
+            semantic.package->header.html_profile == ATHENA_HTML_PROFILE_HTML_5_0 &&
+            (semantic.package->header.optional_features[
+                ATHENA_FEATURE_HTML_5_0_CONTROLS / ATHENA_FEATURE_BITS_PER_WORD] &
+                (uint16_t)(1u << (ATHENA_FEATURE_HTML_5_0_CONTROLS % ATHENA_FEATURE_BITS_PER_WORD))) != 0u);
+#endif
+        const uint8_t control_input = (uint8_t)(control_input_base || control_html50);
         if ((athena_dom_node(&semantic, text.node_index, &node) == 0u) ||
             (control != 0u && !control_input) ||
             (control == 0u && (((node.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_TEXT) ||
@@ -21070,6 +21102,35 @@ athena_status_t athena_layout_open(const athena_package_t* package,
     ATHENA_NOEXCEPT
 {
     return athena_detail_layout_open(package, expected, image, 0u, 0, 0);
+}
+
+athena_status_t athena_html50_controls_open(const athena_package_t* package,
+    const athena_config_t* config, athena_layout_image_t* image) ATHENA_NOEXCEPT
+{
+#if ATHENA_HTML50_CONTROLS_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_PAINT_ENABLED && \
+    ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    if (image != 0) memset(image, 0, sizeof(*image));
+    if (package == 0 || image == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    const athena_status_t status = athena_config_validate(config);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if ((config->enabled_features[ATHENA_FEATURE_HTML_5_0_CONTROLS / ATHENA_FEATURE_BITS_PER_WORD] &
+        (uint16_t)((uint16_t)1u <<
+            (ATHENA_FEATURE_HTML_5_0_CONTROLS % ATHENA_FEATURE_BITS_PER_WORD))) == 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    if (package->header.html_profile != ATHENA_HTML_PROFILE_HTML_5_0)
+        return ATHENA_STATUS_PROFILE_MISMATCH;
+    if ((package->header.optional_features[
+        ATHENA_FEATURE_HTML_5_0_CONTROLS / ATHENA_FEATURE_BITS_PER_WORD] &
+        (uint16_t)((uint16_t)1u <<
+            (ATHENA_FEATURE_HTML_5_0_CONTROLS % ATHENA_FEATURE_BITS_PER_WORD))) == 0u)
+        return ATHENA_STATUS_PROFILE_MISMATCH;
+    return athena_layout_open(package, 0, image);
+#else
+    (void)package;
+    (void)config;
+    (void)image;
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+#endif
 }
 
 uint8_t athena_layout_box(const athena_layout_image_t* image,

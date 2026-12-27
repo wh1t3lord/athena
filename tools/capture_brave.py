@@ -605,6 +605,8 @@ def main():
                         help="Capture requestSubmit and image-click GET/POST submissions")
     parser.add_argument("--snapshot-forms", action="store_true",
                         help="Capture initial, changed and all-off form snapshots")
+    parser.add_argument("--controls", action="store_true",
+                        help="Capture control rectangles and initial state")
     args = parser.parse_args()
     args.native_zoom = args.native_zoom or args.command_zoom
     process = None
@@ -756,6 +758,25 @@ def main():
                 metadata["activated_submissions"] = capture_activated_submissions(tools, free_port())
             if args.snapshot_forms:
                 metadata["snapshot_submissions"] = capture_snapshot_submissions(tools, free_port())
+            if args.controls:
+                expression = """JSON.stringify(Array.from(document.querySelectorAll(
+                    'input,select,textarea,button')).map(e => {
+                    const r = e.getBoundingClientRect();
+                    return {
+                        id: e.id, name: e.localName, type: e.type || '', value: e.value || '',
+                        checked: e.checked === true,
+                        selected: e.localName === 'select' ?
+                            Array.from(e.selectedOptions).map(o => o.value) : null,
+                        display: getComputedStyle(e).display,
+                        rect: [r.x, r.y, r.width, r.height]
+                    };
+                }))"""
+                state = tools.call("Runtime.evaluate", {
+                    "expression": expression, "returnByValue": True,
+                })
+                if "exceptionDetails" in state:
+                    raise RuntimeError("control state evaluation failed")
+                metadata["controls"] = json.loads(state["result"]["value"])
             if args.dom:
                 expression = """JSON.stringify((()=>{
                     function walk(node) {

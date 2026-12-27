@@ -1,0 +1,118 @@
+{
+  "behavior": {
+    "absolute_left_top_geometry": true,
+    "batching_preserves_paint_order": true,
+    "checked_and_unchecked_grayscale": true,
+    "embedded_bmp_image": true,
+    "hidden_has_no_box": true,
+    "last_selected_option_is_visible": true,
+    "optional_feature_43_compile_and_runtime_switches": true,
+    "ordinary_package_profile_mismatch": true,
+    "password_uses_one_asterisk_per_codepoint": true,
+    "textarea_preserves_line_breaks": true
+  },
+  "browser_comparison": {
+    "checked_states_match": true,
+    "controls": 11,
+    "documents": 1,
+    "dom_differences": 0,
+    "geometry_differences": 0,
+    "hidden_display_none": true,
+    "selected_option_b": true,
+    "state_differences": 0,
+    "unexpected_differences": 0
+  },
+  "inputs": {
+    "controls.athbake": {
+      "fnv1a": "0x0DA9909C",
+      "path": "tests/cases/001176_html50_controls/input/controls.athbake"
+    },
+    "controls.html": {
+      "fnv1a": "0x4FDFCFDA",
+      "path": "tests/cases/001176_html50_controls/input/controls.html"
+    },
+    "pixel.bmp": {
+      "fnv1a": "0xAACBB681",
+      "path": "tests/cases/001176_html50_controls/input/pixel.bmp"
+    },
+    "site.css": {
+      "fnv1a": "0x6FEE8119",
+      "path": "tests/cases/001176_html50_controls/input/site.css"
+    }
+  },
+  "package": {
+    "batches": 13,
+    "boxes": 15,
+    "bytes": 7360,
+    "commands": 19,
+    "css_profile": 4,
+    "documents": 1,
+    "feature_id": 43,
+    "feature_presence": "optional",
+    "fnv1a": "0x6605AB34",
+    "glyphs": 27,
+    "html_profile": 7,
+    "nodes": 39,
+    "path": "tests/cases/001176_html50_controls/golden/controls-v1.athb",
+    "sections": 25,
+    "sequential_reads": 2,
+    "sources": 3,
+    "texts": 9
+  },
+  "profile": "HTML_5_0_CONTROL_LAYOUT_PAINT",
+  "reference": {
+    "browser_engine": "Chromium 159",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "capture": "Runtime.evaluate and DOMRect",
+    "device_scale_factor": 1,
+    "kind": "BRAVE_LOCAL_HTML50",
+    "publication": "https://www.w3.org/TR/2014/REC-html5-20141028/",
+    "revision": "W3C HTML 5.0; 28 October 2014",
+    "viewport": [
+      640,
+      480
+    ]
+  },
+  "rendering": {
+    "batches": 13,
+    "commands": 19,
+    "control_boxes": 10,
+    "d3d11_reference_byte_parity": true,
+    "draw_calls": 13,
+    "rgba_bytes": 1228800,
+    "rgba_fnv1a": "0xED077C05",
+    "rgba_path": "tests/cases/001176_html50_controls/golden/controls-v1.rgba",
+    "text_glyphs": {
+      "Hello": 5,
+      "button_Press": 5,
+      "password": 6,
+      "single_B": 1,
+      "submit_Go": 2,
+      "textarea_one": 3,
+      "textarea_two": 3
+    },
+    "textarea_y": [
+      50,
+      66
+    ]
+  },
+  "schema": 1,
+  "scope": {
+    "basic_5x7_visual_profile": true,
+    "browser_typography_parity_claimed": false,
+    "full_css_absolute_positioning_claimed": false,
+    "full_widget_ua_stylesheet_claimed": false,
+    "interaction_and_editing_pending": true
+  },
+  "status": "PASS",
+  "validation": {
+    "browser_metadata": "browser-controls.json",
+    "c99_cpp11_cpp20_consumers": true,
+    "crlf_identical": true,
+    "d3d11_consumer": true,
+    "deterministic_rebuild": true,
+    "disabled_consumer": true,
+    "dom_summary": "dom-summary.json",
+    "reordered_manifest": true
+  }
+}

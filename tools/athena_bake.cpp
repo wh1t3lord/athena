@@ -1231,6 +1231,7 @@ namespace
         uint32_t line_number = 0u;
         bool html_seen = false;
         bool css_seen = false;
+        bool controls_seen = false;
         char line[1024];
         while ((status == ATHENA_STATUS_SUCCESS) && (fgets(line, sizeof(line), file) != 0))
         {
@@ -1344,6 +1345,26 @@ namespace
                 {
                     status = documents.add_reference(arguments);
                 }
+            }
+            else if (strcmp(command, "html5-controls") == 0)
+            {
+                if (controls_seen || (*arguments != '\0') ||
+                    (config.html_profile != ATHENA_HTML_PROFILE_HTML_5_0))
+                {
+                    status = ATHENA_STATUS_INVALID_ARGUMENT;
+                    break;
+                }
+                controls_seen = true;
+#if !ATHENA_HTML50_CONTROLS_ENABLED
+                status = ATHENA_STATUS_NOT_COMPILED;
+#else
+                config.optional_features[
+                    ATHENA_FEATURE_HTML_5_0_CONTROLS / ATHENA_FEATURE_BITS_PER_WORD] =
+                    (uint16_t)(config.optional_features[
+                        ATHENA_FEATURE_HTML_5_0_CONTROLS / ATHENA_FEATURE_BITS_PER_WORD] |
+                    (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_HTML_5_0_CONTROLS %
+                        ATHENA_FEATURE_BITS_PER_WORD)));
+#endif
             }
             else if (strcmp(command, "html-profile") == 0)
             {
@@ -5832,8 +5853,9 @@ namespace
                         value_size = cursor - value_begin;
                     }
                 }
-                const athena_status_t status = closing ? ATHENA_STATUS_SUCCESS :
-                    html5_attribute(token, data + attribute_begin, attribute_size,
+                athena_status_t status = ATHENA_STATUS_SUCCESS;
+                if (!closing)
+                    status = html5_attribute(token, data + attribute_begin, attribute_size,
                         data + value_begin, value_size);
                 if (status != ATHENA_STATUS_SUCCESS) return status;
             }
@@ -8249,12 +8271,15 @@ namespace
             dimension height;
             float padding[4];
             float margin[4];
+            float offset_x;
+            float offset_y;
             float content_offset_y;
             uint32_t background;
             uint32_t color;
             uint16_t font_size;
             uint16_t background_image;
             uint8_t display;
+            uint8_t position_absolute;
             uint8_t overflow_hidden;
             uint8_t preserve_space;
             uint8_t text_align;
@@ -8318,6 +8343,7 @@ namespace
         athena_layout_profile_t profile_;
         frame frames_[256];
         uint16_t depth_;
+        uint8_t html50_controls_;
         bool ready_;
 
         static bool string_equal(const semantic_builder& semantic, uint16_t id,
@@ -8350,9 +8376,9 @@ namespace
             const athena_dom_node_t& node, const char* type) ATHENA_NOEXCEPT;
         static bool html20_hidden(const semantic_builder& semantic,
             const athena_dom_node_t& node) ATHENA_NOEXCEPT;
-        static bool html20_input_checked(const semantic_builder& semantic,
+        bool html20_input_checked(const semantic_builder& semantic,
             const athena_dom_node_t& node) ATHENA_NOEXCEPT;
-        static uint16_t html20_selected_text(const semantic_builder& semantic,
+        uint16_t html20_selected_text(const semantic_builder& semantic,
             const athena_dom_node_t& node) ATHENA_NOEXCEPT;
         const html32_geometry* html32_geometry_find(uint16_t node_index) const ATHENA_NOEXCEPT;
         athena_status_t html32_push_geometry(const html32_geometry& geometry)
@@ -8422,7 +8448,7 @@ namespace
         explicit layout_builder(athena::memory_resource& memory) ATHENA_NOEXCEPT
             : html32_geometry_(memory), boxes_(memory), image_requests_(memory), clip_requests_(memory),
               texts_(memory), glyphs_(memory), box_map_(memory),
-              candidates_(memory), word_(memory), depth_(0u), ready_(false)
+              candidates_(memory), word_(memory), depth_(0u), html50_controls_(0u), ready_(false)
         {
             memset(&profile_, 0, sizeof(profile_));
             ready_ = html32_geometry_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -8443,6 +8469,11 @@ namespace
                 box_map_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
                 candidates_.reserve(32u) == ATHENA_STATUS_SUCCESS &&
                 word_.reserve(64u) == ATHENA_STATUS_SUCCESS;
+        }
+
+        void set_html50_controls(uint8_t enabled) ATHENA_NOEXCEPT
+        {
+            html50_controls_ = enabled;
         }
 
         bool ready() const ATHENA_NOEXCEPT
@@ -8877,6 +8908,7 @@ namespace
         ATHENA_NOEXCEPT
     {
         if (attribute(semantic, node, "checked") != ATHENA_INVALID_ID16) return true;
+        if (html50_controls_ != 0u) return false;
         if (!html20_type(semantic, node, "radio")) return false;
         const uint16_t input_index = (uint16_t)(&node - semantic.nodes_.data());
         uint16_t form_index = input_index;
@@ -8913,12 +8945,23 @@ namespace
             const uint16_t value = attribute(semantic, node, "value");
             if (html20_type(semantic, node, "text") ||
                 html20_type(semantic, node, "password")) return value;
+            if ((html50_controls_ != 0u) && !html20_type(semantic, node, "checkbox") &&
+                !html20_type(semantic, node, "radio") && !html20_type(semantic, node, "image") &&
+                !html20_type(semantic, node, "hidden") && !html20_type(semantic, node, "file") &&
+                !html20_type(semantic, node, "submit") && !html20_type(semantic, node, "reset") &&
+                !html20_type(semantic, node, "button")) return value;
             if (html20_type(semantic, node, "submit") ||
                 html20_type(semantic, node, "reset") ||
                 html20_type(semantic, node, "button"))
                 return value != ATHENA_INVALID_ID16 ? value :
                     attribute(semantic, node, "type");
             return ATHENA_INVALID_ID16;
+        }
+        if ((html50_controls_ != 0u) && is_tag(semantic, node, "button"))
+        {
+            if (node.first_child != ATHENA_INVALID_ID16)
+                return semantic.nodes_[node.first_child].text_id;
+            return attribute(semantic, node, "value");
         }
         if (!is_tag(semantic, node, "select")) return ATHENA_INVALID_ID16;
         uint16_t first = ATHENA_INVALID_ID16;
@@ -8929,7 +8972,8 @@ namespace
             const athena_dom_node_t& option = semantic.nodes_[index];
             if (!is_tag(semantic, option, "option"))
             {
-                if (semantic.html_profile() != ATHENA_HTML_PROFILE_HTML_4_01 ||
+                if ((html50_controls_ == 0u &&
+                    semantic.html_profile() != ATHENA_HTML_PROFILE_HTML_4_01) ||
                     !is_tag(semantic, option, "optgroup")) continue;
                 for (uint16_t nested = option.first_child; nested != ATHENA_INVALID_ID16;
                     nested = semantic.nodes_[nested].next_sibling)
@@ -8937,14 +8981,14 @@ namespace
                     const athena_dom_node_t& entry = semantic.nodes_[nested];
                     if (!is_tag(semantic, entry, "option")) continue;
                     if (first == ATHENA_INVALID_ID16) first = nested;
-                    if (first_selected == ATHENA_INVALID_ID16 &&
+                    if ((html50_controls_ != 0u || first_selected == ATHENA_INVALID_ID16) &&
                         attribute(semantic, entry, "selected") != ATHENA_INVALID_ID16)
                         first_selected = nested;
                 }
                 continue;
             }
             if (first == ATHENA_INVALID_ID16) first = index;
-            if (first_selected == ATHENA_INVALID_ID16 &&
+            if ((html50_controls_ != 0u || first_selected == ATHENA_INVALID_ID16) &&
                 attribute(semantic, option, "selected") != ATHENA_INVALID_ID16)
                 first_selected = index;
         }
@@ -9659,6 +9703,69 @@ namespace
             style.margin[0] = (float)font_size;
             style.margin[2] = (float)font_size;
         }
+        if ((html50_controls_ != 0u) && (semantic.html_profile() == ATHENA_HTML_PROFILE_HTML_5_0))
+        {
+            if (is_tag(semantic, node, "input"))
+            {
+                if (html20_hidden(semantic, node))
+                {
+                    style.display = 0u;
+                    return style;
+                }
+                style.height.kind = 1u;
+                style.height.value = (float)font_size + 4.0f;
+                if (html20_type(semantic, node, "checkbox") ||
+                    html20_type(semantic, node, "radio"))
+                {
+                    style.width.kind = 1u;
+                    style.width.value = (float)font_size;
+                    style.height.value = (float)font_size;
+                    style.background = html20_input_checked(semantic, node) ?
+                        0x202020FFu : 0xA0A0A0FFu;
+                }
+                else if (!html20_type(semantic, node, "image"))
+                {
+                    style.width.kind = 1u;
+                    style.width.value = html20_number(semantic, node, "size", 20.0f) *
+                        (float)font_size * 0.5f;
+                    style.background = 0xE0E0E0FFu;
+                    if (html20_type(semantic, node, "submit") ||
+                        html20_type(semantic, node, "reset") ||
+                        html20_type(semantic, node, "button"))
+                    {
+                        const uint16_t label = html20_selected_text(semantic, node);
+                        if (label != ATHENA_INVALID_ID16)
+                            style.width.value = (float)semantic.strings_[label].size *
+                                (float)font_size * 0.5f + 8.0f;
+                    }
+                }
+            }
+            else if (is_tag(semantic, node, "select") || is_tag(semantic, node, "textarea") ||
+                is_tag(semantic, node, "button"))
+            {
+                style.background = 0xE0E0E0FFu;
+                style.height.kind = 1u;
+                style.height.value = (float)font_size + 4.0f;
+                style.width.kind = 1u;
+                style.width.value = html20_number(semantic, node, "size", 20.0f) *
+                    (float)font_size * 0.5f;
+                if (is_tag(semantic, node, "textarea"))
+                {
+                    style.preserve_space = 1u;
+                    style.width.value = html20_number(semantic, node, "cols", 20.0f) *
+                        (float)font_size * 0.5f;
+                    style.height.value = html20_number(semantic, node, "rows", 1.0f) *
+                        (float)font_size;
+                }
+                else
+                {
+                    const uint16_t label = html20_selected_text(semantic, node);
+                    if (label != ATHENA_INVALID_ID16)
+                        style.width.value = (float)semantic.strings_[label].size *
+                            (float)font_size * 0.5f + 8.0f;
+                }
+            }
+        }
         return style;
     }
 
@@ -9924,6 +10031,9 @@ namespace
         else if (string_equal(semantic, declaration.property_name_id, "font-size")) property = 7u;
         else if (string_equal(semantic, declaration.property_name_id, "background-image")) property = 8u;
         else if (string_equal(semantic, declaration.property_name_id, "overflow")) property = 9u;
+        else if (string_equal(semantic, declaration.property_name_id, "position")) property = 11u;
+        else if (string_equal(semantic, declaration.property_name_id, "left")) property = 12u;
+        else if (string_equal(semantic, declaration.property_name_id, "top")) property = 13u;
         if (property == 10u)
         {
             return ATHENA_STATUS_SUCCESS;
@@ -9935,7 +10045,28 @@ namespace
             return ATHENA_STATUS_SUCCESS;
         }
         athena_status_t status = ATHENA_STATUS_SUCCESS;
-        if (property == 0u)
+        if (property == 11u)
+        {
+            if (string_equal(semantic, declaration.value_id, "absolute"))
+                style.position_absolute = 1u;
+            else if (string_equal(semantic, declaration.value_id, "static") ||
+                string_equal(semantic, declaration.value_id, "relative"))
+                style.position_absolute = 0u;
+            else
+                status = ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+        else if (property == 12u || property == 13u)
+        {
+            dimension offset;
+            status = parse_dimension(semantic, declaration.value_id, false, offset);
+            if (status == ATHENA_STATUS_SUCCESS)
+            {
+                const float value = offset.kind == 0u ? 0.0f : offset.value;
+                if (property == 12u) style.offset_x = value;
+                else style.offset_y = value;
+            }
+        }
+        else if (property == 0u)
         {
             if (string_equal(semantic, declaration.value_id, "block"))
                 style.display = ATHENA_LAYOUT_DISPLAY_BLOCK;
@@ -10067,7 +10198,8 @@ namespace
             return ATHENA_STATUS_OUT_OF_MEMORY;
         }
         frame& parent = frames_[depth_ - 1u];
-        const bool block = style.display == ATHENA_LAYOUT_DISPLAY_BLOCK;
+        const bool block = (style.display == ATHENA_LAYOUT_DISPLAY_BLOCK) &&
+            (html50_controls_ == 0u || style.position_absolute == 0u);
         if (block && (parent.cursor_x > parent.left))
         {
             parent.cursor_y += parent.line_height;
@@ -10096,8 +10228,16 @@ namespace
         {
             margin_top = 0.0f;
         }
-        box.x = (block ? parent.left : parent.cursor_x) + style.margin[3];
-        box.y = parent.cursor_y + margin_top;
+        if ((html50_controls_ != 0u) && (style.position_absolute != 0u))
+        {
+            box.x = style.offset_x + style.margin[3];
+            box.y = style.offset_y + margin_top;
+        }
+        else
+        {
+            box.x = (block ? parent.left : parent.cursor_x) + style.margin[3];
+            box.y = parent.cursor_y + margin_top;
+        }
         box.width = width_of(style, parent.right - parent.left);
         box.height = height_of(style);
         const html32_geometry* geometry = html32_geometry_find(node_index);
@@ -10185,6 +10325,8 @@ namespace
         box.subtree_end = boxes_.size();
         --depth_;
         frame& parent = frames_[depth_ - 1u];
+        if ((html50_controls_ != 0u) && (current_style.position_absolute != 0u))
+            return ATHENA_STATUS_SUCCESS;
         const html32_geometry* geometry = html32_geometry_find(box.node_index);
         if (geometry != 0 && (geometry->flags & 4u) != 0u)
         {
@@ -10412,7 +10554,7 @@ namespace
     {
         if ((semantic.html_profile() != ATHENA_HTML_PROFILE_HTML_2_0 &&
             semantic.html_profile() != ATHENA_HTML_PROFILE_HTML_3_2 &&
-            semantic.html_profile() != ATHENA_HTML_PROFILE_HTML_4_01) ||
+            semantic.html_profile() != ATHENA_HTML_PROFILE_HTML_4_01 && html50_controls_ == 0u) ||
             (!is_tag(semantic, node, "input") && !is_tag(semantic, node, "select")))
             return ATHENA_STATUS_SUCCESS;
         const uint16_t text_id = html20_selected_text(semantic, node);
@@ -10706,7 +10848,7 @@ namespace
                 {
                     style.color = frames_[depth_ - 1u].style.color;
                 }
-                priority priorities[10];
+                priority priorities[14];
                 memset(priorities, 0, sizeof(priorities));
                 status = gather_rules(semantic, index, candidates_);
                 if (status == ATHENA_STATUS_SUCCESS)
@@ -10727,7 +10869,8 @@ namespace
                     is_tag(semantic, node, "img")) ||
                     ((semantic.html_profile() == ATHENA_HTML_PROFILE_HTML_2_0 ||
                         semantic.html_profile() == ATHENA_HTML_PROFILE_HTML_3_2 ||
-                        semantic.html_profile() == ATHENA_HTML_PROFILE_HTML_4_01) &&
+                        semantic.html_profile() == ATHENA_HTML_PROFILE_HTML_4_01 ||
+                        html50_controls_ != 0u) &&
                         (is_tag(semantic, node, "img") ||
                             (is_tag(semantic, node, "input") &&
                                 html20_type(semantic, node, "image")))))
@@ -10764,6 +10907,8 @@ namespace
                 memset(&style, 0, sizeof(style));
                 style.color = parent.color;
                 style.font_size = parent.font_size;
+                if (html50_controls_ != 0u)
+                    style.preserve_space = frames_[depth_ - 1u].style.preserve_space;
                 if (semantic.html_profile() == ATHENA_HTML_PROFILE_HTML_1_0 ||
                     semantic.html_profile() == ATHENA_HTML_PROFILE_HTML_2_0 ||
                     semantic.html_profile() == ATHENA_HTML_PROFILE_HTML_3_2)
@@ -11983,6 +12128,9 @@ namespace
                 (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_LAYOUT %
                     ATHENA_FEATURE_BITS_PER_WORD)));
             config.environment_profile = (uint16_t)ATHENA_LAYOUT_PROFILE_BASIC;
+            layout.set_html50_controls((uint8_t)((config.optional_features[
+                ATHENA_FEATURE_HTML_5_0_CONTROLS / ATHENA_FEATURE_BITS_PER_WORD] &
+                (uint16_t)(1u << (ATHENA_FEATURE_HTML_5_0_CONTROLS % ATHENA_FEATURE_BITS_PER_WORD))) != 0u));
             const athena_status_t layout_status = layout.build(semantic, sources,
                 options.viewport_width, options.viewport_height, options.font_size);
             if (layout_status != ATHENA_STATUS_SUCCESS)
@@ -12347,7 +12495,8 @@ namespace
                "  --version                 Print library and format versions\n"
                "  --help                    Print this help\n"
                "Manifest commands: document <name>, default-document <name>,\n"
-               "  reference <target-document>, depends <source> <target> [prefetch]\n"
+               "  reference <target-document>, depends <source> <target> [prefetch],\n"
+               "  html5-controls (enables optional control feature 43)\n"
                "  source <kind> [metadata|embedded|external-baked|external-runtime] <path>\n");
     }
 

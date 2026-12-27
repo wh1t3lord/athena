@@ -1698,7 +1698,9 @@ def validate_feature_registry(case_entries, coverage_entries):
     attributes = (ROOT / ".gitattributes").read_text(encoding="utf-8")
     for required in ("/tests/cases/*/case.txt text eol=lf",
                      "/tests/cases/**/input/*.html text eol=lf",
-                     "/tests/cases/**/input/*.css text eol=lf"):
+                     "/tests/cases/**/input/*.css text eol=lf",
+                     "/tests/cases/**/input/*.dat text eol=lf",
+                     "/tests/cases/**/input/*.md text eol=lf"):
         if required not in attributes:
             fail("missing feature registry EOL contract: " + required)
     result = subprocess.run([sys.executable, str(ROOT / "tools/generate_feature_registry.py"),

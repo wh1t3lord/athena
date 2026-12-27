@@ -1,5 +1,22 @@
 # Athena — история выполненной работы
 
+## 2026-12-27 — Hosted compiler и Windows evidence fixes
+
+1. **Clang/AppleClang uninitialized-const-pointer.**
+   - Public annotations run `52118728867` точно показали `html50_forms_disabled_smoke.c:16:36`: `semantic` передавался как const pointer без инициализации при `-Werror` на Clang Debug/Release/ASan и AppleClang.
+   - `athena_semantic_image_t semantic = {0}` устраняет warning без изменения disabled behavior/API. VS2026 и WSL Clang target `athena_html50_forms_disabled_smoke` собираются и проходят runtime test.
+
+2. **Windows FNV-1a mismatch для WPT inputs.**
+   - Чистый `git archive 14e5332` локально воспроизвёл `adoption-v1.json` mismatch. Unified diff показал только hashes: `adoption01.dat` — `0x5F6B64D5`→`0x13825ADB`, `adoption02.dat` — `0x4A2FED17`→`0xABFEF469`, `wpt-LICENSE.md` — `0x9CF2D7DC`→`0x3F530A0D`.
+   - Working-tree inputs сохраняют исходные hashes; archive с CRLF conversion меняет их. `.dat` и `.md` отсутствовали в `.gitattributes`, хотя JSON/manifest rules уже присутствовали.
+   - Добавлены `/tests/cases/**/input/*.dat text eol=lf` и `/tests/cases/**/input/*.md text eol=lf`, аналогичные обязательные rules добавлены в `tools/check_manifests.py` и `AGENTS.md`.
+   - Повторный `git archive --worktree-attributes 14e5332`: basic adoption `--check` — **0 changed**, полный manifest validator — success. Текущий extended evidence — **20/0/0/2, 0 changed**; текущий manifest — **1 179 cases / 2 256 mappings / 5 solutions**.
+   - AppleClang Debug в hosted run был отменён infrastructure scheduler; остальные failures имеют фактические compiler/evidence причины выше и не смешиваются с cancellation.
+
+3. **Focused verification перед публикацией.**
+   - Focused VS2013/VS2026 gate — **2:24.026**: VS2013 **22.167 s**, VS2026 **25.956 s**, manifest/license **95.828 s**, whitespace **0.060 s**. Applications и все **1 179 cases / 2 256 mappings** успешны.
+   - Изменённый C99 disabled-forms target прошёл VS2026 и WSL Clang build/runtime tests; extended adoption сохраняет **20 comparisons / 0 differences / 0 changed**. `git diff --check` проходит, artifacts не добавляются.
+
 ## 2026-12-27 — Этап 4.6.3.2.2: advanced adoption, foster и nobr
 
 1. **Extended WPT corpus и executable acceptance.**

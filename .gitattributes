@@ -33,4 +33,6 @@
 /tests/cases/001177_html50_media/golden/*.athb binary
 /tests/cases/001177_html50_media/golden/*.athb.resources binary
 /tests/cases/**/input/*.test text eol=lf
+/tests/cases/**/input/*.dat text eol=lf
+/tests/cases/**/input/*.md text eol=lf
 /tests/cases/**/input/html5lib-LICENSE.txt text eol=lf

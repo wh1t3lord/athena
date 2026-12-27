@@ -1,5 +1,24 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.2: caption/colgroup fragment insertion modes
+
+1. **Bounded caption/colgroup rules.**
+   - Offline `--html5-fragment` принимает `caption` и `colgroup`. Caption использует lookup девяти table-structure tags (`caption/col/colgroup/tbody/tfoot/thead/td/th/tr`) только для fragment suppression; nested `table` и inline `span` обрабатываются существующим tree builder.
+   - Colgroup игнорирует `a` перед `col`, а context end tag проходит существующий suppression path. Обычный HTML5 parsing и binary package/ABI не изменены.
+   - Negative unsupported-context check перенесён с поддерживаемого теперь `caption` на `noscript`, который остаётся вне registered fragment contexts.
+
+2. **001180 differential.**
+   - Cases `#20–33` caption и `#34–35` colgroup добавлены к corpus: **40 supported comparisons / 0 DOM differences**, **42 pending**, **1 excluded**. `adoption01#18` сохранён.
+   - MSVC baker подтвердил все 40 comparisons, physical preorder/subtree invariants и три negative options. Evidence `--check` — **0 changed**. Manifest — **1 184 cases / 2 266 mappings**, **116+181 projects**, **107 native tests**, **5/5 solutions**.
+   - Root/case docs, README и `AGENTS.md` обновлены на восемь contexts: `html/body/div/table/select/frameset/caption/colgroup`. Полный fragment PASS не объявляется.
+
+3. **Native verification.**
+   - Focused gate — **2:50.453**: VS2013 **29.447 s**, VS2026 **30.330 s**, manifest/license **1:50.557**, whitespace **0.100 s**. Полный VS2026 CTest — **1 283/1 283**, **45.41 s**.
+   - Compiler warnings/errors отсутствуют; `git diff --check` успешен, build artifacts остаются только в `build/`.
+
+4. **Clang verification.**
+   - WSL Clang Debug — **1 282/1 282**, **28.68 s**; Clang ASan+UBSan — **1 282/1 282**, **36.19 s**. Общее время build/test runs — **1:29**. Compiler/sanitizer failures отсутствуют.
+
 ## 2026-12-27 — Этап 4.11.1: select/frameset fragment insertion modes
 
 1. **Context behavior без изменения package/ABI.**

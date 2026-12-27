@@ -26,86 +26,6 @@
       "reason": "insertion mode outside the supported fragment slice"
     },
     {
-      "case": "tests_innerHTML_1#20",
-      "context": "caption",
-      "reason": "insertion mode outside the supported fragment slice"
-    },
-    {
-      "case": "tests_innerHTML_1#21",
-      "context": "caption",
-      "reason": "insertion mode outside the supported fragment slice"
-    },
-    {
-      "case": "tests_innerHTML_1#22",
-      "context": "caption",
-      "reason": "insertion mode outside the supported fragment slice"
-    },
-    {
-      "case": "tests_innerHTML_1#23",
-      "context": "caption",
-      "reason": "insertion mode outside the supported fragment slice"
-    },
-    {
-      "case": "tests_innerHTML_1#24",
-      "context": "caption",
-      "reason": "insertion mode outside the supported fragment slice"
-    },
-    {
-      "case": "tests_innerHTML_1#25",
-      "context": "caption",
-      "reason": "insertion mode outside the supported fragment slice"
-    },
-    {
-      "case": "tests_innerHTML_1#26",
-      "context": "caption",
-      "reason": "insertion mode outside the supported fragment slice"
-    },
-    {
-      "case": "tests_innerHTML_1#27",
-      "context": "caption",
-      "reason": "insertion mode outside the supported fragment slice"
-    },
-    {
-      "case": "tests_innerHTML_1#28",
-      "context": "caption",
-      "reason": "insertion mode outside the supported fragment slice"
-    },
-    {
-      "case": "tests_innerHTML_1#29",
-      "context": "caption",
-      "reason": "insertion mode outside the supported fragment slice"
-    },
-    {
-      "case": "tests_innerHTML_1#30",
-      "context": "caption",
-      "reason": "insertion mode outside the supported fragment slice"
-    },
-    {
-      "case": "tests_innerHTML_1#31",
-      "context": "caption",
-      "reason": "insertion mode outside the supported fragment slice"
-    },
-    {
-      "case": "tests_innerHTML_1#32",
-      "context": "caption",
-      "reason": "insertion mode outside the supported fragment slice"
-    },
-    {
-      "case": "tests_innerHTML_1#33",
-      "context": "caption",
-      "reason": "insertion mode outside the supported fragment slice"
-    },
-    {
-      "case": "tests_innerHTML_1#34",
-      "context": "caption",
-      "reason": "insertion mode outside the supported fragment slice"
-    },
-    {
-      "case": "tests_innerHTML_1#35",
-      "context": "caption",
-      "reason": "insertion mode outside the supported fragment slice"
-    },
-    {
       "case": "tests_innerHTML_1#36",
       "context": "colgroup",
       "reason": "insertion mode outside the supported fragment slice"
@@ -326,7 +246,7 @@
   "status": "PASS",
   "supported": {
     "adoption01_fragment": true,
-    "comparisons": 24,
+    "comparisons": 40,
     "context_node_serialization_excluded": true,
     "contexts": [
       "body",
@@ -334,7 +254,9 @@
       "html",
       "table",
       "select",
-      "frameset"
+      "frameset",
+      "caption",
+      "colgroup"
     ],
     "differences": 0,
     "linear_preorder_validated": true,

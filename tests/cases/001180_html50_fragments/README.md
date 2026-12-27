@@ -2,7 +2,7 @@
 
 ## What is tested
 
-This case compares actual Athena fragment packages with independently parsed WPT expected trees. The supported slice contains **81 comparisons with zero differences**:
+This case compares actual Athena fragment packages with independently parsed WPT expected trees. The supported slice contains **82 comparisons with zero differences**:
 
 - `tests_innerHTML_1#1–8` across `body`, `div`, and `html` contexts, including frameset-root handling and empty-document `#81`;
 - `tests_innerHTML_1#9–19` across the `table` context;
@@ -13,6 +13,7 @@ This case compares actual Athena fragment packages with independently parsed WPT
 - `tests_innerHTML_1#59–74` across the `td` context;
 - `tests_innerHTML_1#75–78` across the `select` context;
 - `tests_innerHTML_1#80` across the `frameset` context;
+- `tests_innerHTML_1#79` and the empty `html#81` document;
 - `adoption01#18` for active-formatting/adoption recovery in a `div` fragment.
 
 Every package is checked for exact document children, physical preorder, parent ranges, first/previous/next sibling links, and subtree ends. The synthetic context element is not serialized.
@@ -25,7 +26,7 @@ The oracle is [web-platform-tests](https://github.com/web-platform-tests/wpt) re
 - [`wpt-LICENSE.md`](input/wpt-LICENSE.md) — upstream license.
 - [`fragment-v1.json`](golden/fragment-v1.json) — comparisons, source hashes, behavior flags, explicit pending cases, and scope limits.
 
-The remaining **1** `tests_innerHTML_1` case is `IMPLEMENTING`, not silently skipped: `html#79` requires comment-node serialization and after-body placement. SVG foreign content is excluded. Full fragment parsing and runtime parsing during matched loading are not claimed.
+All cases in this selected `tests_innerHTML_1` corpus are supported. Case `html#79` enables optional feature 49 and DOM section version 2 for its after-body comment. SVG foreign content is excluded. Full HTML5 fragment parsing and runtime parsing during matched loading are not claimed.
 
 ## Expected behavior
 
@@ -35,7 +36,7 @@ At EOF the context is replaced by its children, its linear record is erased, ind
 
 ## Pass criteria
 
-- `tools/html50_fragment_evidence.py --bake <athena_bake>` reports **81 supported comparisons, 0 differences**, **1 pending**, and **1 excluded**.
+- `tools/html50_fragment_evidence.py --bake <athena_bake>` reports **82 supported comparisons, 0 differences**, **0 pending**, and **1 excluded**.
 - `--check` reproduces JSON and manifest with **0 changed files**.
 - `athena_html50_fragment_corpus` passes without network access or a browser installation, including three negative checks for unsupported context, profile mismatch, and duplicate options.
 - Existing HTML5 package and RGBA goldens remain byte-identical.
@@ -55,4 +56,4 @@ ctest --test-dir build/dev-zoom -C Debug --output-on-failure \
 py -3 tools/check_manifests.py
 ```
 
-Use equivalent paths without `.exe` on non-Windows hosts. Additional insertion modes belong to the extended corpus work in `TASKS.md`; matched binary loading never invokes this parser.
+Use equivalent paths without `.exe` on non-Windows hosts. Broader tree-construction and foreign-content corpora belong to separate work in `TASKS.md`; matched binary loading never invokes this parser.

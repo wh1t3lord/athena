@@ -1,5 +1,27 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.7: pinned tree-construction corpus
+
+1. **Upstream inventory и независимый oracle.**
+   - Добавлен `001186_html50_tree` с неизменным WPT/html5lib `tests1.dat` из revision `4ad746aa56904f76f7ae069c404c66de1e30564d` и BSD-3-Clause license. Все **112 inputs** учтены: **51 supported exact DOM comparison / 41 pending / 20 explicit exclusions**.
+   - `tools/html50_tree_evidence.py` самостоятельно читает expected trees, канонизирует attribute order и сравнивает с фактическим `athena_bake --semantic` output. Ожидаемые деревья не генерируются из Athena.
+   - Exclusions относятся к document-level DOCTYPE/PI, full-document comments и другим отдельным document representations. Pending inputs остаются `IMPLEMENTING`; полный HTML5/tree-construction/foreign-content PASS не объявляется.
+
+2. **Linear validation и deterministic execution.**
+   - Каждый supported package проверяет exact element names/children/text, physical preorder, parent ranges, sibling links и subtree ends. Повторный bake сравнивается байт-в-байт.
+   - Новое совпадение pending input требует явного обновления reviewed support list; supported mismatch, unaccounted label и nondeterministic output завершают runner ошибкой. `--discover` показывает фактические deltas без изменения evidence.
+   - Work dirs изолированы по platform/PID. C99 ABI, binary package format и matched loading не изменены.
+
+3. **Интеграция и документация.**
+   - Добавлены `athena_html50_tree_corpus`, English case/docs, coverage mappings и machine-readable inventory guards. Повторные `--bake --check` дают **51/51 supported, 0 differences, 0 changed**; focused CTest — **1/1**.
+   - Manifest — **1 186 cases / 2 270 mappings**, **119 projects VS2013/2017**, **185 modern**, **109 native tests**, **5/5 solutions**. Прежние fragment docs исправлены на фактические **82 supported / 0 pending** и feature 49 comment case.
+   - `AGENTS.md` — **32 650 bytes**, ниже 32 KiB. Build artifacts остаются только в `build/`.
+
+4. **Фактическая verification.**
+   - Focused gate — **6:55.942**: VS2013 **3:07.964**, VS2026 **2:01.998**, manifest/license **1:45.888**, whitespace **0.076 s**. Compiler errors/warnings отсутствуют.
+   - Полная VS2026 Debug сборка успешна; полный CTest — **1 288/1 288**, **26.84 s**. `athena_conformance --smoke` проверил **1 186 cases**, native windows, navigation и zero-diff visuals.
+   - Предыдущий portability fix `f711dcb` получил hosted **11/11 success**, включая GCC/Clang ASan+UBSan и оба AppleClang jobs. Следующий пункт — 4.11.8, EOF document structure и `image`→`img`.
+
 ## 2026-12-28 — Этап 4.11.6: GCC portability fix
 
 - Hosted run [`52187700242`](https://github.com/wh1t3lord/athena/actions/runs/52187700242) для `08aeed2` выявил GCC `-Werror=extra`: смешивание enum и unsigned в conditional expression при вычислении `allowed_flags` в semantic DOM validation.

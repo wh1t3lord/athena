@@ -1,0 +1,34 @@
+# HTML 5.0 tree-construction corpus
+
+## Scope and provenance
+
+Case `001186_html50_tree` executes the unmodified `tests1.dat` corpus from [WPT parsing resources](https://github.com/web-platform-tests/wpt/tree/4ad746aa56904f76f7ae069c404c66de1e30564d/html/syntax/parsing/resources), where the html5lib tree-construction tests are maintained. The pinned revision and BSD-3-Clause license accompany the input. No download or browser is needed during testing.
+
+The reviewed inventory contains **112 inputs: 51 supported comparisons with zero differences, 41 pending, and 20 explicit exclusions**. Pending cases identify tree-construction behavior that does not yet match the oracle. Exclusions identify document representations outside this html-root slice, including document-level DOCTYPE/PI and full-document comments. Full HTML5 conformance is not claimed.
+
+## Execution and linear checks
+
+The runner writes each source to an isolated platform/PID work directory and invokes the ordinary `athena_bake --semantic` pipeline. It independently reads expected trees from the `.dat` records and compares them with the actual baked DOM. It does not generate expected output from Athena.
+
+Each supported package receives these checks:
+
+- exact element names, canonical attributes, child order, and text placement;
+- physical preorder and valid parent ranges;
+- first/previous/next sibling links and exact subtree ends;
+- a second bake with byte-identical output;
+- a ten-second timeout per baker invocation.
+
+The complete input inventory must equal supported plus pending plus excluded. A newly passing pending input fails the checked runner until the reviewed support list is updated. A supported mismatch or changed repeated output also fails. `--discover` provides the current labels and first differences for development without changing evidence.
+
+## Reproduction
+
+```sh
+cmake --build build/vs26 --config Debug --target athena_bake --parallel 4
+py -3 tools/html50_tree_evidence.py \
+  --bake build/vs26/Debug/athena_bake.exe --check
+ctest --test-dir build/vs26 -C Debug --output-on-failure \
+  -R "athena_html50_tree_corpus$"
+py -3 tools/check_manifests.py
+```
+
+Use equivalent paths without `.exe` on non-Windows hosts. The public C99 ABI and binary package format are unchanged; matched package loading performs no parsing or DOM construction.

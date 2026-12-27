@@ -1,0 +1,349 @@
+{
+  "excluded": [
+    {
+      "case": "tests1#25",
+      "reason": "document-level DOCTYPE/PI serialization is not represented"
+    },
+    {
+      "case": "tests1#28",
+      "reason": "full-document comment serialization belongs to the comment corpus extension"
+    },
+    {
+      "case": "tests1#33",
+      "reason": "full-document comment serialization belongs to the comment corpus extension"
+    },
+    {
+      "case": "tests1#34",
+      "reason": "document-level DOCTYPE/PI serialization is not represented"
+    },
+    {
+      "case": "tests1#35",
+      "reason": "document-level DOCTYPE/PI serialization is not represented"
+    },
+    {
+      "case": "tests1#39",
+      "reason": "full-document comment serialization belongs to the comment corpus extension"
+    },
+    {
+      "case": "tests1#41",
+      "reason": "full-document comment serialization belongs to the comment corpus extension"
+    },
+    {
+      "case": "tests1#42",
+      "reason": "full-document comment serialization belongs to the comment corpus extension"
+    },
+    {
+      "case": "tests1#43",
+      "reason": "full-document comment serialization belongs to the comment corpus extension"
+    },
+    {
+      "case": "tests1#44",
+      "reason": "document-level DOCTYPE/PI serialization is not represented"
+    },
+    {
+      "case": "tests1#45",
+      "reason": "full-document comment serialization belongs to the comment corpus extension"
+    },
+    {
+      "case": "tests1#46",
+      "reason": "full-document comment serialization belongs to the comment corpus extension"
+    },
+    {
+      "case": "tests1#47",
+      "reason": "document-level DOCTYPE/PI serialization is not represented"
+    },
+    {
+      "case": "tests1#48",
+      "reason": "full-document comment serialization belongs to the comment corpus extension"
+    },
+    {
+      "case": "tests1#49",
+      "reason": "full-document comment serialization belongs to the comment corpus extension"
+    },
+    {
+      "case": "tests1#50",
+      "reason": "document-level DOCTYPE/PI serialization is not represented"
+    },
+    {
+      "case": "tests1#51",
+      "reason": "document-level DOCTYPE/PI serialization is not represented"
+    },
+    {
+      "case": "tests1#55",
+      "reason": "document-level DOCTYPE/PI serialization is not represented"
+    },
+    {
+      "case": "tests1#56",
+      "reason": "document-level DOCTYPE/PI serialization is not represented"
+    },
+    {
+      "case": "tests1#83",
+      "reason": "document-level DOCTYPE/PI serialization is not represented"
+    }
+  ],
+  "inputs": {
+    "tests1.dat": {
+      "fnv1a": "0xAC099F32",
+      "path": "tests/cases/001186_html50_tree/input/tests1.dat"
+    },
+    "wpt-LICENSE.md": {
+      "fnv1a": "0x9CF2D7DC",
+      "path": "tests/cases/001186_html50_tree/input/wpt-LICENSE.md"
+    }
+  },
+  "pending": [
+    {
+      "case": "tests1#4",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#5",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#7",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#8",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#12",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#16",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#17",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#18",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#19",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#21",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#22",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#26",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#30",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#31",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#40",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#60",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#62",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#71",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#72",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#73",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#74",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#75",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#76",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#84",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#85",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#86",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#87",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#90",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#92",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#93",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#95",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#100",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#102",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#104",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#105",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#106",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#108",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#109",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#110",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#111",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests1#112",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    }
+  ],
+  "profile": "HTML_5_0_TREE_CONSTRUCTION",
+  "schema": 1,
+  "scope": {
+    "binary_package_format_changed": false,
+    "document_doctype_serialization_claimed": false,
+    "foreign_content_claimed": false,
+    "fragment_parsing_claimed_by_this_case": false,
+    "full_document_comment_serialization_claimed": false,
+    "full_html5_claimed": false,
+    "full_tree_construction_claimed": false,
+    "matched_load_parsing_claimed": false,
+    "parse_error_codes_and_locations_checked": false,
+    "supported_slice_complete": true
+  },
+  "status": "PASS",
+  "supported": {
+    "cases": [
+      "tests1#1",
+      "tests1#10",
+      "tests1#101",
+      "tests1#103",
+      "tests1#107",
+      "tests1#11",
+      "tests1#13",
+      "tests1#14",
+      "tests1#15",
+      "tests1#2",
+      "tests1#20",
+      "tests1#23",
+      "tests1#24",
+      "tests1#27",
+      "tests1#29",
+      "tests1#3",
+      "tests1#32",
+      "tests1#36",
+      "tests1#37",
+      "tests1#38",
+      "tests1#52",
+      "tests1#53",
+      "tests1#54",
+      "tests1#57",
+      "tests1#58",
+      "tests1#59",
+      "tests1#6",
+      "tests1#61",
+      "tests1#63",
+      "tests1#64",
+      "tests1#65",
+      "tests1#66",
+      "tests1#67",
+      "tests1#68",
+      "tests1#69",
+      "tests1#70",
+      "tests1#77",
+      "tests1#78",
+      "tests1#79",
+      "tests1#80",
+      "tests1#81",
+      "tests1#82",
+      "tests1#88",
+      "tests1#89",
+      "tests1#9",
+      "tests1#91",
+      "tests1#94",
+      "tests1#96",
+      "tests1#97",
+      "tests1#98",
+      "tests1#99"
+    ],
+    "comparisons": 51,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "linear_preorder_validated": true
+  },
+  "upstream": {
+    "corpus_origin": "html5lib tree-construction tests1.dat, maintained in WPT",
+    "license": "BSD-3-Clause; input/wpt-LICENSE.md",
+    "repository": "https://github.com/web-platform-tests/wpt",
+    "resources": "https://github.com/web-platform-tests/wpt/tree/4ad746aa56904f76f7ae069c404c66de1e30564d/html/syntax/parsing/resources",
+    "revision": "4ad746aa56904f76f7ae069c404c66de1e30564d"
+  },
+  "validation": {
+    "actual_baked_dom": true,
+    "every_input_accounted": true,
+    "expected_tree_reader": true,
+    "legacy_html50_golden_rebuild": true,
+    "per_case_timeout_seconds": 10,
+    "physical_preorder_and_subtree_ranges": true
+  }
+}

@@ -73,6 +73,8 @@ from html53_delta_evidence import outputs as generate_html53_delta_evidence
 from dom_mutation_evidence import CHANGED as DOM_MUTATION_CHANGED_BODY
 from dom_mutation_evidence import outputs as generate_dom_mutation_evidence
 from comment_evidence import outputs as generate_comment_evidence
+from html50_tree_evidence import REVISION as HTML50_TREE_REVISION
+from html50_tree_evidence import outputs as generate_html50_tree_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_README_SECTIONS = (
@@ -1551,6 +1553,53 @@ def validate_html50_fragments():
         fail("HTML 5.0 fragment CTest is not registered")
 
 
+def validate_html50_tree():
+    case = "001186_html50_tree"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "tree-manifest.txt")
+    for key, value in (("schema", 1), ("total_cases", 112),
+            ("supported_comparisons", 51), ("differences", 0),
+            ("pending_cases", 41), ("excluded_cases", 20), ("binary_format_changed", 0)):
+        if int(fields[key], 0) != value:
+            fail("HTML 5.0 tree manifest mismatch: " + key)
+    if fields["profile"] != "HTML_5_0_TREE_CONSTRUCTION" or \
+            fields["upstream_revision"] != HTML50_TREE_REVISION or \
+            fields["full_corpus_status"] != "IMPLEMENTING" or fields["status"] != "PASS":
+        fail("HTML 5.0 tree upstream/profile/status mismatch")
+    for path, content in generate_html50_tree_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("HTML 5.0 tree reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "tree-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
+            evidence["supported"]["comparisons"] != 51 or \
+            evidence["supported"]["differences"] != 0 or \
+            len(evidence["supported"]["cases"]) != 51 or \
+            len(evidence["pending"]) != 41 or len(evidence["excluded"]) != 20 or \
+            not evidence["supported"]["linear_preorder_validated"] or \
+            not evidence["supported"]["deterministic_repeated_bake"]:
+        fail("HTML 5.0 tree comparison inventory mismatch")
+    labels = set(evidence["supported"]["cases"])
+    labels.update(item["case"] for item in evidence["pending"])
+    labels.update(item["case"] for item in evidence["excluded"])
+    if labels != {"tests1#" + str(index) for index in range(1, 113)}:
+        fail("HTML 5.0 tree has unaccounted or duplicate input labels")
+    if evidence["scope"]["full_tree_construction_claimed"] or \
+            evidence["scope"]["full_html5_claimed"] or \
+            evidence["scope"]["parse_error_codes_and_locations_checked"] or \
+            evidence["scope"]["document_doctype_serialization_claimed"] or \
+            evidence["scope"]["full_document_comment_serialization_claimed"] or \
+            evidence["scope"]["foreign_content_claimed"] or \
+            evidence["scope"]["fragment_parsing_claimed_by_this_case"] or \
+            evidence["scope"]["matched_load_parsing_claimed"] or \
+            not evidence["validation"]["every_input_accounted"]:
+        fail("HTML 5.0 tree scope exceeds implemented behavior")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("HTML 5.0 tree input hash mismatch")
+    if "athena_html50_tree_corpus" not in (ROOT / "CMakeLists.txt").read_text(encoding="utf-8"):
+        fail("HTML 5.0 tree CTest is not registered")
+
+
 def validate_html51_temporal():
     case = "001181_html51_temporal"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -2223,6 +2272,7 @@ def main():
         validate_html50_adoption()
         validate_html50_fragments()
         validate_comments()
+        validate_html50_tree()
         validate_html51_temporal()
         validate_html52_delta()
         validate_html53_delta()
@@ -2298,6 +2348,7 @@ def main():
     print("HTML 5.0 adoption: 20 supported comparisons, 0 differences, 0 pending, 2 excluded: PASS")
     print("HTML 5.0 fragments: 82 supported comparisons, 0 differences, 0 pending, 1 excluded: PASS")
     print("HTML 5.0 comments: feature 49, DOM v2, after-body comment, 1024 bytes, zero DOM differences: PASS")
+    print("HTML 5.0 tree: 51 supported comparisons, 0 differences, 41 pending, 20 excluded: PASS")
     print("HTML 5.1 temporal: 38 exact Brave comparisons, 12 invalid controls, feature 45: PASS")
     print("HTML 5.2 delta: open/closed dialog, removed keygen, exact Brave DOM/rect/GET: PASS")
     print("HTML 5.3 delta: object removal, IDNA domain email, 11 exact comparisons, 9 invalid: PASS")

@@ -1282,6 +1282,9 @@ if(ATHENA_BUILD_TESTS)
         add_test(NAME athena_html50_fragment_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/html50_fragment_evidence.py"
             --bake $<TARGET_FILE:athena_bake> --check)
+        add_test(NAME athena_html50_tree_corpus COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/html50_tree_evidence.py"
+            --bake $<TARGET_FILE:athena_bake> --check)
         add_test(NAME athena_html51_temporal_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/html51_temporal_evidence.py" --check)
         add_test(NAME athena_html52_delta_corpus COMMAND "${Python3_EXECUTABLE}"

@@ -294,6 +294,8 @@ The extended adoption-agency slice rebalances linear DOM records through iterati
 
 Offline `athena_bake --html5-fragment <html|body|div|table|select|frameset|caption|colgroup|tbody|tr|td>` produces an ordinary semantic package with all fragment children and no synthetic context wrapper. Case `001180_html50_fragments` matches 82 supported WPT trees with zero DOM differences and validates physical preorder, with one explicit SVG exclusion. Case `001185_html50_comments` adds optional feature 49 and DOM section version 2 for after-body comments while preserving version 1 packages; runtime disabling is checked through `athena_semantic_open_config`. See [`docs/html-5.0-fragments.md`](docs/html-5.0-fragments.md) and [`docs/html-5.0-comments.md`](docs/html-5.0-comments.md).
 
+Case `001186_html50_tree` accounts for all 112 inputs in the pinned WPT/html5lib `tests1.dat` corpus: **51 supported exact DOM comparisons, 41 pending, and 20 explicit exclusions**. Supported packages pass physical preorder and repeated deterministic-bake checks. The remaining corpus is `IMPLEMENTING`; full HTML5 tree construction is not claimed. See [`docs/html-5.0-tree-construction.md`](docs/html-5.0-tree-construction.md).
+
 Default-on `ATHENA_HTML51_ENABLED` adds optional feature 45 for `html-profile html5.1`. Month, week, and datetime-local inputs receive bounded sanitization and exact scalar min/max/step constraints through the existing C99 form APIs. Case `001181_html51_temporal` matches 38 Brave values, validity records, and GET fields with zero unexpected differences; compile and runtime switches are independent. See [`docs/html-5.1-temporal.md`](docs/html-5.1-temporal.md).
 
 Default-on `ATHENA_HTML52_ENABLED` adds optional feature 46 for `html-profile html5.2`. Open dialogs become block boxes, closed dialogs produce no layout text, and removed keygen controls are omitted from form validation/encoding. Case `001182_html52_delta` matches canonical DOM, Brave dialog display/rectangles, and one exact GET field. See [`docs/html-5.2-delta.md`](docs/html-5.2-delta.md).
@@ -549,6 +551,7 @@ docs/html-5.0-tokenizer.md HTML 5.0 upstream token differential and exact input 
 docs/html-5.0-adoption.md HTML 5.0 extended adoption agency and linear DOM rebalancing
 docs/html-5.0-fragments.md HTML 5.0 fragment contexts and synthetic context removal
 docs/html-5.0-comments.md HTML 5.0 optional feature 49 and DOM v2 comment nodes
+docs/html-5.0-tree-construction.md Pinned WPT/html5lib tree corpus with explicit supported/pending/excluded inventory
 docs/html-5.1-temporal.md HTML 5.1 temporal values, constraints, and Brave evidence
 docs/html-5.2-delta.md   HTML 5.2 dialog visibility and removed keygen behavior
 docs/html-5.3-delta.md   HTML 5.3 object removal, IDNA domains, and email validity

@@ -1,0 +1,51 @@
+# 001186 — HTML 5.0 upstream tree-construction corpus
+
+## What is tested
+
+This case compares actual baked Athena DOM trees with independently read WPT/html5lib `tests1.dat` expected trees. The inventory contains **112 inputs: 51 supported comparisons, 41 pending cases, and 20 explicit exclusions**. Every supported comparison has zero DOM differences and is baked twice to check deterministic output.
+
+Coverage includes implied document structure, paragraphs and headings, formatting reconstruction, raw-text elements, tables, lists, attributes, legacy element handling, and malformed markup in the supported subset. Every package is checked for physical preorder, valid parent ranges, first/previous/next sibling links, and exact subtree ends.
+
+The oracle is [web-platform-tests](https://github.com/web-platform-tests/wpt), which maintains the html5lib tree-construction corpus, at revision **`4ad746aa56904f76f7ae069c404c66de1e30564d`**. Expected trees come from the upstream file; they are not generated from Athena output. WPT's BSD-3-Clause license is preserved in [`wpt-LICENSE.md`](input/wpt-LICENSE.md).
+
+## Inputs
+
+- [`tests1.dat`](input/tests1.dat) — unmodified WPT/html5lib tree-construction cases.
+- [`wpt-LICENSE.md`](input/wpt-LICENSE.md) — upstream license.
+- [`tree-v1.json`](golden/tree-v1.json) — supported labels, source hashes, all pending/excluded labels, and scope limits.
+
+The 41 pending inputs remain `IMPLEMENTING`; they are not hidden skips or PASS results. `--discover` reports their first actual DOM difference or baker error. Twenty inputs are explicitly outside this html-root slice because they require document-level DOCTYPE/PI serialization, full-document comments, or other separately staged document representations. SVG foreign content is excluded when encountered.
+
+Full HTML5 tree construction, parse-error positions, full-document comment/DOCTYPE serialization, foreign content, and fragment parsing are not claimed by this case. Existing cases `001178_html50_tokenizer`, `001179_html50_adoption`, `001180_html50_fragments`, and `001185_html50_comments` own their respective slices.
+
+## Expected behavior
+
+`athena_bake --semantic` produces the same html-root DOM as the pinned expected tree for each supported input. Attribute ordering is canonicalized for comparison, while child ordering and text placement remain exact. The runner also compares two consecutive package builds byte-for-byte.
+
+The parser and matcher use bounded linear vectors and iterative node/index handling. Matched package loading performs no parsing or DOM construction. The public C99 ABI and binary package format are unchanged.
+
+## Pass criteria
+
+- `tools/html50_tree_evidence.py --bake <athena_bake> --check` reports **51 supported comparisons, 0 differences, 41 pending, and 20 excluded**, with **0 changed files**.
+- All 112 input labels are accounted for exactly once in supported, pending, or excluded inventories.
+- A newly matching pending case, a supported regression, or a nondeterministic repeated bake fails the runner so that the reviewed inventory is updated explicitly.
+- `athena_html50_tree_corpus` passes without network access or a browser installation.
+- Source hashes, physical preorder checks, documented limits, existing HTML5 goldens, and manifest guards pass.
+
+## Run
+
+From the repository root with a configured `build/vs26`:
+
+```sh
+cmake --build build/vs26 --config Debug --target athena_bake --parallel 4
+
+py -3 tools/html50_tree_evidence.py \
+  --bake build/vs26/Debug/athena_bake.exe --check
+
+ctest --test-dir build/vs26 -C Debug --output-on-failure \
+  -R "athena_html50_tree_corpus$"
+
+py -3 tools/check_manifests.py
+```
+
+Use equivalent paths without `.exe` on non-Windows hosts. For development, `--bake <athena_bake> --discover` prints matching labels and actual deltas without modifying golden files.

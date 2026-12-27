@@ -1,0 +1,285 @@
+#!/usr/bin/env python3
+"""Run and reproduce the supported WPT/html5lib full-document tree corpus."""
+
+import argparse
+import json
+import os
+from pathlib import Path
+import struct
+import subprocess
+import sys
+
+from html10_evidence import content_id
+from html50_adoption_evidence import preorder_records
+from html50_dom import compact, first_difference, load_package
+
+ROOT = Path(__file__).resolve().parents[1]
+CASE = ROOT / "tests/cases/001186_html50_tree"
+GOLDEN = CASE / "golden"
+REVISION = "4ad746aa56904f76f7ae069c404c66de1e30564d"
+UPSTREAM = "https://github.com/web-platform-tests/wpt/tree/" + REVISION + "/html/syntax/parsing/resources"
+SUPPORTED = {
+    "tests1#1", "tests1#2", "tests1#3", "tests1#6", "tests1#9", "tests1#10",
+    "tests1#11", "tests1#13", "tests1#14", "tests1#15", "tests1#20", "tests1#23",
+    "tests1#24", "tests1#27", "tests1#29", "tests1#32", "tests1#36", "tests1#37",
+    "tests1#38", "tests1#52", "tests1#53", "tests1#54", "tests1#57", "tests1#58",
+    "tests1#59", "tests1#61", "tests1#63", "tests1#64", "tests1#65", "tests1#66",
+    "tests1#67", "tests1#68", "tests1#69", "tests1#70", "tests1#77", "tests1#78",
+    "tests1#79", "tests1#80", "tests1#81", "tests1#82", "tests1#88", "tests1#89",
+    "tests1#91", "tests1#94", "tests1#96", "tests1#97", "tests1#98", "tests1#99",
+    "tests1#101", "tests1#103", "tests1#107",
+}
+EXPECTED_SUPPORTED = 51
+EXPECTED_TOTAL = 112
+
+
+class ExcludedTree(ValueError):
+    pass
+
+
+def relative(path):
+    return path.relative_to(ROOT).as_posix()
+
+
+def expected_document(lines):
+    document = {"type": 9, "children": []}
+    stack = [(-1, document)]
+    for raw in lines:
+        if not raw.startswith("| "):
+            continue
+        body = raw[2:]
+        indent = (len(body) - len(body.lstrip(" "))) // 2
+        value = body.lstrip(" ")
+        if value.startswith("<!DOCTYPE") or value.startswith("<?"):
+            raise ExcludedTree("document-level DOCTYPE/PI serialization is not represented")
+        if value.startswith("<!--"):
+            raise ExcludedTree("full-document comment serialization belongs to the comment corpus extension")
+        if value.startswith("<svg ") or value.startswith("<math "):
+            raise ExcludedTree("foreign-content namespaces belong to the SVG stage")
+        if value.startswith("<") and value.endswith(">"):
+            while stack[-1][0] >= indent:
+                stack.pop()
+            node = {"type": 1, "name": value[1:-1], "attributes": [], "children": []}
+            stack[-1][1]["children"].append(node)
+            stack.append((indent, node))
+        elif value.startswith('"'):
+            while stack[-1][0] >= indent:
+                stack.pop()
+            stack[-1][1]["children"].append({"type": 3, "text": value[1:-1]})
+        elif "=" in value:
+            name, attr_value = value.split("=", 1)
+            stack[-1][1]["attributes"].append({"name": name, "value": attr_value.strip('"')})
+            stack[-1][1]["attributes"].sort(key=lambda attribute: attribute["name"])
+    if len(document["children"]) != 1 or document["children"][0]["type"] != 1 or \
+            document["children"][0]["name"] != "html":
+        raise ExcludedTree("document structure is outside this html-root DOM slice")
+    return document["children"][0]
+
+
+def cases(path):
+    chunks = path.read_text(encoding="utf-8").split("\n#data\n")
+    if chunks and chunks[0].startswith("#data\n"):
+        chunks[0] = chunks[0][len("#data\n"):]
+    if chunks and not chunks[0].strip():
+        chunks.pop(0)
+    for index, chunk in enumerate(chunks, 1):
+        if not chunk.strip():
+            continue
+        label = path.stem + "#" + str(index)
+        marker = chunk.find("#errors\n")
+        if marker < 0:
+            raise ValueError("missing errors marker: " + label)
+        data = chunk[:marker]
+        if data.endswith("\n"):
+            data = data[:-1]
+        remainder = chunk[marker + len("#errors\n"):]
+        if "#document-fragment" in remainder:
+            yield label, data, None, "fragment parsing belongs to 001180_html50_fragments"
+            continue
+        marker = remainder.find("#document\n")
+        if marker < 0:
+            raise ValueError("missing document marker: " + label)
+        try:
+            expected = expected_document(remainder[marker + len("#document\n"):].splitlines())
+        except ExcludedTree as error:
+            yield label, data, None, str(error)
+            continue
+        yield label, data, expected, None
+
+
+def inventory():
+    result = list(cases(CASE / "input/tests1.dat"))
+    if len(result) != EXPECTED_TOTAL:
+        raise ValueError("tree corpus input inventory changed: " + str(len(result)))
+    return result
+
+
+def excluded_cases():
+    return [{"case": label, "reason": reason} for label, _, expected, reason in inventory()
+            if expected is None]
+
+
+def differential(baker):
+    work = ROOT / "build/html50-tree-evidence" / "{}-{}".format(sys.platform, os.getpid())
+    work.mkdir(parents=True, exist_ok=True)
+    (work / "site.css").write_text("", encoding="utf-8")
+    (work / "case.athbake").write_text(
+        "html-profile html5.0\ncss-profile css3\nsource html input.html\nsource css site.css\n",
+        encoding="utf-8")
+    matched = {}
+    differences = []
+    for label, data, expected, reason in inventory():
+        if expected is None:
+            continue
+        (work / "input.html").write_bytes(data.encode("utf-8"))
+        command = [str(baker), "--manifest", str(work / "case.athbake"),
+            "--output", str(work / "case.athb"), "--semantic"]
+        result = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT, text=True, check=False, timeout=10.0)
+        if result.returncode != 0:
+            differences.append({"case": label, "error": result.stdout.strip() or
+                "athena_bake exited with code " + str(result.returncode)})
+            continue
+        try:
+            preorder_records(work / "case.athb")
+            actual = compact(load_package(work / "case.athb"))
+        except (OSError, ValueError, KeyError, IndexError, StopIteration, struct.error) as error:
+            differences.append({"case": label, "error": str(error)})
+            continue
+        difference = first_difference(compact(expected), actual)
+        if difference:
+            differences.append({"case": label, "difference": difference})
+            continue
+        matched[label] = content_id((work / "case.athb").read_bytes())
+        if label in SUPPORTED:
+            first = (work / "case.athb").read_bytes()
+            (work / "second.athb").unlink(missing_ok=True)
+            command[command.index(str(work / "case.athb"))] = str(work / "second.athb")
+            result = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT, text=True, check=False, timeout=10.0)
+            if result.returncode != 0 or first != (work / "second.athb").read_bytes():
+                differences.append({"case": label, "error": "repeated bake is not deterministic",
+                                    "output": result.stdout.strip()})
+    return matched, differences
+
+
+def pending_cases():
+    excluded = {item["case"] for item in excluded_cases()}
+    return [{"case": label,
+             "reason": "tree construction differs from the pinned oracle; --discover reports the delta"}
+            for label, _, _, _ in inventory() if label not in SUPPORTED and label not in excluded]
+
+
+def outputs(baker=None):
+    matched = set(SUPPORTED)
+    if baker is not None:
+        actual, differences = differential(baker)
+        if set(actual) != SUPPORTED:
+            raise ValueError("tree supported inventory differs: newly matching={}, missing={}".format(
+                sorted(set(actual) - SUPPORTED), sorted(SUPPORTED - set(actual))))
+        supported_differences = [item for item in differences if item["case"] in SUPPORTED]
+        if supported_differences:
+            raise ValueError("tree differential failed: " +
+                             json.dumps(supported_differences[:4], ensure_ascii=False, sort_keys=True))
+        matched = set(actual)
+    if len(matched) != EXPECTED_SUPPORTED:
+        raise ValueError("tree supported inventory changed")
+    excluded = excluded_cases()
+    pending = pending_cases()
+    if len(matched) + len(excluded) + len(pending) != EXPECTED_TOTAL:
+        raise ValueError("tree corpus has unaccounted inputs")
+    inputs = {}
+    for name in ("tests1.dat", "wpt-LICENSE.md"):
+        path = CASE / "input" / name
+        inputs[name] = {"path": relative(path), "fnv1a": content_id(path.read_bytes())}
+    evidence = {
+        "schema": 1, "profile": "HTML_5_0_TREE_CONSTRUCTION", "status": "PASS",
+        "upstream": {
+            "repository": "https://github.com/web-platform-tests/wpt",
+            "revision": REVISION, "resources": UPSTREAM,
+            "corpus_origin": "html5lib tree-construction tests1.dat, maintained in WPT",
+            "license": "BSD-3-Clause; input/wpt-LICENSE.md",
+        },
+        "inputs": inputs,
+        "supported": {
+            "comparisons": len(matched), "differences": 0,
+            "cases": sorted(matched),
+            "linear_preorder_validated": True,
+            "deterministic_repeated_bake": True,
+        },
+        "pending": pending,
+        "excluded": excluded,
+        "scope": {
+            "supported_slice_complete": True,
+            "full_tree_construction_claimed": False,
+            "full_html5_claimed": False,
+            "parse_error_codes_and_locations_checked": False,
+            "document_doctype_serialization_claimed": False,
+            "full_document_comment_serialization_claimed": False,
+            "foreign_content_claimed": False,
+            "fragment_parsing_claimed_by_this_case": False,
+            "binary_package_format_changed": False,
+            "matched_load_parsing_claimed": False,
+        },
+        "validation": {
+            "expected_tree_reader": True,
+            "actual_baked_dom": True,
+            "physical_preorder_and_subtree_ranges": True,
+            "per_case_timeout_seconds": 10,
+            "every_input_accounted": True,
+            "legacy_html50_golden_rebuild": True,
+        },
+    }
+    fields = [
+        ("schema", 1), ("profile", "HTML_5_0_TREE_CONSTRUCTION"),
+        ("upstream_revision", REVISION), ("total_cases", EXPECTED_TOTAL),
+        ("supported_comparisons", len(matched)), ("differences", 0),
+        ("pending_cases", len(pending)), ("excluded_cases", len(excluded)),
+        ("full_corpus_status", "IMPLEMENTING"), ("binary_format_changed", 0),
+        ("evidence", "golden/tree-v1.json"), ("reference", UPSTREAM), ("status", "PASS"),
+    ]
+    return {
+        GOLDEN / "tree-v1.json": (json.dumps(evidence, indent=2, sort_keys=True,
+            ensure_ascii=False) + "\n").encode("utf-8"),
+        GOLDEN / "tree-manifest.txt": "".join(
+            "{}={}\n".format(key, value) for key, value in fields).encode("utf-8"),
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bake", type=Path)
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--discover", action="store_true")
+    args = parser.parse_args()
+    try:
+        if args.discover:
+            if not args.bake:
+                raise ValueError("--discover requires --bake")
+            matched, differences = differential(args.bake.resolve())
+            print(json.dumps({"matched": sorted(matched), "different": differences,
+                "excluded": excluded_cases()}, indent=2, sort_keys=True, ensure_ascii=False))
+            return 0
+        GOLDEN.mkdir(parents=True, exist_ok=True)
+        changed = []
+        for path, content in outputs(args.bake.resolve() if args.bake else None).items():
+            previous = path.read_bytes() if path.is_file() else None
+            if previous != content:
+                changed.append(path)
+                if not args.check:
+                    path.write_bytes(content)
+        if args.check and changed:
+            for path in changed:
+                print("HTML5 tree evidence differs: " + relative(path), file=sys.stderr)
+            return 1
+        print("HTML 5.0 tree construction: {} supported comparisons, 0 differences, "
+              "{} pending, {} excluded, {} changed".format(
+                  len(SUPPORTED), len(pending_cases()), len(excluded_cases()), len(changed)))
+    except (OSError, ValueError, KeyError, IndexError, subprocess.SubprocessError) as error:
+        print("HTML5 tree evidence failed: {}".format(error), file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

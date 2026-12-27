@@ -16,7 +16,9 @@
 #define ATHENA_HTML32_ENABLED 1
 #define ATHENA_HTML401_ENABLED 1
 #define ATHENA_XHTML_ENABLED 1
-#define ATHENA_HTML50_ENABLED 1
+#ifndef ATHENA_HTML50_ENABLED
+    #define ATHENA_HTML50_ENABLED 1
+#endif
 #include "athena.h"
 
 #include <stdio.h>
@@ -2078,9 +2080,124 @@ namespace
             return html1_entity(name, size, codepoint) || html32_entity(name, size, codepoint);
         }
 
+        bool html5_legacy_entity(const uint8_t* name, uint32_t size,
+            uint32_t* codepoint) const ATHENA_NOEXCEPT
+        {
+            if (html32_entity(name, size, codepoint) || html1_entity(name, size, codepoint))
+                return true;
+            struct legacy_alias { const char* name; uint32_t codepoint; };
+            static const legacy_alias aliases[] = {
+                {"AMP", 38u}, {"LT", 60u}, {"GT", 62u}, {"QUOT", 34u}, {"apos", 39u},
+                {"COPY", 169u}, {"REG", 174u}, {"nbsp", 160u}
+            };
+            for (uint16_t index = 0u; index < sizeof(aliases) / sizeof(aliases[0]); ++index)
+                if (equal_literal(name, size, aliases[index].name,
+                    (uint32_t)strlen(aliases[index].name)))
+                {
+                    *codepoint = aliases[index].codepoint;
+                    return true;
+                }
+            return false;
+        }
+
+        athena_status_t intern_html5_text(const uint8_t* data, uint32_t size,
+            bool fold_case, bool attribute, uint16_t* id) ATHENA_NOEXCEPT
+        {
+            (void)scratch_.resize(0u);
+            for (uint32_t index = 0u; index < size;)
+            {
+                if (data[index] != (uint8_t)'&')
+                {
+                    const athena_status_t status = append_scratch(data + index, 1u);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                    ++index;
+                    continue;
+                }
+                const uint32_t reference = index;
+                if (index + 1u < size && data[index + 1u] == (uint8_t)'#')
+                {
+                    uint32_t cursor = index + 2u;
+                    uint32_t base = 10u;
+                    if (cursor < size && (data[cursor] == (uint8_t)'x' ||
+                        data[cursor] == (uint8_t)'X'))
+                    {
+                        base = 16u;
+                        ++cursor;
+                    }
+                    const uint32_t digits = cursor;
+                    uint32_t codepoint = 0u;
+                    while (cursor < size)
+                    {
+                        const uint8_t value = data[cursor];
+                        uint32_t number = 0u;
+                        if (value >= (uint8_t)'0' && value <= (uint8_t)'9')
+                            number = value - (uint8_t)'0';
+                        else if (base == 16u && value >= (uint8_t)'a' && value <= (uint8_t)'f')
+                            number = value - (uint8_t)'a' + 10u;
+                        else if (base == 16u && value >= (uint8_t)'A' && value <= (uint8_t)'F')
+                            number = value - (uint8_t)'A' + 10u;
+                        else break;
+                        if (codepoint <= 0x10FFFFu)
+                        {
+                            codepoint = codepoint > (0x10FFFFu - number) / base ?
+                                0x110000u : codepoint * base + number;
+                        }
+                        ++cursor;
+                    }
+                    if (cursor != digits)
+                    {
+                        if (cursor < size && data[cursor] == (uint8_t)';') ++cursor;
+                        const athena_status_t status = append_codepoint(codepoint);
+                        if (status != ATHENA_STATUS_SUCCESS) return status;
+                        index = cursor;
+                        continue;
+                    }
+                }
+                else
+                {
+                    uint32_t end = index + 1u;
+                    while (end < size && end - index <= 32u &&
+                        ((data[end] >= (uint8_t)'A' && data[end] <= (uint8_t)'Z') ||
+                         (data[end] >= (uint8_t)'a' && data[end] <= (uint8_t)'z') ||
+                         (data[end] >= (uint8_t)'0' && data[end] <= (uint8_t)'9'))) ++end;
+                    for (uint32_t length = end - index - 1u; length != 0u; --length)
+                    {
+                        const uint8_t* name = data + index + 1u;
+                        uint32_t codepoint = 0u;
+                        const bool legacy = html5_legacy_entity(name, length, &codepoint);
+                        if (!legacy && !xhtml_entity(name, length, &codepoint)) continue;
+                        const uint32_t next = index + 1u + length;
+                        const bool semicolon = next < size && data[next] == (uint8_t)';';
+                        if (!semicolon && (!legacy || (attribute && next < size &&
+                            (((data[next] >= (uint8_t)'A' && data[next] <= (uint8_t)'Z') ||
+                              (data[next] >= (uint8_t)'a' && data[next] <= (uint8_t)'z') ||
+                              (data[next] >= (uint8_t)'0' && data[next] <= (uint8_t)'9')) ||
+                             data[next] == (uint8_t)'=')))) continue;
+                        const athena_status_t status = append_codepoint(codepoint);
+                        if (status != ATHENA_STATUS_SUCCESS) return status;
+                        index = next + (semicolon ? 1u : 0u);
+                        break;
+                    }
+                }
+                if (index != reference) continue;
+                const athena_status_t status = append_scratch(data + index, 1u);
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+                ++index;
+            }
+            return intern(scratch_.data(), scratch_.size(), fold_case, id);
+        }
+
+        athena_status_t intern_html5_attribute(const uint8_t* data, uint32_t size,
+            uint16_t* id) ATHENA_NOEXCEPT
+        {
+            return intern_html5_text(data, size, false, true, id);
+        }
+
         athena_status_t intern_html_text(const uint8_t* data, uint32_t size,
             bool fold_case, uint16_t* id) ATHENA_NOEXCEPT
         {
+            if (html_profile_ >= ATHENA_HTML_PROFILE_HTML_5_0)
+                return intern_html5_text(data, size, fold_case, false, id);
             bool has_entity = false;
             for (uint32_t index = 0u; index < size; ++index)
             {
@@ -5674,7 +5791,9 @@ namespace
             html5_token_end = 3,
             html5_token_comment = 4,
             html5_token_doctype = 5,
-            html5_token_eof = 6
+            html5_token_eof = 6,
+            html5_token_processing = 7,
+            html5_token_ignored = 8
         };
 
         struct html5_token
@@ -5685,6 +5804,7 @@ namespace
             uint16_t attribute_count;
             html5_token_kind kind;
             bool self_closing;
+            bool closed;
         };
 
         static bool html5_name_start(uint8_t value) ATHENA_NOEXCEPT
@@ -5696,8 +5816,13 @@ namespace
 
         static bool html5_name_byte(uint8_t value) ATHENA_NOEXCEPT
         {
-            return html5_name_start(value) && value != (uint8_t)'<' && value != (uint8_t)'\"' &&
-                value != (uint8_t)'\'';
+            return html5_name_start(value);
+        }
+
+        static bool html5_alpha(uint8_t value) ATHENA_NOEXCEPT
+        {
+            return (value >= (uint8_t)'A' && value <= (uint8_t)'Z') ||
+                (value >= (uint8_t)'a' && value <= (uint8_t)'z');
         }
 
         static bool html5_space(uint8_t value) ATHENA_NOEXCEPT
@@ -5719,7 +5844,9 @@ namespace
             memset(&attribute, 0, sizeof(attribute));
             attribute.node_index = ATHENA_INVALID_ID16;
             attribute.name_id = name_id;
-            status = intern_html_text(value, value_size, false, &attribute.value_id);
+            status = html_profile_ >= ATHENA_HTML_PROFILE_HTML_5_0 ?
+                intern_html5_attribute(value, value_size, &attribute.value_id) :
+                intern_html_text(value, value_size, false, &attribute.value_id);
             if (status == ATHENA_STATUS_SUCCESS) status = attributes_.push_back(attribute);
             if (status == ATHENA_STATUS_SUCCESS) ++token.attribute_count;
             return status;
@@ -5733,6 +5860,14 @@ namespace
             token.first_attribute = attributes_.size();
             const uint8_t* data = source.bytes;
             const uint32_t size = source.byte_size;
+            if (raw_kind != 0u && raw_name == 0 && cursor < size)
+            {
+                token.kind = html5_token_text;
+                token.data = data + cursor;
+                token.size = size - cursor;
+                cursor = size;
+                return ATHENA_STATUS_SUCCESS;
+            }
             if (raw_kind != 0u && cursor < size && raw_name != 0 && raw_kind != 3u &&
                 !html1_raw_end(data, size, cursor, raw_name, raw_size))
             {
@@ -5761,58 +5896,104 @@ namespace
             {
                 cursor += 4u;
                 token.kind = html5_token_comment;
+                const uint32_t begin = cursor;
                 if (cursor < size && data[cursor] == (uint8_t)'>')
                 {
+                    token.data = data + begin;
+                    token.closed = true;
                     ++cursor;
                     return ATHENA_STATUS_SUCCESS;
                 }
                 if (cursor + 1u < size && data[cursor] == (uint8_t)'-' &&
                     data[cursor + 1u] == (uint8_t)'>')
                 {
+                    token.data = data + begin;
+                    token.closed = true;
                     cursor += 2u;
                     return ATHENA_STATUS_SUCCESS;
                 }
                 while (cursor < size)
                 {
-                    if (cursor + 3u <= size && memcmp(data + cursor, "-->", 3u) == 0)
+                    if ((cursor + 3u <= size && memcmp(data + cursor, "-->", 3u) == 0) ||
+                        (cursor + 4u <= size && memcmp(data + cursor, "--!>", 4u) == 0))
                     {
-                        cursor += 3u;
-                        return ATHENA_STATUS_SUCCESS;
-                    }
-                    if (cursor + 4u <= size && memcmp(data + cursor, "--!>", 4u) == 0)
-                    {
-                        cursor += 4u;
+                        token.data = data + begin;
+                        token.size = cursor - begin;
+                        token.closed = true;
+                        cursor += data[cursor + 2u] == (uint8_t)'>' ? 3u : 4u;
                         return ATHENA_STATUS_SUCCESS;
                     }
                     ++cursor;
                 }
+                token.data = data + begin;
+                token.size = cursor - begin;
+                if (token.size >= 2u && data[cursor - 1u] == (uint8_t)'-' &&
+                    data[cursor - 2u] == (uint8_t)'-') token.size -= 2u;
                 return ATHENA_STATUS_SUCCESS;
             }
-            if (cursor + 2u < size && data[cursor + 1u] == (uint8_t)'!')
+            if (cursor + 9u <= size && data[cursor + 1u] == (uint8_t)'!' &&
+                equal_literal(data + cursor + 2u, 7u, "doctype", 7u, true))
             {
-                token.kind = html5_token_comment;
-                if (cursor + 9u <= size && equal_literal(data + cursor + 2u, 7u, "doctype", 7u, true))
-                {
-                    token.kind = html5_token_doctype;
-                    token.data = data + cursor + 2u;
-                    token.size = 7u;
-                }
-                cursor += 2u;
+                cursor += 9u;
+                token.kind = html5_token_doctype;
+                const uint32_t begin = cursor;
                 while (cursor < size && data[cursor] != (uint8_t)'>') ++cursor;
+                token.data = data + begin;
+                token.size = cursor - begin;
+                if (cursor < size)
+                {
+                    token.closed = true;
+                    ++cursor;
+                }
+                return ATHENA_STATUS_SUCCESS;
+            }
+            if (cursor + 2u < size && data[cursor + 1u] == (uint8_t)'?')
+            {
+                cursor += 2u;
+                token.kind = html5_token_processing;
+                const uint32_t begin = cursor;
+                while (cursor < size && data[cursor] != (uint8_t)'>') ++cursor;
+                token.data = data + begin;
+                token.size = cursor - begin;
+                if (token.size != 0u && data[cursor - 1u] == (uint8_t)'?') --token.size;
                 if (cursor < size) ++cursor;
                 return ATHENA_STATUS_SUCCESS;
             }
-            if (cursor + 2u < size && (data[cursor + 1u] == (uint8_t)'?' ||
-                (data[cursor + 1u] == (uint8_t)'/' &&
-                    !html5_name_start(data[cursor + 2u]))))
+            if (cursor + 3u <= size && memcmp(data + cursor, "</>", 3u) == 0)
+            {
+                cursor += 3u;
+                token.kind = html5_token_ignored;
+                return ATHENA_STATUS_SUCCESS;
+            }
+            if (cursor + 2u == size && data[cursor + 1u] == (uint8_t)'/')
+            {
+                cursor = size;
+                token.kind = html5_token_text;
+                token.data = data + cursor - 2u;
+                token.size = 2u;
+                return ATHENA_STATUS_SUCCESS;
+            }
+            if (cursor + 2u < size && (data[cursor + 1u] == (uint8_t)'!' ||
+                (data[cursor + 1u] == (uint8_t)'/' && !html5_alpha(data[cursor + 2u]))))
             {
                 token.kind = html5_token_comment;
                 cursor += 2u;
+                const uint32_t begin = cursor;
                 while (cursor < size && data[cursor] != (uint8_t)'>') ++cursor;
+                token.data = data + begin;
+                token.size = cursor - begin;
                 if (cursor < size) ++cursor;
                 return ATHENA_STATUS_SUCCESS;
             }
             const bool closing = cursor + 1u < size && data[cursor + 1u] == (uint8_t)'/';
+            if (cursor + 1u >= size || (!closing && !html5_alpha(data[cursor + 1u])))
+            {
+                token.kind = html5_token_text;
+                token.data = data + cursor;
+                token.size = 1u;
+                ++cursor;
+                return ATHENA_STATUS_SUCCESS;
+            }
             cursor += closing ? 2u : 1u;
             const uint32_t name_begin = cursor;
             while (cursor < size && html5_name_byte(data[cursor])) ++cursor;
@@ -5881,6 +6062,297 @@ namespace
                 if (status != ATHENA_STATUS_SUCCESS) return status;
             }
             return ATHENA_STATUS_SUCCESS;
+        }
+
+        athena_status_t html5_json_string(FILE* output, const uint8_t* data,
+            uint32_t size) const ATHENA_NOEXCEPT
+        {
+            fputc('\"', output);
+            for (uint32_t index = 0u; index < size; ++index)
+            {
+                const uint8_t value = data[index];
+                if (value == (uint8_t)'\"' || value == (uint8_t)'\\')
+                {
+                    fputc('\\', output);
+                    fputc((int)value, output);
+                }
+                else if (value == (uint8_t)'\b') fputs("\\b", output);
+                else if (value == (uint8_t)'\f') fputs("\\f", output);
+                else if (value == (uint8_t)'\n') fputs("\\n", output);
+                else if (value == (uint8_t)'\r') fputs("\\r", output);
+                else if (value == (uint8_t)'\t') fputs("\\t", output);
+                else if (value < 0x20u) fprintf(output, "\\u%04x", (unsigned int)value);
+                else fputc((int)value, output);
+            }
+            fputc('\"', output);
+            return (athena_status_t)(ferror(output) ? ATHENA_STATUS_IO_ERROR : ATHENA_STATUS_SUCCESS);
+        }
+
+        athena_status_t html5_json_nullable(FILE* output, const uint8_t* data,
+            uint32_t size) const ATHENA_NOEXCEPT
+        {
+            if (data == 0)
+            {
+                fputs("null", output);
+                return (athena_status_t)(ferror(output) ? ATHENA_STATUS_IO_ERROR : ATHENA_STATUS_SUCCESS);
+            }
+            return html5_json_string(output, data, size);
+        }
+
+        athena_status_t html5_flush_characters(FILE* output, athena::vector<uint8_t>& pending,
+            uint8_t raw_kind, bool& first) ATHENA_NOEXCEPT
+        {
+            if (pending.size() == 0u) return ATHENA_STATUS_SUCCESS;
+            if (!first) fputc(',', output);
+            fputs("[\"Character\",", output);
+            athena_status_t status = ATHENA_STATUS_SUCCESS;
+            if (raw_kind == 1u || raw_kind >= 3u)
+            {
+                status = html5_json_string(output, pending.data(), pending.size());
+            }
+            else
+            {
+                uint16_t text_id = 0u;
+                status = intern_html_text(pending.data(), pending.size(), false, &text_id);
+                if (status == ATHENA_STATUS_SUCCESS)
+                    status = html5_json_string(output, bytes(strings_[text_id]),
+                        strings_[text_id].size);
+            }
+            fputs("]", output);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+            first = false;
+            (void)pending.resize(0u);
+            return (athena_status_t)(ferror(output) ? ATHENA_STATUS_IO_ERROR : ATHENA_STATUS_SUCCESS);
+        }
+
+        athena_status_t html5_write_doctype(FILE* output, const html5_token& token,
+            bool& first) ATHENA_NOEXCEPT
+        {
+            const uint8_t* data = token.data;
+            const uint32_t size = token.size;
+            const uint8_t* name = 0;
+            const uint8_t* public_id = 0;
+            const uint8_t* system_id = 0;
+            uint32_t name_size = 0u;
+            uint32_t public_size = 0u;
+            uint32_t system_size = 0u;
+            uint32_t cursor = 0u;
+            bool correct = token.closed;
+            while (cursor < size && html5_space(data[cursor])) ++cursor;
+            if (cursor == size)
+            {
+                correct = false;
+            }
+            else
+            {
+                const uint32_t begin = cursor;
+                while (cursor < size && !html5_space(data[cursor])) ++cursor;
+                name = data + begin;
+                name_size = cursor - begin;
+            }
+            while (cursor < size && html5_space(data[cursor])) ++cursor;
+            uint8_t mode = 0u;
+            if (cursor < size)
+            {
+                if (cursor + 6u <= size && equal_literal(data + cursor, 6u, "public", 6u, true))
+                {
+                    mode = 1u;
+                    cursor += 6u;
+                }
+                else if (cursor + 6u <= size && equal_literal(data + cursor, 6u, "system", 6u, true))
+                {
+                    mode = 2u;
+                    cursor += 6u;
+                }
+                else correct = false;
+            }
+            while (cursor < size && html5_space(data[cursor])) ++cursor;
+            if (mode == 1u && cursor < size)
+            {
+                const uint8_t quote = data[cursor];
+                if (quote != (uint8_t)'\"' && quote != (uint8_t)'\'')
+                {
+                    correct = false;
+                }
+                else
+                {
+                    ++cursor;
+                    public_id = data + cursor;
+                    const uint32_t begin = cursor;
+                    while (cursor < size && data[cursor] != quote) ++cursor;
+                    public_size = cursor - begin;
+                    if (cursor == size) correct = false;
+                    else ++cursor;
+                }
+            }
+            else if (mode == 1u) correct = false;
+            while (cursor < size && html5_space(data[cursor])) ++cursor;
+            if (mode == 2u && cursor < size)
+            {
+                const uint8_t quote = data[cursor];
+                if (quote != (uint8_t)'\"' && quote != (uint8_t)'\'')
+                {
+                    correct = false;
+                }
+                else
+                {
+                    ++cursor;
+                    system_id = data + cursor;
+                    const uint32_t begin = cursor;
+                    while (cursor < size && data[cursor] != quote) ++cursor;
+                    system_size = cursor - begin;
+                    if (cursor == size) correct = false;
+                    else ++cursor;
+                }
+            }
+            else if (mode == 2u) correct = false;
+            if (mode == 1u && cursor < size)
+            {
+                const uint8_t quote = data[cursor];
+                if (quote != (uint8_t)'\"' && quote != (uint8_t)'\'')
+                {
+                    correct = false;
+                }
+                else
+                {
+                    ++cursor;
+                    system_id = data + cursor;
+                    const uint32_t begin = cursor;
+                    while (cursor < size && data[cursor] != quote) ++cursor;
+                    system_size = cursor - begin;
+                    if (cursor == size) correct = false;
+                    else ++cursor;
+                }
+            }
+            while (cursor < size && html5_space(data[cursor])) ++cursor;
+            if (cursor != size) correct = false;
+            uint16_t folded_name = ATHENA_INVALID_ID16;
+            if (name != 0)
+            {
+                const athena_status_t status = intern(name, name_size, true, &folded_name);
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+                name = bytes(strings_[folded_name]);
+                name_size = strings_[folded_name].size;
+            }
+            if (!first) fputc(',', output);
+            fputs("[\"DOCTYPE\",", output);
+            html5_json_nullable(output, name, name_size);
+            fputc(',', output);
+            html5_json_nullable(output, public_id, public_size);
+            fputc(',', output);
+            html5_json_nullable(output, system_id, system_size);
+            fprintf(output, ",%s]", correct ? "true" : "false");
+            first = false;
+            return (athena_status_t)(ferror(output) ? ATHENA_STATUS_IO_ERROR : ATHENA_STATUS_SUCCESS);
+        }
+
+        athena_status_t html5_write_tag(FILE* output, const html5_token& token,
+            bool start, bool& first) ATHENA_NOEXCEPT
+        {
+            uint16_t name_id = 0u;
+            athena_status_t status = intern(token.data, token.size, true, &name_id);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+            if (!first) fputc(',', output);
+            fputs(start ? "[\"StartTag\"," : "[\"EndTag\",", output);
+            status = html5_json_string(output, bytes(strings_[name_id]), strings_[name_id].size);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+            if (start)
+            {
+                fputc(',', output);
+                fputc('{', output);
+                for (uint16_t index = 0u; index < token.attribute_count; ++index)
+                {
+                    const athena_dom_attribute_t& attribute = attributes_[token.first_attribute + index];
+                    if (index != 0u) fputc(',', output);
+                    status = html5_json_string(output, bytes(strings_[attribute.name_id]),
+                        strings_[attribute.name_id].size);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                    fputc(':', output);
+                    status = html5_json_string(output, bytes(strings_[attribute.value_id]),
+                        strings_[attribute.value_id].size);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                }
+                fputc('}', output);
+                if (token.self_closing) fputs(",true", output);
+            }
+            fputc(']', output);
+            first = false;
+            return (athena_status_t)(ferror(output) ? ATHENA_STATUS_IO_ERROR : ATHENA_STATUS_SUCCESS);
+        }
+
+        athena_status_t html5_tokenize_for_test(const source_file& source,
+            uint8_t raw_kind, const uint8_t* raw_name, uint32_t raw_size,
+            athena::memory_resource& memory, FILE* output) ATHENA_NOEXCEPT
+        {
+            athena::vector<uint8_t> pending(memory);
+            if (pending.enable_growth(1u) != ATHENA_STATUS_SUCCESS ||
+                pending.reserve(128u) != ATHENA_STATUS_SUCCESS) return ATHENA_STATUS_OUT_OF_MEMORY;
+            uint32_t cursor = 0u;
+            bool first = true;
+            fputc('[', output);
+            for (;;)
+            {
+                html5_token token;
+                const athena_status_t next_status = html5_next(source, cursor,
+                    raw_name, raw_size, raw_kind, token);
+                if (next_status != ATHENA_STATUS_SUCCESS) return next_status;
+                if (token.kind == html5_token_eof) break;
+                if (token.kind == html5_token_ignored) continue;
+                if (token.kind == html5_token_text)
+                {
+                    for (uint32_t index = 0u; index < token.size; ++index)
+                    {
+                        const athena_status_t status = pending.push_back(token.data[index]);
+                        if (status != ATHENA_STATUS_SUCCESS) return status;
+                    }
+                    continue;
+                }
+                athena_status_t status = html5_flush_characters(output, pending, raw_kind, first);
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+                if (token.kind == html5_token_comment)
+                {
+                    if (!first) fputc(',', output);
+                    fputs("[\"Comment\",", output);
+                    status = html5_json_string(output, token.data, token.size);
+                    fputc(']', output);
+                    first = false;
+                }
+                else if (token.kind == html5_token_doctype)
+                {
+                    status = html5_write_doctype(output, token, first);
+                }
+                else if (token.kind == html5_token_processing)
+                {
+                    uint32_t split = 0u;
+                    while (split < token.size && !html5_space(token.data[split])) ++split;
+                    const uint32_t name_size = split;
+                    while (split < token.size && html5_space(token.data[split])) ++split;
+                    if (!first) fputc(',', output);
+                    fputs("[\"ProcessingInstruction\",", output);
+                    status = html5_json_string(output, token.data, name_size);
+                    fputc(',', output);
+                    if (status == ATHENA_STATUS_SUCCESS)
+                        status = html5_json_string(output, token.data + split, token.size - split);
+                    fputc(']', output);
+                    first = false;
+                }
+                else
+                {
+                    status = html5_write_tag(output, token, token.kind == html5_token_start, first);
+                }
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+                if (token.kind == html5_token_end && raw_name != 0 &&
+                    equal_literal(token.data, token.size, (const char*)raw_name, raw_size, true))
+                {
+                    raw_name = 0;
+                    raw_size = 0u;
+                    raw_kind = 0u;
+                }
+            }
+            const athena_status_t status = html5_flush_characters(output, pending, raw_kind, first);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+            fputc(']', output);
+            return (athena_status_t)(ferror(output) ? ATHENA_STATUS_IO_ERROR : ATHENA_STATUS_SUCCESS);
         }
 
         bool html5_named(const athena_dom_node_t& node, const char* name,
@@ -6370,7 +6842,8 @@ namespace
                 status = html5_next(source, cursor, raw_name, raw_size, raw_kind, token);
                 if (status != ATHENA_STATUS_SUCCESS) return status;
                 if (token.kind == html5_token_eof) break;
-                if (token.kind == html5_token_comment || token.kind == html5_token_doctype)
+                if (token.kind == html5_token_comment || token.kind == html5_token_doctype ||
+                    token.kind == html5_token_processing || token.kind == html5_token_ignored)
                     continue;
                 const uint16_t table = html5_table_context(open, depth);
                 if (table != 0u &&
@@ -7307,6 +7780,13 @@ namespace
         bool ready() const ATHENA_NOEXCEPT
         {
             return ready_;
+        }
+
+        athena_status_t html5_tokenize(const source_file& source, uint8_t raw_kind,
+            const uint8_t* raw_name, uint32_t raw_size,
+            athena::memory_resource& memory, FILE* output) ATHENA_NOEXCEPT
+        {
+            return html5_tokenize_for_test(source, raw_kind, raw_name, raw_size, memory, output);
         }
 
         void set_html_profile(uint16_t profile) ATHENA_NOEXCEPT
@@ -12497,6 +12977,69 @@ namespace
         return ATHENA_STATUS_SUCCESS;
     }
 
+    int report(athena_status_t status, const char* context) ATHENA_NOEXCEPT;
+
+    int run_html5_tokenize(int argc, char** argv) ATHENA_NOEXCEPT
+    {
+#if !ATHENA_HTML50_ENABLED
+        (void)argc;
+        (void)argv;
+        return report(ATHENA_STATUS_NOT_COMPILED, "HTML5 tokenizer");
+#else
+        if (argc < 3) return report(ATHENA_STATUS_INVALID_ARGUMENT, "HTML input is required");
+        uint8_t raw_kind = 0u;
+        const uint8_t* raw_name = 0;
+        uint32_t raw_size = 0u;
+        uint8_t input[65536];
+        for (int index = 3; index < argc; index += 2)
+        {
+            if (index + 1 >= argc) return report(ATHENA_STATUS_INVALID_ARGUMENT, argv[index]);
+            const char* option = argv[index];
+            const char* value = argv[index + 1];
+            if (strcmp(option, "--initial-state") == 0)
+            {
+                if (strcmp(value, "data") == 0) raw_kind = 0u;
+                else if (strcmp(value, "rawtext") == 0) raw_kind = 1u;
+                else if (strcmp(value, "rcdata") == 0) raw_kind = 2u;
+                else if (strcmp(value, "plaintext") == 0) raw_kind = 3u;
+                else if (strcmp(value, "script") == 0) raw_kind = 4u;
+                else return report(ATHENA_STATUS_INVALID_ARGUMENT, value);
+            }
+            else if (strcmp(option, "--last-start-tag") == 0)
+            {
+                raw_name = (const uint8_t*)value;
+                raw_size = (uint32_t)strlen(value);
+            }
+            else return report(ATHENA_STATUS_INVALID_ARGUMENT, option);
+        }
+        source_file source;
+        memset(&source, 0, sizeof(source));
+        if (strcmp(argv[2], "--stdin") == 0)
+        {
+            const size_t size = fread(input, 1u, sizeof(input), stdin);
+            if (ferror(stdin)) return report(ATHENA_STATUS_IO_ERROR, "HTML standard input");
+            if (size == sizeof(input) && fgetc(stdin) != EOF)
+                return report(ATHENA_STATUS_OUT_OF_MEMORY, "HTML standard input");
+            source.bytes = input;
+            source.byte_size = (uint32_t)size;
+        }
+        else
+        {
+            source.bytes = (uint8_t*)argv[2];
+            source.byte_size = (uint32_t)strlen(argv[2]);
+        }
+        athena::system_memory_resource memory;
+        semantic_builder semantic(memory);
+        if (!semantic.ready()) return report(ATHENA_STATUS_OUT_OF_MEMORY, "tokenizer storage");
+        semantic.set_html_profile(ATHENA_HTML_PROFILE_HTML_5_0);
+        const athena_status_t status = semantic.html5_tokenize(source,
+            raw_kind, raw_name, raw_size, memory, stdout);
+        if (status != ATHENA_STATUS_SUCCESS) return report(status, "HTML5 tokenization");
+        fputc('\n', stdout);
+        return ferror(stdout) ? 1 : 0;
+#endif
+    }
+
     void usage() ATHENA_NOEXCEPT
     {
         printf("athena_bake 0.0.1\n"
@@ -12511,6 +13054,9 @@ namespace
                "  --viewport <WxH>          Layout viewport (implies layout)\n"
                "  --font-size <N>           Base font size (implies layout)\n"
                "  --zoom <N[,N...]>         Precomputed zoom variants (requires paint)\n"
+               "  --html5-tokenize <html|--stdin> Print html5lib-compatible token JSON\n"
+               "  --initial-state <state>  data, rawtext, rcdata, plaintext or script\n"
+               "  --last-start-tag <name>  Appropriate raw-text end tag\n"
                "  --html-profile <profile>  Override manifest HTML profile\n"
                "  --css-profile <profile>   Override manifest CSS profile\n"
                "  --version                 Print library and format versions\n"
@@ -12784,6 +13330,8 @@ namespace
 
 int main(int argc, char** argv)
 {
+    if (argc >= 2 && strcmp(argv[1], "--html5-tokenize") == 0)
+        return run_html5_tokenize(argc, argv);
     if (argc == 2)
     {
         if (strcmp(argv[1], "--help") == 0)

@@ -1113,6 +1113,10 @@ if(ATHENA_BUILD_TESTS)
         add_test(NAME athena_html50_media_bake_smoke COMMAND athena_html50_media_bake_smoke
             $<TARGET_FILE:athena_bake> "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001177_html50_media/input"
             "${ATHENA_HTML50_MEDIA_PACKAGE}" "${CMAKE_CURRENT_BINARY_DIR}/html50-media-bake-work")
+        find_package(Python3 COMPONENTS Interpreter REQUIRED)
+        add_test(NAME athena_html50_tokenizer_corpus COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/html50_tokenizer_evidence.py"
+            --bake $<TARGET_FILE:athena_bake> --check)
         add_executable(athena_pmr_string_cpp20_smoke
             tests/cases/001163_pmr_string/pmr_string_smoke.cpp)
         target_link_libraries(athena_pmr_string_cpp20_smoke PRIVATE athena_implementation_cpp11)

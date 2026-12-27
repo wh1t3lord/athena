@@ -1,5 +1,40 @@
 # Athena — история выполненной работы
 
+## 2026-12-27 — Этап 4.6.3.1: HTML 5.0 upstream tokenizer differential
+
+1. **Pinned upstream corpus и offline token dump.**
+   - Добавлен case `001178_html50_tokenizer` с неизменными upstream `test1.test`/`test2.test`, MIT license и revision `c5495c539ca8a79c3c5107f5f14010bcff9a35d5`. `tools/html50_tokenizer_evidence.py` запускает фактический `athena_bake`, сравнивает полные JSON token arrays и воспроизводит machine-readable evidence без network/browser dependency.
+   - `athena_bake --html5-tokenize` вызывает тот же `html5_next`, что и document baker; тестового второго parser нет. `--initial-state` поддерживает Data/RAWTEXT/RCDATA/PLAINTEXT/Script, `--last-start-tag` — appropriate raw-text end tag. `--stdin` принимает до 65 536 UTF-8 bytes и устраняет Windows ANSI conversion в `argv`.
+   - Public C99 ABI, package format и runtime loader не изменены. Test dump создаёт только streamed JSON, не package и не DOM.
+
+2. **Comments, DOCTYPE и token boundaries.**
+   - Comment tokens теперь содержат фактический data, включая bogus comments и unmatched EOF `--`; processing instructions имеют name/data. Comment/DOCTYPE/PI/ignored tokens по-прежнему пропускаются tree builder без изменения прежнего DOM.
+   - DOCTYPE dump получает lowercase name, public/system identifiers и correctness: EOF, missing names, quoted IDs, abrupt `>` и PUBLIC/SYSTEM forms обрабатываются из bounded source views.
+   - Start/end tag validation использует ASCII-alpha boundaries; tag/attribute name states сохраняют разрешённые `<`, quotes и duplicates по upstream. End-tag attributes игнорируются, character tokens coalesce-ятся до entity decoding и JSON output.
+
+3. **HTML5 character references.**
+   - Добавлен HTML5-only longest-match path с отдельным attribute mode: named/numeric references, optional semicolons, legacy aliases, decimal/hex digits, overflow, surrogates и U+FFFD replacement. Legacy HTML/XHTML decoders не изменены.
+   - Attribute mode не раскрывает missing-semicolon reference перед ASCII alphanumeric или `=`; text mode использует longest legacy match. Добавлен `apos`, необходимый для прежнего HTML5 title; после его восстановления `001169_html50_parser` package и RGBA goldens снова побайтово совпадают.
+
+4. **Дефекты, найденные differential runner.**
+   - Первая сборка выявила enum ternary warnings MSVC, отсутствие range-append в Athena vector и private helper integration; все исправлены без изменения public ABI.
+   - Git Bash преобразовывал direct `</h>` в Windows path; runner использует subprocess без shell и `MSYS_NO_PATHCONV=1`. Windows `argv` также терял UTF-8 non-ASCII reference, поэтому production input переведён на stdin.
+   - Raw initial state с `raw_name=null` возвращал zero-length text при EOF и не достигал EOF token; добавлен `cursor < size`. Это устранило 12 per-case timeouts. Runner получил 10-second timeout и точные labels, зависший diagnostic process был остановлен до исправления.
+   - `PUBLIC`/`SYSTEM` lookup переведён на lowercase literals при case folding. Nested-comment EOF теперь отбрасывает unmatched trailing `--`; literal NUL остаётся одним explicit unsupported input, numeric NUL корректно становится U+FFFD.
+
+5. **Фактический результат и интеграция.**
+   - **114 comparisons: 75 test1 + 39 test2, 0 differences**, один explicit literal-NUL case не засчитывается как PASS. Parse-error codes/locations, full named-entity inventory, tree construction и fragment parsing не объявляются завершёнными.
+   - `tools/html50_tokenizer_evidence.py --bake ... --check` дважды воспроизводит **0 changed**. Новый CTest `athena_html50_tokenizer_corpus` проходит; прежний `athena_html50_bake_smoke` также проходит после `apos` fix.
+   - Manifest — **1 178 cases**, **2 254 mappings**, **102 projects VS2013/2017**, **163 modern projects**, **98 VS2013 tests**, **5/5 solutions**. Registry — **1 094 cases / 4 380 files / zero changed**; source/license/golden guards успешны. `AGENTS.md` — **32 575 bytes** и остаётся ниже 32 KB.
+   - Добавлены English `docs/html-5.0-tokenizer.md`, case README и две coverage mappings.
+
+6. **Focused VS2013/VS2026 verification.**
+   - Полный CTest — **1 264/1 264**. Финальный focused gate после compile-switch fix завершён за **2:24.930**: VS2013 — **24.090 s**, VS2026 — **26.446 s**, manifest/license — **94.303 s**, whitespace — **0.076 s**.
+   - VS2013 выполнил 98 tests в каждой из четырёх Debug/Release × Win32/x64 configurations; VS2026 выполнил все core/tool/application tests. Committed project counts не изменились, потому что corpus использует один Python/CTest runner без дополнительного C++ target.
+   - Manifest/evidence/source guards и `git diff --check` успешны. Clang Debug и ASan+UBSan прошли **1 263/1 263 tests** каждый.
+   - `run_html5_tokenize` возвращает `NOT_COMPILED` при `ATHENA_HTML50_ENABLED=0`; принудительный `#define ...=1` в baker заменён на default-on `#ifndef`. Отдельный Clang build с `=0` успешно собран и реальный CLI вызов вернул `feature was not compiled`.
+   - Независимый `git archive` snapshot предыдущего `b905d7d` успешно собран через точный hosted `Clang + Unix Makefiles + parallel 2` сценарий за **2 m 55 s**. Прежняя hosted Clang failure на этом SHA локально не воспроизводится; актуальный hosted run проверяется после публикации нового SHA.
+
 ## 2026-12-27 — Этап 4.6.2.4: HTML 5.0 media/resource behavior
 
 1. **Append-only media feature 44.**

@@ -1,0 +1,60 @@
+{
+  "comparisons": {
+    "comments": true,
+    "data_and_doctype": true,
+    "differences": 0,
+    "executed": 114,
+    "named_and_numeric_references": true,
+    "processing_instructions": true,
+    "script_initial_state": true,
+    "tag_and_attribute_states": true,
+    "test1": 75,
+    "test2": 39
+  },
+  "inputs": {
+    "html5lib-LICENSE.txt": {
+      "fnv1a": "0x059E22D4",
+      "path": "tests/cases/001178_html50_tokenizer/input/html5lib-LICENSE.txt"
+    },
+    "test1.test": {
+      "fnv1a": "0x27DC444C",
+      "path": "tests/cases/001178_html50_tokenizer/input/test1.test"
+    },
+    "test2.test": {
+      "fnv1a": "0x4C518C3F",
+      "path": "tests/cases/001178_html50_tokenizer/input/test2.test"
+    }
+  },
+  "profile": "HTML_5_0_TOKENIZER_DIFFERENTIAL",
+  "schema": 1,
+  "scope": {
+    "binary_package_format_changed": false,
+    "fragment_parsing_claimed_by_this_case": false,
+    "full_html5_tokenizer_claimed": false,
+    "full_named_entity_inventory_claimed": false,
+    "literal_nul_preserved": false,
+    "parse_error_codes_and_locations_checked": false,
+    "token_output_matches_upstream": true,
+    "tree_construction_claimed_by_this_case": false
+  },
+  "status": "PASS",
+  "unsupported": [
+    {
+      "case": "test2.test: Null Byte Replacement [Data state]",
+      "reason": "literal NUL preservation is outside the validated HTML5 input profile"
+    }
+  ],
+  "upstream": {
+    "format": "https://github.com/html5lib/html5lib-tests/blob/master/tokenizer/README.md",
+    "license": "MIT; input/html5lib-LICENSE.txt",
+    "repository": "https://github.com/html5lib/html5lib-tests",
+    "revision": "c5495c539ca8a79c3c5107f5f14010bcff9a35d5",
+    "tokenizer": "https://github.com/html5lib/html5lib-tests/tree/c5495c539ca8a79c3c5107f5f14010bcff9a35d5/tokenizer"
+  },
+  "validation": {
+    "deterministic_repeated_differential": true,
+    "legacy_html50_golden_rebuild": true,
+    "per_case_timeout_seconds": 10,
+    "utf8_stdin_not_windows_ansi_argv": true
+  }
+}

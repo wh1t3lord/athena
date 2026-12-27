@@ -55,6 +55,8 @@ from html50_controls_evidence import outputs as generate_html50_controls_evidenc
 from html50_media_evidence import PACKAGE_BYTES as HTML50_MEDIA_BYTES
 from html50_media_evidence import PACKAGE_ID as HTML50_MEDIA_ID
 from html50_media_evidence import outputs as generate_html50_media_evidence
+from html50_tokenizer_evidence import REVISION as HTML50_TOKENIZER_REVISION
+from html50_tokenizer_evidence import outputs as generate_html50_tokenizer_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_README_SECTIONS = (
@@ -1420,6 +1422,40 @@ def validate_html50_media():
     return package_size, package_id
 
 
+def validate_html50_tokenizer():
+    case = "001178_html50_tokenizer"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "tokenizer-manifest.txt")
+    for key, value in (("schema", 1), ("files", 2), ("comparisons", 114),
+            ("differences", 0), ("explicit_unsupported", 1),
+            ("legacy_html50_golden_rebuild", 1), ("binary_format_changed", 0)):
+        if int(fields[key], 0) != value:
+            fail("HTML 5.0 tokenizer manifest mismatch: " + key)
+    if fields["profile"] != "HTML_5_0_TOKENIZER_DIFFERENTIAL" or \
+            fields["upstream_revision"] != HTML50_TOKENIZER_REVISION or fields["status"] != "PASS":
+        fail("HTML 5.0 tokenizer upstream/profile mismatch")
+    for path, content in generate_html50_tokenizer_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("HTML 5.0 tokenizer reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "tokenizer-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "HTML_5_0_TOKENIZER_DIFFERENTIAL" or \
+            evidence["status"] != "PASS" or evidence["comparisons"]["executed"] != 114 or \
+            evidence["comparisons"]["test1"] != 75 or evidence["comparisons"]["test2"] != 39 or \
+            evidence["comparisons"]["differences"] != 0 or len(evidence["unsupported"]) != 1:
+        fail("HTML 5.0 tokenizer comparison inventory mismatch")
+    if evidence["scope"]["parse_error_codes_and_locations_checked"] or \
+            evidence["scope"]["full_named_entity_inventory_claimed"] or \
+            evidence["scope"]["full_html5_tokenizer_claimed"] or \
+            evidence["scope"]["tree_construction_claimed_by_this_case"] or \
+            evidence["scope"]["fragment_parsing_claimed_by_this_case"]:
+        fail("HTML 5.0 tokenizer scope exceeds implemented behavior")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("HTML 5.0 tokenizer input hash mismatch")
+    if "athena_html50_tokenizer_corpus" not in (ROOT / "CMakeLists.txt").read_text(encoding="utf-8"):
+        fail("HTML 5.0 tokenizer CTest is not registered")
+
+
 def validate_shared_strings():
     case = "001158_shared_strings"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -1854,6 +1890,7 @@ def main():
         html50_snapshot_size, html50_snapshot_id = validate_html50_snapshots()
         html50_controls_size, html50_controls_id = validate_html50_controls()
         html50_media_size, html50_media_id = validate_html50_media()
+        validate_html50_tokenizer()
         shared_size, shared_id = validate_shared_strings()
         validate_from_memory()
         feature_case_count, feature_mapping_count = validate_feature_registry(cases, coverage)
@@ -1921,6 +1958,7 @@ def main():
         html50_controls_size, html50_controls_id))
     print("HTML 5.0 media: 4 matching URLs, 1 documented delta, {} bytes, FNV-1a 0x{:08X}: PASS".format(
         html50_media_size, html50_media_id))
+    print("HTML 5.0 tokenizer: 114 exact upstream comparisons, 0 differences, 1 explicit unsupported: PASS")
     print("Shared strings: collision 0x1B75C11C, {} bytes, FNV-1a 0x{:08X}: PASS".format(
         shared_size, shared_id))
     print("From-memory compiler: feature 33, six targets, exact 3,008-byte parity golden: PASS")

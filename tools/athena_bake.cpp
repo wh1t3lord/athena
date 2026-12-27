@@ -5617,12 +5617,17 @@ namespace
         athena_status_t parse_html(const source_file& source, uint16_t document_id,
             uint16_t source_index) ATHENA_NOEXCEPT
         {
+#if !ATHENA_HTML52_ENABLED
+            if (html_profile_ == ATHENA_HTML_PROFILE_HTML_5_2)
+                return ATHENA_STATUS_NOT_COMPILED;
+#endif
 #if !ATHENA_HTML51_ENABLED
             if (html_profile_ == ATHENA_HTML_PROFILE_HTML_5_1)
                 return ATHENA_STATUS_NOT_COMPILED;
 #endif
             if (html_profile_ == ATHENA_HTML_PROFILE_HTML_5_0 ||
-                html_profile_ == ATHENA_HTML_PROFILE_HTML_5_1)
+                html_profile_ == ATHENA_HTML_PROFILE_HTML_5_1 ||
+                html_profile_ == ATHENA_HTML_PROFILE_HTML_5_2)
                 return parse_html5(source, document_id, source_index,
                     html5_fragment_context_[0] != '\0' ? html5_fragment_context_ : 0);
             if (xhtml_profile())
@@ -10876,6 +10881,12 @@ namespace
         {
             style.display = ATHENA_LAYOUT_DISPLAY_BLOCK;
         }
+        else if (semantic.html_profile() == ATHENA_HTML_PROFILE_HTML_5_2 &&
+            is_tag(semantic, node, "dialog"))
+        {
+            if (attribute(semantic, node, "open") == ATHENA_INVALID_ID16) style.display = 0u;
+            else style.display = ATHENA_LAYOUT_DISPLAY_BLOCK;
+        }
         if (is_tag(semantic, node, "body"))
         {
             for (uint16_t index = 0u; index < 4u; ++index)
@@ -11054,6 +11065,11 @@ namespace
         }
         uint8_t kind = 0u;
         uint32_t number_size = size;
+        if (layout_number(data, number_size, output.value) && output.value == 0.0f)
+        {
+            output.kind = 1u;
+            return ATHENA_STATUS_SUCCESS;
+        }
         if ((number_size >= 2u) && (data[number_size - 2u] == (uint8_t)'p') &&
             (data[number_size - 1u] == (uint8_t)'x'))
         {
@@ -13313,6 +13329,31 @@ namespace
                     (uint16_t)(config.optional_features[
                         ATHENA_FEATURE_HTML_5_1 / ATHENA_FEATURE_BITS_PER_WORD] |
                     (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_HTML_5_1 %
+                        ATHENA_FEATURE_BITS_PER_WORD)));
+#endif
+            }
+            if (config.html_profile == ATHENA_HTML_PROFILE_HTML_5_2)
+            {
+#if !ATHENA_HTML52_ENABLED
+                return ATHENA_STATUS_NOT_COMPILED;
+#else
+                config.optional_features[
+                    ATHENA_FEATURE_HTML_5_0 / ATHENA_FEATURE_BITS_PER_WORD] =
+                    (uint16_t)(config.optional_features[
+                        ATHENA_FEATURE_HTML_5_0 / ATHENA_FEATURE_BITS_PER_WORD] |
+                    (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_HTML_5_0 %
+                        ATHENA_FEATURE_BITS_PER_WORD)));
+                config.optional_features[
+                    ATHENA_FEATURE_HTML_5_1 / ATHENA_FEATURE_BITS_PER_WORD] =
+                    (uint16_t)(config.optional_features[
+                        ATHENA_FEATURE_HTML_5_1 / ATHENA_FEATURE_BITS_PER_WORD] |
+                    (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_HTML_5_1 %
+                        ATHENA_FEATURE_BITS_PER_WORD)));
+                config.optional_features[
+                    ATHENA_FEATURE_HTML_5_2 / ATHENA_FEATURE_BITS_PER_WORD] =
+                    (uint16_t)(config.optional_features[
+                        ATHENA_FEATURE_HTML_5_2 / ATHENA_FEATURE_BITS_PER_WORD] |
+                    (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_HTML_5_2 %
                         ATHENA_FEATURE_BITS_PER_WORD)));
 #endif
             }

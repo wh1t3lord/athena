@@ -1,5 +1,31 @@
 # Athena — история выполненной работы
 
+## 2026-12-27 — Этап 4.8: HTML 5.2 delta behavior
+
+1. **Feature/profile и removed behavior.**
+   - Добавлены default-on `ATHENA_HTML52_ENABLED`, optional feature **46** и profile **9**. Base 42 и temporal 45 обязательны; compile/runtime switches независимы. Baker записывает bits 42/45/46, public C99/binary layouts не изменены.
+   - `dialog` без `open` получает `display:none`, open dialog — block. `keygen` исключён из associated-control iteration и form encoding вместо `UNSUPPORTED_FEATURE`. Menu/menuitem и metadata attributes сохраняют DOM без claims о plugin/script/CSP execution.
+   - `capture_brave.py --dialogs` записывает `open`, computed display и `getBoundingClientRect`; form capture корректно обрабатывает removed controls без `validity` object.
+
+2. **001182 и фактический Brave differential.**
+   - Fixture содержит open/closed dialogs, `keygen`, `menu`/`menuitem`, nonce/module/`inputmode`/`allowpaymentrequest` metadata и один visible form control.
+   - **Brave Browser 159.1.101.68**, 640×480 DPR 1: canonical DOM **0 differences**, open dialog имеет nonzero rect, closed — `display:none` и zero rect, `keygen` не имеет form owner, GET содержит ровно `visible=present`.
+   - Athena layout содержит `Open dialog` и `After dialog`, но не `Hidden dialog`; text uniqueness проверяется маской, поскольку builder повторяет runs по frame boundaries.
+   - Исправлен общий CSS parser defect: unitless `margin: 0` теперь принимается как valid zero. C99 main, compile-disabled и deterministic/reordered/CRLF C++20 bake проходят.
+
+3. **Offline solutions и полная верификация.**
+   - Обновлены committed solutions: **108 projects VS2013/2017**, **171 modern**, **102 VS2013 tests**, **5/5 solutions**. Manifest — **1 182 cases / 2 262 mappings**, source/license guards успешны.
+   - Полный VS2026 Debug CTest — **1 274/1 274**. Focused gate — **6:51.598**: VS2013 **3:11.770**, VS2026 **1:55.833**, manifest/license **103.861 s**, whitespace **0.117 s**.
+   - Добавлены English docs/case README, two coverage mappings и manifest guards. `AGENTS.md` остаётся ниже 32 KB; `git diff --check` проходит, artifacts не публикуются.
+
+## 2026-12-27 — Hosted package initialization и expected-header LF follow-up
+
+- Run `52137005996` показал два новых failure класса после предыдущих fixes: `html50_controls_disabled_smoke.c:14:38` (`package` const pointer без инициализации) у Clang/AppleClang, а у MSVC — `expected-body.h` и `expected-validity.h` mismatch из-за CRLF conversion.
+- Все 11 disabled consumers с `athena_package_t` получили zero initialization: parser, forms, constraints, pattern, activated, snapshots, controls, media, XHTML, HTML5.1 и HTML5.2. `semantic` был инициализирован ранее во всех аналогичных cases.
+- `.gitattributes` получил `/tests/cases/**/expected-*.h text eol=lf`; `tools/check_manifests.py` теперь отклоняет удаление этого rule. `AGENTS.md` обновлён соответствующим образом.
+- Полный focused gate с HTML5.2 targets прошёл до этих non-behavior fixes; итоговые Clang Debug и ASan+UBSan — **1 273/1 273 tests** каждый за **6 m 48 s**. Debug test time **26.03 s**, ASan test time **41.43 s**.
+- Clean `git archive --worktree-attributes bbbe48f` подтвердил **0 changed** для HTML5.1 expected headers. Текущий manifest — **1 182 cases / 2 262 mappings / 108+171 projects / 102 native tests**; `git diff --check` успешен.
+
 ## 2026-12-27 — Этап 4.7: HTML 5.1 temporal inputs
 
 1. **Feature/profile и binary compatibility.**

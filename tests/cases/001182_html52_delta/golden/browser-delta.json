@@ -1,0 +1,444 @@
+{
+  "actual_zoom_factor": 1,
+  "browser_version": "Brave Browser 159.1.101.68",
+  "capture": "Page.captureScreenshot",
+  "capture_attempts": 1,
+  "device_scale_factor": 1.0,
+  "dialogs": [
+    {
+      "display": "block",
+      "id": "opened",
+      "open": true,
+      "rect": [
+        0,
+        45,
+        84.65625,
+        24
+      ]
+    },
+    {
+      "display": "none",
+      "id": "closed",
+      "open": false,
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "dom": {
+    "children": [
+      {
+        "children": [],
+        "type": 10
+      },
+      {
+        "attributes": [],
+        "children": [
+          {
+            "attributes": [],
+            "children": [
+              {
+                "attributes": [],
+                "children": [
+                  {
+                    "children": [],
+                    "text": "HTML 5.2 delta",
+                    "type": 3
+                  }
+                ],
+                "name": "title",
+                "type": 1
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "rel",
+                    "value": "stylesheet"
+                  },
+                  {
+                    "name": "href",
+                    "value": "site.css"
+                  }
+                ],
+                "children": [],
+                "name": "link",
+                "type": 1
+              },
+              {
+                "children": [],
+                "text": "\n",
+                "type": 3
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "nonce",
+                    "value": "N0nce"
+                  }
+                ],
+                "children": [
+                  {
+                    "children": [],
+                    "text": "dialog { margin: 0; padding: 0; }",
+                    "type": 3
+                  }
+                ],
+                "name": "style",
+                "type": 1
+              },
+              {
+                "children": [],
+                "text": "\n",
+                "type": 3
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "type",
+                    "value": "module"
+                  },
+                  {
+                    "name": "nonce",
+                    "value": "N0nce"
+                  }
+                ],
+                "children": [],
+                "name": "script",
+                "type": 1
+              }
+            ],
+            "name": "head",
+            "type": 1
+          },
+          {
+            "attributes": [],
+            "children": [
+              {
+                "children": [],
+                "text": "\n",
+                "type": 3
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "id",
+                    "value": "delta"
+                  },
+                  {
+                    "name": "action",
+                    "value": "delta"
+                  }
+                ],
+                "children": [
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "visible"
+                      },
+                      {
+                        "name": "name",
+                        "value": "visible"
+                      },
+                      {
+                        "name": "value",
+                        "value": "present"
+                      },
+                      {
+                        "name": "inputmode",
+                        "value": "text"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "legacy"
+                      },
+                      {
+                        "name": "name",
+                        "value": "legacy"
+                      }
+                    ],
+                    "children": [],
+                    "name": "keygen",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [],
+                    "children": [
+                      {
+                        "attributes": [
+                          {
+                            "name": "label",
+                            "value": "Legacy menu item"
+                          }
+                        ],
+                        "children": [],
+                        "name": "menuitem",
+                        "type": 1
+                      }
+                    ],
+                    "name": "menu",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  }
+                ],
+                "name": "form",
+                "type": 1
+              },
+              {
+                "children": [],
+                "text": "\n",
+                "type": 3
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "id",
+                    "value": "opened"
+                  },
+                  {
+                    "name": "open",
+                    "value": ""
+                  }
+                ],
+                "children": [
+                  {
+                    "children": [],
+                    "text": "Open dialog",
+                    "type": 3
+                  }
+                ],
+                "name": "dialog",
+                "type": 1
+              },
+              {
+                "children": [],
+                "text": "\n",
+                "type": 3
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "id",
+                    "value": "closed"
+                  }
+                ],
+                "children": [
+                  {
+                    "children": [],
+                    "text": "Hidden dialog",
+                    "type": 3
+                  }
+                ],
+                "name": "dialog",
+                "type": 1
+              },
+              {
+                "children": [],
+                "text": "\n",
+                "type": 3
+              },
+              {
+                "attributes": [],
+                "children": [
+                  {
+                    "children": [],
+                    "text": "After dialog",
+                    "type": 3
+                  }
+                ],
+                "name": "p",
+                "type": 1
+              },
+              {
+                "children": [],
+                "text": "\n",
+                "type": 3
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "allowpaymentrequest",
+                    "value": ""
+                  },
+                  {
+                    "name": "srcdoc",
+                    "value": ""
+                  }
+                ],
+                "children": [],
+                "name": "iframe",
+                "type": 1
+              },
+              {
+                "children": [],
+                "text": "\n\n",
+                "type": 3
+              }
+            ],
+            "name": "body",
+            "type": 1
+          }
+        ],
+        "name": "html",
+        "type": 1
+      }
+    ],
+    "type": 9
+  },
+  "form_submissions": [
+    {
+      "form": 0,
+      "url": "http://127.0.0.1:18283/form-0?visible=present"
+    }
+  ],
+  "forms": {
+    "controls": [
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "delta",
+        "id": "visible",
+        "index": 0,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "present",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": null,
+        "id": "legacy",
+        "index": 1,
+        "multiple": false,
+        "name": "keygen",
+        "readOnly": false,
+        "required": false,
+        "type": "",
+        "validity": null,
+        "value": "",
+        "willValidate": false
+      }
+    ],
+    "forms": [
+      {
+        "entries": [
+          [
+            "visible",
+            "present"
+          ]
+        ],
+        "id": "delta",
+        "urlencoded": "visible=present"
+      }
+    ]
+  },
+  "from_surface": false,
+  "height": 480,
+  "html": "tests/cases/001182_html52_delta/input/delta.html",
+  "layout_metrics": {
+    "clientHeight": 480,
+    "clientWidth": 640,
+    "innerHeight": 480,
+    "innerWidth": 640,
+    "scale": 1
+  },
+  "page_metrics": {
+    "contentSize": {
+      "height": 480,
+      "width": 640,
+      "x": 0,
+      "y": 0
+    },
+    "cssContentSize": {
+      "height": 480,
+      "width": 640,
+      "x": 0,
+      "y": 0
+    },
+    "cssLayoutViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "pageX": 0,
+      "pageY": 0
+    },
+    "cssVisualViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "offsetX": 0,
+      "offsetY": 0,
+      "pageX": 0,
+      "pageY": 0,
+      "scale": 1,
+      "zoom": 1
+    },
+    "layoutViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "pageX": 0,
+      "pageY": 0
+    },
+    "visualViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "offsetX": 0,
+      "offsetY": 0,
+      "pageX": 0,
+      "pageY": 0,
+      "scale": 1,
+      "zoom": 1
+    }
+  },
+  "png_bytes": 2328,
+  "png_sha256": "dbc8f9b0dc0d2b6f49b6227164e94ee1b7042b0b6976f70060fd039658624a78",
+  "text_rects": null,
+  "viewport": "640x480",
+  "width": 640,
+  "zoom_driver": "identity",
+  "zoom_percent": 100.0
+}

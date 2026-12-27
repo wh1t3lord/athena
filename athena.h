@@ -281,6 +281,9 @@
 #ifndef ATHENA_HTML51_ENABLED
     #define ATHENA_HTML51_ENABLED 1
 #endif
+#ifndef ATHENA_HTML52_ENABLED
+    #define ATHENA_HTML52_ENABLED 1
+#endif
 #ifndef ATHENA_HTML50_CONTROLS_ENABLED
     #define ATHENA_HTML50_CONTROLS_ENABLED 1
 #endif
@@ -425,6 +428,9 @@
 #endif
 #ifndef ATHENA_HTML51_ENABLED
     #define ATHENA_HTML51_ENABLED 0
+#endif
+#ifndef ATHENA_HTML52_ENABLED
+    #define ATHENA_HTML52_ENABLED 0
 #endif
 #ifndef ATHENA_HTML50_CONTROLS_ENABLED
     #define ATHENA_HTML50_CONTROLS_ENABLED 0
@@ -580,7 +586,8 @@ enum
     ATHENA_FEATURE_HTML_5_0 = 42,
     ATHENA_FEATURE_HTML_5_0_CONTROLS = 43,
     ATHENA_FEATURE_HTML_5_0_MEDIA = 44,
-    ATHENA_FEATURE_HTML_5_1 = 45
+    ATHENA_FEATURE_HTML_5_1 = 45,
+    ATHENA_FEATURE_HTML_5_2 = 46
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -3014,6 +3021,11 @@ athena_feature_set_t athena_get_compiled_features(void) ATHENA_NOEXCEPT
     ATHENA_PACKAGE_LOADER_ENABLED
     set.words[ATHENA_FEATURE_HTML_5_1 / ATHENA_FEATURE_BITS_PER_WORD] |=
         (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_HTML_5_1 % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_HTML52_ENABLED && ATHENA_HTML51_ENABLED && ATHENA_HTML50_ENABLED && \
+    ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    set.words[ATHENA_FEATURE_HTML_5_2 / ATHENA_FEATURE_BITS_PER_WORD] |=
+        (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_HTML_5_2 % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
 #if ATHENA_HTML50_CONTROLS_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_PAINT_ENABLED && \
     ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
@@ -18700,7 +18712,12 @@ static athena_html50_control_kind_t athena_detail_html50_associated(
             ATHENA_HTML50_CONTROL_SELECT_MULTIPLE : ATHENA_HTML50_CONTROL_SELECT_ONE);
     if (athena_detail_html20_is(image, node, "textarea")) return ATHENA_HTML50_CONTROL_TEXTAREA;
     if (athena_detail_html20_is(image, node, "button")) return ATHENA_HTML50_CONTROL_BUTTON_ELEMENT;
-    if (athena_detail_html20_is(image, node, "keygen")) return ATHENA_HTML50_CONTROL_KEYGEN;
+    if (athena_detail_html20_is(image, node, "keygen"))
+    {
+        if (image->package->header.html_profile == ATHENA_HTML_PROFILE_HTML_5_2)
+            return (athena_html50_control_kind_t)0u;
+        return ATHENA_HTML50_CONTROL_KEYGEN;
+    }
     if (athena_detail_html20_is(image, node, "output")) return ATHENA_HTML50_CONTROL_OUTPUT;
     if (athena_detail_html20_is(image, node, "object")) return ATHENA_HTML50_CONTROL_OBJECT;
     if (athena_detail_html20_is(image, node, "fieldset")) return ATHENA_HTML50_CONTROL_FIELDSET;
@@ -19188,6 +19205,22 @@ static athena_status_t athena_detail_html50_profile_status(
 {
     const uint16_t profile = image->package->header.html_profile;
     if (profile == ATHENA_HTML_PROFILE_HTML_5_0) return ATHENA_STATUS_SUCCESS;
+    if (profile == ATHENA_HTML_PROFILE_HTML_5_2)
+    {
+#if ATHENA_HTML51_ENABLED && ATHENA_HTML52_ENABLED
+        const uint16_t mask = (uint16_t)((uint16_t)1u <<
+            (ATHENA_FEATURE_HTML_5_1 % ATHENA_FEATURE_BITS_PER_WORD) |
+            (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_HTML_5_2 % ATHENA_FEATURE_BITS_PER_WORD)));
+        if ((config->enabled_features[ATHENA_FEATURE_HTML_5_1 / ATHENA_FEATURE_BITS_PER_WORD] &
+            (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_HTML_5_1 % ATHENA_FEATURE_BITS_PER_WORD))) != 0u &&
+            (config->enabled_features[ATHENA_FEATURE_HTML_5_2 / ATHENA_FEATURE_BITS_PER_WORD] & mask) == mask)
+            return ATHENA_STATUS_SUCCESS;
+        return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+#else
+        (void)config;
+        return ATHENA_STATUS_NOT_COMPILED;
+#endif
+    }
     if (profile != ATHENA_HTML_PROFILE_HTML_5_1) return ATHENA_STATUS_PROFILE_MISMATCH;
 #if ATHENA_HTML51_ENABLED
     if ((config->enabled_features[ATHENA_FEATURE_HTML_5_1 / ATHENA_FEATURE_BITS_PER_WORD] &
@@ -19680,7 +19713,12 @@ athena_status_t athena_html50_form_encode_snapshot(const athena_semantic_image_t
             athena_detail_html50_disabled(image, index)) continue;
         const athena_text_view_t name = athena_detail_html20_value(image, index, "name", "");
         if (name.size == 0u && index != submitter) continue;
-        if (keygen != 0u || object != 0u) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        if (keygen != 0u)
+        {
+            if (image->package->header.html_profile == ATHENA_HTML_PROFILE_HTML_5_2) continue;
+            return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        }
+        if (object != 0u) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
         if (input != 0u)
         {
             const uint8_t type = athena_detail_html50_type(image, index);

@@ -64,6 +64,9 @@ from html50_fragment_evidence import outputs as generate_html50_fragment_evidenc
 from html51_temporal_evidence import EXPECTED_BODY as HTML51_TEMPORAL_BODY
 from html51_temporal_evidence import support_outputs as generate_html51_temporal_support
 from html51_temporal_evidence import outputs as generate_html51_temporal_evidence
+from html52_delta_evidence import EXPECTED_BODY as HTML52_DELTA_BODY
+from html52_delta_evidence import support_outputs as generate_html52_delta_support
+from html52_delta_evidence import outputs as generate_html52_delta_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_README_SECTIONS = (
@@ -237,11 +240,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 105),
-        "vs17": ("v141", 105),
-        "vs19": ("v142", 167),
-        "vs22": ("v143", 167),
-        "vs26": ("v145", 167),
+        "vs13": ("v120", 108),
+        "vs17": ("v141", 108),
+        "vs19": ("v142", 171),
+        "vs22": ("v143", 171),
+        "vs26": ("v145", 171),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -1584,6 +1587,52 @@ def validate_html51_temporal():
         fail("HTML 5.1 compile-disabled variant is not registered")
 
 
+def validate_html52_delta():
+    case = "001182_html52_delta"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "delta-manifest.txt")
+    for key, value in (("html_profile", 9), ("css_profile", 4), ("base_feature_id", 42),
+            ("temporal_feature_id", 45), ("delta_feature_id", 46), ("field_count", 1),
+            ("keygen_fields", 0), ("exact_matches", 1), ("unexpected_differences", 0),
+            ("real_get_submissions", 1), ("open_dialogs_rendered", 1),
+            ("closed_dialogs_hidden", 1), ("dom_documents", 1), ("dom_differences", 0)):
+        if int(fields[key], 0) != value:
+            fail("HTML 5.2 delta manifest mismatch: " + key)
+    size, identity = validate_golden(case, "delta-v1.athb", "delta-manifest.txt")
+    if int(fields["size"], 0) != size or int(fields["fnv1a"], 0) != identity or \
+            int(fields["post_body_fnv1a"], 0) != fnv1a(HTML52_DELTA_BODY.encode("ascii")):
+        fail("HTML 5.2 delta package/body identity mismatch")
+    for generated in (generate_html52_delta_support(), generate_html52_delta_evidence()):
+        for path, content in generated.items():
+            if not path.is_file() or path.read_bytes() != content:
+                fail("HTML 5.2 delta reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "delta-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "HTML_5_2_DIALOG_AND_REMOVED_KEYGEN" or \
+            evidence["status"] != "PASS" or evidence["package"]["delta_feature_id"] != 46 or \
+            evidence["request"]["keygen_fields"] != 0 or \
+            evidence["browser_comparison"]["open_dialogs_rendered"] != 1 or \
+            evidence["browser_comparison"]["closed_dialogs_hidden"] != 1 or \
+            evidence["browser_comparison"]["keygen_form_owner"] is not None:
+        fail("HTML 5.2 delta comparison inventory mismatch")
+    for key in ("full_html52_conformance_claimed", "show_showmodal_close_scripting_claimed",
+                "modal_top_layer_alignment_claimed", "javascript_modules_execution_claimed",
+                "csp_nonce_enforcement_claimed", "payment_request_api_claimed",
+                "browser_pixel_parity_claimed"):
+        if evidence["scope"][key]:
+            fail("HTML 5.2 delta scope exceeds implemented behavior: " + key)
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("HTML 5.2 delta input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_html52_delta_smoke", "athena_html52_delta_disabled_smoke",
+                   "athena_html52_delta_bake_smoke", "athena_html52_delta_corpus"):
+        if target not in cmake:
+            fail("HTML 5.2 delta target is not registered: " + target)
+    if "athena_implementation_html52_disabled_cpp11" not in cmake or \
+            "ATHENA_HTML52_ENABLED=0" not in cmake:
+        fail("HTML 5.2 compile-disabled variant is not registered")
+
+
 def validate_shared_strings():
     case = "001158_shared_strings"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -1788,7 +1837,8 @@ def validate_feature_registry(case_entries, coverage_entries):
                      "/tests/cases/**/input/*.html text eol=lf",
                      "/tests/cases/**/input/*.css text eol=lf",
                      "/tests/cases/**/input/*.dat text eol=lf",
-                     "/tests/cases/**/input/*.md text eol=lf"):
+                     "/tests/cases/**/input/*.md text eol=lf",
+                     "/tests/cases/**/expected-*.h text eol=lf"):
         if required not in attributes:
             fail("missing feature registry EOL contract: " + required)
     result = subprocess.run([sys.executable, str(ROOT / "tools/generate_feature_registry.py"),
@@ -1802,8 +1852,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 100:
-        fail("VS2013 runner must invoke 100 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 102:
+        fail("VS2013 runner must invoke 102 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -2024,6 +2074,7 @@ def main():
         validate_html50_adoption()
         validate_html50_fragments()
         validate_html51_temporal()
+        validate_html52_delta()
         shared_size, shared_id = validate_shared_strings()
         validate_from_memory()
         feature_case_count, feature_mapping_count = validate_feature_registry(cases, coverage)
@@ -2095,6 +2146,7 @@ def main():
     print("HTML 5.0 adoption: 20 supported comparisons, 0 differences, 0 pending, 2 excluded: PASS")
     print("HTML 5.0 fragments: 19 supported comparisons, 0 differences, 63 pending, 1 excluded: PASS")
     print("HTML 5.1 temporal: 38 exact Brave comparisons, 12 invalid controls, feature 45: PASS")
+    print("HTML 5.2 delta: open/closed dialog, removed keygen, exact Brave DOM/rect/GET: PASS")
     print("Shared strings: collision 0x1B75C11C, {} bytes, FNV-1a 0x{:08X}: PASS".format(
         shared_size, shared_id))
     print("From-memory compiler: feature 33, six targets, exact 3,008-byte parity golden: PASS")

@@ -23,6 +23,7 @@
 /tests/cases/*/case.txt text eol=lf
 /tests/cases/**/*.json text eol=lf
 /tests/cases/**/*.txt text eol=lf
+/tests/cases/**/expected-*.h text eol=lf
 /tests/cases/**/input/*.html text eol=lf
 /tests/cases/**/input/*.css text eol=lf
 /tests/cases/**/input/*.athbake text eol=lf

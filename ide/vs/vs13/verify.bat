@@ -99,6 +99,8 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html50_values_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001171_html50_input_values\golden\values-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html51_temporal_smoke.exe" "%ATHENA_ROOT%\tests\cases\001181_html51_temporal\golden\temporal-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html51_temporal_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001181_html51_temporal\golden\temporal-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html52_delta_smoke.exe" "%ATHENA_ROOT%\tests\cases\001182_html52_delta\golden\delta-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html52_delta_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001182_html52_delta\golden\delta-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html50_constraints_smoke.exe" "%ATHENA_ROOT%\tests\cases\001172_html50_constraints\golden\constraints-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html50_constraints_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001172_html50_constraints\golden\constraints-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html50_constraints_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001172_html50_constraints\golden\constraints-v1.athb" || exit /b 1

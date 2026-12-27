@@ -4,7 +4,7 @@ int main(int argc, char** argv)
 {
     ATHENA_ALIGNAS(64) uint8_t bytes[ATHENA_TEST_RENDER_PACKAGE_CAPACITY];
     athena_test_render_io_t io;
-    athena_package_t package;
+    athena_package_t package = {0};
     athena_paint_frame_t frame;
     athena_semantic_image_t semantic = {0};
     athena_html50_form_validity_t state;

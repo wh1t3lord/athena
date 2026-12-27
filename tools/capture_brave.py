@@ -607,6 +607,8 @@ def main():
                         help="Capture initial, changed and all-off form snapshots")
     parser.add_argument("--controls", action="store_true",
                         help="Capture control rectangles and initial state")
+    parser.add_argument("--dialogs", action="store_true",
+                        help="Capture dialog open state, display and rectangles")
     parser.add_argument("--media", action="store_true",
                         help="Capture media source selection and network/error state")
     args = parser.parse_args()
@@ -733,7 +735,7 @@ def main():
                         required: e.required === true,
                         readOnly: e.readOnly === true,
                         willValidate: e.willValidate === true,
-                        validity: Object.fromEntries(validityNames.map(n => [n, e.validity[n]])),
+                        validity: e.validity ? Object.fromEntries(validityNames.map(n => [n, e.validity[n]])) : null,
                         form: e.form ? e.form.id : null
                     }));
                     const forms = Array.from(document.forms).map(form => {
@@ -779,6 +781,21 @@ def main():
                 if "exceptionDetails" in state:
                     raise RuntimeError("control state evaluation failed")
                 metadata["controls"] = json.loads(state["result"]["value"])
+            if args.dialogs:
+                expression = """JSON.stringify(Array.from(document.querySelectorAll('dialog')).map(e => {
+                    const r = e.getBoundingClientRect();
+                    return {
+                        id: e.id, open: e.open === true,
+                        display: getComputedStyle(e).display,
+                        rect: [r.x, r.y, r.width, r.height]
+                    };
+                }))"""
+                state = tools.call("Runtime.evaluate", {
+                    "expression": expression, "returnByValue": True,
+                })
+                if "exceptionDetails" in state:
+                    raise RuntimeError("dialog state evaluation failed")
+                metadata["dialogs"] = json.loads(state["result"]["value"])
             if args.media:
                 expression = """JSON.stringify(Array.from(document.querySelectorAll(
                     'video,audio')).map(e => ({

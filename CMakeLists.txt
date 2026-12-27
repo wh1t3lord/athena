@@ -106,6 +106,13 @@ if(ATHENA_BUILD_TESTS)
         ATHENA_HTML51_ENABLED=0)
     athena_configure_cxx(athena_implementation_html51_disabled_cpp11 11)
 
+    add_library(athena_implementation_html52_disabled_cpp11 STATIC
+        tests/support/implementation_cpp11.cpp)
+    target_link_libraries(athena_implementation_html52_disabled_cpp11 PUBLIC athena)
+    target_compile_definitions(athena_implementation_html52_disabled_cpp11 PRIVATE
+        ATHENA_HTML52_ENABLED=0)
+    athena_configure_cxx(athena_implementation_html52_disabled_cpp11 11)
+
     enable_testing()
     find_package(Threads REQUIRED)
 
@@ -710,6 +717,23 @@ if(ATHENA_BUILD_TESTS)
     set_target_properties(athena_html51_temporal_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_html51_temporal_disabled_smoke COMMAND athena_html51_temporal_disabled_smoke
         "${ATHENA_HTML51_TEMPORAL_PACKAGE}")
+    set(ATHENA_HTML52_DELTA_PACKAGE
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001182_html52_delta/golden/delta-v1.athb")
+    add_executable(athena_html52_delta_smoke tests/cases/001182_html52_delta/html52_delta_smoke.c)
+    target_link_libraries(athena_html52_delta_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_html52_delta_smoke)
+    set_target_properties(athena_html52_delta_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_html52_delta_smoke COMMAND athena_html52_delta_smoke
+        "${ATHENA_HTML52_DELTA_PACKAGE}")
+    add_executable(athena_html52_delta_disabled_smoke
+        tests/cases/001182_html52_delta/html52_delta_disabled_smoke.c)
+    target_link_libraries(athena_html52_delta_disabled_smoke PRIVATE
+        athena_implementation_html52_disabled_cpp11)
+    target_compile_definitions(athena_html52_delta_disabled_smoke PRIVATE ATHENA_HTML52_ENABLED=0)
+    athena_configure_c(athena_html52_delta_disabled_smoke)
+    set_target_properties(athena_html52_delta_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_html52_delta_disabled_smoke COMMAND athena_html52_delta_disabled_smoke
+        "${ATHENA_HTML52_DELTA_PACKAGE}")
     set(ATHENA_HTML50_CONSTRAINTS_PACKAGE
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001172_html50_constraints/golden/constraints-v1.athb")
     add_executable(athena_html50_constraints_smoke tests/cases/001172_html50_constraints/html50_constraints_smoke.c)
@@ -1077,6 +1101,13 @@ if(ATHENA_BUILD_TESTS)
         add_test(NAME athena_html51_temporal_bake_smoke COMMAND athena_html51_temporal_bake_smoke
             $<TARGET_FILE:athena_bake> "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001181_html51_temporal/input"
             "${ATHENA_HTML51_TEMPORAL_PACKAGE}" "${CMAKE_CURRENT_BINARY_DIR}/html51-temporal-bake-work")
+        add_executable(athena_html52_delta_bake_smoke
+            tests/cases/001182_html52_delta/html52_delta_bake_smoke.cpp)
+        target_link_libraries(athena_html52_delta_bake_smoke PRIVATE athena_implementation_cpp11)
+        athena_configure_cxx(athena_html52_delta_bake_smoke 20)
+        add_test(NAME athena_html52_delta_bake_smoke COMMAND athena_html52_delta_bake_smoke
+            $<TARGET_FILE:athena_bake> "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001182_html52_delta/input"
+            "${ATHENA_HTML52_DELTA_PACKAGE}" "${CMAKE_CURRENT_BINARY_DIR}/html52-delta-bake-work")
         add_executable(athena_html50_constraints_cpp20_smoke tests/cases/001172_html50_constraints/html50_constraints_consumer.cpp)
         target_link_libraries(athena_html50_constraints_cpp20_smoke PRIVATE athena_implementation_cpp11)
         athena_configure_cxx(athena_html50_constraints_cpp20_smoke 20)
@@ -1156,6 +1187,8 @@ if(ATHENA_BUILD_TESTS)
             --bake $<TARGET_FILE:athena_bake> --check)
         add_test(NAME athena_html51_temporal_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/html51_temporal_evidence.py" --check)
+        add_test(NAME athena_html52_delta_corpus COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/html52_delta_evidence.py" --check)
         add_executable(athena_pmr_string_cpp20_smoke
             tests/cases/001163_pmr_string/pmr_string_smoke.cpp)
         target_link_libraries(athena_pmr_string_cpp20_smoke PRIVATE athena_implementation_cpp11)

@@ -1,0 +1,91 @@
+{
+  "behavior": {
+    "closed_dialog_display_none": true,
+    "compile_and_runtime_disable": true,
+    "dialog_open_attribute_visibility": true,
+    "keygen_not_form_associated": true,
+    "menu_and_menuitem_not_form_associated": true,
+    "metadata_attributes_preserved": true
+  },
+  "browser_comparison": {
+    "closed_dialogs_hidden": 1,
+    "documents": 1,
+    "dom_differences": 0,
+    "exact_matches": 1,
+    "keygen_form_owner": null,
+    "open_dialogs_rendered": 1,
+    "real_get_submissions": 1,
+    "unexpected_differences": 0
+  },
+  "inputs": {
+    "delta.athbake": {
+      "fnv1a": "0x2031F214",
+      "path": "tests/cases/001182_html52_delta/input/delta.athbake"
+    },
+    "delta.html": {
+      "fnv1a": "0x0DBD8F9A",
+      "path": "tests/cases/001182_html52_delta/input/delta.html"
+    },
+    "site.css": {
+      "fnv1a": "0xD013E846",
+      "path": "tests/cases/001182_html52_delta/input/site.css"
+    }
+  },
+  "package": {
+    "base_feature_id": 42,
+    "bytes": 4032,
+    "css_profile": 4,
+    "delta_feature_id": 46,
+    "documents": 1,
+    "feature_presence": "optional",
+    "fnv1a": "0x3B73E7E3",
+    "html_profile": 9,
+    "path": "tests/cases/001182_html52_delta/golden/delta-v1.athb",
+    "sections": 23,
+    "sequential_reads": 2,
+    "sources": 2,
+    "temporal_feature_id": 45
+  },
+  "profile": "HTML_5_2_DIALOG_AND_REMOVED_KEYGEN",
+  "reference": {
+    "browser_engine": "Chromium 159",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "capture": "Runtime.evaluate, dialog rects, FormData and Network.requestWillBeSent",
+    "device_scale_factor": 1,
+    "kind": "BRAVE_LOCAL_HTML52",
+    "publication": "https://www.w3.org/TR/2017/REC-html52-20171214/",
+    "revision": "W3C HTML 5.2; 14 December 2017",
+    "viewport": [
+      640,
+      480
+    ]
+  },
+  "request": {
+    "body": "visible=present",
+    "body_fnv1a": "0x1B7C5977",
+    "content_type": "application/x-www-form-urlencoded",
+    "field_count": 1,
+    "keygen_fields": 0,
+    "target": "delta"
+  },
+  "schema": 1,
+  "scope": {
+    "browser_pixel_parity_claimed": false,
+    "csp_nonce_enforcement_claimed": false,
+    "full_html52_conformance_claimed": false,
+    "javascript_modules_execution_claimed": false,
+    "modal_top_layer_alignment_claimed": false,
+    "payment_request_api_claimed": false,
+    "show_showmodal_close_scripting_claimed": false
+  },
+  "status": "PASS",
+  "validation": {
+    "browser_metadata": "browser-delta.json",
+    "c99_cpp11_cpp20_consumers": true,
+    "compile_disabled_variant": true,
+    "crlf_identical": true,
+    "deterministic_rebuild": true,
+    "dom_comparison": "html50_dom.py",
+    "reordered_manifest": true
+  }
+}

@@ -6,6 +6,8 @@
 - Чистый `git archive b905d7d` с теми же Clang/Unix Makefiles configure/build/test командами локально прошёл за 2 m 55 s, поэтому причина не приписывается версии компилятора без фактического вывода.
 - Оба workflow build step теперь сохраняют объединённый stdout/stderr через `tee`, возвращают исходный `PIPESTATUS[0]` и при failure публикуют последние 16 000 символов в public workflow annotation. Test/sanitizer behavior и package format не изменены.
 - `tools/check_manifests.py`: **1 179 cases / 2 256 mappings / 5 solutions**, включая **13 supported / 0 adoption differences**. `git diff --check` и фактическая Debug сборка `athena_bake` с новым shell pipeline успешны; hosted failure разбирается по новому run.
+- Run `52117966510` показал, что annotation API ограничивает `message` **4096 символами**: сохранённые 16 000 символов обрезались до начального build progress без фактической ошибки. Вывод заменён на последние 20 строк, содержащих error/fatal/failed/killed/mismatch/assert/exception, с лимитом 3000 символов и fallback на короткий tail.
+- Public job steps также точно локализовали новые MSVC failures в `Validate manifests`, до configure/build. Manifest step получил отдельный log/annotation. Build/CTest annotators теперь запускаются только при failure соответствующего шага и не выводят ложный `LastTest.log`/`build-output.log` для ранее пропущенных шагов.
 
 ## 2026-12-27 — Этап 4.6.3.2.1: HTML 5.0 basic adoption agency
 

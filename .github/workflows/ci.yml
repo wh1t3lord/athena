@@ -97,7 +97,16 @@ jobs:
         with:
           arch: x64
       - name: Validate manifests
-        run: python3 tools/check_manifests.py
+        id: validate-manifests
+        run: |
+          mkdir -p build
+          python3 tools/check_manifests.py 2>&1 | tee build/manifest-output.log
+          exit ${PIPESTATUS[0]}
+      - name: Annotate failed manifest validation
+        if: failure() && steps.validate-manifests.outcome == 'failure'
+        shell: bash
+        run: |
+          python3 -c 'from pathlib import Path; p = Path("build/manifest-output.log"); text = p.read_text(encoding="utf-8", errors="replace") if p.is_file() else "Manifest validation failed before output capture."; print("::error ::" + text[-3000:].replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
       - name: Reproduce D3D11 shader blobs
         if: matrix.compiler == 'MSVC'
         run: python3 tools/embed_d3d_shaders.py --require-fxc
@@ -108,18 +117,20 @@ jobs:
           ${{ matrix.generator_args }}
           -DCMAKE_BUILD_TYPE=${{ matrix.configuration }}
       - name: Build
+        id: build
         run: |
           cmake --build build --config ${{ matrix.configuration }} --parallel 2 2>&1 | tee build/build-output.log
           exit ${PIPESTATUS[0]}
       - name: Annotate failed build
-        if: failure()
+        if: failure() && steps.build.outcome == 'failure'
         shell: bash
         run: |
-          python3 -c 'from pathlib import Path; p = Path("build/build-output.log"); text = p.read_text(encoding="utf-8", errors="replace") if p.is_file() else "Build failed before output capture."; text = text[-16000:]; print("::error ::" + text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+          python3 -c 'from pathlib import Path; p = Path("build/build-output.log"); text = p.read_text(encoding="utf-8", errors="replace") if p.is_file() else "Build failed before output capture."; lines = text.splitlines(); errors = [line for line in lines if any(word in line.lower() for word in ("error", "fatal", "failed", "killed", "mismatch", "assert", "exception"))]; text = "\n".join(errors[-20:])[-3000:] if errors else text[-3000:]; print("::error ::" + text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
       - name: Test
+        id: test
         run: ctest --test-dir build -C ${{ matrix.configuration }} --output-on-failure --output-log build/test-output.log
       - name: Annotate failed CTest cases
-        if: failure() && matrix.compiler == 'MSVC'
+        if: failure() && steps.test.outcome == 'failure' && matrix.compiler == 'MSVC'
         shell: pwsh
         run: |
           function Encode-Annotation([string]$Text) {
@@ -188,13 +199,14 @@ jobs:
           -DCMAKE_BUILD_TYPE=Debug
           -DATHENA_ENABLE_SANITIZERS=ON
       - name: Build
+        id: build
         run: |
           cmake --build build --parallel 2 2>&1 | tee build/build-output.log
           exit ${PIPESTATUS[0]}
       - name: Annotate failed build
-        if: failure()
+        if: failure() && steps.build.outcome == 'failure'
         shell: bash
         run: |
-          python3 -c 'from pathlib import Path; p = Path("build/build-output.log"); text = p.read_text(encoding="utf-8", errors="replace") if p.is_file() else "Build failed before output capture."; text = text[-16000:]; print("::error ::" + text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+          python3 -c 'from pathlib import Path; p = Path("build/build-output.log"); text = p.read_text(encoding="utf-8", errors="replace") if p.is_file() else "Build failed before output capture."; lines = text.splitlines(); errors = [line for line in lines if any(word in line.lower() for word in ("error", "fatal", "failed", "killed", "mismatch", "assert", "exception"))]; text = "\n".join(errors[-20:])[-3000:] if errors else text[-3000:]; print("::error ::" + text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
       - name: Test with ASan and UBSan
         run: ctest --test-dir build --output-on-failure

@@ -21,7 +21,11 @@
 /tests/cases/000047_source_to_pixel/golden/*.png binary
 
 /tests/cases/*/case.txt text eol=lf
+/tests/cases/**/*.json text eol=lf
+/tests/cases/**/*.txt text eol=lf
 /tests/cases/**/input/*.html text eol=lf
 /tests/cases/**/input/*.css text eol=lf
 /tests/cases/**/input/*.athbake text eol=lf
+/tests/manifest.txt text eol=lf
+/tests/standards/*.txt text eol=lf
 /tests/cases/001168_xhtml_profiles/input/pixel.rgba binary

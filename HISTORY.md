@@ -1,5 +1,12 @@
 # Athena — история выполненной работы
 
+## 2026-12-27 — Диагностика hosted build failures
+
+- Для hosted run `52108003099` успешны MSVC/GCC/manifests, но Clang Debug/Release/ASan и AppleClang Debug завершились с `exit code 2`; AppleClang Release был отменён. Public logs API требует admin rights, а annotations содержат только код выхода.
+- Чистый `git archive b905d7d` с теми же Clang/Unix Makefiles configure/build/test командами локально прошёл за 2 m 55 s, поэтому причина не приписывается версии компилятора без фактического вывода.
+- Оба workflow build step теперь сохраняют объединённый stdout/stderr через `tee`, возвращают исходный `PIPESTATUS[0]` и при failure публикуют последние 16 000 символов в public workflow annotation. Test/sanitizer behavior и package format не изменены.
+- `tools/check_manifests.py`: **1 179 cases / 2 256 mappings / 5 solutions**, включая **13 supported / 0 adoption differences**. `git diff --check` и фактическая Debug сборка `athena_bake` с новым shell pipeline успешны; hosted failure разбирается по новому run.
+
 ## 2026-12-27 — Этап 4.6.3.2.1: HTML 5.0 basic adoption agency
 
 1. **Pinned WPT corpus и независимый expected-tree reader.**

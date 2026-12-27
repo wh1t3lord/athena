@@ -108,7 +108,14 @@ jobs:
           ${{ matrix.generator_args }}
           -DCMAKE_BUILD_TYPE=${{ matrix.configuration }}
       - name: Build
-        run: cmake --build build --config ${{ matrix.configuration }} --parallel 2
+        run: |
+          cmake --build build --config ${{ matrix.configuration }} --parallel 2 2>&1 | tee build/build-output.log
+          exit ${PIPESTATUS[0]}
+      - name: Annotate failed build
+        if: failure()
+        shell: bash
+        run: |
+          python3 -c 'from pathlib import Path; p = Path("build/build-output.log"); text = p.read_text(encoding="utf-8", errors="replace") if p.is_file() else "Build failed before output capture."; text = text[-16000:]; print("::error ::" + text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
       - name: Test
         run: ctest --test-dir build -C ${{ matrix.configuration }} --output-on-failure --output-log build/test-output.log
       - name: Annotate failed CTest cases
@@ -181,6 +188,13 @@ jobs:
           -DCMAKE_BUILD_TYPE=Debug
           -DATHENA_ENABLE_SANITIZERS=ON
       - name: Build
-        run: cmake --build build --parallel 2
+        run: |
+          cmake --build build --parallel 2 2>&1 | tee build/build-output.log
+          exit ${PIPESTATUS[0]}
+      - name: Annotate failed build
+        if: failure()
+        shell: bash
+        run: |
+          python3 -c 'from pathlib import Path; p = Path("build/build-output.log"); text = p.read_text(encoding="utf-8", errors="replace") if p.is_file() else "Build failed before output capture."; text = text[-16000:]; print("::error ::" + text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
       - name: Test with ASan and UBSan
         run: ctest --test-dir build --output-on-failure

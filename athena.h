@@ -15375,7 +15375,7 @@ static athena_status_t athena_detail_semantic_validate(
         const uint16_t allowed_flags = (uint16_t)(ATHENA_DOM_NODE_KIND_MASK |
             ATHENA_DOM_NODE_SELF_CLOSING |
             ((image->nodes.version == ATHENA_PACKAGE_SECTION_DOM_VERSION_2 &&
-                kind == ATHENA_DOM_NODE_TEXT) ? ATHENA_DOM_NODE_COMMENT : 0u));
+                kind == ATHENA_DOM_NODE_TEXT) ? (uint16_t)ATHENA_DOM_NODE_COMMENT : (uint16_t)0u));
         athena_document_record_t document;
         if ((node.document_id == ATHENA_INVALID_ID16) ||
             ((node.flags & (uint16_t)~allowed_flags) != 0u) ||

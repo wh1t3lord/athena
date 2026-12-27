@@ -1,5 +1,11 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.6: GCC portability fix
+
+- Hosted run [`52187700242`](https://github.com/wh1t3lord/athena/actions/runs/52187700242) для `08aeed2` выявил GCC `-Werror=extra`: смешивание enum и unsigned в conditional expression при вычислении `allowed_flags` в semantic DOM validation.
+- Оба результата conditional expression приведены к `uint16_t`; behavior, package format и ABI не изменены.
+- VS2013 Win32 Debug compile-disabled/default consumers и package directory — успешно; VS2026 Debug — **5/5 focused tests**; WSL GCC ASan+UBSan — **5/5 focused tests**, включая deterministic bake. Compiler/sanitizer failures после исправления отсутствуют.
+
 ## 2026-12-28 — Этап 4.11.6: versioned comment nodes
 
 1. **Feature 49 и DOM section version 2.**

@@ -104,6 +104,7 @@ int main(void)
 						  sizeof(payload)) == ATHENA_STATUS_UNSUPPORTED_FORMAT);
 	put_section(payload, 0u, &valid);
 	second = valid;
+	second.id = ATHENA_PACKAGE_SECTION_CSS;
 	second.version++;
 	put_section(payload, 0u, &second);
 	ATHENA_TEST_CHECK(athena_package_directory_validate(&header, payload,

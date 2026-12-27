@@ -41,6 +41,8 @@ def load_package(path, fragment=False):
 
     def canonical(index):
         node = nodes[index]
+        if node[11] & 0x0008:
+            return {"type": 8, "text": text(node[1])}
         if (node[11] & 3) == 3:
             return {"type": 3, "text": text(node[1])}
         return {
@@ -59,10 +61,12 @@ def load_package(path, fragment=False):
     return canonical(root)
 
 
-def canonical_browser(node):
+def canonical_browser(node, include_comments=False):
     node_type = node.get("type")
     if node_type == 3:
         return {"type": 3, "text": node.get("text", "")}
+    if node_type == 8:
+        return {"type": 8, "text": node.get("text", "")} if include_comments else None
     if node_type == 9:
         return {"type": 9, "children": [child for child in
             (canonical_browser(item) for item in node.get("children", []))
@@ -87,7 +91,7 @@ def significant(node):
 
 
 def compact(node):
-    if node["type"] == 3:
+    if node["type"] in (3, 8):
         return node
     result = dict(node)
     result["children"] = [compact(child) for child in node["children"] if significant(child)]
@@ -122,6 +126,8 @@ def main():
     parser.add_argument("--pair", action="append", required=True,
                         help="browser-metadata.json:package.athb")
     parser.add_argument("--summary", type=Path)
+    parser.add_argument("--fragment", action="store_true",
+                        help="Compare browser html children with a fragment document root")
     args = parser.parse_args()
     differences = []
     nodes = 0
@@ -129,10 +135,15 @@ def main():
         for pair in args.pair:
             browser_path, package_path = pair.rsplit(":", 1)
             browser = json.loads(Path(browser_path).read_text(encoding="utf-8"))
-            expected = compact(canonical_browser(browser["dom"]))
-            actual = compact(load_package(Path(package_path)))
-            difference = first_difference(expected.get("children", [])[0] if
-                expected.get("children") else expected, actual)
+            expected = compact(canonical_browser(browser["dom"], include_comments=args.fragment))
+            actual = compact(load_package(Path(package_path), fragment=args.fragment))
+            if args.fragment:
+                html = expected.get("children", [])[0]
+                expected = {"type": 9, "children": html.get("children", []) +
+                    expected.get("children", [])[1:]}
+            else:
+                expected = expected.get("children", [])[0] if expected.get("children") else expected
+            difference = first_difference(expected, actual)
             if difference:
                 differences.append({"pair": pair, "difference": difference})
             nodes += len(actual.get("children", []))

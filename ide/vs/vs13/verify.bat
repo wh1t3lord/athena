@@ -106,6 +106,8 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_dom_mutation_smoke.exe" "%ATHENA_ROOT%\tests\cases\001184_dom_mutations\golden\mutations-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_dom_mutation_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001184_dom_mutations\golden\mutations-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_dom_mutation_fixed_smoke.exe" "%ATHENA_ROOT%\tests\cases\001184_dom_mutations\golden\mutations-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_comment_smoke.exe" "%ATHENA_ROOT%\tests\cases\001185_html50_comments\golden\comment-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_comment_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001185_html50_comments\golden\comment-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html50_constraints_smoke.exe" "%ATHENA_ROOT%\tests\cases\001172_html50_constraints\golden\constraints-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html50_constraints_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001172_html50_constraints\golden\constraints-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html50_constraints_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001172_html50_constraints\golden\constraints-v1.athb" || exit /b 1

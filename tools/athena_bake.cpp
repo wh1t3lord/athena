@@ -1235,6 +1235,7 @@ namespace
         bool css_seen = false;
         bool controls_seen = false;
         bool media_seen = false;
+        bool comments_seen = false;
         bool html53_seen = false;
         char line[1024];
         while ((status == ATHENA_STATUS_SUCCESS) && (fgets(line, sizeof(line), file) != 0))
@@ -1349,6 +1350,28 @@ namespace
                 {
                     status = documents.add_reference(arguments);
                 }
+            }
+            else if (strcmp(command, "html5-comments") == 0)
+            {
+                if (comments_seen || (*arguments != '\0') ||
+                    (config.html_profile != ATHENA_HTML_PROFILE_HTML_5_0))
+                {
+                    status = ATHENA_STATUS_INVALID_ARGUMENT;
+                    break;
+                }
+                comments_seen = true;
+#if !ATHENA_HTML50_COMMENTS_ENABLED
+                status = ATHENA_STATUS_NOT_COMPILED;
+#else
+                config.optional_features[
+                    ATHENA_FEATURE_HTML_5_0_COMMENTS / ATHENA_FEATURE_BITS_PER_WORD] =
+                    (uint16_t)(config.optional_features[
+                        ATHENA_FEATURE_HTML_5_0_COMMENTS / ATHENA_FEATURE_BITS_PER_WORD] |
+                    (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_HTML_5_0_COMMENTS %
+                        ATHENA_FEATURE_BITS_PER_WORD)));
+                config.package_flags = (uint16_t)(config.package_flags |
+                    ATHENA_PACKAGE_HTML5_COMMENTS);
+#endif
             }
             else if (strcmp(command, "html5-media") == 0)
             {
@@ -1751,6 +1774,7 @@ namespace
         athena::vector<uint16_t> classes_;
         uint16_t html_profile_;
         uint8_t html20_mode_;
+        bool html5_comments_ = false;
         char html5_fragment_context_[16];
         bool xhtml_case_sensitive_;
         bool ready_;
@@ -7542,15 +7566,49 @@ namespace
             uint32_t raw_size = 0u;
             uint8_t raw_kind = 0u;
             bool body_started = fragment_node != ATHENA_INVALID_ID16 && !fragment_html;
+            bool after_body = false;
             for (;;)
             {
                 html5_token token;
                 status = html5_next(source, cursor, raw_name, raw_size, raw_kind, token);
                 if (status != ATHENA_STATUS_SUCCESS) return status;
                 if (token.kind == html5_token_eof) break;
-                if (token.kind == html5_token_comment || token.kind == html5_token_doctype ||
-                    token.kind == html5_token_processing || token.kind == html5_token_ignored)
+                if (token.kind == html5_token_comment)
+                {
+                    if (!html5_comments_) continue;
+                    if (fragment_html && nodes_[fragment_node].first_child == ATHENA_INVALID_ID16)
+                    {
+                        if (after_body)
+                        {
+                            open[1] = fragment_node;
+                            last[1] = ATHENA_INVALID_ID16;
+                            depth = 2u;
+                        }
+                        status = html5_ensure_head(document_id, source_index, open, last, depth);
+                        if (status == ATHENA_STATUS_SUCCESS)
+                            status = html5_ensure_body(document_id, source_index, open, last, depth);
+                        if (status != ATHENA_STATUS_SUCCESS) return status;
+                        if (after_body) html5_close(open, depth);
+                    }
+                    uint16_t text_id = ATHENA_INVALID_ID16;
+                    status = intern(token.data, token.size, false, &text_id);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                    uint16_t node = 0u;
+                    if (after_body && fragment_html)
+                        status = push_child(root, ATHENA_DOM_NODE_TEXT, document_id,
+                            source_index, &last[0], &node);
+                    else
+                        status = push_child(open[depth - 1u], ATHENA_DOM_NODE_TEXT,
+                            document_id, source_index, &last[depth - 1u], &node);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                    nodes_[node].name_id = ATHENA_INVALID_ID16;
+                    nodes_[node].text_id = text_id;
+                    nodes_[node].flags = (uint16_t)(nodes_[node].flags | ATHENA_DOM_NODE_COMMENT);
+                    nodes_[node].subtree_end = (uint16_t)(node + 1u);
                     continue;
+                }
+                if (token.kind == html5_token_doctype || token.kind == html5_token_processing ||
+                    token.kind == html5_token_ignored) continue;
                 uint16_t parsed_table = html5_table_context(open, depth);
                 bool actual_table = false;
                 for (uint16_t level = 1u; level < depth; ++level)
@@ -7558,7 +7616,11 @@ namespace
                 if (fragment_node != ATHENA_INVALID_ID16)
                 {
                     if (token.kind == html5_token_end && equal_literal(token.data, token.size,
-                        fragment_context, (uint32_t)strlen(fragment_context), true)) continue;
+                        fragment_context, (uint32_t)strlen(fragment_context), true))
+                    {
+                        if (fragment_html) after_body = true;
+                        continue;
+                    }
                     if (!fragment_html && token.kind == html5_token_start &&
                         (equal_literal(token.data, token.size, "html", 4u, true) ||
                             equal_literal(token.data, token.size, "head", 4u, true) ||
@@ -7796,6 +7858,7 @@ namespace
                     if (equal_literal(token.data, token.size, "body", 4u, true) ||
                         equal_literal(token.data, token.size, "html", 4u, true))
                     {
+                        if (fragment_html) after_body = true;
                         while (depth > 1u) html5_close(open, depth);
                         continue;
                     }
@@ -8613,6 +8676,11 @@ namespace
             html_profile_ = profile;
         }
 
+        void set_html5_comments(uint8_t enabled) ATHENA_NOEXCEPT
+        {
+            html5_comments_ = enabled != 0u;
+        }
+
         athena_status_t set_html5_fragment(const char* context) ATHENA_NOEXCEPT
         {
             if (context == 0 || *context == '\0')
@@ -9427,8 +9495,15 @@ namespace
         {
             return status;
         }
-        return stream != 0 ? attach_stream(*stream, sections, chunk_bytes) :
-            attach(sections);
+        athena_status_t attach_status = stream != 0 ?
+            attach_stream(*stream, sections, chunk_bytes) : attach(sections);
+        if (attach_status == ATHENA_STATUS_SUCCESS && html5_comments_)
+        {
+            const uint16_t dom = sections.find(ATHENA_PACKAGE_SECTION_DOM);
+            if (dom == sections.items.size()) return ATHENA_STATUS_INVALID_STATE;
+            sections.items[dom].section.version = ATHENA_PACKAGE_SECTION_DOM_VERSION_2;
+        }
+        return attach_status;
     }
 
     class resource_sidecar
@@ -14164,6 +14239,8 @@ namespace
         {
             return report(status, manifest_path);
         }
+        semantic.set_html5_comments((uint8_t)((config.package_flags &
+            ATHENA_PACKAGE_HTML5_COMMENTS) != 0u));
         if ((html_override != 0) &&
             (status = html_profile(html_override, &config.html_profile)) !=
                 ATHENA_STATUS_SUCCESS)

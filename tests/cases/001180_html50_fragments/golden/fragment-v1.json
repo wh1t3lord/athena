@@ -19,29 +19,25 @@
       "path": "tests/cases/001180_html50_fragments/input/wpt-LICENSE.md"
     }
   },
-  "pending": [
-    {
-      "case": "tests_innerHTML_1#79",
-      "context": "html",
-      "reason": "insertion mode outside the supported fragment slice"
-    }
-  ],
+  "pending": [],
   "profile": "HTML_5_0_FRAGMENT_CONTEXTS",
   "schema": 1,
   "scope": {
     "binary_package_format_changed": false,
-    "comment_node_serialization_claimed": false,
+    "comment_dom_section_version": 2,
+    "comment_feature_id": 49,
+    "comment_node_serialization_claimed": true,
     "foreign_content_claimed": false,
     "full_fragment_parsing_claimed": false,
     "matched_load_parsing_claimed": false,
     "raw_text_contexts_claimed": false,
-    "remaining_insertion_modes": "IMPLEMENTING",
+    "remaining_insertion_modes": "COMPLETE",
     "supported_slice_complete": true
   },
   "status": "PASS",
   "supported": {
     "adoption01_fragment": true,
-    "comparisons": 81,
+    "comparisons": 82,
     "context_node_serialization_excluded": true,
     "contexts": [
       "body",

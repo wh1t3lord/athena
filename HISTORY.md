@@ -1,5 +1,24 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.6: versioned comment nodes
+
+1. **Feature 49 и DOM section version 2.**
+   - Добавлены default-on `ATHENA_HTML50_COMMENTS_ENABLED`, optional feature **49**, `ATHENA_PACKAGE_HTML5_COMMENTS=0x0010` и `ATHENA_DOM_NODE_COMMENT=0x0008`. Manifest `html5-comments` включает feature и version 2 только для comment-bearing packages; остальные packages и goldens остаются version 1 и byte-identical.
+   - Comment node хранит raw text как `TEXT | COMMENT`, `name_id=INVALID`, а не element/tag. `name_id` и text flags проходят semantic validation только в version 2. Directory/writer/loader принимают version 2 исключительно для `ATHENA_PACKAGE_SECTION_DOM`; остальные section versions не изменены.
+   - `athena_semantic_open_config` проверяет runtime feature: disable возвращает `UNSUPPORTED_FEATURE`. Compile-disabled version 2 возвращает `NOT_COMPILED`. Прежний `athena_semantic_open` остаётся default-on wrapper, matched loading по-прежнему делает два reads без parsing или allocations.
+
+2. **After-body behavior и evidence.**
+   - `</html><!--abc-->` получает implied `head`, `body` и comment после body. Fragment-specific `</html>` отмечает after-body, даже когда end tag игнорируется. Comment text не проходит entity decoding.
+   - Реальный **Brave Browser 159.1.101.68**, 640×480 DPR 1: canonical fragment DOM **0 differences**. `html50_dom.py --fragment` сравнивает children браузерного `html` плюс siblings после него; прежние full-document comparisons сохраняют прежний comment filtering.
+   - `001185_html50_comments`: C99, compile-disabled, C++20 repeated/reordered/CRLF bake и воспроизводимый JSON/manifest. Пакет — **1 024 bytes**, 23 sections, after-body `abc`. Evidence `--check` — **0 changed**.
+   - `001180_html50_fragments` — **82 supported / 0 pending / 1 explicit SVG exclusion**. Full HTML5/foreign-content conformance не объявляется. Manifest — **1 185 cases / 2 268 mappings**, **119 projects VS2013/2017**, **185 modern**, **109 native tests**, **5/5 solutions**. `AGENTS.md` — **32 637 bytes**, ниже 32 KiB.
+
+3. **Native verification и version regressions.**
+   - C99 подтверждает feature 49 в `optional_features[3]`, DOM v2, raw `abc`, after-body order и runtime disable. Compile-disabled consumer получает `NOT_COMPILED`, C++20 bake повторяет golden, evidence и real Brave comparison успешны.
+   - `000023_package_directory` обновлён: DOM v2 принимается, неизвестная версия CSS по-прежнему отклоняется. Это сохраняет negative version check без ложного ожидания отказа для нового supported version.
+   - Focused gate — **6:22.952**: VS2013 **2:40.929**, VS2026 **1:50.916**, manifest/license **1:50.749**, whitespace **0.343 s**. Полный VS2026 Debug CTest — **1 287/1 287**, **61.37 s**.
+   - WSL Clang Debug — **1 286/1 286**, **26.69 s**; Clang ASan+UBSan с leak detection и `halt_on_error` — **1 286/1 286**, **37.07 s**. Compiler warnings, sanitizer и leak reports отсутствуют; `git diff --check` успешен, artifacts не публикуются.
+
 ## 2026-12-28 — Этап 4.11.5: frameset-root fragment
 
 1. **Frameset document structure.**

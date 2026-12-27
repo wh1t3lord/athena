@@ -1,0 +1,77 @@
+{
+  "behavior": {
+    "after_body": true,
+    "comment_node_flag": 8,
+    "comment_text": "abc",
+    "compile_disabled": "NOT_COMPILED",
+    "fragment_corpus_pending": 0,
+    "fragment_corpus_supported": 82,
+    "implied_head_body": true,
+    "raw_comment_text": true,
+    "runtime_disabled": "UNSUPPORTED_FEATURE",
+    "svg_foreign_content_excluded": 1
+  },
+  "browser_comparison": {
+    "documents": 1,
+    "dom_differences": 0,
+    "unexpected_differences": 0
+  },
+  "inputs": {
+    "comment.athbake": {
+      "fnv1a": "0x5837A9A2",
+      "path": "tests/cases/001185_html50_comments/input/comment.athbake"
+    },
+    "comment.html": {
+      "fnv1a": "0x6A8BFEDA",
+      "path": "tests/cases/001185_html50_comments/input/comment.html"
+    },
+    "site.css": {
+      "fnv1a": "0x811C9DC5",
+      "path": "tests/cases/001185_html50_comments/input/site.css"
+    }
+  },
+  "package": {
+    "bytes": 1024,
+    "comment_feature_id": 49,
+    "css_profile": 4,
+    "documents": 1,
+    "dom_section_version": 2,
+    "fnv1a": "0x6BFE9053",
+    "html_profile": 7,
+    "package_flag": "0x0010",
+    "path": "tests/cases/001185_html50_comments/golden/comment-v1.athb",
+    "sections": 23,
+    "sequential_reads": 2,
+    "sources": 2
+  },
+  "profile": "HTML_5_0_VERSIONED_COMMENT_NODE",
+  "reference": {
+    "browser_engine": "Chromium 159",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "capture": "Runtime.evaluate canonical DOM",
+    "device_scale_factor": 1,
+    "kind": "BRAVE_LOCAL_HTML5_COMMENT",
+    "publication": "https://html.spec.whatwg.org/multipage/syntax.html#comments",
+    "viewport": [
+      640,
+      480
+    ]
+  },
+  "schema": 1,
+  "scope": {
+    "comment_serialization_claimed": true,
+    "full_fragment_parsing_claimed": false,
+    "full_html5_conformance_claimed": false,
+    "old_packages_byte_identical": true
+  },
+  "status": "PASS",
+  "validation": {
+    "c99_consumer": true,
+    "compile_disabled_variant": true,
+    "crlf_identical": true,
+    "deterministic_rebuild": true,
+    "dom_comparison": "html50_dom.py --fragment",
+    "reordered_manifest": true,
+    "runtime_disable": true
+  }
+}

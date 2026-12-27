@@ -72,6 +72,7 @@ from html53_delta_evidence import support_outputs as generate_html53_delta_suppo
 from html53_delta_evidence import outputs as generate_html53_delta_evidence
 from dom_mutation_evidence import CHANGED as DOM_MUTATION_CHANGED_BODY
 from dom_mutation_evidence import outputs as generate_dom_mutation_evidence
+from comment_evidence import outputs as generate_comment_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_README_SECTIONS = (
@@ -245,11 +246,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 116),
-        "vs17": ("v141", 116),
-        "vs19": ("v142", 181),
-        "vs22": ("v143", 181),
-        "vs26": ("v145", 181),
+        "vs13": ("v120", 119),
+        "vs17": ("v141", 119),
+        "vs19": ("v142", 185),
+        "vs22": ("v143", 185),
+        "vs26": ("v145", 185),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -1513,22 +1514,22 @@ def validate_html50_fragments():
     case = "001180_html50_fragments"
     directory = ROOT / "tests/cases" / case / "golden"
     fields = golden_fields(directory, "fragment-manifest.txt")
-    for key, value in (("schema", 1), ("supported_comparisons", 81),
-            ("differences", 0), ("pending_cases", 1), ("excluded_cases", 1),
+    for key, value in (("schema", 1), ("supported_comparisons", 82),
+            ("differences", 0), ("pending_cases", 0), ("excluded_cases", 1),
             ("binary_format_changed", 0)):
         if int(fields[key], 0) != value:
             fail("HTML 5.0 fragment manifest mismatch: " + key)
     if fields["profile"] != "HTML_5_0_FRAGMENT_CONTEXTS" or \
             fields["upstream_revision"] != HTML50_FRAGMENT_REVISION or \
-            fields["full_fragment_status"] != "IMPLEMENTING" or fields["status"] != "PASS":
+            fields["full_fragment_status"] != "SUPPORTED" or fields["status"] != "PASS":
         fail("HTML 5.0 fragment upstream/profile/status mismatch")
     for path, content in generate_html50_fragment_evidence().items():
         if not path.is_file() or path.read_bytes() != content:
             fail("HTML 5.0 fragment reproducible evidence mismatch: " + str(path))
     evidence = json.loads((directory / "fragment-v1.json").read_text(encoding="utf-8"))
     if evidence["schema"] != 1 or evidence["profile"] != "HTML_5_0_FRAGMENT_CONTEXTS" or \
-            evidence["status"] != "PASS" or evidence["supported"]["comparisons"] != 81 or \
-            evidence["supported"]["differences"] != 0 or len(evidence["pending"]) != 1 or \
+            evidence["status"] != "PASS" or evidence["supported"]["comparisons"] != 82 or \
+            evidence["supported"]["differences"] != 0 or len(evidence["pending"]) != 0 or \
             len(evidence["excluded"]) != 1 or \
             evidence["supported"]["contexts"] != ["body", "div", "html", "table", "select", "frameset", "caption", "colgroup", "tbody", "tr", "td"] or \
             evidence["supported"]["negative_option_checks"] != 3 or \
@@ -1536,10 +1537,12 @@ def validate_html50_fragments():
         fail("HTML 5.0 fragment comparison inventory mismatch")
     if evidence["scope"]["full_fragment_parsing_claimed"] or \
             evidence["scope"]["raw_text_contexts_claimed"] or \
-            evidence["scope"]["comment_node_serialization_claimed"] or \
+            not evidence["scope"]["comment_node_serialization_claimed"] or \
+            evidence["scope"]["comment_feature_id"] != 49 or \
+            evidence["scope"]["comment_dom_section_version"] != 2 or \
             evidence["scope"]["foreign_content_claimed"] or \
             evidence["scope"]["matched_load_parsing_claimed"] or \
-            evidence["scope"]["remaining_insertion_modes"] != "IMPLEMENTING":
+            evidence["scope"]["remaining_insertion_modes"] != "COMPLETE":
         fail("HTML 5.0 fragment scope exceeds implemented behavior")
     for item in evidence["inputs"].values():
         if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
@@ -1730,6 +1733,53 @@ def validate_dom_mutations():
     if "ATHENA_FEATURE_DOM_MUTATIONS = 48" not in header or \
             "ATHENA_DOM_MUTATIONS_ENABLED=0" not in cmake:
         fail("DOM mutation feature/compile-disabled contract is missing")
+
+
+def validate_comments():
+    case = "001185_html50_comments"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "comment-manifest.txt")
+    for key, value in (("html_profile", 7), ("css_profile", 4),
+            ("comment_feature_id", 49), ("dom_section_version", 2),
+            ("sections", 23), ("documents", 1), ("sources", 2), ("sequential_reads", 2),
+            ("comment_nodes", 1), ("after_body", 1), ("dom_documents", 1),
+            ("dom_differences", 0), ("fragment_corpus_supported", 82),
+            ("fragment_corpus_pending", 0), ("size", 1024)):
+        if int(fields[key], 0) != value:
+            fail("comment manifest mismatch: " + key)
+    size, identity = validate_golden(case, "comment-v1.athb", "comment-manifest.txt")
+    if int(fields["size"], 0) != size or int(fields["fnv1a"], 0) != identity or \
+            fields["package_flag"] != "0x0010":
+        fail("comment package identity/flag mismatch")
+    for path, content in generate_comment_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("comment reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "comment-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "HTML_5_0_VERSIONED_COMMENT_NODE" or \
+            evidence["status"] != "PASS" or evidence["package"]["comment_feature_id"] != 49 or \
+            evidence["package"]["dom_section_version"] != 2 or \
+            evidence["behavior"]["comment_text"] != "abc" or \
+            not evidence["behavior"]["after_body"] or \
+            evidence["browser_comparison"]["dom_differences"] != 0:
+        fail("comment behavior/browser inventory mismatch")
+    if evidence["scope"]["full_html5_conformance_claimed"] or \
+            evidence["scope"]["full_fragment_parsing_claimed"] or \
+            not evidence["scope"]["comment_serialization_claimed"] or \
+            not evidence["scope"]["old_packages_byte_identical"]:
+        fail("comment scope exceeds implemented behavior")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("comment input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_comment_smoke", "athena_comment_disabled_smoke",
+                   "athena_comment_bake_smoke", "athena_comment_corpus",
+                   "athena_implementation_comments_disabled_cpp11"):
+        if target not in cmake:
+            fail("comment target is not registered: " + target)
+    header = (ROOT / "athena.h").read_text(encoding="utf-8")
+    if "ATHENA_FEATURE_HTML_5_0_COMMENTS = 49" not in header or \
+            "ATHENA_HTML50_COMMENTS_ENABLED=0" not in cmake:
+        fail("comment feature/compile-disabled contract is missing")
 
 
 def validate_shared_strings():
@@ -1951,8 +2001,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 107:
-        fail("VS2013 runner must invoke 107 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 109:
+        fail("VS2013 runner must invoke 109 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -2172,6 +2222,7 @@ def main():
         validate_html50_tokenizer()
         validate_html50_adoption()
         validate_html50_fragments()
+        validate_comments()
         validate_html51_temporal()
         validate_html52_delta()
         validate_html53_delta()
@@ -2245,7 +2296,8 @@ def main():
         html50_media_size, html50_media_id))
     print("HTML 5.0 tokenizer: 114 exact upstream comparisons, 0 differences, 1 explicit unsupported: PASS")
     print("HTML 5.0 adoption: 20 supported comparisons, 0 differences, 0 pending, 2 excluded: PASS")
-    print("HTML 5.0 fragments: 81 supported comparisons, 0 differences, 1 pending, 1 excluded: PASS")
+    print("HTML 5.0 fragments: 82 supported comparisons, 0 differences, 0 pending, 1 excluded: PASS")
+    print("HTML 5.0 comments: feature 49, DOM v2, after-body comment, 1024 bytes, zero DOM differences: PASS")
     print("HTML 5.1 temporal: 38 exact Brave comparisons, 12 invalid controls, feature 45: PASS")
     print("HTML 5.2 delta: open/closed dialog, removed keygen, exact Brave DOM/rect/GET: PASS")
     print("HTML 5.3 delta: object removal, IDNA domain email, 11 exact comparisons, 9 invalid: PASS")

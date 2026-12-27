@@ -18,7 +18,7 @@ ADOPTION = ROOT / "tests/cases/001179_html50_adoption"
 GOLDEN = CASE / "golden"
 REVISION = "4ad746aa56904f76f7ae069c404c66de1e30564d"
 UPSTREAM = "https://github.com/web-platform-tests/wpt/tree/" + REVISION + "/html/syntax/parsing/resources"
-INNER_SUPPORTED = set(range(1, 9)) | set(range(9, 75)) | {75, 76, 77, 78, 80, 81}
+INNER_SUPPORTED = set(range(1, 9)) | set(range(9, 75)) | {75, 76, 77, 78, 79, 80, 81}
 
 
 def relative(path):
@@ -34,7 +34,7 @@ def expected_document(lines):
         body = raw[2:]
         indent = (len(body) - len(body.lstrip(" "))) // 2
         value = body.lstrip(" ")
-        if value.startswith("<") and value.endswith(">"):
+        if value.startswith("<") and value.endswith(">") and not value.startswith("<!--"):
             name = value[1:-1]
             if name.startswith("svg "):
                 raise ValueError("foreign content is outside this fragment slice")
@@ -47,6 +47,10 @@ def expected_document(lines):
             while stack[-1][0] >= indent:
                 stack.pop()
             stack[-1][1]["children"].append({"type": 3, "text": value[1:-1]})
+        elif value.startswith("<!--") and value.endswith("-->"):
+            while stack[-1][0] >= indent:
+                stack.pop()
+            stack[-1][1]["children"].append({"type": 8, "text": value[4:-3].strip()})
         elif "=" in value:
             name, attr_value = value.split("=", 1)
             stack[-1][1]["attributes"].append({"name": name, "value": attr_value.strip('"')})
@@ -100,9 +104,8 @@ def differential(baker):
     work = ROOT / "build/html50-fragment-evidence" / "{}-{}".format(sys.platform, os.getpid())
     work.mkdir(parents=True, exist_ok=True)
     (work / "site.css").write_text("", encoding="utf-8")
-    (work / "case.athbake").write_text(
-        "html-profile html5.0\ncss-profile css3\nsource html input.html\nsource css site.css\n",
-        encoding="utf-8")
+    base_manifest = "html-profile html5.0\ncss-profile css3\nsource html input.html\nsource css site.css\n"
+    (work / "case.athbake").write_text(base_manifest, encoding="utf-8")
     matched = 0
     differences = []
     sources = (CASE / "input/tests_innerHTML_1.dat", ADOPTION / "input/adoption01.dat")
@@ -111,6 +114,8 @@ def differential(baker):
             if not supported(label):
                 continue
             (work / "input.html").write_bytes(data.encode("utf-8"))
+            (work / "case.athbake").write_text(base_manifest +
+                ("html5-comments\n" if label == "tests_innerHTML_1#79" else ""), encoding="utf-8")
             command = [str(baker), "--manifest", str(work / "case.athbake"),
                 "--output", str(work / "case.athb"), "--semantic",
                 "--html5-fragment", context]
@@ -154,7 +159,7 @@ def outputs(baker=None):
                              json.dumps(differences[:3], ensure_ascii=False, sort_keys=True))
     else:
         matched = len(INNER_SUPPORTED) + 1
-    if matched != 81:
+    if matched != 82:
         raise ValueError("fragment supported inventory changed")
     pending = pending_cases()
     inputs = {}
@@ -183,9 +188,11 @@ def outputs(baker=None):
         "scope": {
             "supported_slice_complete": True,
             "full_fragment_parsing_claimed": False,
-            "remaining_insertion_modes": "IMPLEMENTING",
+            "remaining_insertion_modes": "COMPLETE",
             "raw_text_contexts_claimed": False,
-            "comment_node_serialization_claimed": False,
+            "comment_node_serialization_claimed": True,
+            "comment_feature_id": 49,
+            "comment_dom_section_version": 2,
             "foreign_content_claimed": False,
             "binary_package_format_changed": False,
             "matched_load_parsing_claimed": False,
@@ -202,7 +209,7 @@ def outputs(baker=None):
         ("schema", 1), ("profile", "HTML_5_0_FRAGMENT_CONTEXTS"),
         ("upstream_revision", REVISION), ("supported_comparisons", matched),
         ("differences", 0), ("pending_cases", len(pending)), ("excluded_cases", 1),
-        ("full_fragment_status", "IMPLEMENTING"), ("binary_format_changed", 0),
+        ("full_fragment_status", "SUPPORTED"), ("binary_format_changed", 0),
         ("evidence", "golden/fragment-v1.json"), ("reference", UPSTREAM), ("status", "PASS"),
     ]
     return {

@@ -1,5 +1,20 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.4: empty HTML fragment
+
+1. **Implied document structure и corpus correctness.**
+   - `html#81` при fragment EOF без children вызывает существующие bounded `html5_ensure_head` и `html5_ensure_body`: output содержит пустые `head` и `body`, без runtime DOM construction и без изменения package/ABI.
+   - Corpus reader для пустого `#data` больше не передаёт `#errors` как HTML text. Это устраняет ложный text node и фиксирует корректный upstream input, а не меняет expected tree.
+   - Supported inventory — **80 comparisons / 0 differences**, включая `adoption01#18`. Pending `html#8` — frameset-root handling, `html#79` — comment-node serialization и after-body comment placement; SVG exclusion сохранён.
+   - MSVC baker подтвердил все 80 comparisons и evidence `--check` — **0 changed**. Manifest — **1 184 cases / 2 266 mappings**, **116+181 projects**, **107 native tests**, **5/5 solutions**.
+
+2. **Native verification.**
+   - Focused gate — **2:38.324**: VS2013 **26.556 s**, VS2026 **28.010 s**, manifest/license **1:43.652**, whitespace **0.092 s**. Полный VS2026 CTest — **1 283/1 283**, **42.03 s**.
+   - Compiler warnings/errors отсутствуют; `git diff --check` успешен, artifacts остаются только в `build/`.
+
+3. **Clang verification.**
+   - WSL Clang Debug — **1 282/1 282**, **27.61 s**; Clang ASan+UBSan — **1 282/1 282**, **33.99 s**. Общее время build/test runs — **1:25**. Compiler/sanitizer failures отсутствуют.
+
 ## 2026-12-28 — Этап 4.11.3: colgroup/table-body/row/cell fragment modes
 
 1. **Synthetic table context и suppression по scope.**

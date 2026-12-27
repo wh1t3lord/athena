@@ -2,9 +2,9 @@
 
 ## What is tested
 
-This case compares actual Athena fragment packages with independently parsed WPT expected trees. The supported slice contains **79 comparisons with zero differences**:
+This case compares actual Athena fragment packages with independently parsed WPT expected trees. The supported slice contains **80 comparisons with zero differences**:
 
-- `tests_innerHTML_1#1–7` across `body`, `div`, and `html` contexts;
+- `tests_innerHTML_1#1–7` across `body`, `div`, and `html` contexts, plus empty-document `#81`;
 - `tests_innerHTML_1#9–19` across the `table` context;
 - `tests_innerHTML_1#20–35` across the `caption` context;
 - `tests_innerHTML_1#36–37` across the `colgroup` context;
@@ -25,7 +25,7 @@ The oracle is [web-platform-tests](https://github.com/web-platform-tests/wpt) re
 - [`wpt-LICENSE.md`](input/wpt-LICENSE.md) — upstream license.
 - [`fragment-v1.json`](golden/fragment-v1.json) — comparisons, source hashes, behavior flags, explicit pending cases, and scope limits.
 
-The remaining **3** `tests_innerHTML_1` cases are `IMPLEMENTING`, not silently skipped: `html#8` and `html#79` require comment-node serialization, while `html#81` requires empty-document structure. SVG foreign content is excluded. Full fragment parsing and runtime parsing during matched loading are not claimed.
+The remaining **2** `tests_innerHTML_1` cases are `IMPLEMENTING`, not silently skipped: `html#8` requires frameset-root handling and `html#79` requires comment-node serialization. SVG foreign content is excluded. Full fragment parsing and runtime parsing during matched loading are not claimed.
 
 ## Expected behavior
 
@@ -35,7 +35,7 @@ At EOF the context is replaced by its children, its linear record is erased, ind
 
 ## Pass criteria
 
-- `tools/html50_fragment_evidence.py --bake <athena_bake>` reports **79 supported comparisons, 0 differences**, **3 pending**, and **1 excluded**.
+- `tools/html50_fragment_evidence.py --bake <athena_bake>` reports **80 supported comparisons, 0 differences**, **2 pending**, and **1 excluded**.
 - `--check` reproduces JSON and manifest with **0 changed files**.
 - `athena_html50_fragment_corpus` passes without network access or a browser installation, including three negative checks for unsupported context, profile mismatch, and duplicate options.
 - Existing HTML5 package and RGBA goldens remain byte-identical.

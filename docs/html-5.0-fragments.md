@@ -4,9 +4,9 @@
 
 Stage 4.6.3.3 adds an offline fragment-parsing slice using [WPT parsing resources](https://github.com/web-platform-tests/wpt/tree/master/html/syntax/parsing/resources) at revision **`4ad746aa56904f76f7ae069c404c66de1e30564d`**. The unmodified `tests_innerHTML_1.dat` corpus and its BSD-3-Clause license are committed in `001180_html50_fragments`; `adoption01#18` is read from the existing adoption corpus without duplicating the upstream file.
 
-The supported set contains **79 comparisons with zero DOM differences**: 78 `tests_innerHTML_1` cases across `html`, `body`, `div`, `table`, `select`, `frameset`, `caption`, `colgroup`, `tbody`, `tr`, and `td` contexts, plus the adoption-agency `div` fragment. Stage 4.11.1 adds `select#75–78` and `frameset#80`; stage 4.11.2 adds `caption#20–35`; stage 4.11.3 adds `colgroup#36–37`, `tbody#38–47`, `tr#48–58`, and `td#59–74`. Every case also validates physical preorder, parent ranges, sibling links, and subtree ends.
+The supported set contains **80 comparisons with zero DOM differences**: 79 `tests_innerHTML_1` cases across `html`, `body`, `div`, `table`, `select`, `frameset`, `caption`, `colgroup`, `tbody`, `tr`, and `td` contexts, plus the adoption-agency `div` fragment. Stage 4.11.1 adds `select#75–78` and `frameset#80`; stage 4.11.2 adds `caption#20–35`; stage 4.11.3 adds `colgroup#36–37`, `tbody#38–47`, `tr#48–58`, and `td#59–74`; stage 4.11.4 adds the empty `html#81`. Every case also validates physical preorder, parent ranges, sibling links, and subtree ends.
 
-The remaining **3** corpus cases are explicit `IMPLEMENTING`: `html#8` and `html#79` require comment-node serialization, while `html#81` requires empty-document structure. SVG foreign content is excluded. Full fragment parsing is not claimed.
+The remaining **2** corpus cases are explicit `IMPLEMENTING`: `html#8` requires frameset-root handling and `html#79` requires comment-node serialization. SVG foreign content is excluded. Full fragment parsing is not claimed.
 
 ## Offline interface and linear representation
 

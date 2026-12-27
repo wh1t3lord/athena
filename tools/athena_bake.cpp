@@ -7991,7 +7991,17 @@ namespace
                     if (raw_kind == 0u) raw_kind = 1u;
                 }
             }
-            if (fragment_node != ATHENA_INVALID_ID16) fragment_node = open[1];
+            if (fragment_node != ATHENA_INVALID_ID16)
+            {
+                if (fragment_html && nodes_[fragment_node].first_child == ATHENA_INVALID_ID16)
+                {
+                    status = html5_ensure_head(document_id, source_index, open, last, depth);
+                    if (status == ATHENA_STATUS_SUCCESS)
+                        status = html5_ensure_body(document_id, source_index, open, last, depth);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                }
+                fragment_node = open[1];
+            }
             while (depth > 1u) html5_close(open, depth);
             html5_reindex_subtrees();
             if (fragment_node != ATHENA_INVALID_ID16)

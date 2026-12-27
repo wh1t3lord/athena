@@ -1,5 +1,41 @@
 # Athena — история выполненной работы
 
+## 2026-12-27 — Этап 4.6.2.4: HTML 5.0 media/resource behavior
+
+1. **Append-only media feature 44.**
+   - Добавлены `ATHENA_MEDIA_ENABLED` и `ATHENA_FEATURE_HTML_5_0_MEDIA` с independent compile/runtime switches. Manifest `html5-media` доступен только для HTML profile 7 и устанавливает optional feature bit без изменения существующего binary header, section layouts и прежних package identities.
+   - Добавлены C99 `athena_media_open/read/cancel/play` и 16-byte versioned `athena_media_session_t`: 16-bit node/resource indices, 8-bit kind/state/flags и 32-bit position. Runtime disable возвращает `UNSUPPORTED_FEATURE`, physical removal — `NOT_COMPILED`, ordinary HTML5 package — `PROFILE_MISMATCH`.
+   - Disabled implementation и consumer используют согласованный `ATHENA_MEDIA_ENABLED=0` во всех CMake/offline variants. Playback явно остаётся `UNSUPPORTED_FEATURE` до отдельного dav1d/decoder этапа.
+
+2. **Source selection и найденный sentinel defect.**
+   - Direct `SOURCE` children обходятся в document order; bounded MIME comparison игнорирует ASCII case и parameters после `;`. Empty/unsupported/missing candidates пропускаются, direct element `src` используется только при отсутствии SOURCE children.
+   - Resource lookup использует binary search по logical path всего source manifest; ошибочный kind-boundary search удалён, поскольку manifest сортируется по path, а не kind. Resource kind и record identity проверяются после match.
+   - Диагностирован дефект первого варианта: zero-initialized `resource_index=0` ошибочно считался выбранным ресурсом. Теперь open инициализирует `ATHENA_INVALID_ID16`; direct video и empty candidates не alias-ят external audio resource zero. Добавлены regression checks для invalid nodes, null session и empty candidate list.
+
+3. **Embedded, sidecar и external-runtime I/O.**
+   - Embedded `movie.av1` читается direct view/`memcpy`; external-baked `fallback.av1` — через absolute offset 16 в versioned `ATHR` sidecar; external-runtime `audio.av1` — через logical path и declared `size=8`, content ID zero разрешён.
+   - Bounded reads ограничиваются оставшимся declared range, выставляют `ENDED`, после ENDED возвращают zero bytes, cancellation сбрасывает position. Short callback read возвращает `IO_ERROR` и сохраняет position/state. Отдельный smoke загружает package ровно двумя sequential reads, включая disabled consumer.
+   - Dependency graph проверен на outgoing source resource `site.css`: relation `USES|PREFETCH` равен 3. Test I/O различает sidecar offsets и runtime file offsets; ранняя ошибка теста, читавшего baked offset как исходный `.av1`, устранена.
+
+4. **Brave media и canonical DOM evidence.**
+   - `tools/capture_brave.py --media` записывает actual `currentSrc`, `networkState`, `readyState`, `error.code`, child sources и canonical DOM через DevTools Protocol.
+   - **Brave Browser 159.1.101.68**, Chromium 159, 640×480, DPR 1: четыре доступных selected URLs совпадают (`movie`, `fallback`, direct `movie`, `audio`), canonical DOM — **1 document / 0 differences**, unexpected differences — **0**.
+   - Первый fixture использовал `video/av1`, который Chromium отклонил как MIME; supported candidate заменён на `video/mp4`, unknown `application/x-athena-unsupported` проверяет fallback. `.av1` files являются metadata fixtures, не decodable streams; decode/playback parity не заявляется.
+   - Для missing-only element Chromium сохраняет `missing.av1` с `networkState=3/readyState=0`, Athena возвращает `UNSUPPORTED_FEATURE`: это **1 documented error-handling delta**, а не скрытое расхождение.
+
+5. **Binary determinism и repository integration.**
+   - Case `001177_html50_media`: package **3 456 bytes / `0xA7E58B95`**, 25 sections, one document, five sources, two sequential reads; sidecar — 27 bytes с 16-byte header и 11-byte payload. C99/C++11/C++20/disabled/deterministic-bake targets успешны.
+   - Repeated/reordered/CRLF packages и resource sidecars побайтово совпадают. Bake test использует `std::filesystem::path::operator+=` вместо запрещённого owning/converting `path.string()`; manifest string-policy guard повторно пройден.
+   - Первый VS2013 focused build выявил отсутствие `snprintf` и C89 declaration-order errors в smoke. Пути формируются через bounded `memcpy`, declarations перенесены в начало blocks; C99/C++11 consumers затем собраны и выполнены реальным v120. Полный CTest после исправления повторно завершён **1 263/1 263**.
+   - `tools/html50_media_evidence.py --smoke/--check` воспроизводит JSON/manifest с **0 changed**. Полный CTest — **1 263/1 263**; manifest — **1 177 cases**, **2 252 mappings**, **102 projects VS2013/2017**, **163 modern projects**, **98 VS2013 tests**, **5/5 solutions**. Registry — **1 094 cases / 4 380 files / zero changed**; golden/license/source guards успешны.
+   - Добавлены English `docs/html-5.0-media.md`, case README и две coverage mappings. Русские AGENTS/TASKS/HISTORY обновлены; `AGENTS.md` — **32 209 bytes** и остаётся ниже 32 KB.
+
+6. **Focused VS2013/VS2026 verification.**
+   - Финальный focused gate после minimal declaration fix завершён за **5:50.549**: VS2013 — **152.463 s**, VS2026 — **99.721 s**, manifest/license — **98.246 s**, whitespace — **0.106 s**.
+   - VS2013 выполнил 98 tests в каждой из четырёх Debug/Release × Win32/x64 configurations; VS2026 выполнил все core/tool/application tests, включая C++20 и deterministic media bake. Committed project files побайтово совпадают с regenerated solutions.
+   - Полный CTest после v120 compatibility fix — **1 263/1 263**, evidence/registry/manifest/license/source guards и `git diff --check` успешны.
+   - Targeted Clang Debug воспроизвёл `-Wunused-function` в minimal profile: forward declaration `athena_detail_semantic_valid` оставалась при `ATHENA_SEMANTIC_ENABLED=0`. Declaration перенесена под `ATHENA_MEDIA_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED`; повторный Clang Debug прошёл **1 262/1 262 tests**. Clang ASan+UBSan с hosted `detect_leaks=1` и `halt_on_error=1` также прошёл **1 262/1 262 tests** без sanitizer errors; общее время конфигурации, сборки и tests — **4 m 19 s**.
+
 ## 2026-12-27 — Этап 4.6.2.3.3: HTML 5.0 control layout and paint
 
 1. **Append-only control feature 43.**

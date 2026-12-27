@@ -1,0 +1,9 @@
+html-profile html5.0
+css-profile css3
+html5-media
+source html media.html
+source css site.css
+source resource embedded movie.av1
+source resource external-baked fallback.av1
+source resource external-runtime audio.av1 size=8
+depends site.css movie.av1 prefetch

@@ -1,0 +1,408 @@
+{
+  "actual_zoom_factor": 1,
+  "browser_version": "Brave Browser 159.1.101.68",
+  "capture": "Page.captureScreenshot",
+  "capture_attempts": 1,
+  "device_scale_factor": 1.0,
+  "dom": {
+    "children": [
+      {
+        "children": [],
+        "type": 10
+      },
+      {
+        "attributes": [
+          {
+            "name": "lang",
+            "value": "en"
+          }
+        ],
+        "children": [
+          {
+            "attributes": [],
+            "children": [
+              {
+                "attributes": [],
+                "children": [
+                  {
+                    "children": [],
+                    "text": "HTML5 media resources",
+                    "type": 3
+                  }
+                ],
+                "name": "title",
+                "type": 1
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "rel",
+                    "value": "stylesheet"
+                  },
+                  {
+                    "name": "href",
+                    "value": "site.css"
+                  }
+                ],
+                "children": [],
+                "name": "link",
+                "type": 1
+              }
+            ],
+            "name": "head",
+            "type": 1
+          },
+          {
+            "attributes": [],
+            "children": [
+              {
+                "children": [],
+                "text": "\n",
+                "type": 3
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "id",
+                    "value": "video"
+                  }
+                ],
+                "children": [
+                  {
+                    "children": [],
+                    "text": "\n  ",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "src",
+                        "value": "missing.av1"
+                      },
+                      {
+                        "name": "type",
+                        "value": "video/mp4"
+                      }
+                    ],
+                    "children": [],
+                    "name": "source",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n  ",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "src",
+                        "value": "movie.av1"
+                      },
+                      {
+                        "name": "type",
+                        "value": "video/mp4"
+                      }
+                    ],
+                    "children": [],
+                    "name": "source",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  }
+                ],
+                "name": "video",
+                "type": 1
+              },
+              {
+                "children": [],
+                "text": "\n",
+                "type": 3
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "id",
+                    "value": "video_fallback"
+                  }
+                ],
+                "children": [
+                  {
+                    "children": [],
+                    "text": "\n  ",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "src",
+                        "value": "webm.av1"
+                      },
+                      {
+                        "name": "type",
+                        "value": "application/x-athena-unsupported"
+                      }
+                    ],
+                    "children": [],
+                    "name": "source",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n  ",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "src",
+                        "value": "fallback.av1"
+                      },
+                      {
+                        "name": "type",
+                        "value": "video/mp4"
+                      }
+                    ],
+                    "children": [],
+                    "name": "source",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  }
+                ],
+                "name": "video",
+                "type": 1
+              },
+              {
+                "children": [],
+                "text": "\n",
+                "type": 3
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "id",
+                    "value": "video_src"
+                  },
+                  {
+                    "name": "src",
+                    "value": "movie.av1"
+                  }
+                ],
+                "children": [],
+                "name": "video",
+                "type": 1
+              },
+              {
+                "children": [],
+                "text": "\n",
+                "type": 3
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "id",
+                    "value": "audio"
+                  },
+                  {
+                    "name": "src",
+                    "value": "audio.av1"
+                  }
+                ],
+                "children": [],
+                "name": "audio",
+                "type": 1
+              },
+              {
+                "children": [],
+                "text": "\n",
+                "type": 3
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "id",
+                    "value": "empty"
+                  }
+                ],
+                "children": [
+                  {
+                    "attributes": [
+                      {
+                        "name": "src",
+                        "value": "missing.av1"
+                      },
+                      {
+                        "name": "type",
+                        "value": "video/mp4"
+                      }
+                    ],
+                    "children": [],
+                    "name": "source",
+                    "type": 1
+                  }
+                ],
+                "name": "video",
+                "type": 1
+              },
+              {
+                "children": [],
+                "text": "\n\n",
+                "type": 3
+              }
+            ],
+            "name": "body",
+            "type": 1
+          }
+        ],
+        "name": "html",
+        "type": 1
+      }
+    ],
+    "type": 9
+  },
+  "from_surface": false,
+  "height": 480,
+  "html": "tests/cases/001177_html50_media/input/media.html",
+  "layout_metrics": {
+    "clientHeight": 480,
+    "clientWidth": 640,
+    "innerHeight": 480,
+    "innerWidth": 640,
+    "scale": 1
+  },
+  "media": [
+    {
+      "currentSrc": "file:///D:/prj/cpp/athena/tests/cases/001177_html50_media/input/movie.av1",
+      "error": null,
+      "id": "video",
+      "name": "video",
+      "networkState": 3,
+      "readyState": 0,
+      "sources": [
+        {
+          "src": "missing.av1",
+          "type": "video/mp4"
+        },
+        {
+          "src": "movie.av1",
+          "type": "video/mp4"
+        }
+      ],
+      "srcAttribute": null
+    },
+    {
+      "currentSrc": "file:///D:/prj/cpp/athena/tests/cases/001177_html50_media/input/fallback.av1",
+      "error": null,
+      "id": "video_fallback",
+      "name": "video",
+      "networkState": 3,
+      "readyState": 0,
+      "sources": [
+        {
+          "src": "webm.av1",
+          "type": "application/x-athena-unsupported"
+        },
+        {
+          "src": "fallback.av1",
+          "type": "video/mp4"
+        }
+      ],
+      "srcAttribute": null
+    },
+    {
+      "currentSrc": "file:///D:/prj/cpp/athena/tests/cases/001177_html50_media/input/movie.av1",
+      "error": 4,
+      "id": "video_src",
+      "name": "video",
+      "networkState": 3,
+      "readyState": 0,
+      "sources": [],
+      "srcAttribute": "movie.av1"
+    },
+    {
+      "currentSrc": "file:///D:/prj/cpp/athena/tests/cases/001177_html50_media/input/audio.av1",
+      "error": 4,
+      "id": "audio",
+      "name": "audio",
+      "networkState": 3,
+      "readyState": 0,
+      "sources": [],
+      "srcAttribute": "audio.av1"
+    },
+    {
+      "currentSrc": "file:///D:/prj/cpp/athena/tests/cases/001177_html50_media/input/missing.av1",
+      "error": null,
+      "id": "empty",
+      "name": "video",
+      "networkState": 3,
+      "readyState": 0,
+      "sources": [
+        {
+          "src": "missing.av1",
+          "type": "video/mp4"
+        }
+      ],
+      "srcAttribute": null
+    }
+  ],
+  "page_metrics": {
+    "contentSize": {
+      "height": 480,
+      "width": 640,
+      "x": 0,
+      "y": 0
+    },
+    "cssContentSize": {
+      "height": 480,
+      "width": 640,
+      "x": 0,
+      "y": 0
+    },
+    "cssLayoutViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "pageX": 0,
+      "pageY": 0
+    },
+    "cssVisualViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "offsetX": 0,
+      "offsetY": 0,
+      "pageX": 0,
+      "pageY": 0,
+      "scale": 1,
+      "zoom": 1
+    },
+    "layoutViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "pageX": 0,
+      "pageY": 0
+    },
+    "visualViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "offsetX": 0,
+      "offsetY": 0,
+      "pageX": 0,
+      "pageY": 0,
+      "scale": 1,
+      "zoom": 1
+    }
+  },
+  "png_bytes": 2328,
+  "png_sha256": "dbc8f9b0dc0d2b6f49b6227164e94ee1b7042b0b6976f70060fd039658624a78",
+  "text_rects": null,
+  "viewport": "640x480",
+  "width": 640,
+  "zoom_driver": "identity",
+  "zoom_percent": 100.0
+}

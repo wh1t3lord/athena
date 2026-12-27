@@ -95,7 +95,7 @@ if(ATHENA_BUILD_TESTS)
     target_compile_definitions(athena_implementation_disabled_cpp11 PRIVATE
         ATHENA_HTML20_ENABLED=0 ATHENA_HTML32_ENABLED=0 ATHENA_HTML401_ENABLED=0
         ATHENA_XHTML_ENABLED=0 ATHENA_HTML50_ENABLED=0 ATHENA_HTML50_CONTROLS_ENABLED=0
-        ATHENA_STRING_ENABLED=0 ATHENA_JSON_ENABLED=0
+        ATHENA_MEDIA_ENABLED=0 ATHENA_STRING_ENABLED=0 ATHENA_JSON_ENABLED=0
         ATHENA_SOURCE_COMPILE_ENABLED=0)
     athena_configure_cxx(athena_implementation_disabled_cpp11 11)
 
@@ -792,6 +792,28 @@ if(ATHENA_BUILD_TESTS)
     set_target_properties(athena_html50_controls_d3d11_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_html50_controls_d3d11_smoke COMMAND athena_html50_controls_d3d11_smoke
         "${ATHENA_HTML50_CONTROLS_PACKAGE}")
+    set(ATHENA_HTML50_MEDIA_PACKAGE
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001177_html50_media/golden/media-v1.athb")
+    add_executable(athena_html50_media_smoke tests/cases/001177_html50_media/html50_media_smoke.c)
+    target_link_libraries(athena_html50_media_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_html50_media_smoke)
+    set_target_properties(athena_html50_media_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_html50_media_smoke COMMAND athena_html50_media_smoke
+        "${ATHENA_HTML50_MEDIA_PACKAGE}" "${ATHENA_HTML50_ACTIVATED_PACKAGE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001177_html50_media/input")
+    add_executable(athena_html50_media_cpp11_smoke tests/cases/001177_html50_media/html50_media_consumer.cpp)
+    target_link_libraries(athena_html50_media_cpp11_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_cxx(athena_html50_media_cpp11_smoke 11)
+    add_test(NAME athena_html50_media_cpp11_smoke COMMAND athena_html50_media_cpp11_smoke
+        "${ATHENA_HTML50_MEDIA_PACKAGE}" "${ATHENA_HTML50_ACTIVATED_PACKAGE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001177_html50_media/input")
+    add_executable(athena_html50_media_disabled_smoke tests/cases/001177_html50_media/html50_media_disabled_smoke.c)
+    target_link_libraries(athena_html50_media_disabled_smoke PRIVATE athena_implementation_disabled_cpp11)
+    target_compile_definitions(athena_html50_media_disabled_smoke PRIVATE ATHENA_MEDIA_ENABLED=0)
+    athena_configure_c(athena_html50_media_disabled_smoke)
+    set_target_properties(athena_html50_media_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_html50_media_disabled_smoke COMMAND athena_html50_media_disabled_smoke
+        "${ATHENA_HTML50_MEDIA_PACKAGE}")
     add_executable(athena_pmr_string_smoke tests/cases/001163_pmr_string/pmr_string_smoke.cpp)
     target_link_libraries(athena_pmr_string_smoke PRIVATE athena_implementation_cpp11)
     target_compile_definitions(athena_pmr_string_smoke PRIVATE ATHENA_STRING_ENABLED=1 ATHENA_REALLOCATION_ENABLED=1)
@@ -1079,6 +1101,18 @@ if(ATHENA_BUILD_TESTS)
         add_test(NAME athena_html50_controls_bake_smoke COMMAND athena_html50_controls_bake_smoke
             $<TARGET_FILE:athena_bake> "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001176_html50_controls/input"
             "${ATHENA_HTML50_CONTROLS_PACKAGE}" "${CMAKE_CURRENT_BINARY_DIR}/html50-controls-bake-work")
+        add_executable(athena_html50_media_cpp20_smoke tests/cases/001177_html50_media/html50_media_consumer.cpp)
+        target_link_libraries(athena_html50_media_cpp20_smoke PRIVATE athena_implementation_cpp11)
+        athena_configure_cxx(athena_html50_media_cpp20_smoke 20)
+        add_test(NAME athena_html50_media_cpp20_smoke COMMAND athena_html50_media_cpp20_smoke
+            "${ATHENA_HTML50_MEDIA_PACKAGE}" "${ATHENA_HTML50_ACTIVATED_PACKAGE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001177_html50_media/input")
+        add_executable(athena_html50_media_bake_smoke tests/cases/001177_html50_media/html50_media_bake_smoke.cpp)
+        target_link_libraries(athena_html50_media_bake_smoke PRIVATE athena_implementation_cpp11)
+        athena_configure_cxx(athena_html50_media_bake_smoke 20)
+        add_test(NAME athena_html50_media_bake_smoke COMMAND athena_html50_media_bake_smoke
+            $<TARGET_FILE:athena_bake> "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001177_html50_media/input"
+            "${ATHENA_HTML50_MEDIA_PACKAGE}" "${CMAKE_CURRENT_BINARY_DIR}/html50-media-bake-work")
         add_executable(athena_pmr_string_cpp20_smoke
             tests/cases/001163_pmr_string/pmr_string_smoke.cpp)
         target_link_libraries(athena_pmr_string_cpp20_smoke PRIVATE athena_implementation_cpp11)

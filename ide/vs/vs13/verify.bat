@@ -113,6 +113,9 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html50_controls_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001176_html50_controls\golden\controls-v1.athb" "%ATHENA_ROOT%\tests\cases\001174_html50_activated_forms\golden\activated-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html50_controls_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001176_html50_controls\golden\controls-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html50_controls_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001176_html50_controls\golden\controls-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html50_media_smoke.exe" "%ATHENA_ROOT%\tests\cases\001177_html50_media\golden\media-v1.athb" "%ATHENA_ROOT%\tests\cases\001174_html50_activated_forms\golden\activated-v1.athb" "%ATHENA_ROOT%\tests\cases\001177_html50_media\input" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html50_media_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001177_html50_media\golden\media-v1.athb" "%ATHENA_ROOT%\tests\cases\001174_html50_activated_forms\golden\activated-v1.athb" "%ATHENA_ROOT%\tests\cases\001177_html50_media\input" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html50_media_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001177_html50_media\golden\media-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_pmr_string_smoke.exe" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_pmr_string_disabled_smoke.exe" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_json_sax_smoke.exe" || exit /b 1

@@ -52,6 +52,9 @@ from html50_controls_evidence import PACKAGE_ID as HTML50_CONTROLS_ID
 from html50_controls_evidence import RGBA_BYTES as HTML50_CONTROLS_RGBA_BYTES
 from html50_controls_evidence import RGBA_ID as HTML50_CONTROLS_RGBA_ID
 from html50_controls_evidence import outputs as generate_html50_controls_evidence
+from html50_media_evidence import PACKAGE_BYTES as HTML50_MEDIA_BYTES
+from html50_media_evidence import PACKAGE_ID as HTML50_MEDIA_ID
+from html50_media_evidence import outputs as generate_html50_media_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_README_SECTIONS = (
@@ -225,11 +228,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 99),
-        "vs17": ("v141", 99),
-        "vs19": ("v142", 158),
-        "vs22": ("v143", 158),
-        "vs26": ("v145", 158),
+        "vs13": ("v120", 102),
+        "vs17": ("v141", 102),
+        "vs19": ("v142", 163),
+        "vs22": ("v143", 163),
+        "vs26": ("v145", 163),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -1371,6 +1374,52 @@ def validate_html50_controls():
     return package_size, package_id
 
 
+def validate_html50_media():
+    case = "001177_html50_media"
+    directory = ROOT / "tests/cases" / case / "golden"
+    package_size, package_id = validate_golden(case, "media-v1.athb", "media-manifest.txt")
+    if (package_size, package_id) != (HTML50_MEDIA_BYTES, int(HTML50_MEDIA_ID, 0)):
+        fail("HTML 5.0 media package size/content ID changed")
+    fields = golden_fields(directory, "media-manifest.txt")
+    for key, value in (("html_profile", 7), ("css_profile", 4), ("feature_id", 44),
+            ("sections", 25), ("documents", 1), ("sources", 5), ("sequential_reads", 2),
+            ("media_elements", 5), ("selected_url_matches", 4),
+            ("documented_missing_resource_deltas", 1), ("unexpected_differences", 0),
+            ("dom_documents", 1), ("dom_differences", 0), ("sidecar_bytes", 27)):
+        if int(fields[key], 0) != value:
+            fail("HTML 5.0 media manifest mismatch: " + key)
+    if fields["feature_presence"] != "optional" or fields["status"] != "PASS":
+        fail("HTML 5.0 media feature presence/status mismatch")
+    sidecar = (directory / "media-v1.athb.resources").read_bytes()
+    if fnv1a(sidecar) != int(fields["sidecar_fnv1a"], 0):
+        fail("HTML 5.0 media sidecar identity mismatch")
+    for path, content in generate_html50_media_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("HTML 5.0 media reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "media-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "HTML_5_0_MEDIA_RESOURCE_METADATA" or \
+            evidence["status"] != "PASS" or \
+            evidence["browser_comparison"]["selected_url_matches"] != 4 or \
+            evidence["browser_comparison"]["documented_missing_resource_deltas"] != 1 or \
+            evidence["browser_comparison"]["unexpected_differences"] != 0:
+        fail("HTML 5.0 media identity or source-selection coverage mismatch")
+    if evidence["scope"]["decode_or_playback_claimed"] or \
+            evidence["scope"]["browser_network_state_mapping_claimed"] or \
+            not evidence["behavior"]["failed_read_preserves_position"]:
+        fail("HTML 5.0 media scope exceeds implemented behavior")
+    arguments = [sys.executable, str(ROOT / "tools/html50_dom.py"), "--pair",
+        (directory / "browser-media.json").relative_to(ROOT).as_posix() + ":" +
+        (directory / "media-v1.athb").relative_to(ROOT).as_posix()]
+    result = subprocess.run(arguments, cwd=ROOT, stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT, text=True, check=False)
+    if result.returncode != 0:
+        fail("HTML 5.0 media DOM comparison failed: " + result.stdout)
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("HTML 5.0 media input hash mismatch")
+    return package_size, package_id
+
+
 def validate_shared_strings():
     case = "001158_shared_strings"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -1587,8 +1636,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 95:
-        fail("VS2013 runner must invoke 95 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 98:
+        fail("VS2013 runner must invoke 98 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -1804,6 +1853,7 @@ def main():
         html50_activated_size, html50_activated_id = validate_html50_activated()
         html50_snapshot_size, html50_snapshot_id = validate_html50_snapshots()
         html50_controls_size, html50_controls_id = validate_html50_controls()
+        html50_media_size, html50_media_id = validate_html50_media()
         shared_size, shared_id = validate_shared_strings()
         validate_from_memory()
         feature_case_count, feature_mapping_count = validate_feature_registry(cases, coverage)
@@ -1869,6 +1919,8 @@ def main():
         html50_snapshot_size, html50_snapshot_id))
     print("HTML 5.0 controls: 11 states, 10 boxes, RGBA 0xED077C05, {} bytes, FNV-1a 0x{:08X}: PASS".format(
         html50_controls_size, html50_controls_id))
+    print("HTML 5.0 media: 4 matching URLs, 1 documented delta, {} bytes, FNV-1a 0x{:08X}: PASS".format(
+        html50_media_size, html50_media_id))
     print("Shared strings: collision 0x1B75C11C, {} bytes, FNV-1a 0x{:08X}: PASS".format(
         shared_size, shared_id))
     print("From-memory compiler: feature 33, six targets, exact 3,008-byte parity golden: PASS")

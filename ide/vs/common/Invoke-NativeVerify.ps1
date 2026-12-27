@@ -278,6 +278,19 @@ $tests = @(
     @{ Name = 'athena_html50_controls_d3d11_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001176_html50_controls\golden\controls-v1.athb')
     ) },
+    @{ Name = 'athena_html50_media_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001177_html50_media\golden\media-v1.athb'),
+        (Join-Path $root 'tests\cases\001174_html50_activated_forms\golden\activated-v1.athb'),
+        (Join-Path $root 'tests\cases\001177_html50_media\input')
+    ) },
+    @{ Name = 'athena_html50_media_cpp11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001177_html50_media\golden\media-v1.athb'),
+        (Join-Path $root 'tests\cases\001174_html50_activated_forms\golden\activated-v1.athb'),
+        (Join-Path $root 'tests\cases\001177_html50_media\input')
+    ) },
+    @{ Name = 'athena_html50_media_disabled_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001177_html50_media\golden\media-v1.athb')
+    ) },
     @{ Name = 'athena_pmr_string_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_pmr_string_disabled_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_json_sax_smoke.exe'; Arguments = @() },
@@ -573,6 +586,17 @@ if ($IncludeCpp20) {
             (Join-Path $root 'tests\cases\001176_html50_controls\input'),
             (Join-Path $root 'tests\cases\001176_html50_controls\golden\controls-v1.athb'),
             (Join-Path $root "build\ide\$Version\html50-controls-bake-work")
+        ) },
+        @{ Name = 'athena_html50_media_cpp20_smoke.exe'; Arguments = @(
+            (Join-Path $root 'tests\cases\001177_html50_media\golden\media-v1.athb'),
+            (Join-Path $root 'tests\cases\001174_html50_activated_forms\golden\activated-v1.athb'),
+            (Join-Path $root 'tests\cases\001177_html50_media\input')
+        ) },
+        @{ Name = 'athena_html50_media_bake_smoke.exe'; Arguments = @(
+            (Join-Path $executableDir 'athena_bake.exe'),
+            (Join-Path $root 'tests\cases\001177_html50_media\input'),
+            (Join-Path $root 'tests\cases\001177_html50_media\golden\media-v1.athb'),
+            (Join-Path $root "build\ide\$Version\html50-media-bake-work")
         ) },
         @{ Name = 'athena_pmr_string_cpp20_smoke.exe'; Arguments = @() },
         @{ Name = 'athena_json_sax_cpp20_smoke.exe'; Arguments = @() },

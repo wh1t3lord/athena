@@ -607,6 +607,8 @@ def main():
                         help="Capture initial, changed and all-off form snapshots")
     parser.add_argument("--controls", action="store_true",
                         help="Capture control rectangles and initial state")
+    parser.add_argument("--media", action="store_true",
+                        help="Capture media source selection and network/error state")
     args = parser.parse_args()
     args.native_zoom = args.native_zoom or args.command_zoom
     process = None
@@ -777,6 +779,25 @@ def main():
                 if "exceptionDetails" in state:
                     raise RuntimeError("control state evaluation failed")
                 metadata["controls"] = json.loads(state["result"]["value"])
+            if args.media:
+                expression = """JSON.stringify(Array.from(document.querySelectorAll(
+                    'video,audio')).map(e => ({
+                        id: e.id,
+                        name: e.localName,
+                        srcAttribute: e.getAttribute('src'),
+                        currentSrc: e.currentSrc,
+                        networkState: e.networkState,
+                        readyState: e.readyState,
+                        error: e.error ? e.error.code : null,
+                        sources: Array.from(e.querySelectorAll('source')).map(s => ({
+                            src: s.getAttribute('src'), type: s.getAttribute('type')}))
+                    })))"""
+                state = tools.call("Runtime.evaluate", {
+                    "expression": expression, "returnByValue": True,
+                })
+                if "exceptionDetails" in state:
+                    raise RuntimeError("media state evaluation failed")
+                metadata["media"] = json.loads(state["result"]["value"])
             if args.dom:
                 expression = """JSON.stringify((()=>{
                     function walk(node) {

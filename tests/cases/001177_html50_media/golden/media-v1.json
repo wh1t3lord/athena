@@ -1,0 +1,142 @@
+{
+  "behavior": {
+    "cancel_resets_position": true,
+    "dependency_relation": "USES|PREFETCH",
+    "direct_src_uses_resource_sentinel": true,
+    "embedded_memcpy_reads": 8,
+    "empty_candidates_do_not_alias_resource_zero": true,
+    "ended_read_is_empty": true,
+    "external_baked_callback_reads": 11,
+    "external_baked_sidecar_offset": 16,
+    "external_runtime_content_id": 0,
+    "external_runtime_declared_bytes": 8,
+    "failed_read_preserves_position": true,
+    "metadata_only": true,
+    "missing_candidate_fallback": true,
+    "ordinary_package_returns_profile_mismatch": true,
+    "physical_disable_returns_not_compiled": true,
+    "playback_returns_unsupported": true,
+    "runtime_disable_returns_unsupported": true,
+    "session_bytes": 16,
+    "session_version": 1,
+    "short_read_returns_io_error": true,
+    "unsupported_mime_fallback": true
+  },
+  "browser_comparison": {
+    "decode_parity_claimed": false,
+    "documented_missing_resource_deltas": 1,
+    "documents": 1,
+    "dom_differences": 0,
+    "media_elements": 5,
+    "missing_resource": {
+      "athena": "UNSUPPORTED_FEATURE",
+      "chromium_currentSrc": "missing.av1",
+      "chromium_networkState": 3,
+      "chromium_readyState": 0
+    },
+    "selected_url_differences": 0,
+    "selected_url_matches": 4,
+    "unexpected_differences": 0
+  },
+  "inputs": {
+    "audio.av1": {
+      "fnv1a": "0xF74C99D1",
+      "path": "tests/cases/001177_html50_media/input/audio.av1"
+    },
+    "fallback.av1": {
+      "fnv1a": "0x8E520B53",
+      "path": "tests/cases/001177_html50_media/input/fallback.av1"
+    },
+    "media.athbake": {
+      "fnv1a": "0xBECF7061",
+      "path": "tests/cases/001177_html50_media/input/media.athbake"
+    },
+    "media.html": {
+      "fnv1a": "0x88017772",
+      "path": "tests/cases/001177_html50_media/input/media.html"
+    },
+    "movie.av1": {
+      "fnv1a": "0xBC726A37",
+      "path": "tests/cases/001177_html50_media/input/movie.av1"
+    },
+    "site.css": {
+      "fnv1a": "0x2EF33B67",
+      "path": "tests/cases/001177_html50_media/input/site.css"
+    }
+  },
+  "package": {
+    "bytes": 3456,
+    "css_profile": 4,
+    "documents": 1,
+    "feature_id": 44,
+    "feature_presence": "optional",
+    "fnv1a": "0xA7E58B95",
+    "html_profile": 7,
+    "path": "tests/cases/001177_html50_media/golden/media-v1.athb",
+    "sections": 25,
+    "sequential_reads": 2,
+    "sidecar_bytes": 27,
+    "sidecar_fnv1a": "0xC4BB0B23",
+    "sidecar_path": "tests/cases/001177_html50_media/golden/media-v1.athb.resources",
+    "sources": 5
+  },
+  "profile": "HTML_5_0_MEDIA_RESOURCE_METADATA",
+  "reference": {
+    "browser_engine": "Chromium 159",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "capture": "Runtime.evaluate media state",
+    "device_scale_factor": 1,
+    "kind": "BRAVE_LOCAL_HTML50",
+    "publication": "https://www.w3.org/TR/2014/REC-html5-20141028/#media-elements",
+    "revision": "W3C HTML 5.0; 28 October 2014",
+    "viewport": [
+      640,
+      480
+    ]
+  },
+  "schema": 1,
+  "scope": {
+    "actual_av1_fixtures": false,
+    "browser_network_state_mapping_claimed": false,
+    "canvas_and_navigation_pending": true,
+    "dav1d_integration_pending": true,
+    "decode_or_playback_claimed": false,
+    "source_metadata_and_resource_io": true
+  },
+  "selection": [
+    {
+      "id": "video",
+      "kind": "video",
+      "resource": "movie.av1",
+      "state": "READY"
+    },
+    {
+      "id": "video_fallback",
+      "kind": "video",
+      "resource": "fallback.av1",
+      "state": "EXTERNAL"
+    },
+    {
+      "id": "video_src",
+      "kind": "video",
+      "resource": "movie.av1",
+      "state": "READY"
+    },
+    {
+      "id": "audio",
+      "kind": "audio",
+      "resource": "audio.av1",
+      "state": "EXTERNAL"
+    }
+  ],
+  "status": "PASS",
+  "validation": {
+    "browser_metadata": "browser-media.json",
+    "c99_cpp11_cpp20_consumers": true,
+    "crlf_identical": true,
+    "deterministic_rebuild": true,
+    "disabled_consumer": true,
+    "dom_summary": "dom-summary.json",
+    "reordered_manifest": true
+  }
+}

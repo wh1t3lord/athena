@@ -1232,6 +1232,7 @@ namespace
         bool html_seen = false;
         bool css_seen = false;
         bool controls_seen = false;
+        bool media_seen = false;
         char line[1024];
         while ((status == ATHENA_STATUS_SUCCESS) && (fgets(line, sizeof(line), file) != 0))
         {
@@ -1345,6 +1346,26 @@ namespace
                 {
                     status = documents.add_reference(arguments);
                 }
+            }
+            else if (strcmp(command, "html5-media") == 0)
+            {
+                if (media_seen || (*arguments != '\0') ||
+                    (config.html_profile != ATHENA_HTML_PROFILE_HTML_5_0))
+                {
+                    status = ATHENA_STATUS_INVALID_ARGUMENT;
+                    break;
+                }
+                media_seen = true;
+#if !ATHENA_MEDIA_ENABLED
+                status = ATHENA_STATUS_NOT_COMPILED;
+#else
+                config.optional_features[
+                    ATHENA_FEATURE_HTML_5_0_MEDIA / ATHENA_FEATURE_BITS_PER_WORD] =
+                    (uint16_t)(config.optional_features[
+                        ATHENA_FEATURE_HTML_5_0_MEDIA / ATHENA_FEATURE_BITS_PER_WORD] |
+                    (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_HTML_5_0_MEDIA %
+                        ATHENA_FEATURE_BITS_PER_WORD)));
+#endif
             }
             else if (strcmp(command, "html5-controls") == 0)
             {
@@ -12496,7 +12517,8 @@ namespace
                "  --help                    Print this help\n"
                "Manifest commands: document <name>, default-document <name>,\n"
                "  reference <target-document>, depends <source> <target> [prefetch],\n"
-               "  html5-controls (enables optional control feature 43)\n"
+               "  html5-controls (enables optional control feature 43),\n"
+               "  html5-media (enables optional media feature 44)\n"
                "  source <kind> [metadata|embedded|external-baked|external-runtime] <path>\n");
     }
 

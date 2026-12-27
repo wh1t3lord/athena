@@ -29,3 +29,6 @@
 /tests/manifest.txt text eol=lf
 /tests/standards/*.txt text eol=lf
 /tests/cases/001168_xhtml_profiles/input/pixel.rgba binary
+/tests/cases/001177_html50_media/input/*.av1 binary
+/tests/cases/001177_html50_media/golden/*.athb binary
+/tests/cases/001177_html50_media/golden/*.athb.resources binary

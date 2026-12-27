@@ -281,6 +281,9 @@
 #ifndef ATHENA_HTML50_CONTROLS_ENABLED
     #define ATHENA_HTML50_CONTROLS_ENABLED 1
 #endif
+#ifndef ATHENA_MEDIA_ENABLED
+    #define ATHENA_MEDIA_ENABLED 1
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 1
 #endif
@@ -419,6 +422,9 @@
 #endif
 #ifndef ATHENA_HTML50_CONTROLS_ENABLED
     #define ATHENA_HTML50_CONTROLS_ENABLED 0
+#endif
+#ifndef ATHENA_MEDIA_ENABLED
+    #define ATHENA_MEDIA_ENABLED 0
 #endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 0
@@ -566,7 +572,8 @@ enum
     ATHENA_FEATURE_JSON_EXTERNAL_BOOST = 40,
     ATHENA_FEATURE_XHTML = 41,
     ATHENA_FEATURE_HTML_5_0 = 42,
-    ATHENA_FEATURE_HTML_5_0_CONTROLS = 43
+    ATHENA_FEATURE_HTML_5_0_CONTROLS = 43,
+    ATHENA_FEATURE_HTML_5_0_MEDIA = 44
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -2314,6 +2321,65 @@ athena_status_t athena_html50_form_validate(const athena_semantic_image_t* image
     const athena_config_t* config, uint16_t form_node, uint16_t* invalid_nodes,
     uint16_t capacity, uint16_t* invalid_count, uint8_t* valid) ATHENA_NOEXCEPT;
 
+#define ATHENA_MEDIA_SESSION_VERSION 1u
+
+typedef uint8_t athena_media_kind_t;
+enum
+{
+    ATHENA_MEDIA_VIDEO = 1,
+    ATHENA_MEDIA_AUDIO = 2
+};
+
+typedef uint8_t athena_media_state_t;
+enum
+{
+    ATHENA_MEDIA_READY = 1,
+    ATHENA_MEDIA_EXTERNAL = 2,
+    ATHENA_MEDIA_ENDED = 3,
+    ATHENA_MEDIA_CANCELLED = 4
+};
+
+enum
+{
+    ATHENA_MEDIA_METADATA_ONLY = 0x0001
+};
+
+typedef struct athena_media_session_t
+{
+    uint16_t struct_size;
+    uint16_t struct_version;
+    uint16_t node_index;
+    uint16_t resource_index;
+    uint8_t kind;
+    uint8_t state;
+    uint16_t flags;
+    uint32_t position;
+} athena_media_session_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_media_session_t) == 16u,
+    "athena_media_session_t must remain exactly 16 bytes");
+
+/** Selects an AV1 VIDEO/AUDIO source through binary path lookup. Embedded data
+ * is READY; external-baked/runtime resources are EXTERNAL. Playback is a
+ * separate dav1d stage and returns UNSUPPORTED_FEATURE here. */
+athena_status_t athena_media_open(const athena_semantic_image_t* image,
+    const athena_config_t* config, uint16_t media_node,
+    athena_media_session_t* session) ATHENA_NOEXCEPT;
+
+/** Reads at most bytes from the selected resource and advances position.
+ * Embedded reads are memcpy; external reads use the caller callback. */
+athena_status_t athena_media_read(const athena_package_t* package,
+    athena_media_session_t* session, void* destination, uint32_t bytes,
+    athena_resource_read_callback_t callback, void* user_data,
+    uint32_t* done_bytes) ATHENA_NOEXCEPT;
+
+/** Cancels the selected resource without releasing the package. */
+athena_status_t athena_media_cancel(athena_media_session_t* session) ATHENA_NOEXCEPT;
+
+/** Reserved for the dav1d playback stage; currently returns UNSUPPORTED_FEATURE. */
+athena_status_t athena_media_play(const athena_package_t* package,
+    athena_media_session_t* session) ATHENA_NOEXCEPT;
+
 /** Creates bounded CPU semantic-stream defaults. Runtime CPU is independent
  * from compile-time semantic streaming support. */
 athena_semantic_stream_config_t athena_semantic_stream_config_create(void)
@@ -2940,6 +3006,10 @@ athena_feature_set_t athena_get_compiled_features(void) ATHENA_NOEXCEPT
     ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
     set.words[ATHENA_FEATURE_HTML_5_0_CONTROLS / ATHENA_FEATURE_BITS_PER_WORD] |=
         (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_HTML_5_0_CONTROLS % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_MEDIA_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    set.words[ATHENA_FEATURE_HTML_5_0_MEDIA / ATHENA_FEATURE_BITS_PER_WORD] |=
+        (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_HTML_5_0_MEDIA % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
 #if ATHENA_STRING_ENABLED
     set.words[ATHENA_FEATURE_STRING / ATHENA_FEATURE_BITS_PER_WORD] |=
@@ -14093,6 +14163,266 @@ athena_status_t athena_resource_read(const athena_package_t* package,
 	(void)user_data;
 	return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
 	#endif
+}
+
+#if ATHENA_MEDIA_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+static uint8_t athena_detail_media_fold(uint8_t value) ATHENA_NOEXCEPT
+{
+    return value >= (uint8_t)'A' && value <= (uint8_t)'Z' ?
+        (uint8_t)(value + 32u) : value;
+}
+
+static uint8_t athena_detail_media_space(uint8_t value) ATHENA_NOEXCEPT
+{
+    return (uint8_t)(value == 0x20u || value == 0x09u || value == 0x0Au ||
+        value == 0x0Du || value == 0x0Cu);
+}
+
+static uint8_t athena_detail_media_type_supported(athena_text_view_t type) ATHENA_NOEXCEPT
+{
+    uint32_t begin = 0u;
+    uint32_t end = type.size;
+    while (begin < end && athena_detail_media_space((uint8_t)type.data[begin])) ++begin;
+    while (end > begin && athena_detail_media_space((uint8_t)type.data[end - 1u])) --end;
+    uint32_t cursor = begin;
+    while (cursor < end && type.data[cursor] != ';') ++cursor;
+    const uint32_t size = cursor - begin;
+    if (size == 0u) return 1u;
+    static const char* const names[] = {"video/av1", "audio/av1", "video/mp4", "audio/mp4"};
+    for (uint8_t index = 0u; index < 4u; ++index)
+    {
+        const char* name = names[index];
+        const uint32_t name_size = (uint32_t)strlen(name);
+        if (name_size != size) continue;
+        uint32_t part = 0u;
+        while (part < size && athena_detail_media_fold((uint8_t)type.data[begin + part]) ==
+            (uint8_t)name[part]) ++part;
+        if (part == size) return 1u;
+    }
+    return 0u;
+}
+
+static athena_status_t athena_detail_media_find_resource(const athena_package_t* package,
+    athena_text_view_t path, uint16_t* resource_index) ATHENA_NOEXCEPT
+{
+    athena_package_section_view_t manifest;
+    athena_package_section_view_t strings;
+    if ((athena_detail_document_section(package, ATHENA_PACKAGE_SECTION_SOURCE_MANIFEST,
+        (uint16_t)sizeof(athena_source_record_t), &manifest) == 0u) ||
+        (athena_detail_document_section(package, ATHENA_PACKAGE_SECTION_SOURCE_STRINGS,
+            0u, &strings) == 0u)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    uint16_t left = 0u;
+    uint16_t count = manifest.count;
+    while (left < count)
+    {
+        const uint16_t middle = (uint16_t)(left + (count - left) / 2u);
+        athena_source_record_t source;
+        memcpy(&source, manifest.data + (size_t)middle * sizeof(source), sizeof(source));
+        if (source.path_offset > strings.size || source.path_size > strings.size - source.path_offset)
+            return ATHENA_STATUS_INVALID_ARGUMENT;
+        const char* candidate = (const char*)strings.data + source.path_offset;
+        const uint32_t common = source.path_size < path.size ? source.path_size : path.size;
+        const int order = common == 0u ? 0 : memcmp(candidate, path.data, common);
+        if ((order == 0) && (source.path_size == path.size))
+        {
+            if (source.kind != ATHENA_SOURCE_KIND_RESOURCE) return ATHENA_STATUS_INVALID_ARGUMENT;
+            athena_resource_record_t resource;
+            if (!athena_resource_find(package, middle, &resource) ||
+                resource.content_id != source.content_id || resource.path_size != source.path_size)
+                return ATHENA_STATUS_INVALID_ARGUMENT;
+            *resource_index = middle;
+            return ATHENA_STATUS_SUCCESS;
+        }
+        if ((order < 0) || ((order == 0) && (source.path_size < path.size)))
+            left = (uint16_t)(middle + 1u);
+        else count = middle;
+    }
+    return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+}
+#endif
+
+#if ATHENA_MEDIA_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+static uint8_t athena_detail_semantic_valid(const athena_semantic_image_t* image) ATHENA_NOEXCEPT;
+static uint8_t athena_detail_html20_is(const athena_semantic_image_t* image,
+    const athena_dom_node_t& node, const char* name) ATHENA_NOEXCEPT;
+static athena_text_view_t athena_detail_html20_value(const athena_semantic_image_t* image,
+    uint16_t node_index, const char* name, const char* fallback) ATHENA_NOEXCEPT;
+#endif
+
+athena_status_t athena_media_open(const athena_semantic_image_t* image,
+    const athena_config_t* config, uint16_t media_node,
+    athena_media_session_t* session) ATHENA_NOEXCEPT
+{
+#if ATHENA_MEDIA_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    if (session != 0)
+    {
+        memset(session, 0, sizeof(*session));
+        session->resource_index = ATHENA_INVALID_ID16;
+    }
+    if (!athena_detail_semantic_valid(image) || session == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    const athena_status_t config_status = athena_config_validate(config);
+    if (config_status != ATHENA_STATUS_SUCCESS) return config_status;
+    if ((config->enabled_features[ATHENA_FEATURE_HTML_5_0_MEDIA / ATHENA_FEATURE_BITS_PER_WORD] &
+        (uint16_t)((uint16_t)1u <<
+            (ATHENA_FEATURE_HTML_5_0_MEDIA % ATHENA_FEATURE_BITS_PER_WORD))) == 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    if (image->package->header.html_profile != ATHENA_HTML_PROFILE_HTML_5_0)
+        return ATHENA_STATUS_PROFILE_MISMATCH;
+    if ((image->package->header.optional_features[
+        ATHENA_FEATURE_HTML_5_0_MEDIA / ATHENA_FEATURE_BITS_PER_WORD] &
+        (uint16_t)((uint16_t)1u <<
+            (ATHENA_FEATURE_HTML_5_0_MEDIA % ATHENA_FEATURE_BITS_PER_WORD))) == 0u)
+        return ATHENA_STATUS_PROFILE_MISMATCH;
+    athena_dom_node_t media;
+    if (media_node >= image->nodes.count || !athena_dom_node(image, media_node, &media) ||
+        (media.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    const uint8_t video = athena_detail_html20_is(image, media, "video");
+    const uint8_t audio = athena_detail_html20_is(image, media, "audio");
+    if (video == 0u && audio == 0u) return ATHENA_STATUS_INVALID_ARGUMENT;
+    uint8_t has_source = 0u;
+    for (uint16_t child = media.first_child; child != ATHENA_INVALID_ID16;)
+    {
+        athena_dom_node_t source;
+        if (!athena_dom_node(image, child, &source)) return ATHENA_STATUS_INVALID_ARGUMENT;
+        if (athena_detail_html20_is(image, source, "source"))
+        {
+            has_source = 1u;
+            const athena_text_view_t path = athena_detail_html20_value(image, child, "src", "");
+            const athena_text_view_t type = athena_detail_html20_value(image, child, "type", "");
+            if (path.size != 0u && athena_detail_media_type_supported(type) != 0u)
+            {
+                uint16_t resource_index = ATHENA_INVALID_ID16;
+                const athena_status_t status = athena_detail_media_find_resource(
+                    image->package, path, &resource_index);
+                if (status == ATHENA_STATUS_SUCCESS)
+                {
+                    athena_resource_record_t resource;
+                    if (!athena_resource_find(image->package, resource_index, &resource))
+                        return ATHENA_STATUS_INVALID_ARGUMENT;
+                    session->resource_index = resource_index;
+                    break;
+                }
+                if (status != ATHENA_STATUS_UNSUPPORTED_FEATURE) return status;
+            }
+        }
+        child = source.next_sibling;
+    }
+    if (session->resource_index == ATHENA_INVALID_ID16 && has_source == 0u)
+    {
+        const athena_text_view_t path = athena_detail_html20_value(image, media_node, "src", "");
+        if (path.size != 0u)
+        {
+            const athena_status_t status = athena_detail_media_find_resource(
+                image->package, path, &session->resource_index);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+            athena_resource_record_t resource;
+            if (!athena_resource_find(image->package, session->resource_index, &resource))
+                return ATHENA_STATUS_INVALID_ARGUMENT;
+        }
+    }
+    if (session->resource_index == ATHENA_INVALID_ID16) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    {
+        athena_resource_record_t selected;
+        if (!athena_resource_find(image->package, session->resource_index, &selected))
+            return ATHENA_STATUS_INVALID_ARGUMENT;
+        session->state = selected.mode == ATHENA_RESOURCE_MODE_EMBEDDED ?
+            (uint8_t)ATHENA_MEDIA_READY : (uint8_t)ATHENA_MEDIA_EXTERNAL;
+    }
+    session->struct_size = (uint16_t)sizeof(athena_media_session_t);
+    session->struct_version = ATHENA_MEDIA_SESSION_VERSION;
+    session->node_index = media_node;
+    session->kind = video != 0u ? (uint8_t)ATHENA_MEDIA_VIDEO : (uint8_t)ATHENA_MEDIA_AUDIO;
+    session->flags = ATHENA_MEDIA_METADATA_ONLY;
+    session->position = 0u;
+    return ATHENA_STATUS_SUCCESS;
+#else
+    (void)image;
+    (void)config;
+    (void)media_node;
+    (void)session;
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
+athena_status_t athena_media_read(const athena_package_t* package,
+    athena_media_session_t* session, void* destination, uint32_t bytes,
+    athena_resource_read_callback_t callback, void* user_data,
+    uint32_t* done_bytes) ATHENA_NOEXCEPT
+{
+#if ATHENA_MEDIA_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    if (done_bytes != 0) *done_bytes = 0u;
+    if (package == 0 || session == 0 || done_bytes == 0 ||
+        session->struct_size != sizeof(athena_media_session_t) ||
+        session->struct_version != ATHENA_MEDIA_SESSION_VERSION ||
+        session->state == ATHENA_MEDIA_CANCELLED) return ATHENA_STATUS_INVALID_ARGUMENT;
+    if (session->state == ATHENA_MEDIA_ENDED) return ATHENA_STATUS_SUCCESS;
+    athena_resource_record_t resource;
+    if (!athena_resource_find(package, session->resource_index, &resource))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    if (session->position > resource.data_size) return ATHENA_STATUS_INVALID_STATE;
+    const uint32_t remaining = resource.data_size - session->position;
+    const uint32_t amount = bytes < remaining ? bytes : remaining;
+    if (amount == 0u)
+    {
+        session->state = ATHENA_MEDIA_ENDED;
+        return ATHENA_STATUS_SUCCESS;
+    }
+    if (destination == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_status_t status = ATHENA_STATUS_SUCCESS;
+    if (session->state == ATHENA_MEDIA_READY)
+    {
+        athena_resource_data_view_t data;
+        status = athena_resource_data(package, &resource, &data);
+        if (status == ATHENA_STATUS_SUCCESS)
+            memcpy(destination, data.data + session->position, amount);
+    }
+    else if (session->state == ATHENA_MEDIA_EXTERNAL)
+    {
+        if (callback == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+        status = athena_resource_read(package, &resource, session->position,
+            destination, amount, callback, user_data);
+    }
+    else return ATHENA_STATUS_INVALID_STATE;
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    session->position += amount;
+    *done_bytes = amount;
+    if (session->position == resource.data_size) session->state = ATHENA_MEDIA_ENDED;
+    return ATHENA_STATUS_SUCCESS;
+#else
+    (void)package;
+    (void)session;
+    (void)destination;
+    (void)bytes;
+    (void)callback;
+    (void)user_data;
+    (void)done_bytes;
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
+athena_status_t athena_media_cancel(athena_media_session_t* session) ATHENA_NOEXCEPT
+{
+    if (session == 0 || session->struct_size != sizeof(athena_media_session_t) ||
+        session->struct_version != ATHENA_MEDIA_SESSION_VERSION)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    session->state = ATHENA_MEDIA_CANCELLED;
+    session->position = 0u;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_media_play(const athena_package_t* package,
+    athena_media_session_t* session) ATHENA_NOEXCEPT
+{
+#if ATHENA_MEDIA_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    (void)package;
+    (void)session;
+    return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+#else
+    (void)package;
+    (void)session;
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+#endif
 }
 
 /* ======================== END SECTION 26 ================================== */

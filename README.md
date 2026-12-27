@@ -56,6 +56,7 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | HTML 5.0 fragment contexts | 19 exact WPT document/preorder comparisons across `html`/`body`/`div`/`table`, synthetic context removal, and explicit remaining insertion modes |
 | HTML 5.1 temporal inputs | Optional feature 45, month/week/datetime-local sanitization, scalar min/max/fractional step constraints, and 38 exact Brave comparisons |
 | HTML 5.2 delta behavior | Optional feature 46, open/closed dialog visibility, removed keygen form behavior, and exact Brave DOM/rect/GET evidence |
+| HTML 5.3 delta behavior | Optional feature 47, removed object/applet, bounded IDNA domain conversion, international email validity, and exact UTF-8 Brave comparisons |
 | Semantic image | Linear preorder DOM, interned UTF-8 strings, CSS source tables, and binary lookup without runtime DOM construction |
 | Shared strings | Stable interned IDs, full-byte collision handling, deduplication, bounded char buffers, huge streamed strings, explicit leases, and fixed memory ceilings |
 | Semantic streaming | Bounded external chunks, fixed-slot residency, LRU, read-ahead, range reads, and generation-safe cancellation |
@@ -295,6 +296,8 @@ Offline `athena_bake --html5-fragment <html|body|div|table>` produces an ordinar
 Default-on `ATHENA_HTML51_ENABLED` adds optional feature 45 for `html-profile html5.1`. Month, week, and datetime-local inputs receive bounded sanitization and exact scalar min/max/step constraints through the existing C99 form APIs. Case `001181_html51_temporal` matches 38 Brave values, validity records, and GET fields with zero unexpected differences; compile and runtime switches are independent. See [`docs/html-5.1-temporal.md`](docs/html-5.1-temporal.md).
 
 Default-on `ATHENA_HTML52_ENABLED` adds optional feature 46 for `html-profile html5.2`. Open dialogs become block boxes, closed dialogs produce no layout text, and removed keygen controls are omitted from form validation/encoding. Case `001182_html52_delta` matches canonical DOM, Brave dialog display/rectangles, and one exact GET field. See [`docs/html-5.2-delta.md`](docs/html-5.2-delta.md).
+
+Default-on `ATHENA_HTML53_ENABLED` adds optional feature 47 through the opt-in `html53-delta` manifest directive, preserving byte-identical legacy packages. Deprecated object and removed applet are omitted from form data, while valid Unicode domains use bounded stack punycode. Case `001183_html53_delta` matches 11 email values/validity records and exact UTF-8 GET encoding; non-ASCII local parts and malformed addresses are rejected. See [`docs/html-5.3-delta.md`](docs/html-5.3-delta.md).
 
 With the default-on `ATHENA_LAYOUT_ENABLED` plus semantic/package loading, `athena_layout_open` validates a matched basic layout image without runtime layout or allocation. The baker computes bounded block/inline geometry, cascade results, and positioned UTF-8 codepoint records. The environment includes viewport and base font size; mismatches return `ATHENA_STATUS_PROFILE_MISMATCH`. See [`docs/layout-image.md`](docs/layout-image.md) for record layouts, the supported property subset, and text-model limits.
 
@@ -544,6 +547,7 @@ docs/html-5.0-adoption.md HTML 5.0 extended adoption agency and linear DOM rebal
 docs/html-5.0-fragments.md HTML 5.0 fragment contexts and synthetic context removal
 docs/html-5.1-temporal.md HTML 5.1 temporal values, constraints, and Brave evidence
 docs/html-5.2-delta.md   HTML 5.2 dialog visibility and removed keygen behavior
+docs/html-5.3-delta.md   HTML 5.3 object removal, IDNA domains, and email validity
 docs/pmr-string.md       VS2013 PMR string, ownership, SSO, and checked operations
 docs/semantic-image.md   Semantic records, grammar, limits, and lookup APIs
 docs/shared-strings.md   Stable IDs, collision handling, huge strings, and fixed memory
@@ -588,6 +592,7 @@ HISTORY.md               Changes and verification (Russian)
 - [`docs/html-5.0-fragments.md`](docs/html-5.0-fragments.md) — fragment contexts, synthetic context removal, and exact document/preorder evidence.
 - [`docs/html-5.1-temporal.md`](docs/html-5.1-temporal.md) — feature 45 temporal values, scalar constraints, and exact Brave evidence.
 - [`docs/html-5.2-delta.md`](docs/html-5.2-delta.md) — feature 46 dialog visibility, removed keygen behavior, and Brave DOM/rect/GET evidence.
+- [`docs/html-5.3-delta.md`](docs/html-5.3-delta.md) — feature 47 object removal, bounded IDNA domains, and exact international-email evidence.
 - [`docs/pmr-string.md`](docs/pmr-string.md) — VS2013 PMR string, SSO, contiguous resources, checked operations, and C++20 parity.
 - [`docs/semantic-image.md`](docs/semantic-image.md) — linear DOM/CSS records, bounded grammar, and direct lookup APIs.
 - [`docs/shared-strings.md`](docs/shared-strings.md) — stable IDs, collision-safe lookup, huge streamed strings, and bounded memory.

@@ -1235,6 +1235,7 @@ namespace
         bool css_seen = false;
         bool controls_seen = false;
         bool media_seen = false;
+        bool html53_seen = false;
         char line[1024];
         while ((status == ATHENA_STATUS_SUCCESS) && (fgets(line, sizeof(line), file) != 0))
         {
@@ -1387,6 +1388,31 @@ namespace
                         ATHENA_FEATURE_HTML_5_0_CONTROLS / ATHENA_FEATURE_BITS_PER_WORD] |
                     (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_HTML_5_0_CONTROLS %
                         ATHENA_FEATURE_BITS_PER_WORD)));
+#endif
+            }
+            else if (strcmp(command, "html53-delta") == 0)
+            {
+                if (html53_seen || (*arguments != '\0') ||
+                    (config.html_profile != ATHENA_HTML_PROFILE_HTML_5_3))
+                {
+                    status = ATHENA_STATUS_INVALID_ARGUMENT;
+                    break;
+                }
+                html53_seen = true;
+#if !ATHENA_HTML53_ENABLED
+                status = ATHENA_STATUS_NOT_COMPILED;
+#else
+                static const uint16_t features[] = {
+                    ATHENA_FEATURE_HTML_5_0, ATHENA_FEATURE_HTML_5_1,
+                    ATHENA_FEATURE_HTML_5_2, ATHENA_FEATURE_HTML_5_3
+                };
+                for (uint16_t index = 0u; index < sizeof(features) / sizeof(features[0]); ++index)
+                {
+                    const uint16_t feature = features[index];
+                    config.optional_features[feature / ATHENA_FEATURE_BITS_PER_WORD] =
+                        (uint16_t)(config.optional_features[feature / ATHENA_FEATURE_BITS_PER_WORD] |
+                        (uint16_t)((uint16_t)1u << (feature % ATHENA_FEATURE_BITS_PER_WORD)));
+                }
 #endif
             }
             else if (strcmp(command, "html-profile") == 0)
@@ -5617,6 +5643,10 @@ namespace
         athena_status_t parse_html(const source_file& source, uint16_t document_id,
             uint16_t source_index) ATHENA_NOEXCEPT
         {
+#if !ATHENA_HTML53_ENABLED
+            if (html_profile_ == ATHENA_HTML_PROFILE_HTML_5_3)
+                return ATHENA_STATUS_NOT_COMPILED;
+#endif
 #if !ATHENA_HTML52_ENABLED
             if (html_profile_ == ATHENA_HTML_PROFILE_HTML_5_2)
                 return ATHENA_STATUS_NOT_COMPILED;
@@ -13809,7 +13839,8 @@ namespace
                "Manifest commands: document <name>, default-document <name>,\n"
                "  reference <target-document>, depends <source> <target> [prefetch],\n"
                "  html5-controls (enables optional control feature 43),\n"
-               "  html5-media (enables optional media feature 44)\n"
+               "  html5-media (enables optional media feature 44),\n"
+               "  html53-delta (enables HTML5.3 delta feature 47)\n"
                "  source <kind> [metadata|embedded|external-baked|external-runtime] <path>\n");
     }
 

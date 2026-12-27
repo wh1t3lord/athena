@@ -1,0 +1,98 @@
+{
+  "behavior": {
+    "applet_metadata_without_plugin_execution": true,
+    "compile_and_runtime_disable": true,
+    "malformed_email_rejected": true,
+    "multiple_email_tokens": true,
+    "object_not_form_associated": true,
+    "unicode_domain_email": true,
+    "unicode_local_rejected": true
+  },
+  "bounds": {
+    "domain_label_max_bytes": 63,
+    "heap_allocations": 0,
+    "unicode_space_and_control_rejected": true,
+    "utf8_required": true
+  },
+  "browser_comparison": {
+    "documents": 1,
+    "dom_differences": 0,
+    "exact_matches": 11,
+    "international_email_valid": 2,
+    "invalid_email": 9,
+    "object_form_owner": "delta",
+    "real_get_submissions": 1,
+    "unexpected_differences": 0
+  },
+  "inputs": {
+    "delta.athbake": {
+      "fnv1a": "0x07707C5B",
+      "path": "tests/cases/001183_html53_delta/input/delta.athbake"
+    },
+    "delta.html": {
+      "fnv1a": "0x96298C29",
+      "path": "tests/cases/001183_html53_delta/input/delta.html"
+    },
+    "site.css": {
+      "fnv1a": "0xD013E846",
+      "path": "tests/cases/001183_html53_delta/input/site.css"
+    }
+  },
+  "package": {
+    "base_feature_id": 42,
+    "bytes": 4352,
+    "css_profile": 4,
+    "delta_feature_id": 47,
+    "documents": 1,
+    "feature_presence": "optional",
+    "fnv1a": "0x62C6837A",
+    "html51_feature_id": 45,
+    "html52_feature_id": 46,
+    "html_profile": 10,
+    "path": "tests/cases/001183_html53_delta/golden/delta-v1.athb",
+    "sections": 23,
+    "sequential_reads": 2,
+    "sources": 2
+  },
+  "profile": "HTML_5_3_OBJECT_AND_INTERNATIONAL_EMAIL",
+  "reference": {
+    "browser_engine": "Chromium 159",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "capture": "Runtime.evaluate, validity and Network.requestWillBeSent",
+    "device_scale_factor": 1,
+    "kind": "BRAVE_LOCAL_HTML53",
+    "publication": "https://www.w3.org/TR/2018/WD-html53-20181004/",
+    "revision": "W3C HTML 5.3 Working Draft; 4 October 2018",
+    "viewport": [
+      640,
+      480
+    ]
+  },
+  "request": {
+    "applet_fields": 0,
+    "body": "cyrillic=%D1%82%D0%B5%D1%81%D1%82%40%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80.%D1%80%D1%84&chinese=%E7%94%A8%E6%88%B7%40%E4%BE%8B%E5%AD%90.%E5%B9%BF%E5%91%8A&mixed=User%40xn--e1afmkfd.xn--p1ai&multiple=%D1%82%D0%B5%D1%81%D1%82%40%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80.%D1%80%D1%84%2CUser%40example.com&ascii=User%40example.com&bad_space=a+b%40%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80.%D1%80%D1%84&bad_two_at=a%40%40%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80.%D1%80%D1%84&bad_bracket=a%3Cb%40%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80.%D1%80%D1%84&bad_dot=a%40example..com&bad_unicode_space=%D1%82%D0%B5%D1%81%D1%82%C2%A0%40%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80.%D1%80%D1%84&bad_unicode_control=%D1%82%D0%B5%D1%81%D1%82%C2%85%40%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80.%D1%80%D1%84",
+    "body_fnv1a": "0xA8A61CDF",
+    "content_type": "application/x-www-form-urlencoded",
+    "field_count": 11,
+    "object_fields": 0,
+    "target": "delta"
+  },
+  "schema": 1,
+  "scope": {
+    "browser_pixel_parity_claimed": false,
+    "full_html53_conformance_claimed": false,
+    "idna_punycode_conversion_claimed": true,
+    "plugin_execution_claimed": false,
+    "unicode_email_validation_claimed": true
+  },
+  "status": "PASS",
+  "validation": {
+    "browser_metadata": "browser-delta.json",
+    "c99_cpp11_cpp20_consumers": true,
+    "compile_disabled_variant": true,
+    "crlf_identical": true,
+    "deterministic_rebuild": true,
+    "dom_comparison": "html50_dom.py",
+    "reordered_manifest": true
+  }
+}

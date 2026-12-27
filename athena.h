@@ -284,6 +284,9 @@
 #ifndef ATHENA_HTML52_ENABLED
     #define ATHENA_HTML52_ENABLED 1
 #endif
+#ifndef ATHENA_HTML53_ENABLED
+    #define ATHENA_HTML53_ENABLED 1
+#endif
 #ifndef ATHENA_HTML50_CONTROLS_ENABLED
     #define ATHENA_HTML50_CONTROLS_ENABLED 1
 #endif
@@ -431,6 +434,9 @@
 #endif
 #ifndef ATHENA_HTML52_ENABLED
     #define ATHENA_HTML52_ENABLED 0
+#endif
+#ifndef ATHENA_HTML53_ENABLED
+    #define ATHENA_HTML53_ENABLED 0
 #endif
 #ifndef ATHENA_HTML50_CONTROLS_ENABLED
     #define ATHENA_HTML50_CONTROLS_ENABLED 0
@@ -587,7 +593,8 @@ enum
     ATHENA_FEATURE_HTML_5_0_CONTROLS = 43,
     ATHENA_FEATURE_HTML_5_0_MEDIA = 44,
     ATHENA_FEATURE_HTML_5_1 = 45,
-    ATHENA_FEATURE_HTML_5_2 = 46
+    ATHENA_FEATURE_HTML_5_2 = 46,
+    ATHENA_FEATURE_HTML_5_3 = 47
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -3026,6 +3033,11 @@ athena_feature_set_t athena_get_compiled_features(void) ATHENA_NOEXCEPT
     ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
     set.words[ATHENA_FEATURE_HTML_5_2 / ATHENA_FEATURE_BITS_PER_WORD] |=
         (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_HTML_5_2 % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_HTML53_ENABLED && ATHENA_HTML52_ENABLED && ATHENA_HTML51_ENABLED && \
+    ATHENA_HTML50_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    set.words[ATHENA_FEATURE_HTML_5_3 / ATHENA_FEATURE_BITS_PER_WORD] |=
+        (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_HTML_5_3 % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
 #if ATHENA_HTML50_CONTROLS_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_PAINT_ENABLED && \
     ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
@@ -17575,6 +17587,145 @@ static athena_text_view_t athena_detail_html50_snapshot_value(
     const athena_html50_form_snapshot_t* snapshot, uint16_t node_index,
     athena_text_view_t initial) ATHENA_NOEXCEPT;
 
+#if ATHENA_HTML53_ENABLED
+static char athena_detail_html50_punycode_digit(uint32_t value) ATHENA_NOEXCEPT
+{
+    return (char)(value < 26u ? ('a' + value) : ('0' + value - 26u));
+}
+
+static uint32_t athena_detail_html50_punycode_bias(int64_t delta, uint32_t points,
+    uint8_t first) ATHENA_NOEXCEPT
+{
+    delta = first != 0u ? 700 : delta / 2;
+    delta += delta / points;
+    uint32_t bias = 0u;
+    while (delta > 455)
+    {
+        delta /= 35;
+        bias += 36;
+    }
+    return bias + (uint32_t)((36 * delta) / (delta + 38));
+}
+
+static athena_status_t athena_detail_html50_idna_label(
+    athena_detail_html50_buffer_t* buffer, athena_text_view_t text) ATHENA_NOEXCEPT
+{
+    uint32_t codepoints[64];
+    uint32_t count = 0u;
+    uint32_t cursor = 0u;
+    uint32_t basic = 0u;
+    while (cursor < text.size)
+    {
+        if (count == 64u) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        if (!athena_detail_html50_utf8_cp(text, &cursor, &codepoints[count])) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        if (codepoints[count] < 0x80u) ++basic;
+        ++count;
+    }
+    if (count == 0u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    if (basic == count) return athena_detail_html50_append(buffer, text.data, text.size);
+    athena_status_t status = athena_detail_html50_append(buffer, "xn--", 4u);
+    for (uint32_t index = 0u; index < count && status == ATHENA_STATUS_SUCCESS; ++index)
+        if (codepoints[index] < 0x80u)
+            status = athena_detail_html50_byte_value(buffer, (char)codepoints[index]);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (basic != 0u) status = athena_detail_html50_byte_value(buffer, '-');
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    int64_t delta = 0;
+    int64_t current = 128;
+    uint32_t handled = basic;
+    while (handled < count)
+    {
+        int64_t minimum = 0x10FFFF;
+        for (uint32_t index = 0u; index < count; ++index)
+            if (codepoints[index] >= current && codepoints[index] < minimum)
+                minimum = codepoints[index];
+        delta += (minimum - current) * (handled + 1u);
+        current = minimum;
+        for (uint32_t index = 0u; index < count; ++index)
+        {
+            if (codepoints[index] < current) ++delta;
+            if (codepoints[index] != current) continue;
+            int64_t quotient = delta;
+            const uint32_t bias = athena_detail_html50_punycode_bias(delta,
+                handled + 1u, (uint8_t)(handled == basic));
+            for (uint32_t k = 36u;; k += 36u)
+            {
+                const uint32_t threshold = k <= bias ? 1u : (k >= bias + 26u ? 26u : k - bias);
+                if (quotient < threshold) break;
+                status = athena_detail_html50_byte_value(buffer,
+                    athena_detail_html50_punycode_digit(threshold +
+                        (uint32_t)((quotient - threshold) % (36 - threshold))));
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+                quotient = (quotient - threshold) / (36 - threshold);
+            }
+            status = athena_detail_html50_byte_value(buffer,
+                athena_detail_html50_punycode_digit((uint32_t)quotient));
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+            delta = 0;
+            ++handled;
+        }
+        ++delta;
+        ++current;
+    }
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_html50_idna(athena_text_view_t text,
+    char* storage, uint32_t capacity, uint32_t* result_size) ATHENA_NOEXCEPT
+{
+    uint32_t at = text.size;
+    for (uint32_t index = 0u; index < text.size; ++index)
+        if (text.data[index] == '@')
+        {
+            if (at != text.size) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            at = index;
+        }
+    if (at == 0u || at == text.size || at + 1u == text.size)
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    athena_detail_html50_buffer_t buffer = {storage, capacity, 0u};
+    athena_status_t status = athena_detail_html50_append(&buffer, text.data, at + 1u);
+    uint32_t label = at + 1u;
+    for (uint32_t index = label; index <= text.size && status == ATHENA_STATUS_SUCCESS; ++index)
+    {
+        if (index != text.size && text.data[index] != '.') continue;
+        if (index != label) status = athena_detail_html50_idna_label(&buffer,
+            athena_text_view_make(text.data + label, index - label));
+        if (status == ATHENA_STATUS_SUCCESS && index != text.size)
+            status = athena_detail_html50_byte_value(&buffer, '.');
+        label = index + 1u;
+    }
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    *result_size = buffer.size;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+#endif
+
+static uint8_t athena_detail_html50_email(athena_text_view_t text, uint16_t profile)
+    ATHENA_NOEXCEPT;
+
+static athena_status_t athena_detail_html50_email_value(const athena_semantic_image_t* image,
+    athena_text_view_t value, char* output, uint32_t capacity, uint32_t* used,
+    uint8_t strip, uint8_t encoding) ATHENA_NOEXCEPT
+{
+    (void)image;
+    value = athena_detail_html50_trim(value);
+#if ATHENA_HTML53_ENABLED
+    if (image->package->header.html_profile == ATHENA_HTML_PROFILE_HTML_5_3 &&
+        athena_detail_html50_email(value, ATHENA_HTML_PROFILE_HTML_5_3))
+    {
+        char idna[256];
+        uint32_t idna_size = 0u;
+        const athena_status_t status = athena_detail_html50_idna(value, idna,
+            (uint32_t)sizeof(idna), &idna_size);
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+        return athena_detail_html50_value_bytes(output, capacity, used,
+            athena_text_view_make(idna, idna_size), strip, encoding);
+    }
+#endif
+    return athena_detail_html50_value_bytes(output, capacity, used, value, strip, encoding);
+}
+
 static athena_status_t athena_detail_html50_value(const athena_semantic_image_t* image,
     uint16_t node_index, uint8_t type, char* output, uint32_t capacity, uint32_t* used,
     uint8_t encoding, const athena_html50_form_snapshot_t* snapshot) ATHENA_NOEXCEPT
@@ -17644,9 +17795,9 @@ static athena_status_t athena_detail_html50_value(const athena_semantic_image_t*
         for (uint32_t index = 0u; index <= value.size; ++index)
         {
             if (index != value.size && value.data[index] != ',') continue;
-            const athena_status_t status = athena_detail_html50_value_bytes(output,
-                capacity, used, athena_detail_html50_trim(athena_text_view_make(
-                    value.data + begin, index - begin)), 1u, encoding);
+            const athena_status_t status = athena_detail_html50_email_value(image,
+                athena_text_view_make(value.data + begin, index - begin), output,
+                capacity, used, 1u, encoding);
             if (status != ATHENA_STATUS_SUCCESS) return status;
             if (index != value.size)
             {
@@ -17658,7 +17809,9 @@ static athena_status_t athena_detail_html50_value(const athena_semantic_image_t*
         }
         return ATHENA_STATUS_SUCCESS;
     }
-    if (type == ATHENA_DETAIL_HTML50_URL || type == ATHENA_DETAIL_HTML50_EMAIL)
+    if (type == ATHENA_DETAIL_HTML50_EMAIL)
+        return athena_detail_html50_email_value(image, value, output, capacity, used, 1u, encoding);
+    if (type == ATHENA_DETAIL_HTML50_URL)
         value = athena_detail_html50_trim(value);
     const uint8_t strip = (uint8_t)(type == ATHENA_DETAIL_HTML50_TEXT ||
         type == ATHENA_DETAIL_HTML50_SEARCH || type == ATHENA_DETAIL_HTML50_TEL ||
@@ -18719,7 +18872,12 @@ static athena_html50_control_kind_t athena_detail_html50_associated(
         return ATHENA_HTML50_CONTROL_KEYGEN;
     }
     if (athena_detail_html20_is(image, node, "output")) return ATHENA_HTML50_CONTROL_OUTPUT;
-    if (athena_detail_html20_is(image, node, "object")) return ATHENA_HTML50_CONTROL_OBJECT;
+    if (athena_detail_html20_is(image, node, "object"))
+    {
+        if (image->package->header.html_profile == ATHENA_HTML_PROFILE_HTML_5_3)
+            return (athena_html50_control_kind_t)0u;
+        return ATHENA_HTML50_CONTROL_OBJECT;
+    }
     if (athena_detail_html20_is(image, node, "fieldset")) return ATHENA_HTML50_CONTROL_FIELDSET;
     return (athena_html50_control_kind_t)0u;
 }
@@ -18751,8 +18909,23 @@ static uint8_t athena_detail_html50_empty_text(const athena_semantic_image_t* im
     return 1u;
 }
 
-static uint8_t athena_detail_html50_email(athena_text_view_t text) ATHENA_NOEXCEPT
+#if ATHENA_HTML53_ENABLED
+static uint8_t athena_detail_html53_email_unicode(uint32_t codepoint) ATHENA_NOEXCEPT
 {
+    if (codepoint < 0xA1u || codepoint == 0x1680u ||
+        (codepoint >= 0x2000u && codepoint <= 0x200Fu) ||
+        (codepoint >= 0x2028u && codepoint <= 0x202Fu) ||
+        (codepoint >= 0x205Fu && codepoint <= 0x2064u) ||
+        (codepoint >= 0x2066u && codepoint <= 0x206Fu) ||
+        codepoint == 0x3000u || codepoint == 0xFEFFu) return 0u;
+    return 1u;
+}
+#endif
+
+static uint8_t athena_detail_html50_email(athena_text_view_t text, uint16_t profile)
+    ATHENA_NOEXCEPT
+{
+    if (!athena_text_view_is_valid_utf8(text)) return 0u;
     uint32_t at = text.size;
     for (uint32_t index = 0u; index < text.size; ++index)
         if (text.data[index] == '@')
@@ -18765,6 +18938,7 @@ static uint8_t athena_detail_html50_email(athena_text_view_t text) ATHENA_NOEXCE
     for (uint32_t index = 0u; index < at; ++index)
     {
         const char value = text.data[index];
+        if ((uint8_t)value >= 0x80u) return 0u;
         const uint8_t alpha = (uint8_t)((value >= 'a' && value <= 'z') ||
             (value >= 'A' && value <= 'Z'));
         if (!alpha && !athena_detail_html50_digit(value) && strchr(special, value) == 0)
@@ -18779,6 +18953,23 @@ static uint8_t athena_detail_html50_email(athena_text_view_t text) ATHENA_NOEXCE
         for (uint32_t part = 0u; part < size; ++part)
         {
             const char value = text.data[label + part];
+            if ((uint8_t)value >= 0x80u)
+            {
+                uint32_t cursor = label + part;
+                uint32_t codepoint = 0u;
+#if ATHENA_HTML53_ENABLED
+                if (profile != ATHENA_HTML_PROFILE_HTML_5_3 ||
+                    !athena_detail_html50_utf8_cp(text, &cursor, &codepoint) ||
+                    !athena_detail_html53_email_unicode(codepoint)) return 0u;
+                part = cursor - label - 1u;
+                continue;
+#else
+                (void)profile;
+                (void)codepoint;
+                (void)cursor;
+                return 0u;
+#endif
+            }
             const uint8_t alpha = (uint8_t)((value >= 'a' && value <= 'z') ||
                 (value >= 'A' && value <= 'Z'));
             if (part == 0u || part + 1u == size)
@@ -18822,13 +19013,15 @@ static uint8_t athena_detail_html50_type_mismatch(const athena_semantic_image_t*
                 if (index != raw.size && raw.data[index] != ',') continue;
                 const athena_text_view_t token = athena_detail_html50_trim(
                     athena_text_view_make(raw.data + begin, index - begin));
-                if (token.size == 0u || !athena_detail_html50_email(token)) return 1u;
+                if (token.size == 0u || !athena_detail_html50_email(token,
+                    image->package->header.html_profile)) return 1u;
                 begin = index + 1u;
             }
             return 0u;
         }
         const athena_text_view_t value = athena_detail_html50_trim(raw);
-        return value.size != 0u && !athena_detail_html50_email(value);
+        return value.size != 0u && !athena_detail_html50_email(value,
+            image->package->header.html_profile);
     }
     if (type == ATHENA_DETAIL_HTML50_URL)
     {
@@ -19205,6 +19398,22 @@ static athena_status_t athena_detail_html50_profile_status(
 {
     const uint16_t profile = image->package->header.html_profile;
     if (profile == ATHENA_HTML_PROFILE_HTML_5_0) return ATHENA_STATUS_SUCCESS;
+    if (profile == ATHENA_HTML_PROFILE_HTML_5_3)
+    {
+#if ATHENA_HTML51_ENABLED && ATHENA_HTML52_ENABLED && ATHENA_HTML53_ENABLED
+        if ((config->enabled_features[ATHENA_FEATURE_HTML_5_1 / ATHENA_FEATURE_BITS_PER_WORD] &
+            (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_HTML_5_1 % ATHENA_FEATURE_BITS_PER_WORD))) != 0u &&
+            (config->enabled_features[ATHENA_FEATURE_HTML_5_2 / ATHENA_FEATURE_BITS_PER_WORD] &
+            (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_HTML_5_2 % ATHENA_FEATURE_BITS_PER_WORD))) != 0u &&
+            (config->enabled_features[ATHENA_FEATURE_HTML_5_3 / ATHENA_FEATURE_BITS_PER_WORD] &
+            (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_HTML_5_3 % ATHENA_FEATURE_BITS_PER_WORD))) != 0u)
+            return ATHENA_STATUS_SUCCESS;
+        return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+#else
+        (void)config;
+        return ATHENA_STATUS_NOT_COMPILED;
+#endif
+    }
     if (profile == ATHENA_HTML_PROFILE_HTML_5_2)
     {
 #if ATHENA_HTML51_ENABLED && ATHENA_HTML52_ENABLED
@@ -19718,7 +19927,11 @@ athena_status_t athena_html50_form_encode_snapshot(const athena_semantic_image_t
             if (image->package->header.html_profile == ATHENA_HTML_PROFILE_HTML_5_2) continue;
             return ATHENA_STATUS_UNSUPPORTED_FEATURE;
         }
-        if (object != 0u) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        if (object != 0u)
+        {
+            if (image->package->header.html_profile == ATHENA_HTML_PROFILE_HTML_5_3) continue;
+            return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        }
         if (input != 0u)
         {
             const uint8_t type = athena_detail_html50_type(image, index);

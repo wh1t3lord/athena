@@ -67,6 +67,9 @@ from html51_temporal_evidence import outputs as generate_html51_temporal_evidenc
 from html52_delta_evidence import EXPECTED_BODY as HTML52_DELTA_BODY
 from html52_delta_evidence import support_outputs as generate_html52_delta_support
 from html52_delta_evidence import outputs as generate_html52_delta_evidence
+from html53_delta_evidence import EXPECTED_BODY as HTML53_DELTA_BODY
+from html53_delta_evidence import support_outputs as generate_html53_delta_support
+from html53_delta_evidence import outputs as generate_html53_delta_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_README_SECTIONS = (
@@ -240,11 +243,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 108),
-        "vs17": ("v141", 108),
-        "vs19": ("v142", 171),
-        "vs22": ("v143", 171),
-        "vs26": ("v145", 171),
+        "vs13": ("v120", 111),
+        "vs17": ("v141", 111),
+        "vs19": ("v142", 175),
+        "vs22": ("v143", 175),
+        "vs26": ("v145", 175),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -1633,6 +1636,51 @@ def validate_html52_delta():
         fail("HTML 5.2 compile-disabled variant is not registered")
 
 
+def validate_html53_delta():
+    case = "001183_html53_delta"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "delta-manifest.txt")
+    for key, value in (("html_profile", 10), ("css_profile", 4), ("base_feature_id", 42),
+            ("html51_feature_id", 45), ("html52_feature_id", 46), ("delta_feature_id", 47),
+            ("field_count", 11), ("object_fields", 0), ("applet_fields", 0),
+            ("exact_matches", 11), ("unexpected_differences", 0),
+            ("international_email_valid", 2), ("invalid_email", 9),
+            ("real_get_submissions", 1), ("dom_documents", 1), ("dom_differences", 0)):
+        if int(fields[key], 0) != value:
+            fail("HTML 5.3 delta manifest mismatch: " + key)
+    size, identity = validate_golden(case, "delta-v1.athb", "delta-manifest.txt")
+    if int(fields["size"], 0) != size or int(fields["fnv1a"], 0) != identity or \
+            int(fields["post_body_fnv1a"], 0) != fnv1a(HTML53_DELTA_BODY.encode("ascii")):
+        fail("HTML 5.3 delta package/body identity mismatch")
+    for generated in (generate_html53_delta_support(), generate_html53_delta_evidence()):
+        for path, content in generated.items():
+            if not path.is_file() or path.read_bytes() != content:
+                fail("HTML 5.3 delta reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "delta-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "HTML_5_3_OBJECT_AND_INTERNATIONAL_EMAIL" or \
+            evidence["status"] != "PASS" or evidence["package"]["delta_feature_id"] != 47 or \
+            evidence["request"]["object_fields"] != 0 or evidence["request"]["applet_fields"] != 0 or \
+            evidence["browser_comparison"]["object_form_owner"] != "delta" or \
+            evidence["browser_comparison"]["invalid_email"] != 9:
+        fail("HTML 5.3 delta comparison inventory mismatch")
+    if evidence["scope"]["full_html53_conformance_claimed"] or \
+            evidence["scope"]["plugin_execution_claimed"] or \
+            not evidence["scope"]["idna_punycode_conversion_claimed"] or \
+            evidence["scope"]["browser_pixel_parity_claimed"]:
+        fail("HTML 5.3 delta scope exceeds implemented behavior")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("HTML 5.3 delta input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_html53_delta_smoke", "athena_html53_delta_disabled_smoke",
+                   "athena_html53_delta_bake_smoke", "athena_html53_delta_corpus"):
+        if target not in cmake:
+            fail("HTML 5.3 delta target is not registered: " + target)
+    if "athena_implementation_html53_disabled_cpp11" not in cmake or \
+            "ATHENA_HTML53_ENABLED=0" not in cmake:
+        fail("HTML 5.3 compile-disabled variant is not registered")
+
+
 def validate_shared_strings():
     case = "001158_shared_strings"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -1852,8 +1900,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 102:
-        fail("VS2013 runner must invoke 102 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 104:
+        fail("VS2013 runner must invoke 104 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -2075,6 +2123,7 @@ def main():
         validate_html50_fragments()
         validate_html51_temporal()
         validate_html52_delta()
+        validate_html53_delta()
         shared_size, shared_id = validate_shared_strings()
         validate_from_memory()
         feature_case_count, feature_mapping_count = validate_feature_registry(cases, coverage)
@@ -2147,6 +2196,7 @@ def main():
     print("HTML 5.0 fragments: 19 supported comparisons, 0 differences, 63 pending, 1 excluded: PASS")
     print("HTML 5.1 temporal: 38 exact Brave comparisons, 12 invalid controls, feature 45: PASS")
     print("HTML 5.2 delta: open/closed dialog, removed keygen, exact Brave DOM/rect/GET: PASS")
+    print("HTML 5.3 delta: object removal, IDNA domain email, 11 exact comparisons, 9 invalid: PASS")
     print("Shared strings: collision 0x1B75C11C, {} bytes, FNV-1a 0x{:08X}: PASS".format(
         shared_size, shared_id))
     print("From-memory compiler: feature 33, six targets, exact 3,008-byte parity golden: PASS")

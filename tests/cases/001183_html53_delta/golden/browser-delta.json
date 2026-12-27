@@ -1,0 +1,901 @@
+{
+  "actual_zoom_factor": 1,
+  "browser_version": "Brave Browser 159.1.101.68",
+  "capture": "Page.captureScreenshot",
+  "capture_attempts": 1,
+  "device_scale_factor": 1.0,
+  "dom": {
+    "children": [
+      {
+        "children": [],
+        "type": 10
+      },
+      {
+        "attributes": [],
+        "children": [
+          {
+            "attributes": [],
+            "children": [
+              {
+                "attributes": [],
+                "children": [
+                  {
+                    "children": [],
+                    "text": "HTML 5.3 delta",
+                    "type": 3
+                  }
+                ],
+                "name": "title",
+                "type": 1
+              },
+              {
+                "children": [],
+                "text": "\n",
+                "type": 3
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "rel",
+                    "value": "stylesheet"
+                  },
+                  {
+                    "name": "href",
+                    "value": "site.css"
+                  }
+                ],
+                "children": [],
+                "name": "link",
+                "type": 1
+              }
+            ],
+            "name": "head",
+            "type": 1
+          },
+          {
+            "attributes": [],
+            "children": [
+              {
+                "children": [],
+                "text": "\n",
+                "type": 3
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "id",
+                    "value": "delta"
+                  },
+                  {
+                    "name": "action",
+                    "value": "delta"
+                  }
+                ],
+                "children": [
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "cyrillic"
+                      },
+                      {
+                        "name": "name",
+                        "value": "cyrillic"
+                      },
+                      {
+                        "name": "type",
+                        "value": "email"
+                      },
+                      {
+                        "name": "value",
+                        "value": "\u0442\u0435\u0441\u0442@\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "chinese"
+                      },
+                      {
+                        "name": "name",
+                        "value": "chinese"
+                      },
+                      {
+                        "name": "type",
+                        "value": "email"
+                      },
+                      {
+                        "name": "value",
+                        "value": "\u7528\u6237@\u4f8b\u5b50.\u5e7f\u544a"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "mixed"
+                      },
+                      {
+                        "name": "name",
+                        "value": "mixed"
+                      },
+                      {
+                        "name": "type",
+                        "value": "email"
+                      },
+                      {
+                        "name": "value",
+                        "value": "User@\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "multiple"
+                      },
+                      {
+                        "name": "name",
+                        "value": "multiple"
+                      },
+                      {
+                        "name": "type",
+                        "value": "email"
+                      },
+                      {
+                        "name": "value",
+                        "value": "\u0442\u0435\u0441\u0442@\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444,User@example.com"
+                      },
+                      {
+                        "name": "multiple",
+                        "value": ""
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "ascii"
+                      },
+                      {
+                        "name": "name",
+                        "value": "ascii"
+                      },
+                      {
+                        "name": "type",
+                        "value": "email"
+                      },
+                      {
+                        "name": "value",
+                        "value": "User@example.com"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "bad_space"
+                      },
+                      {
+                        "name": "name",
+                        "value": "bad_space"
+                      },
+                      {
+                        "name": "type",
+                        "value": "email"
+                      },
+                      {
+                        "name": "value",
+                        "value": "a b@\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "bad_two_at"
+                      },
+                      {
+                        "name": "name",
+                        "value": "bad_two_at"
+                      },
+                      {
+                        "name": "type",
+                        "value": "email"
+                      },
+                      {
+                        "name": "value",
+                        "value": "a@@\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "bad_bracket"
+                      },
+                      {
+                        "name": "name",
+                        "value": "bad_bracket"
+                      },
+                      {
+                        "name": "type",
+                        "value": "email"
+                      },
+                      {
+                        "name": "value",
+                        "value": "a<b@\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "bad_dot"
+                      },
+                      {
+                        "name": "name",
+                        "value": "bad_dot"
+                      },
+                      {
+                        "name": "type",
+                        "value": "email"
+                      },
+                      {
+                        "name": "value",
+                        "value": "a@example..com"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "bad_unicode_space"
+                      },
+                      {
+                        "name": "name",
+                        "value": "bad_unicode_space"
+                      },
+                      {
+                        "name": "type",
+                        "value": "email"
+                      },
+                      {
+                        "name": "value",
+                        "value": "\u0442\u0435\u0441\u0442\u00a0@\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "bad_unicode_control"
+                      },
+                      {
+                        "name": "name",
+                        "value": "bad_unicode_control"
+                      },
+                      {
+                        "name": "type",
+                        "value": "email"
+                      },
+                      {
+                        "name": "value",
+                        "value": "\u0442\u0435\u0441\u0442\u0085@\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "legacy"
+                      },
+                      {
+                        "name": "name",
+                        "value": "legacy"
+                      }
+                    ],
+                    "children": [],
+                    "name": "object",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "oldplugin"
+                      },
+                      {
+                        "name": "name",
+                        "value": "oldplugin"
+                      }
+                    ],
+                    "children": [],
+                    "name": "applet",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  }
+                ],
+                "name": "form",
+                "type": 1
+              },
+              {
+                "children": [],
+                "text": "\n",
+                "type": 3
+              }
+            ],
+            "name": "body",
+            "type": 1
+          }
+        ],
+        "name": "html",
+        "type": 1
+      }
+    ],
+    "type": 9
+  },
+  "form_submissions": [
+    {
+      "form": 0,
+      "url": "http://127.0.0.1:12564/form-0?cyrillic=%D1%82%D0%B5%D1%81%D1%82%40%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80.%D1%80%D1%84&chinese=%E7%94%A8%E6%88%B7%40%E4%BE%8B%E5%AD%90.%E5%B9%BF%E5%91%8A&mixed=User%40xn--e1afmkfd.xn--p1ai&multiple=%D1%82%D0%B5%D1%81%D1%82%40%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80.%D1%80%D1%84%2CUser%40example.com&ascii=User%40example.com&bad_space=a+b%40%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80.%D1%80%D1%84&bad_two_at=a%40%40%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80.%D1%80%D1%84&bad_bracket=a%3Cb%40%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80.%D1%80%D1%84&bad_dot=a%40example..com&bad_unicode_space=%D1%82%D0%B5%D1%81%D1%82%C2%A0%40%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80.%D1%80%D1%84&bad_unicode_control=%D1%82%D0%B5%D1%81%D1%82%C2%85%40%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80.%D1%80%D1%84"
+    }
+  ],
+  "forms": {
+    "controls": [
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "delta",
+        "id": "cyrillic",
+        "index": 0,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "email",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": true,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "\u0442\u0435\u0441\u0442@\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "delta",
+        "id": "chinese",
+        "index": 1,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "email",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": true,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "\u7528\u6237@\u4f8b\u5b50.\u5e7f\u544a",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "delta",
+        "id": "mixed",
+        "index": 2,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "email",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "User@xn--e1afmkfd.xn--p1ai",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "delta",
+        "id": "multiple",
+        "index": 3,
+        "multiple": true,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "email",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": true,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "\u0442\u0435\u0441\u0442@\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444,User@example.com",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "delta",
+        "id": "ascii",
+        "index": 4,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "email",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "User@example.com",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "delta",
+        "id": "bad_space",
+        "index": 5,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "email",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": true,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "a b@\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "delta",
+        "id": "bad_two_at",
+        "index": 6,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "email",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": true,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "a@@\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "delta",
+        "id": "bad_bracket",
+        "index": 7,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "email",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": true,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "a<b@\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "delta",
+        "id": "bad_dot",
+        "index": 8,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "email",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": true,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "a@example..com",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "delta",
+        "id": "bad_unicode_space",
+        "index": 9,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "email",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": true,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "\u0442\u0435\u0441\u0442\u00a0@\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "delta",
+        "id": "bad_unicode_control",
+        "index": 10,
+        "multiple": false,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "email",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": true,
+          "valid": false,
+          "valueMissing": false
+        },
+        "value": "\u0442\u0435\u0441\u0442\u0085@\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "delta",
+        "id": "legacy",
+        "index": 11,
+        "multiple": false,
+        "name": "object",
+        "readOnly": false,
+        "required": false,
+        "type": "",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "",
+        "willValidate": false
+      }
+    ],
+    "forms": [
+      {
+        "entries": [
+          [
+            "cyrillic",
+            "\u0442\u0435\u0441\u0442@\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444"
+          ],
+          [
+            "chinese",
+            "\u7528\u6237@\u4f8b\u5b50.\u5e7f\u544a"
+          ],
+          [
+            "mixed",
+            "User@xn--e1afmkfd.xn--p1ai"
+          ],
+          [
+            "multiple",
+            "\u0442\u0435\u0441\u0442@\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444,User@example.com"
+          ],
+          [
+            "ascii",
+            "User@example.com"
+          ],
+          [
+            "bad_space",
+            "a b@\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444"
+          ],
+          [
+            "bad_two_at",
+            "a@@\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444"
+          ],
+          [
+            "bad_bracket",
+            "a<b@\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444"
+          ],
+          [
+            "bad_dot",
+            "a@example..com"
+          ],
+          [
+            "bad_unicode_space",
+            "\u0442\u0435\u0441\u0442\u00a0@\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444"
+          ],
+          [
+            "bad_unicode_control",
+            "\u0442\u0435\u0441\u0442\u0085@\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444"
+          ]
+        ],
+        "id": "delta",
+        "urlencoded": "cyrillic=%D1%82%D0%B5%D1%81%D1%82%40%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80.%D1%80%D1%84&chinese=%E7%94%A8%E6%88%B7%40%E4%BE%8B%E5%AD%90.%E5%B9%BF%E5%91%8A&mixed=User%40xn--e1afmkfd.xn--p1ai&multiple=%D1%82%D0%B5%D1%81%D1%82%40%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80.%D1%80%D1%84%2CUser%40example.com&ascii=User%40example.com&bad_space=a+b%40%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80.%D1%80%D1%84&bad_two_at=a%40%40%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80.%D1%80%D1%84&bad_bracket=a%3Cb%40%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80.%D1%80%D1%84&bad_dot=a%40example..com&bad_unicode_space=%D1%82%D0%B5%D1%81%D1%82%C2%A0%40%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80.%D1%80%D1%84&bad_unicode_control=%D1%82%D0%B5%D1%81%D1%82%C2%85%40%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80.%D1%80%D1%84"
+      }
+    ]
+  },
+  "from_surface": false,
+  "height": 480,
+  "html": "tests/cases/001183_html53_delta/input/delta.html",
+  "layout_metrics": {
+    "clientHeight": 480,
+    "clientWidth": 640,
+    "innerHeight": 480,
+    "innerWidth": 640,
+    "scale": 1
+  },
+  "page_metrics": {
+    "contentSize": {
+      "height": 480,
+      "width": 640,
+      "x": 0,
+      "y": 0
+    },
+    "cssContentSize": {
+      "height": 480,
+      "width": 640,
+      "x": 0,
+      "y": 0
+    },
+    "cssLayoutViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "pageX": 0,
+      "pageY": 0
+    },
+    "cssVisualViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "offsetX": 0,
+      "offsetY": 0,
+      "pageX": 0,
+      "pageY": 0,
+      "scale": 1,
+      "zoom": 1
+    },
+    "layoutViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "pageX": 0,
+      "pageY": 0
+    },
+    "visualViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "offsetX": 0,
+      "offsetY": 0,
+      "pageX": 0,
+      "pageY": 0,
+      "scale": 1,
+      "zoom": 1
+    }
+  },
+  "png_bytes": 2328,
+  "png_sha256": "dbc8f9b0dc0d2b6f49b6227164e94ee1b7042b0b6976f70060fd039658624a78",
+  "text_rects": null,
+  "viewport": "640x480",
+  "width": 640,
+  "zoom_driver": "identity",
+  "zoom_percent": 100.0
+}

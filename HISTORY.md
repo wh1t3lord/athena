@@ -1,5 +1,32 @@
 # Athena — история выполненной работы
 
+## 2026-12-27 — Этап 4.9: HTML 5.3 delta behavior
+
+1. **Feature/profile и совместимость binary packages.**
+   - Добавлены default-on `ATHENA_HTML53_ENABLED`, optional feature **47**, profile **10** и независимый runtime switch. Для profile 10 требуются base 42 и deltas 45/46/47; compile-disabled возвращает `NOT_COMPILED`, runtime disable — `UNSUPPORTED_FEATURE`.
+   - Manifest directive `html53-delta` включает feature 47 только для HTML5.3 packages. Автоматическое добавление нового bit в прежние packages отклонено: regression bake подтвердил byte-identical `shared_strings`, `source_to_pixel`, `zoom`, `semantic`, `stream`, `layout` и `paint` goldens.
+   - Public C99 structs, section IDs/strides и binary header не изменены. `html5.3` использует прежний общий HTML5 parser для сохранения совместимости существующих packages; полный профиль не объявляется.
+
+2. **Removed form controls и bounded international email.**
+   - `object` и `applet` исключены из form data в HTML5.3. Фактический Chromium сохраняет `object.form`, поэтому проверяется именно отсутствие submission fields, а не null owner.
+   - Non-ASCII local part отклоняется с `typeMismatch`, Unicode domain принимается и преобразуется через RFC 3492 punycode: `User@пример.рф` → `User@xn--e1afmkfd.xn--p1ai`. Multiple-email tokens обрабатываются последовательно.
+   - IDNA использует stack buffers: максимум 64 codepoints на label и 256 output bytes, UTF-8 validation, 63-byte label limit. Heap, внешняя IDNA dependency и unbounded cache отсутствуют. Disabled compile path физически исключает код delta; отдельные warnings для disabled-only variables устранены.
+
+3. **001183 и реальный Brave differential.**
+   - Добавлены C99 main, compile-disabled, C++20 deterministic/reordered/CRLF bake, English docs, expected headers, golden package, browser JSON и DOM summary. Evidence generator возвращает **0 changed files**.
+   - **Brave Browser 159.1.101.68**, 640×480 DPR 1: canonical DOM **0 differences**, **11 exact value/validity/GET comparisons**, **9 invalid controls**, exact UTF-8 GET без object/applet fields.
+   - `tools/html53_delta_evidence.py --check`, три executable tests, Python corpus и обе coverage mappings проходят. Manifest содержит **1 183 cases / 2 264 mappings**, committed solutions — **111 projects VS2013/2017**, **175 modern**, **104 VS2013 tests**, **5/5 solutions**.
+
+4. **Фактическая локальная верификация.**
+   - Полный VS2026 Debug CTest — **1 278/1 278**. Повторный focused gate на итоговом коде — **8:44.011**: VS2013 **3:36.826**, VS2026 **2:17.445**, manifest/license **2:49.588**, whitespace **0.136 s**.
+   - VS2013 Win32/x64 × Debug/Release и VS2026 все конфигурации прошли. Source, license, solution, expected-header LF и whitespace guards успешны; `AGENTS.md` — **32 536 bytes**, ниже 32 KiB. Build artifacts остаются только в `build/`.
+   - Первый Clang ASan+UBSan run выявил `stack-use-after-scope` в `athena_detail_html50_email_value`: temporary IDNA buffer покидал scope до percent-encoding. Исправление записывает punycode напрямую в caller output внутри lifetime buffer, без дополнительной памяти. Targeted ASan test `athena_html53_delta_smoke` после исправления прошёл **1/1**. Полные WSL Clang Debug и ASan+UBSan на итоговом коде — **1 277/1 277 tests** каждый; test time **32.83 s** и **34.48 s**, последовательные build/test runs — **8:53**.
+
+## 2026-12-27 — Hosted HTML 5.2 infrastructure result
+
+- Run [`52142672312`](https://github.com/wh1t3lord/athena/actions/runs/52142672312) для полного SHA `265caad634de20a5c1d1dad22302031f7b133bf9` завершён: **10/11 jobs success**, включая MSVC/GCC/Clang Debug/Release, manifests, GCC/Clang ASan+UBSan и AppleClang Release.
+- AppleClang Debug job `161235034078` не был acquired hosted runner и отменён до checkout. Public annotation: **The job was not acquired by Runner of type hosted even after multiple attempts**, плюс предупреждение о macOS arm64 capacity. Compiler/test output отсутствует; это infrastructure cancellation, а не regression кода. Следующий полный SHA проверяется по установленному cadence и перед release.
+
 ## 2026-12-27 — Этап 4.8: HTML 5.2 delta behavior
 
 1. **Feature/profile и removed behavior.**

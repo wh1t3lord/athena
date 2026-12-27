@@ -3,6 +3,7 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -120,7 +121,7 @@ def preorder_records(path):
 
 
 def differential(baker):
-    work = ROOT / "build/html50-adoption-evidence"
+    work = ROOT / "build/html50-adoption-evidence" / "{}-{}".format(sys.platform, os.getpid())
     work.mkdir(parents=True, exist_ok=True)
     (work / "site.css").write_text("", encoding="utf-8")
     (work / "case.athbake").write_text(

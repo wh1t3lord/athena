@@ -18,7 +18,7 @@ ADOPTION = ROOT / "tests/cases/001179_html50_adoption"
 GOLDEN = CASE / "golden"
 REVISION = "4ad746aa56904f76f7ae069c404c66de1e30564d"
 UPSTREAM = "https://github.com/web-platform-tests/wpt/tree/" + REVISION + "/html/syntax/parsing/resources"
-INNER_SUPPORTED = set(range(1, 8)) | set(range(9, 75)) | {75, 76, 77, 78, 80, 81}
+INNER_SUPPORTED = set(range(1, 9)) | set(range(9, 75)) | {75, 76, 77, 78, 80, 81}
 
 
 def relative(path):
@@ -154,7 +154,7 @@ def outputs(baker=None):
                              json.dumps(differences[:3], ensure_ascii=False, sort_keys=True))
     else:
         matched = len(INNER_SUPPORTED) + 1
-    if matched != 80:
+    if matched != 81:
         raise ValueError("fragment supported inventory changed")
     pending = pending_cases()
     inputs = {}

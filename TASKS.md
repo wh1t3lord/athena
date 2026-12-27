@@ -219,6 +219,7 @@
   - [done] **4.11.2. Caption fragment insertion mode.** Cases `#20–35`: bounded table-structure suppression в caption, сохранение nested table и inline spans. **40 supported / 0 differences / 42 pending**, binary format не изменён. Полный VS2026 CTest — **1 283/1 283**, Clang Debug и ASan+UBSan — **1 282/1 282** каждый. Colgroup перенесён в 4.11.3.
   - [done] **4.11.3. Colgroup/table-body/row/cell fragment insertion modes.** Cases `#36–74`: synthetic table context, scoped close, nested real table и foster/implicit rows. **79 supported / 0 differences / 3 pending** (`html#8/#79` comments, `html#81` empty document), binary format не изменён. Полный VS2026 CTest — **1 283/1 283**, Clang Debug и ASan+UBSan — **1 282/1 282** каждый. Evidence writers изолированы по platform/PID.
   - [done] **4.11.4. Empty HTML fragment.** `html#81`: implied `head/body` через existing bounded ensure helpers и корректная обработка empty `#data` в corpus reader. **80 supported / 0 differences / 2 pending**, binary format не изменён. Полный VS2026 CTest — **1 283/1 283**, Clang Debug и ASan+UBSan — **1 282/1 282** каждый.
+  - [done] **4.11.5. Frameset-root fragment.** `html#8`: `head + frameset` вместо implied body, `span`/non-whitespace suppression. **81 supported / 0 differences / 1 pending** (`html#79` comment), binary format не изменён. Полный VS2026 CTest — **1 283/1 283**, Clang Debug и ASan+UBSan — **1 282/1 282** каждый. Adoption evidence writers изолированы по platform/PID.
 
 ## Этап 5 — CSS по профилям и манифесту
 

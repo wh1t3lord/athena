@@ -7508,6 +7508,7 @@ namespace
             last[0] = ATHENA_INVALID_ID16;
             uint16_t fragment_node = ATHENA_INVALID_ID16;
             bool fragment_html = false;
+            bool fragment_frameset = false;
             bool fragment_select = false;
             bool fragment_caption = false;
             bool fragment_colgroup = false;
@@ -7568,6 +7569,19 @@ namespace
                         equal_literal(token.data, token.size, "table", 5u, true)) continue;
                     if (fragment_select && token.kind == html5_token_start &&
                         equal_literal(token.data, token.size, "input", 5u, true)) continue;
+                    if (fragment_frameset && token.kind == html5_token_start &&
+                        !equal_literal(token.data, token.size, "frame", 5u, true)) continue;
+                    if (fragment_frameset && token.kind == html5_token_text && raw_kind == 0u)
+                    {
+                        bool only_space = true;
+                        for (uint32_t index = 0u; index < token.size; ++index)
+                            if (!html5_space(token.data[index]))
+                            {
+                                only_space = false;
+                                break;
+                            }
+                        if (!only_space) continue;
+                    }
                     bool ignore = false;
                     if (fragment_caption && token.kind == html5_token_start)
                     {
@@ -7723,6 +7737,17 @@ namespace
                         status = html5_merge_attributes(head, token);
                         if (status != ATHENA_STATUS_SUCCESS) return status;
                     }
+                    continue;
+                }
+                if (!closing && fragment_html && equal_literal(token.data, token.size, "frameset", 8u, true))
+                {
+                    status = html5_ensure_head(document_id, source_index, open, last, depth);
+                    if (status == ATHENA_STATUS_SUCCESS && depth > 2u) html5_close(open, depth);
+                    if (status == ATHENA_STATUS_SUCCESS && depth == 2u)
+                        status = html5_push_literal("frameset", document_id, source_index, open, last, depth);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                    fragment_frameset = true;
+                    body_started = true;
                     continue;
                 }
                 if (!closing && equal_literal(token.data, token.size, "body", 4u, true))

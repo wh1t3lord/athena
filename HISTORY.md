@@ -1,5 +1,20 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.5: frameset-root fragment
+
+1. **Frameset document structure.**
+   - `html#8` создаёт `head`, закрывает его и вставляет `frameset` вместо implied `body`. Отдельный fragment flag подавляет последующий `span`, nested frameset и non-whitespace content; whitespace обрабатывается обычным text path.
+   - Правило действует только для HTML fragment с явным `frameset`; `frameset#80` продолжает использовать прежний context end/frame behavior. Binary package/ABI и matched loading не изменены.
+
+2. **Corpus evidence.**
+   - Supported inventory — **81 comparison / 0 DOM differences**, включая `adoption01#18`. Pending только `html#79`: comment-node serialization и after-body placement. SVG exclusion сохранён.
+   - MSVC baker подтвердил все 81 comparison и evidence `--check` — **0 changed**. Manifest — **1 184 cases / 2 266 mappings**, **116+181 projects**, **107 native tests**, **5/5 solutions**.
+
+3. **Verification и adoption evidence isolation.**
+   - Focused native gate — **2:25.963**: VS2013 **21.371 s**, VS2026 **25.288 s**, manifest/license **1:39.217**, whitespace **0.076 s**. Повторный полный VS2026 CTest — **1 283/1 283**, **40.87 s**.
+   - Параллельный native/WSL runs выявили общий adoption work directory: разные `a`/`b` inputs и отсутствующий `case.athb`. `html50_adoption_evidence.py` теперь использует platform/PID subdirectory, как fragment evidence. Повторные parallel suites проходят без cross-writer races.
+   - WSL Clang Debug — **1 282/1 282**, **27.41 s**; Clang ASan+UBSan — **1 282/1 282**, **35.06 s**. Compiler/sanitizer failures отсутствуют; `git diff --check` успешен.
+
 ## 2026-12-28 — Этап 4.11.4: empty HTML fragment
 
 1. **Implied document structure и corpus correctness.**

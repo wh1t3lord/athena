@@ -1,5 +1,33 @@
 # Athena — история выполненной работы
 
+## 2026-12-27 — Этап 4.6.3.2.2: advanced adoption, foster и nobr
+
+1. **Extended WPT corpus и executable acceptance.**
+   - Case `001179_html50_adoption` расширен с 13 до **20 supported comparisons / 0 DOM differences / 0 pending / 2 excluded**. Поддержаны deep special-block nesting, foster/table cells, repeated paragraphs, address/style и `nobr`/marquee recovery.
+   - `tools/html50_adoption_evidence.py` теперь дополнительно проверяет physical preorder, parent ranges, first/previous/next sibling links и вычисленные subtree ends для каждого supported package. Два исключения остаются явными: SVG/foreign content (`adoption01#13`) и document fragment (`adoption01#18`, этап 4.6.3.3).
+   - Golden profile обновлён до `HTML_5_0_ADOPTION_EXTENDED`; public C99 ABI и binary package format не изменены. Полный adoption/browser conformance не заявляется.
+
+2. **Adoption outer loop, scopes и formatting recovery.**
+   - Реализованы outer loop максимум 8 итераций, scope barriers, scoped `p` closing, no-active fallback для generic end tag и корректная позиция нового formatting clone **сразу после** furthest block в open stack.
+   - Common ancestor insertion использует append/appropriate foster location, а не previous=formatting node внутри перемещаемого поддерева. Format node перечитывается после remapping; no-op physical move меняет parent links без вращения records.
+   - Добавлены Noah's Ark clause для трёх одинаковых entries, duplicate `a` recovery, `nobr` scope/adoption и reconstruction только missing suffix active list. Это исправило repeated paragraphs и address/style clone placement.
+
+3. **Единый foster/adoption path и markers.**
+   - Отдельный foster stack удалён. Fostered elements/text используют общие open/active stacks; вставка remap-ит все node references, attribute owners, open/last entries и active formatting.
+   - Physical insertion position отделена от logical next sibling. Для последнего потомка append boundary итеративно ищется у ближайшего предка; last-child cursor обновляется при каждой вставке. Все записи массива участвуют в shift remapping, включая более ранние sibling references.
+   - Active formatting markers для cells/marquee ограничивают lookup/reconstruction и сохраняются при table closing там, где это требуется. `colgroup` больше не выталкивается перед `col`; регрессия основного HTML5 document исправлена без обновления golden.
+   - Финальный `html5_reindex_subtrees` восстанавливает subtree ranges после всех close operations. Temporary trace/debug output удалён.
+
+4. **Проверенный результат.**
+   - `tools/html50_adoption_evidence.py --bake ... --check` повторно даёт **20 comparisons, 0 differences, 0 pending, 2 excluded, 0 changed**. Старые `001169_html50_parser` package и RGBA goldens побайтово сохранены.
+   - Полный VS2026 Debug CTest — **1 265/1 265**, включая applications, прежние HTML5 profiles и expanded preorder checks. Найденная в первом прогоне регрессия `colgroup/col` исправлена и перепроверена отдельным `athena_html50_bake_smoke`.
+   - English docs/README/case registry обновлены; `TASKS.md` отмечает 4.6.3.2 и 4.6.3.2.2 завершёнными. Следующий parser stage — 4.6.3.3 fragment parsing и extended tree cases.
+
+5. **Focused compiler gate и sanitizers.**
+   - Focused VS2013/VS2026 gate — **2:27.566**: VS2013 **21.851 s**, VS2026 **26.035 s**, manifest/license **99.582 s**, whitespace **0.079 s**. Manifest — **1 179 cases**, **2 256 mappings**, **98 VS2013 tests**, **5/5 solutions**; registry/source/license guards успешны.
+   - WSL Clang Debug и Clang ASan+UBSan — **1 264/1 264 tests** каждый, без compiler/sanitizer errors; последовательное время двух build/test runs — **74.770 s**.
+   - `AGENTS.md` — **32 340 bytes**, ниже рекомендованного предела 32 KB. `git diff --check` проходит; build/log artifacts остаются только в `build/` и не публикуются.
+
 ## 2026-12-27 — Диагностика hosted build failures
 
 - Для hosted run `52108003099` успешны MSVC/GCC/manifests, но Clang Debug/Release/ASan и AppleClang Debug завершились с `exit code 2`; AppleClang Release был отменён. Public logs API требует admin rights, а annotations содержат только код выхода.

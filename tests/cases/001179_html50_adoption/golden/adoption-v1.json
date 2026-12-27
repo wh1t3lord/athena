@@ -23,37 +23,8 @@
       "path": "tests/cases/001179_html50_adoption/input/wpt-LICENSE.md"
     }
   },
-  "pending": [
-    {
-      "case": "adoption01#11",
-      "reason": "table-cell foster/adoption integration"
-    },
-    {
-      "case": "adoption01#14",
-      "reason": "deep special-block clone layering"
-    },
-    {
-      "case": "adoption01#17",
-      "reason": "repeated paragraph and formatting recovery"
-    },
-    {
-      "case": "adoption01#5",
-      "reason": "nested special-block clone layering"
-    },
-    {
-      "case": "adoption01#6",
-      "reason": "foster-parenting and adoption integration"
-    },
-    {
-      "case": "adoption02#2",
-      "reason": "address/style and duplicate formatting recovery"
-    },
-    {
-      "case": "adoption02#3",
-      "reason": "nobr/table and marquee recovery"
-    }
-  ],
-  "profile": "HTML_5_0_ADOPTION_BASIC",
+  "pending": [],
+  "profile": "HTML_5_0_ADOPTION_EXTENDED",
   "schema": 1,
   "scope": {
     "advanced_nested_blocks_complete": false,
@@ -63,17 +34,23 @@
     "fragment_parsing_claimed": false,
     "full_adoption_agency_claimed": false,
     "nobr_and_marquee_complete": false,
-    "status_for_all_22_inputs": "IMPLEMENTING",
+    "status_for_all_22_inputs": "20 supported PASS; SVG and fragment IMPLEMENTING",
     "supported_slice_complete": true
   },
   "status": "PASS",
   "supported": {
-    "comparisons": 13,
+    "active_formatting_markers": true,
+    "comparisons": 20,
     "differences": 0,
     "direct_furthest_block": true,
+    "duplicate_anchor_and_nobr_recovery": true,
+    "foster_parenting_and_table_cells": true,
     "inner_loop_removal_after_three": true,
+    "linear_preorder_validated": true,
     "nested_formatting_clones": true,
     "no_furthest_block_close": true,
+    "noah_ark_three_identical_entries": true,
+    "outer_loop_limit": 8,
     "text_after_clone": true
   },
   "upstream": {
@@ -86,6 +63,7 @@
     "actual_baked_dom": true,
     "deterministic_repeated_differential": true,
     "expected_tree_reader": true,
-    "legacy_html50_golden_rebuild": true
+    "legacy_html50_golden_rebuild": true,
+    "physical_preorder_and_subtree_ranges": true
   }
 }

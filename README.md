@@ -52,7 +52,7 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | HTML 5.0 control rendering | Optional feature 43, control boxes/glyphs, absolute geometry, embedded images, 11 matching DOMRect/state records, and reference/D3D11 byte parity |
 | HTML 5.0 media resources | Optional feature 44, ordered source selection, embedded/sidecar/runtime reads, four matching Brave URLs, and one documented missing-resource delta |
 | HTML 5.0 tokenizer corpus | Pinned html5lib test1/test2 with 114 exact token comparisons, UTF-8 stdin, DOCTYPE/comments/references, and one explicit literal-NUL limitation |
-| HTML 5.0 basic adoption agency | 13 supported WPT comparisons with exact preorder DOM, active-formatting clone chains, and explicit advanced pending cases |
+| HTML 5.0 extended adoption agency | 20 exact WPT DOM/preorder comparisons, clone chains, foster parenting, formatting markers, repeated `a`/`nobr`, and two explicit exclusions |
 | Semantic image | Linear preorder DOM, interned UTF-8 strings, CSS source tables, and binary lookup without runtime DOM construction |
 | Shared strings | Stable interned IDs, full-byte collision handling, deduplication, bounded char buffers, huge streamed strings, explicit leases, and fixed memory ceilings |
 | Semantic streaming | Bounded external chunks, fixed-slot residency, LRU, read-ahead, range reads, and generation-safe cancellation |
@@ -285,7 +285,7 @@ Optional feature 44 adds 16-byte media source sessions through `athena_media_ope
 
 The offline `athena_bake --html5-tokenize` mode exposes the same tokenizer used by the baker for direct upstream differential testing. Case `001178_html50_tokenizer` pins html5lib revision `c5495c539ca8a79c3c5107f5f14010bcff9a35d5` and matches 114 token arrays with zero differences and one explicit literal-NUL limitation. See [`docs/html-5.0-tokenizer.md`](docs/html-5.0-tokenizer.md).
 
-The basic adoption-agency slice rebalances linear DOM records through iterative subtree moves and exact open/active index remapping. Case `001179_html50_adoption` matches 13 supported WPT trees with zero differences; advanced foster/nesting cases remain explicitly pending. See [`docs/html-5.0-adoption.md`](docs/html-5.0-adoption.md).
+The extended adoption-agency slice rebalances linear DOM records through iterative subtree moves and exact open/active index remapping. Case `001179_html50_adoption` matches 20 supported WPT trees with zero DOM differences and validates physical preorder, parent ranges, sibling links, and subtree ends. It covers the eight-iteration outer loop, Noah's Ark clause, foster parenting, table-cell/marquee markers, repeated paragraphs, and duplicate `a`/`nobr` recovery. SVG foreign content and document fragments remain explicit exclusions. See [`docs/html-5.0-adoption.md`](docs/html-5.0-adoption.md).
 
 With the default-on `ATHENA_LAYOUT_ENABLED` plus semantic/package loading, `athena_layout_open` validates a matched basic layout image without runtime layout or allocation. The baker computes bounded block/inline geometry, cascade results, and positioned UTF-8 codepoint records. The environment includes viewport and base font size; mismatches return `ATHENA_STATUS_PROFILE_MISMATCH`. See [`docs/layout-image.md`](docs/layout-image.md) for record layouts, the supported property subset, and text-model limits.
 

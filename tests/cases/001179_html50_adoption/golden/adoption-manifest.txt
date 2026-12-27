@@ -1,9 +1,9 @@
 schema=1
-profile=HTML_5_0_ADOPTION_BASIC
+profile=HTML_5_0_ADOPTION_EXTENDED
 upstream_revision=4ad746aa56904f76f7ae069c404c66de1e30564d
-supported_comparisons=13
+supported_comparisons=20
 differences=0
-pending_cases=7
+pending_cases=0
 excluded_cases=2
 full_corpus_status=IMPLEMENTING
 binary_format_changed=0

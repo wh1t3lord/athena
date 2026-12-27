@@ -4,13 +4,13 @@
 
 Stage 4.6.3.3 adds an offline fragment-parsing slice using [WPT parsing resources](https://github.com/web-platform-tests/wpt/tree/master/html/syntax/parsing/resources) at revision **`4ad746aa56904f76f7ae069c404c66de1e30564d`**. The unmodified `tests_innerHTML_1.dat` corpus and its BSD-3-Clause license are committed in `001180_html50_fragments`; `adoption01#18` is read from the existing adoption corpus without duplicating the upstream file.
 
-The supported set contains **19 comparisons with zero DOM differences**: 18 `tests_innerHTML_1` cases across `html`, `body`, `div`, and `table` contexts, plus the adoption-agency `div` fragment. Every case also validates physical preorder, parent ranges, sibling links, and subtree ends.
+The supported set contains **24 comparisons with zero DOM differences**: 23 `tests_innerHTML_1` cases across `html`, `body`, `div`, `table`, `select`, and `frameset` contexts, plus the adoption-agency `div` fragment. Stage 4.11.1 adds `select#75–78` and `frameset#80`. Every case also validates physical preorder, parent ranges, sibling links, and subtree ends.
 
-The remaining **63** corpus cases are explicit `IMPLEMENTING` entries for other insertion modes, including caption/colgroup/row/cell/select/frameset/raw-text behavior and comment serialization. SVG foreign content is excluded. Full fragment parsing is not claimed.
+The remaining **58** corpus cases are explicit `IMPLEMENTING` entries for other insertion modes, including caption/colgroup/row/cell/raw-text behavior and comment serialization. SVG foreign content is excluded. Full fragment parsing is not claimed.
 
 ## Offline interface and linear representation
 
-Use `athena_bake --html5-fragment <html|body|div|table>` with the normal manifest and `--semantic`. Unsupported context names return `ATHENA_STATUS_UNSUPPORTED_FEATURE`; using the option with another HTML profile returns a profile mismatch. A physically disabled HTML5 feature returns `NOT_COMPILED`.
+Use `athena_bake --html5-fragment <html|body|div|table|select|frameset>` with the normal manifest and `--semantic`. Unsupported context names return `ATHENA_STATUS_UNSUPPORTED_FEATURE`; using the option with another HTML profile returns a profile mismatch. A physically disabled HTML5 feature returns `NOT_COMPILED`.
 
 The parser creates a synthetic context on the bounded open-element stack. Context-specific rules ignore appropriate root/body/frameset tokens, prevent context end tags from popping that synthetic node, and use existing table/foster/adoption behavior. The context is removed only after EOF:
 

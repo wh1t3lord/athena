@@ -1,9 +1,9 @@
 schema=1
 profile=HTML_5_0_FRAGMENT_CONTEXTS
 upstream_revision=4ad746aa56904f76f7ae069c404c66de1e30564d
-supported_comparisons=19
+supported_comparisons=24
 differences=0
-pending_cases=63
+pending_cases=58
 excluded_cases=1
 full_fragment_status=IMPLEMENTING
 binary_format_changed=0

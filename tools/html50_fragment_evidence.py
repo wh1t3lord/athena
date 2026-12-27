@@ -17,7 +17,7 @@ ADOPTION = ROOT / "tests/cases/001179_html50_adoption"
 GOLDEN = CASE / "golden"
 REVISION = "4ad746aa56904f76f7ae069c404c66de1e30564d"
 UPSTREAM = "https://github.com/web-platform-tests/wpt/tree/" + REVISION + "/html/syntax/parsing/resources"
-INNER_SUPPORTED = set(range(1, 8)) | set(range(9, 20))
+INNER_SUPPORTED = set(range(1, 8)) | set(range(9, 20)) | {75, 76, 77, 78, 80}
 
 
 def relative(path):
@@ -138,7 +138,7 @@ def pending_cases():
     for label, _, context, _ in cases(CASE / "input/tests_innerHTML_1.dat"):
         if label.startswith("tests_innerHTML_1#") and not supported(label):
             result.append({"case": label, "context": context,
-                "reason": "insertion mode outside the supported html/body/div/table slice"})
+                "reason": "insertion mode outside the supported fragment slice"})
     return result
 
 
@@ -152,7 +152,7 @@ def outputs(baker=None):
                              json.dumps(differences[:3], ensure_ascii=False, sort_keys=True))
     else:
         matched = len(INNER_SUPPORTED) + 1
-    if matched != 19:
+    if matched != 24:
         raise ValueError("fragment supported inventory changed")
     pending = pending_cases()
     inputs = {}
@@ -170,7 +170,7 @@ def outputs(baker=None):
         "inputs": inputs,
         "supported": {
             "comparisons": matched, "differences": 0,
-            "contexts": ["body", "div", "html", "table"],
+            "contexts": ["body", "div", "html", "table", "select", "frameset"],
             "adoption01_fragment": True,
             "linear_preorder_validated": True,
             "context_node_serialization_excluded": True,
@@ -229,8 +229,9 @@ def main():
             for path in changed:
                 print("HTML5 fragment evidence differs: " + relative(path), file=sys.stderr)
             return 1
-        print("HTML 5.0 fragments: 19 supported comparisons, 0 differences, "
-              "{} pending, 1 excluded, {} changed".format(len(pending_cases()), len(changed)))
+        print("HTML 5.0 fragments: {} supported comparisons, 0 differences, "
+              "{} pending, 1 excluded, {} changed".format(
+                  len(INNER_SUPPORTED) + 1, len(pending_cases()), len(changed)))
     except (OSError, ValueError, KeyError, IndexError, subprocess.SubprocessError) as error:
         print("HTML5 fragment evidence failed: {}".format(error), file=sys.stderr)
         return 1

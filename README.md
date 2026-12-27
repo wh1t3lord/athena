@@ -53,7 +53,7 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | HTML 5.0 media resources | Optional feature 44, ordered source selection, embedded/sidecar/runtime reads, four matching Brave URLs, and one documented missing-resource delta |
 | HTML 5.0 tokenizer corpus | Pinned html5lib test1/test2 with 114 exact token comparisons, UTF-8 stdin, DOCTYPE/comments/references, and one explicit literal-NUL limitation |
 | HTML 5.0 extended adoption agency | 20 exact WPT DOM/preorder comparisons, clone chains, foster parenting, formatting markers, repeated `a`/`nobr`, and two explicit exclusions |
-| HTML 5.0 fragment contexts | 19 exact WPT document/preorder comparisons across `html`/`body`/`div`/`table`, synthetic context removal, and explicit remaining insertion modes |
+| HTML 5.0 fragment contexts | 24 exact WPT document/preorder comparisons across `html`/`body`/`div`/`table`/`select`/`frameset`, synthetic context removal, and explicit remaining insertion modes |
 | HTML 5.1 temporal inputs | Optional feature 45, month/week/datetime-local sanitization, scalar min/max/fractional step constraints, and 38 exact Brave comparisons |
 | HTML 5.2 delta behavior | Optional feature 46, open/closed dialog visibility, removed keygen form behavior, and exact Brave DOM/rect/GET evidence |
 | HTML 5.3 delta behavior | Optional feature 47, removed object/applet, bounded IDNA domain conversion, international email validity, and exact UTF-8 Brave comparisons |
@@ -292,7 +292,7 @@ The offline `athena_bake --html5-tokenize` mode exposes the same tokenizer used 
 
 The extended adoption-agency slice rebalances linear DOM records through iterative subtree moves and exact open/active index remapping. Case `001179_html50_adoption` matches 20 supported WPT trees with zero DOM differences and validates physical preorder, parent ranges, sibling links, and subtree ends. It covers the eight-iteration outer loop, Noah's Ark clause, foster parenting, table-cell/marquee markers, repeated paragraphs, and duplicate `a`/`nobr` recovery. SVG foreign content and document fragments remain explicit exclusions. See [`docs/html-5.0-adoption.md`](docs/html-5.0-adoption.md).
 
-Offline `athena_bake --html5-fragment <html|body|div|table>` produces an ordinary semantic package with all fragment children and no synthetic context wrapper. Case `001180_html50_fragments` matches 19 supported WPT trees with zero DOM differences and validates physical preorder; the other 63 insertion-mode cases remain explicitly `IMPLEMENTING`. See [`docs/html-5.0-fragments.md`](docs/html-5.0-fragments.md).
+Offline `athena_bake --html5-fragment <html|body|div|table|select|frameset>` produces an ordinary semantic package with all fragment children and no synthetic context wrapper. Case `001180_html50_fragments` matches 24 supported WPT trees with zero DOM differences and validates physical preorder; the other 58 insertion-mode cases remain explicitly `IMPLEMENTING`. See [`docs/html-5.0-fragments.md`](docs/html-5.0-fragments.md).
 
 Default-on `ATHENA_HTML51_ENABLED` adds optional feature 45 for `html-profile html5.1`. Month, week, and datetime-local inputs receive bounded sanitization and exact scalar min/max/step constraints through the existing C99 form APIs. Case `001181_html51_temporal` matches 38 Brave values, validity records, and GET fields with zero unexpected differences; compile and runtime switches are independent. See [`docs/html-5.1-temporal.md`](docs/html-5.1-temporal.md).
 

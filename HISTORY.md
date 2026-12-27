@@ -1,5 +1,21 @@
 # Athena — история выполненной работы
 
+## 2026-12-27 — Этап 4.11.1: select/frameset fragment insertion modes
+
+1. **Context behavior без изменения package/ABI.**
+   - Offline `--html5-fragment` принимает дополнительно `select` и `frameset` наряду с `html/body/div/table`. Registration использует прежний bounded context buffer и `UNSUPPORTED_FEATURE` для остальных names.
+   - `tests_innerHTML_1#75` использует существующий context-end suppression, `#76` игнорирует `input` только в `select`, `#77` сохраняет `keygen` и `option`, `#78` получает текст `<option>` внутри `textarea`. `frameset#80` создаёт `frame` после ignored context end tag.
+   - Правила действуют только для fragment context и не меняют обычный HTML5 tree builder. Binary header, sections, feature bitmap и matched two-read loading не изменены.
+
+2. **001180 corpus и evidence.**
+   - `INNER_SUPPORTED` дополнен cases `#75–78/#80`: теперь **24 supported comparisons / 0 DOM differences**, включая `adoption01#18`. Остальные **58** caption/colgroup/row/cell/raw-text/comment cases явно `IMPLEMENTING`; SVG exclusion и отсутствие comment-node serialization сохранены.
+   - Фактический MSVC baker повторно выполнил весь supported corpus: **24/24 exact**, physical preorder/subtree validation успешны, три negative option checks проходят. `--check` воспроизводит JSON/manifest с **0 changed files**.
+   - README/root docs/`AGENTS.md` обновлены на contexts `html/body/div/table/select/frameset`; old historical records не переписаны. Manifest остаётся **1 184 cases / 2 266 mappings**, **116 projects VS2013/2017**, **181 modern**, **107 native tests**, **5/5 solutions**.
+
+3. **Фактическая verification.**
+   - Focused native gate — **3:15.172**: VS2013 **1:02.288**, VS2026 **29.575 s**, manifest/license **1:43.222**, whitespace **0.071 s**. Полный VS2026 CTest — **1 283/1 283**, **56.57 s**.
+   - WSL Clang Debug — **1 282/1 282**, **45.23 s**; Clang ASan+UBSan — **1 282/1 282**, **35.54 s**. Compiler/sanitizer errors отсутствуют. `git diff --check` успешен, build artifacts не публикуются.
+
 ## 2026-12-27 — Этап 4.10: bounded live DOM mutations
 
 1. **Feature 48 и caller-owned arena.**

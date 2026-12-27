@@ -7491,6 +7491,7 @@ namespace
             last[0] = ATHENA_INVALID_ID16;
             uint16_t fragment_node = ATHENA_INVALID_ID16;
             bool fragment_html = false;
+            bool fragment_select = false;
             if (fragment_context != 0 && *fragment_context != '\0')
             {
                 status = push_child(root, ATHENA_DOM_NODE_ELEMENT, document_id,
@@ -7503,6 +7504,7 @@ namespace
                 last[1] = ATHENA_INVALID_ID16;
                 depth = 2u;
                 fragment_html = strcmp(fragment_context, "html") == 0;
+                fragment_select = strcmp(fragment_context, "select") == 0;
             }
             uint32_t cursor = 0u;
             const uint8_t* raw_name = 0;
@@ -7531,6 +7533,8 @@ namespace
                     if (strcmp(fragment_context, "table") == 0 &&
                         token.kind == html5_token_start &&
                         equal_literal(token.data, token.size, "table", 5u, true)) continue;
+                    if (fragment_select && token.kind == html5_token_start &&
+                        equal_literal(token.data, token.size, "input", 5u, true)) continue;
                 }
                 const uint16_t table = html5_table_context(open, depth);
                 uint16_t foster_table = 0u;
@@ -8501,7 +8505,7 @@ namespace
             (void)context;
             return ATHENA_STATUS_NOT_COMPILED;
 #else
-            static const char* const names[] = { "html", "body", "div", "table" };
+            static const char* const names[] = { "html", "body", "div", "table", "select", "frameset" };
             const size_t size = strlen(context);
             if (size >= sizeof(html5_fragment_context_)) return ATHENA_STATUS_INVALID_ARGUMENT;
             bool known = false;
@@ -13831,7 +13835,7 @@ namespace
                "  --html5-tokenize <html|--stdin> Print html5lib-compatible token JSON\n"
                "  --initial-state <state>  data, rawtext, rcdata, plaintext or script\n"
                "  --last-start-tag <name>  Appropriate raw-text end tag\n"
-               "  --html5-fragment <name>  Parse html/body/div/table fragment offline\n"
+               "  --html5-fragment <name>  Parse html/body/div/table/select/frameset fragment offline\n"
                "  --html-profile <profile>  Override manifest HTML profile\n"
                "  --css-profile <profile>   Override manifest CSS profile\n"
                "  --version                 Print library and format versions\n"

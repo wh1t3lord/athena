@@ -1,0 +1,32 @@
+{
+  "requests": [
+    {
+      "body": "text=initial&check=yes&radio=a&single=a&multiple=a&multiple=c&area=initial",
+      "field_count": 7,
+      "label": "initial",
+      "method": "POST",
+      "target": "snapshot"
+    },
+    {
+      "body": "",
+      "field_count": 7,
+      "label": "changed",
+      "method": "GET",
+      "target": "snapshot?text=changed&uncheck=yes&radio=B&single=B2&multiple=B2&area=line1%0D%0Aline2&go=activated"
+    },
+    {
+      "body": "text=&single=a&area=",
+      "field_count": 3,
+      "label": "empty",
+      "method": "POST",
+      "target": "snapshot"
+    },
+    {
+      "body": "text=initial&check=yes&radio=a&single=a&multiple=a&multiple=c&area=initial",
+      "field_count": 7,
+      "label": "initial_again",
+      "method": "POST",
+      "target": "snapshot"
+    }
+  ]
+}

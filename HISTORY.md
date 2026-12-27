@@ -1,5 +1,32 @@
 # Athena — история выполненной работы
 
+## 2026-12-27 — Этап 4.6.2.3.2: HTML 5.0 caller-owned form snapshots
+
+1. **Versioned snapshot API и binary lookup.**
+   - Добавлены `athena_html50_control_snapshot_t` и `athena_html50_form_snapshot_t` с version/size/reserved validation и bit flags `VALUE`, `CHECKEDNESS`, `SELECTEDNESS`. `athena_html50_form_encode_snapshot` принимает activated descriptor и caller snapshot; прежние encode/activated функции остаются обёртками с null snapshot.
+   - Records обязаны идти строго по unique `node_index`; binary lookup выполняется без allocations и auxiliary cache. Value pointers, semantic image и output принадлежат caller и не сохраняются после вызова.
+   - Все records валидируются до записи output: versions, flags, state 0/1, ownership, node types, reserved fields и value pointers. Unsorted/duplicate/wrong-owner/malformed records возвращают `INVALID_ARGUMENT`.
+
+2. **Value, checkedness и selectedness.**
+   - VALUE поддерживает INPUT/TEXTAREA/BUTTON/OPTION через прежний sanitizer и encoding. CHECKEDNESS работает для checkbox/radio; последний checked radio в tree order побеждает в form/name group. SELECTEDNESS работает для options, включая combined VALUE overrides.
+   - Multiple select выдаёт все selected enabled options. Single select использует последний selected и fallback к первому enabled option. Textarea override заменяет initial child text и сохраняет CRLF normalization; activated submitter value также переопределяется.
+   - File-value override возвращает `UNSUPPORTED_FEATURE`, поскольку file upload не синтезируется. Named keygen/object controls теперь явно возвращают `UNSUPPORTED_FEATURE` вместо silently omitted behavior.
+
+3. **Brave differential и найденный select edge.**
+   - `tools/capture_brave.py --snapshot-forms` восстанавливает исходные DOM properties перед каждым независимым сценарием, применяет те же overrides и записывает real GET через `Network.requestWillBeSent`; changed использует `requestSubmit`.
+   - **Brave Browser 159.1.101.68**, Chromium 159, 640×480, DPR 1: **3 submissions**, **4 C99 request records**, **0 unexpected differences**, canonical DOM **1 document / 0 differences**.
+   - Browser выявил all-off edge: single `SELECT` выбирает первый enabled option даже после `selected=false` для всех options. Implementation исправлен на first-enabled fallback; итоговый query — `text=&single=a&area=`.
+   - Повторный initial после changed/all-off побайтово совпадает с исходным, доказывая отсутствие retained state. `tools/html50_snapshot_evidence.py --check` воспроизводит все committed files с **0 changed**.
+
+4. **Binary и repository integration.**
+   - Package `001175_html50_form_snapshots` — **6 272 bytes / `0xBCF341D7`**, 23 sections, one document, two sources, two sequential reads. C99/C++11/C++20/disabled consumers и repeated/reordered/CRLF deterministic builds проверены. Полный VS2022 CMake Debug CTest — **1 252/1 252**.
+   - Manifest — **1 175 cases**, **2 248 mappings**, **95 projects VS2013/2017**, **152 modern projects**, **91 VS2013 tests**, **5/5 solutions**. Registry generator — **1 094 cases / 4 380 files / zero changed**; golden/license/source guards успешны.
+   - `AGENTS.md` — **31 986 bytes**. Этап — девятый пункт текущей cadence group. Следующий 4.6.2.3.3 (actual control layout/paint) станет десятым и потребует полную compiler/hosted matrix.
+
+5. **Финальная проверка snapshots.**
+   - Focused gate завершён за **8:44.704**: VS2013 — **325.208 s**, VS2026 — **105.193 s**, manifest/license — **94.140 s**, whitespace — **0.131 s**. VS2013 выполнил 91 test в каждой из четырёх Debug/Release × Win32/x64 configurations.
+   - Committed VS2013/VS2026 project files побайтово совпадают с regenerated solutions. Полный CTest **1 252/1 252**, registry/evidence/manifest guards и `git diff --check` успешны.
+
 ## 2026-12-27 — Этап 4.6.2.3.1: HTML 5.0 activated forms and encodings
 
 1. **Append-only activated C99 API.**

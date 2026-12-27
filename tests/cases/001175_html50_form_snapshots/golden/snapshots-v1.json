@@ -1,0 +1,129 @@
+{
+  "behavior": {
+    "checkbox_and_radio_overrides": true,
+    "compile_and_runtime_disable": true,
+    "descriptor_validation_precedes_output": true,
+    "file_value_override_returns_unsupported_feature": true,
+    "initial_state_unchanged_after_calls": true,
+    "keygen_and_object_return_unsupported_feature": true,
+    "last_checked_radio_wins": true,
+    "no_allocations_dom_mutation_or_retained_pointers": true,
+    "option_value_overrides": true,
+    "single_and_multiple_option_overrides": true,
+    "single_select_falls_back_to_first_enabled_option": true,
+    "sorted_unique_nodes_use_binary_lookup": true,
+    "submitter_value_override": true,
+    "textarea_value_and_crlf": true,
+    "unsorted_duplicate_wrong_owner_and_bad_flags_rejected": true,
+    "value_checkedness_and_selectedness_bit_flags": true
+  },
+  "browser_comparison": {
+    "caller_method_independent_payload_comparison": [
+      "initial",
+      "empty"
+    ],
+    "changed_uses_requestSubmit": true,
+    "documents": 1,
+    "dom_differences": 0,
+    "request_records": 4,
+    "submissions": 3,
+    "unexpected_differences": 0
+  },
+  "inputs": {
+    "site.css": {
+      "fnv1a": "0x2EF33B67",
+      "path": "tests/cases/001175_html50_form_snapshots/input/site.css"
+    },
+    "snapshots.athbake": {
+      "fnv1a": "0xC1F4497D",
+      "path": "tests/cases/001175_html50_form_snapshots/input/snapshots.athbake"
+    },
+    "snapshots.html": {
+      "fnv1a": "0xCA0C7DF2",
+      "path": "tests/cases/001175_html50_form_snapshots/input/snapshots.html"
+    }
+  },
+  "package": {
+    "batches": 1,
+    "boxes": 25,
+    "bytes": 6272,
+    "commands": 6,
+    "css_profile": 4,
+    "documents": 1,
+    "feature_id": 42,
+    "feature_presence": "optional",
+    "fnv1a": "0xBCF341D7",
+    "glyphs": 19,
+    "html_profile": 7,
+    "nodes": 53,
+    "path": "tests/cases/001175_html50_form_snapshots/golden/snapshots-v1.athb",
+    "sections": 23,
+    "sequential_reads": 2,
+    "sources": 2,
+    "texts": 6
+  },
+  "profile": "HTML_5_0_CALLER_CONTROL_SNAPSHOTS",
+  "reference": {
+    "browser_engine": "Chromium 159",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "capture": "Runtime.evaluate, requestSubmit and Network.requestWillBeSent",
+    "device_scale_factor": 1,
+    "kind": "BRAVE_LOCAL_HTML50",
+    "publication": "https://www.w3.org/TR/2014/REC-html5-20141028/",
+    "revision": "W3C HTML 5.0; 28 October 2014",
+    "viewport": [
+      640,
+      480
+    ]
+  },
+  "requests": [
+    {
+      "body": "text=initial&check=yes&radio=a&single=a&multiple=a&multiple=c&area=initial",
+      "field_count": 7,
+      "label": "initial",
+      "method": "POST",
+      "target": "snapshot"
+    },
+    {
+      "body": "",
+      "field_count": 7,
+      "label": "changed",
+      "method": "GET",
+      "target": "snapshot?text=changed&uncheck=yes&radio=B&single=B2&multiple=B2&area=line1%0D%0Aline2&go=activated"
+    },
+    {
+      "body": "text=&single=a&area=",
+      "field_count": 3,
+      "label": "empty",
+      "method": "POST",
+      "target": "snapshot"
+    },
+    {
+      "body": "text=initial&check=yes&radio=a&single=a&multiple=a&multiple=c&area=initial",
+      "field_count": 7,
+      "label": "initial_again",
+      "method": "POST",
+      "target": "snapshot"
+    }
+  ],
+  "schema": 1,
+  "scope": {
+    "browser_pixel_parity_claimed": false,
+    "constraint_validation_uses_initial_state": true,
+    "control_rendering_claimed": false,
+    "dom_mutation_api_pending_in_stage_4_10": true,
+    "keygen_plugin_values_pending": true,
+    "network_transport_executed_by_athena": false
+  },
+  "status": "PASS",
+  "validation": {
+    "browser_metadata": "browser-snapshots.json",
+    "c99_cpp11_cpp20_consumers": true,
+    "crlf_identical": true,
+    "deterministic_rebuild": true,
+    "disabled_consumer": true,
+    "dom_summary": "dom-summary.json",
+    "reordered_manifest": true,
+    "request_dump": "snapshot-summary.json"
+  }
+}

@@ -106,6 +106,9 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html50_activated_smoke.exe" "%ATHENA_ROOT%\tests\cases\001174_html50_activated_forms\golden\activated-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html50_activated_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001174_html50_activated_forms\golden\activated-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html50_activated_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001174_html50_activated_forms\golden\activated-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html50_snapshot_smoke.exe" "%ATHENA_ROOT%\tests\cases\001175_html50_form_snapshots\golden\snapshots-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html50_snapshot_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001175_html50_form_snapshots\golden\snapshots-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html50_snapshot_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001175_html50_form_snapshots\golden\snapshots-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_pmr_string_smoke.exe" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_pmr_string_disabled_smoke.exe" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_json_sax_smoke.exe" || exit /b 1

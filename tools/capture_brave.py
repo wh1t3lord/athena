@@ -484,6 +484,98 @@ def capture_activated_submissions(tools, port):
     return submissions
 
 
+def capture_snapshot_submissions(tools, port):
+    tools.call("Network.enable")
+    save = """(()=>{
+        const form = document.getElementById('snapshot');
+        const state = {action: form.getAttribute('action'), noValidate: form.getAttribute('novalidate'),
+            values: {}, checked: {}, selected: {}};
+        for (const id of ['text', 'area', 'radio_b', 'single_b', 'multiple_b', 'submit'])
+            state.values[id] = document.getElementById(id).value;
+        for (const id of ['check', 'uncheck', 'radio_a', 'radio_b'])
+            state.checked[id] = document.getElementById(id).checked;
+        for (const id of ['single_a', 'single_b', 'multiple_a', 'multiple_b', 'multiple_c'])
+            state.selected[id] = document.getElementById(id).selected;
+        window.__athenaSnapshotInitial = state;
+        return true;
+    })()"""
+    result = tools.call("Runtime.evaluate", {"expression": save, "returnByValue": True})
+    if "exceptionDetails" in result:
+        raise RuntimeError("snapshot initial-state capture failed")
+    scenarios = [
+        ("initial", "submit", ""),
+        ("changed", "requestSubmit", """
+            text.value='changed'; check.checked=false; uncheck.checked=true;
+            radio_a.checked=false; radio_b.checked=true; radio_b.value='B';
+            single_a.selected=false; single_b.selected=true; single_b.value='B2';
+            multiple_a.selected=false; multiple_b.selected=true; multiple_b.value='B2';
+            multiple_c.selected=false; area.value='line1\\nline2'; submit.value='activated';
+        """),
+        ("empty", "submit", """
+            text.value=''; check.checked=false; radio_a.checked=false; radio_b.checked=false;
+            single_a.selected=false; single_b.selected=false;
+            multiple_a.selected=false; multiple_b.selected=false; multiple_c.selected=false;
+            area.value='';
+        """),
+    ]
+    submissions = []
+    for index, (label, driver, mutations) in enumerate(scenarios):
+        prefix = "http://127.0.0.1:{}/snapshot-{}".format(port, index)
+        setup = """(()=>{
+            const state = window.__athenaSnapshotInitial;
+            for (const id of Object.keys(state.values)) document.getElementById(id).value = state.values[id];
+            for (const id of Object.keys(state.checked)) document.getElementById(id).checked = state.checked[id];
+            for (const id of Object.keys(state.selected)) document.getElementById(id).selected = state.selected[id];
+            const form = document.getElementById('snapshot');
+            form.action = %s;
+            form.noValidate = true;
+            %s
+            return true;
+        })()""" % (json.dumps(prefix), mutations)
+        result = tools.call("Runtime.evaluate", {"expression": setup, "returnByValue": True})
+        if "exceptionDetails" in result:
+            raise RuntimeError("snapshot scenario setup failed: " + label)
+        expression = ("document.getElementById('snapshot').requestSubmit(document.getElementById('submit'))"
+                      if driver == "requestSubmit" else
+                      "HTMLFormElement.prototype.submit.call(document.getElementById('snapshot'))")
+        result = tools.call("Runtime.evaluate", {"expression": expression, "returnByValue": True})
+        if "exceptionDetails" in result:
+            raise RuntimeError("snapshot submission failed: " + label)
+        while True:
+            params = tools.network_requests.pop(0) if tools.network_requests else None
+            if params is None:
+                message = tools.receive()
+                if message.get("method") != "Network.requestWillBeSent":
+                    continue
+                params = message["params"]
+            if params["request"]["url"].startswith(prefix + "?"):
+                break
+        request = params["request"]
+        if request.get("method") != "GET":
+            raise RuntimeError("unexpected snapshot method: " + label)
+        submissions.append({"label": label, "driver": driver,
+                            "method": "GET", "url": request["url"]})
+        tools.call("Page.stopLoading")
+    restore = """(()=>{
+        const state = window.__athenaSnapshotInitial;
+        for (const id of Object.keys(state.values)) document.getElementById(id).value = state.values[id];
+        for (const id of Object.keys(state.checked)) document.getElementById(id).checked = state.checked[id];
+        for (const id of Object.keys(state.selected)) document.getElementById(id).selected = state.selected[id];
+        const form = document.getElementById('snapshot');
+        if (state.action === null) form.removeAttribute('action');
+        else form.setAttribute('action', state.action);
+        if (state.noValidate === null) form.removeAttribute('novalidate');
+        else form.setAttribute('novalidate', state.noValidate);
+        delete window.__athenaSnapshotInitial;
+        return true;
+    })()"""
+    result = tools.call("Runtime.evaluate", {"expression": restore, "returnByValue": True})
+    if "exceptionDetails" in result:
+        raise RuntimeError("snapshot state restoration failed")
+    tools.call("Network.disable")
+    return submissions
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--browser", type=Path, required=True)
@@ -511,6 +603,8 @@ def main():
                         help="Capture real GET submission URLs without external network access")
     parser.add_argument("--activated-forms", action="store_true",
                         help="Capture requestSubmit and image-click GET/POST submissions")
+    parser.add_argument("--snapshot-forms", action="store_true",
+                        help="Capture initial, changed and all-off form snapshots")
     args = parser.parse_args()
     args.native_zoom = args.native_zoom or args.command_zoom
     process = None
@@ -660,6 +754,8 @@ def main():
                 metadata["form_submissions"] = capture_form_submissions(tools, free_port())
             if args.activated_forms:
                 metadata["activated_submissions"] = capture_activated_submissions(tools, free_port())
+            if args.snapshot_forms:
+                metadata["snapshot_submissions"] = capture_snapshot_submissions(tools, free_port())
             if args.dom:
                 expression = """JSON.stringify((()=>{
                     function walk(node) {

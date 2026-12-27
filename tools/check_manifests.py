@@ -44,6 +44,9 @@ from html50_pattern_evidence import outputs as generate_html50_pattern_evidence
 from html50_activated_evidence import PACKAGE_BYTES as HTML50_ACTIVATED_BYTES
 from html50_activated_evidence import PACKAGE_ID as HTML50_ACTIVATED_ID
 from html50_activated_evidence import outputs as generate_html50_activated_evidence
+from html50_snapshot_evidence import PACKAGE_BYTES as HTML50_SNAPSHOT_BYTES
+from html50_snapshot_evidence import PACKAGE_ID as HTML50_SNAPSHOT_ID
+from html50_snapshot_evidence import outputs as generate_html50_snapshot_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_README_SECTIONS = (
@@ -217,11 +220,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 92),
-        "vs17": ("v141", 92),
-        "vs19": ("v142", 147),
-        "vs22": ("v143", 147),
-        "vs26": ("v145", 147),
+        "vs13": ("v120", 95),
+        "vs17": ("v141", 95),
+        "vs19": ("v142", 152),
+        "vs22": ("v143", 152),
+        "vs26": ("v145", 152),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -1278,6 +1281,46 @@ def validate_html50_activated():
     return package_size, package_id
 
 
+def validate_html50_snapshots():
+    case = "001175_html50_form_snapshots"
+    directory = ROOT / "tests/cases" / case / "golden"
+    package_size, package_id = validate_golden(case, "snapshots-v1.athb", "snapshots-manifest.txt")
+    if (package_size, package_id) != (HTML50_SNAPSHOT_BYTES, int(HTML50_SNAPSHOT_ID, 0)):
+        fail("HTML 5.0 snapshot package size/content ID changed")
+    fields = golden_fields(directory, "snapshots-manifest.txt")
+    for key, value in (("html_profile", 7), ("css_profile", 4), ("feature_id", 42),
+            ("sections", 23), ("documents", 1), ("sources", 2), ("sequential_reads", 2),
+            ("submissions", 3), ("request_records", 4), ("unexpected_differences", 0),
+            ("dom_documents", 1), ("dom_differences", 0)):
+        if int(fields[key], 0) != value:
+            fail("HTML 5.0 snapshot manifest mismatch: " + key)
+    if fields["feature_presence"] != "optional" or fields["status"] != "PASS":
+        fail("HTML 5.0 snapshot feature presence/status mismatch")
+    for path, content in generate_html50_snapshot_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("HTML 5.0 snapshot reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "snapshots-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "HTML_5_0_CALLER_CONTROL_SNAPSHOTS" or \
+            evidence["status"] != "PASS" or len(evidence["requests"]) != 4 or \
+            evidence["browser_comparison"]["submissions"] != 3 or \
+            evidence["browser_comparison"]["unexpected_differences"] != 0:
+        fail("HTML 5.0 snapshot identity or coverage mismatch")
+    if evidence["scope"]["control_rendering_claimed"] or \
+            not evidence["scope"]["dom_mutation_api_pending_in_stage_4_10"]:
+        fail("HTML 5.0 snapshot scope exceeds implemented behavior")
+    arguments = [sys.executable, str(ROOT / "tools/html50_dom.py"), "--pair",
+        (directory / "browser-snapshots.json").relative_to(ROOT).as_posix() + ":" +
+        (directory / "snapshots-v1.athb").relative_to(ROOT).as_posix()]
+    result = subprocess.run(arguments, cwd=ROOT, stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT, text=True, check=False)
+    if result.returncode != 0:
+        fail("HTML 5.0 snapshot DOM comparison failed: " + result.stdout)
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("HTML 5.0 snapshot input hash mismatch")
+    return package_size, package_id
+
+
 def validate_shared_strings():
     case = "001158_shared_strings"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -1494,8 +1537,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 88:
-        fail("VS2013 runner must invoke 88 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 91:
+        fail("VS2013 runner must invoke 91 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -1546,6 +1589,9 @@ def validate_native_runners():
         "athena_html50_activated_smoke.exe",
         "athena_html50_activated_cpp11_smoke.exe",
         "athena_html50_activated_disabled_smoke.exe",
+        "athena_html50_snapshot_smoke.exe",
+        "athena_html50_snapshot_cpp11_smoke.exe",
+        "athena_html50_snapshot_disabled_smoke.exe",
         "athena_pmr_string_smoke.exe",
         "athena_pmr_string_disabled_smoke.exe",
         "athena_json_sax_smoke.exe",
@@ -1597,6 +1643,8 @@ def validate_native_runners():
         "athena_html50_pattern_bake_smoke.exe",
         "athena_html50_activated_cpp20_smoke.exe",
         "athena_html50_activated_bake_smoke.exe",
+        "athena_html50_snapshot_cpp20_smoke.exe",
+        "athena_html50_snapshot_bake_smoke.exe",
         "athena_pmr_string_cpp20_smoke.exe",
         "athena_json_sax_cpp20_smoke.exe",
         "athena_json_stream_cpp20_smoke.exe",
@@ -1698,6 +1746,7 @@ def main():
         html50_constraints_size, html50_constraints_id = validate_html50_constraints()
         html50_pattern_size, html50_pattern_id = validate_html50_pattern()
         html50_activated_size, html50_activated_id = validate_html50_activated()
+        html50_snapshot_size, html50_snapshot_id = validate_html50_snapshots()
         shared_size, shared_id = validate_shared_strings()
         validate_from_memory()
         feature_case_count, feature_mapping_count = validate_feature_registry(cases, coverage)
@@ -1759,6 +1808,8 @@ def main():
         html50_pattern_size, html50_pattern_id))
     print("HTML 5.0 activated: 9 submissions, 10 request records, {} bytes, FNV-1a 0x{:08X}: PASS".format(
         html50_activated_size, html50_activated_id))
+    print("HTML 5.0 snapshots: 3 submissions, 4 request records, {} bytes, FNV-1a 0x{:08X}: PASS".format(
+        html50_snapshot_size, html50_snapshot_id))
     print("Shared strings: collision 0x1B75C11C, {} bytes, FNV-1a 0x{:08X}: PASS".format(
         shared_size, shared_id))
     print("From-memory compiler: feature 33, six targets, exact 3,008-byte parity golden: PASS")

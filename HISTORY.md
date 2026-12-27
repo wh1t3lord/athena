@@ -1,5 +1,29 @@
 # Athena — история выполненной работы
 
+## 2026-12-27 — Этап 4.6.3.3: HTML 5.0 fragment parsing
+
+1. **Pinned fragment corpus и supported slice.**
+   - Добавлен `001180_html50_fragments` с неизменным WPT `tests_innerHTML_1.dat`, BSD-3-Clause license и revision `4ad746aa56904f76f7ae069c404c66de1e30564d`. `adoption01#18` используется из существующего corpus без дублирования upstream file.
+   - Поддержаны **19 comparisons / 0 DOM differences**: `tests_innerHTML_1#1–7/#9–19` для `html/body/div/table` и adoption `div` fragment. Остальные **63** insertion-mode cases явно перечислены как `IMPLEMENTING`; SVG/foreign content — один explicit exclusion.
+   - `tools/html50_fragment_evidence.py` независимо читает `#document-fragment` и expected tree, вызывает фактический baker, сравнивает все document children и проверяет physical preorder, parent ranges, sibling links и subtree ends.
+
+2. **Offline fragment CLI и context behavior.**
+   - Добавлен `athena_bake --html5-fragment html|body|div|table` совместно с обычным manifest и `--semantic`. Unsupported context возвращает `UNSUPPORTED_FEATURE`, другой HTML profile — `PROFILE_MISMATCH`, disabled HTML5 — `NOT_COMPILED`.
+   - Три executable negative checks покрывают unsupported context, profile mismatch и duplicate option. Public C99 API и binary format не изменены; matched binary loading не выполняет parser.
+   - Body/div fragments игнорируют соответствующие `html/head/body/frameset` tokens, context end tags не выталкивают synthetic context, table fragment использует существующие foster/adoption/open/active stacks.
+
+3. **Linear context removal и evidence loader.**
+   - Synthetic context создаётся на bounded open stack и удаляется только после EOF. Его дети занимают позицию context среди root/foster siblings; запись стирается из linear vector, все затронутые node/attribute indices remap-ятся итеративно, subtree ranges пересчитываются.
+   - Package сохраняет document root и все fragment children без context wrapper, pointer tree или runtime DOM construction.
+   - `tools/html50_dom.py::load_package` получил optional `fragment=True` только для evidence: старый single-element full-document path не изменён, fragment path возвращает `type=9` и все document children.
+   - Добавлены English docs/case README, CTest `athena_html50_fragment_corpus`, две coverage mappings и manifest guards. `TASKS.md` завершает 4.6.3.3 и supported extended corpus; оставшиеся insertion modes относятся к 4.11.
+
+4. **Фактическая верификация.**
+   - Evidence повторно даёт **19 supported / 0 differences / 63 pending / 1 excluded / 0 changed**. Прежние HTML5 package и RGBA goldens побайтово сохранены.
+   - Полный VS2026 Debug CTest — **1 266/1 266**. Focused gate — **2:40.077**: VS2013 **26.646 s**, VS2026 **29.196 s**, manifest/license **104.139 s**, whitespace **0.079 s**.
+   - WSL Clang Debug и ASan+UBSan — **1 265/1 265 tests** каждый, без compiler/sanitizer errors; общее время двух runs **78.215 s**.
+   - Manifest — **1 180 cases / 2 258 mappings**, **98 VS2013 tests**, **5/5 solutions**. `AGENTS.md` — **32 453 bytes**, ниже 32 KB; `git diff --check` успешен, build artifacts не публикуются.
+
 ## 2026-12-27 — Hosted compiler и Windows evidence fixes
 
 1. **Clang/AppleClang uninitialized-const-pointer.**

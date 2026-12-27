@@ -30,4 +30,4 @@ ctest --test-dir build/dev-zoom -C Debug --output-on-failure \
   -R "athena_html50_adoption_corpus$"
 ```
 
-The test needs no network access or browser installation. `tools/check_manifests.py` validates source hashes, supported inventory, exclusions, scope, and reproducible golden files. Existing HTML5 bake tests guard against package regressions. Full foreign-content and fragment parsing remain separate stages.
+The test needs no network access or browser installation. `tools/check_manifests.py` validates source hashes, supported inventory, exclusions, scope, and reproducible golden files. Existing HTML5 bake tests guard against package regressions. Case `001180_html50_fragments` covers the supported fragment contexts; full foreign-content and remaining fragment insertion modes remain separate stages.

@@ -10,7 +10,7 @@ import sys
 from html10_evidence import section_views
 
 
-def load_package(path):
+def load_package(path, fragment=False):
     binary = path.read_bytes()
     if binary[:4] != b"ATHB":
         raise ValueError("invalid ATHB magic: " + str(path))
@@ -52,6 +52,9 @@ def load_package(path):
             "children": [canonical(child) for child in children(index)],
         }
 
+    if fragment:
+        root = next(index for index, node in enumerate(nodes) if (node[11] & 3) == 1)
+        return {"type": 9, "children": [canonical(child) for child in children(root)]}
     root = next(index for index, node in enumerate(nodes) if (node[11] & 3) == 2)
     return canonical(root)
 

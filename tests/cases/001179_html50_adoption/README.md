@@ -58,4 +58,4 @@ ctest --test-dir build/dev-zoom -C Debug --output-on-failure \
 py -3 tools/check_manifests.py
 ```
 
-Use equivalent paths without `.exe` on non-Windows hosts. Full foreign-content and fragment parsing remain separate work.
+Use equivalent paths without `.exe` on non-Windows hosts. Case `001180_html50_fragments` covers the supported fragment contexts; foreign content and the remaining fragment insertion modes remain separate work.

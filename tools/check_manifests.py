@@ -59,6 +59,8 @@ from html50_tokenizer_evidence import REVISION as HTML50_TOKENIZER_REVISION
 from html50_tokenizer_evidence import outputs as generate_html50_tokenizer_evidence
 from html50_adoption_evidence import REVISION as HTML50_ADOPTION_REVISION
 from html50_adoption_evidence import outputs as generate_html50_adoption_evidence
+from html50_fragment_evidence import REVISION as HTML50_FRAGMENT_REVISION
+from html50_fragment_evidence import outputs as generate_html50_fragment_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_README_SECTIONS = (
@@ -1496,6 +1498,45 @@ def validate_html50_adoption():
         fail("HTML 5.0 adoption CTest is not registered")
 
 
+def validate_html50_fragments():
+    case = "001180_html50_fragments"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "fragment-manifest.txt")
+    for key, value in (("schema", 1), ("supported_comparisons", 19),
+            ("differences", 0), ("pending_cases", 63), ("excluded_cases", 1),
+            ("binary_format_changed", 0)):
+        if int(fields[key], 0) != value:
+            fail("HTML 5.0 fragment manifest mismatch: " + key)
+    if fields["profile"] != "HTML_5_0_FRAGMENT_CONTEXTS" or \
+            fields["upstream_revision"] != HTML50_FRAGMENT_REVISION or \
+            fields["full_fragment_status"] != "IMPLEMENTING" or fields["status"] != "PASS":
+        fail("HTML 5.0 fragment upstream/profile/status mismatch")
+    for path, content in generate_html50_fragment_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("HTML 5.0 fragment reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "fragment-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "HTML_5_0_FRAGMENT_CONTEXTS" or \
+            evidence["status"] != "PASS" or evidence["supported"]["comparisons"] != 19 or \
+            evidence["supported"]["differences"] != 0 or len(evidence["pending"]) != 63 or \
+            len(evidence["excluded"]) != 1 or \
+            evidence["supported"]["contexts"] != ["body", "div", "html", "table"] or \
+            evidence["supported"]["negative_option_checks"] != 3 or \
+            not evidence["supported"]["linear_preorder_validated"]:
+        fail("HTML 5.0 fragment comparison inventory mismatch")
+    if evidence["scope"]["full_fragment_parsing_claimed"] or \
+            evidence["scope"]["raw_text_contexts_claimed"] or \
+            evidence["scope"]["comment_node_serialization_claimed"] or \
+            evidence["scope"]["foreign_content_claimed"] or \
+            evidence["scope"]["matched_load_parsing_claimed"] or \
+            evidence["scope"]["remaining_insertion_modes"] != "IMPLEMENTING":
+        fail("HTML 5.0 fragment scope exceeds implemented behavior")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("HTML 5.0 fragment input hash mismatch")
+    if "athena_html50_fragment_corpus" not in (ROOT / "CMakeLists.txt").read_text(encoding="utf-8"):
+        fail("HTML 5.0 fragment CTest is not registered")
+
+
 def validate_shared_strings():
     case = "001158_shared_strings"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -1934,6 +1975,7 @@ def main():
         html50_media_size, html50_media_id = validate_html50_media()
         validate_html50_tokenizer()
         validate_html50_adoption()
+        validate_html50_fragments()
         shared_size, shared_id = validate_shared_strings()
         validate_from_memory()
         feature_case_count, feature_mapping_count = validate_feature_registry(cases, coverage)
@@ -2003,6 +2045,7 @@ def main():
         html50_media_size, html50_media_id))
     print("HTML 5.0 tokenizer: 114 exact upstream comparisons, 0 differences, 1 explicit unsupported: PASS")
     print("HTML 5.0 adoption: 20 supported comparisons, 0 differences, 0 pending, 2 excluded: PASS")
+    print("HTML 5.0 fragments: 19 supported comparisons, 0 differences, 63 pending, 1 excluded: PASS")
     print("Shared strings: collision 0x1B75C11C, {} bytes, FNV-1a 0x{:08X}: PASS".format(
         shared_size, shared_id))
     print("From-memory compiler: feature 33, six targets, exact 3,008-byte parity golden: PASS")

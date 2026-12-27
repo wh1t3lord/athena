@@ -1,0 +1,379 @@
+{
+  "excluded": [
+    {
+      "case": "adoption01#13",
+      "reason": "SVG/foreign-content namespaces"
+    }
+  ],
+  "inputs": {
+    "adoption01.dat": {
+      "fnv1a": "0x5F6B64D5",
+      "path": "tests/cases/001179_html50_adoption/input/adoption01.dat"
+    },
+    "tests_innerHTML_1.dat": {
+      "fnv1a": "0xE657448A",
+      "path": "tests/cases/001180_html50_fragments/input/tests_innerHTML_1.dat"
+    },
+    "wpt-LICENSE.md": {
+      "fnv1a": "0x9CF2D7DC",
+      "path": "tests/cases/001180_html50_fragments/input/wpt-LICENSE.md"
+    }
+  },
+  "pending": [
+    {
+      "case": "tests_innerHTML_1#8",
+      "context": "html",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#20",
+      "context": "caption",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#21",
+      "context": "caption",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#22",
+      "context": "caption",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#23",
+      "context": "caption",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#24",
+      "context": "caption",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#25",
+      "context": "caption",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#26",
+      "context": "caption",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#27",
+      "context": "caption",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#28",
+      "context": "caption",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#29",
+      "context": "caption",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#30",
+      "context": "caption",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#31",
+      "context": "caption",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#32",
+      "context": "caption",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#33",
+      "context": "caption",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#34",
+      "context": "caption",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#35",
+      "context": "caption",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#36",
+      "context": "colgroup",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#37",
+      "context": "colgroup",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#38",
+      "context": "tbody",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#39",
+      "context": "tbody",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#40",
+      "context": "tbody",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#41",
+      "context": "tbody",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#42",
+      "context": "tbody",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#43",
+      "context": "tbody",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#44",
+      "context": "tbody",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#45",
+      "context": "tbody",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#46",
+      "context": "tbody",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#47",
+      "context": "tbody",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#48",
+      "context": "tr",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#49",
+      "context": "tr",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#50",
+      "context": "tr",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#51",
+      "context": "tr",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#52",
+      "context": "tr",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#53",
+      "context": "tr",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#54",
+      "context": "tr",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#55",
+      "context": "tr",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#56",
+      "context": "tr",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#57",
+      "context": "tr",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#58",
+      "context": "tr",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#59",
+      "context": "td",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#60",
+      "context": "td",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#61",
+      "context": "td",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#62",
+      "context": "td",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#63",
+      "context": "td",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#64",
+      "context": "td",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#65",
+      "context": "td",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#66",
+      "context": "td",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#67",
+      "context": "td",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#68",
+      "context": "td",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#69",
+      "context": "td",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#70",
+      "context": "td",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#71",
+      "context": "td",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#72",
+      "context": "td",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#73",
+      "context": "td",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#74",
+      "context": "td",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#75",
+      "context": "select",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#76",
+      "context": "select",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#77",
+      "context": "select",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#78",
+      "context": "select",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#79",
+      "context": "html",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#80",
+      "context": "frameset",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    },
+    {
+      "case": "tests_innerHTML_1#81",
+      "context": "html",
+      "reason": "insertion mode outside the supported html/body/div/table slice"
+    }
+  ],
+  "profile": "HTML_5_0_FRAGMENT_CONTEXTS",
+  "schema": 1,
+  "scope": {
+    "binary_package_format_changed": false,
+    "comment_node_serialization_claimed": false,
+    "foreign_content_claimed": false,
+    "full_fragment_parsing_claimed": false,
+    "matched_load_parsing_claimed": false,
+    "raw_text_contexts_claimed": false,
+    "remaining_insertion_modes": "IMPLEMENTING",
+    "supported_slice_complete": true
+  },
+  "status": "PASS",
+  "supported": {
+    "adoption01_fragment": true,
+    "comparisons": 19,
+    "context_node_serialization_excluded": true,
+    "contexts": [
+      "body",
+      "div",
+      "html",
+      "table"
+    ],
+    "differences": 0,
+    "linear_preorder_validated": true,
+    "negative_option_checks": 3
+  },
+  "upstream": {
+    "license": "BSD-3-Clause; input/wpt-LICENSE.md",
+    "repository": "https://github.com/web-platform-tests/wpt",
+    "resources": "https://github.com/web-platform-tests/wpt/tree/4ad746aa56904f76f7ae069c404c66de1e30564d/html/syntax/parsing/resources",
+    "revision": "4ad746aa56904f76f7ae069c404c66de1e30564d"
+  },
+  "validation": {
+    "actual_baked_fragment_dom": true,
+    "deterministic_repeated_differential": true,
+    "expected_tree_reader": true,
+    "legacy_html50_golden_rebuild": true,
+    "physical_preorder_and_subtree_ranges": true
+  }
+}

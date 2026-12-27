@@ -68,5 +68,6 @@ The sequential runner completed the complete matrix in **20:05.308**:
 - VS2022 Debug: **51.009 seconds**, **1212/1212** tests.
 - VS2022 Release: **56.486 seconds**, **1212/1212** tests.
 - Manifest validation after HTML 5.0 parser/tree integration: **1169 cases**, **78 projects** for VS2013/2017, **123 projects** for modern IDEs, **74 unique VS2013 tests**, and all golden/license/source guards passed.
+- HTML 5.0 initial-form integration adds five CMake targets and uses **81 projects** for VS2013/2017, **128 projects** for modern IDEs, **77 unique VS2013 tests**, and **1170 numbered cases**. The real-browser form oracle requires no network access during hosted validation.
 
 The default-on feature policy, Apache-2.0 license header, JSON DOM/serialization, and sequential build optimization all passed on the same final source snapshot.

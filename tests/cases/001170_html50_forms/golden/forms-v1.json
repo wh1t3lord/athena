@@ -1,0 +1,118 @@
+{
+  "behavior": {
+    "caller_output_oom": true,
+    "checkbox_radio_default_on": true,
+    "compile_and_runtime_disable": true,
+    "datalist_excluded_by_pinned_profile": true,
+    "default_select_uses_first_enabled_option": true,
+    "dirname_entries": true,
+    "disabled_fieldset_excludes_except_first_legend": true,
+    "disabled_options_omitted": true,
+    "empty_file_uses_application_octet_stream_entry": true,
+    "external_form_owner": true,
+    "form_attribute_uses_binary_id_lookup": true,
+    "get_and_post": true,
+    "hidden_charset_uses_utf8": true,
+    "initial_textarea_lf_ignored": true,
+    "non_utf8_accept_charset_rejected": true,
+    "single_select_uses_last_selected": true,
+    "unchecked_choices_omitted": true
+  },
+  "browser_comparison": {
+    "all_other_fields_match": true,
+    "asterisk_is_preserved": true,
+    "athena_field_count": 20,
+    "browser_field_count": 21,
+    "documents": 1,
+    "dom_differences": 0,
+    "empty_file_serializes_as_empty_name": true,
+    "excluded_fields": [
+      {
+        "name": "datalist_child",
+        "reason": "W3C HTML 5.0 section 4.10.22.4 excludes datalist descendants; Chromium 159 includes this control"
+      }
+    ],
+    "real_get_submissions": 5,
+    "textarea_newline_is_crlf": true,
+    "tilde_is_percent_encoded": true
+  },
+  "inputs": {
+    "forms.athbake": {
+      "fnv1a": "0xF47DDC37",
+      "path": "tests/cases/001170_html50_forms/input/forms.athbake"
+    },
+    "forms.html": {
+      "fnv1a": "0xFF15391C",
+      "path": "tests/cases/001170_html50_forms/input/forms.html"
+    },
+    "site.css": {
+      "fnv1a": "0x2EF33B67",
+      "path": "tests/cases/001170_html50_forms/input/site.css"
+    }
+  },
+  "package": {
+    "batches": 1,
+    "boxes": 63,
+    "bytes": 13440,
+    "commands": 12,
+    "css_profile": 4,
+    "documents": 1,
+    "feature_id": 42,
+    "feature_presence": "optional",
+    "fnv1a": "0x54EDCF7C",
+    "glyphs": 43,
+    "html_profile": 7,
+    "nodes": 127,
+    "path": "tests/cases/001170_html50_forms/golden/forms-v1.athb",
+    "sections": 23,
+    "sequential_reads": 2,
+    "sources": 2,
+    "texts": 12
+  },
+  "profile": "HTML_5_0_INITIAL_FORM_DATA_SET",
+  "reference": {
+    "browser_engine": "Chromium 159",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "capture": "Runtime.evaluate and Network.requestWillBeSent",
+    "device_scale_factor": 1,
+    "kind": "BRAVE_LOCAL_HTML50",
+    "publication": "https://www.w3.org/TR/2014/REC-html5-20141028/",
+    "revision": "W3C HTML 5.0; 28 October 2014",
+    "viewport": [
+      640,
+      480
+    ]
+  },
+  "requests": {
+    "body": "text=+A%26B%7E*C+&text.dir=ltr&hidden=H&search=+query+&tel=%2B7+123&url=http%3A%2F%2Fhost%2Fab&email=a%40example.com&multiple_email=first%40example.com%2Csecond%40example.com&password=secret&checkbox=on&radio=b&file=&select=b&multiple=a&multiple=b&default_select=a&area=A%26B%0D%0Anext&area.dir=ltr&legend=yes&external=outside",
+    "body_fnv1a": "0xE8F65AC3",
+    "content_type": "application/x-www-form-urlencoded",
+    "field_count": 20,
+    "method": "GET and POST",
+    "target": "submit"
+  },
+  "schema": 1,
+  "scope": {
+    "accept_charset": "UTF-8 only in this slice",
+    "advanced_input_sanitization_claimed": false,
+    "advanced_states_return_unsupported_feature": true,
+    "browser_pixel_parity_claimed": false,
+    "constraint_validation_claimed": false,
+    "control_rendering_claimed": false,
+    "full_html50_forms_claimed": false,
+    "keygen_and_plugin_values_pending": true,
+    "network_transport_executed_by_athena": false,
+    "submitter_coordinates_and_mutation_pending": true
+  },
+  "status": "PASS",
+  "validation": {
+    "browser_metadata": "browser-forms.json",
+    "c99_cpp11_cpp20_consumers": true,
+    "crlf_identical": true,
+    "deterministic_rebuild": true,
+    "disabled_consumer": true,
+    "dom_comparison": "html50_dom.py",
+    "reordered_manifest": true,
+    "summary": "dom-summary.json"
+  }
+}

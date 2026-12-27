@@ -92,6 +92,9 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html50_smoke.exe" "%ATHENA_ROOT%\tests\cases\001169_html50_parser\golden\index-v1.athb" "%ATHENA_ROOT%\tests\cases\001169_html50_parser\golden\implied-v1.athb" "%ATHENA_ROOT%\tests\cases\001169_html50_parser\golden\recovery-v1.athb" "%ATHENA_ROOT%\tests\cases\001169_html50_parser\golden\tokens-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html50_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001169_html50_parser\golden\index-v1.athb" "%ATHENA_ROOT%\tests\cases\001169_html50_parser\golden\implied-v1.athb" "%ATHENA_ROOT%\tests\cases\001169_html50_parser\golden\recovery-v1.athb" "%ATHENA_ROOT%\tests\cases\001169_html50_parser\golden\tokens-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html50_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001169_html50_parser\golden\index-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html50_forms_smoke.exe" "%ATHENA_ROOT%\tests\cases\001170_html50_forms\golden\forms-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html50_forms_cpp11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001170_html50_forms\golden\forms-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_html50_forms_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001170_html50_forms\golden\forms-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_pmr_string_smoke.exe" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_pmr_string_disabled_smoke.exe" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_json_sax_smoke.exe" || exit /b 1

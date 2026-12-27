@@ -58,6 +58,7 @@ class DevTools:
             raise RuntimeError("DevTools websocket accept mismatch")
         self.next_id = 1
         self.events = []
+        self.network_requests = []
 
     def close(self):
         self.socket.close()
@@ -120,6 +121,10 @@ class DevTools:
         self.send_frame(0x1, json.dumps(message, separators=(",", ":")).encode("utf-8"))
         while True:
             response = self.receive()
+            if response.get("method") == "Network.requestWillBeSent":
+                if len(self.network_requests) == 16:
+                    raise RuntimeError("too many pending network requests")
+                self.network_requests.append(response["params"])
             if response.get("id") != identifier:
                 continue
             if "error" in response:
@@ -312,6 +317,59 @@ def wait_targets(port, process, timeout=30.0):
     raise TimeoutError("Brave DevTools endpoint did not become ready")
 
 
+def capture_form_submissions(tools, port):
+    tools.call("Network.enable")
+    count = json.loads(tools.call("Runtime.evaluate", {
+        "expression": "JSON.stringify(document.forms.length)", "returnByValue": True,
+    })["result"]["value"])
+    submissions = []
+    for index in range(count):
+        prefix = "http://127.0.0.1:{}/form-{}".format(port, index)
+        expression = """(()=>{{
+            const form = document.forms[{}];
+            window.__athenaFormRestore = {{
+                action: form.getAttribute('action'),
+                method: form.getAttribute('method'),
+                noValidate: form.getAttribute('novalidate')
+            }};
+            form.method = 'get';
+            form.action = {};
+            form.noValidate = true;
+            HTMLFormElement.prototype.submit.call(form);
+            return true;
+        }})()""".format(index, json.dumps(prefix))
+        result = tools.call("Runtime.evaluate", {"expression": expression, "returnByValue": True})
+        if "exceptionDetails" in result:
+            raise RuntimeError("form submission evaluation failed")
+        params = tools.network_requests.pop(0) if tools.network_requests else None
+        while params is None:
+            message = tools.receive()
+            if message.get("method") == "Network.requestWillBeSent":
+                params = message["params"]
+        url = params["request"]["url"]
+        if not url.startswith(prefix + "?"):
+            raise RuntimeError("unexpected form submission URL: " + url)
+        submissions.append({"form": index, "url": url})
+        tools.call("Page.stopLoading")
+        expression = """(()=>{{
+            const form = document.forms[{}];
+            const state = window.__athenaFormRestore;
+            for (const name of ['action', 'method']) {{
+                if (state[name] === null) form.removeAttribute(name);
+                else form.setAttribute(name, state[name]);
+            }}
+            if (state.noValidate === null) form.removeAttribute('novalidate');
+            else form.setAttribute('novalidate', state.noValidate);
+            delete window.__athenaFormRestore;
+            return true;
+        }})()""".format(index)
+        result = tools.call("Runtime.evaluate", {"expression": expression, "returnByValue": True})
+        if "exceptionDetails" in result:
+            raise RuntimeError("form restoration evaluation failed")
+    tools.call("Network.disable")
+    return submissions
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--browser", type=Path, required=True)
@@ -333,6 +391,10 @@ def main():
     parser.add_argument("--from-surface", action="store_true")
     parser.add_argument("--dom", action="store_true",
                         help="Include a canonical DOM tree from Runtime.evaluate")
+    parser.add_argument("--forms", action="store_true",
+                        help="Include initial form controls and FormData from Runtime.evaluate")
+    parser.add_argument("--forms-submit", action="store_true",
+                        help="Capture real GET submission URLs without external network access")
     args = parser.parse_args()
     args.native_zoom = args.native_zoom or args.command_zoom
     process = None
@@ -439,6 +501,46 @@ def main():
                 "capture_attempts": capture_attempts,
                 "text_rects": text_rects,
             }
+            if args.forms:
+                expression = """JSON.stringify((()=>{
+                    const validityNames = ['valueMissing', 'typeMismatch', 'patternMismatch',
+                        'tooLong', 'tooShort', 'rangeUnderflow', 'rangeOverflow',
+                        'stepMismatch', 'badInput', 'customError', 'valid'];
+                    const controls = Array.from(document.querySelectorAll(
+                        'input,select,textarea,button,keygen,output,object')).map((e, index) => ({
+                        index: index,
+                        id: e.id,
+                        name: e.localName,
+                        type: e.type || '',
+                        value: e.value || '',
+                        checked: e.checked === true,
+                        disabled: e.disabled === true,
+                        required: e.required === true,
+                        readOnly: e.readOnly === true,
+                        willValidate: e.willValidate === true,
+                        validity: Object.fromEntries(validityNames.map(n => [n, e.validity[n]])),
+                        form: e.form ? e.form.id : null
+                    }));
+                    const forms = Array.from(document.forms).map(form => {
+                        const data = new FormData(form);
+                        return {
+                            id: form.id,
+                            entries: Array.from(data.entries()).map(([name, value]) => [name,
+                                typeof value === 'string' ? value :
+                                {name: value.name, size: value.size, type: value.type}]),
+                            urlencoded: new URLSearchParams(new FormData(form)).toString()
+                        };
+                    });
+                    return {controls: controls, forms: forms};
+                })())"""
+                state = tools.call("Runtime.evaluate", {
+                    "expression": expression, "returnByValue": True,
+                })
+                if "exceptionDetails" in state:
+                    raise RuntimeError("form state evaluation failed")
+                metadata["forms"] = json.loads(state["result"]["value"])
+            if args.forms_submit:
+                metadata["form_submissions"] = capture_form_submissions(tools, free_port())
             if args.dom:
                 expression = """JSON.stringify((()=>{
                     function walk(node) {

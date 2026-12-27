@@ -6403,6 +6403,17 @@ namespace
                 }
                 if (token.kind == html5_token_text)
                 {
+                    if (depth > 1u && token.size != 0u && token.data[0] == (uint8_t)'\n' &&
+                        nodes_[open[depth - 1u]].first_child == ATHENA_INVALID_ID16 &&
+                        ((raw_kind == 2u && html5_named(nodes_[open[depth - 1u]], "textarea", 8u)) ||
+                            (raw_kind == 0u &&
+                                (html5_named(nodes_[open[depth - 1u]], "pre", 3u) ||
+                                    html5_named(nodes_[open[depth - 1u]], "listing", 7u)))))
+                    {
+                        ++token.data;
+                        --token.size;
+                        if (token.size == 0u) continue;
+                    }
                     if (raw_kind == 0u && table == 0u)
                     {
                         status = html5_reconstruct(formatting, format_depth, open, last, depth,

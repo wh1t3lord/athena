@@ -24,6 +24,10 @@ from xhtml_evidence import EXPECTED as XHTML_EXPECTED
 from xhtml_evidence import outputs as generate_xhtml_evidence
 from html50_evidence import EXPECTED as HTML50_EXPECTED
 from html50_evidence import outputs as generate_html50_evidence
+from html50_forms_evidence import EXPECTED_BODY as HTML50_FORMS_BODY
+from html50_forms_evidence import PACKAGE_BYTES as HTML50_FORMS_BYTES
+from html50_forms_evidence import PACKAGE_ID as HTML50_FORMS_ID
+from html50_forms_evidence import outputs as generate_html50_forms_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_README_SECTIONS = (
@@ -197,11 +201,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 78),
-        "vs17": ("v141", 78),
-        "vs19": ("v142", 123),
-        "vs22": ("v143", 123),
-        "vs26": ("v145", 123),
+        "vs13": ("v120", 81),
+        "vs17": ("v141", 81),
+        "vs19": ("v142", 128),
+        "vs22": ("v143", 128),
+        "vs26": ("v145", 128),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -1050,6 +1054,48 @@ def validate_html50():
             int(HTML50_EXPECTED["index"]["rgba"], 0))
 
 
+def validate_html50_forms():
+    case = "001170_html50_forms"
+    directory = ROOT / "tests/cases" / case / "golden"
+    package_size, package_id = validate_golden(case, "forms-v1.athb", "forms-manifest.txt")
+    if (package_size, package_id) != (HTML50_FORMS_BYTES, int(HTML50_FORMS_ID, 0)):
+        fail("HTML 5.0 forms package size/content ID changed")
+    fields = golden_fields(directory, "forms-manifest.txt")
+    for key, value in (("html_profile", 7), ("css_profile", 4), ("feature_id", 42),
+            ("sections", 23), ("documents", 1), ("sources", 2), ("sequential_reads", 2),
+            ("field_count", 20), ("browser_field_count", 21), ("dom_documents", 1),
+            ("dom_differences", 0), ("real_get_submissions", 5)):
+        if int(fields[key], 0) != value:
+            fail("HTML 5.0 forms manifest mismatch: " + key)
+    if fields["feature_presence"] != "optional" or fields["status"] != "PASS" or \
+            int(fields["post_body_fnv1a"], 0) != fnv1a(HTML50_FORMS_BODY.encode("ascii")):
+        fail("HTML 5.0 forms request evidence mismatch")
+    for path, content in generate_html50_forms_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("HTML 5.0 forms reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "forms-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "HTML_5_0_INITIAL_FORM_DATA_SET" or \
+            evidence["status"] != "PASS" or evidence["requests"]["body"] != HTML50_FORMS_BODY or \
+            evidence["browser_comparison"]["all_other_fields_match"] is not True:
+        fail("HTML 5.0 forms identity or request coverage mismatch")
+    if evidence["scope"]["full_html50_forms_claimed"] or \
+            evidence["scope"]["constraint_validation_claimed"] or \
+            evidence["scope"]["advanced_input_sanitization_claimed"] or \
+            evidence["scope"]["control_rendering_claimed"]:
+        fail("HTML 5.0 forms scope exceeds implemented behavior")
+    arguments = [sys.executable, str(ROOT / "tools/html50_dom.py"), "--pair",
+        (directory / "browser-forms.json").relative_to(ROOT).as_posix() + ":" +
+        (directory / "forms-v1.athb").relative_to(ROOT).as_posix()]
+    result = subprocess.run(arguments, cwd=ROOT, stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT, text=True, check=False)
+    if result.returncode != 0:
+        fail("HTML 5.0 forms DOM comparison failed: " + result.stdout)
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("HTML 5.0 forms input hash mismatch")
+    return package_size, package_id, int(fields["post_body_fnv1a"], 0)
+
+
 def validate_shared_strings():
     case = "001158_shared_strings"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -1266,8 +1312,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 74:
-        fail("VS2013 runner must invoke 74 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 77:
+        fail("VS2013 runner must invoke 77 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -1304,6 +1350,9 @@ def validate_native_runners():
         "athena_html50_smoke.exe",
         "athena_html50_cpp11_smoke.exe",
         "athena_html50_disabled_smoke.exe",
+        "athena_html50_forms_smoke.exe",
+        "athena_html50_forms_cpp11_smoke.exe",
+        "athena_html50_forms_disabled_smoke.exe",
         "athena_pmr_string_smoke.exe",
         "athena_pmr_string_disabled_smoke.exe",
         "athena_json_sax_smoke.exe",
@@ -1345,6 +1394,8 @@ def validate_native_runners():
         "athena_xhtml_bake_smoke.exe",
         "athena_html50_cpp20_smoke.exe",
         "athena_html50_bake_smoke.exe",
+        "athena_html50_forms_cpp20_smoke.exe",
+        "athena_html50_forms_bake_smoke.exe",
         "athena_pmr_string_cpp20_smoke.exe",
         "athena_json_sax_cpp20_smoke.exe",
         "athena_json_stream_cpp20_smoke.exe",
@@ -1441,6 +1492,7 @@ def main():
         html401_size, html401_id, html401_rgba = validate_html401()
         xhtml_size, xhtml_id, xhtml_rgba = validate_xhtml()
         html50_size, html50_id, html50_rgba = validate_html50()
+        html50_forms_size, html50_forms_id, html50_forms_body_id = validate_html50_forms()
         shared_size, shared_id = validate_shared_strings()
         validate_from_memory()
         feature_case_count, feature_mapping_count = validate_feature_registry(cases, coverage)
@@ -1492,6 +1544,8 @@ def main():
         xhtml_size, xhtml_id, xhtml_rgba))
     print("HTML 5.0: 101 elements, four DOM-parity documents, {} bytes, FNV-1a 0x{:08X}, RGBA 0x{:08X}: PASS".format(
         html50_size, html50_id, html50_rgba))
+    print("HTML 5.0 forms: 20 fields, real GET oracle, {} bytes, FNV-1a 0x{:08X}, body 0x{:08X}: PASS".format(
+        html50_forms_size, html50_forms_id, html50_forms_body_id))
     print("Shared strings: collision 0x1B75C11C, {} bytes, FNV-1a 0x{:08X}: PASS".format(
         shared_size, shared_id))
     print("From-memory compiler: feature 33, six targets, exact 3,008-byte parity golden: PASS")

@@ -1,0 +1,2973 @@
+{
+  "actual_zoom_factor": 1,
+  "browser_version": "Brave Browser 159.1.101.68",
+  "capture": "Page.captureScreenshot",
+  "capture_attempts": 1,
+  "device_scale_factor": 1.0,
+  "dom": {
+    "children": [
+      {
+        "children": [],
+        "type": 10
+      },
+      {
+        "attributes": [
+          {
+            "name": "lang",
+            "value": "en"
+          }
+        ],
+        "children": [
+          {
+            "attributes": [],
+            "children": [
+              {
+                "attributes": [],
+                "children": [
+                  {
+                    "children": [],
+                    "text": "HTML5 initial forms",
+                    "type": 3
+                  }
+                ],
+                "name": "title",
+                "type": 1
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "href",
+                    "value": "http://host/base/"
+                  }
+                ],
+                "children": [],
+                "name": "base",
+                "type": 1
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "rel",
+                    "value": "stylesheet"
+                  },
+                  {
+                    "name": "href",
+                    "value": "site.css"
+                  }
+                ],
+                "children": [],
+                "name": "link",
+                "type": 1
+              }
+            ],
+            "name": "head",
+            "type": 1
+          },
+          {
+            "attributes": [],
+            "children": [
+              {
+                "children": [],
+                "text": "\n",
+                "type": 3
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "id",
+                    "value": "core"
+                  },
+                  {
+                    "name": "action",
+                    "value": "submit"
+                  },
+                  {
+                    "name": "method",
+                    "value": "post"
+                  }
+                ],
+                "children": [
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "text"
+                      },
+                      {
+                        "name": "name",
+                        "value": "text"
+                      },
+                      {
+                        "name": "value",
+                        "value": " A&B~*\nC "
+                      },
+                      {
+                        "name": "dirname",
+                        "value": "text.dir"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "hidden"
+                      },
+                      {
+                        "name": "type",
+                        "value": "hidden"
+                      },
+                      {
+                        "name": "name",
+                        "value": "hidden"
+                      },
+                      {
+                        "name": "value",
+                        "value": "H"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "search"
+                      },
+                      {
+                        "name": "type",
+                        "value": "search"
+                      },
+                      {
+                        "name": "name",
+                        "value": "search"
+                      },
+                      {
+                        "name": "value",
+                        "value": " query "
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "tel"
+                      },
+                      {
+                        "name": "type",
+                        "value": "tel"
+                      },
+                      {
+                        "name": "name",
+                        "value": "tel"
+                      },
+                      {
+                        "name": "value",
+                        "value": "+7 123"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "url"
+                      },
+                      {
+                        "name": "type",
+                        "value": "url"
+                      },
+                      {
+                        "name": "name",
+                        "value": "url"
+                      },
+                      {
+                        "name": "value",
+                        "value": "  http://host/a\nb  "
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "email"
+                      },
+                      {
+                        "name": "type",
+                        "value": "email"
+                      },
+                      {
+                        "name": "name",
+                        "value": "email"
+                      },
+                      {
+                        "name": "value",
+                        "value": "  a@example.com  "
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "multiple_email"
+                      },
+                      {
+                        "name": "type",
+                        "value": "email"
+                      },
+                      {
+                        "name": "multiple",
+                        "value": ""
+                      },
+                      {
+                        "name": "name",
+                        "value": "multiple_email"
+                      },
+                      {
+                        "name": "value",
+                        "value": "first@example.com, second@example.com"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "password"
+                      },
+                      {
+                        "name": "type",
+                        "value": "password"
+                      },
+                      {
+                        "name": "name",
+                        "value": "password"
+                      },
+                      {
+                        "name": "value",
+                        "value": "secret"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "checkbox"
+                      },
+                      {
+                        "name": "type",
+                        "value": "checkbox"
+                      },
+                      {
+                        "name": "name",
+                        "value": "checkbox"
+                      },
+                      {
+                        "name": "checked",
+                        "value": ""
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "unchecked"
+                      },
+                      {
+                        "name": "type",
+                        "value": "checkbox"
+                      },
+                      {
+                        "name": "name",
+                        "value": "unchecked"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "radio_a"
+                      },
+                      {
+                        "name": "type",
+                        "value": "radio"
+                      },
+                      {
+                        "name": "name",
+                        "value": "radio"
+                      },
+                      {
+                        "name": "value",
+                        "value": "a"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "radio_b"
+                      },
+                      {
+                        "name": "type",
+                        "value": "radio"
+                      },
+                      {
+                        "name": "name",
+                        "value": "radio"
+                      },
+                      {
+                        "name": "value",
+                        "value": "b"
+                      },
+                      {
+                        "name": "checked",
+                        "value": ""
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "radio_none"
+                      },
+                      {
+                        "name": "type",
+                        "value": "radio"
+                      },
+                      {
+                        "name": "name",
+                        "value": "radio_none"
+                      },
+                      {
+                        "name": "value",
+                        "value": "none"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "file"
+                      },
+                      {
+                        "name": "type",
+                        "value": "file"
+                      },
+                      {
+                        "name": "name",
+                        "value": "file"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "submit"
+                      },
+                      {
+                        "name": "type",
+                        "value": "submit"
+                      },
+                      {
+                        "name": "name",
+                        "value": "submit"
+                      },
+                      {
+                        "name": "value",
+                        "value": "go"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "reset"
+                      },
+                      {
+                        "name": "type",
+                        "value": "reset"
+                      },
+                      {
+                        "name": "name",
+                        "value": "reset"
+                      },
+                      {
+                        "name": "value",
+                        "value": "reset"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "image"
+                      },
+                      {
+                        "name": "type",
+                        "value": "image"
+                      },
+                      {
+                        "name": "name",
+                        "value": "image"
+                      },
+                      {
+                        "name": "value",
+                        "value": "image"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "input_button"
+                      },
+                      {
+                        "name": "type",
+                        "value": "button"
+                      },
+                      {
+                        "name": "name",
+                        "value": "input_button"
+                      },
+                      {
+                        "name": "value",
+                        "value": "button"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "select"
+                      },
+                      {
+                        "name": "name",
+                        "value": "select"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "attributes": [
+                          {
+                            "name": "value",
+                            "value": "a"
+                          }
+                        ],
+                        "children": [
+                          {
+                            "children": [],
+                            "text": "A",
+                            "type": 3
+                          }
+                        ],
+                        "name": "option",
+                        "type": 1
+                      },
+                      {
+                        "attributes": [
+                          {
+                            "name": "value",
+                            "value": "b"
+                          },
+                          {
+                            "name": "selected",
+                            "value": ""
+                          }
+                        ],
+                        "children": [
+                          {
+                            "children": [],
+                            "text": "B",
+                            "type": 3
+                          }
+                        ],
+                        "name": "option",
+                        "type": 1
+                      }
+                    ],
+                    "name": "select",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "multiple"
+                      },
+                      {
+                        "name": "name",
+                        "value": "multiple"
+                      },
+                      {
+                        "name": "multiple",
+                        "value": ""
+                      }
+                    ],
+                    "children": [
+                      {
+                        "attributes": [
+                          {
+                            "name": "value",
+                            "value": "a"
+                          },
+                          {
+                            "name": "selected",
+                            "value": ""
+                          }
+                        ],
+                        "children": [
+                          {
+                            "children": [],
+                            "text": "A",
+                            "type": 3
+                          }
+                        ],
+                        "name": "option",
+                        "type": 1
+                      },
+                      {
+                        "attributes": [
+                          {
+                            "name": "value",
+                            "value": "b"
+                          },
+                          {
+                            "name": "selected",
+                            "value": ""
+                          }
+                        ],
+                        "children": [
+                          {
+                            "children": [],
+                            "text": "B",
+                            "type": 3
+                          }
+                        ],
+                        "name": "option",
+                        "type": 1
+                      }
+                    ],
+                    "name": "select",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "default_select"
+                      },
+                      {
+                        "name": "name",
+                        "value": "default_select"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "attributes": [
+                          {
+                            "name": "label",
+                            "value": "group"
+                          }
+                        ],
+                        "children": [
+                          {
+                            "attributes": [
+                              {
+                                "name": "value",
+                                "value": "a"
+                              }
+                            ],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "A",
+                                "type": 3
+                              }
+                            ],
+                            "name": "option",
+                            "type": 1
+                          },
+                          {
+                            "attributes": [
+                              {
+                                "name": "value",
+                                "value": "b"
+                              }
+                            ],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": "B",
+                                "type": 3
+                              }
+                            ],
+                            "name": "option",
+                            "type": 1
+                          }
+                        ],
+                        "name": "optgroup",
+                        "type": 1
+                      }
+                    ],
+                    "name": "select",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "disabled_select"
+                      },
+                      {
+                        "name": "name",
+                        "value": "disabled_select"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "attributes": [
+                          {
+                            "name": "value",
+                            "value": "a"
+                          },
+                          {
+                            "name": "disabled",
+                            "value": ""
+                          },
+                          {
+                            "name": "selected",
+                            "value": ""
+                          }
+                        ],
+                        "children": [
+                          {
+                            "children": [],
+                            "text": "A",
+                            "type": 3
+                          }
+                        ],
+                        "name": "option",
+                        "type": 1
+                      }
+                    ],
+                    "name": "select",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "area"
+                      },
+                      {
+                        "name": "name",
+                        "value": "area"
+                      },
+                      {
+                        "name": "dirname",
+                        "value": "area.dir"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "children": [],
+                        "text": "A&B\nnext",
+                        "type": 3
+                      }
+                    ],
+                    "name": "textarea",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "disabled",
+                        "value": ""
+                      }
+                    ],
+                    "children": [
+                      {
+                        "attributes": [],
+                        "children": [
+                          {
+                            "attributes": [
+                              {
+                                "name": "id",
+                                "value": "legend"
+                              },
+                              {
+                                "name": "name",
+                                "value": "legend"
+                              },
+                              {
+                                "name": "value",
+                                "value": "yes"
+                              }
+                            ],
+                            "children": [],
+                            "name": "input",
+                            "type": 1
+                          }
+                        ],
+                        "name": "legend",
+                        "type": 1
+                      },
+                      {
+                        "attributes": [
+                          {
+                            "name": "id",
+                            "value": "blocked"
+                          },
+                          {
+                            "name": "name",
+                            "value": "blocked"
+                          },
+                          {
+                            "name": "value",
+                            "value": "no"
+                          }
+                        ],
+                        "children": [],
+                        "name": "input",
+                        "type": 1
+                      }
+                    ],
+                    "name": "fieldset",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "disabled"
+                      },
+                      {
+                        "name": "name",
+                        "value": "disabled"
+                      },
+                      {
+                        "name": "value",
+                        "value": "no"
+                      },
+                      {
+                        "name": "disabled",
+                        "value": ""
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [],
+                    "children": [
+                      {
+                        "attributes": [
+                          {
+                            "name": "id",
+                            "value": "datalist_child"
+                          },
+                          {
+                            "name": "name",
+                            "value": "datalist_child"
+                          },
+                          {
+                            "name": "value",
+                            "value": "no"
+                          }
+                        ],
+                        "children": [],
+                        "name": "input",
+                        "type": 1
+                      }
+                    ],
+                    "name": "datalist",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "button"
+                      },
+                      {
+                        "name": "name",
+                        "value": "button"
+                      },
+                      {
+                        "name": "value",
+                        "value": "no"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "children": [],
+                        "text": "Button",
+                        "type": 3
+                      }
+                    ],
+                    "name": "button",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "output"
+                      },
+                      {
+                        "name": "name",
+                        "value": "output"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "children": [],
+                        "text": "Output",
+                        "type": 3
+                      }
+                    ],
+                    "name": "output",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  }
+                ],
+                "name": "form",
+                "type": 1
+              },
+              {
+                "children": [],
+                "text": "\n",
+                "type": 3
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "id",
+                    "value": "external"
+                  },
+                  {
+                    "name": "form",
+                    "value": "core"
+                  },
+                  {
+                    "name": "name",
+                    "value": "external"
+                  },
+                  {
+                    "name": "value",
+                    "value": "outside"
+                  }
+                ],
+                "children": [],
+                "name": "input",
+                "type": 1
+              },
+              {
+                "children": [],
+                "text": "\n",
+                "type": 3
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "id",
+                    "value": "missing_owner"
+                  },
+                  {
+                    "name": "form",
+                    "value": "missing"
+                  },
+                  {
+                    "name": "name",
+                    "value": "missing_owner"
+                  },
+                  {
+                    "name": "value",
+                    "value": "no"
+                  }
+                ],
+                "children": [],
+                "name": "input",
+                "type": 1
+              },
+              {
+                "children": [],
+                "text": "\n",
+                "type": 3
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "id",
+                    "value": "unowned"
+                  },
+                  {
+                    "name": "name",
+                    "value": "unowned"
+                  },
+                  {
+                    "name": "value",
+                    "value": "no"
+                  }
+                ],
+                "children": [],
+                "name": "input",
+                "type": 1
+              },
+              {
+                "children": [],
+                "text": "\n",
+                "type": 3
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "id",
+                    "value": "empty"
+                  },
+                  {
+                    "name": "action",
+                    "value": "empty"
+                  }
+                ],
+                "children": [
+                  {
+                    "attributes": [
+                      {
+                        "name": "name",
+                        "value": "empty_name"
+                      },
+                      {
+                        "name": "value",
+                        "value": "skip"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "value",
+                        "value": "unnamed"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  }
+                ],
+                "name": "form",
+                "type": 1
+              },
+              {
+                "children": [],
+                "text": "\n",
+                "type": 3
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "id",
+                    "value": "states"
+                  },
+                  {
+                    "name": "action",
+                    "value": "states"
+                  }
+                ],
+                "children": [
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "datetime"
+                      },
+                      {
+                        "name": "type",
+                        "value": "datetime"
+                      },
+                      {
+                        "name": "name",
+                        "value": "datetime"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2026-02-03T04:05Z"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "date"
+                      },
+                      {
+                        "name": "type",
+                        "value": "date"
+                      },
+                      {
+                        "name": "name",
+                        "value": "date"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2026-02-03"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "month"
+                      },
+                      {
+                        "name": "type",
+                        "value": "month"
+                      },
+                      {
+                        "name": "name",
+                        "value": "month"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2026-02"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "week"
+                      },
+                      {
+                        "name": "type",
+                        "value": "week"
+                      },
+                      {
+                        "name": "name",
+                        "value": "week"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2026-W05"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "time"
+                      },
+                      {
+                        "name": "type",
+                        "value": "time"
+                      },
+                      {
+                        "name": "name",
+                        "value": "time"
+                      },
+                      {
+                        "name": "value",
+                        "value": "04:05"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "datetime_local"
+                      },
+                      {
+                        "name": "type",
+                        "value": "datetime-local"
+                      },
+                      {
+                        "name": "name",
+                        "value": "datetime_local"
+                      },
+                      {
+                        "name": "value",
+                        "value": "2026-02-03T04:05"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "number"
+                      },
+                      {
+                        "name": "type",
+                        "value": "number"
+                      },
+                      {
+                        "name": "name",
+                        "value": "number"
+                      },
+                      {
+                        "name": "value",
+                        "value": "1e2"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "range"
+                      },
+                      {
+                        "name": "type",
+                        "value": "range"
+                      },
+                      {
+                        "name": "name",
+                        "value": "range"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [
+                      {
+                        "name": "id",
+                        "value": "color"
+                      },
+                      {
+                        "name": "type",
+                        "value": "color"
+                      },
+                      {
+                        "name": "name",
+                        "value": "color"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": "\n",
+                    "type": 3
+                  }
+                ],
+                "name": "form",
+                "type": 1
+              },
+              {
+                "children": [],
+                "text": "\n",
+                "type": 3
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "id",
+                    "value": "charset"
+                  },
+                  {
+                    "name": "action",
+                    "value": "charset"
+                  },
+                  {
+                    "name": "accept-charset",
+                    "value": "utf-8"
+                  }
+                ],
+                "children": [
+                  {
+                    "attributes": [
+                      {
+                        "name": "type",
+                        "value": "hidden"
+                      },
+                      {
+                        "name": "name",
+                        "value": "_charset_"
+                      },
+                      {
+                        "name": "value",
+                        "value": "ignored"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  }
+                ],
+                "name": "form",
+                "type": 1
+              },
+              {
+                "children": [],
+                "text": "\n",
+                "type": 3
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "id",
+                    "value": "non_utf8"
+                  },
+                  {
+                    "name": "action",
+                    "value": "non_utf8"
+                  },
+                  {
+                    "name": "accept-charset",
+                    "value": "windows-1252"
+                  }
+                ],
+                "children": [
+                  {
+                    "attributes": [
+                      {
+                        "name": "name",
+                        "value": "ascii"
+                      },
+                      {
+                        "name": "value",
+                        "value": "ascii"
+                      }
+                    ],
+                    "children": [],
+                    "name": "input",
+                    "type": 1
+                  }
+                ],
+                "name": "form",
+                "type": 1
+              },
+              {
+                "children": [],
+                "text": "\n\n",
+                "type": 3
+              }
+            ],
+            "name": "body",
+            "type": 1
+          }
+        ],
+        "name": "html",
+        "type": 1
+      }
+    ],
+    "type": 9
+  },
+  "form_submissions": [
+    {
+      "form": 0,
+      "url": "http://127.0.0.1:62587/form-0?text=+A%26B%7E*C+&text.dir=ltr&hidden=H&search=+query+&tel=%2B7+123&url=http%3A%2F%2Fhost%2Fab&email=a%40example.com&multiple_email=first%40example.com%2Csecond%40example.com&password=secret&checkbox=on&radio=b&file=&select=b&multiple=a&multiple=b&default_select=a&area=A%26B%0D%0Anext&area.dir=ltr&legend=yes&datalist_child=no&external=outside"
+    },
+    {
+      "form": 1,
+      "url": "http://127.0.0.1:62587/form-1?empty_name=skip"
+    },
+    {
+      "form": 2,
+      "url": "http://127.0.0.1:62587/form-2?datetime=2026-02-03T04%3A05Z&date=2026-02-03&month=2026-02&week=2026-W05&time=04%3A05&datetime_local=2026-02-03T04%3A05&number=1e2&range=50&color=%23000000"
+    },
+    {
+      "form": 3,
+      "url": "http://127.0.0.1:62587/form-3?_charset_=UTF-8"
+    },
+    {
+      "form": 4,
+      "url": "http://127.0.0.1:62587/form-4?ascii=ascii"
+    }
+  ],
+  "forms": {
+    "controls": [
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "core",
+        "id": "text",
+        "index": 0,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": " A&B~*C ",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "core",
+        "id": "hidden",
+        "index": 1,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "hidden",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "H",
+        "willValidate": false
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "core",
+        "id": "search",
+        "index": 2,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "search",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": " query ",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "core",
+        "id": "tel",
+        "index": 3,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "tel",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "+7 123",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "core",
+        "id": "url",
+        "index": 4,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "url",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "http://host/ab",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "core",
+        "id": "email",
+        "index": 5,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "email",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "a@example.com",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "core",
+        "id": "multiple_email",
+        "index": 6,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "email",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "first@example.com,second@example.com",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "core",
+        "id": "password",
+        "index": 7,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "password",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "secret",
+        "willValidate": true
+      },
+      {
+        "checked": true,
+        "disabled": false,
+        "form": "core",
+        "id": "checkbox",
+        "index": 8,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "checkbox",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "on",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "core",
+        "id": "unchecked",
+        "index": 9,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "checkbox",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "on",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "core",
+        "id": "radio_a",
+        "index": 10,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "radio",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "a",
+        "willValidate": true
+      },
+      {
+        "checked": true,
+        "disabled": false,
+        "form": "core",
+        "id": "radio_b",
+        "index": 11,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "radio",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "b",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "core",
+        "id": "radio_none",
+        "index": 12,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "radio",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "none",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "core",
+        "id": "file",
+        "index": 13,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "file",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "core",
+        "id": "submit",
+        "index": 14,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "submit",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "go",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "core",
+        "id": "reset",
+        "index": 15,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "reset",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "reset",
+        "willValidate": false
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "core",
+        "id": "image",
+        "index": 16,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "image",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "image",
+        "willValidate": false
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "core",
+        "id": "input_button",
+        "index": 17,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "button",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "button",
+        "willValidate": false
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "core",
+        "id": "select",
+        "index": 18,
+        "name": "select",
+        "readOnly": false,
+        "required": false,
+        "type": "select-one",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "b",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "core",
+        "id": "multiple",
+        "index": 19,
+        "name": "select",
+        "readOnly": false,
+        "required": false,
+        "type": "select-multiple",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "a",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "core",
+        "id": "default_select",
+        "index": 20,
+        "name": "select",
+        "readOnly": false,
+        "required": false,
+        "type": "select-one",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "a",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "core",
+        "id": "disabled_select",
+        "index": 21,
+        "name": "select",
+        "readOnly": false,
+        "required": false,
+        "type": "select-one",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "a",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "core",
+        "id": "area",
+        "index": 22,
+        "name": "textarea",
+        "readOnly": false,
+        "required": false,
+        "type": "textarea",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "A&B\nnext",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "core",
+        "id": "legend",
+        "index": 23,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "yes",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "core",
+        "id": "blocked",
+        "index": 24,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "no",
+        "willValidate": false
+      },
+      {
+        "checked": false,
+        "disabled": true,
+        "form": "core",
+        "id": "disabled",
+        "index": 25,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "no",
+        "willValidate": false
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "core",
+        "id": "datalist_child",
+        "index": 26,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "no",
+        "willValidate": false
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "core",
+        "id": "button",
+        "index": 27,
+        "name": "button",
+        "readOnly": false,
+        "required": false,
+        "type": "submit",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "no",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "core",
+        "id": "output",
+        "index": 28,
+        "name": "output",
+        "readOnly": false,
+        "required": false,
+        "type": "output",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "Output",
+        "willValidate": false
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "core",
+        "id": "external",
+        "index": 29,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "outside",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": null,
+        "id": "missing_owner",
+        "index": 30,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "no",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": null,
+        "id": "unowned",
+        "index": 31,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "no",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "empty",
+        "id": "",
+        "index": 32,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "skip",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "empty",
+        "id": "",
+        "index": 33,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "unnamed",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "states",
+        "id": "datetime",
+        "index": 34,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "2026-02-03T04:05Z",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "states",
+        "id": "date",
+        "index": 35,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "date",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "2026-02-03",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "states",
+        "id": "month",
+        "index": 36,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "month",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "2026-02",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "states",
+        "id": "week",
+        "index": 37,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "week",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "2026-W05",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "states",
+        "id": "time",
+        "index": 38,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "time",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "04:05",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "states",
+        "id": "datetime_local",
+        "index": 39,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "datetime-local",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "2026-02-03T04:05",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "states",
+        "id": "number",
+        "index": 40,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "number",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "1e2",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "states",
+        "id": "range",
+        "index": 41,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "range",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "50",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "states",
+        "id": "color",
+        "index": 42,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "color",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "#000000",
+        "willValidate": true
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "charset",
+        "id": "",
+        "index": 43,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "hidden",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "ignored",
+        "willValidate": false
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "form": "non_utf8",
+        "id": "",
+        "index": 44,
+        "name": "input",
+        "readOnly": false,
+        "required": false,
+        "type": "text",
+        "validity": {
+          "badInput": false,
+          "customError": false,
+          "patternMismatch": false,
+          "rangeOverflow": false,
+          "rangeUnderflow": false,
+          "stepMismatch": false,
+          "tooLong": false,
+          "tooShort": false,
+          "typeMismatch": false,
+          "valid": true,
+          "valueMissing": false
+        },
+        "value": "ascii",
+        "willValidate": true
+      }
+    ],
+    "forms": [
+      {
+        "entries": [
+          [
+            "text",
+            " A&B~*C "
+          ],
+          [
+            "text.dir",
+            "ltr"
+          ],
+          [
+            "hidden",
+            "H"
+          ],
+          [
+            "search",
+            " query "
+          ],
+          [
+            "tel",
+            "+7 123"
+          ],
+          [
+            "url",
+            "http://host/ab"
+          ],
+          [
+            "email",
+            "a@example.com"
+          ],
+          [
+            "multiple_email",
+            "first@example.com,second@example.com"
+          ],
+          [
+            "password",
+            "secret"
+          ],
+          [
+            "checkbox",
+            "on"
+          ],
+          [
+            "radio",
+            "b"
+          ],
+          [
+            "file",
+            {
+              "name": "",
+              "size": 0,
+              "type": "application/octet-stream"
+            }
+          ],
+          [
+            "select",
+            "b"
+          ],
+          [
+            "multiple",
+            "a"
+          ],
+          [
+            "multiple",
+            "b"
+          ],
+          [
+            "default_select",
+            "a"
+          ],
+          [
+            "area",
+            "A&B\nnext"
+          ],
+          [
+            "area.dir",
+            "ltr"
+          ],
+          [
+            "legend",
+            "yes"
+          ],
+          [
+            "datalist_child",
+            "no"
+          ],
+          [
+            "external",
+            "outside"
+          ]
+        ],
+        "id": "core",
+        "urlencoded": "text=+A%26B%7E*C+&text.dir=ltr&hidden=H&search=+query+&tel=%2B7+123&url=http%3A%2F%2Fhost%2Fab&email=a%40example.com&multiple_email=first%40example.com%2Csecond%40example.com&password=secret&checkbox=on&radio=b&file=%5Bobject+File%5D&select=b&multiple=a&multiple=b&default_select=a&area=A%26B%0Anext&area.dir=ltr&legend=yes&datalist_child=no&external=outside"
+      },
+      {
+        "entries": [
+          [
+            "empty_name",
+            "skip"
+          ]
+        ],
+        "id": "empty",
+        "urlencoded": "empty_name=skip"
+      },
+      {
+        "entries": [
+          [
+            "datetime",
+            "2026-02-03T04:05Z"
+          ],
+          [
+            "date",
+            "2026-02-03"
+          ],
+          [
+            "month",
+            "2026-02"
+          ],
+          [
+            "week",
+            "2026-W05"
+          ],
+          [
+            "time",
+            "04:05"
+          ],
+          [
+            "datetime_local",
+            "2026-02-03T04:05"
+          ],
+          [
+            "number",
+            "1e2"
+          ],
+          [
+            "range",
+            "50"
+          ],
+          [
+            "color",
+            "#000000"
+          ]
+        ],
+        "id": "states",
+        "urlencoded": "datetime=2026-02-03T04%3A05Z&date=2026-02-03&month=2026-02&week=2026-W05&time=04%3A05&datetime_local=2026-02-03T04%3A05&number=1e2&range=50&color=%23000000"
+      },
+      {
+        "entries": [
+          [
+            "_charset_",
+            "UTF-8"
+          ]
+        ],
+        "id": "charset",
+        "urlencoded": "_charset_=UTF-8"
+      },
+      {
+        "entries": [
+          [
+            "ascii",
+            "ascii"
+          ]
+        ],
+        "id": "non_utf8",
+        "urlencoded": "ascii=ascii"
+      }
+    ]
+  },
+  "from_surface": false,
+  "height": 480,
+  "html": "tests/cases/001170_html50_forms/input/forms.html",
+  "layout_metrics": {
+    "clientHeight": 480,
+    "clientWidth": 640,
+    "innerHeight": 480,
+    "innerWidth": 640,
+    "scale": 1
+  },
+  "page_metrics": {
+    "contentSize": {
+      "height": 480,
+      "width": 640,
+      "x": 0,
+      "y": 0
+    },
+    "cssContentSize": {
+      "height": 480,
+      "width": 640,
+      "x": 0,
+      "y": 0
+    },
+    "cssLayoutViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "pageX": 0,
+      "pageY": 0
+    },
+    "cssVisualViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "offsetX": 0,
+      "offsetY": 0,
+      "pageX": 0,
+      "pageY": 0,
+      "scale": 1,
+      "zoom": 1
+    },
+    "layoutViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "pageX": 0,
+      "pageY": 0
+    },
+    "visualViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "offsetX": 0,
+      "offsetY": 0,
+      "pageX": 0,
+      "pageY": 0,
+      "scale": 1,
+      "zoom": 1
+    }
+  },
+  "png_bytes": 2328,
+  "png_sha256": "dbc8f9b0dc0d2b6f49b6227164e94ee1b7042b0b6976f70060fd039658624a78",
+  "text_rects": null,
+  "viewport": "640x480",
+  "width": 640,
+  "zoom_driver": "identity",
+  "zoom_percent": 100.0
+}

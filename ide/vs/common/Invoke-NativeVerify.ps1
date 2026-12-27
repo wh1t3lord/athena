@@ -213,6 +213,15 @@ $tests = @(
     @{ Name = 'athena_html50_disabled_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001169_html50_parser\golden\index-v1.athb')
     ) },
+    @{ Name = 'athena_html50_forms_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001170_html50_forms\golden\forms-v1.athb')
+    ) },
+    @{ Name = 'athena_html50_forms_cpp11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001170_html50_forms\golden\forms-v1.athb')
+    ) },
+    @{ Name = 'athena_html50_forms_disabled_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001170_html50_forms\golden\forms-v1.athb')
+    ) },
     @{ Name = 'athena_pmr_string_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_pmr_string_disabled_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_json_sax_smoke.exe'; Arguments = @() },
@@ -444,6 +453,15 @@ if ($IncludeCpp20) {
             (Join-Path $root 'tests\cases\001169_html50_parser\golden\recovery-v1.athb'),
             (Join-Path $root 'tests\cases\001169_html50_parser\golden\tokens-v1.athb'),
             (Join-Path $root "build\ide\$Version\html50-bake-work")
+        ) },
+        @{ Name = 'athena_html50_forms_cpp20_smoke.exe'; Arguments = @(
+            (Join-Path $root 'tests\cases\001170_html50_forms\golden\forms-v1.athb')
+        ) },
+        @{ Name = 'athena_html50_forms_bake_smoke.exe'; Arguments = @(
+            (Join-Path $executableDir 'athena_bake.exe'),
+            (Join-Path $root 'tests\cases\001170_html50_forms\input'),
+            (Join-Path $root 'tests\cases\001170_html50_forms\golden\forms-v1.athb'),
+            (Join-Path $root "build\ide\$Version\html50-forms-bake-work")
         ) },
         @{ Name = 'athena_pmr_string_cpp20_smoke.exe'; Arguments = @() },
         @{ Name = 'athena_json_sax_cpp20_smoke.exe'; Arguments = @() },

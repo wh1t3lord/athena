@@ -1,5 +1,32 @@
 # Athena — история выполненной работы
 
+## 2026-12-27 — Этап 4.6.2.1: HTML 5.0 initial form data set
+
+1. **C99 API и bounded initial state.**
+   - Добавлен `athena_html50_form_encode` с semantic image, explicit runtime config, form index, GET/POST method и caller-owned output. Публичный C ABI сохраняет C99/C++11/C++20 compatibility; aliases используют существующие request/method records без изменения их ABI.
+   - Tree-order traversal учитывает `form=` owner через общий binary `id_lookup`, disabled controls и disabled `FIELDSET` с first-`LEGEND` exception. `athena_dom_find_id` использует тот же binary helper без изменения behavior; линейный поиск node index у внешних controls удалён.
+   - Реализованы empty/missing name omission, unchecked checkbox/radio, default `on`, empty file entry, single/multiple `SELECT`, disabled options, последний selected option и first enabled fallback. Option text whitespace схлопывается при выводе без temporary string.
+   - Text/search/tel/password stripping, URL/single-email surrounding trim, per-address multiple email normalization, `dirname`, hidden `_charset_` и UTF-8-only accept-charset имеют явные проверки. Advanced input states возвращают `UNSUPPORTED_FEATURE` до sanitization этапа; non-UTF-8 также отклоняется явно.
+
+2. **Parser и exact URL encoding.**
+   - HTML5 tree construction игнорирует начальный LF у `TEXTAREA`, `PRE` и `LISTING` до добавления первого text node. Canonical DOM формы совпадает с Brave.
+   - Новый encoder использует W3C byte rules: alphanumeric и `* - . _` сохраняются, `~` становится `%7E`, space — `+`, escapes — uppercase `%HH`, textarea/newlines — CRLF. Empty file становится `file=`, hidden `_charset_` — `UTF-8`.
+   - Общий обход пропускает non-element nodes вместо ошибочного `UNSUPPORTED_FORMAT`. CRLF обрабатывается целым text view, поэтому пара CR LF не дублируется. Output OOM, invalid arguments, runtime disable и physical `NOT_COMPILED` покрыты consumers.
+
+3. **Brave oracle и pinned revision delta.**
+   - `tools/capture_brave.py --forms` получает initial controls, validity/ownership flags и `FormData`. `--forms-submit` перехватывает реальные `Network.requestWillBeSent` GET URLs на local closed port; `HTMLFormElement.prototype.submit.call(form)` исключает shadowing от `name="submit"`.
+   - После submit oracle восстанавливает original `action`, `method`, `novalidate`, поэтому последующий canonical DOM снова соответствует исходному HTML. JS exceptions превращаются в явный capture failure; pending network events не теряются между DevTools calls.
+   - **Brave Browser 159.1.101.68**, 640×480, DPR 1: **1 DOM document, 0 differences**, **5 real GET submissions**. Core содержит **20 fields** по W3C HTML5; Chromium 159 дополнительно включает `datalist_child=no`. Удаление только этого documented revision delta делает остальные 20 полей побайтово совпадающими с Athena. Full browser pixel/control-rendering parity не заявляется.
+
+4. **Numbered case и deterministic evidence.**
+   - `001170_html50_forms` содержит English README, C99/C++11/C++20/disabled consumers, C++20 deterministic bake, input forms для core/empty/states/charset/non_utf8 и machine-readable `forms-v1.json`.
+   - Package — **13 440 bytes / `0x54EDCF7C`**, 23 sections, two sources, two reads. Exact POST body FNV-1a — **`0xE8F65AC3`**. Пять form submissions включают дополнительные `_charset_` и non-UTF-8 fixtures; core comparison остаётся неизменным.
+   - Repeated/reordered/CRLF builds byte-identical. `tools/html50_forms_evidence.py --check` воспроизводит JSON/manifest без изменений; registry generator — **1 094 cases / 4 380 files / zero changed**.
+   - Полный VS2026 CMake Debug CTest после single-email regression — **1 228/1 228**. Manifest — **1 170 cases**, **2 238 mappings**, **81 projects VS2013/2017**, **128 modern projects**, **77 VS2013 tests**, **5/5 solutions**, все evidence/license/source guards успешны.
+   - Focused VS2013 завершён за **118.228 s**, VS2026 — **88.641 s**, отдельная WSL manifest/license проверка — **96.724 s**; суммарно **5:03.593** по этапам. Фоновый gate достиг лимита **300 s** уже в manifest-фазе после успешных compilers; та же manifest-команда завершена foreground успешно. Это timeout runner, а не compiler/test failure.
+   - Этап 4.6.2.1 — четвёртый пункт текущей cadence group; полная compiler matrix и hosted CI выполняются после 10 пунктов и перед release.
+   - Этапы **4.6.2.2 advanced sanitization/constraint validation**, **4.6.2.3 activated forms/control rendering** и **4.6.2.4 media/resources** остаются следующими. Полный form-validation registry сохраняет `IMPLEMENTING`.
+
 ## 2026-12-27 — Этап 4.6.1: HTML 5.0 tokenizer/tree construction и Brave DOM parity
 
 1. **Feature и потоковый tokenizer.**

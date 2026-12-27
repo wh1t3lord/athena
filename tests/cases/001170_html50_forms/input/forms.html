@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><title>HTML5 initial forms</title><base href="http://host/base/"><link rel="stylesheet" href="site.css"></head><body>
+<form id="core" action="submit" method="post">
+<input id="text" name="text" value=" A&amp;B~*&#10;C " dirname="text.dir">
+<input id="hidden" type="hidden" name="hidden" value="H">
+<input id="search" type="search" name="search" value=" query ">
+<input id="tel" type="tel" name="tel" value="+7 123">
+<input id="url" type="url" name="url" value="  http://host/a&#10;b  ">
+<input id="email" type="email" name="email" value="  a@example.com  ">
+<input id="multiple_email" type="email" multiple name="multiple_email" value="first@example.com, second@example.com">
+<input id="password" type="password" name="password" value="secret">
+<input id="checkbox" type="checkbox" name="checkbox" checked>
+<input id="unchecked" type="checkbox" name="unchecked">
+<input id="radio_a" type="radio" name="radio" value="a">
+<input id="radio_b" type="radio" name="radio" value="b" checked>
+<input id="radio_none" type="radio" name="radio_none" value="none">
+<input id="file" type="file" name="file">
+<input id="submit" type="submit" name="submit" value="go">
+<input id="reset" type="reset" name="reset" value="reset">
+<input id="image" type="image" name="image" value="image">
+<input id="input_button" type="button" name="input_button" value="button">
+<select id="select" name="select"><option value="a">A</option><option value="b" selected>B</option></select>
+<select id="multiple" name="multiple" multiple><option value="a" selected>A</option><option value="b" selected>B</option></select>
+<select id="default_select" name="default_select"><optgroup label="group"><option value="a">A</option><option value="b">B</option></optgroup></select>
+<select id="disabled_select" name="disabled_select"><option value="a" disabled selected>A</option></select>
+<textarea id="area" name="area" dirname="area.dir">
+A&amp;B
+next</textarea>
+<fieldset disabled><legend><input id="legend" name="legend" value="yes"></legend><input id="blocked" name="blocked" value="no"></fieldset>
+<input id="disabled" name="disabled" value="no" disabled>
+<datalist><input id="datalist_child" name="datalist_child" value="no"></datalist>
+<button id="button" name="button" value="no">Button</button>
+<output id="output" name="output">Output</output>
+</form>
+<input id="external" form="core" name="external" value="outside">
+<input id="missing_owner" form="missing" name="missing_owner" value="no">
+<input id="unowned" name="unowned" value="no">
+<form id="empty" action="empty"><input name="empty_name" value="skip"><input value="unnamed"></form>
+<form id="states" action="states">
+<input id="datetime" type="datetime" name="datetime" value="2026-02-03T04:05Z">
+<input id="date" type="date" name="date" value="2026-02-03">
+<input id="month" type="month" name="month" value="2026-02">
+<input id="week" type="week" name="week" value="2026-W05">
+<input id="time" type="time" name="time" value="04:05">
+<input id="datetime_local" type="datetime-local" name="datetime_local" value="2026-02-03T04:05">
+<input id="number" type="number" name="number" value="1e2">
+<input id="range" type="range" name="range">
+<input id="color" type="color" name="color">
+</form>
+<form id="charset" action="charset" accept-charset="utf-8"><input type="hidden" name="_charset_" value="ignored"></form>
+<form id="non_utf8" action="non_utf8" accept-charset="windows-1252"><input name="ascii" value="ascii"></form>
+</body></html>

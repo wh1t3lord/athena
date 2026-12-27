@@ -39,15 +39,15 @@ int main(int argc, char** argv)
 {
     static const char expected[] =
         "datetime_utc=2026-02-03T04%3A05Z&"
-        "datetime_offset=2026-02-03T01%3A35%3A06.007Z&"
-        "datetime_previous=2024-02-29T23%3A15Z&"
-        "datetime_next=2025-01-01T00%3A30Z&datetime_invalid=&"
+        "datetime_offset=2026-02-03T04%3A05%3A06.007%2B02%3A30&"
+        "datetime_previous=2024-03-01T01%3A15%2B02%3A00&"
+        "datetime_next=2024-12-31T23%3A30-01%3A00&datetime_invalid=2026-02-30T04%3A05Z&"
         "date_leap=2024-02-29&date_invalid_leap=&date_zero_year=&"
-        "month_valid=2026-02&month_invalid=&"
-        "week_53=2020-W53&week_invalid_53=&week_zero=&"
+        "month_valid=2026-02&month_invalid=2026-13&"
+        "week_53=2020-W53&week_invalid_53=2021-W53&week_zero=2020-W00&"
         "time_fraction=23%3A59%3A59.009&time_trailing=04%3A05%3A06.500&"
         "time_hour=&time_minute=&time_second=&"
-        "local_space=2024-02-29T23%3A59%3A01.5&local_zero_seconds=2024-02-29T23%3A59&"
+        "local_space=2024-02-29+23%3A59%3A01.500&local_zero_seconds=2024-02-29T23%3A59%3A00.000&"
         "number_exponent=1e2&number_decimal=.5&number_signed=-0.25e%2B2&"
         "number_nan=&number_exponent_invalid=&number_space=&"
         "range_default=50&range_invalid=50&range_underflow=0&range_overflow=100&"
@@ -86,6 +86,6 @@ int main(int argc, char** argv)
     HTML50_VALUES_CHECK(athena_html50_form_encode(&semantic, &config, form,
         ATHENA_HTML20_FORM_METHOD_POST, output, (uint32_t)sizeof(output),
         &request) == ATHENA_STATUS_UNSUPPORTED_FEATURE);
-    printf("html5.0 values: 41 sanitized fields, UTC/leap/range/color and runtime switch: success\n");
+    printf("html5.0 values: 41 sanitized fields, date/leap/range/color and runtime switch: success\n");
     return 0;
 }

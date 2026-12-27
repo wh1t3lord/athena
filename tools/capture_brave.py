@@ -514,6 +514,7 @@ def main():
                         type: e.type || '',
                         value: e.value || '',
                         checked: e.checked === true,
+                        multiple: e.multiple === true,
                         disabled: e.disabled === true,
                         required: e.required === true,
                         readOnly: e.readOnly === true,

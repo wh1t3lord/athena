@@ -228,6 +228,15 @@ $tests = @(
     @{ Name = 'athena_html50_values_cpp11_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001171_html50_input_values\golden\values-v1.athb')
     ) },
+    @{ Name = 'athena_html50_constraints_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001172_html50_constraints\golden\constraints-v1.athb')
+    ) },
+    @{ Name = 'athena_html50_constraints_cpp11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001172_html50_constraints\golden\constraints-v1.athb')
+    ) },
+    @{ Name = 'athena_html50_constraints_disabled_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001172_html50_constraints\golden\constraints-v1.athb')
+    ) },
     @{ Name = 'athena_pmr_string_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_pmr_string_disabled_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_json_sax_smoke.exe'; Arguments = @() },
@@ -477,6 +486,15 @@ if ($IncludeCpp20) {
             (Join-Path $root 'tests\cases\001171_html50_input_values\input'),
             (Join-Path $root 'tests\cases\001171_html50_input_values\golden\values-v1.athb'),
             (Join-Path $root "build\ide\$Version\html50-values-bake-work")
+        ) },
+        @{ Name = 'athena_html50_constraints_cpp20_smoke.exe'; Arguments = @(
+            (Join-Path $root 'tests\cases\001172_html50_constraints\golden\constraints-v1.athb')
+        ) },
+        @{ Name = 'athena_html50_constraints_bake_smoke.exe'; Arguments = @(
+            (Join-Path $executableDir 'athena_bake.exe'),
+            (Join-Path $root 'tests\cases\001172_html50_constraints\input'),
+            (Join-Path $root 'tests\cases\001172_html50_constraints\golden\constraints-v1.athb'),
+            (Join-Path $root "build\ide\$Version\html50-constraints-bake-work")
         ) },
         @{ Name = 'athena_pmr_string_cpp20_smoke.exe'; Arguments = @() },
         @{ Name = 'athena_json_sax_cpp20_smoke.exe'; Arguments = @() },

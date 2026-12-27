@@ -32,6 +32,10 @@ from html50_values_evidence import EXPECTED_BODY as HTML50_VALUES_BODY
 from html50_values_evidence import PACKAGE_BYTES as HTML50_VALUES_BYTES
 from html50_values_evidence import PACKAGE_ID as HTML50_VALUES_ID
 from html50_values_evidence import outputs as generate_html50_values_evidence
+from html50_constraints_evidence import EXPECTED_INVALID as HTML50_CONSTRAINTS_INVALID
+from html50_constraints_evidence import PACKAGE_BYTES as HTML50_CONSTRAINTS_BYTES
+from html50_constraints_evidence import PACKAGE_ID as HTML50_CONSTRAINTS_ID
+from html50_constraints_evidence import outputs as generate_html50_constraints_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_README_SECTIONS = (
@@ -205,11 +209,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 83),
-        "vs17": ("v141", 83),
-        "vs19": ("v142", 132),
-        "vs22": ("v143", 132),
-        "vs26": ("v145", 132),
+        "vs13": ("v120", 86),
+        "vs17": ("v141", 86),
+        "vs19": ("v142", 137),
+        "vs22": ("v143", 137),
+        "vs26": ("v145", 137),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -1109,7 +1113,7 @@ def validate_html50_values():
     fields = golden_fields(directory, "values-manifest.txt")
     for key, value in (("html_profile", 7), ("css_profile", 4), ("feature_id", 42),
             ("sections", 23), ("documents", 1), ("sources", 2), ("sequential_reads", 2),
-            ("field_count", 41), ("exact_matches", 34), ("documented_deltas", 7),
+            ("field_count", 41), ("exact_matches", 33), ("documented_deltas", 8),
             ("unexpected_differences", 0), ("real_get_submissions", 1),
             ("dom_documents", 1), ("dom_differences", 0),
             ("normalization_storage_bytes", 64), ("range_fractional_digits", 9)):
@@ -1125,7 +1129,7 @@ def validate_html50_values():
     if evidence["schema"] != 1 or evidence["profile"] != "HTML_5_0_ADVANCED_INPUT_VALUE_SANITIZATION" or \
             evidence["status"] != "PASS" or evidence["request"]["body"] != HTML50_VALUES_BODY or \
             evidence["browser_comparison"]["unexpected_differences"] != 0 or \
-            len(evidence["browser_comparison"]["documented_deltas"]) != 7:
+            len(evidence["browser_comparison"]["documented_deltas"]) != 8:
         fail("HTML 5.0 advanced-values identity or delta coverage mismatch")
     if evidence["scope"]["full_html50_forms_claimed"] or \
             evidence["scope"]["constraint_validation_claimed"] or \
@@ -1143,6 +1147,46 @@ def validate_html50_values():
         if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
             fail("HTML 5.0 advanced-values input hash mismatch")
     return package_size, package_id, int(fields["post_body_fnv1a"], 0)
+
+
+def validate_html50_constraints():
+    case = "001172_html50_constraints"
+    directory = ROOT / "tests/cases" / case / "golden"
+    package_size, package_id = validate_golden(case, "constraints-v1.athb", "constraints-manifest.txt")
+    if (package_size, package_id) != (HTML50_CONSTRAINTS_BYTES, int(HTML50_CONSTRAINTS_ID, 0)):
+        fail("HTML 5.0 constraints package size/content ID changed")
+    fields = golden_fields(directory, "constraints-manifest.txt")
+    for key, value in (("html_profile", 7), ("css_profile", 4), ("feature_id", 42),
+            ("sections", 23), ("documents", 1), ("sources", 2), ("sequential_reads", 2),
+            ("control_states", 38), ("invalid_count", 16), ("unexpected_differences", 0),
+            ("dom_documents", 1), ("dom_differences", 0)):
+        if int(fields[key], 0) != value:
+            fail("HTML 5.0 constraints manifest mismatch: " + key)
+    if fields["feature_presence"] != "optional" or fields["status"] != "PASS":
+        fail("HTML 5.0 constraints feature presence/status mismatch")
+    for path, content in generate_html50_constraints_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("HTML 5.0 constraints reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "constraints-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "HTML_5_0_BASIC_CONSTRAINT_VALIDATION" or \
+            evidence["status"] != "PASS" or \
+            evidence["form_validation"]["invalid_controls"] != HTML50_CONSTRAINTS_INVALID or \
+            evidence["browser_comparison"]["unexpected_differences"] != 0:
+        fail("HTML 5.0 constraints identity or invalid-control coverage mismatch")
+    if evidence["scope"]["full_html50_form_validation_claimed"] or \
+            evidence["scope"]["control_rendering_claimed"]:
+        fail("HTML 5.0 constraints scope exceeds implemented behavior")
+    arguments = [sys.executable, str(ROOT / "tools/html50_dom.py"), "--pair",
+        (directory / "browser-constraints.json").relative_to(ROOT).as_posix() + ":" +
+        (directory / "constraints-v1.athb").relative_to(ROOT).as_posix()]
+    result = subprocess.run(arguments, cwd=ROOT, stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT, text=True, check=False)
+    if result.returncode != 0:
+        fail("HTML 5.0 constraints DOM comparison failed: " + result.stdout)
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("HTML 5.0 constraints input hash mismatch")
+    return package_size, package_id
 
 
 def validate_shared_strings():
@@ -1361,8 +1405,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 79:
-        fail("VS2013 runner must invoke 79 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 82:
+        fail("VS2013 runner must invoke 82 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -1404,6 +1448,9 @@ def validate_native_runners():
         "athena_html50_forms_disabled_smoke.exe",
         "athena_html50_values_smoke.exe",
         "athena_html50_values_cpp11_smoke.exe",
+        "athena_html50_constraints_smoke.exe",
+        "athena_html50_constraints_cpp11_smoke.exe",
+        "athena_html50_constraints_disabled_smoke.exe",
         "athena_pmr_string_smoke.exe",
         "athena_pmr_string_disabled_smoke.exe",
         "athena_json_sax_smoke.exe",
@@ -1449,6 +1496,8 @@ def validate_native_runners():
         "athena_html50_forms_bake_smoke.exe",
         "athena_html50_values_cpp20_smoke.exe",
         "athena_html50_values_bake_smoke.exe",
+        "athena_html50_constraints_cpp20_smoke.exe",
+        "athena_html50_constraints_bake_smoke.exe",
         "athena_pmr_string_cpp20_smoke.exe",
         "athena_json_sax_cpp20_smoke.exe",
         "athena_json_stream_cpp20_smoke.exe",
@@ -1547,6 +1596,7 @@ def main():
         html50_size, html50_id, html50_rgba = validate_html50()
         html50_forms_size, html50_forms_id, html50_forms_body_id = validate_html50_forms()
         html50_values_size, html50_values_id, html50_values_body_id = validate_html50_values()
+        html50_constraints_size, html50_constraints_id = validate_html50_constraints()
         shared_size, shared_id = validate_shared_strings()
         validate_from_memory()
         feature_case_count, feature_mapping_count = validate_feature_registry(cases, coverage)
@@ -1600,8 +1650,10 @@ def main():
         html50_size, html50_id, html50_rgba))
     print("HTML 5.0 forms: 20 fields, real GET oracle, {} bytes, FNV-1a 0x{:08X}, body 0x{:08X}: PASS".format(
         html50_forms_size, html50_forms_id, html50_forms_body_id))
-    print("HTML 5.0 values: 41 fields, 34 exact matches, 7 deltas, {} bytes, FNV-1a 0x{:08X}, body 0x{:08X}: PASS".format(
+    print("HTML 5.0 values: 41 fields, 33 exact matches, 8 deltas, {} bytes, FNV-1a 0x{:08X}, body 0x{:08X}: PASS".format(
         html50_values_size, html50_values_id, html50_values_body_id))
+    print("HTML 5.0 constraints: 38 states, 16 invalid controls, {} bytes, FNV-1a 0x{:08X}: PASS".format(
+        html50_constraints_size, html50_constraints_id))
     print("Shared strings: collision 0x1B75C11C, {} bytes, FNV-1a 0x{:08X}: PASS".format(
         shared_size, shared_id))
     print("From-memory compiler: feature 33, six targets, exact 3,008-byte parity golden: PASS")

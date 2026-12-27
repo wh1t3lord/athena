@@ -1,0 +1,41 @@
+<!DOCTYPE html><html><head><title>constraint probe</title><link rel="stylesheet" href="site.css"></head><body><form id="constraints">
+<input id="required_text" required value="">
+<input id="required_filled" required value="x">
+<input id="required_space" required value=" ">
+<input id="required_checkbox" type="checkbox" required>
+<input id="required_checkbox_checked" type="checkbox" required checked>
+<input id="required_radio_a" type="radio" name="group" required value="a">
+<input id="required_radio_b" type="radio" name="group" value="b" checked>
+<input id="required_radio_none_a" type="radio" name="none" value="a">
+<input id="required_radio_none_b" type="radio" name="none" required value="b">
+<select id="required_select" required><option value="">Choose</option><option value="a">A</option></select>
+<select id="required_select_value" required><option value="a" selected>A</option></select>
+<select id="required_multiple" required multiple><option value="a">A</option></select>
+<textarea id="required_area" required></textarea>
+<textarea id="required_area_value" required>x</textarea>
+<input id="readonly_text" required readonly value="">
+<input id="hidden_required" type="hidden" required value="">
+<input id="checkbox_readonly" type="checkbox" readonly>
+<fieldset disabled><legend><input id="disabled_legend" required></legend><input id="disabled_field" required></fieldset>
+<datalist><input id="datalist_required" required></datalist>
+<input id="email_bad" type="email" value="bad">
+<input id="email_good" type="email" value="a@example.com">
+<input id="email_multiple_bad" type="email" multiple value="a@example.com,bad">
+<input id="url_bad" type="url" value="relative">
+<input id="url_good" type="url" value="http://host/a">
+<input id="number_under" type="number" min="2" value="1">
+<input id="number_over" type="number" max="10" value="11">
+<input id="number_step" type="number" min="0" step="0.1" value="0.25">
+<input id="number_step_base" type="number" min="0.1" step="0.2" value="0.3">
+<input id="range_under" type="range" min="2" value="1">
+<input id="date_under" type="date" min="2024-01-01" value="2023-12-31">
+<input id="time_step" type="time" min="00:00" step="60" value="00:00:30">
+<input id="time_step_valid" type="time" step="60" value="00:01:00">
+<input id="button_reset" type="reset">
+<input id="button_submit" type="submit">
+<input id="button_plain" type="button">
+<textarea id="length_default" maxlength="1">xx</textarea>
+</form>
+<form id="pattern"><input id="pattern_text" pattern="[A-Z]+" value="abc"></form>
+<form id="valid_empty"></form>
+</body></html>

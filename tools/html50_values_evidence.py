@@ -18,15 +18,15 @@ PACKAGE_BYTES = 9856
 PACKAGE_ID = "0xE10D068E"
 EXPECTED_BODY = (
     "datetime_utc=2026-02-03T04%3A05Z&"
-    "datetime_offset=2026-02-03T01%3A35%3A06.007Z&"
-    "datetime_previous=2024-02-29T23%3A15Z&"
-    "datetime_next=2025-01-01T00%3A30Z&datetime_invalid=&"
+    "datetime_offset=2026-02-03T04%3A05%3A06.007%2B02%3A30&"
+    "datetime_previous=2024-03-01T01%3A15%2B02%3A00&"
+    "datetime_next=2024-12-31T23%3A30-01%3A00&datetime_invalid=2026-02-30T04%3A05Z&"
     "date_leap=2024-02-29&date_invalid_leap=&date_zero_year=&"
-    "month_valid=2026-02&month_invalid=&"
-    "week_53=2020-W53&week_invalid_53=&week_zero=&"
+    "month_valid=2026-02&month_invalid=2026-13&"
+    "week_53=2020-W53&week_invalid_53=2021-W53&week_zero=2020-W00&"
     "time_fraction=23%3A59%3A59.009&time_trailing=04%3A05%3A06.500&"
     "time_hour=&time_minute=&time_second=&"
-    "local_space=2024-02-29T23%3A59%3A01.5&local_zero_seconds=2024-02-29T23%3A59&"
+    "local_space=2024-02-29+23%3A59%3A01.500&local_zero_seconds=2024-02-29T23%3A59%3A00.000&"
     "number_exponent=1e2&number_decimal=.5&number_signed=-0.25e%2B2&"
     "number_nan=&number_exponent_invalid=&number_space=&"
     "range_default=50&range_invalid=50&range_underflow=0&range_overflow=100&"
@@ -35,12 +35,13 @@ EXPECTED_BODY = (
     "color_default=%23000000&color_named=%23000000&color_upper=%23a0b1c2&color_short=%23000000"
 )
 EXPECTED_DELTAS = {
-    "datetime_offset": "Chromium 159 treats legacy datetime as text and preserves the offset",
-    "datetime_previous": "Chromium 159 treats legacy datetime as text and does not convert to UTC",
-    "datetime_next": "Chromium 159 treats legacy datetime as text and does not convert to UTC",
-    "datetime_invalid": "Chromium 159 treats legacy datetime as text and retains an invalid date",
     "range_step": "Chromium 159 retains 50; W3C step rounding selects 60 toward positive infinity",
     "range_zero_exponent": "Chromium 159 canonicalizes zero to 0; W3C preserves the valid 0e999 source representation",
+    "month_invalid": "HTML 5.0 falls back to text and preserves 2026-13; HTML 5.1 month sanitization returns empty",
+    "week_invalid_53": "HTML 5.0 falls back to text and preserves 2021-W53; HTML 5.1 week validation returns empty",
+    "week_zero": "HTML 5.0 falls back to text and preserves 2020-W00; HTML 5.1 week validation returns empty",
+    "local_space": "HTML 5.0 falls back to text and preserves the space/fraction; HTML 5.1 normalizes local date and time",
+    "local_zero_seconds": "HTML 5.0 falls back to text and preserves zero seconds/fraction; HTML 5.1 emits shortest local time",
     "color_named": "Chromium 159 accepts red as #ff0000; W3C simple-color sanitization yields #000000",
 }
 
@@ -83,7 +84,7 @@ def outputs():
                 "name": name, "athena": expected_value, "chromium": actual_value,
                 "reason": EXPECTED_DELTAS[name],
             })
-    if len(deltas) != 7 or {item["name"] for item in deltas} != set(EXPECTED_DELTAS):
+    if len(deltas) != 8 or {item["name"] for item in deltas} != set(EXPECTED_DELTAS):
         raise ValueError("advanced-value delta inventory changed")
     controls = {item["id"]: item for item in browser["forms"]["controls"]}
     if any(controls[name]["type"] != "text" for name in
@@ -127,15 +128,15 @@ def outputs():
         },
         "browser_comparison": {
             "documents": 1, "dom_differences": 0, "field_count": 41,
-            "exact_matches": 34, "documented_deltas": deltas,
+            "exact_matches": 33, "documented_deltas": deltas,
             "unexpected_differences": 0, "real_get_submissions": 1,
         },
         "behavior": {
-            "global_datetime_utc_normalization": True,
-            "utc_year_and_leap_day_rollover": True,
-            "date_month_week_time_grammar": True,
-            "local_datetime_shortest_time": True,
-            "invalid_temporal_values_become_empty": True,
+            "legacy_datetime_html50_text_fallback": True,
+            "date_and_time_grammar": True,
+            "month_week_local_html50_text_fallback": True,
+            "html51_temporal_states_reserved": True,
+            "invalid_html50_temporal_values_become_empty": True,
             "number_grammar_invalid_becomes_empty": True,
             "range_default_clamp_and_midpoint": True,
             "range_exact_scaled_decimal_rounding": True,
@@ -157,6 +158,8 @@ def outputs():
             "full_html50_forms_claimed": False,
             "constraint_validation_claimed": False,
             "unbounded_decimal_arithmetic_claimed": False,
+            "html51_temporal_sanitization_claimed": False,
+            "global_datetime_input_state_claimed": False,
             "control_rendering_claimed": False,
             "browser_pixel_parity_claimed": False,
             "valid_advanced_regression_in_001170": 9,
@@ -178,7 +181,7 @@ def outputs():
         ("html_profile", 7), ("css_profile", 4), ("feature_id", 42),
         ("feature_presence", "optional"), ("sections", len(sections)),
         ("documents", 1), ("sources", 2), ("sequential_reads", 2),
-        ("field_count", 41), ("exact_matches", 34), ("documented_deltas", 7),
+        ("field_count", 41), ("exact_matches", 33), ("documented_deltas", 8),
         ("unexpected_differences", 0), ("real_get_submissions", 1),
         ("post_body_fnv1a", content_id(EXPECTED_BODY.encode("ascii"))),
         ("dom_documents", 1), ("dom_differences", 0),
@@ -213,7 +216,7 @@ def main():
             for path in changed:
                 print("HTML5 values evidence differs: " + relative(path), file=sys.stderr)
             return 1
-        print("HTML 5.0 values evidence: 41 fields, 34 exact matches, 7 deltas, {} changed".format(len(changed)))
+        print("HTML 5.0 values evidence: 41 fields, 33 exact matches, 8 deltas, {} changed".format(len(changed)))
     except (OSError, ValueError, KeyError, IndexError, StopIteration, struct.error) as error:
         print("HTML5 values evidence generation failed: {}".format(error), file=sys.stderr)
         return 1

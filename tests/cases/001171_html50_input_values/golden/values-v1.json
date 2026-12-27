@@ -2,17 +2,17 @@
   "behavior": {
     "color_lowercase_and_invalid_black": true,
     "compile_and_runtime_disable": true,
-    "date_month_week_time_grammar": true,
-    "global_datetime_utc_normalization": true,
+    "date_and_time_grammar": true,
+    "html51_temporal_states_reserved": true,
     "initial_textarea_lf_regression_preserved": true,
-    "invalid_temporal_values_become_empty": true,
-    "local_datetime_shortest_time": true,
+    "invalid_html50_temporal_values_become_empty": true,
+    "legacy_datetime_html50_text_fallback": true,
+    "month_week_local_html50_text_fallback": true,
     "number_grammar_invalid_becomes_empty": true,
     "range_default_clamp_and_midpoint": true,
     "range_exact_scaled_decimal_rounding": true,
     "range_step_any_preserves_valid_value": true,
-    "range_tie_toward_positive_infinity": true,
-    "utc_year_and_leap_day_rollover": true
+    "range_tie_toward_positive_infinity": true
   },
   "bounds": {
     "heap_allocations": 0,
@@ -25,28 +25,34 @@
   "browser_comparison": {
     "documented_deltas": [
       {
-        "athena": "2026-02-03T01:35:06.007Z",
-        "chromium": "2026-02-03T04:05:06.007+02:30",
-        "name": "datetime_offset",
-        "reason": "Chromium 159 treats legacy datetime as text and preserves the offset"
+        "athena": "2026-13",
+        "chromium": "",
+        "name": "month_invalid",
+        "reason": "HTML 5.0 falls back to text and preserves 2026-13; HTML 5.1 month sanitization returns empty"
       },
       {
-        "athena": "2024-02-29T23:15Z",
-        "chromium": "2024-03-01T01:15+02:00",
-        "name": "datetime_previous",
-        "reason": "Chromium 159 treats legacy datetime as text and does not convert to UTC"
+        "athena": "2021-W53",
+        "chromium": "",
+        "name": "week_invalid_53",
+        "reason": "HTML 5.0 falls back to text and preserves 2021-W53; HTML 5.1 week validation returns empty"
       },
       {
-        "athena": "2025-01-01T00:30Z",
-        "chromium": "2024-12-31T23:30-01:00",
-        "name": "datetime_next",
-        "reason": "Chromium 159 treats legacy datetime as text and does not convert to UTC"
+        "athena": "2020-W00",
+        "chromium": "",
+        "name": "week_zero",
+        "reason": "HTML 5.0 falls back to text and preserves 2020-W00; HTML 5.1 week validation returns empty"
       },
       {
-        "athena": "",
-        "chromium": "2026-02-30T04:05Z",
-        "name": "datetime_invalid",
-        "reason": "Chromium 159 treats legacy datetime as text and retains an invalid date"
+        "athena": "2024-02-29 23:59:01.500",
+        "chromium": "2024-02-29T23:59:01.5",
+        "name": "local_space",
+        "reason": "HTML 5.0 falls back to text and preserves the space/fraction; HTML 5.1 normalizes local date and time"
+      },
+      {
+        "athena": "2024-02-29T23:59:00.000",
+        "chromium": "2024-02-29T23:59",
+        "name": "local_zero_seconds",
+        "reason": "HTML 5.0 falls back to text and preserves zero seconds/fraction; HTML 5.1 emits shortest local time"
       },
       {
         "athena": "60",
@@ -69,7 +75,7 @@
     ],
     "documents": 1,
     "dom_differences": 0,
-    "exact_matches": 34,
+    "exact_matches": 33,
     "field_count": 41,
     "real_get_submissions": 1,
     "unexpected_differences": 0
@@ -122,8 +128,8 @@
     ]
   },
   "request": {
-    "body": "datetime_utc=2026-02-03T04%3A05Z&datetime_offset=2026-02-03T01%3A35%3A06.007Z&datetime_previous=2024-02-29T23%3A15Z&datetime_next=2025-01-01T00%3A30Z&datetime_invalid=&date_leap=2024-02-29&date_invalid_leap=&date_zero_year=&month_valid=2026-02&month_invalid=&week_53=2020-W53&week_invalid_53=&week_zero=&time_fraction=23%3A59%3A59.009&time_trailing=04%3A05%3A06.500&time_hour=&time_minute=&time_second=&local_space=2024-02-29T23%3A59%3A01.5&local_zero_seconds=2024-02-29T23%3A59&number_exponent=1e2&number_decimal=.5&number_signed=-0.25e%2B2&number_nan=&number_exponent_invalid=&number_space=&range_default=50&range_invalid=50&range_underflow=0&range_overflow=100&range_step=60&range_clamp=20&range_midpoint=15&range_reversed=20&range_fraction=0.3&range_zero_exponent=0e999&range_any=0.26&color_default=%23000000&color_named=%23000000&color_upper=%23a0b1c2&color_short=%23000000",
-    "body_fnv1a": "0xE00248BB",
+    "body": "datetime_utc=2026-02-03T04%3A05Z&datetime_offset=2026-02-03T04%3A05%3A06.007%2B02%3A30&datetime_previous=2024-03-01T01%3A15%2B02%3A00&datetime_next=2024-12-31T23%3A30-01%3A00&datetime_invalid=2026-02-30T04%3A05Z&date_leap=2024-02-29&date_invalid_leap=&date_zero_year=&month_valid=2026-02&month_invalid=2026-13&week_53=2020-W53&week_invalid_53=2021-W53&week_zero=2020-W00&time_fraction=23%3A59%3A59.009&time_trailing=04%3A05%3A06.500&time_hour=&time_minute=&time_second=&local_space=2024-02-29+23%3A59%3A01.500&local_zero_seconds=2024-02-29T23%3A59%3A00.000&number_exponent=1e2&number_decimal=.5&number_signed=-0.25e%2B2&number_nan=&number_exponent_invalid=&number_space=&range_default=50&range_invalid=50&range_underflow=0&range_overflow=100&range_step=60&range_clamp=20&range_midpoint=15&range_reversed=20&range_fraction=0.3&range_zero_exponent=0e999&range_any=0.26&color_default=%23000000&color_named=%23000000&color_upper=%23a0b1c2&color_short=%23000000",
+    "body_fnv1a": "0xA1DC1F62",
     "content_type": "application/x-www-form-urlencoded",
     "field_count": 41,
     "target": "values"
@@ -134,6 +140,8 @@
     "constraint_validation_claimed": false,
     "control_rendering_claimed": false,
     "full_html50_forms_claimed": false,
+    "global_datetime_input_state_claimed": false,
+    "html51_temporal_sanitization_claimed": false,
     "unbounded_decimal_arithmetic_claimed": false,
     "valid_advanced_regression_in_001170": 9
   },

@@ -1,5 +1,37 @@
 # Athena — история выполненной работы
 
+## 2026-12-27 — Этап 4.6.2.2.2.1: HTML 5.0 basic constraint validation
+
+1. **C99 control state и bounded form validation.**
+   - Добавлены `athena_html50_form_validity_t` (8 bytes), 16-bit validity/control bit flags и compact control kinds для input/select/textarea/button/keygen/output/object/fieldset.
+   - `athena_html50_form_control_state` вычисляет initial required/checked/multiple/readonly/disabled state и validity без allocation/DOM mutation. `athena_html50_form_validate` выдаёт invalid node IDs в tree order, поддерживает size query, caller capacity и `OUT_OF_MEMORY` с полным required count.
+   - Form owner проверяется до вычисления состояния, поэтому pattern или unsupported control другой формы не влияет на текущую валидацию. Invalid events, focus changes, scripting и submission не выполняются.
+
+2. **Required, barred и type/range/step behavior.**
+   - Реализованы required text/checkbox/radio/select/textarea, radio-group requiredness и placeholder-label option. Required на одном члене radio group делает всю группу required; checked на любом члене её удовлетворяет.
+   - Readonly/hidden/disabled/datalist/non-submit button states получают `BARRED`. Disabled `FIELDSET` учитывается по ancestor chain с first-`LEGEND` exception. `datalist` может сохранять `valueMissing` при `willValidate=false`, но не входит в invalid list.
+   - Email ABNF проверяет local/domain labels и multiple comma-separated tokens; absolute URL проверяет scheme и запрещённые whitespace/control bytes. Number использует exact scaled-decimal min/max/step; date — bounded scalar days, time — milliseconds и step-base `min` или current value.
+   - Range сначала clamped, поэтому не имеет underflow после sanitization. Initial `badInput`, custom error и dirty-length flags пусты. Pattern и datetime/month/week/datetime-local constraints возвращают `UNSUPPORTED_FEATURE` до dedicated grammar.
+
+3. **Browser differential и исправленные края.**
+   - **Brave Browser 159.1.101.68**, 640×480, DPR 1: **38 control states**, **16 invalid IDs**, **0 unexpected differences**, canonical DOM **1 document / 0 differences**.
+   - `tools/capture_brave.py --forms` сохраняет `multiple`, validity, willValidate, type, required, readonly, checkedness и owner. `tools/html50_constraints_evidence.py --smoke` сравнивает фактический C99 dump с browser metadata; expected disabled state вычисляется по DOM fieldset ancestors, ID читается из attributes.
+   - Исправлены pointer identity associated-kind, group-required для radio без собственного required, form-owner filtering, first-legend disabled model и datalist ValidityState. Pattern имеет отдельный executable `UNSUPPORTED_FEATURE` record.
+
+4. **Binary, consumers и integration.**
+   - Package — **11 200 bytes / `0xA208CAD4`**, 23 sections, two sources, two reads. C99/C++11/C++20 consumers проверяют exact states, 16-ID list, size query, capacity four, valid empty form и runtime disable. Disabled consumer проверяет physical `NOT_COMPILED`.
+   - Repeated/reordered/CRLF builds byte-identical. `state-summary.json`, `constraints-v1.json` и manifest воспроизводятся без изменений. Полный VS2026 CMake Debug CTest — **1 237/1 237**.
+   - Manifest — **1 172 cases**, **2 242 mappings**, **86 projects VS2013/2017**, **137 modern projects**, **82 VS2013 tests**, **5/5 solutions**. Registry generator — **1 094 cases / 4 380 files / zero changed**. Полный form-validation остаётся `IMPLEMENTING` до pattern и remaining temporal constraints. Этап — шестой пункт текущей cadence group.
+
+5. **Follow-up: HTML 5.0/5.1 profile correction.**
+   - Normative source audit подтвердил, что `datetime` не является HTML 5.0 input state, а `month/week/datetime-local` относятся к HTML 5.1. Все они используют HTML 5.0 unknown-type text fallback. `athena_detail_html50_type` возвращает `TEXT` для них в profile 7; существующие enum IDs сохранены для ABI и будущей profile 8 реализации.
+   - Legacy `datetime` сохраняет offsets, invalid dates и source spelling вместо UTC conversion. Ещё пять значений (`month_invalid`, `week_invalid_53`, `week_zero`, `local_space`, `local_zero_seconds`) также сохраняют source spelling. Advanced evidence обновлено до **41 fields / 33 exact matches / 8 documented deltas**; binary package остаётся **9 856 / `0xE10D068E`**, меняется только expected form body/evidence. Предыдущие nine valid fields `001170` не изменились.
+   - Extended grammar в 4.6.2.2.2.2 ограничена pattern и dirty/custom-error behavior; month/week/datetime-local sanitization/constraints перенесены в HTML 5.1 (4.7) с отдельными profile-specific cases.
+
+6. **Финальная проверка basic constraints и profile corrections.**
+   - Focused gate завершён за **5:46.515**: VS2013 — **145.159 s**, VS2026 — **101.501 s**, manifest/license — **99.528 s**, whitespace — **0.308 s**. Полный VS2026 CMake Debug CTest — **1 237/1 237**; manifests и все guards успешны.
+   - Два предыдущих runs были остановлены для обязательных HTML5.0 profile corrections, затем полный CTest и focused gate повторены на итоговом дереве. Полная matrix/hosted CI выполняются после 10 пунктов и перед release.
+
 ## 2026-12-27 — Этап 4.6.2.2.1: HTML 5.0 advanced input sanitization
 
 1. **Итеративные temporal/number grammar.**

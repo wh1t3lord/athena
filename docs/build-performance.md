@@ -70,5 +70,6 @@ The sequential runner completed the complete matrix in **20:05.308**:
 - Manifest validation after HTML 5.0 parser/tree integration: **1169 cases**, **78 projects** for VS2013/2017, **123 projects** for modern IDEs, **74 unique VS2013 tests**, and all golden/license/source guards passed.
 - HTML 5.0 initial-form integration adds five CMake targets and uses **81 projects** for VS2013/2017, **128 projects** for modern IDEs, **77 unique VS2013 tests**, and **1170 numbered cases**. The real-browser form oracle requires no network access during hosted validation.
 - HTML 5.0 advanced-value integration adds four CMake targets and uses **83 projects** for VS2013/2017, **132 projects** for modern IDEs, **79 unique VS2013 tests**, and **1171 numbered cases**. Hosted validation replays committed GET/DOM evidence without launching Brave.
+- HTML 5.0 basic-constraint integration adds five CMake targets and uses **86 projects** for VS2013/2017, **137 projects** for modern IDEs, **82 unique VS2013 tests**, and **1172 numbered cases**. The committed C99 state dump provides 38 browser-differential states without a hosted browser dependency.
 
 The default-on feature policy, Apache-2.0 license header, JSON DOM/serialization, and sequential build optimization all passed on the same final source snapshot.

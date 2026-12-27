@@ -1,0 +1,321 @@
+{
+  "forms": {
+    "constraints": 7,
+    "pattern": 96,
+    "valid_empty": 99
+  },
+  "states": [
+    {
+      "control_kind": 1,
+      "flags": "0x0011",
+      "form_node": 7,
+      "id": "required_text",
+      "node": 9,
+      "validity": "0x0001"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0011",
+      "form_node": 7,
+      "id": "required_filled",
+      "node": 11,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0011",
+      "form_node": 7,
+      "id": "required_space",
+      "node": 13,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 17,
+      "flags": "0x0011",
+      "form_node": 7,
+      "id": "required_checkbox",
+      "node": 15,
+      "validity": "0x0001"
+    },
+    {
+      "control_kind": 17,
+      "flags": "0x0031",
+      "form_node": 7,
+      "id": "required_checkbox_checked",
+      "node": 17,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 18,
+      "flags": "0x0011",
+      "form_node": 7,
+      "id": "required_radio_a",
+      "node": 19,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 18,
+      "flags": "0x0021",
+      "form_node": 7,
+      "id": "required_radio_b",
+      "node": 21,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 18,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "required_radio_none_a",
+      "node": 23,
+      "validity": "0x0001"
+    },
+    {
+      "control_kind": 18,
+      "flags": "0x0011",
+      "form_node": 7,
+      "id": "required_radio_none_b",
+      "node": 25,
+      "validity": "0x0001"
+    },
+    {
+      "control_kind": 24,
+      "flags": "0x0011",
+      "form_node": 7,
+      "id": "required_select",
+      "node": 27,
+      "validity": "0x0001"
+    },
+    {
+      "control_kind": 24,
+      "flags": "0x0011",
+      "form_node": 7,
+      "id": "required_select_value",
+      "node": 33,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 25,
+      "flags": "0x0051",
+      "form_node": 7,
+      "id": "required_multiple",
+      "node": 37,
+      "validity": "0x0001"
+    },
+    {
+      "control_kind": 26,
+      "flags": "0x0011",
+      "form_node": 7,
+      "id": "required_area",
+      "node": 41,
+      "validity": "0x0001"
+    },
+    {
+      "control_kind": 26,
+      "flags": "0x0011",
+      "form_node": 7,
+      "id": "required_area_value",
+      "node": 43,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x001A",
+      "form_node": 7,
+      "id": "readonly_text",
+      "node": 46,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 7,
+      "flags": "0x0012",
+      "form_node": 7,
+      "id": "hidden_required",
+      "node": 48,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 17,
+      "flags": "0x000A",
+      "form_node": 7,
+      "id": "checkbox_readonly",
+      "node": 50,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0011",
+      "form_node": 7,
+      "id": "disabled_legend",
+      "node": 54,
+      "validity": "0x0001"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0016",
+      "form_node": 7,
+      "id": "disabled_field",
+      "node": 55,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 1,
+      "flags": "0x0012",
+      "form_node": 7,
+      "id": "datalist_required",
+      "node": 58,
+      "validity": "0x0001"
+    },
+    {
+      "control_kind": 5,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "email_bad",
+      "node": 60,
+      "validity": "0x0002"
+    },
+    {
+      "control_kind": 5,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "email_good",
+      "node": 62,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 5,
+      "flags": "0x0041",
+      "form_node": 7,
+      "id": "email_multiple_bad",
+      "node": 64,
+      "validity": "0x0002"
+    },
+    {
+      "control_kind": 4,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "url_bad",
+      "node": 66,
+      "validity": "0x0002"
+    },
+    {
+      "control_kind": 4,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "url_good",
+      "node": 68,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 14,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "number_under",
+      "node": 70,
+      "validity": "0x0020"
+    },
+    {
+      "control_kind": 14,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "number_over",
+      "node": 72,
+      "validity": "0x0040"
+    },
+    {
+      "control_kind": 14,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "number_step",
+      "node": 74,
+      "validity": "0x0080"
+    },
+    {
+      "control_kind": 14,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "number_step_base",
+      "node": 76,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 15,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "range_under",
+      "node": 78,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 9,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "date_under",
+      "node": 80,
+      "validity": "0x0020"
+    },
+    {
+      "control_kind": 12,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "time_step",
+      "node": 82,
+      "validity": "0x0080"
+    },
+    {
+      "control_kind": 12,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "time_step_valid",
+      "node": 84,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 22,
+      "flags": "0x0002",
+      "form_node": 7,
+      "id": "button_reset",
+      "node": 86,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 20,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "button_submit",
+      "node": 88,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 23,
+      "flags": "0x0002",
+      "form_node": 7,
+      "id": "button_plain",
+      "node": 90,
+      "validity": "0x0000"
+    },
+    {
+      "control_kind": 26,
+      "flags": "0x0001",
+      "form_node": 7,
+      "id": "length_default",
+      "node": 92,
+      "validity": "0x0000"
+    }
+  ],
+  "unsupported": [
+    {
+      "id": "pattern_text",
+      "status": 7
+    }
+  ],
+  "validation": {
+    "constraints": {
+      "invalid_count": 16,
+      "valid": 0
+    },
+    "valid_empty": {
+      "invalid_count": 0,
+      "valid": 1
+    }
+  }
+}

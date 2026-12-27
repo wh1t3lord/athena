@@ -1,0 +1,123 @@
+{
+  "behavior": {
+    "absolute_url_scheme": true,
+    "compile_and_runtime_disable": true,
+    "date_min_max": true,
+    "disabled_fieldset_first_legend_exception": true,
+    "email_abnf_and_multiple_list": true,
+    "initial_bad_input_and_dirty_lengths_clear": true,
+    "number_min_max_step": true,
+    "pattern_returns_unsupported_feature": true,
+    "placeholder_label_option": true,
+    "radio_group_required": true,
+    "range_clamped_before_validity": true,
+    "readonly_hidden_disabled_datalist_barred": true,
+    "required_text_checkbox_radio_select_textarea": true,
+    "step_base_uses_min_or_value": true,
+    "time_step_milliseconds": true
+  },
+  "browser_comparison": {
+    "control_flags_match": true,
+    "control_kinds_match": true,
+    "control_states": 38,
+    "documents": 1,
+    "dom_differences": 0,
+    "form_owners_match": true,
+    "unexpected_differences": 0,
+    "validity_flags_match": true
+  },
+  "form_validation": {
+    "capacity_oom": true,
+    "empty_form_valid": true,
+    "invalid_controls": [
+      "required_text",
+      "required_checkbox",
+      "required_radio_none_a",
+      "required_radio_none_b",
+      "required_select",
+      "required_multiple",
+      "required_area",
+      "disabled_legend",
+      "email_bad",
+      "email_multiple_bad",
+      "url_bad",
+      "number_under",
+      "number_over",
+      "number_step",
+      "date_under",
+      "time_step"
+    ],
+    "invalid_count": 16,
+    "invalid_event_or_focus": false,
+    "size_query": true,
+    "tree_order": true
+  },
+  "inputs": {
+    "constraints.athbake": {
+      "fnv1a": "0x9D8593F4",
+      "path": "tests/cases/001172_html50_constraints/input/constraints.athbake"
+    },
+    "constraints.html": {
+      "fnv1a": "0xAC82BAD1",
+      "path": "tests/cases/001172_html50_constraints/input/constraints.html"
+    },
+    "site.css": {
+      "fnv1a": "0x2EF33B67",
+      "path": "tests/cases/001172_html50_constraints/input/site.css"
+    }
+  },
+  "package": {
+    "batches": 1,
+    "boxes": 50,
+    "bytes": 11200,
+    "commands": 6,
+    "css_profile": 4,
+    "documents": 1,
+    "feature_id": 42,
+    "feature_presence": "optional",
+    "fnv1a": "0xA208CAD4",
+    "glyphs": 40,
+    "html_profile": 7,
+    "nodes": 101,
+    "path": "tests/cases/001172_html50_constraints/golden/constraints-v1.athb",
+    "sections": 23,
+    "sequential_reads": 2,
+    "sources": 2,
+    "texts": 6
+  },
+  "profile": "HTML_5_0_BASIC_CONSTRAINT_VALIDATION",
+  "reference": {
+    "browser_engine": "Chromium 159",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "capture": "Runtime.evaluate",
+    "device_scale_factor": 1,
+    "kind": "BRAVE_LOCAL_HTML50",
+    "publication": "https://www.w3.org/TR/2014/REC-html5-20141028/",
+    "revision": "W3C HTML 5.0; 28 October 2014",
+    "viewport": [
+      640,
+      480
+    ]
+  },
+  "schema": 1,
+  "scope": {
+    "browser_pixel_parity_claimed": false,
+    "control_rendering_claimed": false,
+    "datetime_month_week_local_constraints_pending": true,
+    "full_html50_form_validation_claimed": false,
+    "mutable_controls_and_custom_error_pending": true,
+    "pattern_grammar_pending": true,
+    "unbounded_decimal_arithmetic_claimed": false
+  },
+  "status": "PASS",
+  "validation": {
+    "browser_metadata": "browser-constraints.json",
+    "c99_cpp11_cpp20_consumers": true,
+    "crlf_identical": true,
+    "deterministic_rebuild": true,
+    "disabled_consumer": true,
+    "dom_summary": "dom-summary.json",
+    "reordered_manifest": true,
+    "state_dump": "state-summary.json"
+  }
+}

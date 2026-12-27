@@ -1117,6 +1117,9 @@ if(ATHENA_BUILD_TESTS)
         add_test(NAME athena_html50_tokenizer_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/html50_tokenizer_evidence.py"
             --bake $<TARGET_FILE:athena_bake> --check)
+        add_test(NAME athena_html50_adoption_corpus COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/html50_adoption_evidence.py"
+            --bake $<TARGET_FILE:athena_bake> --check)
         add_executable(athena_pmr_string_cpp20_smoke
             tests/cases/001163_pmr_string/pmr_string_smoke.cpp)
         target_link_libraries(athena_pmr_string_cpp20_smoke PRIVATE athena_implementation_cpp11)

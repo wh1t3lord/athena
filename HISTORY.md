@@ -1,5 +1,36 @@
 # Athena — история выполненной работы
 
+## 2026-12-27 — Этап 4.6.3.2.1: HTML 5.0 basic adoption agency
+
+1. **Pinned WPT corpus и независимый expected-tree reader.**
+   - Добавлен case `001179_html50_adoption` с неизменными `adoption01.dat`/`adoption02.dat`, WPT revision `4ad746aa56904f76f7ae069c404c66de1e30564d` и BSD-3-Clause license. `tools/html50_adoption_evidence.py` читает expected trees независимо от Athena, вызывает фактический baker и сравнивает linear preorder DOM.
+   - Initial empty `#data` chunk удалён перед inventory, поэтому IDs соответствуют upstream: supported — `adoption01#1–4/#7–10/#12/#15/#16` и `adoption02#1/#4`; SVG — `#13`, fragment — `#18`. Неверные allowlist entries для `address/style` и `nobr` исправлены до финального runner.
+   - Public C99 ABI и binary package format не изменены. Новый CTest `athena_html50_adoption_corpus` не требует network/browser.
+
+2. **Active formatting и exact-node closing.**
+   - Удалена ошибочная дедупликация formatting start tags: nested `b/a` сохраняются в active list, как требует adoption agency. Block start больше не закрывает все active formatting до вызова adoption.
+   - End tags закрывают current exact node при отсутствии entry, используют last matching active entry вместо `html5_close_to(name)`, а no-furthest branch закрывает и сам formatting element. Это исправило nested formatting, `u/i/code` и subsequent text after clone.
+
+3. **Linear subtree move и preorder remapping.**
+   - `html5_move_subtree` перемещает contiguous records и remap-ит node indices, attribute owners, open entries и active formatting. Parent возвращается с новым index; `html5_open_insert` сохраняет существующего last child вместо сброса на `ATHENA_INVALID_ID16`.
+   - Subtree size вычисляется итеративным спуском к последнему потомку: open-node `subtree_end` не используется как источник истины, поскольку он устаревает при `push_child`. Append boundary вычисляется из parent next sibling или текущего `nodes_.size()`.
+   - Insert-after больше не создаёт self-link при destination внутри moved subtree. `furthestBlock` перечитывается из remapped `open[furthest_level]`, поэтому clone вставляется в исходный block, а не в последний active clone.
+
+4. **Adoption agency algorithm и найденные дефекты.**
+   - Реализованы last matching active entry, first special furthest block, common ancestor, bookmark, inner cloning, удаление non-active entries и active entries после третьей итерации, newElement перед furthestBlock в open stack и перемещение детей furthestBlock в новый formatting clone.
+   - Последовательно исправлены off-by-one furthest/common indices, self-link при insert-after, stale `last` при уже существующих детях, потеря sibling chain и неверное слияние последующего текста. Простой `<a><p></a></p>` и `<a>1<p>2</a>3</p>` теперь совпадают с WPT, включая `23` в правильном месте.
+   - Попытка смешать foster stack с общим open/active stack выявила невалидные связи и была откатена до прежнего foster path. Foster/adoption integration оставлена отдельной advanced задачей, а не опубликована как рабочая.
+
+5. **Подтверждённый supported slice и явные границы.**
+   - **13 supported comparisons / 0 differences**: direct furthest/no-furthest, nested formatting clone chains, bookmark, inner-loop removal после третьей итерации и subsequent text placement. `tools/html50_adoption_evidence.py --bake ... --check` повторно даёт **0 changed**.
+   - Полный 22-input corpus остаётся `IMPLEMENTING`: 7 pending — nested/deep blocks, foster/table cells, repeated paragraph, address/style и nobr/marquee; 2 excluded — SVG namespaces и document-fragment parsing. Они перечислены в golden/README и не засчитываются как PASS.
+   - Старые `001169_html50_parser` package и RGBA goldens побайтово совпадают. Добавлены English `docs/html-5.0-adoption.md`, case README и две coverage mappings. `AGENTS.md` остаётся ниже 32 KB.
+
+6. **Focused VS2013/VS2026 verification.**
+   - Полный CTest — **1 265/1 265**. Focused gate завершён за **2:25.979**: VS2013 — **22.863 s**, VS2026 — **26.414 s**, manifest/license — **96.600 s**, whitespace — **0.086 s**.
+   - Manifest — **1 179 cases**, **2 256 mappings**, **102 projects VS2013/2017**, **163 modern projects**, **98 VS2013 tests**, **5/5 solutions**. Registry — **1 094 cases / 4 380 files / zero changed**; golden/license/source guards успешны.
+   - Clang Debug и ASan+UBSan прошли **1 264/1 264 tests** каждый без compiler/sanitizer errors; общее время двух конфигураций — **1 m 14 s**.
+
 ## 2026-12-27 — Этап 4.6.3.1: HTML 5.0 upstream tokenizer differential
 
 1. **Pinned upstream corpus и offline token dump.**

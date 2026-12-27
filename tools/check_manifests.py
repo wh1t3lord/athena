@@ -57,6 +57,8 @@ from html50_media_evidence import PACKAGE_ID as HTML50_MEDIA_ID
 from html50_media_evidence import outputs as generate_html50_media_evidence
 from html50_tokenizer_evidence import REVISION as HTML50_TOKENIZER_REVISION
 from html50_tokenizer_evidence import outputs as generate_html50_tokenizer_evidence
+from html50_adoption_evidence import REVISION as HTML50_ADOPTION_REVISION
+from html50_adoption_evidence import outputs as generate_html50_adoption_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_README_SECTIONS = (
@@ -1456,6 +1458,42 @@ def validate_html50_tokenizer():
         fail("HTML 5.0 tokenizer CTest is not registered")
 
 
+def validate_html50_adoption():
+    case = "001179_html50_adoption"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "adoption-manifest.txt")
+    for key, value in (("schema", 1), ("supported_comparisons", 13),
+            ("differences", 0), ("pending_cases", 7), ("excluded_cases", 2),
+            ("binary_format_changed", 0)):
+        if int(fields[key], 0) != value:
+            fail("HTML 5.0 adoption manifest mismatch: " + key)
+    if fields["profile"] != "HTML_5_0_ADOPTION_BASIC" or \
+            fields["upstream_revision"] != HTML50_ADOPTION_REVISION or \
+            fields["full_corpus_status"] != "IMPLEMENTING" or fields["status"] != "PASS":
+        fail("HTML 5.0 adoption upstream/profile/status mismatch")
+    for path, content in generate_html50_adoption_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("HTML 5.0 adoption reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "adoption-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "HTML_5_0_ADOPTION_BASIC" or \
+            evidence["status"] != "PASS" or evidence["supported"]["comparisons"] != 13 or \
+            evidence["supported"]["differences"] != 0 or len(evidence["pending"]) != 7 or \
+            len(evidence["excluded"]) != 2:
+        fail("HTML 5.0 adoption comparison inventory mismatch")
+    if evidence["scope"]["full_adoption_agency_claimed"] or \
+            evidence["scope"]["foster_parenting_complete"] or \
+            evidence["scope"]["advanced_nested_blocks_complete"] or \
+            evidence["scope"]["nobr_and_marquee_complete"] or \
+            evidence["scope"]["fragment_parsing_claimed"] or \
+            evidence["scope"]["status_for_all_22_inputs"] != "IMPLEMENTING":
+        fail("HTML 5.0 adoption scope exceeds implemented behavior")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("HTML 5.0 adoption input hash mismatch")
+    if "athena_html50_adoption_corpus" not in (ROOT / "CMakeLists.txt").read_text(encoding="utf-8"):
+        fail("HTML 5.0 adoption CTest is not registered")
+
+
 def validate_shared_strings():
     case = "001158_shared_strings"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -1891,6 +1929,7 @@ def main():
         html50_controls_size, html50_controls_id = validate_html50_controls()
         html50_media_size, html50_media_id = validate_html50_media()
         validate_html50_tokenizer()
+        validate_html50_adoption()
         shared_size, shared_id = validate_shared_strings()
         validate_from_memory()
         feature_case_count, feature_mapping_count = validate_feature_registry(cases, coverage)
@@ -1959,6 +1998,7 @@ def main():
     print("HTML 5.0 media: 4 matching URLs, 1 documented delta, {} bytes, FNV-1a 0x{:08X}: PASS".format(
         html50_media_size, html50_media_id))
     print("HTML 5.0 tokenizer: 114 exact upstream comparisons, 0 differences, 1 explicit unsupported: PASS")
+    print("HTML 5.0 adoption: 13 supported comparisons, 0 differences, 7 pending, 2 excluded: PASS")
     print("Shared strings: collision 0x1B75C11C, {} bytes, FNV-1a 0x{:08X}: PASS".format(
         shared_size, shared_id))
     print("From-memory compiler: feature 33, six targets, exact 3,008-byte parity golden: PASS")

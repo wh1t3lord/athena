@@ -1,0 +1,91 @@
+{
+  "excluded": [
+    {
+      "case": "adoption01#13",
+      "reason": "SVG/foreign-content namespaces belong to a later profile"
+    },
+    {
+      "case": "adoption01#18",
+      "reason": "document-fragment parsing belongs to stage 4.6.3.3"
+    }
+  ],
+  "inputs": {
+    "adoption01.dat": {
+      "fnv1a": "0x5F6B64D5",
+      "path": "tests/cases/001179_html50_adoption/input/adoption01.dat"
+    },
+    "adoption02.dat": {
+      "fnv1a": "0x4A2FED17",
+      "path": "tests/cases/001179_html50_adoption/input/adoption02.dat"
+    },
+    "wpt-LICENSE.md": {
+      "fnv1a": "0x9CF2D7DC",
+      "path": "tests/cases/001179_html50_adoption/input/wpt-LICENSE.md"
+    }
+  },
+  "pending": [
+    {
+      "case": "adoption01#11",
+      "reason": "table-cell foster/adoption integration"
+    },
+    {
+      "case": "adoption01#14",
+      "reason": "deep special-block clone layering"
+    },
+    {
+      "case": "adoption01#17",
+      "reason": "repeated paragraph and formatting recovery"
+    },
+    {
+      "case": "adoption01#5",
+      "reason": "nested special-block clone layering"
+    },
+    {
+      "case": "adoption01#6",
+      "reason": "foster-parenting and adoption integration"
+    },
+    {
+      "case": "adoption02#2",
+      "reason": "address/style and duplicate formatting recovery"
+    },
+    {
+      "case": "adoption02#3",
+      "reason": "nobr/table and marquee recovery"
+    }
+  ],
+  "profile": "HTML_5_0_ADOPTION_BASIC",
+  "schema": 1,
+  "scope": {
+    "advanced_nested_blocks_complete": false,
+    "binary_package_format_changed": false,
+    "foreign_content_claimed": false,
+    "foster_parenting_complete": false,
+    "fragment_parsing_claimed": false,
+    "full_adoption_agency_claimed": false,
+    "nobr_and_marquee_complete": false,
+    "status_for_all_22_inputs": "IMPLEMENTING",
+    "supported_slice_complete": true
+  },
+  "status": "PASS",
+  "supported": {
+    "comparisons": 13,
+    "differences": 0,
+    "direct_furthest_block": true,
+    "inner_loop_removal_after_three": true,
+    "nested_formatting_clones": true,
+    "no_furthest_block_close": true,
+    "text_after_clone": true
+  },
+  "upstream": {
+    "license": "BSD-3-Clause; input/wpt-LICENSE.md",
+    "repository": "https://github.com/web-platform-tests/wpt",
+    "resources": "https://github.com/web-platform-tests/wpt/tree/4ad746aa56904f76f7ae069c404c66de1e30564d/html/syntax/parsing/resources",
+    "revision": "4ad746aa56904f76f7ae069c404c66de1e30564d"
+  },
+  "validation": {
+    "actual_baked_dom": true,
+    "deterministic_repeated_differential": true,
+    "expected_tree_reader": true,
+    "legacy_html50_golden_rebuild": true
+  }
+}

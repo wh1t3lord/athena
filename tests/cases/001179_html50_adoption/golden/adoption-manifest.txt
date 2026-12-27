@@ -1,0 +1,12 @@
+schema=1
+profile=HTML_5_0_ADOPTION_BASIC
+upstream_revision=4ad746aa56904f76f7ae069c404c66de1e30564d
+supported_comparisons=13
+differences=0
+pending_cases=7
+excluded_cases=2
+full_corpus_status=IMPLEMENTING
+binary_format_changed=0
+evidence=golden/adoption-v1.json
+reference=https://github.com/web-platform-tests/wpt/tree/4ad746aa56904f76f7ae069c404c66de1e30564d/html/syntax/parsing/resources
+status=PASS

@@ -35,12 +35,14 @@ All four documents have **zero canonical DOM differences**. Actual browser metad
 
 | Fixture | Package bytes | Package FNV-1a | RGBA FNV-1a | PNG bytes / FNV-1a |
 | --- | ---: | --- | --- | ---: |
-| Index | 25,856 | `0x41D4BDFC` | `0x5F474A15` | 3,861 / `0x8AAF054F` |
+| Index | 25,856 | `0xFE1A2457` | `0x5F474A15` | 3,861 / `0x8AAF054F` |
 | Implied | 2,048 | `0xDB6D3B41` | `0xE97FB9D5` | 2,042 / `0x1D2F241D` |
-| Recovery | 3,712 | `0xA0D9833D` | `0x4BF99BA5` | 2,069 / `0x9902FAF0` |
+| Recovery | 3,776 | `0x2B0D1301` | `0x4BF99BA5` | 2,069 / `0x9902FAF0` |
 | Tokens | 3,136 | `0x1C9B378F` | `0x9071C7E5` | 2,205 / `0xBC62890F` |
 
-Index has 25 sections, 179 nodes, 104 boxes, 70 text runs, 335 glyphs, 70 commands, and one batch. Implied has seven nodes, three boxes, seven runs, 11 glyphs, seven commands, and one batch. Recovery has 25 nodes, 15 boxes, six runs, 11 glyphs, six commands, and one batch. Tokens has 12 nodes, six boxes, 12 runs, 36 glyphs, 12 commands, and one batch. Every decoded output is 640×480 RGBA8 with zero regeneration tolerance.
+Index has 25 sections, 180 nodes, 104 boxes, 70 text runs, 335 glyphs, 70 commands, and one batch. Implied has seven nodes, three boxes, seven runs, 11 glyphs, seven commands, and one batch. Recovery has 26 nodes, 15 boxes, six runs, 11 glyphs, six commands, and one batch. Tokens has 12 nodes, six boxes, 12 runs, 36 glyphs, 12 commands, and one batch. Every decoded output is 640×480 RGBA8 with zero regeneration tolerance.
+
+Stage 4.11.19 preserves trailing whitespace after `</html>` in the existing body, matching the HTML5 after-after-body rule and the corresponding Brave body tail. The index and recovery packages gain one text node each; their layout, glyphs, commands, and decoded RGBA remain identical.
 
 Repeated builds, reversed manifests, and CRLF sources are deterministic. Recovery inputs are accepted; malformed UTF-8 and embedded NUL are rejected. C99, C++11, C++20, and physically disabled targets cover all four packages and feature switches. `tools/html50_evidence.py --check` regenerates PNGs, manifests, and shared JSON from actual reference-renderer output.
 

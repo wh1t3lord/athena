@@ -2,9 +2,9 @@
 
 ## Scope and provenance
 
-Case `001186_html50_tree` executes the unmodified `tests1.dat` corpus from [WPT parsing resources](https://github.com/web-platform-tests/wpt/tree/4ad746aa56904f76f7ae069c404c66de1e30564d/html/syntax/parsing/resources), where the html5lib tree-construction tests are maintained. The pinned revision and BSD-3-Clause license accompany the input. No download or browser is needed during testing.
+Case `001186_html50_tree` executes the unmodified `tests1.dat` and `tests2.dat` corpora from [WPT parsing resources](https://github.com/web-platform-tests/wpt/tree/4ad746aa56904f76f7ae069c404c66de1e30564d/html/syntax/parsing/resources), where the html5lib tree-construction tests are maintained. The pinned revision and BSD-3-Clause license accompany the input. No download or browser is needed during testing.
 
-The reviewed inventory contains **175 inputs: 157 supported comparisons with zero differences, 18 pending, and 0 exclusions**. The original 112-input corpus remains fully matched. Pending `tests2.dat` inputs are explicit `IMPLEMENTING` cases, not hidden skips. Full HTML5, foreign-content namespaces, and public/system DOCTYPE identifiers are not claimed.
+The reviewed inventory contains **175 inputs: 175 supported comparisons with zero differences, 0 pending, and 0 exclusions**. Both pinned files are fully matched, including physical preorder and deterministic repeated packages. This is a PASS for these two files only; full HTML5, foreign-content namespaces, and public/system DOCTYPE identifiers are not claimed.
 
 Stage 4.11.8 adds EOF implied `head/body`, ignores premature `</body>`/`</html>` before body creation, and maps the HTML `image` start tag to `img`. Two committed captures from **Brave Browser 159.1.101.68**, at 640×480 and DPR 1, provide independent DOM references for `<html><head>` and uppercase `<IMAGE>`. Both Athena comparisons have zero DOM differences and deterministic repeated packages.
 
@@ -27,6 +27,8 @@ Stage 4.11.16 tracks fostered duplicate anchors explicitly. Once the owning tabl
 Stage 4.11.17 adds DOM section version 3 and feature 50 for simple DOCTYPE, processing instructions, and full-document comments. After-body comments remain children of `html`; document-level PI/comment/DOCTYPE siblings precede the implied `html`. All 112 upstream inputs match with zero pending or excluded inputs, and a fourteenth Brave fixture validates all three node types. The C99 ABI and existing packages remain unchanged; DOM v3 is a versioned extension.
 
 Stage 4.11.18 adds all 63 `tests2.dat` inputs with source hashes and independent expected-tree parsing. Forty-five new exact matches expand the inventory to **157 supported / 18 pending / 0 excluded**. Pending cases cover frameset content, plaintext/raw text, after-body text, duplicate doctypes, and malformed structures; they remain explicit `IMPLEMENTING` cases.
+
+Stage 4.11.19 completes all 18 remaining cases. Frameset text is filtered to whitespace, existing `html/body` nodes and their attributes are restored instead of creating second roots, and `li/dt/dd` close a scoped `p`. Duplicate DOCTYPEs are ignored. HTML5 raw-end matching folds ASCII case and requires a valid delimiter before EOF. Fostered `plaintext` uses the bounded relocation path so logical children and physical preorder agree. Comment/PI/DOCTYPE nodes no longer absorb adjacent ordinary text. The expected-tree reader now preserves multiline text records exactly. Seven new Brave fixtures verify frameset content, list and after-body recovery, raw-end, plaintext, malformed comments, and root attributes. All **175 comparisons and 21 Brave documents** have zero differences.
 
 ## Execution and linear checks
 

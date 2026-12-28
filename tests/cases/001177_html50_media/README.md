@@ -18,7 +18,7 @@ The normative reference is [W3C HTML 5.0 media elements](https://www.w3.org/TR/2
 - [`browser-media.json`](golden/browser-media.json) records actual Brave URLs and media state.
 - [`dom-summary.json`](golden/dom-summary.json) records one canonical DOM comparison with zero differences.
 
-The files with an `.av1` suffix are metadata fixtures, not decodable AV1 streams. The case tests source/resource behavior, not codec playback. The package is **3,456 bytes**, FNV-1a **`0xA7E58B95`**, with 25 sections, one document, five sources, and two sequential reads. The sidecar is 27 bytes: a 16-byte `ATHR` header followed by `AV1FALLBACK`.
+The files with an `.av1` suffix are metadata fixtures, not decodable AV1 streams. The case tests source/resource behavior, not codec playback. The package is **3,456 bytes**, FNV-1a **`0x7417E263`**, with 25 sections, one document, five sources, and two sequential reads. The sidecar is 27 bytes: a 16-byte `ATHR` header followed by `AV1FALLBACK`.
 
 ## Expected behavior
 

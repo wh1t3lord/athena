@@ -42,6 +42,6 @@ Case [`001173_html50_pattern`](../tests/cases/001173_html50_pattern/README.md) c
 
 The pinned browser is **Brave Browser 159.1.101.68 (Chromium 159)** at 640×480 and DPR 1. All **39 validity/flag/kind/form-owner states** and the canonical DOM match with zero unexpected differences. The four browser results for unsupported constructs are preserved separately in evidence.
 
-The package is **9,664 bytes**, FNV-1a **`0x33D0DBBF`**, with 23 sections, one document, and two sources. Matched loading performs one header read and one aligned payload read. C99, C++11, C++20, and physically disabled consumers pass. Repeated, reversed-manifest, and CRLF builds are byte-identical.
+The package is **9,664 bytes**, FNV-1a **`0x90688A21`**, with 23 sections, one document, and two sources. Matched loading performs one header read and one aligned payload read. C99, C++11, C++20, and physically disabled consumers pass. Repeated, reversed-manifest, and CRLF builds are byte-identical.
 
 `tools/html50_pattern_evidence.py --smoke <consumer>` records the actual C99 state dump and compares it with the browser. `--check` reproduces the committed state summary, JSON evidence, and manifest without changes. The reference is [W3C HTML 5.0, 28 October 2014](https://www.w3.org/TR/2014/REC-html5-20141028/#the-pattern-attribute).

@@ -15,7 +15,7 @@ CASE = ROOT / "tests/cases/001173_html50_pattern"
 GOLDEN = CASE / "golden"
 PUBLICATION = "https://www.w3.org/TR/2014/REC-html5-20141028/"
 PACKAGE_BYTES = 9664
-PACKAGE_ID = "0x33D0DBBF"
+PACKAGE_ID = "0x90688A21"
 EXPECTED_INVALID = [
     "part_bad", "alt_bad", "star_bad", "question_bad", "repeat_short", "repeat_long",
     "class_email_bad", "escape_digit_bad", "unicode_class_bad", "anchored_bad",

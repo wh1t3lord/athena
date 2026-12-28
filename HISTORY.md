@@ -1,5 +1,38 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.19: complete tests1/tests2 tree recovery
+
+1. **Frameset, document restoration и scoped closing.**
+   - Full-document frameset сохраняет только whitespace text, подавляет non-whitespace content и игнорирует `frame` вне frameset. After-frameset whitespace остаётся child of `html`.
+   - `html5_ensure_html` и after-body path восстанавливают существующие html/body и links вместо второго root. Повторный `<html>` объединяет только новые attributes; повторный DOCTYPE игнорируется.
+   - `li/dt/dd` закрывают scoped `p` перед обычным list-item recovery. Длинные whitespace runs вставляются сегментами, без посимвольного repeated merge.
+
+2. **Raw-text, plaintext и malformed nodes.**
+   - HTML5 raw-end использует ASCII case folding и требует whitespace, `/` или `>` delimiter; incomplete uppercase `</SCRipt` на EOF остаётся raw text. Отдельный helper не меняет legacy HTML raw-end behavior.
+   - Fostered `plaintext` вставляет raw text через существующий bounded relocation path. Исправлен физический preorder: `plaintext + text` предшествует table при сохранении logical DOM и sibling/subtree links.
+   - Malformed DOCTYPE с `<`-name обрабатывается итеративно. Ordinary text больше не объединяется с comment/PI/DOCTYPE node; trailing `-->` остаётся отдельным text node.
+   - Independent expected-tree reader сохраняет multiline text records. Исправлены oracle cases `tests2#46/#48`; expected output не генерируется из Athena.
+
+3. **Полный reviewed inventory и Brave.**
+   - `001186` теперь содержит **175 supported / 0 pending / 0 excluded** из pinned `tests1.dat` и `tests2.dat`. Каждый input проходит exact DOM, physical preorder/subtree links и repeated deterministic bake.
+   - Добавлены семь fixtures: frameset-content, list-recovery, after-body, raw-end, plaintext, malformed и root-attributes. Реальный **Brave Browser 159.1.101.68**, 640×480 DPR 1: все **21 documents / 0 DOM differences**.
+   - Evidence `--check` возвращает **0 changed**; `document_evidence.py --check` и manifests успешны. Manifest — **1 187 cases / 2 292 mappings**. Новые feature IDs, sections и C99 ABI не требуются. PASS ограничен двумя pinned files, полный HTML5/foreign-content/public-system DOCTYPE не объявляется.
+
+4. **Regression диагностика и semantic goldens.**
+   - Первый focused gate обнаружил дополнительный text node в `001169`: после корректного after-body recovery trailing `\n` сохраняется в существующем body. Нефильтрованный Brave body tail подтверждает `\n` для index и recovery.
+   - Index обновлён до **180 nodes / 25 856 bytes / `0xFE1A2457`**, recovery — **26 nodes / 3 776 bytes / `0x2B0D1301`**. Implied/tokens и все layout/glyph/command/RGBA values сохранены byte-identical. Это semantic bugfix без format/ABI change.
+   - Tokenizer/adoption/fragment/tree regressions — **4/4**; HTML5 C99/C++11/C++20/deterministic bake smokes — **4/4**. `html50_evidence.py`, document evidence и manifests regenerates проверены успешно. Предыдущий `8b7bd18` получил hosted **11/11 success**.
+
+5. **Вся trailing-whitespace группа и полный CTest.**
+   - Диагностический CTest выявил ещё 10 deterministic bake targets той же причины. Каждый новый package проверен: non-whitespace DOM не изменился, trailing body text совпадает с реальным Brave, form/control behavior и rendering проверяются исполняемыми consumers.
+   - Обновлены forms — **13 504 / `0xF08E5ED4`**, values — **9 920 / `0x765FE9EB`**, constraints — **11 200 / `0x3283F6BA`**, pattern — **9 664 / `0x90688A21`**, activated — **8 064 / `0xFC817AD5`**, snapshots — **6 336 / `0x888C3065`**, controls — **7 424 / `0xEEDE24AB`**, media — **3 456 / `0x7417E263`**, temporal — **9 536 / `0x0D968B36`**, HTML5.2 delta — **4 032 / `0x74FFF04E`**.
+   - Values и temporal получают по одному text node; остальные объединяют trailing whitespace с существующим text node. Numeric string IDs могут меняться через interning; non-whitespace DOM и поведение сохраняются.
+   - Полный VS2026 CTest после обновления всех 12 packages — **1 292/1 292**, **17.68 s**. Manifests — **1 187 cases / 2 292 mappings**, reproducible evidence и documentation guards успешны.
+
+6. **Финальный gate и следующий corpus.**
+   - Focused VS2013/VS2026 gate завершён успешно за **2:38.759**: VS2013 **27.970 s**, VS2026 **30.134 s**, manifest/license **1:40.520**, whitespace **0.120 s**. Applications, 111 VS2013 tests и 5/5 committed solutions проходят.
+   - Следующий пункт — 4.11.20: pinned `tests3.dat`, **24 inputs**, та же WPT revision. Исходный файл получен: **4 601 bytes**, SHA-256 `c4b4d8e0ea3d978c49d1e6a985d427164858b71ec980153c4526ed0c398f43b9`, FNV-1a `0xF0991049`.
+
 ## 2026-12-28 — Этап 4.11.18: additional upstream tree corpus
 
 1. **Pinned `tests2.dat` и полный inventory.**

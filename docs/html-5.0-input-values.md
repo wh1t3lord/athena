@@ -29,7 +29,7 @@ Color accepts `#RRGGBB`, emits lowercase, and maps missing/invalid values to `#0
 
 ## Executable and browser evidence
 
-Case [`001171_html50_input_values`](../tests/cases/001171_html50_input_values/README.md) contains 41 fields. Its package is **9,856 bytes**, FNV-1a **`0xE10D068E`**, with 23 sections and two sources. C99, C++11, and C++20 consumers compare the exact target/body and field count. Repeated, reversed-manifest, and CRLF builds are byte-identical, and matched loading uses two reads.
+Case [`001171_html50_input_values`](../tests/cases/001171_html50_input_values/README.md) contains 41 fields. Its package is **9,920 bytes**, FNV-1a **`0x765FE9EB`**, with 23 sections and two sources. C99, C++11, and C++20 consumers compare the exact target/body and field count. Repeated, reversed-manifest, and CRLF builds are byte-identical, and matched loading uses two reads.
 
 The pinned browser is **Brave Browser 159.1.101.68 (Chromium 159)** at 640×480 and DPR 1. Evidence includes actual controls, `FormData`, one real GET URL, and canonical DOM with zero differences. There are **33 exact matches** and eight explicitly documented deltas:
 

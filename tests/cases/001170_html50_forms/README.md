@@ -16,7 +16,7 @@ This is an initial-form-data-set slice. Constraint validation, mutable submissio
 - [`browser-forms.json`](golden/browser-forms.json) is actual browser metadata, including initial controls, `FormData`, five real GET submissions, and the restored DOM.
 - [`dom-summary.json`](golden/dom-summary.json) records one canonical DOM comparison with zero differences.
 
-The package is **13,440 bytes**, FNV-1a **`0x54EDCF7C`**, with 23 sections, one document, and two sources. C99, C++11, and C++20 consumers use the same package. The deterministic bake test checks repeated builds, reversed source declarations, and CRLF-normalized sources.
+The package is **13,504 bytes**, FNV-1a **`0xF08E5ED4`**, with 23 sections, one document, and two sources. C99, C++11, and C++20 consumers use the same package. The deterministic bake test checks repeated builds, reversed source declarations, and CRLF-normalized sources.
 
 ## Expected behavior
 

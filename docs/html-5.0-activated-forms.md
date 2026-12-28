@@ -46,6 +46,6 @@ Case [`001174_html50_activated_forms`](../tests/cases/001174_html50_activated_fo
 
 **Brave Browser 159.1.101.68 (Chromium 159)** at 640×480 and DPR 1 records nine real submissions through `requestSubmit`, actual mouse events, and `Network.requestWillBeSent`. Athena matches all GET queries and the POST body with **zero unexpected differences**. Image clicks produce exactly `image.x=7&image.y=9` and `x=2&y=3`. Canonical DOM has zero differences after the capture restores form attributes.
 
-The package is **8,064 bytes**, FNV-1a **`0xB94A7F5C`**, with 25 sections, one document, three sources, and two sequential reads. C99, C++11, C++20, and physically disabled consumers pass. Repeated, reversed-manifest, and CRLF builds are byte-identical. `tools/html50_activated_evidence.py --smoke <consumer>` generates the request dump; `--check` reproduces all committed evidence.
+The package is **8,064 bytes**, FNV-1a **`0xFC817AD5`**, with 25 sections, one document, three sources, and two sequential reads. C99, C++11, C++20, and physically disabled consumers pass. Repeated, reversed-manifest, and CRLF builds are byte-identical. `tools/html50_activated_evidence.py --smoke <consumer>` generates the request dump; `--check` reproduces all committed evidence.
 
 Mutable control snapshots, keygen/plugin values, multipart/text-plain encoding, and control-rendering parity belong to subsequent stages. The reference is [W3C HTML 5.0 form submission](https://www.w3.org/TR/2014/REC-html5-20141028/#form-submission).

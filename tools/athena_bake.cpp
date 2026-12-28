@@ -5962,10 +5962,10 @@ namespace
                 return ATHENA_STATUS_SUCCESS;
             }
             if (raw_kind != 0u && cursor < size && raw_name != 0 && raw_kind != 3u &&
-                !html1_raw_end(data, size, cursor, raw_name, raw_size))
+                !html5_raw_end(data, size, cursor, raw_name, raw_size))
             {
                 const uint32_t begin = cursor;
-                while (cursor < size && !html1_raw_end(data, size, cursor, raw_name, raw_size)) ++cursor;
+                while (cursor < size && !html5_raw_end(data, size, cursor, raw_name, raw_size)) ++cursor;
                 token.kind = html5_token_text;
                 token.data = data + begin;
                 token.size = cursor - begin;
@@ -6481,6 +6481,17 @@ namespace
             return equal_literal(name, size, "plaintext", 9u, true) ? 3u : 0u;
         }
 
+        bool html5_raw_end(const uint8_t* data, uint32_t size, uint32_t cursor,
+            const uint8_t* name, uint32_t name_size) const ATHENA_NOEXCEPT
+        {
+            if (cursor + 2u + name_size >= size || data[cursor] != (uint8_t)'<' ||
+                data[cursor + 1u] != (uint8_t)'/' ||
+                !equal_literal(data + cursor + 2u, name_size, (const char*)name, name_size, true))
+                return false;
+            const uint8_t delimiter = data[cursor + 2u + name_size];
+            return html5_space(delimiter) || delimiter == (uint8_t)'/' || delimiter == (uint8_t)'>';
+        }
+
         athena_status_t html5_push_literal(const char* name, uint16_t document_id,
             uint16_t source_index, uint16_t* open, uint16_t* last, uint16_t& depth,
             bool self_closing = false) ATHENA_NOEXCEPT
@@ -6672,6 +6683,24 @@ namespace
             uint16_t* open, uint16_t* last, uint16_t& depth) ATHENA_NOEXCEPT
         {
             if (depth != 1u) return ATHENA_STATUS_SUCCESS;
+            uint16_t html = nodes_[open[0]].first_child;
+            for (uint16_t count = 0u; html != ATHENA_INVALID_ID16 && count < nodes_.size(); ++count)
+            {
+                if (html5_named(nodes_[html], "html", 4u))
+                {
+                    open[1] = html;
+                    last[1] = ATHENA_INVALID_ID16;
+                    depth = 2u;
+                    uint16_t child = nodes_[html].first_child;
+                    for (uint16_t nested = 0u; child != ATHENA_INVALID_ID16 && nested < nodes_.size(); ++nested)
+                    {
+                        last[1] = child;
+                        child = nodes_[child].next_sibling;
+                    }
+                    return ATHENA_STATUS_SUCCESS;
+                }
+                html = nodes_[html].next_sibling;
+            }
             return html5_push_literal("html", document_id, source_index, open, last, depth);
         }
 
@@ -6806,7 +6835,8 @@ namespace
             if (status != ATHENA_STATUS_SUCCESS) return status;
             const uint16_t previous = last[depth - 1u];
             if (previous != ATHENA_INVALID_ID16 &&
-                (nodes_[previous].flags & ATHENA_DOM_NODE_KIND_MASK) == ATHENA_DOM_NODE_TEXT)
+                (nodes_[previous].flags & (ATHENA_DOM_NODE_KIND_MASK | ATHENA_DOM_NODE_COMMENT |
+                    ATHENA_DOM_NODE_PI | ATHENA_DOM_NODE_DOCTYPE)) == ATHENA_DOM_NODE_TEXT)
                 return html5_merge_text(previous, text_id);
             uint16_t node = 0u;
             status = push_child(open[depth - 1u], ATHENA_DOM_NODE_TEXT,
@@ -6885,7 +6915,8 @@ namespace
                 intern_html_text(data, size, false, &text_id);
             if (status != ATHENA_STATUS_SUCCESS) return status;
             if (previous != ATHENA_INVALID_ID16 &&
-                (nodes_[previous].flags & ATHENA_DOM_NODE_KIND_MASK) == ATHENA_DOM_NODE_TEXT)
+                (nodes_[previous].flags & (ATHENA_DOM_NODE_KIND_MASK | ATHENA_DOM_NODE_COMMENT |
+                    ATHENA_DOM_NODE_PI | ATHENA_DOM_NODE_DOCTYPE)) == ATHENA_DOM_NODE_TEXT)
                 return html5_merge_text(previous, text_id);
             uint16_t inserted = 0u;
             status = html5_foster_insert(ATHENA_DOM_NODE_TEXT, text_id, 0u, 0u,
@@ -7744,6 +7775,8 @@ namespace
             bool body_started = fragment_node != ATHENA_INVALID_ID16 && !fragment_html;
             bool after_body = false;
             bool after_html = false;
+            bool document_frameset = false;
+            bool doctype_seen = false;
             for (;;)
             {
                 html5_token token;
@@ -7786,14 +7819,16 @@ namespace
                 }
                 if (token.kind == html5_token_doctype)
                 {
-                    if (!html5_document_nodes_ || body_started) continue;
+                    if (!html5_document_nodes_ || body_started || doctype_seen) continue;
+                    doctype_seen = true;
                     uint32_t begin = 0u;
                     while (begin < token.size && html5_space(token.data[begin])) ++begin;
                     uint32_t end = begin;
                     while (end < token.size && !html5_space(token.data[end])) ++end;
                     uint32_t trailing = end;
                     while (trailing < token.size && html5_space(token.data[trailing])) ++trailing;
-                    if (end == begin || trailing != token.size) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+                    if (end == begin || (trailing != token.size &&
+                        token.data[begin] != (uint8_t)'<')) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
                     uint16_t parent = ATHENA_INVALID_ID16;
                     uint16_t* sibling = 0;
                     html5_document_parent(after_body, after_html, fragment_html, fragment_node,
@@ -7853,6 +7888,36 @@ namespace
                     continue;
                 }
                 if (token.kind == html5_token_ignored) continue;
+                if (document_frameset && raw_kind == 0u && fragment_node == ATHENA_INVALID_ID16 &&
+                    token.kind == html5_token_text)
+                {
+                    if (depth == 1u)
+                    {
+                        status = html5_ensure_html(document_id, source_index, open, last, depth);
+                        if (status != ATHENA_STATUS_SUCCESS) return status;
+                    }
+                    uint32_t index = 0u;
+                    while (index < token.size)
+                    {
+                        while (index < token.size && !html5_space(token.data[index])) ++index;
+                        const uint32_t begin = index;
+                        while (index < token.size && html5_space(token.data[index])) ++index;
+                        if (begin == index) continue;
+                        status = html5_text(token.data + begin, index - begin, false,
+                            open, last, depth, document_id, source_index);
+                        if (status != ATHENA_STATUS_SUCCESS) return status;
+                    }
+                    continue;
+                }
+                if ((after_body || after_html) && !document_frameset &&
+                    fragment_node == ATHENA_INVALID_ID16)
+                {
+                    status = html5_restore_body(document_id, source_index, open, last, depth);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                    after_body = false;
+                    after_html = false;
+                    body_started = true;
+                }
                 uint16_t parsed_table = html5_table_context(open, depth);
                 bool actual_table = false;
                 uint16_t actual_table_node = 0u;
@@ -8008,6 +8073,22 @@ namespace
                             if (token.size == 0u) continue;
                         }
                     }
+                    if (raw_kind == 3u && depth > 1u)
+                    {
+                        const uint16_t current = open[depth - 1u];
+                        const uint16_t position = nodes_[current].next_sibling;
+                        if (html5_named(nodes_[current], "plaintext", 9u) &&
+                            position != ATHENA_INVALID_ID16 &&
+                            html5_named(nodes_[position], "table", 5u) &&
+                            nodes_[position].parent == nodes_[current].parent)
+                        {
+                            status = html5_foster_text(token.data, token.size, true, current,
+                                last[depth - 1u], position, ATHENA_INVALID_ID16, open, last, depth,
+                                formatting, format_depth, document_id, source_index);
+                            if (status != ATHENA_STATUS_SUCCESS) return status;
+                            continue;
+                        }
+                    }
                     const bool foster = foster_table != 0u && html5_foster_target(open, depth);
                     uint16_t parent = foster ? nodes_[foster_table].parent : open[depth - 1u];
                     uint16_t previous = foster ? nodes_[foster_table].previous_sibling :
@@ -8040,6 +8121,13 @@ namespace
                     token.data = (const uint8_t*)"img";
                     token.size = 3u;
                 }
+                if (!closing && fragment_node == ATHENA_INVALID_ID16 &&
+                    equal_literal(token.data, token.size, "frame", 5u, true) &&
+                    (!document_frameset || depth <= 2u)) continue;
+                if (closing && document_frameset && raw_kind == 0u &&
+                    fragment_node == ATHENA_INVALID_ID16 &&
+                    !equal_literal(token.data, token.size, "frameset", 8u, true) &&
+                    !equal_literal(token.data, token.size, "html", 4u, true)) continue;
                 if (!closing && equal_literal(token.data, token.size, "html", 4u, true))
                 {
                     status = html5_ensure_html(document_id, source_index, open, last, depth);
@@ -8071,11 +8159,13 @@ namespace
                         status = html5_push_literal("frameset", document_id, source_index, open, last, depth);
                     if (status != ATHENA_STATUS_SUCCESS) return status;
                     if (fragment_html) fragment_frameset = true;
+                    else document_frameset = true;
                     body_started = true;
                     continue;
                 }
                 if (!closing && equal_literal(token.data, token.size, "body", 4u, true))
                 {
+                    if (document_frameset && fragment_node == ATHENA_INVALID_ID16) continue;
                     status = html5_ensure_body(document_id, source_index, open, last, depth);
                     if (status == ATHENA_STATUS_SUCCESS)
                         status = html5_merge_attributes(open[depth - 1u], token);
@@ -8083,6 +8173,10 @@ namespace
                     body_started = true;
                     continue;
                 }
+                if (!closing && document_frameset && fragment_node == ATHENA_INVALID_ID16 &&
+                    !equal_literal(token.data, token.size, "frameset", 8u, true) &&
+                    !equal_literal(token.data, token.size, "frame", 5u, true) &&
+                    !html5_head_element(token)) continue;
                 if (!closing && !body_started && html5_head_element(token))
                 {
                     status = html5_ensure_head(document_id, source_index, open, last, depth);
@@ -8376,6 +8470,7 @@ namespace
                 }
                 else if (equal_literal(token.data, token.size, "li", 2u, true))
                 {
+                    (void)html5_close_scoped("p", open, depth, 1u);
                     (void)html5_close_list_item_start(open, depth);
                     status = html5_push_body_token(token, document_id, source_index, open, last, depth,
                         foster_table, formatting, format_depth);
@@ -8383,6 +8478,7 @@ namespace
                 else if (equal_literal(token.data, token.size, "dt", 2u, true) ||
                     equal_literal(token.data, token.size, "dd", 2u, true))
                 {
+                    (void)html5_close_scoped("p", open, depth, 1u);
                     (void)html5_close_to("dt", open, depth);
                     (void)html5_close_to("dd", open, depth);
                     status = html5_push_body_token(token, document_id, source_index, open, last, depth,

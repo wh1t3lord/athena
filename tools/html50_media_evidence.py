@@ -15,7 +15,7 @@ CASE = ROOT / "tests/cases/001177_html50_media"
 GOLDEN = CASE / "golden"
 PUBLICATION = "https://www.w3.org/TR/2014/REC-html5-20141028/#media-elements"
 PACKAGE_BYTES = 3456
-PACKAGE_ID = "0xA7E58B95"
+PACKAGE_ID = "0x7417E263"
 EXPECTED = {
     "video": ("movie.av1", "video", "READY"),
     "video_fallback": ("fallback.av1", "video", "EXTERNAL"),

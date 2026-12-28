@@ -2,13 +2,18 @@
   "browser_comparisons": {
     "browser_version": "Brave Browser 159.1.101.68",
     "differences": 0,
-    "documents": 14,
+    "documents": 21,
     "dpr": 1,
     "fixtures": {
       "adoption": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-adoption.json",
         "metadata_fnv1a": "0x66F1DDC7"
+      },
+      "after-body": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-after-body.json",
+        "metadata_fnv1a": "0x055169C8"
       },
       "anchors": {
         "browser_version": "Brave Browser 159.1.101.68",
@@ -30,20 +35,50 @@
         "metadata": "tests/cases/001186_html50_tree/golden/browser-frameset.json",
         "metadata_fnv1a": "0x492A105A"
       },
+      "frameset-content": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-frameset-content.json",
+        "metadata_fnv1a": "0x32AD35D8"
+      },
       "image": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-image.json",
         "metadata_fnv1a": "0xC41D6180"
+      },
+      "list-recovery": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-list-recovery.json",
+        "metadata_fnv1a": "0x7A26DB06"
+      },
+      "malformed": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-malformed.json",
+        "metadata_fnv1a": "0xA139D11D"
       },
       "markers": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-markers.json",
         "metadata_fnv1a": "0xC9480DDB"
       },
+      "plaintext": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-plaintext.json",
+        "metadata_fnv1a": "0xFF32120A"
+      },
+      "raw-end": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-raw-end.json",
+        "metadata_fnv1a": "0xE7C4046D"
+      },
       "recovery": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-recovery.json",
         "metadata_fnv1a": "0xC4A6DA1C"
+      },
+      "root-attributes": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-root-attributes.json",
+        "metadata_fnv1a": "0xC5FFC686"
       },
       "scoped": {
         "browser_version": "Brave Browser 159.1.101.68",
@@ -88,6 +123,14 @@
       "fnv1a": "0xA5FB66AC",
       "path": "tests/cases/001186_html50_tree/input/adoption.html"
     },
+    "after-body.athbake": {
+      "fnv1a": "0x94CC7321",
+      "path": "tests/cases/001186_html50_tree/input/after-body.athbake"
+    },
+    "after-body.html": {
+      "fnv1a": "0x0CD7BAF5",
+      "path": "tests/cases/001186_html50_tree/input/after-body.html"
+    },
     "anchors.athbake": {
       "fnv1a": "0xFADF39BA",
       "path": "tests/cases/001186_html50_tree/input/anchors.athbake"
@@ -112,6 +155,14 @@
       "fnv1a": "0xAEB80C30",
       "path": "tests/cases/001186_html50_tree/input/eof.html"
     },
+    "frameset-content.athbake": {
+      "fnv1a": "0x3E94B727",
+      "path": "tests/cases/001186_html50_tree/input/frameset-content.athbake"
+    },
+    "frameset-content.html": {
+      "fnv1a": "0x5A30A5A4",
+      "path": "tests/cases/001186_html50_tree/input/frameset-content.html"
+    },
     "frameset.athbake": {
       "fnv1a": "0xCF691375",
       "path": "tests/cases/001186_html50_tree/input/frameset.athbake"
@@ -128,6 +179,22 @@
       "fnv1a": "0x6D674409",
       "path": "tests/cases/001186_html50_tree/input/image.html"
     },
+    "list-recovery.athbake": {
+      "fnv1a": "0x7E5D8B80",
+      "path": "tests/cases/001186_html50_tree/input/list-recovery.athbake"
+    },
+    "list-recovery.html": {
+      "fnv1a": "0x967240FA",
+      "path": "tests/cases/001186_html50_tree/input/list-recovery.html"
+    },
+    "malformed.athbake": {
+      "fnv1a": "0xF3DD94B2",
+      "path": "tests/cases/001186_html50_tree/input/malformed.athbake"
+    },
+    "malformed.html": {
+      "fnv1a": "0x9977E088",
+      "path": "tests/cases/001186_html50_tree/input/malformed.html"
+    },
     "markers.athbake": {
       "fnv1a": "0x0B889E27",
       "path": "tests/cases/001186_html50_tree/input/markers.athbake"
@@ -136,6 +203,22 @@
       "fnv1a": "0x0166E2D8",
       "path": "tests/cases/001186_html50_tree/input/markers.html"
     },
+    "plaintext.athbake": {
+      "fnv1a": "0x653B4A3F",
+      "path": "tests/cases/001186_html50_tree/input/plaintext.athbake"
+    },
+    "plaintext.html": {
+      "fnv1a": "0x1A454182",
+      "path": "tests/cases/001186_html50_tree/input/plaintext.html"
+    },
+    "raw-end.athbake": {
+      "fnv1a": "0x3D4729C6",
+      "path": "tests/cases/001186_html50_tree/input/raw-end.athbake"
+    },
+    "raw-end.html": {
+      "fnv1a": "0x4F3FFE99",
+      "path": "tests/cases/001186_html50_tree/input/raw-end.html"
+    },
     "recovery.athbake": {
       "fnv1a": "0x837F83A5",
       "path": "tests/cases/001186_html50_tree/input/recovery.athbake"
@@ -143,6 +226,14 @@
     "recovery.html": {
       "fnv1a": "0x06096846",
       "path": "tests/cases/001186_html50_tree/input/recovery.html"
+    },
+    "root-attributes.athbake": {
+      "fnv1a": "0x73C8B4F2",
+      "path": "tests/cases/001186_html50_tree/input/root-attributes.athbake"
+    },
+    "root-attributes.html": {
+      "fnv1a": "0x98C9F7D5",
+      "path": "tests/cases/001186_html50_tree/input/root-attributes.html"
     },
     "scoped.athbake": {
       "fnv1a": "0xC8698696",
@@ -209,80 +300,7 @@
       "path": "tests/cases/001186_html50_tree/input/wpt-LICENSE.md"
     }
   },
-  "pending": [
-    {
-      "case": "tests2#5",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
-      "case": "tests2#6",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
-      "case": "tests2#7",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
-      "case": "tests2#8",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
-      "case": "tests2#13",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
-      "case": "tests2#19",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
-      "case": "tests2#26",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
-      "case": "tests2#27",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
-      "case": "tests2#28",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
-      "case": "tests2#34",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
-      "case": "tests2#45",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
-      "case": "tests2#46",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
-      "case": "tests2#48",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
-      "case": "tests2#54",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
-      "case": "tests2#56",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
-      "case": "tests2#57",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
-      "case": "tests2#58",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
-      "case": "tests2#62",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    }
-  ],
+  "pending": [],
   "profile": "HTML_5_0_TREE_CONSTRUCTION",
   "schema": 1,
   "scope": {
@@ -297,7 +315,7 @@
     "full_tree_construction_claimed": false,
     "matched_load_parsing_claimed": false,
     "parse_error_codes_and_locations_checked": false,
-    "supported_slice_complete": false
+    "supported_slice_complete": true
   },
   "status": "PASS",
   "supported": {
@@ -418,11 +436,13 @@
       "tests2#10",
       "tests2#11",
       "tests2#12",
+      "tests2#13",
       "tests2#14",
       "tests2#15",
       "tests2#16",
       "tests2#17",
       "tests2#18",
+      "tests2#19",
       "tests2#2",
       "tests2#20",
       "tests2#21",
@@ -430,12 +450,16 @@
       "tests2#23",
       "tests2#24",
       "tests2#25",
+      "tests2#26",
+      "tests2#27",
+      "tests2#28",
       "tests2#29",
       "tests2#3",
       "tests2#30",
       "tests2#31",
       "tests2#32",
       "tests2#33",
+      "tests2#34",
       "tests2#35",
       "tests2#36",
       "tests2#37",
@@ -447,20 +471,32 @@
       "tests2#42",
       "tests2#43",
       "tests2#44",
+      "tests2#45",
+      "tests2#46",
       "tests2#47",
+      "tests2#48",
       "tests2#49",
+      "tests2#5",
       "tests2#50",
       "tests2#51",
       "tests2#52",
       "tests2#53",
+      "tests2#54",
       "tests2#55",
+      "tests2#56",
+      "tests2#57",
+      "tests2#58",
       "tests2#59",
+      "tests2#6",
       "tests2#60",
       "tests2#61",
+      "tests2#62",
       "tests2#63",
+      "tests2#7",
+      "tests2#8",
       "tests2#9"
     ],
-    "comparisons": 157,
+    "comparisons": 175,
     "deterministic_repeated_bake": true,
     "differences": 0,
     "linear_preorder_validated": true

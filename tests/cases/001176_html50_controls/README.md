@@ -18,7 +18,7 @@ The normative reference is [W3C HTML 5.0 form controls](https://www.w3.org/TR/20
 - [`controls-v1.rgba`](golden/controls-v1.rgba) is 1,228,800 bytes of actual reference output, FNV-1a **`0xED077C05`**.
 - [`dom-summary.json`](golden/dom-summary.json) records one canonical DOM comparison with zero differences.
 
-The package is **7,360 bytes**, FNV-1a **`0x6605AB34`**, with 25 sections, one document, three sources, and exactly two sequential reads. Repeated, reversed-manifest, and CRLF builds are byte-identical.
+The package is **7,424 bytes**, FNV-1a **`0xEEDE24AB`**, with 25 sections, one document, three sources, and exactly two sequential reads. Repeated, reversed-manifest, and CRLF builds are byte-identical.
 
 ## Expected behavior
 

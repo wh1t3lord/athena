@@ -16,8 +16,8 @@ GOLDEN = CASE / "golden"
 PUBLICATION = "https://www.w3.org/TR/2014/REC-html5-20141028/"
 EXPECTED = {
     "index": {
-        "bytes": 25856, "fnv1a": "0x41D4BDFC", "sections": 25, "sources": 3,
-        "nodes": 179, "boxes": 104, "texts": 70, "glyphs": 335, "commands": 70,
+        "bytes": 25856, "fnv1a": "0xFE1A2457", "sections": 25, "sources": 3,
+        "nodes": 180, "boxes": 104, "texts": 70, "glyphs": 335, "commands": 70,
         "batches": 1, "clips": 0, "rgba": "0x5F474A15",
     },
     "implied": {
@@ -26,8 +26,8 @@ EXPECTED = {
         "batches": 1, "clips": 0, "rgba": "0xE97FB9D5",
     },
     "recovery": {
-        "bytes": 3712, "fnv1a": "0xA0D9833D", "sections": 23, "sources": 2,
-        "nodes": 25, "boxes": 15, "texts": 6, "glyphs": 11, "commands": 6,
+        "bytes": 3776, "fnv1a": "0x2B0D1301", "sections": 23, "sources": 2,
+        "nodes": 26, "boxes": 15, "texts": 6, "glyphs": 11, "commands": 6,
         "batches": 1, "clips": 0, "rgba": "0x4BF99BA5",
     },
     "tokens": {

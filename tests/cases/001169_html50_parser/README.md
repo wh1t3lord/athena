@@ -32,11 +32,13 @@ The rendering environment is 640×480, DPR 1, 16 px base font, white clear color
 
 - C99, C++11, and C++20 consumers check all 101 names, implied structure, adoption/foster results, token text, attributes, two reads, and exact RGBA hashes for all four packages.
 - Repeated builds, reversed manifests, and CRLF sources are byte-identical to committed packages. Recovery input succeeds; malformed UTF-8 and embedded NUL are rejected without output files. The disabled build has no feature 42 and cannot enable it in configuration.
-- Index: **25,856 bytes**, FNV-1a **`0x41D4BDFC`**; 25 sections, 179 nodes, 104 boxes, 70 text runs, 335 glyphs, 70 commands, one batch, three sources. RGBA **`0x5F474A15`**; PNG **3,861 bytes**, **`0x8AAF054F`**.
+- Index: **25,856 bytes**, FNV-1a **`0xFE1A2457`**; 25 sections, 180 nodes, 104 boxes, 70 text runs, 335 glyphs, 70 commands, one batch, three sources. RGBA **`0x5F474A15`**; PNG **3,861 bytes**, **`0x8AAF054F`**.
 - Implied: **2,048 bytes**, **`0xDB6D3B41`**; 23 sections, seven nodes, three boxes, seven runs, 11 glyphs, seven commands, one batch. RGBA **`0xE97FB9D5`**; PNG **2,042 bytes**, **`0x1D2F241D`**.
-- Recovery: **3,712 bytes**, **`0xA0D9833D`**; 23 sections, 25 nodes, 15 boxes, six runs, 11 glyphs, six commands, one batch. RGBA **`0x4BF99BA5`**; PNG **2,069 bytes**, **`0x9902FAF0`**.
+- Recovery: **3,776 bytes**, **`0x2B0D1301`**; 23 sections, 26 nodes, 15 boxes, six runs, 11 glyphs, six commands, one batch. RGBA **`0x4BF99BA5`**; PNG **2,069 bytes**, **`0x9902FAF0`**.
 - Tokens: **3,136 bytes**, **`0x1C9B378F`**; 23 sections, 12 nodes, six boxes, 12 runs, 36 glyphs, 12 commands, one batch. RGBA **`0x9071C7E5`**; PNG **2,205 bytes**, **`0xBC62890F`**.
 - Decoded images are 640×480 RGBA8 with stride 2,560 and 1,228,800 bytes. `tools/html50_dom.py` reports four documents with zero differences.
+
+Stage 4.11.19 preserves trailing whitespace after `</html>` in the existing body, as required by the after-after-body insertion mode. Brave confirms the same body tail for index and recovery. Each package gains one text node; layout, glyphs, commands, and RGBA remain unchanged.
 
 ## Run
 

@@ -13,8 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CASE = ROOT / "tests/cases/001170_html50_forms"
 GOLDEN = CASE / "golden"
 PUBLICATION = "https://www.w3.org/TR/2014/REC-html5-20141028/"
-PACKAGE_BYTES = 13440
-PACKAGE_ID = "0x54EDCF7C"
+PACKAGE_BYTES = 13504
+PACKAGE_ID = "0xF08E5ED4"
 EXPECTED_BODY = (
     "text=+A%26B%7E*C+&text.dir=ltr&hidden=H&search=+query+&tel=%2B7+123&"
     "url=http%3A%2F%2Fhost%2Fab&email=a%40example.com&"

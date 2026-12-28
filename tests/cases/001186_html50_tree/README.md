@@ -2,7 +2,7 @@
 
 ## What is tested
 
-This case compares actual baked Athena DOM trees with independently read WPT/html5lib `tests1.dat` expected trees. The inventory contains **175 inputs: 157 supported comparisons, 18 pending cases, and 0 explicit exclusions**. The original 112-input corpus remains fully matched. Every supported comparison has zero DOM differences and is baked twice to check deterministic output.
+This case compares actual baked Athena DOM trees with independently read WPT/html5lib `tests1.dat` and `tests2.dat` expected trees. The inventory contains **175 inputs: 175 supported comparisons, 0 pending cases, and 0 explicit exclusions**. Every comparison has zero DOM differences and is baked twice to check deterministic output.
 
 Coverage includes implied document structure, paragraphs and headings, formatting reconstruction, raw-text elements, tables, lists, attributes, legacy element handling, and malformed markup in the supported subset. Every package is checked for physical preorder, valid parent ranges, first/previous/next sibling links, and exact subtree ends.
 
@@ -10,7 +10,7 @@ The oracle is [web-platform-tests](https://github.com/web-platform-tests/wpt), w
 
 ## Inputs
 
-- [`tests1.dat`](input/tests1.dat) — unmodified WPT/html5lib tree-construction cases.
+- [`tests1.dat`](input/tests1.dat) and [`tests2.dat`](input/tests2.dat) — unmodified WPT/html5lib tree-construction cases.
 - [`wpt-LICENSE.md`](input/wpt-LICENSE.md) — upstream license.
 - [`eof.html`](input/eof.html) and [`image.html`](input/image.html) — feature-specific EOF and uppercase-image inputs with their `.athbake` manifests and empty `site.css`.
 - [`frameset.html`](input/frameset.html) and [`frameset.athbake`](input/frameset.athbake) — nested framesets with sibling `frame` children, `noframes`, and explicit closing tags.
@@ -27,7 +27,9 @@ The oracle is [web-platform-tests](https://github.com/web-platform-tests/wpt), w
 - [`browser-adoption.json`](golden/browser-adoption.json), [`browser-scoped.json`](golden/browser-scoped.json), and [`browser-anchors.json`](golden/browser-anchors.json) — adoption, scoped-block, and nested-anchor captures in the same environment.
 - [`browser-trailing.json`](golden/browser-trailing.json) — full `#31` trailing `b/X/C` and final-anchor capture in the same environment.
 - [`browser-document.json`](golden/browser-document.json) — full-document DOCTYPE, PI, and comment capture in the same environment.
-- [`tree-v1.json`](golden/tree-v1.json) — supported labels, source/browser hashes, fourteen zero-difference browser comparisons, all pending/excluded labels, and scope limits.
+- [`frameset-content.html`](input/frameset-content.html), [`list-recovery.html`](input/list-recovery.html), [`after-body.html`](input/after-body.html), [`raw-end.html`](input/raw-end.html), [`plaintext.html`](input/plaintext.html), [`malformed.html`](input/malformed.html), and [`root-attributes.html`](input/root-attributes.html) — exact upstream recovery inputs with their `.athbake` manifests.
+- [`browser-frameset-content.json`](golden/browser-frameset-content.json), [`browser-list-recovery.json`](golden/browser-list-recovery.json), [`browser-after-body.json`](golden/browser-after-body.json), [`browser-raw-end.json`](golden/browser-raw-end.json), [`browser-plaintext.json`](golden/browser-plaintext.json), [`browser-malformed.json`](golden/browser-malformed.json), and [`browser-root-attributes.json`](golden/browser-root-attributes.json) — seven new zero-difference Brave DOM captures.
+- [`tree-v1.json`](golden/tree-v1.json) — supported labels, source/browser hashes, twenty-one zero-difference browser comparisons, all pending/excluded labels, and scope limits.
 
 Stage 4.11.8 creates implied `head/body` at EOF, ignores premature `</body>`/`</html>` before body creation, preserves completed documents without a second root, and maps `image` to `img`. Both feature fixtures match Brave exactly and are baked twice. The previous four HTML5 packages remain byte-identical.
 
@@ -51,9 +53,9 @@ Stage 4.11.17 adds DOM section version 3 and feature 50 for simple DOCTYPE, proc
 
 Stage 4.11.18 adds all 63 `tests2.dat` inputs with source hashes and independent expected-tree parsing. Forty-five new exact matches expand the inventory to **157 supported / 18 pending / 0 excluded**. The pending labels are `tests2#5–8`, `#13`, `#19`, `#26–28`, `#34`, `#45`, `#46`, `#48`, `#54`, `#56–58`, and `#62`; they are not silently skipped.
 
-Eighteen `tests2.dat` inputs remain pending with explicit DOM differences or unsupported-feature results; no inputs are excluded. Simple DOCTYPE, processing instructions, and comments use DOM section version 3 with feature 50 and independent feature 49. Public/system DOCTYPE identifiers and SVG foreign content are not claimed. `--discover` reports each mismatch instead of silently skipping it.
+Stage 4.11.19 completes all 18 remaining cases through bounded frameset flags, existing html/body restoration, root-attribute merging, scoped paragraph closing, and duplicate-DOCTYPE suppression. HTML5 raw-end matching folds ASCII case and requires a delimiter before EOF. Fostered plaintext uses bounded relocation to preserve physical preorder, and ordinary text cannot merge into comment/PI/DOCTYPE nodes. The independent expected-tree reader preserves multiline text. Seven new Brave fixtures cover these rules; all **175 upstream comparisons and 21 Brave documents** have zero differences.
 
-Full HTML5, parse-error positions, public/system DOCTYPE identifiers, foreign content, and every fragment insertion mode are not claimed by this case. Simple DOCTYPE, processing instructions, and full-document comments are supported through DOM section version 3. Existing cases `001178_html50_tokenizer`, `001179_html50_adoption`, `001180_html50_fragments`, and `001185_html50_comments` own their respective slices.
+This PASS covers exactly the two pinned input files. Full HTML5, parse-error positions, public/system DOCTYPE identifiers, foreign content, and every fragment insertion mode are not claimed by this case. Simple DOCTYPE, processing instructions, and full-document comments use DOM section version 3 with feature 50 and independent feature 49. Existing cases `001178_html50_tokenizer`, `001179_html50_adoption`, `001180_html50_fragments`, and `001185_html50_comments` own their respective slices.
 
 ## Expected behavior
 
@@ -63,9 +65,9 @@ The parser and matcher use bounded linear vectors and iterative node/index handl
 
 ## Pass criteria
 
-- `tools/html50_tree_evidence.py --bake <athena_bake> --check` reports **157 supported comparisons, 0 differences, 18 pending, and 0 excluded**, with **0 changed files**.
-- All fourteen feature-specific browser comparisons report one document and zero DOM differences; all fourteen packages are deterministic across repeated bakes.
-- All 112 input labels are accounted for exactly once in supported, pending, or excluded inventories.
+- `tools/html50_tree_evidence.py --bake <athena_bake> --check` reports **175 supported comparisons, 0 differences, 0 pending, and 0 excluded**, with **0 changed files**.
+- All twenty-one feature-specific browser comparisons report one document and zero DOM differences; all twenty-one packages are deterministic across repeated bakes.
+- All 175 input labels are accounted for exactly once in supported, pending, or excluded inventories.
 - A newly matching pending case, a supported regression, or a nondeterministic repeated bake fails the runner so that the reviewed inventory is updated explicitly.
 - `athena_html50_tree_corpus` passes without network access or a browser installation.
 - Source hashes, physical preorder checks, documented limits, existing HTML5 goldens, and manifest guards pass.

@@ -16,7 +16,7 @@ This case validates advanced value behavior, not constraint validation or contro
 - [`dom-summary.json`](golden/dom-summary.json) records one DOM comparison with zero differences.
 - [`values-v1.json`](golden/values-v1.json) records the exact 41-field W3C result and every Chromium delta.
 
-The package is **9,856 bytes**, FNV-1a **`0xE10D068E`**, with 23 sections, one document, and two sources. Loading performs exactly one header read and one aligned payload read. Repeated, reversed-manifest, and CRLF builds are byte-identical.
+The package is **9,920 bytes**, FNV-1a **`0x765FE9EB`**, with 23 sections, one document, and two sources. Loading performs exactly one header read and one aligned payload read. Repeated, reversed-manifest, and CRLF builds are byte-identical.
 
 ## Expected behavior
 

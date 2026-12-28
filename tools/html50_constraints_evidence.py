@@ -15,7 +15,7 @@ CASE = ROOT / "tests/cases/001172_html50_constraints"
 GOLDEN = CASE / "golden"
 PUBLICATION = "https://www.w3.org/TR/2014/REC-html5-20141028/"
 PACKAGE_BYTES = 11200
-PACKAGE_ID = "0xA208CAD4"
+PACKAGE_ID = "0x3283F6BA"
 VALIDITY = {
     "valueMissing": 0x0001, "typeMismatch": 0x0002, "patternMismatch": 0x0004,
     "tooLong": 0x0008, "tooShort": 0x0010, "rangeUnderflow": 0x0020,

@@ -42,6 +42,6 @@ Case [`001176_html50_controls`](../tests/cases/001176_html50_controls/README.md)
 
 The layout produces 19 commands and 13 batches/draw calls. Text checks cover `Hello`, six password asterisks, selected `B`, textarea lines at Y 50 and 66, `Go`, and `Press`. Reference and D3D11 outputs are byte-identical, with 1,228,800 RGBA bytes and FNV-1a **`0xED077C05`**.
 
-The package is **7,360 bytes**, FNV-1a **`0x6605AB34`**, with 25 sections, one document, three sources, and two sequential reads. C99, C++11, C++20, disabled, D3D11, and deterministic-bake consumers pass. `tools/html50_controls_evidence.py --smoke <consumer>` renders a fresh RGBA golden and compares every byte; `--check` reproduces the committed evidence without changes.
+The package is **7,424 bytes**, FNV-1a **`0xEEDE24AB`**, with 25 sections, one document, three sources, and two sequential reads. C99, C++11, C++20, disabled, D3D11, and deterministic-bake consumers pass. `tools/html50_controls_evidence.py --smoke <consumer>` renders a fresh RGBA golden and compares every byte; `--check` reproduces the committed evidence without changes.
 
 General browser typography, full UA widgets, interaction/editing, and full CSS positioning are outside this stage. The reference is [W3C HTML 5.0 form controls](https://www.w3.org/TR/2014/REC-html5-20141028/#forms).

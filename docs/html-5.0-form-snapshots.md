@@ -48,6 +48,6 @@ Case [`001175_html50_form_snapshots`](../tests/cases/001175_html50_form_snapshot
 
 **Brave Browser 159.1.101.68 (Chromium 159)** at 640×480 and DPR 1 executes the same three independent DOM scenarios. All three real GET queries and four C99 request records match with **zero unexpected differences**. Canonical DOM has zero differences after browser properties and form attributes are restored.
 
-The package is **6,272 bytes**, FNV-1a **`0xBCF341D7`**, with 23 sections, one document, two sources, and two sequential reads. C99, C++11, C++20, and physically disabled consumers pass. Repeated, reversed-manifest, and CRLF builds are byte-identical. `tools/html50_snapshot_evidence.py --smoke <consumer>` generates actual request evidence; `--check` reproduces it without changes.
+The package is **6,336 bytes**, FNV-1a **`0x888C3065`**, with 23 sections, one document, two sources, and two sequential reads. C99, C++11, C++20, and physically disabled consumers pass. Repeated, reversed-manifest, and CRLF builds are byte-identical. `tools/html50_snapshot_evidence.py --smoke <consumer>` generates actual request evidence; `--check` reproduces it without changes.
 
 The reference is [W3C HTML 5.0 constructing the form data set](https://www.w3.org/TR/2014/REC-html5-20141028/#constructing-the-form-data-set).

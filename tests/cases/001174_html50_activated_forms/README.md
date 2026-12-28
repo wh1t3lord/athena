@@ -18,7 +18,7 @@ The normative reference is [W3C HTML 5.0 form submission](https://www.w3.org/TR/
 - [`request-summary.json`](golden/request-summary.json) is generated from ten actual C99 request records.
 - [`dom-summary.json`](golden/dom-summary.json) records one canonical DOM comparison with zero differences.
 
-The package is **8,064 bytes**, FNV-1a **`0xB94A7F5C`**, with 25 sections, one document, three sources, and exactly two sequential reads. Repeated, reversed-manifest, and CRLF builds are byte-identical.
+The package is **8,064 bytes**, FNV-1a **`0xFC817AD5`**, with 25 sections, one document, three sources, and exactly two sequential reads. Repeated, reversed-manifest, and CRLF builds are byte-identical.
 
 ## Expected behavior
 

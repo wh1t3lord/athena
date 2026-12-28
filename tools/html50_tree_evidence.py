@@ -20,18 +20,12 @@ REVISION = "4ad746aa56904f76f7ae069c404c66de1e30564d"
 UPSTREAM = "https://github.com/web-platform-tests/wpt/tree/" + REVISION + "/html/syntax/parsing/resources"
 EXPECTED_TOTAL = 175
 SUPPORTED = {"tests1#" + str(index) for index in range(1, 113)}
-SUPPORTED.update({
-    "tests2#1", "tests2#2", "tests2#3", "tests2#4", "tests2#9", "tests2#10",
-    "tests2#11", "tests2#12", "tests2#14", "tests2#15", "tests2#16", "tests2#17",
-    "tests2#18", "tests2#20", "tests2#21", "tests2#22", "tests2#23", "tests2#24",
-    "tests2#25", "tests2#29", "tests2#30", "tests2#31", "tests2#32", "tests2#33",
-    "tests2#35", "tests2#36", "tests2#37", "tests2#38", "tests2#39", "tests2#40",
-    "tests2#41", "tests2#42", "tests2#43", "tests2#44", "tests2#47", "tests2#49",
-    "tests2#50", "tests2#51", "tests2#52", "tests2#53", "tests2#55", "tests2#59",
-    "tests2#60", "tests2#61", "tests2#63",
-})
-EXPECTED_SUPPORTED = 157
-STRUCTURE_FIXTURES = ("eof", "image", "frameset", "scopes", "tables", "recovery", "strays", "select", "markers", "adoption", "scoped", "anchors", "trailing", "document")
+SUPPORTED.update("tests2#" + str(index) for index in range(1, 64))
+EXPECTED_SUPPORTED = 175
+STRUCTURE_FIXTURES = ("eof", "image", "frameset", "scopes", "tables", "recovery", "strays",
+    "select", "markers", "adoption", "scoped", "anchors", "trailing", "document",
+    "frameset-content", "list-recovery", "after-body", "raw-end", "plaintext", "malformed",
+    "root-attributes")
 
 
 class ExcludedTree(ValueError):
@@ -49,7 +43,14 @@ def metadata_content_id(path):
 def expected_document(lines):
     document = {"type": 9, "children": []}
     stack = [(-1, document)]
+    pending_text = None
     for raw in lines:
+        if pending_text is not None:
+            closed = raw.endswith('"')
+            pending_text["text"] += "\n" + (raw[:-1] if closed else raw)
+            if closed:
+                pending_text = None
+            continue
         if not raw.startswith("| "):
             continue
         body = raw[2:]
@@ -90,11 +91,17 @@ def expected_document(lines):
         elif value.startswith('"'):
             while stack[-1][0] >= indent:
                 stack.pop()
-            stack[-1][1]["children"].append({"type": 3, "text": value[1:-1]})
+            closed = len(value) > 1 and value.endswith('"')
+            node = {"type": 3, "text": value[1:-1] if closed else value[1:]}
+            stack[-1][1]["children"].append(node)
+            if not closed:
+                pending_text = node
         elif "=" in value:
             name, attr_value = value.split("=", 1)
             stack[-1][1]["attributes"].append({"name": name, "value": attr_value.strip('"')})
             stack[-1][1]["attributes"].sort(key=lambda attribute: attribute["name"])
+    if pending_text is not None:
+        raise ValueError("unterminated multiline text in expected tree")
     roots = [node for node in document["children"] if node["type"] == 1 and node["name"] == "html"]
     if len(roots) != 1 or any(node["type"] not in (1, 7, 8, 10) for node in document["children"]):
         raise ExcludedTree("document structure is outside this full-document DOM slice")
@@ -267,14 +274,10 @@ def outputs(baker=None):
     if len(matched) + len(excluded) + len(pending) != EXPECTED_TOTAL:
         raise ValueError("tree corpus has unaccounted inputs")
     inputs = {}
-    for name in ("tests1.dat", "tests2.dat", "wpt-LICENSE.md", "eof.html", "eof.athbake",
-                 "image.html", "image.athbake", "frameset.html", "frameset.athbake",
-                 "scopes.html", "scopes.athbake", "tables.html", "tables.athbake",
-                 "recovery.html", "recovery.athbake", "strays.html", "strays.athbake",
-                 "select.html", "select.athbake", "markers.html", "markers.athbake",
-                 "adoption.html", "adoption.athbake", "scoped.html", "scoped.athbake",
-                 "anchors.html", "anchors.athbake", "trailing.html", "trailing.athbake",
-                 "document.html", "document.athbake", "site.css"):
+    input_names = ["tests1.dat", "tests2.dat", "wpt-LICENSE.md", "site.css"]
+    for fixture in STRUCTURE_FIXTURES:
+        input_names.extend((fixture + ".html", fixture + ".athbake"))
+    for name in input_names:
         path = CASE / "input" / name
         inputs[name] = {"path": relative(path), "fnv1a": content_id(path.read_bytes())}
     fixtures = {}
@@ -312,7 +315,7 @@ def outputs(baker=None):
         "pending": pending,
         "excluded": excluded,
         "scope": {
-            "supported_slice_complete": False,
+            "supported_slice_complete": True,
             "full_tree_construction_claimed": False,
             "full_html5_claimed": False,
             "parse_error_codes_and_locations_checked": False,
@@ -341,7 +344,7 @@ def outputs(baker=None):
         ("supported_comparisons", len(matched)), ("differences", 0),
         ("browser_documents", browser_comparisons), ("browser_differences", 0),
         ("pending_cases", len(pending)), ("excluded_cases", len(excluded)),
-        ("full_corpus_status", "IMPLEMENTING"), ("binary_format_changed", 1),
+        ("full_corpus_status", "PASS"), ("binary_format_changed", 1),
         ("evidence", "golden/tree-v1.json"), ("reference", UPSTREAM), ("status", "PASS"),
     ]
     return {

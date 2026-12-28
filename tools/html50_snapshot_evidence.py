@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CASE = ROOT / "tests/cases/001175_html50_form_snapshots"
 GOLDEN = CASE / "golden"
 PUBLICATION = "https://www.w3.org/TR/2014/REC-html5-20141028/"
-PACKAGE_BYTES = 6272
-PACKAGE_ID = "0xBCF341D7"
+PACKAGE_BYTES = 6336
+PACKAGE_ID = "0x888C3065"
 EXPECTED_FIELDS = {"initial": 7, "changed": 7, "empty": 3, "initial_again": 7}
 
 

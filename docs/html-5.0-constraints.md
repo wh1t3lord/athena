@@ -31,6 +31,6 @@ Supported pattern values use the bounded Thompson NFA documented in [`html-5.0-p
 
 ## Executable evidence
 
-Case [`001172_html50_constraints`](../tests/cases/001172_html50_constraints/README.md) contains 38 controls. Its package is **11,200 bytes**, FNV-1a **`0xA208CAD4`**, with 23 sections and two sources. C99, C++11, C++20, and disabled consumers validate representative states, form invalid ordering, capacity handling, and feature switches. Deterministic repeated/reordered/CRLF builds are byte-identical, and matched loading uses two reads.
+Case [`001172_html50_constraints`](../tests/cases/001172_html50_constraints/README.md) contains 38 controls. Its package is **11,200 bytes**, FNV-1a **`0x3283F6BA`**, with 23 sections and two sources. C99, C++11, C++20, and disabled consumers validate representative states, form invalid ordering, capacity handling, and feature switches. Deterministic repeated/reordered/CRLF builds are byte-identical, and matched loading uses two reads.
 
 The browser is **Brave Browser 159.1.101.68 (Chromium 159)** at 640×480 and DPR 1. All **38 validity/flag/kind/owner states** match, with **16 invalid controls** in tree order and zero canonical DOM differences. `tools/html50_constraints_evidence.py --smoke <consumer>` records the actual C99 state dump; `--check` reproduces all committed evidence without changes. Full form validation remains `IMPLEMENTING` until temporal and mutable constraint behavior is covered.

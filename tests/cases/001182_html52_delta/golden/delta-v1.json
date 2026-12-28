@@ -38,7 +38,7 @@
     "delta_feature_id": 46,
     "documents": 1,
     "feature_presence": "optional",
-    "fnv1a": "0x3B73E7E3",
+    "fnv1a": "0x74FFF04E",
     "html_profile": 9,
     "path": "tests/cases/001182_html52_delta/golden/delta-v1.athb",
     "sections": 23,

@@ -18,7 +18,7 @@ This is the basic constraint slice. Bounded pattern grammar has dedicated eviden
 - [`state-summary.json`](golden/state-summary.json) is generated from the real C99 state dump, not inferred from the browser.
 - [`dom-summary.json`](golden/dom-summary.json) records one canonical DOM comparison with zero differences.
 
-The package is **11,200 bytes**, FNV-1a **`0xA208CAD4`**, with 23 sections, one document, and two sources. Matched loading performs exactly one header read and one aligned payload read. Repeated, reversed-manifest, and CRLF builds are byte-identical.
+The package is **11,200 bytes**, FNV-1a **`0x3283F6BA`**, with 23 sections, one document, and two sources. Matched loading performs exactly one header read and one aligned payload read. Repeated, reversed-manifest, and CRLF builds are byte-identical.
 
 ## Expected behavior
 

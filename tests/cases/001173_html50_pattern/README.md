@@ -20,7 +20,7 @@ The normative reference is [W3C HTML 5.0 pattern validation](https://www.w3.org/
 
 The bounded Thompson NFA uses at most 64 states, 64 ranges, 64 postfix terms, and 64 fragments, with numeric repetition capped at eight copies. It uses bounded stack storage and no allocation or recursion. These limits and the supported grammar are documented in [`docs/html-5.0-pattern.md`](../../../docs/html-5.0-pattern.md); full JavaScript RegExp behavior is not claimed.
 
-The package is **9,664 bytes**, FNV-1a **`0x33D0DBBF`**, with 23 sections, one document, and two sources. Matched loading performs exactly one header read and one aligned payload read. Repeated, reversed-manifest, and CRLF builds are byte-identical.
+The package is **9,664 bytes**, FNV-1a **`0x90688A21`**, with 23 sections, one document, and two sources. Matched loading performs exactly one header read and one aligned payload read. Repeated, reversed-manifest, and CRLF builds are byte-identical.
 
 ## Expected behavior
 

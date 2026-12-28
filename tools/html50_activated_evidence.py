@@ -15,7 +15,7 @@ CASE = ROOT / "tests/cases/001174_html50_activated_forms"
 GOLDEN = CASE / "golden"
 PUBLICATION = "https://www.w3.org/TR/2014/REC-html5-20141028/"
 PACKAGE_BYTES = 8064
-PACKAGE_ID = "0xB94A7F5C"
+PACKAGE_ID = "0xFC817AD5"
 EXPECTED_FIELDS = {
     ("activated", "first"): 2, ("activated", "second"): 2,
     ("activated", "button"): 2, ("activated", "image"): 3,

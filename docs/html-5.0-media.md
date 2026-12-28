@@ -42,7 +42,7 @@ Package loading itself remains one header read plus one aligned payload read. Ex
 
 ## Reproducible evidence
 
-Case [`001177_html50_media`](../tests/cases/001177_html50_media/README.md) pins a 3,456-byte package, FNV-1a `0xA7E58B95`, with 25 sections, one document, five sources, and two sequential reads. Its 27-byte sidecar contains one external-baked fixture. Repeated, reordered-manifest, and CRLF builds are byte-identical.
+Case [`001177_html50_media`](../tests/cases/001177_html50_media/README.md) pins a 3,456-byte package, FNV-1a `0x7417E263`, with 25 sections, one document, five sources, and two sequential reads. Its 27-byte sidecar contains one external-baked fixture. Repeated, reordered-manifest, and CRLF builds are byte-identical.
 
 **Brave Browser 159.1.101.68 (Chromium 159)**, 640×480, DPR 1, supplies actual `currentSrc`, `networkState`, `readyState`, `error.code`, and canonical DOM metadata. Four available selected URLs match, canonical DOM has zero differences, and the missing-resource case is one explicit delta. The `.av1` files contain short metadata signatures; zero decode or playback parity is inferred from their browser error states.
 

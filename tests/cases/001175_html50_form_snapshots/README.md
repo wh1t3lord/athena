@@ -16,7 +16,7 @@ The normative reference is [W3C HTML 5.0 constructing the form data set](https:/
 - [`snapshot-summary.json`](golden/snapshot-summary.json) is generated from four actual C99 request records.
 - [`dom-summary.json`](golden/dom-summary.json) records one canonical DOM comparison with zero differences.
 
-The package is **6,272 bytes**, FNV-1a **`0xBCF341D7`**, with 23 sections, one document, two sources, and exactly two sequential reads. Repeated, reversed-manifest, and CRLF builds are byte-identical.
+The package is **6,336 bytes**, FNV-1a **`0x888C3065`**, with 23 sections, one document, two sources, and exactly two sequential reads. Repeated, reversed-manifest, and CRLF builds are byte-identical.
 
 ## Expected behavior
 

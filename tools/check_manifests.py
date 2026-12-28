@@ -1573,9 +1573,9 @@ def validate_html50_tree():
     case = "001186_html50_tree"
     directory = ROOT / "tests/cases" / case / "golden"
     fields = golden_fields(directory, "tree-manifest.txt")
-    for key, value in (("schema", 1), ("total_cases", 302),
-            ("supported_comparisons", 287), ("differences", 0),
-            ("browser_documents", 38), ("browser_differences", 0),
+    for key, value in (("schema", 1), ("total_cases", 312),
+            ("supported_comparisons", 297), ("differences", 0),
+            ("browser_documents", 48), ("browser_differences", 0),
             ("pending_cases", 0), ("excluded_cases", 15), ("binary_format_changed", 1)):
         if int(fields[key], 0) != value:
             fail("HTML 5.0 tree manifest mismatch: " + key)
@@ -1588,9 +1588,9 @@ def validate_html50_tree():
             fail("HTML 5.0 tree reproducible evidence mismatch: " + str(path))
     evidence = json.loads((directory / "tree-v1.json").read_text(encoding="utf-8"))
     if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
-            evidence["supported"]["comparisons"] != 287 or \
+            evidence["supported"]["comparisons"] != 297 or \
             evidence["supported"]["differences"] != 0 or \
-            len(evidence["supported"]["cases"]) != 287 or \
+            len(evidence["supported"]["cases"]) != 297 or \
             len(evidence["pending"]) != 0 or len(evidence["excluded"]) != 15 or \
             not evidence["supported"]["linear_preorder_validated"] or \
             not evidence["supported"]["deterministic_repeated_bake"]:
@@ -1604,6 +1604,7 @@ def validate_html50_tree():
     expected_labels.update("tests5#" + str(index) for index in range(1, 18))
     expected_labels.update("tests6#" + str(index) for index in range(1, 53))
     expected_labels.update("tests7#" + str(index) for index in range(1, 35))
+    expected_labels.update("tests8#" + str(index) for index in range(1, 11))
     if labels != expected_labels:
         fail("HTML 5.0 tree has unaccounted or duplicate input labels")
     if not evidence["scope"]["supported_slice_complete"] or \
@@ -1623,7 +1624,7 @@ def validate_html50_tree():
             not evidence["validation"]["real_brave_dom_comparison"]:
         fail("HTML 5.0 tree scope exceeds implemented behavior")
     browser = evidence["browser_comparisons"]
-    if browser["documents"] != 38 or browser["differences"] != 0 or \
+    if browser["documents"] != 48 or browser["differences"] != 0 or \
             browser["browser_version"] != "Brave Browser 159.1.101.68" or \
             browser["viewport"] != "640x480" or browser["dpr"] != 1 or \
             browser["fixtures"]["noscript-off"]["scripting"] != "off" or \
@@ -1634,7 +1635,9 @@ def validate_html50_tree():
                 "pre-reference", "quirks-table", "raw-recovery", "xmp-recovery",
                 "noscript-on", "noscript-off", "form-recovery", "button-recovery",
                 "table-recovery", "colgroup-text", "frameset-void", "empty-doctype",
-                "foster-raw", "select-input", "hidden-input", "hidden-space"}:
+                "foster-raw", "select-input", "hidden-input", "hidden-space",
+                "tests8-01", "tests8-02", "tests8-03", "tests8-04", "tests8-05",
+                "tests8-06", "tests8-07", "tests8-08", "tests8-09", "tests8-10"}:
         fail("HTML 5.0 tree browser inventory mismatch")
     for item in evidence["inputs"].values():
         if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
@@ -1656,8 +1659,8 @@ def validate_document_nodes():
             ("dom_section_version", 3), ("sections", 16), ("documents", 1),
             ("sources", 2), ("sequential_reads", 2), ("dom_nodes", 17),
             ("doctype_nodes", 1), ("pi_nodes", 1), ("comment_nodes", 2),
-            ("corpus_supported", 287), ("corpus_pending", 0), ("corpus_excluded", 15),
-            ("browser_documents", 38), ("dom_differences", 0), ("size", 1216)):
+            ("corpus_supported", 297), ("corpus_pending", 0), ("corpus_excluded", 15),
+            ("browser_documents", 48), ("dom_differences", 0), ("size", 1216)):
         if int(fields[key], 0) != value:
             fail("document manifest mismatch: " + key)
     size, identity = validate_golden(case, "document-v1.athb", "document-manifest.txt")
@@ -2448,7 +2451,7 @@ def main():
     print("HTML 5.0 adoption: 20 supported comparisons, 0 differences, 0 pending, 2 excluded: PASS")
     print("HTML 5.0 fragments: 105 supported comparisons, 0 differences, 0 pending, 1 excluded, 23 Brave innerHTML comparisons: PASS")
     print("HTML 5.0 comments: feature 49, DOM v2, after-body comment, 1024 bytes, zero DOM differences: PASS")
-    print("HTML 5.0 tree: 287 supported comparisons, 0 differences, 0 pending, 15 excluded, 38 Brave DOM comparisons: PASS")
+    print("HTML 5.0 tree: 297 supported comparisons, 0 differences, 0 pending, 15 excluded, 48 Brave DOM comparisons: PASS")
     print("HTML 5.0 document nodes: feature 50, DOM v3, 17 nodes, 1216 bytes, zero DOM differences: PASS")
     print("HTML 5.1 temporal: 38 exact Brave comparisons, 12 invalid controls, feature 45: PASS")
     print("HTML 5.2 delta: open/closed dialog, removed keygen, exact Brave DOM/rect/GET: PASS")

@@ -2,9 +2,9 @@
 
 ## Scope and provenance
 
-Case `001186_html50_tree` executes the unmodified `tests1.dat`, `tests2.dat`, `tests3.dat`, `tests5.dat`, `tests6.dat`, and `tests7.dat` corpora from [WPT parsing resources](https://github.com/web-platform-tests/wpt/tree/4ad746aa56904f76f7ae069c404c66de1e30564d/html/syntax/parsing/resources), where the html5lib tree-construction tests are maintained. The pinned revision and BSD-3-Clause license accompany the input. No download or browser is needed during testing.
+Case `001186_html50_tree` executes the unmodified `tests1.dat`, `tests2.dat`, `tests3.dat`, `tests5.dat`, `tests6.dat`, `tests7.dat`, and `tests8.dat` corpora from [WPT parsing resources](https://github.com/web-platform-tests/wpt/tree/4ad746aa56904f76f7ae069c404c66de1e30564d/html/syntax/parsing/resources), where the html5lib tree-construction tests are maintained. The pinned revision and BSD-3-Clause license accompany the input. No download or browser is needed during testing.
 
-The reviewed inventory contains **302 inputs: 287 supported comparisons with zero differences, 0 pending, and 15 explicit exclusions**. Fourteen exclusions are fragment records assigned to the fragment runner; `tests6#47` requires public/system DOCTYPE metadata. Every supported package validates physical preorder and deterministic repeated output. Full HTML5, foreign-content namespaces, and public/system DOCTYPE identifiers are not claimed.
+The reviewed inventory contains **312 inputs: 297 supported comparisons with zero differences, 0 pending, and 15 explicit exclusions**. Fourteen exclusions are fragment records assigned to the fragment runner; `tests6#47` requires public/system DOCTYPE metadata. Every supported package validates physical preorder and deterministic repeated output. Full HTML5, foreign-content namespaces, and public/system DOCTYPE identifiers are not claimed.
 
 Stage 4.11.8 adds EOF implied `head/body`, ignores premature `</body>`/`</html>` before body creation, and maps the HTML `image` start tag to `img`. Two committed captures from **Brave Browser 159.1.101.68**, at 640×480 and DPR 1, provide independent DOM references for `<html><head>` and uppercase `<IMAGE>`. Both Athena comparisons have zero DOM differences and deterministic repeated packages.
 
@@ -37,6 +37,8 @@ Stage 4.11.22 adds 17 `tests5.dat` inputs and completes all 216 comparisons. `xm
 Stage 4.11.23 adds 52 `tests6.dat` inputs. Form end tags remove only the form from the open stack, repeated buttons close, and repeated tables close only in table insertion context so nested cell tables remain valid. Colgroup text uses foster parenting. A bounded one-token defer handles `param/source/track` before frameset without breaking ordinary body insertion or after-head metadata. Empty DOCTYPE uses DOM v3; public/system identifiers remain an explicit exclusion. The supported inventory is **254 comparisons with 14 exclusions**, and all **34 Brave documents** have zero differences.
 
 Stage 4.11.25 adds 34 `tests7.dat` inputs. Raw foster relocation now covers RCDATA/RAWTEXT/PLAINTEXT, preserving entity decoding and physical preorder. Full-document `input` closes an open select before body processing. Exact case-insensitive `type=hidden` lookup keeps hidden inputs in tables while values with leading whitespace use foster parenting. Four new Brave fixtures verify these behaviors. The supported inventory is **287 comparisons with 15 exclusions**, and all **38 Brave documents** have zero differences. `tests7#28` is assigned to the fragment runner.
+
+Stage 4.11.27 adds all ten `tests8.dat` inputs with no new parser changes. Multiline text, foster formatting, and nested adoption match the pinned trees with physical preorder and deterministic packages. Every `tests8` case has an independent Brave fixture. The supported inventory is **297 comparisons with 15 exclusions**, and all **48 Brave documents** have zero differences.
 
 ## Execution and linear checks
 

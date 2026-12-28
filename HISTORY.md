@@ -1,5 +1,20 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.27: complete tests8 corpus
+
+1. **Pinned `tests8.dat` и exact inventory.**
+   - Добавлены **10 full-document inputs**, **2 664 bytes**, SHA-256 `f3c8b1baece162e7e8c394540cdf9057266bb738bb0ad539a9d9b2f9d365f162`, FNV-1a `0xAE46534C`.
+   - Все **297/297 supported comparisons** совпадают на первом differential без новых parser changes; 15 explicit exclusions сохранены. Multiline text, foster formatting и nested adoption проверяют physical preorder и deterministic repeated bakes.
+
+2. **Brave DOM для каждого `tests8` input.**
+   - Добавлены отдельные `tests8-01`–`tests8-10` fixtures и manifests, поэтому каждый upstream case имеет независимый browser reference.
+   - Все **48 Brave Browser 159.1.101.68 documents / 0 DOM differences**, 640×480 DPR 1. Binary format и C99 ABI не меняются.
+   - Следующий этап — mixed `tests9.dat`: **2 full-document + 25 foreign-content namespace exclusions**, pinned SHA-256 `857820f088506a6d20ea6acefbf19c0a6c4de87a39b24988878066397516b36f`.
+
+3. **Focused и полная VS2026 verification.**
+   - Focused gate — **2:37.017**: VS2013 **27.128 s**, VS2026 **27.978 s**, manifest/license **1:41.807**, whitespace **0.096 s**. Applications, 111 VS2013 tests и 5/5 committed solutions успешны.
+   - Полный VS2026 CTest — **1 292/1 292**, **19.56 s**. Regressions — **4/4**, **14.22 s**. Manifests — **1 187 cases / 2 292 mappings**, evidence — **0 changed**. Следующий этап — `tests9.dat`.
+
 ## 2026-12-28 — Этап 4.11.26: tests7 after-body fragment
 
 1. **`tests7#28` и fragment inventory.**
@@ -14,7 +29,7 @@
 3. **Evidence и regression checks.**
    - `html50_fragment_evidence.py --check`, `comment_evidence.py --check` и manifests успешны: **1 187 cases / 2 292 mappings**, **0 changed**. `tests7#28` source SHA-256 и browser environment проверены.
    - Tokenizer/adoption/fragment/tree regressions — **4/4**, **13.87 s**. Все 287 full-document и 105 fragment comparisons сохранены.
-   - Следующий пункт — 4.11.27, `tests8.dat`. Для последующих stages загружены `tests9.dat` (**2 full + 25 fragment**) и `tests10.dat` (**2 full + 52 fragment**) с pinned hashes в `TASKS.md`.
+   - Следующий пункт — 4.11.27, `tests8.dat`. Для последующих stages загружены `tests9.dat` (**2 full + 25 namespace exclusions**) и `tests10.dat` (**2 full + 52 namespace exclusions**) с pinned hashes в `TASKS.md`.
 
 4. **Focused и полная VS2026 verification.**
    - Focused gate — **2:38.094**: VS2013 **27.029 s**, VS2026 **27.520 s**, manifest/license **1:43.441**, whitespace **0.096 s**. Applications, 111 VS2013 tests и 5/5 committed solutions успешны.

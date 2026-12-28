@@ -1,0 +1,87 @@
+{
+  "browser_comparisons": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "computed_styles": 15,
+    "deltas": [
+      {
+        "chromium": "8.94531px 10px",
+        "css1": "10px 10px",
+        "id": "position-relative-units",
+        "reason": "font x-height versus 0.5em fallback"
+      }
+    ],
+    "differences": 0,
+    "documents": 1,
+    "dpr": 1,
+    "exact_matches": 14,
+    "metadata": "tests/cases/001193_css1_background_position/golden/browser-position.json",
+    "metadata_fnv1a": "0x8DDC726E",
+    "profile_deltas": 1,
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "pixel.bmp": {
+      "fnv1a": "0xAACBB681",
+      "path": "tests/cases/001193_css1_background_position/input/pixel.bmp"
+    },
+    "position.athbake": {
+      "fnv1a": "0xAAA39F07",
+      "path": "tests/cases/001193_css1_background_position/input/position.athbake"
+    },
+    "position.css": {
+      "fnv1a": "0x096BC2CA",
+      "path": "tests/cases/001193_css1_background_position/input/position.css"
+    },
+    "position.html": {
+      "fnv1a": "0x266F935E",
+      "path": "tests/cases/001193_css1_background_position/input/position.html"
+    }
+  },
+  "profile": "CSS_1_BACKGROUND_POSITION_ATTACHMENT",
+  "rendering": {
+    "browser_png_path": "tests/cases/001193_css1_background_position/golden/browser-position.png",
+    "browser_png_sha256": "2b7e7eeee6009623ac7015e52162274d853158defcf35c873c359badf1d2c4c8",
+    "from_surface": true,
+    "pixel_differences": 0,
+    "pixel_samples": 28,
+    "reference_rgba_bytes": 1228800,
+    "reference_rgba_fnv1a": "0x02F798D5",
+    "reference_rgba_path": "tests/cases/001193_css1_background_position/golden/position-v1.rgba"
+  },
+  "schema": 1,
+  "scope": {
+    "complete_css1_claimed": false,
+    "existing_c99_abi_changed": false,
+    "fixed_viewport_attachment": true,
+    "percentage_length_keyword_positions": true,
+    "repeat_offset_grid": true,
+    "shorthand_pending": true,
+    "signed_q4_positions": true
+  },
+  "specification": "https://www.w3.org/TR/2008/REC-CSS1-20080411/#background-position",
+  "status": "PASS",
+  "supported": {
+    "background_records": 17,
+    "batches": 14,
+    "clips": 14,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "draw_calls": 14,
+    "ids": 15,
+    "image_commands": 2242,
+    "package_bytes": 78208,
+    "package_fnv1a": "0x9B590D8F",
+    "package_path": "tests/cases/001193_css1_background_position/golden/position-v1.athb",
+    "physical_preorder_validated": true,
+    "record_bytes": 12,
+    "section_version": 1,
+    "sections": 29
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_and_runtime_switches": true,
+    "legacy_profile_without_directive": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

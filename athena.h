@@ -25294,14 +25294,39 @@ static athena_status_t athena_detail_paint_open(const athena_package_t* package,
                 if (athena_css1_background(&semantic, box.node_index, &background) ==
                         ATHENA_STATUS_SUCCESS && background.image_id != ATHENA_INVALID_ID16)
                 {
-                    const uint32_t width = (uint32_t)box.width;
-                    const uint32_t height = (uint32_t)box.height;
+                    const bool fixed = (background.flags & ATHENA_CSS1_BACKGROUND_ATTACHMENT_FIXED) != 0u;
+                    const float origin_x = fixed ? 0.0f : box.x + box.padding[3];
+                    const float origin_y = fixed ? 0.0f : box.y + box.padding[0];
+                    const float area_width = fixed ? (float)frame->layout.profile.viewport_width : box.width;
+                    const float area_height = fixed ? (float)frame->layout.profile.viewport_height : box.height;
+                    float start_x = origin_x + (float)background.position_x_q4 / 16.0f;
+                    float start_y = origin_y + (float)background.position_y_q4 / 16.0f;
+                    if ((background.flags & ATHENA_CSS1_BACKGROUND_POSITION_X_PERCENT) != 0u)
+                        start_x = origin_x + (area_width - 1.0f) *
+                            ((float)background.position_x_q4 / 1600.0f);
+                    if ((background.flags & ATHENA_CSS1_BACKGROUND_POSITION_Y_PERCENT) != 0u)
+                        start_y = origin_y + (area_height - 1.0f) *
+                            ((float)background.position_y_q4 / 1600.0f);
+                    if ((background.flags & ATHENA_CSS1_BACKGROUND_REPEAT_X) != 0u && start_x > origin_x)
+                    {
+                        const float periods = start_x - origin_x;
+                        const uint32_t whole = (uint32_t)periods + ((float)(uint32_t)periods < periods ? 1u : 0u);
+                        start_x -= (float)whole;
+                    }
+                    if ((background.flags & ATHENA_CSS1_BACKGROUND_REPEAT_Y) != 0u && start_y > origin_y)
+                    {
+                        const float periods = start_y - origin_y;
+                        const uint32_t whole = (uint32_t)periods + ((float)(uint32_t)periods < periods ? 1u : 0u);
+                        start_y -= (float)whole;
+                    }
+                    const float remaining_x = origin_x + area_width - start_x;
+                    const float remaining_y = origin_y + area_height - start_y;
                     const uint32_t count_x = (background.flags & ATHENA_CSS1_BACKGROUND_REPEAT_X) != 0u ?
-                        width + ((float)width < box.width ? 1u : 0u) : 1u;
+                        (uint32_t)remaining_x + ((float)(uint32_t)remaining_x < remaining_x ? 1u : 0u) : 1u;
                     const uint32_t count_y = (background.flags & ATHENA_CSS1_BACKGROUND_REPEAT_Y) != 0u ?
-                        height + ((float)height < box.height ? 1u : 0u) : 1u;
-                    const float offset_x = command.x - box.x;
-                    const float offset_y = command.y - box.y;
+                        (uint32_t)remaining_y + ((float)(uint32_t)remaining_y < remaining_y ? 1u : 0u) : 1u;
+                    const float offset_x = command.x - start_x;
+                    const float offset_y = command.y - start_y;
                     background_tile = (uint8_t)(command.width == 1.0f && command.height == 1.0f &&
                         command.clip_index != ATHENA_INVALID_ID16 && offset_x >= 0.0f &&
                         offset_y >= 0.0f && offset_x < (float)count_x && offset_y < (float)count_y &&

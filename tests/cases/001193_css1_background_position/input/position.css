@@ -1,0 +1,15 @@
+div { width: 64px; height: 16px; background-image: url(pixel.bmp); background-repeat: no-repeat; }
+#position-default { }
+#position-center { background-position: center; }
+#position-percent { background-position: 25% 75%; }
+#position-length { background-position: 10px 5px; }
+#position-right-bottom { background-position: right bottom; }
+#position-order { background-position: bottom left; }
+#position-single-left { background-position: left; }
+#position-single-top { background-position: top; }
+#position-repeat-offset { background-position: 10px 5px; background-repeat: repeat; }
+#position-repeat-negative { background-position: -3px -2px; background-repeat: repeat; }
+#position-relative-units { font-size: 20px; background-position: 1ex 0.5em; }
+#position-physical { background-position: 1pc 1pt; }
+#attachment-fixed { background-position: center; background-attachment: fixed; }
+#position-invalid { background-position: bogus; }

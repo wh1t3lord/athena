@@ -1,0 +1,7 @@
+html-profile html5.0
+css-profile css1
+css1-background
+source html position.html
+source css position.css
+source resource embedded pixel.bmp
+depends position.css pixel.bmp prefetch

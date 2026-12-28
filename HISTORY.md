@@ -1,5 +1,33 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 5.1.7: CSS1 background-position и attachment
+
+1. **Signed Q4 positions без изменения binary layout.**
+   - Section 43 v1 сохраняет 12-byte records: node/image IDs, signed Q4 X/Y positions, repeat/attachment/position bit flags и reserved field. Новых strides или C99 structure changes нет.
+   - `athena_css1_background` валидирует image strings, ownership, flags и duplicates. Feature 53 и `css1-background` directive сохраняют independent compile/runtime behavior и legacy packages.
+
+2. **Position parsing и вычисление origins.**
+   - Реализованы percentages, signed lengths `px/pt/pc/mm/cm/in/em/ex`, `left/right/top/bottom/center`, one-value expansion и keyword order. Percentages вычисляются от remaining dimension после вычитания 1×1 image; single value задаёт X и центрирует Y. Invalid declarations сохраняют прежнее значение.
+   - `scroll` использует element padding box, `fixed` — viewport с clipping к element. Repeat grid сдвигается до полного покрытия области: положительный offset 10×5 даёт 1024 tiles, отрицательный -3×-2 — **1206 tiles** с учётом краёв.
+   - Paint validator повторяет те же origin/grid calculations и принимает только ожидаемые tile commands. HTML `<img>` сохраняет прежнее правило.
+
+3. **Brave и reference evidence.**
+   - Case содержит **15 records**, **2242 commands, 14 batches, 14 clips и 14 draw calls**. **14 exact comparisons + 1 ex delta**: Athena fallback — 10px, Chromium x-height — 8.94531px.
+   - **28 origin/center assertions** проверяют natural positions, negative repeat coverage и fixed viewport clipping. Fractional positions сравниваются по nearest pixel center, без скрытия geometry differences.
+   - Package — **78 208 bytes**, FNV-1a `0x9B590D8F`; reference RGBA — FNV-1a `0x02F798D5`. Repeated bake, physical preorder, two reads и runtime switches успешны.
+
+4. **Offline integration и regressions.**
+   - Добавлены default/disabled consumers и corpus. Пять committed solutions содержат **130/130/197/197/197 projects** с position GUIDs `...00F7–00F8`; native runner выполняет **117 unique VS2013 tests**.
+   - Regressions — **19/19**, **51.13 s**. Manifests — **1 193 cases / 2 303 mappings**, solutions **5/5**, evidence — **0 changed**. `git diff --check` и root-artifact audit успешны.
+
+5. **Focused и полная verification.**
+   - Focused gate — **6:32.964**: VS2013 **2:59.757**, VS2026 **1:47.116**, manifest/license **1:45.979**, whitespace **0.112 s**. Applications, disabled consumers и offline solutions успешны.
+   - Полный VS2026 CTest — **1 307/1 307**, **48.90 s**. Для `d8e1912` hosted CI — **10/11 success**; AppleClang Debug отменён до steps, остальные jobs успешны. Новый SHA проверяется отдельно после публикации.
+
+6. **Документация и следующий пункт.**
+   - Добавлены `docs/css-1-background-position.md` и English case README; root README, test manifest и отдельные coverage mappings для position/attachment обновлены. `AGENTS.md` — **32 766 bytes**.
+   - Следующий этап — **5.1.8 CSS1 background shorthand**: полный reset/set parser, independent longhand priorities, resource interning и rendering evidence.
+
 ## 2026-12-28 — Этап 5.1.6: CSS1 background-image и repeat
 
 1. **Feature 53 и versioned background records.**

@@ -9760,7 +9760,9 @@ namespace
             {
                 const athena_interned_string_t& name = strings_[declarations_[index].property_name_id];
                 if (equal_literal(bytes(name), name.size, "background-image", 16u) ||
-                    equal_literal(bytes(name), name.size, "background-repeat", 17u)) return true;
+                    equal_literal(bytes(name), name.size, "background-repeat", 17u) ||
+                    equal_literal(bytes(name), name.size, "background-position", 19u) ||
+                    equal_literal(bytes(name), name.size, "background-attachment", 21u)) return true;
             }
 #endif
             return false;
@@ -11055,6 +11057,10 @@ namespace
             uint16_t string_id, uint32_t& output) ATHENA_NOEXCEPT;
         static athena_status_t css1_color_value(const semantic_builder& semantic,
             uint16_t string_id, bool allow_transparent, uint32_t& output) ATHENA_NOEXCEPT;
+        static uint8_t css1_background_position_atom(const uint8_t* data, uint32_t size,
+            const computed_style& style, int16_t& value, uint16_t& percent) ATHENA_NOEXCEPT;
+        static bool css1_background_position_value(const uint8_t* data, uint32_t size,
+            const computed_style& style, int16_t& x, int16_t& y, uint16_t& flags) ATHENA_NOEXCEPT;
         static bool css1_font_size_value(const semantic_builder& semantic,
             uint16_t string_id, const computed_style& style, uint16_t& size_q4,
             float& size_exact) ATHENA_NOEXCEPT;
@@ -13044,6 +13050,144 @@ namespace
         return true;
     }
 
+    uint8_t layout_builder::css1_background_position_atom(const uint8_t* data, uint32_t size,
+        const computed_style& style, int16_t& value, uint16_t& percent) ATHENA_NOEXCEPT
+    {
+        if (semantic_builder::equal_literal(data, size, "center", 6u, true))
+        {
+            value = 800;
+            percent = 1u;
+            return 3u;
+        }
+        if (semantic_builder::equal_literal(data, size, "left", 4u, true) ||
+            semantic_builder::equal_literal(data, size, "right", 5u, true))
+        {
+            value = semantic_builder::equal_literal(data, size, "left", 4u, true) ? 0 : 1600;
+            percent = 1u;
+            return 1u;
+        }
+        if (semantic_builder::equal_literal(data, size, "top", 3u, true) ||
+            semantic_builder::equal_literal(data, size, "bottom", 6u, true))
+        {
+            value = semantic_builder::equal_literal(data, size, "top", 3u, true) ? 0 : 1600;
+            percent = 1u;
+            return 2u;
+        }
+        uint32_t begin = 0u;
+        bool negative = false;
+        if (begin < size && (data[begin] == (uint8_t)'+' || data[begin] == (uint8_t)'-'))
+        {
+            negative = data[begin] == (uint8_t)'-';
+            ++begin;
+        }
+        if (begin == size) return 0u;
+        if (data[size - 1u] == (uint8_t)'%')
+        {
+            float number = 0.0f;
+            if (size - begin <= 1u || !layout_number(data + begin, size - begin - 1u, number))
+                return 0u;
+            const float scaled = (negative ? -number : number) * 16.0f;
+            if (scaled < -32768.0f || scaled > 32767.0f) return 0u;
+            value = (int16_t)(scaled >= 0.0f ? scaled + 0.5f : scaled - 0.5f);
+            percent = 1u;
+            return 4u;
+        }
+        static const char* const units[] = {"px", "pt", "pc", "mm", "cm", "in", "em", "ex"};
+        bool has_unit = false;
+        for (uint8_t index = 0u; index < 8u; ++index)
+            if (size - begin >= 2u && memcmp(data + size - 2u, units[index], 2u) == 0)
+            {
+                has_unit = true;
+                break;
+            }
+        uint16_t length = 0u;
+        float exact = 0.0f;
+        if (!has_unit)
+        {
+            float zero = 0.0f;
+            if (!layout_number(data + begin, size - begin, zero) || zero != 0.0f) return 0u;
+        }
+        else if (!css1_font_size_data(data + begin, size - begin, style.font_size_q4,
+            style.font_size_exact, length, exact)) return 0u;
+        if (length > 32768u) return 0u;
+        const int32_t signed_length = negative ? -(int32_t)length : (int32_t)length;
+        if (signed_length < -32768 || signed_length > 32767) return 0u;
+        value = (int16_t)signed_length;
+        percent = 0u;
+        return 4u;
+    }
+
+    bool layout_builder::css1_background_position_value(const uint8_t* data, uint32_t size,
+        const computed_style& style, int16_t& x, int16_t& y, uint16_t& flags) ATHENA_NOEXCEPT
+    {
+        uint8_t types[2];
+        int16_t values[2];
+        uint16_t percentages[2];
+        uint32_t cursor = 0u;
+        uint8_t count = 0u;
+        while (cursor < size)
+        {
+            while (cursor < size && layout_space(data[cursor])) ++cursor;
+            if (cursor == size) break;
+            if (count == 2u) return false;
+            const uint32_t begin = cursor;
+            while (cursor < size && !layout_space(data[cursor])) ++cursor;
+            values[count] = 0;
+            percentages[count] = 0u;
+            types[count] = css1_background_position_atom(data + begin, cursor - begin,
+                style, values[count], percentages[count]);
+            if (types[count] == 0u) return false;
+            ++count;
+        }
+        if (count == 0u) return false;
+        x = 0;
+        y = 800;
+        flags = ATHENA_CSS1_BACKGROUND_POSITION_X_PERCENT |
+            ATHENA_CSS1_BACKGROUND_POSITION_Y_PERCENT;
+        if (count == 1u)
+        {
+            if (types[0] == 2u)
+            {
+                x = 800;
+                y = values[0];
+            }
+            else
+            {
+                x = values[0];
+                if (types[0] == 3u) y = 800;
+            }
+            if (types[0] == 4u && percentages[0] == 0u)
+                flags &= (uint16_t)~ATHENA_CSS1_BACKGROUND_POSITION_X_PERCENT;
+            return true;
+        }
+        if (types[0] == 2u)
+        {
+            if (types[1] == 2u) return false;
+            y = values[0];
+            x = values[1];
+            if (types[1] == 3u) x = 800;
+        }
+        else
+        {
+            if (types[1] == 1u) return false;
+            x = values[0];
+            y = values[1];
+            if (types[0] == 3u) x = 800;
+            if (types[1] == 3u) y = 800;
+        }
+        if (types[0] == 4u && percentages[0] == 0u)
+        {
+            if (types[0] == 2u) flags &= (uint16_t)~ATHENA_CSS1_BACKGROUND_POSITION_Y_PERCENT;
+            else flags &= (uint16_t)~ATHENA_CSS1_BACKGROUND_POSITION_X_PERCENT;
+        }
+        if (types[1] == 4u && percentages[1] == 0u)
+        {
+            if (types[0] == 2u) flags &= (uint16_t)~ATHENA_CSS1_BACKGROUND_POSITION_X_PERCENT;
+            else flags &= (uint16_t)~ATHENA_CSS1_BACKGROUND_POSITION_Y_PERCENT;
+        }
+        return true;
+    }
+
     athena_status_t layout_builder::apply_declaration(
         const semantic_builder& semantic, const athena_css_declaration_t& declaration,
         computed_style& style, priority* priorities) ATHENA_NOEXCEPT
@@ -13071,6 +13215,10 @@ namespace
             string_equal(semantic, declaration.property_name_id, "line-height")) property = 19u;
         else if (style.css1_background_profile != 0u &&
             string_equal(semantic, declaration.property_name_id, "background-repeat")) property = 20u;
+        else if (style.css1_background_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "background-position")) property = 21u;
+        else if (style.css1_background_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "background-attachment")) property = 22u;
         else if (string_equal(semantic, declaration.property_name_id, "left")) property = 12u;
         else if (string_equal(semantic, declaration.property_name_id, "top")) property = 13u;
         if (property == 10u)
@@ -13358,6 +13506,26 @@ namespace
             style.line_height_number_q8 = expanded.line_height_number_q8;
             style.line_height_ratio = expanded.line_height_ratio;
             style.line_height_relative = expanded.line_height_relative;
+        }
+        else if (property == 21u)
+        {
+            const athena_interned_string_t& text = semantic.strings_[declaration.value_id];
+            int16_t x = 0;
+            int16_t y = 0;
+            uint16_t flags = 0u;
+            if (!css1_background_position_value(semantic.pool_.data() + text.offset, text.size,
+                style, x, y, flags)) return ATHENA_STATUS_SUCCESS;
+            style.background_position_x_q4 = x;
+            style.background_position_y_q4 = y;
+            style.background_position_flags = flags;
+        }
+        else if (property == 22u)
+        {
+            if (string_equal(semantic, declaration.value_id, "fixed"))
+                style.background_position_flags |= ATHENA_CSS1_BACKGROUND_ATTACHMENT_FIXED;
+            else if (string_equal(semantic, declaration.value_id, "scroll"))
+                style.background_position_flags &= (uint16_t)~ATHENA_CSS1_BACKGROUND_ATTACHMENT_FIXED;
+            else return ATHENA_STATUS_SUCCESS;
         }
         else if (property == 20u)
         {
@@ -14117,7 +14285,7 @@ namespace
                     style.font_size_exact = (float)style.font_size;
                     css1_line_height_refresh(style);
                 }
-                priority priorities[21];
+                priority priorities[23];
                 memset(priorities, 0, sizeof(priorities));
                 status = gather_rules(semantic, index, candidates_);
                 if (status == ATHENA_STATUS_SUCCESS)
@@ -14651,17 +14819,42 @@ namespace
                             }
                     if ((background != 0) && (background->image_id != ATHENA_INVALID_ID16))
                     {
-                        const uint32_t width = (uint32_t)box.width;
-                        const uint32_t height = (uint32_t)box.height;
+                        const bool fixed = (background->flags & ATHENA_CSS1_BACKGROUND_ATTACHMENT_FIXED) != 0u;
+                        const float origin_x = fixed ? 0.0f : box.x + box.padding[3];
+                        const float origin_y = fixed ? 0.0f : box.y + box.padding[0];
+                        const float area_width = fixed ? (float)layout.profile_.viewport_width : box.width;
+                        const float area_height = fixed ? (float)layout.profile_.viewport_height : box.height;
+                        float start_x = origin_x + (float)background->position_x_q4 / 16.0f;
+                        float start_y = origin_y + (float)background->position_y_q4 / 16.0f;
+                        if ((background->flags & ATHENA_CSS1_BACKGROUND_POSITION_X_PERCENT) != 0u)
+                            start_x = origin_x + (area_width - 1.0f) *
+                                ((float)background->position_x_q4 / 1600.0f);
+                        if ((background->flags & ATHENA_CSS1_BACKGROUND_POSITION_Y_PERCENT) != 0u)
+                            start_y = origin_y + (area_height - 1.0f) *
+                                ((float)background->position_y_q4 / 1600.0f);
+                        if ((background->flags & ATHENA_CSS1_BACKGROUND_REPEAT_X) != 0u && start_x > origin_x)
+                        {
+                            const float periods = start_x - origin_x;
+                            const uint32_t whole = (uint32_t)periods + ((float)(uint32_t)periods < periods ? 1u : 0u);
+                            start_x -= (float)whole;
+                        }
+                        if ((background->flags & ATHENA_CSS1_BACKGROUND_REPEAT_Y) != 0u && start_y > origin_y)
+                        {
+                            const float periods = start_y - origin_y;
+                            const uint32_t whole = (uint32_t)periods + ((float)(uint32_t)periods < periods ? 1u : 0u);
+                            start_y -= (float)whole;
+                        }
+                        const float remaining_x = origin_x + area_width - start_x;
+                        const float remaining_y = origin_y + area_height - start_y;
                         const uint32_t count_x = (background->flags & ATHENA_CSS1_BACKGROUND_REPEAT_X) != 0u ?
-                            width + ((float)width < box.width ? 1u : 0u) : 1u;
+                            (uint32_t)remaining_x + ((float)(uint32_t)remaining_x < remaining_x ? 1u : 0u) : 1u;
                         const uint32_t count_y = (background->flags & ATHENA_CSS1_BACKGROUND_REPEAT_Y) != 0u ?
-                            height + ((float)height < box.height ? 1u : 0u) : 1u;
+                            (uint32_t)remaining_y + ((float)(uint32_t)remaining_y < remaining_y ? 1u : 0u) : 1u;
                         for (uint32_t y = 0u; y < count_y; ++y)
                             for (uint32_t x = 0u; x < count_x; ++x)
                             {
                                 status = append_command(box_index, images_[box_index],
-                                    0xFFFFFFFFu, box.x + (float)x, box.y + (float)y,
+                                    0xFFFFFFFFu, start_x + (float)x, start_y + (float)y,
                                     1.0f, 1.0f, ATHENA_PAINT_IMAGE);
                                 if (status != ATHENA_STATUS_SUCCESS) return status;
                             }

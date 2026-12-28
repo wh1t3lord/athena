@@ -302,6 +302,8 @@ Case `001191_css1_color` adds optional feature 52 and section 42 version 1 with 
 
 Case `001192_css1_background` adds optional feature 53 and section 43 version 1 for background images and repeats. Eleven exact Brave comparisons cover embedded URLs, none, repeat/repeat-x/repeat-y/no-repeat, and invalid suppression. Natural 1×1 rendering produces 3,154 clipped tile commands in seven draw calls, with 20 matching Athena/Brave origin and center samples. See [`docs/css-1-background.md`](docs/css-1-background.md).
 
+Case `001193_css1_background_position` adds signed Q4 position records, percentage/length/keyword resolution, repeat offset grids, and fixed viewport attachment. Fourteen values match Brave and the `ex` font-metric delta is explicit. The case validates 2,242 tile commands in 14 draw calls and 28 pixel samples. See [`docs/css-1-background-position.md`](docs/css-1-background-position.md).
+
 Default-on `ATHENA_HTML51_ENABLED` adds optional feature 45 for `html-profile html5.1`. Month, week, and datetime-local inputs receive bounded sanitization and exact scalar min/max/step constraints through the existing C99 form APIs. Case `001181_html51_temporal` matches 38 Brave values, validity records, and GET fields with zero unexpected differences; compile and runtime switches are independent. See [`docs/html-5.1-temporal.md`](docs/html-5.1-temporal.md).
 
 Default-on `ATHENA_HTML52_ENABLED` adds optional feature 46 for `html-profile html5.2`. Open dialogs become block boxes, closed dialogs produce no layout text, and removed keygen controls are omitted from form validation/encoding. Case `001182_html52_delta` matches canonical DOM, Brave dialog display/rectangles, and one exact GET field. See [`docs/html-5.2-delta.md`](docs/html-5.2-delta.md).

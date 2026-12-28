@@ -10,7 +10,7 @@ Optional feature 50 and DOM section version 3 add three node forms without chang
 
 The manifest directives `html5-document-nodes` and `html5-comments` independently enable features 50 and 49. Package flags `0x0020` and `0x0010` preserve those choices. Existing DOM v1/v2 packages and public C99 ABI are unchanged. A v3 package requires feature 50; feature 49 is required only when a comment node is present.
 
-The complete `tests1.dat` corpus has **112 supported comparisons with zero differences, zero pending, and zero excluded inputs**. Stage 4.11.29 expands the reviewed inventory through `tests10.dat` to **393 inputs: 301 supported comparisons, 0 pending, and 92 explicit exclusions**, with **52 zero-difference Brave fixtures**. Fourteen exclusions are fragment records, one requires public/system DOCTYPE metadata, and 77 require SVG/MathML namespaces. Full HTML5, foreign-content, and public/system DOCTYPE conformance are not claimed.
+The complete `tests1.dat` corpus has **112 supported comparisons with zero differences, zero pending, and zero excluded inputs**. Stage 4.11.30 expands the reviewed inventory through `tests12.dat` to **408 inputs: 301 supported comparisons, 0 pending, and 107 explicit exclusions**, with **52 zero-difference Brave fixtures**. Fourteen exclusions are fragment records, one requires public/system DOCTYPE metadata, and 92 require SVG/MathML namespaces. Full HTML5, foreign-content, and public/system DOCTYPE conformance are not claimed.
 
 ## Linear loading and evidence
 

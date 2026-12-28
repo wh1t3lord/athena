@@ -18,7 +18,7 @@ CASE = ROOT / "tests/cases/001186_html50_tree"
 GOLDEN = CASE / "golden"
 REVISION = "4ad746aa56904f76f7ae069c404c66de1e30564d"
 UPSTREAM = "https://github.com/web-platform-tests/wpt/tree/" + REVISION + "/html/syntax/parsing/resources"
-EXPECTED_TOTAL = 393
+EXPECTED_TOTAL = 408
 SUPPORTED = {"tests1#" + str(index) for index in range(1, 113)}
 SUPPORTED.update("tests2#" + str(index) for index in range(1, 64))
 SUPPORTED.update("tests3#" + str(index) for index in range(1, 25))
@@ -156,7 +156,8 @@ def cases(path):
 
 def inventory():
     result = []
-    for name in ("tests1.dat", "tests2.dat", "tests3.dat", "tests5.dat", "tests6.dat", "tests7.dat", "tests8.dat", "tests9.dat", "tests10.dat"):
+    for name in ("tests1.dat", "tests2.dat", "tests3.dat", "tests5.dat", "tests6.dat", "tests7.dat",
+                 "tests8.dat", "tests9.dat", "tests10.dat", "tests11.dat", "tests12.dat"):
         result.extend(cases(CASE / "input" / name))
     if len(result) != EXPECTED_TOTAL:
         raise ValueError("tree corpus input inventory changed: " + str(len(result)))
@@ -310,7 +311,7 @@ def outputs(baker=None):
     if len(matched) + len(excluded) + len(pending) != EXPECTED_TOTAL:
         raise ValueError("tree corpus has unaccounted inputs")
     inputs = {}
-    input_names = ["tests1.dat", "tests2.dat", "tests3.dat", "tests5.dat", "tests6.dat", "tests7.dat", "tests8.dat", "tests9.dat", "tests10.dat", "wpt-LICENSE.md", "site.css"]
+    input_names = ["tests1.dat", "tests2.dat", "tests3.dat", "tests5.dat", "tests6.dat", "tests7.dat", "tests8.dat", "tests9.dat", "tests10.dat", "tests11.dat", "tests12.dat", "wpt-LICENSE.md", "site.css"]
     for fixture in STRUCTURE_FIXTURES:
         input_names.extend((fixture + ".html", fixture + ".athbake"))
     for name in input_names:

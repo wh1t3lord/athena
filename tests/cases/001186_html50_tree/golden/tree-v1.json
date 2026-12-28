@@ -688,6 +688,66 @@
     {
       "case": "tests10#54",
       "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests11#1",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests11#2",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests11#3",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests11#4",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests11#5",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests11#6",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests11#7",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests11#8",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests11#9",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests11#10",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests11#11",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests11#12",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests11#13",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests12#1",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests12#2",
+      "reason": "foreign-content namespaces belong to the SVG stage"
     }
   ],
   "inputs": {
@@ -1022,6 +1082,14 @@
     "tests10.dat": {
       "fnv1a": "0x12091492",
       "path": "tests/cases/001186_html50_tree/input/tests10.dat"
+    },
+    "tests11.dat": {
+      "fnv1a": "0xEA009EE3",
+      "path": "tests/cases/001186_html50_tree/input/tests11.dat"
+    },
+    "tests12.dat": {
+      "fnv1a": "0x8AABFAB7",
+      "path": "tests/cases/001186_html50_tree/input/tests12.dat"
     },
     "tests2.dat": {
       "fnv1a": "0x97D55DC2",

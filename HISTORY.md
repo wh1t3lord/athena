@@ -1,5 +1,20 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.30: namespace-only corpora
+
+1. **Pinned `tests11.dat` и `tests12.dat`.**
+   - Добавлены **13 + 2 inputs** с SHA-256 `276190e2a7b97e8fcf3bd863a4b4b5346b555a8336c00143cb1d0e8956b94a07` и `e6c506cea74979a0d6ca47f6b175c7b6177d6e57db708920a89694e31dfd8a42`.
+   - Все 15 records требуют SVG/MathML namespaces и явно excluded. Supported inventory остаётся **301**, общий — **0 pending / 107 exclusions** из 408. Новых parser changes или unsupported hidden skips нет.
+   - **52 Brave documents** сохранены; новых fixtures нет, поскольку supported inputs не добавились. Следующий этап — full-document `tests14.dat`–`tests16.dat`.
+
+2. **Evidence и regression checks.**
+   - `html50_tree_evidence.py --check`, `document_evidence.py --check` и manifests успешны: **1 187 cases / 2 292 mappings**, **0 changed**. Regressions — **4/4**, **14.90 s**.
+   - Следующий пункт — 4.11.31: `tests14.dat` (**7 inputs**), `tests15.dat` (**14**) и `tests16.dat` (**197**) с pinned hashes в `TASKS.md`.
+
+3. **Focused и полная VS2026 verification.**
+   - Focused gate — **2:36.012**: VS2013 **26.735 s**, VS2026 **27.765 s**, manifest/license **1:41.406**, whitespace **0.093 s**. Applications, 111 VS2013 tests и 5/5 committed solutions успешны.
+   - Полный VS2026 CTest — **1 292/1 292**, **19.63 s**. Regressions — **4/4**, **14.90 s**. Все packages и registry tests сохранены. Следующий этап — `tests14.dat`–`tests16.dat`.
+
 ## 2026-12-28 — Этап 4.11.29: tests10 namespace inventory
 
 1. **Pinned `tests10.dat` и supported frameset cases.**

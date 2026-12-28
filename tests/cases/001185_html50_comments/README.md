@@ -28,7 +28,7 @@ The package is 1024 bytes with 23 sections and loads in two sequential reads. Ex
 
 The fragment has `head`, `body`, then a comment with text `abc`. The comment is a text node with the comment flag; it is not a tag or an HTML text run. Runtime disabling returns `UNSUPPORTED_FEATURE`; compile disabling returns `NOT_COMPILED`.
 
-Full HTML5 and SVG/foreign-content conformance are outside this case's claims. The wider fragment corpus has 104 supported comparisons, 22 exact Brave `innerHTML` documents, zero pending cases, and one explicit SVG exclusion.
+Full HTML5 and SVG/foreign-content conformance are outside this case's claims. The wider fragment corpus has 105 supported comparisons, 23 exact Brave `innerHTML` documents, zero pending cases, and one explicit SVG exclusion.
 
 ## Pass criteria
 

@@ -1,5 +1,25 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.26: tests7 after-body fragment
+
+1. **`tests7#28` и fragment inventory.**
+   - `001180_html50_fragments` использует shared `tests7.dat` и добавляет `<body>X</body></body>` в html context. Полный corpus — **105/105 exact comparisons**, прежние 104 сохранены.
+   - After-body fragment behavior уже соответствовал pinned expected tree; дополнительных parser changes и новых feature flags не потребовалось.
+
+2. **Brave и reproducible evidence.**
+   - Получен отдельный detached `innerHTML` capture для `tests7#28`. Всего **23 Brave Browser 159.1.101.68 documents / 0 DOM differences**, 640×480 DPR 1.
+   - Source SHA-256, context и browser environment проверяются. Повторные packages deterministic, physical preorder/subtree links корректны. Binary format и C99 ABI не меняются.
+   - Следующий этап — `tests8.dat`, **10 full-document inputs**, SHA-256 `f3c8b1baece162e7e8c394540cdf9057266bb738bb0ad539a9d9b2f9d365f162`.
+
+3. **Evidence и regression checks.**
+   - `html50_fragment_evidence.py --check`, `comment_evidence.py --check` и manifests успешны: **1 187 cases / 2 292 mappings**, **0 changed**. `tests7#28` source SHA-256 и browser environment проверены.
+   - Tokenizer/adoption/fragment/tree regressions — **4/4**, **13.87 s**. Все 287 full-document и 105 fragment comparisons сохранены.
+   - Следующий пункт — 4.11.27, `tests8.dat`. Для последующих stages загружены `tests9.dat` (**2 full + 25 fragment**) и `tests10.dat` (**2 full + 52 fragment**) с pinned hashes в `TASKS.md`.
+
+4. **Focused и полная VS2026 verification.**
+   - Focused gate — **2:38.094**: VS2013 **27.029 s**, VS2026 **27.520 s**, manifest/license **1:43.441**, whitespace **0.096 s**. Applications, 111 VS2013 tests и 5/5 committed solutions успешны.
+   - Полный VS2026 CTest — **1 292/1 292**, **19.53 s**. Все packages, corpora и registry tests сохранены. Следующий этап — `tests8.dat`.
+
 ## 2026-12-28 — Этап 4.11.25: tests7 raw/select/hidden-input recovery
 
 1. **Pinned `tests7.dat` и начальный differential.**

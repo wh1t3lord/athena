@@ -19,6 +19,7 @@ ADOPTION = ROOT / "tests/cases/001179_html50_adoption"
 TREE_CASE = ROOT / "tests/cases/001186_html50_tree"
 GOLDEN = CASE / "golden"
 TESTS6_SUPPORTED = {7, 18, 21, 25, 27, 30, 32, 34, 35, 37, 39, 44, 45}
+TESTS7_SUPPORTED = {28}
 REVISION = "4ad746aa56904f76f7ae069c404c66de1e30564d"
 UPSTREAM = "https://github.com/web-platform-tests/wpt/tree/" + REVISION + "/html/syntax/parsing/resources"
 INNER_SUPPORTED = set(range(1, 9)) | set(range(9, 75)) | {75, 76, 77, 78, 79, 80, 81}
@@ -103,13 +104,16 @@ def supported(label):
         return 1 <= int(label.rsplit("#", 1)[1]) <= 9
     if label.startswith("tests6#"):
         return int(label.rsplit("#", 1)[1]) in TESTS6_SUPPORTED
+    if label.startswith("tests7#"):
+        return int(label.rsplit("#", 1)[1]) in TESTS7_SUPPORTED
     if not label.startswith("tests_innerHTML_1#"):
         return False
     return int(label.rsplit("#", 1)[1]) in INNER_SUPPORTED
 
 
 def browser_cases():
-    for path in (CASE / "input/tests4.dat", TREE_CASE / "input/tests6.dat"):
+    for path in (CASE / "input/tests4.dat", TREE_CASE / "input/tests6.dat",
+                 TREE_CASE / "input/tests7.dat"):
         for item in cases(path):
             if supported(item[0]):
                 yield item
@@ -142,7 +146,8 @@ def differential(baker):
     matched = 0
     differences = []
     sources = (CASE / "input/tests_innerHTML_1.dat", CASE / "input/tests4.dat",
-               TREE_CASE / "input/tests6.dat", ADOPTION / "input/adoption01.dat")
+               TREE_CASE / "input/tests6.dat", TREE_CASE / "input/tests7.dat",
+               ADOPTION / "input/adoption01.dat")
     for path in sources:
         for label, data, context, expected in cases(path):
             if not supported(label):
@@ -231,7 +236,7 @@ def pending_cases():
 def outputs(baker=None):
     matched = 0
     differences = []
-    browser_comparisons = 9 + len(TESTS6_SUPPORTED)
+    browser_comparisons = 9 + len(TESTS6_SUPPORTED) + len(TESTS7_SUPPORTED)
     if baker is not None:
         matched, differences = differential(baker)
         browser_comparisons = browser_differential(baker)
@@ -239,14 +244,15 @@ def outputs(baker=None):
             raise ValueError("fragment differential failed: " +
                              json.dumps(differences[:3], ensure_ascii=False, sort_keys=True))
     else:
-        matched = len(INNER_SUPPORTED) + 10 + len(TESTS6_SUPPORTED)
-    if matched != 104:
+        matched = len(INNER_SUPPORTED) + 10 + len(TESTS6_SUPPORTED) + len(TESTS7_SUPPORTED)
+    if matched != 105:
         raise ValueError("fragment supported inventory changed")
     pending = pending_cases()
     inputs = {}
     for name, path in (("tests_innerHTML_1.dat", CASE / "input/tests_innerHTML_1.dat"),
                        ("tests4.dat", CASE / "input/tests4.dat"),
                        ("tests6.dat", TREE_CASE / "input/tests6.dat"),
+                       ("tests7.dat", TREE_CASE / "input/tests7.dat"),
                        ("browser.html", CASE / "input/browser.html"),
                        ("wpt-LICENSE.md", CASE / "input/wpt-LICENSE.md"),
                        ("adoption01.dat", ADOPTION / "input/adoption01.dat")):
@@ -349,7 +355,7 @@ def main():
             return 1
         print("HTML 5.0 fragments: {} supported comparisons, 0 differences, "
               "{} pending, 1 excluded, {} changed".format(
-                  len(INNER_SUPPORTED) + 10 + len(TESTS6_SUPPORTED),
+                  len(INNER_SUPPORTED) + 10 + len(TESTS6_SUPPORTED) + len(TESTS7_SUPPORTED),
                   len(pending_cases()), len(changed)))
     except (OSError, ValueError, KeyError, IndexError, subprocess.SubprocessError) as error:
         print("HTML5 fragment evidence failed: {}".format(error), file=sys.stderr)

@@ -12,7 +12,7 @@ Comment nodes use `ATHENA_DOM_NODE_TEXT | ATHENA_DOM_NODE_COMMENT` and keep raw 
 
 `001185_html50_comments` bakes `</html><!--abc-->` as an HTML fragment. The result contains implied `head`, `body`, and an after-body comment with text `abc`. The real **Brave Browser 159.1.101.68** capture at 640×480, DPR 1 has zero canonical DOM differences. `tools/html50_dom.py --fragment` compares children of the browser `html` element and its following siblings with the fragment root.
 
-The wider `001180_html50_fragments` corpus now has **104 exact comparisons, 22 exact Brave `innerHTML` documents, zero pending cases, and one explicit SVG/foreign-content exclusion**. Full HTML5 parsing and foreign-content conformance are outside this stage's claims.
+The wider `001180_html50_fragments` corpus now has **105 exact comparisons, 23 exact Brave `innerHTML` documents, zero pending cases, and one explicit SVG/foreign-content exclusion**. Full HTML5 parsing and foreign-content conformance are outside this stage's claims.
 
 ## Validation
 

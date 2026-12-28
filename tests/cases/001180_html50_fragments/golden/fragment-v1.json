@@ -3,7 +3,7 @@
     "browser_version": "Brave Browser 159.1.101.68",
     "capture": "Element.innerHTML childNodes",
     "differences": 0,
-    "documents": 22,
+    "documents": 23,
     "dpr": 1,
     "fixtures": {
       "tests4#1": {
@@ -137,6 +137,12 @@
         "context": "div",
         "fnv1a": "0xD72E5492",
         "path": "tests/cases/001180_html50_fragments/golden/browser-tests6-7.json"
+      },
+      "tests7#28": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "context": "html",
+        "fnv1a": "0x594092A5",
+        "path": "tests/cases/001180_html50_fragments/golden/browser-tests7-28.json"
       }
     },
     "viewport": "640x480"
@@ -163,6 +169,10 @@
     "tests6.dat": {
       "fnv1a": "0x35626CCA",
       "path": "tests/cases/001186_html50_tree/input/tests6.dat"
+    },
+    "tests7.dat": {
+      "fnv1a": "0x081FC961",
+      "path": "tests/cases/001186_html50_tree/input/tests7.dat"
     },
     "tests_innerHTML_1.dat": {
       "fnv1a": "0xE657448A",
@@ -191,7 +201,7 @@
   "status": "PASS",
   "supported": {
     "adoption01_fragment": true,
-    "comparisons": 104,
+    "comparisons": 105,
     "context_node_serialization_excluded": true,
     "contexts": [
       "body",

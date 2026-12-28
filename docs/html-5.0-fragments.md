@@ -2,9 +2,9 @@
 
 ## Scope and evidence
 
-Stage 4.6.3.3 adds an offline fragment-parsing slice using [WPT parsing resources](https://github.com/web-platform-tests/wpt/tree/master/html/syntax/parsing/resources) at revision **`4ad746aa56904f76f7ae069c404c66de1e30564d`**. The unmodified `tests_innerHTML_1.dat` and `tests4.dat` corpora and their BSD-3-Clause license are committed in `001180_html50_fragments`; `tests6.dat` is shared with `001186_html50_tree` without duplication, and `adoption01#18` is read from the existing adoption corpus.
+Stage 4.6.3.3 adds an offline fragment-parsing slice using [WPT parsing resources](https://github.com/web-platform-tests/wpt/tree/master/html/syntax/parsing/resources) at revision **`4ad746aa56904f76f7ae069c404c66de1e30564d`**. The unmodified `tests_innerHTML_1.dat` and `tests4.dat` corpora and their BSD-3-Clause license are committed in `001180_html50_fragments`; `tests6.dat` and `tests7.dat` are shared with `001186_html50_tree` without duplication, and `adoption01#18` is read from the existing adoption corpus.
 
-The supported set contains **104 comparisons with zero DOM differences**: 81 `tests_innerHTML_1` cases, the adoption-agency `div` fragment, nine `tests4.dat` contexts, and 13 `tests6.dat` contexts. Stage 4.11.21 adds raw-text contexts; stage 4.11.24 adds multiline input handling and scoped colgroup text suppression. Every case validates physical preorder, parent ranges, sibling links, and subtree ends. Twenty-two independent Brave captures evaluate `element.innerHTML = source` and compare the resulting childNodes with zero differences at 640×480, DPR 1, using **Brave Browser 159.1.101.68**.
+The supported set contains **105 comparisons with zero DOM differences**: 81 `tests_innerHTML_1` cases, the adoption-agency `div` fragment, nine `tests4.dat` contexts, 13 `tests6.dat` contexts, and `tests7#28` after-body recovery. Every case validates physical preorder, parent ranges, sibling links, and subtree ends. Twenty-three independent Brave captures evaluate `element.innerHTML = source` and compare the resulting childNodes with zero differences at 640×480, DPR 1, using **Brave Browser 159.1.101.68**.
 
 All cases in these selected files are supported. SVG foreign content is excluded. Full HTML5 fragment parsing is not claimed.
 

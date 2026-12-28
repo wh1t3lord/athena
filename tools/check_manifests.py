@@ -1518,9 +1518,9 @@ def validate_html50_fragments():
     case = "001180_html50_fragments"
     directory = ROOT / "tests/cases" / case / "golden"
     fields = golden_fields(directory, "fragment-manifest.txt")
-    for key, value in (("schema", 1), ("supported_comparisons", 104),
+    for key, value in (("schema", 1), ("supported_comparisons", 105),
             ("differences", 0), ("pending_cases", 0), ("excluded_cases", 1),
-            ("browser_documents", 22), ("browser_differences", 0),
+            ("browser_documents", 23), ("browser_differences", 0),
             ("binary_format_changed", 0)):
         if int(fields[key], 0) != value:
             fail("HTML 5.0 fragment manifest mismatch: " + key)
@@ -1533,7 +1533,7 @@ def validate_html50_fragments():
             fail("HTML 5.0 fragment reproducible evidence mismatch: " + str(path))
     evidence = json.loads((directory / "fragment-v1.json").read_text(encoding="utf-8"))
     if evidence["schema"] != 1 or evidence["profile"] != "HTML_5_0_FRAGMENT_CONTEXTS" or \
-            evidence["status"] != "PASS" or evidence["supported"]["comparisons"] != 104 or \
+            evidence["status"] != "PASS" or evidence["supported"]["comparisons"] != 105 or \
             evidence["supported"]["differences"] != 0 or len(evidence["pending"]) != 0 or \
             len(evidence["excluded"]) != 1 or \
             evidence["supported"]["contexts"] != ["body", "div", "html", "table", "select", "frameset", "caption", "colgroup", "tbody", "tr", "td", "textarea", "style", "plaintext", "head", "title", "script"] or \
@@ -1551,12 +1551,13 @@ def validate_html50_fragments():
             evidence["scope"]["remaining_insertion_modes"] != "COMPLETE":
         fail("HTML 5.0 fragment scope exceeds implemented behavior")
     browser = evidence["browser_comparisons"]
-    if browser["documents"] != 22 or browser["differences"] != 0 or \
+    if browser["documents"] != 23 or browser["differences"] != 0 or \
             browser["browser_version"] != "Brave Browser 159.1.101.68" or \
             browser["viewport"] != "640x480" or browser["dpr"] != 1 or \
             browser["capture"] != "Element.innerHTML childNodes" or \
             set(browser["fixtures"]) != ({"tests4#" + str(index) for index in range(1, 10)} |
-                {"tests6#" + str(index) for index in (7, 18, 21, 25, 27, 30, 32, 34, 35, 37, 39, 44, 45)}):
+                {"tests6#" + str(index) for index in (7, 18, 21, 25, 27, 30, 32, 34, 35, 37, 39, 44, 45)} |
+                {"tests7#28"}):
         fail("HTML 5.0 fragment browser inventory mismatch")
     for item in evidence["inputs"].values():
         if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
@@ -1890,7 +1891,7 @@ def validate_comments():
             ("comment_feature_id", 49), ("dom_section_version", 2),
             ("sections", 23), ("documents", 1), ("sources", 2), ("sequential_reads", 2),
             ("comment_nodes", 1), ("after_body", 1), ("dom_documents", 1),
-            ("dom_differences", 0), ("fragment_corpus_supported", 104),
+            ("dom_differences", 0), ("fragment_corpus_supported", 105),
             ("fragment_corpus_pending", 0), ("size", 1024)):
         if int(fields[key], 0) != value:
             fail("comment manifest mismatch: " + key)
@@ -2445,7 +2446,7 @@ def main():
         html50_media_size, html50_media_id))
     print("HTML 5.0 tokenizer: 114 exact upstream comparisons, 0 differences, 1 explicit unsupported: PASS")
     print("HTML 5.0 adoption: 20 supported comparisons, 0 differences, 0 pending, 2 excluded: PASS")
-    print("HTML 5.0 fragments: 104 supported comparisons, 0 differences, 0 pending, 1 excluded, 22 Brave innerHTML comparisons: PASS")
+    print("HTML 5.0 fragments: 105 supported comparisons, 0 differences, 0 pending, 1 excluded, 23 Brave innerHTML comparisons: PASS")
     print("HTML 5.0 comments: feature 49, DOM v2, after-body comment, 1024 bytes, zero DOM differences: PASS")
     print("HTML 5.0 tree: 287 supported comparisons, 0 differences, 0 pending, 15 excluded, 38 Brave DOM comparisons: PASS")
     print("HTML 5.0 document nodes: feature 50, DOM v3, 17 nodes, 1216 bytes, zero DOM differences: PASS")

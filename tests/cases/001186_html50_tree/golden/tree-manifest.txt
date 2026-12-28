@@ -1,10 +1,10 @@
 schema=1
 profile=HTML_5_0_TREE_CONSTRUCTION
 upstream_revision=4ad746aa56904f76f7ae069c404c66de1e30564d
-total_cases=175
-supported_comparisons=175
+total_cases=199
+supported_comparisons=199
 differences=0
-browser_documents=21
+browser_documents=24
 browser_differences=0
 pending_cases=0
 excluded_cases=0

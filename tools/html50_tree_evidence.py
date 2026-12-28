@@ -18,14 +18,15 @@ CASE = ROOT / "tests/cases/001186_html50_tree"
 GOLDEN = CASE / "golden"
 REVISION = "4ad746aa56904f76f7ae069c404c66de1e30564d"
 UPSTREAM = "https://github.com/web-platform-tests/wpt/tree/" + REVISION + "/html/syntax/parsing/resources"
-EXPECTED_TOTAL = 175
+EXPECTED_TOTAL = 199
 SUPPORTED = {"tests1#" + str(index) for index in range(1, 113)}
 SUPPORTED.update("tests2#" + str(index) for index in range(1, 64))
-EXPECTED_SUPPORTED = 175
+SUPPORTED.update("tests3#" + str(index) for index in range(1, 25))
+EXPECTED_SUPPORTED = 199
 STRUCTURE_FIXTURES = ("eof", "image", "frameset", "scopes", "tables", "recovery", "strays",
     "select", "markers", "adoption", "scoped", "anchors", "trailing", "document",
     "frameset-content", "list-recovery", "after-body", "raw-end", "plaintext", "malformed",
-    "root-attributes")
+    "root-attributes", "head-recovery", "pre-reference", "quirks-table")
 
 
 class ExcludedTree(ValueError):
@@ -141,7 +142,7 @@ def cases(path):
 
 def inventory():
     result = []
-    for name in ("tests1.dat", "tests2.dat"):
+    for name in ("tests1.dat", "tests2.dat", "tests3.dat"):
         result.extend(cases(CASE / "input" / name))
     if len(result) != EXPECTED_TOTAL:
         raise ValueError("tree corpus input inventory changed: " + str(len(result)))
@@ -274,7 +275,7 @@ def outputs(baker=None):
     if len(matched) + len(excluded) + len(pending) != EXPECTED_TOTAL:
         raise ValueError("tree corpus has unaccounted inputs")
     inputs = {}
-    input_names = ["tests1.dat", "tests2.dat", "wpt-LICENSE.md", "site.css"]
+    input_names = ["tests1.dat", "tests2.dat", "tests3.dat", "wpt-LICENSE.md", "site.css"]
     for fixture in STRUCTURE_FIXTURES:
         input_names.extend((fixture + ".html", fixture + ".athbake"))
     for name in input_names:

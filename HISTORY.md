@@ -1,5 +1,33 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.20: pinned tests3 tree corpus
+
+1. **Новый upstream inventory.**
+   - Добавлен неизменный `tests3.dat` из WPT revision `4ad746aa56904f76f7ae069c404c66de1e30564d`: **24 inputs**, **4 601 bytes**, SHA-256 `c4b4d8e0ea3d978c49d1e6a985d427164858b71ec980153c4526ed0c398f43b9`, FNV-1a `0xF0991049`.
+   - Начальный discovery: **196/199 exact matches**, три pending (`#3/#12/#24`), прежние 175 comparisons сохранены. Multiline expected text обрабатывается тем же независимым reader.
+
+2. **Restored head и physical preorder.**
+   - `html5_restore_head` сообщает о фактическом восстановлении. После raw/void metadata parser возвращается в after-head mode, поэтому последующие comments остаются children of html, а не head.
+   - `html5_push_body_token` использует bounded insertion перед существующим sibling, когда ordinary append нарушил бы preorder. Style/script вставляются в head перед comments без второго root и с корректными links/subtree ends.
+
+3. **Numeric LF и quirks-mode table.**
+   - Stack-only numeric-reference lookup пропускает ровно один decoded leading LF в `pre/listing/textarea`, включая `&#x0a;`; следующий LF сохраняется. Строки и дополнительные allocations не создаются.
+   - DOCTYPE tracking отделён от optional document-node serialization. В quirks mode `<p><table>` сохраняет table внутри p; в standards mode p закрывается, как и прежде.
+   - Все **199/199 tests1–3 inputs** совпадают с pinned oracle: **0 pending / 0 excluded**, physical preorder и deterministic repeated bake включены.
+
+4. **Новые Brave fixtures.**
+   - Добавлены head-recovery, pre-reference и quirks-table. Реальный **Brave Browser 159.1.101.68**, 640×480 DPR 1: все **24 documents / 0 DOM differences**.
+   - Новых feature IDs, binary sections и C99 ABI changes нет. PASS относится к трём pinned corpora; полный HTML5 и foreign-content/public-system DOCTYPE не объявляются.
+
+5. **Evidence и regression checks.**
+   - Pinned source hash повторно проверен byte-for-byte против загруженного upstream file. `html50_tree_evidence.py --check` и `document_evidence.py --check` возвращают **0 changed**; manifests — **1 187 cases / 2 292 mappings**.
+   - Tokenizer/adoption/fragment/tree regressions — **4/4**, **8.13 s**. Полный tree corpus CTest учитывает все 199 inputs и 24 browser comparisons.
+   - Для предыдущего `38b9389` подтверждены **10/11 hosted success**; AppleClang Release выполняется на runner. Следующий пункт — 4.11.21, `tests4.dat` с девятью fragment contexts в `001180`.
+
+6. **Focused и полная VS2026 verification.**
+   - Focused gate — **2:37.313**: VS2013 **28.531 s**, VS2026 **27.688 s**, manifest/license **1:40.991**, whitespace **0.089 s**. Applications, 111 VS2013 tests и 5/5 committed solutions успешны.
+   - Полный VS2026 CTest — **1 292/1 292**, **17.96 s**. Все прежние packages, forms/media/render behavior и registry tests сохранены. Следующий этап — `tests4.dat` fragment parsing.
+
 ## 2026-12-28 — Этап 4.11.19: complete tests1/tests2 tree recovery
 
 1. **Frameset, document restoration и scoped closing.**

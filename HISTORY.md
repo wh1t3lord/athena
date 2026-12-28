@@ -1,5 +1,23 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.32: complete tests17 corpus
+
+1. **Pinned `tests17.dat` и supported inventory.**
+   - Добавлены **13 full-document inputs**, **2 819 bytes**, SHA-256 `0567680775f58a5b2ad24e234f41d53f68fb2fc3ef7809bebaec0920e2f13c89`.
+   - Все **532/532 supported comparisons** совпадают на первом differential без parser changes. Table/select insertion, trailing text и physical preorder проверены.
+
+2. **Brave fixture для каждого input.**
+   - Добавлены `tests17-01`–`tests17-13` с отдельными manifests и real DOM captures. Всего **71 Brave Browser 159.1.101.68 documents / 0 DOM differences**, 640×480 DPR 1.
+   - Binary format и C99 ABI не меняются. Следующий этап — `tests18.dat`: **33 full-document candidates + 3 namespace exclusions**, SHA-256 `5d0019ae43bb4e0b0da9f2e1d57ac0618a607bd8a1324b163ec7a23a1dc120f3`.
+
+3. **Evidence и regression checks.**
+   - `html50_tree_evidence.py --check`, `document_evidence.py --check` и manifests успешны: **1 187 cases / 2 292 mappings**, **0 changed**. Regressions — **4/4**, **24.11 s**.
+   - Для `d9147c1` подтверждены **8/11 hosted success**; AppleClang jobs ожидают runner. Ошибок в завершённых jobs нет. Следующий пункт — 4.11.33, `tests18.dat`.
+
+4. **Focused и полная VS2026 verification.**
+   - Focused gate — **2:36.959**: VS2013 **26.851 s**, VS2026 **27.365 s**, manifest/license **1:42.629**, whitespace **0.093 s**. Applications, 111 VS2013 tests и 5/5 committed solutions успешны.
+   - Полный VS2026 CTest — **1 292/1 292**, **26.78 s**. Regressions — **4/4**, **24.11 s**. Все packages и registry tests сохранены. Следующий этап — `tests18.dat`.
+
 ## 2026-12-28 — Этап 4.11.31: script/form/full-document recovery
 
 1. **Pinned corpora и начальный inventory.**

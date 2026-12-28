@@ -2,9 +2,9 @@
 
 ## Scope and provenance
 
-Case `001186_html50_tree` executes the unmodified `tests1.dat`, `tests2.dat`, `tests3.dat`, and `tests5.dat` through `tests16.dat` corpora from [WPT parsing resources](https://github.com/web-platform-tests/wpt/tree/4ad746aa56904f76f7ae069c404c66de1e30564d/html/syntax/parsing/resources), where the html5lib tree-construction tests are maintained. The pinned revision and BSD-3-Clause license accompany the input. No download or browser is needed during testing.
+Case `001186_html50_tree` executes the unmodified `tests1.dat`, `tests2.dat`, `tests3.dat`, and `tests5.dat` through `tests17.dat` corpora from [WPT parsing resources](https://github.com/web-platform-tests/wpt/tree/4ad746aa56904f76f7ae069c404c66de1e30564d/html/syntax/parsing/resources), where the html5lib tree-construction tests are maintained. The pinned revision and BSD-3-Clause license accompany the input. No download or browser is needed during testing.
 
-The reviewed inventory contains **626 inputs: 519 supported comparisons with zero differences, 0 pending, and 107 explicit exclusions**. Fourteen exclusions are fragment records, one requires public/system DOCTYPE metadata, and 92 require SVG/MathML namespaces. Every supported package validates physical preorder and deterministic repeated output. Full HTML5, foreign-content namespaces, and public/system DOCTYPE identifiers are not claimed.
+The reviewed inventory contains **639 inputs: 532 supported comparisons with zero differences, 0 pending, and 107 explicit exclusions**. Fourteen exclusions are fragment records, one requires public/system DOCTYPE metadata, and 92 require SVG/MathML namespaces. Every supported package validates physical preorder and deterministic repeated output. Full HTML5, foreign-content namespaces, and public/system DOCTYPE identifiers are not claimed.
 
 Stage 4.11.8 adds EOF implied `head/body`, ignores premature `</body>`/`</html>` before body creation, and maps the HTML `image` start tag to `img`. Two committed captures from **Brave Browser 159.1.101.68**, at 640×480 and DPR 1, provide independent DOM references for `<html><head>` and uppercase `<IMAGE>`. Both Athena comparisons have zero DOM differences and deterministic repeated packages.
 
@@ -47,6 +47,8 @@ Stage 4.11.29 adds 54 `tests10.dat` inputs. The two frameset+SVG cases match wit
 Stage 4.11.30 adds the namespace-only `tests11.dat` and `tests12.dat` files. All 15 inputs are explicit SVG/MathML exclusions, so supported comparisons and the 52 Brave fixtures remain unchanged. The complete inventory is **301 supported comparisons with 107 exclusions** and no pending inputs.
 
 Stage 4.11.31 adds `tests14.dat`, `tests15.dat`, and `tests16.dat`. Iterative script data states handle escaped/double-escaped comments and nested script names without breaking physical preorder. After-body metadata, root comments, scripting-off iframe, and form-in-table behavior are covered by six new Brave fixtures. The supported inventory is **519 comparisons with 107 exclusions**, and all **58 Brave documents** have zero differences.
+
+Stage 4.11.32 adds all 13 `tests17.dat` inputs with no new parser changes. Table/select insertion and trailing text match the pinned trees with physical preorder and deterministic packages. Every `tests17` case has an independent Brave fixture. The supported inventory is **532 comparisons with 107 exclusions**, and all **71 Brave documents** have zero differences.
 
 ## Execution and linear checks
 

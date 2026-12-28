@@ -1,0 +1,178 @@
+{
+  "actual_zoom_factor": 1,
+  "browser_version": "Brave Browser 159.1.101.68",
+  "capture": "Page.captureScreenshot",
+  "capture_attempts": 1,
+  "device_scale_factor": 1.0,
+  "dom": {
+    "children": [
+      {
+        "attributes": [],
+        "children": [
+          {
+            "attributes": [],
+            "children": [],
+            "name": "head",
+            "type": 1
+          },
+          {
+            "attributes": [],
+            "children": [
+              {
+                "attributes": [],
+                "children": [
+                  {
+                    "children": [],
+                    "text": " abc ",
+                    "type": 3
+                  },
+                  {
+                    "attributes": [],
+                    "children": [
+                      {
+                        "children": [],
+                        "text": " def ",
+                        "type": 3
+                      },
+                      {
+                        "attributes": [],
+                        "children": [
+                          {
+                            "children": [],
+                            "text": " ghi ",
+                            "type": 3
+                          }
+                        ],
+                        "name": "i",
+                        "type": 1
+                      }
+                    ],
+                    "name": "b",
+                    "type": 1
+                  },
+                  {
+                    "attributes": [],
+                    "children": [],
+                    "name": "i",
+                    "type": 1
+                  },
+                  {
+                    "attributes": [],
+                    "children": [
+                      {
+                        "attributes": [],
+                        "children": [
+                          {
+                            "attributes": [],
+                            "children": [
+                              {
+                                "children": [],
+                                "text": " jkl ",
+                                "type": 3
+                              }
+                            ],
+                            "name": "b",
+                            "type": 1
+                          },
+                          {
+                            "children": [],
+                            "text": " mno ",
+                            "type": 3
+                          }
+                        ],
+                        "name": "i",
+                        "type": 1
+                      },
+                      {
+                        "children": [],
+                        "text": " pqr ",
+                        "type": 3
+                      }
+                    ],
+                    "name": "p",
+                    "type": 1
+                  },
+                  {
+                    "children": [],
+                    "text": " stu",
+                    "type": 3
+                  }
+                ],
+                "name": "div",
+                "type": 1
+              }
+            ],
+            "name": "body",
+            "type": 1
+          }
+        ],
+        "name": "html",
+        "type": 1
+      }
+    ],
+    "type": 9
+  },
+  "from_surface": true,
+  "height": 480,
+  "html": "tests/cases/001186_html50_tree/input/adoption.html",
+  "layout_metrics": {
+    "clientHeight": 480,
+    "clientWidth": 640,
+    "innerHeight": 480,
+    "innerWidth": 640,
+    "scale": 1
+  },
+  "page_metrics": {
+    "contentSize": {
+      "height": 480,
+      "width": 640,
+      "x": 0,
+      "y": 0
+    },
+    "cssContentSize": {
+      "height": 480,
+      "width": 640,
+      "x": 0,
+      "y": 0
+    },
+    "cssLayoutViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "pageX": 0,
+      "pageY": 0
+    },
+    "cssVisualViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "offsetX": 0,
+      "offsetY": 0,
+      "pageX": 0,
+      "pageY": 0,
+      "scale": 1,
+      "zoom": 1
+    },
+    "layoutViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "pageX": 0,
+      "pageY": 0
+    },
+    "visualViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "offsetX": 0,
+      "offsetY": 0,
+      "pageX": 0,
+      "pageY": 0,
+      "scale": 1,
+      "zoom": 1
+    }
+  },
+  "png_bytes": 3734,
+  "png_sha256": "ae7e744214ecd8f6e538c179157ef17c11edfa3c3d1487b08e8bbc26c5ee95a5",
+  "text_rects": null,
+  "viewport": "640x480",
+  "width": 640,
+  "zoom_driver": "identity",
+  "zoom_percent": 100.0
+}

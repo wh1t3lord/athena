@@ -26,7 +26,8 @@ SUPPORTED = {
     "tests1#29", "tests1#30", "tests1#32", "tests1#36", "tests1#37", "tests1#38", "tests1#40",
     "tests1#52", "tests1#53", "tests1#54", "tests1#57", "tests1#58", "tests1#59",
     "tests1#60", "tests1#61", "tests1#62", "tests1#63", "tests1#64", "tests1#65",
-    "tests1#66", "tests1#67", "tests1#68", "tests1#69", "tests1#70", "tests1#77",
+    "tests1#66", "tests1#67", "tests1#68", "tests1#69", "tests1#70", "tests1#71",
+    "tests1#72", "tests1#73", "tests1#74", "tests1#75", "tests1#76", "tests1#77",
     "tests1#78", "tests1#79", "tests1#80", "tests1#81", "tests1#82", "tests1#84",
     "tests1#85", "tests1#86", "tests1#88", "tests1#89", "tests1#90", "tests1#91",
     "tests1#87", "tests1#88", "tests1#89", "tests1#90", "tests1#91", "tests1#92",
@@ -35,9 +36,9 @@ SUPPORTED = {
     "tests1#106", "tests1#107", "tests1#108", "tests1#109", "tests1#110", "tests1#111",
     "tests1#112",
 }
-EXPECTED_SUPPORTED = 83
+EXPECTED_SUPPORTED = 89
 EXPECTED_TOTAL = 112
-STRUCTURE_FIXTURES = ("eof", "image", "frameset", "scopes", "tables", "recovery", "strays", "select", "markers")
+STRUCTURE_FIXTURES = ("eof", "image", "frameset", "scopes", "tables", "recovery", "strays", "select", "markers", "adoption")
 
 
 class ExcludedTree(ValueError):
@@ -239,7 +240,8 @@ def outputs(baker=None):
                  "image.html", "image.athbake", "frameset.html", "frameset.athbake",
                  "scopes.html", "scopes.athbake", "tables.html", "tables.athbake",
                  "recovery.html", "recovery.athbake", "strays.html", "strays.athbake",
-                 "select.html", "select.athbake", "markers.html", "markers.athbake", "site.css"):
+                 "select.html", "select.athbake", "markers.html", "markers.athbake",
+                 "adoption.html", "adoption.athbake", "site.css"):
         path = CASE / "input" / name
         inputs[name] = {"path": relative(path), "fnv1a": content_id(path.read_bytes())}
     fixtures = {}

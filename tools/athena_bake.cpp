@@ -1817,7 +1817,8 @@ namespace
             for (uint32_t index = 0u; index < size; ++index)
             {
                 const uint8_t left = fold_case ? fold(data[index]) : data[index];
-                if (left != (uint8_t)literal[index])
+                const uint8_t right = fold_case ? fold((uint8_t)literal[index]) : (uint8_t)literal[index];
+                if (left != right)
                 {
                     return false;
                 }
@@ -6426,7 +6427,7 @@ namespace
         {
             return (node.flags & ATHENA_DOM_NODE_KIND_MASK) == ATHENA_DOM_NODE_ELEMENT &&
                 equal_literal(bytes(strings_[node.name_id]), strings_[node.name_id].size,
-                    name, size);
+                    name, size, true);
         }
 
         bool html5_void(const uint8_t* name, uint32_t size) const ATHENA_NOEXCEPT

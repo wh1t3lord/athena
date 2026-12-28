@@ -228,7 +228,8 @@
   - [done] **4.11.11. Table colgroup recovery и after-body end tags.** Enclosing table используется для cell/section transitions, implied colgroup и existing body восстанавливаются через bounded links; stray `</br>` использует foster path, premature `</html>` помещает metadata в body. `001186` — **80 supported / 12 pending / 20 excluded**, семь exact Brave fixtures, regressions — **8/8**, полный VS2026 CTest — **1 288/1 288**.
   - [done] **4.11.12. Nested select recovery.** Nested select закрывает текущий select без создания узла; active formatting восстанавливается перед option/optgroup, `optgroup`/`option` исключены из normative special-list. `001186` — **82 supported / 10 pending / 20 excluded**, восемь exact Brave fixtures, regressions — **8/8**, полный VS2026 CTest — **1 288/1 288**.
   - [done] **4.11.13. Table active-formatting markers.** `</table>` очищает active formatting до последнего marker только при последующих active entries; fostered-marquee behavior сохранён. `001186` — **83 supported / 9 pending / 20 excluded**, девять exact Brave fixtures, regressions — **8/8**, полный VS2026 CTest — **1 288/1 288**.
-  - [in progress] **4.11.14. Extended nested adoption.** Разобрать DIV/I/P и table-formatting rebalancing с instrumentation, exact WPT/Brave DOM и сохранением существующего adoption corpus.
+  - [done] **4.11.14. Extended nested adoption.** `equal_literal(..., true)` выполняет ASCII fold обоих operands, `html5_named` case-insensitive. Uppercase DIV/I/P `tests1#71–76` совпадают, **89 supported / 3 pending / 20 excluded**, десять exact Brave fixtures, regressions — **8/8**, полный VS2026 CTest — **1 288/1 288**.
+  - [in progress] **4.11.15. Scoped block closing и table-owned markers.** Соблюдать scope boundary для block end tags и очищать cell marker только при закрытии создавшей его таблицы; проверить `#26/#31/#102` и Brave.
 
 ## Этап 5 — CSS по профилям и манифесту
 

@@ -1,5 +1,24 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.35: tests20 scope and form recovery
+
+1. **Pinned `tests20.dat` и четыре recovery rules.**
+   - Добавлены **64 inputs**, **13 524 bytes**, SHA-256 `07f7661690c4cd7cc0bbb0f1b9c1e1d65135e07c4dde8bbf106692f687e7d33d`: **49 full-document candidates + 15 namespace exclusions**. Начальный discovery — **45 supported / 4 pending / 15 exclusions**.
+   - Button end tag закрывает element через scope; option/optgroup start закрывает только текущий matching element. Form state сохраняется после `</table>` до form end tag, synthetic `</p>` в quirks table проходит foster insertion.
+
+2. **Inventory и независимые fixtures.**
+   - Все **708/708 supported comparisons** совпадают, прежние 659 сохранены. Общий inventory — **846 inputs / 138 exclusions**, deterministic repeated bake и physical preorder успешны.
+   - Добавлены `tests20-40`, `tests20-42`, `tests20-48`, `tests20-51`. Всего **93 Brave Browser 159.1.101.68 documents / 0 DOM differences**, 640×480 DPR 1. Binary format и C99 ABI не меняются.
+
+3. **Evidence и следующие corpora.**
+   - `html50_tree_evidence.py --check`, `document_evidence.py --check` и manifests успешны: **1 187 cases / 2 292 mappings**, **0 changed**. Regressions — **4/4**, **37.89 s**.
+   - Для `14b5d6c` подтверждены **11/11 hosted success**, включая оба AppleClang jobs.
+   - `tests21.dat`: **23 inputs: 1 supported + 22 namespace exclusions**, **5 092 bytes**, SHA-256 `b1a67420c79a5131002fefc987084ffb6b6094a3a74b272c6f545a47df06452c`. `tests22.dat`: **5 supported inputs без exclusions**, **4 243 bytes**, SHA-256 `78488328181d0f82f34b1a5e9e456ff7c713b3ff86dab6ace1530f6f07d5370d`; оба discovery завершены без differences.
+
+4. **Focused и полная VS2026 verification.**
+   - Focused gate — **2:42.059**: VS2013 **27.819 s**, VS2026 **28.399 s**, manifest/license **1:45.720**, whitespace **0.106 s**. Applications, 111 VS2013 tests и 5/5 committed solutions успешны.
+   - Полный VS2026 CTest — **1 292/1 292**, **39.24 s**. Следующий этап — `tests21.dat`; parser changes не требуются.
+
 ## 2026-12-28 — Этап 4.11.34: tests19 frameset and foster recovery
 
 1. **Pinned corpus и recovery общих insertion rules.**

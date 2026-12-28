@@ -8024,6 +8024,7 @@ namespace
                 raw_kind = html5_raw((const uint8_t*)fragment_context,
                     (uint32_t)strlen(fragment_context));
             bool body_started = fragment_node != ATHENA_INVALID_ID16 && !fragment_html;
+            bool form_active = false;
             bool frameset_ok = true;
             bool body_required = false;
             bool after_body = false;
@@ -8617,6 +8618,7 @@ namespace
                     }
                     if (equal_literal(token.data, token.size, "form", 4u, true))
                     {
+                        form_active = false;
                         for (uint16_t level = depth; level > 1u; --level)
                             if (html5_named(nodes_[open[level - 1u]], "form", 4u))
                             {
@@ -8629,7 +8631,15 @@ namespace
                     {
                         if (!html5_close_scoped("p", open, depth, 1u))
                         {
-                            status = html5_push_literal("p", document_id, source_index, open, last, depth);
+                            if (foster_table != 0u)
+                            {
+                                html5_token start = token;
+                                start.kind = html5_token_start;
+                                status = html5_push_body_token(start, document_id, source_index,
+                                    open, last, depth, foster_table, formatting, format_depth);
+                            }
+                            else status = html5_push_literal("p", document_id, source_index,
+                                open, last, depth);
                             if (status == ATHENA_STATUS_SUCCESS) html5_close(open, depth);
                             if (status != ATHENA_STATUS_SUCCESS) return status;
                         }
@@ -8676,6 +8686,7 @@ namespace
                         name[token.size] = '\0';
                         const bool unscoped_close = html5_table_related(token) ||
                             html5_raw(token.data, token.size) != 0u ||
+                            equal_literal(token.data, token.size, "button", 6u, true) ||
                             equal_literal(token.data, token.size, "select", 6u, true) ||
                             equal_literal(token.data, token.size, "option", 6u, true) ||
                             equal_literal(token.data, token.size, "optgroup", 8u, true);
@@ -8904,28 +8915,20 @@ namespace
                     status = html5_reconstruct(formatting, format_depth, open, last, depth,
                         document_id, source_index, foster_table);
                     if (status != ATHENA_STATUS_SUCCESS) return status;
-                    (void)html5_close_to("option", open, depth);
-                    if (equal_literal(token.data, token.size, "optgroup", 8u, true))
-                        (void)html5_close_to("optgroup", open, depth);
+                    if (depth > 1u && html5_named(nodes_[open[depth - 1u]], "option", 6u))
+                        html5_close(open, depth);
+                    if (equal_literal(token.data, token.size, "optgroup", 8u, true) &&
+                        depth > 1u && html5_named(nodes_[open[depth - 1u]], "optgroup", 8u))
+                        html5_close(open, depth);
                     status = html5_push_body_token(token, document_id, source_index, open, last, depth,
                         foster_table, formatting, format_depth);
                 }
                 else if (equal_literal(token.data, token.size, "form", 4u, true))
                 {
-                    uint16_t level = depth;
-                    bool has_form = false;
-                    while (level > 1u)
-                    {
-                        --level;
-                        if (html5_named(nodes_[open[level]], "form", 4u))
-                        {
-                            has_form = true;
-                            break;
-                        }
-                    }
-                    if (has_form) continue;
+                    if (form_active) continue;
                     status = html5_push_body_token(token, document_id, source_index, open, last, depth,
                         foster_table, formatting, format_depth);
+                    if (status == ATHENA_STATUS_SUCCESS) form_active = true;
                 }
                 else
                 {

@@ -1,5 +1,34 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.31: script/form/full-document recovery
+
+1. **Pinned corpora и начальный inventory.**
+   - Добавлены `tests14.dat` (**7**), `tests15.dat` (**14**) и `tests16.dat` (**197**) с pinned SHA-256 из `TASKS.md`.
+   - Начальный differential — **473 supported / 46 pending / 107 exclusions**. Основная причина — отсутствие script data escaped/double-escaped states. Дополнительно найдены after-body metadata, root comments, noscript-off iframe и form-in-table cases.
+
+2. **Script data state machine.**
+   - В raw scanner добавлены normal/escaped/double-escaped states. `<script>` внутри comment включает double escaping, `</script>` из double-escaped возвращает escaped и не закрывает element, `-->`/`--!>` обрабатываются раздельно по режиму.
+   - Все script cases `#39–48/#64–72/#138–147/#161–169` теперь совпадают. Physical preorder, raw bytes и RCDATA entity behavior сохранены.
+
+3. **Остальные recovery-правила и итоговый inventory.**
+   - Premature `</body>` требует body для последующего metadata; premature `</html>` создаёт implied head/body перед root comment, сохраняя physical preorder и frameset behavior.
+   - `form` добавлен в table-related lookup: вторая форма размещается внутри table, `</form>` удаляет form из stack без закрытия table/descendants.
+   - Scripting-off iframe обрабатывается через existing `html5-scripting-off`; noscript-off metadata фиксируется в Brave через DevTools до навигации.
+   - Итог — **519 supported / 0 pending / 107 exclusions** из 626 inputs, deterministic repeated bakes и physical preorder включены.
+
+4. **Шесть новых Brave fixtures.**
+   - after-body-meta, root-comment, script-double, script-bang, noscript-off-iframe и form-table. Всего **58 Brave Browser 159.1.101.68 documents / 0 DOM differences**, 640×480 DPR 1.
+   - Следующий этап — `tests17.dat`–`tests26.dat` с отдельными full-document и namespace inventories.
+
+5. **Evidence и regression checks.**
+   - `html50_tree_evidence.py --check`, `document_evidence.py --check` и manifests успешны: **1 187 cases / 2 292 mappings**, **0 changed**. Regressions — **4/4**, **21.54 s**.
+   - Предыдущий `c11e96a` получил **10/11 hosted success**; AppleClang Release отменён на macOS runner и не имеет compiler/test failure. Остальные jobs успешны.
+   - Следующий пункт — `tests17.dat`–`tests26.dat`, начиная с 13 full-document inputs из `tests17.dat`.
+
+6. **Focused и полная VS2026 verification.**
+   - Focused gate — **2:36.984**: VS2013 **27.514 s**, VS2026 **27.982 s**, manifest/license **1:41.797**, whitespace **0.091 s**. Applications, 111 VS2013 tests и 5/5 committed solutions успешны.
+   - Полный VS2026 CTest — **1 292/1 292**, **24.38 s**. Regressions — **4/4**, **21.54 s**. Все packages и registry tests сохранены. Следующий этап — `tests17.dat`–`tests26.dat`.
+
 ## 2026-12-28 — Этап 4.11.30: namespace-only corpora
 
 1. **Pinned `tests11.dat` и `tests12.dat`.**

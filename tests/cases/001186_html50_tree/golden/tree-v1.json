@@ -2,7 +2,7 @@
   "browser_comparisons": {
     "browser_version": "Brave Browser 159.1.101.68",
     "differences": 0,
-    "documents": 52,
+    "documents": 58,
     "dpr": 1,
     "fixtures": {
       "adoption": {
@@ -15,6 +15,12 @@
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-after-body.json",
         "metadata_fnv1a": "0x055169C8",
+        "scripting": "on"
+      },
+      "after-body-meta": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-after-body-meta.json",
+        "metadata_fnv1a": "0x2E766D11",
         "scripting": "on"
       },
       "anchors": {
@@ -57,6 +63,12 @@
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-form-recovery.json",
         "metadata_fnv1a": "0x19788645",
+        "scripting": "on"
+      },
+      "form-table": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-form-table.json",
+        "metadata_fnv1a": "0x5884721C",
         "scripting": "on"
       },
       "foster-raw": {
@@ -155,6 +167,12 @@
         "metadata_fnv1a": "0x9BC8C07C",
         "scripting": "off"
       },
+      "noscript-off-iframe": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-noscript-off-iframe.json",
+        "metadata_fnv1a": "0x753934F8",
+        "scripting": "off"
+      },
       "noscript-on": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-noscript-on.json",
@@ -203,6 +221,12 @@
         "metadata_fnv1a": "0xC5FFC686",
         "scripting": "on"
       },
+      "root-comment": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-root-comment.json",
+        "metadata_fnv1a": "0xA838A509",
+        "scripting": "on"
+      },
       "scoped": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-scoped.json",
@@ -213,6 +237,18 @@
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-scopes.json",
         "metadata_fnv1a": "0xE88D06BF",
+        "scripting": "on"
+      },
+      "script-bang": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-script-bang.json",
+        "metadata_fnv1a": "0x50AC92B2",
+        "scripting": "on"
+      },
+      "script-double": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-script-double.json",
+        "metadata_fnv1a": "0xDBAAC891",
         "scripting": "on"
       },
       "select": {
@@ -759,6 +795,14 @@
       "fnv1a": "0xA5FB66AC",
       "path": "tests/cases/001186_html50_tree/input/adoption.html"
     },
+    "after-body-meta.athbake": {
+      "fnv1a": "0xB7442DCB",
+      "path": "tests/cases/001186_html50_tree/input/after-body-meta.athbake"
+    },
+    "after-body-meta.html": {
+      "fnv1a": "0x91BC9107",
+      "path": "tests/cases/001186_html50_tree/input/after-body-meta.html"
+    },
     "after-body.athbake": {
       "fnv1a": "0x94CC7321",
       "path": "tests/cases/001186_html50_tree/input/after-body.athbake"
@@ -822,6 +866,14 @@
     "form-recovery.html": {
       "fnv1a": "0xE6CF6E32",
       "path": "tests/cases/001186_html50_tree/input/form-recovery.html"
+    },
+    "form-table.athbake": {
+      "fnv1a": "0x4850C837",
+      "path": "tests/cases/001186_html50_tree/input/form-table.athbake"
+    },
+    "form-table.html": {
+      "fnv1a": "0xE807CE26",
+      "path": "tests/cases/001186_html50_tree/input/form-table.html"
     },
     "foster-raw.athbake": {
       "fnv1a": "0xCD5E2552",
@@ -943,6 +995,14 @@
       "fnv1a": "0x0166E2D8",
       "path": "tests/cases/001186_html50_tree/input/markers.html"
     },
+    "noscript-off-iframe.athbake": {
+      "fnv1a": "0x763663CF",
+      "path": "tests/cases/001186_html50_tree/input/noscript-off-iframe.athbake"
+    },
+    "noscript-off-iframe.html": {
+      "fnv1a": "0xFB0CB4FA",
+      "path": "tests/cases/001186_html50_tree/input/noscript-off-iframe.html"
+    },
     "noscript-off.athbake": {
       "fnv1a": "0xE6773D2D",
       "path": "tests/cases/001186_html50_tree/input/noscript-off.athbake"
@@ -1015,6 +1075,14 @@
       "fnv1a": "0x98C9F7D5",
       "path": "tests/cases/001186_html50_tree/input/root-attributes.html"
     },
+    "root-comment.athbake": {
+      "fnv1a": "0x55F0DB8B",
+      "path": "tests/cases/001186_html50_tree/input/root-comment.athbake"
+    },
+    "root-comment.html": {
+      "fnv1a": "0xC114A283",
+      "path": "tests/cases/001186_html50_tree/input/root-comment.html"
+    },
     "scoped.athbake": {
       "fnv1a": "0xC8698696",
       "path": "tests/cases/001186_html50_tree/input/scoped.athbake"
@@ -1030,6 +1098,22 @@
     "scopes.html": {
       "fnv1a": "0x4DE3395A",
       "path": "tests/cases/001186_html50_tree/input/scopes.html"
+    },
+    "script-bang.athbake": {
+      "fnv1a": "0x295EAED8",
+      "path": "tests/cases/001186_html50_tree/input/script-bang.athbake"
+    },
+    "script-bang.html": {
+      "fnv1a": "0xD7BE28E1",
+      "path": "tests/cases/001186_html50_tree/input/script-bang.html"
+    },
+    "script-double.athbake": {
+      "fnv1a": "0xDF8A8F81",
+      "path": "tests/cases/001186_html50_tree/input/script-double.athbake"
+    },
+    "script-double.html": {
+      "fnv1a": "0x0048624B",
+      "path": "tests/cases/001186_html50_tree/input/script-double.html"
     },
     "select-input.athbake": {
       "fnv1a": "0x4E242E99",
@@ -1090,6 +1174,18 @@
     "tests12.dat": {
       "fnv1a": "0x8AABFAB7",
       "path": "tests/cases/001186_html50_tree/input/tests12.dat"
+    },
+    "tests14.dat": {
+      "fnv1a": "0x888C6B20",
+      "path": "tests/cases/001186_html50_tree/input/tests14.dat"
+    },
+    "tests15.dat": {
+      "fnv1a": "0xA0E08386",
+      "path": "tests/cases/001186_html50_tree/input/tests15.dat"
+    },
+    "tests16.dat": {
+      "fnv1a": "0xDAE01682",
+      "path": "tests/cases/001186_html50_tree/input/tests16.dat"
     },
     "tests2.dat": {
       "fnv1a": "0x97D55DC2",
@@ -1354,6 +1450,224 @@
       "tests1#99",
       "tests10#21",
       "tests10#22",
+      "tests14#1",
+      "tests14#2",
+      "tests14#3",
+      "tests14#4",
+      "tests14#5",
+      "tests14#6",
+      "tests14#7",
+      "tests15#1",
+      "tests15#10",
+      "tests15#11",
+      "tests15#12",
+      "tests15#13",
+      "tests15#14",
+      "tests15#2",
+      "tests15#3",
+      "tests15#4",
+      "tests15#5",
+      "tests15#6",
+      "tests15#7",
+      "tests15#8",
+      "tests15#9",
+      "tests16#1",
+      "tests16#10",
+      "tests16#100",
+      "tests16#101",
+      "tests16#102",
+      "tests16#103",
+      "tests16#104",
+      "tests16#105",
+      "tests16#106",
+      "tests16#107",
+      "tests16#108",
+      "tests16#109",
+      "tests16#11",
+      "tests16#110",
+      "tests16#111",
+      "tests16#112",
+      "tests16#113",
+      "tests16#114",
+      "tests16#115",
+      "tests16#116",
+      "tests16#117",
+      "tests16#118",
+      "tests16#119",
+      "tests16#12",
+      "tests16#120",
+      "tests16#121",
+      "tests16#122",
+      "tests16#123",
+      "tests16#124",
+      "tests16#125",
+      "tests16#126",
+      "tests16#127",
+      "tests16#128",
+      "tests16#129",
+      "tests16#13",
+      "tests16#130",
+      "tests16#131",
+      "tests16#132",
+      "tests16#133",
+      "tests16#134",
+      "tests16#135",
+      "tests16#136",
+      "tests16#137",
+      "tests16#138",
+      "tests16#139",
+      "tests16#14",
+      "tests16#140",
+      "tests16#141",
+      "tests16#142",
+      "tests16#143",
+      "tests16#144",
+      "tests16#145",
+      "tests16#146",
+      "tests16#147",
+      "tests16#148",
+      "tests16#149",
+      "tests16#15",
+      "tests16#150",
+      "tests16#151",
+      "tests16#152",
+      "tests16#153",
+      "tests16#154",
+      "tests16#155",
+      "tests16#156",
+      "tests16#157",
+      "tests16#158",
+      "tests16#159",
+      "tests16#16",
+      "tests16#160",
+      "tests16#161",
+      "tests16#162",
+      "tests16#163",
+      "tests16#164",
+      "tests16#165",
+      "tests16#166",
+      "tests16#167",
+      "tests16#168",
+      "tests16#169",
+      "tests16#17",
+      "tests16#170",
+      "tests16#171",
+      "tests16#172",
+      "tests16#173",
+      "tests16#174",
+      "tests16#175",
+      "tests16#176",
+      "tests16#177",
+      "tests16#178",
+      "tests16#179",
+      "tests16#18",
+      "tests16#180",
+      "tests16#181",
+      "tests16#182",
+      "tests16#183",
+      "tests16#184",
+      "tests16#185",
+      "tests16#186",
+      "tests16#187",
+      "tests16#188",
+      "tests16#189",
+      "tests16#19",
+      "tests16#190",
+      "tests16#191",
+      "tests16#192",
+      "tests16#193",
+      "tests16#194",
+      "tests16#195",
+      "tests16#196",
+      "tests16#197",
+      "tests16#2",
+      "tests16#20",
+      "tests16#21",
+      "tests16#22",
+      "tests16#23",
+      "tests16#24",
+      "tests16#25",
+      "tests16#26",
+      "tests16#27",
+      "tests16#28",
+      "tests16#29",
+      "tests16#3",
+      "tests16#30",
+      "tests16#31",
+      "tests16#32",
+      "tests16#33",
+      "tests16#34",
+      "tests16#35",
+      "tests16#36",
+      "tests16#37",
+      "tests16#38",
+      "tests16#39",
+      "tests16#4",
+      "tests16#40",
+      "tests16#41",
+      "tests16#42",
+      "tests16#43",
+      "tests16#44",
+      "tests16#45",
+      "tests16#46",
+      "tests16#47",
+      "tests16#48",
+      "tests16#49",
+      "tests16#5",
+      "tests16#50",
+      "tests16#51",
+      "tests16#52",
+      "tests16#53",
+      "tests16#54",
+      "tests16#55",
+      "tests16#56",
+      "tests16#57",
+      "tests16#58",
+      "tests16#59",
+      "tests16#6",
+      "tests16#60",
+      "tests16#61",
+      "tests16#62",
+      "tests16#63",
+      "tests16#64",
+      "tests16#65",
+      "tests16#66",
+      "tests16#67",
+      "tests16#68",
+      "tests16#69",
+      "tests16#7",
+      "tests16#70",
+      "tests16#71",
+      "tests16#72",
+      "tests16#73",
+      "tests16#74",
+      "tests16#75",
+      "tests16#76",
+      "tests16#77",
+      "tests16#78",
+      "tests16#79",
+      "tests16#8",
+      "tests16#80",
+      "tests16#81",
+      "tests16#82",
+      "tests16#83",
+      "tests16#84",
+      "tests16#85",
+      "tests16#86",
+      "tests16#87",
+      "tests16#88",
+      "tests16#89",
+      "tests16#9",
+      "tests16#90",
+      "tests16#91",
+      "tests16#92",
+      "tests16#93",
+      "tests16#94",
+      "tests16#95",
+      "tests16#96",
+      "tests16#97",
+      "tests16#98",
+      "tests16#99",
       "tests2#1",
       "tests2#10",
       "tests2#11",
@@ -1542,7 +1856,7 @@
       "tests9#22",
       "tests9#23"
     ],
-    "comparisons": 301,
+    "comparisons": 519,
     "deterministic_repeated_bake": true,
     "differences": 0,
     "linear_preorder_validated": true

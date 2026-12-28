@@ -5975,6 +5975,55 @@ namespace
                 cursor = size;
                 return ATHENA_STATUS_SUCCESS;
             }
+            if (raw_kind == 1u && cursor < size && raw_name != 0 &&
+                equal_literal(raw_name, raw_size, "script", 6u, true) &&
+                !html5_raw_end(data, size, cursor, raw_name, raw_size))
+            {
+                const uint32_t begin = cursor;
+                uint8_t state = 0u;
+                while (cursor < size)
+                {
+                    if (state == 2u && html5_raw_end(data, size, cursor, raw_name, raw_size))
+                    {
+                        state = 1u;
+                        cursor += 2u + raw_size;
+                        continue;
+                    }
+                    if (state != 2u && html5_raw_end(data, size, cursor, raw_name, raw_size)) break;
+                    if (state == 0u && cursor + 4u <= size &&
+                        memcmp(data + cursor, "<!--", 4u) == 0)
+                    {
+                        state = 1u;
+                        cursor += 4u;
+                        continue;
+                    }
+                    if (state == 1u && html5_script_start(data, size, cursor, raw_name, raw_size))
+                    {
+                        state = 2u;
+                        cursor += 1u + raw_size;
+                        continue;
+                    }
+                    if (state != 0u && cursor + 3u <= size &&
+                        memcmp(data + cursor, "-->", 3u) == 0)
+                    {
+                        state = 0u;
+                        cursor += 3u;
+                        continue;
+                    }
+                    if (state == 1u && cursor + 4u <= size &&
+                        memcmp(data + cursor, "--!>", 4u) == 0)
+                    {
+                        state = 0u;
+                        cursor += 4u;
+                        continue;
+                    }
+                    ++cursor;
+                }
+                token.kind = html5_token_text;
+                token.data = data + begin;
+                token.size = cursor - begin;
+                return ATHENA_STATUS_SUCCESS;
+            }
             if (raw_kind != 0u && cursor < size && raw_name != 0 && raw_kind != 3u &&
                 !html5_raw_end(data, size, cursor, raw_name, raw_size))
             {
@@ -6503,6 +6552,16 @@ namespace
                 !equal_literal(data + cursor + 2u, name_size, (const char*)name, name_size, true))
                 return false;
             const uint8_t delimiter = data[cursor + 2u + name_size];
+            return html5_space(delimiter) || delimiter == (uint8_t)'/' || delimiter == (uint8_t)'>';
+        }
+
+        bool html5_script_start(const uint8_t* data, uint32_t size, uint32_t cursor,
+            const uint8_t* name, uint32_t name_size) const ATHENA_NOEXCEPT
+        {
+            if (cursor + 1u + name_size >= size || data[cursor] != (uint8_t)'<' ||
+                !equal_literal(data + cursor + 1u, name_size, (const char*)name, name_size, true))
+                return false;
+            const uint8_t delimiter = data[cursor + 1u + name_size];
             return html5_space(delimiter) || delimiter == (uint8_t)'/' || delimiter == (uint8_t)'>';
         }
 
@@ -7702,7 +7761,7 @@ namespace
         {
             static const char* const names[] = {
                 "table", "caption", "col", "colgroup", "tbody", "thead", "tfoot",
-                "tr", "td", "th", "script", "style", "template"
+                "tr", "td", "th", "script", "style", "template", "form"
             };
             for (uint16_t index = 0u; index < sizeof(names) / sizeof(names[0]); ++index)
                 if (equal_literal(token.data, token.size, names[index],
@@ -7880,6 +7939,15 @@ namespace
                 if (token.kind == html5_token_comment)
                 {
                     if (!html5_comments_) continue;
+                    if (fragment_node == ATHENA_INVALID_ID16 && after_html && !body_started)
+                    {
+                        status = html5_ensure_head(document_id, source_index, open, last, depth);
+                        if (status == ATHENA_STATUS_SUCCESS)
+                            status = html5_ensure_body(document_id, source_index, open, last, depth);
+                        if (status != ATHENA_STATUS_SUCCESS) return status;
+                        body_started = true;
+                        body_required = false;
+                    }
                     if (fragment_html && nodes_[fragment_node].first_child == ATHENA_INVALID_ID16)
                     {
                         if (after_body)
@@ -8005,7 +8073,9 @@ namespace
                     continue;
                 }
                 if ((after_body || after_html) && !document_frameset &&
-                    fragment_node == ATHENA_INVALID_ID16)
+                    fragment_node == ATHENA_INVALID_ID16 && token.kind != html5_token_comment &&
+                    !(token.kind == html5_token_start &&
+                        equal_literal(token.data, token.size, "frameset", 8u, true)))
                 {
                     status = html5_restore_body(document_id, source_index, open, last, depth);
                     if (status != ATHENA_STATUS_SUCCESS) return status;
@@ -8365,6 +8435,7 @@ namespace
                             if (fragment_html || fragment_node == ATHENA_INVALID_ID16) after_body = true;
                             while (depth > 1u) html5_close(open, depth);
                         }
+                        else if (!body_started) body_required = true;
                         continue;
                     }
                     if (equal_literal(token.data, token.size, "html", 4u, true))
@@ -8392,6 +8463,7 @@ namespace
                             while (depth > 2u && html5_named(nodes_[open[2]], "head", 4u))
                                 html5_close(open, depth);
                             body_required = true;
+                            after_html = true;
                         }
                         continue;
                     }

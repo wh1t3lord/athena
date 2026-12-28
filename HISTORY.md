@@ -1,5 +1,24 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 5.1.1: CSS1 font-family/font-weight
+
+1. **Computed cascade и versioned representation.**
+   - Добавлены feature 51 и optional section 39 с **8-byte records** `{node_index, family_id, weight, reserved}`. Records создаются существующим iterative layout cascade до display filtering, поэтому hidden elements сохраняют computed values.
+   - `athena_css1_font` и `athena_css1_font_family` возвращают direct records/borrowed strings без allocations. Default family — `"Times New Roman"`, numeric weight — 100–900. Старые semantic image и C99 struct layouts не меняются.
+
+2. **CSS1 behavior и profile deltas.**
+   - Реализованы family lists/generic families, inherited/explicit inherit, normal/bold, numeric 100–900, bolder/lighter с numeric-step 100 и clamp 100–900, `bolder: 900 → 900`. Invalid 1001 игнорируется и не перекрывает валидное правило.
+   - Две разницы с Chromium зафиксированы явно: `400 → 500` и `700 → 800`. Остальные **15 computed values** совпадают с Brave; `bolder: 900 → 900` подтверждён. Полный CSS1 и glyph rasterization не заявляются.
+
+3. **Evidence и C99 switches.**
+   - Case `001190_css1_font`: **17 computed + 17 browser comparisons**, **15 exact + 2 deltas**, **19 font records**, package **7 872 bytes**. Repeated bake и physical preorder успешны.
+   - Runtime disabling feature 51 отклоняет section; compile-disabled API возвращает `NOT_COMPILED`. Два sequential reads проверены. C99 smoke, disabled smoke и Python corpus — **3/3**.
+   - Manifests — **1 190 cases / 2 295 mappings**, evidence — **0 changed**. Добавлены `docs/css-1-font.md` и English case README.
+
+4. **Focused и полная VS2026 verification.**
+   - Focused gate — **8:35.310**: VS2013 **3:45.317**, VS2026 **2:09.375**, manifest/license **2:40.442**. Applications, 111 VS2013 tests и 5/5 committed solutions успешны.
+   - Полный VS2026 CTest — **1 298/1 298**, **64.57 s**. Regressions — **10/10**, **67.50 s**. Для `cab93e2` hosted CI имеет **10/11 success**; AppleClang Release отменён до запуска steps. Следующий этап — CSS1 font-style/font-variant.
+
 ## 2026-12-28 — Этап 4.11.42: versioned public/system DOCTYPE metadata
 
 1. **Общий parser и optional section 38.**

@@ -78,6 +78,7 @@ from html50_tree_evidence import outputs as generate_html50_tree_evidence
 from html50_tree_evidence import metadata_content_id as html50_metadata_content_id
 from html50_entity_evidence import outputs as generate_html50_entity_evidence
 from html50_doctype_evidence import outputs as generate_html50_doctype_evidence
+from css1_font_evidence import outputs as generate_css1_font_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1787,6 +1788,56 @@ def validate_html50_doctype():
         fail("HTML 5.0 DOCTYPE CTest registration is incomplete")
 
 
+def validate_css1_font():
+    case = "001190_css1_font"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "font-manifest.txt")
+    for key, value in (("schema", 1), ("ids", 17), ("computed_comparisons", 17),
+            ("font_records", 19), ("record_bytes", 8), ("browser_styles", 17),
+            ("exact_matches", 15), ("profile_deltas", 2), ("differences", 0),
+            ("package_bytes", 7872), ("complete_css1", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS1 font manifest mismatch: " + key)
+    if fields["profile"] != "CSS_1_FONT_COMPUTED" or fields["status"] != "PASS":
+        fail("CSS1 font profile/status mismatch")
+    for path, content in generate_css1_font_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS1 font reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "font-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
+            evidence["supported"]["ids"] != 17 or evidence["supported"]["differences"] != 0 or \
+            not evidence["supported"]["deterministic_repeated_bake"] or \
+            not evidence["supported"]["physical_preorder_validated"]:
+        fail("CSS1 font comparison inventory mismatch")
+    package = evidence["supported"]
+    binary = (ROOT / package["package_path"]).read_bytes()
+    if len(binary) != package["package_bytes"] or \
+            package["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            fields["package_fnv1a"] != package["package_fnv1a"]:
+        fail("CSS1 font package identity mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["computed_styles"] != 17 or browser["exact_matches"] != 15 or \
+            browser["profile_deltas"] != 2 or browser["differences"] != 0 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x480" or browser["dpr"] != 1 or \
+            browser["metadata_fnv1a"] != html50_metadata_content_id(ROOT / browser["metadata"]):
+        fail("CSS1 font browser inventory mismatch")
+    if not evidence["scope"]["font_family_claimed"] or \
+            not evidence["scope"]["font_weight_claimed"] or \
+            not evidence["scope"]["numeric_step_relative_model"] or \
+            evidence["scope"]["complete_css1_claimed"] or \
+            evidence["scope"]["glyph_rasterization_claimed"] or \
+            evidence["scope"]["existing_c99_abi_changed"]:
+        fail("CSS1 font scope exceeds implemented behavior")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS1 font input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css1_font_smoke" not in cmake or "athena_css1_font_corpus" not in cmake or \
+            "athena_css1_font_disabled_smoke" not in cmake:
+        fail("CSS1 font CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -2514,6 +2565,7 @@ def main():
         validate_html50_tree()
         validate_html50_entities()
         validate_html50_doctype()
+        validate_css1_font()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()
@@ -2593,6 +2645,7 @@ def main():
     print("HTML 5.0 tree: 765 supported comparisons, 0 differences, 0 pending, 168 excluded, 150 Brave DOM comparisons: PASS")
     print("HTML 5.0 entities: 2231 text + 2231 attribute comparisons, 2125 records, zero differences: PASS")
     print("HTML 5.0 DOCTYPE: 3 public/system packages, section 38, two reads, zero differences: PASS")
+    print("CSS1 font: 17 computed + 17 browser comparisons, 15 exact, 2 deltas, zero differences: PASS")
     print("HTML 5.0 document nodes: feature 50, DOM v3, 17 nodes, 1216 bytes, zero DOM differences: PASS")
     print("HTML 5.1 temporal: 38 exact Brave comparisons, 12 invalid controls, feature 45: PASS")
     print("HTML 5.2 delta: open/closed dialog, removed keygen, exact Brave DOM/rect/GET: PASS")

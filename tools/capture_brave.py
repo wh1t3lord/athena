@@ -758,6 +758,8 @@ def main():
                         help="Capture dialog open state, display and rectangles")
     parser.add_argument("--media", action="store_true",
                         help="Capture media source selection and network/error state")
+    parser.add_argument("--computed-styles", action="store_true",
+                        help="Include fontFamily/fontWeight computed styles for elements with id")
     args = parser.parse_args()
     args.native_zoom = args.native_zoom or args.command_zoom
     process = None
@@ -980,6 +982,14 @@ def main():
                 if "exceptionDetails" in state:
                     raise RuntimeError("media state evaluation failed")
                 metadata["media"] = json.loads(state["result"]["value"])
+            if args.computed_styles:
+                state = tools.call("Runtime.evaluate", {
+                    "expression": "JSON.stringify(Array.from(document.querySelectorAll('[id]')).map(e => ({id:e.id,fontFamily:getComputedStyle(e).fontFamily,fontWeight:getComputedStyle(e).fontWeight})))",
+                    "returnByValue": True,
+                })
+                if "exceptionDetails" in state:
+                    raise RuntimeError("computed style evaluation failed")
+                metadata["computed_styles"] = json.loads(state["result"]["value"])
             if args.dom:
                 expression = """JSON.stringify((()=>{
                     function walk(node) {

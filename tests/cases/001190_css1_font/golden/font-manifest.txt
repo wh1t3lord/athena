@@ -1,0 +1,15 @@
+schema=1
+profile=CSS_1_FONT_COMPUTED
+ids=17
+computed_comparisons=17
+font_records=19
+record_bytes=8
+browser_styles=17
+exact_matches=15
+profile_deltas=2
+differences=0
+package_bytes=7872
+package_fnv1a=0x43CDF727
+complete_css1=0
+evidence=golden/font-v1.json
+status=PASS

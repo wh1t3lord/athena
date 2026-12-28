@@ -1,0 +1,15 @@
+#numeric { font-weight: 600; font-family: Arial, sans-serif; }
+#bold { font-weight: bold; }
+#parent400 { font-weight: 400; }
+#child-bolder { font-weight: bolder; }
+#child-lighter { font-weight: lighter; }
+#parent700 { font-weight: 700; }
+#child-bolder-700 { font-weight: bolder; }
+#child-lighter-700 { font-weight: lighter; }
+#parent900 { font-weight: 900; }
+#child-bolder-900 { font-weight: bolder; }
+#family { font-family: "Courier New", monospace; }
+#generic { font-family: monospace; }
+#inherited { font-weight: 800; font-family: Georgia, serif; }
+#inherited-child { font-weight: inherit; font-family: inherit; }
+#invalid { font-weight: 1001; }

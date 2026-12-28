@@ -9663,6 +9663,19 @@ namespace
             return xhtml_profile() ? (uint16_t)ATHENA_HTML_PROFILE_HTML_4_01 : html_profile_;
         }
 
+        bool css1_font_document() const ATHENA_NOEXCEPT
+        {
+#if ATHENA_CSS1_FONT_ENABLED
+            for (uint16_t index = 0u; index < declarations_.size(); ++index)
+            {
+                const athena_interned_string_t& name = strings_[declarations_[index].property_name_id];
+                if (equal_literal(bytes(name), name.size, "font-family", 11u) ||
+                    equal_literal(bytes(name), name.size, "font-weight", 11u)) return true;
+            }
+#endif
+            return false;
+        }
+
         athena_status_t build(const source_collection& sources,
             const document_collection& documents, section_storage& sections,
             semantic_chunk_output* stream, uint32_t chunk_bytes) ATHENA_NOEXCEPT;
@@ -10661,6 +10674,8 @@ namespace
             uint32_t background;
             uint32_t color;
             uint16_t font_size;
+            uint16_t font_family_id;
+            uint16_t font_weight;
             uint16_t background_image;
             uint8_t display;
             uint8_t position_absolute;
@@ -10721,6 +10736,7 @@ namespace
         athena::vector<uint16_t> clip_requests_;
         athena::vector<athena_layout_text_t> texts_;
         athena::vector<athena_layout_glyph_t> glyphs_;
+        athena::vector<athena_css1_font_t> fonts_;
         athena::vector<uint16_t> box_map_;
         athena::vector<uint16_t> candidates_;
         athena::vector<uint32_t> word_;
@@ -10728,6 +10744,7 @@ namespace
         frame frames_[256];
         uint16_t depth_;
         uint8_t html50_controls_;
+        uint8_t css1_font_;
         bool ready_;
 
         static bool string_equal(const semantic_builder& semantic, uint16_t id,
@@ -10831,8 +10848,9 @@ namespace
     public:
         explicit layout_builder(athena::memory_resource& memory) ATHENA_NOEXCEPT
             : html32_geometry_(memory), boxes_(memory), image_requests_(memory), clip_requests_(memory),
-              texts_(memory), glyphs_(memory), box_map_(memory),
-              candidates_(memory), word_(memory), depth_(0u), html50_controls_(0u), ready_(false)
+              texts_(memory), glyphs_(memory), fonts_(memory), box_map_(memory),
+              candidates_(memory), word_(memory), depth_(0u), html50_controls_(0u),
+              css1_font_(0u), ready_(false)
         {
             memset(&profile_, 0, sizeof(profile_));
             ready_ = html32_geometry_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -10841,6 +10859,7 @@ namespace
                 clip_requests_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 texts_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 glyphs_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                fonts_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 box_map_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 candidates_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 word_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -10860,6 +10879,11 @@ namespace
             html50_controls_ = enabled;
         }
 
+        void set_css1_font(uint8_t enabled) ATHENA_NOEXCEPT
+        {
+            css1_font_ = enabled;
+        }
+
         bool ready() const ATHENA_NOEXCEPT
         {
             return ready_;
@@ -10873,6 +10897,7 @@ namespace
             clip_requests_.clear();
             texts_.clear();
             glyphs_.clear();
+            fonts_.clear();
             box_map_.clear();
             candidates_.clear();
             word_.clear();
@@ -11922,6 +11947,13 @@ namespace
         style.color = 0xFF000000u;
         style.background_image = ATHENA_INVALID_ID16;
         style.font_size = font_size;
+        style.font_family_id = ATHENA_INVALID_ID16;
+        style.font_weight = 400u;
+        if (parent_style != 0)
+        {
+            style.font_family_id = parent_style->font_family_id;
+            style.font_weight = parent_style->font_weight;
+        }
         if (semantic.html_profile() == ATHENA_HTML_PROFILE_HTML_1_0)
         {
             if (is_tag(semantic, node, "head") || is_tag(semantic, node, "title") ||
@@ -12427,11 +12459,30 @@ namespace
         else if (string_equal(semantic, declaration.property_name_id, "background-image")) property = 8u;
         else if (string_equal(semantic, declaration.property_name_id, "overflow")) property = 9u;
         else if (string_equal(semantic, declaration.property_name_id, "position")) property = 11u;
+        else if (string_equal(semantic, declaration.property_name_id, "font-family")) property = 14u;
+        else if (string_equal(semantic, declaration.property_name_id, "font-weight")) property = 15u;
         else if (string_equal(semantic, declaration.property_name_id, "left")) property = 12u;
         else if (string_equal(semantic, declaration.property_name_id, "top")) property = 13u;
         if (property == 10u)
         {
             return ATHENA_STATUS_SUCCESS;
+        }
+        if (property == 15u && !string_equal(semantic, declaration.value_id, "normal") &&
+            !string_equal(semantic, declaration.value_id, "bold") &&
+            !string_equal(semantic, declaration.value_id, "bolder") &&
+            !string_equal(semantic, declaration.value_id, "lighter") &&
+            !string_equal(semantic, declaration.value_id, "inherit"))
+        {
+            const athena_interned_string_t& text = semantic.strings_[declaration.value_id];
+            if (text.size == 0u || text.size > 3u) return ATHENA_STATUS_SUCCESS;
+            uint16_t weight = 0u;
+            for (uint16_t index = 0u; index < text.size; ++index)
+            {
+                const uint8_t value = semantic.pool_.data()[text.offset + index];
+                if (value < (uint8_t)'0' || value > (uint8_t)'9') return ATHENA_STATUS_SUCCESS;
+                weight = (uint16_t)(weight * 10u + value - (uint8_t)'0');
+            }
+            if (weight < 100u || weight > 900u) return ATHENA_STATUS_SUCCESS;
         }
         const athena_css_rule_t& rule = semantic.rules_[declaration.rule_index];
         const priority next = rule_priority(semantic, rule, declaration);
@@ -12440,7 +12491,32 @@ namespace
             return ATHENA_STATUS_SUCCESS;
         }
         athena_status_t status = ATHENA_STATUS_SUCCESS;
-        if (property == 11u)
+        if (property == 14u)
+        {
+            if (!string_equal(semantic, declaration.value_id, "inherit"))
+                style.font_family_id = declaration.value_id;
+        }
+        else if (property == 15u)
+        {
+            if (string_equal(semantic, declaration.value_id, "inherit")) {}
+            else if (string_equal(semantic, declaration.value_id, "normal")) style.font_weight = 400u;
+            else if (string_equal(semantic, declaration.value_id, "bold")) style.font_weight = 700u;
+            else if (string_equal(semantic, declaration.value_id, "bolder"))
+                style.font_weight = style.font_weight >= 900u ? 900u :
+                    (uint16_t)(style.font_weight + 100u);
+            else if (string_equal(semantic, declaration.value_id, "lighter"))
+                style.font_weight = style.font_weight <= 100u ? 100u :
+                    (uint16_t)(style.font_weight - 100u);
+            else
+            {
+                const athena_interned_string_t& text = semantic.strings_[declaration.value_id];
+                style.font_weight = 0u;
+                for (uint16_t index = 0u; index < text.size; ++index)
+                    style.font_weight = (uint16_t)(style.font_weight * 10u +
+                        semantic.pool_.data()[text.offset + index] - (uint8_t)'0');
+            }
+        }
+        else if (property == 11u)
         {
             if (string_equal(semantic, declaration.value_id, "absolute"))
                 style.position_absolute = 1u;
@@ -13243,7 +13319,7 @@ namespace
                 {
                     style.color = frames_[depth_ - 1u].style.color;
                 }
-                priority priorities[14];
+                priority priorities[16];
                 memset(priorities, 0, sizeof(priorities));
                 status = gather_rules(semantic, index, candidates_);
                 if (status == ATHENA_STATUS_SUCCESS)
@@ -13253,6 +13329,16 @@ namespace
                 if (status != ATHENA_STATUS_SUCCESS)
                 {
                     return status;
+                }
+                if (css1_font_ != 0u && semantic.css1_font_document())
+                {
+                    athena_css1_font_t font;
+                    font.node_index = index;
+                    font.family_id = style.font_family_id;
+                    font.weight = style.font_weight;
+                    font.reserved = 0u;
+                    status = fonts_.push_back(font);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
                 }
                 if (style.display == 0u)
                 {
@@ -13404,6 +13490,11 @@ namespace
         {
             status = add_records(sections, ATHENA_PACKAGE_SECTION_LAYOUT_GLYPHS,
                 glyphs_.data(), (uint16_t)sizeof(athena_layout_glyph_t), glyphs_.size(), 4u);
+        }
+        if (status == ATHENA_STATUS_SUCCESS && css1_font_ != 0u && fonts_.size() != 0u)
+        {
+            status = add_records(sections, ATHENA_PACKAGE_SECTION_CSS_1_FONT,
+                fonts_.data(), (uint16_t)sizeof(athena_css1_font_t), fonts_.size(), 2u);
         }
         return status;
     }
@@ -14567,6 +14658,17 @@ namespace
                 (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_LAYOUT %
                     ATHENA_FEATURE_BITS_PER_WORD)));
             config.environment_profile = (uint16_t)ATHENA_LAYOUT_PROFILE_BASIC;
+            const uint8_t css1_font = (uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_1 &&
+                semantic.css1_font_document());
+            if (css1_font != 0u)
+            {
+                config.optional_features[ATHENA_FEATURE_CSS_1_FONT / ATHENA_FEATURE_BITS_PER_WORD] =
+                    (uint16_t)(config.optional_features[
+                        ATHENA_FEATURE_CSS_1_FONT / ATHENA_FEATURE_BITS_PER_WORD] |
+                    (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_CSS_1_FONT %
+                        ATHENA_FEATURE_BITS_PER_WORD)));
+            }
+            layout.set_css1_font(css1_font);
             layout.set_html50_controls((uint8_t)((config.optional_features[
                 ATHENA_FEATURE_HTML_5_0_CONTROLS / ATHENA_FEATURE_BITS_PER_WORD] &
                 (uint16_t)(1u << (ATHENA_FEATURE_HTML_5_0_CONTROLS % ATHENA_FEATURE_BITS_PER_WORD))) != 0u));

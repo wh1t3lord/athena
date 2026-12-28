@@ -1,5 +1,32 @@
 # Athena — история выполненной работы
 
+## 2026-12-29 — Этап 5.1.9: CSS1 word-spacing и letter-spacing
+
+1. **Feature 54 и compact binary records.**
+   - Добавлены default-on `ATHENA_CSS1_SPACING_ENABLED`, independent runtime switch и optional section 44 v1. Каждая 8-byte запись содержит 16-bit node index, signed Q4 word/letter values и zeroed reserved field. C99 `athena_css1_text_spacing` валидирует version/stride/ownership/reserved/duplicates и возвращает `NOT_COMPILED` при physical opt-out.
+   - Manifest directive `css1-spacing` выбирает новое поведение; без него section 44 не создаётся. Runtime disable отклоняет section 44, compile-disabled layout отклоняет nonzero spacing width, а legacy packages сохраняют прежнюю width formula.
+
+2. **Cascade, units и glyph advances.**
+   - Реализованы `normal`, unitless zero, positive/negative lengths, `px/pt/pc/mm/cm/in/em/ex`, default/explicit inheritance, child reset и invalid suppression. Word spacing добавляется к whitespace advance, letter spacing — к каждому glyph advance. Word measurement и wrapping используют скорректированный advance.
+   - Фактическая advance width каждого text run сохраняется как unsigned Q4 в существующем `athena_layout_text_t.reserved`, только при наличии section 44. Структура остаётся 28 bytes; glyph positions, paint widths и zoom variants используют запечённые значения без новых allocations или runtime CSS parsing.
+
+3. **Brave и deterministic rendering evidence.**
+   - Case `001195_css1_text_spacing` содержит **14 IDs, 16 records, 42 text runs, 42 glyphs и 42 commands**. Brave Browser 159.1.101.68 предоставляет computed styles и per-character Range rectangles при 640×480/DPR 1.
+   - **26/28 computed values exact + 2 documented deltas**: `ex` — Athena 8px при `0.5em`, Chromium 7.84375px; `1pt` — Q4 1.3125px, Chromium computed 1.33333px/Range interval 1.328125px. После удаления fixed-font advance delta — **39/42 glyph offsets exact + 3 связанных deltas**, unexpected differences нет.
+   - Все commands объединяются в **1 batch / 1 draw call**. C99 smoke проверяет **28 visible non-space glyphs**, geometry, paint widths, malformed records, two reads и switches. Package — **8 704 bytes**, FNV-1a `0x520451BC`; RGBA — FNV-1a `0x7627EBB5`. Браузерная и Athena растровая типографика не объявляется pixel-identical; conformance сравнивается по Range geometry.
+
+4. **Offline integration и regressions.**
+   - Пять committed solutions содержат **135/135/202/202/202 projects**, новые GUIDs `...00FB–00FD`; native runner выполняет **121 unique VS2013 test**. Добавлены default/disabled smoke и Python corpus.
+   - Regressions — **25/25**, **59.76 s**. Manifests — **1 195 cases / 2 306 mappings**, solutions **5/5**, evidence — **0 changed**. `AGENTS.md` сокращён до **32 746 bytes**, ниже лимита 32 KiB.
+
+5. **Focused и полная verification.**
+   - Focused gate — **8:08.537**: VS2013 **4:14.663**, VS2026 **2:01.707**, manifest/license **1:52.005**, whitespace **0.146 s**. VS2013 default/disabled spacing smoke прошёл во всех четырёх configurations; applications и committed offline solutions успешны.
+   - Полный VS2026 CTest — **1 313/1 313**, **54.51 s**. Полная WSL/hosted matrix по cadence на этом промежуточном пункте не запускалась; локальные VS2013/VS2026 gates и все evidence зелёные.
+
+6. **Документация и следующий пункт.**
+   - Добавлены English case README и `docs/css-1-text-spacing.md`; root README, offline IDE README, test manifest и два CSS1 coverage mappings обновлены. Browser capture tool получил opt-in `--text-metrics` с direct-text Range rectangles.
+   - Следующий этап — **5.1.10 CSS1 text-decoration**: none/underline/overline/line-through/blink, inheritance и invalid handling с отдельными binary/paint records и Brave/reference evidence.
+
 ## 2026-12-28 — Этап 5.1.8: CSS1 background shorthand
 
 1. **Bounded shorthand tokenization и resource interning.**

@@ -736,6 +736,8 @@ def main():
                         help="Send IDC_ZOOM commands directly to the isolated Brave HWND")
     parser.add_argument("--geometry-selector")
     parser.add_argument("--from-surface", action="store_true")
+    parser.add_argument("--text-metrics", action="store_true",
+                        help="Include per-character Range rectangles for direct text nodes")
     parser.add_argument("--dom", action="store_true",
                         help="Include a canonical DOM tree from Runtime.evaluate")
     parser.add_argument("--fragment-context")
@@ -984,12 +986,29 @@ def main():
                 metadata["media"] = json.loads(state["result"]["value"])
             if args.computed_styles:
                 state = tools.call("Runtime.evaluate", {
-                    "expression": "JSON.stringify(Array.from(document.querySelectorAll('[id]')).map(e => ({id:e.id,fontFamily:getComputedStyle(e).fontFamily,fontWeight:getComputedStyle(e).fontWeight,fontStyle:getComputedStyle(e).fontStyle,fontVariant:getComputedStyle(e).fontVariant,fontSize:getComputedStyle(e).fontSize,lineHeight:getComputedStyle(e).lineHeight,color:getComputedStyle(e).color,backgroundColor:getComputedStyle(e).backgroundColor,backgroundImage:getComputedStyle(e).backgroundImage,backgroundRepeat:getComputedStyle(e).backgroundRepeat,backgroundPosition:getComputedStyle(e).backgroundPosition,backgroundAttachment:getComputedStyle(e).backgroundAttachment,rect:(r=>({x:r.x,y:r.y,width:r.width,height:r.height}))(e.getBoundingClientRect())})))",
+                    "expression": "JSON.stringify(Array.from(document.querySelectorAll('[id]')).map(e => ({id:e.id,fontFamily:getComputedStyle(e).fontFamily,fontWeight:getComputedStyle(e).fontWeight,fontStyle:getComputedStyle(e).fontStyle,fontVariant:getComputedStyle(e).fontVariant,fontSize:getComputedStyle(e).fontSize,lineHeight:getComputedStyle(e).lineHeight,color:getComputedStyle(e).color,backgroundColor:getComputedStyle(e).backgroundColor,backgroundImage:getComputedStyle(e).backgroundImage,backgroundRepeat:getComputedStyle(e).backgroundRepeat,backgroundPosition:getComputedStyle(e).backgroundPosition,backgroundAttachment:getComputedStyle(e).backgroundAttachment,wordSpacing:getComputedStyle(e).wordSpacing,letterSpacing:getComputedStyle(e).letterSpacing,rect:(r=>({x:r.x,y:r.y,width:r.width,height:r.height}))(e.getBoundingClientRect())})))",
                     "returnByValue": True,
                 })
                 if "exceptionDetails" in state:
                     raise RuntimeError("computed style evaluation failed")
                 metadata["computed_styles"] = json.loads(state["result"]["value"])
+            if args.text_metrics:
+                expression = """JSON.stringify(Array.from(document.querySelectorAll('[id]')).map(e => ({
+                    id:e.id,
+                    chars:Array.from(e.childNodes).filter(n => n.nodeType === 3).flatMap(n =>
+                        Array.from(n.data).map((c,i) => {
+                            const r = document.createRange();
+                            r.setStart(n,i); r.setEnd(n,i+1);
+                            const b = r.getBoundingClientRect();
+                            return {x:b.x,width:b.width};
+                        }))
+                })))"""
+                state = tools.call("Runtime.evaluate", {
+                    "expression": expression, "returnByValue": True,
+                })
+                if "exceptionDetails" in state:
+                    raise RuntimeError("text metrics evaluation failed")
+                metadata["text_metrics"] = json.loads(state["result"]["value"])
             if args.dom:
                 expression = """JSON.stringify((()=>{
                     function walk(node) {

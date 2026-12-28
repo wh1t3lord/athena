@@ -83,6 +83,7 @@ from css1_color_evidence import outputs as generate_css1_color_evidence
 from css1_background_evidence import outputs as generate_css1_background_evidence
 from css1_position_evidence import outputs as generate_css1_position_evidence
 from css1_shorthand_evidence import outputs as generate_css1_shorthand_evidence
+from css1_spacing_evidence import outputs as generate_css1_spacing_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -257,11 +258,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 132),
-        "vs17": ("v141", 132),
-        "vs19": ("v142", 199),
-        "vs22": ("v143", 199),
-        "vs26": ("v145", 199),
+        "vs13": ("v120", 135),
+        "vs17": ("v141", 135),
+        "vs19": ("v142", 202),
+        "vs22": ("v143", 202),
+        "vs26": ("v145", 202),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -2116,6 +2117,76 @@ def validate_css1_shorthand():
         fail("CSS1 shorthand CTest registration is incomplete")
 
 
+def validate_css1_spacing():
+    case = "001195_css1_text_spacing"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "spacing-manifest.txt")
+    for key, value in (("schema", 1), ("ids", 14), ("spacing_records", 16),
+            ("record_bytes", 8), ("section_version", 1), ("text_runs", 42),
+            ("glyphs", 42), ("commands", 42), ("batches", 1), ("draw_calls", 1),
+            ("computed_values", 28), ("computed_exact", 26), ("computed_deltas", 2),
+            ("glyph_offsets", 42), ("glyph_offsets_exact", 39),
+            ("glyph_offsets_deltas", 3), ("visible_glyph_checks", 28),
+            ("differences", 0), ("package_bytes", 8704), ("complete_css1", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS1 spacing manifest mismatch: " + key)
+    if fields["profile"] != "CSS_1_TEXT_SPACING" or fields["status"] != "PASS":
+        fail("CSS1 spacing profile/status mismatch")
+    for path, content in generate_css1_spacing_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS1 spacing reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "spacing-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
+            supported["ids"] != 14 or supported["spacing_records"] != 16 or \
+            supported["text_runs"] != 42 or supported["glyphs"] != 42 or \
+            supported["commands"] != 42 or supported["batches"] != 1 or \
+            supported["draw_calls"] != 1 or supported["differences"] != 0 or \
+            not supported["deterministic_repeated_bake"] or \
+            not supported["physical_preorder_validated"]:
+        fail("CSS1 spacing comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            fields["package_fnv1a"] != supported["package_fnv1a"]:
+        fail("CSS1 spacing package identity mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["computed_values"] != 28 or browser["computed_exact"] != 26 or \
+            browser["computed_deltas"] != 2 or browser["glyph_offsets"] != 42 or \
+            browser["glyph_offsets_exact"] != 39 or browser["glyph_offsets_deltas"] != 3 or \
+            browser["metric_cases_exact"] != 12 or browser["metric_cases_deltas"] != 2 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x480" or browser["dpr"] != 1 or \
+            browser["metadata_fnv1a"] != html50_metadata_content_id(ROOT / browser["metadata"]):
+        fail("CSS1 spacing browser inventory mismatch")
+    rendering = evidence["rendering"]
+    rgba = (ROOT / rendering["reference_rgba_path"]).read_bytes()
+    browser_png = (ROOT / rendering["browser_png_path"]).read_bytes()
+    if rendering["visible_glyph_checks"] != 28 or not rendering["from_surface"] or \
+            rendering["browser_pixel_identity_claimed"] or len(rgba) != 640 * 480 * 4 or \
+            rendering["reference_rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)) or \
+            fields["rgba_fnv1a"] != rendering["reference_rgba_fnv1a"] or \
+            rendering["browser_png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("CSS1 spacing rendering evidence mismatch")
+    scope = evidence["scope"]
+    if not scope["normal_negative_lengths_inheritance"] or not scope["unitless_zero"] or \
+            not scope["physical_and_font_relative_units"] or not scope["invalid_declaration_suppressed"] or \
+            not scope["glyph_advances_and_paint_widths"] or scope["complete_css1_claimed"] or \
+            scope["browser_identical_typography_claimed"] or scope["existing_c99_abi_changed"]:
+        fail("CSS1 spacing scope exceeds implemented behavior")
+    if not evidence["validation"]["reference_rgba_reproduced"] or \
+            not evidence["validation"]["legacy_profile_without_directive"] or \
+            not evidence["validation"]["malformed_records_rejected"]:
+        fail("CSS1 spacing validation contract mismatch")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS1 spacing input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css1_spacing_smoke" not in cmake or "athena_css1_spacing_corpus" not in cmake or \
+            "athena_css1_spacing_disabled_smoke" not in cmake:
+        fail("CSS1 spacing CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -2618,8 +2689,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 119:
-        fail("VS2013 runner must invoke 119 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 121:
+        fail("VS2013 runner must invoke 121 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -2848,6 +2919,7 @@ def main():
         validate_css1_background()
         validate_css1_position()
         validate_css1_shorthand()
+        validate_css1_spacing()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()
@@ -2932,6 +3004,7 @@ def main():
     print("CSS1 background: 11 exact, 3154 tiles, 7 draw calls, 20 pixel samples: PASS")
     print("CSS1 position: 14 exact, 1 delta, 2242 tiles, 28 pixel samples: PASS")
     print("CSS1 shorthand: 8 exact, 72 commands, 14 pixel samples: PASS")
+    print("CSS1 spacing: 26 exact + 2 computed deltas, 39 exact + 3 glyph deltas, 42 commands, 28 visible glyphs: PASS")
     print("HTML 5.0 document nodes: feature 50, DOM v3, 17 nodes, 1216 bytes, zero DOM differences: PASS")
     print("HTML 5.1 temporal: 38 exact Brave comparisons, 12 invalid controls, feature 45: PASS")
     print("HTML 5.2 delta: open/closed dialog, removed keygen, exact Brave DOM/rect/GET: PASS")

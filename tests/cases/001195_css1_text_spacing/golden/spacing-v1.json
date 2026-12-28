@@ -1,0 +1,101 @@
+{
+  "browser_comparisons": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "computed_deltas": 2,
+    "computed_exact": 26,
+    "computed_styles": 14,
+    "computed_values": 28,
+    "deltas": {
+      "ex": {
+        "athena": 8.0,
+        "brave": 7.84375
+      },
+      "fixed_glyph_advance": {
+        "athena": 8.0,
+        "brave": 8.796875
+      },
+      "pt_q4_storage": {
+        "athena": 1.3125,
+        "brave_computed": 1.33333,
+        "brave_range": 1.328125
+      }
+    },
+    "documents": 1,
+    "dpr": 1,
+    "glyph_offsets": 42,
+    "glyph_offsets_deltas": 3,
+    "glyph_offsets_exact": 39,
+    "metadata": "tests/cases/001195_css1_text_spacing/golden/browser-spacing.json",
+    "metadata_fnv1a": "0xC4CB5791",
+    "metric_cases": 14,
+    "metric_cases_deltas": 2,
+    "metric_cases_exact": 12,
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "spacing.athbake": {
+      "fnv1a": "0x09892F1D",
+      "path": "tests/cases/001195_css1_text_spacing/input/spacing.athbake"
+    },
+    "spacing.css": {
+      "fnv1a": "0xE62287DD",
+      "path": "tests/cases/001195_css1_text_spacing/input/spacing.css"
+    },
+    "spacing.html": {
+      "fnv1a": "0x56866DCD",
+      "path": "tests/cases/001195_css1_text_spacing/input/spacing.html"
+    }
+  },
+  "profile": "CSS_1_TEXT_SPACING",
+  "rendering": {
+    "browser_pixel_identity_claimed": false,
+    "browser_png_path": "tests/cases/001195_css1_text_spacing/golden/browser-spacing.png",
+    "browser_png_sha256": "e755e5799957b86d4d60b98a770bcf28192bab6dd5f2999d3656c4c244149ea8",
+    "comparison": "Range glyph offsets are compared after removing the fixed-font advance delta; the deterministic 5x7 raster is validated separately",
+    "from_surface": true,
+    "reference_rgba_bytes": 1228800,
+    "reference_rgba_fnv1a": "0x7627EBB5",
+    "reference_rgba_path": "tests/cases/001195_css1_text_spacing/golden/spacing-v1.rgba",
+    "visible_glyph_checks": 28
+  },
+  "schema": 1,
+  "scope": {
+    "browser_identical_typography_claimed": false,
+    "complete_css1_claimed": false,
+    "existing_c99_abi_changed": false,
+    "glyph_advances_and_paint_widths": true,
+    "invalid_declaration_suppressed": true,
+    "normal_negative_lengths_inheritance": true,
+    "physical_and_font_relative_units": true,
+    "unitless_zero": true
+  },
+  "specification": "https://www.w3.org/TR/2008/REC-CSS1-20080411/#word-spacing",
+  "status": "PASS",
+  "supported": {
+    "batches": 1,
+    "commands": 42,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "dom_nodes": 42,
+    "draw_calls": 1,
+    "glyphs": 42,
+    "ids": 14,
+    "package_bytes": 8704,
+    "package_fnv1a": "0x520451BC",
+    "package_path": "tests/cases/001195_css1_text_spacing/golden/spacing-v1.athb",
+    "physical_preorder_validated": true,
+    "record_bytes": 8,
+    "section_version": 1,
+    "sections": 27,
+    "spacing_records": 16,
+    "text_runs": 42
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_and_runtime_switches": true,
+    "legacy_profile_without_directive": true,
+    "malformed_records_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

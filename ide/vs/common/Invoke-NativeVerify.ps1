@@ -322,6 +322,12 @@ $tests = @(
     ) },
     @{ Name = 'athena_css1_shorthand_disabled_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001194_css1_background_shorthand\golden\shorthand-v1.athb')
+    ) },
+    @{ Name = 'athena_css1_spacing_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001195_css1_text_spacing\golden\spacing-v1.athb')
+    ) },
+    @{ Name = 'athena_css1_spacing_disabled_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001195_css1_text_spacing\golden\spacing-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

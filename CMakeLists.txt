@@ -169,6 +169,13 @@ if(ATHENA_BUILD_TESTS)
         ATHENA_CSS1_BACKGROUND_ENABLED=0)
     athena_configure_cxx(athena_implementation_css1_background_disabled_cpp11 11)
 
+    add_library(athena_implementation_css1_spacing_disabled_cpp11 STATIC
+        tests/support/implementation_cpp11.cpp)
+    target_link_libraries(athena_implementation_css1_spacing_disabled_cpp11 PUBLIC athena)
+    target_compile_definitions(athena_implementation_css1_spacing_disabled_cpp11 PRIVATE
+        ATHENA_CSS1_SPACING_ENABLED=0)
+    athena_configure_cxx(athena_implementation_css1_spacing_disabled_cpp11 11)
+
     enable_testing()
     find_package(Threads REQUIRED)
 
@@ -955,6 +962,21 @@ if(ATHENA_BUILD_TESTS)
     set_target_properties(athena_css1_shorthand_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_css1_shorthand_disabled_smoke COMMAND athena_css1_shorthand_disabled_smoke
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001194_css1_background_shorthand/golden/shorthand-v1.athb")
+    add_executable(athena_css1_spacing_smoke tests/cases/001195_css1_text_spacing/css1_spacing_smoke.c)
+    target_link_libraries(athena_css1_spacing_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_css1_spacing_smoke)
+    set_target_properties(athena_css1_spacing_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_css1_spacing_smoke COMMAND athena_css1_spacing_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001195_css1_text_spacing/golden/spacing-v1.athb")
+    add_executable(athena_css1_spacing_disabled_smoke
+        tests/cases/001195_css1_text_spacing/css1_spacing_disabled_smoke.c)
+    target_link_libraries(athena_css1_spacing_disabled_smoke PRIVATE
+        athena_implementation_css1_spacing_disabled_cpp11)
+    target_compile_definitions(athena_css1_spacing_disabled_smoke PRIVATE ATHENA_CSS1_SPACING_ENABLED=0)
+    athena_configure_c(athena_css1_spacing_disabled_smoke)
+    set_target_properties(athena_css1_spacing_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_css1_spacing_disabled_smoke COMMAND athena_css1_spacing_disabled_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001195_css1_text_spacing/golden/spacing-v1.athb")
     set(ATHENA_HTML50_CONSTRAINTS_PACKAGE
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001172_html50_constraints/golden/constraints-v1.athb")
     add_executable(athena_html50_constraints_smoke tests/cases/001172_html50_constraints/html50_constraints_smoke.c)
@@ -1437,6 +1459,9 @@ if(ATHENA_BUILD_TESTS)
         add_test(NAME athena_css1_shorthand_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/css1_shorthand_evidence.py"
             --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_css1_shorthand_smoke> --check)
+        add_test(NAME athena_css1_spacing_corpus COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/css1_spacing_evidence.py"
+            --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_css1_spacing_smoke> --check)
         add_test(NAME athena_html51_temporal_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/html51_temporal_evidence.py" --check)
         add_test(NAME athena_html52_delta_corpus COMMAND "${Python3_EXECUTABLE}"

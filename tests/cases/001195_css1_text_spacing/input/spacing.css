@@ -1,0 +1,12 @@
+body, div, span { color: #000; font-family: monospace; font-size: 16px; }
+#spacing-word { word-spacing: 0.5em; }
+#spacing-letter { letter-spacing: 0.25em; }
+#spacing-negative { letter-spacing: -0.125em; }
+#spacing-word-negative { word-spacing: -0.25em; }
+#spacing-em { word-spacing: 1ex; letter-spacing: 0.5em; }
+#spacing-physical { word-spacing: 1pc; letter-spacing: 1pt; }
+#spacing-parent { word-spacing: 2px; letter-spacing: 1px; }
+#spacing-inherit { word-spacing: inherit; letter-spacing: inherit; }
+#spacing-normal-child { word-spacing: normal; letter-spacing: normal; }
+#spacing-invalid { letter-spacing: 2px; letter-spacing: bogus; }
+#spacing-zero { word-spacing: 0; letter-spacing: 0; }

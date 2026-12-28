@@ -1,5 +1,23 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.39: tests25 void and keygen corpus
+
+1. **Pinned `tests25.dat` без parser changes.**
+   - Добавлены **26 inputs**, **3 586 bytes**, SHA-256 `f2e08fda6d15a08faf9ff0001ec38560d942069cee6b4e264aeedbbacde7da8d`; все совпали на первом differential.
+   - Void elements, explicit body и keygen start/end recovery проверены. Общий inventory — **913 inputs: 752 supported / 0 pending / 161 exclusions**, включая один documented Chromium delta.
+
+2. **Brave fixture для каждого input.**
+   - Fixtures `tests25-01`–`tests25-26` созданы из pinned `.dat` без ручного изменения source; manifests автоматически включают document/comment features по expected tree.
+   - Всего **138 Brave Browser 159.1.101.68 documents / 0 DOM differences**, 640×480 DPR 1. Physical preorder и deterministic repeated bakes успешны. Binary format и C99 ABI не меняются.
+
+3. **Evidence и regression checks.**
+   - `html50_tree_evidence.py --check`, `document_evidence.py --check` и manifests успешны: **1 187 cases / 2 292 mappings**, **0 changed**. Regressions — **4/4**, **53.94 s**.
+   - Следующий `tests26.dat`: **20 inputs: 12 supported + 8 namespace exclusions**, **8 865 bytes**, SHA-256 `d55d24dfca2444fba759d59346cbab21f7e70340dbb14e2c7af8da3d44abd4ab`; supported discovery уже завершён без differences.
+
+4. **Focused и полная VS2026 verification.**
+   - Focused gate — **3:01.670**: VS2013 **34.713 s**, VS2026 **32.346 s**, manifest/license **1:54.490**. Applications, 111 VS2013 tests и 5/5 committed solutions успешны.
+   - Полный VS2026 CTest — **1 292/1 292**, **53.27 s**. Для `eb75e8d` hosted CI — **11/11 success**. Следующий этап — `tests26.dat`.
+
 ## 2026-12-28 — Этап 4.11.38: tests24 named entities and Chromium delta
 
 1. **Pinned corpus и bounded named-entity lookup.**

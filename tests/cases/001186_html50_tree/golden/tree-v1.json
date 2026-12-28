@@ -2,7 +2,7 @@
   "browser_comparisons": {
     "browser_version": "Brave Browser 159.1.101.68",
     "differences": 0,
-    "documents": 138,
+    "documents": 150,
     "dpr": 1,
     "fixtures": {
       "adoption": {
@@ -761,6 +761,78 @@
         "metadata_fnv1a": "0x555BC8A1",
         "scripting": "on"
       },
+      "tests26-01": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests26-01.json",
+        "metadata_fnv1a": "0xBF319159",
+        "scripting": "on"
+      },
+      "tests26-02": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests26-02.json",
+        "metadata_fnv1a": "0x9DF25DFA",
+        "scripting": "on"
+      },
+      "tests26-03": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests26-03.json",
+        "metadata_fnv1a": "0x7F8F6A2C",
+        "scripting": "on"
+      },
+      "tests26-04": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests26-04.json",
+        "metadata_fnv1a": "0x519F9CAB",
+        "scripting": "on"
+      },
+      "tests26-05": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests26-05.json",
+        "metadata_fnv1a": "0xF4769F29",
+        "scripting": "on"
+      },
+      "tests26-06": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests26-06.json",
+        "metadata_fnv1a": "0xB57803F1",
+        "scripting": "on"
+      },
+      "tests26-07": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests26-07.json",
+        "metadata_fnv1a": "0x77E4603C",
+        "scripting": "on"
+      },
+      "tests26-08": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests26-08.json",
+        "metadata_fnv1a": "0x526C9B50",
+        "scripting": "on"
+      },
+      "tests26-09": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests26-09.json",
+        "metadata_fnv1a": "0xDF7281AC",
+        "scripting": "on"
+      },
+      "tests26-10": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests26-10.json",
+        "metadata_fnv1a": "0xE10F8F0D",
+        "scripting": "on"
+      },
+      "tests26-15": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests26-15.json",
+        "metadata_fnv1a": "0x0049E7B2",
+        "scripting": "on"
+      },
+      "tests26-16": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests26-16.json",
+        "metadata_fnv1a": "0x1D93E6E6",
+        "scripting": "on"
+      },
       "tests8-01": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-tests8-01.json",
@@ -1480,6 +1552,38 @@
     {
       "case": "tests24#3",
       "reason": "upstream expects an empty body; Brave Browser 159.1.101.68 preserves U+205F U+200A as body text (verified without trailing newline)"
+    },
+    {
+      "case": "tests26#11",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests26#12",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests26#13",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests26#14",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests26#17",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests26#18",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests26#19",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests26#20",
+      "reason": "foreign-content namespaces belong to the SVG stage"
     }
   ],
   "inputs": {
@@ -2563,6 +2667,106 @@
       "fnv1a": "0xA378C87F",
       "path": "tests/cases/001186_html50_tree/input/tests25.dat"
     },
+    "tests26-01.athbake": {
+      "fnv1a": "0x5E66FE3F",
+      "path": "tests/cases/001186_html50_tree/input/tests26-01.athbake"
+    },
+    "tests26-01.html": {
+      "fnv1a": "0x001E9965",
+      "path": "tests/cases/001186_html50_tree/input/tests26-01.html"
+    },
+    "tests26-02.athbake": {
+      "fnv1a": "0x72EB99AC",
+      "path": "tests/cases/001186_html50_tree/input/tests26-02.athbake"
+    },
+    "tests26-02.html": {
+      "fnv1a": "0x350511A5",
+      "path": "tests/cases/001186_html50_tree/input/tests26-02.html"
+    },
+    "tests26-03.athbake": {
+      "fnv1a": "0xBD266CC1",
+      "path": "tests/cases/001186_html50_tree/input/tests26-03.athbake"
+    },
+    "tests26-03.html": {
+      "fnv1a": "0x2541F5F1",
+      "path": "tests/cases/001186_html50_tree/input/tests26-03.html"
+    },
+    "tests26-04.athbake": {
+      "fnv1a": "0x66F1B62E",
+      "path": "tests/cases/001186_html50_tree/input/tests26-04.athbake"
+    },
+    "tests26-04.html": {
+      "fnv1a": "0x557A28BF",
+      "path": "tests/cases/001186_html50_tree/input/tests26-04.html"
+    },
+    "tests26-05.athbake": {
+      "fnv1a": "0x1407286B",
+      "path": "tests/cases/001186_html50_tree/input/tests26-05.athbake"
+    },
+    "tests26-05.html": {
+      "fnv1a": "0x0277D092",
+      "path": "tests/cases/001186_html50_tree/input/tests26-05.html"
+    },
+    "tests26-06.athbake": {
+      "fnv1a": "0x43065068",
+      "path": "tests/cases/001186_html50_tree/input/tests26-06.athbake"
+    },
+    "tests26-06.html": {
+      "fnv1a": "0x92976F96",
+      "path": "tests/cases/001186_html50_tree/input/tests26-06.html"
+    },
+    "tests26-07.athbake": {
+      "fnv1a": "0x89D2C37D",
+      "path": "tests/cases/001186_html50_tree/input/tests26-07.athbake"
+    },
+    "tests26-07.html": {
+      "fnv1a": "0x6E3CB51B",
+      "path": "tests/cases/001186_html50_tree/input/tests26-07.html"
+    },
+    "tests26-08.athbake": {
+      "fnv1a": "0x93C5966A",
+      "path": "tests/cases/001186_html50_tree/input/tests26-08.athbake"
+    },
+    "tests26-08.html": {
+      "fnv1a": "0x50934824",
+      "path": "tests/cases/001186_html50_tree/input/tests26-08.html"
+    },
+    "tests26-09.athbake": {
+      "fnv1a": "0x74984017",
+      "path": "tests/cases/001186_html50_tree/input/tests26-09.athbake"
+    },
+    "tests26-09.html": {
+      "fnv1a": "0xEC914216",
+      "path": "tests/cases/001186_html50_tree/input/tests26-09.html"
+    },
+    "tests26-10.athbake": {
+      "fnv1a": "0xA920731B",
+      "path": "tests/cases/001186_html50_tree/input/tests26-10.athbake"
+    },
+    "tests26-10.html": {
+      "fnv1a": "0x1E1D4947",
+      "path": "tests/cases/001186_html50_tree/input/tests26-10.html"
+    },
+    "tests26-15.athbake": {
+      "fnv1a": "0xE840FB8D",
+      "path": "tests/cases/001186_html50_tree/input/tests26-15.athbake"
+    },
+    "tests26-15.html": {
+      "fnv1a": "0xE9AED888",
+      "path": "tests/cases/001186_html50_tree/input/tests26-15.html"
+    },
+    "tests26-16.athbake": {
+      "fnv1a": "0x8A94B615",
+      "path": "tests/cases/001186_html50_tree/input/tests26-16.athbake"
+    },
+    "tests26-16.html": {
+      "fnv1a": "0x45A966B1",
+      "path": "tests/cases/001186_html50_tree/input/tests26-16.html"
+    },
+    "tests26.dat": {
+      "fnv1a": "0x114AFCFF",
+      "path": "tests/cases/001186_html50_tree/input/tests26.dat"
+    },
     "tests3.dat": {
       "fnv1a": "0xF0991049",
       "path": "tests/cases/001186_html50_tree/input/tests3.dat"
@@ -3337,6 +3541,18 @@
       "tests25#7",
       "tests25#8",
       "tests25#9",
+      "tests26#1",
+      "tests26#10",
+      "tests26#15",
+      "tests26#16",
+      "tests26#2",
+      "tests26#3",
+      "tests26#4",
+      "tests26#5",
+      "tests26#6",
+      "tests26#7",
+      "tests26#8",
+      "tests26#9",
       "tests3#1",
       "tests3#10",
       "tests3#11",
@@ -3462,7 +3678,7 @@
       "tests9#22",
       "tests9#23"
     ],
-    "comparisons": 752,
+    "comparisons": 764,
     "deterministic_repeated_bake": true,
     "differences": 0,
     "linear_preorder_validated": true

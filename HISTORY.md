@@ -1,5 +1,24 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.40: tests26 recovery corpus
+
+1. **Pinned `tests26.dat` без parser changes.**
+   - Добавлены **20 inputs**, **8 865 bytes**, SHA-256 `d55d24dfca2444fba759d59346cbab21f7e70340dbb14e2c7af8da3d44abd4ab`: **12 supported + 8 namespace exclusions**.
+   - Все supported `nobr`, malformed-markup и nested-button cases совпали на первом differential. Общий inventory — **933 inputs: 764 supported / 0 pending / 169 exclusions**, включая один Chromium delta.
+
+2. **Brave fixtures и evidence.**
+   - Добавлены `tests26-01`–`tests26-10`, `tests26-15`, `tests26-16` из pinned inputs; `tests26-15` автоматически включает `html5-comments`.
+   - Всего **150 Brave Browser 159.1.101.68 documents / 0 DOM differences**, 640×480 DPR 1. Physical preorder и deterministic repeated bakes успешны. Binary format и C99 ABI не меняются.
+   - `html50_tree_evidence.py --check`, `document_evidence.py --check` и manifests успешны: **1 187 cases / 2 292 mappings**, **0 changed**. Regressions — **4/4**, **55.35 s**.
+
+3. **Следующие HTML5 gaps явно запланированы.**
+   - `4.11.41` — полный pinned WHATWG named character reference lookup. Исходный WHATWG HTML commit `dfb63a41172a0a91253f9165cf6db69cd6a396ca`, source **8 184 422 bytes**, SHA-256 `127c1fc3b2b77fb15bfc4ff06a024a22015e9cc9d5f2960d301154d78d2d4054`.
+   - `4.11.42` — versioned public/system DOCTYPE metadata для `tests6#47`. SVG/MathML foreign-content tree construction назначен этапу 8.1; скрытых corpus skips не остаётся.
+
+4. **Focused и полная VS2026 verification.**
+   - Focused gate — **2:49.885**: VS2013 **30.373 s**, VS2026 **30.064 s**, manifest/license **1:49.346**. Applications, 111 VS2013 tests и 5/5 committed solutions успешны.
+   - Полный VS2026 CTest — **1 292/1 292**, **64.88 s**. Все 764 supported packages, 150 browser comparisons и registry tests успешны. Следующий этап — полный named character reference lookup.
+
 ## 2026-12-28 — Этап 4.11.39: tests25 void and keygen corpus
 
 1. **Pinned `tests25.dat` без parser changes.**

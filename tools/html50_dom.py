@@ -10,7 +10,7 @@ import sys
 from html10_evidence import section_views
 
 
-def load_package(path, fragment=False):
+def load_package(path, fragment=False, document=False):
     binary = path.read_bytes()
     if binary[:4] != b"ATHB":
         raise ValueError("invalid ATHB magic: " + str(path))
@@ -41,6 +41,10 @@ def load_package(path, fragment=False):
 
     def canonical(index):
         node = nodes[index]
+        if node[11] & 0x0010:
+            return {"type": 10}
+        if node[11] & 0x0020:
+            return {"type": 7, "target": text(node[0]), "text": text(node[1])}
         if node[11] & 0x0008:
             return {"type": 8, "text": text(node[1])}
         if (node[11] & 3) == 3:
@@ -57,19 +61,27 @@ def load_package(path, fragment=False):
     if fragment:
         root = next(index for index, node in enumerate(nodes) if (node[11] & 3) == 1)
         return {"type": 9, "children": [canonical(child) for child in children(root)]}
+    if document:
+        root = next(index for index, node in enumerate(nodes) if (node[11] & 3) == 1)
+        return {"type": 9, "children": [canonical(child) for child in children(root)]}
     root = next(index for index, node in enumerate(nodes) if (node[11] & 3) == 2)
     return canonical(root)
 
 
-def canonical_browser(node, include_comments=False):
+def canonical_browser(node, include_comments=False, document=False):
     node_type = node.get("type")
+    if node_type == 10:
+        return {"type": 10} if document else None
+    if node_type == 7:
+        return {"type": 7, "target": node.get("target", ""),
+                "text": node.get("text", "")} if document else None
     if node_type == 3:
         return {"type": 3, "text": node.get("text", "")}
     if node_type == 8:
         return {"type": 8, "text": node.get("text", "")} if include_comments else None
     if node_type == 9:
         return {"type": 9, "children": [child for child in
-            (canonical_browser(item) for item in node.get("children", []))
+            (canonical_browser(item, include_comments, document) for item in node.get("children", []))
             if child is not None]}
     if node_type != 1:
         return None
@@ -79,7 +91,7 @@ def canonical_browser(node, include_comments=False):
         "attributes": sorted(node.get("attributes", []),
                              key=lambda attribute: attribute["name"]),
         "children": [child for child in
-                     (canonical_browser(item) for item in node.get("children", []))
+                     (canonical_browser(item, include_comments, document) for item in node.get("children", []))
                      if child is not None],
     }
 
@@ -91,7 +103,7 @@ def significant(node):
 
 
 def compact(node):
-    if node["type"] in (3, 8):
+    if node["type"] in (3, 7, 8, 10):
         return node
     result = dict(node)
     result["children"] = [compact(child) for child in node["children"] if significant(child)]
@@ -128,20 +140,26 @@ def main():
     parser.add_argument("--summary", type=Path)
     parser.add_argument("--fragment", action="store_true",
                         help="Compare browser html children with a fragment document root")
+    parser.add_argument("--document", action="store_true",
+                        help="Compare the complete document including DOCTYPE, PI and comments")
     args = parser.parse_args()
     differences = []
     nodes = 0
+    if args.fragment and args.document:
+        parser.error("--fragment and --document are mutually exclusive")
     try:
         for pair in args.pair:
             browser_path, package_path = pair.rsplit(":", 1)
             browser = json.loads(Path(browser_path).read_text(encoding="utf-8"))
-            expected = compact(canonical_browser(browser["dom"], include_comments=args.fragment))
-            actual = compact(load_package(Path(package_path), fragment=args.fragment))
+            expected = compact(canonical_browser(browser["dom"],
+                include_comments=args.fragment or args.document, document=args.document))
+            actual = compact(load_package(Path(package_path), fragment=args.fragment,
+                document=args.document))
             if args.fragment:
                 html = expected.get("children", [])[0]
                 expected = {"type": 9, "children": html.get("children", []) +
                     expected.get("children", [])[1:]}
-            else:
+            elif not args.document:
                 expected = expected.get("children", [])[0] if expected.get("children") else expected
             difference = first_difference(expected, actual)
             if difference:

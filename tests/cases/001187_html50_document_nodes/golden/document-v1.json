@@ -1,0 +1,85 @@
+{
+  "behavior": {
+    "after_body_comment": true,
+    "browser_documents": 14,
+    "comment_nodes": 2,
+    "compile_disabled": "NOT_COMPILED",
+    "corpus_excluded": 0,
+    "corpus_pending": 0,
+    "corpus_supported": 112,
+    "doctype_nodes": 1,
+    "pi_nodes": 1,
+    "raw_comment_text": true,
+    "runtime_disabled": "UNSUPPORTED_FEATURE"
+  },
+  "browser_comparison": {
+    "documents": 1,
+    "dom_differences": 0,
+    "unexpected_differences": 0
+  },
+  "browser_metadata": {
+    "fnv1a": "0x689EB7B7",
+    "path": "tests/cases/001186_html50_tree/golden/browser-document.json"
+  },
+  "inputs": {
+    "document.athbake": {
+      "fnv1a": "0x77D2C920",
+      "path": "tests/cases/001186_html50_tree/input/document.athbake"
+    },
+    "document.html": {
+      "fnv1a": "0xFEF8FA7B",
+      "path": "tests/cases/001186_html50_tree/input/document.html"
+    },
+    "site.css": {
+      "fnv1a": "0x811C9DC5",
+      "path": "tests/cases/001186_html50_tree/input/site.css"
+    }
+  },
+  "package": {
+    "bytes": 1216,
+    "comment_feature_id": 49,
+    "css_profile": 4,
+    "document_feature_id": 50,
+    "documents": 1,
+    "dom_nodes": 17,
+    "dom_section_version": 3,
+    "fnv1a": "0xDF7C8B27",
+    "html_profile": 7,
+    "package_flags": "0x0031",
+    "path": "tests/cases/001187_html50_document_nodes/golden/document-v1.athb",
+    "sections": 16,
+    "sequential_reads": 2,
+    "sources": 2
+  },
+  "profile": "HTML_5_0_DOCUMENT_NODES",
+  "reference": {
+    "browser_engine": "Chromium 159",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "capture": "Runtime.evaluate canonical DOM",
+    "device_scale_factor": 1,
+    "kind": "BRAVE_LOCAL_HTML5_DOCUMENT",
+    "publication": "https://html.spec.whatwg.org/multipage/parsing.html",
+    "viewport": [
+      640,
+      480
+    ]
+  },
+  "schema": 1,
+  "scope": {
+    "full_doctype_public_system_claimed": false,
+    "full_html5_conformance_claimed": false,
+    "old_packages_byte_identical": true,
+    "pi_and_comment_serialization_claimed": true,
+    "simple_doctype_supported": true
+  },
+  "status": "PASS",
+  "validation": {
+    "c99_consumer": true,
+    "compile_disabled_variant": true,
+    "crlf_identical": true,
+    "deterministic_rebuild": true,
+    "dom_comparison": "html50_dom.py --document",
+    "reordered_manifest": true,
+    "runtime_disable": true
+  }
+}

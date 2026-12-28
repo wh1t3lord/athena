@@ -1,5 +1,28 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.17: full-document nodes
+
+1. **Feature 50 и DOM section version 3.**
+   - Добавлены default-on `ATHENA_HTML50_DOCUMENT_NODES_ENABLED`, optional feature **50**, package flag `0x0020` и DOM v3. Node stride 24 bytes и старые packages/ABI не изменены; новые flags — `DOCTYPE=0x0010`, `PI=0x0020`, существующий `COMMENT=0x0008`.
+   - `DOCTYPE` хранит lowercase `name_id`, PI — target в `name_id` и optional data в `text_id`, comment — raw text. Public/system identifiers вне scope. Отдельной section не требуется.
+   - `athena_semantic_open_config` проверяет feature 50 для v3 и feature 49 только при наличии comments. Compile-disabled v3 возвращает `NOT_COMPILED`; runtime-disabled возвращает `UNSUPPORTED_FEATURE`. Package flags mask обновлён для `0x0020`.
+
+2. **Full-document parsing и весь upstream corpus.**
+   - Реализованы simple DOCTYPE, valid/invalid PI targets, before/inside/after-body comments, implied html/head/body при document nodes перед пустым document, bogus `<!` на EOF и leading-whitespace handling при создании body.
+   - `html50_dom.py --document` сравнивает full document с DOCTYPE type 10, PI type 7 и comment type 8. Comparator учитывает leaf nodes и canonical-LF metadata hashes.
+   - Все **112/112 tests1 inputs** совпадают с pinned WPT/html5lib expected trees: **0 pending / 0 excluded / 0 differences**. Полный HTML5, foreign content и public/system DOCTYPE не объявляются.
+
+3. **C99 case и реальный Brave.**
+   - `001187_html50_document_nodes` проверяет 17 nodes, 16 sections, 2 sequential reads, runtime switches, compile-disabled и repeated/reordered/CRLF bake. Package — **1 216 bytes**, FNV-1a **`0xDF7C8B27`**.
+   - Все **14 fixtures** совпадают с реальным **Brave Browser 159.1.101.68**, 640×480 DPR 1, **0 DOM differences**. Новые C99/disabled/corpus/C++20 bake targets — **4/4**, прежние HTML5/tokenizer/adoption/fragment regressions — **8/8**.
+   - Manifest — **1 187 cases / 2 292 mappings**, **122 projects VS2013/2017**, **189 modern**, **111 VS2013 tests**, **5/5 solutions**. `AGENTS.md` — **32 734 bytes**, ниже 32 KiB.
+
+4. **Focused и полная compiler matrix.**
+   - Focused gate — **6:37.561**: VS2013 **3:03.841**, VS2026 **1:53.910**, manifest/license **1:39.672**, whitespace **0.122 s**. Полный VS2026 CTest — **1 292/1 292**, **24.16 s**.
+   - Полная native matrix — **7:41.679**, включая VS2013 Win32/x64 Debug/Release и VS2017/2019/2022/2026. WSL matrix — **16:13.639**: GCC/Clang Debug/Release и GCC/Clang ASan+UBSan по **1 291/1 291** в каждой configuration. Compiler/sanitizer/leak errors отсутствуют.
+   - VS2022 Debug и Release — **1 292/1 292** каждый, **1:12.405** и **1:27.674**. Общая full matrix — **26:41.217**. Manifest подтвердил **1 187 cases / 2 292 mappings**, все applications и 5/5 solutions.
+   - Предыдущий `94811a9` получил hosted **11/11 success**. Следующий пункт — 4.11.18, дополнительные upstream tree corpora.
+
 ## 2026-12-28 — Этап 4.11.16: nested table anchors with trailing formatting
 
 1. **Fostered-anchor recovery.**

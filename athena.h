@@ -295,6 +295,9 @@
 #ifndef ATHENA_HTML50_COMMENTS_ENABLED
     #define ATHENA_HTML50_COMMENTS_ENABLED 1
 #endif
+#ifndef ATHENA_HTML50_DOCUMENT_NODES_ENABLED
+    #define ATHENA_HTML50_DOCUMENT_NODES_ENABLED 1
+#endif
 #ifndef ATHENA_HTML50_CONTROLS_ENABLED
     #define ATHENA_HTML50_CONTROLS_ENABLED 1
 #endif
@@ -451,6 +454,9 @@
 #endif
 #ifndef ATHENA_HTML50_COMMENTS_ENABLED
     #define ATHENA_HTML50_COMMENTS_ENABLED 0
+#endif
+#ifndef ATHENA_HTML50_DOCUMENT_NODES_ENABLED
+    #define ATHENA_HTML50_DOCUMENT_NODES_ENABLED 0
 #endif
 #ifndef ATHENA_HTML50_CONTROLS_ENABLED
     #define ATHENA_HTML50_CONTROLS_ENABLED 0
@@ -610,7 +616,8 @@ enum
     ATHENA_FEATURE_HTML_5_2 = 46,
     ATHENA_FEATURE_HTML_5_3 = 47,
     ATHENA_FEATURE_DOM_MUTATIONS = 48,
-    ATHENA_FEATURE_HTML_5_0_COMMENTS = 49
+    ATHENA_FEATURE_HTML_5_0_COMMENTS = 49,
+    ATHENA_FEATURE_HTML_5_0_DOCUMENT_NODES = 50
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -787,6 +794,7 @@ typedef struct athena_text_view_t
 #define ATHENA_PACKAGE_HAS_RUNTIME_SOURCES ((uint16_t)0x0004u)
 #define ATHENA_PACKAGE_REQUIRES_PRELOAD ((uint16_t)0x0008u)
 #define ATHENA_PACKAGE_HTML5_COMMENTS ((uint16_t)0x0010u)
+#define ATHENA_PACKAGE_HTML5_DOCUMENT_NODES ((uint16_t)0x0020u)
 #define ATHENA_PACKAGE_RENDER_READY_AFTER_RESOURCES ((uint16_t)0x0010u)
 
 enum
@@ -1322,10 +1330,13 @@ enum
     ATHENA_DOM_NODE_ELEMENT = 0x0002,
     ATHENA_DOM_NODE_TEXT = 0x0003,
     ATHENA_DOM_NODE_SELF_CLOSING = 0x0004,
-    ATHENA_DOM_NODE_COMMENT = 0x0008
+    ATHENA_DOM_NODE_COMMENT = 0x0008,
+    ATHENA_DOM_NODE_DOCTYPE = 0x0010,
+    ATHENA_DOM_NODE_PI = 0x0020
 };
 
 #define ATHENA_PACKAGE_SECTION_DOM_VERSION_2 2u
+#define ATHENA_PACKAGE_SECTION_DOM_VERSION_3 3u
 
 enum
 {
@@ -3277,6 +3288,12 @@ athena_feature_set_t athena_get_compiled_features(void) ATHENA_NOEXCEPT
     set.words[ATHENA_FEATURE_HTML_5_0_COMMENTS / ATHENA_FEATURE_BITS_PER_WORD] |=
         (uint16_t)((uint16_t)1u <<
             (ATHENA_FEATURE_HTML_5_0_COMMENTS % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_HTML50_DOCUMENT_NODES_ENABLED && ATHENA_HTML50_ENABLED && ATHENA_SEMANTIC_ENABLED && \
+    ATHENA_PACKAGE_LOADER_ENABLED
+    set.words[ATHENA_FEATURE_HTML_5_0_DOCUMENT_NODES / ATHENA_FEATURE_BITS_PER_WORD] |=
+        (uint16_t)((uint16_t)1u <<
+            (ATHENA_FEATURE_HTML_5_0_DOCUMENT_NODES % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
 #if ATHENA_HTML50_CONTROLS_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_PAINT_ENABLED && \
     ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
@@ -13778,7 +13795,8 @@ static athena_status_t athena_detail_section_validate(
 	}
 	if ((record->version != ATHENA_PACKAGE_SECTION_VERSION &&
 			(record->id != ATHENA_PACKAGE_SECTION_DOM ||
-			 record->version != ATHENA_PACKAGE_SECTION_DOM_VERSION_2)) ||
+			 (record->version != ATHENA_PACKAGE_SECTION_DOM_VERSION_2 &&
+			  record->version != ATHENA_PACKAGE_SECTION_DOM_VERSION_3))) ||
 		(record->reserved != 0u) || (record->stride == 0u) ||
 		(((record->flags & ATHENA_PACKAGE_SECTION_EXTERNAL) == 0u) &&
 		 ((record->offset < header->reserved[0]) ||
@@ -14006,7 +14024,8 @@ static uint8_t athena_detail_document_section(
 	if (((stride != 0u) && (view->stride != stride)) ||
 		(view->version != ATHENA_PACKAGE_SECTION_VERSION &&
 		 (section_id != ATHENA_PACKAGE_SECTION_DOM ||
-		  view->version != ATHENA_PACKAGE_SECTION_DOM_VERSION_2)) ||
+		  (view->version != ATHENA_PACKAGE_SECTION_DOM_VERSION_2 &&
+			   view->version != ATHENA_PACKAGE_SECTION_DOM_VERSION_3))) ||
 		((view->count != 0u) && (view->data == 0)))
 	{
 		return 0u;
@@ -14914,7 +14933,7 @@ athena_status_t athena_bake_measure(const athena_bake_config_t* config,
 		(config->css_profile > ATHENA_CSS_PROFILE_RCSS) ||
 		(config->payload_alignment == 0u) || (config->payload_alignment > 64u) ||
 		((config->payload_alignment & (uint16_t)(config->payload_alignment - 1u)) != 0u) ||
-		((config->package_flags & (uint16_t)0xFFE0u) != 0u) ||
+		((config->package_flags & (uint16_t)0xFFC0u) != 0u) ||
 		((config->document_count == 0u) &&
 			(config->default_document_id != ATHENA_INVALID_ID16)) ||
 		((config->document_count != 0u) &&
@@ -15324,6 +15343,15 @@ static athena_status_t athena_detail_semantic_section(
     }
     if (view->version != ATHENA_PACKAGE_SECTION_VERSION)
     {
+        if (id == ATHENA_PACKAGE_SECTION_DOM &&
+            view->version == ATHENA_PACKAGE_SECTION_DOM_VERSION_3)
+        {
+#if !ATHENA_HTML50_DOCUMENT_NODES_ENABLED
+            return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+#else
+            return (athena_status_t)ATHENA_STATUS_SUCCESS;
+#endif
+        }
         if (id != ATHENA_PACKAGE_SECTION_DOM ||
             view->version != ATHENA_PACKAGE_SECTION_DOM_VERSION_2)
             return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
@@ -15375,7 +15403,10 @@ static athena_status_t athena_detail_semantic_validate(
         const uint16_t allowed_flags = (uint16_t)(ATHENA_DOM_NODE_KIND_MASK |
             ATHENA_DOM_NODE_SELF_CLOSING |
             ((image->nodes.version == ATHENA_PACKAGE_SECTION_DOM_VERSION_2 &&
-                kind == ATHENA_DOM_NODE_TEXT) ? (uint16_t)ATHENA_DOM_NODE_COMMENT : (uint16_t)0u));
+                kind == ATHENA_DOM_NODE_TEXT) ? (uint16_t)ATHENA_DOM_NODE_COMMENT : (uint16_t)0u) |
+            ((image->nodes.version == ATHENA_PACKAGE_SECTION_DOM_VERSION_3 &&
+                kind == ATHENA_DOM_NODE_TEXT) ? (uint16_t)(ATHENA_DOM_NODE_COMMENT |
+                    ATHENA_DOM_NODE_DOCTYPE | ATHENA_DOM_NODE_PI) : (uint16_t)0u));
         athena_document_record_t document;
         if ((node.document_id == ATHENA_INVALID_ID16) ||
             ((node.flags & (uint16_t)~allowed_flags) != 0u) ||
@@ -15508,19 +15539,47 @@ static athena_status_t athena_detail_semantic_validate(
         }
         if (kind == ATHENA_DOM_NODE_TEXT)
         {
+#if !ATHENA_HTML50_COMMENTS_ENABLED
+            if ((node.flags & ATHENA_DOM_NODE_COMMENT) != 0u)
+                return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+#endif
+#if !ATHENA_HTML50_DOCUMENT_NODES_ENABLED
+            if ((node.flags & (ATHENA_DOM_NODE_DOCTYPE | ATHENA_DOM_NODE_PI)) != 0u)
+                return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+#endif
             athena_interned_string_t string;
             athena_text_view_t text;
-            if ((node.name_id != ATHENA_INVALID_ID16) ||
-                (node.first_child != ATHENA_INVALID_ID16) ||
-                (node.attribute_count != 0u) ||
-                (athena_detail_semantic_string_at(image, node.text_id, &string,
-                     &text) == 0u) ||
-                (text.size == 0u && (node.flags & ATHENA_DOM_NODE_COMMENT) == 0u) ||
-                (node.flags != ATHENA_DOM_NODE_TEXT &&
-                 (image->nodes.version != ATHENA_PACKAGE_SECTION_DOM_VERSION_2 ||
-                  node.flags != (ATHENA_DOM_NODE_TEXT | ATHENA_DOM_NODE_COMMENT))))
-            {
+            if ((node.first_child != ATHENA_INVALID_ID16) || (node.attribute_count != 0u))
                 return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            if (image->nodes.version == ATHENA_PACKAGE_SECTION_DOM_VERSION_3 &&
+                node.flags == (ATHENA_DOM_NODE_TEXT | ATHENA_DOM_NODE_DOCTYPE))
+            {
+                if ((node.text_id != ATHENA_INVALID_ID16) ||
+                    (athena_detail_semantic_string_at(image, node.name_id, &string,
+                         &text) == 0u) || (text.size == 0u) ||
+                    !athena_detail_semantic_lower(text))
+                    return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            }
+            else if (image->nodes.version == ATHENA_PACKAGE_SECTION_DOM_VERSION_3 &&
+                node.flags == (ATHENA_DOM_NODE_TEXT | ATHENA_DOM_NODE_PI))
+            {
+                if ((athena_detail_semantic_string_at(image, node.name_id, &string,
+                         &text) == 0u) || (text.size == 0u) ||
+                    (athena_detail_semantic_string_at(image, node.text_id, &string,
+                         &text) == 0u))
+                    return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            }
+            else
+            {
+                if ((node.name_id != ATHENA_INVALID_ID16) ||
+                    (athena_detail_semantic_string_at(image, node.text_id, &string,
+                         &text) == 0u) ||
+                    (text.size == 0u && (node.flags & ATHENA_DOM_NODE_COMMENT) == 0u) ||
+                    (node.flags != ATHENA_DOM_NODE_TEXT &&
+                     ((image->nodes.version != ATHENA_PACKAGE_SECTION_DOM_VERSION_2 &&
+                       image->nodes.version != ATHENA_PACKAGE_SECTION_DOM_VERSION_3) ||
+                      node.flags != (ATHENA_DOM_NODE_TEXT | ATHENA_DOM_NODE_COMMENT))))
+                    return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
             }
         }
         else if (kind == ATHENA_DOM_NODE_ELEMENT)
@@ -16012,13 +16071,35 @@ athena_status_t athena_semantic_open_config(const athena_package_t* package,
     }
     const athena_status_t status = athena_semantic_open(package, image);
     if (status != ATHENA_STATUS_SUCCESS) return status;
-    if (image->nodes.version == ATHENA_PACKAGE_SECTION_DOM_VERSION_2 &&
+    if (image->nodes.version == ATHENA_PACKAGE_SECTION_DOM_VERSION_3 &&
+        (config->enabled_features[ATHENA_FEATURE_HTML_5_0_DOCUMENT_NODES /
+        ATHENA_FEATURE_BITS_PER_WORD] & (uint16_t)((uint16_t)1u <<
+        (ATHENA_FEATURE_HTML_5_0_DOCUMENT_NODES % ATHENA_FEATURE_BITS_PER_WORD))) == 0u)
+    {
+        memset(image, 0, sizeof(*image));
+        return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    }
+    if ((image->nodes.version == ATHENA_PACKAGE_SECTION_DOM_VERSION_2 ||
+         image->nodes.version == ATHENA_PACKAGE_SECTION_DOM_VERSION_3) &&
         (config->enabled_features[ATHENA_FEATURE_HTML_5_0_COMMENTS /
         ATHENA_FEATURE_BITS_PER_WORD] & (uint16_t)((uint16_t)1u <<
         (ATHENA_FEATURE_HTML_5_0_COMMENTS % ATHENA_FEATURE_BITS_PER_WORD))) == 0u)
     {
-        memset(image, 0, sizeof(*image));
-        return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        if (image->nodes.version == ATHENA_PACKAGE_SECTION_DOM_VERSION_2)
+        {
+            memset(image, 0, sizeof(*image));
+            return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        }
+        for (uint16_t index = 0u; index < image->nodes.count; ++index)
+        {
+            athena_dom_node_t node;
+            athena_detail_semantic_node_at(image, index, &node);
+            if ((node.flags & ATHENA_DOM_NODE_COMMENT) != 0u)
+            {
+                memset(image, 0, sizeof(*image));
+                return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+            }
+        }
     }
     return ATHENA_STATUS_SUCCESS;
 #else

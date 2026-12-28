@@ -2,7 +2,7 @@
   "browser_comparisons": {
     "browser_version": "Brave Browser 159.1.101.68",
     "differences": 0,
-    "documents": 13,
+    "documents": 14,
     "dpr": 1,
     "fixtures": {
       "adoption": {
@@ -14,6 +14,11 @@
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-anchors.json",
         "metadata_fnv1a": "0x56BA6AAF"
+      },
+      "document": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-document.json",
+        "metadata_fnv1a": "0x689EB7B7"
       },
       "eof": {
         "browser_version": "Brave Browser 159.1.101.68",
@@ -73,88 +78,7 @@
     },
     "viewport": "640x480"
   },
-  "excluded": [
-    {
-      "case": "tests1#25",
-      "reason": "document-level DOCTYPE/PI serialization is not represented"
-    },
-    {
-      "case": "tests1#28",
-      "reason": "full-document comment serialization belongs to the comment corpus extension"
-    },
-    {
-      "case": "tests1#33",
-      "reason": "full-document comment serialization belongs to the comment corpus extension"
-    },
-    {
-      "case": "tests1#34",
-      "reason": "document-level DOCTYPE/PI serialization is not represented"
-    },
-    {
-      "case": "tests1#35",
-      "reason": "document-level DOCTYPE/PI serialization is not represented"
-    },
-    {
-      "case": "tests1#39",
-      "reason": "full-document comment serialization belongs to the comment corpus extension"
-    },
-    {
-      "case": "tests1#41",
-      "reason": "full-document comment serialization belongs to the comment corpus extension"
-    },
-    {
-      "case": "tests1#42",
-      "reason": "full-document comment serialization belongs to the comment corpus extension"
-    },
-    {
-      "case": "tests1#43",
-      "reason": "full-document comment serialization belongs to the comment corpus extension"
-    },
-    {
-      "case": "tests1#44",
-      "reason": "document-level DOCTYPE/PI serialization is not represented"
-    },
-    {
-      "case": "tests1#45",
-      "reason": "full-document comment serialization belongs to the comment corpus extension"
-    },
-    {
-      "case": "tests1#46",
-      "reason": "full-document comment serialization belongs to the comment corpus extension"
-    },
-    {
-      "case": "tests1#47",
-      "reason": "document-level DOCTYPE/PI serialization is not represented"
-    },
-    {
-      "case": "tests1#48",
-      "reason": "full-document comment serialization belongs to the comment corpus extension"
-    },
-    {
-      "case": "tests1#49",
-      "reason": "full-document comment serialization belongs to the comment corpus extension"
-    },
-    {
-      "case": "tests1#50",
-      "reason": "document-level DOCTYPE/PI serialization is not represented"
-    },
-    {
-      "case": "tests1#51",
-      "reason": "document-level DOCTYPE/PI serialization is not represented"
-    },
-    {
-      "case": "tests1#55",
-      "reason": "document-level DOCTYPE/PI serialization is not represented"
-    },
-    {
-      "case": "tests1#56",
-      "reason": "document-level DOCTYPE/PI serialization is not represented"
-    },
-    {
-      "case": "tests1#83",
-      "reason": "document-level DOCTYPE/PI serialization is not represented"
-    }
-  ],
+  "excluded": [],
   "inputs": {
     "adoption.athbake": {
       "fnv1a": "0x94DB839A",
@@ -171,6 +95,14 @@
     "anchors.html": {
       "fnv1a": "0x9C8B4379",
       "path": "tests/cases/001186_html50_tree/input/anchors.html"
+    },
+    "document.athbake": {
+      "fnv1a": "0x77D2C920",
+      "path": "tests/cases/001186_html50_tree/input/document.athbake"
+    },
+    "document.html": {
+      "fnv1a": "0xFEF8FA7B",
+      "path": "tests/cases/001186_html50_tree/input/document.html"
     },
     "eof.athbake": {
       "fnv1a": "0x9535DB92",
@@ -277,11 +209,13 @@
   "profile": "HTML_5_0_TREE_CONSTRUCTION",
   "schema": 1,
   "scope": {
-    "binary_package_format_changed": false,
-    "document_doctype_serialization_claimed": false,
+    "binary_package_format_changed": true,
+    "document_doctype_public_system_claimed": false,
+    "document_doctype_serialization_claimed": true,
+    "document_pi_serialization_claimed": true,
     "foreign_content_claimed": false,
     "fragment_parsing_claimed_by_this_case": false,
-    "full_document_comment_serialization_claimed": false,
+    "full_document_comment_serialization_claimed": true,
     "full_html5_claimed": false,
     "full_tree_construction_claimed": false,
     "matched_load_parsing_claimed": false,
@@ -321,22 +255,41 @@
       "tests1#22",
       "tests1#23",
       "tests1#24",
+      "tests1#25",
       "tests1#26",
       "tests1#27",
+      "tests1#28",
       "tests1#29",
       "tests1#3",
       "tests1#30",
       "tests1#31",
       "tests1#32",
+      "tests1#33",
+      "tests1#34",
+      "tests1#35",
       "tests1#36",
       "tests1#37",
       "tests1#38",
+      "tests1#39",
       "tests1#4",
       "tests1#40",
+      "tests1#41",
+      "tests1#42",
+      "tests1#43",
+      "tests1#44",
+      "tests1#45",
+      "tests1#46",
+      "tests1#47",
+      "tests1#48",
+      "tests1#49",
       "tests1#5",
+      "tests1#50",
+      "tests1#51",
       "tests1#52",
       "tests1#53",
       "tests1#54",
+      "tests1#55",
+      "tests1#56",
       "tests1#57",
       "tests1#58",
       "tests1#59",
@@ -366,6 +319,7 @@
       "tests1#80",
       "tests1#81",
       "tests1#82",
+      "tests1#83",
       "tests1#84",
       "tests1#85",
       "tests1#86",
@@ -384,7 +338,7 @@
       "tests1#98",
       "tests1#99"
     ],
-    "comparisons": 92,
+    "comparisons": 112,
     "deterministic_repeated_bake": true,
     "differences": 0,
     "linear_preorder_validated": true

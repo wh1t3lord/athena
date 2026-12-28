@@ -294,7 +294,7 @@ The extended adoption-agency slice rebalances linear DOM records through iterati
 
 Offline `athena_bake --html5-fragment <html|body|div|table|select|frameset|caption|colgroup|tbody|tr|td>` produces an ordinary semantic package with all fragment children and no synthetic context wrapper. Case `001180_html50_fragments` matches 82 supported WPT trees with zero DOM differences and validates physical preorder, with one explicit SVG exclusion. Case `001185_html50_comments` adds optional feature 49 and DOM section version 2 for after-body comments while preserving version 1 packages; runtime disabling is checked through `athena_semantic_open_config`. See [`docs/html-5.0-fragments.md`](docs/html-5.0-fragments.md) and [`docs/html-5.0-comments.md`](docs/html-5.0-comments.md).
 
-Case `001186_html50_tree` accounts for all 112 inputs in the pinned WPT/html5lib `tests1.dat` corpus: **92 supported exact DOM comparisons, 0 pending, and 20 explicit exclusions**. Supported packages pass physical preorder and repeated deterministic-bake checks. Thirteen fixtures for document structure, scoped content, tables, markers, select, and nested adoption also match Brave Browser 159.1.101.68 DOM with zero differences. Full HTML5 and the excluded document representations are not claimed. See [`docs/html-5.0-tree-construction.md`](docs/html-5.0-tree-construction.md).
+Case `001186_html50_tree` matches all **112 inputs** in the pinned WPT/html5lib `tests1.dat` corpus with zero differences and no pending or excluded inputs. Supported packages pass physical preorder and repeated deterministic-bake checks. Fourteen fixtures for document structure, scoped content, tables, markers, select, nested adoption, and full-document nodes also match Brave Browser 159.1.101.68 DOM with zero differences. Full HTML5 and public/system DOCTYPE identifiers are not claimed. See [`docs/html-5.0-tree-construction.md`](docs/html-5.0-tree-construction.md) and [`docs/html-5.0-document-nodes.md`](docs/html-5.0-document-nodes.md).
 
 Default-on `ATHENA_HTML51_ENABLED` adds optional feature 45 for `html-profile html5.1`. Month, week, and datetime-local inputs receive bounded sanitization and exact scalar min/max/step constraints through the existing C99 form APIs. Case `001181_html51_temporal` matches 38 Brave values, validity records, and GET fields with zero unexpected differences; compile and runtime switches are independent. See [`docs/html-5.1-temporal.md`](docs/html-5.1-temporal.md).
 
@@ -552,6 +552,7 @@ docs/html-5.0-adoption.md HTML 5.0 extended adoption agency and linear DOM rebal
 docs/html-5.0-fragments.md HTML 5.0 fragment contexts and synthetic context removal
 docs/html-5.0-comments.md HTML 5.0 optional feature 49 and DOM v2 comment nodes
 docs/html-5.0-tree-construction.md Pinned WPT/html5lib tree corpus with explicit supported/pending/excluded inventory
+docs/html-5.0-document-nodes.md Feature 50 and DOM v3 for simple DOCTYPE, processing instructions, and full-document comments
 docs/html-5.1-temporal.md HTML 5.1 temporal values, constraints, and Brave evidence
 docs/html-5.2-delta.md   HTML 5.2 dialog visibility and removed keygen behavior
 docs/html-5.3-delta.md   HTML 5.3 object removal, IDNA domains, and email validity

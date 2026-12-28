@@ -970,6 +970,9 @@ def main():
                                 name: a.name, value: a.value}));
                         } else if (node.nodeType === 3 || node.nodeType === 8) {
                             result.text = node.data;
+                        } else if (node.nodeType === 7) {
+                            result.target = node.target;
+                            result.text = node.data;
                         }
                         if (node.localName === 'template') {
                             result.children = Array.from(node.content.childNodes).map(walk);

@@ -18,27 +18,10 @@ CASE = ROOT / "tests/cases/001186_html50_tree"
 GOLDEN = CASE / "golden"
 REVISION = "4ad746aa56904f76f7ae069c404c66de1e30564d"
 UPSTREAM = "https://github.com/web-platform-tests/wpt/tree/" + REVISION + "/html/syntax/parsing/resources"
-SUPPORTED = {
-    "tests1#1", "tests1#2", "tests1#3", "tests1#4", "tests1#5", "tests1#6",
-    "tests1#7", "tests1#8", "tests1#9", "tests1#10", "tests1#11", "tests1#12",
-    "tests1#13", "tests1#14", "tests1#15", "tests1#16", "tests1#17", "tests1#18",
-    "tests1#19", "tests1#20", "tests1#21", "tests1#22", "tests1#23", "tests1#24", "tests1#26", "tests1#27",
-    "tests1#29", "tests1#30", "tests1#31", "tests1#32", "tests1#36", "tests1#37", "tests1#38", "tests1#40",
-    "tests1#52", "tests1#53", "tests1#54", "tests1#57", "tests1#58", "tests1#59",
-    "tests1#60", "tests1#61", "tests1#62", "tests1#63", "tests1#64", "tests1#65",
-    "tests1#66", "tests1#67", "tests1#68", "tests1#69", "tests1#70", "tests1#71",
-    "tests1#72", "tests1#73", "tests1#74", "tests1#75", "tests1#76", "tests1#77",
-    "tests1#78", "tests1#79", "tests1#80", "tests1#81", "tests1#82", "tests1#84",
-    "tests1#85", "tests1#86", "tests1#88", "tests1#89", "tests1#90", "tests1#91",
-    "tests1#87", "tests1#88", "tests1#89", "tests1#90", "tests1#91", "tests1#92",
-    "tests1#93", "tests1#94", "tests1#95", "tests1#96", "tests1#97", "tests1#98",
-    "tests1#99", "tests1#100", "tests1#101", "tests1#102", "tests1#103", "tests1#104", "tests1#105",
-    "tests1#106", "tests1#107", "tests1#108", "tests1#109", "tests1#110", "tests1#111",
-    "tests1#112",
-}
-EXPECTED_SUPPORTED = 92
 EXPECTED_TOTAL = 112
-STRUCTURE_FIXTURES = ("eof", "image", "frameset", "scopes", "tables", "recovery", "strays", "select", "markers", "adoption", "scoped", "anchors", "trailing")
+SUPPORTED = {"tests1#" + str(index) for index in range(1, EXPECTED_TOTAL + 1)}
+EXPECTED_SUPPORTED = 112
+STRUCTURE_FIXTURES = ("eof", "image", "frameset", "scopes", "tables", "recovery", "strays", "select", "markers", "adoption", "scoped", "anchors", "trailing", "document")
 
 
 class ExcludedTree(ValueError):
@@ -62,10 +45,30 @@ def expected_document(lines):
         body = raw[2:]
         indent = (len(body) - len(body.lstrip(" "))) // 2
         value = body.lstrip(" ")
-        if value.startswith("<!DOCTYPE") or value.startswith("<?"):
-            raise ExcludedTree("document-level DOCTYPE/PI serialization is not represented")
-        if value.startswith("<!--"):
-            raise ExcludedTree("full-document comment serialization belongs to the comment corpus extension")
+        if value.startswith("<!DOCTYPE"):
+            while stack[-1][0] >= indent:
+                stack.pop()
+            stack[-1][1]["children"].append({"type": 10})
+            continue
+        if value.startswith("<!--") and value.endswith("-->"):
+            while stack[-1][0] >= indent:
+                stack.pop()
+            text = value[4:-3]
+            if text.startswith(" "):
+                text = text[1:]
+            if text.endswith(" "):
+                text = text[:-1]
+            stack[-1][1]["children"].append({"type": 8, "text": text})
+            continue
+        if value.startswith("<?") and value.endswith(">"):
+            while stack[-1][0] >= indent:
+                stack.pop()
+            inner = value[2:-1]
+            if inner.endswith("?"):
+                inner = inner[:-1]
+            target, _, data = inner.partition(" ")
+            stack[-1][1]["children"].append({"type": 7, "target": target, "text": data.lstrip()})
+            continue
         if value.startswith("<svg ") or value.startswith("<math "):
             raise ExcludedTree("foreign-content namespaces belong to the SVG stage")
         if value.startswith("<") and value.endswith(">"):
@@ -82,10 +85,10 @@ def expected_document(lines):
             name, attr_value = value.split("=", 1)
             stack[-1][1]["attributes"].append({"name": name, "value": attr_value.strip('"')})
             stack[-1][1]["attributes"].sort(key=lambda attribute: attribute["name"])
-    if len(document["children"]) != 1 or document["children"][0]["type"] != 1 or \
-            document["children"][0]["name"] != "html":
-        raise ExcludedTree("document structure is outside this html-root DOM slice")
-    return document["children"][0]
+    roots = [node for node in document["children"] if node["type"] == 1 and node["name"] == "html"]
+    if len(roots) != 1 or any(node["type"] not in (1, 7, 8, 10) for node in document["children"]):
+        raise ExcludedTree("document structure is outside this full-document DOM slice")
+    return document
 
 
 def cases(path):
@@ -131,19 +134,35 @@ def excluded_cases():
             if expected is None]
 
 
+def required_features(expected, data):
+    comments = False
+    documents = "<?" in data
+    pending = [expected]
+    while pending:
+        node = pending.pop()
+        node_type = node.get("type")
+        comments = comments or node_type == 8
+        documents = documents or node_type in (7, 10)
+        pending.extend(node.get("children", []))
+    return comments, documents
+
+
 def differential(baker):
     work = ROOT / "build/html50-tree-evidence" / "{}-{}".format(sys.platform, os.getpid())
     work.mkdir(parents=True, exist_ok=True)
     (work / "site.css").write_text("", encoding="utf-8")
-    (work / "case.athbake").write_text(
-        "html-profile html5.0\ncss-profile css3\nsource html input.html\nsource css site.css\n",
-        encoding="utf-8")
+    base_manifest = "html-profile html5.0\ncss-profile css3\nsource html input.html\nsource css site.css\n"
+    (work / "case.athbake").write_text(base_manifest, encoding="utf-8")
     matched = {}
     differences = []
     for label, data, expected, reason in inventory():
         if expected is None:
             continue
         (work / "input.html").write_bytes(data.encode("utf-8"))
+        comments, documents = required_features(expected, data)
+        (work / "case.athbake").write_text(base_manifest +
+            ("html5-comments\n" if comments else "") +
+            ("html5-document-nodes\n" if documents else ""), encoding="utf-8")
         command = [str(baker), "--manifest", str(work / "case.athbake"),
             "--output", str(work / "case.athb"), "--semantic"]
         result = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE,
@@ -154,7 +173,7 @@ def differential(baker):
             continue
         try:
             preorder_records(work / "case.athb")
-            actual = compact(load_package(work / "case.athb"))
+            actual = compact(load_package(work / "case.athb", document=True))
         except (OSError, ValueError, KeyError, IndexError, StopIteration, struct.error) as error:
             differences.append({"case": label, "error": str(error)})
             continue
@@ -194,7 +213,7 @@ def structure_differential(baker):
             raise ValueError("structure bake is not deterministic: " + name)
         summary = work / (name + "-dom-summary.json")
         browser = GOLDEN / ("browser-" + name + ".json")
-        result = subprocess.run([sys.executable, str(ROOT / "tools/html50_dom.py"),
+        result = subprocess.run([sys.executable, str(ROOT / "tools/html50_dom.py"), "--document",
             "--pair", relative(browser) + ":" + relative(work / (name + "-first.athb")),
             "--summary", str(summary)], cwd=ROOT, stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT, text=True, check=False, timeout=10.0)
@@ -242,7 +261,8 @@ def outputs(baker=None):
                  "recovery.html", "recovery.athbake", "strays.html", "strays.athbake",
                  "select.html", "select.athbake", "markers.html", "markers.athbake",
                  "adoption.html", "adoption.athbake", "scoped.html", "scoped.athbake",
-                 "anchors.html", "anchors.athbake", "trailing.html", "trailing.athbake", "site.css"):
+                 "anchors.html", "anchors.athbake", "trailing.html", "trailing.athbake",
+                 "document.html", "document.athbake", "site.css"):
         path = CASE / "input" / name
         inputs[name] = {"path": relative(path), "fnv1a": content_id(path.read_bytes())}
     fixtures = {}
@@ -284,11 +304,13 @@ def outputs(baker=None):
             "full_tree_construction_claimed": False,
             "full_html5_claimed": False,
             "parse_error_codes_and_locations_checked": False,
-            "document_doctype_serialization_claimed": False,
-            "full_document_comment_serialization_claimed": False,
+            "document_doctype_serialization_claimed": True,
+            "document_pi_serialization_claimed": True,
+            "document_doctype_public_system_claimed": False,
+            "full_document_comment_serialization_claimed": True,
             "foreign_content_claimed": False,
             "fragment_parsing_claimed_by_this_case": False,
-            "binary_package_format_changed": False,
+            "binary_package_format_changed": True,
             "matched_load_parsing_claimed": False,
         },
         "validation": {
@@ -307,7 +329,7 @@ def outputs(baker=None):
         ("supported_comparisons", len(matched)), ("differences", 0),
         ("browser_documents", browser_comparisons), ("browser_differences", 0),
         ("pending_cases", len(pending)), ("excluded_cases", len(excluded)),
-        ("full_corpus_status", "IMPLEMENTING"), ("binary_format_changed", 0),
+        ("full_corpus_status", "SUPPORTED"), ("binary_format_changed", 1),
         ("evidence", "golden/tree-v1.json"), ("reference", UPSTREAM), ("status", "PASS"),
     ]
     return {

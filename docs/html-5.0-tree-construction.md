@@ -4,9 +4,11 @@
 
 Case `001186_html50_tree` executes the unmodified `tests1.dat` corpus from [WPT parsing resources](https://github.com/web-platform-tests/wpt/tree/4ad746aa56904f76f7ae069c404c66de1e30564d/html/syntax/parsing/resources), where the html5lib tree-construction tests are maintained. The pinned revision and BSD-3-Clause license accompany the input. No download or browser is needed during testing.
 
-The reviewed inventory contains **112 inputs: 64 supported comparisons with zero differences, 28 pending, and 20 explicit exclusions**. Pending cases identify tree-construction behavior that does not yet match the oracle. Exclusions identify document representations outside this html-root slice, including document-level DOCTYPE/PI and full-document comments. Full HTML5 conformance is not claimed.
+The reviewed inventory contains **112 inputs: 68 supported comparisons with zero differences, 24 pending, and 20 explicit exclusions**. Pending cases identify tree-construction behavior that does not yet match the oracle. Exclusions identify document representations outside this html-root slice, including document-level DOCTYPE/PI and full-document comments. Full HTML5 conformance is not claimed.
 
 Stage 4.11.8 adds EOF implied `head/body`, ignores premature `</body>`/`</html>` before body creation, and maps the HTML `image` start tag to `img`. Two committed captures from **Brave Browser 159.1.101.68**, at 640×480 and DPR 1, provide independent DOM references for `<html><head>` and uppercase `<IMAGE>`. Both Athena comparisons have zero DOM differences and deterministic repeated packages.
+
+Stage 4.11.9 handles a terminal `<?` as a processing token instead of body text, restores the existing head for after-head metadata, ignores `</p>` while in head, and creates a frameset root without an implied body. A third Brave capture verifies `<frameset><frame></frameset>`, including explicit frameset closure. All three browser comparisons have zero DOM differences.
 
 ## Execution and linear checks
 

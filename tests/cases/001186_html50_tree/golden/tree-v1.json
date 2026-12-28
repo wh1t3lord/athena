@@ -2,13 +2,18 @@
   "browser_comparisons": {
     "browser_version": "Brave Browser 159.1.101.68",
     "differences": 0,
-    "documents": 2,
+    "documents": 3,
     "dpr": 1,
     "fixtures": {
       "eof": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-eof.json",
         "metadata_fnv1a": "0xA903E68E"
+      },
+      "frameset": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-frameset.json",
+        "metadata_fnv1a": "0x27490C36"
       },
       "image": {
         "browser_version": "Brave Browser 159.1.101.68",
@@ -109,6 +114,14 @@
       "fnv1a": "0xAEB80C30",
       "path": "tests/cases/001186_html50_tree/input/eof.html"
     },
+    "frameset.athbake": {
+      "fnv1a": "0xCF691375",
+      "path": "tests/cases/001186_html50_tree/input/frameset.athbake"
+    },
+    "frameset.html": {
+      "fnv1a": "0x1D8CDFC5",
+      "path": "tests/cases/001186_html50_tree/input/frameset.html"
+    },
     "image.athbake": {
       "fnv1a": "0xCF5B7AC5",
       "path": "tests/cases/001186_html50_tree/input/image.athbake"
@@ -152,10 +165,6 @@
       "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
     },
     {
-      "case": "tests1#40",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
       "case": "tests1#60",
       "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
     },
@@ -184,15 +193,7 @@
       "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
     },
     {
-      "case": "tests1#86",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
       "case": "tests1#87",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
-      "case": "tests1#92",
       "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
     },
     {
@@ -238,10 +239,6 @@
     {
       "case": "tests1#111",
       "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
-      "case": "tests1#112",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
     }
   ],
   "profile": "HTML_5_0_TREE_CONSTRUCTION",
@@ -267,6 +264,7 @@
       "tests1#103",
       "tests1#107",
       "tests1#11",
+      "tests1#112",
       "tests1#12",
       "tests1#13",
       "tests1#14",
@@ -287,6 +285,7 @@
       "tests1#37",
       "tests1#38",
       "tests1#4",
+      "tests1#40",
       "tests1#5",
       "tests1#52",
       "tests1#53",
@@ -315,18 +314,20 @@
       "tests1#82",
       "tests1#84",
       "tests1#85",
+      "tests1#86",
       "tests1#88",
       "tests1#89",
       "tests1#9",
       "tests1#90",
       "tests1#91",
+      "tests1#92",
       "tests1#94",
       "tests1#96",
       "tests1#97",
       "tests1#98",
       "tests1#99"
     ],
-    "comparisons": 64,
+    "comparisons": 68,
     "deterministic_repeated_bake": true,
     "differences": 0,
     "linear_preorder_validated": true

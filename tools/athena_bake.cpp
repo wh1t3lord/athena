@@ -6013,7 +6013,7 @@ namespace
                 }
                 return ATHENA_STATUS_SUCCESS;
             }
-            if (cursor + 2u < size && data[cursor + 1u] == (uint8_t)'?')
+            if (cursor + 2u <= size && data[cursor + 1u] == (uint8_t)'?')
             {
                 cursor += 2u;
                 token.kind = html5_token_processing;
@@ -6606,11 +6606,36 @@ namespace
             return status;
         }
 
+        void html5_restore_head(uint16_t* open, uint16_t* last, uint16_t& depth) ATHENA_NOEXCEPT
+        {
+            if (depth != 2u || !html5_named(nodes_[open[1]], "html", 4u)) return;
+            const uint16_t head = nodes_[open[1]].first_child;
+            if (head == ATHENA_INVALID_ID16 || !html5_named(nodes_[head], "head", 4u)) return;
+            open[2] = head;
+            last[2] = ATHENA_INVALID_ID16;
+            depth = 3u;
+            uint16_t child = nodes_[head].first_child;
+            for (uint16_t count = 0u; child != ATHENA_INVALID_ID16 && count < nodes_.size(); ++count)
+            {
+                last[2] = child;
+                child = nodes_[child].next_sibling;
+            }
+        }
+
         athena_status_t html5_ensure_body(uint16_t document_id, uint16_t source_index,
             uint16_t* open, uint16_t* last, uint16_t& depth) ATHENA_NOEXCEPT
         {
             athena_status_t status = html5_ensure_html(document_id, source_index, open, last, depth);
             if (status != ATHENA_STATUS_SUCCESS) return status;
+            if (depth == 2u && html5_named(nodes_[open[1]], "html", 4u))
+            {
+                uint16_t child = nodes_[open[1]].first_child;
+                for (uint16_t count = 0u; child != ATHENA_INVALID_ID16 && count < nodes_.size(); ++count)
+                {
+                    if (html5_named(nodes_[child], "frameset", 8u)) return ATHENA_STATUS_SUCCESS;
+                    child = nodes_[child].next_sibling;
+                }
+            }
             if (depth == 2u && html5_named(nodes_[open[1]], "html", 4u) &&
                 nodes_[open[1]].first_child == ATHENA_INVALID_ID16)
             {
@@ -7806,14 +7831,16 @@ namespace
                     }
                     continue;
                 }
-                if (!closing && fragment_html && equal_literal(token.data, token.size, "frameset", 8u, true))
+                if (!closing && !body_started &&
+                    (fragment_node == ATHENA_INVALID_ID16 || fragment_html) &&
+                    equal_literal(token.data, token.size, "frameset", 8u, true))
                 {
                     status = html5_ensure_head(document_id, source_index, open, last, depth);
                     if (status == ATHENA_STATUS_SUCCESS && depth > 2u) html5_close(open, depth);
                     if (status == ATHENA_STATUS_SUCCESS && depth == 2u)
                         status = html5_push_literal("frameset", document_id, source_index, open, last, depth);
                     if (status != ATHENA_STATUS_SUCCESS) return status;
-                    fragment_frameset = true;
+                    if (fragment_html) fragment_frameset = true;
                     body_started = true;
                     continue;
                 }
@@ -7830,6 +7857,7 @@ namespace
                 {
                     status = html5_ensure_head(document_id, source_index, open, last, depth);
                     if (status != ATHENA_STATUS_SUCCESS) return status;
+                    html5_restore_head(open, last, depth);
                 }
                 else if (!closing && (fragment_node == ATHENA_INVALID_ID16 || fragment_html))
                 {
@@ -7853,6 +7881,8 @@ namespace
                 }
                 if (closing)
                 {
+                    if (!body_started && depth > 2u && html5_named(nodes_[open[2]], "head", 4u) &&
+                        equal_literal(token.data, token.size, "p", 1u, true)) continue;
                     if (equal_literal(token.data, token.size, "br", 2u, true))
                     {
                         status = html5_push_literal("br", document_id, source_index,

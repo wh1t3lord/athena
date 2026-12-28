@@ -1,5 +1,24 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.9: processing boundary, after-head recovery и frameset root
+
+1. **Tokenizer и head recovery.**
+   - Проверка processing opener теперь допускает ровно два оставшихся byte: terminal `<?` возвращает processing token вместо literal `<?` text. Все **114** прежних tokenizer differentials сохранены.
+   - `html5_restore_head` восстанавливает existing head и last-child links линейным bounded traversal для after-head metadata. `link` больше не вставляется между head/body; `</p>` в head игнорируется. WPT `tests1#40/#86/#92` совпадают exactly.
+
+2. **Full-document frameset.**
+   - Frameset перед body создается после implied head, а не внутри body. `html5_ensure_body` обнаруживает existing frameset и не добавляет body после его явного закрытия. Прежний fragment-specific frameset path сохранён.
+   - Добавлен `<frameset><frame></frameset>` fixture. Реальный **Brave Browser 159.1.101.68**, 640×480 DPR 1, подтвердил `head/frameset/frame`; Athena comparison — **0 differences**, повторный bake byte-identical.
+
+3. **Corpus и regressions.**
+   - `001186` — **68 supported / 24 pending / 20 excluded**; четыре новых exact WPT comparisons, регрессий в предыдущих 64 нет. Всего **3 Brave DOM comparisons / 0 differences**.
+   - HTML5 smoke/C++11/C++20/disabled/bake/tokenizer/adoption/fragment regressions — **8/8**. Corpus CTest — **1/1**, evidence `--check` — **0 changed**.
+   - Manifest — **1 186 cases / 2 275 mappings**. Public C99 ABI, feature bitmap и binary format не изменены; полный HTML5/tree-construction PASS не объявляется.
+
+4. **Focused и полная VS2026 verification.**
+   - Focused gate — **2:44.321**: VS2013 **29.460 s**, VS2026 **29.806 s**, manifest/license **1:44.951**, whitespace **0.081 s**. Compiler warnings/errors отсутствуют.
+   - Полный VS2026 Debug build успешен; полный CTest — **1 288/1 288**, **17.49 s**. Следующий пункт — 4.11.10, heading/list scopes, inline end-tags и frame void.
+
 ## 2026-12-28 — Этап 4.11.8: EOF document structure и image alias
 
 1. **Bounded HTML5 tree-construction fixes.**

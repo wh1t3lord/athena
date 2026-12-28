@@ -2,7 +2,7 @@
   "browser_comparisons": {
     "browser_version": "Brave Browser 159.1.101.68",
     "differences": 0,
-    "documents": 7,
+    "documents": 8,
     "dpr": 1,
     "fixtures": {
       "eof": {
@@ -29,6 +29,11 @@
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-scopes.json",
         "metadata_fnv1a": "0xE88D06BF"
+      },
+      "select": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-select.json",
+        "metadata_fnv1a": "0xD1D968B9"
       },
       "strays": {
         "browser_version": "Brave Browser 159.1.101.68",
@@ -166,6 +171,14 @@
       "fnv1a": "0x4DE3395A",
       "path": "tests/cases/001186_html50_tree/input/scopes.html"
     },
+    "select.athbake": {
+      "fnv1a": "0x26B8F982",
+      "path": "tests/cases/001186_html50_tree/input/select.athbake"
+    },
+    "select.html": {
+      "fnv1a": "0xC730CCA1",
+      "path": "tests/cases/001186_html50_tree/input/select.html"
+    },
     "site.css": {
       "fnv1a": "0x811C9DC5",
       "path": "tests/cases/001186_html50_tree/input/site.css"
@@ -205,10 +218,6 @@
       "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
     },
     {
-      "case": "tests1#30",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
       "case": "tests1#31",
       "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
     },
@@ -237,10 +246,6 @@
       "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
     },
     {
-      "case": "tests1#100",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
       "case": "tests1#102",
       "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
     }
@@ -264,6 +269,7 @@
     "cases": [
       "tests1#1",
       "tests1#10",
+      "tests1#100",
       "tests1#101",
       "tests1#103",
       "tests1#104",
@@ -292,6 +298,7 @@
       "tests1#27",
       "tests1#29",
       "tests1#3",
+      "tests1#30",
       "tests1#32",
       "tests1#36",
       "tests1#37",
@@ -343,7 +350,7 @@
       "tests1#98",
       "tests1#99"
     ],
-    "comparisons": 80,
+    "comparisons": 82,
     "deterministic_repeated_bake": true,
     "differences": 0,
     "linear_preorder_validated": true

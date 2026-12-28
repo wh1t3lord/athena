@@ -1,5 +1,21 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.12: nested select recovery
+
+1. **Nested select и active formatting.**
+   - Start-tag `select` при уже открытом select закрывает текущий element и не создает nested node. `option`/`optgroup` теперь проходит ordinary active-formatting reconstruction перед close/insert.
+   - Нормативный HTML5 special-list не содержит `optgroup`/`option`; оба удалены из `html5_special_node`. Поэтому `</b>` использует no-furthest-block close и сохраняет option внутри восстановленного `b`, вместо лишнего subtree move.
+   - WPT `tests1#30/#100` совпадают exactly, все прежние 80 supported и 114 tokenizer comparisons сохранены.
+
+2. **Brave и reproducible evidence.**
+   - Select fixture повторяет `<select><b><option><select><option></b></select>X`. Реальный **Brave Browser 159.1.101.68**, 640×480 DPR 1, подтвердил original и reconstructed `b/option` ветки и trailing text.
+   - Все **8 fixtures / 0 DOM differences**, повторные пакеты byte-identical. Новые captures записываются с LF, hashes вычисляются по canonical LF.
+   - `001186` — **82 supported / 10 pending / 20 excluded**. Corpus CTest — **1/1**, evidence `--check` — **0 changed**, regressions — **8/8**. Manifest — **1 186 cases / 2 285 mappings**. Полный HTML5/adoption PASS не объявляется.
+
+3. **Focused и полная VS2026 verification.**
+   - Focused gate — **2:48.996**: VS2013 **32.525 s**, VS2026 **29.886 s**, manifest/license **1:46.469**, whitespace **0.096 s**. Полный VS2026 CTest — **1 288/1 288**, **17.23 s**. Compiler warnings/errors отсутствуют.
+   - Следующий пункт — 4.11.13: table active-formatting markers и расширенные adoption cases.
+
 ## 2026-12-28 — Этап 4.11.11: table colgroup recovery и after-body end tags
 
 1. **Enclosing table и colgroup transitions.**

@@ -2,7 +2,7 @@
 
 ## What is tested
 
-This case compares actual baked Athena DOM trees with independently read WPT/html5lib `tests1.dat` expected trees. The inventory contains **112 inputs: 80 supported comparisons, 12 pending cases, and 20 explicit exclusions**. Every supported comparison has zero DOM differences and is baked twice to check deterministic output.
+This case compares actual baked Athena DOM trees with independently read WPT/html5lib `tests1.dat` expected trees. The inventory contains **112 inputs: 82 supported comparisons, 10 pending cases, and 20 explicit exclusions**. Every supported comparison has zero DOM differences and is baked twice to check deterministic output.
 
 Coverage includes implied document structure, paragraphs and headings, formatting reconstruction, raw-text elements, tables, lists, attributes, legacy element handling, and malformed markup in the supported subset. Every package is checked for physical preorder, valid parent ranges, first/previous/next sibling links, and exact subtree ends.
 
@@ -16,9 +16,11 @@ The oracle is [web-platform-tests](https://github.com/web-platform-tests/wpt), w
 - [`frameset.html`](input/frameset.html) and [`frameset.athbake`](input/frameset.athbake) — nested framesets with sibling `frame` children, `noframes`, and explicit closing tags.
 - [`scopes.html`](input/scopes.html) and [`scopes.athbake`](input/scopes.athbake) — heading, nested-list, and inline-end-tag scope fixture.
 - [`tables.html`](input/tables.html), [`recovery.html`](input/recovery.html), and [`strays.html`](input/strays.html) — table cell/colgroup, after-head metadata, and stray-br recovery inputs with their `.athbake` manifests.
+- [`select.html`](input/select.html) and [`select.athbake`](input/select.athbake) — nested select with active formatting and trailing text.
 - [`browser-eof.json`](golden/browser-eof.json), [`browser-image.json`](golden/browser-image.json), [`browser-frameset.json`](golden/browser-frameset.json), and [`browser-scopes.json`](golden/browser-scopes.json) — committed DOM captures from **Brave Browser 159.1.101.68**, 640×480, DPR 1.
 - [`browser-tables.json`](golden/browser-tables.json), [`browser-recovery.json`](golden/browser-recovery.json), and [`browser-strays.json`](golden/browser-strays.json) — additional table and recovery captures in the same environment.
-- [`tree-v1.json`](golden/tree-v1.json) — supported labels, source/browser hashes, seven zero-difference browser comparisons, all pending/excluded labels, and scope limits.
+- [`browser-select.json`](golden/browser-select.json) — nested select and reconstructed `b/option` capture in the same environment.
+- [`tree-v1.json`](golden/tree-v1.json) — supported labels, source/browser hashes, eight zero-difference browser comparisons, all pending/excluded labels, and scope limits.
 
 Stage 4.11.8 creates implied `head/body` at EOF, ignores premature `</body>`/`</html>` before body creation, preserves completed documents without a second root, and maps `image` to `img`. Both feature fixtures match Brave exactly and are baked twice. The previous four HTML5 packages remain byte-identical.
 
@@ -28,7 +30,9 @@ Stage 4.11.10 closes an open heading before a new heading, applies special-node 
 
 Stage 4.11.11 uses enclosing real tables for cell/section transitions, creates implied `colgroup` elements, restores existing body links for stray `</br>`, and applies table/foster rules to body/html end tags. The `recovery` fixture places `meta` in body after a premature `</html>`. All seven browser comparisons have zero DOM differences and deterministic packages.
 
-The 12 pending inputs remain `IMPLEMENTING`; they are not hidden skips or PASS results. `--discover` reports their first actual DOM difference or baker error. Twenty inputs are explicitly outside this html-root slice because they require document-level DOCTYPE/PI serialization, full-document comments, or other separately staged document representations. SVG foreign content is excluded when encountered.
+Stage 4.11.12 closes the current select for a nested select start, reconstructs active formatting before `option`/`optgroup`, and removes `optgroup`/`option` from the normative special-element lookup. The eighth fixture verifies the original and reconstructed `b/option` branches plus trailing `X`. All eight browser comparisons have zero DOM differences and deterministic packages.
+
+The 10 pending inputs remain `IMPLEMENTING`; they are not hidden skips or PASS results. `--discover` reports their first actual DOM difference or baker error. Twenty inputs are explicitly outside this html-root slice because they require document-level DOCTYPE/PI serialization, full-document comments, or other separately staged document representations. SVG foreign content is excluded when encountered.
 
 Full HTML5 tree construction, parse-error positions, full-document comment/DOCTYPE serialization, foreign content, and fragment parsing are not claimed by this case. Existing cases `001178_html50_tokenizer`, `001179_html50_adoption`, `001180_html50_fragments`, and `001185_html50_comments` own their respective slices.
 
@@ -40,8 +44,8 @@ The parser and matcher use bounded linear vectors and iterative node/index handl
 
 ## Pass criteria
 
-- `tools/html50_tree_evidence.py --bake <athena_bake> --check` reports **80 supported comparisons, 0 differences, 12 pending, and 20 excluded**, with **0 changed files**.
-- All seven feature-specific browser comparisons report one document and zero DOM differences; all seven packages are deterministic across repeated bakes.
+- `tools/html50_tree_evidence.py --bake <athena_bake> --check` reports **82 supported comparisons, 0 differences, 10 pending, and 20 excluded**, with **0 changed files**.
+- All eight feature-specific browser comparisons report one document and zero DOM differences; all eight packages are deterministic across repeated bakes.
 - All 112 input labels are accounted for exactly once in supported, pending, or excluded inventories.
 - A newly matching pending case, a supported regression, or a nondeterministic repeated bake fails the runner so that the reviewed inventory is updated explicitly.
 - `athena_html50_tree_corpus` passes without network access or a browser installation.

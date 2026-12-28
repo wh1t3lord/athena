@@ -6956,7 +6956,7 @@ namespace
                 "h1", "h2", "h3", "h4", "h5", "h6", "head", "header", "hgroup",
                 "hr", "html", "iframe", "img", "input", "keygen", "li", "link",
                 "listing", "main", "marquee", "menu", "meta", "nav", "noembed", "noframes",
-                "noscript", "object", "ol", "optgroup", "option", "p", "param", "plaintext",
+                "noscript", "object", "ol", "p", "param", "plaintext",
                 "pre", "script", "section", "select", "source", "style", "summary", "table",
                 "tbody", "td", "template", "textarea", "tfoot", "th", "thead", "title",
                 "tr", "track", "ul", "wbr", "xmp"
@@ -8100,6 +8100,8 @@ namespace
                             break;
                         }
                 }
+                if (equal_literal(token.data, token.size, "select", 6u, true) &&
+                    html5_close_to("select", open, depth)) continue;
                 if (depth > 1u && html5_heading(token.data, token.size))
                 {
                     const athena_interned_string_t& current = strings_[nodes_[open[depth - 1u]].name_id];
@@ -8216,6 +8218,9 @@ namespace
                 else if (equal_literal(token.data, token.size, "option", 6u, true) ||
                     equal_literal(token.data, token.size, "optgroup", 8u, true))
                 {
+                    status = html5_reconstruct(formatting, format_depth, open, last, depth,
+                        document_id, source_index, foster_table);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
                     (void)html5_close_to("option", open, depth);
                     if (equal_literal(token.data, token.size, "optgroup", 8u, true))
                         (void)html5_close_to("optgroup", open, depth);

@@ -1,5 +1,27 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 5.1.2: CSS1 font-style/font-variant и selector groups
+
+1. **Section 39 version 2 и computed flags.**
+   - Section 39 переведена на version 2: прежнее reserved field хранит `normal/italic/oblique` и `normal/small-caps` flags без изменения 8-byte record, DOM node или C99 struct layouts. Reader принимает v1 и v2, directory validation обновлён.
+   - Добавлены `athena_css1_font_style` и compile/runtime behavior feature 51. Compile-disabled API возвращает `NOT_COMPILED`, runtime disabling отклоняет section.
+
+2. **CSS1 selector lists.**
+   - Добавлен `ATHENA_CSS_SELECTOR_GROUP_START`: alternatives одного rule используют общие declarations и maximum specificity, `PART_LAST` завершает каждую alternative. Relative declarations не применяются повторно.
+   - Исправлены global part/lookup indices, descendant semantics у group start, directory и semantic invariants. Все changes остаются linear vectors и bounded iterative matching.
+
+3. **Computed values и deltas.**
+   - Case расширен до **27 computed values + 29 records**. Добавлены inherited/explicit inherit, italic/oblique, small-caps, selector groups и invalid declarations. Package — **14 144 bytes**, repeated bake и physical preorder успешны.
+   - **24 Brave matches + 3 deltas**: numeric-step `400 → 500`, `700 → 800` и CSS1-only `normal` versus modern `all-small-caps`. Полный CSS1 и glyph rasterization не заявляются.
+
+4. **Evidence и regressions.**
+   - C99 smoke, disabled smoke и Python corpus — **3/3**; общие regressions — **10/10**, **55.18 s**. Manifests — **1 190 cases / 2 295 mappings**, evidence — **0 changed**.
+   - Добавлены English case README и обновлён `docs/css-1-font.md`. Для `8b42a06` hosted CI имеет **9/11 success**; оба AppleClang jobs отменены до запуска steps. Следующий этап — CSS1 font-size.
+
+5. **Focused и полная VS2026 verification.**
+   - Focused gate — **3:37.266**: VS2013 **57.714 s**, VS2026 **44.396 s**, manifest/license **1:55.023**. Applications, 111 VS2013 tests и 5/5 committed solutions успешны.
+   - Полный VS2026 CTest — **1 298/1 298**, **50.57 s**. Regressions — **10/10**, **55.18 s**. Legacy semantic bake и selector bytes подтверждены.
+
 ## 2026-12-28 — Этап 5.1.1: CSS1 font-family/font-weight
 
 1. **Computed cascade и versioned representation.**

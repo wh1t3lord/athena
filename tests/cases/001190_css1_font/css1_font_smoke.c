@@ -69,6 +69,18 @@ static int font_case(const athena_semantic_image_t* image, const char* id,
     return 0;
 }
 
+static int font_style_case(const athena_semantic_image_t* image, const char* id,
+    uint16_t style, uint16_t variant)
+{
+    uint16_t actual_style, actual_variant;
+    const uint16_t index = font_index(image, id);
+    FONT_CHECK(index != ATHENA_INVALID_ID16);
+    FONT_CHECK(athena_css1_font_style(image, index, &actual_style, &actual_variant) ==
+        ATHENA_STATUS_SUCCESS);
+    FONT_CHECK(actual_style == style && actual_variant == variant);
+    return 0;
+}
+
 int main(int argc, char** argv)
 {
     ATHENA_ALIGNAS(64) uint8_t bytes[ATHENA_TEST_RENDER_PACKAGE_CAPACITY];
@@ -93,6 +105,26 @@ int main(int argc, char** argv)
     FONT_CHECK(font_case(&image, "generic", "monospace", 400u) == 0);
     FONT_CHECK(font_case(&image, "inherited", "Georgia, serif", 800u) == 0);
     FONT_CHECK(font_case(&image, "inherited-child", "Georgia, serif", 800u) == 0);
+    FONT_CHECK(font_style_case(&image, "style-parent", ATHENA_CSS1_FONT_STYLE_ITALIC,
+        ATHENA_CSS1_FONT_VARIANT_SMALL_CAPS) == 0);
+    FONT_CHECK(font_style_case(&image, "style-inherit", ATHENA_CSS1_FONT_STYLE_ITALIC,
+        ATHENA_CSS1_FONT_VARIANT_SMALL_CAPS) == 0);
+    FONT_CHECK(font_style_case(&image, "variant-inherit", ATHENA_CSS1_FONT_STYLE_ITALIC,
+        ATHENA_CSS1_FONT_VARIANT_SMALL_CAPS) == 0);
+    FONT_CHECK(font_style_case(&image, "style-italic", ATHENA_CSS1_FONT_STYLE_ITALIC,
+        ATHENA_CSS1_FONT_VARIANT_NORMAL) == 0);
+    FONT_CHECK(font_style_case(&image, "style-oblique", ATHENA_CSS1_FONT_STYLE_OBLIQUE,
+        ATHENA_CSS1_FONT_VARIANT_NORMAL) == 0);
+    FONT_CHECK(font_style_case(&image, "style-normal", ATHENA_CSS1_FONT_STYLE_NORMAL,
+        ATHENA_CSS1_FONT_VARIANT_NORMAL) == 0);
+    FONT_CHECK(font_style_case(&image, "variant-small-caps", ATHENA_CSS1_FONT_STYLE_NORMAL,
+        ATHENA_CSS1_FONT_VARIANT_SMALL_CAPS) == 0);
+    FONT_CHECK(font_style_case(&image, "variant-normal", ATHENA_CSS1_FONT_STYLE_NORMAL,
+        ATHENA_CSS1_FONT_VARIANT_NORMAL) == 0);
+    FONT_CHECK(font_style_case(&image, "style-invalid", ATHENA_CSS1_FONT_STYLE_NORMAL,
+        ATHENA_CSS1_FONT_VARIANT_NORMAL) == 0);
+    FONT_CHECK(font_style_case(&image, "variant-invalid", ATHENA_CSS1_FONT_STYLE_NORMAL,
+        ATHENA_CSS1_FONT_VARIANT_NORMAL) == 0);
     FONT_CHECK(font_case(&image, "invalid", "\"Times New Roman\"", 400u) == 0);
     config = athena_config_create();
     FONT_CHECK(athena_config_set_feature(&config, ATHENA_FEATURE_CSS_1_FONT, 0u) ==

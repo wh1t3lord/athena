@@ -33,9 +33,28 @@ EXPECTED = {
     "generic": ("monospace", 400),
     "inherited": ("Georgia, serif", 800),
     "inherited-child": ("Georgia, serif", 800),
+    "style-parent": (DEFAULT_FAMILY, 400),
+    "style-inherit": (DEFAULT_FAMILY, 400),
+    "variant-inherit": (DEFAULT_FAMILY, 400),
+    "style-italic": (DEFAULT_FAMILY, 400),
+    "style-oblique": (DEFAULT_FAMILY, 400),
+    "style-normal": (DEFAULT_FAMILY, 400),
+    "variant-small-caps": (DEFAULT_FAMILY, 400),
+    "variant-normal": (DEFAULT_FAMILY, 400),
+    "style-invalid": (DEFAULT_FAMILY, 400),
+    "variant-invalid": (DEFAULT_FAMILY, 400),
     "invalid": (DEFAULT_FAMILY, 400),
 }
 MODERN_DELTAS = {"child-bolder": 700, "child-bolder-700": 900}
+MODERN_VARIANT_DELTAS = {"variant-invalid": "all-small-caps"}
+EXPECTED_STYLE = {
+    "style-parent": 1, "style-inherit": 1, "variant-inherit": 1,
+    "style-italic": 1, "style-oblique": 2,
+}
+EXPECTED_VARIANT = {
+    "style-parent": 4, "style-inherit": 4, "variant-inherit": 4,
+    "variant-small-caps": 4,
+}
 
 
 def relative(path):
@@ -68,8 +87,8 @@ def computed(package):
     payload, sections = section_views(binary)
     if 39 not in sections:
         raise ValueError("CSS1 font section 39 is missing")
-    if sections[39]["count"] != 19 or sections[39]["stride"] != 8 or \
-            sections[39]["version"] != 1 or sections[39]["flags"] != 0:
+    if sections[39]["count"] != 29 or sections[39]["stride"] != 8 or \
+            sections[39]["version"] != 2 or sections[39]["flags"] != 0:
         raise ValueError("CSS1 font section layout mismatch")
     pool = payload[sections[3]["offset"]:sections[3]["offset"] + sections[3]["size"]]
     strings = [struct.unpack_from("<IHH", payload, sections[16]["offset"] + index * 8)
@@ -95,12 +114,12 @@ def computed(package):
     result = {}
     seen = set()
     for node_index, family_id, weight, reserved in fonts:
-        if reserved != 0 or node_index >= len(nodes) or weight < 100 or weight > 900:
+        if (reserved & ~7) != 0 or node_index >= len(nodes) or weight < 100 or weight > 900:
             raise ValueError("invalid CSS1 font record")
         if node_index in seen:
             raise ValueError("duplicate CSS1 font node")
         seen.add(node_index)
-        result[node_index] = (text(family_id), weight)
+        result[node_index] = (text(family_id), weight, reserved)
     return ids, result, len(binary)
 
 
@@ -110,26 +129,35 @@ def compare(package, browser):
         raise ValueError("CSS1 font id inventory mismatch")
     differences = []
     for element_id, (family, weight) in EXPECTED.items():
-        if actual[ids[element_id]] != (family, weight):
-            differences.append({"id": element_id, "expected": (family, weight),
+        expected_flags = EXPECTED_STYLE.get(element_id, 0) | EXPECTED_VARIANT.get(element_id, 0)
+        if actual[ids[element_id]] != (family, weight, expected_flags):
+            differences.append({"id": element_id, "expected": (family, weight, expected_flags),
                                 "actual": actual[ids[element_id]]})
     if differences:
         raise ValueError("CSS1 computed font mismatch: " + json.dumps(differences, ensure_ascii=False))
-    browser_styles = {item["id"]: (item["fontFamily"], int(item["fontWeight"]))
-                      for item in browser["computed_styles"]}
+    browser_styles = {item["id"]: (item["fontFamily"], int(item["fontWeight"]),
+        item["fontStyle"], item["fontVariant"]) for item in browser["computed_styles"]}
     if set(browser_styles) != set(EXPECTED):
         raise ValueError("CSS1 browser id inventory mismatch")
     exact = 0
     for element_id, expected in EXPECTED.items():
         modern = browser_styles[element_id]
+        if element_id in MODERN_VARIANT_DELTAS:
+            if modern[3] != MODERN_VARIANT_DELTAS[element_id]:
+                raise ValueError("CSS1 modern variant delta changed: " + element_id)
+            continue
         if element_id in MODERN_DELTAS:
-            if modern != (DEFAULT_FAMILY, MODERN_DELTAS[element_id]):
+            if modern[:2] != (DEFAULT_FAMILY, MODERN_DELTAS[element_id]):
                 raise ValueError("CSS1 modern delta changed: " + element_id)
-        elif actual[ids[element_id]] != modern:
-            raise ValueError("CSS1 modern comparison mismatch: " + element_id)
+            continue
         else:
-            exact += 1
-    if exact != 15:
+            expected_modern = (modern[0], modern[1],
+                {"normal": 0, "italic": 1, "oblique": 2}[modern[2]] |
+                {"normal": 0, "small-caps": 4}[modern[3]])
+            if actual[ids[element_id]] != expected_modern:
+                raise ValueError("CSS1 modern comparison mismatch: " + element_id)
+        exact += 1
+    if exact != 24:
         raise ValueError("CSS1 exact modern comparison count changed")
     return package_size
 
@@ -139,7 +167,7 @@ def outputs(baker=None):
     browser = json.loads(browser_path.read_text(encoding="utf-8"))
     if browser["browser_version"] != "Brave Browser 159.1.101.68" or \
             browser["viewport"] != "640x480" or browser["device_scale_factor"] != 1.0 or \
-            browser["actual_zoom_factor"] != 1 or len(browser["computed_styles"]) != 17:
+            browser["actual_zoom_factor"] != 1 or len(browser["computed_styles"]) != 27:
         raise ValueError("CSS1 font browser environment/inventory changed")
     package_path = GOLDEN / "font-v1.athb"
     if baker is not None:
@@ -157,23 +185,26 @@ def outputs(baker=None):
         "specification": "https://www.w3.org/TR/2008/REC-CSS1-20080411/#font-family",
         "inputs": inputs,
         "supported": {
-            "ids": 17, "computed_comparisons": 17, "differences": 0,
-            "font_records": 19, "record_bytes": 8, "package_bytes": package_size,
+            "ids": 27, "computed_comparisons": 27, "differences": 0,
+            "font_records": 29, "record_bytes": 8, "package_bytes": package_size,
+            "section_version": 2,
             "package_path": relative(GOLDEN / "font-v1.athb"), "package_fnv1a": package_id,
             "deterministic_repeated_bake": True, "physical_preorder_validated": True,
         },
         "browser_comparisons": {
-            "documents": 1, "computed_styles": 17, "exact_matches": 15,
-            "profile_deltas": 2, "differences": 0,
+            "documents": 1, "computed_styles": 27, "exact_matches": 24,
+            "profile_deltas": 3, "differences": 0,
             "browser_version": browser["browser_version"], "viewport": "640x480", "dpr": 1,
             "metadata": relative(browser_path), "metadata_fnv1a": metadata_content_id(browser_path),
             "deltas": [
                 {"id": "child-bolder", "css1": 500, "chromium": 700},
                 {"id": "child-bolder-700", "css1": 800, "chromium": 900},
+                {"id": "variant-invalid", "css1": "normal", "chromium": "all-small-caps"},
             ],
         },
         "scope": {
             "font_family_claimed": True, "font_weight_claimed": True,
+            "font_style_claimed": True, "font_variant_claimed": True,
             "numeric_step_relative_model": True,
             "complete_css1_claimed": False,
             "glyph_rasterization_claimed": False,
@@ -188,9 +219,10 @@ def outputs(baker=None):
         },
     }
     fields = [
-        ("schema", 1), ("profile", "CSS_1_FONT_COMPUTED"), ("ids", 17),
-        ("computed_comparisons", 17), ("font_records", 19), ("record_bytes", 8),
-        ("browser_styles", 17), ("exact_matches", 15), ("profile_deltas", 2),
+        ("schema", 1), ("profile", "CSS_1_FONT_COMPUTED"), ("ids", 27),
+        ("computed_comparisons", 27), ("font_records", 29), ("record_bytes", 8),
+        ("section_version", 2), ("browser_styles", 27), ("exact_matches", 24),
+        ("profile_deltas", 3),
         ("differences", 0), ("package_bytes", package_size), ("package_fnv1a", package_id),
         ("complete_css1", 0), ("evidence", "golden/font-v1.json"), ("status", "PASS"),
     ]
@@ -223,7 +255,7 @@ def main():
             for path in changed:
                 print("CSS1 font evidence differs: " + relative(path), file=sys.stderr)
             return 1
-        print("CSS1 font: 17 computed + 17 browser comparisons, 15 exact, 2 deltas, "
+        print("CSS1 font: 27 computed + 27 browser comparisons, 24 exact, 3 deltas, "
               "0 differences, {} changed".format(len(changed)))
     except (OSError, ValueError, KeyError, IndexError, StopIteration,
             subprocess.SubprocessError, struct.error) as error:

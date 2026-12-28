@@ -15,6 +15,11 @@ int main(int argc, char** argv)
     FONT_DISABLED_CHECK(athena_feature_set_contains(&features, ATHENA_FEATURE_CSS_1_FONT) == 0u);
     FONT_DISABLED_CHECK(athena_css1_font(&image, 1u, &font) == ATHENA_STATUS_NOT_COMPILED);
     FONT_DISABLED_CHECK(athena_css1_font_family(&image, 1u, &family) == ATHENA_STATUS_NOT_COMPILED);
+    {
+        uint16_t style, variant;
+        FONT_DISABLED_CHECK(athena_css1_font_style(&image, 1u, &style, &variant) ==
+            ATHENA_STATUS_NOT_COMPILED);
+    }
     printf("CSS1 font: compile-disabled feature 51 returns NOT_COMPILED: success\n");
     return 0;
 }

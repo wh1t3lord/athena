@@ -1792,10 +1792,10 @@ def validate_css1_font():
     case = "001190_css1_font"
     directory = ROOT / "tests/cases" / case / "golden"
     fields = golden_fields(directory, "font-manifest.txt")
-    for key, value in (("schema", 1), ("ids", 17), ("computed_comparisons", 17),
-            ("font_records", 19), ("record_bytes", 8), ("browser_styles", 17),
-            ("exact_matches", 15), ("profile_deltas", 2), ("differences", 0),
-            ("package_bytes", 7872), ("complete_css1", 0)):
+    for key, value in (("schema", 1), ("ids", 27), ("computed_comparisons", 27),
+            ("font_records", 29), ("record_bytes", 8), ("section_version", 2),
+            ("browser_styles", 27), ("exact_matches", 24), ("profile_deltas", 3),
+            ("differences", 0), ("package_bytes", 14144), ("complete_css1", 0)):
         if int(fields[key], 0) != value:
             fail("CSS1 font manifest mismatch: " + key)
     if fields["profile"] != "CSS_1_FONT_COMPUTED" or fields["status"] != "PASS":
@@ -1805,7 +1805,7 @@ def validate_css1_font():
             fail("CSS1 font reproducible evidence mismatch: " + str(path))
     evidence = json.loads((directory / "font-v1.json").read_text(encoding="utf-8"))
     if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
-            evidence["supported"]["ids"] != 17 or evidence["supported"]["differences"] != 0 or \
+            evidence["supported"]["ids"] != 27 or evidence["supported"]["differences"] != 0 or \
             not evidence["supported"]["deterministic_repeated_bake"] or \
             not evidence["supported"]["physical_preorder_validated"]:
         fail("CSS1 font comparison inventory mismatch")
@@ -1816,8 +1816,8 @@ def validate_css1_font():
             fields["package_fnv1a"] != package["package_fnv1a"]:
         fail("CSS1 font package identity mismatch")
     browser = evidence["browser_comparisons"]
-    if browser["computed_styles"] != 17 or browser["exact_matches"] != 15 or \
-            browser["profile_deltas"] != 2 or browser["differences"] != 0 or \
+    if browser["computed_styles"] != 27 or browser["exact_matches"] != 24 or \
+            browser["profile_deltas"] != 3 or browser["differences"] != 0 or \
             browser["browser_version"] != "Brave Browser 159.1.101.68" or \
             browser["viewport"] != "640x480" or browser["dpr"] != 1 or \
             browser["metadata_fnv1a"] != html50_metadata_content_id(ROOT / browser["metadata"]):
@@ -1825,6 +1825,9 @@ def validate_css1_font():
     if not evidence["scope"]["font_family_claimed"] or \
             not evidence["scope"]["font_weight_claimed"] or \
             not evidence["scope"]["numeric_step_relative_model"] or \
+            not evidence["scope"]["font_style_claimed"] or \
+            not evidence["scope"]["font_variant_claimed"] or \
+            evidence["supported"]["section_version"] != 2 or \
             evidence["scope"]["complete_css1_claimed"] or \
             evidence["scope"]["glyph_rasterization_claimed"] or \
             evidence["scope"]["existing_c99_abi_changed"]:
@@ -2645,7 +2648,7 @@ def main():
     print("HTML 5.0 tree: 765 supported comparisons, 0 differences, 0 pending, 168 excluded, 150 Brave DOM comparisons: PASS")
     print("HTML 5.0 entities: 2231 text + 2231 attribute comparisons, 2125 records, zero differences: PASS")
     print("HTML 5.0 DOCTYPE: 3 public/system packages, section 38, two reads, zero differences: PASS")
-    print("CSS1 font: 17 computed + 17 browser comparisons, 15 exact, 2 deltas, zero differences: PASS")
+    print("CSS1 font: 27 computed + 27 browser comparisons, 24 exact, 3 deltas, zero differences: PASS")
     print("HTML 5.0 document nodes: feature 50, DOM v3, 17 nodes, 1216 bytes, zero DOM differences: PASS")
     print("HTML 5.1 temporal: 38 exact Brave comparisons, 12 invalid controls, feature 45: PASS")
     print("HTML 5.2 delta: open/closed dialog, removed keygen, exact Brave DOM/rect/GET: PASS")

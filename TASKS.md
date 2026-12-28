@@ -264,7 +264,8 @@
 
 - [pending] **5.1. CSS1.** Все properties, selectors, cascade, inheritance, units и legacy behavior.
   - [done] **5.1.1. Font-family/font-weight computed slice.** Реализованы optional section 39, 8-byte records, CSS1 numeric-step relative model и C99 API. **17 computed + 17 browser comparisons: 15 exact + 2 deltas**. Regressions — **10/10**, focused gate — **8:35.310**, полный VS2026 CTest — **1 298/1 298**, **64.57 s**. Manifests — **1 190 cases / 2 295 mappings**, evidence — **0 changed**.
-  - [pending] **5.1.2. CSS1 font-style/font-variant.** Добавить computed values для normal/italic/oblique и normal/small-caps с наследованием, explicit inherit, invalid declarations и Brave computed-style comparisons без изменения существующих package layouts.
+  - [done] **5.1.2. CSS1 font-style/font-variant.** Реализованы section 39 v2, style/variant flags и C99 `athena_css1_font_style`. Selector lists используют общие declarations и maximum specificity, legacy single-selector bytes сохранены. **27 computed + 27 browser: 24 exact + 3 deltas**. Regressions — **10/10**, focused gate — **3:37.266**, полный VS2026 CTest — **1 298/1 298**, **50.57 s**. Manifests — **1 190 cases / 2 295 mappings**, evidence — **0 changed**.
+  - [pending] **5.1.3. CSS1 font-size.** Реализовать absolute/relative keywords, length units, percentage и inherited computed sizes с C99 lookup и Brave computed-style/layout comparison.
 - [pending] **5.2. CSS2.0.** Полный profile и отличия от CSS2.1.
 - [pending] **5.3. CSS2.1.** Box model, positioning, floats, tables, generated content и полный W3C suite.
 - [pending] **5.4. CSS Syntax/Values/Naming.** Tokenization, grammar, units, custom identifiers и error recovery.

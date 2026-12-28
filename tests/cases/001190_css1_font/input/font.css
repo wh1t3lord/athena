@@ -12,4 +12,13 @@
 #generic { font-family: monospace; }
 #inherited { font-weight: 800; font-family: Georgia, serif; }
 #inherited-child { font-weight: inherit; font-family: inherit; }
+#style-parent { font-style: italic; font-variant: small-caps; }
+#style-inherit, #variant-inherit { font-style: inherit; font-variant: inherit; }
+#style-italic { font-style: italic; }
+#style-oblique { font-style: oblique; }
+#style-normal { font-style: normal; font-variant: normal; }
+#variant-small-caps { font-variant: small-caps; }
+#variant-normal { font-variant: normal; }
+#style-invalid { font-style: sideways; }
+#variant-invalid { font-variant: all-small-caps; }
 #invalid { font-weight: 1001; }

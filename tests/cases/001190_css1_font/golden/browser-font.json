@@ -6,86 +6,190 @@
   "computed_styles": [
     {
       "fontFamily": "\"Times New Roman\"",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
       "fontWeight": "400",
       "id": "root"
     },
     {
       "fontFamily": "\"Times New Roman\"",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
       "fontWeight": "400",
       "id": "default"
     },
     {
       "fontFamily": "Arial, sans-serif",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
       "fontWeight": "600",
       "id": "numeric"
     },
     {
       "fontFamily": "\"Times New Roman\"",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
       "fontWeight": "700",
       "id": "bold"
     },
     {
       "fontFamily": "\"Times New Roman\"",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
       "fontWeight": "400",
       "id": "parent400"
     },
     {
       "fontFamily": "\"Times New Roman\"",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
       "fontWeight": "700",
       "id": "child-bolder"
     },
     {
       "fontFamily": "\"Times New Roman\"",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
       "fontWeight": "400",
       "id": "child-lighter"
     },
     {
       "fontFamily": "\"Times New Roman\"",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
       "fontWeight": "700",
       "id": "parent700"
     },
     {
       "fontFamily": "\"Times New Roman\"",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
       "fontWeight": "900",
       "id": "child-bolder-700"
     },
     {
       "fontFamily": "\"Times New Roman\"",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
       "fontWeight": "700",
       "id": "child-lighter-700"
     },
     {
       "fontFamily": "\"Times New Roman\"",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
       "fontWeight": "900",
       "id": "parent900"
     },
     {
       "fontFamily": "\"Times New Roman\"",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
       "fontWeight": "900",
       "id": "child-bolder-900"
     },
     {
       "fontFamily": "\"Courier New\", monospace",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
       "fontWeight": "400",
       "id": "family"
     },
     {
       "fontFamily": "monospace",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
       "fontWeight": "400",
       "id": "generic"
     },
     {
       "fontFamily": "Georgia, serif",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
       "fontWeight": "800",
       "id": "inherited"
     },
     {
       "fontFamily": "Georgia, serif",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
       "fontWeight": "800",
       "id": "inherited-child"
     },
     {
       "fontFamily": "\"Times New Roman\"",
+      "fontStyle": "italic",
+      "fontVariant": "small-caps",
+      "fontWeight": "400",
+      "id": "style-parent"
+    },
+    {
+      "fontFamily": "\"Times New Roman\"",
+      "fontStyle": "italic",
+      "fontVariant": "small-caps",
+      "fontWeight": "400",
+      "id": "style-inherit"
+    },
+    {
+      "fontFamily": "\"Times New Roman\"",
+      "fontStyle": "italic",
+      "fontVariant": "small-caps",
+      "fontWeight": "400",
+      "id": "variant-inherit"
+    },
+    {
+      "fontFamily": "\"Times New Roman\"",
+      "fontStyle": "italic",
+      "fontVariant": "normal",
+      "fontWeight": "400",
+      "id": "style-italic"
+    },
+    {
+      "fontFamily": "\"Times New Roman\"",
+      "fontStyle": "oblique",
+      "fontVariant": "normal",
+      "fontWeight": "400",
+      "id": "style-oblique"
+    },
+    {
+      "fontFamily": "\"Times New Roman\"",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
+      "fontWeight": "400",
+      "id": "style-normal"
+    },
+    {
+      "fontFamily": "\"Times New Roman\"",
+      "fontStyle": "normal",
+      "fontVariant": "small-caps",
+      "fontWeight": "400",
+      "id": "variant-small-caps"
+    },
+    {
+      "fontFamily": "\"Times New Roman\"",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
+      "fontWeight": "400",
+      "id": "variant-normal"
+    },
+    {
+      "fontFamily": "\"Times New Roman\"",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
+      "fontWeight": "400",
+      "id": "style-invalid"
+    },
+    {
+      "fontFamily": "\"Times New Roman\"",
+      "fontStyle": "normal",
+      "fontVariant": "all-small-caps",
+      "fontWeight": "400",
+      "id": "variant-invalid"
+    },
+    {
+      "fontFamily": "\"Times New Roman\"",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
       "fontWeight": "400",
       "id": "invalid"
     }

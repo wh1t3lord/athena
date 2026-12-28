@@ -984,7 +984,7 @@ def main():
                 metadata["media"] = json.loads(state["result"]["value"])
             if args.computed_styles:
                 state = tools.call("Runtime.evaluate", {
-                    "expression": "JSON.stringify(Array.from(document.querySelectorAll('[id]')).map(e => ({id:e.id,fontFamily:getComputedStyle(e).fontFamily,fontWeight:getComputedStyle(e).fontWeight})))",
+                    "expression": "JSON.stringify(Array.from(document.querySelectorAll('[id]')).map(e => ({id:e.id,fontFamily:getComputedStyle(e).fontFamily,fontWeight:getComputedStyle(e).fontWeight,fontStyle:getComputedStyle(e).fontStyle,fontVariant:getComputedStyle(e).fontVariant})))",
                     "returnByValue": True,
                 })
                 if "exceptionDetails" in state:

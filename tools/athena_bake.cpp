@@ -9670,7 +9670,9 @@ namespace
             {
                 const athena_interned_string_t& name = strings_[declarations_[index].property_name_id];
                 if (equal_literal(bytes(name), name.size, "font-family", 11u) ||
-                    equal_literal(bytes(name), name.size, "font-weight", 11u)) return true;
+                    equal_literal(bytes(name), name.size, "font-weight", 11u) ||
+                    equal_literal(bytes(name), name.size, "font-style", 10u) ||
+                    equal_literal(bytes(name), name.size, "font-variant", 12u)) return true;
             }
 #endif
             return false;
@@ -9938,14 +9940,31 @@ namespace
             rule.first_declaration = declarations_.size();
             athena_status_t status = intern(source.bytes + selector_begin,
                 selector_end - selector_begin, false, &rule.selector_text_id);
-            if (status == ATHENA_STATUS_SUCCESS)
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+            uint32_t group_begin = selector_begin;
+            for (uint32_t group_cursor = selector_begin; ; ++group_cursor)
             {
-                status = parse_selector(source.bytes + selector_begin,
-                    selector_end - selector_begin, rule_index);
-            }
-            if (status != ATHENA_STATUS_SUCCESS)
-            {
-                return status;
+                if (group_cursor != selector_end && source.bytes[group_cursor] != (uint8_t)',')
+                    continue;
+                uint32_t group_end = group_cursor;
+                while (group_begin < group_end && space(source.bytes[group_begin])) ++group_begin;
+                while (group_end > group_begin && space(source.bytes[group_end - 1u])) --group_end;
+                if (group_end == group_begin) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                const uint16_t group_first = parts_.size();
+                const uint16_t lookup_first = lookup_.size();
+                status = parse_selector(source.bytes + group_begin, group_end - group_begin,
+                    rule_index);
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+                for (uint16_t index = group_first; index < parts_.size(); ++index)
+                    parts_[index].part_index = (uint16_t)(index - rule.first_part);
+                for (uint16_t index = lookup_first; index < lookup_.size(); ++index)
+                    lookup_[index].part_index = (uint16_t)(lookup_[index].part_index +
+                        group_first - rule.first_part);
+                if (group_first != rule.first_part)
+                    parts_[group_first].flags = (uint16_t)(parts_[group_first].flags |
+                        ATHENA_CSS_SELECTOR_GROUP_START);
+                if (group_cursor == selector_end) break;
+                group_begin = group_cursor + 1u;
             }
             rule.part_count = (uint16_t)(parts_.size() - rule.first_part);
             status = rules_.push_back(rule);
@@ -10676,6 +10695,8 @@ namespace
             uint16_t font_size;
             uint16_t font_family_id;
             uint16_t font_weight;
+            uint16_t font_style;
+            uint16_t font_variant;
             uint16_t background_image;
             uint8_t display;
             uint8_t position_absolute;
@@ -11103,36 +11124,48 @@ namespace
     bool layout_builder::match_rule(const semantic_builder& semantic,
         const athena_css_rule_t& rule, uint16_t node_index) ATHENA_NOEXCEPT
     {
-        uint16_t current = node_index;
-        for (uint16_t offset = 0u; offset < rule.part_count; ++offset)
+        for (uint16_t first = 0u; first < rule.part_count;)
         {
-            const uint16_t part_index = (uint16_t)(rule.part_count - offset - 1u);
-            const athena_css_selector_part_t& part =
-                semantic.parts_[rule.first_part + part_index];
-            if (offset != 0u)
+            uint16_t end = (uint16_t)(first + 1u);
+            while (end < rule.part_count &&
+                (semantic.parts_[rule.first_part + end].flags & ATHENA_CSS_SELECTOR_GROUP_START) == 0u)
+                ++end;
+            uint16_t current = node_index;
+            bool matched = true;
+            for (uint16_t offset = 0u; offset < end - first; ++offset)
             {
-                bool found = false;
-                while (current != ATHENA_INVALID_ID16)
+                const uint16_t part_index = (uint16_t)(end - offset - 1u);
+                const athena_css_selector_part_t& part =
+                    semantic.parts_[rule.first_part + part_index];
+                if (offset != 0u)
                 {
-                    current = semantic.nodes_[current].parent;
-                    if ((current != ATHENA_INVALID_ID16) &&
-                        match_part(semantic, part, current))
+                    bool found = false;
+                    while (current != ATHENA_INVALID_ID16)
                     {
-                        found = true;
+                        current = semantic.nodes_[current].parent;
+                        if ((current != ATHENA_INVALID_ID16) &&
+                            match_part(semantic, part, current))
+                        {
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (!found)
+                    {
+                        matched = false;
                         break;
                     }
                 }
-                if (!found)
+                else if (!match_part(semantic, part, current))
                 {
-                    return false;
+                    matched = false;
+                    break;
                 }
             }
-            else if (!match_part(semantic, part, current))
-            {
-                return false;
-            }
+            if (matched) return true;
+            first = end;
         }
-        return true;
+        return false;
     }
 
     athena_status_t layout_builder::gather_rules(const semantic_builder& semantic,
@@ -11149,6 +11182,22 @@ namespace
             const athena_css_rule_t& rule = semantic.rules_[index];
             const athena_css_selector_part_t& part =
                 semantic.parts_[rule.first_part + rule.part_count - 1u];
+            bool grouped = false;
+            for (uint16_t part_index = 1u; part_index < rule.part_count; ++part_index)
+                if ((semantic.parts_[rule.first_part + part_index].flags &
+                    ATHENA_CSS_SELECTOR_GROUP_START) != 0u) grouped = true;
+            if (grouped)
+            {
+                bool duplicate = false;
+                for (uint16_t candidate = 0u; candidate < candidates.size(); ++candidate)
+                    if (candidates[candidate] == index) duplicate = true;
+                if (!duplicate)
+                {
+                    const athena_status_t status = candidates.push_back(index);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                }
+                continue;
+            }
             uint16_t string_id = ATHENA_INVALID_ID16;
             uint16_t kind = 0u;
             if (part.id_name_id != ATHENA_INVALID_ID16)
@@ -11233,13 +11282,28 @@ namespace
     {
         priority result;
         memset(&result, 0, sizeof(result));
-        for (uint16_t index = 0u; index < rule.part_count; ++index)
+        for (uint16_t first = 0u; first < rule.part_count;)
         {
-            const athena_css_selector_part_t& part =
-                semantic.parts_[rule.first_part + index];
-            result.ids += part.id_name_id != ATHENA_INVALID_ID16 ? 1u : 0u;
-            result.classes = (uint16_t)(result.classes + part.class_count);
-            result.tags += part.tag_name_id != ATHENA_INVALID_ID16 ? 1u : 0u;
+            uint16_t end = (uint16_t)(first + 1u);
+            while (end < rule.part_count &&
+                (semantic.parts_[rule.first_part + end].flags & ATHENA_CSS_SELECTOR_GROUP_START) == 0u)
+                ++end;
+            priority group;
+            memset(&group, 0, sizeof(group));
+            for (uint16_t index = first; index < end; ++index)
+            {
+                const athena_css_selector_part_t& part = semantic.parts_[rule.first_part + index];
+                group.ids += part.id_name_id != ATHENA_INVALID_ID16 ? 1u : 0u;
+                group.classes = (uint16_t)(group.classes + part.class_count);
+                group.tags += part.tag_name_id != ATHENA_INVALID_ID16 ? 1u : 0u;
+            }
+            if (better(group, result))
+            {
+                result.ids = group.ids;
+                result.classes = group.classes;
+                result.tags = group.tags;
+            }
+            first = end;
         }
         result.order = declaration.rule_index;
         result.important = (declaration.flags & ATHENA_CSS_DECLARATION_IMPORTANT) != 0u ?
@@ -11949,10 +12013,14 @@ namespace
         style.font_size = font_size;
         style.font_family_id = ATHENA_INVALID_ID16;
         style.font_weight = 400u;
+        style.font_style = ATHENA_CSS1_FONT_STYLE_NORMAL;
+        style.font_variant = ATHENA_CSS1_FONT_VARIANT_NORMAL;
         if (parent_style != 0)
         {
             style.font_family_id = parent_style->font_family_id;
             style.font_weight = parent_style->font_weight;
+            style.font_style = parent_style->font_style;
+            style.font_variant = parent_style->font_variant;
         }
         if (semantic.html_profile() == ATHENA_HTML_PROFILE_HTML_1_0)
         {
@@ -12461,6 +12529,8 @@ namespace
         else if (string_equal(semantic, declaration.property_name_id, "position")) property = 11u;
         else if (string_equal(semantic, declaration.property_name_id, "font-family")) property = 14u;
         else if (string_equal(semantic, declaration.property_name_id, "font-weight")) property = 15u;
+        else if (string_equal(semantic, declaration.property_name_id, "font-style")) property = 16u;
+        else if (string_equal(semantic, declaration.property_name_id, "font-variant")) property = 17u;
         else if (string_equal(semantic, declaration.property_name_id, "left")) property = 12u;
         else if (string_equal(semantic, declaration.property_name_id, "top")) property = 13u;
         if (property == 10u)
@@ -12491,7 +12561,23 @@ namespace
             return ATHENA_STATUS_SUCCESS;
         }
         athena_status_t status = ATHENA_STATUS_SUCCESS;
-        if (property == 14u)
+        if (property == 16u)
+        {
+            if (string_equal(semantic, declaration.value_id, "italic"))
+                style.font_style = ATHENA_CSS1_FONT_STYLE_ITALIC;
+            else if (string_equal(semantic, declaration.value_id, "oblique"))
+                style.font_style = ATHENA_CSS1_FONT_STYLE_OBLIQUE;
+            else if (string_equal(semantic, declaration.value_id, "normal"))
+                style.font_style = ATHENA_CSS1_FONT_STYLE_NORMAL;
+        }
+        else if (property == 17u)
+        {
+            if (string_equal(semantic, declaration.value_id, "small-caps"))
+                style.font_variant = ATHENA_CSS1_FONT_VARIANT_SMALL_CAPS;
+            else if (string_equal(semantic, declaration.value_id, "normal"))
+                style.font_variant = ATHENA_CSS1_FONT_VARIANT_NORMAL;
+        }
+        else if (property == 14u)
         {
             if (!string_equal(semantic, declaration.value_id, "inherit"))
                 style.font_family_id = declaration.value_id;
@@ -13319,7 +13405,7 @@ namespace
                 {
                     style.color = frames_[depth_ - 1u].style.color;
                 }
-                priority priorities[16];
+                priority priorities[18];
                 memset(priorities, 0, sizeof(priorities));
                 status = gather_rules(semantic, index, candidates_);
                 if (status == ATHENA_STATUS_SUCCESS)
@@ -13336,7 +13422,7 @@ namespace
                     font.node_index = index;
                     font.family_id = style.font_family_id;
                     font.weight = style.font_weight;
-                    font.reserved = 0u;
+                    font.reserved = (uint16_t)(style.font_style | style.font_variant);
                     status = fonts_.push_back(font);
                     if (status != ATHENA_STATUS_SUCCESS) return status;
                 }
@@ -13495,6 +13581,9 @@ namespace
         {
             status = add_records(sections, ATHENA_PACKAGE_SECTION_CSS_1_FONT,
                 fonts_.data(), (uint16_t)sizeof(athena_css1_font_t), fonts_.size(), 2u);
+            if (status == ATHENA_STATUS_SUCCESS)
+                sections.items[sections.find(ATHENA_PACKAGE_SECTION_CSS_1_FONT)].section.version =
+                    ATHENA_PACKAGE_SECTION_CSS_1_FONT_VERSION_2;
         }
         return status;
     }

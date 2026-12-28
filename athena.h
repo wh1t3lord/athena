@@ -915,6 +915,7 @@ enum
     ATHENA_PACKAGE_SECTION_ZOOM_PAINT = 35,
     ATHENA_PACKAGE_SECTION_ZOOM_BATCHES = 36,
     ATHENA_PACKAGE_SECTION_ZOOM_CLIPS = 37,
+    ATHENA_PACKAGE_SECTION_DOM_DOCTYPE = 38,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -1385,6 +1386,17 @@ typedef struct athena_dom_node_t
 
 ATHENA_STATIC_ASSERT(sizeof(athena_dom_node_t) == 24u,
     "athena_dom_node_t must remain exactly 24 bytes");
+
+typedef struct athena_dom_doctype_t
+{
+    uint16_t node_index;
+    uint16_t public_id;
+    uint16_t system_id;
+    uint16_t reserved;
+} athena_dom_doctype_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_dom_doctype_t) == 8u,
+    "athena_dom_doctype_t must remain exactly 8 bytes");
 
 typedef struct athena_dom_attribute_t
 {
@@ -2149,6 +2161,12 @@ uint8_t athena_semantic_string_find(const athena_semantic_image_t* image,
 /** Copies a node after validating its index. Returned links remain 16-bit. */
 uint8_t athena_dom_node(const athena_semantic_image_t* image,
     uint16_t node_index, athena_dom_node_t* node) ATHENA_NOEXCEPT;
+
+/** Returns borrowed public/system identifiers for a DOCTYPE node. Empty views
+ * denote absent identifiers. The optional versioned section adds no allocations. */
+athena_status_t athena_semantic_doctype(const athena_semantic_image_t* image,
+    uint16_t node_index, athena_text_view_t* public_id,
+    athena_text_view_t* system_id) ATHENA_NOEXCEPT;
 
 /** Finds a document root by stable document ID using binary lookup. */
 uint8_t athena_dom_document_root(const athena_semantic_image_t* image,
@@ -16166,6 +16184,61 @@ uint8_t athena_dom_node(const athena_semantic_image_t* image,
     (void)node_index;
     (void)node;
     return 0u;
+#endif
+}
+
+athena_status_t athena_semantic_doctype(const athena_semantic_image_t* image,
+    uint16_t node_index, athena_text_view_t* public_id,
+    athena_text_view_t* system_id) ATHENA_NOEXCEPT
+{
+#if ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    if (public_id != 0) memset(public_id, 0, sizeof(*public_id));
+    if (system_id != 0) memset(system_id, 0, sizeof(*system_id));
+    if (!athena_detail_semantic_valid(image)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_dom_node_t node;
+    if (!athena_dom_node(image, node_index, &node))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    if (node.flags != (ATHENA_DOM_NODE_TEXT | ATHENA_DOM_NODE_DOCTYPE))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_DOM_DOCTYPE, &section) == 0u)
+        return ATHENA_STATUS_SUCCESS;
+    athena_package_section_view_t view;
+    athena_status_t status = athena_package_section_view(
+        &image->package->header, image->package->payload, &section, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view.version != ATHENA_PACKAGE_SECTION_VERSION ||
+        view.stride != sizeof(athena_dom_doctype_t) || view.flags != 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    bool found = false;
+    for (uint16_t index = 0u; index < view.count; ++index)
+    {
+        athena_dom_doctype_t record;
+        memcpy(&record, view.data + (size_t)index * sizeof(record), sizeof(record));
+        athena_dom_node_t owner;
+        if (record.reserved != 0u || record.node_index >= image->nodes.count)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        athena_detail_semantic_node_at(image, record.node_index, &owner);
+        if (owner.flags != (ATHENA_DOM_NODE_TEXT | ATHENA_DOM_NODE_DOCTYPE))
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        athena_text_view_t scratch;
+        if (!athena_semantic_string(image, record.public_id, &scratch) ||
+            !athena_semantic_string(image, record.system_id, &scratch))
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        if (record.node_index != node_index) continue;
+        if (found) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        found = true;
+        if (public_id != 0) (void)athena_semantic_string(image, record.public_id, public_id);
+        if (system_id != 0) (void)athena_semantic_string(image, record.system_id, system_id);
+    }
+    return ATHENA_STATUS_SUCCESS;
+#else
+    (void)image;
+    (void)node_index;
+    (void)public_id;
+    (void)system_id;
+    return ATHENA_STATUS_NOT_COMPILED;
 #endif
 }
 

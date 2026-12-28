@@ -1803,6 +1803,7 @@ namespace
         athena::vector<athena_dom_node_t> nodes_;
         athena::vector<athena_dom_attribute_t> attributes_;
         athena::vector<athena_dom_id_lookup_t> id_lookup_;
+        athena::vector<athena_dom_doctype_t> doctypes_;
         athena::vector<athena_css_rule_t> rules_;
         athena::vector<athena_css_selector_part_t> parts_;
         athena::vector<athena_css_declaration_t> declarations_;
@@ -6316,30 +6317,33 @@ namespace
             return (athena_status_t)(ferror(output) ? ATHENA_STATUS_IO_ERROR : ATHENA_STATUS_SUCCESS);
         }
 
-        athena_status_t html5_write_doctype(FILE* output, const html5_token& token,
-            bool& first) ATHENA_NOEXCEPT
+        struct html5_doctype_info
         {
+            const uint8_t* name;
+            const uint8_t* public_id;
+            const uint8_t* system_id;
+            uint32_t name_size;
+            uint32_t public_size;
+            uint32_t system_size;
+            bool correct;
+        };
+
+        void html5_doctype_read(const html5_token& token,
+            html5_doctype_info& info) const ATHENA_NOEXCEPT
+        {
+            memset(&info, 0, sizeof(info));
             const uint8_t* data = token.data;
             const uint32_t size = token.size;
-            const uint8_t* name = 0;
-            const uint8_t* public_id = 0;
-            const uint8_t* system_id = 0;
-            uint32_t name_size = 0u;
-            uint32_t public_size = 0u;
-            uint32_t system_size = 0u;
             uint32_t cursor = 0u;
-            bool correct = token.closed;
+            info.correct = token.closed;
             while (cursor < size && html5_space(data[cursor])) ++cursor;
-            if (cursor == size)
-            {
-                correct = false;
-            }
+            if (cursor == size) info.correct = false;
             else
             {
                 const uint32_t begin = cursor;
                 while (cursor < size && !html5_space(data[cursor])) ++cursor;
-                name = data + begin;
-                name_size = cursor - begin;
+                info.name = data + begin;
+                info.name_size = cursor - begin;
             }
             while (cursor < size && html5_space(data[cursor])) ++cursor;
             uint8_t mode = 0u;
@@ -6355,84 +6359,82 @@ namespace
                     mode = 2u;
                     cursor += 6u;
                 }
-                else correct = false;
+                else info.correct = false;
             }
             while (cursor < size && html5_space(data[cursor])) ++cursor;
             if (mode == 1u && cursor < size)
             {
                 const uint8_t quote = data[cursor];
-                if (quote != (uint8_t)'\"' && quote != (uint8_t)'\'')
-                {
-                    correct = false;
-                }
+                if (quote != (uint8_t)'\"' && quote != (uint8_t)'\'') info.correct = false;
                 else
                 {
                     ++cursor;
-                    public_id = data + cursor;
+                    info.public_id = data + cursor;
                     const uint32_t begin = cursor;
                     while (cursor < size && data[cursor] != quote) ++cursor;
-                    public_size = cursor - begin;
-                    if (cursor == size) correct = false;
+                    info.public_size = cursor - begin;
+                    if (cursor == size) info.correct = false;
                     else ++cursor;
                 }
             }
-            else if (mode == 1u) correct = false;
+            else if (mode == 1u) info.correct = false;
             while (cursor < size && html5_space(data[cursor])) ++cursor;
             if (mode == 2u && cursor < size)
             {
                 const uint8_t quote = data[cursor];
-                if (quote != (uint8_t)'\"' && quote != (uint8_t)'\'')
-                {
-                    correct = false;
-                }
+                if (quote != (uint8_t)'\"' && quote != (uint8_t)'\'') info.correct = false;
                 else
                 {
                     ++cursor;
-                    system_id = data + cursor;
+                    info.system_id = data + cursor;
                     const uint32_t begin = cursor;
                     while (cursor < size && data[cursor] != quote) ++cursor;
-                    system_size = cursor - begin;
-                    if (cursor == size) correct = false;
+                    info.system_size = cursor - begin;
+                    if (cursor == size) info.correct = false;
                     else ++cursor;
                 }
             }
-            else if (mode == 2u) correct = false;
+            else if (mode == 2u) info.correct = false;
             if (mode == 1u && cursor < size)
             {
                 const uint8_t quote = data[cursor];
-                if (quote != (uint8_t)'\"' && quote != (uint8_t)'\'')
-                {
-                    correct = false;
-                }
+                if (quote != (uint8_t)'\"' && quote != (uint8_t)'\'') info.correct = false;
                 else
                 {
                     ++cursor;
-                    system_id = data + cursor;
+                    info.system_id = data + cursor;
                     const uint32_t begin = cursor;
                     while (cursor < size && data[cursor] != quote) ++cursor;
-                    system_size = cursor - begin;
-                    if (cursor == size) correct = false;
+                    info.system_size = cursor - begin;
+                    if (cursor == size) info.correct = false;
                     else ++cursor;
                 }
             }
             while (cursor < size && html5_space(data[cursor])) ++cursor;
-            if (cursor != size) correct = false;
+            if (cursor != size) info.correct = false;
+        }
+
+        athena_status_t html5_write_doctype(FILE* output, const html5_token& token,
+            bool& first) ATHENA_NOEXCEPT
+        {
+            html5_doctype_info info;
+            html5_doctype_read(token, info);
             uint16_t folded_name = ATHENA_INVALID_ID16;
-            if (name != 0)
+            if (info.name != 0)
             {
-                const athena_status_t status = intern(name, name_size, true, &folded_name);
+                const athena_status_t status = intern(info.name, info.name_size, true, &folded_name);
                 if (status != ATHENA_STATUS_SUCCESS) return status;
-                name = bytes(strings_[folded_name]);
-                name_size = strings_[folded_name].size;
+                info.name = bytes(strings_[folded_name]);
+                info.name_size = strings_[folded_name].size;
             }
             if (!first) fputc(',', output);
             fputs("[\"DOCTYPE\",", output);
-            html5_json_nullable(output, name, name_size);
+            html5_json_nullable(output, info.name, info.name_size);
             fputc(',', output);
-            html5_json_nullable(output, public_id, public_size);
+            html5_json_nullable(output, info.public_id, info.public_size);
             fputc(',', output);
-            html5_json_nullable(output, system_id, system_size);
-            fprintf(output, ",%s]", correct ? "true" : "false");
+            html5_json_nullable(output, info.system_id, info.system_size);
+            fprintf(output, ",%s]", info.correct ? "true" : "false");
             first = false;
             return (athena_status_t)(ferror(output) ? ATHENA_STATUS_IO_ERROR : ATHENA_STATUS_SUCCESS);
         }
@@ -8138,7 +8140,9 @@ namespace
                     while (end < token.size && !html5_space(token.data[end])) ++end;
                     uint32_t trailing = end;
                     while (trailing < token.size && html5_space(token.data[trailing])) ++trailing;
-                    if (end != begin && trailing != token.size &&
+                    html5_doctype_info info;
+                    html5_doctype_read(token, info);
+                    if (end != begin && trailing != token.size && !info.correct &&
                         token.data[begin] != (uint8_t)'<') return ATHENA_STATUS_UNSUPPORTED_FEATURE;
                     uint16_t parent = ATHENA_INVALID_ID16;
                     uint16_t* sibling = 0;
@@ -8153,6 +8157,19 @@ namespace
                     nodes_[node].text_id = ATHENA_INVALID_ID16;
                     nodes_[node].flags = (uint16_t)(nodes_[node].flags | ATHENA_DOM_NODE_DOCTYPE);
                     nodes_[node].subtree_end = (uint16_t)(node + 1u);
+                    if (info.correct && (info.public_id != 0 || info.system_id != 0))
+                    {
+                        athena_dom_doctype_t record;
+                        record.node_index = node;
+                        record.reserved = 0u;
+                        status = intern(info.public_id != 0 ? info.public_id : (const uint8_t*)"",
+                            info.public_size, false, &record.public_id);
+                        if (status == ATHENA_STATUS_SUCCESS)
+                            status = intern(info.system_id != 0 ? info.system_id : (const uint8_t*)"",
+                                info.system_size, false, &record.system_id);
+                        if (status == ATHENA_STATUS_SUCCESS) status = doctypes_.push_back(record);
+                        if (status != ATHENA_STATUS_SUCCESS) return status;
+                    }
                     continue;
                 }
                 if (token.kind == html5_token_processing)
@@ -9550,7 +9567,8 @@ namespace
             : strings_(memory), string_lookup_(memory),
               remap_(memory), sorted_strings_(memory), pool_(memory), scratch_(memory),
               encoding_scratch_(memory), html20_normalized_(memory),
-              nodes_(memory), attributes_(memory), id_lookup_(memory), rules_(memory),
+              nodes_(memory), attributes_(memory), id_lookup_(memory), doctypes_(memory),
+              rules_(memory),
               parts_(memory), declarations_(memory), lookup_(memory), classes_(memory),
               html_profile_(ATHENA_HTML_PROFILE_HTML_5_3), html20_mode_(0u),
               xhtml_case_sensitive_(false), ready_(false)
@@ -9567,6 +9585,7 @@ namespace
                 nodes_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 attributes_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 id_lookup_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                doctypes_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 rules_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 parts_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 declarations_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -10205,6 +10224,11 @@ namespace
             attributes_[index].name_id = remap_[attributes_[index].name_id];
             attributes_[index].value_id = remap_[attributes_[index].value_id];
         }
+        for (uint16_t index = 0u; index < doctypes_.size(); ++index)
+        {
+            doctypes_[index].public_id = remap_[doctypes_[index].public_id];
+            doctypes_[index].system_id = remap_[doctypes_[index].system_id];
+        }
         for (uint16_t index = 0u; index < rules_.size(); ++index)
         {
             rules_[index].selector_text_id = remap_[rules_[index].selector_text_id];
@@ -10326,6 +10350,9 @@ namespace
             ATHENA_PACKAGE_SECTION_CSS_LOOKUP, lookup_, chunk_bytes, false);
         if (status == ATHENA_STATUS_SUCCESS) status = add_stream(output, sections,
             ATHENA_PACKAGE_SECTION_DOM_ID_LOOKUP, id_lookup_, chunk_bytes, false);
+        if (status == ATHENA_STATUS_SUCCESS && doctypes_.size() != 0u)
+            status = add_stream(output, sections, ATHENA_PACKAGE_SECTION_DOM_DOCTYPE,
+                doctypes_, chunk_bytes, false);
         if (status == ATHENA_STATUS_SUCCESS) status = add_stream(output, sections,
             ATHENA_PACKAGE_SECTION_CSS_CLASS_NAMES, classes_, chunk_bytes, false);
         if (status == ATHENA_STATUS_SUCCESS)
@@ -10349,6 +10376,8 @@ namespace
             ATHENA_PACKAGE_SECTION_DOM_ATTRIBUTES, attributes_);
         if (status == ATHENA_STATUS_SUCCESS) status = add_records(sections,
             ATHENA_PACKAGE_SECTION_DOM_ID_LOOKUP, id_lookup_);
+        if (status == ATHENA_STATUS_SUCCESS && doctypes_.size() != 0u)
+            status = add_records(sections, ATHENA_PACKAGE_SECTION_DOM_DOCTYPE, doctypes_);
         if (status == ATHENA_STATUS_SUCCESS) status = add_records(sections,
             ATHENA_PACKAGE_SECTION_CSS_SELECTOR_PARTS, parts_);
         if (status == ATHENA_STATUS_SUCCESS) status = add_records(sections,

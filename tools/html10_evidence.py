@@ -35,6 +35,7 @@ def section_views(binary):
         record = payload[offset:offset + 24]
         section_id = struct.unpack_from("<H", record, 0)[0]
         result[section_id] = {
+            "flags": struct.unpack_from("<H", record, 2)[0],
             "version": struct.unpack_from("<H", record, 4)[0],
             "offset": struct.unpack_from("<I", record, 8)[0],
             "size": struct.unpack_from("<I", record, 12)[0],

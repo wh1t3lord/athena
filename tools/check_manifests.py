@@ -77,6 +77,7 @@ from html50_tree_evidence import REVISION as HTML50_TREE_REVISION
 from html50_tree_evidence import outputs as generate_html50_tree_evidence
 from html50_tree_evidence import metadata_content_id as html50_metadata_content_id
 from html50_entity_evidence import outputs as generate_html50_entity_evidence
+from html50_doctype_evidence import outputs as generate_html50_doctype_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1575,9 +1576,9 @@ def validate_html50_tree():
     directory = ROOT / "tests/cases" / case / "golden"
     fields = golden_fields(directory, "tree-manifest.txt")
     for key, value in (("schema", 1), ("total_cases", 933),
-            ("supported_comparisons", 764), ("differences", 0),
+            ("supported_comparisons", 765), ("differences", 0),
             ("browser_documents", 150), ("browser_differences", 0),
-            ("pending_cases", 0), ("excluded_cases", 169),
+            ("pending_cases", 0), ("excluded_cases", 168),
             ("upstream_chromium_deltas", 1), ("binary_format_changed", 1)):
         if int(fields[key], 0) != value:
             fail("HTML 5.0 tree manifest mismatch: " + key)
@@ -1590,10 +1591,10 @@ def validate_html50_tree():
             fail("HTML 5.0 tree reproducible evidence mismatch: " + str(path))
     evidence = json.loads((directory / "tree-v1.json").read_text(encoding="utf-8"))
     if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
-            evidence["supported"]["comparisons"] != 764 or \
+            evidence["supported"]["comparisons"] != 765 or \
             evidence["supported"]["differences"] != 0 or \
-            len(evidence["supported"]["cases"]) != 764 or \
-            len(evidence["pending"]) != 0 or len(evidence["excluded"]) != 169 or \
+            len(evidence["supported"]["cases"]) != 765 or \
+            len(evidence["pending"]) != 0 or len(evidence["excluded"]) != 168 or \
             not evidence["supported"]["linear_preorder_validated"] or \
             not evidence["supported"]["deterministic_repeated_bake"]:
         fail("HTML 5.0 tree comparison inventory mismatch")
@@ -1632,7 +1633,7 @@ def validate_html50_tree():
             evidence["scope"]["parse_error_codes_and_locations_checked"] or \
             not evidence["scope"]["document_doctype_serialization_claimed"] or \
             not evidence["scope"]["document_pi_serialization_claimed"] or \
-            evidence["scope"]["document_doctype_public_system_claimed"] or \
+            not evidence["scope"]["document_doctype_public_system_claimed"] or \
             not evidence["scope"]["full_document_comment_serialization_claimed"] or \
             not evidence["scope"]["binary_package_format_changed"] or \
             evidence["scope"]["foreign_content_claimed"] or \
@@ -1741,6 +1742,51 @@ def validate_html50_entities():
         fail("HTML 5.0 entity CTest is not registered")
 
 
+def validate_html50_doctype():
+    case = "001189_html50_doctype"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "doctype-manifest.txt")
+    for key, value in (("schema", 1), ("packages", 3), ("browser_documents", 3),
+            ("differences", 0), ("optional_section_id", 38), ("record_bytes", 8),
+            ("dom_node_bytes", 24), ("public_bytes", 896), ("system_bytes", 896),
+            ("both_bytes", 896), ("public_system_identifiers", 1),
+            ("simple_doctype_compatible", 1)):
+        if int(fields[key], 0) != value:
+            fail("HTML 5.0 DOCTYPE manifest mismatch: " + key)
+    if fields["profile"] != "HTML_5_0_DOCTYPE_IDENTIFIERS" or fields["status"] != "PASS":
+        fail("HTML 5.0 DOCTYPE profile/status mismatch")
+    for path, content in generate_html50_doctype_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("HTML 5.0 DOCTYPE reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "doctype-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
+            evidence["browser_comparisons"]["documents"] != 3 or \
+            evidence["browser_comparisons"]["differences"] != 0:
+        fail("HTML 5.0 DOCTYPE comparison inventory mismatch")
+    for name in ("public", "system", "both"):
+        package = evidence["packages"][name]
+        binary = (ROOT / package["path"]).read_bytes()
+        if len(binary) != package["size"] or len(binary) != int(fields[name + "_bytes"], 0) or \
+                package["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+                fields[name + "_fnv1a"] != package["fnv1a"] or package["doctype_records"] != 1:
+            fail("HTML 5.0 DOCTYPE package identity mismatch: " + name)
+        metadata = ROOT / evidence["browser_comparisons"]["fixtures"][name]["metadata"]
+        if evidence["browser_comparisons"]["fixtures"][name]["metadata_fnv1a"] != \
+                html50_metadata_content_id(metadata):
+            fail("HTML 5.0 DOCTYPE browser hash mismatch: " + name)
+    if not evidence["scope"]["public_and_system_identifiers_claimed"] or \
+            evidence["scope"]["existing_c99_abi_changed"] or \
+            not evidence["scope"]["simple_doctype_packages_compatible"] or \
+            evidence["scope"]["full_html5_claimed"]:
+        fail("HTML 5.0 DOCTYPE scope exceeds implemented behavior")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("HTML 5.0 DOCTYPE input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_doctype_smoke" not in cmake or "athena_doctype_corpus" not in cmake:
+        fail("HTML 5.0 DOCTYPE CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -1750,7 +1796,7 @@ def validate_document_nodes():
             ("dom_section_version", 3), ("sections", 16), ("documents", 1),
             ("sources", 2), ("sequential_reads", 2), ("dom_nodes", 17),
             ("doctype_nodes", 1), ("pi_nodes", 1), ("comment_nodes", 2),
-            ("corpus_supported", 764), ("corpus_pending", 0), ("corpus_excluded", 169),
+            ("corpus_supported", 765), ("corpus_pending", 0), ("corpus_excluded", 168),
             ("browser_documents", 150), ("dom_differences", 0), ("size", 1216)):
         if int(fields[key], 0) != value:
             fail("document manifest mismatch: " + key)
@@ -2467,6 +2513,7 @@ def main():
         validate_comments()
         validate_html50_tree()
         validate_html50_entities()
+        validate_html50_doctype()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()
@@ -2543,8 +2590,9 @@ def main():
     print("HTML 5.0 adoption: 20 supported comparisons, 0 differences, 0 pending, 2 excluded: PASS")
     print("HTML 5.0 fragments: 105 supported comparisons, 0 differences, 0 pending, 1 excluded, 23 Brave innerHTML comparisons: PASS")
     print("HTML 5.0 comments: feature 49, DOM v2, after-body comment, 1024 bytes, zero DOM differences: PASS")
-    print("HTML 5.0 tree: 764 supported comparisons, 0 differences, 0 pending, 169 excluded, 150 Brave DOM comparisons: PASS")
+    print("HTML 5.0 tree: 765 supported comparisons, 0 differences, 0 pending, 168 excluded, 150 Brave DOM comparisons: PASS")
     print("HTML 5.0 entities: 2231 text + 2231 attribute comparisons, 2125 records, zero differences: PASS")
+    print("HTML 5.0 DOCTYPE: 3 public/system packages, section 38, two reads, zero differences: PASS")
     print("HTML 5.0 document nodes: feature 50, DOM v3, 17 nodes, 1216 bytes, zero DOM differences: PASS")
     print("HTML 5.1 temporal: 38 exact Brave comparisons, 12 invalid controls, feature 45: PASS")
     print("HTML 5.2 delta: open/closed dialog, removed keygen, exact Brave DOM/rect/GET: PASS")

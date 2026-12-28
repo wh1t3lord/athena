@@ -1,0 +1,1 @@
+HTML 5.0 versioned public and system DOCTYPE identifiers with direct C99 lookup

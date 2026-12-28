@@ -54,8 +54,8 @@ def outputs():
             browser["layout_metrics"]["clientHeight"] == 480 and
             browser["layout_metrics"]["scale"] == 1, "browser viewport")
     corpus = json.loads((TREE_CASE / "golden/tree-v1.json").read_text(encoding="utf-8"))
-    require(corpus["supported"]["comparisons"] == 764 and len(corpus["pending"]) == 0 and
-            len(corpus["excluded"]) == 169 and corpus["browser_comparisons"]["documents"] == 150,
+    require(corpus["supported"]["comparisons"] == 765 and len(corpus["pending"]) == 0 and
+            len(corpus["excluded"]) == 168 and corpus["browser_comparisons"]["documents"] == 150,
             "full upstream corpus and fixture inventory")
     inputs = {}
     for name in ("document.html", "document.athbake", "site.css"):
@@ -113,7 +113,7 @@ def outputs():
         ("comment_feature_id", 49), ("dom_section_version", 3), ("package_flags", "0x0031"),
         ("sections", len(sections)), ("documents", 1), ("sources", 2), ("sequential_reads", 2),
         ("dom_nodes", 17), ("doctype_nodes", 1), ("pi_nodes", 1), ("comment_nodes", 2),
-        ("corpus_supported", 764), ("corpus_pending", 0), ("corpus_excluded", 169),
+        ("corpus_supported", 765), ("corpus_pending", 0), ("corpus_excluded", 168),
         ("browser_documents", 150), ("dom_differences", 0),
         ("size", len(binary)), ("fnv1a", content_id(binary)),
         ("source", relative(TREE_CASE / "input/document.athbake")),
@@ -145,8 +145,8 @@ def main():
             for path in changed:
                 print("document evidence differs: " + relative(path), file=sys.stderr)
             return 1
-        print("HTML5 document nodes: feature 50, DOM v3, 17 nodes, 764 corpus cases, "
-              "169 excluded, 150 browser comparisons, {} changed".format(len(changed)))
+        print("HTML5 document nodes: feature 50, DOM v3, 17 nodes, 765 corpus cases, "
+              "168 excluded, 150 browser comparisons, {} changed".format(len(changed)))
     except (OSError, ValueError, KeyError, IndexError, StopIteration, struct.error) as error:
         print("document evidence failed: {}".format(error), file=sys.stderr)
         return 1

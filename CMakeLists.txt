@@ -848,6 +848,15 @@ if(ATHENA_BUILD_TESTS)
     set_target_properties(athena_document_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_document_disabled_smoke COMMAND athena_document_disabled_smoke
         "${ATHENA_DOCUMENT_PACKAGE}")
+    add_executable(athena_doctype_smoke tests/cases/001189_html50_doctype/doctype_smoke.c)
+    target_link_libraries(athena_doctype_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_doctype_smoke)
+    set_target_properties(athena_doctype_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_doctype_smoke COMMAND athena_doctype_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001189_html50_doctype/golden/public-v1.athb"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001189_html50_doctype/golden/system-v1.athb"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001189_html50_doctype/golden/both-v1.athb"
+        "${ATHENA_DOCUMENT_PACKAGE}")
     set(ATHENA_HTML50_CONSTRAINTS_PACKAGE
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001172_html50_constraints/golden/constraints-v1.athb")
     add_executable(athena_html50_constraints_smoke tests/cases/001172_html50_constraints/html50_constraints_smoke.c)
@@ -1311,6 +1320,9 @@ if(ATHENA_BUILD_TESTS)
             --bake $<TARGET_FILE:athena_bake> --check)
         add_test(NAME athena_html50_entity_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/html50_entity_evidence.py"
+            --bake $<TARGET_FILE:athena_bake> --check)
+        add_test(NAME athena_doctype_corpus COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/html50_doctype_evidence.py"
             --bake $<TARGET_FILE:athena_bake> --check)
         add_test(NAME athena_html51_temporal_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/html51_temporal_evidence.py" --check)

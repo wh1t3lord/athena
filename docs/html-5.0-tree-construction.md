@@ -4,7 +4,7 @@
 
 Case `001186_html50_tree` executes the unmodified `tests1.dat`, `tests2.dat`, `tests3.dat`, and `tests5.dat` through `tests26.dat` corpora from [WPT parsing resources](https://github.com/web-platform-tests/wpt/tree/4ad746aa56904f76f7ae069c404c66de1e30564d/html/syntax/parsing/resources), where the html5lib tree-construction tests are maintained. The pinned revision and BSD-3-Clause license accompany the input. No download or browser is needed during testing.
 
-The reviewed inventory contains **933 inputs: 764 supported comparisons with zero differences, 0 pending, and 169 explicit exclusions**. Fourteen exclusions are fragment records, one requires public/system DOCTYPE metadata, 153 require SVG/MathML namespaces, and one is the `ThickSpace` upstream/Chromium delta. Every supported package validates physical preorder and deterministic repeated output. Full HTML5, foreign-content namespaces, and public/system DOCTYPE identifiers are not claimed. Complete named references are covered separately by [`html-5.0-entities.md`](html-5.0-entities.md).
+The reviewed inventory contains **933 inputs: 765 supported comparisons with zero differences, 0 pending, and 168 explicit exclusions**. Fourteen exclusions are fragment records, 153 require SVG/MathML namespaces, and one is the `ThickSpace` upstream/Chromium delta. Every supported package validates physical preorder and deterministic repeated output. Full HTML5 and foreign-content namespaces are not claimed. Complete named references and public/system DOCTYPE metadata are covered by [`html-5.0-entities.md`](html-5.0-entities.md) and [`html-5.0-doctype.md`](html-5.0-doctype.md).
 
 Stage 4.11.8 adds EOF implied `head/body`, ignores premature `</body>`/`</html>` before body creation, and maps the HTML `image` start tag to `img`. Two committed captures from **Brave Browser 159.1.101.68**, at 640×480 and DPR 1, provide independent DOM references for `<html><head>` and uppercase `<IMAGE>`. Both Athena comparisons have zero DOM differences and deterministic repeated packages.
 
@@ -65,6 +65,10 @@ Stage 4.11.38 adds `tests24.dat` with bounded lookups for `NotEqualTilde`, `Thic
 Stage 4.11.39 adds all 26 `tests25.dat` inputs without parser changes. Void elements, explicit body handling, and keygen start/end recovery match the pinned trees with physical preorder and deterministic packages. Every input has an independent Brave fixture. The supported inventory is **752 comparisons with 161 exclusions**, and all **138 Brave documents** have zero differences.
 
 Stage 4.11.40 adds `tests26.dat`. All 12 supported `nobr`, malformed-markup, and nested-button cases match without parser changes and have independent Brave fixtures; the other eight records are explicit SVG/MathML namespace exclusions. The supported inventory is **764 comparisons with 169 exclusions**, and all **150 Brave documents** have zero differences.
+
+Stage 4.11.41 implements the complete WHATWG named-reference inventory in case `001188_html50_entities`: 2231 text and 2231 attribute comparisons with a sorted 10-byte-record lookup and exact Brave boundary parity.
+
+Stage 4.11.42 recovers `tests6#47` through optional section 38 for public/system DOCTYPE identifiers. Case `001189_html50_doctype` verifies three packages and three Brave documents with zero differences. The tree inventory is **765 comparisons with 168 exclusions**, and all **150 existing Brave documents** retain zero differences.
 
 ## Execution and linear checks
 

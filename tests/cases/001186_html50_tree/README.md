@@ -2,7 +2,7 @@
 
 ## What is tested
 
-This case compares actual baked Athena DOM trees with independently read WPT/html5lib `tests1.dat`, `tests2.dat`, `tests3.dat`, and `tests5.dat` through `tests26.dat` expected trees. The inventory contains **933 inputs: 764 supported comparisons, 0 pending cases, and 169 explicit exclusions**. Every supported comparison has zero DOM differences and is baked twice to check deterministic output. Fourteen exclusions are fragment records, one requires public/system DOCTYPE metadata, 153 require SVG/MathML namespaces, and one is the documented `ThickSpace` upstream/Chromium delta.
+This case compares actual baked Athena DOM trees with independently read WPT/html5lib `tests1.dat`, `tests2.dat`, `tests3.dat`, and `tests5.dat` through `tests26.dat` expected trees. The inventory contains **933 inputs: 765 supported comparisons, 0 pending cases, and 168 explicit exclusions**. Every supported comparison has zero DOM differences and is baked twice to check deterministic output. Fourteen exclusions are fragment records, 153 require SVG/MathML namespaces, and one is the documented `ThickSpace` upstream/Chromium delta. Public/system DOCTYPE metadata is implemented by `001189_html50_doctype`.
 
 Coverage includes implied document structure, paragraphs and headings, formatting reconstruction, raw-text elements, tables, lists, attributes, legacy element handling, and malformed markup in the supported subset. Every package is checked for physical preorder, valid parent ranges, first/previous/next sibling links, and exact subtree ends.
 
@@ -108,7 +108,9 @@ Stage 4.11.39 adds all 26 `tests25.dat` inputs without parser changes. Void elem
 
 Stage 4.11.40 adds `tests26.dat`. All 12 supported `nobr`, malformed-markup, and nested-button cases match without parser changes and have independent Brave fixtures; the other eight records are explicit SVG/MathML namespace exclusions. The supported inventory is **764 comparisons with 169 exclusions**, and all **150 Brave documents** have zero differences.
 
-This PASS covers the supported subset of the twenty-four pinned input files. Fourteen fragment records are assigned to `001180_html50_fragments`; `tests6#47` requires public/system DOCTYPE metadata. Full HTML5, parse-error positions, public/system DOCTYPE identifiers, foreign content, and every fragment insertion mode are not claimed by this case. Simple DOCTYPE, processing instructions, and full-document comments use DOM section version 3 with feature 50 and independent feature 49. Existing cases `001178_html50_tokenizer`, `001179_html50_adoption`, `001180_html50_fragments`, and `001185_html50_comments` own their respective slices.
+Stage 4.11.41 implements complete WHATWG named references in `001188_html50_entities`. Stage 4.11.42 recovers `tests6#47` with versioned public/system metadata from `001189_html50_doctype`. The supported inventory is **765 comparisons with 168 exclusions**, and all **150 Brave documents** have zero differences.
+
+This PASS covers the supported subset of the twenty-four pinned input files. Fourteen fragment records are assigned to `001180_html50_fragments`; `tests6#47` uses versioned public/system metadata from `001189_html50_doctype`. Full HTML5, parse-error positions, foreign content, and every fragment insertion mode are not claimed by this case. Simple DOCTYPE, processing instructions, and full-document comments use DOM section version 3 with feature 50 and independent feature 49. Existing cases `001178_html50_tokenizer`, `001179_html50_adoption`, `001180_html50_fragments`, and `001185_html50_comments` own their respective slices.
 
 ## Expected behavior
 
@@ -118,7 +120,7 @@ The parser and matcher use bounded linear vectors and iterative node/index handl
 
 ## Pass criteria
 
-- `tools/html50_tree_evidence.py --bake <athena_bake> --check` reports **764 supported comparisons, 0 differences, 0 pending, and 169 excluded**, with **0 changed files**.
+- `tools/html50_tree_evidence.py --bake <athena_bake> --check` reports **765 supported comparisons, 0 differences, 0 pending, and 168 excluded**, with **0 changed files**.
 - All 150 feature-specific browser comparisons report one document and zero DOM differences; all 150 packages are deterministic across repeated bakes.
 - All 933 input labels are accounted for exactly once in supported, pending, or excluded inventories, including one explicit upstream/Chromium delta.
 - A newly matching pending case, a supported regression, or a nondeterministic repeated bake fails the runner so that the reviewed inventory is updated explicitly.

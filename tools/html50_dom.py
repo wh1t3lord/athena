@@ -22,6 +22,8 @@ def load_package(path, fragment=False, document=False):
              for index in range(sections[1]["count"])]
     attributes = [struct.unpack_from("<4H", payload, sections[17]["offset"] + index * 8)
                   for index in range(sections[17]["count"])] if 17 in sections else []
+    doctypes = [struct.unpack_from("<4H", payload, sections[38]["offset"] + index * 8)
+                for index in range(sections[38]["count"])] if 38 in sections else []
 
     def text(string_id):
         if string_id == 0xFFFF:
@@ -42,7 +44,14 @@ def load_package(path, fragment=False, document=False):
     def canonical(index):
         node = nodes[index]
         if node[11] & 0x0010:
-            return {"type": 10}
+            result = {"type": 10}
+            for doctype in doctypes:
+                if doctype[0] == index:
+                    public_id, system_id = text(doctype[1]), text(doctype[2])
+                    if public_id or system_id:
+                        result["publicId"] = public_id
+                        result["systemId"] = system_id
+            return result
         if node[11] & 0x0020:
             return {"type": 7, "target": text(node[0]), "text": text(node[1])}
         if node[11] & 0x0008:
@@ -71,7 +80,11 @@ def load_package(path, fragment=False, document=False):
 def canonical_browser(node, include_comments=False, document=False):
     node_type = node.get("type")
     if node_type == 10:
-        return {"type": 10} if document else None
+        result = {"type": 10}
+        if node.get("publicId") or node.get("systemId"):
+            result["publicId"] = node.get("publicId", "")
+            result["systemId"] = node.get("systemId", "")
+        return result if document else None
     if node_type == 7:
         return {"type": 7, "target": node.get("target", ""),
                 "text": node.get("text", "")} if document else None

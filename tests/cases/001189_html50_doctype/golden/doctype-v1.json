@@ -1,0 +1,111 @@
+{
+  "browser_comparisons": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "differences": 0,
+    "documents": 3,
+    "dpr": 1,
+    "fixtures": {
+      "both": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "dpr": 1.0,
+        "metadata": "tests/cases/001189_html50_doctype/golden/browser-both.json",
+        "metadata_fnv1a": "0x6A1BCE9C",
+        "viewport": "640x480"
+      },
+      "public": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "dpr": 1.0,
+        "metadata": "tests/cases/001189_html50_doctype/golden/browser-public.json",
+        "metadata_fnv1a": "0x6F7B622E",
+        "viewport": "640x480"
+      },
+      "system": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "dpr": 1.0,
+        "metadata": "tests/cases/001189_html50_doctype/golden/browser-system.json",
+        "metadata_fnv1a": "0x7C797184",
+        "viewport": "640x480"
+      }
+    },
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "both.athbake": {
+      "fnv1a": "0x80BDF667",
+      "path": "tests/cases/001189_html50_doctype/input/both.athbake"
+    },
+    "both.html": {
+      "fnv1a": "0x41B41F00",
+      "path": "tests/cases/001189_html50_doctype/input/both.html"
+    },
+    "public.athbake": {
+      "fnv1a": "0xC96E1C79",
+      "path": "tests/cases/001189_html50_doctype/input/public.athbake"
+    },
+    "public.html": {
+      "fnv1a": "0xDF2CBF6E",
+      "path": "tests/cases/001189_html50_doctype/input/public.html"
+    },
+    "site.css": {
+      "fnv1a": "0x811C9DC5",
+      "path": "tests/cases/001189_html50_doctype/input/site.css"
+    },
+    "system.athbake": {
+      "fnv1a": "0xB683B9A5",
+      "path": "tests/cases/001189_html50_doctype/input/system.athbake"
+    },
+    "system.html": {
+      "fnv1a": "0xE0DFBAA8",
+      "path": "tests/cases/001189_html50_doctype/input/system.html"
+    }
+  },
+  "packages": {
+    "both": {
+      "doctype_records": 1,
+      "fnv1a": "0xBD9EA20B",
+      "path": "tests/cases/001189_html50_doctype/golden/both-v1.athb",
+      "publicId": "-//W3C//DTD HTML 4.01//EN",
+      "section_count": 17,
+      "size": 896,
+      "systemId": "http://www.w3.org/TR/html4/strict.dtd"
+    },
+    "public": {
+      "doctype_records": 1,
+      "fnv1a": "0xDD1DA36E",
+      "path": "tests/cases/001189_html50_doctype/golden/public-v1.athb",
+      "publicId": "-//W3C//DTD HTML 4.01//EN",
+      "section_count": 17,
+      "size": 896,
+      "systemId": ""
+    },
+    "system": {
+      "doctype_records": 1,
+      "fnv1a": "0x647F633E",
+      "path": "tests/cases/001189_html50_doctype/golden/system-v1.athb",
+      "publicId": "",
+      "section_count": 17,
+      "size": 896,
+      "systemId": "about:legacy-compat"
+    }
+  },
+  "profile": "HTML_5_0_DOCTYPE_IDENTIFIERS",
+  "schema": 1,
+  "scope": {
+    "dom_node_bytes": 24,
+    "existing_c99_abi_changed": false,
+    "full_html5_claimed": false,
+    "optional_section_id": 38,
+    "public_and_system_identifiers_claimed": true,
+    "record_bytes": 8,
+    "simple_doctype_packages_compatible": true
+  },
+  "status": "PASS",
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "deterministic_repeated_bake": true,
+    "per_package_timeout_seconds": 15,
+    "physical_preorder_validated": true,
+    "real_brave_dom_comparison": true,
+    "runtime_feature_switches": true
+  }
+}

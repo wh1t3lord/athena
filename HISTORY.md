@@ -1,5 +1,28 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.42: versioned public/system DOCTYPE metadata
+
+1. **Общий parser и optional section 38.**
+   - Существующий DOCTYPE parser выделен в stack-only `html5_doctype_read` и переиспользуется tokenizer и semantic baker. PUBLIC, SYSTEM и quoted identifiers обрабатываются без новых allocations.
+   - Добавлены `ATHENA_PACKAGE_SECTION_DOM_DOCTYPE=38` и 8-byte records `{node_index, public_id, system_id, reserved}`. **24-byte DOM node**, DOM v3, старые packages и C99 struct layouts не меняются. Metadata IDs проходят общий string remap, section добавляется и в stream output.
+
+2. **C99 API и binary compatibility.**
+   - `athena_semantic_doctype` возвращает borrowed UTF-8 views, empty views при отсутствии IDs и `INVALID_ARGUMENT` для non-DOCTYPE nodes. Metadata validation проверяет stride/version/flags/node ownership/string IDs/duplicates без allocations и pointer fixups.
+   - Простой DOCTYPE не создаёт section 38 и возвращает empty views. Runtime disabling feature 50 отклоняется, re-enabling успешно. Каждый новый package — **896 bytes**, две sequential reads.
+
+3. **WPT, Brave и regression fixes.**
+   - `tests6#47` снят с DOCTYPE exclusion: **765 supported / 0 pending / 168 exclusions**, 150 Brave fixtures в основном tree case.
+   - Добавлены PUBLIC-only, SYSTEM-only и PUBLIC+SYSTEM packages с тремя независимыми Brave captures. Все **3/3 DOM comparisons** совпадают. `athena_doctype_smoke` и `athena_doctype_corpus` успешны.
+   - Сохранены malformed DOCTYPE recovery `tests2#62`, 114 tokenizer cases и весь full named-entity corpus. Expected-tree reader научился читать quoted public/system fields без изменения upstream input.
+
+4. **Evidence и regressions.**
+   - `html50_doctype_evidence.py --check`, entity/tree/document checks и manifests успешны: **1 189 cases / 2 294 mappings**, **0 changed**. Regressions — **7/7**, **50.26 s**.
+   - Добавлены `docs/html-5.0-doctype.md` и English case README. Следующий этап — CSS 5.x по `TASKS.md`.
+
+5. **Focused и полная VS2026 verification.**
+   - Focused gate — **7:21.029**: VS2013 **3:22.328**, VS2026 **1:57.062**, manifest/license **2:01.466**, whitespace **0.154 s**. Applications, 111 VS2013 tests и 5/5 committed solutions успешны.
+   - Полный VS2026 CTest — **1 295/1 295**, **54.78 s**, включая `athena_doctype_smoke` и `athena_doctype_corpus`. Для предыдущего `52f7500` hosted CI имеет **10/11 success**; AppleClang Release отменён до запуска steps. Следующий этап — CSS1 5.1.
+
 ## 2026-12-28 — Этап 4.11.41: complete WHATWG named character references
 
 1. **Pinned источник и генератор.**

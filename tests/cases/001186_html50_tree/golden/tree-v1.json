@@ -962,10 +962,6 @@
       "reason": "fragment parsing belongs to 001180_html50_fragments"
     },
     {
-      "case": "tests6#47",
-      "reason": "DOCTYPE public/system identifiers require versioned metadata"
-    },
-    {
       "case": "tests7#28",
       "reason": "fragment parsing belongs to 001180_html50_fragments"
     },
@@ -2897,7 +2893,7 @@
   "schema": 1,
   "scope": {
     "binary_package_format_changed": true,
-    "document_doctype_public_system_claimed": false,
+    "document_doctype_public_system_claimed": true,
     "document_doctype_serialization_claimed": true,
     "document_pi_serialization_claimed": true,
     "foreign_content_claimed": false,
@@ -3623,6 +3619,7 @@
       "tests6#42",
       "tests6#43",
       "tests6#46",
+      "tests6#47",
       "tests6#48",
       "tests6#49",
       "tests6#5",
@@ -3678,7 +3675,7 @@
       "tests9#22",
       "tests9#23"
     ],
-    "comparisons": 764,
+    "comparisons": 765,
     "deterministic_repeated_bake": true,
     "differences": 0,
     "linear_preorder_validated": true

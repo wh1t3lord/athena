@@ -45,7 +45,8 @@ SUPPORTED.update("tests24#" + str(index) for index in range(1, 9) if index != 3)
 SUPPORTED.update("tests25#" + str(index) for index in range(1, 27))
 SUPPORTED.update("tests26#" + str(index) for index in range(1, 21)
     if index not in {11, 12, 13, 14, 17, 18, 19, 20})
-EXPECTED_SUPPORTED = 764
+SUPPORTED.add("tests6#47")
+EXPECTED_SUPPORTED = 765
 STRUCTURE_FIXTURES = ("eof", "image", "frameset", "scopes", "tables", "recovery", "strays",
     "select", "markers", "adoption", "scoped", "anchors", "trailing", "document",
     "frameset-content", "list-recovery", "after-body", "raw-end", "plaintext", "malformed",
@@ -100,11 +101,18 @@ def expected_document(lines):
         indent = (len(body) - len(body.lstrip(" "))) // 2
         value = body.lstrip(" ")
         if value.startswith("<!DOCTYPE"):
-            if '"' in value or "'" in value:
-                raise ExcludedTree("DOCTYPE public/system identifiers require versioned metadata")
             while stack[-1][0] >= indent:
                 stack.pop()
-            stack[-1][1]["children"].append({"type": 10})
+            node = {"type": 10}
+            if '"' in value:
+                parts = value.split('"')
+                if len(parts) != 5 or parts[0].strip() != "<!DOCTYPE html" or \
+                        parts[2].strip() or parts[4].strip() != ">":
+                    raise ExcludedTree("unsupported DOCTYPE metadata serialization")
+                if parts[1] or parts[3]:
+                    node["publicId"] = parts[1]
+                    node["systemId"] = parts[3]
+            stack[-1][1]["children"].append(node)
             continue
         if value.startswith("<!--") and value.endswith("-->"):
             while stack[-1][0] >= indent:
@@ -399,7 +407,7 @@ def outputs(baker=None):
             "parse_error_codes_and_locations_checked": False,
             "document_doctype_serialization_claimed": True,
             "document_pi_serialization_claimed": True,
-            "document_doctype_public_system_claimed": False,
+            "document_doctype_public_system_claimed": True,
             "full_document_comment_serialization_claimed": True,
             "foreign_content_claimed": False,
             "upstream_chromium_deltas": 1,

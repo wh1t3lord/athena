@@ -252,7 +252,11 @@
   - [done] **4.11.35. Mixed corpus `tests20.dat`.** Добавлены **64 inputs: 49 supported и 15 namespace exclusions**. Общий inventory — **708 supported / 0 pending / 138 exclusions**. Реализованы button/option scope, persistent form state и quirks fostered `</p>`. **93 Brave documents / 0 differences**. Regressions — **4/4**, focused gate — **2:42.059**, полный VS2026 CTest — **1 292/1 292**, **39.24 s**. Manifests — **1 187 cases / 2 292 mappings**, evidence — **0 changed**.
   - [done] **4.11.36. Namespace-heavy corpus `tests21.dat`.** Добавлены **23 inputs: 1 supported и 22 namespace exclusions**. Общий inventory — **709 supported / 0 pending / 160 exclusions**. Parser changes не потребовались; CDATA-comment получил Brave fixture, всего **94 documents / 0 differences**. Regressions — **4/4**, focused gate — **2:39.010**, полный VS2026 CTest — **1 292/1 292**, **39.28 s**. Manifests — **1 187 cases / 2 292 mappings**, evidence — **0 changed**.
   - [done] **4.11.37. Adoption corpora `tests22.dat` и `tests23.dat`.** Добавлены **5 + 5 supported inputs** без parser changes. Общий inventory — **719 supported / 0 pending / 160 exclusions**. Каждый input получил Brave fixture, всего **104 documents / 0 differences**. Regressions — **4/4**, focused gate — **2:42.762**, полный VS2026 CTest — **1 292/1 292**, **41.38 s**. Manifests — **1 187 cases / 2 292 mappings**, evidence — **0 changed**.
-  - [pending] **4.11.38. Named-entity corpus `tests24.dat`.** Добавить **8 inputs**, **929 bytes**, SHA-256 `fdd5c21f60f42235ded224a03e7182d289088328f460525adaf3c14e772a24ac`. Начальный discovery — **0 supported / 8 pending / 0 exclusions**. Реализовать bounded lookup для `NotEqualTilde`, `ThickSpace`, `NotSubset`, `Gopf` и проверить Chromium whitespace delta без изменения upstream oracle. После этапа выполнить полную native/WSL matrix по cadence.
+  - [done] **4.11.38. Named-entity corpus `tests24.dat`.** Добавлены **8 inputs**: **7 supported и 1 explicit upstream/Chromium delta**. Реализован bounded lookup для `NotEqualTilde`, `ThickSpace`, `NotSubset`, `Gopf`, включая multi-codepoint и non-BMP values. Общий inventory — **726 supported / 0 pending / 161 exclusions / 112 Brave documents**. Regressions — **4/4**, полная native/WSL matrix — **23:50.305**, все sanitizers успешны, VS2022 Debug/Release — **1 292/1 292** каждый. Manifests — **1 187 cases / 2 292 mappings**, evidence — **0 changed**.
+  - [pending] **4.11.39. Formatting corpus `tests25.dat`.** Добавить **26 supported inputs**, **3 586 bytes**, SHA-256 `f2e08fda6d15a08faf9ff0001ec38560d942069cee6b4e264aeedbbacde7da8d`. Discovery уже совпадает для всех inputs; parser changes не требуются.
+  - [pending] **4.11.40. Recovery corpus `tests26.dat`.** Добавить **20 inputs: 12 supported и 8 namespace exclusions**, **8 865 bytes**, SHA-256 `d55d24dfca2444fba759d59346cbab21f7e70340dbb14e2c7af8da3d44abd4ab`. Discovery уже совпадает для supported inputs.
+  - [pending] **4.11.41. Полный HTML5 named character reference lookup.** Добавить versioned static lookup из pinned WHATWG `entities.json`, включая legacy semicolonless forms, multi-codepoint sequences, attribute boundary rules и отдельные differential cases; runtime parsing таблицы запрещён.
+  - [pending] **4.11.42. Public/system DOCTYPE metadata.** Расширить versioned DOM representation для public/system identifiers и снять `tests6#47` exclusion без изменения существующего C99 ABI и старых package layouts.
 
 ## Этап 5 — CSS по профилям и манифесту
 
@@ -292,7 +296,7 @@
 
 ## Этап 8 — SVG и GPU Lottie
 
-- [pending] **8.1. SVG core.** Paths, shapes, transforms, use/symbol и external references.
+- [pending] **8.1. SVG core.** Paths, shapes, transforms, use/symbol и external references. Включить HTML5 SVG/MathML foreign-content tree construction и снять оставшиеся namespace exclusions из `001186_html50_tree` с exact DOM/Brave evidence.
 - [pending] **8.2. SVG painting.** Gradients, patterns, markers, clipping, masking и text.
 - [pending] **8.3. SVG filters/animation.** Offscreen passes и declarative animation.
 - [pending] **8.4. SVG tests.** SVG 1.1/2 W3C/WPT suites и Chromium comparison.

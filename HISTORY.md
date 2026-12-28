@@ -1,5 +1,23 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.38: tests24 named entities and Chromium delta
+
+1. **Pinned corpus и bounded named-entity lookup.**
+   - Добавлены **8 inputs**, **929 bytes**, SHA-256 `fdd5c21f60f42235ded224a03e7182d289088328f460525adaf3c14e772a24ac`. Начальный discovery — **0 supported / 8 pending**.
+   - Статический lookup из четырёх записей добавляет `NotEqualTilde` (`U+2242 U+0338`), `ThickSpace` (`U+205F U+200A`), `NotSubset` (`U+2282 U+20D2`) и `Gopf` (`U+1D53E`) через существующий bounded scratch. Semicolon обязателен; полный named-entity standard не заявляется.
+
+2. **Upstream/Chromium delta без изменения oracle.**
+   - Семь upstream comparisons совпадают. `tests24#3` ожидает empty body, тогда как Brave Browser 159.1.101.68 без trailing newline сохраняет `U+205F U+200A` в body.
+   - Delta явно записан в `excluded` reason и `upstream_chromium_deltas=1`. Все восемь fixtures имеют отдельные manifests/captures и **0 Brave DOM differences**. Общий inventory — **887 inputs: 726 supported / 0 pending / 161 exclusions / 112 Brave documents**.
+
+3. **Evidence и regression checks.**
+   - `html50_tree_evidence.py --check`, `document_evidence.py --check` и manifests успешны: **1 187 cases / 2 292 mappings**, **0 changed**. Regressions — **4/4**, **54.02 s**. Binary format и C99 ABI не меняются.
+   - Для предыдущего `d19e848` hosted CI завершён: **11/11 success**. Следующий `tests25.dat`: **26 supported inputs**, **3 586 bytes**, SHA-256 `f2e08fda6d15a08faf9ff0001ec38560d942069cee6b4e264aeedbbacde7da8d`; discovery уже завершён без differences.
+
+4. **Полная native/WSL matrix по cadence.**
+   - Общее время — **23:50.305**. Native VS2013–VS2026 — **5:45.619**; WSL — **15:49.294**. GCC/Clang Debug — **89/87 s**, Release — **100/97 s**, ASan+UBSan — **280/183 s**; каждый WSL CTest — **1 291/1 291**.
+   - VS2022 Debug и Release — **1 292/1 292** каждый, Release **46.70 s**. Applications, committed solutions, manifests, sanitizer contract и whitespace успешны. Следующий этап — `tests25.dat`, parser changes не требуются.
+
 ## 2026-12-28 — Этап 4.11.37: tests22–23 adoption corpora
 
 1. **Pinned corpora без parser changes.**

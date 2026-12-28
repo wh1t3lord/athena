@@ -18,7 +18,7 @@ CASE = ROOT / "tests/cases/001186_html50_tree"
 GOLDEN = CASE / "golden"
 REVISION = "4ad746aa56904f76f7ae069c404c66de1e30564d"
 UPSTREAM = "https://github.com/web-platform-tests/wpt/tree/" + REVISION + "/html/syntax/parsing/resources"
-EXPECTED_TOTAL = 879
+EXPECTED_TOTAL = 887
 SUPPORTED = {"tests1#" + str(index) for index in range(1, 113)}
 SUPPORTED.update("tests2#" + str(index) for index in range(1, 64))
 SUPPORTED.update("tests3#" + str(index) for index in range(1, 25))
@@ -41,7 +41,8 @@ SUPPORTED.update("tests20#" + str(index) for index in range(1, 65)
 SUPPORTED.add("tests21#3")
 SUPPORTED.update("tests22#" + str(index) for index in range(1, 6))
 SUPPORTED.update("tests23#" + str(index) for index in range(1, 6))
-EXPECTED_SUPPORTED = 719
+SUPPORTED.update("tests24#" + str(index) for index in range(1, 9) if index != 3)
+EXPECTED_SUPPORTED = 726
 STRUCTURE_FIXTURES = ("eof", "image", "frameset", "scopes", "tables", "recovery", "strays",
     "select", "markers", "adoption", "scoped", "anchors", "trailing", "document",
     "frameset-content", "list-recovery", "after-body", "raw-end", "plaintext", "malformed",
@@ -59,7 +60,9 @@ STRUCTURE_FIXTURES = ("eof", "image", "frameset", "scopes", "tables", "recovery"
     "tests19-52", "tests19-53", "tests19-64", "tests19-85", "tests19-95", "tests19-97",
     "tests19-102", "tests19-106", "tests20-40", "tests20-42", "tests20-48", "tests20-51",
     "tests21-03", "tests22-01", "tests22-02", "tests22-03", "tests22-04", "tests22-05",
-    "tests23-01", "tests23-02", "tests23-03", "tests23-04", "tests23-05")
+    "tests23-01", "tests23-02", "tests23-03", "tests23-04", "tests23-05",
+    "tests24-01", "tests24-02", "tests24-03", "tests24-04", "tests24-05", "tests24-06",
+    "tests24-07", "tests24-08")
 
 
 class ExcludedTree(ValueError):
@@ -160,6 +163,10 @@ def cases(path):
         data = chunk[:marker]
         if data.endswith("\n"):
             data = data[:-1]
+        if label == "tests24#3":
+            yield label, data, None, ("upstream expects an empty body; Brave Browser 159.1.101.68 "
+                "preserves U+205F U+200A as body text (verified without trailing newline)")
+            continue
         remainder = chunk[marker + len("#errors\n"):]
         if "#document-fragment" in remainder:
             yield label, data, None, "fragment parsing belongs to 001180_html50_fragments"
@@ -180,7 +187,8 @@ def inventory():
     for name in ("tests1.dat", "tests2.dat", "tests3.dat", "tests5.dat", "tests6.dat", "tests7.dat",
                  "tests8.dat", "tests9.dat", "tests10.dat", "tests11.dat", "tests12.dat",
                  "tests14.dat", "tests15.dat", "tests16.dat", "tests17.dat", "tests18.dat",
-                 "tests19.dat", "tests20.dat", "tests21.dat", "tests22.dat", "tests23.dat"):
+                 "tests19.dat", "tests20.dat", "tests21.dat", "tests22.dat", "tests23.dat",
+                 "tests24.dat"):
         result.extend(cases(CASE / "input" / name))
     if len(result) != EXPECTED_TOTAL:
         raise ValueError("tree corpus input inventory changed: " + str(len(result)))
@@ -337,7 +345,7 @@ def outputs(baker=None):
     if len(matched) + len(excluded) + len(pending) != EXPECTED_TOTAL:
         raise ValueError("tree corpus has unaccounted inputs")
     inputs = {}
-    input_names = ["tests1.dat", "tests2.dat", "tests3.dat", "tests5.dat", "tests6.dat", "tests7.dat", "tests8.dat", "tests9.dat", "tests10.dat", "tests11.dat", "tests12.dat", "tests14.dat", "tests15.dat", "tests16.dat", "tests17.dat", "tests18.dat", "tests19.dat", "tests20.dat", "tests21.dat", "tests22.dat", "tests23.dat", "wpt-LICENSE.md", "site.css"]
+    input_names = ["tests1.dat", "tests2.dat", "tests3.dat", "tests5.dat", "tests6.dat", "tests7.dat", "tests8.dat", "tests9.dat", "tests10.dat", "tests11.dat", "tests12.dat", "tests14.dat", "tests15.dat", "tests16.dat", "tests17.dat", "tests18.dat", "tests19.dat", "tests20.dat", "tests21.dat", "tests22.dat", "tests23.dat", "tests24.dat", "wpt-LICENSE.md", "site.css"]
     for fixture in STRUCTURE_FIXTURES:
         input_names.extend((fixture + ".html", fixture + ".athbake"))
     for name in input_names:
@@ -388,6 +396,7 @@ def outputs(baker=None):
             "document_doctype_public_system_claimed": False,
             "full_document_comment_serialization_claimed": True,
             "foreign_content_claimed": False,
+            "upstream_chromium_deltas": 1,
             "fragment_parsing_claimed_by_this_case": False,
             "binary_package_format_changed": True,
             "matched_load_parsing_claimed": False,
@@ -409,6 +418,7 @@ def outputs(baker=None):
         ("supported_comparisons", len(matched)), ("differences", 0),
         ("browser_documents", browser_comparisons), ("browser_differences", 0),
         ("pending_cases", len(pending)), ("excluded_cases", len(excluded)),
+        ("upstream_chromium_deltas", 1),
         ("full_corpus_status", "SUPPORTED"), ("binary_format_changed", 1),
         ("evidence", "golden/tree-v1.json"), ("reference", UPSTREAM), ("status", "PASS"),
     ]

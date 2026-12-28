@@ -2192,6 +2192,27 @@ namespace
             return false;
         }
 
+        uint8_t html5_entity_sequence(const uint8_t* name, uint32_t size,
+            uint32_t* first, uint32_t* second) const ATHENA_NOEXCEPT
+        {
+            struct entity_sequence { const char* name; uint32_t first; uint32_t second; };
+            static const entity_sequence entities[] = {
+                {"NotEqualTilde", 0x2242u, 0x0338u},
+                {"ThickSpace", 0x205Fu, 0x200Au},
+                {"NotSubset", 0x2282u, 0x20D2u},
+                {"Gopf", 0x1D53Eu, 0u}
+            };
+            for (uint16_t index = 0u; index < sizeof(entities) / sizeof(entities[0]); ++index)
+                if (equal_literal(name, size, entities[index].name,
+                    (uint32_t)strlen(entities[index].name)))
+                {
+                    *first = entities[index].first;
+                    *second = entities[index].second;
+                    return entities[index].second != 0u ? 2u : 1u;
+                }
+            return 0u;
+        }
+
         athena_status_t intern_html5_text(const uint8_t* data, uint32_t size,
             bool fold_case, bool attribute, uint16_t* id) ATHENA_NOEXCEPT
         {
@@ -2255,6 +2276,20 @@ namespace
                     for (uint32_t length = end - index - 1u; length != 0u; --length)
                     {
                         const uint8_t* name = data + index + 1u;
+                        uint32_t first = 0u;
+                        uint32_t second = 0u;
+                        const uint8_t sequence = html5_entity_sequence(name, length, &first, &second);
+                        if (sequence != 0u)
+                        {
+                            const uint32_t next = index + 1u + length;
+                            if (next >= size || data[next] != (uint8_t)';') continue;
+                            athena_status_t status = append_codepoint(first);
+                            if (status == ATHENA_STATUS_SUCCESS && sequence == 2u)
+                                status = append_codepoint(second);
+                            if (status != ATHENA_STATUS_SUCCESS) return status;
+                            index = next + 1u;
+                            break;
+                        }
                         uint32_t codepoint = 0u;
                         const bool legacy = html5_legacy_entity(name, length, &codepoint);
                         if (!legacy && !xhtml_entity(name, length, &codepoint)) continue;

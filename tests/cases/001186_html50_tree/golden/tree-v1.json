@@ -2,7 +2,7 @@
   "browser_comparisons": {
     "browser_version": "Brave Browser 159.1.101.68",
     "differences": 0,
-    "documents": 104,
+    "documents": 112,
     "dpr": 1,
     "fixtures": {
       "adoption": {
@@ -555,6 +555,54 @@
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-tests23-05.json",
         "metadata_fnv1a": "0x35C0F8D3",
+        "scripting": "on"
+      },
+      "tests24-01": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests24-01.json",
+        "metadata_fnv1a": "0xA6B5736B",
+        "scripting": "on"
+      },
+      "tests24-02": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests24-02.json",
+        "metadata_fnv1a": "0x0A054B0D",
+        "scripting": "on"
+      },
+      "tests24-03": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests24-03.json",
+        "metadata_fnv1a": "0x25B44C99",
+        "scripting": "on"
+      },
+      "tests24-04": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests24-04.json",
+        "metadata_fnv1a": "0xB0527B53",
+        "scripting": "on"
+      },
+      "tests24-05": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests24-05.json",
+        "metadata_fnv1a": "0x865D149D",
+        "scripting": "on"
+      },
+      "tests24-06": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests24-06.json",
+        "metadata_fnv1a": "0xF36994C7",
+        "scripting": "on"
+      },
+      "tests24-07": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests24-07.json",
+        "metadata_fnv1a": "0x19D7FD91",
+        "scripting": "on"
+      },
+      "tests24-08": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests24-08.json",
+        "metadata_fnv1a": "0x306970AB",
         "scripting": "on"
       },
       "tests8-01": {
@@ -1272,6 +1320,10 @@
     {
       "case": "tests21#23",
       "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests24#3",
+      "reason": "upstream expects an empty body; Brave Browser 159.1.101.68 preserves U+205F U+200A as body text (verified without trailing newline)"
     }
   ],
   "inputs": {
@@ -2075,6 +2127,74 @@
       "fnv1a": "0x3CB3CF3E",
       "path": "tests/cases/001186_html50_tree/input/tests23.dat"
     },
+    "tests24-01.athbake": {
+      "fnv1a": "0x7E8CEEA5",
+      "path": "tests/cases/001186_html50_tree/input/tests24-01.athbake"
+    },
+    "tests24-01.html": {
+      "fnv1a": "0x2DBC8A31",
+      "path": "tests/cases/001186_html50_tree/input/tests24-01.html"
+    },
+    "tests24-02.athbake": {
+      "fnv1a": "0xA632FE16",
+      "path": "tests/cases/001186_html50_tree/input/tests24-02.athbake"
+    },
+    "tests24-02.html": {
+      "fnv1a": "0x6FCDEE50",
+      "path": "tests/cases/001186_html50_tree/input/tests24-02.html"
+    },
+    "tests24-03.athbake": {
+      "fnv1a": "0xE0B94613",
+      "path": "tests/cases/001186_html50_tree/input/tests24-03.athbake"
+    },
+    "tests24-03.html": {
+      "fnv1a": "0x8ACAAEE1",
+      "path": "tests/cases/001186_html50_tree/input/tests24-03.html"
+    },
+    "tests24-04.athbake": {
+      "fnv1a": "0x4ACC7354",
+      "path": "tests/cases/001186_html50_tree/input/tests24-04.athbake"
+    },
+    "tests24-04.html": {
+      "fnv1a": "0x1D10E5E0",
+      "path": "tests/cases/001186_html50_tree/input/tests24-04.html"
+    },
+    "tests24-05.athbake": {
+      "fnv1a": "0x98BD1329",
+      "path": "tests/cases/001186_html50_tree/input/tests24-05.athbake"
+    },
+    "tests24-05.html": {
+      "fnv1a": "0x4CD8C501",
+      "path": "tests/cases/001186_html50_tree/input/tests24-05.html"
+    },
+    "tests24-06.athbake": {
+      "fnv1a": "0x7D194D7A",
+      "path": "tests/cases/001186_html50_tree/input/tests24-06.athbake"
+    },
+    "tests24-06.html": {
+      "fnv1a": "0x393E83C0",
+      "path": "tests/cases/001186_html50_tree/input/tests24-06.html"
+    },
+    "tests24-07.athbake": {
+      "fnv1a": "0x834060A7",
+      "path": "tests/cases/001186_html50_tree/input/tests24-07.athbake"
+    },
+    "tests24-07.html": {
+      "fnv1a": "0x0D7B83A2",
+      "path": "tests/cases/001186_html50_tree/input/tests24-07.html"
+    },
+    "tests24-08.athbake": {
+      "fnv1a": "0x7ABAB738",
+      "path": "tests/cases/001186_html50_tree/input/tests24-08.athbake"
+    },
+    "tests24-08.html": {
+      "fnv1a": "0x1C709E59",
+      "path": "tests/cases/001186_html50_tree/input/tests24-08.html"
+    },
+    "tests24.dat": {
+      "fnv1a": "0x4EB1324B",
+      "path": "tests/cases/001186_html50_tree/input/tests24.dat"
+    },
     "tests3.dat": {
       "fnv1a": "0xF0991049",
       "path": "tests/cases/001186_html50_tree/input/tests3.dat"
@@ -2215,7 +2335,8 @@
     "full_tree_construction_claimed": false,
     "matched_load_parsing_claimed": false,
     "parse_error_codes_and_locations_checked": false,
-    "supported_slice_complete": true
+    "supported_slice_complete": true,
+    "upstream_chromium_deltas": 1
   },
   "status": "PASS",
   "supported": {
@@ -2815,6 +2936,13 @@
       "tests23#3",
       "tests23#4",
       "tests23#5",
+      "tests24#1",
+      "tests24#2",
+      "tests24#4",
+      "tests24#5",
+      "tests24#6",
+      "tests24#7",
+      "tests24#8",
       "tests3#1",
       "tests3#10",
       "tests3#11",
@@ -2940,7 +3068,7 @@
       "tests9#22",
       "tests9#23"
     ],
-    "comparisons": 719,
+    "comparisons": 726,
     "deterministic_repeated_bake": true,
     "differences": 0,
     "linear_preorder_validated": true

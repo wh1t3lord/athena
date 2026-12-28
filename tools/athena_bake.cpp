@@ -8052,7 +8052,18 @@ namespace
                             equal_literal(token.data, token.size, "select", 6u, true) ||
                             equal_literal(token.data, token.size, "option", 6u, true) ||
                             equal_literal(token.data, token.size, "optgroup", 8u, true);
-                        if (structured_close) (void)html5_close_to(name, open, depth);
+                        if (structured_close)
+                        {
+                            if (equal_literal(token.data, token.size, "table", 5u, true))
+                            {
+                                uint16_t marker = format_depth;
+                                while (marker != 0u && formatting[marker - 1u] != ATHENA_INVALID_ID16)
+                                    --marker;
+                                if (marker != 0u && marker != format_depth)
+                                    html5_active_clear_marker(formatting, format_depth);
+                            }
+                            (void)html5_close_to(name, open, depth);
+                        }
                         else (void)html5_close_inline(name, open, depth);
                     }
                     continue;

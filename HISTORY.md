@@ -1,5 +1,20 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.13: table active-formatting markers
+
+1. **Scoped marker cleanup.**
+   - `</table>` ищет существующий marker и очищает active formatting только при наличии последующих active entries. Cell-level `i` больше не восстанавливается вне table; `X` остается в outer `b`.
+   - Первый blanket variant выявил regression `adoption02#4`: marker от fostered `marquee` без последующих active entries нельзя удалять. Ограниченный lookup сохранил прежний WPT corpus и все supported packages.
+
+2. **WPT и Brave evidence.**
+   - `tests1#21` совпадает exactly: `td/i` пуст, table остается в outer `b`, trailing `X` также в outer `b`, без дополнительного `i` вне table.
+   - Добавлен markers fixture. Реальный **Brave Browser 159.1.101.68**, 640×480 DPR 1: все **9 fixtures / 0 DOM differences**, повторные packages byte-identical.
+   - `001186` — **83 supported / 9 pending / 20 excluded**. Regressions — **8/8**, corpus CTest — **1/1**, evidence `--check` — **0 changed**. Manifest — **1 186 cases / 2 286 mappings**. Binary format/C99 ABI не изменены.
+
+3. **Focused и полная VS2026 verification.**
+   - Focused gate — **2:43.070**: VS2013 **27.359 s**, VS2026 **28.843 s**, manifest/license **1:46.771**, whitespace **0.080 s**. Полный VS2026 CTest — **1 288/1 288**, **17.25 s**. Compiler warnings/errors отсутствуют.
+   - Следующий пункт — 4.11.14, extended nested adoption с точечной диагностикой open/active stacks.
+
 ## 2026-12-28 — Этап 4.11.12: nested select recovery
 
 1. **Nested select и active formatting.**

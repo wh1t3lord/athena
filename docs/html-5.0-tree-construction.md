@@ -4,7 +4,7 @@
 
 Case `001186_html50_tree` executes the unmodified `tests1.dat` corpus from [WPT parsing resources](https://github.com/web-platform-tests/wpt/tree/4ad746aa56904f76f7ae069c404c66de1e30564d/html/syntax/parsing/resources), where the html5lib tree-construction tests are maintained. The pinned revision and BSD-3-Clause license accompany the input. No download or browser is needed during testing.
 
-The reviewed inventory contains **112 inputs: 82 supported comparisons with zero differences, 10 pending, and 20 explicit exclusions**. Pending cases identify tree-construction behavior that does not yet match the oracle. Exclusions identify document representations outside this html-root slice, including document-level DOCTYPE/PI and full-document comments. Full HTML5 conformance is not claimed.
+The reviewed inventory contains **112 inputs: 83 supported comparisons with zero differences, 9 pending, and 20 explicit exclusions**. Pending cases identify tree-construction behavior that does not yet match the oracle. Exclusions identify document representations outside this html-root slice, including document-level DOCTYPE/PI and full-document comments. Full HTML5 conformance is not claimed.
 
 Stage 4.11.8 adds EOF implied `head/body`, ignores premature `</body>`/`</html>` before body creation, and maps the HTML `image` start tag to `img`. Two committed captures from **Brave Browser 159.1.101.68**, at 640×480 and DPR 1, provide independent DOM references for `<html><head>` and uppercase `<IMAGE>`. Both Athena comparisons have zero DOM differences and deterministic repeated packages.
 
@@ -15,6 +15,8 @@ Stage 4.11.10 closes an already open heading before a new heading, applies speci
 Stage 4.11.11 uses the enclosing real table for cell and section transitions, creates implied `colgroup` elements, restores existing body links for stray `</br>`, and applies table/foster rules to `</body>`/`</html>` and `</br>`. It also places metadata after a premature `</html>` in body rather than head. Three additional Brave fixtures verify tables, after-head recovery, and stray end tags. All seven comparisons have zero DOM differences.
 
 Stage 4.11.12 closes the current select for a nested select start, reconstructs active formatting before `option`/`optgroup`, and removes `optgroup`/`option` from the normative special-element lookup. The next option is nested in the reconstructed `b`, while `</b>` uses no-furthest-block closing. An eighth Brave fixture verifies both select children and the trailing text. All eight comparisons have zero DOM differences.
+
+Stage 4.11.13 clears active formatting on `</table>` only when a marker has subsequent active entries. Cell-level `i` is no longer reconstructed outside the table, while the fostered-marquee marker and `adoption02#4` remain unchanged. A ninth Brave fixture verifies the empty cell-level `i` and `X` in the outer `b`. All nine comparisons have zero DOM differences.
 
 ## Execution and linear checks
 

@@ -2,7 +2,7 @@
   "browser_comparisons": {
     "browser_version": "Brave Browser 159.1.101.68",
     "differences": 0,
-    "documents": 8,
+    "documents": 9,
     "dpr": 1,
     "fixtures": {
       "eof": {
@@ -19,6 +19,11 @@
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-image.json",
         "metadata_fnv1a": "0xC41D6180"
+      },
+      "markers": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-markers.json",
+        "metadata_fnv1a": "0xC9480DDB"
       },
       "recovery": {
         "browser_version": "Brave Browser 159.1.101.68",
@@ -155,6 +160,14 @@
       "fnv1a": "0x6D674409",
       "path": "tests/cases/001186_html50_tree/input/image.html"
     },
+    "markers.athbake": {
+      "fnv1a": "0x0B889E27",
+      "path": "tests/cases/001186_html50_tree/input/markers.athbake"
+    },
+    "markers.html": {
+      "fnv1a": "0x0166E2D8",
+      "path": "tests/cases/001186_html50_tree/input/markers.html"
+    },
     "recovery.athbake": {
       "fnv1a": "0x837F83A5",
       "path": "tests/cases/001186_html50_tree/input/recovery.athbake"
@@ -209,10 +222,6 @@
     }
   },
   "pending": [
-    {
-      "case": "tests1#21",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
     {
       "case": "tests1#26",
       "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
@@ -292,6 +301,7 @@
       "tests1#19",
       "tests1#2",
       "tests1#20",
+      "tests1#21",
       "tests1#22",
       "tests1#23",
       "tests1#24",
@@ -350,7 +360,7 @@
       "tests1#98",
       "tests1#99"
     ],
-    "comparisons": 82,
+    "comparisons": 83,
     "deterministic_repeated_bake": true,
     "differences": 0,
     "linear_preorder_validated": true

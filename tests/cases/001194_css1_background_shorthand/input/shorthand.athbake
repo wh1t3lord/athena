@@ -1,0 +1,8 @@
+html-profile html5.0
+css-profile css1
+css1-color
+css1-background
+source html shorthand.html
+source css shorthand.css
+source resource embedded pixel.bmp
+depends shorthand.css pixel.bmp prefetch

@@ -1,0 +1,79 @@
+{
+  "browser_comparisons": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "computed_styles": 8,
+    "differences": 0,
+    "documents": 1,
+    "dpr": 1,
+    "exact_matches": 8,
+    "metadata": "tests/cases/001194_css1_background_shorthand/golden/browser-shorthand.json",
+    "metadata_fnv1a": "0x7DE871B0",
+    "profile_deltas": 0,
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "pixel.bmp": {
+      "fnv1a": "0xAACBB681",
+      "path": "tests/cases/001194_css1_background_shorthand/input/pixel.bmp"
+    },
+    "shorthand.athbake": {
+      "fnv1a": "0xEB991ED1",
+      "path": "tests/cases/001194_css1_background_shorthand/input/shorthand.athbake"
+    },
+    "shorthand.css": {
+      "fnv1a": "0xE8B3BB11",
+      "path": "tests/cases/001194_css1_background_shorthand/input/shorthand.css"
+    },
+    "shorthand.html": {
+      "fnv1a": "0xF358209B",
+      "path": "tests/cases/001194_css1_background_shorthand/input/shorthand.html"
+    }
+  },
+  "profile": "CSS_1_BACKGROUND_SHORTHAND",
+  "rendering": {
+    "browser_png_path": "tests/cases/001194_css1_background_shorthand/golden/browser-shorthand.png",
+    "browser_png_sha256": "63dabc5374850a55743c9c3eb3fa799601a444fcbbce8ef91bb08e8671da531a",
+    "from_surface": true,
+    "pixel_differences": 0,
+    "pixel_samples": 14,
+    "reference_rgba_bytes": 1228800,
+    "reference_rgba_fnv1a": "0x0B57EE32",
+    "reference_rgba_path": "tests/cases/001194_css1_background_shorthand/golden/shorthand-v1.rgba"
+  },
+  "schema": 1,
+  "scope": {
+    "complete_css1_claimed": false,
+    "existing_c99_abi_changed": false,
+    "important_and_post_shorthand_overrides": true,
+    "invalid_shorthand_suppressed": true,
+    "per_longhand_priorities": true,
+    "shorthand_reset_semantics": true
+  },
+  "specification": "https://www.w3.org/TR/2008/REC-CSS1-20080411/#background",
+  "status": "PASS",
+  "supported": {
+    "background_records": 10,
+    "batches": 8,
+    "clips": 4,
+    "color_records": 10,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "draw_calls": 8,
+    "ids": 8,
+    "image_commands": 72,
+    "package_bytes": 6656,
+    "package_fnv1a": "0x4D694303",
+    "package_path": "tests/cases/001194_css1_background_shorthand/golden/shorthand-v1.athb",
+    "physical_preorder_validated": true,
+    "record_bytes": 12,
+    "section_version": 1,
+    "sections": 27
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_and_runtime_switches": true,
+    "legacy_profile_without_directive": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

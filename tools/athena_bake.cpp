@@ -9608,6 +9608,8 @@ namespace
             uint32_t& cursor, bool fold_case, uint16_t* id) ATHENA_NOEXCEPT;
         static bool css1_font_shorthand(const uint8_t* data, uint32_t size,
             css1_font_shorthand_parts& parts) ATHENA_NOEXCEPT;
+        athena_status_t css1_background_intern(const uint8_t* data, uint32_t size)
+            ATHENA_NOEXCEPT;
         athena_status_t add_lookup(uint16_t string_id, uint16_t rule_index,
             uint16_t part_index, uint16_t kind) ATHENA_NOEXCEPT;
         athena_status_t parse_selector(const uint8_t* data, uint32_t size,
@@ -9759,7 +9761,8 @@ namespace
             for (uint16_t index = 0u; index < declarations_.size(); ++index)
             {
                 const athena_interned_string_t& name = strings_[declarations_[index].property_name_id];
-                if (equal_literal(bytes(name), name.size, "background-image", 16u) ||
+                if (equal_literal(bytes(name), name.size, "background", 10u) ||
+                    equal_literal(bytes(name), name.size, "background-image", 16u) ||
                     equal_literal(bytes(name), name.size, "background-repeat", 17u) ||
                     equal_literal(bytes(name), name.size, "background-position", 19u) ||
                     equal_literal(bytes(name), name.size, "background-attachment", 21u)) return true;
@@ -9912,6 +9915,45 @@ namespace
         parts.family_begin = cursor;
         parts.family_size = size - cursor;
         return true;
+    }
+
+    athena_status_t semantic_builder::css1_background_intern(const uint8_t* data,
+        uint32_t size) ATHENA_NOEXCEPT
+    {
+        uint32_t cursor = 0u;
+        uint8_t count = 0u;
+        while (cursor < size)
+        {
+            while (cursor < size && space(data[cursor])) ++cursor;
+            if (cursor == size) break;
+            if (count == 8u) return ATHENA_STATUS_SUCCESS;
+            const uint32_t begin = cursor;
+            uint8_t quote = 0u;
+            uint16_t depth = 0u;
+            while (cursor < size)
+            {
+                const uint8_t value = data[cursor];
+                if (quote != 0u)
+                {
+                    if (value == quote) quote = 0u;
+                }
+                else if (value == (uint8_t)'\'' || value == (uint8_t)'"') quote = value;
+                else if (value == (uint8_t)'(') ++depth;
+                else if (value == (uint8_t)')')
+                {
+                    if (depth == 0u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    --depth;
+                }
+                else if (depth == 0u && space(value)) break;
+                ++cursor;
+            }
+            if (quote != 0u || depth != 0u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            uint16_t id = ATHENA_INVALID_ID16;
+            const athena_status_t status = intern(data + begin, cursor - begin, false, &id);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+            ++count;
+        }
+        return ATHENA_STATUS_SUCCESS;
     }
 
     athena_status_t semantic_builder::add_lookup(uint16_t string_id,
@@ -10346,6 +10388,13 @@ namespace
                         status = intern(source.bytes + value_begin + parts.family_begin,
                             parts.family_size, false, &family_id);
                     }
+                }
+                if (status == ATHENA_STATUS_SUCCESS &&
+                    equal_literal(bytes(strings_[property_id]), strings_[property_id].size,
+                        "background", 10u, true))
+                {
+                    status = css1_background_intern(source.bytes + value_begin,
+                        value_end - value_begin);
                 }
                 if (status == ATHENA_STATUS_SUCCESS)
                 {
@@ -11059,8 +11108,14 @@ namespace
             uint16_t string_id, bool allow_transparent, uint32_t& output) ATHENA_NOEXCEPT;
         static uint8_t css1_background_position_atom(const uint8_t* data, uint32_t size,
             const computed_style& style, int16_t& value, uint16_t& percent) ATHENA_NOEXCEPT;
+        static bool css1_background_position_pair(const uint8_t* first, uint32_t first_size,
+            const uint8_t* second, uint32_t second_size, const computed_style& style,
+            int16_t& x, int16_t& y, uint16_t& flags) ATHENA_NOEXCEPT;
         static bool css1_background_position_value(const uint8_t* data, uint32_t size,
             const computed_style& style, int16_t& x, int16_t& y, uint16_t& flags) ATHENA_NOEXCEPT;
+        static bool css1_background_shorthand(const semantic_builder& semantic,
+            const athena_css_declaration_t& declaration, const computed_style& style,
+            computed_style& expanded) ATHENA_NOEXCEPT;
         static bool css1_font_size_value(const semantic_builder& semantic,
             uint16_t string_id, const computed_style& style, uint16_t& size_q4,
             float& size_exact) ATHENA_NOEXCEPT;
@@ -13117,12 +13172,63 @@ namespace
         return 4u;
     }
 
+    bool layout_builder::css1_background_position_pair(const uint8_t* first, uint32_t first_size,
+        const uint8_t* second, uint32_t second_size, const computed_style& style,
+        int16_t& x, int16_t& y, uint16_t& flags) ATHENA_NOEXCEPT
+    {
+        uint8_t types[2];
+        int16_t values[2];
+        uint16_t percentages[2];
+        const uint8_t* inputs[2] = {first, second};
+        const uint32_t sizes[2] = {first_size, second_size};
+        for (uint8_t index = 0u; index < 2u; ++index)
+        {
+            values[index] = 0;
+            percentages[index] = 0u;
+            types[index] = css1_background_position_atom(inputs[index], sizes[index],
+                style, values[index], percentages[index]);
+            if (types[index] == 0u) return false;
+        }
+        x = 0;
+        y = 800;
+        flags = ATHENA_CSS1_BACKGROUND_POSITION_X_PERCENT |
+            ATHENA_CSS1_BACKGROUND_POSITION_Y_PERCENT;
+        if (types[0] == 2u)
+        {
+            if (types[1] == 2u) return false;
+            y = values[0];
+            x = values[1];
+            if (types[1] == 3u) x = 800;
+        }
+        else
+        {
+            if (types[1] == 1u) return false;
+            x = values[0];
+            y = values[1];
+            if (types[0] == 3u) x = 800;
+            if (types[1] == 3u) y = 800;
+        }
+        if (types[0] == 4u && percentages[0] == 0u)
+        {
+            if (types[0] == 2u) flags &= (uint16_t)~ATHENA_CSS1_BACKGROUND_POSITION_Y_PERCENT;
+            else flags &= (uint16_t)~ATHENA_CSS1_BACKGROUND_POSITION_X_PERCENT;
+        }
+        if (types[1] == 4u && percentages[1] == 0u)
+        {
+            if (types[0] == 2u) flags &= (uint16_t)~ATHENA_CSS1_BACKGROUND_POSITION_X_PERCENT;
+            else flags &= (uint16_t)~ATHENA_CSS1_BACKGROUND_POSITION_Y_PERCENT;
+        }
+        return true;
+    }
+
     bool layout_builder::css1_background_position_value(const uint8_t* data, uint32_t size,
         const computed_style& style, int16_t& x, int16_t& y, uint16_t& flags) ATHENA_NOEXCEPT
     {
         uint8_t types[2];
         int16_t values[2];
         uint16_t percentages[2];
+        uint32_t begins[2];
+        uint32_t sizes[2];
         uint32_t cursor = 0u;
         uint8_t count = 0u;
         while (cursor < size)
@@ -13132,6 +13238,8 @@ namespace
             if (count == 2u) return false;
             const uint32_t begin = cursor;
             while (cursor < size && !layout_space(data[cursor])) ++cursor;
+            begins[count] = begin;
+            sizes[count] = cursor - begin;
             values[count] = 0;
             percentages[count] = 0u;
             types[count] = css1_background_position_atom(data + begin, cursor - begin,
@@ -13160,31 +13268,143 @@ namespace
                 flags &= (uint16_t)~ATHENA_CSS1_BACKGROUND_POSITION_X_PERCENT;
             return true;
         }
-        if (types[0] == 2u)
+        return css1_background_position_pair(data + begins[0], sizes[0],
+            data + begins[1], sizes[1], style, x, y, flags);
+    }
+
+    bool layout_builder::css1_background_shorthand(const semantic_builder& semantic,
+        const athena_css_declaration_t& declaration, const computed_style& style,
+        computed_style& expanded) ATHENA_NOEXCEPT
+    {
+        struct token { uint32_t begin; uint32_t size; };
+        const athena_interned_string_t& text = semantic.strings_[declaration.value_id];
+        const uint8_t* data = semantic.pool_.data() + text.offset;
+        token tokens[8];
+        uint8_t count = 0u;
+        uint32_t cursor = 0u;
+        while (cursor < text.size)
         {
-            if (types[1] == 2u) return false;
-            y = values[0];
-            x = values[1];
-            if (types[1] == 3u) x = 800;
+            while (cursor < text.size && layout_space(data[cursor])) ++cursor;
+            if (cursor == text.size) break;
+            if (count == 8u) return false;
+            const uint32_t begin = cursor;
+            uint8_t quote = 0u;
+            uint16_t depth = 0u;
+            while (cursor < text.size)
+            {
+                const uint8_t value = data[cursor];
+                if (quote != 0u)
+                {
+                    if (value == quote) quote = 0u;
+                }
+                else if (value == (uint8_t)'\'' || value == (uint8_t)'"') quote = value;
+                else if (value == (uint8_t)'(') ++depth;
+                else if (value == (uint8_t)')')
+                {
+                    if (depth == 0u) return false;
+                    --depth;
+                }
+                else if (depth == 0u && layout_space(value)) break;
+                ++cursor;
+            }
+            if (quote != 0u || depth != 0u) return false;
+            tokens[count].begin = begin;
+            tokens[count].size = cursor - begin;
+            ++count;
         }
-        else
+        if (count == 0u) return false;
+        expanded = style;
+        expanded.background = 0u;
+        expanded.background_image = ATHENA_INVALID_ID16;
+        expanded.background_repeat = ATHENA_CSS1_BACKGROUND_REPEAT_X |
+            ATHENA_CSS1_BACKGROUND_REPEAT_Y;
+        expanded.background_position_flags = ATHENA_CSS1_BACKGROUND_POSITION_X_PERCENT |
+            ATHENA_CSS1_BACKGROUND_POSITION_Y_PERCENT;
+        expanded.background_position_x_q4 = 0;
+        expanded.background_position_y_q4 = 0;
+        uint8_t seen = 0u;
+        uint8_t position_count = 0u;
+        token positions[2];
+        for (uint8_t index = 0u; index < count; ++index)
         {
-            if (types[1] == 1u) return false;
-            x = values[0];
-            y = values[1];
-            if (types[0] == 3u) x = 800;
-            if (types[1] == 3u) y = 800;
+            const uint8_t* token_data = data + tokens[index].begin;
+            const uint32_t token_size = tokens[index].size;
+            if (semantic_builder::equal_literal(token_data, token_size, "none", 4u, true))
+            {
+                if ((seen & 2u) != 0u) return false;
+                seen |= 2u;
+                expanded.background_image = ATHENA_INVALID_ID16;
+                continue;
+            }
+            if (token_size >= 5u && semantic_builder::equal_literal(token_data, 4u,
+                "url(", 4u, true) && token_data[token_size - 1u] == (uint8_t)')')
+            {
+                if ((seen & 2u) != 0u) return false;
+                seen |= 2u;
+                expanded.background_image = find_bytes(semantic, token_data, token_size, false);
+                if (expanded.background_image == ATHENA_INVALID_ID16) return false;
+                continue;
+            }
+            if (semantic_builder::equal_literal(token_data, token_size, "repeat", 6u, true) ||
+                semantic_builder::equal_literal(token_data, token_size, "repeat-x", 8u, true) ||
+                semantic_builder::equal_literal(token_data, token_size, "repeat-y", 8u, true) ||
+                semantic_builder::equal_literal(token_data, token_size, "no-repeat", 9u, true))
+            {
+                if ((seen & 4u) != 0u) return false;
+                seen |= 4u;
+                if (token_size == 9u) expanded.background_repeat = 0u;
+                else if (token_size == 6u)
+                    expanded.background_repeat = ATHENA_CSS1_BACKGROUND_REPEAT_X |
+                        ATHENA_CSS1_BACKGROUND_REPEAT_Y;
+                else expanded.background_repeat = token_data[7] == (uint8_t)'x' ?
+                    (uint16_t)ATHENA_CSS1_BACKGROUND_REPEAT_X :
+                    (uint16_t)ATHENA_CSS1_BACKGROUND_REPEAT_Y;
+                continue;
+            }
+            if (semantic_builder::equal_literal(token_data, token_size, "fixed", 5u, true) ||
+                semantic_builder::equal_literal(token_data, token_size, "scroll", 6u, true))
+            {
+                if ((seen & 8u) != 0u) return false;
+                seen |= 8u;
+                if (token_size == 5u)
+                    expanded.background_position_flags |= ATHENA_CSS1_BACKGROUND_ATTACHMENT_FIXED;
+                else expanded.background_position_flags &=
+                    (uint16_t)~ATHENA_CSS1_BACKGROUND_ATTACHMENT_FIXED;
+                continue;
+            }
+            const uint16_t string_id = find_bytes(semantic, token_data, token_size, false);
+            if (string_id != ATHENA_INVALID_ID16)
+            {
+                uint32_t color = 0u;
+                if (css1_color_value(semantic, string_id, true, color) == ATHENA_STATUS_SUCCESS)
+                {
+                    if ((seen & 1u) != 0u) return false;
+                    seen |= 1u;
+                    expanded.background = color;
+                    continue;
+                }
+            }
+            if (position_count == 2u) return false;
+            positions[position_count].begin = tokens[index].begin;
+            positions[position_count].size = tokens[index].size;
+            ++position_count;
         }
-        if (types[0] == 4u && percentages[0] == 0u)
+        const uint16_t attachment = expanded.background_position_flags &
+            ATHENA_CSS1_BACKGROUND_ATTACHMENT_FIXED;
+        if (position_count == 1u)
         {
-            if (types[0] == 2u) flags &= (uint16_t)~ATHENA_CSS1_BACKGROUND_POSITION_Y_PERCENT;
-            else flags &= (uint16_t)~ATHENA_CSS1_BACKGROUND_POSITION_X_PERCENT;
+            if (!css1_background_position_value(data + positions[0].begin,
+                positions[0].size, style, expanded.background_position_x_q4,
+                expanded.background_position_y_q4, expanded.background_position_flags)) return false;
         }
-        if (types[1] == 4u && percentages[1] == 0u)
+        else if (position_count == 2u)
         {
-            if (types[0] == 2u) flags &= (uint16_t)~ATHENA_CSS1_BACKGROUND_POSITION_X_PERCENT;
-            else flags &= (uint16_t)~ATHENA_CSS1_BACKGROUND_POSITION_Y_PERCENT;
+            if (!css1_background_position_pair(data + positions[0].begin,
+                positions[0].size, data + positions[1].begin, positions[1].size, style,
+                expanded.background_position_x_q4, expanded.background_position_y_q4,
+                expanded.background_position_flags)) return false;
         }
+        expanded.background_position_flags |= attachment;
         return true;
     }
 
@@ -13325,6 +13545,47 @@ namespace
                 priorities[19] = next;
             }
             css1_line_height_refresh(style);
+            return ATHENA_STATUS_SUCCESS;
+        }
+        if (property == 2u && style.css1_background_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "background"))
+        {
+            computed_style expanded;
+            if (!css1_background_shorthand(semantic, declaration, style, expanded))
+                return ATHENA_STATUS_SUCCESS;
+            if (better(next, priorities[2]))
+            {
+                style.background = expanded.background;
+                priorities[2] = next;
+            }
+            if (better(next, priorities[8]))
+            {
+                style.background_image = expanded.background_image;
+                priorities[8] = next;
+            }
+            if (better(next, priorities[20]))
+            {
+                style.background_repeat = expanded.background_repeat;
+                priorities[20] = next;
+            }
+            if (better(next, priorities[21]))
+            {
+                style.background_position_x_q4 = expanded.background_position_x_q4;
+                style.background_position_y_q4 = expanded.background_position_y_q4;
+                style.background_position_flags = (style.background_position_flags &
+                    ATHENA_CSS1_BACKGROUND_ATTACHMENT_FIXED) |
+                    (expanded.background_position_flags &
+                    (ATHENA_CSS1_BACKGROUND_POSITION_X_PERCENT |
+                    ATHENA_CSS1_BACKGROUND_POSITION_Y_PERCENT));
+                priorities[21] = next;
+            }
+            if (better(next, priorities[22]))
+            {
+                style.background_position_flags = (style.background_position_flags &
+                    (uint16_t)~ATHENA_CSS1_BACKGROUND_ATTACHMENT_FIXED) |
+                    (expanded.background_position_flags & ATHENA_CSS1_BACKGROUND_ATTACHMENT_FIXED);
+                priorities[22] = next;
+            }
             return ATHENA_STATUS_SUCCESS;
         }
         if (!better(next, priorities[property]))
@@ -13517,7 +13778,8 @@ namespace
                 style, x, y, flags)) return ATHENA_STATUS_SUCCESS;
             style.background_position_x_q4 = x;
             style.background_position_y_q4 = y;
-            style.background_position_flags = flags;
+            style.background_position_flags = (style.background_position_flags &
+                ATHENA_CSS1_BACKGROUND_ATTACHMENT_FIXED) | flags;
         }
         else if (property == 22u)
         {

@@ -1,0 +1,8 @@
+div { width: 64px; height: 16px; }
+#shorthand-full { background: #123456 url(pixel.bmp) no-repeat fixed right bottom; }
+#shorthand-none { background-color: red; background-image: url(pixel.bmp); background-repeat: repeat-x; background-attachment: fixed; background-position: 10px 20px; background: none; }
+#shorthand-important { background-color: #abcdef !important; background-image: url(pixel.bmp) !important; background: #123456 no-repeat; }
+#shorthand-after { background: #123456 url(pixel.bmp) no-repeat; background-position: center; background-attachment: fixed; }
+#shorthand-color-only { background: rgb(10, 20, 30); }
+#shorthand-repeat { background: url(pixel.bmp) repeat-x 25% 75%; }
+#shorthand-invalid { background: #123456 url(pixel.bmp) no-repeat bogus; }

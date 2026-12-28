@@ -82,6 +82,7 @@ from css1_font_evidence import outputs as generate_css1_font_evidence
 from css1_color_evidence import outputs as generate_css1_color_evidence
 from css1_background_evidence import outputs as generate_css1_background_evidence
 from css1_position_evidence import outputs as generate_css1_position_evidence
+from css1_shorthand_evidence import outputs as generate_css1_shorthand_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -256,11 +257,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 130),
-        "vs17": ("v141", 130),
-        "vs19": ("v142", 197),
-        "vs22": ("v143", 197),
-        "vs26": ("v145", 197),
+        "vs13": ("v120", 132),
+        "vs17": ("v141", 132),
+        "vs19": ("v142", 199),
+        "vs22": ("v143", 199),
+        "vs26": ("v145", 199),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -2049,6 +2050,72 @@ def validate_css1_position():
         fail("CSS1 position CTest registration is incomplete")
 
 
+def validate_css1_shorthand():
+    case = "001194_css1_background_shorthand"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "shorthand-manifest.txt")
+    for key, value in (("schema", 1), ("ids", 8), ("background_records", 10),
+            ("color_records", 10), ("record_bytes", 12), ("section_version", 1),
+            ("image_commands", 72), ("batches", 8), ("draw_calls", 8),
+            ("browser_styles", 8), ("exact_matches", 8), ("profile_deltas", 0),
+            ("pixel_samples", 14), ("differences", 0), ("package_bytes", 6656),
+            ("complete_css1", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS1 shorthand manifest mismatch: " + key)
+    if fields["profile"] != "CSS_1_BACKGROUND_SHORTHAND" or fields["status"] != "PASS":
+        fail("CSS1 shorthand profile/status mismatch")
+    for path, content in generate_css1_shorthand_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS1 shorthand reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "shorthand-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
+            supported["ids"] != 8 or supported["background_records"] != 10 or \
+            supported["color_records"] != 10 or supported["image_commands"] != 72 or \
+            supported["batches"] != 8 or supported["draw_calls"] != 8 or \
+            supported["clips"] != 4 or supported["differences"] != 0 or \
+            not supported["deterministic_repeated_bake"] or \
+            not supported["physical_preorder_validated"]:
+        fail("CSS1 shorthand comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            fields["package_fnv1a"] != supported["package_fnv1a"]:
+        fail("CSS1 shorthand package identity mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["computed_styles"] != 8 or browser["exact_matches"] != 8 or \
+            browser["profile_deltas"] != 0 or browser["differences"] != 0 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x480" or browser["dpr"] != 1 or \
+            browser["metadata_fnv1a"] != html50_metadata_content_id(ROOT / browser["metadata"]):
+        fail("CSS1 shorthand browser inventory mismatch")
+    rendering = evidence["rendering"]
+    rgba = (ROOT / rendering["reference_rgba_path"]).read_bytes()
+    browser_png = (ROOT / rendering["browser_png_path"]).read_bytes()
+    if rendering["pixel_samples"] != 14 or rendering["pixel_differences"] != 0 or \
+            not rendering["from_surface"] or len(rgba) != 640 * 480 * 4 or \
+            rendering["reference_rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)) or \
+            fields["rgba_fnv1a"] != rendering["reference_rgba_fnv1a"] or \
+            rendering["browser_png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("CSS1 shorthand rendering evidence mismatch")
+    if not evidence["scope"]["shorthand_reset_semantics"] or \
+            not evidence["scope"]["per_longhand_priorities"] or \
+            not evidence["scope"]["important_and_post_shorthand_overrides"] or \
+            not evidence["scope"]["invalid_shorthand_suppressed"] or \
+            evidence["scope"]["complete_css1_claimed"] or \
+            evidence["scope"]["existing_c99_abi_changed"] or \
+            not evidence["validation"]["reference_rgba_reproduced"] or \
+            not evidence["validation"]["legacy_profile_without_directive"]:
+        fail("CSS1 shorthand scope exceeds implemented behavior")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS1 shorthand input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css1_shorthand_smoke" not in cmake or "athena_css1_shorthand_corpus" not in cmake or \
+            "athena_css1_shorthand_disabled_smoke" not in cmake:
+        fail("CSS1 shorthand CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -2551,8 +2618,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 117:
-        fail("VS2013 runner must invoke 117 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 119:
+        fail("VS2013 runner must invoke 119 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -2780,6 +2847,7 @@ def main():
         validate_css1_color()
         validate_css1_background()
         validate_css1_position()
+        validate_css1_shorthand()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()
@@ -2863,6 +2931,7 @@ def main():
     print("CSS1 color: 36 pairs, 35 exact, 1 delta, 19 Athena/Brave pixel samples: PASS")
     print("CSS1 background: 11 exact, 3154 tiles, 7 draw calls, 20 pixel samples: PASS")
     print("CSS1 position: 14 exact, 1 delta, 2242 tiles, 28 pixel samples: PASS")
+    print("CSS1 shorthand: 8 exact, 72 commands, 14 pixel samples: PASS")
     print("HTML 5.0 document nodes: feature 50, DOM v3, 17 nodes, 1216 bytes, zero DOM differences: PASS")
     print("HTML 5.1 temporal: 38 exact Brave comparisons, 12 invalid controls, feature 45: PASS")
     print("HTML 5.2 delta: open/closed dialog, removed keygen, exact Brave DOM/rect/GET: PASS")

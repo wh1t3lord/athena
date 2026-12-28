@@ -1,5 +1,32 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 5.1.8: CSS1 background shorthand
+
+1. **Bounded shorthand tokenization и resource interning.**
+   - Реализован parser максимум восьми tokens с учётом quotes/parentheses: color, `none`/`url(...)`, repeat, fixed/scroll и one/two position components в любом порядке. URL и остальные tokens интернируются на CSS parse stage и разрешаются через binary lookup без host pointers.
+   - Shorthand сначала сбрасывает color/image/repeat/attachment/position, затем применяет значения. `none` восстанавливает transparent, no image, repeat both, scroll и zero percentage positions. Invalid token отклоняет весь shorthand атомарно, без partial updates.
+
+2. **Independent longhand priorities и rendering.**
+   - Каждый expanded longhand получает независимый cascade priority. `!important` сохраняет color/image даже при последующем non-important shorthand; declarations после shorthand изменяют только собственный component. Fixed flags сохраняются при position parsing и viewport clipping.
+   - Full example: hex color + embedded URL + no-repeat + fixed + right bottom. Reset, color-only, repeat-offset и invalid cases также реализованы. Feature 52/53 независимо отклоняют sections 42/43 при runtime disable; bake без directives их не создаёт.
+
+3. **Brave и reference evidence.**
+   - Case содержит **8 exact computed results**, sections 42/43 по **10 records**, **72 commands, 8 batches, 4 clips и 8 draw calls**. `shorthand-repeat` содержит 65 tiles из-за fractional offset и корректного partial-tile coverage.
+   - **14 pixel assertions** сравнивают Athena reference RGBA и Brave `fromSurface=true`: reset, important color, fixed viewport clipping, repeat offsets и color-only. Package — **6 656 bytes**, FNV-1a `0x4D694303`; reference RGBA — FNV-1a `0x0B57EE32`.
+   - C99 smoke проверяет records, coordinates, pixels, two reads и independent switches; compile-disabled API возвращает `NOT_COMPILED`. Repeated bake, physical preorder и deterministic RGBA успешны.
+
+4. **Offline integration и regressions.**
+   - Пять committed solutions содержат **132/132/199/199/199 projects** с shorthand GUIDs `...00F9–00FA`. Native runner выполняет **119 unique VS2013 tests**, default/disabled consumers и corpus успешны.
+   - Regressions — **22/22**, **51.63 s**. Manifests — **1 194 cases / 2 304 mappings**, solutions **5/5**, evidence — **0 changed**. `git diff --check` и root-artifact audit успешны.
+
+5. **Focused и полная verification.**
+   - Focused gate — **3:08.576**: VS2013 **55.272 s**, VS2026 **27.443 s**, manifest/license **1:45.778**, whitespace **0.083 s**. Applications и offline solutions успешны.
+   - Полный VS2026 CTest — **1 310/1 310**, **49.69 s**. Для `6f383c7` hosted CI — **9/11 success**; оба AppleClang jobs отменены до steps, остальные compilers/sanitizers успешны. Новый SHA проверяется отдельно после публикации.
+
+6. **Документация и следующий пункт.**
+   - Добавлены `docs/css-1-background-shorthand.md` и English case README; root README, test manifest и coverage mapping обновлены. `AGENTS.md` сокращён и остаётся ниже **32 KiB**.
+   - Следующий этап — **5.1.9 CSS1 word-spacing и letter-spacing**: normal/length/negative values, units, inheritance, compact glyph-advance records и Brave/reference comparisons.
+
 ## 2026-12-28 — Этап 5.1.7: CSS1 background-position и attachment
 
 1. **Signed Q4 positions без изменения binary layout.**

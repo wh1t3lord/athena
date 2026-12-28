@@ -2,7 +2,7 @@
   "browser_comparisons": {
     "browser_version": "Brave Browser 159.1.101.68",
     "differences": 0,
-    "documents": 94,
+    "documents": 104,
     "dpr": 1,
     "fixtures": {
       "adoption": {
@@ -495,6 +495,66 @@
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-tests21-03.json",
         "metadata_fnv1a": "0x92F4B32C",
+        "scripting": "on"
+      },
+      "tests22-01": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests22-01.json",
+        "metadata_fnv1a": "0x8B6AAA0D",
+        "scripting": "on"
+      },
+      "tests22-02": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests22-02.json",
+        "metadata_fnv1a": "0xF18F7446",
+        "scripting": "on"
+      },
+      "tests22-03": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests22-03.json",
+        "metadata_fnv1a": "0xA7472B12",
+        "scripting": "on"
+      },
+      "tests22-04": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests22-04.json",
+        "metadata_fnv1a": "0xB4AC7CE0",
+        "scripting": "on"
+      },
+      "tests22-05": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests22-05.json",
+        "metadata_fnv1a": "0xCDE7DBF8",
+        "scripting": "on"
+      },
+      "tests23-01": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests23-01.json",
+        "metadata_fnv1a": "0x3C919280",
+        "scripting": "on"
+      },
+      "tests23-02": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests23-02.json",
+        "metadata_fnv1a": "0x6AAE5EAB",
+        "scripting": "on"
+      },
+      "tests23-03": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests23-03.json",
+        "metadata_fnv1a": "0xF58E624E",
+        "scripting": "on"
+      },
+      "tests23-04": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests23-04.json",
+        "metadata_fnv1a": "0x18736F01",
+        "scripting": "on"
+      },
+      "tests23-05": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests23-05.json",
+        "metadata_fnv1a": "0x35C0F8D3",
         "scripting": "on"
       },
       "tests8-01": {
@@ -1927,6 +1987,94 @@
       "fnv1a": "0xB4182EB1",
       "path": "tests/cases/001186_html50_tree/input/tests21.dat"
     },
+    "tests22-01.athbake": {
+      "fnv1a": "0x4A1BA0F3",
+      "path": "tests/cases/001186_html50_tree/input/tests22-01.athbake"
+    },
+    "tests22-01.html": {
+      "fnv1a": "0x10C07276",
+      "path": "tests/cases/001186_html50_tree/input/tests22-01.html"
+    },
+    "tests22-02.athbake": {
+      "fnv1a": "0x3D19D230",
+      "path": "tests/cases/001186_html50_tree/input/tests22-02.athbake"
+    },
+    "tests22-02.html": {
+      "fnv1a": "0xC424B6C5",
+      "path": "tests/cases/001186_html50_tree/input/tests22-02.html"
+    },
+    "tests22-03.athbake": {
+      "fnv1a": "0xBBAF4E85",
+      "path": "tests/cases/001186_html50_tree/input/tests22-03.athbake"
+    },
+    "tests22-03.html": {
+      "fnv1a": "0x9A67A219",
+      "path": "tests/cases/001186_html50_tree/input/tests22-03.html"
+    },
+    "tests22-04.athbake": {
+      "fnv1a": "0x18BC14DA",
+      "path": "tests/cases/001186_html50_tree/input/tests22-04.athbake"
+    },
+    "tests22-04.html": {
+      "fnv1a": "0xACCF4E81",
+      "path": "tests/cases/001186_html50_tree/input/tests22-04.html"
+    },
+    "tests22-05.athbake": {
+      "fnv1a": "0xD6BDF507",
+      "path": "tests/cases/001186_html50_tree/input/tests22-05.athbake"
+    },
+    "tests22-05.html": {
+      "fnv1a": "0xB486F36E",
+      "path": "tests/cases/001186_html50_tree/input/tests22-05.html"
+    },
+    "tests22.dat": {
+      "fnv1a": "0xA6B03D66",
+      "path": "tests/cases/001186_html50_tree/input/tests22.dat"
+    },
+    "tests23-01.athbake": {
+      "fnv1a": "0xBB93BF88",
+      "path": "tests/cases/001186_html50_tree/input/tests23-01.athbake"
+    },
+    "tests23-01.html": {
+      "fnv1a": "0x40346DBD",
+      "path": "tests/cases/001186_html50_tree/input/tests23-01.html"
+    },
+    "tests23-02.athbake": {
+      "fnv1a": "0x1DE8BD8B",
+      "path": "tests/cases/001186_html50_tree/input/tests23-02.athbake"
+    },
+    "tests23-02.html": {
+      "fnv1a": "0x1457B95B",
+      "path": "tests/cases/001186_html50_tree/input/tests23-02.html"
+    },
+    "tests23-03.athbake": {
+      "fnv1a": "0xD90DF64E",
+      "path": "tests/cases/001186_html50_tree/input/tests23-03.athbake"
+    },
+    "tests23-03.html": {
+      "fnv1a": "0x444686EF",
+      "path": "tests/cases/001186_html50_tree/input/tests23-03.html"
+    },
+    "tests23-04.athbake": {
+      "fnv1a": "0x857777E1",
+      "path": "tests/cases/001186_html50_tree/input/tests23-04.athbake"
+    },
+    "tests23-04.html": {
+      "fnv1a": "0x0F190970",
+      "path": "tests/cases/001186_html50_tree/input/tests23-04.html"
+    },
+    "tests23-05.athbake": {
+      "fnv1a": "0xA9ECDA4C",
+      "path": "tests/cases/001186_html50_tree/input/tests23-05.athbake"
+    },
+    "tests23-05.html": {
+      "fnv1a": "0x6CBC31AC",
+      "path": "tests/cases/001186_html50_tree/input/tests23-05.html"
+    },
+    "tests23.dat": {
+      "fnv1a": "0x3CB3CF3E",
+      "path": "tests/cases/001186_html50_tree/input/tests23.dat"
+    },
     "tests3.dat": {
       "fnv1a": "0xF0991049",
       "path": "tests/cases/001186_html50_tree/input/tests3.dat"
@@ -2657,6 +2805,16 @@
       "tests20#8",
       "tests20#9",
       "tests21#3",
+      "tests22#1",
+      "tests22#2",
+      "tests22#3",
+      "tests22#4",
+      "tests22#5",
+      "tests23#1",
+      "tests23#2",
+      "tests23#3",
+      "tests23#4",
+      "tests23#5",
       "tests3#1",
       "tests3#10",
       "tests3#11",
@@ -2782,7 +2940,7 @@
       "tests9#22",
       "tests9#23"
     ],
-    "comparisons": 709,
+    "comparisons": 719,
     "deterministic_repeated_bake": true,
     "differences": 0,
     "linear_preorder_validated": true

@@ -1,5 +1,23 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.37: tests22–23 adoption corpora
+
+1. **Pinned corpora без parser changes.**
+   - Добавлены `tests22.dat` (**5 inputs**, **4 243 bytes**, SHA-256 `78488328181d0f82f34b1a5e9e456ff7c713b3ff86dab6ace1530f6f07d5370d`) и `tests23.dat` (**5 inputs**, **3 478 bytes**, SHA-256 `2e4752ff4ef898e4a0cf9a450e481440095163d45075a662846a062552afe148`).
+   - Все десять cases совпали на первом differential: deep adoption chains, formatting reconstruction и duplicate formatting attributes. Общий inventory — **879 inputs: 719 supported / 0 pending / 160 exclusions**.
+
+2. **Brave fixture для каждого input.**
+   - Добавлены `tests22-01`–`tests22-05` и `tests23-01`–`tests23-05` с manifests и captures. Всего **104 Brave Browser 159.1.101.68 documents / 0 DOM differences**, 640×480 DPR 1.
+   - Physical preorder и deterministic repeated bakes успешны. Binary format и C99 ABI не меняются.
+
+3. **Evidence и regression checks.**
+   - `html50_tree_evidence.py --check`, `document_evidence.py --check` и manifests успешны: **1 187 cases / 2 292 mappings**, **0 changed**. Regressions — **4/4**, **40.94 s**.
+   - Следующий `tests24.dat`: **8 named-entity inputs**, **929 bytes**, SHA-256 `fdd5c21f60f42235ded224a03e7182d289088328f460525adaf3c14e772a24ac`. Начальный discovery — **0 supported / 8 pending**. Для `ThickSpace` без trailing newline зафиксирован Chromium DOM с non-ASCII whitespace в body; upstream oracle изменяться не будет.
+
+4. **Focused и полная VS2026 verification.**
+   - Focused gate — **2:42.762**: VS2013 **27.415 s**, VS2026 **27.464 s**, manifest/license **1:47.735**, whitespace **0.131 s**. Applications, 111 VS2013 tests и 5/5 committed solutions успешны.
+   - Полный VS2026 CTest — **1 292/1 292**, **41.38 s**. Для `e613ad4` hosted CI имеет **8/11 success**; AppleClang Debug/Release и MSVC Release ещё выполняются или ожидают runner. Следующий этап — `tests24.dat` и полная native/WSL matrix по cadence.
+
 ## 2026-12-28 — Этап 4.11.36: tests21 namespace inventory
 
 1. **Pinned `tests21.dat` без parser changes.**

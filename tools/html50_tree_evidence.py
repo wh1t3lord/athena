@@ -18,7 +18,7 @@ CASE = ROOT / "tests/cases/001186_html50_tree"
 GOLDEN = CASE / "golden"
 REVISION = "4ad746aa56904f76f7ae069c404c66de1e30564d"
 UPSTREAM = "https://github.com/web-platform-tests/wpt/tree/" + REVISION + "/html/syntax/parsing/resources"
-EXPECTED_TOTAL = 339
+EXPECTED_TOTAL = 393
 SUPPORTED = {"tests1#" + str(index) for index in range(1, 113)}
 SUPPORTED.update("tests2#" + str(index) for index in range(1, 64))
 SUPPORTED.update("tests3#" + str(index) for index in range(1, 25))
@@ -28,7 +28,8 @@ SUPPORTED.update("tests6#" + str(index) for index in range(1, 53)
 SUPPORTED.update("tests7#" + str(index) for index in range(1, 35) if index != 28)
 SUPPORTED.update("tests8#" + str(index) for index in range(1, 11))
 SUPPORTED.update({"tests9#22", "tests9#23"})
-EXPECTED_SUPPORTED = 299
+SUPPORTED.update({"tests10#21", "tests10#22"})
+EXPECTED_SUPPORTED = 301
 STRUCTURE_FIXTURES = ("eof", "image", "frameset", "scopes", "tables", "recovery", "strays",
     "select", "markers", "adoption", "scoped", "anchors", "trailing", "document",
     "frameset-content", "list-recovery", "after-body", "raw-end", "plaintext", "malformed",
@@ -37,7 +38,7 @@ STRUCTURE_FIXTURES = ("eof", "image", "frameset", "scopes", "tables", "recovery"
     "table-recovery", "colgroup-text", "frameset-void", "empty-doctype", "foster-raw",
     "select-input", "hidden-input", "hidden-space", "tests8-01", "tests8-02", "tests8-03",
     "tests8-04", "tests8-05", "tests8-06", "tests8-07", "tests8-08", "tests8-09", "tests8-10",
-    "frameset-math-open", "frameset-math-closed")
+    "frameset-math-open", "frameset-math-closed", "frameset-svg-open", "frameset-svg-closed")
 
 
 class ExcludedTree(ValueError):
@@ -155,7 +156,7 @@ def cases(path):
 
 def inventory():
     result = []
-    for name in ("tests1.dat", "tests2.dat", "tests3.dat", "tests5.dat", "tests6.dat", "tests7.dat", "tests8.dat", "tests9.dat"):
+    for name in ("tests1.dat", "tests2.dat", "tests3.dat", "tests5.dat", "tests6.dat", "tests7.dat", "tests8.dat", "tests9.dat", "tests10.dat"):
         result.extend(cases(CASE / "input" / name))
     if len(result) != EXPECTED_TOTAL:
         raise ValueError("tree corpus input inventory changed: " + str(len(result)))
@@ -309,7 +310,7 @@ def outputs(baker=None):
     if len(matched) + len(excluded) + len(pending) != EXPECTED_TOTAL:
         raise ValueError("tree corpus has unaccounted inputs")
     inputs = {}
-    input_names = ["tests1.dat", "tests2.dat", "tests3.dat", "tests5.dat", "tests6.dat", "tests7.dat", "tests8.dat", "tests9.dat", "wpt-LICENSE.md", "site.css"]
+    input_names = ["tests1.dat", "tests2.dat", "tests3.dat", "tests5.dat", "tests6.dat", "tests7.dat", "tests8.dat", "tests9.dat", "tests10.dat", "wpt-LICENSE.md", "site.css"]
     for fixture in STRUCTURE_FIXTURES:
         input_names.extend((fixture + ".html", fixture + ".athbake"))
     for name in input_names:

@@ -1,5 +1,25 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.29: tests10 namespace inventory
+
+1. **Pinned `tests10.dat` и supported frameset cases.**
+   - Добавлены **54 inputs**, **16 458 bytes**, SHA-256 `2d2624a819c323661e396d864ac23440053127b5ea7adb44a5904f5ceee5fa64`, FNV-1a `0x12091492`.
+   - `tests10#21/#22` (frameset+SVG) совпадают без parser changes. Остальные **52 records** требуют SVG/MathML namespaces и явно excluded, не fragment records.
+   - Итог — **301 supported / 0 pending / 92 exclusions** из 393 inputs, physical preorder и deterministic repeated bakes включены.
+
+2. **Brave fixtures и следующий corpus.**
+   - Добавлены frameset-svg-open и frameset-svg-closed. Всего **52 Brave Browser 159.1.101.68 documents / 0 DOM differences**, 640×480 DPR 1.
+   - Следующий этап — `tests11.dat` и `tests12.dat`: **13 + 2 namespace-only exclusions** с отдельными pinned hashes в `TASKS.md`.
+
+3. **Evidence и regression checks.**
+   - `html50_tree_evidence.py --check`, `document_evidence.py --check` и manifests успешны: **1 187 cases / 2 292 mappings**, **0 changed**. Regressions — **4/4**, **14.81 s**.
+   - Для `36b1a50` подтверждены **7/11 hosted success**; MSVC/Clang Release выполняются, AppleClang jobs ожидают runner. Ошибок в завершённых jobs нет.
+   - Следующий пункт — 4.11.30, `tests11.dat` и `tests12.dat`; затем full-document `tests14.dat`–`tests16.dat`.
+
+4. **Focused и полная VS2026 verification.**
+   - Focused gate — **2:40.650**: VS2013 **30.257 s**, VS2026 **28.651 s**, manifest/license **1:41.629**, whitespace **0.089 s**. Applications, 111 VS2013 tests и 5/5 committed solutions успешны.
+   - Полный VS2026 CTest — **1 292/1 292**, **19.63 s**. Regressions — **4/4**, **14.81 s**. Все packages и registry tests сохранены. Следующий этап — namespace-only `tests11.dat` и `tests12.dat`.
+
 ## 2026-12-28 — Этап 4.11.28: tests9 namespace exclusions
 
 1. **Pinned `tests9.dat` и два supported cases.**

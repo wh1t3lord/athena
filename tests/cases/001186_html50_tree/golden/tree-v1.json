@@ -2,7 +2,7 @@
   "browser_comparisons": {
     "browser_version": "Brave Browser 159.1.101.68",
     "differences": 0,
-    "documents": 50,
+    "documents": 52,
     "dpr": 1,
     "fixtures": {
       "adoption": {
@@ -87,6 +87,18 @@
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-frameset-math-open.json",
         "metadata_fnv1a": "0x4B2DD495",
+        "scripting": "on"
+      },
+      "frameset-svg-closed": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-frameset-svg-closed.json",
+        "metadata_fnv1a": "0x4AEB5C01",
+        "scripting": "on"
+      },
+      "frameset-svg-open": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-frameset-svg-open.json",
+        "metadata_fnv1a": "0x0757CDF5",
         "scripting": "on"
       },
       "frameset-void": {
@@ -468,6 +480,214 @@
     {
       "case": "tests9#27",
       "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#1",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#2",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#3",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#4",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#5",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#6",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#7",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#8",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#9",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#10",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#11",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#12",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#13",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#14",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#15",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#16",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#17",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#18",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#19",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#20",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#23",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#24",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#25",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#26",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#27",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#28",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#29",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#30",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#31",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#32",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#33",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#34",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#35",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#36",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#37",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#38",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#39",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#40",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#41",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#42",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#43",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#44",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#45",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#46",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#47",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#48",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#49",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#50",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#51",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#52",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#53",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests10#54",
+      "reason": "foreign-content namespaces belong to the SVG stage"
     }
   ],
   "inputs": {
@@ -574,6 +794,22 @@
     "frameset-math-open.html": {
       "fnv1a": "0x16C31DC4",
       "path": "tests/cases/001186_html50_tree/input/frameset-math-open.html"
+    },
+    "frameset-svg-closed.athbake": {
+      "fnv1a": "0x99B7ED91",
+      "path": "tests/cases/001186_html50_tree/input/frameset-svg-closed.athbake"
+    },
+    "frameset-svg-closed.html": {
+      "fnv1a": "0xEB2A0E90",
+      "path": "tests/cases/001186_html50_tree/input/frameset-svg-closed.html"
+    },
+    "frameset-svg-open.athbake": {
+      "fnv1a": "0x8887E5FD",
+      "path": "tests/cases/001186_html50_tree/input/frameset-svg-open.athbake"
+    },
+    "frameset-svg-open.html": {
+      "fnv1a": "0x20D8A38C",
+      "path": "tests/cases/001186_html50_tree/input/frameset-svg-open.html"
     },
     "frameset-void.athbake": {
       "fnv1a": "0xB741B2BC",
@@ -782,6 +1018,10 @@
     "tests1.dat": {
       "fnv1a": "0xAC099F32",
       "path": "tests/cases/001186_html50_tree/input/tests1.dat"
+    },
+    "tests10.dat": {
+      "fnv1a": "0x12091492",
+      "path": "tests/cases/001186_html50_tree/input/tests10.dat"
     },
     "tests2.dat": {
       "fnv1a": "0x97D55DC2",
@@ -1044,6 +1284,8 @@
       "tests1#97",
       "tests1#98",
       "tests1#99",
+      "tests10#21",
+      "tests10#22",
       "tests2#1",
       "tests2#10",
       "tests2#11",
@@ -1232,7 +1474,7 @@
       "tests9#22",
       "tests9#23"
     ],
-    "comparisons": 299,
+    "comparisons": 301,
     "deterministic_repeated_bake": true,
     "differences": 0,
     "linear_preorder_validated": true

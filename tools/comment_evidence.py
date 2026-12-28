@@ -98,7 +98,7 @@ def outputs():
         ("sections", len(sections)), ("documents", 1), ("sources", 2),
         ("sequential_reads", 2), ("comment_nodes", 1), ("after_body", 1),
         ("dom_documents", 1), ("dom_differences", 0),
-        ("fragment_corpus_supported", 91), ("fragment_corpus_pending", 0),
+        ("fragment_corpus_supported", 104), ("fragment_corpus_pending", 0),
         ("size", len(binary)), ("fnv1a", content_id(binary)),
         ("source", relative(CASE / "input/comment.athbake")),
         ("package", relative(GOLDEN / "comment-v1.athb")),

@@ -1,5 +1,26 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.24: tests6 fragment contexts
+
+1. **Shared upstream input и multiline reader.**
+   - `001180_html50_fragments` использует тот же `tests6.dat` из `001186_html50_tree` без копии. Добавлены 13 records: div/caption/colgroup/frameset/body/tr/td/tbody/table/html.
+   - Corpus reader сохраняет multiline `#data` и multiline expected text вместо первой строки. Это необходимо для `tests6#7` с leading newline и не меняет expected output из Athena.
+   - Начальный differential — **103/104**; `tests6#27` сохранял non-whitespace `foo` в colgroup. Добавлен scoped suppression, итог — **104/104 exact comparisons**, прежние 91 сохранены.
+
+2. **Brave innerHTML oracle для всех новых contexts.**
+   - Получены 13 новых captures через detached `element.innerHTML = source`. Всего **22 Brave Browser 159.1.101.68 documents / 0 DOM differences**, 640×480 DPR 1.
+   - Metadata включает context, source size и SHA-256. Повторные packages deterministic, physical preorder/subtree links проверены.
+   - `tests6#47` с public/system DOCTYPE остаётся только в full-document exclusion list и не смешивается с fragment records. Binary format и C99 ABI не меняются.
+
+3. **Evidence и regression checks.**
+   - `html50_fragment_evidence.py --check`, `comment_evidence.py --check` и manifests успешны: **1 187 cases / 2 292 mappings**, **0 changed**. Все 22 browser hashes и source SHA-256 проверяются.
+   - Tokenizer/adoption/fragment/tree regressions — **4/4**, **12.14 s**. Все 254 full-document и 104 fragment comparisons сохранены.
+   - Следующий пункт — 4.11.25, `tests7.dat`: **34 inputs = 33 full-document + 1 fragment**, **7 339 bytes**, SHA-256 `aeb9569589c809b1a563c0b163173e8cf980a6a4028cb7c210f19c181b56999a`.
+
+4. **Focused и полная VS2026 verification.**
+   - Focused gate — **2:36.359**: VS2013 **27.200 s**, VS2026 **27.958 s**, manifest/license **1:41.092**, whitespace **0.089 s**. Applications, 111 VS2013 tests и 5/5 committed solutions успешны.
+   - Полный VS2026 CTest — **1 292/1 292**, **19.18 s**. Все packages, full-document/fragment corpora и registry tests сохранены. Следующий этап — `tests7.dat`.
+
 ## 2026-12-28 — Этап 4.11.23: tests6 table/form/frameset recovery
 
 1. **Pinned `tests6.dat` и inventory.**

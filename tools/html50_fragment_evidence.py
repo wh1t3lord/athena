@@ -16,7 +16,9 @@ from html50_dom import compact, first_difference, load_package
 ROOT = Path(__file__).resolve().parents[1]
 CASE = ROOT / "tests/cases/001180_html50_fragments"
 ADOPTION = ROOT / "tests/cases/001179_html50_adoption"
+TREE_CASE = ROOT / "tests/cases/001186_html50_tree"
 GOLDEN = CASE / "golden"
+TESTS6_SUPPORTED = {7, 18, 21, 25, 27, 30, 32, 34, 35, 37, 39, 44, 45}
 REVISION = "4ad746aa56904f76f7ae069c404c66de1e30564d"
 UPSTREAM = "https://github.com/web-platform-tests/wpt/tree/" + REVISION + "/html/syntax/parsing/resources"
 INNER_SUPPORTED = set(range(1, 9)) | set(range(9, 75)) | {75, 76, 77, 78, 79, 80, 81}
@@ -29,7 +31,14 @@ def relative(path):
 def expected_document(lines):
     document = {"type": 9, "children": []}
     stack = [(-1, document)]
+    pending_text = None
     for raw in lines:
+        if pending_text is not None:
+            closed = raw.endswith('"')
+            pending_text["text"] += "\n" + (raw[:-1] if closed else raw)
+            if closed:
+                pending_text = None
+            continue
         if not raw.startswith("| "):
             continue
         body = raw[2:]
@@ -47,7 +56,11 @@ def expected_document(lines):
         elif value.startswith('"'):
             while stack[-1][0] >= indent:
                 stack.pop()
-            stack[-1][1]["children"].append({"type": 3, "text": value[1:-1]})
+            closed = len(value) > 1 and value.endswith('"')
+            node = {"type": 3, "text": value[1:-1] if closed else value[1:]}
+            stack[-1][1]["children"].append(node)
+            if not closed:
+                pending_text = node
         elif value.startswith("<!--") and value.endswith("-->"):
             while stack[-1][0] >= indent:
                 stack.pop()
@@ -55,23 +68,31 @@ def expected_document(lines):
         elif "=" in value:
             name, attr_value = value.split("=", 1)
             stack[-1][1]["attributes"].append({"name": name, "value": attr_value.strip('"')})
+    if pending_text is not None:
+        raise ValueError("unterminated multiline fragment text")
     return document
 
 
 def cases(path):
     chunks = path.read_text(encoding="utf-8").split("\n#data\n")
-    if chunks and chunks[0].startswith("#data"):
-        chunks[0] = chunks[0][len("#data"):]
+    if chunks and chunks[0].startswith("#data\n"):
+        chunks[0] = chunks[0][len("#data\n"):]
     if chunks and not chunks[0].strip():
         chunks.pop(0)
     for index, chunk in enumerate(chunks, 1):
-        lines = chunk.strip().splitlines()
-        if not lines or not lines[0].strip() or "#document-fragment" not in lines:
+        error_marker = chunk.find("#errors\n")
+        if error_marker < 0:
             continue
+        data = chunk[:error_marker]
+        if data.endswith("\n"):
+            data = data[:-1]
+        remainder = chunk[error_marker + len("#errors\n"):]
+        if "#document-fragment" not in remainder:
+            continue
+        lines = remainder.splitlines()
         marker = lines.index("#document-fragment")
         context = lines[marker + 1].strip()
         expected = expected_document(lines[lines.index("#document") + 1:])
-        data = "" if lines[0].strip() == "#errors" else lines[0]
         yield path.stem + "#" + str(index), data, context, expected
 
 
@@ -80,9 +101,18 @@ def supported(label):
         return True
     if label.startswith("tests4#"):
         return 1 <= int(label.rsplit("#", 1)[1]) <= 9
+    if label.startswith("tests6#"):
+        return int(label.rsplit("#", 1)[1]) in TESTS6_SUPPORTED
     if not label.startswith("tests_innerHTML_1#"):
         return False
     return int(label.rsplit("#", 1)[1]) in INNER_SUPPORTED
+
+
+def browser_cases():
+    for path in (CASE / "input/tests4.dat", TREE_CASE / "input/tests6.dat"):
+        for item in cases(path):
+            if supported(item[0]):
+                yield item
 
 
 def negative_options(baker, work):
@@ -112,7 +142,7 @@ def differential(baker):
     matched = 0
     differences = []
     sources = (CASE / "input/tests_innerHTML_1.dat", CASE / "input/tests4.dat",
-               ADOPTION / "input/adoption01.dat")
+               TREE_CASE / "input/tests6.dat", ADOPTION / "input/adoption01.dat")
     for path in sources:
         for label, data, context, expected in cases(path):
             if not supported(label):
@@ -152,7 +182,7 @@ def browser_differential(baker):
         "html-profile html5.0\ncss-profile css3\nsource html input.html\nsource css site.css\n",
         encoding="utf-8")
     matched = 0
-    for label, data, context, _ in cases(CASE / "input/tests4.dat"):
+    for label, data, context, _ in browser_cases():
         source = data.encode("utf-8")
         metadata_path = GOLDEN / ("browser-" + label.replace("#", "-") + ".json")
         metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
@@ -201,7 +231,7 @@ def pending_cases():
 def outputs(baker=None):
     matched = 0
     differences = []
-    browser_comparisons = 9
+    browser_comparisons = 9 + len(TESTS6_SUPPORTED)
     if baker is not None:
         matched, differences = differential(baker)
         browser_comparisons = browser_differential(baker)
@@ -209,19 +239,20 @@ def outputs(baker=None):
             raise ValueError("fragment differential failed: " +
                              json.dumps(differences[:3], ensure_ascii=False, sort_keys=True))
     else:
-        matched = len(INNER_SUPPORTED) + 10
-    if matched != 91:
+        matched = len(INNER_SUPPORTED) + 10 + len(TESTS6_SUPPORTED)
+    if matched != 104:
         raise ValueError("fragment supported inventory changed")
     pending = pending_cases()
     inputs = {}
     for name, path in (("tests_innerHTML_1.dat", CASE / "input/tests_innerHTML_1.dat"),
                        ("tests4.dat", CASE / "input/tests4.dat"),
+                       ("tests6.dat", TREE_CASE / "input/tests6.dat"),
                        ("browser.html", CASE / "input/browser.html"),
                        ("wpt-LICENSE.md", CASE / "input/wpt-LICENSE.md"),
                        ("adoption01.dat", ADOPTION / "input/adoption01.dat")):
         inputs[name] = {"path": relative(path), "fnv1a": content_id(path.read_bytes())}
     fixtures = {}
-    for label, _, context, _ in cases(CASE / "input/tests4.dat"):
+    for label, _, context, _ in browser_cases():
         path = GOLDEN / ("browser-" + label.replace("#", "-") + ".json")
         metadata = json.loads(path.read_text(encoding="utf-8"))
         fixtures[label] = {
@@ -318,7 +349,8 @@ def main():
             return 1
         print("HTML 5.0 fragments: {} supported comparisons, 0 differences, "
               "{} pending, 1 excluded, {} changed".format(
-                  len(INNER_SUPPORTED) + 10, len(pending_cases()), len(changed)))
+                  len(INNER_SUPPORTED) + 10 + len(TESTS6_SUPPORTED),
+                  len(pending_cases()), len(changed)))
     except (OSError, ValueError, KeyError, IndexError, subprocess.SubprocessError) as error:
         print("HTML5 fragment evidence failed: {}".format(error), file=sys.stderr)
         return 1

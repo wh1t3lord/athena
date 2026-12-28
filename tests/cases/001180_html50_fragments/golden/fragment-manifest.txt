@@ -1,11 +1,11 @@
 schema=1
 profile=HTML_5_0_FRAGMENT_CONTEXTS
 upstream_revision=4ad746aa56904f76f7ae069c404c66de1e30564d
-supported_comparisons=91
+supported_comparisons=104
 differences=0
 pending_cases=0
 excluded_cases=1
-browser_documents=9
+browser_documents=22
 browser_differences=0
 full_fragment_status=SUPPORTED
 binary_format_changed=0

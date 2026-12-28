@@ -8037,6 +8037,17 @@ namespace
                             }
                         if (!only_space) continue;
                     }
+                    if (fragment_colgroup && token.kind == html5_token_text && raw_kind == 0u)
+                    {
+                        bool only_space = true;
+                        for (uint32_t index = 0u; index < token.size; ++index)
+                            if (!html5_space(token.data[index]))
+                            {
+                                only_space = false;
+                                break;
+                            }
+                        if (!only_space) continue;
+                    }
                     bool ignore = false;
                     if (fragment_caption && token.kind == html5_token_start)
                     {

@@ -1,5 +1,29 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.28: tests9 namespace exclusions
+
+1. **Pinned `tests9.dat` и два supported cases.**
+   - Добавлены **27 inputs**, **10 391 bytes**, SHA-256 `857820f088506a6d20ea6acefbf19c0a6c4de87a39b24988878066397516b36f`, FNV-1a `0xC280696D`.
+   - `tests9#22/#23` (frameset+MathML) совпадают без parser changes. Остальные **25 records** требуют SVG/MathML namespace representation и явно excluded, а не присвоены fragment runner.
+   - Итог — **299 supported / 0 pending / 40 exclusions** из 339 inputs, deterministic repeated bakes и physical preorder включены.
+
+2. **Brave frameset+MathML fixtures.**
+   - Добавлены frameset-math-open и frameset-math-closed. Всего **50 Brave Browser 159.1.101.68 documents / 0 DOM differences**, 640×480 DPR 1.
+   - Следующий этап — `tests10.dat`: **2 full-document + 52 foreign-content namespace exclusions**, SHA-256 `2d2624a819c323661e396d864ac23440053127b5ea7adb44a5904f5ceee5fa64`.
+
+3. **Evidence, regressions и cadence.**
+   - `html50_tree_evidence.py --check`, `document_evidence.py --check` и manifests успешны: **1 187 cases / 2 292 mappings**, **0 changed**. Regressions — **4/4**, **14.51 s**.
+   - После `4.11.27` накопилось 10 пунктов с последней полной matrix. Перед публикацией `4.11.28` выполняются обязательные полная native/WSL compiler/sanitizer matrix и hosted CI по опубликованному SHA; focused gate недостаточен для завершения этого этапа.
+
+4. **Промежуточные результаты полной matrix.**
+   - Visual Studio native matrix — **3:47.295**: VS2013 four-configuration, VS2017, VS2019, VS2022 и VS2026 успешны. Compiler/test errors отсутствуют.
+   - WSL GCC Debug, Clang Debug, GCC Release и Clang Release — по **1 291/1 291** в каждой configuration. Sanitizer jobs и заключительный manifest gate выполняются; этап пока не публикуется.
+
+5. **Полная matrix и финальная verification.**
+   - Общая full matrix — **12:55.848**: Visual Studio native **3:47.295**, WSL matrix **7:45.094**, остальные gates включены. GCC/Clang Debug/Release и GCC/Clang ASan+UBSan — по **1 291/1 291** в каждой configuration.
+   - VS2022 Debug — **1 292/1 292**, **35.186 s**; Release — **1 292/1 292**, **36.262 s**. Полный VS2026 CTest — **1 292/1 292**, **20.70 s**. Compiler, sanitizer, leak и manifest errors отсутствуют.
+   - Focused gate — **2:36.333**, regressions — **4/4**, **14.51 s**. Manifests — **1 187 cases / 2 292 mappings**, evidence — **0 changed**. После публикации проверяется hosted CI по полному SHA; следующий этап — `tests10.dat`.
+
 ## 2026-12-28 — Этап 4.11.27: complete tests8 corpus
 
 1. **Pinned `tests8.dat` и exact inventory.**

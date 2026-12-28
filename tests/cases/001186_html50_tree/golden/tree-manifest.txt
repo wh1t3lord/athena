@@ -1,13 +1,13 @@
 schema=1
 profile=HTML_5_0_TREE_CONSTRUCTION
 upstream_revision=4ad746aa56904f76f7ae069c404c66de1e30564d
-total_cases=312
-supported_comparisons=297
+total_cases=339
+supported_comparisons=299
 differences=0
-browser_documents=48
+browser_documents=50
 browser_differences=0
 pending_cases=0
-excluded_cases=15
+excluded_cases=40
 full_corpus_status=SUPPORTED
 binary_format_changed=1
 evidence=golden/tree-v1.json

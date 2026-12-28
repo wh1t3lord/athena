@@ -924,6 +924,7 @@ enum
     ATHENA_PACKAGE_SECTION_ZOOM_CLIPS = 37,
     ATHENA_PACKAGE_SECTION_DOM_DOCTYPE = 38,
     ATHENA_PACKAGE_SECTION_CSS_1_FONT = 39,
+    ATHENA_PACKAGE_SECTION_CSS_1_FONT_SIZE = 40,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -1418,6 +1419,16 @@ typedef struct athena_css1_font_t
 
 ATHENA_STATIC_ASSERT(sizeof(athena_css1_font_t) == 8u,
     "athena_css1_font_t must remain exactly 8 bytes");
+
+typedef struct athena_css1_font_size_t
+{
+    uint16_t node_index;
+    uint16_t size_q4;
+    uint16_t reserved[2];
+} athena_css1_font_size_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css1_font_size_t) == 8u,
+    "athena_css1_font_size_t must remain exactly 8 bytes");
 
 enum
 {
@@ -2212,6 +2223,10 @@ athena_status_t athena_css1_font_family(const athena_semantic_image_t* image,
 /** Returns CSS1 style and variant flags from the versioned font record. */
 athena_status_t athena_css1_font_style(const athena_semantic_image_t* image,
     uint16_t node_index, uint16_t* style, uint16_t* variant) ATHENA_NOEXCEPT;
+
+/** Returns the computed CSS1 font size in 1/16 CSS pixels (Q4). */
+athena_status_t athena_css1_font_size(const athena_semantic_image_t* image,
+    uint16_t node_index, athena_css1_font_size_t* size) ATHENA_NOEXCEPT;
 
 /** Finds a document root by stable document ID using binary lookup. */
 uint8_t athena_dom_document_root(const athena_semantic_image_t* image,
@@ -16169,8 +16184,10 @@ athena_status_t athena_semantic_open_config(const athena_package_t* package,
     }
     {
         athena_package_section_t font_section;
-        if (athena_package_section_find(&package->header, package->payload,
-            ATHENA_PACKAGE_SECTION_CSS_1_FONT, &font_section) != 0u &&
+        if ((athena_package_section_find(&package->header, package->payload,
+            ATHENA_PACKAGE_SECTION_CSS_1_FONT, &font_section) != 0u ||
+            athena_package_section_find(&package->header, package->payload,
+            ATHENA_PACKAGE_SECTION_CSS_1_FONT_SIZE, &font_section) != 0u) &&
             (config->enabled_features[ATHENA_FEATURE_CSS_1_FONT /
             ATHENA_FEATURE_BITS_PER_WORD] & (uint16_t)((uint16_t)1u <<
             (ATHENA_FEATURE_CSS_1_FONT % ATHENA_FEATURE_BITS_PER_WORD))) == 0u)
@@ -16425,6 +16442,56 @@ athena_status_t athena_css1_font_style(const athena_semantic_image_t* image,
     (void)node_index;
     (void)style;
     (void)variant;
+    return ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
+athena_status_t athena_css1_font_size(const athena_semantic_image_t* image,
+    uint16_t node_index, athena_css1_font_size_t* size) ATHENA_NOEXCEPT
+{
+#if ATHENA_CSS1_FONT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    if ((size == 0) || !athena_detail_semantic_valid(image))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(size, 0, sizeof(*size));
+    athena_dom_node_t node;
+    if (!athena_dom_node(image, node_index, &node))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    if ((node.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_CSS_1_FONT_SIZE, &section) == 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    athena_package_section_view_t view;
+    athena_status_t status = athena_package_section_view(
+        &image->package->header, image->package->payload, &section, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view.version != ATHENA_PACKAGE_SECTION_VERSION ||
+        view.stride != sizeof(athena_css1_font_size_t) || view.flags != 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    bool found = false;
+    for (uint16_t index = 0u; index < view.count; ++index)
+    {
+        athena_css1_font_size_t record;
+        memcpy(&record, view.data + (size_t)index * sizeof(record), sizeof(record));
+        if (record.reserved[0] != 0u || record.reserved[1] != 0u ||
+            record.node_index >= image->nodes.count)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        athena_dom_node_t owner;
+        athena_detail_semantic_node_at(image, record.node_index, &owner);
+        if ((owner.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        if (record.node_index != node_index) continue;
+        if (found) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        found = true;
+        *size = record;
+    }
+    if (found) return ATHENA_STATUS_SUCCESS;
+    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+#else
+    (void)image;
+    (void)node_index;
+    (void)size;
     return ATHENA_STATUS_NOT_COMPILED;
 #endif
 }

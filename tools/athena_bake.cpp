@@ -9669,7 +9669,8 @@ namespace
             for (uint16_t index = 0u; index < declarations_.size(); ++index)
             {
                 const athena_interned_string_t& name = strings_[declarations_[index].property_name_id];
-                if (equal_literal(bytes(name), name.size, "font-family", 11u) ||
+                if (equal_literal(bytes(name), name.size, "font-size", 9u) ||
+                    equal_literal(bytes(name), name.size, "font-family", 11u) ||
                     equal_literal(bytes(name), name.size, "font-weight", 11u) ||
                     equal_literal(bytes(name), name.size, "font-style", 10u) ||
                     equal_literal(bytes(name), name.size, "font-variant", 12u)) return true;
@@ -10693,6 +10694,8 @@ namespace
             uint32_t background;
             uint32_t color;
             uint16_t font_size;
+            uint16_t font_size_q4;
+            uint16_t parent_font_size_q4;
             uint16_t font_family_id;
             uint16_t font_weight;
             uint16_t font_style;
@@ -10704,6 +10707,7 @@ namespace
             uint8_t preserve_space;
             uint8_t text_align;
             uint8_t nowrap;
+            uint8_t css1_profile;
         };
 
         struct priority
@@ -10758,6 +10762,7 @@ namespace
         athena::vector<athena_layout_text_t> texts_;
         athena::vector<athena_layout_glyph_t> glyphs_;
         athena::vector<athena_css1_font_t> fonts_;
+        athena::vector<athena_css1_font_size_t> font_sizes_;
         athena::vector<uint16_t> box_map_;
         athena::vector<uint16_t> candidates_;
         athena::vector<uint32_t> word_;
@@ -10836,6 +10841,8 @@ namespace
             uint16_t string_id, float* output) ATHENA_NOEXCEPT;
         static athena_status_t parse_color(const semantic_builder& semantic,
             uint16_t string_id, uint32_t& output) ATHENA_NOEXCEPT;
+        static bool css1_font_size_value(const semantic_builder& semantic,
+            uint16_t string_id, const computed_style& style, uint16_t& size_q4) ATHENA_NOEXCEPT;
         static float width_of(const computed_style& style, float parent_width)
             ATHENA_NOEXCEPT;
         static float height_of(const computed_style& style) ATHENA_NOEXCEPT;
@@ -10869,7 +10876,8 @@ namespace
     public:
         explicit layout_builder(athena::memory_resource& memory) ATHENA_NOEXCEPT
             : html32_geometry_(memory), boxes_(memory), image_requests_(memory), clip_requests_(memory),
-              texts_(memory), glyphs_(memory), fonts_(memory), box_map_(memory),
+              texts_(memory), glyphs_(memory), fonts_(memory), font_sizes_(memory),
+              box_map_(memory),
               candidates_(memory), word_(memory), depth_(0u), html50_controls_(0u),
               css1_font_(0u), ready_(false)
         {
@@ -10881,6 +10889,7 @@ namespace
                 texts_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 glyphs_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 fonts_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                font_sizes_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 box_map_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 candidates_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 word_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -10919,6 +10928,7 @@ namespace
             texts_.clear();
             glyphs_.clear();
             fonts_.clear();
+            font_sizes_.clear();
             box_map_.clear();
             candidates_.clear();
             word_.clear();
@@ -12011,6 +12021,7 @@ namespace
         style.color = 0xFF000000u;
         style.background_image = ATHENA_INVALID_ID16;
         style.font_size = font_size;
+        style.font_size_q4 = (uint16_t)(font_size * 16u);
         style.font_family_id = ATHENA_INVALID_ID16;
         style.font_weight = 400u;
         style.font_style = ATHENA_CSS1_FONT_STYLE_NORMAL;
@@ -12018,10 +12029,13 @@ namespace
         if (parent_style != 0)
         {
             style.font_family_id = parent_style->font_family_id;
+            style.font_size_q4 = parent_style->font_size_q4;
             style.font_weight = parent_style->font_weight;
             style.font_style = parent_style->font_style;
             style.font_variant = parent_style->font_variant;
         }
+        style.parent_font_size_q4 = parent_style != 0 ? parent_style->font_size_q4 :
+            style.font_size_q4;
         if (semantic.html_profile() == ATHENA_HTML_PROFILE_HTML_1_0)
         {
             if (is_tag(semantic, node, "head") || is_tag(semantic, node, "title") ||
@@ -12510,6 +12524,87 @@ namespace
         return ATHENA_STATUS_SUCCESS;
     }
 
+    bool layout_builder::css1_font_size_value(const semantic_builder& semantic,
+        uint16_t string_id, const computed_style& style, uint16_t& size_q4) ATHENA_NOEXCEPT
+    {
+        if (string_equal(semantic, string_id, "inherit")) return true;
+        struct keyword { const char* name; uint16_t size; };
+        static const keyword keywords[] = {
+            {"xx-small", 144u}, {"x-small", 160u}, {"small", 208u}, {"medium", 256u},
+            {"large", 288u}, {"x-large", 384u}, {"xx-large", 512u}
+        };
+        for (uint16_t index = 0u; index < sizeof(keywords) / sizeof(keywords[0]); ++index)
+            if (string_equal(semantic, string_id, keywords[index].name))
+            {
+                size_q4 = keywords[index].size;
+                return true;
+            }
+        static const uint16_t scale[] = {144u, 160u, 208u, 256u, 288u, 384u, 512u};
+        if (string_equal(semantic, string_id, "larger"))
+        {
+            size_q4 = 512u;
+            for (uint16_t index = 0u; index < 7u; ++index)
+                if (style.parent_font_size_q4 < scale[index])
+                {
+                    size_q4 = scale[index];
+                    break;
+                }
+            return true;
+        }
+        if (string_equal(semantic, string_id, "smaller"))
+        {
+            size_q4 = 144u;
+            for (uint16_t index = 7u; index != 0u; --index)
+                if (style.parent_font_size_q4 > scale[index - 1u])
+                {
+                    size_q4 = scale[index - 1u];
+                    break;
+                }
+            return true;
+        }
+        const athena_interned_string_t& text = semantic.strings_[string_id];
+        const uint8_t* data = semantic.pool_.data() + text.offset;
+        static const char* const units[] = {"px", "pt", "pc", "mm", "cm", "in", "em", "ex", "%"};
+        uint8_t unit = 255u;
+        uint32_t number_size = text.size;
+        for (uint8_t index = 0u; index < 9u; ++index)
+        {
+            const uint32_t suffix = index == 8u ? 1u : 2u;
+            if (number_size >= suffix && memcmp(data + number_size - suffix, units[index], suffix) == 0)
+            {
+                unit = index;
+                number_size -= suffix;
+                break;
+            }
+        }
+        if (unit == 255u)
+        {
+            float zero = 0.0f;
+            if (number_size != 0u && layout_number(data, number_size, zero) && zero == 0.0f)
+            {
+                size_q4 = 0u;
+                return true;
+            }
+            return false;
+        }
+        if (number_size == 0u) return false;
+        float number = 0.0f;
+        if (!layout_number(data, number_size, number)) return false;
+        float factor = 16.0f;
+        if (unit == 1u) factor = 96.0f / 72.0f * 16.0f;
+        else if (unit == 2u) factor = 256.0f;
+        else if (unit == 3u) factor = 96.0f / 25.4f * 16.0f;
+        else if (unit == 4u) factor = 96.0f / 2.54f * 16.0f;
+        else if (unit == 5u) factor = 1536.0f;
+        else if (unit == 6u) factor = (float)style.parent_font_size_q4;
+        else if (unit == 7u) factor = (float)style.parent_font_size_q4 * 0.5f;
+        else if (unit == 8u) factor = (float)style.parent_font_size_q4 / 100.0f;
+        const float value = number * factor;
+        if (!(value >= 0.0f) || value >= 65535.5f) return false;
+        size_q4 = (uint16_t)(value + 0.5f);
+        return true;
+    }
+
     athena_status_t layout_builder::apply_declaration(
         const semantic_builder& semantic, const athena_css_declaration_t& declaration,
         computed_style& style, priority* priorities) ATHENA_NOEXCEPT
@@ -12553,6 +12648,12 @@ namespace
                 weight = (uint16_t)(weight * 10u + value - (uint8_t)'0');
             }
             if (weight < 100u || weight > 900u) return ATHENA_STATUS_SUCCESS;
+        }
+        uint16_t next_size_q4 = style.parent_font_size_q4;
+        if (property == 7u && style.css1_profile != 0u &&
+            !css1_font_size_value(semantic, declaration.value_id, style, next_size_q4))
+        {
+            return ATHENA_STATUS_SUCCESS;
         }
         const athena_css_rule_t& rule = semantic.rules_[declaration.rule_index];
         const priority next = rule_priority(semantic, rule, declaration);
@@ -12665,16 +12766,24 @@ namespace
         }
         else if (property == 7u)
         {
-            dimension font;
-            status = parse_dimension(semantic, declaration.value_id, false, font);
-            if ((status == ATHENA_STATUS_SUCCESS) &&
-                ((font.kind != 1u) || (font.value <= 0.0f) || (font.value > 256.0f)))
+            if (style.css1_profile != 0u)
             {
-                status = ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                style.font_size_q4 = next_size_q4;
+                style.font_size = (uint16_t)((next_size_q4 + 8u) / 16u);
             }
-            if (status == ATHENA_STATUS_SUCCESS)
+            else
             {
-                style.font_size = (uint16_t)(font.value + 0.5f);
+                dimension font;
+                status = parse_dimension(semantic, declaration.value_id, false, font);
+                if ((status == ATHENA_STATUS_SUCCESS) &&
+                    ((font.kind != 1u) || (font.value <= 0.0f) || (font.value > 256.0f)))
+                {
+                    status = ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                }
+                if (status == ATHENA_STATUS_SUCCESS)
+                {
+                    style.font_size = (uint16_t)(font.value + 0.5f);
+                }
             }
         }
         else if (property == 8u)
@@ -13405,6 +13514,7 @@ namespace
                 {
                     style.color = frames_[depth_ - 1u].style.color;
                 }
+                style.css1_profile = css1_font_;
                 priority priorities[18];
                 memset(priorities, 0, sizeof(priorities));
                 status = gather_rules(semantic, index, candidates_);
@@ -13424,6 +13534,13 @@ namespace
                     font.weight = style.font_weight;
                     font.reserved = (uint16_t)(style.font_style | style.font_variant);
                     status = fonts_.push_back(font);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                    athena_css1_font_size_t size;
+                    size.node_index = index;
+                    size.size_q4 = style.font_size_q4;
+                    size.reserved[0] = 0u;
+                    size.reserved[1] = 0u;
+                    status = font_sizes_.push_back(size);
                     if (status != ATHENA_STATUS_SUCCESS) return status;
                 }
                 if (style.display == 0u)
@@ -13584,6 +13701,11 @@ namespace
             if (status == ATHENA_STATUS_SUCCESS)
                 sections.items[sections.find(ATHENA_PACKAGE_SECTION_CSS_1_FONT)].section.version =
                     ATHENA_PACKAGE_SECTION_CSS_1_FONT_VERSION_2;
+        }
+        if (status == ATHENA_STATUS_SUCCESS && css1_font_ != 0u && font_sizes_.size() != 0u)
+        {
+            status = add_records(sections, ATHENA_PACKAGE_SECTION_CSS_1_FONT_SIZE,
+                font_sizes_.data(), (uint16_t)sizeof(athena_css1_font_size_t), font_sizes_.size(), 2u);
         }
         return status;
     }

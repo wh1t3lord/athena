@@ -1,5 +1,30 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 5.1.3: CSS1 font-size и parent-relative cascade
+
+1. **Versioned Q4 representation и C99 API.**
+   - Добавлена optional section `ATHENA_PACKAGE_SECTION_CSS_1_FONT_SIZE=40`, version 1. Каждый 8-byte record содержит `node_index`, `size_q4` в 1/16 CSS pixel и два zeroed 16-bit reserved fields; section 39 v2 и существующие DOM/C99 layouts не изменены.
+   - `athena_css1_font_size` проверяет version/stride/flags/reserved/node ownership/duplicates и возвращает direct computed value без allocations или pointer fixups. Feature 51 управляет sections 39 и 40 совместно; compile-disabled API возвращает `NOT_COMPILED`, runtime disabling отклоняет обе sections.
+
+2. **CSS1 values и корректный cascade baseline.**
+   - Реализованы семь absolute keywords с fixed UA table 9/10/13/16/18/24/32 px, adjacent-step `smaller/larger`, `px/pt/pc/mm/cm/in/em/ex`, percentages, unitless zero и explicit inherit. Negative/malformed declarations игнорируются, Q4 precision сохраняется до legacy integer layout rounding.
+   - Для `em`, `ex`, percentage, relative keywords и inherit сохраняется неизменяемый parent computed size. Regressions `20px; 1.5em` и `20px; inherit` исключают использование предыдущей declaration того же element. Bounded `ex` fallback — `0.5` parent size.
+   - Новый parser применяется только к CSS1 profile; прежний `parse_dimension` path остальных profiles восстановлен после source audit. Проверки overflow/NaN исключают выход за `uint16_t` Q4. Package compatibility и повторяемость подтверждены.
+
+3. **Brave oracle и profile deltas.**
+   - `capture_brave.py` сохраняет `fontSize` вместе с family/weight/style/variant. Получен новый реальный capture **Brave Browser 159.1.101.68**, 640×480 DPR 1; browser pixels не подменяются Athena output.
+   - Case содержит **51 ID и по 53 records в sections 39/40**. **45 exact Brave matches + 6 documented deltas**: два relative-weight mapping, CSS1 normal versus `all-small-caps`, Chromium 1.2 scaling для smaller/larger и font-metric ex versus CSS1 half-em fallback.
+   - Generic-family fixture получил explicit 16 px, чтобы family comparison не зависел от Chromium fixed-pitch default preference. Package — **25 792 bytes**, FNV-1a `0xCAAE5411`; repeated bake byte-identical, physical preorder валиден.
+
+4. **Исполняемые проверки и публикация результата.**
+   - CSS1 C99 smoke/disabled/corpus — **3/3**. Общие regressions — **10/10**, **50.73 s**. Evidence regeneration — **0 changed**; manifests — **1 190 cases / 2 296 mappings**, solutions **5/5**.
+   - Focused gate — **5:32.175**: VS2013 **2:00.794**, VS2026 **1:44.901**, manifest/license **1:46.382**. Applications и 111 VS2013 tests успешны.
+   - Полный VS2026 CTest — **1 298/1 298**, **51.06 s**. `git diff --check` и root-artifact audit успешны. Для предыдущего `2b67eb3` hosted CI — **10/11 success**; AppleClang Debug отменён до steps, все остальные compilers/sanitizers успешны. Новый SHA проверяется отдельно после публикации.
+
+5. **Документация и следующий пункт.**
+   - Обновлены English root README, `docs/css-1-font.md`, case README, test manifest и две отдельные coverage mappings для базовых font longhands и font-size. `AGENTS.md` остаётся **32 745 bytes**.
+   - Следующий этап — **5.1.4 CSS1 font shorthand**: reset/set semantics, `/line-height`, family lists, bounded tokenization и versioned computed records.
+
 ## 2026-12-28 — Этап 5.1.2: CSS1 font-style/font-variant и selector groups
 
 1. **Section 39 version 2 и computed flags.**

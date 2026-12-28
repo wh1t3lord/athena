@@ -69,6 +69,18 @@ static int font_case(const athena_semantic_image_t* image, const char* id,
     return 0;
 }
 
+static int font_size_case(const athena_semantic_image_t* image, const char* id,
+    uint16_t expected_q4)
+{
+    athena_css1_font_size_t size;
+    const uint16_t index = font_index(image, id);
+    FONT_CHECK(index != ATHENA_INVALID_ID16);
+    FONT_CHECK(athena_css1_font_size(image, index, &size) == ATHENA_STATUS_SUCCESS);
+    FONT_CHECK(size.size_q4 == expected_q4 && size.reserved[0] == 0u &&
+        size.reserved[1] == 0u);
+    return 0;
+}
+
 static int font_style_case(const athena_semantic_image_t* image, const char* id,
     uint16_t style, uint16_t variant)
 {
@@ -125,6 +137,30 @@ int main(int argc, char** argv)
         ATHENA_CSS1_FONT_VARIANT_NORMAL) == 0);
     FONT_CHECK(font_style_case(&image, "variant-invalid", ATHENA_CSS1_FONT_STYLE_NORMAL,
         ATHENA_CSS1_FONT_VARIANT_NORMAL) == 0);
+    FONT_CHECK(font_size_case(&image, "size-parent", 384u) == 0);
+    FONT_CHECK(font_size_case(&image, "size-inherit", 384u) == 0);
+    FONT_CHECK(font_size_case(&image, "size-xx-small", 144u) == 0);
+    FONT_CHECK(font_size_case(&image, "size-x-small", 160u) == 0);
+    FONT_CHECK(font_size_case(&image, "size-small", 208u) == 0);
+    FONT_CHECK(font_size_case(&image, "size-medium", 256u) == 0);
+    FONT_CHECK(font_size_case(&image, "size-large", 288u) == 0);
+    FONT_CHECK(font_size_case(&image, "size-x-large", 384u) == 0);
+    FONT_CHECK(font_size_case(&image, "size-xx-large", 512u) == 0);
+    FONT_CHECK(font_size_case(&image, "size-smaller", 208u) == 0);
+    FONT_CHECK(font_size_case(&image, "size-larger", 288u) == 0);
+    FONT_CHECK(font_size_case(&image, "size-px", 288u) == 0);
+    FONT_CHECK(font_size_case(&image, "size-pt", 256u) == 0);
+    FONT_CHECK(font_size_case(&image, "size-pc", 256u) == 0);
+    FONT_CHECK(font_size_case(&image, "size-mm", 605u) == 0);
+    FONT_CHECK(font_size_case(&image, "size-cm", 605u) == 0);
+    FONT_CHECK(font_size_case(&image, "size-in", 1536u) == 0);
+    FONT_CHECK(font_size_case(&image, "size-em", 384u) == 0);
+    FONT_CHECK(font_size_case(&image, "size-ex", 192u) == 0);
+    FONT_CHECK(font_size_case(&image, "size-percent", 307u) == 0);
+    FONT_CHECK(font_size_case(&image, "size-zero", 0u) == 0);
+    FONT_CHECK(font_size_case(&image, "size-cascade", 384u) == 0);
+    FONT_CHECK(font_size_case(&image, "size-cascade-inherit", 256u) == 0);
+    FONT_CHECK(font_size_case(&image, "size-invalid", 256u) == 0);
     FONT_CHECK(font_case(&image, "invalid", "\"Times New Roman\"", 400u) == 0);
     config = athena_config_create();
     FONT_CHECK(athena_config_set_feature(&config, ATHENA_FEATURE_CSS_1_FONT, 0u) ==

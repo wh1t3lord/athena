@@ -1,7 +1,7 @@
 {
   "browser_comparisons": {
     "browser_version": "Brave Browser 159.1.101.68",
-    "computed_styles": 27,
+    "computed_styles": 51,
     "deltas": [
       {
         "chromium": 700,
@@ -17,15 +17,30 @@
         "chromium": "all-small-caps",
         "css1": "normal",
         "id": "variant-invalid"
+      },
+      {
+        "chromium_q4": 213,
+        "css1_q4": 208,
+        "id": "size-smaller"
+      },
+      {
+        "chromium_q4": 307,
+        "css1_q4": 288,
+        "id": "size-larger"
+      },
+      {
+        "chromium_q4": 172,
+        "css1_q4": 192,
+        "id": "size-ex"
       }
     ],
     "differences": 0,
     "documents": 1,
     "dpr": 1,
-    "exact_matches": 24,
+    "exact_matches": 45,
     "metadata": "tests/cases/001190_css1_font/golden/browser-font.json",
-    "metadata_fnv1a": "0x4ABF636F",
-    "profile_deltas": 3,
+    "metadata_fnv1a": "0x440C660A",
+    "profile_deltas": 6,
     "viewport": "640x480"
   },
   "inputs": {
@@ -34,11 +49,11 @@
       "path": "tests/cases/001190_css1_font/input/font.athbake"
     },
     "font.css": {
-      "fnv1a": "0x3466B9F3",
+      "fnv1a": "0xE4DF28A1",
       "path": "tests/cases/001190_css1_font/input/font.css"
     },
     "font.html": {
-      "fnv1a": "0x43C05107",
+      "fnv1a": "0x054FA7FF",
       "path": "tests/cases/001190_css1_font/input/font.html"
     }
   },
@@ -48,22 +63,25 @@
     "complete_css1_claimed": false,
     "existing_c99_abi_changed": false,
     "font_family_claimed": true,
+    "font_size_claimed": true,
     "font_style_claimed": true,
     "font_variant_claimed": true,
     "font_weight_claimed": true,
     "glyph_rasterization_claimed": false,
     "numeric_step_relative_model": true
   },
-  "specification": "https://www.w3.org/TR/2008/REC-CSS1-20080411/#font-family",
+  "specification": "https://www.w3.org/TR/2008/REC-CSS1-20080411/#font-size",
   "status": "PASS",
   "supported": {
-    "computed_comparisons": 27,
+    "computed_comparisons": 51,
     "deterministic_repeated_bake": true,
     "differences": 0,
-    "font_records": 29,
-    "ids": 27,
-    "package_bytes": 14144,
-    "package_fnv1a": "0x12F1F5EC",
+    "font_records": 53,
+    "font_size_records": 53,
+    "font_size_section_version": 1,
+    "ids": 51,
+    "package_bytes": 25792,
+    "package_fnv1a": "0xCAAE5411",
     "package_path": "tests/cases/001190_css1_font/golden/font-v1.athb",
     "physical_preorder_validated": true,
     "record_bytes": 8,

@@ -9,7 +9,7 @@
 #parent900 { font-weight: 900; }
 #child-bolder-900 { font-weight: bolder; }
 #family { font-family: "Courier New", monospace; }
-#generic { font-family: monospace; }
+#generic { font-family: monospace; font-size: 16px; }
 #inherited { font-weight: 800; font-family: Georgia, serif; }
 #inherited-child { font-weight: inherit; font-family: inherit; }
 #style-parent { font-style: italic; font-variant: small-caps; }
@@ -21,4 +21,28 @@
 #variant-normal { font-variant: normal; }
 #style-invalid { font-style: sideways; }
 #variant-invalid { font-variant: all-small-caps; }
+#size-parent { font-size: 1.5em; }
+#size-inherit { font-size: inherit; }
+#size-xx-small { font-size: xx-small; }
+#size-x-small { font-size: x-small; }
+#size-small { font-size: small; }
+#size-medium { font-size: medium; }
+#size-large { font-size: large; }
+#size-x-large { font-size: x-large; }
+#size-xx-large { font-size: xx-large; }
+#size-smaller { font-size: smaller; }
+#size-larger { font-size: larger; }
+#size-px { font-size: 18px; }
+#size-pt { font-size: 12pt; }
+#size-pc { font-size: 1pc; }
+#size-mm { font-size: 10mm; }
+#size-cm { font-size: 1cm; }
+#size-in { font-size: 1in; }
+#size-em { font-size: 1.5em; }
+#size-ex { font-size: 1.5ex; }
+#size-percent { font-size: 120%; }
+#size-zero { font-size: 0; }
+#size-cascade { font-size: 20px; font-size: 1.5em; }
+#size-cascade-inherit { font-size: 20px; font-size: inherit; }
+#size-invalid { font-size: -1px; }
 #invalid { font-weight: 1001; }

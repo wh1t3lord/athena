@@ -16,6 +16,10 @@ int main(int argc, char** argv)
     FONT_DISABLED_CHECK(athena_css1_font(&image, 1u, &font) == ATHENA_STATUS_NOT_COMPILED);
     FONT_DISABLED_CHECK(athena_css1_font_family(&image, 1u, &family) == ATHENA_STATUS_NOT_COMPILED);
     {
+        athena_css1_font_size_t size;
+        FONT_DISABLED_CHECK(athena_css1_font_size(&image, 1u, &size) == ATHENA_STATUS_NOT_COMPILED);
+    }
+    {
         uint16_t style, variant;
         FONT_DISABLED_CHECK(athena_css1_font_style(&image, 1u, &style, &variant) ==
             ATHENA_STATUS_NOT_COMPILED);

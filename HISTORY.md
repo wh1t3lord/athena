@@ -1,5 +1,24 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.33: tests18 recovery corpus
+
+1. **Pinned `tests18.dat` и исправление parser recovery.**
+   - Добавлены **36 inputs**, **12 119 bytes**, SHA-256 `5d0019ae43bb4e0b0da9f2e1d57ac0618a607bd8a1324b163ec7a23a1dc120f3`: **33 supported + 3 namespace exclusions**.
+   - `plaintext` корректно выделяется из scripting-off `noscript`, содержимое template сохраняется, raw/select foster relocation использует фактический следующий sibling предка. Logical DOM и physical preorder согласованы.
+   - Общий inventory — **675 inputs: 565 supported / 0 pending / 110 exclusions**, deterministic repeated bake и physical preorder проверяются для каждого supported package.
+
+2. **Независимые Brave fixtures.**
+   - Добавлены `tests18-05`, `tests18-15`, `tests18-16`, `tests18-29`, `tests18-30` с отдельными manifests и captures. `tests18-05` использует `html5-scripting-off` и реальный DevTools scripting-off capture согласно `#script-off` upstream.
+   - Всего **76 Brave Browser 159.1.101.68 documents / 0 DOM differences**, 640×480 DPR 1. Binary format и C99 ABI не меняются.
+
+3. **Evidence и regression checks.**
+   - `html50_tree_evidence.py --check`, `document_evidence.py --check` и manifests успешны: **1 187 cases / 2 292 mappings**, **0 changed**. Regressions — **4/4**, **31.64 s**.
+   - Следующий `tests19.dat` получен из pinned WPT revision: **107 inputs**, **24 102 bytes**, SHA-256 `cb2f0875d14da9d96f939b7d549953f8f26e70ea14861935d07d828ab04e0e1d`. Начальный discovery — **38 supported / 56 pending / 13 exclusions**.
+
+4. **Focused и полная VS2026 verification.**
+   - Focused gate — **2:38.071**: VS2013 **27.790 s**, VS2026 **27.948 s**, manifest/license **1:42.210**, whitespace **0.105 s**. Applications, 111 VS2013 tests и 5/5 committed solutions успешны.
+   - Полный VS2026 CTest — **1 292/1 292**, **31.90 s**. Для предыдущего `8c50171` hosted CI имеет **10/11 success**; `AppleClang / Release` отменён до запуска steps, остальные jobs успешны. Новый SHA будет проверен после публикации.
+
 ## 2026-12-28 — Этап 4.11.32: complete tests17 corpus
 
 1. **Pinned `tests17.dat` и supported inventory.**

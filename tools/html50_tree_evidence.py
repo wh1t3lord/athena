@@ -18,7 +18,7 @@ CASE = ROOT / "tests/cases/001186_html50_tree"
 GOLDEN = CASE / "golden"
 REVISION = "4ad746aa56904f76f7ae069c404c66de1e30564d"
 UPSTREAM = "https://github.com/web-platform-tests/wpt/tree/" + REVISION + "/html/syntax/parsing/resources"
-EXPECTED_TOTAL = 639
+EXPECTED_TOTAL = 675
 SUPPORTED = {"tests1#" + str(index) for index in range(1, 113)}
 SUPPORTED.update("tests2#" + str(index) for index in range(1, 64))
 SUPPORTED.update("tests3#" + str(index) for index in range(1, 25))
@@ -33,7 +33,8 @@ SUPPORTED.update("tests14#" + str(index) for index in range(1, 8))
 SUPPORTED.update("tests15#" + str(index) for index in range(1, 15))
 SUPPORTED.update("tests16#" + str(index) for index in range(1, 198))
 SUPPORTED.update("tests17#" + str(index) for index in range(1, 14))
-EXPECTED_SUPPORTED = 532
+SUPPORTED.update("tests18#" + str(index) for index in range(1, 37) if index not in {22, 23, 36})
+EXPECTED_SUPPORTED = 565
 STRUCTURE_FIXTURES = ("eof", "image", "frameset", "scopes", "tables", "recovery", "strays",
     "select", "markers", "adoption", "scoped", "anchors", "trailing", "document",
     "frameset-content", "list-recovery", "after-body", "raw-end", "plaintext", "malformed",
@@ -46,7 +47,8 @@ STRUCTURE_FIXTURES = ("eof", "image", "frameset", "scopes", "tables", "recovery"
     "after-body-meta", "root-comment", "script-double", "script-bang", "noscript-off-iframe",
     "form-table", "tests17-01", "tests17-02", "tests17-03", "tests17-04", "tests17-05",
     "tests17-06", "tests17-07", "tests17-08", "tests17-09", "tests17-10", "tests17-11",
-    "tests17-12", "tests17-13")
+    "tests17-12", "tests17-13", "tests18-05", "tests18-15", "tests18-16", "tests18-29",
+    "tests18-30")
 
 
 class ExcludedTree(ValueError):
@@ -166,7 +168,7 @@ def inventory():
     result = []
     for name in ("tests1.dat", "tests2.dat", "tests3.dat", "tests5.dat", "tests6.dat", "tests7.dat",
                  "tests8.dat", "tests9.dat", "tests10.dat", "tests11.dat", "tests12.dat",
-                 "tests14.dat", "tests15.dat", "tests16.dat", "tests17.dat"):
+                 "tests14.dat", "tests15.dat", "tests16.dat", "tests17.dat", "tests18.dat"):
         result.extend(cases(CASE / "input" / name))
     if len(result) != EXPECTED_TOTAL:
         raise ValueError("tree corpus input inventory changed: " + str(len(result)))
@@ -277,7 +279,8 @@ def structure_differential(baker):
         summary = work / (name + "-dom-summary.json")
         browser = GOLDEN / ("browser-" + name + ".json")
         browser_metadata = json.loads(browser.read_text(encoding="utf-8"))
-        expected_scripting = "off" if name in {"noscript-off", "noscript-off-iframe"} else "on"
+        expected_scripting = "off" if name in {
+            "noscript-off", "noscript-off-iframe", "tests18-05"} else "on"
         if browser_metadata.get("scripting", "on") != expected_scripting:
             raise ValueError("structure browser scripting mode changed: " + name)
         result = subprocess.run([sys.executable, str(ROOT / "tools/html50_dom.py"), "--document",
@@ -322,7 +325,7 @@ def outputs(baker=None):
     if len(matched) + len(excluded) + len(pending) != EXPECTED_TOTAL:
         raise ValueError("tree corpus has unaccounted inputs")
     inputs = {}
-    input_names = ["tests1.dat", "tests2.dat", "tests3.dat", "tests5.dat", "tests6.dat", "tests7.dat", "tests8.dat", "tests9.dat", "tests10.dat", "tests11.dat", "tests12.dat", "tests14.dat", "tests15.dat", "tests16.dat", "tests17.dat", "wpt-LICENSE.md", "site.css"]
+    input_names = ["tests1.dat", "tests2.dat", "tests3.dat", "tests5.dat", "tests6.dat", "tests7.dat", "tests8.dat", "tests9.dat", "tests10.dat", "tests11.dat", "tests12.dat", "tests14.dat", "tests15.dat", "tests16.dat", "tests17.dat", "tests18.dat", "wpt-LICENSE.md", "site.css"]
     for fixture in STRUCTURE_FIXTURES:
         input_names.extend((fixture + ".html", fixture + ".athbake"))
     for name in input_names:

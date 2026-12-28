@@ -1,5 +1,31 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.22: tests5 raw-text and scripting modes
+
+1. **Pinned corpus и начальный differential.**
+   - Добавлен `tests5.dat`: **17 inputs**, **3 160 bytes**, SHA-256 `bf80b927082290541781844906abdcb72f091488f7a11e8b7d9ac00076dd4fce`, FNV-1a `0x9741E7A7`.
+   - Начальный discovery — **214/216 exact matches**, `#11` (`p/xmp`) и `#17` (scripting-off noscript) оставались. Прежние 199 full-document comparisons сохранены.
+
+2. **Raw blocks и явный scripting mode.**
+   - `xmp/plaintext` добавлены в block lookup, поэтому `p` закрывается до raw block. Это не меняет quirks-mode table rule.
+   - Offline `html5-scripting-off` передаётся отдельным internal bool через `parse_manifest` в semantic builder; default остаётся scripting-on. Public config, feature IDs, package flags и ABI не меняются.
+   - Scripting-on сохраняет RAWTEXT `noscript`; scripting-off разбирает comments через feature 49. Duplicate directive и HTML5.1 misuse возвращают `invalid argument` в двух negative checks.
+   - Итог — **216/216 exact comparisons / 0 pending / 0 excluded**, deterministic repeated bakes и physical preorder включены.
+
+3. **Brave on/off oracle и фактическая настройка.**
+   - Добавлены raw-recovery, xmp-recovery, noscript-on и noscript-off fixtures: всего **28 Brave documents / 0 DOM differences**.
+   - Первый off-capture с одним `--disable-javascript` показал RAWTEXT и был отклонён. `Emulation.setScriptExecutionDisabled(value=true)` до `Page.navigate` дал ожидаемый comment `</noscript>`; оба механизма теперь применяются в isolated off-capture.
+   - Metadata сохраняет `scripting=off`, runner проверяет этот режим. Полный HTML5 и scripting execution не объявляются реализованными.
+
+4. **Evidence и regression checks.**
+   - `html50_tree_evidence.py --check`, `document_evidence.py --check` и manifests успешны: **1 187 cases / 2 292 mappings**, **0 changed**. Два scripting-mode negative checks проходят.
+   - Tokenizer/adoption/fragment/tree regressions — **4/4**, **9.66 s**. Все 216 full-document и 91 fragment comparisons сохранены.
+   - Следующий пункт — 4.11.23, `tests6.dat`: **52 inputs = 39 full-document + 13 representation exclusions**, **11 065 bytes**, SHA-256 `be16c74d2a9862283262968439c95b9bfce6182ea61055a3c886c28d14f3e01a`.
+
+5. **Focused и полная VS2026 verification.**
+   - Focused gate — **2:34.695**: VS2013 **26.814 s**, VS2026 **27.619 s**, manifest/license **1:40.149**, whitespace **0.091 s**. Applications, 111 VS2013 tests и 5/5 committed solutions успешны.
+   - Полный VS2026 CTest — **1 292/1 292**, **18.41 s**. Все packages и registry tests сохранены. Следующий этап — `tests6.dat`, с 13 fragment records, назначенными отдельному runner.
+
 ## 2026-12-28 — Этап 4.11.21: raw-text fragment contexts
 
 1. **Pinned `tests4.dat` и расширенный inventory.**

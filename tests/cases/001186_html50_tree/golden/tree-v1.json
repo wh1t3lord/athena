@@ -2,128 +2,176 @@
   "browser_comparisons": {
     "browser_version": "Brave Browser 159.1.101.68",
     "differences": 0,
-    "documents": 24,
+    "documents": 28,
     "dpr": 1,
     "fixtures": {
       "adoption": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-adoption.json",
-        "metadata_fnv1a": "0x66F1DDC7"
+        "metadata_fnv1a": "0x66F1DDC7",
+        "scripting": "on"
       },
       "after-body": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-after-body.json",
-        "metadata_fnv1a": "0x055169C8"
+        "metadata_fnv1a": "0x055169C8",
+        "scripting": "on"
       },
       "anchors": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-anchors.json",
-        "metadata_fnv1a": "0x56BA6AAF"
+        "metadata_fnv1a": "0x56BA6AAF",
+        "scripting": "on"
       },
       "document": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-document.json",
-        "metadata_fnv1a": "0x689EB7B7"
+        "metadata_fnv1a": "0x689EB7B7",
+        "scripting": "on"
       },
       "eof": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-eof.json",
-        "metadata_fnv1a": "0x5526BCE6"
+        "metadata_fnv1a": "0x5526BCE6",
+        "scripting": "on"
       },
       "frameset": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-frameset.json",
-        "metadata_fnv1a": "0x492A105A"
+        "metadata_fnv1a": "0x492A105A",
+        "scripting": "on"
       },
       "frameset-content": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-frameset-content.json",
-        "metadata_fnv1a": "0x32AD35D8"
+        "metadata_fnv1a": "0x32AD35D8",
+        "scripting": "on"
       },
       "head-recovery": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-head-recovery.json",
-        "metadata_fnv1a": "0x153F0213"
+        "metadata_fnv1a": "0x153F0213",
+        "scripting": "on"
       },
       "image": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-image.json",
-        "metadata_fnv1a": "0xC41D6180"
+        "metadata_fnv1a": "0xC41D6180",
+        "scripting": "on"
       },
       "list-recovery": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-list-recovery.json",
-        "metadata_fnv1a": "0x7A26DB06"
+        "metadata_fnv1a": "0x7A26DB06",
+        "scripting": "on"
       },
       "malformed": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-malformed.json",
-        "metadata_fnv1a": "0xA139D11D"
+        "metadata_fnv1a": "0xA139D11D",
+        "scripting": "on"
       },
       "markers": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-markers.json",
-        "metadata_fnv1a": "0xC9480DDB"
+        "metadata_fnv1a": "0xC9480DDB",
+        "scripting": "on"
+      },
+      "noscript-off": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-noscript-off.json",
+        "metadata_fnv1a": "0x9BC8C07C",
+        "scripting": "off"
+      },
+      "noscript-on": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-noscript-on.json",
+        "metadata_fnv1a": "0xA38AE7B4",
+        "scripting": "on"
       },
       "plaintext": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-plaintext.json",
-        "metadata_fnv1a": "0xFF32120A"
+        "metadata_fnv1a": "0xFF32120A",
+        "scripting": "on"
       },
       "pre-reference": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-pre-reference.json",
-        "metadata_fnv1a": "0x21FEE30B"
+        "metadata_fnv1a": "0x21FEE30B",
+        "scripting": "on"
       },
       "quirks-table": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-quirks-table.json",
-        "metadata_fnv1a": "0x3FB61B73"
+        "metadata_fnv1a": "0x3FB61B73",
+        "scripting": "on"
       },
       "raw-end": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-raw-end.json",
-        "metadata_fnv1a": "0xE7C4046D"
+        "metadata_fnv1a": "0xE7C4046D",
+        "scripting": "on"
+      },
+      "raw-recovery": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-raw-recovery.json",
+        "metadata_fnv1a": "0x5DA12B56",
+        "scripting": "on"
       },
       "recovery": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-recovery.json",
-        "metadata_fnv1a": "0xC4A6DA1C"
+        "metadata_fnv1a": "0xC4A6DA1C",
+        "scripting": "on"
       },
       "root-attributes": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-root-attributes.json",
-        "metadata_fnv1a": "0xC5FFC686"
+        "metadata_fnv1a": "0xC5FFC686",
+        "scripting": "on"
       },
       "scoped": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-scoped.json",
-        "metadata_fnv1a": "0x2DC80249"
+        "metadata_fnv1a": "0x2DC80249",
+        "scripting": "on"
       },
       "scopes": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-scopes.json",
-        "metadata_fnv1a": "0xE88D06BF"
+        "metadata_fnv1a": "0xE88D06BF",
+        "scripting": "on"
       },
       "select": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-select.json",
-        "metadata_fnv1a": "0xD1D968B9"
+        "metadata_fnv1a": "0xD1D968B9",
+        "scripting": "on"
       },
       "strays": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-strays.json",
-        "metadata_fnv1a": "0x62E92766"
+        "metadata_fnv1a": "0x62E92766",
+        "scripting": "on"
       },
       "tables": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-tables.json",
-        "metadata_fnv1a": "0x21FBBEC8"
+        "metadata_fnv1a": "0x21FBBEC8",
+        "scripting": "on"
       },
       "trailing": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-trailing.json",
-        "metadata_fnv1a": "0x0BA4EBB0"
+        "metadata_fnv1a": "0x0BA4EBB0",
+        "scripting": "on"
+      },
+      "xmp-recovery": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-xmp-recovery.json",
+        "metadata_fnv1a": "0x3E747CCF",
+        "scripting": "on"
       }
     },
     "viewport": "640x480"
@@ -226,6 +274,22 @@
       "fnv1a": "0x0166E2D8",
       "path": "tests/cases/001186_html50_tree/input/markers.html"
     },
+    "noscript-off.athbake": {
+      "fnv1a": "0xE6773D2D",
+      "path": "tests/cases/001186_html50_tree/input/noscript-off.athbake"
+    },
+    "noscript-off.html": {
+      "fnv1a": "0x2E616826",
+      "path": "tests/cases/001186_html50_tree/input/noscript-off.html"
+    },
+    "noscript-on.athbake": {
+      "fnv1a": "0x3B8B15FA",
+      "path": "tests/cases/001186_html50_tree/input/noscript-on.athbake"
+    },
+    "noscript-on.html": {
+      "fnv1a": "0x2E616826",
+      "path": "tests/cases/001186_html50_tree/input/noscript-on.html"
+    },
     "plaintext.athbake": {
       "fnv1a": "0x653B4A3F",
       "path": "tests/cases/001186_html50_tree/input/plaintext.athbake"
@@ -257,6 +321,14 @@
     "raw-end.html": {
       "fnv1a": "0x4F3FFE99",
       "path": "tests/cases/001186_html50_tree/input/raw-end.html"
+    },
+    "raw-recovery.athbake": {
+      "fnv1a": "0x3C5A0380",
+      "path": "tests/cases/001186_html50_tree/input/raw-recovery.athbake"
+    },
+    "raw-recovery.html": {
+      "fnv1a": "0xDE70D6A7",
+      "path": "tests/cases/001186_html50_tree/input/raw-recovery.html"
     },
     "recovery.athbake": {
       "fnv1a": "0x837F83A5",
@@ -330,6 +402,10 @@
       "fnv1a": "0xF0991049",
       "path": "tests/cases/001186_html50_tree/input/tests3.dat"
     },
+    "tests5.dat": {
+      "fnv1a": "0x9741E7A7",
+      "path": "tests/cases/001186_html50_tree/input/tests5.dat"
+    },
     "trailing.athbake": {
       "fnv1a": "0xD2EE2B36",
       "path": "tests/cases/001186_html50_tree/input/trailing.athbake"
@@ -341,6 +417,14 @@
     "wpt-LICENSE.md": {
       "fnv1a": "0x9CF2D7DC",
       "path": "tests/cases/001186_html50_tree/input/wpt-LICENSE.md"
+    },
+    "xmp-recovery.athbake": {
+      "fnv1a": "0x3E610ED5",
+      "path": "tests/cases/001186_html50_tree/input/xmp-recovery.athbake"
+    },
+    "xmp-recovery.html": {
+      "fnv1a": "0x079E8146",
+      "path": "tests/cases/001186_html50_tree/input/xmp-recovery.html"
     }
   },
   "pending": [],
@@ -561,9 +645,26 @@
       "tests3#6",
       "tests3#7",
       "tests3#8",
-      "tests3#9"
+      "tests3#9",
+      "tests5#1",
+      "tests5#10",
+      "tests5#11",
+      "tests5#12",
+      "tests5#13",
+      "tests5#14",
+      "tests5#15",
+      "tests5#16",
+      "tests5#17",
+      "tests5#2",
+      "tests5#3",
+      "tests5#4",
+      "tests5#5",
+      "tests5#6",
+      "tests5#7",
+      "tests5#8",
+      "tests5#9"
     ],
-    "comparisons": 199,
+    "comparisons": 216,
     "deterministic_repeated_bake": true,
     "differences": 0,
     "linear_preorder_validated": true
@@ -582,6 +683,7 @@
     "legacy_html50_golden_rebuild": true,
     "per_case_timeout_seconds": 10,
     "physical_preorder_and_subtree_ranges": true,
-    "real_brave_dom_comparison": true
+    "real_brave_dom_comparison": true,
+    "scripting_mode_negative_checks": 2
   }
 }

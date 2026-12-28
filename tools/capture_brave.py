@@ -740,6 +740,8 @@ def main():
                         help="Include a canonical DOM tree from Runtime.evaluate")
     parser.add_argument("--fragment-context")
     parser.add_argument("--fragment-source", type=Path)
+    parser.add_argument("--scripting-off", action="store_true",
+                        help="Disable page scripting for noscript parser behavior")
     parser.add_argument("--forms", action="store_true",
                         help="Include initial form controls and FormData from Runtime.evaluate")
     parser.add_argument("--forms-submit", action="store_true",
@@ -801,12 +803,16 @@ def main():
             "--remote-debugging-port={}".format(port),
             "--user-data-dir={}".format(work / "profile"), "about:blank",
         ]
+        if args.scripting_off:
+            command.append("--disable-javascript")
         with (work / "browser.log").open("wb") as log:
             process = subprocess.Popen(command, cwd=str(work), stdout=log,
                                        stderr=subprocess.STDOUT)
             socket_url = wait_targets(port, process)
             tools = DevTools(socket_url)
             tools.call("Page.enable")
+            if args.scripting_off:
+                tools.call("Emulation.setScriptExecutionDisabled", {"value": True})
             tools.call("Emulation.setDeviceMetricsOverride", {
                 "width": args.width, "height": args.height,
                 "deviceScaleFactor": args.dpr, "mobile": False,
@@ -872,6 +878,8 @@ def main():
                 "capture_attempts": capture_attempts,
                 "text_rects": text_rects,
             }
+            if args.scripting_off:
+                metadata["scripting"] = "off"
             if args.forms:
                 expression = """JSON.stringify((()=>{
                     const validityNames = ['valueMissing', 'typeMismatch', 'patternMismatch',

@@ -1209,8 +1209,9 @@ namespace
 
     athena_status_t parse_manifest(const char* path, source_collection& sources,
         document_collection& documents, resource_collection& resources,
-        athena_bake_config_t& config) ATHENA_NOEXCEPT
+        athena_bake_config_t& config, bool& scripting_off) ATHENA_NOEXCEPT
     {
+        scripting_off = false;
         FILE* file = fopen(path, "rb");
         if (file == 0)
         {
@@ -1237,6 +1238,7 @@ namespace
         bool media_seen = false;
         bool comments_seen = false;
         bool document_nodes_seen = false;
+        bool scripting_off_seen = false;
         bool html53_seen = false;
         char line[1024];
         while ((status == ATHENA_STATUS_SUCCESS) && (fgets(line, sizeof(line), file) != 0))
@@ -1395,6 +1397,17 @@ namespace
                 config.package_flags = (uint16_t)(config.package_flags |
                     ATHENA_PACKAGE_HTML5_DOCUMENT_NODES);
 #endif
+            }
+            else if (strcmp(command, "html5-scripting-off") == 0)
+            {
+                if (scripting_off_seen || (*arguments != '\0') ||
+                    (config.html_profile != ATHENA_HTML_PROFILE_HTML_5_0))
+                {
+                    status = ATHENA_STATUS_INVALID_ARGUMENT;
+                    break;
+                }
+                scripting_off_seen = true;
+                scripting_off = true;
             }
             else if (strcmp(command, "html5-media") == 0)
             {
@@ -1799,6 +1812,7 @@ namespace
         uint8_t html20_mode_;
         bool html5_comments_ = false;
         bool html5_document_nodes_ = false;
+        bool html5_scripting_ = true;
         uint16_t cell_marker_table_ = 0u;
         bool fostered_anchor_ = false;
         char html5_fragment_context_[16];
@@ -7714,7 +7728,8 @@ namespace
                 "address", "article", "aside", "blockquote", "center", "details", "dialog",
                 "dir", "div", "dl", "fieldset", "figcaption", "figure", "footer", "header",
                 "hgroup", "main", "menu", "nav", "ol", "p", "section", "summary", "ul",
-                "pre", "listing", "form", "table", "hr", "h1", "h2", "h3", "h4", "h5", "h6"
+                "pre", "listing", "xmp", "plaintext", "form", "table", "hr",
+                "h1", "h2", "h3", "h4", "h5", "h6"
             };
             for (uint16_t index = 0u; index < sizeof(names) / sizeof(names[0]); ++index)
                 if (equal_literal(token.data, token.size, names[index],
@@ -8584,7 +8599,8 @@ namespace
                 }
                 raw_kind = html5_raw(token.data, token.size);
                 if (raw_kind != 0u ||
-                    (equal_literal(token.data, token.size, "noscript", 8u, true) && !body_started))
+                    (equal_literal(token.data, token.size, "noscript", 8u, true) &&
+                        !body_started && html5_scripting_))
                 {
                     if (token.size >= sizeof(raw_storage)) return ATHENA_STATUS_OUT_OF_MEMORY;
                     for (uint32_t index = 0u; index < token.size; ++index)
@@ -9215,6 +9231,11 @@ namespace
         void set_html5_document_nodes(uint8_t enabled) ATHENA_NOEXCEPT
         {
             html5_document_nodes_ = enabled != 0u;
+        }
+
+        void set_html5_scripting(uint8_t enabled) ATHENA_NOEXCEPT
+        {
+            html5_scripting_ = enabled != 0u;
         }
 
         athena_status_t set_html5_fragment(const char* context) ATHENA_NOEXCEPT
@@ -14772,8 +14793,9 @@ namespace
         zoom_builder zoom(memory);
         athena_bake_config_t config = athena_bake_config_create();
         config.runtime_flags = ATHENA_BAKE_RUNTIME_WRITE;
+        bool scripting_off = false;
         athena_status_t status = parse_manifest(
-            manifest_path, sources, documents, resources, config);
+            manifest_path, sources, documents, resources, config, scripting_off);
         if (status != ATHENA_STATUS_SUCCESS)
         {
             return report(status, manifest_path);
@@ -14782,6 +14804,7 @@ namespace
             ATHENA_PACKAGE_HTML5_COMMENTS) != 0u));
         semantic.set_html5_document_nodes((uint8_t)((config.package_flags &
             ATHENA_PACKAGE_HTML5_DOCUMENT_NODES) != 0u));
+        semantic.set_html5_scripting((uint8_t)(scripting_off ? 0u : 1u));
         if ((html_override != 0) &&
             (status = html_profile(html_override, &config.html_profile)) !=
                 ATHENA_STATUS_SUCCESS)

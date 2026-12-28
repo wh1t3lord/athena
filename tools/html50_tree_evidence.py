@@ -18,15 +18,17 @@ CASE = ROOT / "tests/cases/001186_html50_tree"
 GOLDEN = CASE / "golden"
 REVISION = "4ad746aa56904f76f7ae069c404c66de1e30564d"
 UPSTREAM = "https://github.com/web-platform-tests/wpt/tree/" + REVISION + "/html/syntax/parsing/resources"
-EXPECTED_TOTAL = 199
+EXPECTED_TOTAL = 216
 SUPPORTED = {"tests1#" + str(index) for index in range(1, 113)}
 SUPPORTED.update("tests2#" + str(index) for index in range(1, 64))
 SUPPORTED.update("tests3#" + str(index) for index in range(1, 25))
-EXPECTED_SUPPORTED = 199
+SUPPORTED.update("tests5#" + str(index) for index in range(1, 18))
+EXPECTED_SUPPORTED = 216
 STRUCTURE_FIXTURES = ("eof", "image", "frameset", "scopes", "tables", "recovery", "strays",
     "select", "markers", "adoption", "scoped", "anchors", "trailing", "document",
     "frameset-content", "list-recovery", "after-body", "raw-end", "plaintext", "malformed",
-    "root-attributes", "head-recovery", "pre-reference", "quirks-table")
+    "root-attributes", "head-recovery", "pre-reference", "quirks-table", "raw-recovery",
+    "xmp-recovery", "noscript-on", "noscript-off")
 
 
 class ExcludedTree(ValueError):
@@ -142,7 +144,7 @@ def cases(path):
 
 def inventory():
     result = []
-    for name in ("tests1.dat", "tests2.dat", "tests3.dat"):
+    for name in ("tests1.dat", "tests2.dat", "tests3.dat", "tests5.dat"):
         result.extend(cases(CASE / "input" / name))
     if len(result) != EXPECTED_TOTAL:
         raise ValueError("tree corpus input inventory changed: " + str(len(result)))
@@ -182,7 +184,8 @@ def differential(baker):
         comments, documents = required_features(expected, data)
         (work / "case.athbake").write_text(base_manifest +
             ("html5-comments\n" if comments else "") +
-            ("html5-document-nodes\n" if documents else ""), encoding="utf-8")
+            ("html5-document-nodes\n" if documents else "") +
+            ("html5-scripting-off\n" if label == "tests5#17" else ""), encoding="utf-8")
         command = [str(baker), "--manifest", str(work / "case.athbake"),
             "--output", str(work / "case.athb"), "--semantic"]
         result = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE,
@@ -211,7 +214,23 @@ def differential(baker):
             if result.returncode != 0 or first != (work / "second.athb").read_bytes():
                 differences.append({"case": label, "error": "repeated bake is not deterministic",
                                     "output": result.stdout.strip()})
+    scripting_option_checks(baker, work)
     return matched, differences
+
+
+def scripting_option_checks(baker, work):
+    for name, profile, directive in (
+            ("duplicate", "html5.0", "html5-scripting-off\nhtml5-scripting-off\n"),
+            ("profile", "html5.1", "html5-scripting-off\n")):
+        manifest = work / (name + ".athbake")
+        manifest.write_text("html-profile " + profile + "\ncss-profile css3\n"
+            "source html input.html\nsource css site.css\n" + directive, encoding="utf-8")
+        result = subprocess.run([str(baker), "--manifest", str(manifest),
+            "--output", str(work / (name + ".athb")), "--semantic"], cwd=ROOT,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+            check=False, timeout=10.0)
+        if result.returncode == 0 or "invalid argument" not in result.stdout:
+            raise ValueError("scripting-off negative option check failed: " + name + ": " + result.stdout)
 
 
 def structure_differential(baker):
@@ -233,6 +252,10 @@ def structure_differential(baker):
             raise ValueError("structure bake is not deterministic: " + name)
         summary = work / (name + "-dom-summary.json")
         browser = GOLDEN / ("browser-" + name + ".json")
+        browser_metadata = json.loads(browser.read_text(encoding="utf-8"))
+        expected_scripting = "off" if name == "noscript-off" else "on"
+        if browser_metadata.get("scripting", "on") != expected_scripting:
+            raise ValueError("structure browser scripting mode changed: " + name)
         result = subprocess.run([sys.executable, str(ROOT / "tools/html50_dom.py"), "--document",
             "--pair", relative(browser) + ":" + relative(work / (name + "-first.athb")),
             "--summary", str(summary)], cwd=ROOT, stdout=subprocess.PIPE,
@@ -275,7 +298,7 @@ def outputs(baker=None):
     if len(matched) + len(excluded) + len(pending) != EXPECTED_TOTAL:
         raise ValueError("tree corpus has unaccounted inputs")
     inputs = {}
-    input_names = ["tests1.dat", "tests2.dat", "tests3.dat", "wpt-LICENSE.md", "site.css"]
+    input_names = ["tests1.dat", "tests2.dat", "tests3.dat", "tests5.dat", "wpt-LICENSE.md", "site.css"]
     for fixture in STRUCTURE_FIXTURES:
         input_names.extend((fixture + ".html", fixture + ".athbake"))
     for name in input_names:
@@ -292,6 +315,7 @@ def outputs(baker=None):
         fixtures[name] = {
             "metadata": relative(path), "metadata_fnv1a": metadata_content_id(path),
             "browser_version": browser["browser_version"],
+            "scripting": browser.get("scripting", "on"),
         }
     evidence = {
         "schema": 1, "profile": "HTML_5_0_TREE_CONSTRUCTION", "status": "PASS",
@@ -336,6 +360,7 @@ def outputs(baker=None):
             "real_brave_dom_comparison": True,
             "per_case_timeout_seconds": 10,
             "every_input_accounted": True,
+            "scripting_mode_negative_checks": 2,
             "legacy_html50_golden_rebuild": True,
         },
     }

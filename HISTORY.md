@@ -1,5 +1,26 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.8: EOF document structure и image alias
+
+1. **Bounded HTML5 tree-construction fixes.**
+   - Full-document EOF создает implied `head/body` через существующие bounded helpers, если документ ещё не завершён. Empty document `tests1#62` и structural cases `#4/#5/#7/#8` получают корректное дерево.
+   - `</body>` и `</html>` до начала body игнорируются. EOF после реального закрытия документа не создает второй `html`; regression test первоначально обнаружил такой лишний root, после исправления все четыре прежних HTML5 packages снова byte-identical.
+   - Case-insensitive start-tag `image` заменяется на `img` до обычного body/void/intern path. Fragment behavior, C99 ABI, feature bitmap и binary format не изменены.
+
+2. **Upstream и реальный Brave evidence.**
+   - `001186_html50_tree` расширен с **51 до 64 exact WPT comparisons**; остальные **28 pending / 20 exclusions** явно сохранены. Регрессий в исходных 51 supported нет.
+   - Добавлены `<html><head>` и `<p><IMAGE></p>` fixtures. Реальный **Brave Browser 159.1.101.68**, 640×480 DPR 1, подтвердил implied `head/body` и `p/img`; оба Athena DOM comparisons имеют **0 differences**.
+   - `html50_tree_evidence.py` повторно запекает fixtures, сравнивает пакеты и canonical DOM с committed browser metadata, используя repository-relative pair paths для Windows drive letters. Обычные tests не требуют browser или network.
+
+3. **Проверка до focused gate.**
+   - Повторный corpus/evidence `--check` — **64 supported / 0 differences / 0 changed**; новый CTest — **1/1**. HTML5 smoke/C++11/C++20/disabled/deterministic bake regressions — **5/5**.
+   - Manifest — **1 186 cases / 2 272 mappings**, **119 projects VS2013/2017**, **185 modern**, **109 native tests**, **5/5 solutions**. `AGENTS.md` — **32 650 bytes**. Полный HTML5/tree-construction PASS не объявляется.
+
+4. **Focused и полная VS2026 verification.**
+   - Focused gate — **3:35.886**: VS2013 **1:04.284**, VS2026 **28.776 s**, manifest/license **2:02.672**, whitespace **0.137 s**. Compiler warnings/errors отсутствуют.
+   - Полный VS2026 Debug build успешен; полный CTest — **1 288/1 288**, **17.86 s**. Все прежние packages, renderer/application и corpus regressions проходят.
+   - Следующий пункт — 4.11.9: processing boundary, after-head recovery и full-document frameset.
+
 ## 2026-12-28 — Этап 4.11.7: pinned tree-construction corpus
 
 1. **Upstream inventory и независимый oracle.**

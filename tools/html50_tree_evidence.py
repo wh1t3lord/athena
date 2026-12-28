@@ -19,18 +19,21 @@ GOLDEN = CASE / "golden"
 REVISION = "4ad746aa56904f76f7ae069c404c66de1e30564d"
 UPSTREAM = "https://github.com/web-platform-tests/wpt/tree/" + REVISION + "/html/syntax/parsing/resources"
 SUPPORTED = {
-    "tests1#1", "tests1#2", "tests1#3", "tests1#6", "tests1#9", "tests1#10",
-    "tests1#11", "tests1#13", "tests1#14", "tests1#15", "tests1#20", "tests1#23",
-    "tests1#24", "tests1#27", "tests1#29", "tests1#32", "tests1#36", "tests1#37",
-    "tests1#38", "tests1#52", "tests1#53", "tests1#54", "tests1#57", "tests1#58",
-    "tests1#59", "tests1#61", "tests1#63", "tests1#64", "tests1#65", "tests1#66",
-    "tests1#67", "tests1#68", "tests1#69", "tests1#70", "tests1#77", "tests1#78",
-    "tests1#79", "tests1#80", "tests1#81", "tests1#82", "tests1#88", "tests1#89",
-    "tests1#91", "tests1#94", "tests1#96", "tests1#97", "tests1#98", "tests1#99",
-    "tests1#101", "tests1#103", "tests1#107",
+    "tests1#1", "tests1#2", "tests1#3", "tests1#4", "tests1#5", "tests1#6",
+    "tests1#7", "tests1#8", "tests1#9", "tests1#10", "tests1#11", "tests1#12",
+    "tests1#13", "tests1#14", "tests1#15", "tests1#16", "tests1#17", "tests1#18",
+    "tests1#19", "tests1#20", "tests1#23", "tests1#24", "tests1#27", "tests1#29",
+    "tests1#32", "tests1#36", "tests1#37", "tests1#38", "tests1#52", "tests1#53",
+    "tests1#54", "tests1#57", "tests1#58", "tests1#59", "tests1#61", "tests1#62",
+    "tests1#63", "tests1#64", "tests1#65", "tests1#66", "tests1#67", "tests1#68",
+    "tests1#69", "tests1#70", "tests1#77", "tests1#78", "tests1#79", "tests1#80",
+    "tests1#81", "tests1#82", "tests1#84", "tests1#85", "tests1#88", "tests1#89",
+    "tests1#90", "tests1#91", "tests1#94", "tests1#96", "tests1#97", "tests1#98",
+    "tests1#99", "tests1#101", "tests1#103", "tests1#107",
 }
-EXPECTED_SUPPORTED = 51
+EXPECTED_SUPPORTED = 64
 EXPECTED_TOTAL = 112
+STRUCTURE_FIXTURES = ("eof", "image")
 
 
 class ExcludedTree(ValueError):
@@ -163,6 +166,38 @@ def differential(baker):
     return matched, differences
 
 
+def structure_differential(baker):
+    work = ROOT / "build/html50-structure-evidence" / "{}-{}".format(sys.platform, os.getpid())
+    work.mkdir(parents=True, exist_ok=True)
+    matched = 0
+    for name in STRUCTURE_FIXTURES:
+        packages = []
+        for suffix in ("first", "second"):
+            output = work / (name + "-" + suffix + ".athb")
+            result = subprocess.run([str(baker), "--manifest",
+                str(CASE / "input" / (name + ".athbake")), "--output", str(output), "--semantic"],
+                cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                check=False, timeout=10.0)
+            if result.returncode != 0:
+                raise ValueError("structure bake failed: " + name + ": " + result.stdout)
+            packages.append(output.read_bytes())
+        if packages[0] != packages[1]:
+            raise ValueError("structure bake is not deterministic: " + name)
+        summary = work / (name + "-dom-summary.json")
+        browser = GOLDEN / ("browser-" + name + ".json")
+        result = subprocess.run([sys.executable, str(ROOT / "tools/html50_dom.py"),
+            "--pair", relative(browser) + ":" + relative(work / (name + "-first.athb")),
+            "--summary", str(summary)], cwd=ROOT, stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT, text=True, check=False, timeout=10.0)
+        if result.returncode != 0:
+            raise ValueError("structure browser differential failed: " + name + ": " + result.stdout)
+        comparison = json.loads(summary.read_text(encoding="utf-8"))
+        if comparison["documents"] != 1 or comparison["differences"]:
+            raise ValueError("structure browser comparison mismatch: " + name)
+        matched += 1
+    return matched
+
+
 def pending_cases():
     excluded = {item["case"] for item in excluded_cases()}
     return [{"case": label,
@@ -182,6 +217,9 @@ def outputs(baker=None):
             raise ValueError("tree differential failed: " +
                              json.dumps(supported_differences[:4], ensure_ascii=False, sort_keys=True))
         matched = set(actual)
+        browser_comparisons = structure_differential(baker)
+    else:
+        browser_comparisons = len(STRUCTURE_FIXTURES)
     if len(matched) != EXPECTED_SUPPORTED:
         raise ValueError("tree supported inventory changed")
     excluded = excluded_cases()
@@ -189,9 +227,22 @@ def outputs(baker=None):
     if len(matched) + len(excluded) + len(pending) != EXPECTED_TOTAL:
         raise ValueError("tree corpus has unaccounted inputs")
     inputs = {}
-    for name in ("tests1.dat", "wpt-LICENSE.md"):
+    for name in ("tests1.dat", "wpt-LICENSE.md", "eof.html", "eof.athbake",
+                 "image.html", "image.athbake", "site.css"):
         path = CASE / "input" / name
         inputs[name] = {"path": relative(path), "fnv1a": content_id(path.read_bytes())}
+    fixtures = {}
+    for name in STRUCTURE_FIXTURES:
+        path = GOLDEN / ("browser-" + name + ".json")
+        browser = json.loads(path.read_text(encoding="utf-8"))
+        if browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+                browser["viewport"] != "640x480" or browser["device_scale_factor"] != 1.0 or \
+                browser["actual_zoom_factor"] != 1:
+            raise ValueError("structure browser environment changed: " + name)
+        fixtures[name] = {
+            "metadata": relative(path), "metadata_fnv1a": content_id(path.read_bytes()),
+            "browser_version": browser["browser_version"],
+        }
     evidence = {
         "schema": 1, "profile": "HTML_5_0_TREE_CONSTRUCTION", "status": "PASS",
         "upstream": {
@@ -206,6 +257,11 @@ def outputs(baker=None):
             "cases": sorted(matched),
             "linear_preorder_validated": True,
             "deterministic_repeated_bake": True,
+        },
+        "browser_comparisons": {
+            "documents": browser_comparisons, "differences": 0,
+            "browser_version": fixtures["eof"]["browser_version"],
+            "viewport": "640x480", "dpr": 1, "fixtures": fixtures,
         },
         "pending": pending,
         "excluded": excluded,
@@ -225,6 +281,7 @@ def outputs(baker=None):
             "expected_tree_reader": True,
             "actual_baked_dom": True,
             "physical_preorder_and_subtree_ranges": True,
+            "real_brave_dom_comparison": True,
             "per_case_timeout_seconds": 10,
             "every_input_accounted": True,
             "legacy_html50_golden_rebuild": True,
@@ -234,6 +291,7 @@ def outputs(baker=None):
         ("schema", 1), ("profile", "HTML_5_0_TREE_CONSTRUCTION"),
         ("upstream_revision", REVISION), ("total_cases", EXPECTED_TOTAL),
         ("supported_comparisons", len(matched)), ("differences", 0),
+        ("browser_documents", browser_comparisons), ("browser_differences", 0),
         ("pending_cases", len(pending)), ("excluded_cases", len(excluded)),
         ("full_corpus_status", "IMPLEMENTING"), ("binary_format_changed", 0),
         ("evidence", "golden/tree-v1.json"), ("reference", UPSTREAM), ("status", "PASS"),

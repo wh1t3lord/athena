@@ -7780,6 +7780,11 @@ namespace
                     raw_size = 0u;
                     continue;
                 }
+                if (!closing && equal_literal(token.data, token.size, "image", 5u, true))
+                {
+                    token.data = (const uint8_t*)"img";
+                    token.size = 3u;
+                }
                 if (!closing && equal_literal(token.data, token.size, "html", 4u, true))
                 {
                     status = html5_ensure_html(document_id, source_index, open, last, depth);
@@ -7858,8 +7863,11 @@ namespace
                     if (equal_literal(token.data, token.size, "body", 4u, true) ||
                         equal_literal(token.data, token.size, "html", 4u, true))
                     {
-                        if (fragment_html) after_body = true;
-                        while (depth > 1u) html5_close(open, depth);
+                        if (body_started || fragment_node != ATHENA_INVALID_ID16)
+                        {
+                            if (fragment_html) after_body = true;
+                            while (depth > 1u) html5_close(open, depth);
+                        }
                         continue;
                     }
                     if (equal_literal(token.data, token.size, "p", 1u, true))
@@ -8078,6 +8086,14 @@ namespace
                     raw_size = token.size;
                     if (raw_kind == 0u) raw_kind = 1u;
                 }
+            }
+            if (fragment_node == ATHENA_INVALID_ID16 &&
+                (depth != 1u || nodes_[root].first_child == ATHENA_INVALID_ID16))
+            {
+                status = html5_ensure_head(document_id, source_index, open, last, depth);
+                if (status == ATHENA_STATUS_SUCCESS)
+                    status = html5_ensure_body(document_id, source_index, open, last, depth);
+                if (status != ATHENA_STATUS_SUCCESS) return status;
             }
             if (fragment_node != ATHENA_INVALID_ID16)
             {

@@ -84,6 +84,7 @@ from css1_background_evidence import outputs as generate_css1_background_evidenc
 from css1_position_evidence import outputs as generate_css1_position_evidence
 from css1_shorthand_evidence import outputs as generate_css1_shorthand_evidence
 from css1_spacing_evidence import outputs as generate_css1_spacing_evidence
+from css1_decoration_evidence import outputs as generate_css1_decoration_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -258,11 +259,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 135),
-        "vs17": ("v141", 135),
-        "vs19": ("v142", 202),
-        "vs22": ("v143", 202),
-        "vs26": ("v145", 202),
+        "vs13": ("v120", 138),
+        "vs17": ("v141", 138),
+        "vs19": ("v142", 205),
+        "vs22": ("v143", 205),
+        "vs26": ("v145", 205),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -2187,6 +2188,76 @@ def validate_css1_spacing():
         fail("CSS1 spacing CTest registration is incomplete")
 
 
+def validate_css1_decoration():
+    case = "001196_css1_text_decoration"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "decoration-manifest.txt")
+    for key, value in (("schema", 1), ("ids", 17), ("decoration_records", 19),
+            ("record_bytes", 8), ("section_version", 1), ("text_runs", 17),
+            ("glyphs", 68), ("decoration_lines", 16), ("commands", 33),
+            ("batches", 26), ("draw_calls", 26), ("browser_styles", 17),
+            ("exact_matches", 17), ("pixel_samples", 20), ("visible_glyph_checks", 68),
+            ("differences", 0), ("package_bytes", 9536), ("complete_css1", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS1 decoration manifest mismatch: " + key)
+    if fields["profile"] != "CSS_1_TEXT_DECORATION" or fields["status"] != "PASS":
+        fail("CSS1 decoration profile/status mismatch")
+    for path, content in generate_css1_decoration_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS1 decoration reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "decoration-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
+            supported["ids"] != 17 or supported["decoration_records"] != 19 or \
+            supported["text_runs"] != 17 or supported["glyphs"] != 68 or \
+            supported["decoration_lines"] != 16 or supported["commands"] != 33 or \
+            supported["batches"] != 26 or supported["draw_calls"] != 26 or \
+            supported["differences"] != 0 or not supported["deterministic_repeated_bake"] or \
+            not supported["physical_preorder_validated"]:
+        fail("CSS1 decoration comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            fields["package_fnv1a"] != supported["package_fnv1a"]:
+        fail("CSS1 decoration package identity mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["computed_styles"] != 17 or browser["exact_matches"] != 17 or \
+            browser["differences"] != 0 or browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x480" or browser["dpr"] != 1 or \
+            browser["metadata_fnv1a"] != html50_metadata_content_id(ROOT / browser["metadata"]):
+        fail("CSS1 decoration browser inventory mismatch")
+    rendering = evidence["rendering"]
+    rgba = (ROOT / rendering["reference_rgba_path"]).read_bytes()
+    browser_png = (ROOT / rendering["browser_png_path"]).read_bytes()
+    if rendering["pixel_samples"] != 20 or rendering["browser_pixel_differences"] != 0 or \
+            rendering["visible_glyph_checks"] != 68 or rendering["athena_line_pixel_checks"] != 16 or \
+            not rendering["from_surface"] or rendering["browser_pixel_identity_claimed"] or \
+            len(rgba) != 640 * 480 * 4 or \
+            rendering["reference_rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)) or \
+            fields["rgba_fnv1a"] != rendering["reference_rgba_fnv1a"] or \
+            rendering["browser_png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("CSS1 decoration rendering evidence mismatch")
+    scope = evidence["scope"]
+    if not scope["none_and_three_line_flags"] or not scope["combined_values_and_duplicates_rejected"] or \
+            not scope["invalid_declaration_suppressed"] or not scope["important_priority"] or \
+            not scope["non_inherited_records_with_inline_propagation"] or \
+            not scope["owner_color_and_child_overrides"] or not scope["deterministic_blink_phase"] or \
+            scope["complete_css1_claimed"] or scope["browser_identical_typography_claimed"] or \
+            scope["existing_c99_abi_changed"]:
+        fail("CSS1 decoration scope exceeds implemented behavior")
+    if not evidence["validation"]["reference_rgba_reproduced"] or \
+            not evidence["validation"]["legacy_profile_without_directive"] or \
+            not evidence["validation"]["malformed_records_rejected"]:
+        fail("CSS1 decoration validation contract mismatch")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS1 decoration input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css1_decoration_smoke" not in cmake or "athena_css1_decoration_corpus" not in cmake or \
+            "athena_css1_decoration_disabled_smoke" not in cmake:
+        fail("CSS1 decoration CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -2689,8 +2760,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 121:
-        fail("VS2013 runner must invoke 121 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 123:
+        fail("VS2013 runner must invoke 123 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -2920,6 +2991,7 @@ def main():
         validate_css1_position()
         validate_css1_shorthand()
         validate_css1_spacing()
+        validate_css1_decoration()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()
@@ -3005,6 +3077,7 @@ def main():
     print("CSS1 position: 14 exact, 1 delta, 2242 tiles, 28 pixel samples: PASS")
     print("CSS1 shorthand: 8 exact, 72 commands, 14 pixel samples: PASS")
     print("CSS1 spacing: 26 exact + 2 computed deltas, 39 exact + 3 glyph deltas, 42 commands, 28 visible glyphs: PASS")
+    print("CSS1 decoration: 17 exact computed, 20 exact pixel samples, 16 lines, 33 commands: PASS")
     print("HTML 5.0 document nodes: feature 50, DOM v3, 17 nodes, 1216 bytes, zero DOM differences: PASS")
     print("HTML 5.1 temporal: 38 exact Brave comparisons, 12 invalid controls, feature 45: PASS")
     print("HTML 5.2 delta: open/closed dialog, removed keygen, exact Brave DOM/rect/GET: PASS")

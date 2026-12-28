@@ -1,5 +1,32 @@
 # Athena — история выполненной работы
 
+## 2026-12-29 — Этап 5.1.10: CSS1 text-decoration
+
+1. **Feature 55 и binary decoration records.**
+   - Добавлены default-on `ATHENA_CSS1_DECORATION_ENABLED`, independent runtime switch и optional section 45 v1. 8-byte record содержит node index, bit flags underline/overline/line-through/blink и два zeroed reserved fields. C99 lookup валидирует flags/ownership/reserved/duplicates и возвращает `NOT_COMPILED` при physical opt-out.
+   - Manifest directive `css1-decoration` выбирает новое поведение; без него section 45 отсутствует и package содержит только text commands. Runtime disable отклоняет section 45, compile-disabled paint отклоняет decoration rects.
+
+2. **Cascade, inline propagation и paint validation.**
+   - Реализованы `none`, комбинации трёх line values в любом порядке, duplicate/unknown rejection, explicit `inherit`, `!important` и invalid suppression. Records не наследуются неявно. При paint ancestor flags распространяются на inline descendants; `none` потомка не отменяет линию предка.
+   - Каждый line type получает цвет ближайшего owner, поэтому parent underline и child overline могут различаться. Decoration использует обычный RECT primitive со source text index, run advance width и offsets −1/+9/+16 px. Loader проверяет source, geometry, owner color и ancestor flags; произвольные RECT с source index отклоняются.
+
+3. **Blink и Brave/reference evidence.**
+   - `athena_css1_text_decoration_visible` вычисляет deterministic 500 ms phase от caller timestamp без global clock/cache; non-blink text всегда видим. Brave принимает computed `blink`, но оставляет текст статичным; начальная видимая фаза совпадает.
+   - Case `001196_css1_text_decoration` содержит **17 exact computed matches, 19 records, 17 runs, 68 glyphs, 16 lines, 33 commands и 26 draw calls**. **20 exact Brave/Athena pixel samples** подтверждают 16 линий и 4 отсутствия линий, включая owner colors и child overrides.
+   - Package — **9 536 bytes**, FNV-1a `0x8CB7A17C`; reference RGBA — FNV-1a `0x733AE3A5`. C99 smoke проверяет **68 visible glyphs**, geometry, pixels, blink boundaries 0/499/500/999/1000 ms, malformed records, two reads и switches. Browser/Athena whole-font raster identity не заявляется.
+
+4. **Offline integration и regressions.**
+   - Пять committed solutions содержат **138/138/205/205/205 projects**, GUIDs `...00FE`, `...00FF`, `...0100`; native runner выполняет **123 unique VS2013 tests**. Добавлены default/disabled smoke и Python corpus.
+   - Regressions — **28/28**, **55.36 s**. Manifests — **1 196 cases / 2 307 mappings**, solutions **5/5**, evidence — **0 changed**. `AGENTS.md` — **32 758 bytes**, ниже 32 KiB. Variant warnings для minimal/spacing-disabled guards исправлены и полная VS2026 сборка повторно прошла.
+
+5. **Focused и полная verification.**
+   - Focused gate — **8:39.384**: VS2013 **4:48.774**, VS2026 **1:55.317**, manifest/license **1:55.165**, whitespace **0.110 s**. Все четыре VS2013 configurations, applications и committed offline solutions успешны.
+   - Полный VS2026 CTest — **1 316/1 316**, **53.51 s**. Полная WSL/hosted matrix по cadence на этом промежуточном пункте не запускалась; локальные VS2013/VS2026 gates и все evidence зелёные.
+
+6. **Документация и следующий пункт.**
+   - Добавлены English case README и `docs/css-1-text-decoration.md`; root README, offline IDE README, manifest и coverage mapping обновлены. Browser capture получил decoration computed fields и Range y/height в дополнение к x/width.
+   - Следующий этап — **5.1.11 CSS1 text-transform**: none/capitalize/uppercase/lowercase, Unicode boundaries, inheritance и invalid handling с отдельными binary/glyph records и Brave/reference comparisons.
+
 ## 2026-12-29 — Этап 5.1.9: CSS1 word-spacing и letter-spacing
 
 1. **Feature 54 и compact binary records.**

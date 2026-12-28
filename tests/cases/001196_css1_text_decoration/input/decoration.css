@@ -1,0 +1,16 @@
+body, div, span { color: #000; font-family: monospace; font-size: 16px; }
+#decoration-none { text-decoration: none; }
+#decoration-underline { text-decoration: underline; }
+#decoration-overline { text-decoration: overline; }
+#decoration-line-through { text-decoration: line-through; }
+#decoration-combined { text-decoration: underline overline line-through; }
+#decoration-duplicates { text-decoration: underline underline; }
+#decoration-parent { color: #204080; text-decoration: underline; }
+#decoration-child-none { color: #000; text-decoration: none; }
+#decoration-child-inherit { text-decoration: inherit; }
+#decoration-child-overline { color: #000; text-decoration: overline; }
+#decoration-invalid { text-decoration: underline; text-decoration: underline bogus; }
+#decoration-none-invalid { text-decoration: underline; text-decoration: none underline; }
+#decoration-blink { text-decoration: blink; }
+#decoration-blink-combined { text-decoration: underline blink; }
+#decoration-important { text-decoration: underline !important; text-decoration: none; }

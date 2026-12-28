@@ -1,0 +1,95 @@
+{
+  "browser_comparisons": {
+    "blink": "Computed flag matches Brave; Athena provides a deterministic 500 ms visibility phase while Brave leaves text static",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "computed_styles": 17,
+    "differences": 0,
+    "documents": 1,
+    "dpr": 1,
+    "exact_matches": 17,
+    "fixed_run_width": {
+      "athena": 32.0,
+      "brave": 35.1875
+    },
+    "line_offsets_px": {
+      "line_through": 9,
+      "overline": -1,
+      "underline": 16
+    },
+    "metadata": "tests/cases/001196_css1_text_decoration/golden/browser-decoration.json",
+    "metadata_fnv1a": "0x32C84367",
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "decoration.athbake": {
+      "fnv1a": "0xC8C908BA",
+      "path": "tests/cases/001196_css1_text_decoration/input/decoration.athbake"
+    },
+    "decoration.css": {
+      "fnv1a": "0xDEEAF771",
+      "path": "tests/cases/001196_css1_text_decoration/input/decoration.css"
+    },
+    "decoration.html": {
+      "fnv1a": "0x3578A352",
+      "path": "tests/cases/001196_css1_text_decoration/input/decoration.html"
+    }
+  },
+  "profile": "CSS_1_TEXT_DECORATION",
+  "rendering": {
+    "athena_line_pixel_checks": 16,
+    "browser_pixel_differences": 0,
+    "browser_pixel_identity_claimed": false,
+    "browser_png_path": "tests/cases/001196_css1_text_decoration/golden/browser-decoration.png",
+    "browser_png_sha256": "9de13eca2db4ef19b90470045c276afc9568a9969be2ecd95558ddd230259813",
+    "comparison": "Line offsets, colors and presence are compared in each renderer's own line coordinates; whole-font raster identity is not claimed",
+    "from_surface": true,
+    "pixel_samples": 20,
+    "reference_rgba_bytes": 1228800,
+    "reference_rgba_fnv1a": "0x733AE3A5",
+    "reference_rgba_path": "tests/cases/001196_css1_text_decoration/golden/decoration-v1.rgba",
+    "visible_glyph_checks": 68
+  },
+  "schema": 1,
+  "scope": {
+    "browser_identical_typography_claimed": false,
+    "combined_values_and_duplicates_rejected": true,
+    "complete_css1_claimed": false,
+    "deterministic_blink_phase": true,
+    "existing_c99_abi_changed": false,
+    "important_priority": true,
+    "invalid_declaration_suppressed": true,
+    "non_inherited_records_with_inline_propagation": true,
+    "none_and_three_line_flags": true,
+    "owner_color_and_child_overrides": true
+  },
+  "specification": "https://www.w3.org/TR/2008/REC-CSS1-20080411/#text-decoration",
+  "status": "PASS",
+  "supported": {
+    "batches": 26,
+    "commands": 33,
+    "decoration_lines": 16,
+    "decoration_records": 19,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "dom_nodes": 50,
+    "draw_calls": 26,
+    "glyphs": 68,
+    "ids": 17,
+    "package_bytes": 9536,
+    "package_fnv1a": "0x8CB7A17C",
+    "package_path": "tests/cases/001196_css1_text_decoration/golden/decoration-v1.athb",
+    "physical_preorder_validated": true,
+    "record_bytes": 8,
+    "section_version": 1,
+    "sections": 27,
+    "text_runs": 17
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_and_runtime_switches": true,
+    "legacy_profile_without_directive": true,
+    "malformed_records_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

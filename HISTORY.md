@@ -1,5 +1,26 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.15: scoped block closing и table-owned markers
+
+1. **Scoped block end tags.**
+   - Block closing теперь использует `html5_close_scoped`, тогда как table/select/raw-text сохраняют отдельные close paths. `</div>` внутри `marquee` больше не закрывает внешний block через scope boundary; trailing `X` остается внутри `marquee`.
+   - WPT `tests1#26` совпадает exactly, прежние table/list/inline regressions сохранены.
+
+2. **Table-owned marker remapping.**
+   - `cell_marker_table_` хранится в per-parser state и обновляется через `html5_shift` при foster insertion и `html5_reorder_index` при adoption subtree moves. Индекс больше не устаревает при reorder.
+   - Nested `</table>` не очищает marker внешней cell; closing owning table очищает его корректно. WPT `tests1#102` совпадает, final anchor становится sibling внешнего `a`, а не его ребёнком.
+   - Временная anchor diagnostics удалена. Промежуточный GCC ASan+UBSan run не обнаружил sanitizer errors; оставшееся отличие было логическим и разрешено remapping, а не скрыто.
+
+3. **Evidence и оставшийся inventory.**
+   - `001186` — **91 supported / 1 pending / 20 excluded**; только `tests1#31` остаётся для следующего этапа с trailing `b/X/C`.
+   - Добавлены scoped/anchors fixtures. Реальный **Brave Browser 159.1.101.68**, 640×480 DPR 1: все **12 fixtures / 0 DOM differences**, повторные packages byte-identical.
+   - Regressions — **8/8**, corpus CTest — **1/1**, evidence `--check` — **0 changed**. Manifest — **1 186 cases / 2 289 mappings**. Binary format/C99 ABI не изменены; полный corpus PASS не объявляется.
+
+4. **Focused, полная VS2026 и hosted verification.**
+   - Focused gate — **3:05.348**: VS2013 **32.706 s**, VS2026 **32.191 s**, manifest/license **2:00.299**, whitespace **0.131 s**. Полный VS2026 CTest — **1 288/1 288**, **18.09 s**. Compiler warnings/errors отсутствуют.
+   - Предыдущий `f4ba3f9` получил hosted **11/11 success**, включая MSVC/GCC/Clang/AppleClang Debug/Release и оба sanitizer jobs.
+   - Следующий пункт — 4.11.16, последний `tests1#31` с nested anchors и trailing formatting.
+
 ## 2026-12-28 — Этап 4.11.14: extended nested adoption
 
 1. **Case folding и фактическая диагностика.**

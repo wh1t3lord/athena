@@ -22,7 +22,7 @@ SUPPORTED = {
     "tests1#1", "tests1#2", "tests1#3", "tests1#4", "tests1#5", "tests1#6",
     "tests1#7", "tests1#8", "tests1#9", "tests1#10", "tests1#11", "tests1#12",
     "tests1#13", "tests1#14", "tests1#15", "tests1#16", "tests1#17", "tests1#18",
-    "tests1#19", "tests1#20", "tests1#21", "tests1#22", "tests1#23", "tests1#24", "tests1#27",
+    "tests1#19", "tests1#20", "tests1#21", "tests1#22", "tests1#23", "tests1#24", "tests1#26", "tests1#27",
     "tests1#29", "tests1#30", "tests1#32", "tests1#36", "tests1#37", "tests1#38", "tests1#40",
     "tests1#52", "tests1#53", "tests1#54", "tests1#57", "tests1#58", "tests1#59",
     "tests1#60", "tests1#61", "tests1#62", "tests1#63", "tests1#64", "tests1#65",
@@ -32,13 +32,13 @@ SUPPORTED = {
     "tests1#85", "tests1#86", "tests1#88", "tests1#89", "tests1#90", "tests1#91",
     "tests1#87", "tests1#88", "tests1#89", "tests1#90", "tests1#91", "tests1#92",
     "tests1#93", "tests1#94", "tests1#95", "tests1#96", "tests1#97", "tests1#98",
-    "tests1#99", "tests1#100", "tests1#101", "tests1#103", "tests1#104", "tests1#105",
+    "tests1#99", "tests1#100", "tests1#101", "tests1#102", "tests1#103", "tests1#104", "tests1#105",
     "tests1#106", "tests1#107", "tests1#108", "tests1#109", "tests1#110", "tests1#111",
     "tests1#112",
 }
-EXPECTED_SUPPORTED = 89
+EXPECTED_SUPPORTED = 91
 EXPECTED_TOTAL = 112
-STRUCTURE_FIXTURES = ("eof", "image", "frameset", "scopes", "tables", "recovery", "strays", "select", "markers", "adoption")
+STRUCTURE_FIXTURES = ("eof", "image", "frameset", "scopes", "tables", "recovery", "strays", "select", "markers", "adoption", "scoped", "anchors")
 
 
 class ExcludedTree(ValueError):
@@ -241,7 +241,8 @@ def outputs(baker=None):
                  "scopes.html", "scopes.athbake", "tables.html", "tables.athbake",
                  "recovery.html", "recovery.athbake", "strays.html", "strays.athbake",
                  "select.html", "select.athbake", "markers.html", "markers.athbake",
-                 "adoption.html", "adoption.athbake", "site.css"):
+                 "adoption.html", "adoption.athbake", "scoped.html", "scoped.athbake",
+                 "anchors.html", "anchors.athbake", "site.css"):
         path = CASE / "input" / name
         inputs[name] = {"path": relative(path), "fnv1a": content_id(path.read_bytes())}
     fixtures = {}

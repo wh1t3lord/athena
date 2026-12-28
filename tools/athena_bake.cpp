@@ -1775,6 +1775,7 @@ namespace
         uint16_t html_profile_;
         uint8_t html20_mode_;
         bool html5_comments_ = false;
+        uint16_t cell_marker_table_ = 0u;
         char html5_fragment_context_[16];
         bool xhtml_case_sensitive_;
         bool ready_;
@@ -6820,6 +6821,7 @@ namespace
             html5_shift(parent, position);
             html5_shift(previous, position);
             html5_shift(following, position);
+            if (cell_marker_table_ != 0u && cell_marker_table_ >= position) ++cell_marker_table_;
             athena_dom_node_t& node = nodes_[inserted];
             node.first_attribute = first_attribute;
             node.parent = parent;
@@ -7176,6 +7178,7 @@ namespace
             }
             for (uint16_t index = 0u; index < format_depth; ++index)
                 formatting[index] = html5_reorder_index(formatting[index], first, count, destination);
+            cell_marker_table_ = html5_reorder_index(cell_marker_table_, first, count, destination);
             if (new_old_parent != ATHENA_INVALID_ID16)
             {
                 if (new_old_previous != ATHENA_INVALID_ID16)
@@ -7636,6 +7639,7 @@ namespace
             uint16_t last[256];
             uint16_t formatting[32];
             uint16_t format_depth = 0u;
+            cell_marker_table_ = 0u;
             uint16_t depth = 1u;
             open[0] = root;
             last[0] = ATHENA_INVALID_ID16;
@@ -8048,14 +8052,15 @@ namespace
                         for (uint32_t index = 0u; index < token.size; ++index)
                             name[index] = (char)fold(token.data[index]);
                         name[token.size] = '\0';
-                        const bool structured_close = html5_block(token) || html5_table_related(token) ||
+                        const bool unscoped_close = html5_table_related(token) ||
                             html5_raw(token.data, token.size) != 0u ||
                             equal_literal(token.data, token.size, "select", 6u, true) ||
                             equal_literal(token.data, token.size, "option", 6u, true) ||
                             equal_literal(token.data, token.size, "optgroup", 8u, true);
-                        if (structured_close)
+                        if (unscoped_close)
                         {
-                            if (equal_literal(token.data, token.size, "table", 5u, true))
+                            if (equal_literal(token.data, token.size, "table", 5u, true) &&
+                                cell_marker_table_ != 0u && actual_table_node == cell_marker_table_)
                             {
                                 uint16_t marker = format_depth;
                                 while (marker != 0u && formatting[marker - 1u] != ATHENA_INVALID_ID16)
@@ -8065,6 +8070,7 @@ namespace
                             }
                             (void)html5_close_to(name, open, depth);
                         }
+                        else if (html5_block(token)) (void)html5_close_scoped(name, open, depth);
                         else (void)html5_close_inline(name, open, depth);
                     }
                     continue;
@@ -8196,6 +8202,7 @@ namespace
                 {
                     if (table == 0u && !actual_table) continue;
                     const uint16_t cell_table = table != 0u ? table : actual_table_node;
+                    cell_marker_table_ = actual_table_node;
                     html5_active_clear_marker(formatting, format_depth);
                     (void)html5_close_table_scoped("td", open, depth, cell_table, fragment_node);
                     (void)html5_close_table_scoped("th", open, depth, cell_table, fragment_node);

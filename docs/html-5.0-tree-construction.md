@@ -4,7 +4,7 @@
 
 Case `001186_html50_tree` executes the unmodified `tests1.dat` corpus from [WPT parsing resources](https://github.com/web-platform-tests/wpt/tree/4ad746aa56904f76f7ae069c404c66de1e30564d/html/syntax/parsing/resources), where the html5lib tree-construction tests are maintained. The pinned revision and BSD-3-Clause license accompany the input. No download or browser is needed during testing.
 
-The reviewed inventory contains **112 inputs: 89 supported comparisons with zero differences, 3 pending, and 20 explicit exclusions**. Pending cases identify tree-construction behavior that does not yet match the oracle. Exclusions identify document representations outside this html-root slice, including document-level DOCTYPE/PI and full-document comments. Full HTML5 conformance is not claimed.
+The reviewed inventory contains **112 inputs: 91 supported comparisons with zero differences, 1 pending, and 20 explicit exclusions**. Pending cases identify tree-construction behavior that does not yet match the oracle. Exclusions identify document representations outside this html-root slice, including document-level DOCTYPE/PI and full-document comments. Full HTML5 conformance is not claimed.
 
 Stage 4.11.8 adds EOF implied `head/body`, ignores premature `</body>`/`</html>` before body creation, and maps the HTML `image` start tag to `img`. Two committed captures from **Brave Browser 159.1.101.68**, at 640×480 and DPR 1, provide independent DOM references for `<html><head>` and uppercase `<IMAGE>`. Both Athena comparisons have zero DOM differences and deterministic repeated packages.
 
@@ -19,6 +19,8 @@ Stage 4.11.12 closes the current select for a nested select start, reconstructs 
 Stage 4.11.13 clears active formatting on `</table>` only when a marker has subsequent active entries. Cell-level `i` is no longer reconstructed outside the table, while the fostered-marquee marker and `adoption02#4` remain unchanged. A ninth Brave fixture verifies the empty cell-level `i` and `X` in the outer `b`. All nine comparisons have zero DOM differences.
 
 Stage 4.11.14 makes `equal_literal(..., fold_case=true)` fold both operands and applies HTML5 case-insensitive matching in `html5_named`. Uppercase `</B>` now reaches the adoption agency and completes furthest-block rebalancing. WPT cases `#71–#76` match, and a tenth Brave fixture covers the longest uppercase sequence. All ten comparisons have zero DOM differences.
+
+Stage 4.11.15 applies scoped close rules to block end tags and associates cell markers with their owning table. Marker indices are remapped by foster insertion and adoption subtree moves, so nested tables do not clear outer-cell markers while the final outer table closes them correctly. WPT `#26` and `#102` match; `#31` remains the only pending input. Two additional Brave fixtures verify marquee scope and nested-anchor placement. All twelve comparisons have zero DOM differences.
 
 ## Execution and linear checks
 

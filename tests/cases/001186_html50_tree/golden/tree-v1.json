@@ -2,13 +2,18 @@
   "browser_comparisons": {
     "browser_version": "Brave Browser 159.1.101.68",
     "differences": 0,
-    "documents": 10,
+    "documents": 12,
     "dpr": 1,
     "fixtures": {
       "adoption": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-adoption.json",
         "metadata_fnv1a": "0x66F1DDC7"
+      },
+      "anchors": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-anchors.json",
+        "metadata_fnv1a": "0x56BA6AAF"
       },
       "eof": {
         "browser_version": "Brave Browser 159.1.101.68",
@@ -34,6 +39,11 @@
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-recovery.json",
         "metadata_fnv1a": "0xC4A6DA1C"
+      },
+      "scoped": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-scoped.json",
+        "metadata_fnv1a": "0x2DC80249"
       },
       "scopes": {
         "browser_version": "Brave Browser 159.1.101.68",
@@ -149,6 +159,14 @@
       "fnv1a": "0xA5FB66AC",
       "path": "tests/cases/001186_html50_tree/input/adoption.html"
     },
+    "anchors.athbake": {
+      "fnv1a": "0xFADF39BA",
+      "path": "tests/cases/001186_html50_tree/input/anchors.athbake"
+    },
+    "anchors.html": {
+      "fnv1a": "0x9C8B4379",
+      "path": "tests/cases/001186_html50_tree/input/anchors.html"
+    },
     "eof.athbake": {
       "fnv1a": "0x9535DB92",
       "path": "tests/cases/001186_html50_tree/input/eof.athbake"
@@ -188,6 +206,14 @@
     "recovery.html": {
       "fnv1a": "0x06096846",
       "path": "tests/cases/001186_html50_tree/input/recovery.html"
+    },
+    "scoped.athbake": {
+      "fnv1a": "0xC8698696",
+      "path": "tests/cases/001186_html50_tree/input/scoped.athbake"
+    },
+    "scoped.html": {
+      "fnv1a": "0xA1849384",
+      "path": "tests/cases/001186_html50_tree/input/scoped.html"
     },
     "scopes.athbake": {
       "fnv1a": "0x9E72665F",
@@ -236,15 +262,7 @@
   },
   "pending": [
     {
-      "case": "tests1#26",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
       "case": "tests1#31",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
-      "case": "tests1#102",
       "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
     }
   ],
@@ -269,6 +287,7 @@
       "tests1#10",
       "tests1#100",
       "tests1#101",
+      "tests1#102",
       "tests1#103",
       "tests1#104",
       "tests1#105",
@@ -294,6 +313,7 @@
       "tests1#22",
       "tests1#23",
       "tests1#24",
+      "tests1#26",
       "tests1#27",
       "tests1#29",
       "tests1#3",
@@ -355,7 +375,7 @@
       "tests1#98",
       "tests1#99"
     ],
-    "comparisons": 89,
+    "comparisons": 91,
     "deterministic_repeated_bake": true,
     "differences": 0,
     "linear_preorder_validated": true

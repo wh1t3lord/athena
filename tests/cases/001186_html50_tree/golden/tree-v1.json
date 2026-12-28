@@ -2,7 +2,7 @@
   "browser_comparisons": {
     "browser_version": "Brave Browser 159.1.101.68",
     "differences": 0,
-    "documents": 93,
+    "documents": 94,
     "dpr": 1,
     "fixtures": {
       "adoption": {
@@ -489,6 +489,12 @@
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-tests20-51.json",
         "metadata_fnv1a": "0xB8C5A230",
+        "scripting": "on"
+      },
+      "tests21-03": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-tests21-03.json",
+        "metadata_fnv1a": "0x92F4B32C",
         "scripting": "on"
       },
       "tests8-01": {
@@ -1117,6 +1123,94 @@
     },
     {
       "case": "tests20#64",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests21#1",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests21#2",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests21#4",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests21#5",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests21#6",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests21#7",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests21#8",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests21#9",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests21#10",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests21#11",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests21#12",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests21#13",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests21#14",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests21#15",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests21#16",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests21#17",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests21#18",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests21#19",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests21#20",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests21#21",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests21#22",
+      "reason": "foreign-content namespaces belong to the SVG stage"
+    },
+    {
+      "case": "tests21#23",
       "reason": "foreign-content namespaces belong to the SVG stage"
     }
   ],
@@ -1820,6 +1914,18 @@
     "tests20.dat": {
       "fnv1a": "0x1B8C311B",
       "path": "tests/cases/001186_html50_tree/input/tests20.dat"
+    },
+    "tests21-03.athbake": {
+      "fnv1a": "0xDD9D7A49",
+      "path": "tests/cases/001186_html50_tree/input/tests21-03.athbake"
+    },
+    "tests21-03.html": {
+      "fnv1a": "0x2B874790",
+      "path": "tests/cases/001186_html50_tree/input/tests21-03.html"
+    },
+    "tests21.dat": {
+      "fnv1a": "0xB4182EB1",
+      "path": "tests/cases/001186_html50_tree/input/tests21.dat"
     },
     "tests3.dat": {
       "fnv1a": "0xF0991049",
@@ -2550,6 +2656,7 @@
       "tests20#7",
       "tests20#8",
       "tests20#9",
+      "tests21#3",
       "tests3#1",
       "tests3#10",
       "tests3#11",
@@ -2675,7 +2782,7 @@
       "tests9#22",
       "tests9#23"
     ],
-    "comparisons": 708,
+    "comparisons": 709,
     "deterministic_repeated_bake": true,
     "differences": 0,
     "linear_preorder_validated": true

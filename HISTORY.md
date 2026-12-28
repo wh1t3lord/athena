@@ -1,5 +1,23 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.36: tests21 namespace inventory
+
+1. **Pinned `tests21.dat` без parser changes.**
+   - Добавлены **23 inputs**, **5 092 bytes**, SHA-256 `b1a67420c79a5131002fefc987084ffb6b6094a3a74b272c6f545a47df06452c`: **1 supported HTML CDATA-comment + 22 namespace exclusions**.
+   - `tests21#3` совпал на первом differential. Общий inventory — **869 inputs: 709 supported / 0 pending / 160 exclusions**, physical preorder и deterministic repeated bakes успешны.
+
+2. **Brave и evidence.**
+   - Добавлен `tests21-03` с `html5-comments` и real Brave capture. Всего **94 Brave Browser 159.1.101.68 documents / 0 DOM differences**, 640×480 DPR 1. Binary format и C99 ABI не меняются.
+   - `html50_tree_evidence.py --check`, `document_evidence.py --check` и manifests успешны: **1 187 cases / 2 292 mappings**, **0 changed**. Regressions — **4/4**, **38.72 s**.
+
+3. **Следующие adoption corpora.**
+   - `tests22.dat`: **5 supported inputs**, **4 243 bytes**, SHA-256 `78488328181d0f82f34b1a5e9e456ff7c713b3ff86dab6ace1530f6f07d5370d`.
+   - `tests23.dat`: **5 supported inputs**, **3 478 bytes**, SHA-256 `2e4752ff4ef898e4a0cf9a450e481440095163d45075a662846a062552afe148`. Оба discovery завершены без differences и namespace exclusions.
+
+4. **Focused и полная VS2026 verification.**
+   - Focused gate — **2:39.010**: VS2013 **27.289 s**, VS2026 **27.772 s**, manifest/license **1:43.831**, whitespace **0.101 s**. Applications, 111 VS2013 tests и 5/5 committed solutions успешны.
+   - Полный VS2026 CTest — **1 292/1 292**, **39.28 s**. Для `a9c4d4f` hosted CI имеет 7 успешных jobs; AppleClang Release, AppleClang Debug, MSVC Release и Clang Debug ещё выполняются или ожидают runner.
+
 ## 2026-12-28 — Этап 4.11.35: tests20 scope and form recovery
 
 1. **Pinned `tests20.dat` и четыре recovery rules.**

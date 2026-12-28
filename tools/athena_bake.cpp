@@ -1776,6 +1776,7 @@ namespace
         uint8_t html20_mode_;
         bool html5_comments_ = false;
         uint16_t cell_marker_table_ = 0u;
+        bool fostered_anchor_ = false;
         char html5_fragment_context_[16];
         bool xhtml_case_sensitive_;
         bool ready_;
@@ -6888,6 +6889,8 @@ namespace
             if (table == 0u)
                 return html5_push_token(token, document_id, source_index, open, last, depth);
             const bool foster = html5_foster_target(open, depth);
+            if (foster && token.kind == html5_token_start && equal_literal(token.data, token.size, "a", 1u, true))
+                fostered_anchor_ = true;
             const uint16_t parent = foster ? nodes_[table].parent : open[depth - 1u];
             const uint16_t previous = foster ? nodes_[table].previous_sibling : last[depth - 1u];
             const uint16_t position = foster ? table : html5_append_position(parent);
@@ -7640,6 +7643,7 @@ namespace
             uint16_t formatting[32];
             uint16_t format_depth = 0u;
             cell_marker_table_ = 0u;
+            fostered_anchor_ = false;
             uint16_t depth = 1u;
             open[0] = root;
             last[0] = ATHENA_INVALID_ID16;
@@ -8069,6 +8073,15 @@ namespace
                                     html5_active_clear_marker(formatting, format_depth);
                             }
                             (void)html5_close_to(name, open, depth);
+                            if (equal_literal(token.data, token.size, "table", 5u, true) &&
+                                fostered_anchor_ && depth > 1u &&
+                                html5_named(nodes_[open[depth - 1u]], "a", 1u) &&
+                                html5_active_find(formatting, format_depth, open[depth - 1u]) !=
+                                    ATHENA_INVALID_ID16)
+                            {
+                                html5_open_remove(open, last, depth, (uint16_t)(depth - 1u));
+                                fostered_anchor_ = false;
+                            }
                         }
                         else if (html5_block(token)) (void)html5_close_scoped(name, open, depth);
                         else (void)html5_close_inline(name, open, depth);

@@ -2,7 +2,7 @@
 
 ## What is tested
 
-This case compares actual baked Athena DOM trees with independently read WPT/html5lib `tests1.dat` expected trees. The inventory contains **112 inputs: 91 supported comparisons, 1 pending cases, and 20 explicit exclusions**. Every supported comparison has zero DOM differences and is baked twice to check deterministic output.
+This case compares actual baked Athena DOM trees with independently read WPT/html5lib `tests1.dat` expected trees. The inventory contains **112 inputs: 92 supported comparisons, 0 pending cases, and 20 explicit exclusions**. Every supported comparison has zero DOM differences and is baked twice to check deterministic output.
 
 Coverage includes implied document structure, paragraphs and headings, formatting reconstruction, raw-text elements, tables, lists, attributes, legacy element handling, and malformed markup in the supported subset. Every package is checked for physical preorder, valid parent ranges, first/previous/next sibling links, and exact subtree ends.
 
@@ -19,12 +19,13 @@ The oracle is [web-platform-tests](https://github.com/web-platform-tests/wpt), w
 - [`select.html`](input/select.html) and [`select.athbake`](input/select.athbake) — nested select with active formatting and trailing text.
 - [`markers.html`](input/markers.html) and [`markers.athbake`](input/markers.athbake) — cell-level formatting followed by table end and outer text.
 - [`adoption.html`](input/adoption.html) and [`adoption.athbake`](input/adoption.athbake) — longest uppercase DIV/I/P adoption sequence with trailing text.
-- [`scoped.html`](input/scoped.html) and [`anchors.html`](input/anchors.html) with their `.athbake` manifests — marquee scope and nested-table anchor cases.
+- [`scoped.html`](input/scoped.html), [`anchors.html`](input/anchors.html), and [`trailing.html`](input/trailing.html) with their `.athbake` manifests — marquee scope, nested-table anchors, and trailing-formatting recovery.
 - [`browser-eof.json`](golden/browser-eof.json), [`browser-image.json`](golden/browser-image.json), [`browser-frameset.json`](golden/browser-frameset.json), and [`browser-scopes.json`](golden/browser-scopes.json) — committed DOM captures from **Brave Browser 159.1.101.68**, 640×480, DPR 1.
 - [`browser-tables.json`](golden/browser-tables.json), [`browser-recovery.json`](golden/browser-recovery.json), and [`browser-strays.json`](golden/browser-strays.json) — additional table and recovery captures in the same environment.
 - [`browser-select.json`](golden/browser-select.json) and [`browser-markers.json`](golden/browser-markers.json) — select and active-formatting marker captures in the same environment.
 - [`browser-adoption.json`](golden/browser-adoption.json), [`browser-scoped.json`](golden/browser-scoped.json), and [`browser-anchors.json`](golden/browser-anchors.json) — adoption, scoped-block, and nested-anchor captures in the same environment.
-- [`tree-v1.json`](golden/tree-v1.json) — supported labels, source/browser hashes, twelve zero-difference browser comparisons, all pending/excluded labels, and scope limits.
+- [`browser-trailing.json`](golden/browser-trailing.json) — full `#31` trailing `b/X/C` and final-anchor capture in the same environment.
+- [`tree-v1.json`](golden/tree-v1.json) — supported labels, source/browser hashes, thirteen zero-difference browser comparisons, all pending/excluded labels, and scope limits.
 
 Stage 4.11.8 creates implied `head/body` at EOF, ignores premature `</body>`/`</html>` before body creation, preserves completed documents without a second root, and maps `image` to `img`. Both feature fixtures match Brave exactly and are baked twice. The previous four HTML5 packages remain byte-identical.
 
@@ -42,7 +43,9 @@ Stage 4.11.14 folds both operands for case-insensitive literal matching. Upperca
 
 Stage 4.11.15 applies scoped close rules to block end tags and remaps table-owned cell markers during foster insertion and adoption subtree moves. WPT `#26` and `#102` match; `#31` remains the only pending input. The new `scoped` and `anchors` fixtures verify marquee text placement and nested-anchor ordering. All twelve browser comparisons have zero DOM differences and deterministic packages.
 
-The 1 pending inputs remain `IMPLEMENTING`; they are not hidden skips or PASS results. `--discover` reports their first actual DOM difference or baker error. Twenty inputs are explicitly outside this html-root slice because they require document-level DOCTYPE/PI serialization, full-document comments, or other separately staged document representations. SVG foreign content is excluded when encountered.
+Stage 4.11.16 tracks fostered duplicate anchors. After the owning table closes, such an anchor leaves the open stack but stays available for reconstruction, producing separate trailing `b/X/C` and final `Y` anchors. Ordinary trailing text such as `tests1#79` remains in the original anchor. All 92 html-root inputs match with zero pending; the thirteenth Brave fixture covers the complete `#31` sequence.
+
+No pending inputs remain in this html-root slice. Twenty inputs are explicitly excluded because they require document-level DOCTYPE/PI serialization, full-document comments, or other separately staged document representations. SVG foreign content is excluded when encountered. `--discover` reports any future mismatch instead of silently skipping it.
 
 Full HTML5 tree construction, parse-error positions, full-document comment/DOCTYPE serialization, foreign content, and fragment parsing are not claimed by this case. Existing cases `001178_html50_tokenizer`, `001179_html50_adoption`, `001180_html50_fragments`, and `001185_html50_comments` own their respective slices.
 
@@ -54,8 +57,8 @@ The parser and matcher use bounded linear vectors and iterative node/index handl
 
 ## Pass criteria
 
-- `tools/html50_tree_evidence.py --bake <athena_bake> --check` reports **91 supported comparisons, 0 differences, 1 pending, and 20 excluded**, with **0 changed files**.
-- All twelve feature-specific browser comparisons report one document and zero DOM differences; all twelve packages are deterministic across repeated bakes.
+- `tools/html50_tree_evidence.py --bake <athena_bake> --check` reports **92 supported comparisons, 0 differences, 0 pending, and 20 excluded**, with **0 changed files**.
+- All thirteen feature-specific browser comparisons report one document and zero DOM differences; all thirteen packages are deterministic across repeated bakes.
 - All 112 input labels are accounted for exactly once in supported, pending, or excluded inventories.
 - A newly matching pending case, a supported regression, or a nondeterministic repeated bake fails the runner so that the reviewed inventory is updated explicitly.
 - `athena_html50_tree_corpus` passes without network access or a browser installation.

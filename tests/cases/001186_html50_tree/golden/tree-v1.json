@@ -2,7 +2,7 @@
   "browser_comparisons": {
     "browser_version": "Brave Browser 159.1.101.68",
     "differences": 0,
-    "documents": 12,
+    "documents": 13,
     "dpr": 1,
     "fixtures": {
       "adoption": {
@@ -64,6 +64,11 @@
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-tables.json",
         "metadata_fnv1a": "0x21FBBEC8"
+      },
+      "trailing": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-trailing.json",
+        "metadata_fnv1a": "0x0BA4EBB0"
       }
     },
     "viewport": "640x480"
@@ -255,17 +260,20 @@
       "fnv1a": "0xAC099F32",
       "path": "tests/cases/001186_html50_tree/input/tests1.dat"
     },
+    "trailing.athbake": {
+      "fnv1a": "0xD2EE2B36",
+      "path": "tests/cases/001186_html50_tree/input/trailing.athbake"
+    },
+    "trailing.html": {
+      "fnv1a": "0x4171F776",
+      "path": "tests/cases/001186_html50_tree/input/trailing.html"
+    },
     "wpt-LICENSE.md": {
       "fnv1a": "0x9CF2D7DC",
       "path": "tests/cases/001186_html50_tree/input/wpt-LICENSE.md"
     }
   },
-  "pending": [
-    {
-      "case": "tests1#31",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    }
-  ],
+  "pending": [],
   "profile": "HTML_5_0_TREE_CONSTRUCTION",
   "schema": 1,
   "scope": {
@@ -318,6 +326,7 @@
       "tests1#29",
       "tests1#3",
       "tests1#30",
+      "tests1#31",
       "tests1#32",
       "tests1#36",
       "tests1#37",
@@ -375,7 +384,7 @@
       "tests1#98",
       "tests1#99"
     ],
-    "comparisons": 91,
+    "comparisons": 92,
     "deterministic_repeated_bake": true,
     "differences": 0,
     "linear_preorder_validated": true

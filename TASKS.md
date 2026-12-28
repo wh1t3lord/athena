@@ -230,7 +230,8 @@
   - [done] **4.11.13. Table active-formatting markers.** `</table>` очищает active formatting до последнего marker только при последующих active entries; fostered-marquee behavior сохранён. `001186` — **83 supported / 9 pending / 20 excluded**, девять exact Brave fixtures, regressions — **8/8**, полный VS2026 CTest — **1 288/1 288**.
   - [done] **4.11.14. Extended nested adoption.** `equal_literal(..., true)` выполняет ASCII fold обоих operands, `html5_named` case-insensitive. Uppercase DIV/I/P `tests1#71–76` совпадают, **89 supported / 3 pending / 20 excluded**, десять exact Brave fixtures, regressions — **8/8**, полный VS2026 CTest — **1 288/1 288**.
   - [done] **4.11.15. Scoped block closing и table-owned markers.** Block end tags используют scoped close; cell marker связан с owning table и remapped при foster/adoption moves. `001186` — **91 supported / 1 pending / 20 excluded** (`#31` отдельно), двенадцать exact Brave fixtures, regressions — **8/8**, полный VS2026 CTest — **1 288/1 288**.
-  - [in progress] **4.11.16. Nested table anchors with trailing formatting.** Завершить `tests1#31`: trailing `b/X/C` и final anchor не должны оставаться внешнем `a`; проверить open/active remapping и Brave.
+  - [done] **4.11.16. Nested table anchors with trailing formatting.** Fostered duplicate anchor удаляется из open stack после owning table close, но остаётся в active list для reconstruction; ordinary trailing text `#79` сохранён. `001186` — **92 supported / 0 pending / 20 excluded**, тринадцать exact Brave fixtures, regressions — **8/8**, полный VS2026 CTest — **1 288/1 288**.
+  - [in progress] **4.11.17. Full-document comments и DOCTYPE representation.** Устранить 20 explicit exclusions через versioned document/comment/doctype representation без изменения старых packages и с exact upstream/Brave evidence.
 
 ## Этап 5 — CSS по профилям и манифесту
 

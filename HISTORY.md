@@ -1,5 +1,21 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.16: nested table anchors with trailing formatting
+
+1. **Fostered-anchor recovery.**
+   - Диагностика `tests1#31` показала, что после owning table close исходный `a` остаётся в open stack и поглощает trailing `b/X/C`. Простое удаление любого active anchor вызвало regression `tests1#79`, где обычный trailing text должен остаться в исходном anchor.
+   - Добавлен per-parser `fostered_anchor_`: flag устанавливается только при реальном foster insertion start `a`. После owning table close такой anchor удаляется из open stack, но остаётся в active list для reconstruction. Обычный trailing text не меняет parent.
+   - `tests1#31` теперь совпадает exactly, `tests1#79` и весь прежний adoption corpus сохранены. Все **92 html-root inputs** проходят с **0 pending**; representation exclusions остаются явными.
+
+2. **Brave и regression evidence.**
+   - Full `#31` fixture проверен реальным **Brave Browser 159.1.101.68**, 640×480 DPR 1. Все **13 fixtures / 0 DOM differences**, повторные packages byte-identical.
+   - HTML5/tokenizer/adoption/fragment regressions — **8/8**, corpus CTest — **1/1**, evidence `--check` — **0 changed**. Manifest — **1 186 cases / 2 290 mappings**.
+   - Debug instrumentation удалена. Binary format/C99 ABI не изменены; full HTML5 и excluded document representations не объявляются.
+
+3. **Focused и полная VS2026 verification.**
+   - Focused gate — **2:42.462**: VS2013 **28.095 s**, VS2026 **28.511 s**, manifest/license **1:45.736**, whitespace **0.100 s**. Полный VS2026 CTest — **1 288/1 288**, **17.44 s**. Compiler warnings/errors отсутствуют.
+   - Следующий пункт — 4.11.17: full-document comments, processing instructions и DOCTYPE representation.
+
 ## 2026-12-28 — Этап 4.11.15: scoped block closing и table-owned markers
 
 1. **Scoped block end tags.**

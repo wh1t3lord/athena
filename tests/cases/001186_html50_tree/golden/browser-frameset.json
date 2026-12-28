@@ -23,6 +23,25 @@
                 "children": [],
                 "name": "frame",
                 "type": 1
+              },
+              {
+                "attributes": [],
+                "children": [
+                  {
+                    "attributes": [],
+                    "children": [],
+                    "name": "frame",
+                    "type": 1
+                  }
+                ],
+                "name": "frameset",
+                "type": 1
+              },
+              {
+                "attributes": [],
+                "children": [],
+                "name": "noframes",
+                "type": 1
               }
             ],
             "name": "frameset",

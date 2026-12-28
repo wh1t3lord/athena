@@ -988,7 +988,7 @@ def main():
                 metadata_path = args.metadata.resolve()
                 metadata_path.parent.mkdir(parents=True, exist_ok=True)
                 metadata_path.write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n",
-                                         encoding="utf-8")
+                                         encoding="utf-8", newline="\n")
             print(json.dumps(metadata, sort_keys=True))
             try:
                 tools.call("Browser.close")

@@ -1,5 +1,27 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.10: heading/list scopes, inline end-tags и frame void
+
+1. **Scoped tree-construction rules.**
+   - Новый heading перед h1–h6 закрывает уже открытый heading через compact `html5_heading` lookup; WPT `#22/#95/#106` совпадают exactly.
+   - `html5_close_inline` останавливается на `html5_special_node`, а table/select/raw-text/block closing сохраняет специальные paths. `html5_close_list_item_start` разрешает address/div/p, но не пересекает nested-list barriers. WPT `#60/#104` совпадают.
+   - `frame` добавлен в void lookup: sibling/nested frames и `noframes` больше не становятся детьми предыдущего frame. WPT `#105` совпадает, прежние fragment и frameset regressions сохранены.
+
+2. **WPT и Brave evidence.**
+   - `001186` расширен с **68 до 74 exact comparisons**; остальные **18 pending / 20 exclusions** явно учтены. Регрессий в прежних supported нет.
+   - Frameset fixture расширен до sibling/nested frames и `noframes`. Новый scopes fixture содержит sibling headings, nested list и `b/cite/div` с текстом `CD`.
+   - Реальный **Brave Browser 159.1.101.68**, 640×480 DPR 1: все **4 fixtures / 0 DOM differences**. Каждый package повторно запекается byte-identical.
+
+3. **Проверка до focused gate.**
+   - HTML5/tokenizer/adoption/fragment regressions — **8/8**; corpus CTest — **1/1**; повторный evidence `--check` — **0 changed**.
+   - Manifest — **1 186 cases / 2 279 mappings**. C99 ABI, feature bitmap и binary format не изменены; полный HTML5/tree-construction PASS не объявляется.
+
+4. **Hosted CRLF/LF portability fix и verification.**
+   - Hosted run для `505a913` выявил `HTML 5.0 tree reproducible evidence mismatch` во всех configurations. Причина подтверждена локально: FNV browser metadata считался по CRLF working copy, тогда как Git checkout хранит LF. Например, `browser-eof` имел raw `0xA903E68E` и canonical-LF `0x5526BCE6`.
+   - Добавлен общий `metadata_content_id` с CRLF→LF normalization для generator/validator; `capture_brave.py` теперь записывает новые metadata с `newline="\n"`. Повторные проверки на CRLF и LF рабочих копиях дают **0 changed** и идентичные manifests.
+   - Focused gate — **2:40.478**: VS2013 **28.628 s**, VS2026 **28.377 s**, manifest/license **1:43.374**, whitespace **0.082 s**. Полный VS2026 CTest — **1 288/1 288**, **16.92 s**. Compiler warnings/errors отсутствуют.
+   - Следующий пункт — 4.11.11, table colgroup recovery и after-body end tags.
+
 ## 2026-12-28 — Этап 4.11.9: processing boundary, after-head recovery и frameset root
 
 1. **Tokenizer и head recovery.**

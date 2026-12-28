@@ -2,23 +2,28 @@
   "browser_comparisons": {
     "browser_version": "Brave Browser 159.1.101.68",
     "differences": 0,
-    "documents": 3,
+    "documents": 4,
     "dpr": 1,
     "fixtures": {
       "eof": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-eof.json",
-        "metadata_fnv1a": "0xA903E68E"
+        "metadata_fnv1a": "0x5526BCE6"
       },
       "frameset": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-frameset.json",
-        "metadata_fnv1a": "0x27490C36"
+        "metadata_fnv1a": "0x492A105A"
       },
       "image": {
         "browser_version": "Brave Browser 159.1.101.68",
         "metadata": "tests/cases/001186_html50_tree/golden/browser-image.json",
-        "metadata_fnv1a": "0x7E7E7C5A"
+        "metadata_fnv1a": "0xC41D6180"
+      },
+      "scopes": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "metadata": "tests/cases/001186_html50_tree/golden/browser-scopes.json",
+        "metadata_fnv1a": "0xE88D06BF"
       }
     },
     "viewport": "640x480"
@@ -119,7 +124,7 @@
       "path": "tests/cases/001186_html50_tree/input/frameset.athbake"
     },
     "frameset.html": {
-      "fnv1a": "0x1D8CDFC5",
+      "fnv1a": "0x2DCA0800",
       "path": "tests/cases/001186_html50_tree/input/frameset.html"
     },
     "image.athbake": {
@@ -129,6 +134,14 @@
     "image.html": {
       "fnv1a": "0x6D674409",
       "path": "tests/cases/001186_html50_tree/input/image.html"
+    },
+    "scopes.athbake": {
+      "fnv1a": "0x9E72665F",
+      "path": "tests/cases/001186_html50_tree/input/scopes.athbake"
+    },
+    "scopes.html": {
+      "fnv1a": "0x4DE3395A",
+      "path": "tests/cases/001186_html50_tree/input/scopes.html"
     },
     "site.css": {
       "fnv1a": "0x811C9DC5",
@@ -149,10 +162,6 @@
       "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
     },
     {
-      "case": "tests1#22",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
       "case": "tests1#26",
       "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
     },
@@ -162,10 +171,6 @@
     },
     {
       "case": "tests1#31",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
-      "case": "tests1#60",
       "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
     },
     {
@@ -201,27 +206,11 @@
       "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
     },
     {
-      "case": "tests1#95",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
       "case": "tests1#100",
       "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
     },
     {
       "case": "tests1#102",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
-      "case": "tests1#104",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
-      "case": "tests1#105",
-      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
-    },
-    {
-      "case": "tests1#106",
       "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
     },
     {
@@ -262,6 +251,9 @@
       "tests1#10",
       "tests1#101",
       "tests1#103",
+      "tests1#104",
+      "tests1#105",
+      "tests1#106",
       "tests1#107",
       "tests1#11",
       "tests1#112",
@@ -275,6 +267,7 @@
       "tests1#19",
       "tests1#2",
       "tests1#20",
+      "tests1#22",
       "tests1#23",
       "tests1#24",
       "tests1#27",
@@ -294,6 +287,7 @@
       "tests1#58",
       "tests1#59",
       "tests1#6",
+      "tests1#60",
       "tests1#61",
       "tests1#62",
       "tests1#63",
@@ -322,12 +316,13 @@
       "tests1#91",
       "tests1#92",
       "tests1#94",
+      "tests1#95",
       "tests1#96",
       "tests1#97",
       "tests1#98",
       "tests1#99"
     ],
-    "comparisons": 68,
+    "comparisons": 74,
     "deterministic_repeated_bake": true,
     "differences": 0,
     "linear_preorder_validated": true

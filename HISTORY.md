@@ -1,5 +1,25 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.11: table colgroup recovery и after-body end tags
+
+1. **Enclosing table и colgroup transitions.**
+   - Для `td/th` и explicit table sections используется enclosing real table даже когда foster context отключён внутри cell. Это восстанавливает sibling cells и не помещает следующий `span/th` в предыдущий `td`.
+   - `col` получает implied `colgroup`; explicit caption/colgroup/tbody/thead/tfoot выносятся на уровень nearest table. Повторные colgroups внутри cell/body корректно закрывают предыдущую section. WPT `#87/#108/#109` совпадают exactly.
+
+2. **After-body и stray recovery.**
+   - `html5_restore_body` восстанавливает существующие html/body и last-child links без выделения памяти или второго root. Stray `</br>` перед документом создает корректную implied structure, а в table context использует foster insertion перед table.
+   - `</body>` и `</html>` внутри real table игнорируются. Premature `</html>` до body закрывает head, поэтому последующие `meta/p` размещаются в body. WPT `#93/#110/#111` совпадают exactly.
+
+3. **Corpus и Brave verification.**
+   - `001186` — **80 supported / 12 pending / 20 excluded**, регрессий в прежних 74 нет. HTML5/tokenizer/adoption/fragment regressions — **8/8**, corpus CTest — **1/1**, evidence `--check` — **0 changed**.
+   - Добавлены tables/recovery/strays fixtures. Реальный **Brave Browser 159.1.101.68**, 640×480 DPR 1: все **7 browser comparisons / 0 differences**, повторные пакеты byte-identical.
+   - Manifest — **1 186 cases / 2 283 mappings**. Binary format/C99 ABI не изменены; полный HTML5/tree-construction PASS не объявляется.
+
+4. **Focused и полная VS2026 verification.**
+   - Focused gate — **2:49.458**: VS2013 **28.399 s**, VS2026 **29.494 s**, manifest/license **1:51.467**, whitespace **0.082 s**. Полный VS2026 CTest — **1 288/1 288**, **17.17 s**. Compiler warnings/errors отсутствуют.
+   - Предыдущий commit `229376a` подтвердил canonical-LF fix hosted: manifests и завершённые compiler/sanitizer jobs успешны. AppleClang Release не был получен runner после нескольких попыток из-за macOS arm64 capacity; compiler/test output отсутствует, это infrastructure cancellation.
+   - Следующий пункт — 4.11.12, nested select recovery и active-formatting reconstruction.
+
 ## 2026-12-28 — Этап 4.11.10: heading/list scopes, inline end-tags и frame void
 
 1. **Scoped tree-construction rules.**

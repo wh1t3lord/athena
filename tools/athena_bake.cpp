@@ -6662,6 +6662,49 @@ namespace
             }
         }
 
+        athena_status_t html5_restore_body(uint16_t document_id, uint16_t source_index,
+            uint16_t* open, uint16_t* last, uint16_t& depth) ATHENA_NOEXCEPT
+        {
+            if (depth == 1u)
+            {
+                uint16_t html = nodes_[open[0]].first_child;
+                for (uint16_t count = 0u; html != ATHENA_INVALID_ID16 && count < nodes_.size(); ++count)
+                {
+                    if (html5_named(nodes_[html], "html", 4u))
+                    {
+                        open[1] = html;
+                        last[1] = ATHENA_INVALID_ID16;
+                        depth = 2u;
+                        uint16_t body = ATHENA_INVALID_ID16;
+                        uint16_t child = nodes_[html].first_child;
+                        for (uint16_t nested = 0u; child != ATHENA_INVALID_ID16 && nested < nodes_.size(); ++nested)
+                        {
+                            last[1] = child;
+                            if (body == ATHENA_INVALID_ID16 && html5_named(nodes_[child], "body", 4u))
+                                body = child;
+                            child = nodes_[child].next_sibling;
+                        }
+                        if (body != ATHENA_INVALID_ID16)
+                        {
+                            open[2] = body;
+                            last[2] = ATHENA_INVALID_ID16;
+                            depth = 3u;
+                            child = nodes_[body].first_child;
+                            for (uint16_t nested = 0u; child != ATHENA_INVALID_ID16 && nested < nodes_.size(); ++nested)
+                            {
+                                last[2] = child;
+                                child = nodes_[child].next_sibling;
+                            }
+                            return ATHENA_STATUS_SUCCESS;
+                        }
+                        break;
+                    }
+                    html = nodes_[html].next_sibling;
+                }
+            }
+            return html5_ensure_body(document_id, source_index, open, last, depth);
+        }
+
         athena_status_t html5_ensure_body(uint16_t document_id, uint16_t source_index,
             uint16_t* open, uint16_t* last, uint16_t& depth) ATHENA_NOEXCEPT
         {
@@ -7676,8 +7719,13 @@ namespace
                     token.kind == html5_token_ignored) continue;
                 uint16_t parsed_table = html5_table_context(open, depth);
                 bool actual_table = false;
+                uint16_t actual_table_node = 0u;
                 for (uint16_t level = 1u; level < depth; ++level)
-                    if (html5_named(nodes_[open[level]], "table", 5u)) actual_table = true;
+                    if (html5_named(nodes_[open[level]], "table", 5u))
+                    {
+                        actual_table = true;
+                        actual_table_node = open[level];
+                    }
                 if (fragment_node != ATHENA_INVALID_ID16)
                 {
                     if (token.kind == html5_token_end && equal_literal(token.data, token.size,
@@ -7925,18 +7973,53 @@ namespace
                         equal_literal(token.data, token.size, "p", 1u, true)) continue;
                     if (equal_literal(token.data, token.size, "br", 2u, true))
                     {
-                        status = html5_push_literal("br", document_id, source_index,
-                            open, last, depth, true);
+                        if (foster_table != 0u)
+                        {
+                            html5_token start = token;
+                            start.kind = html5_token_start;
+                            status = html5_push_body_token(start, document_id, source_index,
+                                open, last, depth, foster_table, formatting, format_depth);
+                        }
+                        else
+                        {
+                            if (fragment_node == ATHENA_INVALID_ID16)
+                            {
+                                status = html5_restore_body(document_id, source_index, open, last, depth);
+                                if (status != ATHENA_STATUS_SUCCESS) return status;
+                                body_started = true;
+                            }
+                            status = html5_push_literal("br", document_id, source_index,
+                                open, last, depth, true);
+                        }
                         if (status != ATHENA_STATUS_SUCCESS) return status;
                         continue;
                     }
-                    if (equal_literal(token.data, token.size, "body", 4u, true) ||
-                        equal_literal(token.data, token.size, "html", 4u, true))
+                    if (equal_literal(token.data, token.size, "body", 4u, true))
                     {
-                        if (body_started || fragment_node != ATHENA_INVALID_ID16)
-                        {
-                            if (fragment_html) after_body = true;
+                        if (fragment_node != ATHENA_INVALID_ID16 || (body_started && !actual_table))
                             while (depth > 1u) html5_close(open, depth);
+                        continue;
+                    }
+                    if (equal_literal(token.data, token.size, "html", 4u, true))
+                    {
+                        if (fragment_html)
+                        {
+                            after_body = true;
+                            while (depth > 1u) html5_close(open, depth);
+                        }
+                        else if (fragment_node == ATHENA_INVALID_ID16 && actual_table)
+                        {
+                            continue;
+                        }
+                        else if (fragment_node != ATHENA_INVALID_ID16 || body_started)
+                        {
+                            while (depth > 1u) html5_close(open, depth);
+                        }
+                        else
+                        {
+                            while (depth > 2u && html5_named(nodes_[open[2]], "head", 4u))
+                                html5_close(open, depth);
+                            body_started = true;
                         }
                         continue;
                     }
@@ -8037,7 +8120,7 @@ namespace
                     equal_literal(token.data, token.size, "thead", 5u, true) ||
                     equal_literal(token.data, token.size, "tfoot", 5u, true))
                 {
-                    if (table == 0u) continue;
+                    if (table == 0u && !actual_table) continue;
                     html5_active_clear_marker(formatting, format_depth);
                     if (!equal_literal(token.data, token.size, "caption", 7u, true) &&
                         !equal_literal(token.data, token.size, "colgroup", 8u, true))
@@ -8049,13 +8132,32 @@ namespace
                         (void)html5_close_table_scoped("thead", open, depth, table, fragment_node);
                         (void)html5_close_table_scoped("tfoot", open, depth, table, fragment_node);
                     }
-                    html5_clear_table(open, depth);
+                    if (actual_table)
+                    {
+                        while (depth > 1u && !html5_named(nodes_[open[depth - 1u]], "table", 5u))
+                            html5_close(open, depth);
+                    }
+                    else
+                    {
+                        html5_clear_table(open, depth);
+                    }
                     status = html5_push_body_token(token, document_id, source_index, open, last, depth,
                         foster_table, formatting, format_depth);
                 }
                 else if (equal_literal(token.data, token.size, "col", 3u, true))
                 {
-                    if (table == 0u) continue;
+                    if (table == 0u && !actual_table) continue;
+                    if (actual_table && !html5_named(nodes_[open[depth - 1u]], "colgroup", 8u))
+                    {
+                        while (depth > 1u && !html5_named(nodes_[open[depth - 1u]], "table", 5u))
+                            html5_close(open, depth);
+                        if (html5_named(nodes_[open[depth - 1u]], "table", 5u))
+                        {
+                            status = html5_push_literal("colgroup", document_id, source_index,
+                                open, last, depth);
+                            if (status != ATHENA_STATUS_SUCCESS) return status;
+                        }
+                    }
                     status = html5_push_body_token(token, document_id, source_index, open, last, depth,
                         foster_table, formatting, format_depth);
                 }
@@ -8078,10 +8180,11 @@ namespace
                 else if (equal_literal(token.data, token.size, "td", 2u, true) ||
                     equal_literal(token.data, token.size, "th", 2u, true))
                 {
-                    if (table == 0u) continue;
+                    if (table == 0u && !actual_table) continue;
+                    const uint16_t cell_table = table != 0u ? table : actual_table_node;
                     html5_active_clear_marker(formatting, format_depth);
-                    (void)html5_close_table_scoped("td", open, depth, table, fragment_node);
-                    (void)html5_close_table_scoped("th", open, depth, table, fragment_node);
+                    (void)html5_close_table_scoped("td", open, depth, cell_table, fragment_node);
+                    (void)html5_close_table_scoped("th", open, depth, cell_table, fragment_node);
                     html5_clear_table(open, depth);
                     if (!html5_named(nodes_[open[depth - 1u]], "tr", 2u))
                     {

@@ -29,13 +29,14 @@ SUPPORTED = {
     "tests1#66", "tests1#67", "tests1#68", "tests1#69", "tests1#70", "tests1#77",
     "tests1#78", "tests1#79", "tests1#80", "tests1#81", "tests1#82", "tests1#84",
     "tests1#85", "tests1#86", "tests1#88", "tests1#89", "tests1#90", "tests1#91",
-    "tests1#92", "tests1#94", "tests1#95", "tests1#96", "tests1#97", "tests1#98",
+    "tests1#87", "tests1#88", "tests1#89", "tests1#90", "tests1#91", "tests1#92",
+    "tests1#93", "tests1#94", "tests1#95", "tests1#96", "tests1#97", "tests1#98",
     "tests1#99", "tests1#101", "tests1#103", "tests1#104", "tests1#105", "tests1#106",
-    "tests1#107", "tests1#112",
+    "tests1#107", "tests1#108", "tests1#109", "tests1#110", "tests1#111", "tests1#112",
 }
-EXPECTED_SUPPORTED = 74
+EXPECTED_SUPPORTED = 80
 EXPECTED_TOTAL = 112
-STRUCTURE_FIXTURES = ("eof", "image", "frameset", "scopes")
+STRUCTURE_FIXTURES = ("eof", "image", "frameset", "scopes", "tables", "recovery", "strays")
 
 
 class ExcludedTree(ValueError):
@@ -235,7 +236,8 @@ def outputs(baker=None):
     inputs = {}
     for name in ("tests1.dat", "wpt-LICENSE.md", "eof.html", "eof.athbake",
                  "image.html", "image.athbake", "frameset.html", "frameset.athbake",
-                 "scopes.html", "scopes.athbake", "site.css"):
+                 "scopes.html", "scopes.athbake", "tables.html", "tables.athbake",
+                 "recovery.html", "recovery.athbake", "strays.html", "strays.athbake", "site.css"):
         path = CASE / "input" / name
         inputs[name] = {"path": relative(path), "fnv1a": content_id(path.read_bytes())}
     fixtures = {}

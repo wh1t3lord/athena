@@ -1,5 +1,28 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.34: tests19 frameset and foster recovery
+
+1. **Pinned corpus и recovery общих insertion rules.**
+   - Добавлены **107 inputs**, **24 102 bytes**, SHA-256 `cb2f0875d14da9d96f939b7d549953f8f26e70ea14861935d07d828ab04e0e1d`: **94 full-document candidates + 13 namespace exclusions**. Начальный discovery — **38 supported / 56 pending / 13 exclusions**.
+   - Реализованы ранний `</p>`, Ruby implied end tags с сохранением `rtc`, heading scope, implied head после leading comment, in-head metadata без formatting reconstruction и plaintext formatting reconstruction.
+
+2. **Frameset и линейная память.**
+   - Добавлен `frameset-ok` state для non-whitespace text, explicit body и normative start-tag lookup. Frameset-замена использует существующий body node, удаляет его непрерывный preorder-диапазон потомков и выполняет bounded index remapping без рекурсии или дополнительного дерева.
+   - `basefont/bgsound` стали HTML5 void elements. Explicit body и disallowed start tags сохраняют body, whitespace и пустые formatting containers допускают frameset replacement.
+
+3. **Fostered adoption и physical preorder.**
+   - `common`, `furthest_block` и `format_node` обновляются из open stack после subtree moves; старые physical IDs больше не используются для последующих операций.
+   - Append в `html5_move_subtree` вставляет перед следующим sibling предка через `html5_append_position`, поэтому logical DOM и physical preorder совпадают. Итог — **782 inputs: 659 supported / 0 pending / 123 exclusions**, deterministic repeated bakes.
+
+4. **Brave и evidence.**
+   - Добавлены 13 fixtures для Ruby/heading/frameset/adoption/plaintext. Всего **89 Brave Browser 159.1.101.68 documents / 0 DOM differences**, 640×480 DPR 1. Binary format и C99 ABI не меняются.
+   - `html50_tree_evidence.py --check`, `document_evidence.py --check` и manifests успешны: **1 187 cases / 2 292 mappings**, **0 changed**. Regressions — **4/4**, **36.59 s**.
+   - Для `1a13f0d` hosted CI — **9/11 success**; оба AppleClang jobs отменены до запуска steps. Следующий `tests20.dat`: **64 inputs: 49 full-document + 15 exclusions**, **13 524 bytes**, SHA-256 `07f7661690c4cd7cc0bbb0f1b9c1e1d65135e07c4dde8bbf106692f687e7d33d`.
+
+5. **Focused и полная VS2026 verification.**
+   - Focused gate — **2:42.777**: VS2013 **27.842 s**, VS2026 **28.303 s**, manifest/license **1:46.504**, whitespace **0.111 s**. Applications, 111 VS2013 tests и 5/5 committed solutions успешны.
+   - Полный VS2026 CTest — **1 292/1 292**, **38.20 s**. Все 659 supported packages, 89 browser comparisons и registry tests сохранены. Следующий этап — `tests20.dat`, начальный discovery **45 supported / 4 pending / 15 exclusions**.
+
 ## 2026-12-28 — Этап 4.11.33: tests18 recovery corpus
 
 1. **Pinned `tests18.dat` и исправление parser recovery.**

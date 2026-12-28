@@ -2,7 +2,7 @@
 
 ## What is tested
 
-This case compares actual baked Athena DOM trees with independently read WPT/html5lib `tests1.dat`, `tests2.dat`, `tests3.dat`, and `tests5.dat` through `tests18.dat` expected trees. The inventory contains **675 inputs: 565 supported comparisons, 0 pending cases, and 110 explicit exclusions**. Every supported comparison has zero DOM differences and is baked twice to check deterministic output. Fourteen exclusions are fragment records, one requires public/system DOCTYPE metadata, and 95 require SVG/MathML namespaces.
+This case compares actual baked Athena DOM trees with independently read WPT/html5lib `tests1.dat`, `tests2.dat`, `tests3.dat`, and `tests5.dat` through `tests19.dat` expected trees. The inventory contains **782 inputs: 659 supported comparisons, 0 pending cases, and 123 explicit exclusions**. Every supported comparison has zero DOM differences and is baked twice to check deterministic output. Fourteen exclusions are fragment records, one requires public/system DOCTYPE metadata, and 108 require SVG/MathML namespaces.
 
 Coverage includes implied document structure, paragraphs and headings, formatting reconstruction, raw-text elements, tables, lists, attributes, legacy element handling, and malformed markup in the supported subset. Every package is checked for physical preorder, valid parent ranges, first/previous/next sibling links, and exact subtree ends.
 
@@ -10,7 +10,7 @@ The oracle is [web-platform-tests](https://github.com/web-platform-tests/wpt), w
 
 ## Inputs
 
-- [`tests1.dat`](input/tests1.dat), [`tests2.dat`](input/tests2.dat), [`tests3.dat`](input/tests3.dat), [`tests5.dat`](input/tests5.dat), [`tests6.dat`](input/tests6.dat), [`tests7.dat`](input/tests7.dat), [`tests8.dat`](input/tests8.dat), [`tests9.dat`](input/tests9.dat), [`tests10.dat`](input/tests10.dat), [`tests11.dat`](input/tests11.dat), [`tests12.dat`](input/tests12.dat), [`tests14.dat`](input/tests14.dat), [`tests15.dat`](input/tests15.dat), [`tests16.dat`](input/tests16.dat), [`tests17.dat`](input/tests17.dat), and [`tests18.dat`](input/tests18.dat) — unmodified WPT/html5lib tree-construction cases.
+- [`tests1.dat`](input/tests1.dat), [`tests2.dat`](input/tests2.dat), [`tests3.dat`](input/tests3.dat), [`tests5.dat`](input/tests5.dat), [`tests6.dat`](input/tests6.dat), [`tests7.dat`](input/tests7.dat), [`tests8.dat`](input/tests8.dat), [`tests9.dat`](input/tests9.dat), [`tests10.dat`](input/tests10.dat), [`tests11.dat`](input/tests11.dat), [`tests12.dat`](input/tests12.dat), [`tests14.dat`](input/tests14.dat), [`tests15.dat`](input/tests15.dat), [`tests16.dat`](input/tests16.dat), [`tests17.dat`](input/tests17.dat), [`tests18.dat`](input/tests18.dat), and [`tests19.dat`](input/tests19.dat) — unmodified WPT/html5lib tree-construction cases.
 - [`wpt-LICENSE.md`](input/wpt-LICENSE.md) — upstream license.
 - [`eof.html`](input/eof.html) and [`image.html`](input/image.html) — feature-specific EOF and uppercase-image inputs with their `.athbake` manifests and empty `site.css`.
 - [`frameset.html`](input/frameset.html) and [`frameset.athbake`](input/frameset.athbake) — nested framesets with sibling `frame` children, `noframes`, and explicit closing tags.
@@ -39,7 +39,8 @@ The oracle is [web-platform-tests](https://github.com/web-platform-tests/wpt), w
 - [`after-body-meta.html`](input/after-body-meta.html), [`root-comment.html`](input/root-comment.html), [`script-double.html`](input/script-double.html), [`script-bang.html`](input/script-bang.html), [`noscript-off-iframe.html`](input/noscript-off-iframe.html), and [`form-table.html`](input/form-table.html) — exact recovery inputs from `tests15.dat`/`tests16.dat` with manifests and six Brave DOM captures.
 - `tests17-01.html` through `tests17-13.html` — every `tests17.dat` input with an `.athbake` manifest and independent Brave DOM capture.
 - `tests18-05.html`, `tests18-15.html`, `tests18-16.html`, `tests18-29.html`, and `tests18-30.html` — recovered `tests18.dat` cases with manifests and Brave DOM captures. The first case explicitly disables scripting in both implementations.
-- [`tree-v1.json`](golden/tree-v1.json) — supported labels, source/browser hashes, seventy-six zero-difference browser comparisons, all pending/excluded labels, and scope limits.
+- `tests19-02.html`, `tests19-18.html`, `tests19-22.html`, `tests19-45.html`, `tests19-46.html`, `tests19-52.html`, `tests19-53.html`, `tests19-64.html`, `tests19-85.html`, `tests19-95.html`, `tests19-97.html`, `tests19-102.html`, and `tests19-106.html` — recovered `tests19.dat` cases with manifests and independent Brave DOM captures.
+- [`tree-v1.json`](golden/tree-v1.json) — supported labels, source/browser hashes, eighty-nine zero-difference browser comparisons, all pending/excluded labels, and scope limits.
 
 Stage 4.11.8 creates implied `head/body` at EOF, ignores premature `</body>`/`</html>` before body creation, preserves completed documents without a second root, and maps `image` to `img`. Both feature fixtures match Brave exactly and are baked twice. The previous four HTML5 packages remain byte-identical.
 
@@ -87,7 +88,9 @@ Stage 4.11.32 adds all 13 `tests17.dat` inputs with no new parser changes. Table
 
 Stage 4.11.33 adds `tests18.dat`. Plaintext transitions close scripting-off `noscript`, preserve template content, and relocate raw/select text before the correct following sibling while maintaining physical preorder. Five recovered cases have independent Brave fixtures, including an explicit scripting-off capture. The supported inventory is **565 comparisons with 110 exclusions**, and all **76 Brave documents** have zero differences.
 
-This PASS covers the supported subset of the fifteen pinned input files. Fourteen fragment records are assigned to `001180_html50_fragments`; `tests6#47` requires public/system DOCTYPE metadata. Full HTML5, parse-error positions, public/system DOCTYPE identifiers, foreign content, and every fragment insertion mode are not claimed by this case. Simple DOCTYPE, processing instructions, and full-document comments use DOM section version 3 with feature 50 and independent feature 49. Existing cases `001178_html50_tokenizer`, `001179_html50_adoption`, `001180_html50_fragments`, and `001185_html50_comments` own their respective slices.
+Stage 4.11.34 adds `tests19.dat`. Ruby implied-end-tag handling, heading scope, early `</p>`, leading-comment head creation, plaintext formatting reconstruction, and `frameset-ok` recovery match the pinned oracle. Frameset replacement uses bounded linear erasure, while fostered adoption refreshes moved node IDs and preserves physical preorder before ancestor siblings. Thirteen new Brave fixtures verify these behaviors. The supported inventory is **659 comparisons with 123 exclusions**, and all **89 Brave documents** have zero differences.
+
+This PASS covers the supported subset of the seventeen pinned input files. Fourteen fragment records are assigned to `001180_html50_fragments`; `tests6#47` requires public/system DOCTYPE metadata. Full HTML5, parse-error positions, public/system DOCTYPE identifiers, foreign content, and every fragment insertion mode are not claimed by this case. Simple DOCTYPE, processing instructions, and full-document comments use DOM section version 3 with feature 50 and independent feature 49. Existing cases `001178_html50_tokenizer`, `001179_html50_adoption`, `001180_html50_fragments`, and `001185_html50_comments` own their respective slices.
 
 ## Expected behavior
 
@@ -97,9 +100,9 @@ The parser and matcher use bounded linear vectors and iterative node/index handl
 
 ## Pass criteria
 
-- `tools/html50_tree_evidence.py --bake <athena_bake> --check` reports **565 supported comparisons, 0 differences, 0 pending, and 110 excluded**, with **0 changed files**.
-- All seventy-six feature-specific browser comparisons report one document and zero DOM differences; all seventy-six packages are deterministic across repeated bakes.
-- All 675 input labels are accounted for exactly once in supported, pending, or excluded inventories.
+- `tools/html50_tree_evidence.py --bake <athena_bake> --check` reports **659 supported comparisons, 0 differences, 0 pending, and 123 excluded**, with **0 changed files**.
+- All eighty-nine feature-specific browser comparisons report one document and zero DOM differences; all eighty-nine packages are deterministic across repeated bakes.
+- All 782 input labels are accounted for exactly once in supported, pending, or excluded inventories.
 - A newly matching pending case, a supported regression, or a nondeterministic repeated bake fails the runner so that the reviewed inventory is updated explicitly.
 - `athena_html50_tree_corpus` passes without network access or a browser installation.
 - Source hashes, physical preorder checks, documented limits, existing HTML5 goldens, and manifest guards pass.

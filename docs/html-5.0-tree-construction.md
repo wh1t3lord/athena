@@ -2,9 +2,9 @@
 
 ## Scope and provenance
 
-Case `001186_html50_tree` executes the unmodified `tests1.dat`, `tests2.dat`, `tests3.dat`, and `tests5.dat` through `tests18.dat` corpora from [WPT parsing resources](https://github.com/web-platform-tests/wpt/tree/4ad746aa56904f76f7ae069c404c66de1e30564d/html/syntax/parsing/resources), where the html5lib tree-construction tests are maintained. The pinned revision and BSD-3-Clause license accompany the input. No download or browser is needed during testing.
+Case `001186_html50_tree` executes the unmodified `tests1.dat`, `tests2.dat`, `tests3.dat`, and `tests5.dat` through `tests19.dat` corpora from [WPT parsing resources](https://github.com/web-platform-tests/wpt/tree/4ad746aa56904f76f7ae069c404c66de1e30564d/html/syntax/parsing/resources), where the html5lib tree-construction tests are maintained. The pinned revision and BSD-3-Clause license accompany the input. No download or browser is needed during testing.
 
-The reviewed inventory contains **675 inputs: 565 supported comparisons with zero differences, 0 pending, and 110 explicit exclusions**. Fourteen exclusions are fragment records, one requires public/system DOCTYPE metadata, and 95 require SVG/MathML namespaces. Every supported package validates physical preorder and deterministic repeated output. Full HTML5, foreign-content namespaces, and public/system DOCTYPE identifiers are not claimed.
+The reviewed inventory contains **782 inputs: 659 supported comparisons with zero differences, 0 pending, and 123 explicit exclusions**. Fourteen exclusions are fragment records, one requires public/system DOCTYPE metadata, and 108 require SVG/MathML namespaces. Every supported package validates physical preorder and deterministic repeated output. Full HTML5, foreign-content namespaces, and public/system DOCTYPE identifiers are not claimed.
 
 Stage 4.11.8 adds EOF implied `head/body`, ignores premature `</body>`/`</html>` before body creation, and maps the HTML `image` start tag to `img`. Two committed captures from **Brave Browser 159.1.101.68**, at 640×480 and DPR 1, provide independent DOM references for `<html><head>` and uppercase `<IMAGE>`. Both Athena comparisons have zero DOM differences and deterministic repeated packages.
 
@@ -51,6 +51,8 @@ Stage 4.11.31 adds `tests14.dat`, `tests15.dat`, and `tests16.dat`. Iterative sc
 Stage 4.11.32 adds all 13 `tests17.dat` inputs with no new parser changes. Table/select insertion and trailing text match the pinned trees with physical preorder and deterministic packages. Every `tests17` case has an independent Brave fixture. The supported inventory is **532 comparisons with 107 exclusions**, and all **71 Brave documents** have zero differences.
 
 Stage 4.11.33 adds `tests18.dat`. Plaintext transitions close scripting-off `noscript`, preserve template content, and relocate raw/select text before the correct following sibling while maintaining physical preorder. Five recovered cases have independent Brave fixtures, including an explicit scripting-off capture. The supported inventory is **565 comparisons with 110 exclusions**, and all **76 Brave documents** have zero differences.
+
+Stage 4.11.34 adds `tests19.dat`. Ruby implied-end-tag handling, heading scope, early `</p>`, leading-comment head creation, plaintext formatting reconstruction, and `frameset-ok` recovery match the pinned oracle. Frameset replacement removes body descendants through bounded linear erasure. Fostered adoption refreshes moved node IDs and appends children before ancestor siblings, preserving physical preorder. Thirteen new Brave fixtures verify these behaviors. The supported inventory is **659 comparisons with 123 exclusions**, and all **89 Brave documents** have zero differences.
 
 ## Execution and linear checks
 

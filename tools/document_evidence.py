@@ -54,7 +54,7 @@ def outputs():
             browser["layout_metrics"]["clientHeight"] == 480 and
             browser["layout_metrics"]["scale"] == 1, "browser viewport")
     corpus = json.loads((TREE_CASE / "golden/tree-v1.json").read_text(encoding="utf-8"))
-    require(corpus["supported"]["comparisons"] == 112 and not corpus["pending"] and
+    require(corpus["supported"]["comparisons"] == 157 and len(corpus["pending"]) == 18 and
             not corpus["excluded"] and corpus["browser_comparisons"]["documents"] == 14,
             "full upstream corpus and fixture inventory")
     inputs = {}
@@ -85,7 +85,7 @@ def outputs():
             "doctype_nodes": 1, "pi_nodes": 1, "comment_nodes": 2,
             "after_body_comment": True, "raw_comment_text": True,
             "compile_disabled": "NOT_COMPILED", "runtime_disabled": "UNSUPPORTED_FEATURE",
-            "corpus_supported": 112, "corpus_pending": 0, "corpus_excluded": 0,
+            "corpus_supported": 157, "corpus_pending": 18, "corpus_excluded": 0,
             "browser_documents": 14,
         },
         "browser_comparison": {"documents": 1, "dom_differences": 0, "unexpected_differences": 0},
@@ -113,7 +113,7 @@ def outputs():
         ("comment_feature_id", 49), ("dom_section_version", 3), ("package_flags", "0x0031"),
         ("sections", len(sections)), ("documents", 1), ("sources", 2), ("sequential_reads", 2),
         ("dom_nodes", 17), ("doctype_nodes", 1), ("pi_nodes", 1), ("comment_nodes", 2),
-        ("corpus_supported", 112), ("corpus_pending", 0), ("corpus_excluded", 0),
+        ("corpus_supported", 157), ("corpus_pending", 18), ("corpus_excluded", 0),
         ("browser_documents", 14), ("dom_differences", 0),
         ("size", len(binary)), ("fnv1a", content_id(binary)),
         ("source", relative(TREE_CASE / "input/document.athbake")),
@@ -145,8 +145,8 @@ def main():
             for path in changed:
                 print("document evidence differs: " + relative(path), file=sys.stderr)
             return 1
-        print("HTML5 document nodes: feature 50, DOM v3, 17 nodes, 112 corpus cases, "
-              "14 browser comparisons, {} changed".format(len(changed)))
+        print("HTML5 document nodes: feature 50, DOM v3, 17 nodes, 157 corpus cases, "
+              "18 pending, 14 browser comparisons, {} changed".format(len(changed)))
     except (OSError, ValueError, KeyError, IndexError, StopIteration, struct.error) as error:
         print("document evidence failed: {}".format(error), file=sys.stderr)
         return 1

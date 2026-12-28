@@ -1,5 +1,22 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.18: additional upstream tree corpus
+
+1. **Pinned `tests2.dat` и полный inventory.**
+   - Добавлены неизменные 63 inputs из WPT/html5lib `tests2.dat` с той же revision `4ad746aa56904f76f7ae069c404c66de1e30564d` и BSD-3-Clause license.
+   - Differential runner читает оба файла и формирует **175 inputs: 157 supported / 18 pending / 0 excluded**. Исходные 112 inputs остаются полностью совместимыми, regressions нет.
+   - 45 новых exact matches проверяют physical preorder, sibling links, subtree ends и deterministic repeated bake. Все 18 pending inputs явно перечислены с фактическими differences; полный HTML5 не объявляется.
+
+2. **Evidence и следующий этап.**
+   - `tests2#5–8/#13/#19/#26–28/#34/#45/#46/#48/#54/#56–58/#62` остаются `IMPLEMENTING` с причинами в JSON. Они не считаются PASS и не скрываются.
+   - Следующий пункт — 4.11.19: frameset suppression, after-body restoration, duplicate doctype, scoped list closing и malformed raw-text/table recovery.
+   - Manifest обновлен до **1 187 cases / 2 292 mappings**; 14 Brave fixtures и C99 document-node tests сохранены. Binary format и C99 ABI не меняются после уже опубликованного DOM v3.
+
+3. **Verification текущего дерева.**
+   - Focused VS2013/VS2026 gate завершён успешно за **3:15.718**; manifests, applications и repository whitespace проверки проходят.
+   - Полный VS2026 CTest — **1 292/1 292**, **24.80 s**. Повторные `html50_tree_evidence.py --check` и `document_evidence.py --check` возвращают **0 changed**.
+   - Для предыдущего `69d59a3` получены **10/11 hosted success**; AppleClang Release ожидает macOS runner. Следующий пункт — 4.11.19 с фактическими 18 pending cases.
+
 ## 2026-12-28 — Этап 4.11.17: full-document nodes
 
 1. **Feature 50 и DOM section version 3.**

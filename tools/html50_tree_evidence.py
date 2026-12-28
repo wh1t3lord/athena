@@ -18,9 +18,19 @@ CASE = ROOT / "tests/cases/001186_html50_tree"
 GOLDEN = CASE / "golden"
 REVISION = "4ad746aa56904f76f7ae069c404c66de1e30564d"
 UPSTREAM = "https://github.com/web-platform-tests/wpt/tree/" + REVISION + "/html/syntax/parsing/resources"
-EXPECTED_TOTAL = 112
-SUPPORTED = {"tests1#" + str(index) for index in range(1, EXPECTED_TOTAL + 1)}
-EXPECTED_SUPPORTED = 112
+EXPECTED_TOTAL = 175
+SUPPORTED = {"tests1#" + str(index) for index in range(1, 113)}
+SUPPORTED.update({
+    "tests2#1", "tests2#2", "tests2#3", "tests2#4", "tests2#9", "tests2#10",
+    "tests2#11", "tests2#12", "tests2#14", "tests2#15", "tests2#16", "tests2#17",
+    "tests2#18", "tests2#20", "tests2#21", "tests2#22", "tests2#23", "tests2#24",
+    "tests2#25", "tests2#29", "tests2#30", "tests2#31", "tests2#32", "tests2#33",
+    "tests2#35", "tests2#36", "tests2#37", "tests2#38", "tests2#39", "tests2#40",
+    "tests2#41", "tests2#42", "tests2#43", "tests2#44", "tests2#47", "tests2#49",
+    "tests2#50", "tests2#51", "tests2#52", "tests2#53", "tests2#55", "tests2#59",
+    "tests2#60", "tests2#61", "tests2#63",
+})
+EXPECTED_SUPPORTED = 157
 STRUCTURE_FIXTURES = ("eof", "image", "frameset", "scopes", "tables", "recovery", "strays", "select", "markers", "adoption", "scoped", "anchors", "trailing", "document")
 
 
@@ -123,7 +133,9 @@ def cases(path):
 
 
 def inventory():
-    result = list(cases(CASE / "input/tests1.dat"))
+    result = []
+    for name in ("tests1.dat", "tests2.dat"):
+        result.extend(cases(CASE / "input" / name))
     if len(result) != EXPECTED_TOTAL:
         raise ValueError("tree corpus input inventory changed: " + str(len(result)))
     return result
@@ -255,7 +267,7 @@ def outputs(baker=None):
     if len(matched) + len(excluded) + len(pending) != EXPECTED_TOTAL:
         raise ValueError("tree corpus has unaccounted inputs")
     inputs = {}
-    for name in ("tests1.dat", "wpt-LICENSE.md", "eof.html", "eof.athbake",
+    for name in ("tests1.dat", "tests2.dat", "wpt-LICENSE.md", "eof.html", "eof.athbake",
                  "image.html", "image.athbake", "frameset.html", "frameset.athbake",
                  "scopes.html", "scopes.athbake", "tables.html", "tables.athbake",
                  "recovery.html", "recovery.athbake", "strays.html", "strays.athbake",
@@ -300,7 +312,7 @@ def outputs(baker=None):
         "pending": pending,
         "excluded": excluded,
         "scope": {
-            "supported_slice_complete": True,
+            "supported_slice_complete": False,
             "full_tree_construction_claimed": False,
             "full_html5_claimed": False,
             "parse_error_codes_and_locations_checked": False,
@@ -329,7 +341,7 @@ def outputs(baker=None):
         ("supported_comparisons", len(matched)), ("differences", 0),
         ("browser_documents", browser_comparisons), ("browser_differences", 0),
         ("pending_cases", len(pending)), ("excluded_cases", len(excluded)),
-        ("full_corpus_status", "SUPPORTED"), ("binary_format_changed", 1),
+        ("full_corpus_status", "IMPLEMENTING"), ("binary_format_changed", 1),
         ("evidence", "golden/tree-v1.json"), ("reference", UPSTREAM), ("status", "PASS"),
     ]
     return {

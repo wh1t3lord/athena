@@ -2,7 +2,7 @@
 
 ## What is tested
 
-This case compares actual baked Athena DOM trees with independently read WPT/html5lib `tests1.dat` expected trees. The inventory contains **112 inputs: 112 supported comparisons, 0 pending cases, and 0 explicit exclusions**. Every supported comparison has zero DOM differences and is baked twice to check deterministic output.
+This case compares actual baked Athena DOM trees with independently read WPT/html5lib `tests1.dat` expected trees. The inventory contains **175 inputs: 157 supported comparisons, 18 pending cases, and 0 explicit exclusions**. The original 112-input corpus remains fully matched. Every supported comparison has zero DOM differences and is baked twice to check deterministic output.
 
 Coverage includes implied document structure, paragraphs and headings, formatting reconstruction, raw-text elements, tables, lists, attributes, legacy element handling, and malformed markup in the supported subset. Every package is checked for physical preorder, valid parent ranges, first/previous/next sibling links, and exact subtree ends.
 
@@ -47,7 +47,11 @@ Stage 4.11.15 applies scoped close rules to block end tags and remaps table-owne
 
 Stage 4.11.16 tracks fostered duplicate anchors. After the owning table closes, such an anchor leaves the open stack but stays available for reconstruction, producing separate trailing `b/X/C` and final `Y` anchors. Ordinary trailing text such as `tests1#79` remains in the original anchor. All 92 html-root inputs match with zero pending; the thirteenth Brave fixture covers the complete `#31` sequence.
 
-No pending or excluded inputs remain in this full-document slice. Simple DOCTYPE, processing instructions, and comments use DOM section version 3 with feature 50 and independent feature 49. Public/system DOCTYPE identifiers and SVG foreign content are not claimed. `--discover` reports any future mismatch instead of silently skipping it.
+Stage 4.11.17 adds DOM section version 3 and feature 50 for simple DOCTYPE, processing instructions, and full-document comments. After-body comments remain children of `html`; document-level PI/comment/DOCTYPE siblings precede the implied `html`. All 112 upstream inputs match, and a fourteenth Brave fixture validates all three node types. The C99 ABI and existing packages remain unchanged; DOM v3 is a versioned extension.
+
+Stage 4.11.18 adds all 63 `tests2.dat` inputs with source hashes and independent expected-tree parsing. Forty-five new exact matches expand the inventory to **157 supported / 18 pending / 0 excluded**. The pending labels are `tests2#5–8`, `#13`, `#19`, `#26–28`, `#34`, `#45`, `#46`, `#48`, `#54`, `#56–58`, and `#62`; they are not silently skipped.
+
+Eighteen `tests2.dat` inputs remain pending with explicit DOM differences or unsupported-feature results; no inputs are excluded. Simple DOCTYPE, processing instructions, and comments use DOM section version 3 with feature 50 and independent feature 49. Public/system DOCTYPE identifiers and SVG foreign content are not claimed. `--discover` reports each mismatch instead of silently skipping it.
 
 Full HTML5, parse-error positions, public/system DOCTYPE identifiers, foreign content, and every fragment insertion mode are not claimed by this case. Simple DOCTYPE, processing instructions, and full-document comments are supported through DOM section version 3. Existing cases `001178_html50_tokenizer`, `001179_html50_adoption`, `001180_html50_fragments`, and `001185_html50_comments` own their respective slices.
 
@@ -59,7 +63,7 @@ The parser and matcher use bounded linear vectors and iterative node/index handl
 
 ## Pass criteria
 
-- `tools/html50_tree_evidence.py --bake <athena_bake> --check` reports **112 supported comparisons, 0 differences, 0 pending, and 0 excluded**, with **0 changed files**.
+- `tools/html50_tree_evidence.py --bake <athena_bake> --check` reports **157 supported comparisons, 0 differences, 18 pending, and 0 excluded**, with **0 changed files**.
 - All fourteen feature-specific browser comparisons report one document and zero DOM differences; all fourteen packages are deterministic across repeated bakes.
 - All 112 input labels are accounted for exactly once in supported, pending, or excluded inventories.
 - A newly matching pending case, a supported regression, or a nondeterministic repeated bake fails the runner so that the reviewed inventory is updated explicitly.

@@ -1559,32 +1559,34 @@ def validate_html50_tree():
     case = "001186_html50_tree"
     directory = ROOT / "tests/cases" / case / "golden"
     fields = golden_fields(directory, "tree-manifest.txt")
-    for key, value in (("schema", 1), ("total_cases", 112),
-            ("supported_comparisons", 112), ("differences", 0),
+    for key, value in (("schema", 1), ("total_cases", 175),
+            ("supported_comparisons", 157), ("differences", 0),
             ("browser_documents", 14), ("browser_differences", 0),
-            ("pending_cases", 0), ("excluded_cases", 0), ("binary_format_changed", 1)):
+            ("pending_cases", 18), ("excluded_cases", 0), ("binary_format_changed", 1)):
         if int(fields[key], 0) != value:
             fail("HTML 5.0 tree manifest mismatch: " + key)
     if fields["profile"] != "HTML_5_0_TREE_CONSTRUCTION" or \
             fields["upstream_revision"] != HTML50_TREE_REVISION or \
-            fields["full_corpus_status"] != "SUPPORTED" or fields["status"] != "PASS":
+            fields["full_corpus_status"] != "IMPLEMENTING" or fields["status"] != "PASS":
         fail("HTML 5.0 tree upstream/profile/status mismatch")
     for path, content in generate_html50_tree_evidence().items():
         if not path.is_file() or path.read_bytes() != content:
             fail("HTML 5.0 tree reproducible evidence mismatch: " + str(path))
     evidence = json.loads((directory / "tree-v1.json").read_text(encoding="utf-8"))
     if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
-            evidence["supported"]["comparisons"] != 112 or \
+            evidence["supported"]["comparisons"] != 157 or \
             evidence["supported"]["differences"] != 0 or \
-            len(evidence["supported"]["cases"]) != 112 or \
-            len(evidence["pending"]) != 0 or len(evidence["excluded"]) != 0 or \
+            len(evidence["supported"]["cases"]) != 157 or \
+            len(evidence["pending"]) != 18 or len(evidence["excluded"]) != 0 or \
             not evidence["supported"]["linear_preorder_validated"] or \
             not evidence["supported"]["deterministic_repeated_bake"]:
         fail("HTML 5.0 tree comparison inventory mismatch")
     labels = set(evidence["supported"]["cases"])
     labels.update(item["case"] for item in evidence["pending"])
     labels.update(item["case"] for item in evidence["excluded"])
-    if labels != {"tests1#" + str(index) for index in range(1, 113)}:
+    expected_labels = {"tests1#" + str(index) for index in range(1, 113)}
+    expected_labels.update("tests2#" + str(index) for index in range(1, 64))
+    if labels != expected_labels:
         fail("HTML 5.0 tree has unaccounted or duplicate input labels")
     if evidence["scope"]["full_tree_construction_claimed"] or \
             evidence["scope"]["full_html5_claimed"] or \
@@ -1626,7 +1628,7 @@ def validate_document_nodes():
             ("dom_section_version", 3), ("sections", 16), ("documents", 1),
             ("sources", 2), ("sequential_reads", 2), ("dom_nodes", 17),
             ("doctype_nodes", 1), ("pi_nodes", 1), ("comment_nodes", 2),
-            ("corpus_supported", 112), ("corpus_pending", 0), ("corpus_excluded", 0),
+            ("corpus_supported", 157), ("corpus_pending", 18), ("corpus_excluded", 0),
             ("browser_documents", 14), ("dom_differences", 0), ("size", 1216)):
         if int(fields[key], 0) != value:
             fail("document manifest mismatch: " + key)
@@ -2418,7 +2420,7 @@ def main():
     print("HTML 5.0 adoption: 20 supported comparisons, 0 differences, 0 pending, 2 excluded: PASS")
     print("HTML 5.0 fragments: 82 supported comparisons, 0 differences, 0 pending, 1 excluded: PASS")
     print("HTML 5.0 comments: feature 49, DOM v2, after-body comment, 1024 bytes, zero DOM differences: PASS")
-    print("HTML 5.0 tree: 112 supported comparisons, 0 differences, 0 pending, 0 excluded, 14 Brave DOM comparisons: PASS")
+    print("HTML 5.0 tree: 157 supported comparisons, 0 differences, 18 pending, 0 excluded, 14 Brave DOM comparisons: PASS")
     print("HTML 5.0 document nodes: feature 50, DOM v3, 17 nodes, 1216 bytes, zero DOM differences: PASS")
     print("HTML 5.1 temporal: 38 exact Brave comparisons, 12 invalid controls, feature 45: PASS")
     print("HTML 5.2 delta: open/closed dialog, removed keygen, exact Brave DOM/rect/GET: PASS")

@@ -192,6 +192,10 @@
       "fnv1a": "0xAC099F32",
       "path": "tests/cases/001186_html50_tree/input/tests1.dat"
     },
+    "tests2.dat": {
+      "fnv1a": "0x97D55DC2",
+      "path": "tests/cases/001186_html50_tree/input/tests2.dat"
+    },
     "trailing.athbake": {
       "fnv1a": "0xD2EE2B36",
       "path": "tests/cases/001186_html50_tree/input/trailing.athbake"
@@ -205,7 +209,80 @@
       "path": "tests/cases/001186_html50_tree/input/wpt-LICENSE.md"
     }
   },
-  "pending": [],
+  "pending": [
+    {
+      "case": "tests2#5",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests2#6",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests2#7",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests2#8",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests2#13",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests2#19",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests2#26",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests2#27",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests2#28",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests2#34",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests2#45",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests2#46",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests2#48",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests2#54",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests2#56",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests2#57",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests2#58",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    },
+    {
+      "case": "tests2#62",
+      "reason": "tree construction differs from the pinned oracle; --discover reports the delta"
+    }
+  ],
   "profile": "HTML_5_0_TREE_CONSTRUCTION",
   "schema": 1,
   "scope": {
@@ -220,7 +297,7 @@
     "full_tree_construction_claimed": false,
     "matched_load_parsing_claimed": false,
     "parse_error_codes_and_locations_checked": false,
-    "supported_slice_complete": true
+    "supported_slice_complete": false
   },
   "status": "PASS",
   "supported": {
@@ -336,9 +413,54 @@
       "tests1#96",
       "tests1#97",
       "tests1#98",
-      "tests1#99"
+      "tests1#99",
+      "tests2#1",
+      "tests2#10",
+      "tests2#11",
+      "tests2#12",
+      "tests2#14",
+      "tests2#15",
+      "tests2#16",
+      "tests2#17",
+      "tests2#18",
+      "tests2#2",
+      "tests2#20",
+      "tests2#21",
+      "tests2#22",
+      "tests2#23",
+      "tests2#24",
+      "tests2#25",
+      "tests2#29",
+      "tests2#3",
+      "tests2#30",
+      "tests2#31",
+      "tests2#32",
+      "tests2#33",
+      "tests2#35",
+      "tests2#36",
+      "tests2#37",
+      "tests2#38",
+      "tests2#39",
+      "tests2#4",
+      "tests2#40",
+      "tests2#41",
+      "tests2#42",
+      "tests2#43",
+      "tests2#44",
+      "tests2#47",
+      "tests2#49",
+      "tests2#50",
+      "tests2#51",
+      "tests2#52",
+      "tests2#53",
+      "tests2#55",
+      "tests2#59",
+      "tests2#60",
+      "tests2#61",
+      "tests2#63",
+      "tests2#9"
     ],
-    "comparisons": 112,
+    "comparisons": 157,
     "deterministic_repeated_bake": true,
     "differences": 0,
     "linear_preorder_validated": true

@@ -76,6 +76,7 @@ from comment_evidence import outputs as generate_comment_evidence
 from html50_tree_evidence import REVISION as HTML50_TREE_REVISION
 from html50_tree_evidence import outputs as generate_html50_tree_evidence
 from html50_tree_evidence import metadata_content_id as html50_metadata_content_id
+from html50_entity_evidence import outputs as generate_html50_entity_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1688,6 +1689,58 @@ def validate_html50_tree():
         fail("HTML 5.0 tree CTest is not registered")
 
 
+def validate_html50_entities():
+    case = "001188_html50_entities"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "entities-manifest.txt")
+    for key, value in (("schema", 1), ("entity_names", 2231), ("merged_records", 2125),
+            ("legacy_forms", 106), ("multi_codepoint_forms", 93), ("non_bmp_forms", 133),
+            ("record_bytes", 10), ("name_blob_bytes", 14004), ("text_comparisons", 2231),
+            ("attribute_comparisons", 2231), ("differences", 0), ("browser_documents", 1),
+            ("browser_differences", 0), ("package_bytes", 9536),
+            ("complete_named_character_references", 1)):
+        if int(fields[key], 0) != value:
+            fail("HTML 5.0 entity manifest mismatch: " + key)
+    if fields["profile"] != "HTML_5_0_NAMED_CHARACTER_REFERENCES" or \
+            fields["upstream_revision"] != "dfb63a41172a0a91253f9165cf6db69cd6a396ca" or \
+            fields["status"] != "PASS":
+        fail("HTML 5.0 entity upstream/profile/status mismatch")
+    for path, content in generate_html50_entity_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("HTML 5.0 entity reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "entities-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
+            evidence["supported"]["entity_names"] != 2231 or \
+            evidence["supported"]["text_comparisons"] != 2231 or \
+            evidence["supported"]["attribute_comparisons"] != 2231 or \
+            evidence["supported"]["differences"] != 0 or \
+            not evidence["supported"]["physical_preorder_validated"] or \
+            not evidence["supported"]["deterministic_repeated_bake"]:
+        fail("HTML 5.0 entity comparison inventory mismatch")
+    lookup = evidence["lookup"]
+    if lookup["merged_records"] != 2125 or lookup["name_blob_bytes"] != 14004 or \
+            lookup["record_bytes"] != 10 or not lookup["binary_search"] or \
+            lookup["table_fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / lookup["table"]).read_bytes())):
+        fail("HTML 5.0 entity lookup layout/hash mismatch")
+    if not evidence["scope"]["complete_named_character_references_claimed"] or \
+            not evidence["scope"]["legacy_semicolonless_forms_claimed"] or \
+            not evidence["scope"]["multi_codepoint_and_non_bmp_claimed"] or \
+            not evidence["scope"]["attribute_boundaries_claimed"] or \
+            evidence["scope"]["full_html5_claimed"]:
+        fail("HTML 5.0 entity scope exceeds implemented behavior")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("HTML 5.0 entity input hash mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["documents"] != 1 or browser["differences"] != 0 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x480" or browser["dpr"] != 1 or \
+            browser["metadata_fnv1a"] != html50_metadata_content_id(ROOT / browser["metadata"]):
+        fail("HTML 5.0 entity browser inventory mismatch")
+    if "athena_html50_entity_corpus" not in (ROOT / "CMakeLists.txt").read_text(encoding="utf-8"):
+        fail("HTML 5.0 entity CTest is not registered")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -2413,6 +2466,7 @@ def main():
         validate_html50_fragments()
         validate_comments()
         validate_html50_tree()
+        validate_html50_entities()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()
@@ -2490,6 +2544,7 @@ def main():
     print("HTML 5.0 fragments: 105 supported comparisons, 0 differences, 0 pending, 1 excluded, 23 Brave innerHTML comparisons: PASS")
     print("HTML 5.0 comments: feature 49, DOM v2, after-body comment, 1024 bytes, zero DOM differences: PASS")
     print("HTML 5.0 tree: 764 supported comparisons, 0 differences, 0 pending, 169 excluded, 150 Brave DOM comparisons: PASS")
+    print("HTML 5.0 entities: 2231 text + 2231 attribute comparisons, 2125 records, zero differences: PASS")
     print("HTML 5.0 document nodes: feature 50, DOM v3, 17 nodes, 1216 bytes, zero DOM differences: PASS")
     print("HTML 5.1 temporal: 38 exact Brave comparisons, 12 invalid controls, feature 45: PASS")
     print("HTML 5.2 delta: open/closed dialog, removed keygen, exact Brave DOM/rect/GET: PASS")

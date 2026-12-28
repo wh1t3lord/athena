@@ -1,0 +1,86 @@
+{
+  "browser_comparisons": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "differences": 0,
+    "documents": 1,
+    "dpr": 1.0,
+    "fixture": "boundary",
+    "metadata": "tests/cases/001188_html50_entities/golden/browser-boundary.json",
+    "metadata_fnv1a": "0x01B332F1",
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "all.athbake": {
+      "fnv1a": "0xF909A967",
+      "path": "tests/cases/001188_html50_entities/input/all.athbake"
+    },
+    "all.html": {
+      "fnv1a": "0x7EFE256C",
+      "path": "tests/cases/001188_html50_entities/input/all.html"
+    },
+    "boundary.athbake": {
+      "fnv1a": "0xFCB99870",
+      "path": "tests/cases/001188_html50_entities/input/boundary.athbake"
+    },
+    "boundary.html": {
+      "fnv1a": "0x40056483",
+      "path": "tests/cases/001188_html50_entities/input/boundary.html"
+    },
+    "entities.json": {
+      "fnv1a": "0xA8BD13B2",
+      "path": "tests/cases/001188_html50_entities/input/entities.json"
+    },
+    "site.css": {
+      "fnv1a": "0x811C9DC5",
+      "path": "tests/cases/001188_html50_entities/input/site.css"
+    },
+    "whatwg-LICENSE.md": {
+      "fnv1a": "0xC8D01E0E",
+      "path": "tests/cases/001188_html50_entities/input/whatwg-LICENSE.md"
+    }
+  },
+  "lookup": {
+    "binary_search": true,
+    "codepoint_storage": "two unsigned 21-bit little-endian values",
+    "merged_records": 2125,
+    "name_blob_bytes": 14004,
+    "record_bytes": 10,
+    "table": "tools/html50_entities.inc",
+    "table_fnv1a": "0x28D89F0C"
+  },
+  "profile": "HTML_5_0_NAMED_CHARACTER_REFERENCES",
+  "schema": 1,
+  "scope": {
+    "attribute_boundaries_claimed": true,
+    "complete_named_character_references_claimed": true,
+    "full_html5_claimed": false,
+    "legacy_semicolonless_forms_claimed": true,
+    "multi_codepoint_and_non_bmp_claimed": true
+  },
+  "status": "PASS",
+  "supported": {
+    "attribute_comparisons": 2231,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "entity_names": 2231,
+    "legacy_forms": 106,
+    "multi_codepoint_forms": 93,
+    "non_bmp_forms": 133,
+    "package_bytes": 9536,
+    "physical_preorder_validated": true,
+    "text_comparisons": 2231
+  },
+  "upstream": {
+    "entities": "https://html.spec.whatwg.org/entities.json",
+    "license": "CC BY 4.0; source code BSD-3-Clause; input/whatwg-LICENSE.md",
+    "repository": "https://github.com/whatwg/html",
+    "revision": "dfb63a41172a0a91253f9165cf6db69cd6a396ca",
+    "sha256": "8fb666504815040d7dbcbc848848492815e03c6e991bf2d8464193f8e861484d"
+  },
+  "validation": {
+    "generated_outputs_checked": true,
+    "independent_whatwg_oracle": true,
+    "per_package_timeout_seconds": 15,
+    "real_brave_dom_comparison": true
+  }
+}

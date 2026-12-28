@@ -1,5 +1,24 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.41: complete WHATWG named character references
+
+1. **Pinned источник и генератор.**
+   - Добавлен WHATWG `entities.json`: **2231 names**, **145 896 bytes**, SHA-256 `8fb666504815040d7dbcbc848848492815e03c6e991bf2d8464193f8e861484d`, revision `dfb63a41172a0a91253f9165cf6db69cd6a396ca`. Сохранены CC BY 4.0 и BSD-3-Clause license notices.
+   - `tools/generate_html50_entities.py` детерминированно создаёт `tools/html50_entities.inc`, complete HTML document и независимый expected DOM из JSON, не из Athena output.
+
+2. **Cache-friendly lookup и decoder.**
+   - Semicolon/legacy forms объединены в **2125 sorted records** с **14 004-byte name blob**. Record — ровно **10 bytes**: 16-bit offset, 8-bit length, flags и два unsigned 21-bit codepoints; layout закреплён `static_assert`.
+   - Реализованы case-sensitive binary search, longest-name matching, legacy semicolonless rules и attribute boundaries. Два codepoints и non-BMP values проходят через существующий bounded scratch. Устаревший четырёхэлементный lookup удалён.
+
+3. **Исполняемые доказательства.**
+   - Case `001188_html50_entities`: **2231 text + 2231 attribute comparisons / 0 differences**, включая **106 legacy**, **93 multi-codepoint** и **133 non-BMP forms**. Complete package — **9 536 bytes**, deterministic repeated bake и physical preorder успешны.
+   - Boundary package совпал с **Brave Browser 159.1.101.68** без differences. `athena_html50_entity_corpus` зарегистрирован; regressions — **5/5**, **56.79 s**.
+   - `generate_html50_entities.py --check`, `html50_entity_evidence.py --check` и manifests успешны: **1 188 cases / 2 293 mappings**, **0 changed**. Binary format и C99 ABI не меняются.
+
+4. **Focused и полная VS2026 verification.**
+   - Focused gate — **3:12.709**: VS2013 **32.210 s**, VS2026 **35.001 s**, manifest/license **2:05.390**, whitespace **0.089 s**. Applications, 111 VS2013 tests и 5/5 committed solutions успешны.
+   - Полный VS2026 CTest — **1 293/1 293**, **50.19 s**, включая новый entity corpus. Для `82c4870` hosted CI имеет 9 успешных jobs; AppleClang Release отменён до запуска steps, AppleClang Debug ожидает runner. Следующий этап — versioned public/system DOCTYPE metadata.
+
 ## 2026-12-28 — Этап 4.11.40: tests26 recovery corpus
 
 1. **Pinned `tests26.dat` без parser changes.**

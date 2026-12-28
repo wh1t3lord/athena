@@ -37,3 +37,4 @@
 /tests/cases/**/input/*.dat text eol=lf
 /tests/cases/**/input/*.md text eol=lf
 /tests/cases/**/input/html5lib-LICENSE.txt text eol=lf
+/tools/html50_entities.inc text eol=lf

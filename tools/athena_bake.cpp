@@ -2172,44 +2172,42 @@ namespace
             return html1_entity(name, size, codepoint) || html32_entity(name, size, codepoint);
         }
 
-        bool html5_legacy_entity(const uint8_t* name, uint32_t size,
-            uint32_t* codepoint) const ATHENA_NOEXCEPT
-        {
-            if (html32_entity(name, size, codepoint) || html1_entity(name, size, codepoint))
-                return true;
-            struct legacy_alias { const char* name; uint32_t codepoint; };
-            static const legacy_alias aliases[] = {
-                {"AMP", 38u}, {"LT", 60u}, {"GT", 62u}, {"QUOT", 34u}, {"apos", 39u},
-                {"COPY", 169u}, {"REG", 174u}, {"nbsp", 160u}
-            };
-            for (uint16_t index = 0u; index < sizeof(aliases) / sizeof(aliases[0]); ++index)
-                if (equal_literal(name, size, aliases[index].name,
-                    (uint32_t)strlen(aliases[index].name)))
-                {
-                    *codepoint = aliases[index].codepoint;
-                    return true;
-                }
-            return false;
-        }
-
         uint8_t html5_entity_sequence(const uint8_t* name, uint32_t size,
-            uint32_t* first, uint32_t* second) const ATHENA_NOEXCEPT
+            uint32_t* first, uint32_t* second, bool* legacy) const ATHENA_NOEXCEPT
         {
-            struct entity_sequence { const char* name; uint32_t first; uint32_t second; };
-            static const entity_sequence entities[] = {
-                {"NotEqualTilde", 0x2242u, 0x0338u},
-                {"ThickSpace", 0x205Fu, 0x200Au},
-                {"NotSubset", 0x2282u, 0x20D2u},
-                {"Gopf", 0x1D53Eu, 0u}
-            };
-            for (uint16_t index = 0u; index < sizeof(entities) / sizeof(entities[0]); ++index)
-                if (equal_literal(name, size, entities[index].name,
-                    (uint32_t)strlen(entities[index].name)))
+#include "html50_entities.inc"
+            static_assert(sizeof(html5_entity_record) == 10u, "HTML5 entity record layout");
+            uint16_t left = 0u;
+            uint16_t right = (uint16_t)(sizeof(html5_entities) / sizeof(html5_entities[0]));
+            while (left < right)
+            {
+                const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+                const html5_entity_record& record = html5_entities[middle];
+                const uint32_t common = size < record.name_size ? size : record.name_size;
+                int comparison = memcmp(name, html5_entity_names + record.name_offset, common);
+                if (comparison == 0)
                 {
-                    *first = entities[index].first;
-                    *second = entities[index].second;
-                    return entities[index].second != 0u ? 2u : 1u;
+                    if (size < record.name_size) comparison = -1;
+                    else if (size > record.name_size) comparison = 1;
                 }
+                if (comparison < 0)
+                {
+                    right = middle;
+                    continue;
+                }
+                if (comparison > 0)
+                {
+                    left = (uint16_t)(middle + 1u);
+                    continue;
+                }
+                *first = (uint32_t)record.first[0] | ((uint32_t)record.first[1] << 8) |
+                    ((uint32_t)record.first[2] << 16);
+                *second = (record.flags & 2u) != 0u ?
+                    ((uint32_t)record.second[0] | ((uint32_t)record.second[1] << 8) |
+                        ((uint32_t)record.second[2] << 16)) : 0u;
+                *legacy = (record.flags & 1u) != 0u;
+                return (record.flags & 2u) != 0u ? 2u : 1u;
+            }
             return 0u;
         }
 
@@ -2278,21 +2276,10 @@ namespace
                         const uint8_t* name = data + index + 1u;
                         uint32_t first = 0u;
                         uint32_t second = 0u;
-                        const uint8_t sequence = html5_entity_sequence(name, length, &first, &second);
-                        if (sequence != 0u)
-                        {
-                            const uint32_t next = index + 1u + length;
-                            if (next >= size || data[next] != (uint8_t)';') continue;
-                            athena_status_t status = append_codepoint(first);
-                            if (status == ATHENA_STATUS_SUCCESS && sequence == 2u)
-                                status = append_codepoint(second);
-                            if (status != ATHENA_STATUS_SUCCESS) return status;
-                            index = next + 1u;
-                            break;
-                        }
-                        uint32_t codepoint = 0u;
-                        const bool legacy = html5_legacy_entity(name, length, &codepoint);
-                        if (!legacy && !xhtml_entity(name, length, &codepoint)) continue;
+                        bool legacy = false;
+                        const uint8_t sequence = html5_entity_sequence(
+                            name, length, &first, &second, &legacy);
+                        if (sequence == 0u) continue;
                         const uint32_t next = index + 1u + length;
                         const bool semicolon = next < size && data[next] == (uint8_t)';';
                         if (!semicolon && (!legacy || (attribute && next < size &&
@@ -2300,7 +2287,9 @@ namespace
                               (data[next] >= (uint8_t)'a' && data[next] <= (uint8_t)'z') ||
                               (data[next] >= (uint8_t)'0' && data[next] <= (uint8_t)'9')) ||
                              data[next] == (uint8_t)'=')))) continue;
-                        const athena_status_t status = append_codepoint(codepoint);
+                        athena_status_t status = append_codepoint(first);
+                        if (status == ATHENA_STATUS_SUCCESS && sequence == 2u)
+                            status = append_codepoint(second);
                         if (status != ATHENA_STATUS_SUCCESS) return status;
                         index = next + (semicolon ? 1u : 0u);
                         break;

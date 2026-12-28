@@ -1,5 +1,30 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.21: raw-text fragment contexts
+
+1. **Pinned `tests4.dat` и расширенный inventory.**
+   - Добавлены **9 fragment inputs** из той же WPT revision: **1 308 bytes**, SHA-256 `792f9bb43b2b233a43b126d456550d17beb533ce0af4a4d24e34f09a68fd44e5`, FNV-1a `0xA774E14B`.
+   - `001180_html50_fragments` расширен с 82 до **91 exact comparisons / 0 pending / 1 explicit SVG exclusion**. Full-document `tests1–3` inventory остаётся **199/199** без смешивания форматов.
+
+2. **Raw-text initialization и offline interface.**
+   - `parse_html5` инициализирует raw/RCDATA/PLAINTEXT из synthetic context. `raw_name` остаётся null, поэтому весь fragment считывается как text и `</script>` не закрывает synthetic context; comment markup в script остаётся ordinary text.
+   - Offline whitelist пополнен `textarea/style/plaintext/head/title/script`. `head` продолжает markup parsing, остальные contexts используют соответствующий raw mode. Negative profile/context/duplicate checks сохранены.
+   - `html50_fragment_evidence.py --discover` выводит фактические matches/differences без изменения golden. Результат — **91/91**, physical preorder и subtree links проверены.
+
+3. **Независимый Brave fragment oracle.**
+   - `capture_brave.py --fragment-context <name> --fragment-source <file> --dom` выполняет `element.innerHTML = source` на detached element и записывает childNodes как synthetic html children. Metadata включает context, source size и SHA-256; прежние captures без options не меняются.
+   - Все **9 Brave Browser 159.1.101.68** captures при 640×480 DPR 1 совпадают с Athena: **0 DOM differences**, повторные packages byte-identical. Binary format и C99 ABI не меняются.
+
+4. **Evidence и regression checks.**
+   - `html50_fragment_evidence.py --check`, `comment_evidence.py --check` и manifests успешны: **1 187 cases / 2 292 mappings**, **0 changed**. Комментарий evidence ссылается на обновлённые 91 fragment comparisons.
+   - Tokenizer/adoption/fragment/tree regressions — **4/4**, **8.92 s**. Все 17 contexts и три negative option checks проходят.
+   - Следующий пункт — 4.11.22, `tests5.dat`: **17 full-document inputs**, **3 160 bytes**, SHA-256 `bf80b927082290541781844906abdcb72f091488f7a11e8b7d9ac00076dd4fce`.
+
+5. **Focused и полная VS2026 verification.**
+   - Focused gate — **2:35.135**: VS2013 **27.179 s**, VS2026 **27.699 s**, manifest/license **1:40.134**, whitespace **0.107 s**. Applications, 111 VS2013 tests и 5/5 committed solutions успешны.
+   - Полный VS2026 CTest — **1 292/1 292**, **18.42 s**. Прежние packages, full-document corpus и registry tests сохранены.
+   - Предыдущий `a15e625` имеет **10/11 hosted success**; AppleClang Release ожидает macOS runner. Следующий этап — `tests5.dat` с отдельными scripting-on/off records.
+
 ## 2026-12-28 — Этап 4.11.20: pinned tests3 tree corpus
 
 1. **Новый upstream inventory.**
@@ -22,7 +47,7 @@
 5. **Evidence и regression checks.**
    - Pinned source hash повторно проверен byte-for-byte против загруженного upstream file. `html50_tree_evidence.py --check` и `document_evidence.py --check` возвращают **0 changed**; manifests — **1 187 cases / 2 292 mappings**.
    - Tokenizer/adoption/fragment/tree regressions — **4/4**, **8.13 s**. Полный tree corpus CTest учитывает все 199 inputs и 24 browser comparisons.
-   - Для предыдущего `38b9389` подтверждены **10/11 hosted success**; AppleClang Release выполняется на runner. Следующий пункт — 4.11.21, `tests4.dat` с девятью fragment contexts в `001180`.
+   - Предыдущий `38b9389` получил hosted **11/11 success**, включая AppleClang Release. Следующий пункт — 4.11.21, `tests4.dat` с девятью fragment contexts в `001180`.
 
 6. **Focused и полная VS2026 verification.**
    - Focused gate — **2:37.313**: VS2013 **28.531 s**, VS2026 **27.688 s**, manifest/license **1:40.991**, whitespace **0.089 s**. Applications, 111 VS2013 tests и 5/5 committed solutions успешны.

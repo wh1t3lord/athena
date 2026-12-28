@@ -2,6 +2,7 @@
 """Run and reproduce the supported WPT HTML5 fragment-parsing slice."""
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -77,6 +78,8 @@ def cases(path):
 def supported(label):
     if label == "adoption01#18":
         return True
+    if label.startswith("tests4#"):
+        return 1 <= int(label.rsplit("#", 1)[1]) <= 9
     if not label.startswith("tests_innerHTML_1#"):
         return False
     return int(label.rsplit("#", 1)[1]) in INNER_SUPPORTED
@@ -108,7 +111,8 @@ def differential(baker):
     (work / "case.athbake").write_text(base_manifest, encoding="utf-8")
     matched = 0
     differences = []
-    sources = (CASE / "input/tests_innerHTML_1.dat", ADOPTION / "input/adoption01.dat")
+    sources = (CASE / "input/tests_innerHTML_1.dat", CASE / "input/tests4.dat",
+               ADOPTION / "input/adoption01.dat")
     for path in sources:
         for label, data, context, expected in cases(path):
             if not supported(label):
@@ -140,6 +144,51 @@ def differential(baker):
     return matched, differences
 
 
+def browser_differential(baker):
+    work = ROOT / "build/html50-fragment-browser" / "{}-{}".format(sys.platform, os.getpid())
+    work.mkdir(parents=True, exist_ok=True)
+    (work / "site.css").write_text("", encoding="utf-8")
+    (work / "case.athbake").write_text(
+        "html-profile html5.0\ncss-profile css3\nsource html input.html\nsource css site.css\n",
+        encoding="utf-8")
+    matched = 0
+    for label, data, context, _ in cases(CASE / "input/tests4.dat"):
+        source = data.encode("utf-8")
+        metadata_path = GOLDEN / ("browser-" + label.replace("#", "-") + ".json")
+        metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+        if metadata["browser_version"] != "Brave Browser 159.1.101.68" or \
+                metadata["viewport"] != "640x480" or metadata["device_scale_factor"] != 1.0 or \
+                metadata["actual_zoom_factor"] != 1 or metadata["fragment_context"] != context or \
+                metadata["fragment_capture"] != "Element.innerHTML childNodes" or \
+                metadata["fragment_source_size"] != len(source) or \
+                metadata["fragment_source_sha256"] != hashlib.sha256(source).hexdigest():
+            raise ValueError("fragment browser environment/source mismatch: " + label)
+        (work / "input.html").write_bytes(source)
+        packages = []
+        for suffix in ("first", "second"):
+            output = work / (label.replace("#", "-") + "-" + suffix + ".athb")
+            result = subprocess.run([str(baker), "--manifest", str(work / "case.athbake"),
+                "--output", str(output), "--semantic", "--html5-fragment", context],
+                cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                check=False, timeout=10.0)
+            if result.returncode != 0:
+                raise ValueError("fragment browser bake failed: " + label + ": " + result.stdout)
+            packages.append(output.read_bytes())
+        if packages[0] != packages[1]:
+            raise ValueError("fragment browser bake is not deterministic: " + label)
+        summary = work / (label.replace("#", "-") + "-summary.json")
+        package = work / (label.replace("#", "-") + "-first.athb")
+        result = subprocess.run([sys.executable, str(ROOT / "tools/html50_dom.py"), "--fragment",
+            "--pair", relative(metadata_path) + ":" + relative(package),
+            "--summary", str(summary)], cwd=ROOT, stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT, text=True, check=False, timeout=10.0)
+        comparison = json.loads(summary.read_text(encoding="utf-8")) if summary.is_file() else {}
+        if result.returncode != 0 or comparison.get("documents") != 1 or comparison.get("differences"):
+            raise ValueError("fragment browser comparison mismatch: " + label + ": " + result.stdout)
+        matched += 1
+    return matched
+
+
 def pending_cases():
     result = []
     for label, _, context, _ in cases(CASE / "input/tests_innerHTML_1.dat"):
@@ -152,21 +201,34 @@ def pending_cases():
 def outputs(baker=None):
     matched = 0
     differences = []
+    browser_comparisons = 9
     if baker is not None:
         matched, differences = differential(baker)
+        browser_comparisons = browser_differential(baker)
         if differences:
             raise ValueError("fragment differential failed: " +
                              json.dumps(differences[:3], ensure_ascii=False, sort_keys=True))
     else:
-        matched = len(INNER_SUPPORTED) + 1
-    if matched != 82:
+        matched = len(INNER_SUPPORTED) + 10
+    if matched != 91:
         raise ValueError("fragment supported inventory changed")
     pending = pending_cases()
     inputs = {}
     for name, path in (("tests_innerHTML_1.dat", CASE / "input/tests_innerHTML_1.dat"),
+                       ("tests4.dat", CASE / "input/tests4.dat"),
+                       ("browser.html", CASE / "input/browser.html"),
                        ("wpt-LICENSE.md", CASE / "input/wpt-LICENSE.md"),
                        ("adoption01.dat", ADOPTION / "input/adoption01.dat")):
         inputs[name] = {"path": relative(path), "fnv1a": content_id(path.read_bytes())}
+    fixtures = {}
+    for label, _, context, _ in cases(CASE / "input/tests4.dat"):
+        path = GOLDEN / ("browser-" + label.replace("#", "-") + ".json")
+        metadata = json.loads(path.read_text(encoding="utf-8"))
+        fixtures[label] = {
+            "path": relative(path),
+            "fnv1a": content_id(path.read_bytes().replace(b"\r\n", b"\n")),
+            "browser_version": metadata["browser_version"], "context": context,
+        }
     evidence = {
         "schema": 1, "profile": "HTML_5_0_FRAGMENT_CONTEXTS", "status": "PASS",
         "upstream": {
@@ -177,11 +239,17 @@ def outputs(baker=None):
         "inputs": inputs,
         "supported": {
             "comparisons": matched, "differences": 0,
-            "contexts": ["body", "div", "html", "table", "select", "frameset", "caption", "colgroup", "tbody", "tr", "td"],
+            "contexts": ["body", "div", "html", "table", "select", "frameset", "caption", "colgroup", "tbody", "tr", "td", "textarea", "style", "plaintext", "head", "title", "script"],
             "adoption01_fragment": True,
             "linear_preorder_validated": True,
             "context_node_serialization_excluded": True,
             "negative_option_checks": 3,
+        },
+        "browser_comparisons": {
+            "documents": browser_comparisons, "differences": 0,
+            "browser_version": fixtures["tests4#1"]["browser_version"],
+            "viewport": "640x480", "dpr": 1,
+            "capture": "Element.innerHTML childNodes", "fixtures": fixtures,
         },
         "pending": pending,
         "excluded": [{"case": "adoption01#13", "reason": "SVG/foreign-content namespaces"}],
@@ -189,7 +257,7 @@ def outputs(baker=None):
             "supported_slice_complete": True,
             "full_fragment_parsing_claimed": False,
             "remaining_insertion_modes": "COMPLETE",
-            "raw_text_contexts_claimed": False,
+            "raw_text_contexts_claimed": True,
             "comment_node_serialization_claimed": True,
             "comment_feature_id": 49,
             "comment_dom_section_version": 2,
@@ -201,6 +269,7 @@ def outputs(baker=None):
             "expected_tree_reader": True,
             "actual_baked_fragment_dom": True,
             "physical_preorder_and_subtree_ranges": True,
+            "real_brave_fragment_comparison": True,
             "deterministic_repeated_differential": True,
             "legacy_html50_golden_rebuild": True,
         },
@@ -209,6 +278,7 @@ def outputs(baker=None):
         ("schema", 1), ("profile", "HTML_5_0_FRAGMENT_CONTEXTS"),
         ("upstream_revision", REVISION), ("supported_comparisons", matched),
         ("differences", 0), ("pending_cases", len(pending)), ("excluded_cases", 1),
+        ("browser_documents", browser_comparisons), ("browser_differences", 0),
         ("full_fragment_status", "SUPPORTED"), ("binary_format_changed", 0),
         ("evidence", "golden/fragment-v1.json"), ("reference", UPSTREAM), ("status", "PASS"),
     ]
@@ -224,8 +294,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bake", type=Path)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--discover", action="store_true")
     args = parser.parse_args()
     try:
+        if args.discover:
+            if not args.bake:
+                raise ValueError("--discover requires --bake")
+            matched, differences = differential(args.bake.resolve())
+            print(json.dumps({"matched": matched, "different": differences},
+                indent=2, sort_keys=True, ensure_ascii=False))
+            return 0
         GOLDEN.mkdir(parents=True, exist_ok=True)
         changed = []
         for path, content in outputs(args.bake.resolve() if args.bake else None).items():
@@ -240,7 +318,7 @@ def main():
             return 1
         print("HTML 5.0 fragments: {} supported comparisons, 0 differences, "
               "{} pending, 1 excluded, {} changed".format(
-                  len(INNER_SUPPORTED) + 1, len(pending_cases()), len(changed)))
+                  len(INNER_SUPPORTED) + 10, len(pending_cases()), len(changed)))
     except (OSError, ValueError, KeyError, IndexError, subprocess.SubprocessError) as error:
         print("HTML5 fragment evidence failed: {}".format(error), file=sys.stderr)
         return 1

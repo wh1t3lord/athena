@@ -738,6 +738,8 @@ def main():
     parser.add_argument("--from-surface", action="store_true")
     parser.add_argument("--dom", action="store_true",
                         help="Include a canonical DOM tree from Runtime.evaluate")
+    parser.add_argument("--fragment-context")
+    parser.add_argument("--fragment-source", type=Path)
     parser.add_argument("--forms", action="store_true",
                         help="Include initial form controls and FormData from Runtime.evaluate")
     parser.add_argument("--forms-submit", action="store_true",
@@ -764,6 +766,16 @@ def main():
             raise ValueError("viewport dimensions/DPR must be positive and zoom must be 25..500")
         if (args.zoom != 100.0) and (not args.headful or not args.native_zoom):
             raise ValueError("non-identity zoom requires --headful --native-zoom")
+        if bool(args.fragment_context) != bool(args.fragment_source):
+            raise ValueError("fragment capture requires both context and raw source")
+        if args.fragment_context:
+            supported = {"html", "body", "div", "table", "select", "frameset", "caption",
+                         "colgroup", "tbody", "tr", "td", "textarea", "style", "plaintext",
+                         "head", "title", "script"}
+            if args.fragment_context not in supported or not args.dom:
+                raise ValueError("fragment capture requires a supported context and --dom")
+            if not args.fragment_source.is_file():
+                raise ValueError("fragment source must exist")
         browser = args.browser.resolve()
         html = args.html.resolve()
         work = args.work.resolve()
@@ -983,10 +995,28 @@ def main():
                     }
                     return walk(document);
                 })())"""
+                if args.fragment_context:
+                    context = json.dumps(args.fragment_context)
+                    source = json.dumps(args.fragment_source.read_bytes().decode("utf-8"))
+                    target = "(()=>{const context=document.createElement(" + context + ");" + \
+                        "context.innerHTML=" + source + ";" + \
+                        "return {type:9,children:[{type:1,name:'html',attributes:[]," + \
+                        "children:Array.from(context.childNodes).map(walk)}]};})()"
+                    expression = expression.replace("return walk(document);",
+                        "return " + target + ";")
                 tree = tools.call("Runtime.evaluate", {
                     "expression": expression, "returnByValue": True,
                 })
                 metadata["dom"] = json.loads(tree["result"]["value"])
+                if args.fragment_context:
+                    source_path = args.fragment_source.resolve()
+                    metadata["fragment_context"] = args.fragment_context
+                    metadata["fragment_source"] = source_path.relative_to(Path.cwd()).as_posix() \
+                        if source_path.is_relative_to(Path.cwd()) else str(source_path)
+                    metadata["fragment_capture"] = "Element.innerHTML childNodes"
+                    source_bytes = args.fragment_source.read_bytes()
+                    metadata["fragment_source_size"] = len(source_bytes)
+                    metadata["fragment_source_sha256"] = hashlib.sha256(source_bytes).hexdigest()
             if args.metadata:
                 metadata_path = args.metadata.resolve()
                 metadata_path.parent.mkdir(parents=True, exist_ok=True)

@@ -1,4 +1,68 @@
 {
+  "browser_comparisons": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "capture": "Element.innerHTML childNodes",
+    "differences": 0,
+    "documents": 9,
+    "dpr": 1,
+    "fixtures": {
+      "tests4#1": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "context": "div",
+        "fnv1a": "0xFA5E3E9E",
+        "path": "tests/cases/001180_html50_fragments/golden/browser-tests4-1.json"
+      },
+      "tests4#2": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "context": "textarea",
+        "fnv1a": "0xD1323993",
+        "path": "tests/cases/001180_html50_fragments/golden/browser-tests4-2.json"
+      },
+      "tests4#3": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "context": "textarea",
+        "fnv1a": "0xDB573606",
+        "path": "tests/cases/001180_html50_fragments/golden/browser-tests4-3.json"
+      },
+      "tests4#4": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "context": "style",
+        "fnv1a": "0x8D1DDC91",
+        "path": "tests/cases/001180_html50_fragments/golden/browser-tests4-4.json"
+      },
+      "tests4#5": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "context": "plaintext",
+        "fnv1a": "0x0C8E588D",
+        "path": "tests/cases/001180_html50_fragments/golden/browser-tests4-5.json"
+      },
+      "tests4#6": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "context": "html",
+        "fnv1a": "0x6698FFE9",
+        "path": "tests/cases/001180_html50_fragments/golden/browser-tests4-6.json"
+      },
+      "tests4#7": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "context": "head",
+        "fnv1a": "0xB4DDDCAF",
+        "path": "tests/cases/001180_html50_fragments/golden/browser-tests4-7.json"
+      },
+      "tests4#8": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "context": "title",
+        "fnv1a": "0x17870A6A",
+        "path": "tests/cases/001180_html50_fragments/golden/browser-tests4-8.json"
+      },
+      "tests4#9": {
+        "browser_version": "Brave Browser 159.1.101.68",
+        "context": "script",
+        "fnv1a": "0x1FDE9ECA",
+        "path": "tests/cases/001180_html50_fragments/golden/browser-tests4-9.json"
+      }
+    },
+    "viewport": "640x480"
+  },
   "excluded": [
     {
       "case": "adoption01#13",
@@ -9,6 +73,14 @@
     "adoption01.dat": {
       "fnv1a": "0x5F6B64D5",
       "path": "tests/cases/001179_html50_adoption/input/adoption01.dat"
+    },
+    "browser.html": {
+      "fnv1a": "0x8FABFF44",
+      "path": "tests/cases/001180_html50_fragments/input/browser.html"
+    },
+    "tests4.dat": {
+      "fnv1a": "0xA774E14B",
+      "path": "tests/cases/001180_html50_fragments/input/tests4.dat"
     },
     "tests_innerHTML_1.dat": {
       "fnv1a": "0xE657448A",
@@ -30,14 +102,14 @@
     "foreign_content_claimed": false,
     "full_fragment_parsing_claimed": false,
     "matched_load_parsing_claimed": false,
-    "raw_text_contexts_claimed": false,
+    "raw_text_contexts_claimed": true,
     "remaining_insertion_modes": "COMPLETE",
     "supported_slice_complete": true
   },
   "status": "PASS",
   "supported": {
     "adoption01_fragment": true,
-    "comparisons": 82,
+    "comparisons": 91,
     "context_node_serialization_excluded": true,
     "contexts": [
       "body",
@@ -50,7 +122,13 @@
       "colgroup",
       "tbody",
       "tr",
-      "td"
+      "td",
+      "textarea",
+      "style",
+      "plaintext",
+      "head",
+      "title",
+      "script"
     ],
     "differences": 0,
     "linear_preorder_validated": true,
@@ -67,6 +145,7 @@
     "deterministic_repeated_differential": true,
     "expected_tree_reader": true,
     "legacy_html50_golden_rebuild": true,
-    "physical_preorder_and_subtree_ranges": true
+    "physical_preorder_and_subtree_ranges": true,
+    "real_brave_fragment_comparison": true
   }
 }

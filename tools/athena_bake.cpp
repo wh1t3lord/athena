@@ -7808,6 +7808,9 @@ namespace
             uint8_t raw_storage[16];
             uint32_t raw_size = 0u;
             uint8_t raw_kind = 0u;
+            if (fragment_node != ATHENA_INVALID_ID16)
+                raw_kind = html5_raw((const uint8_t*)fragment_context,
+                    (uint32_t)strlen(fragment_context));
             bool body_started = fragment_node != ATHENA_INVALID_ID16 && !fragment_html;
             bool after_body = false;
             bool after_html = false;
@@ -9226,7 +9229,8 @@ namespace
             return ATHENA_STATUS_NOT_COMPILED;
 #else
             static const char* const names[] = { "html", "body", "div", "table", "select", "frameset",
-                "caption", "colgroup", "tbody", "tr", "td" };
+                "caption", "colgroup", "tbody", "tr", "td", "textarea", "style", "plaintext",
+                "head", "title", "script" };
             const size_t size = strlen(context);
             if (size >= sizeof(html5_fragment_context_)) return ATHENA_STATUS_INVALID_ARGUMENT;
             bool known = false;
@@ -14565,7 +14569,7 @@ namespace
                "  --html5-tokenize <html|--stdin> Print html5lib-compatible token JSON\n"
                "  --initial-state <state>  data, rawtext, rcdata, plaintext or script\n"
                "  --last-start-tag <name>  Appropriate raw-text end tag\n"
-               "  --html5-fragment <name>  Parse html/body/div/table/select/frameset/caption/colgroup/tbody/tr/td fragment offline\n"
+               "  --html5-fragment <name>  Parse HTML5 fragment in a supported element context offline\n"
                "  --html-profile <profile>  Override manifest HTML profile\n"
                "  --css-profile <profile>   Override manifest CSS profile\n"
                "  --version                 Print library and format versions\n"

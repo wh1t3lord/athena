@@ -2,17 +2,17 @@
 
 ## Scope and evidence
 
-Stage 4.6.3.3 adds an offline fragment-parsing slice using [WPT parsing resources](https://github.com/web-platform-tests/wpt/tree/master/html/syntax/parsing/resources) at revision **`4ad746aa56904f76f7ae069c404c66de1e30564d`**. The unmodified `tests_innerHTML_1.dat` corpus and its BSD-3-Clause license are committed in `001180_html50_fragments`; `adoption01#18` is read from the existing adoption corpus without duplicating the upstream file.
+Stage 4.6.3.3 adds an offline fragment-parsing slice using [WPT parsing resources](https://github.com/web-platform-tests/wpt/tree/master/html/syntax/parsing/resources) at revision **`4ad746aa56904f76f7ae069c404c66de1e30564d`**. The unmodified `tests_innerHTML_1.dat` and `tests4.dat` corpora and their BSD-3-Clause license are committed in `001180_html50_fragments`; `adoption01#18` is read from the existing adoption corpus without duplicating the upstream file.
 
-The supported set contains **82 comparisons with zero DOM differences**: 81 `tests_innerHTML_1` cases across `html`, `body`, `div`, `table`, `select`, `frameset`, `caption`, `colgroup`, `tbody`, `tr`, and `td` contexts, plus the adoption-agency `div` fragment. Stage 4.11.1 adds `select#75–78` and `frameset#80`; stage 4.11.2 adds `caption#20–35`; stage 4.11.3 adds `colgroup#36–37`, `tbody#38–47`, `tr#48–58`, and `td#59–74`; stage 4.11.4 adds the empty `html#81`; stage 4.11.5 adds frameset-root `html#8`; stage 4.11.6 adds the versioned after-body comment `html#79`. Every case also validates physical preorder, parent ranges, sibling links, and subtree ends.
+The supported set contains **91 comparisons with zero DOM differences**: 81 `tests_innerHTML_1` cases, the adoption-agency `div` fragment, and nine `tests4.dat` contexts. Stage 4.11.21 adds `div`, `textarea`, `style`, `plaintext`, `html`, `head`, `title`, and `script` coverage. Every case validates physical preorder, parent ranges, sibling links, and subtree ends. Nine independent Brave captures evaluate `element.innerHTML = source` and compare the resulting childNodes with zero differences at 640×480, DPR 1, using **Brave Browser 159.1.101.68**.
 
-All cases in this selected `tests_innerHTML_1` corpus are supported. SVG foreign content is excluded. Full HTML5 fragment parsing is not claimed.
+All cases in these selected files are supported. SVG foreign content is excluded. Full HTML5 fragment parsing is not claimed.
 
 ## Offline interface and linear representation
 
-Use `athena_bake --html5-fragment <html|body|div|table|select|frameset|caption|colgroup|tbody|tr|td>` with the normal manifest and `--semantic`. Unsupported context names return `ATHENA_STATUS_UNSUPPORTED_FEATURE`; using the option with another HTML profile returns a profile mismatch. A physically disabled HTML5 feature returns `NOT_COMPILED`.
+Use `athena_bake --html5-fragment <context>` with the normal manifest and `--semantic`. The 17 accepted contexts are `html`, `body`, `div`, `table`, `select`, `frameset`, `caption`, `colgroup`, `tbody`, `tr`, `td`, `textarea`, `style`, `plaintext`, `head`, `title`, and `script`. Unsupported context names return `ATHENA_STATUS_UNSUPPORTED_FEATURE`; using the option with another HTML profile returns a profile mismatch. A physically disabled HTML5 feature returns `NOT_COMPILED`.
 
-The parser creates a synthetic context on the bounded open-element stack. Context-specific rules ignore appropriate root/body/frameset tokens, prevent context end tags from popping that synthetic node, and use existing table/foster/adoption behavior. The context is removed only after EOF:
+The parser creates a synthetic context on the bounded open-element stack. Raw-text contexts initialize RCDATA/RAWTEXT/PLAINTEXT with no appropriate end-tag name, so source such as `</script>` remains text inside the fragment. The context is removed only after EOF:
 
 - its children replace its position among root and foster siblings;
 - its linear record is erased without recursion;

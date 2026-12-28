@@ -925,6 +925,7 @@ enum
     ATHENA_PACKAGE_SECTION_DOM_DOCTYPE = 38,
     ATHENA_PACKAGE_SECTION_CSS_1_FONT = 39,
     ATHENA_PACKAGE_SECTION_CSS_1_FONT_SIZE = 40,
+    ATHENA_PACKAGE_SECTION_CSS_1_LINE_HEIGHT = 41,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -1429,6 +1430,25 @@ typedef struct athena_css1_font_size_t
 
 ATHENA_STATIC_ASSERT(sizeof(athena_css1_font_size_t) == 8u,
     "athena_css1_font_size_t must remain exactly 8 bytes");
+
+typedef struct athena_css1_line_height_t
+{
+    uint16_t node_index;
+    uint16_t height_q4;
+    uint16_t number_q8;
+    uint16_t flags;
+} athena_css1_line_height_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css1_line_height_t) == 8u,
+    "athena_css1_line_height_t must remain exactly 8 bytes");
+
+enum
+{
+    ATHENA_CSS1_LINE_HEIGHT_NORMAL = 0,
+    ATHENA_CSS1_LINE_HEIGHT_LENGTH = 0x0001,
+    ATHENA_CSS1_LINE_HEIGHT_NUMBER = 0x0002,
+    ATHENA_CSS1_LINE_HEIGHT_KIND_MASK = 0x0003
+};
 
 enum
 {
@@ -2227,6 +2247,10 @@ athena_status_t athena_css1_font_style(const athena_semantic_image_t* image,
 /** Returns the computed CSS1 font size in 1/16 CSS pixels (Q4). */
 athena_status_t athena_css1_font_size(const athena_semantic_image_t* image,
     uint16_t node_index, athena_css1_font_size_t* size) ATHENA_NOEXCEPT;
+
+/** Returns the used CSS1 line height and its inherited numeric-factor representation. */
+athena_status_t athena_css1_line_height(const athena_semantic_image_t* image,
+    uint16_t node_index, athena_css1_line_height_t* height) ATHENA_NOEXCEPT;
 
 /** Finds a document root by stable document ID using binary lookup. */
 uint8_t athena_dom_document_root(const athena_semantic_image_t* image,
@@ -16187,7 +16211,9 @@ athena_status_t athena_semantic_open_config(const athena_package_t* package,
         if ((athena_package_section_find(&package->header, package->payload,
             ATHENA_PACKAGE_SECTION_CSS_1_FONT, &font_section) != 0u ||
             athena_package_section_find(&package->header, package->payload,
-            ATHENA_PACKAGE_SECTION_CSS_1_FONT_SIZE, &font_section) != 0u) &&
+            ATHENA_PACKAGE_SECTION_CSS_1_FONT_SIZE, &font_section) != 0u ||
+            athena_package_section_find(&package->header, package->payload,
+            ATHENA_PACKAGE_SECTION_CSS_1_LINE_HEIGHT, &font_section) != 0u) &&
             (config->enabled_features[ATHENA_FEATURE_CSS_1_FONT /
             ATHENA_FEATURE_BITS_PER_WORD] & (uint16_t)((uint16_t)1u <<
             (ATHENA_FEATURE_CSS_1_FONT % ATHENA_FEATURE_BITS_PER_WORD))) == 0u)
@@ -16492,6 +16518,58 @@ athena_status_t athena_css1_font_size(const athena_semantic_image_t* image,
     (void)image;
     (void)node_index;
     (void)size;
+    return ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
+athena_status_t athena_css1_line_height(const athena_semantic_image_t* image,
+    uint16_t node_index, athena_css1_line_height_t* height) ATHENA_NOEXCEPT
+{
+#if ATHENA_CSS1_FONT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    if ((height == 0) || !athena_detail_semantic_valid(image))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(height, 0, sizeof(*height));
+    athena_dom_node_t node;
+    if (!athena_dom_node(image, node_index, &node))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    if ((node.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_CSS_1_LINE_HEIGHT, &section) == 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    athena_package_section_view_t view;
+    athena_status_t status = athena_package_section_view(
+        &image->package->header, image->package->payload, &section, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view.version != ATHENA_PACKAGE_SECTION_VERSION ||
+        view.stride != sizeof(athena_css1_line_height_t) || view.flags != 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    bool found = false;
+    for (uint16_t index = 0u; index < view.count; ++index)
+    {
+        athena_css1_line_height_t record;
+        memcpy(&record, view.data + (size_t)index * sizeof(record), sizeof(record));
+        const uint16_t kind = record.flags & ATHENA_CSS1_LINE_HEIGHT_KIND_MASK;
+        if ((record.flags & ~ATHENA_CSS1_LINE_HEIGHT_KIND_MASK) != 0u || kind == 3u ||
+            (kind != ATHENA_CSS1_LINE_HEIGHT_NUMBER && record.number_q8 != 0u) ||
+            record.node_index >= image->nodes.count)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        athena_dom_node_t owner;
+        athena_detail_semantic_node_at(image, record.node_index, &owner);
+        if ((owner.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        if (record.node_index != node_index) continue;
+        if (found) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        found = true;
+        *height = record;
+    }
+    if (found) return ATHENA_STATUS_SUCCESS;
+    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+#else
+    (void)image;
+    (void)node_index;
+    (void)height;
     return ATHENA_STATUS_NOT_COMPILED;
 #endif
 }
@@ -24221,6 +24299,10 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
         memset(image, 0, sizeof(*image));
         return semantic_status;
     }
+    athena_package_section_t css1_size_section;
+    const uint8_t css1_font_size_zero = (uint8_t)(athena_package_section_find(
+        &package->header, package->payload, ATHENA_PACKAGE_SECTION_CSS_1_FONT_SIZE,
+        &css1_size_section) != 0u);
     uint16_t previous_node = 0u;
     for (uint16_t index = 0u; index < image->boxes.count; ++index)
     {
@@ -24235,7 +24317,8 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
             (text_end > image->texts.count) ||
             ((box.flags & (uint16_t)~ATHENA_LAYOUT_DISPLAY_MASK) != 0u) ||
             ((box.flags & ATHENA_LAYOUT_DISPLAY_MASK) == 0u) ||
-            (box.font_size == 0u) || (box.font_size > 256u) || (box.reserved != 0u) ||
+            ((box.font_size == 0u) && (css1_font_size_zero == 0u)) ||
+            (box.font_size > 256u) || (box.reserved != 0u) ||
             !athena_detail_layout_number(box.x) ||
             !athena_detail_layout_number(box.y) ||
             !athena_detail_layout_number(box.width) ||
@@ -24336,7 +24419,7 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
             (text.first_glyph != next_glyph) ||
             (text.glyph_count == 0u) ||
             ((uint32_t)text.first_glyph + text.glyph_count > image->glyphs.count) ||
-            (text.font_size == 0u) || (text.font_size > 256u) ||
+            ((text.font_size == 0u) && (css1_font_size_zero == 0u)) || (text.font_size > 256u) ||
             ((text.flags & (uint16_t)~ATHENA_LAYOUT_TEXT_CONTROL) != 0u) ||
             (text.reserved != 0u) ||
             !athena_detail_layout_number(text.x) || !athena_detail_layout_number(text.y))

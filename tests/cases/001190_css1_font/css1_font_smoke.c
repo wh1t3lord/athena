@@ -3,6 +3,7 @@
 #define FONT_CHECK(expression) \
     if (!(expression)) { printf("CSS1 font check failed at line %d\n", __LINE__); return 1; } \
     else ((void)0)
+#define FONT_PACKAGE_CAPACITY 40960u
 
 static athena_status_t font_load(const char* path, athena_package_t* package,
     athena_semantic_image_t* image, uint8_t* bytes)
@@ -12,9 +13,9 @@ static athena_status_t font_load(const char* path, athena_package_t* package,
     FILE* file = fopen(path, "rb");
     size_t file_size;
     if (file == 0) return ATHENA_STATUS_IO_ERROR;
-    file_size = fread(bytes, 1u, ATHENA_TEST_RENDER_PACKAGE_CAPACITY, file);
+    file_size = fread(bytes, 1u, FONT_PACKAGE_CAPACITY, file);
     fclose(file);
-    if (file_size == 0u || file_size > ATHENA_TEST_RENDER_PACKAGE_CAPACITY)
+    if (file_size == 0u || file_size > FONT_PACKAGE_CAPACITY)
         return ATHENA_STATUS_IO_ERROR;
     memset(&io, 0, sizeof(io));
     io.bytes = bytes;
@@ -93,17 +94,60 @@ static int font_style_case(const athena_semantic_image_t* image, const char* id,
     return 0;
 }
 
+static int shorthand_case(const athena_semantic_image_t* image, const char* id,
+    const char* family, uint16_t weight, uint16_t style, uint16_t variant,
+    uint16_t size_q4, uint16_t height_q4, uint16_t number_q8, uint16_t flags)
+{
+    athena_css1_font_t font;
+    athena_css1_font_size_t size;
+    athena_css1_line_height_t height;
+    athena_text_view_t text;
+    const uint16_t index = font_index(image, id);
+    FONT_CHECK(index != ATHENA_INVALID_ID16);
+    FONT_CHECK(athena_css1_font(image, index, &font) == ATHENA_STATUS_SUCCESS);
+    FONT_CHECK(font.weight == weight && font.reserved == (style | variant));
+    FONT_CHECK(athena_css1_font_family(image, index, &text) == ATHENA_STATUS_SUCCESS);
+    FONT_CHECK(font_view(text, family));
+    FONT_CHECK(athena_css1_font_size(image, index, &size) == ATHENA_STATUS_SUCCESS);
+    FONT_CHECK(size.size_q4 == size_q4);
+    FONT_CHECK(athena_css1_line_height(image, index, &height) == ATHENA_STATUS_SUCCESS);
+    FONT_CHECK(height.node_index == index && height.height_q4 == height_q4 &&
+        height.number_q8 == number_q8 && height.flags == flags);
+    return 0;
+}
+
+static int layout_height_case(const athena_layout_image_t* layout,
+    const athena_semantic_image_t* image, const char* id, float expected)
+{
+    const uint16_t node_index = font_index(image, id);
+    uint16_t index;
+    FONT_CHECK(node_index != ATHENA_INVALID_ID16);
+    for (index = 0u; index < layout->boxes.count; ++index)
+    {
+        athena_layout_box_t box;
+        FONT_CHECK(athena_layout_box(layout, index, &box) != 0u);
+        if (box.node_index == node_index)
+        {
+            FONT_CHECK(box.height == expected);
+            return 0;
+        }
+    }
+    return 1;
+}
+
 int main(int argc, char** argv)
 {
-    ATHENA_ALIGNAS(64) uint8_t bytes[ATHENA_TEST_RENDER_PACKAGE_CAPACITY];
+    ATHENA_ALIGNAS(64) uint8_t bytes[FONT_PACKAGE_CAPACITY];
     athena_package_t package = {0};
     athena_semantic_image_t image = {0};
+    athena_layout_image_t layout = {0};
     athena_css1_font_t font;
     athena_config_t config;
     const athena_feature_set_t features = athena_get_compiled_features();
     if (argc != 2) return 1;
     FONT_CHECK(athena_feature_set_contains(&features, ATHENA_FEATURE_CSS_1_FONT) != 0u);
     FONT_CHECK(font_load(argv[1], &package, &image, bytes) == ATHENA_STATUS_SUCCESS);
+    FONT_CHECK(athena_layout_open(&package, 0, &layout) == ATHENA_STATUS_SUCCESS);
     FONT_CHECK(athena_css1_font(&image, 0u, &font) == ATHENA_STATUS_INVALID_ARGUMENT);
     FONT_CHECK(font_case(&image, "root", "\"Times New Roman\"", 400u) == 0);
     FONT_CHECK(font_case(&image, "numeric", "Arial, sans-serif", 600u) == 0);
@@ -162,6 +206,56 @@ int main(int argc, char** argv)
     FONT_CHECK(font_size_case(&image, "size-cascade-inherit", 256u) == 0);
     FONT_CHECK(font_size_case(&image, "size-invalid", 256u) == 0);
     FONT_CHECK(font_case(&image, "invalid", "\"Times New Roman\"", 400u) == 0);
+    FONT_CHECK(shorthand_case(&image, "sh-parent", "\"Courier New\", monospace", 700u,
+        ATHENA_CSS1_FONT_STYLE_ITALIC, ATHENA_CSS1_FONT_VARIANT_SMALL_CAPS, 320u, 384u, 0u,
+        ATHENA_CSS1_LINE_HEIGHT_LENGTH) == 0);
+    FONT_CHECK(shorthand_case(&image, "sh-child", "\"Courier New\", monospace", 700u,
+        ATHENA_CSS1_FONT_STYLE_ITALIC, ATHENA_CSS1_FONT_VARIANT_SMALL_CAPS, 160u, 384u, 0u,
+        ATHENA_CSS1_LINE_HEIGHT_LENGTH) == 0);
+    FONT_CHECK(shorthand_case(&image, "sh-defaults", "Arial, sans-serif", 400u, 0u, 0u,
+        288u, 288u, 0u, ATHENA_CSS1_LINE_HEIGHT_NORMAL) == 0);
+    FONT_CHECK(shorthand_case(&image, "sh-percent", "fantasy", 400u, 0u, 0u,
+        307u, 369u, 0u, ATHENA_CSS1_LINE_HEIGHT_LENGTH) == 0);
+    FONT_CHECK(shorthand_case(&image, "sh-number", "Georgia, serif", 400u, 0u, 0u,
+        384u, 461u, 307u, ATHENA_CSS1_LINE_HEIGHT_NUMBER) == 0);
+    FONT_CHECK(shorthand_case(&image, "sh-number-child", "Georgia, serif", 400u, 0u, 0u,
+        160u, 192u, 307u, ATHENA_CSS1_LINE_HEIGHT_NUMBER) == 0);
+    FONT_CHECK(shorthand_case(&image, "sh-normal", "serif", 400u, 0u,
+        ATHENA_CSS1_FONT_VARIANT_SMALL_CAPS, 307u, 369u, 0u, ATHENA_CSS1_LINE_HEIGHT_LENGTH) == 0);
+    FONT_CHECK(shorthand_case(&image, "sh-order", "Palatino, serif", 700u,
+        ATHENA_CSS1_FONT_STYLE_ITALIC, 0u, 288u, 288u, 0u, ATHENA_CSS1_LINE_HEIGHT_NORMAL) == 0);
+    FONT_CHECK(shorthand_case(&image, "sh-length", "sans-serif", 400u, 0u, 0u,
+        256u, 299u, 0u, ATHENA_CSS1_LINE_HEIGHT_LENGTH) == 0);
+    FONT_CHECK(shorthand_case(&image, "sh-invalid", "\"Times New Roman\"", 400u, 0u, 0u,
+        256u, 256u, 0u, ATHENA_CSS1_LINE_HEIGHT_NORMAL) == 0);
+    FONT_CHECK(shorthand_case(&image, "line-length", "\"Times New Roman\"", 400u, 0u, 0u,
+        320u, 480u, 0u, ATHENA_CSS1_LINE_HEIGHT_LENGTH) == 0);
+    FONT_CHECK(shorthand_case(&image, "line-percent", "\"Times New Roman\"", 400u, 0u, 0u,
+        320u, 384u, 0u, ATHENA_CSS1_LINE_HEIGHT_LENGTH) == 0);
+    FONT_CHECK(shorthand_case(&image, "line-zero", "\"Times New Roman\"", 400u, 0u, 0u,
+        256u, 0u, 0u, ATHENA_CSS1_LINE_HEIGHT_NUMBER) == 0);
+    FONT_CHECK(shorthand_case(&image, "line-invalid", "\"Times New Roman\"", 400u, 0u, 0u,
+        256u, 256u, 0u, ATHENA_CSS1_LINE_HEIGHT_NORMAL) == 0);
+    FONT_CHECK(shorthand_case(&image, "line-cascade-inherit", "\"Times New Roman\"", 400u,
+        0u, 0u, 256u, 256u, 0u, ATHENA_CSS1_LINE_HEIGHT_NORMAL) == 0);
+    FONT_CHECK(shorthand_case(&image, "weight-cascade", "\"Times New Roman\"", 500u,
+        0u, 0u, 256u, 256u, 0u, ATHENA_CSS1_LINE_HEIGHT_NORMAL) == 0);
+    FONT_CHECK(shorthand_case(&image, "sh-important", "\"Courier New\", monospace", 800u,
+        ATHENA_CSS1_FONT_STYLE_ITALIC, ATHENA_CSS1_FONT_VARIANT_SMALL_CAPS, 320u, 480u, 0u,
+        ATHENA_CSS1_LINE_HEIGHT_LENGTH) == 0);
+    FONT_CHECK(shorthand_case(&image, "sh-after", "\"Courier New\", monospace", 700u,
+        ATHENA_CSS1_FONT_STYLE_ITALIC, ATHENA_CSS1_FONT_VARIANT_SMALL_CAPS, 320u, 384u, 307u,
+        ATHENA_CSS1_LINE_HEIGHT_NUMBER) == 0);
+    FONT_CHECK(shorthand_case(&image, "line-relative-cascade", "\"Times New Roman\"", 400u,
+        0u, 0u, 320u, 384u, 0u, ATHENA_CSS1_LINE_HEIGHT_LENGTH) == 0);
+    FONT_CHECK(layout_height_case(&layout, &image, "sh-parent", 24.0f) == 0);
+    FONT_CHECK(layout_height_case(&layout, &image, "sh-number", 28.8125f) == 0);
+    FONT_CHECK(layout_height_case(&layout, &image, "line-length", 30.0f) == 0);
+    FONT_CHECK(layout_height_case(&layout, &image, "line-percent", 24.0f) == 0);
+    FONT_CHECK(layout_height_case(&layout, &image, "line-zero", 0.0f) == 0);
+    FONT_CHECK(layout_height_case(&layout, &image, "sh-important", 30.0f) == 0);
+    FONT_CHECK(layout_height_case(&layout, &image, "sh-after", 24.0f) == 0);
+    FONT_CHECK(layout_height_case(&layout, &image, "line-relative-cascade", 24.0f) == 0);
     config = athena_config_create();
     FONT_CHECK(athena_config_set_feature(&config, ATHENA_FEATURE_CSS_1_FONT, 0u) ==
         ATHENA_STATUS_SUCCESS);
@@ -170,6 +264,6 @@ int main(int argc, char** argv)
     FONT_CHECK(athena_config_set_feature(&config, ATHENA_FEATURE_CSS_1_FONT, 1u) ==
         ATHENA_STATUS_SUCCESS);
     FONT_CHECK(athena_semantic_open_config(&package, &config, &image) == ATHENA_STATUS_SUCCESS);
-    printf("CSS1 font: family/weight, numeric-step relative values, two reads and C99 switches: success\n");
+    printf("CSS1 font: longhands, shorthand, line-height layout, two reads and C99 switches: success\n");
     return 0;
 }

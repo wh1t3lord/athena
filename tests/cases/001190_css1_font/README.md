@@ -2,37 +2,39 @@
 
 ## What is tested
 
-This case validates 51 computed font values and 53 records in each of optional sections 39 version 2 and 40 version 1. It covers inherited and declared families, family lists and generic families, numeric and relative weights, style, variant, selector groups, absolute and relative font sizes, CSS length units, percentages, unitless zero, explicit `inherit`, repeated declarations, and invalid input.
+This case validates 70 computed font values and 72 records in each of optional sections 39 version 2, 40 version 1, and 41 version 1. It covers inherited and declared families, numeric and relative weights, style, variant, absolute and relative sizes, CSS length units, percentages, unitless zero, shorthand expansion, line-height, selector groups, repeated declarations, `!important`, and invalid input.
 
-The CSS1 relative-weight model changes the inherited numeric weight by 100 and clamps it to 100–900. Font sizes use a fixed UA table of 9, 10, 13, 16, 18, 24, and 32 px; `smaller` and `larger` select adjacent entries. The bounded `ex` fallback is half of the parent font size. Every relative declaration uses the parent's computed size, even when an earlier declaration on the same element specified another size.
+The CSS1 relative-weight model changes the inherited numeric weight by 100 and clamps it to 100–900. Font sizes use a fixed UA table of 9, 10, 13, 16, 18, 24, and 32 px; `smaller` and `larger` select adjacent entries. The bounded `ex` fallback is half of the parent font size. Relative declarations retain the parent's precise value during cascade; binary records store 1/16 CSS-pixel sizes.
 
-Six profile deltas are recorded explicitly: two relative weights, CSS1-only `font-variant: normal` versus modern `all-small-caps`, Chromium's 1.2 scaling for `smaller` and `larger`, and its font-metric value for `ex`. The other 45 values match Brave exactly. The generic-family fixture specifies 16 px so its family comparison is independent of Chromium's fixed-pitch default size preference.
+`font` resets and expands style, variant, weight, size, line-height, and family independently. Every longhand keeps its own cascade priority, including `!important`. `/line-height` accepts the CSS1 forms. A numeric line height passes its factor to children, while lengths and percentages pass the computed length. Relative line heights use the final precise font size of the element.
+
+Seven profile deltas are recorded explicitly: three relative-weight mappings, CSS1-only `font-variant: normal` versus modern `all-small-caps`, Chromium's 1.2 scaling for `smaller` and `larger`, and its font-metric value for `ex`. The other 63 values match Brave exactly. The generic-family fixture specifies 16 px so its family comparison is independent of Chromium's fixed-pitch default size preference.
 
 ## Inputs
 
 - [`font.html`](input/font.html) — nested elements with stable IDs for every comparison.
-- [`font.css`](input/font.css) — linked declarations for all supported font longhands, selector groups, cascade order, inheritance, and invalid input.
+- [`font.css`](input/font.css) — declarations for longhands, shorthand, selector groups, cascade order, `!important`, inheritance, and invalid input.
 - [`font.athbake`](input/font.athbake) — HTML5 document and CSS1 profile.
 - [`browser-font.json`](golden/browser-font.json) — real Brave Browser 159.1.101.68 `getComputedStyle` results at 640×480, DPR 1.
-- [`font-v1.athb`](golden/font-v1.athb) — deterministic 25,792-byte package with optional sections 39 version 2 and 40 version 1.
+- [`font-v1.athb`](golden/font-v1.athb) — deterministic 40,640-byte package with optional sections 39 version 2, 40 version 1, and 41 version 1.
 
-The normative references are CSS1 [`font-family`](https://www.w3.org/TR/2008/REC-CSS1-20080411/#font-family), [`font-weight`](https://www.w3.org/TR/2008/REC-CSS1-20080411/#font-weight), [`font-style`](https://www.w3.org/TR/2008/REC-CSS1-20080411/#font-style), [`font-variant`](https://www.w3.org/TR/2008/REC-CSS1-20080411/#font-variant), and [`font-size`](https://www.w3.org/TR/2008/REC-CSS1-20080411/#font-size).
+The normative references are CSS1 [`font-family`](https://www.w3.org/TR/2008/REC-CSS1-20080411/#font-family), [`font-weight`](https://www.w3.org/TR/2008/REC-CSS1-20080411/#font-weight), [`font-style`](https://www.w3.org/TR/2008/REC-CSS1-20080411/#font-style), [`font-variant`](https://www.w3.org/TR/2008/REC-CSS1-20080411/#font-variant), [`font-size`](https://www.w3.org/TR/2008/REC-CSS1-20080411/#font-size), [`font`](https://www.w3.org/TR/2008/REC-CSS1-20080411/#font), and [`line-height`](https://www.w3.org/TR/2008/REC-CSS1-20080411/#line-height).
 
 ## Expected behavior
 
-`athena_css1_font` returns an eight-byte record with a 16-bit node index, optional family string ID, numeric weight, and style/variant flags. `athena_css1_font_size` returns an eight-byte section 40 record whose `size_q4` stores 1/16 CSS-pixel units; both reserved fields are zero. The family API returns a borrowed string, and the style API returns independent flags. Matched loading performs two sequential reads without allocation, parsing, or pointer fixups.
+`athena_css1_font` returns family, weight, and style/variant flags. `athena_css1_font_size` returns `size_q4` in 1/16 CSS-pixel units. `athena_css1_line_height` returns an eight-byte record containing used `height_q4`, inherited `number_q8`, and kind flags: normal, resolved length, or numeric factor. All three sections contain 72 deterministic eight-byte records with validated ownership and flags.
 
-Selector alternatives share one declaration list and use the maximum specificity of the list. `GROUP_START` and `PART_LAST` are validated for every alternative, and lookup part indices remain consistent with selector parts.
+Shorthand family text is interned while parsing CSS. Layout uses the computed line height for block and inline frames, including zero-height lines. Zero font sizes are accepted by layout validation only when versioned section 40 is present. Matched loading performs two sequential reads without allocation, parsing, or pointer fixups.
 
-Disabling feature 51 at runtime rejects either font section. Compile-disabled APIs return `ATHENA_STATUS_NOT_COMPILED`; re-enabling the runtime feature restores direct lookup.
+Selector alternatives share one declaration list and use maximum list specificity. Disabling feature 51 at runtime rejects any of the three font sections. Compile-disabled APIs return `ATHENA_STATUS_NOT_COMPILED`; re-enabling the runtime feature restores direct lookup.
 
 ## Pass criteria
 
-- All 51 computed values match the CSS1 oracle with zero unexpected differences.
-- Forty-five values match Brave exactly; all six documented deltas have the recorded Chromium values.
-- Both sections contain 53 deterministic eight-byte records with valid node ownership and reserved fields.
+- All 70 computed values match the CSS1 oracle with zero unexpected differences.
+- Sixty-three values match Brave exactly; all seven documented deltas have the recorded Chromium values.
+- Numeric factor inheritance, per-longhand `!important`, post-shorthand overrides, and final-size relative line heights pass.
+- C99 smoke validates section 41 and eight block heights, including 28.8125 px and zero; compile-disabled smoke validates feature removal.
 - Repeated bakes are byte-identical and physical preorder is valid.
-- C99 smoke validates values, selector alternatives, borrowed families, cascade baselines, two reads, and runtime switches; compile-disabled smoke validates feature removal.
 - `tools/css1_font_evidence.py --bake <athena_bake> --check` reports **0 changed files**.
 - Input, package, and browser-metadata hashes pass.
 

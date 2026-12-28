@@ -46,3 +46,22 @@
 #size-cascade-inherit { font-size: 20px; font-size: inherit; }
 #size-invalid { font-size: -1px; }
 #invalid { font-weight: 1001; }
+#sh-parent { font: italic small-caps 700 20px/24px "Courier New", monospace; }
+#sh-child { font-size: 10px; }
+#sh-defaults { font-style: italic; font-variant: small-caps; font-weight: 800; line-height: 30px; font: 18px Arial, sans-serif; }
+#sh-percent { font: 120%/120% fantasy; }
+#sh-number { font: 1.5em/1.2 Georgia, serif; }
+#sh-number-child { font-size: 10px; }
+#sh-normal { font: normal small-caps 120%/120% serif; }
+#sh-order { font: bold italic large Palatino, serif; }
+#sh-length { font: 12pt/14pt sans-serif; }
+#sh-invalid { font: italic 22px; }
+#line-length { font-size: 20px; line-height: 1.5em; }
+#line-percent { font-size: 20px; line-height: 120%; }
+#line-zero { line-height: 0; }
+#line-invalid { line-height: -1px; }
+#line-cascade-inherit { line-height: 30px; line-height: inherit; }
+#weight-cascade { font-weight: 700; font-weight: bolder; }
+#sh-important { font-weight: 800 !important; font-size: 20px !important; line-height: 30px !important; font: italic small-caps 700 16px/24px "Courier New", monospace; }
+#sh-after { font: italic small-caps 700 16px/24px "Courier New", monospace; font-size: 20px; line-height: 1.2; }
+#line-relative-cascade { line-height: 120%; font-size: 20px; }

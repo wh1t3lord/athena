@@ -24,6 +24,11 @@ int main(int argc, char** argv)
         FONT_DISABLED_CHECK(athena_css1_font_style(&image, 1u, &style, &variant) ==
             ATHENA_STATUS_NOT_COMPILED);
     }
+    {
+        athena_css1_line_height_t height;
+        FONT_DISABLED_CHECK(athena_css1_line_height(&image, 1u, &height) ==
+            ATHENA_STATUS_NOT_COMPILED);
+    }
     printf("CSS1 font: compile-disabled feature 51 returns NOT_COMPILED: success\n");
     return 0;
 }

@@ -759,7 +759,7 @@ def main():
     parser.add_argument("--media", action="store_true",
                         help="Capture media source selection and network/error state")
     parser.add_argument("--computed-styles", action="store_true",
-                        help="Include computed font family, weight, style, variant and size")
+                        help="Include computed font properties and line height")
     args = parser.parse_args()
     args.native_zoom = args.native_zoom or args.command_zoom
     process = None
@@ -984,7 +984,7 @@ def main():
                 metadata["media"] = json.loads(state["result"]["value"])
             if args.computed_styles:
                 state = tools.call("Runtime.evaluate", {
-                    "expression": "JSON.stringify(Array.from(document.querySelectorAll('[id]')).map(e => ({id:e.id,fontFamily:getComputedStyle(e).fontFamily,fontWeight:getComputedStyle(e).fontWeight,fontStyle:getComputedStyle(e).fontStyle,fontVariant:getComputedStyle(e).fontVariant,fontSize:getComputedStyle(e).fontSize})))",
+                    "expression": "JSON.stringify(Array.from(document.querySelectorAll('[id]')).map(e => ({id:e.id,fontFamily:getComputedStyle(e).fontFamily,fontWeight:getComputedStyle(e).fontWeight,fontStyle:getComputedStyle(e).fontStyle,fontVariant:getComputedStyle(e).fontVariant,fontSize:getComputedStyle(e).fontSize,lineHeight:getComputedStyle(e).lineHeight})))",
                     "returnByValue": True,
                 })
                 if "exceptionDetails" in state:

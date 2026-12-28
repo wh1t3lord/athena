@@ -10,7 +10,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "root"
+      "id": "root",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -18,7 +19,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "default"
+      "id": "default",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "Arial, sans-serif",
@@ -26,7 +28,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "600",
-      "id": "numeric"
+      "id": "numeric",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -34,7 +37,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "700",
-      "id": "bold"
+      "id": "bold",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -42,7 +46,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "parent400"
+      "id": "parent400",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -50,7 +55,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "700",
-      "id": "child-bolder"
+      "id": "child-bolder",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -58,7 +64,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "child-lighter"
+      "id": "child-lighter",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -66,7 +73,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "700",
-      "id": "parent700"
+      "id": "parent700",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -74,7 +82,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "900",
-      "id": "child-bolder-700"
+      "id": "child-bolder-700",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -82,7 +91,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "700",
-      "id": "child-lighter-700"
+      "id": "child-lighter-700",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -90,7 +100,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "900",
-      "id": "parent900"
+      "id": "parent900",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -98,7 +109,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "900",
-      "id": "child-bolder-900"
+      "id": "child-bolder-900",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Courier New\", monospace",
@@ -106,7 +118,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "family"
+      "id": "family",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "monospace",
@@ -114,7 +127,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "generic"
+      "id": "generic",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "Georgia, serif",
@@ -122,7 +136,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "800",
-      "id": "inherited"
+      "id": "inherited",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "Georgia, serif",
@@ -130,7 +145,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "800",
-      "id": "inherited-child"
+      "id": "inherited-child",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -138,7 +154,8 @@
       "fontStyle": "italic",
       "fontVariant": "small-caps",
       "fontWeight": "400",
-      "id": "style-parent"
+      "id": "style-parent",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -146,7 +163,8 @@
       "fontStyle": "italic",
       "fontVariant": "small-caps",
       "fontWeight": "400",
-      "id": "style-inherit"
+      "id": "style-inherit",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -154,7 +172,8 @@
       "fontStyle": "italic",
       "fontVariant": "small-caps",
       "fontWeight": "400",
-      "id": "variant-inherit"
+      "id": "variant-inherit",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -162,7 +181,8 @@
       "fontStyle": "italic",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "style-italic"
+      "id": "style-italic",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -170,7 +190,8 @@
       "fontStyle": "oblique",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "style-oblique"
+      "id": "style-oblique",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -178,7 +199,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "style-normal"
+      "id": "style-normal",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -186,7 +208,8 @@
       "fontStyle": "normal",
       "fontVariant": "small-caps",
       "fontWeight": "400",
-      "id": "variant-small-caps"
+      "id": "variant-small-caps",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -194,7 +217,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "variant-normal"
+      "id": "variant-normal",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -202,7 +226,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "style-invalid"
+      "id": "style-invalid",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -210,7 +235,8 @@
       "fontStyle": "normal",
       "fontVariant": "all-small-caps",
       "fontWeight": "400",
-      "id": "variant-invalid"
+      "id": "variant-invalid",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -218,7 +244,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "size-parent"
+      "id": "size-parent",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -226,7 +253,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "size-inherit"
+      "id": "size-inherit",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -234,7 +262,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "size-xx-small"
+      "id": "size-xx-small",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -242,7 +271,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "size-x-small"
+      "id": "size-x-small",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -250,7 +280,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "size-small"
+      "id": "size-small",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -258,7 +289,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "size-medium"
+      "id": "size-medium",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -266,7 +298,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "size-large"
+      "id": "size-large",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -274,7 +307,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "size-x-large"
+      "id": "size-x-large",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -282,7 +316,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "size-xx-large"
+      "id": "size-xx-large",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -290,7 +325,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "size-smaller"
+      "id": "size-smaller",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -298,7 +334,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "size-larger"
+      "id": "size-larger",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -306,7 +343,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "size-px"
+      "id": "size-px",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -314,7 +352,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "size-pt"
+      "id": "size-pt",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -322,7 +361,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "size-pc"
+      "id": "size-pc",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -330,7 +370,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "size-mm"
+      "id": "size-mm",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -338,7 +379,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "size-cm"
+      "id": "size-cm",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -346,7 +388,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "size-in"
+      "id": "size-in",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -354,7 +397,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "size-em"
+      "id": "size-em",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -362,7 +406,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "size-ex"
+      "id": "size-ex",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -370,7 +415,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "size-percent"
+      "id": "size-percent",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -378,7 +424,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "size-zero"
+      "id": "size-zero",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -386,7 +433,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "size-cascade"
+      "id": "size-cascade",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -394,7 +442,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "size-cascade-inherit"
+      "id": "size-cascade-inherit",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -402,7 +451,8 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "size-invalid"
+      "id": "size-invalid",
+      "lineHeight": "normal"
     },
     {
       "fontFamily": "\"Times New Roman\"",
@@ -410,7 +460,179 @@
       "fontStyle": "normal",
       "fontVariant": "normal",
       "fontWeight": "400",
-      "id": "invalid"
+      "id": "invalid",
+      "lineHeight": "normal"
+    },
+    {
+      "fontFamily": "\"Courier New\", monospace",
+      "fontSize": "20px",
+      "fontStyle": "italic",
+      "fontVariant": "small-caps",
+      "fontWeight": "700",
+      "id": "sh-parent",
+      "lineHeight": "24px"
+    },
+    {
+      "fontFamily": "\"Courier New\", monospace",
+      "fontSize": "10px",
+      "fontStyle": "italic",
+      "fontVariant": "small-caps",
+      "fontWeight": "700",
+      "id": "sh-child",
+      "lineHeight": "24px"
+    },
+    {
+      "fontFamily": "Arial, sans-serif",
+      "fontSize": "18px",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
+      "fontWeight": "400",
+      "id": "sh-defaults",
+      "lineHeight": "normal"
+    },
+    {
+      "fontFamily": "fantasy",
+      "fontSize": "19.2px",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
+      "fontWeight": "400",
+      "id": "sh-percent",
+      "lineHeight": "23.04px"
+    },
+    {
+      "fontFamily": "Georgia, serif",
+      "fontSize": "24px",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
+      "fontWeight": "400",
+      "id": "sh-number",
+      "lineHeight": "28.8px"
+    },
+    {
+      "fontFamily": "Georgia, serif",
+      "fontSize": "10px",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
+      "fontWeight": "400",
+      "id": "sh-number-child",
+      "lineHeight": "12px"
+    },
+    {
+      "fontFamily": "serif",
+      "fontSize": "19.2px",
+      "fontStyle": "normal",
+      "fontVariant": "small-caps",
+      "fontWeight": "400",
+      "id": "sh-normal",
+      "lineHeight": "23.04px"
+    },
+    {
+      "fontFamily": "Palatino, serif",
+      "fontSize": "18px",
+      "fontStyle": "italic",
+      "fontVariant": "normal",
+      "fontWeight": "700",
+      "id": "sh-order",
+      "lineHeight": "normal"
+    },
+    {
+      "fontFamily": "sans-serif",
+      "fontSize": "16px",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
+      "fontWeight": "400",
+      "id": "sh-length",
+      "lineHeight": "18.6667px"
+    },
+    {
+      "fontFamily": "\"Times New Roman\"",
+      "fontSize": "16px",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
+      "fontWeight": "400",
+      "id": "sh-invalid",
+      "lineHeight": "normal"
+    },
+    {
+      "fontFamily": "\"Times New Roman\"",
+      "fontSize": "20px",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
+      "fontWeight": "400",
+      "id": "line-length",
+      "lineHeight": "30px"
+    },
+    {
+      "fontFamily": "\"Times New Roman\"",
+      "fontSize": "20px",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
+      "fontWeight": "400",
+      "id": "line-percent",
+      "lineHeight": "24px"
+    },
+    {
+      "fontFamily": "\"Times New Roman\"",
+      "fontSize": "16px",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
+      "fontWeight": "400",
+      "id": "line-zero",
+      "lineHeight": "0px"
+    },
+    {
+      "fontFamily": "\"Times New Roman\"",
+      "fontSize": "16px",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
+      "fontWeight": "400",
+      "id": "line-invalid",
+      "lineHeight": "normal"
+    },
+    {
+      "fontFamily": "\"Times New Roman\"",
+      "fontSize": "16px",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
+      "fontWeight": "400",
+      "id": "line-cascade-inherit",
+      "lineHeight": "normal"
+    },
+    {
+      "fontFamily": "\"Times New Roman\"",
+      "fontSize": "16px",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
+      "fontWeight": "700",
+      "id": "weight-cascade",
+      "lineHeight": "normal"
+    },
+    {
+      "fontFamily": "\"Courier New\", monospace",
+      "fontSize": "20px",
+      "fontStyle": "italic",
+      "fontVariant": "small-caps",
+      "fontWeight": "800",
+      "id": "sh-important",
+      "lineHeight": "30px"
+    },
+    {
+      "fontFamily": "\"Courier New\", monospace",
+      "fontSize": "20px",
+      "fontStyle": "italic",
+      "fontVariant": "small-caps",
+      "fontWeight": "700",
+      "id": "sh-after",
+      "lineHeight": "24px"
+    },
+    {
+      "fontFamily": "\"Times New Roman\"",
+      "fontSize": "20px",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
+      "fontWeight": "400",
+      "id": "line-relative-cascade",
+      "lineHeight": "24px"
     }
   ],
   "device_scale_factor": 1.0,
@@ -418,7 +640,7 @@
   "height": 480,
   "html": "tests/cases/001190_css1_font/input/font.html",
   "layout_metrics": {
-    "clientHeight": 927,
+    "clientHeight": 1294,
     "clientWidth": 640,
     "innerHeight": 480,
     "innerWidth": 640,
@@ -426,13 +648,13 @@
   },
   "page_metrics": {
     "contentSize": {
-      "height": 927,
+      "height": 1294,
       "width": 640,
       "x": 0,
       "y": 0
     },
     "cssContentSize": {
-      "height": 927,
+      "height": 1294,
       "width": 640,
       "x": 0,
       "y": 0

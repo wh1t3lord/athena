@@ -1,5 +1,31 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 5.1.4: CSS1 font shorthand и line-height
+
+1. **Bounded shorthand parser и cascade.**
+   - Добавлен общий stack-only parser `font`: optional style/variant/weight в любом порядке, mandatory size, optional `/line-height` и оставшийся family list. Family substring интернируется во время CSS parsing и находится через existing binary lookup, без allocations при computed lookup.
+   - Shorthand раскрывается в шесть longhands с независимыми priorities. `!important` и post-shorthand overrides работают отдельно для family/weight/style/variant/size/line-height. Добавлен immutable parent baseline и для relative font-weight.
+   - Non-CSS1 profiles сохраняют прежний `parse_dimension` и integer layout path; новые shorthand/line-height declarations активируются только в CSS1 profile.
+
+2. **Section 41 и точные относительные вычисления.**
+   - Добавлены `ATHENA_PACKAGE_SECTION_CSS_1_LINE_HEIGHT=41`, 8-byte records `{node_index,height_q4,number_q8,flags}` и C99 `athena_css1_line_height`. Flags различают normal/resolved length/numeric factor; feature 51 управляет sections 39/40/41 совместно.
+   - Numeric line-height наследует factor, lengths/percentages — computed length. Internal cascade хранит precise float size/ratio, serialized records остаются bounded Q4/Q8. Relative line-height пересчитывается от финального font-size независимо от порядка declarations.
+   - Layout использует computed line height для block/inline frames. Нулевые font sizes разрешены validator только при наличии section 40, прежние packages сохраняют старое правило. C99 fixture получил отдельный bounded 40 960-byte buffer при package 40 640 bytes.
+
+3. **Brave evidence и layout checks.**
+   - Case расширен до **70 IDs и по 72 records в трёх sections**. **63 exact Brave matches + 7 documented deltas**, включая новый relative-weight cascade delta. Real capture содержит family/weight/style/variant/size/lineHeight для каждого ID.
+   - Проверены reset defaults, arbitrary optional-token order, family lists, slash percentages/lengths, numeric-factor inheritance, missing-family invalidation, negative line-height suppression, `!important`, post-shorthand overrides и final-size relative cascade.
+   - C99 smoke проверяет **8 block heights**, включая 24, 28.8125, 30 и 0 px, two sequential reads и runtime switches; compile-disabled API возвращает `NOT_COMPILED`. Package — **40 640 bytes**, FNV-1a `0xF9A209FE`, repeated bake byte-identical, physical preorder валиден.
+
+4. **Verification и опубликованные результаты.**
+   - CSS1 smoke/disabled/corpus — **3/3**; общие regressions — **10/10**, **52.64 s**. Manifests — **1 190 cases / 2 297 mappings**, evidence — **0 changed**, solutions **5/5**.
+   - Focused gate — **9:08.097**: VS2013 **3:16.669**, VS2026 **2:01.278**, manifest/license **3:50.019**, whitespace **0.131 s**. Applications, 111 VS2013 tests и все committed solutions успешны.
+   - Полный VS2026 CTest — **1 298/1 298**, **57.27 s**. `git diff --check` и root-artifact audit успешны. Для `f231902` hosted CI — **9/11 success**; оба AppleClang jobs отменены до steps, остальные compilers/sanitizers успешны. Новый SHA проверяется отдельно после публикации.
+
+5. **Документация и следующий пункт.**
+   - Обновлены English root README, `docs/css-1-font.md`, case README, test manifest и отдельная coverage mapping для shorthand/line-height. `AGENTS.md` остаётся **32 745 bytes**.
+   - Следующий этап — **5.1.5 CSS1 color и background**: longhands/shorthand, RGB/named colors, transparent, images, repeat, attachment, position, versioned records и rendering evidence.
+
 ## 2026-12-28 — Этап 5.1.3: CSS1 font-size и parent-relative cascade
 
 1. **Versioned Q4 representation и C99 API.**

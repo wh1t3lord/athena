@@ -1,7 +1,7 @@
 {
   "browser_comparisons": {
     "browser_version": "Brave Browser 159.1.101.68",
-    "computed_styles": 51,
+    "computed_styles": 70,
     "deltas": [
       {
         "chromium": 700,
@@ -32,15 +32,20 @@
         "chromium_q4": 172,
         "css1_q4": 192,
         "id": "size-ex"
+      },
+      {
+        "chromium": 700,
+        "css1": 500,
+        "id": "weight-cascade"
       }
     ],
     "differences": 0,
     "documents": 1,
     "dpr": 1,
-    "exact_matches": 45,
+    "exact_matches": 63,
     "metadata": "tests/cases/001190_css1_font/golden/browser-font.json",
-    "metadata_fnv1a": "0x440C660A",
-    "profile_deltas": 6,
+    "metadata_fnv1a": "0x52DDD518",
+    "profile_deltas": 7,
     "viewport": "640x480"
   },
   "inputs": {
@@ -49,11 +54,11 @@
       "path": "tests/cases/001190_css1_font/input/font.athbake"
     },
     "font.css": {
-      "fnv1a": "0xE4DF28A1",
+      "fnv1a": "0x28CCA0AD",
       "path": "tests/cases/001190_css1_font/input/font.css"
     },
     "font.html": {
-      "fnv1a": "0x054FA7FF",
+      "fnv1a": "0x9CE90B4B",
       "path": "tests/cases/001190_css1_font/input/font.html"
     }
   },
@@ -63,25 +68,29 @@
     "complete_css1_claimed": false,
     "existing_c99_abi_changed": false,
     "font_family_claimed": true,
+    "font_shorthand_claimed": true,
     "font_size_claimed": true,
     "font_style_claimed": true,
     "font_variant_claimed": true,
     "font_weight_claimed": true,
     "glyph_rasterization_claimed": false,
+    "line_height_claimed": true,
     "numeric_step_relative_model": true
   },
-  "specification": "https://www.w3.org/TR/2008/REC-CSS1-20080411/#font-size",
+  "specification": "https://www.w3.org/TR/2008/REC-CSS1-20080411/#font",
   "status": "PASS",
   "supported": {
-    "computed_comparisons": 51,
+    "computed_comparisons": 70,
     "deterministic_repeated_bake": true,
     "differences": 0,
-    "font_records": 53,
-    "font_size_records": 53,
+    "font_records": 72,
+    "font_size_records": 72,
     "font_size_section_version": 1,
-    "ids": 51,
-    "package_bytes": 25792,
-    "package_fnv1a": "0xCAAE5411",
+    "ids": 70,
+    "line_height_records": 72,
+    "line_height_section_version": 1,
+    "package_bytes": 40640,
+    "package_fnv1a": "0xF9A209FE",
     "package_path": "tests/cases/001190_css1_font/golden/font-v1.athb",
     "physical_preorder_validated": true,
     "record_bytes": 8,
@@ -91,6 +100,8 @@
     "c99_two_sequential_reads": true,
     "compile_and_runtime_switches": true,
     "independent_css1_numeric_step_oracle": true,
+    "numeric_factor_inheritance": true,
+    "per_longhand_cascade": true,
     "per_package_timeout_seconds": 15,
     "real_brave_computed_styles": true
   }

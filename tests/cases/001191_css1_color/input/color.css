@@ -1,0 +1,34 @@
+div { width: 64px; height: 16px; }
+#parent-color { color: #123456; }
+#color-inherit-explicit { color: inherit; }
+#parent-background { background-color: #abcdef; }
+#background-inherit { background-color: inherit; }
+#named-aqua { color: aqua; background-color: aqua; }
+#named-black { color: black; background-color: black; }
+#named-blue { color: blue; background-color: blue; }
+#named-fuchsia { color: fuchsia; background-color: fuchsia; }
+#named-gray { color: gray; background-color: gray; }
+#named-green { color: green; background-color: green; }
+#named-lime { color: lime; background-color: lime; }
+#named-maroon { color: maroon; background-color: maroon; }
+#named-navy { color: navy; background-color: navy; }
+#named-olive { color: olive; background-color: olive; }
+#named-purple { color: purple; background-color: purple; }
+#named-red { color: red; background-color: red; }
+#named-silver { color: silver; background-color: silver; }
+#named-teal { color: teal; background-color: teal; }
+#named-white { color: white; background-color: white; }
+#named-yellow { color: yellow; background-color: yellow; }
+#hex-color { color: #1a2; }
+#hex-background { background-color: #A0B1C2; }
+#rgb-int { color: rgb(1, 2, 3); }
+#rgb-percent { color: rgb(100%, 50%, 0%); }
+#rgb-clamp-int { background-color: rgb(300, -10, 5); }
+#rgb-clamp-percent { background-color: rgb(120%, -10%, 50%); }
+#rgb-space { color: rgb( 10 , 20 , 30 ); }
+#invalid-color { color: red; color: rgb(1, 2); }
+#invalid-background { background-color: blue; background-color: nope; }
+#color-transparent { color: red; color: transparent; }
+#background-transparent { background-color: transparent; }
+#color-hex-invalid { color: red; color: #12; }
+#color-number-invalid { color: blue; color: 123; }

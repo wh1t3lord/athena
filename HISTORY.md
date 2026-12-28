@@ -1,5 +1,34 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 5.1.5: CSS1 color и background-color
+
+1. **Feature 52 и versioned RGBA records.**
+   - Добавлены `ATHENA_FEATURE_CSS_1_COLOR=52`, `ATHENA_CSS1_COLOR_ENABLED` и optional section 42 v1. Каждый 12-byte record содержит 16-bit node index, zeroed reserved field и два RGBA8 values — foreground/background. `athena_css1_color` валидирует stride/version/ownership/duplicates, compile-disabled API возвращает `NOT_COMPILED`.
+   - Feature доступен по умолчанию, а manifest directive `css1-color` выбирает новые semantics на document level. Без directive section 42 не создаётся и старые packages остаются byte-identical. HTML1.0 compatibility bake повторно подтвердил прежние **17 024 bytes**.
+
+2. **CSS1 parsing и inheritance.**
+   - Реализованы все **16 named colors**, `#rgb/#rrggbb`, comma-separated `rgb()` с integer/percentage channels, whitespace, clipping 0–255/0–100% и nearest-integer RGBA8 conversion. Named keywords и `rgb()` ASCII case-insensitive.
+   - Foreground наследуется по умолчанию, background начинается transparent и наследуется только через explicit inherit. Malformed declarations игнорируются без override предыдущего valid value. CSS1 `color: transparent` сохраняет red, тогда как Chromium вычисляет transparent black — единственный profile delta.
+   - Parent color/background хранятся как immutable cascade baselines. Для feature 52 default foreground приводится к корректному `0x000000FF`; прежние profiles не меняют свой color path.
+
+3. **Brave и reference rendering evidence.**
+   - Case `001191_css1_color` содержит **36 IDs и 38 records**. **35 exact foreground/background pairs + 1 documented delta**. Brave metadata включает computed color/backgroundColor и DOMRects.
+   - Добавлены **19 center-pixel samples** для пустых colored blocks: Athena reference RGBA и реальный Brave PNG сравниваются с RGBA8 oracle независимо от glyph rasterization и UA layout. Headless `fromSurface=false` дал пустой offscreen, поэтому golden обязательно использует `fromSurface=true` и проверяет PNG SHA-256.
+   - Package — **14 400 bytes**, FNV-1a `0x7CA9FE04`; reference RGBA — **1 228 800 bytes**, FNV-1a `0x15157745`. Repeated bake и physical preorder успешны, два sequential reads и runtime switches проверены.
+
+4. **Offline integration и исполняемые проверки.**
+   - CMake получил default/disabled consumers и corpus; пять committed solutions теперь содержат **125/125/192/192/192 projects**. Для color implementation и consumers назначены уникальные GUIDs `...00F1–00F3` после обнаружения конфликта нового GUID с `athena_document_bake_smoke`.
+   - Native runner registration включает **113 unique VS2013 tests**; default/disabled color consumers реально выполняются во всех four configurations. C++20 implementation компилирует новый C99 API через общий header.
+   - Regressions — **13/13**, **62.88 s**. Manifests — **1 191 cases / 2 299 mappings**, evidence — **0 changed**, solutions **5/5**.
+
+5. **Focused и полная verification.**
+   - Focused gate — **2:44.697**: VS2013 **28.619 s**, VS2026 **28.331 s**, manifest/license **1:47.643**, whitespace **0.104 s**. Applications, offline solutions и HTML1.0 compatibility checks успешны.
+   - Полный VS2026 CTest — **1 301/1 301**, **53.82 s**. `git diff --check` и root-artifact audit успешны. Для `d857d6b` hosted CI — **10/11 success**; AppleClang Release отменён до steps, остальные jobs успешны. Новый SHA проверяется отдельно после публикации.
+
+6. **Документация и следующий пункт.**
+   - Добавлены `docs/css-1-color.md` и English case README; root README, test manifest и две coverage mappings для color/background-color обновлены. `AGENTS.md` остаётся **32 765 bytes**.
+   - Следующий этап — **5.1.6 CSS1 background images и shorthand**: image/repeat/attachment/position, resource modes, versioned records и rendering evidence.
+
 ## 2026-12-28 — Этап 5.1.4: CSS1 font shorthand и line-height
 
 1. **Bounded shorthand parser и cascade.**

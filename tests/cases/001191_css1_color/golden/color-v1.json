@@ -1,0 +1,81 @@
+{
+  "browser_comparisons": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "computed_pairs": 36,
+    "computed_styles": 36,
+    "deltas": [
+      {
+        "chromium": 0,
+        "css1": 4278190335,
+        "id": "color-transparent"
+      }
+    ],
+    "differences": 0,
+    "documents": 1,
+    "dpr": 1,
+    "exact_matches": 35,
+    "metadata": "tests/cases/001191_css1_color/golden/browser-color.json",
+    "metadata_fnv1a": "0x6E39E0B7",
+    "profile_deltas": 1,
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "color.athbake": {
+      "fnv1a": "0x7ED5CB03",
+      "path": "tests/cases/001191_css1_color/input/color.athbake"
+    },
+    "color.css": {
+      "fnv1a": "0x45F41513",
+      "path": "tests/cases/001191_css1_color/input/color.css"
+    },
+    "color.html": {
+      "fnv1a": "0x34776CEB",
+      "path": "tests/cases/001191_css1_color/input/color.html"
+    }
+  },
+  "profile": "CSS_1_COLOR_COMPUTED",
+  "rendering": {
+    "background_samples": 19,
+    "browser_png_path": "tests/cases/001191_css1_color/golden/browser-color.png",
+    "browser_png_sha256": "67f48d094d332ebb7a7b7c04a148934d661b5b399826fcf9b555de3b91035ff8",
+    "from_surface": true,
+    "pixel_differences": 0,
+    "reference_rgba_bytes": 1228800,
+    "reference_rgba_fnv1a": "0x15157745",
+    "reference_rgba_path": "tests/cases/001191_css1_color/golden/color-v1.rgba",
+    "sample_coordinates": "center of each corresponding box"
+  },
+  "schema": 1,
+  "scope": {
+    "complete_css1_claimed": false,
+    "css1_transparent_color_rejected": true,
+    "existing_c99_abi_changed": false,
+    "hex_rgb": true,
+    "named_colors": 16,
+    "rgb_integer_percentage_clamping": true,
+    "transparent_background_claimed": true
+  },
+  "specification": "https://www.w3.org/TR/2008/REC-CSS1-20080411/#color",
+  "status": "PASS",
+  "supported": {
+    "color_records": 38,
+    "computed_comparisons": 72,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "ids": 36,
+    "package_bytes": 14400,
+    "package_fnv1a": "0x7CA9FE04",
+    "package_path": "tests/cases/001191_css1_color/golden/color-v1.athb",
+    "physical_preorder_validated": true,
+    "record_bytes": 12,
+    "section_version": 1,
+    "sections": 24
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_and_runtime_switches": true,
+    "legacy_profile_without_directive": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

@@ -298,7 +298,13 @@ $tests = @(
     @{ Name = 'athena_json_stream_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_json_fixed_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_json_serialize_smoke.exe'; Arguments = @() },
-    @{ Name = 'athena_json_external_default_smoke.exe'; Arguments = @() }
+    @{ Name = 'athena_json_external_default_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_css1_color_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001191_css1_color\golden\color-v1.athb')
+    ) },
+    @{ Name = 'athena_css1_color_disabled_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001191_css1_color\golden\color-v1.athb')
+    ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {
     $tests += @{ Name = 'athena_zoom_smoke.exe'; Arguments = @(

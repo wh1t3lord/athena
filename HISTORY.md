@@ -1,5 +1,34 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.23: tests6 table/form/frameset recovery
+
+1. **Pinned `tests6.dat` и inventory.**
+   - Добавлены **52 inputs**, **11 065 bytes**, SHA-256 `be16c74d2a9862283262968439c95b9bfce6182ea61055a3c886c28d14f3e01a`, FNV-1a `0x35626CCA`.
+   - Начальный discovery — **245 supported / 10 pending / 13 fragment records**. Добавлен отдельный explicit exclusion `tests6#47` для public/system DOCTYPE metadata; input не отбрасывается молча.
+
+2. **Form, button, table и colgroup.**
+   - `</form>` удаляет form из open stack через bounded index removal без закрытия descendants; следующий `div` остаётся внутри предыдущего div, как в Chromium.
+   - Повторный `button` закрывает предыдущий. Повторный `table` закрывает предыдущий только при table insertion context, поэтому nested tables внутри `td` сохраняются.
+   - `colgroup` добавлен в foster target lookup: non-whitespace text размещается перед table, а не внутри colgroup.
+
+3. **Frameset и DOCTYPE.**
+   - Однотокенный bounded defer для `param/source/track` сохраняет ordinary body insertion, но отбрасывает void element при непосредственном frameset. `body_required` сохраняет after-head metadata recovery `tests1#93` и не блокирует frameset после premature `</html>`.
+   - Empty DOCTYPE поддержан через feature 50/DOM v3. Public/system identifiers по-прежнему не сериализуются и получают явный exclusion.
+   - Итог — **254 supported / 0 pending / 14 explicit exclusions** из 268 inputs, physical preorder и deterministic repeated bakes включены.
+
+4. **Brave fixtures.**
+   - Добавлены form-recovery, button-recovery, table-recovery, colgroup-text, frameset-void и empty-doctype. Всего **34 Brave Browser 159.1.101.68 documents / 0 DOM differences**, 640×480 DPR 1.
+   - Следующий этап — 13 `tests6` fragment records в `001180`; full HTML5 и public/system DOCTYPE не объявляются.
+
+5. **Evidence и regression checks.**
+   - `html50_tree_evidence.py --check`, `document_evidence.py --check` и manifests успешны: **1 187 cases / 2 292 mappings**, **0 changed**. Public/system exclusion и fragment labels проверяются машинно.
+   - Tokenizer/adoption/fragment/tree regressions — **4/4**, **11.07 s**. 13 fragment records распределены по existing div/caption/colgroup/frameset/body/tr/td/tbody/table/html contexts; новых CLI names не требуется.
+   - Предыдущий `5fcb78b` получил hosted **11/11 success**. Следующий пункт — 4.11.24, эти 13 records в `001180_html50_fragments` без дублирования upstream `tests6.dat`.
+
+6. **Focused и полная VS2026 verification.**
+   - Focused gate — **2:37.171**: VS2013 **27.076 s**, VS2026 **28.416 s**, manifest/license **1:41.547**, whitespace **0.096 s**. Applications, 111 VS2013 tests и 5/5 committed solutions успешны.
+   - Полный VS2026 CTest — **1 292/1 292**, **18.53 s**. Все packages, forms/media и registry tests сохранены. Следующий этап — `tests6` fragment records.
+
 ## 2026-12-28 — Этап 4.11.22: tests5 raw-text and scripting modes
 
 1. **Pinned corpus и начальный differential.**

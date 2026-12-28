@@ -2,7 +2,7 @@
 
 ## What is tested
 
-This case compares actual baked Athena DOM trees with independently read WPT/html5lib `tests1.dat`, `tests2.dat`, `tests3.dat`, and `tests5.dat` expected trees. The inventory contains **216 inputs: 216 supported comparisons, 0 pending cases, and 0 explicit exclusions**. Every comparison has zero DOM differences and is baked twice to check deterministic output.
+This case compares actual baked Athena DOM trees with independently read WPT/html5lib `tests1.dat`, `tests2.dat`, `tests3.dat`, `tests5.dat`, and `tests6.dat` expected trees. The inventory contains **268 inputs: 254 supported comparisons, 0 pending cases, and 14 explicit exclusions**. Every supported comparison has zero DOM differences and is baked twice to check deterministic output. Thirteen exclusions are fragment records; `tests6#47` requires public/system DOCTYPE metadata.
 
 Coverage includes implied document structure, paragraphs and headings, formatting reconstruction, raw-text elements, tables, lists, attributes, legacy element handling, and malformed markup in the supported subset. Every package is checked for physical preorder, valid parent ranges, first/previous/next sibling links, and exact subtree ends.
 
@@ -10,7 +10,7 @@ The oracle is [web-platform-tests](https://github.com/web-platform-tests/wpt), w
 
 ## Inputs
 
-- [`tests1.dat`](input/tests1.dat), [`tests2.dat`](input/tests2.dat), [`tests3.dat`](input/tests3.dat), and [`tests5.dat`](input/tests5.dat) — unmodified WPT/html5lib tree-construction cases.
+- [`tests1.dat`](input/tests1.dat), [`tests2.dat`](input/tests2.dat), [`tests3.dat`](input/tests3.dat), [`tests5.dat`](input/tests5.dat), and [`tests6.dat`](input/tests6.dat) — unmodified WPT/html5lib tree-construction cases.
 - [`wpt-LICENSE.md`](input/wpt-LICENSE.md) — upstream license.
 - [`eof.html`](input/eof.html) and [`image.html`](input/image.html) — feature-specific EOF and uppercase-image inputs with their `.athbake` manifests and empty `site.css`.
 - [`frameset.html`](input/frameset.html) and [`frameset.athbake`](input/frameset.athbake) — nested framesets with sibling `frame` children, `noframes`, and explicit closing tags.
@@ -31,7 +31,8 @@ The oracle is [web-platform-tests](https://github.com/web-platform-tests/wpt), w
 - [`browser-frameset-content.json`](golden/browser-frameset-content.json), [`browser-list-recovery.json`](golden/browser-list-recovery.json), [`browser-after-body.json`](golden/browser-after-body.json), [`browser-raw-end.json`](golden/browser-raw-end.json), [`browser-plaintext.json`](golden/browser-plaintext.json), [`browser-malformed.json`](golden/browser-malformed.json), and [`browser-root-attributes.json`](golden/browser-root-attributes.json) — seven new zero-difference Brave DOM captures.
 - [`head-recovery.html`](input/head-recovery.html), [`pre-reference.html`](input/pre-reference.html), and [`quirks-table.html`](input/quirks-table.html) — exact `tests3.dat` recovery inputs with their `.athbake` manifests and three Brave DOM captures.
 - [`raw-recovery.html`](input/raw-recovery.html), [`xmp-recovery.html`](input/xmp-recovery.html), [`noscript-on.html`](input/noscript-on.html), and [`noscript-off.html`](input/noscript-off.html) — exact `tests5.dat` inputs with their `.athbake` manifests and four Brave DOM captures. The off manifest uses `html5-scripting-off`; its browser capture disables scripting before navigation.
-- [`tree-v1.json`](golden/tree-v1.json) — supported labels, source/browser hashes, twenty-eight zero-difference browser comparisons, all pending/excluded labels, and scope limits.
+- [`form-recovery.html`](input/form-recovery.html), [`button-recovery.html`](input/button-recovery.html), [`table-recovery.html`](input/table-recovery.html), [`colgroup-text.html`](input/colgroup-text.html), [`frameset-void.html`](input/frameset-void.html), and [`empty-doctype.html`](input/empty-doctype.html) — exact `tests6.dat` inputs with their `.athbake` manifests and six Brave DOM captures.
+- [`tree-v1.json`](golden/tree-v1.json) — supported labels, source/browser hashes, thirty-four zero-difference browser comparisons, all pending/excluded labels, and scope limits.
 
 Stage 4.11.8 creates implied `head/body` at EOF, ignores premature `</body>`/`</html>` before body creation, preserves completed documents without a second root, and maps `image` to `img`. Both feature fixtures match Brave exactly and are baked twice. The previous four HTML5 packages remain byte-identical.
 
@@ -61,7 +62,9 @@ Stage 4.11.20 adds all 24 `tests3.dat` inputs. Restored head metadata preserves 
 
 Stage 4.11.22 adds all 17 `tests5.dat` inputs. Raw `xmp/plaintext` starts close an open paragraph. Offline `html5-scripting-off` switches only `noscript` parsing, with scripting-on as the default and duplicate/profile rejection tests. Brave's off capture disables scripting through DevTools before navigation and records the mode explicitly. Four new fixtures cover RAWTEXT, XMP, and both noscript modes; all **216 upstream comparisons and 28 Brave documents** have zero differences.
 
-This PASS covers exactly the four pinned input files. Full HTML5, parse-error positions, public/system DOCTYPE identifiers, foreign content, and every fragment insertion mode are not claimed by this case. Simple DOCTYPE, processing instructions, and full-document comments use DOM section version 3 with feature 50 and independent feature 49. Existing cases `001178_html50_tokenizer`, `001179_html50_adoption`, `001180_html50_fragments`, and `001185_html50_comments` own their respective slices.
+Stage 4.11.23 adds all 52 `tests6.dat` inputs. Form end tags remove only the form from the open stack, repeated buttons close, and repeated tables close only in table insertion context. Colgroup text uses foster parenting. A bounded one-token defer handles `param/source/track` before frameset without changing ordinary body insertion. Empty DOCTYPE uses DOM v3; public/system identifiers remain an explicit exclusion. Six new Brave fixtures verify the recovery rules. The supported inventory is **254 comparisons with 14 exclusions**, and all **34 Brave documents** have zero differences.
+
+This PASS covers the supported subset of the five pinned input files. Thirteen fragment records are assigned to `001180_html50_fragments`; `tests6#47` requires public/system DOCTYPE metadata. Full HTML5, parse-error positions, public/system DOCTYPE identifiers, foreign content, and every fragment insertion mode are not claimed by this case. Simple DOCTYPE, processing instructions, and full-document comments use DOM section version 3 with feature 50 and independent feature 49. Existing cases `001178_html50_tokenizer`, `001179_html50_adoption`, `001180_html50_fragments`, and `001185_html50_comments` own their respective slices.
 
 ## Expected behavior
 
@@ -71,9 +74,9 @@ The parser and matcher use bounded linear vectors and iterative node/index handl
 
 ## Pass criteria
 
-- `tools/html50_tree_evidence.py --bake <athena_bake> --check` reports **216 supported comparisons, 0 differences, 0 pending, and 0 excluded**, with **0 changed files**.
-- All twenty-eight feature-specific browser comparisons report one document and zero DOM differences; all twenty-eight packages are deterministic across repeated bakes.
-- All 216 input labels are accounted for exactly once in supported, pending, or excluded inventories.
+- `tools/html50_tree_evidence.py --bake <athena_bake> --check` reports **254 supported comparisons, 0 differences, 0 pending, and 14 excluded**, with **0 changed files**.
+- All thirty-four feature-specific browser comparisons report one document and zero DOM differences; all thirty-four packages are deterministic across repeated bakes.
+- All 268 input labels are accounted for exactly once in supported, pending, or excluded inventories.
 - A newly matching pending case, a supported regression, or a nondeterministic repeated bake fails the runner so that the reviewed inventory is updated explicitly.
 - `athena_html50_tree_corpus` passes without network access or a browser installation.
 - Source hashes, physical preorder checks, documented limits, existing HTML5 goldens, and manifest guards pass.

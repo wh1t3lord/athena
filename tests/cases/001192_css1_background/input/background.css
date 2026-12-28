@@ -1,0 +1,10 @@
+div { width: 64px; height: 16px; }
+#image-parent { background-image: url(pixel.bmp); }
+#image-none { background-image: none; }
+#image-no-repeat { background-image: url(pixel.bmp); background-repeat: no-repeat; }
+#image-repeat { background-image: url(pixel.bmp); }
+#image-repeat-x { background-image: url(pixel.bmp); background-repeat: repeat-x; }
+#image-repeat-y { background-image: url(pixel.bmp); background-repeat: repeat-y; }
+#image-reset { background-image: url(pixel.bmp); background-repeat: no-repeat; }
+#image-repeat-invalid { background-image: url(pixel.bmp); background-repeat: bogus; }
+#image-none-reset { background-image: url(pixel.bmp); background-image: none; }

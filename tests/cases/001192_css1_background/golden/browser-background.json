@@ -1,0 +1,281 @@
+{
+  "actual_zoom_factor": 1,
+  "browser_version": "Brave Browser 159.1.101.68",
+  "capture": "Page.captureScreenshot",
+  "capture_attempts": 1,
+  "computed_styles": [
+    {
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "backgroundImage": "none",
+      "backgroundRepeat": "repeat",
+      "color": "rgb(0, 0, 0)",
+      "fontFamily": "\"Times New Roman\"",
+      "fontSize": "16px",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
+      "fontWeight": "400",
+      "id": "root",
+      "lineHeight": "normal",
+      "rect": {
+        "height": 144,
+        "width": 624,
+        "x": 8,
+        "y": 8
+      }
+    },
+    {
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "backgroundImage": "url(\"file:///D:/prj/cpp/athena/tests/cases/001192_css1_background/input/pixel.bmp\")",
+      "backgroundRepeat": "repeat",
+      "color": "rgb(0, 0, 0)",
+      "fontFamily": "\"Times New Roman\"",
+      "fontSize": "16px",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
+      "fontWeight": "400",
+      "id": "image-parent",
+      "lineHeight": "normal",
+      "rect": {
+        "height": 16,
+        "width": 64,
+        "x": 8,
+        "y": 8
+      }
+    },
+    {
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "backgroundImage": "none",
+      "backgroundRepeat": "repeat",
+      "color": "rgb(0, 0, 0)",
+      "fontFamily": "\"Times New Roman\"",
+      "fontSize": "16px",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
+      "fontWeight": "400",
+      "id": "image-initial",
+      "lineHeight": "normal",
+      "rect": {
+        "height": 0,
+        "width": 0,
+        "x": 8,
+        "y": 8
+      }
+    },
+    {
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "backgroundImage": "none",
+      "backgroundRepeat": "repeat",
+      "color": "rgb(0, 0, 0)",
+      "fontFamily": "\"Times New Roman\"",
+      "fontSize": "16px",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
+      "fontWeight": "400",
+      "id": "image-none",
+      "lineHeight": "normal",
+      "rect": {
+        "height": 16,
+        "width": 64,
+        "x": 8,
+        "y": 24
+      }
+    },
+    {
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "backgroundImage": "url(\"file:///D:/prj/cpp/athena/tests/cases/001192_css1_background/input/pixel.bmp\")",
+      "backgroundRepeat": "no-repeat",
+      "color": "rgb(0, 0, 0)",
+      "fontFamily": "\"Times New Roman\"",
+      "fontSize": "16px",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
+      "fontWeight": "400",
+      "id": "image-no-repeat",
+      "lineHeight": "normal",
+      "rect": {
+        "height": 16,
+        "width": 64,
+        "x": 8,
+        "y": 40
+      }
+    },
+    {
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "backgroundImage": "url(\"file:///D:/prj/cpp/athena/tests/cases/001192_css1_background/input/pixel.bmp\")",
+      "backgroundRepeat": "repeat",
+      "color": "rgb(0, 0, 0)",
+      "fontFamily": "\"Times New Roman\"",
+      "fontSize": "16px",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
+      "fontWeight": "400",
+      "id": "image-repeat",
+      "lineHeight": "normal",
+      "rect": {
+        "height": 16,
+        "width": 64,
+        "x": 8,
+        "y": 56
+      }
+    },
+    {
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "backgroundImage": "url(\"file:///D:/prj/cpp/athena/tests/cases/001192_css1_background/input/pixel.bmp\")",
+      "backgroundRepeat": "repeat-x",
+      "color": "rgb(0, 0, 0)",
+      "fontFamily": "\"Times New Roman\"",
+      "fontSize": "16px",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
+      "fontWeight": "400",
+      "id": "image-repeat-x",
+      "lineHeight": "normal",
+      "rect": {
+        "height": 16,
+        "width": 64,
+        "x": 8,
+        "y": 72
+      }
+    },
+    {
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "backgroundImage": "url(\"file:///D:/prj/cpp/athena/tests/cases/001192_css1_background/input/pixel.bmp\")",
+      "backgroundRepeat": "repeat-y",
+      "color": "rgb(0, 0, 0)",
+      "fontFamily": "\"Times New Roman\"",
+      "fontSize": "16px",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
+      "fontWeight": "400",
+      "id": "image-repeat-y",
+      "lineHeight": "normal",
+      "rect": {
+        "height": 16,
+        "width": 64,
+        "x": 8,
+        "y": 88
+      }
+    },
+    {
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "backgroundImage": "url(\"file:///D:/prj/cpp/athena/tests/cases/001192_css1_background/input/pixel.bmp\")",
+      "backgroundRepeat": "no-repeat",
+      "color": "rgb(0, 0, 0)",
+      "fontFamily": "\"Times New Roman\"",
+      "fontSize": "16px",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
+      "fontWeight": "400",
+      "id": "image-reset",
+      "lineHeight": "normal",
+      "rect": {
+        "height": 16,
+        "width": 64,
+        "x": 8,
+        "y": 104
+      }
+    },
+    {
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "backgroundImage": "url(\"file:///D:/prj/cpp/athena/tests/cases/001192_css1_background/input/pixel.bmp\")",
+      "backgroundRepeat": "repeat",
+      "color": "rgb(0, 0, 0)",
+      "fontFamily": "\"Times New Roman\"",
+      "fontSize": "16px",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
+      "fontWeight": "400",
+      "id": "image-repeat-invalid",
+      "lineHeight": "normal",
+      "rect": {
+        "height": 16,
+        "width": 64,
+        "x": 8,
+        "y": 120
+      }
+    },
+    {
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "backgroundImage": "none",
+      "backgroundRepeat": "repeat",
+      "color": "rgb(0, 0, 0)",
+      "fontFamily": "\"Times New Roman\"",
+      "fontSize": "16px",
+      "fontStyle": "normal",
+      "fontVariant": "normal",
+      "fontWeight": "400",
+      "id": "image-none-reset",
+      "lineHeight": "normal",
+      "rect": {
+        "height": 16,
+        "width": 64,
+        "x": 8,
+        "y": 136
+      }
+    }
+  ],
+  "device_scale_factor": 1.0,
+  "from_surface": true,
+  "height": 480,
+  "html": "tests/cases/001192_css1_background/input/background.html",
+  "layout_metrics": {
+    "clientHeight": 480,
+    "clientWidth": 640,
+    "innerHeight": 480,
+    "innerWidth": 640,
+    "scale": 1
+  },
+  "page_metrics": {
+    "contentSize": {
+      "height": 480,
+      "width": 640,
+      "x": 0,
+      "y": 0
+    },
+    "cssContentSize": {
+      "height": 480,
+      "width": 640,
+      "x": 0,
+      "y": 0
+    },
+    "cssLayoutViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "pageX": 0,
+      "pageY": 0
+    },
+    "cssVisualViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "offsetX": 0,
+      "offsetY": 0,
+      "pageX": 0,
+      "pageY": 0,
+      "scale": 1,
+      "zoom": 1
+    },
+    "layoutViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "pageX": 0,
+      "pageY": 0
+    },
+    "visualViewport": {
+      "clientHeight": 480,
+      "clientWidth": 640,
+      "offsetX": 0,
+      "offsetY": 0,
+      "pageX": 0,
+      "pageY": 0,
+      "scale": 1,
+      "zoom": 1
+    }
+  },
+  "png_bytes": 2029,
+  "png_sha256": "c045d0476e97b3d42148e0ad8e56f76a813517f1e7ce67344fda5900009627ff",
+  "text_rects": null,
+  "viewport": "640x480",
+  "width": 640,
+  "zoom_driver": "identity",
+  "zoom_percent": 100.0
+}

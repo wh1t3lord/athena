@@ -1241,6 +1241,7 @@ namespace
         bool scripting_off_seen = false;
         bool html53_seen = false;
         bool color_seen = false;
+        bool background_seen = false;
         char line[1024];
         while ((status == ATHENA_STATUS_SUCCESS) && (fgets(line, sizeof(line), file) != 0))
         {
@@ -1447,6 +1448,26 @@ namespace
                     (uint16_t)(config.optional_features[
                         ATHENA_FEATURE_HTML_5_0_CONTROLS / ATHENA_FEATURE_BITS_PER_WORD] |
                     (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_HTML_5_0_CONTROLS %
+                        ATHENA_FEATURE_BITS_PER_WORD)));
+#endif
+            }
+            else if (strcmp(command, "css1-background") == 0)
+            {
+                if (background_seen || (*arguments != '\0') ||
+                    (config.css_profile != ATHENA_CSS_PROFILE_LEVEL_1))
+                {
+                    status = ATHENA_STATUS_INVALID_ARGUMENT;
+                    break;
+                }
+                background_seen = true;
+#if !ATHENA_CSS1_BACKGROUND_ENABLED
+                status = ATHENA_STATUS_NOT_COMPILED;
+#else
+                config.optional_features[
+                    ATHENA_FEATURE_CSS_1_BACKGROUND / ATHENA_FEATURE_BITS_PER_WORD] =
+                    (uint16_t)(config.optional_features[
+                        ATHENA_FEATURE_CSS_1_BACKGROUND / ATHENA_FEATURE_BITS_PER_WORD] |
+                    (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_CSS_1_BACKGROUND %
                         ATHENA_FEATURE_BITS_PER_WORD)));
 #endif
             }
@@ -9732,6 +9753,19 @@ namespace
             return false;
         }
 
+        bool css1_background_document() const ATHENA_NOEXCEPT
+        {
+#if ATHENA_CSS1_BACKGROUND_ENABLED
+            for (uint16_t index = 0u; index < declarations_.size(); ++index)
+            {
+                const athena_interned_string_t& name = strings_[declarations_[index].property_name_id];
+                if (equal_literal(bytes(name), name.size, "background-image", 16u) ||
+                    equal_literal(bytes(name), name.size, "background-repeat", 17u)) return true;
+            }
+#endif
+            return false;
+        }
+
         athena_status_t build(const source_collection& sources,
             const document_collection& documents, section_storage& sections,
             semantic_chunk_output* stream, uint32_t chunk_bytes) ATHENA_NOEXCEPT;
@@ -10865,6 +10899,10 @@ namespace
             uint16_t font_style;
             uint16_t font_variant;
             uint16_t background_image;
+            uint16_t background_repeat;
+            uint16_t background_position_flags;
+            int16_t background_position_x_q4;
+            int16_t background_position_y_q4;
             uint8_t display;
             uint8_t position_absolute;
             uint8_t overflow_hidden;
@@ -10873,6 +10911,7 @@ namespace
             uint8_t nowrap;
             uint8_t css1_profile;
             uint8_t css1_color_profile;
+            uint8_t css1_background_profile;
             uint8_t line_height_kind;
             uint8_t line_height_relative;
             uint8_t parent_line_height_kind;
@@ -10933,6 +10972,7 @@ namespace
         athena::vector<athena_css1_font_size_t> font_sizes_;
         athena::vector<athena_css1_line_height_t> line_heights_;
         athena::vector<athena_css1_color_t> colors_;
+        athena::vector<athena_css1_background_t> backgrounds_;
         athena::vector<uint16_t> box_map_;
         athena::vector<uint16_t> candidates_;
         athena::vector<uint32_t> word_;
@@ -10942,6 +10982,7 @@ namespace
         uint8_t html50_controls_;
         uint8_t css1_font_;
         uint8_t css1_color_;
+        uint8_t css1_background_;
         bool ready_;
 
         static bool string_equal(const semantic_builder& semantic, uint16_t id,
@@ -11057,9 +11098,9 @@ namespace
         explicit layout_builder(athena::memory_resource& memory) ATHENA_NOEXCEPT
             : html32_geometry_(memory), boxes_(memory), image_requests_(memory), clip_requests_(memory),
               texts_(memory), glyphs_(memory), fonts_(memory), font_sizes_(memory),
-              line_heights_(memory), colors_(memory), box_map_(memory),
+              line_heights_(memory), colors_(memory), backgrounds_(memory), box_map_(memory),
               candidates_(memory), word_(memory), depth_(0u), html50_controls_(0u),
-              css1_font_(0u), css1_color_(0u), ready_(false)
+              css1_font_(0u), css1_color_(0u), css1_background_(0u), ready_(false)
         {
             memset(&profile_, 0, sizeof(profile_));
             ready_ = html32_geometry_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -11072,6 +11113,7 @@ namespace
                 font_sizes_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 line_heights_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 colors_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                backgrounds_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 box_map_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 candidates_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 word_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -11101,6 +11143,11 @@ namespace
             css1_color_ = enabled;
         }
 
+        void set_css1_background(uint8_t enabled) ATHENA_NOEXCEPT
+        {
+            css1_background_ = enabled;
+        }
+
         bool ready() const ATHENA_NOEXCEPT
         {
             return ready_;
@@ -11118,6 +11165,7 @@ namespace
             font_sizes_.clear();
             line_heights_.clear();
             colors_.clear();
+            backgrounds_.clear();
             box_map_.clear();
             candidates_.clear();
             word_.clear();
@@ -12209,6 +12257,9 @@ namespace
         style.display = ATHENA_LAYOUT_DISPLAY_INLINE;
         style.color = 0xFF000000u;
         style.background_image = ATHENA_INVALID_ID16;
+        style.background_repeat = ATHENA_CSS1_BACKGROUND_REPEAT_X | ATHENA_CSS1_BACKGROUND_REPEAT_Y;
+        style.background_position_flags = ATHENA_CSS1_BACKGROUND_POSITION_X_PERCENT |
+            ATHENA_CSS1_BACKGROUND_POSITION_Y_PERCENT;
         style.font_size = font_size;
         style.font_size_q4 = (uint16_t)(font_size * 16u);
         style.font_size_exact = (float)font_size;
@@ -13018,6 +13069,8 @@ namespace
             string_equal(semantic, declaration.property_name_id, "font")) property = 18u;
         else if (style.css1_profile != 0u &&
             string_equal(semantic, declaration.property_name_id, "line-height")) property = 19u;
+        else if (style.css1_background_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "background-repeat")) property = 20u;
         else if (string_equal(semantic, declaration.property_name_id, "left")) property = 12u;
         else if (string_equal(semantic, declaration.property_name_id, "top")) property = 13u;
         if (property == 10u)
@@ -13306,6 +13359,19 @@ namespace
             style.line_height_ratio = expanded.line_height_ratio;
             style.line_height_relative = expanded.line_height_relative;
         }
+        else if (property == 20u)
+        {
+            if (string_equal(semantic, declaration.value_id, "no-repeat"))
+                style.background_repeat = 0u;
+            else if (string_equal(semantic, declaration.value_id, "repeat"))
+                style.background_repeat = ATHENA_CSS1_BACKGROUND_REPEAT_X |
+                    ATHENA_CSS1_BACKGROUND_REPEAT_Y;
+            else if (string_equal(semantic, declaration.value_id, "repeat-x"))
+                style.background_repeat = ATHENA_CSS1_BACKGROUND_REPEAT_X;
+            else if (string_equal(semantic, declaration.value_id, "repeat-y"))
+                style.background_repeat = ATHENA_CSS1_BACKGROUND_REPEAT_Y;
+            else return ATHENA_STATUS_SUCCESS;
+        }
         else if (property == 8u)
         {
             style.background_image = string_equal(semantic, declaration.value_id,
@@ -13467,7 +13533,9 @@ namespace
             request.flags = 0u;
             status = image_requests_.push_back(request);
         }
-        if ((status == ATHENA_STATUS_SUCCESS) && (style.overflow_hidden != 0u))
+        if ((status == ATHENA_STATUS_SUCCESS) && ((style.overflow_hidden != 0u) ||
+            (style.css1_background_profile != 0u &&
+                style.background_image != ATHENA_INVALID_ID16)))
         {
             status = clip_requests_.push_back(next.box_index);
         }
@@ -14037,6 +14105,7 @@ namespace
                 }
                 style.css1_profile = css1_font_;
                 style.css1_color_profile = css1_color_;
+                style.css1_background_profile = css1_background_;
                 if (style.css1_color_profile != 0u)
                 {
                     if (style.color == 0xFF000000u) style.color = 0x000000FFu;
@@ -14048,7 +14117,7 @@ namespace
                     style.font_size_exact = (float)style.font_size;
                     css1_line_height_refresh(style);
                 }
-                priority priorities[20];
+                priority priorities[21];
                 memset(priorities, 0, sizeof(priorities));
                 status = gather_rules(semantic, index, candidates_);
                 if (status == ATHENA_STATUS_SUCCESS)
@@ -14091,6 +14160,19 @@ namespace
                     color.color = style.color;
                     color.background = style.background;
                     status = colors_.push_back(color);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                }
+                if (css1_background_ != 0u && semantic.css1_background_document())
+                {
+                    athena_css1_background_t background;
+                    background.node_index = index;
+                    background.image_id = style.background_image;
+                    background.position_x_q4 = style.background_position_x_q4;
+                    background.position_y_q4 = style.background_position_y_q4;
+                    background.flags = (uint16_t)(style.background_repeat |
+                        style.background_position_flags);
+                    background.reserved = 0u;
+                    status = backgrounds_.push_back(background);
                     if (status != ATHENA_STATUS_SUCCESS) return status;
                 }
                 if (style.display == 0u)
@@ -14267,6 +14349,12 @@ namespace
         {
             status = add_records(sections, ATHENA_PACKAGE_SECTION_CSS_1_COLOR,
                 colors_.data(), (uint16_t)sizeof(athena_css1_color_t), colors_.size(), 4u);
+        }
+        if (status == ATHENA_STATUS_SUCCESS && css1_background_ != 0u && backgrounds_.size() != 0u)
+        {
+            status = add_records(sections, ATHENA_PACKAGE_SECTION_CSS_1_BACKGROUND,
+                backgrounds_.data(), (uint16_t)sizeof(athena_css1_background_t),
+                backgrounds_.size(), 4u);
         }
         return status;
     }
@@ -14553,12 +14641,37 @@ namespace
                 }
                 if (images_[box_index] != ATHENA_INVALID_ID16)
                 {
-                    status = append_command(box_index, images_[box_index],
-                        0xFFFFFFFFu, box.x, box.y, box.width, box.height,
-                        ATHENA_PAINT_IMAGE);
-                    if (status != ATHENA_STATUS_SUCCESS)
+                    const athena_css1_background_t* background = 0;
+                    if (layout.css1_background_ != 0u && semantic.css1_background_document())
+                        for (uint16_t index = 0u; index < layout.backgrounds_.size(); ++index)
+                            if (layout.backgrounds_[index].node_index == box.node_index)
+                            {
+                                background = &layout.backgrounds_[index];
+                                break;
+                            }
+                    if ((background != 0) && (background->image_id != ATHENA_INVALID_ID16))
                     {
-                        return status;
+                        const uint32_t width = (uint32_t)box.width;
+                        const uint32_t height = (uint32_t)box.height;
+                        const uint32_t count_x = (background->flags & ATHENA_CSS1_BACKGROUND_REPEAT_X) != 0u ?
+                            width + ((float)width < box.width ? 1u : 0u) : 1u;
+                        const uint32_t count_y = (background->flags & ATHENA_CSS1_BACKGROUND_REPEAT_Y) != 0u ?
+                            height + ((float)height < box.height ? 1u : 0u) : 1u;
+                        for (uint32_t y = 0u; y < count_y; ++y)
+                            for (uint32_t x = 0u; x < count_x; ++x)
+                            {
+                                status = append_command(box_index, images_[box_index],
+                                    0xFFFFFFFFu, box.x + (float)x, box.y + (float)y,
+                                    1.0f, 1.0f, ATHENA_PAINT_IMAGE);
+                                if (status != ATHENA_STATUS_SUCCESS) return status;
+                            }
+                    }
+                    else
+                    {
+                        status = append_command(box_index, images_[box_index],
+                            0xFFFFFFFFu, box.x, box.y, box.width, box.height,
+                            ATHENA_PAINT_IMAGE);
+                        if (status != ATHENA_STATUS_SUCCESS) return status;
                     }
                 }
                 while ((next_text < layout.texts_.size()) &&
@@ -15453,8 +15566,22 @@ namespace
                     (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_CSS_1_COLOR %
                         ATHENA_FEATURE_BITS_PER_WORD)));
             }
+            const uint8_t css1_background = (uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_1 &&
+                (config.optional_features[ATHENA_FEATURE_CSS_1_BACKGROUND /
+                    ATHENA_FEATURE_BITS_PER_WORD] & (uint16_t)(1u <<
+                    (ATHENA_FEATURE_CSS_1_BACKGROUND % ATHENA_FEATURE_BITS_PER_WORD))) != 0u &&
+                semantic.css1_background_document());
+            if (css1_background != 0u)
+            {
+                config.optional_features[ATHENA_FEATURE_CSS_1_BACKGROUND /
+                    ATHENA_FEATURE_BITS_PER_WORD] = (uint16_t)(config.optional_features[
+                        ATHENA_FEATURE_CSS_1_BACKGROUND / ATHENA_FEATURE_BITS_PER_WORD] |
+                    (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_CSS_1_BACKGROUND %
+                        ATHENA_FEATURE_BITS_PER_WORD)));
+            }
             layout.set_css1_font(css1_font);
             layout.set_css1_color(css1_color);
+            layout.set_css1_background(css1_background);
             layout.set_html50_controls((uint8_t)((config.optional_features[
                 ATHENA_FEATURE_HTML_5_0_CONTROLS / ATHENA_FEATURE_BITS_PER_WORD] &
                 (uint16_t)(1u << (ATHENA_FEATURE_HTML_5_0_CONTROLS % ATHENA_FEATURE_BITS_PER_WORD))) != 0u));
@@ -15891,6 +16018,7 @@ namespace
                "Manifest commands: document <name>, default-document <name>,\n"
                "  reference <target-document>, depends <source> <target> [prefetch],\n"
                "  html5-controls (enables optional control feature 43),\n"
+               "  css1-background (enables optional background feature 53),\n"
                "  css1-color (enables optional color feature 52),\n"
                "  html5-media (enables optional media feature 44),\n"
                "  html53-delta (enables HTML5.3 delta feature 47)\n"

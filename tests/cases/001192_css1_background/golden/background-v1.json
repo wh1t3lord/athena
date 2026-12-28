@@ -1,0 +1,79 @@
+{
+  "browser_comparisons": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "computed_styles": 11,
+    "differences": 0,
+    "documents": 1,
+    "dpr": 1,
+    "exact_matches": 11,
+    "metadata": "tests/cases/001192_css1_background/golden/browser-background.json",
+    "metadata_fnv1a": "0xBC018BF3",
+    "profile_deltas": 0,
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "background.athbake": {
+      "fnv1a": "0xDAB28A7E",
+      "path": "tests/cases/001192_css1_background/input/background.athbake"
+    },
+    "background.css": {
+      "fnv1a": "0x4F9CA3D4",
+      "path": "tests/cases/001192_css1_background/input/background.css"
+    },
+    "background.html": {
+      "fnv1a": "0x18724C77",
+      "path": "tests/cases/001192_css1_background/input/background.html"
+    },
+    "pixel.bmp": {
+      "fnv1a": "0xAACBB681",
+      "path": "tests/cases/001192_css1_background/input/pixel.bmp"
+    }
+  },
+  "profile": "CSS_1_BACKGROUND_IMAGE_REPEAT",
+  "rendering": {
+    "browser_png_path": "tests/cases/001192_css1_background/golden/browser-background.png",
+    "browser_png_sha256": "c045d0476e97b3d42148e0ad8e56f76a813517f1e7ce67344fda5900009627ff",
+    "from_surface": true,
+    "pixel_differences": 0,
+    "pixel_samples": 20,
+    "reference_rgba_bytes": 1228800,
+    "reference_rgba_fnv1a": "0xFB4422C5",
+    "reference_rgba_path": "tests/cases/001192_css1_background/golden/background-v1.rgba"
+  },
+  "schema": 1,
+  "scope": {
+    "complete_css1_claimed": false,
+    "embedded_1x1_bmp_profile": true,
+    "existing_c99_abi_changed": false,
+    "invalid_repeat_suppressed": true,
+    "natural_size_no_repeat": true,
+    "position_attachment_shorthand_pending": true,
+    "repeat_x_y_tiling_and_clipping": true
+  },
+  "specification": "https://www.w3.org/TR/2008/REC-CSS1-20080411/#background-image",
+  "status": "PASS",
+  "supported": {
+    "background_records": 13,
+    "batches": 7,
+    "clips": 7,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "draw_calls": 7,
+    "ids": 11,
+    "image_commands": 3154,
+    "package_bytes": 105344,
+    "package_fnv1a": "0x828476BD",
+    "package_path": "tests/cases/001192_css1_background/golden/background-v1.athb",
+    "physical_preorder_validated": true,
+    "record_bytes": 12,
+    "section_version": 1,
+    "sections": 26
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_and_runtime_switches": true,
+    "legacy_profile_without_directive": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

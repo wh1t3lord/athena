@@ -80,6 +80,7 @@ from html50_entity_evidence import outputs as generate_html50_entity_evidence
 from html50_doctype_evidence import outputs as generate_html50_doctype_evidence
 from css1_font_evidence import outputs as generate_css1_font_evidence
 from css1_color_evidence import outputs as generate_css1_color_evidence
+from css1_background_evidence import outputs as generate_css1_background_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -254,11 +255,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 125),
-        "vs17": ("v141", 125),
-        "vs19": ("v142", 192),
-        "vs22": ("v143", 192),
-        "vs26": ("v145", 192),
+        "vs13": ("v120", 128),
+        "vs17": ("v141", 128),
+        "vs19": ("v142", 195),
+        "vs22": ("v143", 195),
+        "vs26": ("v145", 195),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -1916,6 +1917,72 @@ def validate_css1_color():
         fail("CSS1 color CTest registration is incomplete")
 
 
+def validate_css1_background():
+    case = "001192_css1_background"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "background-manifest.txt")
+    for key, value in (("schema", 1), ("ids", 11), ("background_records", 13),
+            ("record_bytes", 12), ("section_version", 1), ("image_commands", 3154),
+            ("batches", 7), ("draw_calls", 7), ("browser_styles", 11),
+            ("exact_matches", 11), ("profile_deltas", 0), ("pixel_samples", 20),
+            ("differences", 0), ("package_bytes", 105344), ("complete_css1", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS1 background manifest mismatch: " + key)
+    if fields["profile"] != "CSS_1_BACKGROUND_IMAGE_REPEAT" or fields["status"] != "PASS":
+        fail("CSS1 background profile/status mismatch")
+    for path, content in generate_css1_background_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS1 background reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "background-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
+            supported["ids"] != 11 or supported["background_records"] != 13 or \
+            supported["image_commands"] != 3154 or supported["batches"] != 7 or \
+            supported["draw_calls"] != 7 or supported["clips"] != 7 or \
+            supported["differences"] != 0 or not supported["deterministic_repeated_bake"] or \
+            not supported["physical_preorder_validated"]:
+        fail("CSS1 background comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            fields["package_fnv1a"] != supported["package_fnv1a"]:
+        fail("CSS1 background package identity mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["computed_styles"] != 11 or browser["exact_matches"] != 11 or \
+            browser["profile_deltas"] != 0 or browser["differences"] != 0 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x480" or browser["dpr"] != 1 or \
+            browser["metadata_fnv1a"] != html50_metadata_content_id(ROOT / browser["metadata"]):
+        fail("CSS1 background browser inventory mismatch")
+    rendering = evidence["rendering"]
+    rgba = (ROOT / rendering["reference_rgba_path"]).read_bytes()
+    browser_png = (ROOT / rendering["browser_png_path"]).read_bytes()
+    if rendering["pixel_samples"] != 20 or rendering["pixel_differences"] != 0 or \
+            not rendering["from_surface"] or len(rgba) != 640 * 480 * 4 or \
+            rendering["reference_rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)) or \
+            fields["rgba_fnv1a"] != rendering["reference_rgba_fnv1a"] or \
+            rendering["browser_png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("CSS1 background rendering evidence mismatch")
+    if not evidence["scope"]["embedded_1x1_bmp_profile"] or \
+            not evidence["scope"]["natural_size_no_repeat"] or \
+            not evidence["scope"]["repeat_x_y_tiling_and_clipping"] or \
+            not evidence["scope"]["invalid_repeat_suppressed"] or \
+            not evidence["scope"]["position_attachment_shorthand_pending"] or \
+            evidence["scope"]["complete_css1_claimed"] or \
+            evidence["scope"]["existing_c99_abi_changed"] or \
+            not evidence["validation"]["reference_rgba_reproduced"] or \
+            not evidence["validation"]["legacy_profile_without_directive"]:
+        fail("CSS1 background scope exceeds implemented behavior")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS1 background input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css1_background_smoke" not in cmake or \
+            "athena_css1_background_corpus" not in cmake or \
+            "athena_css1_background_disabled_smoke" not in cmake:
+        fail("CSS1 background CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -2418,8 +2485,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 113:
-        fail("VS2013 runner must invoke 113 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 115:
+        fail("VS2013 runner must invoke 115 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -2645,6 +2712,7 @@ def main():
         validate_html50_doctype()
         validate_css1_font()
         validate_css1_color()
+        validate_css1_background()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()
@@ -2726,6 +2794,7 @@ def main():
     print("HTML 5.0 DOCTYPE: 3 public/system packages, section 38, two reads, zero differences: PASS")
     print("CSS1 font: 70 computed + 70 browser comparisons, 63 exact, 7 deltas, zero differences: PASS")
     print("CSS1 color: 36 pairs, 35 exact, 1 delta, 19 Athena/Brave pixel samples: PASS")
+    print("CSS1 background: 11 exact, 3154 tiles, 7 draw calls, 20 pixel samples: PASS")
     print("HTML 5.0 document nodes: feature 50, DOM v3, 17 nodes, 1216 bytes, zero DOM differences: PASS")
     print("HTML 5.1 temporal: 38 exact Brave comparisons, 12 invalid controls, feature 45: PASS")
     print("HTML 5.2 delta: open/closed dialog, removed keygen, exact Brave DOM/rect/GET: PASS")

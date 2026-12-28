@@ -1,5 +1,33 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 5.1.6: CSS1 background-image и repeat
+
+1. **Feature 53 и versioned background records.**
+   - Добавлены `ATHENA_FEATURE_CSS_1_BACKGROUND=53`, `ATHENA_CSS1_BACKGROUND_ENABLED` и optional section 43 v1. 12-byte record хранит node/image string IDs, signed Q4 position fields для следующего этапа, repeat/attachment/position bit flags и zeroed reserved field.
+   - `athena_css1_background` валидирует ownership, image strings, flags и duplicates. Compile/runtime switches независимы; `css1-background` выбирает versioned document behavior. Bake без directive не создаёт section 43 и сохраняет legacy images.
+
+2. **Natural-size images, tiling и clipping.**
+   - `background-image` поддерживает `none` и `url(...)` через embedded dependency graph; implicit inheritance отсутствует. Default repeat выставляет обе axis bits, repeat-x/y выбирает одну, no-repeat очищает обе. Invalid repeat игнорируется, повторный `none` удаляет image.
+   - No-repeat создаёт один natural 1×1 image command. Repeat на box 64×16 создаёт **1024 tiles**, repeat-x — **64**, repeat-y — **16**. HTML `<img>` сохраняет прежний stretch path.
+   - Paint validation отдельно проверяет CSS1 tile records/координаты, оставляя старое `<img>` правило неизменным. Все background tiles получают border-box clips. C99 smoke включает `ATHENA_RENDER_RUNTIME_BMP` и проверяет geometry, pixels, two reads и switches.
+
+3. **Brave и reference evidence.**
+   - Case `001192_css1_background` содержит **11 exact comparisons** для image/repeat и **13 records**. Package содержит **3154 commands, 7 batches, 7 clips и 7 draw calls**; count соответствует полному tiling, без скрытых text commands.
+   - **20 origin/center assertions** сравнивают Athena reference RGBA и реальный Brave `fromSurface=true` capture, включая parent background у initial child и white space вокруг no-repeat tile. Browser PNG SHA-256 и DOMRects проверены.
+   - Package — **105 344 bytes**, FNV-1a `0x828476BD`; reference RGBA — **1 228 800 bytes**, FNV-1a `0xFB4422C5`. Repeated bake, physical preorder и deterministic RGBA успешны.
+
+4. **Offline integration и regressions.**
+   - Добавлены default/disabled consumers и corpus. Пять committed solutions теперь содержат **128/128/195/195/195 projects** с уникальными background GUIDs `...00F4–00F6`. Native runner выполняет **115 unique VS2013 tests**.
+   - Regressions — **16/16**, **60.51 s**. Manifests — **1 192 cases / 2 301 mappings**, solutions **5/5**, evidence — **0 changed**. `git diff --check` и root-artifact audit успешны.
+
+5. **Focused и полная verification.**
+   - Focused gate — **6:53.686**: VS2013 **3:10.752**, VS2026 **1:55.707**, manifest/license **1:47.125**, whitespace **0.102 s**. Applications, offline solutions и disabled consumers успешны.
+   - Полный VS2026 CTest — **1 304/1 304**, **49.51 s**. Для `ec6a8f2` hosted CI — **9/11 success**; оба AppleClang jobs отменены до steps, остальные compilers/sanitizers успешны. Новый SHA проверяется отдельно после публикации.
+
+6. **Документация и следующий пункт.**
+   - Добавлены `docs/css-1-background.md` и English case README; root README, test manifest и отдельные coverage mappings для image/repeat обновлены. `AGENTS.md` сокращён до **32 741 bytes**.
+   - Следующий этап — **5.1.7 CSS1 background-position/attachment/shorthand**: percentage/length/keyword positions, fixed/scroll и independent longhand priorities с сохранением record layout.
+
 ## 2026-12-28 — Этап 5.1.5: CSS1 color и background-color
 
 1. **Feature 52 и versioned RGBA records.**

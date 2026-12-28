@@ -54,8 +54,8 @@ def outputs():
             browser["layout_metrics"]["clientHeight"] == 480 and
             browser["layout_metrics"]["scale"] == 1, "browser viewport")
     corpus = json.loads((TREE_CASE / "golden/tree-v1.json").read_text(encoding="utf-8"))
-    require(corpus["supported"]["comparisons"] == 254 and len(corpus["pending"]) == 0 and
-            len(corpus["excluded"]) == 14 and corpus["browser_comparisons"]["documents"] == 34,
+    require(corpus["supported"]["comparisons"] == 287 and len(corpus["pending"]) == 0 and
+            len(corpus["excluded"]) == 15 and corpus["browser_comparisons"]["documents"] == 38,
             "full upstream corpus and fixture inventory")
     inputs = {}
     for name in ("document.html", "document.athbake", "site.css"):
@@ -113,8 +113,8 @@ def outputs():
         ("comment_feature_id", 49), ("dom_section_version", 3), ("package_flags", "0x0031"),
         ("sections", len(sections)), ("documents", 1), ("sources", 2), ("sequential_reads", 2),
         ("dom_nodes", 17), ("doctype_nodes", 1), ("pi_nodes", 1), ("comment_nodes", 2),
-        ("corpus_supported", 254), ("corpus_pending", 0), ("corpus_excluded", 14),
-        ("browser_documents", 34), ("dom_differences", 0),
+        ("corpus_supported", 287), ("corpus_pending", 0), ("corpus_excluded", 15),
+        ("browser_documents", 38), ("dom_differences", 0),
         ("size", len(binary)), ("fnv1a", content_id(binary)),
         ("source", relative(TREE_CASE / "input/document.athbake")),
         ("package", relative(GOLDEN / "document-v1.athb")),
@@ -145,8 +145,8 @@ def main():
             for path in changed:
                 print("document evidence differs: " + relative(path), file=sys.stderr)
             return 1
-        print("HTML5 document nodes: feature 50, DOM v3, 17 nodes, 254 corpus cases, "
-              "14 excluded, 34 browser comparisons, {} changed".format(len(changed)))
+        print("HTML5 document nodes: feature 50, DOM v3, 17 nodes, 287 corpus cases, "
+              "15 excluded, 38 browser comparisons, {} changed".format(len(changed)))
     except (OSError, ValueError, KeyError, IndexError, StopIteration, struct.error) as error:
         print("document evidence failed: {}".format(error), file=sys.stderr)
         return 1

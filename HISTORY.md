@@ -1,5 +1,32 @@
 # Athena — история выполненной работы
 
+## 2026-12-28 — Этап 4.11.25: tests7 raw/select/hidden-input recovery
+
+1. **Pinned `tests7.dat` и начальный differential.**
+   - Добавлены **34 inputs**, **7 339 bytes**, SHA-256 `aeb9569589c809b1a563c0b163173e8cf980a6a4028cb7c210f19c181b56999a`, FNV-1a `0x081FC961`.
+   - Начальный discovery — **280 supported / 7 pending / 15 exclusions**. Fragment record уточнён машинным guard: это `tests7#28`, full-document `#26/#27` поддержаны.
+
+2. **Общий raw foster relocation.**
+   - Preorder insertion для fostered raw text обобщён с `plaintext` на RCDATA/RAWTEXT/PLAINTEXT. Для RCDATA entities декодируются, для raw text сохраняются bytes. `tests7#2` с title перед table теперь имеет корректные logical DOM и subtree links.
+
+3. **Select и hidden-input table rules.**
+   - Start `input` при открытом full-document select закрывает select и затем обрабатывается в body; synthetic fragment behavior не изменяется.
+   - `html5_hidden_input` использует 16-bit attribute indices и case-insensitive exact value `hidden`, сохраняя исходный case атрибута. `type=" hidden"` с пробелом идёт foster path, настоящий hidden остаётся в table.
+   - Итог — **287 supported / 0 pending / 15 exclusions**, physical preorder и deterministic repeated bakes включены.
+
+4. **Brave fixtures.**
+   - Добавлены foster-raw, select-input, hidden-input и hidden-space. Всего **38 Brave Browser 159.1.101.68 documents / 0 DOM differences**, 640×480 DPR 1.
+   - Следующий этап — `tests7#28` fragment record, затем `tests8.dat`. Public/system DOCTYPE и полный HTML5 не объявляются.
+
+5. **Evidence и regression checks.**
+   - `html50_tree_evidence.py --check`, `document_evidence.py --check` и manifests успешны: **1 187 cases / 2 292 mappings**, **0 changed**. Fragment mapping `tests7#28` проверен отдельно от full-document `#26/#27`.
+   - Tokenizer/adoption/fragment/tree regressions — **4/4**, **12.24 s**. Все 287 full-document и 104 fragment comparisons сохранены.
+   - Следующий пункт — 4.11.26, `tests7#28`; затем 4.11.27, `tests8.dat` с **2 664 bytes**, SHA-256 `f3c8b1baece162e7e8c394540cdf9057266bb738bb0ad539a9d9b2f9d365f162`.
+
+6. **Focused и полная VS2026 verification.**
+   - Focused gate — **2:38.077**: VS2013 **27.486 s**, VS2026 **28.209 s**, manifest/license **1:42.268**, whitespace **0.098 s**. Applications, 111 VS2013 tests и 5/5 committed solutions успешны.
+   - Полный VS2026 CTest — **1 292/1 292**, **19.52 s**. Все packages и registry tests сохранены. Следующий этап — `tests7#28` fragment record.
+
 ## 2026-12-28 — Этап 4.11.24: tests6 fragment contexts
 
 1. **Shared upstream input и multiline reader.**

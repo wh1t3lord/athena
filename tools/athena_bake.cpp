@@ -7722,6 +7722,22 @@ namespace
             return false;
         }
 
+        bool html5_hidden_input(const html5_token& token) const ATHENA_NOEXCEPT
+        {
+            if (token.kind != html5_token_start ||
+                !equal_literal(token.data, token.size, "input", 5u, true)) return false;
+            for (uint16_t index = token.first_attribute;
+                index < token.first_attribute + token.attribute_count; ++index)
+            {
+                const athena_dom_attribute_t& attribute = attributes_[index];
+                const athena_interned_string_t& name = strings_[attribute.name_id];
+                const athena_interned_string_t& value = strings_[attribute.value_id];
+                if (equal_literal(bytes(name), name.size, "type", 4u, true) &&
+                    equal_literal(bytes(value), value.size, "hidden", 6u, true)) return true;
+            }
+            return false;
+        }
+
         bool html5_block(const html5_token& token) const ATHENA_NOEXCEPT
         {
             static const char* const names[] = {
@@ -7997,6 +8013,9 @@ namespace
                     after_html = false;
                     body_started = true;
                 }
+                if (token.kind == html5_token_start && fragment_node == ATHENA_INVALID_ID16 &&
+                    equal_literal(token.data, token.size, "input", 5u, true))
+                    (void)html5_close_to("select", open, depth);
                 uint16_t parsed_table = html5_table_context(open, depth);
                 bool actual_table = false;
                 uint16_t actual_table_node = 0u;
@@ -8102,7 +8121,7 @@ namespace
                     html5_close_to("a", open, depth))
                     html5_active_clear_marker(formatting, format_depth);
                 uint16_t foster_table = 0u;
-                if (table != 0u &&
+                if (table != 0u && !html5_hidden_input(token) &&
                     ((token.kind == html5_token_start && !html5_table_related(token)) ||
                         (token.kind == html5_token_end && !html5_table_related(token)) ||
                         (token.kind == html5_token_text && raw_kind == 0u)))
@@ -8167,16 +8186,15 @@ namespace
                             if (token.size == 0u) continue;
                         }
                     }
-                    if (raw_kind == 3u && depth > 1u)
+                    if (raw_kind != 0u && depth > 1u)
                     {
                         const uint16_t current = open[depth - 1u];
                         const uint16_t position = nodes_[current].next_sibling;
-                        if (html5_named(nodes_[current], "plaintext", 9u) &&
-                            position != ATHENA_INVALID_ID16 &&
+                        if (position != ATHENA_INVALID_ID16 &&
                             html5_named(nodes_[position], "table", 5u) &&
                             nodes_[position].parent == nodes_[current].parent)
                         {
-                            status = html5_foster_text(token.data, token.size, true, current,
+                            status = html5_foster_text(token.data, token.size, raw_kind != 2u, current,
                                 last[depth - 1u], position, ATHENA_INVALID_ID16, open, last, depth,
                                 formatting, format_depth, document_id, source_index);
                             if (status != ATHENA_STATUS_SUCCESS) return status;

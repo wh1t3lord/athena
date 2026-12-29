@@ -1,5 +1,36 @@
 # Athena — история выполненной работы
 
+## 2026-12-29 — Этап 5.1.17: CSS1 border-width
+
+1. **Feature 62 и compact border records.**
+   - Добавлены default-on `ATHENA_CSS1_BORDER_WIDTH_ENABLED`, independent runtime switch и optional section 52 v1. 12-byte record содержит node index, four non-negative Q4 widths, four solid bits и zeroed reserved byte. C99 lookup валидирует flags/ownership/reserved/duplicates; compile-off возвращает `NOT_COMPILED`.
+   - Manifest directive `css1-border-width` выбирает новое поведение; без него section 52 отсутствует. Runtime disable отклоняет section 52, compile-disabled layout отклоняет пакет.
+   - Four longhands и shorthand используют independent per-side priorities. `thin/medium/thick` принимаются в каждом component и отображаются в 1/3/5px. Initial width — medium, initial style — none. Negative/percent/`auto` подавляют declaration. Explicit `inherit` копирует width/style; implicit inheritance отсутствует.
+
+2. **Whole-pixel border boxes и rect paint.**
+   - Used widths получаются усечением Q4 до whole CSS pixels. `1ex` даёт Athena 8px против Brave 7px из-за pre-quantized 7.84375px; `1pt` хранится как 1.3125px, но used value в обоих — 1px.
+   - Content width/height включают padding+borders. Auto width сначала вычитает horizontal borders, затем добавляет их, поэтому outer width равна containing width. Border+padding сдвигают text origin; inline vertical borders не меняют baseline или line height.
+   - Baker испускает до четырёх rect commands: top/bottom включают углы, right/left — среднюю высоту. `source_index == box_index`, цвет — currentColor. Zero/`none` стороны не создают commands.
+   - Runtime validator проверяет каждую border rect по node record, whole-pixel geometry и color; malformed rect не проходит как background. `none` width больше не участвует в layout.
+
+3. **Brave и deterministic evidence.**
+   - Case `001203_css1_border_width` содержит **47 IDs, 24 targets, 49 records, 96 commands и 4 glyphs** при 640×900, DPR 1. **92 exact computed components + 4 `ex` deltas**, **91 exact local-geometry components + 5 deltas**, **4/4 exact glyph-Y**.
+   - Остальные geometry deltas — два `ex` и три inline font metrics. Все **96 side pixel samples** совпадают; samples размещены на 0.5px внутри border для корректной работы с fractional origins.
+   - Package содержит **96 commands в 4 batches / 4 draw calls**. Размер — **16 448 bytes**, FNV-1a `0xFAC8EB5F`; reference RGBA — `0xDB8C2525`. C99 smoke проверяет border pixels, **4 visible glyphs**, malformed records, two reads и switches. Repeated bake, physical preorder и deterministic RGBA успешны.
+
+4. **Offline integration и manifests.**
+   - Пять committed solutions содержат **159/159/226/226/226 projects**, GUIDs `...0113–0115`; native runner выполняет **137 unique VS2013 tests**. Добавлены default/disabled smoke и Python corpus.
+   - Manifests — **1 203 cases / 2 326 mappings**, включая пять mappings для longhands/shorthand; solutions **5/5**, evidence — **0 changed**. `AGENTS.md` — **32 714 bytes**, ниже 32 KiB. Добавлены English case README, `docs/css-1-border-width.md`, root README и IDE documentation.
+
+5. **Focused и полная verification.**
+   - Полная сборка сначала выявила minimal-profile `C4505` для border helper при выключенном paint. Helper получил те же outer feature guards, что и decoration path; повторная сборка и minimal target успешны.
+   - Полный VS2026 CTest — **1 337/1 337**, **54.14 s**. Все три новых tests и прежние goldens зелёные.
+   - Итоговый focused gate — **8:55.207**: VS2013 **4:36.462**, VS2026 **2:11.304**, manifest/license **2:07.267**, whitespace **0.159 s**. Все четыре VS2013 configurations, applications и committed offline solutions успешны; border default/disabled smoke проходят в каждой конфигурации.
+   - Полная WSL/hosted matrix по cadence на этом промежуточном пункте не запускалась; локальные VS2013/VS2026 gates и все evidence зелёные.
+
+6. **Следующий пункт.**
+   - Следующий этап — **5.1.18 CSS1 border-color**: four longhands, shorthand, per-side currentColor и custom colors, border paint, compact binary records и Brave/pixel comparisons.
+
 ## 2026-12-29 — Этап 5.1.16: CSS1 padding
 
 1. **Feature 61 и compact padding records.**

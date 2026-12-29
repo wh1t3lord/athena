@@ -1,0 +1,28 @@
+body, div, span { color: #000; font-family: monospace; font-size: 16px; line-height: 20px; }
+body { margin: 0; }
+.case { width: 200px; }
+.target { width: 80px; height: 20px; border-style: solid; }
+.family { height: auto; }
+.family .target { width: 40px; }
+#border-zero { border-width: 0; }
+#border-longhands { border-top-width: 1px; border-right-width: 2px; border-bottom-width: 3px; border-left-width: 4px; }
+#border-thin { border-width: thin; }
+#border-medium { border-width: medium; }
+#border-thick { border-width: thick; }
+#border-em { border-width: 0.5em; }
+#border-ex { border-width: 1ex; }
+#border-pt { border-width: 1pt; }
+#border-pc { border-width: 1pc; }
+#border-short1 { border-width: 2px; }
+#border-short2 { border-width: 1px 2px; }
+#border-short3 { border-width: 1px 2px 3px; }
+#border-short4 { border-width: 1px 2px 3px 4px; }
+#border-override { border-width: 2px; border-top-width: 6px; }
+#border-invalid-negative { border-width: 2px; border-width: 4px -1px; }
+#border-invalid-percent { border-width: 2px; border-width: 5%; }
+#border-invalid-auto { border-width: 2px; border-width: auto; }
+#border-parent-default, #border-parent-inherit { border-width: 2px; }
+#border-child-inherit { border-width: inherit; border-style: inherit; }
+#border-auto-width { width: auto; height: 20px; border-width: 2px; border-style: solid; }
+#border-content { height: auto; padding: 2px; border-width: 4px; }
+#border-inline { padding: 1px 2px; border-width: 2px 4px 6px 8px; border-style: solid; }

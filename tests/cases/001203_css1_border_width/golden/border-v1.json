@@ -1,0 +1,113 @@
+{
+  "browser_comparisons": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "computed_deltas": 4,
+    "computed_exact": 92,
+    "computed_values": 96,
+    "deltas": {
+      "ex_q4": {
+        "athena_stored_q4": 128,
+        "athena_used": 8.0,
+        "brave_unquantized": 7.84375,
+        "brave_used": 7.0
+      },
+      "inline_font": {
+        "athena_advance": 8.0,
+        "athena_box_height": 30.0,
+        "brave_advance": 8.796875,
+        "brave_range_height": 29.0
+      },
+      "pt_q4": {
+        "athena_stored_q4": 21,
+        "athena_used": 1.0,
+        "brave_computed": 1.0,
+        "brave_unquantized": 1.328125
+      }
+    },
+    "documents": 1,
+    "dpr": 1,
+    "glyph_y": 4,
+    "glyph_y_deltas": 0,
+    "glyph_y_exact": 4,
+    "horizontal_dom_checks": 4,
+    "local_geometry": 96,
+    "local_geometry_deltas": 5,
+    "local_geometry_exact": 91,
+    "metadata": "tests/cases/001203_css1_border_width/golden/browser-border.json",
+    "metadata_fnv1a": "0x34F91C3C",
+    "viewport": "640x900"
+  },
+  "inputs": {
+    "border.athbake": {
+      "fnv1a": "0xCE689E69",
+      "path": "tests/cases/001203_css1_border_width/input/border.athbake"
+    },
+    "border.css": {
+      "fnv1a": "0x889E1C67",
+      "path": "tests/cases/001203_css1_border_width/input/border.css"
+    },
+    "border.html": {
+      "fnv1a": "0x7B384A8C",
+      "path": "tests/cases/001203_css1_border_width/input/border.html"
+    }
+  },
+  "profile": "CSS_1_BORDER_WIDTH",
+  "rendering": {
+    "border_pixel_samples": 96,
+    "border_pixel_samples_exact": 96,
+    "browser_pixel_identity_claimed": false,
+    "browser_png_path": "tests/cases/001203_css1_border_width/golden/browser-border.png",
+    "browser_png_sha256": "84a445bb668bc6bfa4ed2985543189976cf6d84a9fce1f58794a96112d930fc0",
+    "comparison": "Whole-pixel border rects and 96 side/corner samples are checked in each renderer's local box",
+    "from_surface": true,
+    "reference_rgba_bytes": 2304000,
+    "reference_rgba_fnv1a": "0xDB8C2525",
+    "reference_rgba_path": "tests/cases/001203_css1_border_width/golden/border-v1.rgba",
+    "visible_glyph_checks": 4
+  },
+  "schema": 1,
+  "scope": {
+    "auto_width_and_content_box": true,
+    "browser_identical_typography_claimed": false,
+    "complete_css1_claimed": false,
+    "existing_c99_abi_changed": false,
+    "explicit_inherit_no_implicit": true,
+    "four_longhands_and_shorthand": true,
+    "inline_borders_preserve_baseline": true,
+    "negative_percent_auto_rejected": true,
+    "nonnegative_lengths_and_whole_pixel_used_values": true,
+    "other_border_styles": false,
+    "solid_style_composition_only": true,
+    "thin_medium_thick": true
+  },
+  "specification": "https://www.w3.org/TR/2008/REC-CSS1-20080411/#border-width",
+  "status": "PASS",
+  "supported": {
+    "batches": 4,
+    "border_records": 49,
+    "commands": 96,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "dom_nodes": 78,
+    "draw_calls": 4,
+    "glyphs": 4,
+    "ids": 47,
+    "package_bytes": 16448,
+    "package_fnv1a": "0xFAC8EB5F",
+    "package_path": "tests/cases/001203_css1_border_width/golden/border-v1.athb",
+    "physical_preorder_validated": true,
+    "record_bytes": 12,
+    "section_version": 1,
+    "sections": 27,
+    "targets": 24,
+    "text_runs": 4
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_and_runtime_switches": true,
+    "legacy_profile_without_directive": true,
+    "malformed_records_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

@@ -4,6 +4,8 @@
 import argparse
 import base64
 import hashlib
+import functools
+import http.server
 import json
 import os
 from pathlib import Path
@@ -11,6 +13,7 @@ import socket
 import struct
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -762,6 +765,10 @@ def main():
                         help="Capture media source selection and network/error state")
     parser.add_argument("--computed-styles", action="store_true",
                         help="Include computed font properties and line height")
+    parser.add_argument("--visit-target", action="store_true",
+                        help="Navigate to target.html before the document to mark links visited")
+    parser.add_argument("--active-anchor", action="store_true",
+                        help="Hold the left mouse button on the anchor element during capture")
     args = parser.parse_args()
     args.native_zoom = args.native_zoom or args.command_zoom
     process = None
@@ -793,6 +800,16 @@ def main():
         version = subprocess.check_output([str(browser), "--version"], text=True,
                                           timeout=30.0).strip()
         port = free_port()
+        html_url = html.as_uri()
+        httpd = None
+        http_thread = None
+        if args.visit_target:
+            handler = functools.partial(http.server.SimpleHTTPRequestHandler,
+                directory=str(html.parent))
+            httpd = http.server.ThreadingHTTPServer(("127.0.0.1", free_port()), handler)
+            http_thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+            http_thread.start()
+            html_url = "http://127.0.0.1:{}/{}".format(httpd.server_port, html.name)
         command = [str(browser)]
         if not args.headful:
             command.append("--headless")
@@ -821,9 +838,43 @@ def main():
                 "width": args.width, "height": args.height,
                 "deviceScaleFactor": args.dpr, "mobile": False,
             })
-            tools.call("Page.navigate", {"url": html.as_uri()})
-            tools.wait_event("Page.loadEventFired", 30.0)
+            if args.visit_target:
+                tools.call("Page.navigate", {"url": html_url})
+                tools.wait_event("Page.loadEventFired", 30.0)
+                state = tools.call("Runtime.evaluate", {
+                    "expression": "JSON.stringify((r=>({x:r.x,y:r.y,width:r.width,height:r.height}))(document.getElementById('anchor').getBoundingClientRect()))",
+                    "returnByValue": True,
+                })
+                rect = json.loads(state["result"]["value"])
+                x = rect["x"] + rect["width"] / 2
+                y = rect["y"] + rect["height"] / 2
+                tools.call("Input.dispatchMouseEvent", {
+                    "type": "mousePressed", "x": x, "y": y,
+                    "button": "left", "clickCount": 1,
+                })
+                tools.call("Input.dispatchMouseEvent", {
+                    "type": "mouseReleased", "x": x, "y": y,
+                    "button": "left", "clickCount": 1,
+                })
+                tools.wait_event("Page.loadEventFired", 30.0)
+            if args.visit_target:
+                tools.call("Runtime.evaluate", {"expression": "history.back()"})
+                time.sleep(0.2)
+            else:
+                tools.call("Page.navigate", {"url": html_url})
+                tools.wait_event("Page.loadEventFired", 30.0)
             tools.call("Page.bringToFront")
+            if args.active_anchor:
+                state = tools.call("Runtime.evaluate", {
+                    "expression": "JSON.stringify((r=>({x:r.x,y:r.y,width:r.width,height:r.height}))(document.getElementById('anchor').getBoundingClientRect()))",
+                    "returnByValue": True,
+                })
+                rect = json.loads(state["result"]["value"])
+                tools.call("Input.dispatchMouseEvent", {
+                    "type": "mousePressed", "x": rect["x"] + rect["width"] / 2,
+                    "y": rect["y"] + rect["height"] / 2,
+                    "button": "left", "clickCount": 1,
+                })
             drive_browser_zoom(tools, args.zoom, args.native_zoom, args.trace_zoom,
                                process.pid, args.command_zoom)
             actual_zoom = tools.call("Page.getLayoutMetrics")["cssVisualViewport"]["zoom"]
@@ -1084,6 +1135,10 @@ def main():
     else:
         return_code = 0
     finally:
+        if httpd is not None:
+            httpd.shutdown()
+            httpd.server_close()
+            http_thread.join(timeout=2.0)
         if tools is not None:
             tools.close()
         if process is not None and process.poll() is None:

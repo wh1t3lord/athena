@@ -1,0 +1,11 @@
+body, div, span, a { font-family: monospace; font-size: 16px; line-height: 20px; margin: 0; padding: 0; }
+* { color: #111111; }
+#paragraph { width: 64px; }
+#paragraph:first-line { color: #010203; }
+#paragraph:first-letter { color: #040506; }
+#inline:first-line { color: #070809; }
+a:link { color: #0a0b0c; }
+:visited { color: #0d0e0f; }
+a:active { color: #101112; }
+#named:link { color: #131415; }
+a.external:visited { color: #161718; }

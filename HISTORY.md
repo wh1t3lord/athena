@@ -1,5 +1,48 @@
 # Athena — история выполненной работы
 
+## 2026-12-29 — Этап 5.1.24.3: CSS1 pseudo-elements и anchor states
+
+1. **Feature 72 и versioned pseudo records.**
+   - Добавлены default-on `ATHENA_CSS1_PSEUDO_ENABLED`, independent extended runtime switch и optional section 62 v1 с 16-byte `{first_line_color, first_letter_color, node_index, first_line_rule, first_letter_rule, reserved}` records. Section 54 содержит optional word `0x0180` для features 71/72.
+   - C99 `athena_css1_pseudo` валидирует element ownership, pseudo-rule flags, диапазоны и duplicates. Compile-off lookup возвращает `NOT_COMPILED`; compile-disabled layout отклоняет section 62. Legacy config/header ABI и прежние section IDs/strides сохранены.
+   - Три package variants имеют по **29 sections**, **9 pseudo records** и **9 cascade records**; каждый пакет занимает **5 568 bytes**.
+
+2. **Selectors, specificity и pseudo restrictions.**
+   - Selector flags пополнены `FIRST_LINE`, `FIRST_LETTER`, `LINK`, `VISITED`, `ACTIVE` и общей `PSEUDO_MASK`. Pseudo classes добавляют один class-level specificity component; omitted anchor type имеет zero tag specificity, а явный `a` — один.
+   - Unknown pseudo names и multiple pseudo-elements отклоняются. First-line/first-letter разрешены только в final selector part; anchor pseudo-classes работают и в contextual selectors.
+   - Для first-line/first-letter реализован разрешённый CSS1-core `color` subset. Остальные declarations на этих pseudo selectors игнорируются без нарушения normal cascade.
+
+3. **Linear first-line/first-letter layout и paint.**
+   - First-line/first-letter используют independent cascade IDs 67/68 и не конкурируют с normal color declarations. Missing first-letter наследует цвет first-line; missing first-line использует normal color.
+   - Каждый block frame хранит first-line Y и first glyph index. `append_run` применяет first-line color только к первой line block formatting context. Первый codepoint выделяется в отдельный run только при реальном first-letter rule; ordinary text не получает дополнительных runs.
+   - Inline pseudo records сохраняются, но не меняют inline rendering. В fixture `a` имеет `#040506`, остальная первая строка `#010203`, последующие строки `#111111`.
+
+4. **Deterministic anchor state model.**
+   - Link/visited/active требуют `A[href]`; named anchor без `href` остаётся universal. Поддержаны explicit-type и omitted-type формы `:link`/`:visited`.
+   - Bake-local directives `anchor-state link|visited|active` и `anchor-active <id>` выбирают environment и один active element. В active variant только выбранный anchor получает ACTIVE, остальные href anchors остаются LINK. Active ID проходит final string remap.
+   - Некорректный `anchor-state` отклоняется без output. Legacy profile без `css1-pseudo` сохраняет cascade feature 71 и не содержит section 62.
+
+5. **Brave и deterministic evidence.**
+   - Case `001212_css1_pseudo` содержит **7 IDs, 18 DOM nodes, 8 boxes, 11 text runs, 43 glyphs и 11 commands / 1 batch / 1 draw call** при 640×480, DPR 1. Все **8 root/paragraph geometry components** и **43 glyph-Y/codepoint checks** совпадают с Brave Browser **159.1.101.68**.
+   - Link pixels — `#0a0b0c`; visited — `#0d0e0f`, кроме `a.external:visited` `#161718`; active — `#101112` только у выбранного anchor; named — `#111111`. Все **3 anchor pixel states** совпадают.
+   - Visited capture использует реальный local HTTP navigation. Brave privacy sanitization для `getComputedStyle` учтён: states проверяются по фактическим pixels, а не по sanitized metadata. Active capture удерживает mouse на выбранном anchor.
+   - Package FNV-1a: link `0x353CCF66`, visited `0xEB83BD81`, active `0xCD2781DF`. RGBA FNV-1a: `0x2322845D`, `0x0E60247D`, `0x1D92746D`. Raster comparison фиксирует **9 094 different pixels** across three captures; browser-identical rasterization не заявляется.
+   - C99 default/disabled smoke, malformed records, two reads, runtime switches, invalid-state rejection, repeated bake и physical preorder проходят. Evidence — **0 differences, 0 changed**.
+
+6. **Offline integration и VS2026 verification.**
+   - Пять committed solutions содержат **188/188/255/255/255 projects**, GUIDs `...0130–0132`; native runner выполняет **156 unique VS2013 tests**. Добавлены default/disabled smoke, C++11 compile-off target и Python corpus.
+   - Manifests — **1 212 cases / 2 357 mappings**, solutions **5/5**. Добавлены English case README, `docs/css-1-pseudo.md`, обновлённые `docs/binary-format.md`, root README, browser capture и IDE documentation.
+   - Полная VS2026 сборка и CTest прошли **1 365/1 365 за 53.61 s**. Все три новых tests и прежние goldens зелёные.
+   - Первый focused run выявил VS2013 C99 incompatibility: `snprintf` не объявлен в v120. Добавлен local `PSEUDO_SNPRINTF` mapping на `_snprintf` только для `_MSC_VER < 1900`; отдельная VS2013 Win32 Debug сборка завершилась с **0 warnings / 0 errors**, все три variants прошли.
+
+7. **Focused verification.**
+   - Повторный focused gate завершился успешно за **8:47.598**: VS2013 **4:22.230**, VS2026 **2:21.474**, manifest/license **2:03.728**, whitespace **0.151 s**.
+   - Все четыре VS2013 configurations, VS2026 applications, committed offline solutions, default/disabled smoke, 156 native tests и manifests успешны. Targeted CTest после compatibility fix — **3/3 за 2.21 s**; повторные evidence и `git diff --check` проходят.
+   - Полная WSL/hosted matrix по cadence на этом промежуточном пункте не запускалась.
+
+8. **Следующий пункт.**
+   - Следующий этап — **5.1.24.4 CSS1 acceptance gate**: полный inventory 53 properties и шести behavior records, linked executable registry evidence и focused VS2013/VS2026 verification перед отметкой родительского 5.1.
+
 ## 2026-12-29 — Этап 5.1.24.2: CSS1 cascade, imports, media и recovery
 
 1. **Feature 71 и winning cascade records.**

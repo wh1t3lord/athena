@@ -100,6 +100,7 @@ from css1_float_evidence import outputs as generate_css1_float_evidence
 from css1_list_style_evidence import outputs as generate_css1_list_style_evidence
 from css1_box_evidence import outputs as generate_css1_box_evidence
 from css1_cascade_evidence import outputs as generate_css1_cascade_evidence
+from css1_pseudo_evidence import outputs as generate_css1_pseudo_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -274,11 +275,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 185),
-        "vs17": ("v141", 185),
-        "vs19": ("v142", 252),
-        "vs22": ("v143", 252),
-        "vs26": ("v145", 252),
+        "vs13": ("v120", 188),
+        "vs17": ("v141", 188),
+        "vs19": ("v142", 255),
+        "vs22": ("v143", 255),
+        "vs26": ("v145", 255),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -3475,6 +3476,88 @@ def validate_css1_cascade():
         fail("CSS1 cascade CTest registration is incomplete")
 
 
+def validate_css1_pseudo():
+    case = "001212_css1_pseudo"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "pseudo-manifest.txt")
+    for key, value in (("schema", 1), ("ids", 7), ("pseudo_records", 9),
+            ("cascade_records", 9), ("record_bytes", 16), ("section_version", 1),
+            ("feature_extension_section", 54), ("cascade_section", 61), ("pseudo_section", 62),
+            ("feature_id", 72), ("variants", 3), ("text_runs", 11), ("glyphs", 43),
+            ("commands", 11), ("batches", 1), ("draw_calls", 1), ("anchor_pixel_states_exact", 3),
+            ("root_geometry_exact", 8), ("root_geometry_deltas", 0), ("normal_glyphs", 43),
+            ("glyph_exact", 43), ("glyph_deltas", 0), ("negative_manifests", 1),
+            ("raster_pixel_deltas", 9094), ("differences", 0), ("package_bytes", 5568),
+            ("complete_css1", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS1 pseudo manifest mismatch: " + key)
+    if fields["profile"] != "CSS_1_PSEUDO" or fields["status"] != "PASS":
+        fail("CSS1 pseudo profile/status mismatch")
+    for path, content in generate_css1_pseudo_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS1 pseudo reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "pseudo-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
+            supported["ids"] != 7 or supported["pseudo_records"] != 9 or \
+            supported["cascade_records"] != 9 or supported["text_runs"] != 11 or \
+            supported["glyphs"] != 43 or supported["commands"] != 11 or \
+            supported["batches"] != 1 or supported["draw_calls"] != 1 or \
+            supported["feature_extension_section"] != 54 or supported["cascade_section"] != 61 or \
+            supported["pseudo_section"] != 62 or supported["feature_id"] != 72 or \
+            supported["variants"] != 3 or supported["sections"] != 29 or \
+            supported["dom_nodes"] != 18 or supported["boxes"] != 8 or \
+            supported["negative_manifests"] != 1 or supported["differences"] != 0 or \
+            not supported["deterministic_repeated_bake"] or not supported["physical_preorder_validated"]:
+        fail("CSS1 pseudo comparison inventory mismatch")
+    for name in ("link", "visited", "active"):
+        binary = (ROOT / supported["package_path"][name]).read_bytes()
+        if len(binary) != supported["package_bytes"][name] or \
+                supported["package_fnv1a"][name] != "0x{:08X}".format(fnv1a(binary)):
+            fail("CSS1 pseudo package identity mismatch: " + name)
+        rgba_path = GOLDEN_DIR = directory / (name + "-v1.rgba")
+        rgba = rgba_path.read_bytes()
+        if evidence["rendering"]["reference_rgba_fnv1a"][name] != "0x{:08X}".format(fnv1a(rgba)):
+            fail("CSS1 pseudo RGBA identity mismatch: " + name)
+        browser_path = GOLDEN_DIR2 = directory / ("browser-" + name + ".json")
+        if evidence["browser_comparisons"]["metadata_fnv1a"][name] != \
+                html50_metadata_content_id(browser_path):
+            fail("CSS1 pseudo browser metadata identity mismatch: " + name)
+        browser_png = (directory / ("browser-" + name + ".png")).read_bytes()
+        if evidence["rendering"]["browser_png_sha256"][name] != hashlib.sha256(browser_png).hexdigest():
+            fail("CSS1 pseudo browser PNG identity mismatch: " + name)
+    browser = evidence["browser_comparisons"]
+    if browser["anchor_pixel_states_exact"] != 3 or browser["root_geometry_exact"] != 8 or \
+            browser["root_geometry_deltas"] != 0 or browser["normal_glyphs"] != 43 or \
+            browser["glyph_y_exact"] != 43 or browser["glyph_y_deltas"] != 0 or \
+            not browser["visited_computed_styles_privacy_sanitized"]:
+        fail("CSS1 pseudo browser inventory mismatch")
+    rendering = evidence["rendering"]
+    if rendering["visible_glyph_checks"] != 43 or not rendering["from_surface"] or \
+            rendering["browser_pixel_identity_claimed"] or rendering["raster_pixel_deltas"] != 9094:
+        fail("CSS1 pseudo rendering evidence mismatch")
+    scope = evidence["scope"]
+    if not scope["color_subset_only"] or not scope["first_line_block_only"] or \
+            not scope["first_letter_separate_run"] or not scope["named_anchor_excluded"] or \
+            not scope["link_visited_active"] or not scope["single_active_anchor"] or \
+            scope["complete_css1_claimed"] or scope["browser_identical_typography_claimed"] or \
+            scope["existing_config_and_header_abi_changed"]:
+        fail("CSS1 pseudo scope exceeds implemented behavior")
+    if not evidence["validation"]["reference_rgba_reproduced"] or \
+            not evidence["validation"]["legacy_profile_without_directive"] or \
+            not evidence["validation"]["malformed_records_rejected"] or \
+            not evidence["validation"]["invalid_anchor_state_rejected"] or \
+            not evidence["validation"]["compile_and_runtime_switches"]:
+        fail("CSS1 pseudo validation contract mismatch")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS1 pseudo input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css1_pseudo_smoke" not in cmake or "athena_css1_pseudo_corpus" not in cmake or \
+            "athena_css1_pseudo_disabled_smoke" not in cmake:
+        fail("CSS1 pseudo CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -3977,8 +4060,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 154:
-        fail("VS2013 runner must invoke 154 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 156:
+        fail("VS2013 runner must invoke 156 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -4224,6 +4307,7 @@ def main():
         validate_css1_list_style()
         validate_css1_box()
         validate_css1_cascade()
+        validate_css1_pseudo()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

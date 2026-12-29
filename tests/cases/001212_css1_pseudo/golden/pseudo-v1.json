@@ -1,0 +1,143 @@
+{
+  "browser_comparisons": {
+    "anchor_pixel_states_exact": 3,
+    "browser_version": "Brave Browser 159.1.101.68",
+    "documents": 3,
+    "dpr": 1,
+    "glyph_y_deltas": 0,
+    "glyph_y_exact": 43,
+    "metadata_fnv1a": {
+      "active": "0x664DCADD",
+      "link": "0xD8536680",
+      "visited": "0xE06CF794"
+    },
+    "normal_glyphs": 43,
+    "root_geometry_deltas": 0,
+    "root_geometry_exact": 8,
+    "viewport": "640x480",
+    "visited_computed_styles_privacy_sanitized": true
+  },
+  "inputs": {
+    "active.athbake": {
+      "fnv1a": "0xFCD096B7",
+      "path": "tests/cases/001212_css1_pseudo/input/active.athbake"
+    },
+    "invalid-state.athbake": {
+      "fnv1a": "0x40FAC9AA",
+      "path": "tests/cases/001212_css1_pseudo/input/invalid-state.athbake"
+    },
+    "pseudo.athbake": {
+      "fnv1a": "0xF7AB331D",
+      "path": "tests/cases/001212_css1_pseudo/input/pseudo.athbake"
+    },
+    "pseudo.css": {
+      "fnv1a": "0x887D12AF",
+      "path": "tests/cases/001212_css1_pseudo/input/pseudo.css"
+    },
+    "pseudo.html": {
+      "fnv1a": "0x26176AD3",
+      "path": "tests/cases/001212_css1_pseudo/input/pseudo.html"
+    },
+    "target.html": {
+      "fnv1a": "0x6266B933",
+      "path": "tests/cases/001212_css1_pseudo/input/target.html"
+    },
+    "visited.athbake": {
+      "fnv1a": "0x253E025C",
+      "path": "tests/cases/001212_css1_pseudo/input/visited.athbake"
+    }
+  },
+  "profile": "CSS_1_PSEUDO",
+  "rendering": {
+    "athena_nonwhite_pixels": {
+      "active": 1940,
+      "link": 1940,
+      "visited": 1940
+    },
+    "browser_nonwhite_pixels": {
+      "active": 1942,
+      "link": 1942,
+      "visited": 1942
+    },
+    "browser_pixel_identity_claimed": false,
+    "browser_png_sha256": {
+      "active": "3c39983cc5e66db867250b0ee7607b5a28ce7fb7fa568a66aee0719b3f46b1a0",
+      "link": "885c7c139b61b074a9221be3e08a4e25d88fc9b2b0e135dbb9d9fb5c32a0ebdf",
+      "visited": "33149832cdd22860ea1f7d33a33673e2abe111a87d10607d2347b78af5b6e889"
+    },
+    "comparison": "First-line/first-letter runs, root geometry, glyph-Y and exact anchor pixel colors are compared; fallback contours are not claimed identical",
+    "from_surface": true,
+    "raster_pixel_deltas": 9094,
+    "reference_rgba_fnv1a": {
+      "active": "0x1D92746D",
+      "link": "0x2322845D",
+      "visited": "0x0E60247D"
+    },
+    "visible_glyph_checks": 43
+  },
+  "schema": 1,
+  "scope": {
+    "browser_identical_typography_claimed": false,
+    "color_subset_only": true,
+    "complete_css1_claimed": false,
+    "existing_config_and_header_abi_changed": false,
+    "first_letter_separate_run": true,
+    "first_line_block_only": true,
+    "link_visited_active": true,
+    "named_anchor_excluded": true,
+    "single_active_anchor": true
+  },
+  "specification": [
+    "https://www.w3.org/TR/2008/REC-CSS1-20080411/#anchor-pseudo",
+    "https://www.w3.org/TR/2008/REC-CSS1-20080411/#pseudo-elements"
+  ],
+  "status": "PASS",
+  "supported": {
+    "batches": 1,
+    "boxes": 8,
+    "cascade_records": 9,
+    "cascade_section": 61,
+    "commands": 11,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "dom_nodes": 18,
+    "draw_calls": 1,
+    "feature_extension_section": 54,
+    "feature_id": 72,
+    "glyphs": 43,
+    "ids": 7,
+    "negative_manifests": 1,
+    "package_bytes": {
+      "active": 5568,
+      "link": 5568,
+      "visited": 5568
+    },
+    "package_fnv1a": {
+      "active": "0xCD2781DF",
+      "link": "0x353CCF66",
+      "visited": "0xEB83BD81"
+    },
+    "package_path": {
+      "active": "tests/cases/001212_css1_pseudo/golden/active-v1.athb",
+      "link": "tests/cases/001212_css1_pseudo/golden/link-v1.athb",
+      "visited": "tests/cases/001212_css1_pseudo/golden/visited-v1.athb"
+    },
+    "physical_preorder_validated": true,
+    "pseudo_records": 9,
+    "pseudo_section": 62,
+    "record_bytes": 16,
+    "section_version": 1,
+    "sections": 29,
+    "text_runs": 11,
+    "variants": 3
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_and_runtime_switches": true,
+    "invalid_anchor_state_rejected": true,
+    "legacy_profile_without_directive": true,
+    "malformed_records_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

@@ -1,5 +1,36 @@
 # Athena — история выполненной работы
 
+## 2026-12-29 — Этап 5.1.15: CSS1 margins
+
+1. **Feature 60 и compact margin records.**
+   - Добавлены default-on `ATHENA_CSS1_MARGIN_ENABLED`, independent runtime switch и optional section 50 v1. 12-byte record содержит node index, four signed Q4 values, four percent bits, four auto bits и zeroed reserved byte. C99 lookup валидирует ownership/reserved/duplicates и percent+auto conflict; compile-off возвращает `NOT_COMPILED`.
+   - Manifest directive `css1-margin` выбирает новое поведение; без него section 50 отсутствует. Runtime disable отклоняет section 50, compile-disabled layout отклоняет пакет.
+   - Все four longhands и one-to-four-component shorthand используют independent per-side priorities. Shorthand сначала разбирается во временные stack arrays, поэтому invalid declaration не меняет часть сторон. Explicit `inherit` копирует specified values/flags; implicit inheritance отсутствует.
+
+2. **Used geometry, auto и collapsing.**
+   - Percentages, включая vertical, вычисляются от containing block content width. Specified width использует content-box semantics: padding добавляется к outer box width без изменения percentage basis.
+   - Horizontal `auto` margins делят positive remaining space: 80px block в 200px container получает 60/60, одиночный auto left с 10px right получает 110px. Binary records сохраняют auto/percent flags, boxes — resolved float margins.
+   - Sibling collapsing реализует max positive, более отрицательное из двух negative и сумму mixed signs; gaps — 24, −8 и 12px. Parent/child collapsing явно не входит в текущий support slice.
+   - Inline vertical margins не двигают glyphs и не увеличивают line box, horizontal влияют на следующий текст. Negative-left case полностью обрезает один reference glyph; остальные 28 видимы.
+
+3. **Brave и deterministic evidence.**
+   - Case `001201_css1_margins` содержит **50 IDs, 27 targets, 52 records и 29 glyphs** при 640×900, DPR 1. **100 exact computed components + 8 Q4 deltas**, **101 exact local-geometry components + 7 deltas**, **27 exact local glyph-Y + 2 deltas**.
+   - `ex` — Athena 8px, Chromium 7.84375px; `pt` — Q4 1.3125px, Chromium computed 1.33333px/Range 1.328125px. Остальные geometry deltas относятся к inline advance 8px/8.796875px и inline box/Range height 20px/19px. Все **29 DOM-order/codepoint checks** успешны.
+   - Package содержит **29 runs, 29 glyphs, 29 commands и 1 draw call**. Размер — **16 640 bytes**, FNV-1a `0x6EFC5F7C`; reference RGBA — `0xF0EC6214`. C99 smoke проверяет specified/used values, **28 visible + 1 fully clipped glyph**, malformed records, two reads и switches. Repeated bake, physical preorder и deterministic RGBA успешны.
+
+4. **Offline integration и manifests.**
+   - Пять committed solutions содержат **153/153/220/220/220 projects**, GUIDs `...010D–010F`; native runner выполняет **133 unique VS2013 tests**. Добавлены default/disabled smoke и Python corpus.
+   - Manifests — **1 201 cases / 2 316 mappings**, включая пять mappings для longhands/shorthand; solutions **5/5**, evidence — **0 changed**. `AGENTS.md` — **32 745 bytes**, ниже 32 KiB. Добавлены English case README, `docs/css-1-margins.md`, root README и IDE documentation.
+
+5. **Focused и полная verification.**
+   - Во время разработки найден и исправлен branch-order defect: legacy `property == 6` перехватывал percentage/auto shorthand до нового parser. Legacy length-only branch теперь выбирается только при выключенном margin profile; diagnostic checks удалены, основной и legacy-subset bakes успешны.
+   - Полная VS2026 сборка успешна; полный CTest — **1 331/1 331**, **51.17 s**. Все три новых tests и прежние goldens зелёные.
+   - Итоговый focused gate — **7:46.484**: VS2013 **4:03.193**, VS2026 **1:51.000**, manifest/license **1:52.159**, whitespace **0.116 s**. Все четыре VS2013 configurations, applications и committed offline solutions успешны; margin default/disabled smoke проходят в каждой конфигурации.
+   - Полная WSL/hosted matrix по cadence на этом промежуточном пункте не запускалась; локальные VS2013/VS2026 gates и все evidence зелёные.
+
+6. **Следующий пункт.**
+   - Следующий этап — **5.1.16 CSS1 padding**: four longhands, shorthand, non-negative lengths/percentages, inheritance, content-box geometry и invalid handling с compact binary records и Brave/reference comparisons.
+
 ## 2026-12-29 — Этап 5.1.14: CSS1 vertical-align
 
 1. **Feature 59 и compact vertical-align records.**

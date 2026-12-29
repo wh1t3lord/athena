@@ -358,6 +358,12 @@ $tests = @(
     ) },
     @{ Name = 'athena_css1_vertical_disabled_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001200_css1_vertical_align\golden\vertical-v1.athb')
+    ) },
+    @{ Name = 'athena_css1_margin_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001201_css1_margins\golden\margins-v1.athb')
+    ) },
+    @{ Name = 'athena_css1_margin_disabled_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001201_css1_margins\golden\margins-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

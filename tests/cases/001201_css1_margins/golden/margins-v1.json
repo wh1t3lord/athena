@@ -1,0 +1,109 @@
+{
+  "browser_comparisons": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "computed_deltas": 8,
+    "computed_exact": 100,
+    "computed_values": 108,
+    "deltas": {
+      "ex_q4": {
+        "athena": 8.0,
+        "brave": 7.84375,
+        "components": 4
+      },
+      "inline_font": {
+        "athena_advance": 8.0,
+        "athena_box_height": 20.0,
+        "brave_advance": 8.796875,
+        "brave_range_height": 19.0
+      },
+      "pt_q4": {
+        "athena": 1.3125,
+        "brave_computed": 1.33333,
+        "brave_range": 1.328125,
+        "components": 4
+      }
+    },
+    "documents": 1,
+    "dpr": 1,
+    "glyph_y": 29,
+    "glyph_y_deltas": 2,
+    "glyph_y_exact": 27,
+    "horizontal_dom_checks": 29,
+    "local_geometry": 108,
+    "local_geometry_deltas": 7,
+    "local_geometry_exact": 101,
+    "metadata": "tests/cases/001201_css1_margins/golden/browser-margins.json",
+    "metadata_fnv1a": "0x23684565",
+    "viewport": "640x900"
+  },
+  "inputs": {
+    "margins.athbake": {
+      "fnv1a": "0xCDA109CC",
+      "path": "tests/cases/001201_css1_margins/input/margins.athbake"
+    },
+    "margins.css": {
+      "fnv1a": "0x481AC712",
+      "path": "tests/cases/001201_css1_margins/input/margins.css"
+    },
+    "margins.html": {
+      "fnv1a": "0xB53BDF29",
+      "path": "tests/cases/001201_css1_margins/input/margins.html"
+    }
+  },
+  "profile": "CSS_1_MARGINS",
+  "rendering": {
+    "browser_pixel_identity_claimed": false,
+    "browser_png_path": "tests/cases/001201_css1_margins/golden/browser-margins.png",
+    "browser_png_sha256": "0c75a5c7e18e82c1e757a59e98d9c2811c6ce71259d3a9405bc6acc5deb50240",
+    "comparison": "Specified records, used margins, local boxes and local glyph Y are checked independently",
+    "from_surface": true,
+    "fully_clipped_glyphs": 1,
+    "reference_rgba_bytes": 2304000,
+    "reference_rgba_fnv1a": "0xF0EC6214",
+    "reference_rgba_path": "tests/cases/001201_css1_margins/golden/margins-v1.rgba",
+    "visible_glyph_checks": 28
+  },
+  "schema": 1,
+  "scope": {
+    "browser_identical_typography_claimed": false,
+    "complete_css1_claimed": false,
+    "content_box_padding_and_containing_width": true,
+    "existing_c99_abi_changed": false,
+    "explicit_inherit_no_implicit": true,
+    "four_longhands_and_shorthand": true,
+    "inline_vertical_margins_ignored": true,
+    "parent_child_margin_collapsing": false,
+    "positive_negative_mixed_sibling_collapsing": true,
+    "signed_lengths_percentages_auto": true
+  },
+  "specification": "https://www.w3.org/TR/2008/REC-CSS1-20080411/#margin-properties",
+  "status": "PASS",
+  "supported": {
+    "batches": 1,
+    "commands": 29,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "dom_nodes": 106,
+    "draw_calls": 1,
+    "glyphs": 29,
+    "ids": 50,
+    "margin_records": 52,
+    "package_bytes": 16640,
+    "package_fnv1a": "0x6EFC5F7C",
+    "package_path": "tests/cases/001201_css1_margins/golden/margins-v1.athb",
+    "physical_preorder_validated": true,
+    "record_bytes": 12,
+    "section_version": 1,
+    "sections": 27,
+    "targets": 27,
+    "text_runs": 29
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_and_runtime_switches": true,
+    "legacy_profile_without_directive": true,
+    "malformed_records_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

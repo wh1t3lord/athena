@@ -1248,6 +1248,7 @@ namespace
         bool align_seen = false;
         bool indent_seen = false;
         bool vertical_align_seen = false;
+        bool margin_seen = false;
         char line[1024];
         while ((status == ATHENA_STATUS_SUCCESS) && (fgets(line, sizeof(line), file) != 0))
         {
@@ -1594,6 +1595,26 @@ namespace
                     (uint16_t)(config.optional_features[
                         ATHENA_FEATURE_CSS_1_VERTICAL_ALIGN / ATHENA_FEATURE_BITS_PER_WORD] |
                     (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_CSS_1_VERTICAL_ALIGN %
+                        ATHENA_FEATURE_BITS_PER_WORD)));
+#endif
+            }
+            else if (strcmp(command, "css1-margin") == 0)
+            {
+                if (margin_seen || (*arguments != '\0') ||
+                    (config.css_profile != ATHENA_CSS_PROFILE_LEVEL_1))
+                {
+                    status = ATHENA_STATUS_INVALID_ARGUMENT;
+                    break;
+                }
+                margin_seen = true;
+#if !ATHENA_CSS1_MARGIN_ENABLED
+                status = ATHENA_STATUS_NOT_COMPILED;
+#else
+                config.optional_features[
+                    ATHENA_FEATURE_CSS_1_MARGIN / ATHENA_FEATURE_BITS_PER_WORD] =
+                    (uint16_t)(config.optional_features[
+                        ATHENA_FEATURE_CSS_1_MARGIN / ATHENA_FEATURE_BITS_PER_WORD] |
+                    (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_CSS_1_MARGIN %
                         ATHENA_FEATURE_BITS_PER_WORD)));
 #endif
             }
@@ -9970,6 +9991,22 @@ namespace
             return false;
         }
 
+        bool css1_margin_document() const ATHENA_NOEXCEPT
+        {
+#if ATHENA_CSS1_MARGIN_ENABLED
+            for (uint16_t index = 0u; index < declarations_.size(); ++index)
+            {
+                const athena_interned_string_t& name = strings_[declarations_[index].property_name_id];
+                if (equal_literal(bytes(name), name.size, "margin", 6u) ||
+                    equal_literal(bytes(name), name.size, "margin-top", 10u) ||
+                    equal_literal(bytes(name), name.size, "margin-right", 12u) ||
+                    equal_literal(bytes(name), name.size, "margin-bottom", 13u) ||
+                    equal_literal(bytes(name), name.size, "margin-left", 11u)) return true;
+            }
+#endif
+            return false;
+        }
+
         athena_status_t build(const source_collection& sources,
             const document_collection& documents, section_storage& sections,
             semantic_chunk_output* stream, uint32_t chunk_bytes) ATHENA_NOEXCEPT;
@@ -11125,6 +11162,8 @@ namespace
             dimension height;
             float padding[4];
             float margin[4];
+            int16_t margin_q4[4];
+            int16_t parent_margin_q4[4];
             float offset_x;
             float offset_y;
             float content_offset_y;
@@ -11169,6 +11208,8 @@ namespace
             int16_t parent_vertical_align_q4;
             uint16_t vertical_align_kind;
             uint16_t parent_vertical_align_kind;
+            uint8_t margin_flags;
+            uint8_t parent_margin_flags;
             uint8_t display;
             uint8_t position_absolute;
             uint8_t overflow_hidden;
@@ -11185,6 +11226,7 @@ namespace
             uint8_t css1_align_profile;
             uint8_t css1_indent_profile;
             uint8_t css1_vertical_align_profile;
+            uint8_t css1_margin_profile;
             uint8_t line_height_kind;
             uint8_t line_height_relative;
             uint8_t parent_line_height_kind;
@@ -11265,6 +11307,7 @@ namespace
         athena::vector<athena_css1_text_align_t> aligns_;
         athena::vector<athena_css1_text_indent_t> indents_;
         athena::vector<athena_css1_vertical_align_t> verticals_;
+        athena::vector<athena_css1_margin_t> margins_;
         athena::vector<vertical_glyph> vertical_glyphs_;
         athena::vector<uint16_t> box_map_;
         athena::vector<uint16_t> candidates_;
@@ -11282,6 +11325,7 @@ namespace
         uint8_t css1_align_;
         uint8_t css1_indent_;
         uint8_t css1_vertical_align_;
+        uint8_t css1_margin_;
         bool ready_;
 
         static bool string_equal(const semantic_builder& semantic, uint16_t id,
@@ -11385,6 +11429,10 @@ namespace
             const athena_css_declaration_t& declaration, const computed_style& style,
             int16_t& value, uint16_t& kind) ATHENA_NOEXCEPT;
         static float css1_vertical_raise(const computed_style& style) ATHENA_NOEXCEPT;
+        static bool css1_margin_data(const semantic_builder& semantic, uint16_t string_id,
+            const computed_style& style, int16_t* values, uint8_t& flags) ATHENA_NOEXCEPT;
+        static float css1_margin_side(const computed_style& style, uint8_t side,
+            float parent_width) ATHENA_NOEXCEPT;
         static bool css1_line_height_data(const uint8_t* data, uint32_t size,
             const computed_style& style, computed_style& output) ATHENA_NOEXCEPT;
         static void css1_line_height_refresh(computed_style& style) ATHENA_NOEXCEPT;
@@ -11428,10 +11476,11 @@ namespace
               texts_(memory), glyphs_(memory), fonts_(memory), font_sizes_(memory),
               line_heights_(memory), colors_(memory), backgrounds_(memory), spacings_(memory),
               decorations_(memory), transforms_(memory), aligns_(memory), indents_(memory),
-              verticals_(memory), vertical_glyphs_(memory), box_map_(memory), candidates_(memory),
-              word_(memory), depth_(0u), html50_controls_(0u), css1_font_(0u), css1_color_(0u),
-              css1_background_(0u), css1_spacing_(0u), css1_decoration_(0u), css1_transform_(0u),
-              css1_align_(0u), css1_indent_(0u), css1_vertical_align_(0u), ready_(false)
+              verticals_(memory), margins_(memory), vertical_glyphs_(memory), box_map_(memory),
+              candidates_(memory), word_(memory), depth_(0u), html50_controls_(0u), css1_font_(0u),
+              css1_color_(0u), css1_background_(0u), css1_spacing_(0u), css1_decoration_(0u),
+              css1_transform_(0u), css1_align_(0u), css1_indent_(0u), css1_vertical_align_(0u),
+              css1_margin_(0u), ready_(false)
         {
             memset(&profile_, 0, sizeof(profile_));
             ready_ = html32_geometry_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -11451,6 +11500,7 @@ namespace
                 aligns_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 indents_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 verticals_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                margins_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 vertical_glyphs_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 box_map_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 candidates_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -11517,6 +11567,11 @@ namespace
             css1_vertical_align_ = enabled;
         }
 
+        void set_css1_margin(uint8_t enabled) ATHENA_NOEXCEPT
+        {
+            css1_margin_ = enabled;
+        }
+
         bool ready() const ATHENA_NOEXCEPT
         {
             return ready_;
@@ -11541,6 +11596,7 @@ namespace
             aligns_.clear();
             indents_.clear();
             verticals_.clear();
+            margins_.clear();
             vertical_glyphs_.clear();
             box_map_.clear();
             candidates_.clear();
@@ -12671,6 +12727,9 @@ namespace
         style.parent_vertical_align_q4 = parent_style != 0 ? parent_style->vertical_align_q4 : 0;
         style.parent_vertical_align_kind = parent_style != 0 ? parent_style->vertical_align_kind :
             (uint16_t)ATHENA_CSS1_VERTICAL_ALIGN_BASELINE;
+        for (uint8_t side = 0u; side < 4u; ++side)
+            style.parent_margin_q4[side] = parent_style != 0 ? parent_style->margin_q4[side] : 0;
+        style.parent_margin_flags = parent_style != 0 ? parent_style->margin_flags : 0u;
         style.parent_font_size_q4 = parent_style != 0 ? parent_style->font_size_q4 :
             style.font_size_q4;
         style.parent_font_size_exact = parent_style != 0 ? parent_style->font_size_exact :
@@ -13930,6 +13989,68 @@ namespace
         return 0.0f;
     }
 
+    bool layout_builder::css1_margin_data(const semantic_builder& semantic, uint16_t string_id,
+        const computed_style& style, int16_t* values, uint8_t& flags) ATHENA_NOEXCEPT
+    {
+        if (string_equal(semantic, string_id, "inherit"))
+        {
+            for (uint8_t side = 0u; side < 4u; ++side) values[side] = style.parent_margin_q4[side];
+            flags = style.parent_margin_flags;
+            return true;
+        }
+        const athena_interned_string_t& text = semantic.strings_[string_id];
+        const uint8_t* data = semantic.pool_.data() + text.offset;
+        int16_t parsed[4];
+        uint8_t kinds[4];
+        uint8_t count = 0u;
+        uint32_t cursor = 0u;
+        while (cursor < text.size)
+        {
+            while (cursor < text.size && layout_space(data[cursor])) ++cursor;
+            if (cursor == text.size) break;
+            if (count == 4u) return false;
+            const uint32_t begin = cursor;
+            while (cursor < text.size && !layout_space(data[cursor])) ++cursor;
+            const uint32_t size = cursor - begin;
+            if (semantic_builder::equal_literal(data + begin, size, "auto", 4u, true))
+            {
+                parsed[count] = 0;
+                kinds[count] = 2u;
+            }
+            else
+            {
+                uint16_t percent = 0u;
+                if (css1_background_position_atom(data + begin, size, style,
+                    parsed[count], percent) != 4u) return false;
+                kinds[count] = percent != 0u ? 1u : 0u;
+            }
+            ++count;
+        }
+        if (count == 0u) return false;
+        const uint8_t indices[4] = {0u, (uint8_t)(count > 1u ? 1u : 0u),
+            (uint8_t)(count > 2u ? 2u : 0u),
+            (uint8_t)(count > 3u ? 3u : (count > 1u ? 1u : 0u))};
+        flags = 0u;
+        for (uint8_t side = 0u; side < 4u; ++side)
+        {
+            values[side] = parsed[indices[side]];
+            if (kinds[indices[side]] == 1u) flags |= (uint8_t)(1u << side);
+            else if (kinds[indices[side]] == 2u) flags |= (uint8_t)(1u << (side + 4u));
+        }
+        return true;
+    }
+
+    float layout_builder::css1_margin_side(const computed_style& style, uint8_t side,
+        float parent_width) ATHENA_NOEXCEPT
+    {
+        const uint8_t percent = (uint8_t)(1u << side);
+        const uint8_t automatic = (uint8_t)(1u << (side + 4u));
+        if ((style.margin_flags & automatic) != 0u) return 0.0f;
+        if ((style.margin_flags & percent) != 0u)
+            return parent_width * ((float)style.margin_q4[side] / 1600.0f);
+        return (float)style.margin_q4[side] / 16.0f;
+    }
+
     athena_status_t layout_builder::apply_declaration(
         const semantic_builder& semantic, const athena_css_declaration_t& declaration,
         computed_style& style, priority* priorities) ATHENA_NOEXCEPT
@@ -13975,6 +14096,14 @@ namespace
             string_equal(semantic, declaration.property_name_id, "text-indent")) property = 28u;
         else if (style.css1_vertical_align_profile != 0u &&
             string_equal(semantic, declaration.property_name_id, "vertical-align")) property = 29u;
+        else if (style.css1_margin_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "margin-top")) property = 30u;
+        else if (style.css1_margin_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "margin-right")) property = 31u;
+        else if (style.css1_margin_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "margin-bottom")) property = 32u;
+        else if (style.css1_margin_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "margin-left")) property = 33u;
         else if (string_equal(semantic, declaration.property_name_id, "left")) property = 12u;
         else if (string_equal(semantic, declaration.property_name_id, "top")) property = 13u;
         if (property == 10u)
@@ -14249,7 +14378,7 @@ namespace
         {
             status = parse_box(semantic, declaration.value_id, style.padding);
         }
-        else if (property == 6u)
+        else if (property == 6u && style.css1_margin_profile == 0u)
         {
             status = parse_box(semantic, declaration.value_id, style.margin);
         }
@@ -14279,6 +14408,35 @@ namespace
                     css1_line_height_refresh(style);
                 }
             }
+        }
+        else if (property == 6u && style.css1_margin_profile != 0u)
+        {
+            int16_t values[4];
+            uint8_t flags = 0u;
+            if (!css1_margin_data(semantic, declaration.value_id, style, values, flags))
+                return ATHENA_STATUS_SUCCESS;
+            for (uint8_t side = 0u; side < 4u; ++side)
+            {
+                if (!better(next, priorities[30u + side])) continue;
+                const uint8_t mask = (uint8_t)((1u << side) | (1u << (side + 4u)));
+                style.margin_q4[side] = values[side];
+                style.margin_flags = (uint8_t)((style.margin_flags & (uint8_t)~mask) |
+                    (flags & mask));
+                priorities[30u + side] = next;
+            }
+            return ATHENA_STATUS_SUCCESS;
+        }
+        else if (property >= 30u && property <= 33u)
+        {
+            int16_t values[4];
+            uint8_t flags = 0u;
+            if (!css1_margin_data(semantic, declaration.value_id, style, values, flags))
+                return ATHENA_STATUS_SUCCESS;
+            const uint8_t side = (uint8_t)(property - 30u);
+            const uint8_t mask = (uint8_t)((1u << side) | (1u << (side + 4u)));
+            style.margin_q4[side] = values[side];
+            style.margin_flags = (uint8_t)((style.margin_flags & (uint8_t)~mask) |
+                (flags & mask));
         }
         else if (property == 29u)
         {
@@ -14449,13 +14607,17 @@ namespace
     {
         if (style.width.kind == 1u)
         {
-            return style.width.value;
+            return style.width.value + (style.css1_margin_profile != 0u ?
+                style.padding[1] + style.padding[3] : 0.0f);
         }
         if (style.width.kind == 2u)
         {
-            return parent_width * style.width.value * 0.01f;
+            return parent_width * style.width.value * 0.01f +
+                (style.css1_margin_profile != 0u ? style.padding[1] + style.padding[3] : 0.0f);
         }
-        const float width = parent_width - style.margin[1] - style.margin[3];
+        const float width = parent_width - (style.css1_margin_profile != 0u ?
+            css1_margin_side(style, 1u, parent_width) + css1_margin_side(style, 3u, parent_width) :
+            style.margin[1] + style.margin[3]);
         return width > 0.0f ? width : 0.0f;
     }
 
@@ -14494,8 +14656,22 @@ namespace
         parent.pending_space = 0u;
         athena_layout_box_t box;
         memset(&box, 0, sizeof(box));
-        float margin_top = style.margin[0];
-        if (block && (margin_top > parent.previous_margin_bottom))
+        float margins[4];
+        for (uint8_t side = 0u; side < 4u; ++side)
+            margins[side] = style.css1_margin_profile != 0u ?
+                css1_margin_side(style, side, parent.right - parent.left) : style.margin[side];
+        if (style.css1_margin_profile != 0u && !block) margins[0] = margins[2] = 0.0f;
+        float margin_top = margins[0];
+        if (block && style.css1_margin_profile != 0u)
+        {
+            const float previous = parent.previous_margin_bottom;
+            const float collapsed = previous >= 0.0f && margin_top >= 0.0f ?
+                (previous > margin_top ? previous : margin_top) :
+                previous < 0.0f && margin_top < 0.0f ?
+                    (previous < margin_top ? previous : margin_top) : previous + margin_top;
+            margin_top = collapsed - previous;
+        }
+        else if (block && (margin_top > parent.previous_margin_bottom))
         {
             margin_top -= parent.previous_margin_bottom;
         }
@@ -14505,15 +14681,29 @@ namespace
         }
         if ((html50_controls_ != 0u) && (style.position_absolute != 0u))
         {
-            box.x = style.offset_x + style.margin[3];
+            box.x = style.offset_x + margins[3];
             box.y = style.offset_y + margin_top;
         }
         else
         {
-            box.x = (block ? parent.left : parent.cursor_x) + style.margin[3];
+            box.x = (block ? parent.left : parent.cursor_x) + margins[3];
             box.y = parent.cursor_y + margin_top;
         }
         box.width = width_of(style, parent.right - parent.left);
+        if (block && style.css1_margin_profile != 0u && style.width.kind != 0u &&
+            (style.margin_flags & (ATHENA_CSS1_MARGIN_LEFT_AUTO | ATHENA_CSS1_MARGIN_RIGHT_AUTO)) != 0u)
+        {
+            const float remaining = parent.right - parent.left - box.width - margins[1] - margins[3];
+            if (remaining > 0.0f)
+            {
+                const uint8_t count = (uint8_t)(((style.margin_flags & ATHENA_CSS1_MARGIN_LEFT_AUTO) != 0u ? 1u : 0u) +
+                    ((style.margin_flags & ATHENA_CSS1_MARGIN_RIGHT_AUTO) != 0u ? 1u : 0u));
+                const float share = remaining / (float)count;
+                if ((style.margin_flags & ATHENA_CSS1_MARGIN_LEFT_AUTO) != 0u) margins[3] = share;
+                if ((style.margin_flags & ATHENA_CSS1_MARGIN_RIGHT_AUTO) != 0u) margins[1] = share;
+            }
+            if ((style.margin_flags & ATHENA_CSS1_MARGIN_LEFT_AUTO) != 0u) box.x += margins[3];
+        }
         box.height = height_of(style);
         const html32_geometry* geometry = html32_geometry_find(node_index);
         if (geometry != 0 && (geometry->flags & 1u) != 0u)
@@ -14521,7 +14711,7 @@ namespace
         else if (geometry != 0 && (geometry->flags & 4u) != 0u)
             box.y += geometry->content_offset_y;
         memcpy(box.padding, style.padding, sizeof(box.padding));
-        memcpy(box.margin, style.margin, sizeof(box.margin));
+        memcpy(box.margin, margins, sizeof(box.margin));
         box.background = style.background;
         box.color = style.color;
         box.node_index = node_index;
@@ -14532,6 +14722,7 @@ namespace
         box.font_size = style.font_size;
         frame next;
         next.style = style;
+        memcpy(next.style.margin, margins, sizeof(next.style.margin));
         next.vertical_raise = 0.0f;
         next.vertical_box = 0u;
         if (!block && style.css1_vertical_align_profile != 0u)
@@ -14614,8 +14805,8 @@ namespace
             const float trailing_line = (current.cursor_x > current.left) ?
                 current.line_height - (current_style.css1_vertical_align_profile != 0u ?
                     current.line_above : 0.0f) : 0.0f;
-            const float trailing_margin = (depth_ > 2u) ?
-                current.previous_margin_bottom : 0.0f;
+            const float trailing_margin = (depth_ > 2u &&
+                current_style.css1_margin_profile == 0u) ? current.previous_margin_bottom : 0.0f;
             const float content_height = current.cursor_y - box.y + trailing_line -
                 trailing_margin + box.padding[2];
             const float minimum = (current_style.display == ATHENA_LAYOUT_DISPLAY_BLOCK ?
@@ -15355,6 +15546,7 @@ namespace
                 style.css1_align_profile = css1_align_;
                 style.css1_indent_profile = css1_indent_;
                 style.css1_vertical_align_profile = css1_vertical_align_;
+                style.css1_margin_profile = css1_margin_;
                 if (style.css1_color_profile != 0u)
                 {
                     if (style.color == 0xFF000000u) style.color = 0x000000FFu;
@@ -15366,7 +15558,7 @@ namespace
                     style.font_size_exact = (float)style.font_size;
                     css1_line_height_refresh(style);
                 }
-                priority priorities[30];
+                priority priorities[34];
                 memset(priorities, 0, sizeof(priorities));
                 status = gather_rules(semantic, index, candidates_);
                 if (status == ATHENA_STATUS_SUCCESS)
@@ -15482,6 +15674,17 @@ namespace
                     vertical.kind = style.vertical_align_kind;
                     vertical.reserved = 0u;
                     status = verticals_.push_back(vertical);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                }
+                if (css1_margin_ != 0u && semantic.css1_margin_document())
+                {
+                    athena_css1_margin_t margin;
+                    margin.node_index = index;
+                    for (uint8_t side = 0u; side < 4u; ++side)
+                        margin.values_q4[side] = style.margin_q4[side];
+                    margin.flags = style.margin_flags;
+                    margin.reserved = 0u;
+                    status = margins_.push_back(margin);
                     if (status != ATHENA_STATUS_SUCCESS) return status;
                 }
                 if (style.display == 0u)
@@ -15703,6 +15906,11 @@ namespace
         {
             status = add_records(sections, ATHENA_PACKAGE_SECTION_CSS_1_VERTICAL_ALIGN,
                 verticals_.data(), (uint16_t)sizeof(athena_css1_vertical_align_t), verticals_.size(), 2u);
+        }
+        if (status == ATHENA_STATUS_SUCCESS && css1_margin_ != 0u && margins_.size() != 0u)
+        {
+            status = add_records(sections, ATHENA_PACKAGE_SECTION_CSS_1_MARGIN,
+                margins_.data(), (uint16_t)sizeof(athena_css1_margin_t), margins_.size(), 2u);
         }
         return status;
     }
@@ -17070,6 +17278,19 @@ namespace
                     (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_CSS_1_VERTICAL_ALIGN %
                         ATHENA_FEATURE_BITS_PER_WORD)));
             }
+            const uint8_t css1_margin = (uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_1 &&
+                (config.optional_features[ATHENA_FEATURE_CSS_1_MARGIN /
+                    ATHENA_FEATURE_BITS_PER_WORD] & (uint16_t)(1u <<
+                    (ATHENA_FEATURE_CSS_1_MARGIN % ATHENA_FEATURE_BITS_PER_WORD))) != 0u &&
+                semantic.css1_margin_document());
+            if (css1_margin != 0u)
+            {
+                config.optional_features[ATHENA_FEATURE_CSS_1_MARGIN / ATHENA_FEATURE_BITS_PER_WORD] =
+                    (uint16_t)(config.optional_features[
+                        ATHENA_FEATURE_CSS_1_MARGIN / ATHENA_FEATURE_BITS_PER_WORD] |
+                    (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_CSS_1_MARGIN %
+                        ATHENA_FEATURE_BITS_PER_WORD)));
+            }
             layout.set_css1_font(css1_font);
             layout.set_css1_color(css1_color);
             layout.set_css1_background(css1_background);
@@ -17079,6 +17300,7 @@ namespace
             layout.set_css1_align(css1_align);
             layout.set_css1_indent(css1_indent);
             layout.set_css1_vertical_align(css1_vertical_align);
+            layout.set_css1_margin(css1_margin);
             layout.set_html50_controls((uint8_t)((config.optional_features[
                 ATHENA_FEATURE_HTML_5_0_CONTROLS / ATHENA_FEATURE_BITS_PER_WORD] &
                 (uint16_t)(1u << (ATHENA_FEATURE_HTML_5_0_CONTROLS % ATHENA_FEATURE_BITS_PER_WORD))) != 0u));
@@ -17522,6 +17744,7 @@ namespace
                "  css1-align (enables optional text-align feature 57),\n"
                "  css1-indent (enables optional text-indent feature 58),\n"
                "  css1-vertical-align (enables optional vertical-align feature 59),\n"
+               "  css1-margin (enables optional margin feature 60),\n"
                "  css1-color (enables optional color feature 52),\n"
                "  html5-media (enables optional media feature 44),\n"
                "  html53-delta (enables HTML5.3 delta feature 47)\n"

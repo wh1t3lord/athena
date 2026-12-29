@@ -1,8 +1,8 @@
 behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
 css=input/site.css
 css_fnv1a=0x2AC6876F
-evidence=
-evidence_case=
+evidence=golden/background-v1.json
+evidence_case=001192_css1_background
 family=CSS
 feature=background-repeat
 html=input/index.html

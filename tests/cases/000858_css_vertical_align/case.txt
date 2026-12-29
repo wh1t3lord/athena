@@ -1,8 +1,8 @@
 behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
 css=input/site.css
 css_fnv1a=0xE358ACC9
-evidence=
-evidence_case=
+evidence=golden/vertical-v1.json
+evidence_case=001200_css1_vertical_align
 family=CSS
 feature=vertical-align
 html=input/index.html

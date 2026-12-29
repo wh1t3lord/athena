@@ -35,4 +35,4 @@ py -3 tools/css1_box_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke
 ctest --test-dir build/vs26 -C Debug -R '^athena_css1_(box|white_space)_(smoke|disabled_smoke|corpus)$|^athena_css1_box_corpus$' --output-on-failure
 ```
 
-Selectors/cascade, pseudo/anchor behavior, and final CSS1 acceptance are covered by the remaining 5.1.24 subtasks.
+Selectors/cascade and pseudo/anchor behavior are covered by cases `001211` and `001212`; the final inventory is aggregated in [CSS1 acceptance](css-1-acceptance.md).

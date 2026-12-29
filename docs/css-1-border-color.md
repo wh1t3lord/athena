@@ -27,4 +27,4 @@ py -3 tools/css1_border_color_evidence.py --bake build/vs26/Debug/athena_bake.ex
 ctest --test-dir build/vs26 -C Debug -R '^athena_css1_border_color_(smoke|disabled_smoke|corpus)$' --output-on-failure
 ```
 
-The evidence runner also checks deterministic repeated bake, physical preorder, legacy behavior, browser/input/package hashes, and exact generated evidence. Other border styles, the complete border shorthand, full browser font metrics, and complete CSS1 remain subsequent work.
+The evidence runner also checks deterministic repeated bake, physical preorder, legacy behavior, browser/input/package hashes, and exact generated evidence. Full browser font metrics remain subsequent work. Border styles, shorthand, and the profile-wide inventory are covered by their focused cases and [CSS1 acceptance](css-1-acceptance.md).

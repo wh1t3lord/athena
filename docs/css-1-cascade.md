@@ -41,4 +41,4 @@ py -3 tools/css1_cascade_evidence.py --bake build/vs26/Debug/athena_bake.exe --s
 ctest --test-dir build/vs26 -C Debug -R '^athena_css1_cascade_(smoke|disabled_smoke|corpus)$' --output-on-failure
 ```
 
-Pseudo-elements/anchor states and the final CSS1 acceptance inventory remain in 5.1.24.3 and 5.1.24.4.
+Pseudo-elements/anchor states are covered by case `001212`; the final inventory is aggregated in [CSS1 acceptance](css-1-acceptance.md).

@@ -1,8 +1,8 @@
 behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
 css=input/site.css
 css_fnv1a=0xF6C72974
-evidence=
-evidence_case=
+evidence=golden/border-v1.json
+evidence_case=001203_css1_border_width
 family=CSS
 feature=border-top-width
 html=input/index.html

@@ -32,4 +32,4 @@ py -3 tools/css1_border_shorthand_evidence.py --bake build/vs26/Debug/athena_bak
 ctest --test-dir build/vs26 -C Debug -R '^athena_css1_border_shorthand_(smoke|disabled_smoke|corpus)$' --output-on-failure
 ```
 
-Repeated bake, physical preorder, input/browser identities, runtime switching, disabled compatibility, and generated evidence are deterministic. Full browser corner rasterization and complete CSS1 remain subsequent work.
+Repeated bake, physical preorder, input/browser identities, runtime switching, disabled compatibility, and generated evidence are deterministic. Full browser corner rasterization remains subsequent work. The profile-wide inventory is aggregated in [CSS1 acceptance](css-1-acceptance.md).

@@ -18,6 +18,67 @@ VOID_ELEMENTS = {
     "keygen", "nextid", "spacer",
 }
 HEAD_ELEMENTS = {"base", "basefont", "bgsound", "head", "link", "meta", "noscript", "script", "style", "title"}
+CSS1_FOCUSED_CASES = (
+    (("font", "font-family", "font-size", "font-style", "font-variant", "font-weight", "line-height"),
+     "001190_css1_font", "golden/font-v1.json"),
+    (("color", "background-color"), "001191_css1_color", "golden/color-v1.json"),
+    (("background-image", "background-repeat"), "001192_css1_background", "golden/background-v1.json"),
+    (("background-position", "background-attachment"),
+     "001193_css1_background_position", "golden/position-v1.json"),
+    (("background",), "001194_css1_background_shorthand", "golden/shorthand-v1.json"),
+    (("word-spacing", "letter-spacing"), "001195_css1_text_spacing", "golden/spacing-v1.json"),
+    (("text-decoration",), "001196_css1_text_decoration", "golden/decoration-v1.json"),
+    (("text-transform",), "001197_css1_text_transform", "golden/transform-v1.json"),
+    (("text-align",), "001198_css1_text_align", "golden/align-v1.json"),
+    (("text-indent",), "001199_css1_text_indent", "golden/indent-v1.json"),
+    (("vertical-align",), "001200_css1_vertical_align", "golden/vertical-v1.json"),
+    (("margin", "margin-top", "margin-right", "margin-bottom", "margin-left"),
+     "001201_css1_margins", "golden/margins-v1.json"),
+    (("padding", "padding-top", "padding-right", "padding-bottom", "padding-left"),
+     "001202_css1_padding", "golden/padding-v1.json"),
+    (("border-width", "border-top-width", "border-right-width", "border-bottom-width", "border-left-width"),
+     "001203_css1_border_width", "golden/border-v1.json"),
+    (("border-color",), "001204_css1_border_color", "golden/colors-v1.json"),
+    (("border-style",), "001205_css1_border_style", "golden/styles-v1.json"),
+    (("border", "border-top", "border-right", "border-bottom", "border-left"),
+     "001206_css1_border_shorthand", "golden/shorthand-v1.json"),
+    (("display",), "001207_css1_display", "golden/display-v1.json"),
+    (("float", "clear"), "001208_css1_float_clear", "golden/float-v1.json"),
+    (("list-style", "list-style-type", "list-style-image", "list-style-position"),
+     "001209_css1_list_style", "golden/list-v1.json"),
+    (("width", "height", "white-space"), "001210_css1_box_whitespace", "golden/box-v1.json"),
+    ((), "001211_css1_cascade", "golden/cascade-v1.json"),
+    ((), "001212_css1_pseudo", "golden/pseudo-v1.json"),
+)
+CSS1_PROPERTY_EVIDENCE = {
+    feature: (case, evidence)
+    for features, case, evidence in CSS1_FOCUSED_CASES
+    for feature in features
+}
+CSS1_CASE_EVIDENCE = {case: evidence for _, case, evidence in CSS1_FOCUSED_CASES}
+CSS1_BEHAVIOR_EVIDENCE = {
+    "selector-class-id": ("001211_css1_cascade", "golden/cascade-v1.json"),
+    "cascade-important": ("001211_css1_cascade", "golden/cascade-v1.json"),
+    "at-import": ("001211_css1_cascade", "golden/cascade-v1.json"),
+    "at-media": ("001211_css1_cascade", "golden/cascade-v1.json"),
+    "anchor-pseudo": ("001212_css1_pseudo", "golden/pseudo-v1.json"),
+    "pseudo-line-letter": ("001212_css1_pseudo", "golden/pseudo-v1.json"),
+}
+
+
+def css1_record_evidence(module, record):
+    if module["id"] != "CSS_1":
+        return None
+    feature = record.get("name", record.get("feature", ""))
+    return CSS1_PROPERTY_EVIDENCE.get(feature) or CSS1_BEHAVIOR_EVIDENCE.get(feature)
+
+
+def css1_evidence(group):
+    for module, record in group["records"]:
+        evidence = css1_record_evidence(module, record)
+        if evidence is not None:
+            return evidence
+    return None
 
 
 def rows(path, count):
@@ -154,6 +215,8 @@ def html50_evidence(group):
 
 
 def profile_status(group, module):
+    if css1_evidence(group) is not None and module["id"] == "CSS_1":
+        return "PASS"
     if html10_record(module) and group["kind"] in ("html", "behavior"):
         return "PASS"
     if html20_record(module) and group["kind"] == "behavior" and \
@@ -178,6 +241,9 @@ def profile_status(group, module):
 
 def profile_reference(module, record):
     reference = record["reference"] if "reference" in record else record["href"]
+    css1 = css1_record_evidence(module, record)
+    if css1 is not None:
+        return "SPEC_GOLDEN tests/cases/{}/{}; {}".format(css1[0], css1[1], reference)
     if html10_record(module):
         return "SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; " + reference
     if html20_record(module) and record.get("feature") in {
@@ -201,13 +267,14 @@ def profile_reference(module, record):
 
 def case_status(group):
     if group["kind"] == "behavior":
-        if html10_record(group["records"][0][0]) or html20_evidence(group) or \
-                html32_evidence(group) or html401_evidence(group) or xhtml_evidence(group) or \
-                html50_evidence(group):
+        if css1_evidence(group) is not None or html10_record(group["records"][0][0]) or \
+                html20_evidence(group) or html32_evidence(group) or html401_evidence(group) or \
+                xhtml_evidence(group) or html50_evidence(group):
             return "PASS"
         return group["status"]
     if group["kind"] == "css":
-        statuses = {module_status(module["id"]) for module, _ in group["records"]}
+        statuses = {"PASS" if css1_record_evidence(module, record) is not None else
+                    module_status(module["id"]) for module, record in group["records"]}
         if len(statuses) == 1:
             return next(iter(statuses))
     return "IMPLEMENTING"
@@ -270,6 +337,7 @@ def clean(value):
 
 def case_readme(case_id, directory, group):
     status = case_status(group)
+    css1 = css1_evidence(group)
     module, _, reference = primary_record(group)
     lines = [
         "# {} — {}".format(case_id, group["feature"]),
@@ -324,6 +392,12 @@ def case_readme(case_id, directory, group):
     ]
     if status.startswith("N/A:"):
         lines.append("Current exclusion: `{}`. The reason and normative reference must remain machine-readable.".format(status[4:]))
+    elif css1 is not None:
+        lines.append(
+            "CSS1 has profile-specific `PASS` [executable and spec-derived evidence](../{}/{}). "
+            "Documented metric/raster deltas remain explicit in the focused evidence.".format(css1[0], css1[1]))
+        if status != "PASS":
+            lines.append("The overall case remains `IMPLEMENTING` because its other linked CSS profiles still require behavioral evidence.")
     elif html10_evidence(group):
         lines.append(
             "HTML 1.0 has profile-specific `PASS` [executable and spec-derived evidence](../001157_html10_draft/golden/html10-v1.json). "
@@ -407,6 +481,7 @@ def manifest_text(case_id, directory, group):
     html = input_html(group, case_id).encode("utf-8")
     css = input_css(group).encode("utf-8")
     status = case_status(group)
+    css1 = css1_evidence(group)
     reason = status[4:] if status.startswith("N/A:") else ""
     fields = {
         "schema": 1,
@@ -423,13 +498,15 @@ def manifest_text(case_id, directory, group):
         "css": "input/site.css",
         "html_fnv1a": fnv1a(html),
         "css_fnv1a": fnv1a(css),
-        "evidence": "golden/html10-v1.json" if html10_evidence(group) else
+        "evidence": css1[1] if css1 is not None else
+            "golden/html10-v1.json" if html10_evidence(group) else
             "golden/forms-v1.json" if html20_evidence(group) else
             "golden/tables-v1.json" if html32_evidence(group) else
             "golden/html401-v1.json" if html401_evidence(group) else
             "golden/xhtml-v1.json" if xhtml_evidence(group) else
             "golden/html50-v1.json" if html50_evidence(group) else "",
-        "evidence_case": "001157_html10_draft" if html10_evidence(group) else
+        "evidence_case": css1[0] if css1 is not None else
+            "001157_html10_draft" if html10_evidence(group) else
             "001160_html20_forms" if html20_evidence(group) else
             "001161_html32_tables" if html32_evidence(group) else
             "001162_html401_profiles" if html401_evidence(group) else
@@ -446,11 +523,12 @@ def coverage_lines(case_entries):
         for module, record in group["records"]:
             kind = group["kind"]
             if kind == "css":
-                row_status = module_status(module["id"])
+                row_status = "PASS" if css1_record_evidence(module, record) is not None else \
+                    module_status(module["id"])
                 result.append("|".join((
                     module["id"], module["revision"], group["feature"], group["feature"],
                     "Registry baseline for grammar, cascade, computed value, layout and paint",
-                    case_id, row_status, record["href"],
+                    case_id, row_status, profile_reference(module, record),
                 )))
             elif kind == "html":
                 result.append("|".join((

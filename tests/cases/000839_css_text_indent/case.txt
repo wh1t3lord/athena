@@ -1,8 +1,8 @@
 behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
 css=input/site.css
 css_fnv1a=0xB6BEC7E7
-evidence=
-evidence_case=
+evidence=golden/indent-v1.json
+evidence_case=001199_css1_text_indent
 family=CSS
 feature=text-indent
 html=input/index.html

@@ -28,4 +28,4 @@ py -3 tools/css1_spacing_evidence.py --bake build/vs26/Debug/athena_bake.exe --s
 ctest --test-dir build/vs26 -C Debug -R '^athena_css1_spacing_(smoke|disabled_smoke|corpus)$' --output-on-failure
 ```
 
-The evidence runner additionally checks deterministic repeated bake, physical preorder, legacy directive behavior, browser/package/input hashes, and exact generated JSON/manifest content. Full text shaping, line breaking, and complete CSS1 remain subsequent work.
+The evidence runner additionally checks deterministic repeated bake, physical preorder, legacy directive behavior, browser/package/input hashes, and exact generated JSON/manifest content. Full text shaping and line breaking remain subsequent work. The profile-wide inventory is aggregated in [CSS1 acceptance](css-1-acceptance.md).

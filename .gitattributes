@@ -20,6 +20,7 @@
 /tests/cases/000047_source_to_pixel/golden/*.athb binary
 /tests/cases/000047_source_to_pixel/golden/*.png binary
 
+/tests/cases/**/golden/*.rgba binary
 /tests/cases/*/case.txt text eol=lf
 /tests/cases/**/*.json text eol=lf
 /tests/cases/**/*.txt text eol=lf

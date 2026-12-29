@@ -38,4 +38,4 @@ py -3 tools/css1_border_style_evidence.py --bake build/vs26/Debug/athena_bake.ex
 ctest --test-dir build/vs26 -C Debug -R '^athena_css1_border_style_(smoke|disabled_smoke|corpus)$' --output-on-failure
 ```
 
-C99 default and compile-disabled smoke tests cover all records and fragments, malformed style values, duplicates, two sequential reads, compile/runtime opt-outs, and legacy config compatibility. Repeated bake, physical preorder, input/browser identities, and generated evidence are deterministic. The complete border shorthand, full browser corner rasterization, and complete CSS1 remain subsequent work.
+C99 default and compile-disabled smoke tests cover all records and fragments, malformed style values, duplicates, two sequential reads, compile/runtime opt-outs, and legacy config compatibility. Repeated bake, physical preorder, input/browser identities, and generated evidence are deterministic. Full browser corner rasterization remains subsequent work. The shorthand and profile-wide inventory are covered by their focused cases and [CSS1 acceptance](css-1-acceptance.md).

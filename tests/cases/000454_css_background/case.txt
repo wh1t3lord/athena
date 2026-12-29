@@ -1,8 +1,8 @@
 behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
 css=input/site.css
 css_fnv1a=0x07CFFD6F
-evidence=
-evidence_case=
+evidence=golden/shorthand-v1.json
+evidence_case=001194_css1_background_shorthand
 family=CSS
 feature=background
 html=input/index.html

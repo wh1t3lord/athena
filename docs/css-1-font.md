@@ -28,7 +28,7 @@ Seven differences from Chromium are recorded explicitly:
 - `size-larger`: CSS1 288 Q4 (18 px), Chromium 307 Q4 (19.2 px);
 - `size-ex`: CSS1 192 Q4 (12 px), Chromium 172 Q4 (approximately 10.7344 px).
 
-The other 63 values match Brave exactly. The generic-family fixture explicitly sets 16 px to isolate family matching from Chromium's fixed-pitch default size preference. Case `001190_css1_font` records all deltas and does not claim complete CSS1 or glyph rasterization.
+The other 63 values match Brave exactly. The generic-family fixture explicitly sets 16 px to isolate family matching from Chromium's fixed-pitch default size preference. Case `001190_css1_font` records all deltas and does not by itself claim profile-wide acceptance or glyph rasterization. The inventory aggregate is documented in [CSS1 acceptance](css-1-acceptance.md).
 
 Selector lists share one rule and declaration list. Each alternative begins with `GROUP_START` and ends with `PART_LAST`; matching is independent per alternative and specificity is the maximum of the list. Relative declarations apply only once even if alternatives overlap.
 

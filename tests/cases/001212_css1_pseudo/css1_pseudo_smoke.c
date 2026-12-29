@@ -90,7 +90,9 @@ static int pseudo_run(const char* path, uint8_t state, const char* output_path)
         PSEUDO_CHECK(athena_css1_pseudo(&semantic, node, &pseudo) == ATHENA_STATUS_SUCCESS);
         PSEUDO_CHECK(pseudo.node_index == node && pseudo.reserved == 0u);
         if (index >= 3u)
+        {
             PSEUDO_CHECK(pseudo.first_line_color == color && pseudo.first_letter_color == color);
+        }
         PSEUDO_CHECK(athena_css1_cascade(&semantic, node, &cascade) == ATHENA_STATUS_SUCCESS);
         if (index == 1u)
         {
@@ -110,22 +112,32 @@ static int pseudo_run(const char* path, uint8_t state, const char* output_path)
                 pseudo.first_letter_rule == ATHENA_INVALID_ID16);
         }
         if (index == 0u || index == 2u)
+        {
             PSEUDO_CHECK(cascade.rule_index == 1u && cascade.ids == 0u &&
                 cascade.classes == 0u && cascade.tags == 0u);
+        }
         else if (index == 1u)
+        {
             PSEUDO_CHECK(cascade.rule_index == 1u && cascade.ids == 0u &&
                 cascade.classes == 0u && cascade.tags == 0u);
+        }
         else if (index == 6u)
+        {
             PSEUDO_CHECK(cascade.rule_index == (state == 1u ? 10u : 6u) &&
                 cascade.ids == 0u && cascade.classes == (state == 1u ? 2u : 1u) && cascade.tags == 1u);
+        }
         else if (index == 4u)
+        {
             PSEUDO_CHECK(cascade.rule_index == 1u && cascade.ids == 0u &&
                 cascade.classes == 0u && cascade.tags == 0u);
+        }
         else
+        {
             PSEUDO_CHECK(cascade.rule_index == (state == 1u ? 7u :
                 state == 2u && index != 3u ? 6u : state == 0u ? 6u : 8u) &&
                 cascade.ids == 0u && cascade.classes == 1u &&
                 cascade.tags == (state == 1u ? 0u : 1u));
+        }
     }
     for (index = 0u; index < frame.layout.texts.count; ++index)
     {

@@ -1,0 +1,841 @@
+{
+  "focused_cases": [
+    {
+      "browser_differences": 0,
+      "case": "001190_css1_font",
+      "deterministic_repeated_bake": true,
+      "evidence": "tests/cases/001190_css1_font/golden/font-v1.json",
+      "fnv1a": "0x8F559FF8",
+      "physical_preorder_validated": true,
+      "supported_differences": 0
+    },
+    {
+      "browser_differences": 0,
+      "case": "001191_css1_color",
+      "deterministic_repeated_bake": true,
+      "evidence": "tests/cases/001191_css1_color/golden/color-v1.json",
+      "fnv1a": "0x435D4DE7",
+      "physical_preorder_validated": true,
+      "supported_differences": 0
+    },
+    {
+      "browser_differences": 0,
+      "case": "001192_css1_background",
+      "deterministic_repeated_bake": true,
+      "evidence": "tests/cases/001192_css1_background/golden/background-v1.json",
+      "fnv1a": "0x27595ED9",
+      "physical_preorder_validated": true,
+      "supported_differences": 0
+    },
+    {
+      "browser_differences": 0,
+      "case": "001193_css1_background_position",
+      "deterministic_repeated_bake": true,
+      "evidence": "tests/cases/001193_css1_background_position/golden/position-v1.json",
+      "fnv1a": "0x1E305D9F",
+      "physical_preorder_validated": true,
+      "supported_differences": 0
+    },
+    {
+      "browser_differences": 0,
+      "case": "001194_css1_background_shorthand",
+      "deterministic_repeated_bake": true,
+      "evidence": "tests/cases/001194_css1_background_shorthand/golden/shorthand-v1.json",
+      "fnv1a": "0x3C01FD4B",
+      "physical_preorder_validated": true,
+      "supported_differences": 0
+    },
+    {
+      "browser_differences": 0,
+      "case": "001195_css1_text_spacing",
+      "deterministic_repeated_bake": true,
+      "evidence": "tests/cases/001195_css1_text_spacing/golden/spacing-v1.json",
+      "fnv1a": "0x3996B073",
+      "physical_preorder_validated": true,
+      "supported_differences": 0
+    },
+    {
+      "browser_differences": 0,
+      "case": "001196_css1_text_decoration",
+      "deterministic_repeated_bake": true,
+      "evidence": "tests/cases/001196_css1_text_decoration/golden/decoration-v1.json",
+      "fnv1a": "0x029D276C",
+      "physical_preorder_validated": true,
+      "supported_differences": 0
+    },
+    {
+      "browser_differences": 0,
+      "case": "001197_css1_text_transform",
+      "deterministic_repeated_bake": true,
+      "evidence": "tests/cases/001197_css1_text_transform/golden/transform-v1.json",
+      "fnv1a": "0xC5361739",
+      "physical_preorder_validated": true,
+      "supported_differences": 0
+    },
+    {
+      "browser_differences": 0,
+      "case": "001198_css1_text_align",
+      "deterministic_repeated_bake": true,
+      "evidence": "tests/cases/001198_css1_text_align/golden/align-v1.json",
+      "fnv1a": "0x2A9CFBE0",
+      "physical_preorder_validated": true,
+      "supported_differences": 0
+    },
+    {
+      "browser_differences": 0,
+      "case": "001199_css1_text_indent",
+      "deterministic_repeated_bake": true,
+      "evidence": "tests/cases/001199_css1_text_indent/golden/indent-v1.json",
+      "fnv1a": "0x57A1CEFD",
+      "physical_preorder_validated": true,
+      "supported_differences": 0
+    },
+    {
+      "browser_differences": 0,
+      "case": "001200_css1_vertical_align",
+      "deterministic_repeated_bake": true,
+      "evidence": "tests/cases/001200_css1_vertical_align/golden/vertical-v1.json",
+      "fnv1a": "0xBB614F95",
+      "physical_preorder_validated": true,
+      "supported_differences": 0
+    },
+    {
+      "browser_differences": 0,
+      "case": "001201_css1_margins",
+      "deterministic_repeated_bake": true,
+      "evidence": "tests/cases/001201_css1_margins/golden/margins-v1.json",
+      "fnv1a": "0x3D4C0CF8",
+      "physical_preorder_validated": true,
+      "supported_differences": 0
+    },
+    {
+      "browser_differences": 0,
+      "case": "001202_css1_padding",
+      "deterministic_repeated_bake": true,
+      "evidence": "tests/cases/001202_css1_padding/golden/padding-v1.json",
+      "fnv1a": "0x7D1AFBE0",
+      "physical_preorder_validated": true,
+      "supported_differences": 0
+    },
+    {
+      "browser_differences": 0,
+      "case": "001203_css1_border_width",
+      "deterministic_repeated_bake": true,
+      "evidence": "tests/cases/001203_css1_border_width/golden/border-v1.json",
+      "fnv1a": "0x95583CE5",
+      "physical_preorder_validated": true,
+      "supported_differences": 0
+    },
+    {
+      "browser_differences": 0,
+      "case": "001204_css1_border_color",
+      "deterministic_repeated_bake": true,
+      "evidence": "tests/cases/001204_css1_border_color/golden/colors-v1.json",
+      "fnv1a": "0xFE1E45F4",
+      "physical_preorder_validated": true,
+      "supported_differences": 0
+    },
+    {
+      "browser_differences": 0,
+      "case": "001205_css1_border_style",
+      "deterministic_repeated_bake": true,
+      "evidence": "tests/cases/001205_css1_border_style/golden/styles-v1.json",
+      "fnv1a": "0xCCEBE0B8",
+      "physical_preorder_validated": true,
+      "supported_differences": 0
+    },
+    {
+      "browser_differences": 0,
+      "case": "001206_css1_border_shorthand",
+      "deterministic_repeated_bake": true,
+      "evidence": "tests/cases/001206_css1_border_shorthand/golden/shorthand-v1.json",
+      "fnv1a": "0x15680C63",
+      "physical_preorder_validated": true,
+      "supported_differences": 0
+    },
+    {
+      "browser_differences": 0,
+      "case": "001207_css1_display",
+      "deterministic_repeated_bake": true,
+      "evidence": "tests/cases/001207_css1_display/golden/display-v1.json",
+      "fnv1a": "0x67358DF5",
+      "physical_preorder_validated": true,
+      "supported_differences": 0
+    },
+    {
+      "browser_differences": 0,
+      "case": "001208_css1_float_clear",
+      "deterministic_repeated_bake": true,
+      "evidence": "tests/cases/001208_css1_float_clear/golden/float-v1.json",
+      "fnv1a": "0xCD2821FA",
+      "physical_preorder_validated": true,
+      "supported_differences": 0
+    },
+    {
+      "browser_differences": 0,
+      "case": "001209_css1_list_style",
+      "deterministic_repeated_bake": true,
+      "evidence": "tests/cases/001209_css1_list_style/golden/list-v1.json",
+      "fnv1a": "0x1A28F3AF",
+      "physical_preorder_validated": true,
+      "supported_differences": 0
+    },
+    {
+      "browser_differences": 0,
+      "case": "001210_css1_box_whitespace",
+      "deterministic_repeated_bake": true,
+      "evidence": "tests/cases/001210_css1_box_whitespace/golden/box-v1.json",
+      "fnv1a": "0xC9334CE0",
+      "physical_preorder_validated": true,
+      "supported_differences": 0
+    },
+    {
+      "browser_differences": 0,
+      "case": "001211_css1_cascade",
+      "deterministic_repeated_bake": true,
+      "evidence": "tests/cases/001211_css1_cascade/golden/cascade-v1.json",
+      "fnv1a": "0x9A1B2D5C",
+      "physical_preorder_validated": true,
+      "supported_differences": 0
+    },
+    {
+      "browser_differences": 0,
+      "case": "001212_css1_pseudo",
+      "deterministic_repeated_bake": true,
+      "evidence": "tests/cases/001212_css1_pseudo/golden/pseudo-v1.json",
+      "fnv1a": "0xFF1572BF",
+      "physical_preorder_validated": true,
+      "supported_differences": 0
+    }
+  ],
+  "inventory": {
+    "behavior_names": [
+      "anchor-pseudo",
+      "at-import",
+      "at-media",
+      "cascade-important",
+      "pseudo-line-letter",
+      "selector-class-id"
+    ],
+    "behavior_records": 6,
+    "focused_cases": 23,
+    "focused_coverage_mappings": 55,
+    "later_profile_border_longhands": 8,
+    "properties": 53,
+    "property_names": [
+      "background",
+      "background-attachment",
+      "background-color",
+      "background-image",
+      "background-position",
+      "background-repeat",
+      "border",
+      "border-bottom",
+      "border-bottom-width",
+      "border-color",
+      "border-left",
+      "border-left-width",
+      "border-right",
+      "border-right-width",
+      "border-style",
+      "border-top",
+      "border-top-width",
+      "border-width",
+      "clear",
+      "color",
+      "display",
+      "float",
+      "font",
+      "font-family",
+      "font-size",
+      "font-style",
+      "font-variant",
+      "font-weight",
+      "height",
+      "letter-spacing",
+      "line-height",
+      "list-style",
+      "list-style-image",
+      "list-style-position",
+      "list-style-type",
+      "margin",
+      "margin-bottom",
+      "margin-left",
+      "margin-right",
+      "margin-top",
+      "padding",
+      "padding-bottom",
+      "padding-left",
+      "padding-right",
+      "padding-top",
+      "text-align",
+      "text-decoration",
+      "text-indent",
+      "text-transform",
+      "vertical-align",
+      "white-space",
+      "width",
+      "word-spacing"
+    ],
+    "registry_profile_mappings": 59
+  },
+  "profile": "CSS_1_ACCEPTANCE",
+  "reference": {
+    "browser": "Brave Browser 159.1.101.68",
+    "publication": "https://www.w3.org/TR/2008/REC-CSS1-20080411/",
+    "revision": "1 revised 11 Apr 2008"
+  },
+  "registry_links": [
+    {
+      "case_id": "000062",
+      "evidence": "golden/pseudo-v1.json",
+      "evidence_case": "001212_css1_pseudo",
+      "feature": "anchor-pseudo",
+      "key": "BEHAVIOR:CSS1:CSS_1:anchor-pseudo",
+      "standard": "CSS1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000063",
+      "evidence": "golden/cascade-v1.json",
+      "evidence_case": "001211_css1_cascade",
+      "feature": "at-import",
+      "key": "BEHAVIOR:CSS1:CSS_1:at-import",
+      "standard": "CSS1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000064",
+      "evidence": "golden/cascade-v1.json",
+      "evidence_case": "001211_css1_cascade",
+      "feature": "at-media",
+      "key": "BEHAVIOR:CSS1:CSS_1:at-media",
+      "standard": "CSS1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000065",
+      "evidence": "golden/cascade-v1.json",
+      "evidence_case": "001211_css1_cascade",
+      "feature": "cascade-important",
+      "key": "BEHAVIOR:CSS1:CSS_1:cascade-important",
+      "standard": "CSS1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000066",
+      "evidence": "golden/pseudo-v1.json",
+      "evidence_case": "001212_css1_pseudo",
+      "feature": "pseudo-line-letter",
+      "key": "BEHAVIOR:CSS1:CSS_1:pseudo-line-letter",
+      "standard": "CSS1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000067",
+      "evidence": "golden/cascade-v1.json",
+      "evidence_case": "001211_css1_cascade",
+      "feature": "selector-class-id",
+      "key": "BEHAVIOR:CSS1:CSS_1:selector-class-id",
+      "standard": "CSS1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000454",
+      "evidence": "golden/shorthand-v1.json",
+      "evidence_case": "001194_css1_background_shorthand",
+      "feature": "background",
+      "key": "CSS_PROPERTY:background",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000455",
+      "evidence": "golden/position-v1.json",
+      "evidence_case": "001193_css1_background_position",
+      "feature": "background-attachment",
+      "key": "CSS_PROPERTY:background-attachment",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000458",
+      "evidence": "golden/color-v1.json",
+      "evidence_case": "001191_css1_color",
+      "feature": "background-color",
+      "key": "CSS_PROPERTY:background-color",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000459",
+      "evidence": "golden/background-v1.json",
+      "evidence_case": "001192_css1_background",
+      "feature": "background-image",
+      "key": "CSS_PROPERTY:background-image",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000461",
+      "evidence": "golden/position-v1.json",
+      "evidence_case": "001193_css1_background_position",
+      "feature": "background-position",
+      "key": "CSS_PROPERTY:background-position",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000462",
+      "evidence": "golden/background-v1.json",
+      "evidence_case": "001192_css1_background",
+      "feature": "background-repeat",
+      "key": "CSS_PROPERTY:background-repeat",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000470",
+      "evidence": "golden/shorthand-v1.json",
+      "evidence_case": "001206_css1_border_shorthand",
+      "feature": "border",
+      "key": "CSS_PROPERTY:border",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000483",
+      "evidence": "golden/shorthand-v1.json",
+      "evidence_case": "001206_css1_border_shorthand",
+      "feature": "border-bottom",
+      "key": "CSS_PROPERTY:border-bottom",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000488",
+      "evidence": "golden/border-v1.json",
+      "evidence_case": "001203_css1_border_width",
+      "feature": "border-bottom-width",
+      "key": "CSS_PROPERTY:border-bottom-width",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000490",
+      "evidence": "golden/colors-v1.json",
+      "evidence_case": "001204_css1_border_color",
+      "feature": "border-color",
+      "key": "CSS_PROPERTY:border-color",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000511",
+      "evidence": "golden/shorthand-v1.json",
+      "evidence_case": "001206_css1_border_shorthand",
+      "feature": "border-left",
+      "key": "CSS_PROPERTY:border-left",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000514",
+      "evidence": "golden/border-v1.json",
+      "evidence_case": "001203_css1_border_width",
+      "feature": "border-left-width",
+      "key": "CSS_PROPERTY:border-left-width",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000516",
+      "evidence": "golden/shorthand-v1.json",
+      "evidence_case": "001206_css1_border_shorthand",
+      "feature": "border-right",
+      "key": "CSS_PROPERTY:border-right",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000519",
+      "evidence": "golden/border-v1.json",
+      "evidence_case": "001203_css1_border_width",
+      "feature": "border-right-width",
+      "key": "CSS_PROPERTY:border-right-width",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000523",
+      "evidence": "golden/styles-v1.json",
+      "evidence_case": "001205_css1_border_style",
+      "feature": "border-style",
+      "key": "CSS_PROPERTY:border-style",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000524",
+      "evidence": "golden/shorthand-v1.json",
+      "evidence_case": "001206_css1_border_shorthand",
+      "feature": "border-top",
+      "key": "CSS_PROPERTY:border-top",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000529",
+      "evidence": "golden/border-v1.json",
+      "evidence_case": "001203_css1_border_width",
+      "feature": "border-top-width",
+      "key": "CSS_PROPERTY:border-top-width",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000530",
+      "evidence": "golden/border-v1.json",
+      "evidence_case": "001203_css1_border_width",
+      "feature": "border-width",
+      "key": "CSS_PROPERTY:border-width",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000540",
+      "evidence": "golden/float-v1.json",
+      "evidence_case": "001208_css1_float_clear",
+      "feature": "clear",
+      "key": "CSS_PROPERTY:clear",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000544",
+      "evidence": "golden/color-v1.json",
+      "evidence_case": "001191_css1_color",
+      "feature": "color",
+      "key": "CSS_PROPERTY:color",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000565",
+      "evidence": "golden/display-v1.json",
+      "evidence_case": "001207_css1_display",
+      "feature": "display",
+      "key": "CSS_PROPERTY:display",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000589",
+      "evidence": "golden/float-v1.json",
+      "evidence_case": "001208_css1_float_clear",
+      "feature": "float",
+      "key": "CSS_PROPERTY:float",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000595",
+      "evidence": "golden/font-v1.json",
+      "evidence_case": "001190_css1_font",
+      "feature": "font",
+      "key": "CSS_PROPERTY:font",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000596",
+      "evidence": "golden/font-v1.json",
+      "evidence_case": "001190_css1_font",
+      "feature": "font-family",
+      "key": "CSS_PROPERTY:font-family",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000599",
+      "evidence": "golden/font-v1.json",
+      "evidence_case": "001190_css1_font",
+      "feature": "font-size",
+      "key": "CSS_PROPERTY:font-size",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000602",
+      "evidence": "golden/font-v1.json",
+      "evidence_case": "001190_css1_font",
+      "feature": "font-style",
+      "key": "CSS_PROPERTY:font-style",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000604",
+      "evidence": "golden/font-v1.json",
+      "evidence_case": "001190_css1_font",
+      "feature": "font-variant",
+      "key": "CSS_PROPERTY:font-variant",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000610",
+      "evidence": "golden/font-v1.json",
+      "evidence_case": "001190_css1_font",
+      "feature": "font-weight",
+      "key": "CSS_PROPERTY:font-weight",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000632",
+      "evidence": "golden/box-v1.json",
+      "evidence_case": "001210_css1_box_whitespace",
+      "feature": "height",
+      "key": "CSS_PROPERTY:height",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000653",
+      "evidence": "golden/spacing-v1.json",
+      "evidence_case": "001195_css1_text_spacing",
+      "feature": "letter-spacing",
+      "key": "CSS_PROPERTY:letter-spacing",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000657",
+      "evidence": "golden/font-v1.json",
+      "evidence_case": "001190_css1_font",
+      "feature": "line-height",
+      "key": "CSS_PROPERTY:line-height",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000658",
+      "evidence": "golden/list-v1.json",
+      "evidence_case": "001209_css1_list_style",
+      "feature": "list-style",
+      "key": "CSS_PROPERTY:list-style",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000659",
+      "evidence": "golden/list-v1.json",
+      "evidence_case": "001209_css1_list_style",
+      "feature": "list-style-image",
+      "key": "CSS_PROPERTY:list-style-image",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000660",
+      "evidence": "golden/list-v1.json",
+      "evidence_case": "001209_css1_list_style",
+      "feature": "list-style-position",
+      "key": "CSS_PROPERTY:list-style-position",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000661",
+      "evidence": "golden/list-v1.json",
+      "evidence_case": "001209_css1_list_style",
+      "feature": "list-style-type",
+      "key": "CSS_PROPERTY:list-style-type",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000662",
+      "evidence": "golden/margins-v1.json",
+      "evidence_case": "001201_css1_margins",
+      "feature": "margin",
+      "key": "CSS_PROPERTY:margin",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000666",
+      "evidence": "golden/margins-v1.json",
+      "evidence_case": "001201_css1_margins",
+      "feature": "margin-bottom",
+      "key": "CSS_PROPERTY:margin-bottom",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000670",
+      "evidence": "golden/margins-v1.json",
+      "evidence_case": "001201_css1_margins",
+      "feature": "margin-left",
+      "key": "CSS_PROPERTY:margin-left",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000671",
+      "evidence": "golden/margins-v1.json",
+      "evidence_case": "001201_css1_margins",
+      "feature": "margin-right",
+      "key": "CSS_PROPERTY:margin-right",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000672",
+      "evidence": "golden/margins-v1.json",
+      "evidence_case": "001201_css1_margins",
+      "feature": "margin-top",
+      "key": "CSS_PROPERTY:margin-top",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000724",
+      "evidence": "golden/padding-v1.json",
+      "evidence_case": "001202_css1_padding",
+      "feature": "padding",
+      "key": "CSS_PROPERTY:padding",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000728",
+      "evidence": "golden/padding-v1.json",
+      "evidence_case": "001202_css1_padding",
+      "feature": "padding-bottom",
+      "key": "CSS_PROPERTY:padding-bottom",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000732",
+      "evidence": "golden/padding-v1.json",
+      "evidence_case": "001202_css1_padding",
+      "feature": "padding-left",
+      "key": "CSS_PROPERTY:padding-left",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000733",
+      "evidence": "golden/padding-v1.json",
+      "evidence_case": "001202_css1_padding",
+      "feature": "padding-right",
+      "key": "CSS_PROPERTY:padding-right",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000734",
+      "evidence": "golden/padding-v1.json",
+      "evidence_case": "001202_css1_padding",
+      "feature": "padding-top",
+      "key": "CSS_PROPERTY:padding-top",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000824",
+      "evidence": "golden/align-v1.json",
+      "evidence_case": "001198_css1_text_align",
+      "feature": "text-align",
+      "key": "CSS_PROPERTY:text-align",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000831",
+      "evidence": "golden/decoration-v1.json",
+      "evidence_case": "001196_css1_text_decoration",
+      "feature": "text-decoration",
+      "key": "CSS_PROPERTY:text-decoration",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000839",
+      "evidence": "golden/indent-v1.json",
+      "evidence_case": "001199_css1_text_indent",
+      "feature": "text-indent",
+      "key": "CSS_PROPERTY:text-indent",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000844",
+      "evidence": "golden/transform-v1.json",
+      "evidence_case": "001197_css1_text_transform",
+      "feature": "text-transform",
+      "key": "CSS_PROPERTY:text-transform",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000858",
+      "evidence": "golden/vertical-v1.json",
+      "evidence_case": "001200_css1_vertical_align",
+      "feature": "vertical-align",
+      "key": "CSS_PROPERTY:vertical-align",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000869",
+      "evidence": "golden/box-v1.json",
+      "evidence_case": "001210_css1_box_whitespace",
+      "feature": "white-space",
+      "key": "CSS_PROPERTY:white-space",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000871",
+      "evidence": "golden/box-v1.json",
+      "evidence_case": "001210_css1_box_whitespace",
+      "feature": "width",
+      "key": "CSS_PROPERTY:width",
+      "standard": "CSS_1",
+      "status": "PASS"
+    },
+    {
+      "case_id": "000874",
+      "evidence": "golden/spacing-v1.json",
+      "evidence_case": "001195_css1_text_spacing",
+      "feature": "word-spacing",
+      "key": "CSS_PROPERTY:word-spacing",
+      "standard": "CSS_1",
+      "status": "PASS"
+    }
+  ],
+  "schema": 1,
+  "scope": {
+    "browser_identical_rasterization_claimed": false,
+    "css1_profile_inventory_complete": true,
+    "documented_deltas_preserved": true,
+    "full_browser_conformance_claimed": false,
+    "other_css_profiles_claimed": false
+  },
+  "status": "PASS",
+  "validation": {
+    "all_focused_status_pass": true,
+    "browser_differences": 0,
+    "deterministic_repeated_bake": true,
+    "later_profile_attribution_valid": true,
+    "physical_preorder_validated": true,
+    "registry_generator_reproducible": true,
+    "registry_links_valid": true,
+    "supported_differences": 0,
+    "unexpected_differences": 0
+  }
+}

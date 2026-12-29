@@ -1,8 +1,8 @@
 behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
 css=input/site.css
 css_fnv1a=0xD96F870D
-evidence=
-evidence_case=
+evidence=golden/float-v1.json
+evidence_case=001208_css1_float_clear
 family=CSS
 feature=float
 html=input/index.html

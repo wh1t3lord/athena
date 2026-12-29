@@ -29,4 +29,4 @@ py -3 tools/css1_vertical_evidence.py --bake build/vs26/Debug/athena_bake.exe --
 ctest --test-dir build/vs26 -C Debug -R '^athena_css1_vertical_(smoke|disabled_smoke|corpus)$' --output-on-failure
 ```
 
-The evidence runner also checks deterministic repeated bake, physical preorder, legacy directive behavior, browser/input/package hashes, and exact generated evidence. Complete CSS1 and full browser font/inline-layout conformance remain subsequent work.
+The evidence runner also checks deterministic repeated bake, physical preorder, legacy directive behavior, browser/input/package hashes, and exact generated evidence. Full browser font/inline-layout conformance remains subsequent work. The profile-wide inventory is aggregated in [CSS1 acceptance](css-1-acceptance.md).

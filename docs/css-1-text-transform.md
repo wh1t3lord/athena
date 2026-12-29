@@ -19,4 +19,4 @@ py -3 tools/css1_transform_evidence.py --bake build/vs26/Debug/athena_bake.exe -
 ctest --test-dir build/vs26 -C Debug -R '^athena_css1_transform_(smoke|disabled_smoke|corpus)$' --output-on-failure
 ```
 
-The evidence runner also verifies repeated deterministic bake, physical preorder, legacy directive behavior, all 187 visible glyphs, and input/package/browser hashes. Multi-codepoint mappings, the complete Unicode case database, full shaping, and complete CSS1 remain subsequent work.
+The evidence runner also verifies repeated deterministic bake, physical preorder, legacy directive behavior, all 187 visible glyphs, and input/package/browser hashes. Multi-codepoint mappings, the complete Unicode case database, and full shaping remain subsequent work. The profile-wide inventory is aggregated in [CSS1 acceptance](css-1-acceptance.md).

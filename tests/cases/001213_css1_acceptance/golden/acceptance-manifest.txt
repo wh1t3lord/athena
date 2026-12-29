@@ -1,0 +1,14 @@
+schema=1
+profile=CSS_1_ACCEPTANCE
+properties=53
+behavior_records=6
+focused_cases=23
+focused_coverage_mappings=55
+registry_profile_mappings=59
+later_profile_border_longhands=8
+differences=0
+profile_acceptance=1
+complete_css1=0
+evidence_fnv1a=0x1B3A724E
+evidence=golden/acceptance-v1.json
+status=PASS

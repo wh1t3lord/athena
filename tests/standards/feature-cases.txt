@@ -1,11 +1,11 @@
 # Athena per-feature case registry v1
 # key|case ID|directory|family|feature|status
-BEHAVIOR:CSS1:CSS_1:anchor-pseudo|000062|000062_behavior_css_1_anchor_pseudo|CSS1|anchor-pseudo|IMPLEMENTING
-BEHAVIOR:CSS1:CSS_1:at-import|000063|000063_behavior_css_1_at_import|CSS1|at-import|IMPLEMENTING
-BEHAVIOR:CSS1:CSS_1:at-media|000064|000064_behavior_css_1_at_media|CSS1|at-media|IMPLEMENTING
-BEHAVIOR:CSS1:CSS_1:cascade-important|000065|000065_behavior_css_1_cascade_important|CSS1|cascade-important|IMPLEMENTING
-BEHAVIOR:CSS1:CSS_1:pseudo-line-letter|000066|000066_behavior_css_1_pseudo_line_letter|CSS1|pseudo-line-letter|IMPLEMENTING
-BEHAVIOR:CSS1:CSS_1:selector-class-id|000067|000067_behavior_css_1_selector_class_id|CSS1|selector-class-id|IMPLEMENTING
+BEHAVIOR:CSS1:CSS_1:anchor-pseudo|000062|000062_behavior_css_1_anchor_pseudo|CSS1|anchor-pseudo|PASS
+BEHAVIOR:CSS1:CSS_1:at-import|000063|000063_behavior_css_1_at_import|CSS1|at-import|PASS
+BEHAVIOR:CSS1:CSS_1:at-media|000064|000064_behavior_css_1_at_media|CSS1|at-media|PASS
+BEHAVIOR:CSS1:CSS_1:cascade-important|000065|000065_behavior_css_1_cascade_important|CSS1|cascade-important|PASS
+BEHAVIOR:CSS1:CSS_1:pseudo-line-letter|000066|000066_behavior_css_1_pseudo_line_letter|CSS1|pseudo-line-letter|PASS
+BEHAVIOR:CSS1:CSS_1:selector-class-id|000067|000067_behavior_css_1_selector_class_id|CSS1|selector-class-id|PASS
 BEHAVIOR:CSS2.0:CSS_2_0:at-import|000068|000068_behavior_css_2_0_at_import|CSS2.0|at-import|IMPLEMENTING
 BEHAVIOR:CSS2.0:CSS_2_0:at-media|000069|000069_behavior_css_2_0_at_media|CSS2.0|at-media|IMPLEMENTING
 BEHAVIOR:CSS2.0:CSS_2_0:at-page|000070|000070_behavior_css_2_0_at_page|CSS2.0|at-page|IMPLEMENTING

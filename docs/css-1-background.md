@@ -21,4 +21,4 @@ py -3 tools/css1_background_evidence.py --bake build/vs26/Debug/athena_bake.exe 
 ctest --test-dir build/vs26 -C Debug -R '^athena_css1_background_(smoke|disabled_smoke|corpus)$' --output-on-failure
 ```
 
-The runner checks records, repeat values, tile geometry, clipping, 20 pixel samples, deterministic repeated bakes, physical preorder, input/package/browser hashes, two sequential reads, and independent compile/runtime switches. A bake without the directive must omit section 43. Background position, attachment, full shorthand, additional codecs, and complete CSS1 remain subsequent work.
+The runner checks records, repeat values, tile geometry, clipping, 20 pixel samples, deterministic repeated bakes, physical preorder, input/package/browser hashes, two sequential reads, and independent compile/runtime switches. A bake without the directive must omit section 43. Additional codecs remain subsequent work. Position, attachment, shorthand, and the profile-wide inventory are covered by their focused cases and [CSS1 acceptance](css-1-acceptance.md).

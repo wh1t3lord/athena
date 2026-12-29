@@ -342,6 +342,8 @@ Case `001211_css1_cascade` adds extended feature 71 and section 61 with winning 
 
 Case `001212_css1_pseudo` adds extended feature 72 and section 62 with first-line/first-letter records and link/visited/active variants. First-letter runs, block-only first-line color, named-anchor exclusion, and per-element active state are covered. All 43 glyph-Y checks and three actual Brave anchor pixel states match. See [`docs/css-1-pseudo.md`](docs/css-1-pseudo.md).
 
+Case `001213_css1_acceptance` validates the complete pinned CSS1 inventory: 53 properties, six behavior requirements, 59 profile-specific registry evidence links, and 23 focused executable cases. Multi-profile registry cases retain independent statuses for their other CSS revisions. Eight additional per-side border longhands are attributed to CSS Backgrounds 3 rather than CSS1. See [`docs/css-1-acceptance.md`](docs/css-1-acceptance.md).
+
 Default-on `ATHENA_HTML51_ENABLED` adds optional feature 45 for `html-profile html5.1`. Month, week, and datetime-local inputs receive bounded sanitization and exact scalar min/max/step constraints through the existing C99 form APIs. Case `001181_html51_temporal` matches 38 Brave values, validity records, and GET fields with zero unexpected differences; compile and runtime switches are independent. See [`docs/html-5.1-temporal.md`](docs/html-5.1-temporal.md).
 
 Default-on `ATHENA_HTML52_ENABLED` adds optional feature 46 for `html-profile html5.2`. Open dialogs become block boxes, closed dialogs produce no layout text, and removed keygen controls are omitted from form validation/encoding. Case `001182_html52_delta` matches canonical DOM, Brave dialog display/rectangles, and one exact GET field. See [`docs/html-5.2-delta.md`](docs/html-5.2-delta.md).

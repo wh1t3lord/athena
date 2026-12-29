@@ -37,4 +37,4 @@ py -3 tools/css1_pseudo_evidence.py --bake build/vs26/Debug/athena_bake.exe --sm
 ctest --test-dir build/vs26 -C Debug -R '^athena_css1_pseudo_(smoke|disabled_smoke|corpus)$' --output-on-failure
 ```
 
-The final CSS1 acceptance inventory and focused gate remain in 5.1.24.4.
+The final CSS1 inventory is aggregated by case `001213_css1_acceptance` and documented in [CSS1 acceptance](css-1-acceptance.md).

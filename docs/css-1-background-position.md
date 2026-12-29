@@ -21,4 +21,4 @@ py -3 tools/css1_position_evidence.py --bake build/vs26/Debug/athena_bake.exe --
 ctest --test-dir build/vs26 -C Debug -R '^athena_css1_position_(smoke|disabled_smoke|corpus)$' --output-on-failure
 ```
 
-The runner checks records, position/attachment strings, first-tile coordinates, clipping, 28 pixel samples, deterministic repeated bakes, physical preorder, input/package/browser hashes, two sequential reads, and independent compile/runtime switches. A bake without the directive must omit section 43. Full background shorthand and complete CSS1 remain subsequent work.
+The runner checks records, position/attachment strings, first-tile coordinates, clipping, 28 pixel samples, deterministic repeated bakes, physical preorder, input/package/browser hashes, two sequential reads, and independent compile/runtime switches. A bake without the directive must omit section 43. The shorthand and profile-wide inventory are covered by their focused cases and [CSS1 acceptance](css-1-acceptance.md).

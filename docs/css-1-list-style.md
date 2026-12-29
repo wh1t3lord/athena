@@ -39,4 +39,4 @@ py -3 tools/css1_list_style_evidence.py --bake build/vs26/Debug/athena_bake.exe 
 ctest --test-dir build/vs26 -C Debug -R '^athena_css1_list_style_(smoke|disabled_smoke|corpus)$' --output-on-failure
 ```
 
-Complete CSS1 acceptance, CSS2 counter styles/content, additional image formats, and arbitrary replaced-element marker metrics remain subsequent work.
+CSS2 counter styles/content, additional image formats, and arbitrary replaced-element marker metrics remain subsequent work. The CSS1 inventory is aggregated in [CSS1 acceptance](css-1-acceptance.md).

@@ -1,8 +1,8 @@
 behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
 css=input/site.css
 css_fnv1a=0xDDE2C4F2
-evidence=
-evidence_case=
+evidence=golden/align-v1.json
+evidence_case=001198_css1_text_align
 family=CSS
 feature=text-align
 html=input/index.html

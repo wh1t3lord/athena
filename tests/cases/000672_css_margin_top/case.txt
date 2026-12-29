@@ -1,8 +1,8 @@
 behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
 css=input/site.css
 css_fnv1a=0x3B7FBC0F
-evidence=
-evidence_case=
+evidence=golden/margins-v1.json
+evidence_case=001201_css1_margins
 family=CSS
 feature=margin-top
 html=input/index.html

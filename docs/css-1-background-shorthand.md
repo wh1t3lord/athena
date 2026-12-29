@@ -21,4 +21,4 @@ py -3 tools/css1_shorthand_evidence.py --bake build/vs26/Debug/athena_bake.exe -
 ctest --test-dir build/vs26 -C Debug -R '^athena_css1_shorthand_(smoke|disabled_smoke|corpus)$' --output-on-failure
 ```
 
-The runner checks reset semantics, per-longhand priorities, URL interning, first-tile coordinates, 14 pixel samples, deterministic repeated bakes, physical preorder, input/package/browser hashes, and independent compile/runtime switches. Additional codecs and complete CSS1 remain subsequent work.
+The runner checks reset semantics, per-longhand priorities, URL interning, first-tile coordinates, 14 pixel samples, deterministic repeated bakes, physical preorder, input/package/browser hashes, and independent compile/runtime switches. Additional codecs remain subsequent work. The profile-wide inventory is aggregated in [CSS1 acceptance](css-1-acceptance.md).

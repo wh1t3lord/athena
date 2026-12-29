@@ -1,8 +1,8 @@
 behavior=Apply first-line and first-letter restrictions
 css=input/site.css
 css_fnv1a=0x572154BF
-evidence=
-evidence_case=
+evidence=golden/pseudo-v1.json
+evidence_case=001212_css1_pseudo
 family=CSS1
 feature=pseudo-line-letter
 html=input/index.html
@@ -13,4 +13,4 @@ profiles=CSS_1
 reason=
 reference=https://www.w3.org/TR/2008/REC-CSS1-20080411/#pseudo-elements
 schema=1
-status=IMPLEMENTING
+status=PASS

@@ -1,8 +1,8 @@
 behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
 css=input/site.css
 css_fnv1a=0xF562B95A
-evidence=
-evidence_case=
+evidence=golden/box-v1.json
+evidence_case=001210_css1_box_whitespace
 family=CSS
 feature=height
 html=input/index.html

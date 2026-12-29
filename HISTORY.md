@@ -1,5 +1,54 @@
 # Athena — история выполненной работы
 
+## 2026-12-29 — Этап 5.1.24.4: CSS1 acceptance и profile evidence registry
+
+1. **Полный normative inventory.**
+   - Проверен pinned CSS1 revised 11 Apr 2008 inventory: **53 properties** и **6 behavior-only requirements**. Все они связаны с **23 focused executable cases** `001190–001212` через единый lookup в `tools/generate_feature_registry.py`.
+   - Создано **59 profile-specific registry mappings**: 53 property rows и six behavior rows. Каждая CSS1 baseline row получила `PASS` и `SPEC_GOLDEN` reference на реальный focused JSON.
+   - Поведенческие cases `000062–000067` получили overall `PASS`, поскольку CSS1 — их единственный profile. Multi-profile property cases сохраняют overall `IMPLEMENTING`, пока другие CSS revisions не имеют собственного evidence; CSS1 `PASS` не распространяется на CSS2/CSS3.
+
+2. **Generated case evidence links.**
+   - Registry generator записывает `evidence_case` и `evidence` в affected `case.txt`, добавляет profile-specific references в `coverage.txt` и English README. Generator обновил **121 файл**, повторный `--check` — **0 changed** для **1 094 cases / 4 380 generated files**.
+   - `tools/check_manifests.py` проверяет CSS1 evidence fields и per-profile statuses независимо от overall case status. PASS без существующего safe evidence по-прежнему отклоняется.
+   - Старые IDs, directories, inputs и FNV hashes не изменены; общий registry содержит **2 205 baseline mappings** без скрытого дублирования focused tests.
+
+3. **Case `001213_css1_acceptance` и executable aggregate.**
+   - Добавлены English case README, `docs/css-1-acceptance.md`, deterministic `acceptance-v1.json` и `acceptance-manifest.txt`. `athena_css1_acceptance_corpus` зарегистрирован в CTest без нового native project или повторного behavioral run.
+   - `tools/css1_acceptance_evidence.py` проверяет точный property/behavior inventory, **59 registry links**, **55 focused CSS1 mappings**, **23 focused JSON**, `status=PASS`, zero supported/browser unexpected differences, deterministic repeated bake и physical preorder.
+   - Aggregate заново генерирует registry outputs in memory и сравнивает их с committed files. Evidence FNV-1a — `0x1B3A724E`; повторный `--check` — **0 differences, 0 changed**.
+
+4. **Исправлена стандартная атрибуция border longhands.**
+   - Восемь `border-{side}-color` и `border-{side}-style` longhands не входят в pinned 53-property CSS1 inventory. Их focused mappings переведены из CSS1 в CSS Backgrounds 3 на pinned `csswg-drafts` revision с normative `#border-color`/`#border-style` anchors.
+   - Реализация и cases `001204/001205` не изменены; эти forms сохранены как later-profile regression coverage и не увеличивают CSS1 property count. Общее число mappings не изменилось за счёт этой реклассификации.
+
+5. **Документация и scope.**
+   - Root README и `AGENTS.md` связывают 23 focused cases с aggregate `001213`. Старые English CSS1 docs очищены от устаревших утверждений, что shorthand, pseudo или final acceptance остаются subsequent work; добавлены ссылки на acceptance.
+   - Реальные ограничения сохранены явно: full shaping, complex line breaking, additional codecs, platform font metrics и browser-identical rasterization не заявляются. `profile_acceptance=1` обозначает закрытый documented inventory, `complete_css1=0` сохраняет запрет на unrestricted browser conformance claim.
+
+6. **Manifests и VS2026 verification.**
+   - Manifest validation — **1 213 cases / 2 358 mappings**, solutions **5/5**, native runner — **156 VS2013 tests**, registry generator — **0 changed**. Общий checker включает acceptance evidence, input identities и все прежние goldens.
+   - Полная VS2026 сборка и CTest прошли **1 366/1 366 за 80.07 s**. Новый `athena_css1_acceptance_corpus` прошёл за **0.96 s**, все 23 focused cases и прежние regression tests зелёные.
+
+7. **Focused verification и WSL scan optimization.**
+   - Первый итоговый focused gate завершился успешно за **17:10.327**: VS2013 **1:47.182**, VS2026 **3:57.612**, manifest/license **11:22.938**, whitespace **2.571 s**. Все native tests, applications и manifests зелёные.
+   - WSL profiling подтвердил активный, но длительный duplicate scan: standalone aggregate сравнивал 4 380 generated files, после чего общий feature validator повторял тот же обход. В общем checker aggregate теперь использует `check_generator=False`, а standalone case сохраняет собственную generator проверку. Evidence и покрытие не изменены.
+   - Верхнеуровневый `tests/standards/css.txt` переводится в `PASS` для documented CSS1 profile; остальные CSS profiles сохраняют свои статусы.
+
+8. **Hosted annotations и исправления перед полной матрицей.**
+   - Public Checks API для `7691db11` показал run **52549460634**: manifests `success`, compiler jobs с failure, AppleClang Debug `cancelled`. Из annotations получены фактические причины: GCC/Clang `-Wdangling-else` и Windows RGBA size/content mismatches.
+   - Добавлены braces для unbraced CHECK macro bodies в display/list-style/pseudo. Новый source guard в `check_manifests.py` отклоняет повторение pattern в C sources. Targeted suites — **12/12 GCC**, **12/12 Clang**, **12/12 VS2026**, включая shorthand/pseudo corpus.
+   - Golden `.rgba` files были уязвимы к CRLF conversion: `git ls-files --eol` показал text `i/lf` у shorthand и pseudo. Добавлено `/tests/cases/**/golden/*.rgba binary`; `git check-attr` подтверждает `binary: set`, `text: unset`. Пиксельное содержимое и FNV identities не изменены.
+   - Первая full matrix остановлена для применения этих исправлений; повторный full run выполняется на corrected snapshot. Infrastructure cancellation не выдаётся за compiler failure.
+
+9. **Полная corrected matrix.**
+   - Полный `tools/Verify-LocalMatrix.ps1 -Full` завершился успешно за **47:52.550**. Native Visual Studio matrix — **9:48.496**, WSL compiler/sanitizer/manifest matrix — **1 979 s**, VS2022 Debug — **2:05.054**, Release — **2:51.198**.
+   - GCC Debug — **1 365/1 365 за 208 s**, Clang Debug — **1 365/1 365 за 201 s**, GCC Release — **191 s**, Clang Release — **178 s**. GCC ASan/UBSan — **1 365/1 365 за 469 s**, Clang ASan/UBSan — **1 365/1 365 за 589 s**, sanitizer errors нет.
+   - VS2022 Debug и Release — по **1 366/1 366**. Manifests — **1 213 cases / 2 358 mappings**, solutions **5/5**, native tests **156**, evidence и `git diff --check` успешны. Финальный WSL manifest занимает около **143 s** после удаления duplicate scan вместо **11:22.938** на первом focused run.
+   - Полная corrected matrix подтверждает закрытие **5.1.24.4** и родительского **5.1 CSS1** в documented profile scope. Hosted CI проверяется отдельно на опубликованном SHA.
+
+10. **Следующий пункт.**
+   - Следующий этап — **5.2 CSS2.0**: 104 inventory properties, selectors/cascade, positioning, sizing, tables, generated content и последующий acceptance.
+
 ## 2026-12-29 — Этап 5.1.24.3: CSS1 pseudo-elements и anchor states
 
 1. **Feature 72 и versioned pseudo records.**

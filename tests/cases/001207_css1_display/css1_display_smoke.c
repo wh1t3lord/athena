@@ -140,7 +140,9 @@ int main(int argc, char** argv)
         athena_layout_text_t text;
         DISPLAY_CHECK(athena_layout_text(&frame.layout, index, &text) != 0u);
         if ((text.flags & ATHENA_LAYOUT_TEXT_LIST_MARKER) == 0u)
+        {
             DISPLAY_CHECK(text.node_index != display_node(&semantic, "display-default"));
+        }
     }
     config = athena_render_config_create();
     config.clear_color = 0xFFFFFFFFu;

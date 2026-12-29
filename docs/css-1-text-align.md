@@ -23,4 +23,4 @@ py -3 tools/css1_align_evidence.py --bake build/vs26/Debug/athena_bake.exe --smo
 ctest --test-dir build/vs26 -C Debug -R '^athena_css1_align_(smoke|disabled_smoke|corpus)$' --output-on-failure
 ```
 
-The evidence runner also checks deterministic repeated bake, physical preorder, legacy directive behavior, zero legacy run widths, and input/package/browser hashes. Full shaping, complex line breaking, and complete CSS1 remain subsequent work.
+The evidence runner also checks deterministic repeated bake, physical preorder, legacy directive behavior, zero legacy run widths, and input/package/browser hashes. Full shaping and complex line breaking remain subsequent work. The profile-wide inventory is aggregated in [CSS1 acceptance](css-1-acceptance.md).

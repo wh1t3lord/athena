@@ -29,4 +29,4 @@ py -3 tools/css1_margin_evidence.py --bake build/vs26/Debug/athena_bake.exe --sm
 ctest --test-dir build/vs26 -C Debug -R '^athena_css1_margin_(smoke|disabled_smoke|corpus)$' --output-on-failure
 ```
 
-The evidence runner also checks deterministic repeated bake, physical preorder, legacy length-only shorthand behavior, browser/input/package hashes, and exact generated evidence. Complete CSS1 and parent/child collapsing remain subsequent work.
+The evidence runner also checks deterministic repeated bake, physical preorder, legacy length-only shorthand behavior, browser/input/package hashes, and exact generated evidence. Parent/child collapsing remains subsequent work. The profile-wide inventory is aggregated in [CSS1 acceptance](css-1-acceptance.md).

@@ -29,4 +29,4 @@ py -3 tools/css1_padding_evidence.py --bake build/vs26/Debug/athena_bake.exe --s
 ctest --test-dir build/vs26 -C Debug -R '^athena_css1_padding_(smoke|disabled_smoke|corpus)$' --output-on-failure
 ```
 
-The evidence runner also checks deterministic repeated bake, physical preorder, legacy length-only shorthand behavior, browser/input/package hashes, and exact generated evidence. Complete CSS1 and full platform font metrics remain subsequent work.
+The evidence runner also checks deterministic repeated bake, physical preorder, legacy length-only shorthand behavior, browser/input/package hashes, and exact generated evidence. Full platform font metrics remain subsequent work. The profile-wide inventory is aggregated in [CSS1 acceptance](css-1-acceptance.md).

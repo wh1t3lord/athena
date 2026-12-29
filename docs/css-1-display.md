@@ -33,4 +33,4 @@ py -3 tools/css1_display_evidence.py --bake build/vs26/Debug/athena_bake.exe --s
 ctest --test-dir build/vs26 -C Debug -R '^athena_css1_display_(smoke|disabled_smoke|corpus)$' --output-on-failure
 ```
 
-Full `list-style-*` properties, all CSS2 display modes, and complete CSS1 remain subsequent work.
+All CSS2 display modes remain subsequent work. CSS1 `list-style-*` properties and the profile-wide inventory are covered by their focused cases and [CSS1 acceptance](css-1-acceptance.md).

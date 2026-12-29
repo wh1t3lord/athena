@@ -1,8 +1,8 @@
 behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
 css=input/site.css
 css_fnv1a=0xED1E105C
-evidence=
-evidence_case=
+evidence=golden/font-v1.json
+evidence_case=001190_css1_font
 family=CSS
 feature=font-variant
 html=input/index.html

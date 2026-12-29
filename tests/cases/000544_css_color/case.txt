@@ -1,8 +1,8 @@
 behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
 css=input/site.css
 css_fnv1a=0x45CBC246
-evidence=
-evidence_case=
+evidence=golden/color-v1.json
+evidence_case=001191_css1_color
 family=CSS
 feature=color
 html=input/index.html

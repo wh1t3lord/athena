@@ -13,6 +13,7 @@ import zlib
 from png_rgba import decode_png, encode_png, fnv1a
 from generate_feature_registry import (
     group_inventory, case_status, module_status, profile_status, profile_reference,
+    css1_evidence, css1_record_evidence,
     html10_evidence, html20_evidence, html32_evidence, html401_evidence, xhtml_evidence,
     html50_evidence,
 )
@@ -101,6 +102,7 @@ from css1_list_style_evidence import outputs as generate_css1_list_style_evidenc
 from css1_box_evidence import outputs as generate_css1_box_evidence
 from css1_cascade_evidence import outputs as generate_css1_cascade_evidence
 from css1_pseudo_evidence import outputs as generate_css1_pseudo_evidence
+from css1_acceptance_evidence import outputs as generate_css1_acceptance_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -3515,11 +3517,11 @@ def validate_css1_pseudo():
         if len(binary) != supported["package_bytes"][name] or \
                 supported["package_fnv1a"][name] != "0x{:08X}".format(fnv1a(binary)):
             fail("CSS1 pseudo package identity mismatch: " + name)
-        rgba_path = GOLDEN_DIR = directory / (name + "-v1.rgba")
+        rgba_path = directory / (name + "-v1.rgba")
         rgba = rgba_path.read_bytes()
         if evidence["rendering"]["reference_rgba_fnv1a"][name] != "0x{:08X}".format(fnv1a(rgba)):
             fail("CSS1 pseudo RGBA identity mismatch: " + name)
-        browser_path = GOLDEN_DIR2 = directory / ("browser-" + name + ".json")
+        browser_path = directory / ("browser-" + name + ".json")
         if evidence["browser_comparisons"]["metadata_fnv1a"][name] != \
                 html50_metadata_content_id(browser_path):
             fail("CSS1 pseudo browser metadata identity mismatch: " + name)
@@ -3556,6 +3558,60 @@ def validate_css1_pseudo():
     if "athena_css1_pseudo_smoke" not in cmake or "athena_css1_pseudo_corpus" not in cmake or \
             "athena_css1_pseudo_disabled_smoke" not in cmake:
         fail("CSS1 pseudo CTest registration is incomplete")
+
+
+def validate_css1_acceptance():
+    directory = ROOT / "tests/cases/001213_css1_acceptance/golden"
+    module = next(entry for entry in rows(ROOT / "tests/standards/css.txt", 6)
+                  if entry[0] == "CSS_1")
+    if module[5] != "PASS":
+        fail("CSS1 top-level standards profile is not PASS")
+    fields = golden_fields(directory, "acceptance-manifest.txt")
+    for key, value in (("schema", 1), ("properties", 53), ("behavior_records", 6),
+            ("focused_cases", 23), ("focused_coverage_mappings", 55),
+            ("registry_profile_mappings", 59), ("later_profile_border_longhands", 8),
+            ("differences", 0), ("profile_acceptance", 1), ("complete_css1", 0),
+            ("evidence_fnv1a", 0x1B3A724E)):
+        if int(fields[key], 0) != value:
+            fail("CSS1 acceptance manifest mismatch: " + key)
+    if fields["profile"] != "CSS_1_ACCEPTANCE" or fields["status"] != "PASS" or \
+            fields["evidence"] != "golden/acceptance-v1.json":
+        fail("CSS1 acceptance profile/status mismatch")
+    for path, content in generate_css1_acceptance_evidence(check_generator=False).items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS1 acceptance reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "acceptance-v1.json").read_text(encoding="utf-8"))
+    inventory = evidence["inventory"]
+    validation = evidence["validation"]
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_1_ACCEPTANCE" or \
+            evidence["status"] != "PASS" or inventory["properties"] != 53 or \
+            inventory["behavior_records"] != 6 or inventory["focused_cases"] != 23 or \
+            inventory["focused_coverage_mappings"] != 55 or \
+            inventory["registry_profile_mappings"] != 59 or \
+            inventory["later_profile_border_longhands"] != 8 or \
+            len(inventory["property_names"]) != 53 or len(inventory["behavior_names"]) != 6 or \
+            len(evidence["focused_cases"]) != 23 or len(evidence["registry_links"]) != 59:
+        fail("CSS1 acceptance inventory mismatch")
+    if validation["supported_differences"] != 0 or validation["browser_differences"] != 0 or \
+            validation["unexpected_differences"] != 0 or not validation["all_focused_status_pass"] or \
+            not validation["deterministic_repeated_bake"] or not validation["physical_preorder_validated"] or \
+            not validation["registry_links_valid"] or not validation["registry_generator_reproducible"] or \
+            not validation["later_profile_attribution_valid"]:
+        fail("CSS1 acceptance validation contract mismatch")
+    for item in evidence["focused_cases"]:
+        data = (ROOT / item["evidence"]).read_bytes()
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a(data)) or \
+                item["supported_differences"] != 0 or item["browser_differences"] != 0 or \
+                not item["deterministic_repeated_bake"] or not item["physical_preorder_validated"]:
+            fail("CSS1 acceptance focused identity mismatch: " + item["case"])
+    scope = evidence["scope"]
+    if not scope["css1_profile_inventory_complete"] or scope["other_css_profiles_claimed"] or \
+            scope["browser_identical_rasterization_claimed"] or \
+            scope["full_browser_conformance_claimed"] or not scope["documented_deltas_preserved"]:
+        fail("CSS1 acceptance scope exceeds implemented behavior")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css1_acceptance_corpus" not in cmake:
+        fail("CSS1 acceptance CTest registration is incomplete")
 
 
 def validate_document_nodes():
@@ -3967,6 +4023,10 @@ def validate_feature_registry(case_entries, coverage_entries):
             fail("feature case N/A reason mismatch: " + str(case_file))
         if status == "PASS" and not fields.get("evidence"):
             fail("feature case PASS lacks evidence: " + str(case_file))
+        css1 = css1_evidence(group)
+        if css1 is not None and (fields.get("evidence_case") != css1[0] or
+                fields.get("evidence") != css1[1]):
+            fail("CSS1 linked evidence mismatch: " + str(case_file))
         if html10_evidence(group) and (fields.get("evidence_case") != "001157_html10_draft" or
                 fields.get("evidence") != "golden/html10-v1.json"):
             fail("HTML 1.0 linked evidence mismatch: " + str(case_file))
@@ -4029,8 +4089,8 @@ def validate_feature_registry(case_entries, coverage_entries):
                        entry[3] == prop and entry[5] == case_id and entry[7] == reference]
             if len(matches) != 1:
                 fail("missing or duplicate feature coverage for {} in {}".format(key, module["id"]))
-            expected_status = module_status(module["id"]) if kind == "css" else \
-                profile_status(group, module)
+            expected_status = ("PASS" if css1_record_evidence(module, record) is not None else
+                module_status(module["id"])) if kind == "css" else profile_status(group, module)
             if matches[0][6] != expected_status:
                 fail("feature coverage status mismatch for " + key)
     if len(baseline) != expected_mappings:
@@ -4041,7 +4101,8 @@ def validate_feature_registry(case_entries, coverage_entries):
             "add_executable(athena_feature_registry_smoke" not in cmake:
         fail("feature registry runner is not connected to CMake")
     attributes = (ROOT / ".gitattributes").read_text(encoding="utf-8")
-    for required in ("/tests/cases/*/case.txt text eol=lf",
+    for required in ("/tests/cases/**/golden/*.rgba binary",
+                     "/tests/cases/*/case.txt text eol=lf",
                      "/tests/cases/**/input/*.html text eol=lf",
                      "/tests/cases/**/input/*.css text eol=lf",
                      "/tests/cases/**/input/*.dat text eol=lf",
@@ -4228,6 +4289,7 @@ def validate_source_contracts():
         fail("Brave canonical DOM capture contract is missing")
 
     forbidden_text = re.compile(r"\bstd::string(?![A-Za-z_])|\bstd::to_string\s*\(|\bstd::stoul\s*\(|\.string\s*\(\s*\)")
+    dangling_check = re.compile(r"if \([^\n]+\)\n\s+[A-Z][A-Z0-9_]+_CHECK\(")
     for group in ("apps", "tools", "tests"):
         for path in (ROOT / group).rglob("*"):
             if path.suffix not in (".c", ".cpp", ".h"):
@@ -4237,6 +4299,11 @@ def validate_source_contracts():
             if match:
                 fail("{}: forbidden owning/converted string use: {}".format(
                     path.relative_to(ROOT), match.group(0)))
+            if path.suffix == ".c":
+                match = dangling_check.search(text)
+                if match:
+                    fail("{}:{}: unbraced CHECK macro body is forbidden".format(
+                        path.relative_to(ROOT), text.count("\n", 0, match.start()) + 1))
 
 
 def main():
@@ -4308,6 +4375,7 @@ def main():
         validate_css1_box()
         validate_css1_cascade()
         validate_css1_pseudo()
+        validate_css1_acceptance()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()
@@ -4413,6 +4481,7 @@ def main():
     print("Shared strings: collision 0x1B75C11C, {} bytes, FNV-1a 0x{:08X}: PASS".format(
         shared_size, shared_id))
     print("From-memory compiler: feature 33, six targets, exact 3,008-byte parity golden: PASS")
+    print("CSS1 acceptance: 53 properties, 6 behaviors, 59 registry links, 23 focused cases: PASS")
     print("Per-feature registry: {} cases, {} baseline mappings: PASS".format(
         feature_case_count, feature_mapping_count))
     print("Stream sidecar: {} bytes, FNV-1a 0x{:08X}, {} chunks: PASS".format(

@@ -1,8 +1,8 @@
 behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
 css=input/site.css
 css_fnv1a=0x208C4D3A
-evidence=
-evidence_case=
+evidence=golden/padding-v1.json
+evidence_case=001202_css1_padding
 family=CSS
 feature=padding-bottom
 html=input/index.html

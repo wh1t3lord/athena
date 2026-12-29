@@ -143,8 +143,10 @@ int main(int argc, char** argv)
         LIST_CHECK(value.node_index == node && value.type == cases[index].type &&
             value.position == cases[index].position);
         if (cases[index].image == 0u)
+        {
             LIST_CHECK(value.image_id == ATHENA_INVALID_ID16 &&
                 value.image_resource == ATHENA_INVALID_ID16);
+        }
         else
         {
             athena_text_view_t text;
@@ -183,9 +185,13 @@ int main(int argc, char** argv)
             LIST_CHECK(text.first_glyph + text.glyph_count <= frame.layout.glyphs.count);
             LIST_CHECK(text.y == box.y);
             if (text.x == box.x)
+            {
                 LIST_CHECK(text.x == 40.0f);
+            }
             else
+            {
                 LIST_CHECK(text.x == box.x - (float)text.glyph_count * 8.0f);
+            }
             for (glyph_index = 0u; glyph_index < text.glyph_count; ++glyph_index)
             {
                 memcpy(&glyph, frame.layout.glyphs.data +

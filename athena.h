@@ -382,6 +382,9 @@
 #ifndef ATHENA_CSS2_POSITION_ENABLED
     #define ATHENA_CSS2_POSITION_ENABLED 1
 #endif
+#ifndef ATHENA_CSS2_SIZING_ENABLED
+    #define ATHENA_CSS2_SIZING_ENABLED 1
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 1
 #endif
@@ -620,6 +623,9 @@
 #ifndef ATHENA_CSS2_POSITION_ENABLED
     #define ATHENA_CSS2_POSITION_ENABLED 0
 #endif
+#ifndef ATHENA_CSS2_SIZING_ENABLED
+    #define ATHENA_CSS2_SIZING_ENABLED 0
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 0
 #endif
@@ -804,7 +810,8 @@ enum
     ATHENA_FEATURE_CSS_2_SELECTORS = 73,
     ATHENA_FEATURE_CSS_2_CASCADE_ORIGINS = 74,
     ATHENA_FEATURE_CSS_2_TEXT = 75,
-    ATHENA_FEATURE_CSS_2_POSITION = 76
+    ATHENA_FEATURE_CSS_2_POSITION = 76,
+    ATHENA_FEATURE_CSS_2_SIZING = 77
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -1146,6 +1153,7 @@ enum
     ATHENA_PACKAGE_SECTION_CSS_2_TEXT_SHADOW = 66,
     ATHENA_PACKAGE_SECTION_CSS_2_POSITION = 67,
     ATHENA_PACKAGE_SECTION_CSS_2_STACKING = 68,
+    ATHENA_PACKAGE_SECTION_CSS_2_SIZING = 69,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -2175,6 +2183,30 @@ typedef struct athena_css2_stacking_t
 ATHENA_STATIC_ASSERT(sizeof(athena_css2_stacking_t) == 8u,
     "athena_css2_stacking_t must remain exactly 8 bytes");
 
+typedef struct athena_css2_sizing_t
+{
+    uint16_t node_index;
+    int16_t values_q4[4];
+    uint8_t kinds[4];
+    uint16_t flags;
+    uint16_t reserved;
+} athena_css2_sizing_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css2_sizing_t) == 18u,
+    "athena_css2_sizing_t must remain exactly 18 bytes");
+
+enum
+{
+    ATHENA_CSS2_SIZE_MIN_WIDTH = 0,
+    ATHENA_CSS2_SIZE_MAX_WIDTH = 1,
+    ATHENA_CSS2_SIZE_MIN_HEIGHT = 2,
+    ATHENA_CSS2_SIZE_MAX_HEIGHT = 3,
+    ATHENA_CSS2_SIZE_AUTO = 0,
+    ATHENA_CSS2_SIZE_LENGTH = 1,
+    ATHENA_CSS2_SIZE_PERCENT = 2,
+    ATHENA_CSS2_SIZE_NONE = 3
+};
+
 enum
 {
     ATHENA_CSS2_POSITION_STATIC = 0,
@@ -3202,6 +3234,8 @@ athena_status_t athena_css2_position(const athena_semantic_image_t* image,
     uint16_t node_index, athena_css2_position_t* value) ATHENA_NOEXCEPT;
 athena_status_t athena_css2_stacking(const athena_semantic_image_t* image,
     uint16_t node_index, athena_css2_stacking_t* value) ATHENA_NOEXCEPT;
+athena_status_t athena_css2_sizing(const athena_semantic_image_t* image,
+    uint16_t node_index, athena_css2_sizing_t* value) ATHENA_NOEXCEPT;
 
 /** Produces one deterministic rect fragment for a styled border side. Increasing
  * rect_index until zero enumerates the side without allocation or style caches. */
@@ -4575,6 +4609,13 @@ athena_feature_set_t athena_get_compiled_feature_extensions(void) ATHENA_NOEXCEP
     set.words[(ATHENA_FEATURE_CSS_2_POSITION - ATHENA_FEATURE_EXTENSION_BASE) /
         ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
         ((ATHENA_FEATURE_CSS_2_POSITION - ATHENA_FEATURE_EXTENSION_BASE) %
+            ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_CSS2_SIZING_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_PAINT_ENABLED && \
+    ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    set.words[(ATHENA_FEATURE_CSS_2_SIZING - ATHENA_FEATURE_EXTENSION_BASE) /
+        ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
+        ((ATHENA_FEATURE_CSS_2_SIZING - ATHENA_FEATURE_EXTENSION_BASE) %
             ATHENA_FEATURE_BITS_PER_WORD));
 #endif
     return set;
@@ -19478,6 +19519,57 @@ athena_status_t athena_css2_stacking(const athena_semantic_image_t* image,
 #endif
 }
 
+athena_status_t athena_css2_sizing(const athena_semantic_image_t* image,
+    uint16_t node_index, athena_css2_sizing_t* value) ATHENA_NOEXCEPT
+{
+#if ATHENA_CSS2_SIZING_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    if ((value == 0) || !athena_detail_semantic_valid(image))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(value, 0, sizeof(*value));
+    athena_dom_node_t node;
+    if (!athena_dom_node(image, node_index, &node)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    if ((node.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_CSS_2_SIZING, &section) == 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    athena_package_section_view_t view;
+    athena_status_t status = athena_package_section_view(
+        &image->package->header, image->package->payload, &section, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view.version != ATHENA_PACKAGE_SECTION_VERSION ||
+        view.stride != sizeof(athena_css2_sizing_t) || view.flags != 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    bool found = false;
+    for (uint16_t index = 0u; index < view.count; ++index)
+    {
+        athena_css2_sizing_t record;
+        memcpy(&record, view.data + (size_t)index * sizeof(record), sizeof(record));
+        if (record.flags != 0u || record.reserved != 0u || record.node_index >= image->nodes.count)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        for (uint8_t part = 0u; part < 4u; ++part)
+        {
+            if (record.kinds[part] > ATHENA_CSS2_SIZE_NONE || record.values_q4[part] < 0 ||
+                ((record.kinds[part] == ATHENA_CSS2_SIZE_AUTO ||
+                    record.kinds[part] == ATHENA_CSS2_SIZE_NONE) && record.values_q4[part] != 0))
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+        if (record.node_index != node_index) continue;
+        if (found) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        found = true;
+        *value = record;
+    }
+    if (found) return ATHENA_STATUS_SUCCESS;
+    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+#else
+    (void)image;
+    (void)node_index;
+    (void)value;
+    return ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
 #if ATHENA_CSS1_BORDER_STYLE_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_PAINT_ENABLED
 static uint32_t athena_detail_border_shade(uint32_t color, uint8_t light) ATHENA_NOEXCEPT
 {
@@ -27437,6 +27529,15 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
         ATHENA_PACKAGE_SECTION_CSS_2_POSITION, &css2_position_section) != 0u ||
         athena_package_section_find(&package->header, package->payload,
         ATHENA_PACKAGE_SECTION_CSS_2_STACKING, &css2_stacking_section) != 0u)
+    {
+        memset(image, 0, sizeof(*image));
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    }
+#endif
+#if !ATHENA_CSS2_SIZING_ENABLED
+    athena_package_section_t css2_sizing_section;
+    if (athena_package_section_find(&package->header, package->payload,
+        ATHENA_PACKAGE_SECTION_CSS_2_SIZING, &css2_sizing_section) != 0u)
     {
         memset(image, 0, sizeof(*image));
         return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;

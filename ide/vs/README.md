@@ -6,11 +6,11 @@ This directory contains **ready-to-open `.sln` and `.vcxproj` files**, plus gene
 
 | Directory | IDE/toolchain | Solution | Projects |
 | --- | --- | --- | --- |
-| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 200 core |
-| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 200 core |
-| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 267 core + tools/applications |
-| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 267 core + tools/applications |
-| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 267 core + tools/applications |
+| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 203 core |
+| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 203 core |
+| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 270 core + tools/applications |
+| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 270 core + tools/applications |
+| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 270 core + tools/applications |
 
 All projects use relative source and include paths. Object files, libraries, executables, and logs are written only to `build/ide/<version>`, never next to the sources.
 
@@ -105,6 +105,7 @@ VS2013 and VS2017 include:
 - `athena_css2_origins_smoke` — author/user/UA-important cascade ranks, specificity, imports, media, and exact origin records; disabled variant verifies physical feature removal.
 - `athena_css2_text_smoke` — CSS2 font adjustment/stretch, shadow records and commands, RTL alignment, bounded bidi override, and reference RGBA; disabled variant verifies physical feature removal.
 - `athena_css2_position_smoke` — CSS2 containing blocks, offsets, stable stacking, clips, overflow, visibility, and reference RGBA; disabled variant verifies physical feature removal.
+- `athena_css2_sizing_smoke` — CSS2 min/max dimensions, percentages, auto sizing, inheritance, float/positioned clamps, and reference RGBA; disabled variant verifies physical feature removal.
 - `athena_pmr_string_smoke` — C++11 PMR string SSO, contiguous resource growth, aliases, mutations, lookup, and bounded errors.
 - `athena_pmr_string_disabled_smoke` — physical PMR string feature removal.
 

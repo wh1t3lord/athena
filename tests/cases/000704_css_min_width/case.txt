@@ -1,8 +1,8 @@
 behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
 css=input/site.css
 css_fnv1a=0xA38D697C
-evidence=
-evidence_case=
+evidence=golden/sizing-v1.json
+evidence_case=001218_css2_sizing
 family=CSS
 feature=min-width
 html=input/index.html

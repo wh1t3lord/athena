@@ -1,5 +1,40 @@
 # Athena — история выполненной работы
 
+## 2026-12-30 — Этап 5.2.4: CSS2 sizing constraints
+
+1. **Feature 77 и compact dimension records.**
+   - Добавлены default-on `ATHENA_CSS2_SIZING_ENABLED`, independent extended runtime switch и optional word `0x2000` в section 54. Compile-off lookup возвращает `NOT_COMPILED`, compile-disabled semantic/layout opening отклоняет section 69.
+   - Section 69 v1 хранит 18-byte records с четырьмя signed-Q4 values и kind lookup для min-width, max-width, min-height, max-height: auto, length, percentage, none. C99 `athena_css2_sizing` проверяет kinds, nonnegative values, auto/none payloads, reserved fields и duplicates.
+   - Старые header/config ABI и package IDs сохранены. Первоначальный static assert исправлен на фактический 18-byte stride с natural alignment 2.
+
+2. **Clamp и cascade.**
+   - Clamp выполняется после specified/auto dimension: minimum, maximum, затем повторно minimum, поэтому min выигрывает при конфликте. Percent width использует containing width; percent height требует definite containing height и остаётся undefined для auto-height parent.
+   - Auto width ограничивается при создании box, auto height — после измерения содержимого и nested lines. Inline auto width пересчитывается при close. Absolute right/bottom пересчитываются уже после final clamp.
+   - `none` сбрасывает maximum. Negative values и invalid `auto` constraint игнорируются без замены winning defaults. Min/max не наследуются по умолчанию, explicit inherit использует parent snapshots.
+
+3. **Float и positioned interaction.**
+   - Существующий bounded float/clear parser включён для CSS2 positioning; float flags попадают в layout без добавления CSS1-only binary records. Flow clamp распространяется на CSS2 profile.
+   - Исправлен найденный Brave delta: float больше не создаёт лишнюю 16px строку для следующего block. Parent line origin и first-glyph cursor восстанавливаются, поэтому auto-parent и float делят `y=810`, child начинается с `y=826`.
+   - Absolute right/bottom ребёнок после clamps имеет 100×40 при `(290,760)`. Inherited child — 150×60. Legacy CSS1 behavior и packages не изменяются.
+
+4. **Case `001218_css2_sizing` и evidence.**
+   - Fixture содержит **20 targets**, **27 sizing records**, **73 DOM nodes**, **23 rules**, **26 boxes**, **22 text runs**, **22 glyphs**, **40 commands / 36 draw calls**. Package — **12 736 bytes / 27 sections**, FNV-1a `0xC0D1C391`; RGBA — `0xC008ACE5`.
+   - Проверены min-width=120, max-width=120, conflict=180, percent=100, auto width=100, auto height=40, height-percent=250, max-height-percent=100, inherit=150×60, auto-parent-child=100, none/invalid suppression.
+   - Brave **159.1.101.68**, 640×480, DPR 1, `fromSurface=true`: **80/80 computed**, **96/96 geometry**, **22/22 normalized glyph-Y**. Все **22 runs** имеют 2px Range offset; raster delta — **2 329**, browser-identical contours/scrollbars не заявляются.
+   - C99 default/disabled smoke проверяет records, geometry, malformed records, two sequential reads, runtime opt-out и compile-off. Corpus подтверждает deterministic repeated bake, legacy profile и physical preorder; evidence — **0 differences, 0 changed**.
+
+5. **Registry, solutions и documentation.**
+   - Четыре CSS2.0 properties `min-width`, `max-width`, `min-height`, `max-height` получили profile-specific `PASS` и linked evidence на `001218`; отдельные text/positioning cases сохранены.
+   - Пять committed solutions содержат **203/203/270/270/270 projects**, GUIDs `...013F–0141`; native runner выполняет **166 unique VS2013 tests**. Manifests — **1 218 cases / 2 364 mappings**, solutions **5/5**.
+   - Добавлены English case README, `docs/css-2-sizing.md`, binary section contract, root README и IDE documentation. `capture_brave.py` получил minWidth/maxWidth/minHeight/maxHeight для новых captures.
+
+6. **Verification и hosted status.**
+   - Полный VS2026 CTest — **1 381/1 381 за 69.18 s**, включая default/disabled smoke и corpus. Manifests и registry generator — **0 changed**.
+   - Финальный focused gate — **12:37.478**: VS2013 **7:02.343**, VS2026 **2:53.984**, manifest/license **2:40.892**, whitespace **0.173 s**. Все четыре VS2013 configurations, applications, 166 native tests и manifests успешны.
+   - WSL GCC, GCC ASan/UBSan и Clang собирают baker и выполняют default/disabled sizing smoke. Полная WSL matrix на промежуточном пункте не запускалась.
+   - Hosted run для `fb892c50` завершился **11/11 success**, включая GCC Debug/Release/ASan, MSVC, Clang, AppleClang и manifests. Это подтверждает исправление прежних enum conditional failures. Hosted CI нового sizing SHA проверяется после публикации.
+   - `git diff --check` проходит, root `.obj/.exe/.pdb` отсутствуют. Следующий пункт — **5.2.5 tables**: display modes, border-collapse/spacing, captions, iterative grid/span placement и batching.
+
 ## 2026-12-30 — Этап 5.2.3: CSS2 positioning и stacking
 
 1. **Feature 76 и linear records.**

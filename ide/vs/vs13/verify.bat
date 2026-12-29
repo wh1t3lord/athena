@@ -190,6 +190,8 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css2_text_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001216_css2_text\golden\text-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css2_position_smoke.exe" "%ATHENA_ROOT%\tests\cases\001217_css2_position\golden\position-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css2_position_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001217_css2_position\golden\position-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css2_sizing_smoke.exe" "%ATHENA_ROOT%\tests\cases\001218_css2_sizing\golden\sizing-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css2_sizing_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001218_css2_sizing\golden\sizing-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

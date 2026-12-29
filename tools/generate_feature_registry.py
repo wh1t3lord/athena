@@ -71,6 +71,10 @@ CSS2_PROPERTY_EVIDENCE.update({
     feature: ("001217_css2_position", "golden/position-v1.json")
     for feature in ("position", "top", "right", "bottom", "left", "z-index", "clip", "overflow", "visibility")
 })
+CSS2_PROPERTY_EVIDENCE.update({
+    feature: ("001218_css2_sizing", "golden/sizing-v1.json")
+    for feature in ("min-width", "max-width", "min-height", "max-height")
+})
 CSS1_BEHAVIOR_EVIDENCE = {
     "selector-class-id": ("001211_css1_cascade", "golden/cascade-v1.json"),
     "cascade-important": ("001211_css1_cascade", "golden/cascade-v1.json"),

@@ -1,0 +1,89 @@
+{
+  "browser_comparisons": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "computed_style_deltas": [],
+    "computed_style_exact": 80,
+    "documents": 1,
+    "dpr": 1,
+    "geometry_deltas": [],
+    "geometry_exact": 96,
+    "glyph_y_deltas": [],
+    "glyph_y_exact": 22,
+    "metadata_fnv1a": "0xBDF58D37",
+    "range_y_offsets": 22,
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "invalid.athbake": {
+      "fnv1a": "0x89806681",
+      "path": "tests/cases/001218_css2_sizing/input/invalid.athbake"
+    },
+    "sizing.athbake": {
+      "fnv1a": "0x5B5C1A1D",
+      "path": "tests/cases/001218_css2_sizing/input/sizing.athbake"
+    },
+    "sizing.css": {
+      "fnv1a": "0xFF91F558",
+      "path": "tests/cases/001218_css2_sizing/input/sizing.css"
+    },
+    "sizing.html": {
+      "fnv1a": "0x5F90F961",
+      "path": "tests/cases/001218_css2_sizing/input/sizing.html"
+    }
+  },
+  "profile": "CSS_2_SIZING",
+  "rendering": {
+    "browser_pixel_identity_claimed": false,
+    "browser_png_sha256": "9ea955216687e96d3c569c67aca1fc5e30902f07d42df951726c45122d48774b",
+    "comparison": "All constraints and geometry match; fallback glyph contours and scrollbars are reported separately",
+    "from_surface": true,
+    "raster_pixel_deltas": 2329,
+    "reference_rgba_fnv1a": "0xC008ACE5",
+    "visible_glyph_checks": 22
+  },
+  "schema": 1,
+  "scope": {
+    "auto_dimensions": true,
+    "browser_identical_typography_claimed": false,
+    "complete_css2_claimed": false,
+    "existing_config_and_header_abi_changed": false,
+    "float_and_positioned_geometry": true,
+    "invalid_suppression": true,
+    "min_wins_conflicts": true,
+    "percent_dimensions": true,
+    "undefined_percent_height": true
+  },
+  "status": "PASS",
+  "supported": {
+    "batches": 36,
+    "boxes": 26,
+    "commands": 40,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "dom_nodes": 73,
+    "draw_calls": 36,
+    "feature_extension_section": 54,
+    "feature_id": 77,
+    "glyphs": 22,
+    "ids": 20,
+    "negative_manifests": 1,
+    "package_bytes": 12736,
+    "package_fnv1a": "0xC0D1C391",
+    "package_path": "tests/cases/001218_css2_sizing/golden/sizing-v1.athb",
+    "physical_preorder_validated": true,
+    "rules": 23,
+    "sections": 27,
+    "sizing_records": 27,
+    "sizing_section": 69,
+    "text_runs": 22
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_and_runtime_switches": true,
+    "invalid_directive_rejected": true,
+    "legacy_profile_without_directive": true,
+    "malformed_records_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

@@ -1,0 +1,23 @@
+* { color: #111111; font-family: monospace; font-size: 16px; line-height: 16px; margin: 0; padding: 0; }
+main, div { display: block; }
+#root { width: 400px; height: 1000px; }
+#min-width { width: 50px; min-width: 120px; height: 16px; background: #010203; }
+#max-width { width: 200px; max-width: 120px; height: 16px; background: #040506; }
+#conflict { width: 100px; min-width: 180px; max-width: 60px; height: 16px; background: #070809; }
+#percent { width: 50%; max-width: 25%; height: 16px; background: #0a0b0c; }
+#auto-width { max-width: 100px; height: 16px; background: #0d0e0f; }
+#min-height-auto { min-height: 40px; background: #101112; }
+#max-height-auto { max-height: 40px; background: #131415; }
+#line-b, #line-c, #line-d { height: 16px; }
+#height-explicit { height: 100px; max-height: 40px; background: #161718; }
+#height-percent { height: 50px; min-height: 25%; background: #191a1b; }
+#max-height-percent { height: 200px; max-height: 10%; background: #1c1d1e; }
+#inherit-parent { width: 250px; height: 100px; min-width: 150px; max-height: 60px; background: #1f2021; }
+#inherit-child { min-width: inherit; max-height: inherit; width: 80px; height: 80px; background: #222324; }
+#position-parent { position: relative; width: 400px; height: 200px; }
+#positioned { position: absolute; right: 10px; bottom: 10px; width: 200px; max-width: 100px; height: 100px; max-height: 40px; background: #252627; }
+#float-left { float: left; width: 200px; max-width: 80px; height: 16px; background: #28292a; }
+#auto-parent-child { max-height: 50%; height: 100px; background: #2b2c2d; }
+#none-reset { max-width: none; height: 16px; background: #2e2f30; }
+#invalid-negative { width: 100px; height: 16px; min-width: -1px; max-width: -2px; min-height: -3px; max-height: -4px; background: #303132; }
+#auto-reset { max-width: auto; height: 16px; background: #333435; }

@@ -107,6 +107,7 @@ from css2_selectors_evidence import outputs as generate_css2_selectors_evidence
 from css2_origins_evidence import outputs as generate_css2_origins_evidence
 from css2_text_evidence import outputs as generate_css2_text_evidence
 from css2_position_evidence import outputs as generate_css2_position_evidence
+from css2_sizing_evidence import outputs as generate_css2_sizing_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -281,11 +282,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 200),
-        "vs17": ("v141", 200),
-        "vs19": ("v142", 267),
-        "vs22": ("v143", 267),
-        "vs26": ("v145", 267),
+        "vs13": ("v120", 203),
+        "vs17": ("v141", 203),
+        "vs19": ("v142", 270),
+        "vs22": ("v143", 270),
+        "vs26": ("v145", 270),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -3934,6 +3935,81 @@ def validate_css2_position():
         fail("CSS2 position CTest registration is incomplete")
 
 
+def validate_css2_sizing():
+    case = "001218_css2_sizing"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "sizing-manifest.txt")
+    for key, value in (("schema", 1), ("ids", 20), ("sizing_records", 27),
+            ("record_bytes", 18), ("section_version", 1), ("feature_extension_section", 54),
+            ("sizing_section", 69), ("feature_id", 77), ("text_runs", 22), ("glyphs", 22),
+            ("commands", 40), ("batches", 36), ("draw_calls", 36),
+            ("computed_style_exact", 80), ("computed_style_deltas", 0), ("geometry_exact", 96),
+            ("geometry_deltas", 0), ("glyph_exact", 22), ("glyph_deltas", 0),
+            ("range_y_offsets", 22), ("negative_manifests", 1), ("raster_pixel_deltas", 2329),
+            ("differences", 0), ("package_bytes", 12736), ("complete_css2", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS2 sizing manifest mismatch: " + key)
+    if fields["profile"] != "CSS_2_SIZING" or fields["status"] != "PASS":
+        fail("CSS2 sizing profile/status mismatch")
+    for path, content in generate_css2_sizing_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS2 sizing reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "sizing-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or supported["ids"] != 20 or \
+            supported["sizing_records"] != 27 or supported["dom_nodes"] != 73 or \
+            supported["rules"] != 23 or supported["boxes"] != 26 or supported["text_runs"] != 22 or \
+            supported["glyphs"] != 22 or supported["commands"] != 40 or supported["batches"] != 36 or \
+            supported["draw_calls"] != 36 or supported["feature_extension_section"] != 54 or \
+            supported["sizing_section"] != 69 or supported["feature_id"] != 77 or \
+            supported["sections"] != 27 or supported["negative_manifests"] != 1 or \
+            supported["differences"] != 0 or not supported["deterministic_repeated_bake"] or \
+            not supported["physical_preorder_validated"]:
+        fail("CSS2 sizing comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+        fail("CSS2 sizing package identity mismatch")
+    rgba = (directory / "sizing-v1.rgba").read_bytes()
+    if evidence["rendering"]["reference_rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("CSS2 sizing RGBA identity mismatch")
+    browser_path = directory / "browser-sizing.json"
+    if evidence["browser_comparisons"]["metadata_fnv1a"] != html50_metadata_content_id(browser_path):
+        fail("CSS2 sizing browser metadata identity mismatch")
+    browser_png = (directory / "browser-sizing.png").read_bytes()
+    if evidence["rendering"]["browser_png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("CSS2 sizing browser PNG identity mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["computed_style_exact"] != 80 or len(browser["computed_style_deltas"]) != 0 or \
+            browser["geometry_exact"] != 96 or len(browser["geometry_deltas"]) != 0 or \
+            browser["glyph_y_exact"] != 22 or len(browser["glyph_y_deltas"]) != 0 or \
+            browser["range_y_offsets"] != 22:
+        fail("CSS2 sizing browser inventory mismatch")
+    rendering = evidence["rendering"]
+    if rendering["visible_glyph_checks"] != 22 or not rendering["from_surface"] or \
+            rendering["browser_pixel_identity_claimed"] or rendering["raster_pixel_deltas"] != 2329:
+        fail("CSS2 sizing rendering evidence mismatch")
+    scope = evidence["scope"]
+    if not scope["min_wins_conflicts"] or not scope["percent_dimensions"] or \
+            not scope["auto_dimensions"] or not scope["undefined_percent_height"] or \
+            not scope["invalid_suppression"] or not scope["float_and_positioned_geometry"] or \
+            scope["complete_css2_claimed"] or scope["browser_identical_typography_claimed"] or \
+            scope["existing_config_and_header_abi_changed"]:
+        fail("CSS2 sizing scope exceeds implemented behavior")
+    validation = evidence["validation"]
+    if not validation["reference_rgba_reproduced"] or not validation["legacy_profile_without_directive"] or \
+            not validation["malformed_records_rejected"] or not validation["invalid_directive_rejected"] or \
+            not validation["compile_and_runtime_switches"]:
+        fail("CSS2 sizing validation contract mismatch")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS2 sizing input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css2_sizing_smoke" not in cmake or "athena_css2_sizing_corpus" not in cmake or \
+            "athena_css2_sizing_disabled_smoke" not in cmake:
+        fail("CSS2 sizing CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -4446,8 +4522,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 164:
-        fail("VS2013 runner must invoke 164 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 166:
+        fail("VS2013 runner must invoke 166 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -4705,6 +4781,7 @@ def main():
         validate_css2_origins()
         validate_css2_text()
         validate_css2_position()
+        validate_css2_sizing()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

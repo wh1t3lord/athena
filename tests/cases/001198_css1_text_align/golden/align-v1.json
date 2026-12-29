@@ -1,0 +1,87 @@
+{
+  "browser_comparisons": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "center_start_rounded_to_css_pixel": true,
+    "computed_exact": 14,
+    "computed_styles": 14,
+    "differences": 0,
+    "documents": 1,
+    "dpr": 1,
+    "forced_break_not_justified": true,
+    "glyph_positions": 87,
+    "glyph_positions_exact": 87,
+    "last_line_left": true,
+    "metadata": "tests/cases/001198_css1_text_align/golden/browser-align.json",
+    "metadata_fnv1a": "0xA6A2B5C7",
+    "natural_wrap_justified": true,
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "align.athbake": {
+      "fnv1a": "0x07885A59",
+      "path": "tests/cases/001198_css1_text_align/input/align.athbake"
+    },
+    "align.css": {
+      "fnv1a": "0x5B848B35",
+      "path": "tests/cases/001198_css1_text_align/input/align.css"
+    },
+    "align.html": {
+      "fnv1a": "0x1C848DFE",
+      "path": "tests/cases/001198_css1_text_align/input/align.html"
+    }
+  },
+  "profile": "CSS_1_TEXT_ALIGN",
+  "rendering": {
+    "browser_pixel_identity_claimed": false,
+    "browser_png_path": "tests/cases/001198_css1_text_align/golden/browser-align.png",
+    "browser_png_sha256": "602cfae6dc75a7bcdb53d3ed2c062e13adce2ef35a334f4d1ed9c1a0d163ca1c",
+    "comparison": "All 87 glyph positions and justified whitespace advances are compared exactly; deterministic raster is validated separately",
+    "from_surface": true,
+    "reference_rgba_bytes": 1228800,
+    "reference_rgba_fnv1a": "0xC8F89BD5",
+    "reference_rgba_path": "tests/cases/001198_css1_text_align/golden/align-v1.rgba",
+    "visible_glyph_checks": 68
+  },
+  "schema": 1,
+  "scope": {
+    "block_containers_only": true,
+    "browser_identical_typography_claimed": false,
+    "case_insensitive_keywords": true,
+    "complete_css1_claimed": false,
+    "existing_c99_abi_changed": false,
+    "inheritance_and_invalid_suppression": true,
+    "justified_run_widths": true,
+    "left_center_right_justify": true,
+    "natural_wrap_and_last_line_left": true,
+    "trailing_whitespace_excluded": true
+  },
+  "specification": "https://www.w3.org/TR/2008/REC-CSS1-20080411/#text-align",
+  "status": "PASS",
+  "supported": {
+    "align_records": 16,
+    "batches": 1,
+    "commands": 52,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "dom_nodes": 41,
+    "draw_calls": 1,
+    "glyphs": 87,
+    "ids": 14,
+    "package_bytes": 10560,
+    "package_fnv1a": "0x49EAF390",
+    "package_path": "tests/cases/001198_css1_text_align/golden/align-v1.athb",
+    "physical_preorder_validated": true,
+    "record_bytes": 8,
+    "section_version": 1,
+    "sections": 27,
+    "text_runs": 52
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_and_runtime_switches": true,
+    "legacy_profile_without_directive": true,
+    "malformed_records_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

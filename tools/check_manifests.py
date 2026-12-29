@@ -86,6 +86,7 @@ from css1_shorthand_evidence import outputs as generate_css1_shorthand_evidence
 from css1_spacing_evidence import outputs as generate_css1_spacing_evidence
 from css1_decoration_evidence import outputs as generate_css1_decoration_evidence
 from css1_transform_evidence import outputs as generate_css1_transform_evidence
+from css1_align_evidence import outputs as generate_css1_align_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -260,11 +261,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 141),
-        "vs17": ("v141", 141),
-        "vs19": ("v142", 208),
-        "vs22": ("v143", 208),
-        "vs26": ("v145", 208),
+        "vs13": ("v120", 144),
+        "vs17": ("v141", 144),
+        "vs19": ("v142", 211),
+        "vs22": ("v143", 211),
+        "vs26": ("v145", 211),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -2327,6 +2328,74 @@ def validate_css1_transform():
         fail("CSS1 transform CTest registration is incomplete")
 
 
+def validate_css1_align():
+    case = "001198_css1_text_align"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "align-manifest.txt")
+    for key, value in (("schema", 1), ("ids", 14), ("align_records", 16),
+            ("record_bytes", 8), ("section_version", 1), ("text_runs", 52),
+            ("glyphs", 87), ("commands", 52), ("batches", 1), ("draw_calls", 1),
+            ("computed_styles", 14), ("computed_exact", 14), ("glyph_positions", 87),
+            ("glyph_positions_exact", 87), ("visible_glyph_checks", 68),
+            ("differences", 0), ("package_bytes", 10560), ("complete_css1", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS1 align manifest mismatch: " + key)
+    if fields["profile"] != "CSS_1_TEXT_ALIGN" or fields["status"] != "PASS":
+        fail("CSS1 align profile/status mismatch")
+    for path, content in generate_css1_align_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS1 align reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "align-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
+            supported["ids"] != 14 or supported["align_records"] != 16 or \
+            supported["text_runs"] != 52 or supported["glyphs"] != 87 or \
+            supported["commands"] != 52 or supported["batches"] != 1 or \
+            supported["draw_calls"] != 1 or supported["differences"] != 0 or \
+            not supported["deterministic_repeated_bake"] or \
+            not supported["physical_preorder_validated"]:
+        fail("CSS1 align comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            fields["package_fnv1a"] != supported["package_fnv1a"]:
+        fail("CSS1 align package identity mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["computed_styles"] != 14 or browser["computed_exact"] != 14 or \
+            browser["glyph_positions"] != 87 or browser["glyph_positions_exact"] != 87 or \
+            browser["differences"] != 0 or browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x480" or browser["dpr"] != 1 or \
+            browser["metadata_fnv1a"] != html50_metadata_content_id(ROOT / browser["metadata"]):
+        fail("CSS1 align browser inventory mismatch")
+    rendering = evidence["rendering"]
+    rgba = (ROOT / rendering["reference_rgba_path"]).read_bytes()
+    browser_png = (ROOT / rendering["browser_png_path"]).read_bytes()
+    if rendering["visible_glyph_checks"] != 68 or not rendering["from_surface"] or \
+            rendering["browser_pixel_identity_claimed"] or len(rgba) != 640 * 480 * 4 or \
+            rendering["reference_rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)) or \
+            fields["rgba_fnv1a"] != rendering["reference_rgba_fnv1a"] or \
+            rendering["browser_png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("CSS1 align rendering evidence mismatch")
+    scope = evidence["scope"]
+    if not scope["left_center_right_justify"] or not scope["natural_wrap_and_last_line_left"] or \
+            not scope["trailing_whitespace_excluded"] or not scope["justified_run_widths"] or \
+            not scope["block_containers_only"] or not scope["inheritance_and_invalid_suppression"] or \
+            not scope["case_insensitive_keywords"] or scope["complete_css1_claimed"] or \
+            scope["browser_identical_typography_claimed"] or scope["existing_c99_abi_changed"]:
+        fail("CSS1 align scope exceeds implemented behavior")
+    if not evidence["validation"]["reference_rgba_reproduced"] or \
+            not evidence["validation"]["legacy_profile_without_directive"] or \
+            not evidence["validation"]["malformed_records_rejected"]:
+        fail("CSS1 align validation contract mismatch")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS1 align input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css1_align_smoke" not in cmake or "athena_css1_align_corpus" not in cmake or \
+            "athena_css1_align_disabled_smoke" not in cmake:
+        fail("CSS1 align CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -2829,8 +2898,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 125:
-        fail("VS2013 runner must invoke 125 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 127:
+        fail("VS2013 runner must invoke 127 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -3062,6 +3131,7 @@ def main():
         validate_css1_spacing()
         validate_css1_decoration()
         validate_css1_transform()
+        validate_css1_align()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()
@@ -3149,6 +3219,7 @@ def main():
     print("CSS1 spacing: 26 exact + 2 computed deltas, 39 exact + 3 glyph deltas, 42 commands, 28 visible glyphs: PASS")
     print("CSS1 decoration: 17 exact computed, 20 exact pixel samples, 16 lines, 33 commands: PASS")
     print("CSS1 transform: 18 exact computed + 18 rendered text, 187 codepoints, one draw call: PASS")
+    print("CSS1 align: 14 exact computed + 87 exact glyph positions, 52 commands, one draw call: PASS")
     print("HTML 5.0 document nodes: feature 50, DOM v3, 17 nodes, 1216 bytes, zero DOM differences: PASS")
     print("HTML 5.1 temporal: 38 exact Brave comparisons, 12 invalid controls, feature 45: PASS")
     print("HTML 5.2 delta: open/closed dialog, removed keygen, exact Brave DOM/rect/GET: PASS")

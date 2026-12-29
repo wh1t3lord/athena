@@ -1,5 +1,33 @@
 # Athena — история выполненной работы
 
+## 2026-12-29 — Этап 5.1.12: CSS1 text-align
+
+1. **Feature 57 и binary alignment records.**
+   - Добавлены default-on `ATHENA_CSS1_ALIGN_ENABLED`, independent runtime switch и optional section 47 v1. 8-byte record содержит node index, left/center/right/justify mode и zeroed reserved fields. C99 lookup валидирует mode/ownership/reserved/duplicates и возвращает `NOT_COMPILED` при physical opt-out.
+   - Manifest directive `css1-align` выбирает новое поведение; без него section 47 и run widths остаются legacy. Runtime disable отклоняет section 47, compile-disabled layout отклоняет aligned package.
+
+2. **Line-level layout и justified whitespace.**
+   - Frame хранит first glyph index текущей строки. Center/right сдвигают glyphs и run origins один раз после исключения trailing whitespace. Justify распределяет remaining width только по внутренним whitespace glyphs; final line и forced breaks остаются left.
+   - Alignment выполняется только для block containers, поэтому inline descendants не сдвигаются повторно. Существующее Q4 `athena_layout_text_t.reserved` хранит justified run widths для paint и decoration без изменения ABI или temporary line buffer.
+
+3. **Brave и deterministic evidence.**
+   - Case `001198_css1_text_align` содержит **14 exact computed modes + 87 exact glyph positions**. Natural wrap добавляет по **4.8125px** к двум пробелам первой строки; последняя строка left. Center start Brave округляется до целого CSS pixel и учитывается в oracle.
+   - Package содержит **16 records, 52 runs, 87 glyphs, 52 commands и 1 draw call**. Package size — **10 560 bytes**, FNV-1a `0x49EAF390`; reference RGBA — `0xC8F89BD5`.
+   - C99 smoke проверяет **68 visible non-space glyphs**, все Q4 run/paint widths, malformed records, two reads и switches. Repeated bake, physical preorder и deterministic RGBA успешны.
+
+4. **Offline integration и regressions.**
+   - Пять committed solutions содержат **144/144/211/211/211 projects**, GUIDs `...0104–0106`; native runner выполняет **127 unique VS2013 tests**. Добавлены default/disabled smoke и Python corpus.
+   - Regressions — **34/34**, **67.80 s**. Manifests — **1 198 cases / 2 309 mappings**, solutions **5/5**, evidence — **0 changed**. `AGENTS.md` — **32 736 bytes**, ниже 32 KiB.
+
+5. **Focused и полная verification.**
+   - Первый focused run обнаружил HTML4.01 regression: text-node style ошибочно активировал legacy per-word centering для `<th>`. Копирование удалено; `strict-v1.athb` снова совпадает побайтово, HTML4.01 bake и CSS1 align evidence проходят.
+   - Итоговый focused gate — **4:01.577**: VS2013 **1:10.358**, VS2026 **56.213 s**, manifest/license **1:54.606**, whitespace **0.383 s**. Все четыре VS2013 configurations, applications и committed offline solutions успешны.
+   - Полный VS2026 CTest — **1 322/1 322**, **59.26 s**. Полная WSL/hosted matrix по cadence на этом промежуточном пункте не запускалась; локальные VS2013/VS2026 gates и все evidence зелёные.
+
+6. **Документация и следующий пункт.**
+   - Добавлены English case README и `docs/css-1-text-align.md`; root README, offline IDE README, manifest и coverage mapping обновлены. Browser capture получил `textAlign`, а evidence учитывает natural/forced break и center pixel snapping.
+   - Следующий этап — **5.1.13 CSS1 text-indent**: signed lengths, percentages, first-line-only indentation, inheritance и invalid handling с compact binary/layout records и Brave/reference comparisons.
+
 ## 2026-12-29 — Этап 5.1.11: CSS1 text-transform
 
 1. **Feature 56 и compact binary records.**

@@ -322,6 +322,9 @@
 #ifndef ATHENA_CSS1_TRANSFORM_ENABLED
     #define ATHENA_CSS1_TRANSFORM_ENABLED 1
 #endif
+#ifndef ATHENA_CSS1_ALIGN_ENABLED
+    #define ATHENA_CSS1_ALIGN_ENABLED 1
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 1
 #endif
@@ -500,6 +503,9 @@
 #ifndef ATHENA_CSS1_TRANSFORM_ENABLED
     #define ATHENA_CSS1_TRANSFORM_ENABLED 0
 #endif
+#ifndef ATHENA_CSS1_ALIGN_ENABLED
+    #define ATHENA_CSS1_ALIGN_ENABLED 0
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 0
 #endif
@@ -659,7 +665,8 @@ enum
     ATHENA_FEATURE_CSS_1_BACKGROUND = 53,
     ATHENA_FEATURE_CSS_1_SPACING = 54,
     ATHENA_FEATURE_CSS_1_DECORATION = 55,
-    ATHENA_FEATURE_CSS_1_TRANSFORM = 56
+    ATHENA_FEATURE_CSS_1_TRANSFORM = 56,
+    ATHENA_FEATURE_CSS_1_ALIGN = 57
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -966,6 +973,7 @@ enum
     ATHENA_PACKAGE_SECTION_CSS_1_TEXT_SPACING = 44,
     ATHENA_PACKAGE_SECTION_CSS_1_TEXT_DECORATION = 45,
     ATHENA_PACKAGE_SECTION_CSS_1_TEXT_TRANSFORM = 46,
+    ATHENA_PACKAGE_SECTION_CSS_1_TEXT_ALIGN = 47,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -1553,6 +1561,25 @@ enum
     ATHENA_CSS1_TEXT_TRANSFORM_UPPERCASE = 0x0002,
     ATHENA_CSS1_TEXT_TRANSFORM_LOWERCASE = 0x0004,
     ATHENA_CSS1_TEXT_TRANSFORM_FLAGS_MASK = 0x0007
+};
+
+typedef struct athena_css1_text_align_t
+{
+    uint16_t node_index;
+    uint16_t flags;
+    uint16_t reserved[2];
+} athena_css1_text_align_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css1_text_align_t) == 8u,
+    "athena_css1_text_align_t must remain exactly 8 bytes");
+
+enum
+{
+    ATHENA_CSS1_TEXT_ALIGN_LEFT = 0x0000,
+    ATHENA_CSS1_TEXT_ALIGN_CENTER = 0x0001,
+    ATHENA_CSS1_TEXT_ALIGN_RIGHT = 0x0002,
+    ATHENA_CSS1_TEXT_ALIGN_JUSTIFY = 0x0003,
+    ATHENA_CSS1_TEXT_ALIGN_FLAGS_MASK = 0x0003
 };
 
 enum
@@ -2399,6 +2426,10 @@ uint8_t athena_css1_text_decoration_visible(const athena_css1_text_decoration_t*
 /** Returns the computed CSS1 text-transform mode. */
 athena_status_t athena_css1_text_transform(const athena_semantic_image_t* image,
     uint16_t node_index, athena_css1_text_transform_t* transform) ATHENA_NOEXCEPT;
+
+/** Returns the computed CSS1 text-align mode. */
+athena_status_t athena_css1_text_align(const athena_semantic_image_t* image,
+    uint16_t node_index, athena_css1_text_align_t* align) ATHENA_NOEXCEPT;
 
 /** Finds a document root by stable document ID using binary lookup. */
 uint8_t athena_dom_document_root(const athena_semantic_image_t* image,
@@ -3579,6 +3610,12 @@ athena_feature_set_t athena_get_compiled_features(void) ATHENA_NOEXCEPT
     ATHENA_PACKAGE_LOADER_ENABLED
     set.words[ATHENA_FEATURE_CSS_1_TRANSFORM / ATHENA_FEATURE_BITS_PER_WORD] |=
         (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_CSS_1_TRANSFORM %
+            ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_CSS1_ALIGN_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && \
+    ATHENA_PACKAGE_LOADER_ENABLED
+    set.words[ATHENA_FEATURE_CSS_1_ALIGN / ATHENA_FEATURE_BITS_PER_WORD] |=
+        (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_CSS_1_ALIGN %
             ATHENA_FEATURE_BITS_PER_WORD));
 #endif
 #if ATHENA_HTML50_CONTROLS_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_PAINT_ENABLED && \
@@ -16460,6 +16497,18 @@ athena_status_t athena_semantic_open_config(const athena_package_t* package,
             return ATHENA_STATUS_UNSUPPORTED_FEATURE;
         }
     }
+    {
+        athena_package_section_t align_section;
+        if (athena_package_section_find(&package->header, package->payload,
+            ATHENA_PACKAGE_SECTION_CSS_1_TEXT_ALIGN, &align_section) != 0u &&
+            (config->enabled_features[ATHENA_FEATURE_CSS_1_ALIGN /
+            ATHENA_FEATURE_BITS_PER_WORD] & (uint16_t)((uint16_t)1u <<
+            (ATHENA_FEATURE_CSS_1_ALIGN % ATHENA_FEATURE_BITS_PER_WORD))) == 0u)
+        {
+            memset(image, 0, sizeof(*image));
+            return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        }
+    }
     if ((image->nodes.version == ATHENA_PACKAGE_SECTION_DOM_VERSION_2 ||
          image->nodes.version == ATHENA_PACKAGE_SECTION_DOM_VERSION_3) &&
         (config->enabled_features[ATHENA_FEATURE_HTML_5_0_COMMENTS /
@@ -17084,6 +17133,57 @@ athena_status_t athena_css1_text_transform(const athena_semantic_image_t* image,
     (void)image;
     (void)node_index;
     (void)transform;
+    return ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
+athena_status_t athena_css1_text_align(const athena_semantic_image_t* image,
+    uint16_t node_index, athena_css1_text_align_t* align) ATHENA_NOEXCEPT
+{
+#if ATHENA_CSS1_ALIGN_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    if ((align == 0) || !athena_detail_semantic_valid(image))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(align, 0, sizeof(*align));
+    athena_dom_node_t node;
+    if (!athena_dom_node(image, node_index, &node))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    if ((node.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_CSS_1_TEXT_ALIGN, &section) == 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    athena_package_section_view_t view;
+    athena_status_t status = athena_package_section_view(
+        &image->package->header, image->package->payload, &section, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view.version != ATHENA_PACKAGE_SECTION_VERSION ||
+        view.stride != sizeof(athena_css1_text_align_t) || view.flags != 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    bool found = false;
+    for (uint16_t index = 0u; index < view.count; ++index)
+    {
+        athena_css1_text_align_t record;
+        memcpy(&record, view.data + (size_t)index * sizeof(record), sizeof(record));
+        if ((record.flags & ~ATHENA_CSS1_TEXT_ALIGN_FLAGS_MASK) != 0u ||
+            record.reserved[0] != 0u || record.reserved[1] != 0u ||
+            record.node_index >= image->nodes.count)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        athena_dom_node_t owner;
+        athena_detail_semantic_node_at(image, record.node_index, &owner);
+        if ((owner.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        if (record.node_index != node_index) continue;
+        if (found) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        found = true;
+        *align = record;
+    }
+    if (found) return ATHENA_STATUS_SUCCESS;
+    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+#else
+    (void)image;
+    (void)node_index;
+    (void)align;
     return ATHENA_STATUS_NOT_COMPILED;
 #endif
 }
@@ -24729,6 +24829,15 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
         return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
     }
 #endif
+#if !ATHENA_CSS1_ALIGN_ENABLED
+    athena_package_section_t align_section;
+    if (athena_package_section_find(&package->header, package->payload,
+        ATHENA_PACKAGE_SECTION_CSS_1_TEXT_ALIGN, &align_section) != 0u)
+    {
+        memset(image, 0, sizeof(*image));
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    }
+#endif
     athena_package_section_view_t profile_view;
 #if ATHENA_ZOOM_ENABLED
     const athena_status_t profile_status = athena_detail_zoom_section(package,
@@ -24833,6 +24942,14 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
         &css1_spacing_section) != 0u);
 #else
     const uint8_t css1_spacing = 0u;
+#endif
+#if ATHENA_CSS1_ALIGN_ENABLED
+    athena_package_section_t css1_align_section;
+    const uint8_t css1_align = (uint8_t)(athena_package_section_find(
+        &package->header, package->payload, ATHENA_PACKAGE_SECTION_CSS_1_TEXT_ALIGN,
+        &css1_align_section) != 0u);
+#else
+    const uint8_t css1_align = 0u;
 #endif
     uint16_t previous_node = 0u;
     for (uint16_t index = 0u; index < image->boxes.count; ++index)
@@ -24952,7 +25069,7 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
             ((uint32_t)text.first_glyph + text.glyph_count > image->glyphs.count) ||
             ((text.font_size == 0u) && (css1_font_size_zero == 0u)) || (text.font_size > 256u) ||
             ((text.flags & (uint16_t)~ATHENA_LAYOUT_TEXT_CONTROL) != 0u) ||
-            (text.reserved != 0u && css1_spacing == 0u) ||
+            (text.reserved != 0u && css1_spacing == 0u && css1_align == 0u) ||
             !athena_detail_layout_number(text.x) || !athena_detail_layout_number(text.y))
         {
             memset(image, 0, sizeof(*image));
@@ -25422,6 +25539,12 @@ static uint8_t athena_detail_decoration_command(const athena_package_t* package,
         ATHENA_PACKAGE_SECTION_CSS_1_TEXT_SPACING, &spacing_section) != 0u)
         width = (float)text.reserved / 16.0f;
 #endif
+#if ATHENA_CSS1_ALIGN_ENABLED
+    athena_package_section_t align_section;
+    if (athena_package_section_find(&package->header, package->payload,
+        ATHENA_PACKAGE_SECTION_CSS_1_TEXT_ALIGN, &align_section) != 0u)
+        width = (float)text.reserved / 16.0f;
+#endif
     athena_layout_box_t owner = box;
     uint16_t found = 0u;
     for (uint16_t level = 0u; level < 256u; ++level)
@@ -25665,6 +25788,12 @@ static athena_status_t athena_detail_paint_open(const athena_package_t* package,
                 athena_package_section_t spacing_section;
                 if (athena_package_section_find(&package->header, package->payload,
                     ATHENA_PACKAGE_SECTION_CSS_1_TEXT_SPACING, &spacing_section) != 0u)
+                    width = (float)text.reserved / 16.0f;
+#endif
+#if ATHENA_CSS1_ALIGN_ENABLED
+                athena_package_section_t align_section;
+                if (athena_package_section_find(&package->header, package->payload,
+                    ATHENA_PACKAGE_SECTION_CSS_1_TEXT_ALIGN, &align_section) != 0u)
                     width = (float)text.reserved / 16.0f;
 #endif
                 if (!athena_dom_node(&semantic, text.node_index, &node) ||

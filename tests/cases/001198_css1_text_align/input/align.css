@@ -1,0 +1,15 @@
+body, div { color: #000; font-family: monospace; font-size: 16px; }
+#align-left, #align-center, #align-right, #align-justify-last, #align-justify-no-space, #align-parent, #align-child-default, #align-child-left, #align-child-right, #align-child-inherit, #align-invalid { width: 96px; }
+#align-justify, #align-keyword-case { width: 80px; }
+#align-left { text-align: left; }
+#align-center { text-align: center; }
+#align-right { text-align: right; }
+#align-justify { text-align: justify; }
+#align-justify-last { text-align: justify; }
+#align-justify-no-space { text-align: justify; }
+#align-parent { text-align: center; }
+#align-child-left { text-align: left; }
+#align-child-right { text-align: right; }
+#align-child-inherit { text-align: inherit; }
+#align-invalid { text-align: center; text-align: center bogus; }
+#align-keyword-case { text-align: JuStIfY; }

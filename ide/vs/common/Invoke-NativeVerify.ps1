@@ -448,6 +448,12 @@ $tests = @(
     ) },
     @{ Name = 'athena_css2_origins_disabled_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001215_css2_cascade_origins\golden\origins-v1.athb')
+    ) },
+    @{ Name = 'athena_css2_text_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001216_css2_text\golden\text-v1.athb')
+    ) },
+    @{ Name = 'athena_css2_text_disabled_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001216_css2_text\golden\text-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

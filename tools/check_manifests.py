@@ -13,7 +13,7 @@ import zlib
 from png_rgba import decode_png, encode_png, fnv1a
 from generate_feature_registry import (
     group_inventory, case_status, module_status, profile_status, profile_reference,
-    css1_evidence, css1_record_evidence, css2_evidence,
+    css1_evidence, css1_record_evidence, css2_evidence, css2_record_evidence,
     html10_evidence, html20_evidence, html32_evidence, html401_evidence, xhtml_evidence,
     html50_evidence,
 )
@@ -105,6 +105,7 @@ from css1_pseudo_evidence import outputs as generate_css1_pseudo_evidence
 from css1_acceptance_evidence import outputs as generate_css1_acceptance_evidence
 from css2_selectors_evidence import outputs as generate_css2_selectors_evidence
 from css2_origins_evidence import outputs as generate_css2_origins_evidence
+from css2_text_evidence import outputs as generate_css2_text_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -279,11 +280,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 188),
-        "vs17": ("v141", 188),
-        "vs19": ("v142", 255),
-        "vs22": ("v143", 255),
-        "vs26": ("v145", 255),
+        "vs13": ("v120", 197),
+        "vs17": ("v141", 197),
+        "vs19": ("v142", 264),
+        "vs22": ("v143", 264),
+        "vs26": ("v145", 264),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -3772,6 +3773,86 @@ def validate_css2_origins():
         fail("CSS2 origin CTest registration is incomplete")
 
 
+def validate_css2_text():
+    case = "001216_css2_text"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "text-manifest.txt")
+    for key, value in (("schema", 1), ("ids", 17), ("style_records", 21),
+            ("shadow_records", 6), ("style_record_bytes", 8), ("shadow_record_bytes", 16),
+            ("section_version", 1), ("feature_extension_section", 54), ("style_section", 65),
+            ("shadow_section", 66), ("feature_id", 75), ("text_runs", 17), ("glyphs", 21),
+            ("commands", 31), ("shadow_commands", 14), ("batches", 1), ("draw_calls", 1),
+            ("computed_style_exact", 65), ("computed_style_deltas", 20), ("geometry_exact", 72),
+            ("geometry_deltas", 0), ("glyph_exact", 19), ("glyph_deltas", 2),
+            ("range_y_offsets", 17), ("negative_manifests", 1), ("raster_pixel_deltas", 4032),
+            ("differences", 0), ("package_bytes", 8576), ("complete_css2", 0),
+            ("full_unicode_bidi", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS2 text manifest mismatch: " + key)
+    if fields["profile"] != "CSS_2_TEXT" or fields["status"] != "PASS":
+        fail("CSS2 text profile/status mismatch")
+    for path, content in generate_css2_text_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS2 text reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "text-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or supported["ids"] != 17 or \
+            supported["style_records"] != 21 or supported["shadow_records"] != 6 or \
+            supported["dom_nodes"] != 54 or supported["rules"] != 18 or supported["boxes"] != 20 or \
+            supported["text_runs"] != 17 or supported["glyphs"] != 21 or supported["commands"] != 31 or \
+            supported["shadow_commands"] != 14 or supported["batches"] != 1 or \
+            supported["draw_calls"] != 1 or supported["feature_extension_section"] != 54 or \
+            supported["style_section"] != 65 or supported["shadow_section"] != 66 or \
+            supported["feature_id"] != 75 or supported["sections"] != 26 or \
+            supported["negative_manifests"] != 1 or supported["differences"] != 0 or \
+            not supported["deterministic_repeated_bake"] or not supported["physical_preorder_validated"]:
+        fail("CSS2 text comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+        fail("CSS2 text package identity mismatch")
+    rgba = (directory / "text-v1.rgba").read_bytes()
+    if evidence["rendering"]["reference_rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("CSS2 text RGBA identity mismatch")
+    browser_path = directory / "browser-text.json"
+    if evidence["browser_comparisons"]["metadata_fnv1a"] != html50_metadata_content_id(browser_path):
+        fail("CSS2 text browser metadata identity mismatch")
+    browser_png = (directory / "browser-text.png").read_bytes()
+    if evidence["rendering"]["browser_png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("CSS2 text browser PNG identity mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["computed_style_exact"] != 65 or len(browser["computed_style_deltas"]) != 20 or \
+            browser["geometry_exact"] != 72 or len(browser["geometry_deltas"]) != 0 or \
+            browser["glyph_y_exact"] != 19 or len(browser["glyph_y_deltas"]) != 2 or \
+            browser["range_y_offsets"] != 17:
+        fail("CSS2 text browser inventory mismatch")
+    rendering = evidence["rendering"]
+    if rendering["visible_glyph_checks"] != 21 or rendering["shadow_commands"] != 14 or \
+            not rendering["from_surface"] or rendering["browser_pixel_identity_claimed"] or \
+            rendering["raster_pixel_deltas"] != 4032:
+        fail("CSS2 text rendering evidence mismatch")
+    scope = evidence["scope"]
+    if not scope["font_size_adjust_values"] or not scope["font_stretch_relative"] or \
+            not scope["text_shadow_syntax"] or not scope["direction_rtl"] or \
+            not scope["bounded_bidi_override"] or not scope["unicode_bidi_non_inherited"] or \
+            scope["max_shadows_per_element"] != 2 or scope["blur_approximation"] != "3x3" or \
+            scope["complete_css2_claimed"] or scope["full_unicode_bidi_algorithm_claimed"] or \
+            scope["browser_identical_typography_claimed"] or scope["existing_config_and_header_abi_changed"]:
+        fail("CSS2 text scope exceeds implemented behavior")
+    validation = evidence["validation"]
+    if not validation["reference_rgba_reproduced"] or not validation["legacy_profile_without_directive"] or \
+            not validation["malformed_records_rejected"] or not validation["invalid_directive_rejected"] or \
+            not validation["negative_blur_rejected"] or not validation["compile_and_runtime_switches"]:
+        fail("CSS2 text validation contract mismatch")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS2 text input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css2_text_smoke" not in cmake or "athena_css2_text_corpus" not in cmake or \
+            "athena_css2_text_disabled_smoke" not in cmake:
+        fail("CSS2 text CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -4251,7 +4332,8 @@ def validate_feature_registry(case_entries, coverage_entries):
                        entry[3] == prop and entry[5] == case_id and entry[7] == reference]
             if len(matches) != 1:
                 fail("missing or duplicate feature coverage for {} in {}".format(key, module["id"]))
-            expected_status = ("PASS" if css1_record_evidence(module, record) is not None else
+            expected_status = ("PASS" if css1_record_evidence(module, record) is not None or
+                css2_record_evidence(module, record) is not None else
                 module_status(module["id"])) if kind == "css" else profile_status(group, module)
             if matches[0][6] != expected_status:
                 fail("feature coverage status mismatch for " + key)
@@ -4283,8 +4365,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 160:
-        fail("VS2013 runner must invoke 160 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 162:
+        fail("VS2013 runner must invoke 162 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -4540,6 +4622,7 @@ def main():
         validate_css1_acceptance()
         validate_css2_selectors()
         validate_css2_origins()
+        validate_css2_text()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

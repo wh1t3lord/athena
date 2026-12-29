@@ -1,0 +1,236 @@
+{
+  "browser_comparisons": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "computed_style_deltas": [
+      {
+        "athena_css2": 0,
+        "brave": "isolate",
+        "id": "adjust",
+        "property": "unicode-bidi"
+      },
+      {
+        "athena_css2": 0,
+        "brave": "isolate",
+        "id": "font-inherit",
+        "property": "unicode-bidi"
+      },
+      {
+        "athena_css2": 5,
+        "brave": "125%",
+        "id": "stretch-narrower",
+        "property": "font-stretch"
+      },
+      {
+        "athena_css2": 0,
+        "brave": "isolate",
+        "id": "stretch-narrower",
+        "property": "unicode-bidi"
+      },
+      {
+        "athena_css2": 0,
+        "brave": "isolate",
+        "id": "stretch",
+        "property": "unicode-bidi"
+      },
+      {
+        "athena_css2": 2,
+        "brave": "50%",
+        "id": "stretch-wider",
+        "property": "font-stretch"
+      },
+      {
+        "athena_css2": 0,
+        "brave": "isolate",
+        "id": "stretch-wider",
+        "property": "unicode-bidi"
+      },
+      {
+        "athena_css2": 0,
+        "brave": "isolate",
+        "id": "shadow",
+        "property": "unicode-bidi"
+      },
+      {
+        "athena_css2": 0,
+        "brave": "isolate",
+        "id": "shadow-blur",
+        "property": "unicode-bidi"
+      },
+      {
+        "athena_css2": 0,
+        "brave": "isolate",
+        "id": "shadow-multi",
+        "property": "unicode-bidi"
+      },
+      {
+        "athena_css2": 0,
+        "brave": "isolate",
+        "id": "shadow-parent",
+        "property": "unicode-bidi"
+      },
+      {
+        "athena_css2": 0,
+        "brave": "isolate",
+        "id": "shadow-inherit",
+        "property": "unicode-bidi"
+      },
+      {
+        "athena_css2": 2,
+        "brave": "isolate",
+        "id": "rtl-override",
+        "property": "unicode-bidi"
+      },
+      {
+        "athena_css2": 0,
+        "brave": "isolate",
+        "id": "bidi-default",
+        "property": "unicode-bidi"
+      },
+      {
+        "athena_css2": 2,
+        "brave": "isolate",
+        "id": "bidi-inherit",
+        "property": "unicode-bidi"
+      },
+      {
+        "athena_css2": 0,
+        "brave": "isolate",
+        "id": "none",
+        "property": "unicode-bidi"
+      },
+      {
+        "athena_css2": 4,
+        "brave": "100%",
+        "id": "normal-narrower",
+        "property": "font-stretch"
+      },
+      {
+        "athena_css2": 0,
+        "brave": "isolate",
+        "id": "normal-narrower",
+        "property": "unicode-bidi"
+      },
+      {
+        "athena_css2": 5,
+        "brave": "100%",
+        "id": "normal-wider",
+        "property": "font-stretch"
+      },
+      {
+        "athena_css2": 0,
+        "brave": "isolate",
+        "id": "normal-wider",
+        "property": "unicode-bidi"
+      }
+    ],
+    "computed_style_exact": 65,
+    "documents": 1,
+    "dpr": 1,
+    "geometry_deltas": [],
+    "geometry_exact": 72,
+    "glyph_y_deltas": [
+      {
+        "athena_codepoint": 99,
+        "athena_y": 160.0,
+        "brave_line_box_y": 160,
+        "brave_logical_character": "a",
+        "id": "rtl-override",
+        "offset": 0
+      },
+      {
+        "athena_codepoint": 97,
+        "athena_y": 160.0,
+        "brave_line_box_y": 160,
+        "brave_logical_character": "c",
+        "id": "rtl-override",
+        "offset": 2
+      }
+    ],
+    "glyph_y_exact": 19,
+    "metadata_fnv1a": "0xBCF9015E",
+    "range_y_offsets": 17,
+    "revision_delta_contract": "CSS2 relative stretch and override are spec goldens; Chromium 159 uses inherited stretch and isolate",
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "invalid.athbake": {
+      "fnv1a": "0x20394C5E",
+      "path": "tests/cases/001216_css2_text/input/invalid.athbake"
+    },
+    "text.athbake": {
+      "fnv1a": "0xBF2FE7C5",
+      "path": "tests/cases/001216_css2_text/input/text.athbake"
+    },
+    "text.css": {
+      "fnv1a": "0x18E1851F",
+      "path": "tests/cases/001216_css2_text/input/text.css"
+    },
+    "text.html": {
+      "fnv1a": "0x3C3CA4C4",
+      "path": "tests/cases/001216_css2_text/input/text.html"
+    }
+  },
+  "profile": "CSS_2_TEXT",
+  "rendering": {
+    "browser_pixel_identity_claimed": false,
+    "browser_png_sha256": "4f59e7389ba5fa9ba9d570a30bc1e6075f4eeaa28cf4181471248e7dceea8aeb",
+    "comparison": "CSS2 records and geometry are exact; modern revision deltas and fallback raster contours remain explicit",
+    "from_surface": true,
+    "raster_pixel_deltas": 4032,
+    "reference_rgba_fnv1a": "0x69E56AC5",
+    "shadow_commands": 14,
+    "visible_glyph_checks": 21
+  },
+  "schema": 1,
+  "scope": {
+    "blur_approximation": "3x3",
+    "bounded_bidi_override": true,
+    "browser_identical_typography_claimed": false,
+    "complete_css2_claimed": false,
+    "direction_rtl": true,
+    "existing_config_and_header_abi_changed": false,
+    "font_size_adjust_values": true,
+    "font_stretch_relative": true,
+    "full_unicode_bidi_algorithm_claimed": false,
+    "max_shadows_per_element": 2,
+    "text_shadow_syntax": true,
+    "unicode_bidi_non_inherited": true
+  },
+  "status": "PASS",
+  "supported": {
+    "batches": 1,
+    "boxes": 20,
+    "commands": 31,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "dom_nodes": 54,
+    "draw_calls": 1,
+    "feature_extension_section": 54,
+    "feature_id": 75,
+    "glyphs": 21,
+    "ids": 17,
+    "negative_manifests": 1,
+    "package_bytes": 8576,
+    "package_fnv1a": "0x78EEB498",
+    "package_path": "tests/cases/001216_css2_text/golden/text-v1.athb",
+    "physical_preorder_validated": true,
+    "rules": 18,
+    "sections": 26,
+    "shadow_commands": 14,
+    "shadow_records": 6,
+    "shadow_section": 66,
+    "style_records": 21,
+    "style_section": 65,
+    "text_runs": 17
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_and_runtime_switches": true,
+    "invalid_directive_rejected": true,
+    "legacy_profile_without_directive": true,
+    "malformed_records_rejected": true,
+    "negative_blur_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

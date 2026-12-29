@@ -1,0 +1,18 @@
+* { color: #111111; font-family: monospace; font-size: 16px; line-height: 16px; margin: 0; padding: 0; }
+main, div { display: block; }
+#adjust { font-size-adjust: 0.5; font-stretch: expanded; }
+#font-inherit { font-size-adjust: inherit; font-stretch: inherit; }
+#stretch-narrower { font-stretch: narrower; }
+#stretch { font-stretch: ultra-condensed; }
+#stretch-wider { font-stretch: wider; }
+#shadow { text-shadow: 2px 3px #040506; }
+#shadow-blur { text-shadow: #070809 -2px 1px 2px; }
+#shadow-multi { text-shadow: #0a0b0c 1px 1px, #0d0e0f -1px -1px; }
+#shadow-parent { text-shadow: #101112 1px 2px; }
+#shadow-inherit { text-shadow: inherit; }
+#rtl-override { direction: rtl; unicode-bidi: override; }
+#bidi-inherit { direction: inherit; unicode-bidi: inherit; }
+#rtl-embed { direction: rtl; unicode-bidi: embed; }
+#none { text-shadow: none; text-shadow: #010203 1px 1px -1px; direction: ltr; }
+#normal-narrower { font-stretch: narrower; }
+#normal-wider { font-stretch: wider; }

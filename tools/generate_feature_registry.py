@@ -63,6 +63,10 @@ CSS2_BEHAVIOR_EVIDENCE = {
     "at-import": ("001215_css2_cascade_origins", "golden/origins-v1.json"),
     "at-media": ("001215_css2_cascade_origins", "golden/origins-v1.json"),
 }
+CSS2_PROPERTY_EVIDENCE = {
+    feature: ("001216_css2_text", "golden/text-v1.json")
+    for feature in ("font-size-adjust", "font-stretch", "text-shadow", "direction", "unicode-bidi")
+}
 CSS1_BEHAVIOR_EVIDENCE = {
     "selector-class-id": ("001211_css1_cascade", "golden/cascade-v1.json"),
     "cascade-important": ("001211_css1_cascade", "golden/cascade-v1.json"),
@@ -91,7 +95,8 @@ def css1_evidence(group):
 def css2_record_evidence(module, record):
     if module["id"] != "CSS_2_0":
         return None
-    return CSS2_BEHAVIOR_EVIDENCE.get(record.get("feature", ""))
+    feature = record.get("name", record.get("feature", ""))
+    return CSS2_PROPERTY_EVIDENCE.get(feature) or CSS2_BEHAVIOR_EVIDENCE.get(record.get("feature", ""))
 
 
 def css2_evidence(group):
@@ -300,7 +305,8 @@ def case_status(group):
             return "PASS"
         return group["status"]
     if group["kind"] == "css":
-        statuses = {"PASS" if css1_record_evidence(module, record) is not None else
+        statuses = {"PASS" if css1_record_evidence(module, record) is not None or
+                    css2_record_evidence(module, record) is not None else
                     module_status(module["id"]) for module, record in group["records"]}
         if len(statuses) == 1:
             return next(iter(statuses))
@@ -558,8 +564,8 @@ def coverage_lines(case_entries):
         for module, record in group["records"]:
             kind = group["kind"]
             if kind == "css":
-                row_status = "PASS" if css1_record_evidence(module, record) is not None else \
-                    module_status(module["id"])
+                row_status = "PASS" if css1_record_evidence(module, record) is not None or \
+                    css2_record_evidence(module, record) is not None else module_status(module["id"])
                 result.append("|".join((
                     module["id"], module["revision"], group["feature"], group["feature"],
                     "Registry baseline for grammar, cascade, computed value, layout and paint",

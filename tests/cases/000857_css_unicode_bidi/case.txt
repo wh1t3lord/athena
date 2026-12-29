@@ -1,8 +1,8 @@
 behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
 css=input/site.css
 css_fnv1a=0x84C8785B
-evidence=
-evidence_case=
+evidence=golden/text-v1.json
+evidence_case=001216_css2_text
 family=CSS
 feature=unicode-bidi
 html=input/index.html

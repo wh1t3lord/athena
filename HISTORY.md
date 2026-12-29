@@ -1,5 +1,42 @@
 # Athena — история выполненной работы
 
+## 2026-12-30 — Этап 5.2.2: CSS2 fonts и international text
+
+1. **Feature 75 и append-only records.**
+   - Добавлены default-on `ATHENA_CSS2_TEXT_ENABLED`, independent extended runtime switch и optional word `0x0800` в section 54. Compile-off lookup возвращает `NOT_COMPILED`, compile-disabled semantic/layout opening отклоняет sections 65/66.
+   - Section 65 v1 хранит 8-byte `{node_index, font_size_adjust_q8, font_stretch, direction, unicode_bidi, reserved}` records. Section 66 v1 хранит 16-byte `{color, node_index, shadow_index, x_q4, y_q4, blur_q4, reserved}` records с signed Q4 offsets и nonnegative blur.
+   - C99 `athena_css2_text_style` и `athena_css2_text_shadow` проверяют element ownership, ranges, reserved fields и duplicates. Старые header/config ABI, numeric IDs и package layouts не изменены.
+
+2. **Cascade и bounded parser.**
+   - `font-size-adjust` использует unsigned Q8 и sentinel `0xFFFF` для none. Absolute font-stretch keywords покрыты lookup; отдельные ordered narrower/wider tables правильно проходят через normal: normal→semi-condensed и normal→semi-expanded, с clamp на ultra-condensed/ultra-expanded.
+   - `font-size-adjust`, `font-stretch`, `text-shadow` и `direction` наследуются; `unicode-bidi` по CSS2 не наследуется сам, но поддерживает explicit inherit. Parent snapshots отделены от declarations текущего элемента, включая frozen parent shadow list.
+   - Shadow parser принимает color до или после 2–3 lengths, signed offsets, максимум два records и отклоняет negative blur, лишние lengths/colors и malformed comma forms. Первый сборочный `/WX` дефект `size_t`→`uint32_t` исправлен явным bounded cast.
+
+3. **Layout и paint validation.**
+   - Текстовые узлы получают direction/unicode-bidi родительского frame; RTL start alignment и whole-word override работают с precomputed codepoints. Embed сохраняет logical order, override меняет порядок внутри bounded word; полный UAX#9, shaping, mirroring и mixed-direction runs не заявляются.
+   - Положительный blur использует документированную 3×3 repeated-glyph approximation вместо первоначального ошибочного 5×5 path. Оригинальный run и 14 shadow commands входят в один compatible batch/draw call.
+   - `athena_paint_open` теперь принимает только original text или команду, точно соответствующую section 66 color/Q4 offset; произвольные shadow coordinates/colors отклоняются. Helper имеет полный compile guard для minimal feature configurations.
+
+4. **Case `001216_css2_text` и browser evidence.**
+   - Fixture содержит **17 targets**, **21 style records**, **6 shadow records**, **54 DOM nodes**, **18 rules**, **20 boxes**, **17 text runs**, **21 glyphs**, **31 commands / 1 batch / 1 draw call**. Package — **8 576 bytes / 26 sections**, FNV-1a `0x78EEB498`; reference RGBA — `0x69E56AC5`.
+   - Проверены explicit/default inheritance, relative stretch от expanded/ultra-condensed/normal, color-before/after-length, two-shadow list, negative-blur suppression, RTL default/inherit и non-inherited bidi. Default/disabled C99 smoke проверяет все records/commands, malformed payloads, two sequential reads, runtime opt-out и compile-off.
+   - Brave Browser **159.1.101.68**, 640×480, DPR 1, `fromSurface=true`: **65 computed-style exact**, **72/72 geometry components**, **19 normalized glyph-Y/codepoint checks**. Современный Chromium использует inherited relative stretch и `isolate` для CSS2 normal/override, поэтому **20 revision deltas** и **2 outer override codepoint deltas** сохранены как explicit CSS2 spec goldens.
+   - Все **17 runs** имеют 2px Range-to-line-box offset. Raster comparison — **4 032 different pixels**; browser-identical font contours и Gaussian blur не заявляются. Evidence generator подтверждает **0 differences, 0 changed**, deterministic repeated bake, physical preorder, legacy profile и invalid directive.
+
+5. **Registry, offline solutions и документация.**
+   - Пять CSS2.0 properties `font-size-adjust`, `font-stretch`, `text-shadow`, `direction`, `unicode-bidi` получили profile-specific `PASS` и linked evidence. Generator и independent validator используют один CSS2-aware status predicate; найденный CSS1-only mismatch устранён.
+   - Пять committed solutions содержат **197/197/264/264/264 projects**, GUIDs `...0139–013B`; native runner выполняет **162 unique VS2013 tests**. Заодно материализованы ранее определённые selector/origin projects, отсутствовавшие в старых `.sln` на диске.
+   - Добавлены English case README, `docs/css-2-text.md`, binary section contract, paint validation note, root README и IDE documentation. `capture_brave.py` собирает fontSizeAdjust/fontStretch/textShadow/direction/unicodeBidi для новых captures без изменения старых golden metadata.
+
+6. **Фактическая verification.**
+   - Полная VS2026 сборка и CTest — **1 375/1 375 за 52.18 s**, включая default/disabled smoke и CSS2 text corpus. Первый focused preflight собрал VS2013/VS2026 без compiler errors, но остановился на CSS1-only registry predicate; после исправления и расширения normal-stretch fixture все проверки повторены.
+   - Финальный focused gate — **11:17.088**: VS2013 **6:12.552**, VS2026 **2:42.803**, manifest/license **2:21.511**, whitespace **0.156 s**. Все четыре VS2013 configurations, applications, 162 native tests, 5/5 solutions и **1 216 cases / 2 364 mappings** успешны.
+   - `git diff --check` проходит, root `.obj/.exe/.pdb` отсутствуют. Полная WSL/compiler matrix на этом промежуточном пункте по cadence не запускалась.
+
+7. **Hosted результат предыдущего этапа и переход.**
+   - Для `7b0b3c17` run **52594349424** завершился с **10/11 success, 0 failures**: MSVC/GCC/Clang/AppleClang Release, manifests и sanitizers успешны; AppleClang Debug отменён инфраструктурой. Hosted checks нового CSS2 text SHA проверяются после публикации.
+   - Следующий пункт — **5.2.3 positioning и stacking**: position/offsets, z-index, clip/overflow/visibility, containing blocks и linear stacking records.
+
 ## 2026-12-29 — Этап 5.2.1.2: CSS2 cascade origins
 
 1. **Feature 74 и origin records.**

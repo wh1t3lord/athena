@@ -1,5 +1,40 @@
 # Athena — история выполненной работы
 
+## 2026-12-29 — Этап 5.1.19: CSS1 border-style
+
+1. **Append-only feature extension для IDs 64–127.**
+   - `ATHENA_FEATURE_WORD_COUNT` остаётся равным 4; размеры и offsets `athena_config_t`, `athena_binary_header_t` и существующих feature arrays не изменены. Stable feature 64 назначен `ATHENA_FEATURE_CSS_1_BORDER_STYLE`, default-on compile flag — `ATHENA_CSS1_BORDER_STYLE_ENABLED`.
+   - Добавлены versioned 20-byte `athena_feature_extension_t`, compiled/default-on lookup, independent set/validate APIs и `athena_semantic_open_config_ex`. Legacy `athena_config_set_feature` отклоняет ID 64, а прежний `athena_semantic_open_config` автоматически использует default-on extension config.
+   - Optional section 54 v1 содержит один 16-byte record с four required/four optional words. Он создаётся только при использовании extended features. Package loader проверяет unknown required bits и возвращает `NOT_COMPILED`; extended semantic open проверяет used words против runtime switches. Old packages возвращают zero record.
+
+2. **Per-side cascade и compact border-style records.**
+   - Optional section 55 v1 содержит 8-byte `{node_index, styles[4], reserved[2]}` records и C99 lookup с проверкой ownership, reserved, duplicates и значений выше `OUTSET`. Compile-off lookup возвращает `NOT_COMPILED`, compile-disabled layout отклоняет пакет.
+   - Four longhands и shorthand реализуют independent per-side priorities для `none`, `hidden`, `dotted`, `dashed`, `solid`, `double`, `groove`, `ridge`, `inset`, `outset`. Explicit `inherit` копирует parent styles, default child начинает с `none`, invalid declarations не имеют partial effect.
+   - `none/hidden` обнуляют used width и paint; остальные стили сохраняют whole-pixel widths. `css1-border-style` активирует совместимый border-width path, поэтому initial medium работает без явной ширины. Section 52 сохраняет stride, а solid bits означают visible sides в новом profile. Legacy solid/none behavior без directive сохранён byte-exact.
+
+3. **Единый fragment iterator и batching.**
+   - C99 `athena_css1_border_style_rect` итеративно создаёт rect fragments без allocations и runtime style cache. Baker и runtime validator вызывают один алгоритм, поэтому display list и validation не расходятся. Существующие 32-byte commands, clips и native/reference backends не получили новый ABI.
+   - Solid создаёт один rect, double — outer/inner lines с правильным направлением на bottom/right. 3D styles используют integer 11/32 и 53/32 channel shading, измеренный на `#804020 → #2C160B/#D46A35`.
+   - Horizontal dots распределяют endpoint spacing, vertical dots используют outer gaps и оставляют corner dots horizontal sides. Dashed применяет centered 2w/1w pattern с clipped ends. Reference profile использует rect cores; полное circular-dot anti-aliasing не заявляется.
+
+4. **Brave и deterministic evidence.**
+   - Case `001205_css1_border_style` содержит **51 ID, 26 targets, 53 records, 83 DOM nodes и 52 boxes** при 640×900, DPR 1. Все **204/204 computed components** совпадают; geometry — **101/104 exact**, три inline font deltas; glyph-Y — **3/3**.
+   - Fragment-center samples совпадают для **345/353 fragments**. Четыре inline font/corner samples и четыре 32px vertical dash-phase samples зафиксированы как explicit deltas; остальные raster changes приводят evidence к failure. Все **20/20 empty-side samples** совпадают.
+   - Package содержит **3 runs / 3 glyphs, 356 commands, 4 batches / 4 draw calls**. Размер — **27 264 bytes**, FNV-1a `0x1B35B4A6`; reference RGBA — `0xD716AF25`. Brave Browser **159.1.101.68**, `fromSurface=true`; repeated evidence — **0 differences, 0 changed**.
+
+5. **Offline integration и VS2026 verification.**
+   - Пять committed solutions содержат **165/165/232/232/232 projects**, GUIDs `...0119–011B`; native runner выполняет **141 unique VS2013 test**. Добавлены default/disabled smoke, C++11 compile-off target и Python corpus.
+   - Manifests — **1 205 cases / 2 336 mappings**, solutions **5/5**. Добавлены English case README, `docs/css-1-border-style.md`, обновлённые `docs/binary-format.md`, root README и IDE documentation. `AGENTS.md` — **32 750 bytes**, ниже 32 KiB; `athena.cpp` отсутствует.
+   - Полная VS2026 сборка и CTest прошли **1 343/1 343 за 47.99 s**. Все три новых tests, прежние binary/layout goldens и border-color regression зелёные.
+
+6. **Focused verification.**
+   - Первый background gate был остановлен внешним лимитом 300 s во время VS2026 links; compiler/unresolved errors в логе отсутствовали. Повтор с `disable_timeout` завершился успешно за **5:00.612**: VS2013 **1:10.212**, VS2026 **1:53.873**, manifest/license **1:56.381**, whitespace **0.133 s**.
+   - Все четыре VS2013 configurations, VS2026 applications, committed offline solutions, default/disabled smoke и manifests успешны. Повторные evidence и `git diff --check` проходят. Правила обновлены: длительные background compiler jobs используют `disable_timeout`.
+   - Полная WSL/hosted matrix по cadence на этом промежуточном пункте не запускалась.
+
+7. **Следующий пункт.**
+   - Следующий этап — **5.1.20 CSS1 border shorthands**: border-top/right/bottom/left и полный border с reset/set width-style-color, independent per-longhand priorities, invalid suppression и сохранением sections 52–55.
+
 ## 2026-12-29 — Этап 5.1.18: CSS1 border-color
 
 1. **Feature 63 и compact per-side color records.**

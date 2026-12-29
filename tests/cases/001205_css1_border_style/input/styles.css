@@ -1,0 +1,31 @@
+body, div, span { color: #000; font-family: monospace; font-size: 16px; line-height: 20px; }
+body { margin: 0; }
+.case { width: 240px; }
+.target { width: 120px; height: 24px; border-color: #804020; }
+.bordered { border-width: 4px; }
+.family { height: auto; }
+.family .target { width: 72px; }
+#style-short1 { border-style: solid; }
+#style-short2 { border-style: dotted dashed; }
+#style-short3 { border-style: double groove ridge; }
+#style-short4 { border-style: inset outset solid dashed; }
+#style-longhands { border-top-style: dotted; border-right-style: dashed; border-bottom-style: double; border-left-style: solid; }
+#style-none { border-style: none; }
+#style-hidden { border-style: hidden; }
+#style-dotted { border-style: dotted; }
+#style-dashed { border-style: dashed; }
+#style-solid { border-style: solid; }
+#style-double { border-style: double; }
+#style-groove { border-style: groove; }
+#style-ridge { border-style: ridge; }
+#style-inset { border-style: inset; }
+#style-outset { border-style: outset; }
+#style-override { border-style: dotted; border-top-style: solid; }
+#style-invalid { border-style: dashed; border-style: solid bogus; }
+#style-invalid-longhand { border-style: dashed; border-top-style: solid; border-top-style: bogus; }
+#style-initial-medium { border-style: solid; }
+#style-zero { border-width: 0; border-style: solid; }
+#style-parent-default { border-style: dotted; }
+#style-parent-inherit { border-style: dashed; }
+#style-child-inherit { border-style: inherit; }
+#style-inline { padding: 1px 2px; border-width: 2px 4px 6px 8px; border-style: solid dashed double dotted; border-color: #804020; }

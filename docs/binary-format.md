@@ -78,9 +78,13 @@ Validation covers directory size, duplicate IDs, record version, stride/count co
 | Layout profile | 26 | 16-byte environment/layout version records |
 | Paint batches | 27 | 12-byte maximal consecutive batch records |
 | Paint clips | 28 | 24-byte nested clip records |
+| Feature extensions | 54 | One 16-byte required/optional word record for IDs 64–127 |
+| CSS1 border style | 55 | 8-byte per-side style records |
 | Application/user | 0x8000+ | Optional application-owned data |
 
-Existing numeric IDs and strides never change. Extensions use new optional IDs, parallel sections, and new operations. Unknown required IDs are not a compatibility mechanism. Semantic DOM/CSS tables use IDs 1–3 and 16–22 with feature bit 25; their record and validation contracts are specified in [`semantic-image.md`](semantic-image.md). External semantic chunks use directory ID 23, feature bit 26, absolute sidecar offsets, and the separate callback contract in [`semantic-streaming.md`](semantic-streaming.md). Basic layout uses IDs 5 and 24–26 with feature bit 27 and an independently versioned environment profile. Its precomputed boxes, text runs, glyph ranges, validation, and bounded behavior are specified in [`layout-image.md`](layout-image.md). Display lists use IDs 6 and 27–28 with feature bit 28. Their command order, maximal consecutive batches, nested clips, resource references, and validation are specified in [`paint-frame.md`](paint-frame.md).
+Existing numeric IDs and strides never change. Extensions use new optional IDs, parallel sections, and new operations. Unknown required IDs are not a compatibility mechanism. The original four required/optional feature words and their header offsets remain fixed. Section 54 adds independent extended words: unknown required bits return `ATHENA_STATUS_NOT_COMPILED` during package loading, while optional bits remain forward-compatible at the package layer. Extended semantic opening validates both used groups against the versioned runtime extension config. See [`css-1-border-style.md`](css-1-border-style.md).
+
+Semantic DOM/CSS tables use IDs 1–3 and 16–22 with feature bit 25; their record and validation contracts are specified in [`semantic-image.md`](semantic-image.md). External semantic chunks use directory ID 23, feature bit 26, absolute sidecar offsets, and the separate callback contract in [`semantic-streaming.md`](semantic-streaming.md). Basic layout uses IDs 5 and 24–26 with feature bit 27 and an independently versioned environment profile. Its precomputed boxes, text runs, glyph ranges, validation, and bounded behavior are specified in [`layout-image.md`](layout-image.md). Display lists use IDs 6 and 27–28 with feature bit 28. Their command order, maximal consecutive batches, nested clips, resource references, and validation are specified in [`paint-frame.md`](paint-frame.md).
 
 ## Text source normalization
 

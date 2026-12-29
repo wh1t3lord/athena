@@ -382,6 +382,12 @@ $tests = @(
     ) },
     @{ Name = 'athena_css1_border_color_disabled_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001204_css1_border_color\golden\colors-v1.athb')
+    ) },
+    @{ Name = 'athena_css1_border_style_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001205_css1_border_style\golden\styles-v1.athb')
+    ) },
+    @{ Name = 'athena_css1_border_style_disabled_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001205_css1_border_style\golden\styles-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

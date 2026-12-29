@@ -1,5 +1,34 @@
 # Athena — история выполненной работы
 
+## 2026-12-29 — Этап 5.1.13: CSS1 text-indent
+
+1. **Feature 58 и signed Q4 indent records.**
+   - Добавлены default-on `ATHENA_CSS1_INDENT_ENABLED`, independent runtime switch и optional section 48 v1. 8-byte record содержит node index, signed Q4 indent, percent flag и zeroed reserved field. C99 lookup валидирует flags/ownership/reserved/duplicates и возвращает `NOT_COMPILED` при physical opt-out.
+   - Manifest directive `css1-indent` выбирает новое поведение; без него section 48 отсутствует. Runtime disable отклоняет section 48, compile-disabled layout отклоняет indented package.
+
+2. **First-line layout, percentages и alignment composition.**
+   - Реализованы positive/negative lengths `px/pt/pc/mm/cm/in/em/ex`, unitless zero, positive/negative percentages, default/explicit inheritance и invalid suppression. Percent values вычисляются от content width block container.
+   - Indent применяется только к first cursor block; wrapped и forced-break lines начинаются с исходного left. Center/justify используют фактический cursor и remaining width, поэтому indent не применяется дважды.
+   - Общий wrap fix запрещает перенос trailing whitespace отдельно: следующее слово переносится вместо него. Это сохраняет binary-compatible run widths и совпадение трёх строк `aa bb`, `cc ee`, `ff` с Brave.
+
+3. **Brave и deterministic evidence.**
+   - Case `001199_css1_text_indent` содержит **16 exact computed values + 2 documented deltas** и **97 exact glyph positions + 2 deltas**. `ex` — Athena 8px, Chromium 7.84375px; `pt` — Q4 1.3125px, Chromium computed 1.33333px/Range 1.328125px.
+   - Package содержит **20 records, 60 runs, 99 glyphs, 60 commands и 1 draw call**. Package size — **12 800 bytes**, FNV-1a `0x7CE129C1`; reference RGBA — `0x3C7D29E5`.
+   - C99 smoke проверяет **78 visible non-space glyphs**, включая partially clipped negative-indent glyph, malformed records, two reads и switches. Repeated bake, physical preorder и deterministic RGBA успешны.
+
+4. **Offline integration и regressions.**
+   - Пять committed solutions содержат **147/147/214/214/214 projects**, GUIDs `...0107–0109`; native runner выполняет **129 unique VS2013 tests**. Добавлены default/disabled smoke и Python corpus.
+   - Regressions — **37/37**, **64.28 s**. Manifests — **1 199 cases / 2 310 mappings**, solutions **5/5**, evidence — **0 changed**. `AGENTS.md` — **32 765 bytes**, ниже 32 KiB.
+
+5. **Focused и полная verification.**
+   - Первый focused run выявил HTML4.01 regression: новый trailing-whitespace guard отключил wrap при `profile == 0`. Условие исправлено: legacy wraps все glyphs, новые profiles пропускают только trailing whitespace. `strict-v1.athb` снова совпадает побайтово, CSS1 indent evidence сохраняется.
+   - Итоговый focused gate — **3:31.852**: VS2013 **1:07.412**, VS2026 **35.693 s**, manifest/license **1:48.620**, whitespace **0.112 s**. Все четыре VS2013 configurations, applications и committed offline solutions успешны.
+   - Полный VS2026 CTest — **1 325/1 325**, **59.31 s**. Полная WSL/hosted matrix по cadence на этом промежуточном пункте не запускалась; локальные VS2013/VS2026 gates и все evidence зелёные.
+
+6. **Документация и следующий пункт.**
+   - Добавлены English case README и `docs/css-1-text-indent.md`; root README, offline IDE README, manifest и coverage mapping обновлены. Browser capture получил `textIndent`, а evidence учитывает wrap boundaries и center composition.
+   - Следующий этап — **5.1.14 CSS1 vertical-align**: baseline, sub/super, text-top/text-bottom, middle, top/bottom и signed lengths с compact binary/layout records и Brave/reference comparisons.
+
 ## 2026-12-29 — Этап 5.1.12: CSS1 text-align
 
 1. **Feature 57 и binary alignment records.**

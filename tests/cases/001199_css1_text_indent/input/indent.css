@@ -1,0 +1,20 @@
+body, div { color: #000; font-family: monospace; font-size: 16px; }
+#indent-zero, #indent-length, #indent-negative, #indent-em, #indent-ex, #indent-pc, #indent-pt, #indent-percent, #indent-percent-negative, #indent-parent, #indent-invalid, #indent-wrap, #indent-center { width: 96px; }
+#indent-wrap { width: 60px; }
+#indent-zero { text-indent: 0; }
+#indent-length { text-indent: 12px; }
+#indent-negative { text-indent: -8px; }
+#indent-em { text-indent: 0.5em; }
+#indent-ex { text-indent: 1ex; }
+#indent-pc { text-indent: 1pc; }
+#indent-pt { text-indent: 1pt; }
+#indent-percent { text-indent: 25%; }
+#indent-percent-negative { text-indent: -12.5%; }
+#indent-parent { text-indent: 16px; }
+#indent-child-default, #indent-child-zero, #indent-child-inherit, #indent-child-negative { width: 96px; }
+#indent-child-zero { text-indent: 0; }
+#indent-child-inherit { text-indent: inherit; }
+#indent-child-negative { text-indent: -4px; }
+#indent-invalid { text-indent: 12px; text-indent: 12px bogus; }
+#indent-wrap { text-indent: 16px; }
+#indent-center { text-indent: 12px; text-align: center; }

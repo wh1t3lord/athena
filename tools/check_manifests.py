@@ -87,6 +87,7 @@ from css1_spacing_evidence import outputs as generate_css1_spacing_evidence
 from css1_decoration_evidence import outputs as generate_css1_decoration_evidence
 from css1_transform_evidence import outputs as generate_css1_transform_evidence
 from css1_align_evidence import outputs as generate_css1_align_evidence
+from css1_indent_evidence import outputs as generate_css1_indent_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -261,11 +262,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 144),
-        "vs17": ("v141", 144),
-        "vs19": ("v142", 211),
-        "vs22": ("v143", 211),
-        "vs26": ("v145", 211),
+        "vs13": ("v120", 147),
+        "vs17": ("v141", 147),
+        "vs19": ("v142", 214),
+        "vs22": ("v143", 214),
+        "vs26": ("v145", 214),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -2396,6 +2397,76 @@ def validate_css1_align():
         fail("CSS1 align CTest registration is incomplete")
 
 
+def validate_css1_indent():
+    case = "001199_css1_text_indent"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "indent-manifest.txt")
+    for key, value in (("schema", 1), ("ids", 18), ("indent_records", 20),
+            ("record_bytes", 8), ("section_version", 1), ("text_runs", 60),
+            ("glyphs", 99), ("commands", 60), ("batches", 1), ("draw_calls", 1),
+            ("computed_values", 18), ("computed_exact", 16), ("computed_deltas", 2),
+            ("glyph_positions", 99), ("glyph_positions_exact", 97),
+            ("glyph_positions_deltas", 2), ("visible_glyph_checks", 78),
+            ("differences", 0), ("package_bytes", 12800), ("complete_css1", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS1 indent manifest mismatch: " + key)
+    if fields["profile"] != "CSS_1_TEXT_INDENT" or fields["status"] != "PASS":
+        fail("CSS1 indent profile/status mismatch")
+    for path, content in generate_css1_indent_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS1 indent reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "indent-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
+            supported["ids"] != 18 or supported["indent_records"] != 20 or \
+            supported["text_runs"] != 60 or supported["glyphs"] != 99 or \
+            supported["commands"] != 60 or supported["batches"] != 1 or \
+            supported["draw_calls"] != 1 or supported["differences"] != 0 or \
+            not supported["deterministic_repeated_bake"] or \
+            not supported["physical_preorder_validated"]:
+        fail("CSS1 indent comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            fields["package_fnv1a"] != supported["package_fnv1a"]:
+        fail("CSS1 indent package identity mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["computed_values"] != 18 or browser["computed_exact"] != 16 or \
+            browser["computed_deltas"] != 2 or browser["glyph_positions"] != 99 or \
+            browser["glyph_positions_exact"] != 97 or browser["glyph_positions_deltas"] != 2 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x480" or browser["dpr"] != 1 or \
+            browser["metadata_fnv1a"] != html50_metadata_content_id(ROOT / browser["metadata"]):
+        fail("CSS1 indent browser inventory mismatch")
+    rendering = evidence["rendering"]
+    rgba = (ROOT / rendering["reference_rgba_path"]).read_bytes()
+    browser_png = (ROOT / rendering["browser_png_path"]).read_bytes()
+    if rendering["visible_glyph_checks"] != 78 or not rendering["from_surface"] or \
+            rendering["browser_pixel_identity_claimed"] or len(rgba) != 640 * 480 * 4 or \
+            rendering["reference_rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)) or \
+            fields["rgba_fnv1a"] != rendering["reference_rgba_fnv1a"] or \
+            rendering["browser_png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("CSS1 indent rendering evidence mismatch")
+    scope = evidence["scope"]
+    if not scope["signed_lengths_and_percentages"] or not scope["first_line_only"] or \
+            not scope["negative_indent_and_clipping"] or not scope["inheritance_and_invalid_suppression"] or \
+            not scope["center_alignment_composition"] or not scope["trailing_space_wrap_fixed"] or \
+            scope["complete_css1_claimed"] or scope["browser_identical_typography_claimed"] or \
+            scope["existing_c99_abi_changed"]:
+        fail("CSS1 indent scope exceeds implemented behavior")
+    if not evidence["validation"]["reference_rgba_reproduced"] or \
+            not evidence["validation"]["legacy_profile_without_directive"] or \
+            not evidence["validation"]["malformed_records_rejected"]:
+        fail("CSS1 indent validation contract mismatch")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS1 indent input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css1_indent_smoke" not in cmake or "athena_css1_indent_corpus" not in cmake or \
+            "athena_css1_indent_disabled_smoke" not in cmake:
+        fail("CSS1 indent CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -2898,8 +2969,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 127:
-        fail("VS2013 runner must invoke 127 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 129:
+        fail("VS2013 runner must invoke 129 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -3132,6 +3203,7 @@ def main():
         validate_css1_decoration()
         validate_css1_transform()
         validate_css1_align()
+        validate_css1_indent()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()
@@ -3220,6 +3292,7 @@ def main():
     print("CSS1 decoration: 17 exact computed, 20 exact pixel samples, 16 lines, 33 commands: PASS")
     print("CSS1 transform: 18 exact computed + 18 rendered text, 187 codepoints, one draw call: PASS")
     print("CSS1 align: 14 exact computed + 87 exact glyph positions, 52 commands, one draw call: PASS")
+    print("CSS1 indent: 16 exact + 2 computed deltas, 97 exact + 2 glyph deltas, 60 commands: PASS")
     print("HTML 5.0 document nodes: feature 50, DOM v3, 17 nodes, 1216 bytes, zero DOM differences: PASS")
     print("HTML 5.1 temporal: 38 exact Brave comparisons, 12 invalid controls, feature 45: PASS")
     print("HTML 5.2 delta: open/closed dialog, removed keygen, exact Brave DOM/rect/GET: PASS")

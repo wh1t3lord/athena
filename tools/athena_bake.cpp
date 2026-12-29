@@ -1246,6 +1246,7 @@ namespace
         bool decoration_seen = false;
         bool transform_seen = false;
         bool align_seen = false;
+        bool indent_seen = false;
         char line[1024];
         while ((status == ATHENA_STATUS_SUCCESS) && (fgets(line, sizeof(line), file) != 0))
         {
@@ -1552,6 +1553,26 @@ namespace
                     (uint16_t)(config.optional_features[
                         ATHENA_FEATURE_CSS_1_ALIGN / ATHENA_FEATURE_BITS_PER_WORD] |
                     (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_CSS_1_ALIGN %
+                        ATHENA_FEATURE_BITS_PER_WORD)));
+#endif
+            }
+            else if (strcmp(command, "css1-indent") == 0)
+            {
+                if (indent_seen || (*arguments != '\0') ||
+                    (config.css_profile != ATHENA_CSS_PROFILE_LEVEL_1))
+                {
+                    status = ATHENA_STATUS_INVALID_ARGUMENT;
+                    break;
+                }
+                indent_seen = true;
+#if !ATHENA_CSS1_INDENT_ENABLED
+                status = ATHENA_STATUS_NOT_COMPILED;
+#else
+                config.optional_features[
+                    ATHENA_FEATURE_CSS_1_INDENT / ATHENA_FEATURE_BITS_PER_WORD] =
+                    (uint16_t)(config.optional_features[
+                        ATHENA_FEATURE_CSS_1_INDENT / ATHENA_FEATURE_BITS_PER_WORD] |
+                    (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_CSS_1_INDENT %
                         ATHENA_FEATURE_BITS_PER_WORD)));
 #endif
             }
@@ -9904,6 +9925,18 @@ namespace
             return false;
         }
 
+        bool css1_indent_document() const ATHENA_NOEXCEPT
+        {
+#if ATHENA_CSS1_INDENT_ENABLED
+            for (uint16_t index = 0u; index < declarations_.size(); ++index)
+            {
+                const athena_interned_string_t& name = strings_[declarations_[index].property_name_id];
+                if (equal_literal(bytes(name), name.size, "text-indent", 11u)) return true;
+            }
+#endif
+            return false;
+        }
+
         athena_status_t build(const source_collection& sources,
             const document_collection& documents, section_storage& sections,
             semantic_chunk_output* stream, uint32_t chunk_bytes) ATHENA_NOEXCEPT;
@@ -11095,6 +11128,10 @@ namespace
             uint16_t parent_text_decoration;
             uint16_t text_transform;
             uint16_t parent_text_transform;
+            int16_t text_indent_q4;
+            int16_t parent_text_indent_q4;
+            uint16_t text_indent_flags;
+            uint16_t parent_text_indent_flags;
             uint8_t display;
             uint8_t position_absolute;
             uint8_t overflow_hidden;
@@ -11109,6 +11146,7 @@ namespace
             uint8_t css1_decoration_profile;
             uint8_t css1_transform_profile;
             uint8_t css1_align_profile;
+            uint8_t css1_indent_profile;
             uint8_t line_height_kind;
             uint8_t line_height_relative;
             uint8_t parent_line_height_kind;
@@ -11175,6 +11213,7 @@ namespace
         athena::vector<athena_css1_text_decoration_t> decorations_;
         athena::vector<athena_css1_text_transform_t> transforms_;
         athena::vector<athena_css1_text_align_t> aligns_;
+        athena::vector<athena_css1_text_indent_t> indents_;
         athena::vector<uint16_t> box_map_;
         athena::vector<uint16_t> candidates_;
         athena::vector<uint32_t> word_;
@@ -11189,6 +11228,7 @@ namespace
         uint8_t css1_decoration_;
         uint8_t css1_transform_;
         uint8_t css1_align_;
+        uint8_t css1_indent_;
         bool ready_;
 
         static bool string_equal(const semantic_builder& semantic, uint16_t id,
@@ -11285,6 +11325,9 @@ namespace
             uint8_t word_start) ATHENA_NOEXCEPT;
         static bool css1_align_data(const semantic_builder& semantic, uint16_t string_id,
             uint8_t parent, uint8_t& align) ATHENA_NOEXCEPT;
+        static bool css1_indent_data(const semantic_builder& semantic,
+            const athena_css_declaration_t& declaration, const computed_style& style,
+            int16_t& value, uint16_t& flags) ATHENA_NOEXCEPT;
         static bool css1_line_height_data(const uint8_t* data, uint32_t size,
             const computed_style& style, computed_style& output) ATHENA_NOEXCEPT;
         static void css1_line_height_refresh(computed_style& style) ATHENA_NOEXCEPT;
@@ -11324,10 +11367,10 @@ namespace
             : html32_geometry_(memory), boxes_(memory), image_requests_(memory), clip_requests_(memory),
               texts_(memory), glyphs_(memory), fonts_(memory), font_sizes_(memory),
               line_heights_(memory), colors_(memory), backgrounds_(memory), spacings_(memory),
-              decorations_(memory), transforms_(memory), aligns_(memory), box_map_(memory),
-              candidates_(memory), word_(memory), depth_(0u), html50_controls_(0u), css1_font_(0u),
-              css1_color_(0u), css1_background_(0u), css1_spacing_(0u), css1_decoration_(0u),
-              css1_transform_(0u), css1_align_(0u), ready_(false)
+              decorations_(memory), transforms_(memory), aligns_(memory), indents_(memory),
+              box_map_(memory), candidates_(memory), word_(memory), depth_(0u), html50_controls_(0u),
+              css1_font_(0u), css1_color_(0u), css1_background_(0u), css1_spacing_(0u),
+              css1_decoration_(0u), css1_transform_(0u), css1_align_(0u), css1_indent_(0u), ready_(false)
         {
             memset(&profile_, 0, sizeof(profile_));
             ready_ = html32_geometry_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -11345,6 +11388,7 @@ namespace
                 decorations_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 transforms_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 aligns_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                indents_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 box_map_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 candidates_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 word_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -11399,6 +11443,11 @@ namespace
             css1_align_ = enabled;
         }
 
+        void set_css1_indent(uint8_t enabled) ATHENA_NOEXCEPT
+        {
+            css1_indent_ = enabled;
+        }
+
         bool ready() const ATHENA_NOEXCEPT
         {
             return ready_;
@@ -11421,6 +11470,7 @@ namespace
             decorations_.clear();
             transforms_.clear();
             aligns_.clear();
+            indents_.clear();
             box_map_.clear();
             candidates_.clear();
             word_.clear();
@@ -12540,6 +12590,13 @@ namespace
         style.parent_text_transform = parent_style != 0 ? parent_style->text_transform : 0u;
         if (parent_style != 0) style.text_align = parent_style->text_align;
         style.parent_text_align = parent_style != 0 ? parent_style->text_align : 0u;
+        if (parent_style != 0)
+        {
+            style.text_indent_q4 = parent_style->text_indent_q4;
+            style.text_indent_flags = parent_style->text_indent_flags;
+        }
+        style.parent_text_indent_q4 = parent_style != 0 ? parent_style->text_indent_q4 : 0;
+        style.parent_text_indent_flags = parent_style != 0 ? parent_style->text_indent_flags : 0u;
         style.parent_font_size_q4 = parent_style != 0 ? parent_style->font_size_q4 :
             style.font_size_q4;
         style.parent_font_size_exact = parent_style != 0 ? parent_style->font_size_exact :
@@ -13723,6 +13780,24 @@ namespace
         return true;
     }
 
+    bool layout_builder::css1_indent_data(const semantic_builder& semantic,
+        const athena_css_declaration_t& declaration, const computed_style& style,
+        int16_t& value, uint16_t& flags) ATHENA_NOEXCEPT
+    {
+        if (string_equal(semantic, declaration.value_id, "inherit"))
+        {
+            value = style.parent_text_indent_q4;
+            flags = style.parent_text_indent_flags;
+            return true;
+        }
+        const athena_interned_string_t& text = semantic.strings_[declaration.value_id];
+        uint16_t percent = 0u;
+        if (css1_background_position_atom(semantic.pool_.data() + text.offset,
+            text.size, style, value, percent) != 4u) return false;
+        flags = percent != 0u ? (uint16_t)ATHENA_CSS1_TEXT_INDENT_PERCENT : 0u;
+        return true;
+    }
+
     athena_status_t layout_builder::apply_declaration(
         const semantic_builder& semantic, const athena_css_declaration_t& declaration,
         computed_style& style, priority* priorities) ATHENA_NOEXCEPT
@@ -13764,6 +13839,8 @@ namespace
             string_equal(semantic, declaration.property_name_id, "text-transform")) property = 26u;
         else if (style.css1_align_profile != 0u &&
             string_equal(semantic, declaration.property_name_id, "text-align")) property = 27u;
+        else if (style.css1_indent_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "text-indent")) property = 28u;
         else if (string_equal(semantic, declaration.property_name_id, "left")) property = 12u;
         else if (string_equal(semantic, declaration.property_name_id, "top")) property = 13u;
         if (property == 10u)
@@ -14069,6 +14146,15 @@ namespace
                 }
             }
         }
+        else if (property == 28u)
+        {
+            int16_t value = 0;
+            uint16_t flags = 0u;
+            if (!css1_indent_data(semantic, declaration, style, value, flags))
+                return ATHENA_STATUS_SUCCESS;
+            style.text_indent_q4 = value;
+            style.text_indent_flags = flags;
+        }
         else if (property == 27u)
         {
             uint8_t align = 0u;
@@ -14307,6 +14393,14 @@ namespace
         next.left = box.x + box.padding[3];
         next.right = box.x + box.width - box.padding[1];
         next.cursor_x = next.left;
+        if (block && style.css1_indent_profile != 0u)
+        {
+            if ((style.text_indent_flags & ATHENA_CSS1_TEXT_INDENT_PERCENT) != 0u)
+                next.cursor_x += (next.right - next.left) *
+                    ((float)style.text_indent_q4 / 1600.0f);
+            else
+                next.cursor_x += (float)style.text_indent_q4 / 16.0f;
+        }
         next.cursor_y = box.y + box.padding[0] + style.content_offset_y;
         next.line_height = (float)style.line_height_q4 / 16.0f;
         next.previous_margin_bottom = 0.0f;
@@ -14518,8 +14612,10 @@ namespace
             if (codepoint == 0x20u || codepoint == 0x09u)
                 advance += (float)current.style.word_spacing_q4 / 16.0f;
         }
-        if (current.style.nowrap == 0u && (current.cursor_x + advance > current.right) &&
-            (current.cursor_x > current.left))
+        if (current.style.nowrap == 0u &&
+            ((current.style.css1_align_profile == 0u && current.style.css1_indent_profile == 0u) ||
+            (flags & ATHENA_LAYOUT_GLYPH_WHITESPACE) == 0u) &&
+            (current.cursor_x + advance > current.right) && (current.cursor_x > current.left))
         {
             const athena_status_t status = new_line();
             if (status != ATHENA_STATUS_SUCCESS)
@@ -14995,6 +15091,7 @@ namespace
                 style.css1_decoration_profile = css1_decoration_;
                 style.css1_transform_profile = css1_transform_;
                 style.css1_align_profile = css1_align_;
+                style.css1_indent_profile = css1_indent_;
                 if (style.css1_color_profile != 0u)
                 {
                     if (style.color == 0xFF000000u) style.color = 0x000000FFu;
@@ -15006,7 +15103,7 @@ namespace
                     style.font_size_exact = (float)style.font_size;
                     css1_line_height_refresh(style);
                 }
-                priority priorities[28];
+                priority priorities[29];
                 memset(priorities, 0, sizeof(priorities));
                 status = gather_rules(semantic, index, candidates_);
                 if (status == ATHENA_STATUS_SUCCESS)
@@ -15102,6 +15199,16 @@ namespace
                     align.reserved[0] = 0u;
                     align.reserved[1] = 0u;
                     status = aligns_.push_back(align);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                }
+                if (css1_indent_ != 0u && semantic.css1_indent_document())
+                {
+                    athena_css1_text_indent_t indent;
+                    indent.node_index = index;
+                    indent.indent_q4 = style.text_indent_q4;
+                    indent.flags = style.text_indent_flags;
+                    indent.reserved = 0u;
+                    status = indents_.push_back(indent);
                     if (status != ATHENA_STATUS_SUCCESS) return status;
                 }
                 if (style.display == 0u)
@@ -15313,6 +15420,11 @@ namespace
         {
             status = add_records(sections, ATHENA_PACKAGE_SECTION_CSS_1_TEXT_ALIGN,
                 aligns_.data(), (uint16_t)sizeof(athena_css1_text_align_t), aligns_.size(), 2u);
+        }
+        if (status == ATHENA_STATUS_SUCCESS && css1_indent_ != 0u && indents_.size() != 0u)
+        {
+            status = add_records(sections, ATHENA_PACKAGE_SECTION_CSS_1_TEXT_INDENT,
+                indents_.data(), (uint16_t)sizeof(athena_css1_text_indent_t), indents_.size(), 2u);
         }
         return status;
     }
@@ -16654,6 +16766,19 @@ namespace
                     (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_CSS_1_ALIGN %
                         ATHENA_FEATURE_BITS_PER_WORD)));
             }
+            const uint8_t css1_indent = (uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_1 &&
+                (config.optional_features[ATHENA_FEATURE_CSS_1_INDENT /
+                    ATHENA_FEATURE_BITS_PER_WORD] & (uint16_t)(1u <<
+                    (ATHENA_FEATURE_CSS_1_INDENT % ATHENA_FEATURE_BITS_PER_WORD))) != 0u &&
+                semantic.css1_indent_document());
+            if (css1_indent != 0u)
+            {
+                config.optional_features[ATHENA_FEATURE_CSS_1_INDENT / ATHENA_FEATURE_BITS_PER_WORD] =
+                    (uint16_t)(config.optional_features[
+                        ATHENA_FEATURE_CSS_1_INDENT / ATHENA_FEATURE_BITS_PER_WORD] |
+                    (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_CSS_1_INDENT %
+                        ATHENA_FEATURE_BITS_PER_WORD)));
+            }
             layout.set_css1_font(css1_font);
             layout.set_css1_color(css1_color);
             layout.set_css1_background(css1_background);
@@ -16661,6 +16786,7 @@ namespace
             layout.set_css1_decoration(css1_decoration);
             layout.set_css1_transform(css1_transform);
             layout.set_css1_align(css1_align);
+            layout.set_css1_indent(css1_indent);
             layout.set_html50_controls((uint8_t)((config.optional_features[
                 ATHENA_FEATURE_HTML_5_0_CONTROLS / ATHENA_FEATURE_BITS_PER_WORD] &
                 (uint16_t)(1u << (ATHENA_FEATURE_HTML_5_0_CONTROLS % ATHENA_FEATURE_BITS_PER_WORD))) != 0u));
@@ -17102,6 +17228,7 @@ namespace
                "  css1-decoration (enables optional text-decoration feature 55),\n"
                "  css1-transform (enables optional text-transform feature 56),\n"
                "  css1-align (enables optional text-align feature 57),\n"
+               "  css1-indent (enables optional text-indent feature 58),\n"
                "  css1-color (enables optional color feature 52),\n"
                "  html5-media (enables optional media feature 44),\n"
                "  html53-delta (enables HTML5.3 delta feature 47)\n"

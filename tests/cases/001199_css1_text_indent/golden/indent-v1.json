@@ -1,0 +1,94 @@
+{
+  "browser_comparisons": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "computed_deltas": 2,
+    "computed_exact": 16,
+    "computed_values": 18,
+    "deltas": {
+      "ex": {
+        "athena": 8.0,
+        "brave": 7.84375
+      },
+      "pt_q4": {
+        "athena": 1.3125,
+        "brave_computed": 1.33333,
+        "brave_range": 1.328125
+      }
+    },
+    "documents": 1,
+    "dpr": 1,
+    "glyph_positions": 99,
+    "glyph_positions_deltas": 2,
+    "glyph_positions_exact": 97,
+    "metadata": "tests/cases/001199_css1_text_indent/golden/browser-indent.json",
+    "metadata_fnv1a": "0xA8B24C9F",
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "indent.athbake": {
+      "fnv1a": "0x7CA2179C",
+      "path": "tests/cases/001199_css1_text_indent/input/indent.athbake"
+    },
+    "indent.css": {
+      "fnv1a": "0x6682A2E4",
+      "path": "tests/cases/001199_css1_text_indent/input/indent.css"
+    },
+    "indent.html": {
+      "fnv1a": "0x2E86027E",
+      "path": "tests/cases/001199_css1_text_indent/input/indent.html"
+    }
+  },
+  "profile": "CSS_1_TEXT_INDENT",
+  "rendering": {
+    "browser_pixel_identity_claimed": false,
+    "browser_png_path": "tests/cases/001199_css1_text_indent/golden/browser-indent.png",
+    "browser_png_sha256": "0806f84515630a74523c0883920fdf3ae2d74885e1c7f713d6ed67f7c13e53a5",
+    "comparison": "All 99 positions are compared in CSS pixels; only the documented ex and Q4 pt deltas differ",
+    "from_surface": true,
+    "reference_rgba_bytes": 1228800,
+    "reference_rgba_fnv1a": "0x3C7D29E5",
+    "reference_rgba_path": "tests/cases/001199_css1_text_indent/golden/indent-v1.rgba",
+    "visible_glyph_checks": 78
+  },
+  "schema": 1,
+  "scope": {
+    "browser_identical_typography_claimed": false,
+    "center_alignment_composition": true,
+    "complete_css1_claimed": false,
+    "existing_c99_abi_changed": false,
+    "first_line_only": true,
+    "inheritance_and_invalid_suppression": true,
+    "negative_indent_and_clipping": true,
+    "signed_lengths_and_percentages": true,
+    "trailing_space_wrap_fixed": true
+  },
+  "specification": "https://www.w3.org/TR/2008/REC-CSS1-20080411/#text-indent",
+  "status": "PASS",
+  "supported": {
+    "batches": 1,
+    "commands": 60,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "dom_nodes": 53,
+    "draw_calls": 1,
+    "glyphs": 99,
+    "ids": 18,
+    "indent_records": 20,
+    "package_bytes": 12800,
+    "package_fnv1a": "0x7CE129C1",
+    "package_path": "tests/cases/001199_css1_text_indent/golden/indent-v1.athb",
+    "physical_preorder_validated": true,
+    "record_bytes": 8,
+    "section_version": 1,
+    "sections": 28,
+    "text_runs": 60
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_and_runtime_switches": true,
+    "legacy_profile_without_directive": true,
+    "malformed_records_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

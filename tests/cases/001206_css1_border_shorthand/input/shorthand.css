@@ -1,0 +1,33 @@
+body, div, span { color: #000; font-family: monospace; font-size: 16px; line-height: 20px; }
+body { margin: 0; }
+.case { width: 240px; }
+.target { width: 120px; height: 16px; }
+.family { height: auto; }
+#shorthand-basic { border: 2px solid #112233; }
+#shorthand-style-missing { border: dashed; color: #445566; }
+#shorthand-color-only { border: #AABBCC; }
+#shorthand-thick { border: thick dotted blue; }
+#shorthand-width-only { border: 1px; }
+#shorthand-width-missing { border: solid red; }
+#shorthand-double { border: 4px double #804020; }
+#shorthand-top { border-top: 2px dashed #010203; }
+#shorthand-right { border-right: 4px groove #804020; }
+#shorthand-bottom { border-bottom: 6px ridge #804020; }
+#shorthand-left { border-left: 8px inset #804020; }
+#shorthand-side-reorder { border-top: #112233 dashed 2px; }
+#shorthand-full-reorder { border: red solid 2px; }
+#shorthand-cascade { border: 2px dashed #112233; border-top-width: 6px; border-right-style: solid; border-bottom-color: #AABBCC; }
+#shorthand-side-full { border-top: 8px solid red; border: 1px dotted #010203; }
+#shorthand-full-side { border: 1px dotted #010203; border-top: 4px solid #112233; }
+#shorthand-invalid { border: 2px solid red; border: 4px dashed bogus; }
+#shorthand-invalid-duplicate { border: 2px solid red; border: 1px 2px dashed; }
+#shorthand-invalid-side { border: 2px solid red; border-top: 4px dashed bogus; }
+#shorthand-parent-default { border: 2px dotted #804020; }
+#shorthand-parent-inherit { border: 2px dashed #804020; }
+#shorthand-child-inherit { border: inherit; }
+#shorthand-important { border: 1px solid red !important; border-top-width: 5px; }
+#shorthand-important-side { border-top: 4px dashed blue !important; border: 2px solid red; }
+#shorthand-current-after { border: 2px solid; color: #ABCDEF; }
+#shorthand-current-explicit { border: 2px solid currentColor; color: #123456; }
+#shorthand-zero { border: 0 solid red; }
+#shorthand-inline { padding: 1px 2px; border: 2px dashed #804020; }

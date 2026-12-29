@@ -94,6 +94,7 @@ from css1_padding_evidence import outputs as generate_css1_padding_evidence
 from css1_border_evidence import outputs as generate_css1_border_evidence
 from css1_border_color_evidence import outputs as generate_css1_border_color_evidence
 from css1_border_style_evidence import outputs as generate_css1_border_style_evidence
+from css1_border_shorthand_evidence import outputs as generate_css1_border_shorthand_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -268,11 +269,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 165),
-        "vs17": ("v141", 165),
-        "vs19": ("v142", 232),
-        "vs22": ("v143", 232),
-        "vs26": ("v145", 232),
+        "vs13": ("v120", 168),
+        "vs17": ("v141", 168),
+        "vs19": ("v142", 235),
+        "vs22": ("v143", 235),
+        "vs26": ("v145", 235),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -2946,6 +2947,102 @@ def validate_css1_border_style():
         fail("CSS1 border-style CTest registration is incomplete")
 
 
+def validate_css1_border_shorthand():
+    case = "001206_css1_border_shorthand"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "shorthand-manifest.txt")
+    for key, value in (("schema", 1), ("ids", 57), ("targets", 29),
+            ("border_shorthand_records", 59), ("section_version", 1), ("feature_id", 65),
+            ("text_runs", 3), ("glyphs", 3), ("commands", 607), ("batches", 4),
+            ("draw_calls", 4), ("computed_styles", 228), ("style_exact", 228),
+            ("computed_colors", 228), ("color_exact", 228), ("used_widths_nonzero", 85),
+            ("used_width_exact", 85), ("local_geometry", 116), ("geometry_exact", 113),
+            ("geometry_deltas", 3), ("glyph_y", 3), ("glyph_exact", 3),
+            ("glyph_deltas", 0), ("fragment_pixel_samples", 604), ("pixel_exact", 388),
+            ("pixel_deltas", 216), ("empty_side_pixel_samples", 31), ("empty_side_exact", 31),
+            ("visible_glyph_checks", 3), ("differences", 0), ("package_bytes", 37376),
+            ("complete_css1", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS1 border-shorthand manifest mismatch: " + key)
+    if fields["profile"] != "CSS_1_BORDER_SHORTHAND" or fields["status"] != "PASS":
+        fail("CSS1 border-shorthand profile/status mismatch")
+    for path, content in generate_css1_border_shorthand_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS1 border-shorthand reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "shorthand-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
+            supported["ids"] != 57 or supported["targets"] != 29 or \
+            supported["border_shorthand_records"] != 59 or supported["text_runs"] != 3 or \
+            supported["glyphs"] != 3 or supported["commands"] != 607 or \
+            supported["batches"] != 4 or supported["draw_calls"] != 4 or \
+            supported["feature_extension_section"] != 54 or supported["feature_id"] != 65 or \
+            supported["sections"] != 30 or supported["differences"] != 0 or \
+            not supported["deterministic_repeated_bake"] or \
+            not supported["physical_preorder_validated"]:
+        fail("CSS1 border-shorthand comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            fields["package_fnv1a"] != supported["package_fnv1a"]:
+        fail("CSS1 border-shorthand package identity mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["computed_styles"] != 228 or browser["computed_style_exact"] != 228 or \
+            browser["computed_colors"] != 228 or browser["computed_color_exact"] != 228 or \
+            browser["used_widths_nonzero"] != 85 or browser["used_width_exact"] != 85 or \
+            browser["local_geometry"] != 116 or browser["local_geometry_exact"] != 113 or \
+            browser["local_geometry_deltas"] != 3 or browser["glyph_y"] != 3 or \
+            browser["glyph_y_exact"] != 3 or browser["glyph_y_deltas"] != 0 or \
+            browser["horizontal_dom_checks"] != 3 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x900" or browser["dpr"] != 1 or \
+            browser["metadata_fnv1a"] != html50_metadata_content_id(ROOT / browser["metadata"]):
+        fail("CSS1 border-shorthand browser inventory mismatch")
+    rendering = evidence["rendering"]
+    rgba = (ROOT / rendering["reference_rgba_path"]).read_bytes()
+    browser_png = (ROOT / rendering["browser_png_path"]).read_bytes()
+    if rendering["visible_glyph_checks"] != 3 or rendering["fragment_pixel_samples"] != 604 or \
+            rendering["fragment_pixel_samples_exact"] != 388 or \
+            rendering["fragment_pixel_samples_deltas"] != 216 or \
+            rendering["empty_side_pixel_samples"] != 31 or \
+            rendering["empty_side_pixel_samples_exact"] != 31 or \
+            not rendering["from_surface"] or rendering["browser_pixel_identity_claimed"] or \
+            len(rgba) != 640 * 900 * 4 or \
+            rendering["reference_rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)) or \
+            fields["rgba_fnv1a"] != rendering["reference_rgba_fnv1a"] or \
+            rendering["browser_png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("CSS1 border-shorthand rendering evidence mismatch")
+    expected_deltas = {
+        "shorthand-cascade": 11, "shorthand-child-inherit": 20, "shorthand-full-side": 38,
+        "shorthand-inline": 9, "shorthand-parent-inherit": 22, "shorthand-side-full": 68,
+        "shorthand-side-reorder": 9, "shorthand-style-missing": 30, "shorthand-top": 9,
+    }
+    if rendering["raster_deltas_by_id"] != expected_deltas:
+        fail("CSS1 border-shorthand raster delta inventory mismatch")
+    scope = evidence["scope"]
+    if not scope["full_and_four_side_shorthands"] or not scope["reset_width_style_color"] or \
+            not scope["arbitrary_component_order"] or not scope["important_and_longhand_priorities"] or \
+            not scope["explicit_inherit_no_implicit"] or not scope["currentcolor_12_byte_lookup"] or \
+            not scope["longhand_document_detector_lengths"] or \
+            not scope["inline_borders_preserve_baseline"] or scope["complete_css1_claimed"] or \
+            scope["browser_identical_typography_claimed"] or \
+            scope["existing_config_and_header_abi_changed"] or scope["new_binary_record_section_required"]:
+        fail("CSS1 border-shorthand scope exceeds implemented behavior")
+    if not evidence["validation"]["reference_rgba_reproduced"] or \
+            not evidence["validation"]["legacy_profile_without_directive"] or \
+            not evidence["validation"]["disabled_baked_records_compatible"] or \
+            not evidence["validation"]["compile_and_runtime_switches"]:
+        fail("CSS1 border-shorthand validation contract mismatch")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS1 border-shorthand input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css1_border_shorthand_smoke" not in cmake or \
+            "athena_css1_border_shorthand_corpus" not in cmake or \
+            "athena_css1_border_shorthand_disabled_smoke" not in cmake:
+        fail("CSS1 border-shorthand CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -3448,8 +3545,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 141:
-        fail("VS2013 runner must invoke 141 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 143:
+        fail("VS2013 runner must invoke 143 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -3689,6 +3786,7 @@ def main():
         validate_css1_border()
         validate_css1_border_color()
         validate_css1_border_style()
+        validate_css1_border_shorthand()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()
@@ -3784,6 +3882,7 @@ def main():
     print("CSS1 border: 92 exact + 4 computed deltas, 91 exact + 5 geometry deltas, 96 pixels/commands: PASS")
     print("CSS1 border-color: 80 exact computed, 77 exact + 3 geometry deltas, 80 pixels/83 commands: PASS")
     print("CSS1 border-style: 204 exact computed, 101 exact + 3 geometry deltas, 345 exact + 8 pixel deltas, 356 commands: PASS")
+    print("CSS1 border-shorthand: 228 exact styles/colors, 113 exact + 3 geometry deltas, 388 exact + 216 pixel deltas, 607 commands: PASS")
     print("HTML 5.0 document nodes: feature 50, DOM v3, 17 nodes, 1216 bytes, zero DOM differences: PASS")
     print("HTML 5.1 temporal: 38 exact Brave comparisons, 12 invalid controls, feature 45: PASS")
     print("HTML 5.2 delta: open/closed dialog, removed keygen, exact Brave DOM/rect/GET: PASS")

@@ -1,5 +1,40 @@
 # Athena — история выполненной работы
 
+## 2026-12-29 — Этап 5.1.20: CSS1 border shorthands
+
+1. **Feature 65 без дублирования binary records.**
+   - Добавлены default-on `ATHENA_CSS1_BORDER_SHORTHAND_ENABLED` и stable extended feature 65. Compiled/runtime extension поддерживает IDs 64 и 65 одновременно; legacy config/header ABI и `ATHENA_FEATURE_WORD_COUNT == 4` сохранены.
+   - Manifest directive `css1-border-shorthand` активирует совместимые width/color/style profiles. Section 54 содержит zero required words и optional word `0x0003`. Существующие sections 52, 53 и 55 хранят результат; новая record section не требуется.
+   - Compile-disabled feature 65 отклоняет runtime profile через extension config, но baked package остаётся renderable благодаря старым records. Default C99 smoke проверяет runtime switch, disabled smoke — physical opt-out и forward compatibility.
+
+2. **Full/side shorthand cascade.**
+   - `border` обновляет twelve per-side longhand priorities; `border-top/right/bottom/left` обновляют только три priorities своей стороны. Width/style/color atoms принимаются в любом порядке, не более одного каждой категории.
+   - Missing width/style/color сбрасываются в medium/none/currentColor. Parsing завершается во temporary stack arrays до изменения priorities, поэтому malformed declarations не имеют partial effect. `!important`, later longhands и side/full reset order используют общий каскад.
+   - Explicit `inherit` копирует parent widths/styles/colors/current-color flags; default child начинает с `none`. Omitted и explicit currentColor вычисляются после полного каскада. Zero width и inline baseline сохраняются.
+
+3. **Два masked lookup defects исправлены.**
+   - Document detectors для border longhands использовали длины на единицу меньше: `border-right-style`, `border-bottom-color` и аналоги без masking shorthand не активировали profiles. Все top/right/bottom/left lengths исправлены; longhand-only fixture теперь проходит.
+   - `currentColor` распознавался как 11-byte token вместо 12. Исправлены все три lookup в border color/shorthand parser. Прежние cases получали правильный цвет через fallback, поэтому новый explicit fixture требовался для доказательства.
+   - Border-color и border-style evidence после исправлений остаются **0 changed**, прежние binary goldens не изменились.
+
+4. **Brave и deterministic evidence.**
+   - Case `001206_css1_border_shorthand` содержит **57 IDs, 29 targets, 59 records в каждой computed section, 92 DOM nodes и 58 boxes** при 640×900, DPR 1. Все **228 style и 228 color components**, а также **85/85 nonzero used widths** совпадают.
+   - Geometry — **113/116 exact**, три inline font deltas; glyph-Y — **3/3**. Package содержит **607 commands, 4 batches / 4 draw calls**. Размер — **37 376 bytes**, FNV-1a `0x40299831`; reference RGBA — `0xCF2D07C9`.
+   - Fragment-center samples совпадают для **388/604 fragments**. Остальные **216 samples** — задокументированные dashed-phase и 1px dotted corner-distribution deltas на коротких сторонах, сгруппированные по девяти IDs. Все **31/31 empty-side samples** совпадают. Brave Browser **159.1.101.68**, `fromSurface=true`; evidence — **0 differences, 0 changed**.
+
+5. **Offline integration и VS2026 verification.**
+   - Пять committed solutions содержат **168/168/235/235/235 projects**, GUIDs `...011C–011E`; native runner выполняет **143 unique VS2013 tests**. Добавлены default/disabled smoke, C++11 compile-off target и Python corpus.
+   - Manifests — **1 206 cases / 2 341 mappings**, solutions **5/5**. Добавлены English case README, `docs/css-1-border-shorthand.md`, root README и IDE documentation. `AGENTS.md` — **32 608 bytes**, ниже 32 KiB; `athena.cpp` отсутствует.
+   - Полная VS2026 сборка и CTest прошли **1 346/1 346 за 49.35 s**. Все три новых tests и прежние goldens зелёные.
+
+6. **Focused verification.**
+   - Итоговый focused gate с `disable_timeout` завершился успешно за **8:13.839**: VS2013 **4:10.564**, VS2026 **2:03.701**, manifest/license **1:59.444**, whitespace **0.115 s**.
+   - Все четыре VS2013 configurations, VS2026 applications, committed offline solutions, default/disabled smoke и manifests успешны. Повторные evidence и `git diff --check` проходят.
+   - Полная WSL/hosted matrix по cadence на этом промежуточном пункте не запускалась.
+
+7. **Следующий пункт.**
+   - Следующий этап — **5.1.21 CSS1 display**: block, inline, list-item и none, box generation, suppressed subtree без side effects, marker behavior, binary profile, switches и Brave comparisons.
+
 ## 2026-12-29 — Этап 5.1.19: CSS1 border-style
 
 1. **Append-only feature extension для IDs 64–127.**

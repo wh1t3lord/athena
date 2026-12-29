@@ -1,0 +1,121 @@
+{
+  "browser_comparisons": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "computed_color_exact": 228,
+    "computed_colors": 228,
+    "computed_style_exact": 228,
+    "computed_styles": 228,
+    "deltas": {
+      "inline_font": {
+        "athena_advance": 8.0,
+        "athena_box_height": 26.0,
+        "brave_advance": 8.796875,
+        "brave_range_height": 25.0
+      }
+    },
+    "documents": 1,
+    "dpr": 1,
+    "glyph_y": 3,
+    "glyph_y_deltas": 0,
+    "glyph_y_exact": 3,
+    "horizontal_dom_checks": 3,
+    "local_geometry": 116,
+    "local_geometry_deltas": 3,
+    "local_geometry_exact": 113,
+    "metadata": "tests/cases/001206_css1_border_shorthand/golden/browser-shorthand.json",
+    "metadata_fnv1a": "0xCDDDF06B",
+    "used_width_exact": 85,
+    "used_widths_nonzero": 85,
+    "viewport": "640x900"
+  },
+  "inputs": {
+    "shorthand.athbake": {
+      "fnv1a": "0xBB983802",
+      "path": "tests/cases/001206_css1_border_shorthand/input/shorthand.athbake"
+    },
+    "shorthand.css": {
+      "fnv1a": "0xE124B299",
+      "path": "tests/cases/001206_css1_border_shorthand/input/shorthand.css"
+    },
+    "shorthand.html": {
+      "fnv1a": "0xD33D3026",
+      "path": "tests/cases/001206_css1_border_shorthand/input/shorthand.html"
+    }
+  },
+  "profile": "CSS_1_BORDER_SHORTHAND",
+  "rendering": {
+    "browser_pixel_identity_claimed": false,
+    "browser_png_path": "tests/cases/001206_css1_border_shorthand/golden/browser-shorthand.png",
+    "browser_png_sha256": "895ed22e81a564a8a274ae59912a64441269049eee4c862bbf44d1e0bae14f5d",
+    "comparison": "Existing border-style fragments are sampled at their centers in local border-box coordinates",
+    "empty_side_pixel_samples": 31,
+    "empty_side_pixel_samples_exact": 31,
+    "fragment_pixel_samples": 604,
+    "fragment_pixel_samples_deltas": 216,
+    "fragment_pixel_samples_exact": 388,
+    "from_surface": true,
+    "raster_delta_reason": "Dashed phase and 1px dotted corner distribution on shorter sides",
+    "raster_deltas_by_id": {
+      "shorthand-cascade": 11,
+      "shorthand-child-inherit": 20,
+      "shorthand-full-side": 38,
+      "shorthand-inline": 9,
+      "shorthand-parent-inherit": 22,
+      "shorthand-side-full": 68,
+      "shorthand-side-reorder": 9,
+      "shorthand-style-missing": 30,
+      "shorthand-top": 9
+    },
+    "reference_rgba_bytes": 2304000,
+    "reference_rgba_fnv1a": "0xCF2D07C9",
+    "reference_rgba_path": "tests/cases/001206_css1_border_shorthand/golden/shorthand-v1.rgba",
+    "visible_glyph_checks": 3
+  },
+  "schema": 1,
+  "scope": {
+    "arbitrary_component_order": true,
+    "browser_identical_typography_claimed": false,
+    "complete_css1_claimed": false,
+    "currentcolor_12_byte_lookup": true,
+    "existing_config_and_header_abi_changed": false,
+    "explicit_inherit_no_implicit": true,
+    "full_and_four_side_shorthands": true,
+    "important_and_longhand_priorities": true,
+    "inline_borders_preserve_baseline": true,
+    "longhand_document_detector_lengths": true,
+    "new_binary_record_section_required": false,
+    "reset_width_style_color": true
+  },
+  "specification": "https://www.w3.org/TR/2008/REC-CSS1-20080411/#border",
+  "status": "PASS",
+  "supported": {
+    "batches": 4,
+    "border_shorthand_records": 59,
+    "commands": 607,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "dom_nodes": 92,
+    "draw_calls": 4,
+    "feature_extension_section": 54,
+    "feature_id": 65,
+    "glyphs": 3,
+    "ids": 57,
+    "package_bytes": 37376,
+    "package_fnv1a": "0x40299831",
+    "package_path": "tests/cases/001206_css1_border_shorthand/golden/shorthand-v1.athb",
+    "physical_preorder_validated": true,
+    "record_bytes": 8,
+    "section_version": 1,
+    "sections": 30,
+    "targets": 29,
+    "text_runs": 3
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_and_runtime_switches": true,
+    "disabled_baked_records_compatible": true,
+    "legacy_profile_without_directive": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

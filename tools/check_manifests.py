@@ -88,6 +88,7 @@ from css1_decoration_evidence import outputs as generate_css1_decoration_evidenc
 from css1_transform_evidence import outputs as generate_css1_transform_evidence
 from css1_align_evidence import outputs as generate_css1_align_evidence
 from css1_indent_evidence import outputs as generate_css1_indent_evidence
+from css1_vertical_evidence import outputs as generate_css1_vertical_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -262,11 +263,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 147),
-        "vs17": ("v141", 147),
-        "vs19": ("v142", 214),
-        "vs22": ("v143", 214),
-        "vs26": ("v145", 214),
+        "vs13": ("v120", 150),
+        "vs17": ("v141", 150),
+        "vs19": ("v142", 217),
+        "vs22": ("v143", 217),
+        "vs26": ("v145", 217),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -2467,6 +2468,85 @@ def validate_css1_indent():
         fail("CSS1 indent CTest registration is incomplete")
 
 
+def validate_css1_vertical():
+    case = "001200_css1_vertical_align"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "vertical-manifest.txt")
+    for key, value in (("schema", 1), ("ids", 43), ("targets", 24),
+            ("vertical_records", 45), ("record_bytes", 8), ("section_version", 1),
+            ("text_runs", 60), ("glyphs", 60), ("commands", 60), ("batches", 1),
+            ("draw_calls", 1), ("computed_values", 24), ("computed_exact", 22),
+            ("computed_deltas", 2), ("line_heights", 18), ("line_heights_exact", 16),
+            ("line_heights_deltas", 2), ("relative_positions", 24), ("relative_exact", 22),
+            ("relative_deltas", 2), ("absolute_glyph_y", 60), ("absolute_exact", 36),
+            ("absolute_deltas", 24), ("visible_glyph_checks", 60), ("differences", 0),
+            ("package_bytes", 17216), ("complete_css1", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS1 vertical manifest mismatch: " + key)
+    if fields["profile"] != "CSS_1_VERTICAL_ALIGN" or fields["status"] != "PASS":
+        fail("CSS1 vertical profile/status mismatch")
+    for path, content in generate_css1_vertical_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS1 vertical reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "vertical-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
+            supported["ids"] != 43 or supported["targets"] != 24 or \
+            supported["vertical_records"] != 45 or supported["text_runs"] != 60 or \
+            supported["glyphs"] != 60 or supported["commands"] != 60 or \
+            supported["batches"] != 1 or supported["draw_calls"] != 1 or \
+            supported["differences"] != 0 or not supported["deterministic_repeated_bake"] or \
+            not supported["physical_preorder_validated"]:
+        fail("CSS1 vertical comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            fields["package_fnv1a"] != supported["package_fnv1a"]:
+        fail("CSS1 vertical package identity mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["computed_values"] != 24 or browser["computed_exact"] != 22 or \
+            browser["computed_deltas"] != 2 or browser["line_heights"] != 18 or \
+            browser["line_heights_exact"] != 16 or browser["line_heights_deltas"] != 2 or \
+            browser["relative_positions"] != 24 or browser["relative_positions_exact"] != 22 or \
+            browser["relative_positions_deltas"] != 2 or browser["absolute_glyph_y"] != 60 or \
+            browser["absolute_glyph_y_exact"] != 36 or browser["absolute_glyph_y_deltas"] != 24 or \
+            browser["horizontal_dom_checks"] != 60 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x480" or browser["dpr"] != 1 or \
+            browser["metadata_fnv1a"] != html50_metadata_content_id(ROOT / browser["metadata"]):
+        fail("CSS1 vertical browser inventory mismatch")
+    rendering = evidence["rendering"]
+    rgba = (ROOT / rendering["reference_rgba_path"]).read_bytes()
+    browser_png = (ROOT / rendering["browser_png_path"]).read_bytes()
+    if rendering["visible_glyph_checks"] != 60 or not rendering["from_surface"] or \
+            rendering["browser_pixel_identity_claimed"] or len(rgba) != 640 * 480 * 4 or \
+            rendering["reference_rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)) or \
+            fields["rgba_fnv1a"] != rendering["reference_rgba_fnv1a"] or \
+            rendering["browser_png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("CSS1 vertical rendering evidence mismatch")
+    scope = evidence["scope"]
+    if not scope["all_css1_keywords"] or not scope["signed_lengths_and_percentages"] or \
+            not scope["percentages_use_own_line_height"] or \
+            not scope["real_top_bottom_with_tall_sibling"] or not scope["line_box_growth"] or \
+            not scope["nested_physical_offsets_and_explicit_inherit"] or \
+            not scope["invalid_suppression"] or not scope["fixed_reference_keyword_metrics"] or \
+            scope["replaced_inline_and_table_cell_coverage"] or scope["complete_css1_claimed"] or \
+            scope["browser_identical_typography_claimed"] or scope["existing_c99_abi_changed"]:
+        fail("CSS1 vertical scope exceeds implemented behavior")
+    if not evidence["validation"]["reference_rgba_reproduced"] or \
+            not evidence["validation"]["legacy_profile_without_directive"] or \
+            not evidence["validation"]["malformed_records_rejected"] or \
+            not evidence["validation"]["compile_and_runtime_switches"]:
+        fail("CSS1 vertical validation contract mismatch")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS1 vertical input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css1_vertical_smoke" not in cmake or "athena_css1_vertical_corpus" not in cmake or \
+            "athena_css1_vertical_disabled_smoke" not in cmake:
+        fail("CSS1 vertical CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -2969,8 +3049,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 129:
-        fail("VS2013 runner must invoke 129 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 131:
+        fail("VS2013 runner must invoke 131 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -3204,6 +3284,7 @@ def main():
         validate_css1_transform()
         validate_css1_align()
         validate_css1_indent()
+        validate_css1_vertical()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()
@@ -3293,6 +3374,7 @@ def main():
     print("CSS1 transform: 18 exact computed + 18 rendered text, 187 codepoints, one draw call: PASS")
     print("CSS1 align: 14 exact computed + 87 exact glyph positions, 52 commands, one draw call: PASS")
     print("CSS1 indent: 16 exact + 2 computed deltas, 97 exact + 2 glyph deltas, 60 commands: PASS")
+    print("CSS1 vertical: 22 exact + 2 relative deltas, 16 exact + 2 heights, 60 glyphs/commands: PASS")
     print("HTML 5.0 document nodes: feature 50, DOM v3, 17 nodes, 1216 bytes, zero DOM differences: PASS")
     print("HTML 5.1 temporal: 38 exact Brave comparisons, 12 invalid controls, feature 45: PASS")
     print("HTML 5.2 delta: open/closed dialog, removed keygen, exact Brave DOM/rect/GET: PASS")

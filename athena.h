@@ -328,6 +328,9 @@
 #ifndef ATHENA_CSS1_INDENT_ENABLED
     #define ATHENA_CSS1_INDENT_ENABLED 1
 #endif
+#ifndef ATHENA_CSS1_VERTICAL_ALIGN_ENABLED
+    #define ATHENA_CSS1_VERTICAL_ALIGN_ENABLED 1
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 1
 #endif
@@ -512,6 +515,9 @@
 #ifndef ATHENA_CSS1_INDENT_ENABLED
     #define ATHENA_CSS1_INDENT_ENABLED 0
 #endif
+#ifndef ATHENA_CSS1_VERTICAL_ALIGN_ENABLED
+    #define ATHENA_CSS1_VERTICAL_ALIGN_ENABLED 0
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 0
 #endif
@@ -673,7 +679,8 @@ enum
     ATHENA_FEATURE_CSS_1_DECORATION = 55,
     ATHENA_FEATURE_CSS_1_TRANSFORM = 56,
     ATHENA_FEATURE_CSS_1_ALIGN = 57,
-    ATHENA_FEATURE_CSS_1_INDENT = 58
+    ATHENA_FEATURE_CSS_1_INDENT = 58,
+    ATHENA_FEATURE_CSS_1_VERTICAL_ALIGN = 59
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -982,6 +989,7 @@ enum
     ATHENA_PACKAGE_SECTION_CSS_1_TEXT_TRANSFORM = 46,
     ATHENA_PACKAGE_SECTION_CSS_1_TEXT_ALIGN = 47,
     ATHENA_PACKAGE_SECTION_CSS_1_TEXT_INDENT = 48,
+    ATHENA_PACKAGE_SECTION_CSS_1_VERTICAL_ALIGN = 49,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -1605,6 +1613,33 @@ enum
 {
     ATHENA_CSS1_TEXT_INDENT_PERCENT = 0x0001,
     ATHENA_CSS1_TEXT_INDENT_FLAGS_MASK = 0x0001
+};
+
+typedef struct athena_css1_vertical_align_t
+{
+    uint16_t node_index;
+    int16_t offset_q4;
+    uint16_t kind;
+    uint16_t reserved;
+} athena_css1_vertical_align_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css1_vertical_align_t) == 8u,
+    "athena_css1_vertical_align_t must remain exactly 8 bytes");
+
+enum
+{
+    ATHENA_CSS1_VERTICAL_ALIGN_BASELINE = 0x0000,
+    ATHENA_CSS1_VERTICAL_ALIGN_SUB = 0x0001,
+    ATHENA_CSS1_VERTICAL_ALIGN_SUPER = 0x0002,
+    ATHENA_CSS1_VERTICAL_ALIGN_TEXT_TOP = 0x0003,
+    ATHENA_CSS1_VERTICAL_ALIGN_TEXT_BOTTOM = 0x0004,
+    ATHENA_CSS1_VERTICAL_ALIGN_MIDDLE = 0x0005,
+    ATHENA_CSS1_VERTICAL_ALIGN_TOP = 0x0006,
+    ATHENA_CSS1_VERTICAL_ALIGN_BOTTOM = 0x0007,
+    ATHENA_CSS1_VERTICAL_ALIGN_LENGTH = 0x0008,
+    ATHENA_CSS1_VERTICAL_ALIGN_KIND_MASK = 0x000F,
+    ATHENA_CSS1_VERTICAL_ALIGN_PERCENT = 0x8000,
+    ATHENA_CSS1_VERTICAL_ALIGN_FLAGS_MASK = 0x800F
 };
 
 enum
@@ -2459,6 +2494,11 @@ athena_status_t athena_css1_text_align(const athena_semantic_image_t* image,
 /** Returns the computed CSS1 first-line text indent in signed Q4 units. */
 athena_status_t athena_css1_text_indent(const athena_semantic_image_t* image,
     uint16_t node_index, athena_css1_text_indent_t* indent) ATHENA_NOEXCEPT;
+
+/** Returns CSS1 vertical-align. offset_q4 is nonzero only for LENGTH; PERCENT
+ * selects the element's computed line height instead of a CSS-pixel length. */
+athena_status_t athena_css1_vertical_align(const athena_semantic_image_t* image,
+    uint16_t node_index, athena_css1_vertical_align_t* align) ATHENA_NOEXCEPT;
 
 /** Finds a document root by stable document ID using binary lookup. */
 uint8_t athena_dom_document_root(const athena_semantic_image_t* image,
@@ -3651,6 +3691,12 @@ athena_feature_set_t athena_get_compiled_features(void) ATHENA_NOEXCEPT
     ATHENA_PACKAGE_LOADER_ENABLED
     set.words[ATHENA_FEATURE_CSS_1_INDENT / ATHENA_FEATURE_BITS_PER_WORD] |=
         (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_CSS_1_INDENT %
+            ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_CSS1_VERTICAL_ALIGN_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && \
+    ATHENA_PACKAGE_LOADER_ENABLED
+    set.words[ATHENA_FEATURE_CSS_1_VERTICAL_ALIGN / ATHENA_FEATURE_BITS_PER_WORD] |=
+        (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_CSS_1_VERTICAL_ALIGN %
             ATHENA_FEATURE_BITS_PER_WORD));
 #endif
 #if ATHENA_HTML50_CONTROLS_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_PAINT_ENABLED && \
@@ -16556,6 +16602,18 @@ athena_status_t athena_semantic_open_config(const athena_package_t* package,
             return ATHENA_STATUS_UNSUPPORTED_FEATURE;
         }
     }
+    {
+        athena_package_section_t vertical_section;
+        if (athena_package_section_find(&package->header, package->payload,
+            ATHENA_PACKAGE_SECTION_CSS_1_VERTICAL_ALIGN, &vertical_section) != 0u &&
+            (config->enabled_features[ATHENA_FEATURE_CSS_1_VERTICAL_ALIGN /
+            ATHENA_FEATURE_BITS_PER_WORD] & (uint16_t)((uint16_t)1u <<
+            (ATHENA_FEATURE_CSS_1_VERTICAL_ALIGN % ATHENA_FEATURE_BITS_PER_WORD))) == 0u)
+        {
+            memset(image, 0, sizeof(*image));
+            return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        }
+    }
     if ((image->nodes.version == ATHENA_PACKAGE_SECTION_DOM_VERSION_2 ||
          image->nodes.version == ATHENA_PACKAGE_SECTION_DOM_VERSION_3) &&
         (config->enabled_features[ATHENA_FEATURE_HTML_5_0_COMMENTS /
@@ -17281,6 +17339,61 @@ athena_status_t athena_css1_text_indent(const athena_semantic_image_t* image,
     (void)image;
     (void)node_index;
     (void)indent;
+    return ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
+athena_status_t athena_css1_vertical_align(const athena_semantic_image_t* image,
+    uint16_t node_index, athena_css1_vertical_align_t* align) ATHENA_NOEXCEPT
+{
+#if ATHENA_CSS1_VERTICAL_ALIGN_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    if ((align == 0) || !athena_detail_semantic_valid(image))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(align, 0, sizeof(*align));
+    athena_dom_node_t node;
+    if (!athena_dom_node(image, node_index, &node))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    if ((node.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_CSS_1_VERTICAL_ALIGN, &section) == 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    athena_package_section_view_t view;
+    athena_status_t status = athena_package_section_view(
+        &image->package->header, image->package->payload, &section, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view.version != ATHENA_PACKAGE_SECTION_VERSION ||
+        view.stride != sizeof(athena_css1_vertical_align_t) || view.flags != 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    bool found = false;
+    for (uint16_t index = 0u; index < view.count; ++index)
+    {
+        athena_css1_vertical_align_t record;
+        memcpy(&record, view.data + (size_t)index * sizeof(record), sizeof(record));
+        const uint16_t kind = record.kind & ATHENA_CSS1_VERTICAL_ALIGN_KIND_MASK;
+        if ((record.kind & (uint16_t)~ATHENA_CSS1_VERTICAL_ALIGN_FLAGS_MASK) != 0u ||
+            kind > ATHENA_CSS1_VERTICAL_ALIGN_LENGTH || record.reserved != 0u ||
+            record.node_index >= image->nodes.count ||
+            ((record.kind & ATHENA_CSS1_VERTICAL_ALIGN_PERCENT) != 0u &&
+                kind != ATHENA_CSS1_VERTICAL_ALIGN_LENGTH) ||
+            (kind != ATHENA_CSS1_VERTICAL_ALIGN_LENGTH && record.offset_q4 != 0))
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        athena_dom_node_t owner;
+        athena_detail_semantic_node_at(image, record.node_index, &owner);
+        if ((owner.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        if (record.node_index != node_index) continue;
+        if (found) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        found = true;
+        *align = record;
+    }
+    if (found) return ATHENA_STATUS_SUCCESS;
+    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+#else
+    (void)image;
+    (void)node_index;
+    (void)align;
     return ATHENA_STATUS_NOT_COMPILED;
 #endif
 }
@@ -24939,6 +25052,15 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
     athena_package_section_t indent_section;
     if (athena_package_section_find(&package->header, package->payload,
         ATHENA_PACKAGE_SECTION_CSS_1_TEXT_INDENT, &indent_section) != 0u)
+    {
+        memset(image, 0, sizeof(*image));
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    }
+#endif
+#if !ATHENA_CSS1_VERTICAL_ALIGN_ENABLED
+    athena_package_section_t vertical_section;
+    if (athena_package_section_find(&package->header, package->payload,
+        ATHENA_PACKAGE_SECTION_CSS_1_VERTICAL_ALIGN, &vertical_section) != 0u)
     {
         memset(image, 0, sizeof(*image));
         return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;

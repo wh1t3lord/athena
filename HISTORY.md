@@ -1,5 +1,35 @@
 # Athena — история выполненной работы
 
+## 2026-12-29 — Этап 5.1.14: CSS1 vertical-align
+
+1. **Feature 59 и compact vertical-align records.**
+   - Добавлены default-on `ATHENA_CSS1_VERTICAL_ALIGN_ENABLED`, independent runtime switch и optional section 49 v1. 8-byte record содержит node index, signed Q4 offset, kind/percentage bits и zeroed reserved field. C99 lookup валидирует keyword/length/percent flags, ownership, reserved и duplicates; compile-off возвращает `NOT_COMPILED`.
+   - Manifest directive `css1-vertical-align` включает новое поведение; без него section 49 отсутствует и legacy layout сохраняется. Runtime disable отклоняет section 49, compile-disabled layout отклоняет пакет.
+   - Реализованы baseline, sub, super, text-top, text-bottom, middle, top, bottom, signed lengths, percentages и explicit `inherit`. Свойство по умолчанию не наследуется; invalid declaration сохраняет предыдущее valid value.
+
+2. **Inline line boxes и baked placement.**
+   - Brave capture для monospace 16 px установил reference metrics: sub опускает на 4.1875 px, super поднимает на 6.328125 px, middle опускает на 1.078125 px; percentages вычисляются от own computed line-height 20 px.
+   - Baker отслеживает максимальные upward/downward extents, сдвигает baseline при увеличении upward extent и не учитывает его повторно в block height. Nested inline physical offsets складываются, включая explicit inherited offsets.
+   - `top`/`bottom` разрешаются после завершения line box. Для deferred placement используются temporary 4-byte-per-glyph records только в baker; package содержит финальные run/glyph/paint Y без runtime placement cache или изменения существующих strides.
+   - Run и glyph получают одинаковое смещение, поэтому paint/geometry совпадают. Новые wrapping guards и frame initialization изолированы от packages без feature 59; прежние HTML/CSS goldens подтверждены полным CTest.
+
+3. **Brave и deterministic evidence.**
+   - Case `001200_css1_vertical_align` содержит **43 IDs, 24 targets, 18 line boxes и 60 glyphs**. **22 exact computed + 2 Q4 deltas**, **22 exact relative Y + 2 deltas**, **16 exact line heights + 2 deltas**.
+   - Q4 deltas: `ex` — Athena 8 px, Chromium 7.84375 px; `pt` — Athena 1.3125 px, Chromium computed 1.33333 px/Range 1.328125 px. Абсолютный Y даёт **36 exact + 24 accumulation deltas**; relative comparison отделяет unit precision от смещения последующих строк. Все **60 DOM-order/horizontal checks** успешны.
+   - Package содержит **45 records, 60 runs, 60 glyphs, 60 commands и 1 draw call**. Размер — **17 216 bytes**, FNV-1a `0x5B005FAB`; reference RGBA — `0x68EF3945`. C99 smoke проверяет **60 visible glyphs**, malformed records, two reads и switches. Repeated bake, physical preorder и deterministic RGBA успешны.
+
+4. **Offline integration и manifests.**
+   - Пять committed solutions содержат **150/150/217/217/217 projects**, GUIDs `...010A–010C`; native runner выполняет **131 unique VS2013 test**. Добавлены default/disabled smoke и Python corpus.
+   - Manifests — **1 200 cases / 2 311 mappings**, solutions **5/5**, evidence — **0 changed**. `AGENTS.md` — **32 759 bytes**, ниже 32 KiB. Добавлены English case README, `docs/css-1-vertical-align.md`, root README, coverage и IDE documentation.
+
+5. **Focused и полная verification.**
+   - Полная VS2026 сборка успешна; полный CTest — **1 328/1 328**, **56.63 s**. Все три новых tests и прежние binary/layout regressions зелёные.
+   - Итоговый focused gate — **8:34.887**: VS2013 **4:24.966**, VS2026 **2:10.652**, manifest/license **1:59.124**, whitespace **0.130 s**. Все четыре VS2013 configurations, applications и committed offline solutions успешны; новые default/disabled smoke проходят в каждой конфигурации.
+   - Полная WSL/hosted matrix по cadence на этом промежуточном пункте не запускалась; локальные VS2013/VS2026 gates и все evidence зелёные.
+
+6. **Следующий пункт.**
+   - Следующий этап — **5.1.15 CSS1 margins**: four longhands, shorthand reset/expansion, percentages, inheritance, collapsing и invalid handling с compact binary records и Brave/reference comparisons.
+
 ## 2026-12-29 — Этап 5.1.13: CSS1 text-indent
 
 1. **Feature 58 и signed Q4 indent records.**

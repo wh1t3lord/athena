@@ -1,0 +1,25 @@
+body, div, span { color: #000; font-family: monospace; font-size: 16px; line-height: 20px; }
+body { margin: 0; }
+div { width: 400px; white-space: nowrap; }
+#vertical-baseline { vertical-align: baseline; }
+#vertical-sub { vertical-align: sub; }
+#vertical-super { vertical-align: super; }
+#vertical-text-top { vertical-align: text-top; }
+#vertical-text-bottom { vertical-align: text-bottom; }
+#vertical-middle { vertical-align: middle; }
+#vertical-top-raise, #vertical-bottom-raise { vertical-align: 12px; }
+#vertical-top { vertical-align: top; }
+#vertical-bottom { vertical-align: bottom; }
+#vertical-length { vertical-align: 12px; }
+#vertical-negative { vertical-align: -8px; }
+#vertical-em { vertical-align: 0.5em; }
+#vertical-ex { vertical-align: 1ex; }
+#vertical-pc { vertical-align: 1pc; }
+#vertical-pt { vertical-align: 1pt; }
+#vertical-percent { vertical-align: 50%; }
+#vertical-percent-negative { vertical-align: -25%; }
+#vertical-parent { vertical-align: 4px; }
+#vertical-child-zero { vertical-align: 0; }
+#vertical-child-inherit { vertical-align: inherit; }
+#vertical-child-length { vertical-align: -2px; }
+#vertical-invalid { vertical-align: 8px; vertical-align: 8px bogus; }

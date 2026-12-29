@@ -1,0 +1,110 @@
+{
+  "browser_comparisons": {
+    "absolute_glyph_y": 60,
+    "absolute_glyph_y_deltas": 24,
+    "absolute_glyph_y_exact": 36,
+    "browser_version": "Brave Browser 159.1.101.68",
+    "computed_deltas": 2,
+    "computed_exact": 22,
+    "computed_values": 24,
+    "deltas": {
+      "absolute_y": "The two Q4 unit deltas also move following line tops; relative comparisons isolate them",
+      "ex_q4": {
+        "athena": 8.0,
+        "brave": 7.84375
+      },
+      "horizontal_advance": {
+        "athena_monospace": 8.0,
+        "brave_monospace": 8.796875
+      },
+      "pt_q4": {
+        "athena": 1.3125,
+        "brave_computed": 1.33333,
+        "brave_range": 1.328125
+      }
+    },
+    "documents": 1,
+    "dpr": 1,
+    "horizontal_dom_checks": 60,
+    "line_heights": 18,
+    "line_heights_deltas": 2,
+    "line_heights_exact": 16,
+    "metadata": "tests/cases/001200_css1_vertical_align/golden/browser-vertical.json",
+    "metadata_fnv1a": "0x418CD7A9",
+    "relative_positions": 24,
+    "relative_positions_deltas": 2,
+    "relative_positions_exact": 22,
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "vertical.athbake": {
+      "fnv1a": "0x4E77CA76",
+      "path": "tests/cases/001200_css1_vertical_align/input/vertical.athbake"
+    },
+    "vertical.css": {
+      "fnv1a": "0x63C2ACFB",
+      "path": "tests/cases/001200_css1_vertical_align/input/vertical.css"
+    },
+    "vertical.html": {
+      "fnv1a": "0x1D961E3C",
+      "path": "tests/cases/001200_css1_vertical_align/input/vertical.html"
+    }
+  },
+  "profile": "CSS_1_VERTICAL_ALIGN",
+  "rendering": {
+    "browser_pixel_identity_claimed": false,
+    "browser_png_path": "tests/cases/001200_css1_vertical_align/golden/browser-vertical.png",
+    "browser_png_sha256": "1c9d7f4286a4846c4c1856a96467472aed4e972e151d95d585ba1d44cc2b565f",
+    "comparison": "DOM order, 60 horizontal advances and relative/absolute Y coordinates are checked independently",
+    "from_surface": true,
+    "reference_rgba_bytes": 1228800,
+    "reference_rgba_fnv1a": "0x68EF3945",
+    "reference_rgba_path": "tests/cases/001200_css1_vertical_align/golden/vertical-v1.rgba",
+    "visible_glyph_checks": 60
+  },
+  "schema": 1,
+  "scope": {
+    "all_css1_keywords": true,
+    "browser_identical_typography_claimed": false,
+    "complete_css1_claimed": false,
+    "existing_c99_abi_changed": false,
+    "fixed_reference_keyword_metrics": true,
+    "invalid_suppression": true,
+    "line_box_growth": true,
+    "nested_physical_offsets_and_explicit_inherit": true,
+    "percentages_use_own_line_height": true,
+    "real_top_bottom_with_tall_sibling": true,
+    "replaced_inline_and_table_cell_coverage": false,
+    "signed_lengths_and_percentages": true
+  },
+  "specification": "https://www.w3.org/TR/2008/REC-CSS1-20080411/#vertical-align",
+  "status": "PASS",
+  "supported": {
+    "batches": 1,
+    "commands": 60,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "dom_nodes": 126,
+    "draw_calls": 1,
+    "glyphs": 60,
+    "ids": 43,
+    "package_bytes": 17216,
+    "package_fnv1a": "0x5B005FAB",
+    "package_path": "tests/cases/001200_css1_vertical_align/golden/vertical-v1.athb",
+    "physical_preorder_validated": true,
+    "record_bytes": 8,
+    "section_version": 1,
+    "sections": 27,
+    "targets": 24,
+    "text_runs": 60,
+    "vertical_records": 45
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_and_runtime_switches": true,
+    "legacy_profile_without_directive": true,
+    "malformed_records_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

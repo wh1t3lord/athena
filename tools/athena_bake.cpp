@@ -1247,6 +1247,7 @@ namespace
         bool transform_seen = false;
         bool align_seen = false;
         bool indent_seen = false;
+        bool vertical_align_seen = false;
         char line[1024];
         while ((status == ATHENA_STATUS_SUCCESS) && (fgets(line, sizeof(line), file) != 0))
         {
@@ -1573,6 +1574,26 @@ namespace
                     (uint16_t)(config.optional_features[
                         ATHENA_FEATURE_CSS_1_INDENT / ATHENA_FEATURE_BITS_PER_WORD] |
                     (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_CSS_1_INDENT %
+                        ATHENA_FEATURE_BITS_PER_WORD)));
+#endif
+            }
+            else if (strcmp(command, "css1-vertical-align") == 0)
+            {
+                if (vertical_align_seen || (*arguments != '\0') ||
+                    (config.css_profile != ATHENA_CSS_PROFILE_LEVEL_1))
+                {
+                    status = ATHENA_STATUS_INVALID_ARGUMENT;
+                    break;
+                }
+                vertical_align_seen = true;
+#if !ATHENA_CSS1_VERTICAL_ALIGN_ENABLED
+                status = ATHENA_STATUS_NOT_COMPILED;
+#else
+                config.optional_features[
+                    ATHENA_FEATURE_CSS_1_VERTICAL_ALIGN / ATHENA_FEATURE_BITS_PER_WORD] =
+                    (uint16_t)(config.optional_features[
+                        ATHENA_FEATURE_CSS_1_VERTICAL_ALIGN / ATHENA_FEATURE_BITS_PER_WORD] |
+                    (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_CSS_1_VERTICAL_ALIGN %
                         ATHENA_FEATURE_BITS_PER_WORD)));
 #endif
             }
@@ -9937,6 +9958,18 @@ namespace
             return false;
         }
 
+        bool css1_vertical_align_document() const ATHENA_NOEXCEPT
+        {
+#if ATHENA_CSS1_VERTICAL_ALIGN_ENABLED
+            for (uint16_t index = 0u; index < declarations_.size(); ++index)
+            {
+                const athena_interned_string_t& name = strings_[declarations_[index].property_name_id];
+                if (equal_literal(bytes(name), name.size, "vertical-align", 14u)) return true;
+            }
+#endif
+            return false;
+        }
+
         athena_status_t build(const source_collection& sources,
             const document_collection& documents, section_storage& sections,
             semantic_chunk_output* stream, uint32_t chunk_bytes) ATHENA_NOEXCEPT;
@@ -11132,6 +11165,10 @@ namespace
             int16_t parent_text_indent_q4;
             uint16_t text_indent_flags;
             uint16_t parent_text_indent_flags;
+            int16_t vertical_align_q4;
+            int16_t parent_vertical_align_q4;
+            uint16_t vertical_align_kind;
+            uint16_t parent_vertical_align_kind;
             uint8_t display;
             uint8_t position_absolute;
             uint8_t overflow_hidden;
@@ -11147,6 +11184,7 @@ namespace
             uint8_t css1_transform_profile;
             uint8_t css1_align_profile;
             uint8_t css1_indent_profile;
+            uint8_t css1_vertical_align_profile;
             uint8_t line_height_kind;
             uint8_t line_height_relative;
             uint8_t parent_line_height_kind;
@@ -11170,8 +11208,13 @@ namespace
             float cursor_x;
             float cursor_y;
             float line_height;
+            float line_base_height;
+            float line_above;
+            float line_below;
+            float vertical_raise;
             float previous_margin_bottom;
             uint8_t pending_space;
+            uint8_t vertical_box;
             uint16_t line_first_glyph;
         };
 
@@ -11181,6 +11224,13 @@ namespace
             uint16_t string_id;
             uint16_t resource_index;
             uint16_t flags;
+        };
+
+        struct vertical_glyph
+        {
+            uint16_t line_height_q4;
+            uint8_t kind;
+            uint8_t reserved;
         };
 
         struct html32_geometry
@@ -11214,6 +11264,8 @@ namespace
         athena::vector<athena_css1_text_transform_t> transforms_;
         athena::vector<athena_css1_text_align_t> aligns_;
         athena::vector<athena_css1_text_indent_t> indents_;
+        athena::vector<athena_css1_vertical_align_t> verticals_;
+        athena::vector<vertical_glyph> vertical_glyphs_;
         athena::vector<uint16_t> box_map_;
         athena::vector<uint16_t> candidates_;
         athena::vector<uint32_t> word_;
@@ -11229,6 +11281,7 @@ namespace
         uint8_t css1_transform_;
         uint8_t css1_align_;
         uint8_t css1_indent_;
+        uint8_t css1_vertical_align_;
         bool ready_;
 
         static bool string_equal(const semantic_builder& semantic, uint16_t id,
@@ -11328,6 +11381,10 @@ namespace
         static bool css1_indent_data(const semantic_builder& semantic,
             const athena_css_declaration_t& declaration, const computed_style& style,
             int16_t& value, uint16_t& flags) ATHENA_NOEXCEPT;
+        static bool css1_vertical_align_data(const semantic_builder& semantic,
+            const athena_css_declaration_t& declaration, const computed_style& style,
+            int16_t& value, uint16_t& kind) ATHENA_NOEXCEPT;
+        static float css1_vertical_raise(const computed_style& style) ATHENA_NOEXCEPT;
         static bool css1_line_height_data(const uint8_t* data, uint32_t size,
             const computed_style& style, computed_style& output) ATHENA_NOEXCEPT;
         static void css1_line_height_refresh(computed_style& style) ATHENA_NOEXCEPT;
@@ -11340,6 +11397,9 @@ namespace
             uint16_t node_index) ATHENA_NOEXCEPT;
         athena_status_t close_box(const computed_style& style) ATHENA_NOEXCEPT;
         athena_status_t align_line(frame& current, uint8_t justify) ATHENA_NOEXCEPT;
+        uint16_t line_depth() const ATHENA_NOEXCEPT;
+        void vertical_line_add(frame& line, float raise, float own_height) ATHENA_NOEXCEPT;
+        void vertical_line_finish(frame& line) ATHENA_NOEXCEPT;
         athena_status_t new_line(uint8_t wrapped = 1u) ATHENA_NOEXCEPT;
         athena_status_t append_run(const semantic_builder& semantic,
             const athena_dom_node_t& node, const computed_style& style,
@@ -11368,9 +11428,10 @@ namespace
               texts_(memory), glyphs_(memory), fonts_(memory), font_sizes_(memory),
               line_heights_(memory), colors_(memory), backgrounds_(memory), spacings_(memory),
               decorations_(memory), transforms_(memory), aligns_(memory), indents_(memory),
-              box_map_(memory), candidates_(memory), word_(memory), depth_(0u), html50_controls_(0u),
-              css1_font_(0u), css1_color_(0u), css1_background_(0u), css1_spacing_(0u),
-              css1_decoration_(0u), css1_transform_(0u), css1_align_(0u), css1_indent_(0u), ready_(false)
+              verticals_(memory), vertical_glyphs_(memory), box_map_(memory), candidates_(memory),
+              word_(memory), depth_(0u), html50_controls_(0u), css1_font_(0u), css1_color_(0u),
+              css1_background_(0u), css1_spacing_(0u), css1_decoration_(0u), css1_transform_(0u),
+              css1_align_(0u), css1_indent_(0u), css1_vertical_align_(0u), ready_(false)
         {
             memset(&profile_, 0, sizeof(profile_));
             ready_ = html32_geometry_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -11389,6 +11450,8 @@ namespace
                 transforms_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 aligns_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 indents_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                verticals_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                vertical_glyphs_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 box_map_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 candidates_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 word_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -11398,6 +11461,7 @@ namespace
                 clip_requests_.reserve(16u) == ATHENA_STATUS_SUCCESS &&
                 texts_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
                 glyphs_.reserve(256u) == ATHENA_STATUS_SUCCESS &&
+                vertical_glyphs_.reserve(256u) == ATHENA_STATUS_SUCCESS &&
                 box_map_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
                 candidates_.reserve(32u) == ATHENA_STATUS_SUCCESS &&
                 word_.reserve(64u) == ATHENA_STATUS_SUCCESS;
@@ -11448,6 +11512,11 @@ namespace
             css1_indent_ = enabled;
         }
 
+        void set_css1_vertical_align(uint8_t enabled) ATHENA_NOEXCEPT
+        {
+            css1_vertical_align_ = enabled;
+        }
+
         bool ready() const ATHENA_NOEXCEPT
         {
             return ready_;
@@ -11471,6 +11540,8 @@ namespace
             transforms_.clear();
             aligns_.clear();
             indents_.clear();
+            verticals_.clear();
+            vertical_glyphs_.clear();
             box_map_.clear();
             candidates_.clear();
             word_.clear();
@@ -12597,6 +12668,9 @@ namespace
         }
         style.parent_text_indent_q4 = parent_style != 0 ? parent_style->text_indent_q4 : 0;
         style.parent_text_indent_flags = parent_style != 0 ? parent_style->text_indent_flags : 0u;
+        style.parent_vertical_align_q4 = parent_style != 0 ? parent_style->vertical_align_q4 : 0;
+        style.parent_vertical_align_kind = parent_style != 0 ? parent_style->vertical_align_kind :
+            (uint16_t)ATHENA_CSS1_VERTICAL_ALIGN_BASELINE;
         style.parent_font_size_q4 = parent_style != 0 ? parent_style->font_size_q4 :
             style.font_size_q4;
         style.parent_font_size_exact = parent_style != 0 ? parent_style->font_size_exact :
@@ -13798,6 +13872,64 @@ namespace
         return true;
     }
 
+    bool layout_builder::css1_vertical_align_data(const semantic_builder& semantic,
+        const athena_css_declaration_t& declaration, const computed_style& style,
+        int16_t& value, uint16_t& kind) ATHENA_NOEXCEPT
+    {
+        const athena_interned_string_t& text = semantic.strings_[declaration.value_id];
+        const uint8_t* data = semantic.pool_.data() + text.offset;
+        value = 0;
+        if (semantic_builder::equal_literal(data, text.size, "inherit", 7u, true))
+        {
+            value = style.parent_vertical_align_q4;
+            kind = style.parent_vertical_align_kind;
+            return true;
+        }
+        kind = ATHENA_CSS1_VERTICAL_ALIGN_BASELINE;
+        if (semantic_builder::equal_literal(data, text.size, "baseline", 8u, true)) return true;
+        if (semantic_builder::equal_literal(data, text.size, "sub", 3u, true))
+            kind = ATHENA_CSS1_VERTICAL_ALIGN_SUB;
+        else if (semantic_builder::equal_literal(data, text.size, "super", 5u, true))
+            kind = ATHENA_CSS1_VERTICAL_ALIGN_SUPER;
+        else if (semantic_builder::equal_literal(data, text.size, "text-top", 8u, true))
+            kind = ATHENA_CSS1_VERTICAL_ALIGN_TEXT_TOP;
+        else if (semantic_builder::equal_literal(data, text.size, "text-bottom", 11u, true))
+            kind = ATHENA_CSS1_VERTICAL_ALIGN_TEXT_BOTTOM;
+        else if (semantic_builder::equal_literal(data, text.size, "middle", 6u, true))
+            kind = ATHENA_CSS1_VERTICAL_ALIGN_MIDDLE;
+        else if (semantic_builder::equal_literal(data, text.size, "top", 3u, true))
+            kind = ATHENA_CSS1_VERTICAL_ALIGN_TOP;
+        else if (semantic_builder::equal_literal(data, text.size, "bottom", 6u, true))
+            kind = ATHENA_CSS1_VERTICAL_ALIGN_BOTTOM;
+        else
+        {
+            uint16_t percent = 0u;
+            if (css1_background_position_atom(data, text.size, style, value, percent) != 4u)
+                return false;
+            kind = ATHENA_CSS1_VERTICAL_ALIGN_LENGTH;
+            if (percent != 0u) kind |= ATHENA_CSS1_VERTICAL_ALIGN_PERCENT;
+        }
+        return true;
+    }
+
+    float layout_builder::css1_vertical_raise(const computed_style& style) ATHENA_NOEXCEPT
+    {
+        const uint16_t kind = style.vertical_align_kind & ATHENA_CSS1_VERTICAL_ALIGN_KIND_MASK;
+        const float size = style.font_size_exact / 16.0f;
+        if (kind == ATHENA_CSS1_VERTICAL_ALIGN_LENGTH)
+        {
+            if ((style.vertical_align_kind & ATHENA_CSS1_VERTICAL_ALIGN_PERCENT) != 0u)
+                return ((float)style.line_height_q4 / 16.0f) *
+                    ((float)style.vertical_align_q4 / 1600.0f);
+            return (float)style.vertical_align_q4 / 16.0f;
+        }
+        if (kind == ATHENA_CSS1_VERTICAL_ALIGN_SUB) return size * (-67.0f / 16.0f);
+        if (kind == ATHENA_CSS1_VERTICAL_ALIGN_SUPER) return size * (405.0f / 64.0f);
+        if (kind == ATHENA_CSS1_VERTICAL_ALIGN_TEXT_BOTTOM) return size;
+        if (kind == ATHENA_CSS1_VERTICAL_ALIGN_MIDDLE) return size * (-69.0f / 64.0f);
+        return 0.0f;
+    }
+
     athena_status_t layout_builder::apply_declaration(
         const semantic_builder& semantic, const athena_css_declaration_t& declaration,
         computed_style& style, priority* priorities) ATHENA_NOEXCEPT
@@ -13841,6 +13973,8 @@ namespace
             string_equal(semantic, declaration.property_name_id, "text-align")) property = 27u;
         else if (style.css1_indent_profile != 0u &&
             string_equal(semantic, declaration.property_name_id, "text-indent")) property = 28u;
+        else if (style.css1_vertical_align_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "vertical-align")) property = 29u;
         else if (string_equal(semantic, declaration.property_name_id, "left")) property = 12u;
         else if (string_equal(semantic, declaration.property_name_id, "top")) property = 13u;
         if (property == 10u)
@@ -14146,6 +14280,15 @@ namespace
                 }
             }
         }
+        else if (property == 29u)
+        {
+            int16_t value = 0;
+            uint16_t kind = 0u;
+            if (!css1_vertical_align_data(semantic, declaration, style, value, kind))
+                return ATHENA_STATUS_SUCCESS;
+            style.vertical_align_q4 = value;
+            style.vertical_align_kind = kind;
+        }
         else if (property == 28u)
         {
             int16_t value = 0;
@@ -14389,6 +14532,25 @@ namespace
         box.font_size = style.font_size;
         frame next;
         next.style = style;
+        next.vertical_raise = 0.0f;
+        next.vertical_box = 0u;
+        if (!block && style.css1_vertical_align_profile != 0u)
+        {
+            const uint16_t kind = style.vertical_align_kind & ATHENA_CSS1_VERTICAL_ALIGN_KIND_MASK;
+            if (kind == ATHENA_CSS1_VERTICAL_ALIGN_TOP || kind == ATHENA_CSS1_VERTICAL_ALIGN_BOTTOM)
+                next.vertical_box = kind == ATHENA_CSS1_VERTICAL_ALIGN_TOP ? 1u : 2u;
+            else
+                next.vertical_box = parent.vertical_box;
+            if (next.vertical_box == 0u)
+                next.vertical_raise = parent.vertical_raise + css1_vertical_raise(style);
+            const uint16_t line = line_depth();
+            if (line != 0u)
+            {
+                vertical_line_add(frames_[line], next.vertical_box == 0u ? next.vertical_raise : 0.0f,
+                    (float)style.line_height_q4 / 16.0f);
+                box.y = frames_[line].cursor_y - next.vertical_raise + margin_top;
+            }
+        }
         next.box_index = boxes_.size();
         next.left = box.x + box.padding[3];
         next.right = box.x + box.width - box.padding[1];
@@ -14403,6 +14565,9 @@ namespace
         }
         next.cursor_y = box.y + box.padding[0] + style.content_offset_y;
         next.line_height = (float)style.line_height_q4 / 16.0f;
+        next.line_base_height = next.line_height;
+        next.line_above = 0.0f;
+        next.line_below = 0.0f;
         next.previous_margin_bottom = 0.0f;
         next.pending_space = 0u;
         next.line_first_glyph = glyphs_.size();
@@ -14447,7 +14612,8 @@ namespace
         if (current_style.height.kind == 0u)
         {
             const float trailing_line = (current.cursor_x > current.left) ?
-                current.line_height : 0.0f;
+                current.line_height - (current_style.css1_vertical_align_profile != 0u ?
+                    current.line_above : 0.0f) : 0.0f;
             const float trailing_margin = (depth_ > 2u) ?
                 current.previous_margin_bottom : 0.0f;
             const float content_height = current.cursor_y - box.y + trailing_line -
@@ -14518,9 +14684,57 @@ namespace
         return ATHENA_STATUS_SUCCESS;
     }
 
+    uint16_t layout_builder::line_depth() const ATHENA_NOEXCEPT
+    {
+        uint16_t level = depth_;
+        while (level > 1u)
+        {
+            --level;
+            if (frames_[level].style.display == ATHENA_LAYOUT_DISPLAY_BLOCK) return level;
+        }
+        return 0u;
+    }
+
+    void layout_builder::vertical_line_add(frame& line, float raise, float own_height)
+        ATHENA_NOEXCEPT
+    {
+        if (line.line_base_height < own_height) line.line_base_height = own_height;
+        if (raise > line.line_above)
+        {
+            const float shift = raise - line.line_above;
+            const uint16_t first = line.line_first_glyph;
+            for (uint16_t index = first; index < glyphs_.size(); ++index) glyphs_[index].y += shift;
+            for (uint16_t index = 0u; index < texts_.size(); ++index)
+                if (texts_[index].first_glyph >= first) texts_[index].y += shift;
+            line.cursor_y += shift;
+            line.line_above = raise;
+        }
+        if (-raise > line.line_below) line.line_below = -raise;
+        line.line_height = line.line_base_height + line.line_above + line.line_below;
+    }
+
+    void layout_builder::vertical_line_finish(frame& line) ATHENA_NOEXCEPT
+    {
+        const float top = line.cursor_y - line.line_above;
+        const uint16_t count = glyphs_.size();
+        for (uint16_t index = line.line_first_glyph; index < count; ++index)
+        {
+            const vertical_glyph& placement = vertical_glyphs_[index];
+            if (placement.kind == 0u) continue;
+            athena_layout_glyph_t& glyph = glyphs_[index];
+            const float y = placement.kind == 1u ? top : top + line.line_height -
+                (float)placement.line_height_q4 / 16.0f;
+            const float shift = y - glyph.y;
+            glyph.y = y;
+            if (index == texts_[glyph.text_index].first_glyph) texts_[glyph.text_index].y += shift;
+        }
+    }
+
     athena_status_t layout_builder::align_line(frame& current, uint8_t justify)
         ATHENA_NOEXCEPT
     {
+        if (current.style.css1_vertical_align_profile != 0u &&
+            current.style.display == ATHENA_LAYOUT_DISPLAY_BLOCK) vertical_line_finish(current);
         if (current.style.css1_align_profile == 0u || current.style.text_align == 0u ||
             current.style.display != ATHENA_LAYOUT_DISPLAY_BLOCK || current.cursor_x <= current.left)
             return ATHENA_STATUS_SUCCESS;
@@ -14587,13 +14801,40 @@ namespace
         {
             return ATHENA_STATUS_INVALID_STATE;
         }
-        frame& current = frames_[depth_ - 1u];
+        uint16_t target = depth_ - 1u;
+        if (frames_[target].style.css1_vertical_align_profile != 0u)
+        {
+            const uint16_t block = line_depth();
+            if (block != 0u) target = block;
+        }
+        frame& current = frames_[target];
         const athena_status_t status = align_line(current, wrapped);
         if (status != ATHENA_STATUS_SUCCESS) return status;
         current.cursor_x = current.left;
         current.cursor_y += current.line_height;
+        if (current.style.css1_vertical_align_profile != 0u)
+        {
+            current.line_height = (float)current.style.line_height_q4 / 16.0f;
+            current.line_base_height = current.line_height;
+            current.line_above = 0.0f;
+            current.line_below = 0.0f;
+        }
         current.pending_space = 0u;
         current.line_first_glyph = glyphs_.size();
+        for (uint16_t level = target + 1u; level < depth_; ++level)
+        {
+            frame& nested = frames_[level];
+            nested.cursor_x = current.left;
+            nested.cursor_y = current.cursor_y;
+            nested.pending_space = 0u;
+            nested.line_first_glyph = glyphs_.size();
+        }
+        if (current.style.css1_vertical_align_profile != 0u)
+            for (uint16_t level = target + 1u; level < depth_; ++level)
+                if (frames_[level].style.display == ATHENA_LAYOUT_DISPLAY_INLINE)
+                    vertical_line_add(current, frames_[level].vertical_box == 0u ?
+                        frames_[level].vertical_raise : 0.0f,
+                        (float)frames_[level].style.line_height_q4 / 16.0f);
         return ATHENA_STATUS_SUCCESS;
     }
 
@@ -14605,6 +14846,8 @@ namespace
             return ATHENA_STATUS_OUT_OF_MEMORY;
         }
         frame& current = frames_[depth_ - 1u];
+        const uint16_t vertical_line = current.style.css1_vertical_align_profile != 0u ?
+            line_depth() : 0u;
         float advance = (float)font_size * 0.5f;
         if (current.style.css1_spacing_profile != 0u)
         {
@@ -14613,7 +14856,8 @@ namespace
                 advance += (float)current.style.word_spacing_q4 / 16.0f;
         }
         if (current.style.nowrap == 0u &&
-            ((current.style.css1_align_profile == 0u && current.style.css1_indent_profile == 0u) ||
+            ((current.style.css1_align_profile == 0u && current.style.css1_indent_profile == 0u &&
+                current.style.css1_vertical_align_profile == 0u) ||
             (flags & ATHENA_LAYOUT_GLYPH_WHITESPACE) == 0u) &&
             (current.cursor_x + advance > current.right) && (current.cursor_x > current.left))
         {
@@ -14626,12 +14870,22 @@ namespace
         }
         athena_layout_glyph_t glyph;
         glyph.x = current.cursor_x;
-        glyph.y = current.cursor_y;
+        glyph.y = vertical_line != 0u ? frames_[vertical_line].cursor_y - current.vertical_raise :
+            current.cursor_y;
         glyph.codepoint = codepoint;
         glyph.text_index = (uint16_t)(texts_.size() - 1u);
         glyph.flags = codepoint > 126u ?
             (uint16_t)(flags | ATHENA_LAYOUT_GLYPH_FALLBACK) : flags;
         const athena_status_t status = glyphs_.push_back(glyph);
+        if (status == ATHENA_STATUS_SUCCESS && vertical_line != 0u)
+        {
+            vertical_glyph placement;
+            placement.line_height_q4 = current.style.line_height_q4;
+            placement.kind = current.vertical_box;
+            placement.reserved = 0u;
+            const athena_status_t placement_status = vertical_glyphs_.push_back(placement);
+            if (placement_status != ATHENA_STATUS_SUCCESS) return placement_status;
+        }
         if (status == ATHENA_STATUS_SUCCESS)
         {
             athena_layout_text_t& text = texts_[texts_.size() - 1u];
@@ -14660,7 +14914,10 @@ namespace
         athena_layout_text_t text;
         memset(&text, 0, sizeof(text));
         text.x = current.cursor_x;
-        text.y = current.cursor_y;
+        const uint16_t vertical_line = current.style.css1_vertical_align_profile != 0u ?
+            line_depth() : 0u;
+        text.y = vertical_line != 0u ? frames_[vertical_line].cursor_y - current.vertical_raise :
+            current.cursor_y;
         text.color = style.color;
         text.node_index = node_index != ATHENA_INVALID_ID16 ? node_index :
             (node.text_id == ATHENA_INVALID_ID16 ? 0u :
@@ -15030,6 +15287,11 @@ namespace
         frames_[0].cursor_x = 0.0f;
         frames_[0].cursor_y = 0.0f;
         frames_[0].line_height = (float)font_size;
+        frames_[0].line_base_height = (float)font_size;
+        frames_[0].line_above = 0.0f;
+        frames_[0].line_below = 0.0f;
+        frames_[0].vertical_raise = 0.0f;
+        frames_[0].vertical_box = 0u;
         frames_[0].previous_margin_bottom = 0.0f;
         frames_[0].pending_space = 0u;
         frames_[0].line_first_glyph = 0u;
@@ -15092,6 +15354,7 @@ namespace
                 style.css1_transform_profile = css1_transform_;
                 style.css1_align_profile = css1_align_;
                 style.css1_indent_profile = css1_indent_;
+                style.css1_vertical_align_profile = css1_vertical_align_;
                 if (style.css1_color_profile != 0u)
                 {
                     if (style.color == 0xFF000000u) style.color = 0x000000FFu;
@@ -15103,7 +15366,7 @@ namespace
                     style.font_size_exact = (float)style.font_size;
                     css1_line_height_refresh(style);
                 }
-                priority priorities[29];
+                priority priorities[30];
                 memset(priorities, 0, sizeof(priorities));
                 status = gather_rules(semantic, index, candidates_);
                 if (status == ATHENA_STATUS_SUCCESS)
@@ -15209,6 +15472,16 @@ namespace
                     indent.flags = style.text_indent_flags;
                     indent.reserved = 0u;
                     status = indents_.push_back(indent);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                }
+                if (css1_vertical_align_ != 0u && semantic.css1_vertical_align_document())
+                {
+                    athena_css1_vertical_align_t vertical;
+                    vertical.node_index = index;
+                    vertical.offset_q4 = style.vertical_align_q4;
+                    vertical.kind = style.vertical_align_kind;
+                    vertical.reserved = 0u;
+                    status = verticals_.push_back(vertical);
                     if (status != ATHENA_STATUS_SUCCESS) return status;
                 }
                 if (style.display == 0u)
@@ -15425,6 +15698,11 @@ namespace
         {
             status = add_records(sections, ATHENA_PACKAGE_SECTION_CSS_1_TEXT_INDENT,
                 indents_.data(), (uint16_t)sizeof(athena_css1_text_indent_t), indents_.size(), 2u);
+        }
+        if (status == ATHENA_STATUS_SUCCESS && css1_vertical_align_ != 0u && verticals_.size() != 0u)
+        {
+            status = add_records(sections, ATHENA_PACKAGE_SECTION_CSS_1_VERTICAL_ALIGN,
+                verticals_.data(), (uint16_t)sizeof(athena_css1_vertical_align_t), verticals_.size(), 2u);
         }
         return status;
     }
@@ -16779,6 +17057,19 @@ namespace
                     (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_CSS_1_INDENT %
                         ATHENA_FEATURE_BITS_PER_WORD)));
             }
+            const uint8_t css1_vertical_align = (uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_1 &&
+                (config.optional_features[ATHENA_FEATURE_CSS_1_VERTICAL_ALIGN /
+                    ATHENA_FEATURE_BITS_PER_WORD] & (uint16_t)(1u <<
+                    (ATHENA_FEATURE_CSS_1_VERTICAL_ALIGN % ATHENA_FEATURE_BITS_PER_WORD))) != 0u &&
+                semantic.css1_vertical_align_document());
+            if (css1_vertical_align != 0u)
+            {
+                config.optional_features[ATHENA_FEATURE_CSS_1_VERTICAL_ALIGN / ATHENA_FEATURE_BITS_PER_WORD] =
+                    (uint16_t)(config.optional_features[
+                        ATHENA_FEATURE_CSS_1_VERTICAL_ALIGN / ATHENA_FEATURE_BITS_PER_WORD] |
+                    (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_CSS_1_VERTICAL_ALIGN %
+                        ATHENA_FEATURE_BITS_PER_WORD)));
+            }
             layout.set_css1_font(css1_font);
             layout.set_css1_color(css1_color);
             layout.set_css1_background(css1_background);
@@ -16787,6 +17078,7 @@ namespace
             layout.set_css1_transform(css1_transform);
             layout.set_css1_align(css1_align);
             layout.set_css1_indent(css1_indent);
+            layout.set_css1_vertical_align(css1_vertical_align);
             layout.set_html50_controls((uint8_t)((config.optional_features[
                 ATHENA_FEATURE_HTML_5_0_CONTROLS / ATHENA_FEATURE_BITS_PER_WORD] &
                 (uint16_t)(1u << (ATHENA_FEATURE_HTML_5_0_CONTROLS % ATHENA_FEATURE_BITS_PER_WORD))) != 0u));
@@ -17229,6 +17521,7 @@ namespace
                "  css1-transform (enables optional text-transform feature 56),\n"
                "  css1-align (enables optional text-align feature 57),\n"
                "  css1-indent (enables optional text-indent feature 58),\n"
+               "  css1-vertical-align (enables optional vertical-align feature 59),\n"
                "  css1-color (enables optional color feature 52),\n"
                "  html5-media (enables optional media feature 44),\n"
                "  html53-delta (enables HTML5.3 delta feature 47)\n"

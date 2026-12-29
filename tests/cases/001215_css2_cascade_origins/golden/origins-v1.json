@@ -1,0 +1,130 @@
+{
+  "browser_comparisons": {
+    "author_exact": 5,
+    "browser_version": "Brave Browser 159.1.101.68",
+    "documents": 1,
+    "dpr": 1,
+    "geometry_deltas": [],
+    "geometry_exact": 40,
+    "glyph_y_deltas": [],
+    "glyph_y_exact": 9,
+    "metadata_fnv1a": "0xF46946BE",
+    "origin_spec_deltas": [
+      {
+        "athena": 522199551,
+        "athena_origin": 5,
+        "brave_author": 67438335,
+        "id": "important"
+      },
+      {
+        "athena": 673786623,
+        "athena_origin": 6,
+        "brave_author": 269554431,
+        "id": "order"
+      },
+      {
+        "athena": 522199551,
+        "athena_origin": 5,
+        "brave_author": 471670527,
+        "id": "user-important"
+      },
+      {
+        "athena": 724315647,
+        "athena_origin": 6,
+        "brave_author": 623257599,
+        "id": "ua-important"
+      }
+    ],
+    "range_y_offsets": 9,
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "imported.css": {
+      "fnv1a": "0x0DD3ADA8",
+      "path": "tests/cases/001215_css2_cascade_origins/input/imported.css"
+    },
+    "invalid.athbake": {
+      "fnv1a": "0x3905DEF9",
+      "path": "tests/cases/001215_css2_cascade_origins/input/invalid.athbake"
+    },
+    "origins.athbake": {
+      "fnv1a": "0x4D0F60B9",
+      "path": "tests/cases/001215_css2_cascade_origins/input/origins.athbake"
+    },
+    "origins.css": {
+      "fnv1a": "0x40C2347B",
+      "path": "tests/cases/001215_css2_cascade_origins/input/origins.css"
+    },
+    "origins.html": {
+      "fnv1a": "0x544776A3",
+      "path": "tests/cases/001215_css2_cascade_origins/input/origins.html"
+    },
+    "ua-important.css": {
+      "fnv1a": "0x0C2FC17B",
+      "path": "tests/cases/001215_css2_cascade_origins/input/ua-important.css"
+    },
+    "ua.css": {
+      "fnv1a": "0x48F7BCAC",
+      "path": "tests/cases/001215_css2_cascade_origins/input/ua.css"
+    },
+    "user.css": {
+      "fnv1a": "0x980C433B",
+      "path": "tests/cases/001215_css2_cascade_origins/input/user.css"
+    }
+  },
+  "profile": "CSS_2_CASCADE_ORIGINS",
+  "rendering": {
+    "browser_pixel_identity_claimed": false,
+    "browser_png_sha256": "bc973fffb7b30f540824585b38e85142a756dfbb0204da7798b12fa567894c66",
+    "comparison": "Five author cases match exactly; four origin ranks use explicit CSS2 spec goldens",
+    "from_surface": true,
+    "raster_pixel_deltas": 1884,
+    "reference_rgba_fnv1a": "0xC163263D",
+    "visible_glyph_checks": 9
+  },
+  "schema": 1,
+  "scope": {
+    "browser_identical_typography_claimed": false,
+    "complete_css2_claimed": false,
+    "existing_config_and_header_abi_changed": false,
+    "important_origins": true,
+    "invalid_recovery": true,
+    "iterative_imports": true,
+    "nested_media": true,
+    "specificity": true,
+    "ua_user_author_order": true
+  },
+  "status": "PASS",
+  "supported": {
+    "batches": 1,
+    "boxes": 12,
+    "commands": 9,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "dom_nodes": 38,
+    "draw_calls": 1,
+    "feature_extension_section": 54,
+    "feature_id": 74,
+    "glyphs": 9,
+    "ids": 9,
+    "negative_manifests": 1,
+    "origin_records": 13,
+    "origin_section": 64,
+    "package_bytes": 6336,
+    "package_fnv1a": "0x1819B2C0",
+    "package_path": "tests/cases/001215_css2_cascade_origins/golden/origins-v1.athb",
+    "physical_preorder_validated": true,
+    "rules": 21,
+    "sections": 26,
+    "text_runs": 9
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_and_runtime_switches": true,
+    "invalid_directive_rejected": true,
+    "legacy_profile_without_directive": true,
+    "malformed_records_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

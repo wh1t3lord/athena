@@ -1,5 +1,42 @@
 # Athena — история выполненной работы
 
+## 2026-12-29 — Этап 5.2.1.2: CSS2 cascade origins
+
+1. **Feature 74 и origin records.**
+   - Добавлены default-on `ATHENA_CSS2_CASCADE_ORIGINS_ENABLED`, independent extended runtime switch и optional section 64 v1 с 16-byte `{node_index, rule_index, declaration_index, ids, classes, tags, flags, origin}` records. Section 54 содержит optional word `0x0400`.
+   - Origins: UA normal, user normal, author normal, author important, user important и UA important. C99 `athena_css2_cascade_origin` валидирует element ownership, origin range, declaration range, important flags и duplicates. Compile-off lookup возвращает `NOT_COMPILED`, compile-disabled layout отклоняет section 64.
+   - `source-origin ua|user|author|ua-important` — bake-local directives для последующих sources; начальный origin по умолчанию author normal. Source origin сохраняется через canonical source ordering и iterative import graph.
+
+2. **Priority и specificity.**
+   - Priority сравнивает origin rank перед important и ID/class/tag specificity: UA normal < user normal < author normal < author important < user important < UA important. Внутри origin используется существующий specificity/source-order lookup.
+   - Computed style сохраняет winning origin, declaration и specificity. Matched binary load не выполняет CSS parsing или origin resolution. Legacy priorities с origin zero сохраняют прежнее поведение.
+   - Исправлен relation-aware candidate path из 5.2.1.1: `div#specificity` проверяется на настоящем `div`, поэтому tag+ID действительно выигрывает у ID-only rule с `tags=1`.
+
+3. **Nine targets и deterministic package.**
+   - Case `001215_css2_cascade_origins` содержит **9 targets**, **13 origin records**, **38 DOM nodes**, **21 rules**, **12 boxes**, **9 text runs**, **9 glyphs**, **9 commands / 1 batch / 1 draw call**. Package — **6 336 bytes / 26 sections**.
+   - Normal использует author normal `#010203`; important/user-important — user important `#1f2021`; order/ua-important — UA important `#28292a`/`#2b2c2d`, причём UA important outranks user important. Import/media/recovery используют author normal.
+   - Package FNV-1a — `0x1819B2C0`, reference RGBA — `0xC163263D`. Raster comparison — **1 884 different pixels**, browser-identical contours не заявляются.
+
+4. **Author и spec-golden evidence.**
+   - Brave Browser **159.1.101.68** при 640×480, DPR 1 видит только author stylesheet. `normal`, `specificity`, `import-order`, `media`, `invalid-recovery` — **5 exact comparisons**.
+   - Остальные **4 origin ranks** — explicit CSS2 spec goldens; author-only colors сохранены как deltas и не выдаются за user/UA origins. Все **40 rectangle components** и **9 normalized glyph-Y/codepoint checks** совпадают.
+   - Все девять Range measurements имеют 2px font-leading offset, зафиксированный как `range_y_offsets=9`. Default/disabled smoke проверяет malformed records, runtime switches, two reads и compile-off. Corpus — repeated bake, physical preorder, invalid directive и legacy profile.
+   - Evidence — **0 differences, 0 changed**. Source guard обнаружил unbraced CHECK body в новом smoke; braces добавлены до интеграции.
+
+5. **Registry и offline integration.**
+   - Behaviors `cascade-important`, `at-import`, `at-media` получили CSS2.0-specific `PASS` и linked evidence. Общий CSS2.0 остаётся `IMPLEMENTING`.
+   - Пять committed solutions содержат **194/194/261/261/261 projects**, GUIDs `...0136–0138`; native runner выполняет **160 unique VS2013 tests**. Добавлены default/disabled smoke, C++11 compile-off target и Python corpus.
+   - Manifests — **1 215 cases / 2 364 mappings**, solutions **5/5**. Добавлены English case README, `docs/css-2-cascade-origins.md`, `docs/binary-format.md`, root README и IDE documentation.
+
+6. **Полная VS2026 verification.**
+   - Полная VS2026 сборка и CTest прошли **1 372/1 372 за 57.98 s**. Все три новых origin tests, 1 094 registry tests и прежние goldens зелёные.
+   - `athena_css2_origins_corpus` завершился за **0.99 s**, default/disabled smoke подтвердили records, origin order, runtime opt-out и reference RGBA.
+
+7. **Focused verification и следующий пункт.**
+   - Итоговый focused gate завершился успешно за **12:01.529**: VS2013 **6:27.715**, VS2026 **2:46.696**, manifest/license **2:46.930**, whitespace **0.173 s**. Все четыре VS2013 configurations, VS2026 applications, 160 native tests, offline solutions и manifests успешны.
+   - Повторные evidence и `git diff --check` проходят. Полная WSL/hosted matrix по cadence на этом промежуточном пункте не запускалась; hosted CI проверяется на опубликованном SHA.
+   - Следующий этап — **5.2.2 fonts и international text**: `font-size-adjust`, `font-stretch`, `text-shadow`, `direction`, `unicode-bidi` и bounded text layout.
+
 ## 2026-12-29 — Этап 5.2.1.1: CSS2 selectors и deterministic pseudo states
 
 1. **Feature 73 и append-only binary records.**
@@ -35,6 +72,7 @@
 
 7. **Предыдущий hosted результат.**
    - Для CSS1 acceptance `0d6e1689` hosted run **52569107479** завершился с **9/11 success и 0 failures**: MSVC/GCC/Clang Debug/Release, ASan/UBSan и manifests успешны; обе AppleClang jobs отменены инфраструктурой. Macro braces и binary RGBA fixes подтверждены.
+   - Для CSS2 selectors `dce52385` hosted run **52586066236** завершился с **10/11 success и 0 failures**; только AppleClang Release отменён инфраструктурой. Дубликаты `idle.rgba` и `active.rgba` удалены отдельным cleanup commit, версионные golden outputs сохранены.
 
 8. **Focused verification и следующий пункт.**
    - Итоговый focused gate завершился успешно за **20:26.717**: VS2013 **14:03.821**, VS2026 **3:49.993**, manifest/license **2:32.696**, whitespace **0.168 s**. Все четыре VS2013 configurations, VS2026 applications, 158 native tests, offline solutions и manifests успешны.

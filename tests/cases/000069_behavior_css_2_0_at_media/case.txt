@@ -1,8 +1,8 @@
 behavior=Evaluate media-dependent style rules
 css=input/site.css
 css_fnv1a=0x2BD71031
-evidence=
-evidence_case=
+evidence=golden/origins-v1.json
+evidence_case=001215_css2_cascade_origins
 family=CSS2.0
 feature=at-media
 html=input/index.html
@@ -13,4 +13,4 @@ profiles=CSS_2_0
 reason=
 reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#at-media
 schema=1
-status=IMPLEMENTING
+status=PASS

@@ -88,6 +88,7 @@ Validation covers directory size, duplicate IDs, record version, stride/count co
 | CSS1 cascade | 61 | 16-byte winning color rule/declaration/specificity records |
 | CSS1 pseudo | 62 | 16-byte first-line/first-letter colors and pseudo-rule records |
 | CSS2 selector attributes | 63 | 12-byte presence/exact/includes/dash/language records |
+| CSS2 cascade origins | 64 | 16-byte winning origin/declaration/specificity records |
 | Application/user | 0x8000+ | Optional application-owned data |
 
 Existing numeric IDs and strides never change. Extensions use new optional IDs, parallel sections, and new operations. Unknown required IDs are not a compatibility mechanism. The original four required/optional feature words and their header offsets remain fixed. Section 54 adds independent extended words: unknown required bits return `ATHENA_STATUS_NOT_COMPILED` during package loading, while optional bits remain forward-compatible at the package layer. Extended semantic opening validates both used groups against the versioned runtime extension config. See [`css-1-border-style.md`](css-1-border-style.md).

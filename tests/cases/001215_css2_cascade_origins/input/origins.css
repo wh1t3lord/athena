@@ -1,0 +1,15 @@
+@import "imported.css";
+* { color: #111111; font-family: monospace; font-size: 16px; line-height: 16px; margin: 0; padding: 0; }
+main, span, div { display: block; }
+#normal { color: #010203; }
+#important { color: #040506 !important; }
+#specificity { color: #070809; }
+div#specificity { color: #0a0b0c; }
+#order { color: #0d0e0f; }
+#order { color: #101112; }
+#user-important { color: #1c1d1e; }
+#ua-important { color: #252627; }
+@media screen { #media { color: #161718; } }
+@media print { #media { color: #ffffff; } }
+#invalid-selector:??? { color: #ffffff; }
+#invalid-recovery { color: #191a1b; }

@@ -59,6 +59,9 @@ CSS1_CASE_EVIDENCE = {case: evidence for _, case, evidence in CSS1_FOCUSED_CASES
 CSS2_BEHAVIOR_EVIDENCE = {
     "attribute-selectors": ("001214_css2_selectors", "golden/selectors-v1.json"),
     "selector-combinators": ("001214_css2_selectors", "golden/selectors-v1.json"),
+    "cascade-important": ("001215_css2_cascade_origins", "golden/origins-v1.json"),
+    "at-import": ("001215_css2_cascade_origins", "golden/origins-v1.json"),
+    "at-media": ("001215_css2_cascade_origins", "golden/origins-v1.json"),
 }
 CSS1_BEHAVIOR_EVIDENCE = {
     "selector-class-id": ("001211_css1_cascade", "golden/cascade-v1.json"),

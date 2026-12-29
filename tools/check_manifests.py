@@ -104,6 +104,7 @@ from css1_cascade_evidence import outputs as generate_css1_cascade_evidence
 from css1_pseudo_evidence import outputs as generate_css1_pseudo_evidence
 from css1_acceptance_evidence import outputs as generate_css1_acceptance_evidence
 from css2_selectors_evidence import outputs as generate_css2_selectors_evidence
+from css2_origins_evidence import outputs as generate_css2_origins_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -3696,6 +3697,81 @@ def validate_css2_selectors():
         fail("CSS2 selector CTest registration is incomplete")
 
 
+def validate_css2_origins():
+    case = "001215_css2_cascade_origins"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "origins-manifest.txt")
+    for key, value in (("schema", 1), ("ids", 9), ("origin_records", 13),
+            ("record_bytes", 16), ("section_version", 1), ("feature_extension_section", 54),
+            ("origin_section", 64), ("feature_id", 74), ("text_runs", 9), ("glyphs", 9),
+            ("commands", 9), ("batches", 1), ("draw_calls", 1), ("author_exact", 5),
+            ("origin_spec_deltas", 4), ("geometry_exact", 40), ("geometry_deltas", 0),
+            ("glyph_exact", 9), ("glyph_deltas", 0), ("range_y_offsets", 9),
+            ("negative_manifests", 1), ("raster_pixel_deltas", 1884),
+            ("differences", 0), ("package_bytes", 6336), ("complete_css2", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS2 origin manifest mismatch: " + key)
+    if fields["profile"] != "CSS_2_CASCADE_ORIGINS" or fields["status"] != "PASS":
+        fail("CSS2 origin profile/status mismatch")
+    for path, content in generate_css2_origins_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS2 origin reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "origins-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or supported["ids"] != 9 or \
+            supported["origin_records"] != 13 or supported["dom_nodes"] != 38 or \
+            supported["rules"] != 21 or supported["boxes"] != 12 or supported["text_runs"] != 9 or \
+            supported["glyphs"] != 9 or supported["commands"] != 9 or supported["batches"] != 1 or \
+            supported["draw_calls"] != 1 or supported["feature_extension_section"] != 54 or \
+            supported["origin_section"] != 64 or supported["feature_id"] != 74 or \
+            supported["sections"] != 26 or supported["negative_manifests"] != 1 or \
+            supported["differences"] != 0 or not supported["deterministic_repeated_bake"] or \
+            not supported["physical_preorder_validated"]:
+        fail("CSS2 origin comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+        fail("CSS2 origin package identity mismatch")
+    rgba = (directory / "origins-v1.rgba").read_bytes()
+    if evidence["rendering"]["reference_rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("CSS2 origin RGBA identity mismatch")
+    browser_path = directory / "browser-origins.json"
+    if evidence["browser_comparisons"]["metadata_fnv1a"] != html50_metadata_content_id(browser_path):
+        fail("CSS2 origin browser metadata identity mismatch")
+    browser_png = (directory / "browser-origins.png").read_bytes()
+    if evidence["rendering"]["browser_png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("CSS2 origin browser PNG identity mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["author_exact"] != 5 or len(browser["origin_spec_deltas"]) != 4 or \
+            browser["geometry_exact"] != 40 or len(browser["geometry_deltas"]) != 0 or \
+            browser["glyph_y_exact"] != 9 or len(browser["glyph_y_deltas"]) != 0 or \
+            browser["range_y_offsets"] != 9:
+        fail("CSS2 origin browser inventory mismatch")
+    rendering = evidence["rendering"]
+    if rendering["visible_glyph_checks"] != 9 or not rendering["from_surface"] or \
+            rendering["browser_pixel_identity_claimed"] or rendering["raster_pixel_deltas"] != 1884:
+        fail("CSS2 origin rendering evidence mismatch")
+    scope = evidence["scope"]
+    if not scope["ua_user_author_order"] or not scope["important_origins"] or \
+            not scope["specificity"] or not scope["iterative_imports"] or not scope["nested_media"] or \
+            not scope["invalid_recovery"] or scope["complete_css2_claimed"] or \
+            scope["browser_identical_typography_claimed"] or scope["existing_config_and_header_abi_changed"]:
+        fail("CSS2 origin scope exceeds implemented behavior")
+    if not evidence["validation"]["reference_rgba_reproduced"] or \
+            not evidence["validation"]["legacy_profile_without_directive"] or \
+            not evidence["validation"]["malformed_records_rejected"] or \
+            not evidence["validation"]["invalid_directive_rejected"] or \
+            not evidence["validation"]["compile_and_runtime_switches"]:
+        fail("CSS2 origin validation contract mismatch")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS2 origin input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css2_origins_smoke" not in cmake or "athena_css2_origins_corpus" not in cmake or \
+            "athena_css2_origins_disabled_smoke" not in cmake:
+        fail("CSS2 origin CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -4207,8 +4283,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 158:
-        fail("VS2013 runner must invoke 158 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 160:
+        fail("VS2013 runner must invoke 160 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -4463,6 +4539,7 @@ def main():
         validate_css1_pseudo()
         validate_css1_acceptance()
         validate_css2_selectors()
+        validate_css2_origins()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()
@@ -4570,6 +4647,7 @@ def main():
     print("From-memory compiler: feature 33, six targets, exact 3,008-byte parity golden: PASS")
     print("CSS1 acceptance: 53 properties, 6 behaviors, 59 registry links, 23 focused cases: PASS")
     print("CSS2 selectors: 44 exact colors, 192 exact geometry, 44 exact glyph-Y, 22 commands: PASS")
+    print("CSS2 origins: 5 author exact, 4 spec-golden ranks, 40 exact geometry, 9 normalized glyph-Y: PASS")
     print("Per-feature registry: {} cases, {} baseline mappings: PASS".format(
         feature_case_count, feature_mapping_count))
     print("Stream sidecar: {} bytes, FNV-1a 0x{:08X}, {} chunks: PASS".format(

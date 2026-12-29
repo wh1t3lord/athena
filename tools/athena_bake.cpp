@@ -339,6 +339,7 @@ namespace
         uint16_t original_index;
         uint16_t resource_mode;
         uint32_t baked_offset;
+        uint8_t origin;
     };
 
     void normalize_text_source(source_file& file) ATHENA_NOEXCEPT
@@ -1273,6 +1274,8 @@ namespace
         bool anchor_active_seen = false;
         bool selector_hover_seen = false;
         bool selector_focus_seen = false;
+        bool css2_origins_seen = false;
+        uint8_t source_origin = ATHENA_CSS2_ORIGIN_AUTHOR_NORMAL;
         char line[1024];
         while ((status == ATHENA_STATUS_SUCCESS) && (fgets(line, sizeof(line), file) != 0))
         {
@@ -1322,6 +1325,10 @@ namespace
                 if (status == ATHENA_STATUS_SUCCESS)
                 {
                     status = documents.add_source(source_index, kind);
+                }
+                if (status == ATHENA_STATUS_SUCCESS)
+                {
+                    sources.items[source_index].origin = source_origin;
                 }
             }
             else if (strcmp(command, "depends") == 0)
@@ -1893,6 +1900,32 @@ namespace
                     ATHENA_FEATURE_EXTENSION_BASE) % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
             }
+            else if (strcmp(command, "css2-cascade-origins") == 0)
+            {
+                if (css2_origins_seen || (*arguments != '\0') ||
+                    (config.css_profile != ATHENA_CSS_PROFILE_LEVEL_2))
+                {
+                    status = ATHENA_STATUS_INVALID_ARGUMENT;
+                    break;
+                }
+                css2_origins_seen = true;
+#if !ATHENA_CSS2_CASCADE_ORIGINS_ENABLED
+                status = ATHENA_STATUS_NOT_COMPILED;
+#else
+                feature_extensions.words[(ATHENA_FEATURE_CSS_2_CASCADE_ORIGINS -
+                    ATHENA_FEATURE_EXTENSION_BASE) / ATHENA_FEATURE_BITS_PER_WORD] |=
+                    (uint16_t)((uint16_t)1u << ((ATHENA_FEATURE_CSS_2_CASCADE_ORIGINS -
+                    ATHENA_FEATURE_EXTENSION_BASE) % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+            }
+            else if (strcmp(command, "source-origin") == 0)
+            {
+                if (strcmp(arguments, "ua") == 0) source_origin = ATHENA_CSS2_ORIGIN_UA_NORMAL;
+                else if (strcmp(arguments, "user") == 0) source_origin = ATHENA_CSS2_ORIGIN_USER_NORMAL;
+                else if (strcmp(arguments, "author") == 0) source_origin = ATHENA_CSS2_ORIGIN_AUTHOR_NORMAL;
+                else if (strcmp(arguments, "ua-important") == 0) source_origin = ATHENA_CSS2_ORIGIN_UA_IMPORTANT;
+                else { status = ATHENA_STATUS_INVALID_ARGUMENT; break; }
+            }
             else if (strcmp(command, "selector-hover") == 0)
             {
                 const size_t size = strlen(arguments);
@@ -2335,6 +2368,7 @@ namespace
         uint8_t css1_cascade_ = 0u;
         uint8_t css1_pseudo_ = 0u;
         uint8_t css2_selectors_ = 0u;
+        uint8_t css2_origins_ = 0u;
         uint8_t anchor_state_ = 0u;
         uint16_t active_anchor_id_ = ATHENA_INVALID_ID16;
         uint16_t hover_id_ = ATHENA_INVALID_ID16;
@@ -10172,6 +10206,11 @@ namespace
             css2_selectors_ = enabled;
         }
 
+        void set_css2_origins(uint8_t enabled) ATHENA_NOEXCEPT
+        {
+            css2_origins_ = enabled;
+        }
+
         void set_css2_hover(const char* id) ATHENA_NOEXCEPT
         {
             if (id == 0 || *id == '\0')
@@ -11295,7 +11334,7 @@ namespace
             }
         }
         uint32_t cursor = 0u;
-        if (css1_cascade_ != 0u)
+        if (css1_cascade_ != 0u || css2_origins_ != 0u)
         {
             for (;;)
             {
@@ -11313,7 +11352,7 @@ namespace
         while (cursor < source.byte_size)
         {
             skip_css(source.bytes, source.byte_size, cursor);
-            if (css1_cascade_ != 0u && cursor < source.byte_size &&
+            if ((css1_cascade_ != 0u || css2_origins_ != 0u) && cursor < source.byte_size &&
                 source.bytes[cursor] == (uint8_t)'}' && media_depth != 0u)
             {
                 --media_depth;
@@ -11325,7 +11364,7 @@ namespace
             {
                 break;
             }
-            if (css1_cascade_ != 0u && cursor + 6u <= source.byte_size &&
+            if ((css1_cascade_ != 0u || css2_origins_ != 0u) && cursor + 6u <= source.byte_size &&
                 memcmp(source.bytes + cursor, "@media", 6u) == 0)
             {
                 cursor += 6u;
@@ -11409,7 +11448,7 @@ namespace
                     rule_index);
                 if (status != ATHENA_STATUS_SUCCESS)
                 {
-                    if ((css1_cascade_ == 0u && css2_selectors_ == 0u) ||
+                    if ((css1_cascade_ == 0u && css2_selectors_ == 0u && css2_origins_ == 0u) ||
                         status == ATHENA_STATUS_OUT_OF_MEMORY)
                         return status;
                     (void)parts_.resize(group_first);
@@ -11963,7 +12002,7 @@ namespace
         }
         memset(css_parsed_, 0, sizeof(css_parsed_));
         css_sources_ = &sources;
-        if (css1_cascade_ != 0u)
+        if (css1_cascade_ != 0u || css2_origins_ != 0u)
         {
             const athena_status_t import_status = parse_css_imports(sources);
             if (import_status != ATHENA_STATUS_SUCCESS) return import_status;
@@ -11993,7 +12032,7 @@ namespace
             else if ((source.kind == ATHENA_SOURCE_KIND_CSS) ||
                 (source.kind == ATHENA_SOURCE_KIND_RCSS))
             {
-                if (css1_cascade_ != 0u && css_parsed_[index] != 0u) continue;
+                if ((css1_cascade_ != 0u || css2_origins_ != 0u) && css_parsed_[index] != 0u) continue;
                 status = parse_css(source, index);
             }
             if (status != ATHENA_STATUS_SUCCESS)
@@ -12228,6 +12267,7 @@ namespace
             uint16_t color_classes;
             uint16_t color_tags;
             uint16_t color_flags;
+            uint16_t color_origin;
             uint32_t first_line_color;
             uint32_t first_letter_color;
             uint16_t first_line_rule;
@@ -12334,6 +12374,7 @@ namespace
             uint16_t tags;
             uint16_t order;
             uint8_t important;
+            uint8_t origin;
         };
 
         struct frame
@@ -12431,6 +12472,7 @@ namespace
         athena::vector<athena_css1_box_size_t> box_sizes_;
         athena::vector<athena_css1_white_space_t> white_spaces_;
         athena::vector<athena_css1_cascade_t> cascades_;
+        athena::vector<athena_css2_cascade_origin_t> origin_cascades_;
         athena::vector<athena_css1_pseudo_t> pseudos_;
         athena::vector<list_image_request> list_image_requests_;
         athena::vector<vertical_glyph> vertical_glyphs_;
@@ -12463,6 +12505,7 @@ namespace
         uint8_t css1_white_space_;
         uint8_t css1_cascade_;
         uint8_t css1_pseudo_;
+        uint8_t css2_origins_;
         uint16_t hidden_subtree_end_;
         bool ready_;
 
@@ -12661,7 +12704,7 @@ namespace
               verticals_(memory), margins_(memory), paddings_(memory), borders_(memory),
               border_colors_(memory), border_styles_(memory), displays_(memory), floats_(memory),
               list_styles_(memory), box_sizes_(memory), white_spaces_(memory), cascades_(memory),
-              pseudos_(memory), list_image_requests_(memory),
+              origin_cascades_(memory), pseudos_(memory), list_image_requests_(memory),
               vertical_glyphs_(memory), box_map_(memory), candidates_(memory), word_(memory), depth_(0u),
               html50_controls_(0u), css1_font_(0u), css1_color_(0u),
               css1_background_(0u), css1_spacing_(0u), css1_decoration_(0u), css1_transform_(0u),
@@ -12669,7 +12712,7 @@ namespace
               css1_padding_(0u), css1_border_(0u), css1_border_color_(0u),
               css1_border_style_(0u), css1_border_shorthand_(0u), css1_display_(0u),
               css1_float_(0u), css1_list_style_(0u), css1_box_size_(0u), css1_white_space_(0u),
-              css1_cascade_(0u), css1_pseudo_(0u), hidden_subtree_end_(0u), ready_(false)
+              css1_cascade_(0u), css1_pseudo_(0u), css2_origins_(0u), hidden_subtree_end_(0u), ready_(false)
         {
             memset(&profile_, 0, sizeof(profile_));
             ready_ = html32_geometry_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -12700,6 +12743,7 @@ namespace
                 box_sizes_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 white_spaces_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 cascades_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                origin_cascades_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 pseudos_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 list_image_requests_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 vertical_glyphs_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -12834,6 +12878,11 @@ namespace
             css1_pseudo_ = enabled;
         }
 
+        void set_css2_origins(uint8_t enabled) ATHENA_NOEXCEPT
+        {
+            css2_origins_ = enabled;
+        }
+
         bool ready() const ATHENA_NOEXCEPT
         {
             return ready_;
@@ -12869,6 +12918,7 @@ namespace
             box_sizes_.clear();
             white_spaces_.clear();
             cascades_.clear();
+            origin_cascades_.clear();
             pseudos_.clear();
             list_image_requests_.clear();
             vertical_glyphs_.clear();
@@ -13409,11 +13459,30 @@ namespace
         result.order = declaration.rule_index;
         result.important = (declaration.flags & ATHENA_CSS_DECLARATION_IMPORTANT) != 0u ?
             1u : 0u;
+        if (semantic.css2_origins_ != 0u)
+        {
+            const uint8_t source_origin = semantic.css_sources_->items[rule.source_index].origin;
+            if (source_origin == ATHENA_CSS2_ORIGIN_UA_IMPORTANT)
+                result.origin = ATHENA_CSS2_ORIGIN_UA_IMPORTANT;
+            else if (source_origin == ATHENA_CSS2_ORIGIN_UA_NORMAL)
+                result.origin = result.important != 0u ?
+                    (uint8_t)ATHENA_CSS2_ORIGIN_UA_IMPORTANT : (uint8_t)ATHENA_CSS2_ORIGIN_UA_NORMAL;
+            else if (source_origin == ATHENA_CSS2_ORIGIN_USER_NORMAL)
+                result.origin = result.important != 0u ?
+                    (uint8_t)ATHENA_CSS2_ORIGIN_USER_IMPORTANT : (uint8_t)ATHENA_CSS2_ORIGIN_USER_NORMAL;
+            else
+                result.origin = result.important != 0u ?
+                    (uint8_t)ATHENA_CSS2_ORIGIN_AUTHOR_IMPORTANT : (uint8_t)ATHENA_CSS2_ORIGIN_AUTHOR_NORMAL;
+        }
         return result;
     }
 
     bool layout_builder::better(priority value, priority current) ATHENA_NOEXCEPT
     {
+        if (value.origin != current.origin)
+        {
+            return value.origin > current.origin;
+        }
         if (value.important != current.important)
         {
             return value.important > current.important;
@@ -16506,6 +16575,7 @@ namespace
             style.color_tags = next.tags;
             style.color_flags = next.important != 0u ?
                 (uint16_t)ATHENA_CSS1_CASCADE_IMPORTANT : 0u;
+            style.color_origin = next.origin;
         }
         else if (property == 2u)
         {
@@ -18568,6 +18638,20 @@ namespace
                     status = cascades_.push_back(value);
                     if (status != ATHENA_STATUS_SUCCESS) return status;
                 }
+                if (css2_origins_ != 0u)
+                {
+                    athena_css2_cascade_origin_t value;
+                    value.node_index = index;
+                    value.rule_index = style.color_rule;
+                    value.declaration_index = style.color_declaration;
+                    value.ids = style.color_ids;
+                    value.classes = style.color_classes;
+                    value.tags = style.color_tags;
+                    value.flags = style.color_flags;
+                    value.origin = style.color_origin;
+                    status = origin_cascades_.push_back(value);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                }
                 if (css1_pseudo_ != 0u && semantic.css1_pseudo_document())
                 {
                     athena_css1_pseudo_t value;
@@ -18879,6 +18963,12 @@ namespace
         {
             status = add_records(sections, ATHENA_PACKAGE_SECTION_CSS_1_CASCADE,
                 cascades_.data(), (uint16_t)sizeof(athena_css1_cascade_t), cascades_.size(), 2u);
+        }
+        if (status == ATHENA_STATUS_SUCCESS && css2_origins_ != 0u && origin_cascades_.size() != 0u)
+        {
+            status = add_records(sections, ATHENA_PACKAGE_SECTION_CSS_2_CASCADE_ORIGINS,
+                origin_cascades_.data(), (uint16_t)sizeof(athena_css2_cascade_origin_t),
+                origin_cascades_.size(), 2u);
         }
         if (status == ATHENA_STATUS_SUCCESS && css1_pseudo_ != 0u && pseudos_.size() != 0u)
         {
@@ -20395,6 +20485,9 @@ namespace
                 athena_feature_set_contains_extension(&feature_extensions,
                     ATHENA_FEATURE_CSS_1_PSEUDO) != 0u && semantic.css1_pseudo_document());
             layout.set_css1_pseudo(css1_pseudo);
+            layout.set_css2_origins((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_2 &&
+                athena_feature_set_contains_extension(&feature_extensions,
+                    ATHENA_FEATURE_CSS_2_CASCADE_ORIGINS) != 0u));
             layout.set_html50_controls((uint8_t)((config.optional_features[
                 ATHENA_FEATURE_HTML_5_0_CONTROLS / ATHENA_FEATURE_BITS_PER_WORD] &
                 (uint16_t)(1u << (ATHENA_FEATURE_HTML_5_0_CONTROLS % ATHENA_FEATURE_BITS_PER_WORD))) != 0u));
@@ -21089,6 +21182,9 @@ namespace
         semantic.set_css2_selectors((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_2 &&
             athena_feature_set_contains_extension(&feature_extensions,
                 ATHENA_FEATURE_CSS_2_SELECTORS) != 0u));
+        semantic.set_css2_origins((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_2 &&
+            athena_feature_set_contains_extension(&feature_extensions,
+                ATHENA_FEATURE_CSS_2_CASCADE_ORIGINS) != 0u));
         semantic.set_css2_hover(selector_hover);
         semantic.set_css2_focus(selector_focus);
         semantic.set_css1_anchor_state(anchor_state);

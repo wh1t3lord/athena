@@ -1,0 +1,83 @@
+{
+  "browser_comparisons": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "computed_exact": 18,
+    "computed_styles": 18,
+    "differences": 0,
+    "documents": 1,
+    "dpr": 1,
+    "metadata": "tests/cases/001197_css1_text_transform/golden/browser-transform.json",
+    "metadata_fnv1a": "0xCE8FBC22",
+    "rendered_text": 18,
+    "rendered_text_exact": 18,
+    "source": "Computed textTransform and rendered innerText from the pinned browser",
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "transform.athbake": {
+      "fnv1a": "0x4D6584D2",
+      "path": "tests/cases/001197_css1_text_transform/input/transform.athbake"
+    },
+    "transform.css": {
+      "fnv1a": "0x7A00018C",
+      "path": "tests/cases/001197_css1_text_transform/input/transform.css"
+    },
+    "transform.html": {
+      "fnv1a": "0xEF76F73E",
+      "path": "tests/cases/001197_css1_text_transform/input/transform.html"
+    }
+  },
+  "profile": "CSS_1_TEXT_TRANSFORM",
+  "rendering": {
+    "browser_pixel_identity_claimed": false,
+    "browser_png_path": "tests/cases/001197_css1_text_transform/golden/browser-transform.png",
+    "browser_png_sha256": "404e1c2d4c7b8677c6146da5f6cdbebabe05305915c9ce09d747183a9128d94c",
+    "comparison": "Glyph codepoints and rendered browser text are compared exactly; non-ASCII glyphs use Athena's documented fallback raster",
+    "from_surface": true,
+    "reference_rgba_bytes": 1228800,
+    "reference_rgba_fnv1a": "0x0534B475",
+    "reference_rgba_path": "tests/cases/001197_css1_text_transform/golden/transform-v1.rgba",
+    "visible_glyph_checks": 187
+  },
+  "schema": 1,
+  "scope": {
+    "ascii_latin1_greek_cyrillic_mappings": true,
+    "browser_identical_typography_claimed": false,
+    "case_insensitive_keywords": true,
+    "complete_css1_claimed": false,
+    "existing_c99_abi_changed": false,
+    "inheritance_and_invalid_suppression": true,
+    "multi_codepoint_and_full_unicode_claimed": false,
+    "none_capitalize_uppercase_lowercase": true,
+    "word_boundaries": true
+  },
+  "specification": "https://www.w3.org/TR/2008/REC-CSS1-20080411/#text-transform",
+  "status": "PASS",
+  "supported": {
+    "batches": 1,
+    "commands": 54,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "dom_nodes": 53,
+    "draw_calls": 1,
+    "glyphs": 187,
+    "ids": 18,
+    "package_bytes": 13120,
+    "package_fnv1a": "0x3F458E2A",
+    "package_path": "tests/cases/001197_css1_text_transform/golden/transform-v1.athb",
+    "physical_preorder_validated": true,
+    "record_bytes": 8,
+    "section_version": 1,
+    "sections": 27,
+    "text_runs": 54,
+    "transform_records": 20
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_and_runtime_switches": true,
+    "legacy_profile_without_directive": true,
+    "malformed_records_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

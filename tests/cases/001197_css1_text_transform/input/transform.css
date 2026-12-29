@@ -1,0 +1,17 @@
+body, div, span { color: #000; font-family: monospace; font-size: 16px; }
+#transform-none { text-transform: none; }
+#transform-uppercase { text-transform: uppercase; }
+#transform-lowercase { text-transform: lowercase; }
+#transform-capitalize { text-transform: capitalize; }
+#transform-parent { text-transform: uppercase; }
+#transform-child-none { text-transform: none; }
+#transform-child-inherit { text-transform: inherit; }
+#transform-child-lowercase { text-transform: lowercase; }
+#transform-invalid { text-transform: uppercase; text-transform: uppercase bogus; }
+#transform-keyword-case { text-transform: UpPeRcAsE; }
+#transform-unicode-uppercase { text-transform: uppercase; }
+#transform-unicode-lowercase { text-transform: lowercase; }
+#transform-unicode-capitalize { text-transform: capitalize; }
+#transform-latin-uppercase { text-transform: uppercase; }
+#transform-latin-lowercase { text-transform: lowercase; }
+#transform-greek-uppercase { text-transform: uppercase; }

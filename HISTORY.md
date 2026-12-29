@@ -1,5 +1,32 @@
 # Athena — история выполненной работы
 
+## 2026-12-29 — Этап 5.1.11: CSS1 text-transform
+
+1. **Feature 56 и compact binary records.**
+   - Добавлены default-on `ATHENA_CSS1_TRANSFORM_ENABLED`, independent runtime switch и optional section 46 v1. 8-byte record содержит node index, exclusive mode flags none/capitalize/uppercase/lowercase и zeroed reserved fields. C99 lookup валидирует mode/ownership/reserved/duplicates и возвращает `NOT_COMPILED` при physical opt-out.
+   - Manifest directive `css1-transform` выбирает новое поведение; без него section 46 отсутствует и glyphs остаются исходными. Runtime disable отклоняет section 46, compile-disabled layout отклоняет transformed package.
+
+2. **Cascade и baked Unicode mappings.**
+   - Реализованы `none`, `capitalize`, `uppercase`, `lowercase`, case-insensitive keywords, default/explicit inheritance и invalid suppression. Capitalize меняет только первый codepoint каждого слова и сохраняет остальные символы.
+   - One-to-one mappings для ASCII, Latin-1, basic Greek и Cyrillic выполняются во время bake в `append_word`/preformatted path. Run widths и binary strides не меняются; matched binary не выполняет Unicode processing или DOM string rewriting. Multi-codepoint mappings и полный Unicode case database в support claim не входят.
+
+3. **Brave и deterministic evidence.**
+   - Case `001197_css1_text_transform` содержит **18 exact computed modes + 18 exact rendered innerText comparisons**. Brave Range используется для geometry, но DOM Range text остаётся исходным, поэтому rendered oracle использует `innerText`.
+   - Проверены смешанный ASCII, `HElLo WOrLd` для capitalize, Latin-1 accents, Greek и Cyrillic, inheritance, mixed-case keyword и invalid declarations. Package содержит **20 records, 54 runs, 187 transformed glyphs, 54 commands и 1 draw call**.
+   - Package — **13 120 bytes**, FNV-1a `0x3F458E2A`; reference RGBA — FNV-1a `0x0534B475`. C99 smoke проверяет каждый из **187 codepoints** и **187 visible glyphs**, malformed records, two reads и switches. Non-ASCII использует documented fallback raster; whole-font browser identity не заявляется.
+
+4. **Offline integration и regressions.**
+   - Пять committed solutions содержат **141/141/208/208/208 projects**, GUIDs `...0101–0103`; native runner выполняет **125 unique VS2013 tests**. Добавлены default/disabled smoke и Python corpus.
+   - Regressions — **31/31**, **60.98 s**. Manifests — **1 197 cases / 2 308 mappings**, solutions **5/5**, evidence — **0 changed**. `AGENTS.md` — **32 755 bytes**, ниже 32 KiB.
+
+5. **Focused и полная verification.**
+   - Focused gate — **7:13.053**: VS2013 **3:21.939**, VS2026 **1:58.778**, manifest/license **1:52.178**, whitespace **0.142 s**. Все четыре VS2013 configurations, applications и committed offline solutions успешны.
+   - Полный VS2026 CTest — **1 319/1 319**, **51.93 s**. Полная WSL/hosted matrix по cadence на этом промежуточном пункте не запускалась; локальные VS2013/VS2026 gates и все evidence зелёные.
+
+6. **Документация и следующий пункт.**
+   - Добавлены English case README и `docs/css-1-text-transform.md`; root README, offline IDE README, manifest и coverage mapping обновлены. Browser capture получил `textTransform`, per-character text и rendered `innerText` для корректного visual-text oracle.
+   - Следующий этап — **5.1.12 CSS1 text-align**: left/right/center/justify, line-level measurement, inheritance и invalid handling с отдельными binary/layout records и Brave/reference comparisons.
+
 ## 2026-12-29 — Этап 5.1.10: CSS1 text-decoration
 
 1. **Feature 55 и binary decoration records.**

@@ -986,7 +986,7 @@ def main():
                 metadata["media"] = json.loads(state["result"]["value"])
             if args.computed_styles:
                 state = tools.call("Runtime.evaluate", {
-                    "expression": "JSON.stringify(Array.from(document.querySelectorAll('[id]')).map(e => ({id:e.id,fontFamily:getComputedStyle(e).fontFamily,fontWeight:getComputedStyle(e).fontWeight,fontStyle:getComputedStyle(e).fontStyle,fontVariant:getComputedStyle(e).fontVariant,fontSize:getComputedStyle(e).fontSize,lineHeight:getComputedStyle(e).lineHeight,color:getComputedStyle(e).color,backgroundColor:getComputedStyle(e).backgroundColor,backgroundImage:getComputedStyle(e).backgroundImage,backgroundRepeat:getComputedStyle(e).backgroundRepeat,backgroundPosition:getComputedStyle(e).backgroundPosition,backgroundAttachment:getComputedStyle(e).backgroundAttachment,wordSpacing:getComputedStyle(e).wordSpacing,letterSpacing:getComputedStyle(e).letterSpacing,textDecoration:getComputedStyle(e).textDecoration,textDecorationLine:getComputedStyle(e).textDecorationLine,textDecorationColor:getComputedStyle(e).textDecorationColor,textDecorationStyle:getComputedStyle(e).textDecorationStyle,textDecorationThickness:getComputedStyle(e).textDecorationThickness,rect:(r=>({x:r.x,y:r.y,width:r.width,height:r.height}))(e.getBoundingClientRect())})))",
+                    "expression": "JSON.stringify(Array.from(document.querySelectorAll('[id]')).map(e => ({id:e.id,fontFamily:getComputedStyle(e).fontFamily,fontWeight:getComputedStyle(e).fontWeight,fontStyle:getComputedStyle(e).fontStyle,fontVariant:getComputedStyle(e).fontVariant,fontSize:getComputedStyle(e).fontSize,lineHeight:getComputedStyle(e).lineHeight,color:getComputedStyle(e).color,backgroundColor:getComputedStyle(e).backgroundColor,backgroundImage:getComputedStyle(e).backgroundImage,backgroundRepeat:getComputedStyle(e).backgroundRepeat,backgroundPosition:getComputedStyle(e).backgroundPosition,backgroundAttachment:getComputedStyle(e).backgroundAttachment,wordSpacing:getComputedStyle(e).wordSpacing,letterSpacing:getComputedStyle(e).letterSpacing,textDecoration:getComputedStyle(e).textDecoration,textDecorationLine:getComputedStyle(e).textDecorationLine,textDecorationColor:getComputedStyle(e).textDecorationColor,textDecorationStyle:getComputedStyle(e).textDecorationStyle,textDecorationThickness:getComputedStyle(e).textDecorationThickness,textTransform:getComputedStyle(e).textTransform,rect:(r=>({x:r.x,y:r.y,width:r.width,height:r.height}))(e.getBoundingClientRect())})))",
                     "returnByValue": True,
                 })
                 if "exceptionDetails" in state:
@@ -995,12 +995,13 @@ def main():
             if args.text_metrics:
                 expression = """JSON.stringify(Array.from(document.querySelectorAll('[id]')).map(e => ({
                     id:e.id,
+                    renderedText:e.innerText,
                     chars:Array.from(e.childNodes).filter(n => n.nodeType === 3).flatMap(n =>
                         Array.from(n.data).map((c,i) => {
                             const r = document.createRange();
                             r.setStart(n,i); r.setEnd(n,i+1);
                             const b = r.getBoundingClientRect();
-                            return {x:b.x,y:b.y,width:b.width,height:b.height};
+                            return {text:c,x:b.x,y:b.y,width:b.width,height:b.height};
                         }))
                 })))"""
                 state = tools.call("Runtime.evaluate", {

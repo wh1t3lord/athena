@@ -1,0 +1,105 @@
+{
+  "browser_comparisons": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "computed_style_deltas": [
+      {
+        "athena_css2": "visible",
+        "brave": "hidden",
+        "id": "hidden-default",
+        "property": "visibility"
+      }
+    ],
+    "computed_style_exact": 179,
+    "documents": 1,
+    "dpr": 1,
+    "geometry_deltas": [],
+    "geometry_exact": 84,
+    "glyph_y_deltas": [],
+    "glyph_y_exact": 19,
+    "metadata_fnv1a": "0x89254EAA",
+    "range_y_offsets": 19,
+    "revision_delta_contract": "CSS2.0 visibility is non-inherited; Chromium 159 inherits hidden on hidden-default",
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "invalid.athbake": {
+      "fnv1a": "0x14B7E66A",
+      "path": "tests/cases/001217_css2_position/input/invalid.athbake"
+    },
+    "position.athbake": {
+      "fnv1a": "0xF74FA589",
+      "path": "tests/cases/001217_css2_position/input/position.athbake"
+    },
+    "position.css": {
+      "fnv1a": "0xEEC1817C",
+      "path": "tests/cases/001217_css2_position/input/position.css"
+    },
+    "position.html": {
+      "fnv1a": "0xB7856923",
+      "path": "tests/cases/001217_css2_position/input/position.html"
+    }
+  },
+  "profile": "CSS_2_POSITION",
+  "rendering": {
+    "browser_pixel_identity_claimed": false,
+    "browser_png_sha256": "0ecbed454ed1af4fbcbe340befc48d971adcd05ba078ff695a4a2dc22eb3d9b6",
+    "clip_records": 6,
+    "comparison": "Geometry and simple flat stacking match; fallback glyphs, scrollbar UI, and hidden-default raster differ explicitly",
+    "from_surface": true,
+    "raster_pixel_deltas": 8244,
+    "reference_rgba_fnv1a": "0x97599795",
+    "visible_glyph_checks": 19,
+    "z_ordered_records": 12
+  },
+  "schema": 1,
+  "scope": {
+    "browser_identical_typography_claimed": false,
+    "clip_intersections": true,
+    "complete_css2_claimed": false,
+    "containing_blocks": true,
+    "existing_config_and_header_abi_changed": false,
+    "flat_stable_stacking": true,
+    "nested_stacking_conformance_claimed": false,
+    "percent_offsets": true,
+    "right_bottom_offsets": true,
+    "scroll_auto_clipping": true,
+    "scrollbar_ui_claimed": false,
+    "visibility_non_inherited_css20": true
+  },
+  "status": "PASS",
+  "supported": {
+    "batches": 26,
+    "boxes": 23,
+    "clip_records": 6,
+    "commands": 28,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "dom_nodes": 59,
+    "draw_calls": 26,
+    "feature_extension_section": 54,
+    "feature_id": 76,
+    "glyphs": 19,
+    "ids": 20,
+    "negative_manifests": 1,
+    "package_bytes": 11136,
+    "package_fnv1a": "0x7F7E05DE",
+    "package_path": "tests/cases/001217_css2_position/golden/position-v1.athb",
+    "physical_preorder_validated": true,
+    "position_records": 24,
+    "position_section": 67,
+    "rules": 22,
+    "sections": 26,
+    "stacking_records": 12,
+    "stacking_section": 68,
+    "text_runs": 19
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_and_runtime_switches": true,
+    "invalid_directive_rejected": true,
+    "legacy_profile_without_directive": true,
+    "malformed_records_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

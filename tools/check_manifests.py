@@ -106,6 +106,7 @@ from css1_acceptance_evidence import outputs as generate_css1_acceptance_evidenc
 from css2_selectors_evidence import outputs as generate_css2_selectors_evidence
 from css2_origins_evidence import outputs as generate_css2_origins_evidence
 from css2_text_evidence import outputs as generate_css2_text_evidence
+from css2_position_evidence import outputs as generate_css2_position_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -280,11 +281,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 197),
-        "vs17": ("v141", 197),
-        "vs19": ("v142", 264),
-        "vs22": ("v143", 264),
-        "vs26": ("v145", 264),
+        "vs13": ("v120", 200),
+        "vs17": ("v141", 200),
+        "vs19": ("v142", 267),
+        "vs22": ("v143", 267),
+        "vs26": ("v145", 267),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -3853,6 +3854,86 @@ def validate_css2_text():
         fail("CSS2 text CTest registration is incomplete")
 
 
+def validate_css2_position():
+    case = "001217_css2_position"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "position-manifest.txt")
+    for key, value in (("schema", 1), ("ids", 20), ("position_records", 24),
+            ("stacking_records", 12), ("position_record_bytes", 28), ("stacking_record_bytes", 8),
+            ("section_version", 1), ("feature_extension_section", 54), ("position_section", 67),
+            ("stacking_section", 68), ("feature_id", 76), ("text_runs", 19), ("glyphs", 19),
+            ("commands", 28), ("batches", 26), ("draw_calls", 26), ("clip_records", 6),
+            ("computed_style_exact", 179), ("computed_style_deltas", 1), ("geometry_exact", 84),
+            ("geometry_deltas", 0), ("glyph_exact", 19), ("glyph_deltas", 0),
+            ("range_y_offsets", 19), ("negative_manifests", 1), ("raster_pixel_deltas", 8244),
+            ("differences", 0), ("package_bytes", 11136), ("complete_css2", 0),
+            ("nested_stacking_conformance", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS2 position manifest mismatch: " + key)
+    if fields["profile"] != "CSS_2_POSITION" or fields["status"] != "PASS":
+        fail("CSS2 position profile/status mismatch")
+    for path, content in generate_css2_position_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS2 position reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "position-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or supported["ids"] != 20 or \
+            supported["position_records"] != 24 or supported["stacking_records"] != 12 or \
+            supported["dom_nodes"] != 59 or supported["rules"] != 22 or supported["boxes"] != 23 or \
+            supported["text_runs"] != 19 or supported["glyphs"] != 19 or supported["commands"] != 28 or \
+            supported["batches"] != 26 or supported["draw_calls"] != 26 or \
+            supported["clip_records"] != 6 or supported["feature_extension_section"] != 54 or \
+            supported["position_section"] != 67 or supported["stacking_section"] != 68 or \
+            supported["feature_id"] != 76 or supported["sections"] != 26 or \
+            supported["negative_manifests"] != 1 or supported["differences"] != 0 or \
+            not supported["deterministic_repeated_bake"] or not supported["physical_preorder_validated"]:
+        fail("CSS2 position comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+        fail("CSS2 position package identity mismatch")
+    rgba = (directory / "position-v1.rgba").read_bytes()
+    if evidence["rendering"]["reference_rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("CSS2 position RGBA identity mismatch")
+    browser_path = directory / "browser-position.json"
+    if evidence["browser_comparisons"]["metadata_fnv1a"] != html50_metadata_content_id(browser_path):
+        fail("CSS2 position browser metadata identity mismatch")
+    browser_png = (directory / "browser-position.png").read_bytes()
+    if evidence["rendering"]["browser_png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("CSS2 position browser PNG identity mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["computed_style_exact"] != 179 or len(browser["computed_style_deltas"]) != 1 or \
+            browser["geometry_exact"] != 84 or len(browser["geometry_deltas"]) != 0 or \
+            browser["glyph_y_exact"] != 19 or len(browser["glyph_y_deltas"]) != 0 or \
+            browser["range_y_offsets"] != 19:
+        fail("CSS2 position browser inventory mismatch")
+    rendering = evidence["rendering"]
+    if rendering["visible_glyph_checks"] != 19 or rendering["z_ordered_records"] != 12 or \
+            rendering["clip_records"] != 6 or not rendering["from_surface"] or \
+            rendering["browser_pixel_identity_claimed"] or rendering["raster_pixel_deltas"] != 8244:
+        fail("CSS2 position rendering evidence mismatch")
+    scope = evidence["scope"]
+    if not scope["containing_blocks"] or not scope["right_bottom_offsets"] or \
+            not scope["percent_offsets"] or not scope["flat_stable_stacking"] or \
+            not scope["clip_intersections"] or not scope["scroll_auto_clipping"] or \
+            not scope["visibility_non_inherited_css20"] or scope["scrollbar_ui_claimed"] or \
+            scope["nested_stacking_conformance_claimed"] or scope["complete_css2_claimed"] or \
+            scope["browser_identical_typography_claimed"] or scope["existing_config_and_header_abi_changed"]:
+        fail("CSS2 position scope exceeds implemented behavior")
+    validation = evidence["validation"]
+    if not validation["reference_rgba_reproduced"] or not validation["legacy_profile_without_directive"] or \
+            not validation["malformed_records_rejected"] or not validation["invalid_directive_rejected"] or \
+            not validation["compile_and_runtime_switches"]:
+        fail("CSS2 position validation contract mismatch")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS2 position input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css2_position_smoke" not in cmake or "athena_css2_position_corpus" not in cmake or \
+            "athena_css2_position_disabled_smoke" not in cmake:
+        fail("CSS2 position CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -4365,8 +4446,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 162:
-        fail("VS2013 runner must invoke 162 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 164:
+        fail("VS2013 runner must invoke 164 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -4623,6 +4704,7 @@ def main():
         validate_css2_selectors()
         validate_css2_origins()
         validate_css2_text()
+        validate_css2_position()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

@@ -1,5 +1,40 @@
 # Athena — история выполненной работы
 
+## 2026-12-30 — Этап 5.2.3: CSS2 positioning и stacking
+
+1. **Feature 76 и linear records.**
+   - Добавлены default-on `ATHENA_CSS2_POSITION_ENABLED`, independent extended runtime switch и optional word `0x1000` в section 54. Compile-off lookups возвращают `NOT_COMPILED`, compile-disabled semantic/layout opening отклоняет sections 67/68.
+   - Section 67 v1 хранит 28-byte position records: node/containing links, signed Q4 top/right/bottom/left и clip values, z-index, packed modes и independent specified/percent/clip/z-auto flags. Section 68 v1 хранит 8-byte `{node_index,parent_index,z_index,flags}` records в stable paint order.
+   - C99 `athena_css2_position` и `athena_css2_stacking` проверяют mode/flag masks, auto/percent consistency, containing links, z-order и duplicates. Existing header/config ABI и старые section IDs не изменены.
+
+2. **Containing-block и cascade behavior.**
+   - Relative сдвигает визуальную геометрию без изменения следующего flow; close_box восстанавливает flow coordinates. Absolute использует nearest positioned ancestor padding box, fixed — viewport. Out-of-flow не вызывает new_line/clear/pending-space mutation.
+   - Left/top имеют приоритет над right/bottom в LTR profile. Signed/percent offsets имеют отдельные flags. Parent snapshots покрывают position, offsets, z-index, clip, overflow и visibility `inherit`.
+   - Начальный percent parser сначала не выставлял specified bit и давал нулевой left; исправлено до указания владельца offset. `rect()` использует offsets от соответствующих сторон по нормативному CSS2 text, clipping включается только при `overflow != visible`.
+
+3. **Stable stacking, clips и visibility.**
+   - Stable insertion order формирует negative z, ordinary/z-auto и increasing positive levels без изменения порядка внутри равного z. Parent context записывается линейно; профиль не заявляет полный nested stacking conformance.
+   - Hidden/scroll/auto overflow создают box clips, `rect()` и ancestor intersections вычисляются итеративно и допускают zero area. Runtime `athena_paint_open` повторяет ту же clip validation без allocations.
+   - CSS2.0 visibility non-inherited: default child остаётся visible. Hidden/collapse сохраняют layout, но их backgrounds/borders/images/direct text не рисуются; explicitly visible child рисуется. Scrollbar UI и полный nested stacking не заявляются.
+
+4. **Case `001217_css2_position` и Brave evidence.**
+   - Fixture содержит **20 targets**, **24 position records**, **12 stacking records**, **59 DOM nodes**, **22 rules**, **23 boxes**, **19 text runs**, **19 glyphs**, **28 commands / 26 batches / 26 draw calls**, **6 clips**. Package — **11 136 bytes / 26 sections**, FNV-1a `0x7F7E05DE`; RGBA — `0x97599795`.
+   - Relative 400×60 containing block даёт `(20,10)` и `(350,35)` для absolute children; flow-after остаётся `(0,0)`. Relative визуально `(15,65)` без сдвига следующего flow с `y=80`. Fixed `(500,300)` использует viewport.
+   - `rect(5px,20px,15px,10px)` даёт `(30,205,70,20)`. Parent/child inherit clips пересекаются с zero height. Hidden/collapse/inherit-hidden colors отсутствуют в command list.
+   - Brave **159.1.101.68**, 640×480, DPR 1, `fromSurface=true`: **179/180 computed exact**, **84/84 geometry**, **19/19 normalized glyph-Y**. Единственный delta — default hidden child: CSS2.0 visible, Chromium hidden. Все **19 runs** имеют 2px Range offset; raster delta — **8 244**, включая fallback glyphs/scrollbar UI.
+
+5. **Registry, solutions и documentation.**
+   - Девять CSS2.0 properties `position`, `top`, `right`, `bottom`, `left`, `z-index`, `clip`, `overflow`, `visibility` получили profile-specific `PASS` и ссылки на `001217`; text properties сохраняют отдельный case `001216`.
+   - Пять committed solutions содержат **200/200/267/267/267 projects**, GUIDs `...013C–013E`; native runner выполняет **164 unique VS2013 tests**. Manifests — **1 217 cases / 2 364 mappings**, solutions **5/5**.
+   - Добавлены English case README, `docs/css-2-position.md`, binary sections, stacking/clip paint notes, root README и IDE documentation. `capture_brave.py` получил position/offset/z/clip/overflow/visibility computed fields для новых captures.
+
+6. **Verification и кросс-компиляторные исправления.**
+   - Полный VS2026 CTest — **1 378/1 378 за 49.54 s**, включая default/disabled smoke и corpus. Evidence и registry generator — **0 changed**, deterministic repeated bake, legacy profile, malformed records и physical preorder проверены.
+   - Финальный focused gate — **12:24.576**: VS2013 **6:20.919**, VS2026 **3:36.318**, manifest/license **2:27.086**, whitespace **0.173 s**. Все четыре VS2013 configurations, applications, 164 native tests и manifests успешны.
+   - Hosted run **52614021211** предыдущего `9373809f` выявил **3 GCC failures** (Debug/Release/ASan) из-за enum/non-enum conditional expressions и одну AppleClang Release infrastructure cancellation. Public annotations дали точные строки; добавлены fixed-width casts. Новые enum conditionals и unbraced CHECK calls также исправлены до публикации.
+   - WSL GCC baker и positioning default/disabled smoke успешны; GCC ASan/UBSan и Clang checks успешны. Полная WSL matrix на этом промежуточном пункте не запускалась; hosted CI нового SHA проверяется после публикации.
+   - `git diff --check` проходит, root `.obj/.exe/.pdb` отсутствуют. Следующий пункт — **5.2.4 sizing constraints**: min/max width/height, auto/percent/inherit и взаимодействие с box/float/positioned geometry.
+
 ## 2026-12-30 — Этап 5.2.2: CSS2 fonts и international text
 
 1. **Feature 75 и append-only records.**

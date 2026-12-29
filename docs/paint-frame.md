@@ -24,7 +24,7 @@ Commands preserve source order. A command contains a float rectangle, RGBA8 colo
 
 The rectangle for a text run describes its initial advance range. Positioned glyph records remain authoritative for rendering individual codepoints, including wrapped overlong words. CSS2 text-shadow commands reuse the same run and advance range; section 66 supplies their validated colors and signed-Q4 offsets as described in [`css-2-text.md`](css-2-text.md).
 
-Batches contain 16-bit first-command/count, clip, atlas-page, 8-bit pipeline/blend, and a zero reserved field. Consecutive commands are combined only when pipeline, atlas, clip, and blend match. Every command belongs to exactly one batch, and neighboring batches cannot have the same key. Paint order is never changed to reduce the batch count.
+Batches contain 16-bit first-command/count, clip, atlas-page, 8-bit pipeline/blend, and a zero reserved field. Consecutive commands are combined only when pipeline, atlas, clip, and blend match. Every command belongs to exactly one batch, and neighboring batches cannot have the same key. Paint order is never changed to reduce the batch count. CSS2 section 68 supplies the stable z-order used before batching; section 67 supplies visibility and `rect()` clipping as described in [`css-2-position.md`](css-2-position.md).
 
 At this stage the atlas page is the image resource index. Two consecutive commands using the same resource can share a batch; another resource starts a new batch. Texture allocation and packing are separate later subsystems.
 

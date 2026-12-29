@@ -1,0 +1,22 @@
+* { color: #111111; font-family: monospace; font-size: 16px; line-height: 16px; margin: 0; padding: 0; }
+main, div { display: block; }
+#cb { position: relative; width: 400px; height: 60px; }
+#abs-left { position: absolute; left: 5%; top: 10px; width: 50px; height: 20px; background: #010203; }
+#abs-right { position: absolute; right: 10px; bottom: 5px; width: 40px; height: 20px; background: #040506; }
+#flow-after { width: 20px; height: 20px; }
+#relative { position: relative; left: 15px; top: 5px; width: 100px; height: 20px; }
+#fixed { position: fixed; left: 500px; top: 300px; width: 80px; height: 30px; background: #070809; }
+#z-negative { position: absolute; z-index: -1; left: 140px; top: 120px; width: 100px; height: 30px; background: #101112; }
+#z-high { position: absolute; z-index: 2; left: 100px; top: 100px; width: 100px; height: 30px; background: #0a0b0c; }
+#z-auto { position: absolute; z-index: auto; left: 160px; top: 130px; width: 100px; height: 30px; background: #131415; }
+#z-low { position: absolute; z-index: 1; left: 120px; top: 110px; width: 100px; height: 30px; background: #0d0e0f; }
+#clip { position: absolute; overflow: hidden; left: 20px; top: 200px; width: 100px; height: 40px; clip: rect(5px, 20px, 15px, 10px); background: #161718; }
+#overflow-hidden { overflow: hidden; width: 100px; height: 40px; background: #191a1b; }
+#overflow-scroll { overflow: scroll; width: 100px; height: 40px; background: #1c1d1e; }
+#overflow-auto { overflow: auto; width: 100px; height: 40px; background: #1f2021; }
+#hidden { visibility: hidden; width: 100px; background: #222324; }
+#visible { visibility: visible; width: 50px; height: 20px; background: #252627; }
+#hidden-default { width: 50px; height: 20px; background: #303132; }
+#collapse { visibility: collapse; width: 50px; height: 20px; background: #28292a; }
+#inherit-parent { position: relative; overflow: hidden; visibility: hidden; z-index: 4; left: 7px; top: 8px; width: 100px; height: 20px; background: #2b2c2d; }
+#inherit-child { position: inherit; overflow: inherit; visibility: inherit; z-index: inherit; left: inherit; top: inherit; clip: inherit; width: 50px; height: 20px; background: #2e2f30; }

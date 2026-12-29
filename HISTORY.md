@@ -1,5 +1,49 @@
 # Athena — история выполненной работы
 
+## 2026-12-29 — Этап 5.1.24.2: CSS1 cascade, imports, media и recovery
+
+1. **Feature 71 и winning cascade records.**
+   - Добавлены default-on `ATHENA_CSS1_CASCADE_ENABLED`, independent extended runtime switch и optional section 61 v1 с 16-byte `{node_index, rule_index, declaration_index, ids, classes, tags, flags, reserved}` records. Section 54 содержит optional word `0x0080`.
+   - Record идентифицирует winning author color declaration, source rule и selector specificity. C99 `athena_css1_cascade` валидирует ownership, declaration range, important flags и duplicates; compile-off возвращает `NOT_COMPILED`, compile-disabled layout отклоняет section 61.
+   - Default без author color rule хранит `ATHENA_INVALID_ID16`, без фиктивного селектора. Legacy config/header ABI и прежние IDs/strides сохранены.
+
+2. **Iterative `@import` graph.**
+   - Initial imports собираются bounded parser с quote/parenthesis handling и exact source lookup. Fixed 256-source DFS parse imported sources before importer, сохраняет rule order, выполняет shared import один раз и отклоняет cycles/missing paths до rendering.
+   - Main build пропускает sources уже обработанные через graph. Дополнительный runtime CSS parser или DOM construction не требуется.
+   - Binary validator принимает только `ATHENA_CSS_RULE_SUPPRESSED` и intentional import source ordering при наличии section 61. Прежние packages сохраняют строгий monotonic source order.
+   - Import media qualifiers ограничены текущим profile и возвращают явный format error. Cycle/missing/suffix manifests проверяют отсутствие output.
+
+3. **Selectors, specificity и nested media.**
+   - Universal `*` теперь поддерживается с zero specificity. Descendant matching использует прежний linear parent lookup, group specificity — максимум ID/class/tag counts, затем important и source order.
+   - `@media` использует fixed 16-level stack без рекурсии. `all`/`screen` активны, `print`/unknown сохраняются как suppressed и пропускаются в `gather_rules`. Open media EOF отклоняется.
+   - `div#specificity` побеждает ID-only rule. Отдельно зафиксировано, что `div #specificity` выбирает потомка, а не сам div; input исправлен на compound selector для проверки specificity.
+   - Cascade IDs и important flags попадают в records вместе с declaration index, поэтому smoke может проверить фактический winning rule, а не только итоговый цвет.
+
+4. **Recovery и ASan-найденные исправления.**
+   - Invalid selector пропускается с rollback parts/lookup/classes. Missing-colon/malformed declarations пропускаются до `;`/`}`. Последующие valid rules применяются, а unclosed structures остаются ошибкой.
+   - WSL ASan выявил heap-buffer-overflow: universal `*` считался invalid, recovery `continue` оставался во вложенном group loop и выходил за source bytes. Universal support и явный `skip_rule` exit исправлены; minimal и полный multi-source fixture теперь проходят ASan.
+   - Дополнительно исправлены enum/integer warnings для GCC `-Werror` в cascade и ранее добавленном float/border коде. Три negative manifests и legacy bake проходят ожидаемые пути.
+
+5. **Brave и deterministic evidence.**
+   - Case `001211_css1_cascade` содержит **18 IDs, 21 records, 26 rules, 3 suppressed rules, 40 DOM nodes, 20 boxes, 16 text runs и 16 glyphs** при 640×480, DPR 1. Все **18 colors** и **16 glyph X/Y** совпадают.
+   - Geometry — **70/72 exact**: только inline target width 8 vs 8.796875 и height 20 vs 19. Все other boxes, including root height 320, совпадают.
+   - Package содержит **16 commands / 1 batch / 1 draw call**. Размер — **8 896 bytes**, FNV-1a `0x77C94367`; reference RGBA — `0x7C6277DD`. Brave Browser **159.1.101.68**, `fromSurface=true`; evidence — **0 differences, 0 changed**.
+   - Raster comparison фиксирует **1 104 different pixels**, **576 nonwhite Athena pixels** и **640 nonwhite Brave pixels**. Это documented fallback raster delta.
+   - C99 smoke проверяет records, specificity, sources, malformed records, two reads и runtime switches. Compile-disabled smoke проверяет physical removal. Evidence проверяет три negative manifests, duplicate import once и legacy profile.
+
+6. **Offline integration и VS2026 verification.**
+   - Пять committed solutions содержат **185/185/252/252/252 projects**, GUIDs `...012D–012F`; native runner выполняет **154 unique VS2013 tests**. Добавлены default/disabled smoke, C++11 compile-off target и Python corpus.
+   - Manifests — **1 211 cases / 2 355 mappings**, solutions **5/5**. Добавлены English case README, `docs/css-1-cascade.md`, обновлённые `docs/binary-format.md`, root README и IDE documentation.
+   - Полная VS2026 сборка и CTest прошли **1 362/1 362 за 49.56 s**. Все три новых tests и прежние goldens зелёные.
+
+7. **Focused verification.**
+   - Итоговый focused gate с `disable_timeout` завершился успешно за **9:19.757**: VS2013 **4:59.229**, VS2026 **2:12.439**, manifest/license **2:07.937**, whitespace **0.135 s**.
+   - Все четыре VS2013 configurations, VS2026 applications, committed offline solutions, default/disabled smoke, 154 native tests и manifests успешны. Повторные evidence и `git diff --check` проходят.
+   - Полная WSL/hosted matrix по cadence на этом промежуточном пункте не запускалась.
+
+8. **Следующий пункт.**
+   - Следующий этап — **5.1.24.3 pseudo/anchor behavior**: first-line/first-letter restrictions и link/visited/active states с deterministic variants и Brave evidence.
+
 ## 2026-12-29 — Этап 5.1.24.1: CSS1 width/height и white-space
 
 1. **Independent features 69/70 и compact records.**

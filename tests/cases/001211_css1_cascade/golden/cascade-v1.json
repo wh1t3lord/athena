@@ -1,0 +1,158 @@
+{
+  "browser_comparisons": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "computed_color_deltas": 0,
+    "computed_colors": 18,
+    "computed_colors_exact": 18,
+    "deltas": [
+      {
+        "athena": 8.0,
+        "brave": 8.796875,
+        "component": "width",
+        "id": "target"
+      },
+      {
+        "athena": 20.0,
+        "brave": 19.0,
+        "component": "height",
+        "id": "target"
+      }
+    ],
+    "documents": 1,
+    "dpr": 1,
+    "glyph_x_deltas": 0,
+    "glyph_x_exact": 16,
+    "glyph_y_deltas": 0,
+    "glyph_y_exact": 16,
+    "local_geometry": 72,
+    "local_geometry_deltas": 2,
+    "local_geometry_exact": 70,
+    "metadata": "tests/cases/001211_css1_cascade/golden/browser-cascade.json",
+    "metadata_fnv1a": "0x99A66BC5",
+    "normal_glyphs": 16,
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "cascade.athbake": {
+      "fnv1a": "0x07E6BDF5",
+      "path": "tests/cases/001211_css1_cascade/input/cascade.athbake"
+    },
+    "cascade.css": {
+      "fnv1a": "0xED449ECC",
+      "path": "tests/cases/001211_css1_cascade/input/cascade.css"
+    },
+    "cascade.html": {
+      "fnv1a": "0x5F93C11C",
+      "path": "tests/cases/001211_css1_cascade/input/cascade.html"
+    },
+    "cycle-a.css": {
+      "fnv1a": "0x7286F297",
+      "path": "tests/cases/001211_css1_cascade/input/cycle-a.css"
+    },
+    "cycle-b.css": {
+      "fnv1a": "0xBE9E9354",
+      "path": "tests/cases/001211_css1_cascade/input/cycle-b.css"
+    },
+    "cycle.athbake": {
+      "fnv1a": "0x27A5B915",
+      "path": "tests/cases/001211_css1_cascade/input/cycle.athbake"
+    },
+    "imported.css": {
+      "fnv1a": "0xE9D9D9F1",
+      "path": "tests/cases/001211_css1_cascade/input/imported.css"
+    },
+    "media.css": {
+      "fnv1a": "0xB67AF744",
+      "path": "tests/cases/001211_css1_cascade/input/media.css"
+    },
+    "missing.athbake": {
+      "fnv1a": "0x283A480F",
+      "path": "tests/cases/001211_css1_cascade/input/missing.athbake"
+    },
+    "missing.css": {
+      "fnv1a": "0xC6FBFABB",
+      "path": "tests/cases/001211_css1_cascade/input/missing.css"
+    },
+    "nested.css": {
+      "fnv1a": "0xB97E1877",
+      "path": "tests/cases/001211_css1_cascade/input/nested.css"
+    },
+    "suffix.athbake": {
+      "fnv1a": "0x2B47CCB6",
+      "path": "tests/cases/001211_css1_cascade/input/suffix.athbake"
+    },
+    "suffix.css": {
+      "fnv1a": "0x812B2D0D",
+      "path": "tests/cases/001211_css1_cascade/input/suffix.css"
+    }
+  },
+  "profile": "CSS_1_CASCADE",
+  "rendering": {
+    "athena_nonwhite_pixels": 576,
+    "browser_nonwhite_pixels": 640,
+    "browser_pixel_identity_claimed": false,
+    "browser_png_path": "tests/cases/001211_css1_cascade/golden/browser-cascade.png",
+    "browser_png_sha256": "7f6b64a84962049c7d4017f2024eddbe0cc362f258ce7a960870b5b331691fee",
+    "comparison": "Winning colors, selector/source records, geometry and glyph positions are compared; fallback raster shapes are not claimed identical",
+    "from_surface": true,
+    "raster_pixel_deltas": 1104,
+    "reference_rgba_bytes": 1228800,
+    "reference_rgba_fnv1a": "0x7C6277DD",
+    "reference_rgba_path": "tests/cases/001211_css1_cascade/golden/cascade-v1.rgba",
+    "visible_glyph_checks": 16
+  },
+  "schema": 1,
+  "scope": {
+    "browser_identical_typography_claimed": false,
+    "complete_css1_claimed": false,
+    "existing_config_and_header_abi_changed": false,
+    "invalid_selector_declaration_recovery": true,
+    "iterative_import_graph_and_cycles": true,
+    "screen_all_print_nested_media": true,
+    "specificity_important_order": true,
+    "universal_descendant_class_id": true
+  },
+  "specification": [
+    "https://www.w3.org/TR/2008/REC-CSS1-20080411/#cascade",
+    "https://www.w3.org/TR/2008/REC-CSS1-20080411/#at-import",
+    "https://www.w3.org/TR/2008/REC-CSS1-20080411/#at-media",
+    "https://www.w3.org/TR/2008/REC-CSS1-20080411/#forward-compatible-parsing"
+  ],
+  "status": "PASS",
+  "supported": {
+    "batches": 1,
+    "boxes": 20,
+    "cascade_records": 21,
+    "cascade_section": 61,
+    "commands": 16,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "dom_nodes": 40,
+    "draw_calls": 1,
+    "duplicate_imports_executed_once": true,
+    "feature_extension_section": 54,
+    "feature_id": 71,
+    "glyphs": 16,
+    "ids": 18,
+    "negative_manifests": 3,
+    "package_bytes": 8896,
+    "package_fnv1a": "0x77C94367",
+    "package_path": "tests/cases/001211_css1_cascade/golden/cascade-v1.athb",
+    "physical_preorder_validated": true,
+    "record_bytes": 16,
+    "section_version": 1,
+    "sections": 29,
+    "selector_rules": 26,
+    "suppressed_rules": 3,
+    "text_runs": 16
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_and_runtime_switches": true,
+    "cycle_missing_and_suffix_rejected": true,
+    "legacy_profile_without_directive": true,
+    "malformed_records_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

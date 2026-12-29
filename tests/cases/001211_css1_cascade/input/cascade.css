@@ -1,0 +1,22 @@
+@import "imported.css";
+@import "nested.css";
+@import "nested.css";
+body, main, div, span { font-family: monospace; font-size: 16px; line-height: 20px; margin: 0; padding: 0; }
+* { color: #111111; }
+#main .item .target { color: #010203; }
+.target { color: #eeeeee; }
+#id-only { color: #040506; }
+.class-a.class-b { color: #070809; }
+#specificity { color: #111111; }
+div#specificity { color: #222222; }
+#specificity { color: #333333; }
+#important { color: #111111 !important; }
+#important { color: #222222; }
+#order { color: #111111; }
+#order { color: #222222; }
+#import-order { color: #020202; }
+#recovery { color: #0a0b0c; }
+#invalid-selector:??? { color: #ffffff; }
+#recovery-after { color: #0d0e0f; }
+broken-property { color: #123456; malformed; other: x; color: #654321; }
+#recovery-after { malformed }

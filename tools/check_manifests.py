@@ -99,6 +99,7 @@ from css1_display_evidence import outputs as generate_css1_display_evidence
 from css1_float_evidence import outputs as generate_css1_float_evidence
 from css1_list_style_evidence import outputs as generate_css1_list_style_evidence
 from css1_box_evidence import outputs as generate_css1_box_evidence
+from css1_cascade_evidence import outputs as generate_css1_cascade_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -273,11 +274,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 182),
-        "vs17": ("v141", 182),
-        "vs19": ("v142", 249),
-        "vs22": ("v143", 249),
-        "vs26": ("v145", 249),
+        "vs13": ("v120", 185),
+        "vs17": ("v141", 185),
+        "vs19": ("v142", 252),
+        "vs22": ("v143", 252),
+        "vs26": ("v145", 252),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -3387,6 +3388,93 @@ def validate_css1_box():
         fail("CSS1 box CTest registration is incomplete")
 
 
+def validate_css1_cascade():
+    case = "001211_css1_cascade"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "cascade-manifest.txt")
+    for key, value in (("schema", 1), ("ids", 18), ("cascade_records", 21),
+            ("record_bytes", 16), ("section_version", 1), ("feature_extension_section", 54),
+            ("cascade_section", 61), ("feature_id", 71), ("selector_rules", 26),
+            ("suppressed_rules", 3), ("text_runs", 16), ("glyphs", 16), ("commands", 16),
+            ("batches", 1), ("draw_calls", 1), ("computed_colors", 18), ("color_exact", 18),
+            ("color_deltas", 0), ("local_geometry", 72), ("geometry_exact", 70),
+            ("geometry_deltas", 2), ("normal_glyphs", 16), ("glyph_exact", 16),
+            ("glyph_deltas", 0), ("visible_glyph_checks", 16), ("negative_manifests", 3),
+            ("raster_pixel_deltas", 1104), ("athena_nonwhite_pixels", 576),
+            ("browser_nonwhite_pixels", 640), ("differences", 0),
+            ("package_bytes", 8896), ("complete_css1", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS1 cascade manifest mismatch: " + key)
+    if fields["profile"] != "CSS_1_CASCADE" or fields["status"] != "PASS":
+        fail("CSS1 cascade profile/status mismatch")
+    for path, content in generate_css1_cascade_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS1 cascade reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "cascade-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
+            supported["ids"] != 18 or supported["cascade_records"] != 21 or \
+            supported["selector_rules"] != 26 or supported["suppressed_rules"] != 3 or \
+            supported["text_runs"] != 16 or supported["glyphs"] != 16 or \
+            supported["commands"] != 16 or supported["batches"] != 1 or \
+            supported["draw_calls"] != 1 or supported["feature_extension_section"] != 54 or \
+            supported["cascade_section"] != 61 or supported["feature_id"] != 71 or \
+            supported["sections"] != 29 or supported["dom_nodes"] != 40 or \
+            supported["boxes"] != 20 or supported["negative_manifests"] != 3 or \
+            supported["differences"] != 0 or not supported["deterministic_repeated_bake"] or \
+            not supported["physical_preorder_validated"] or \
+            not supported["duplicate_imports_executed_once"]:
+        fail("CSS1 cascade comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            fields["package_fnv1a"] != supported["package_fnv1a"]:
+        fail("CSS1 cascade package identity mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["computed_colors"] != 18 or browser["computed_colors_exact"] != 18 or \
+            browser["computed_color_deltas"] != 0 or browser["local_geometry"] != 72 or \
+            browser["local_geometry_exact"] != 70 or browser["local_geometry_deltas"] != 2 or \
+            browser["normal_glyphs"] != 16 or browser["glyph_y_exact"] != 16 or \
+            browser["glyph_y_deltas"] != 0 or browser["glyph_x_exact"] != 16 or \
+            browser["glyph_x_deltas"] != 0 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x480" or browser["dpr"] != 1 or \
+            browser["metadata_fnv1a"] != html50_metadata_content_id(ROOT / browser["metadata"]):
+        fail("CSS1 cascade browser inventory mismatch")
+    rendering = evidence["rendering"]
+    rgba = (ROOT / rendering["reference_rgba_path"]).read_bytes()
+    browser_png = (ROOT / rendering["browser_png_path"]).read_bytes()
+    if rendering["visible_glyph_checks"] != 16 or not rendering["from_surface"] or \
+            rendering["browser_pixel_identity_claimed"] or len(rgba) != 640 * 480 * 4 or \
+            rendering["raster_pixel_deltas"] != 1104 or \
+            rendering["athena_nonwhite_pixels"] != 576 or \
+            rendering["browser_nonwhite_pixels"] != 640 or \
+            rendering["reference_rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)) or \
+            fields["rgba_fnv1a"] != rendering["reference_rgba_fnv1a"] or \
+            rendering["browser_png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("CSS1 cascade rendering evidence mismatch")
+    scope = evidence["scope"]
+    if not scope["universal_descendant_class_id"] or not scope["specificity_important_order"] or \
+            not scope["iterative_import_graph_and_cycles"] or \
+            not scope["screen_all_print_nested_media"] or \
+            not scope["invalid_selector_declaration_recovery"] or scope["complete_css1_claimed"] or \
+            scope["browser_identical_typography_claimed"] or scope["existing_config_and_header_abi_changed"]:
+        fail("CSS1 cascade scope exceeds implemented behavior")
+    if not evidence["validation"]["reference_rgba_reproduced"] or \
+            not evidence["validation"]["legacy_profile_without_directive"] or \
+            not evidence["validation"]["malformed_records_rejected"] or \
+            not evidence["validation"]["cycle_missing_and_suffix_rejected"] or \
+            not evidence["validation"]["compile_and_runtime_switches"]:
+        fail("CSS1 cascade validation contract mismatch")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS1 cascade input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css1_cascade_smoke" not in cmake or "athena_css1_cascade_corpus" not in cmake or \
+            "athena_css1_cascade_disabled_smoke" not in cmake:
+        fail("CSS1 cascade CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -3889,8 +3977,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 152:
-        fail("VS2013 runner must invoke 152 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 154:
+        fail("VS2013 runner must invoke 154 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -4135,6 +4223,7 @@ def main():
         validate_css1_float()
         validate_css1_list_style()
         validate_css1_box()
+        validate_css1_cascade()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

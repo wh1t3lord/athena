@@ -13,7 +13,7 @@ import zlib
 from png_rgba import decode_png, encode_png, fnv1a
 from generate_feature_registry import (
     group_inventory, case_status, module_status, profile_status, profile_reference,
-    css1_evidence, css1_record_evidence,
+    css1_evidence, css1_record_evidence, css2_evidence,
     html10_evidence, html20_evidence, html32_evidence, html401_evidence, xhtml_evidence,
     html50_evidence,
 )
@@ -103,6 +103,7 @@ from css1_box_evidence import outputs as generate_css1_box_evidence
 from css1_cascade_evidence import outputs as generate_css1_cascade_evidence
 from css1_pseudo_evidence import outputs as generate_css1_pseudo_evidence
 from css1_acceptance_evidence import outputs as generate_css1_acceptance_evidence
+from css2_selectors_evidence import outputs as generate_css2_selectors_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -3614,6 +3615,87 @@ def validate_css1_acceptance():
         fail("CSS1 acceptance CTest registration is incomplete")
 
 
+def validate_css2_selectors():
+    case = "001214_css2_selectors"
+    directory = ROOT / "tests/cases" / case / "golden"
+    module = next(entry for entry in rows(ROOT / "tests/standards/css.txt", 6)
+                  if entry[0] == "CSS_2_0")
+    if module[5] != "IMPLEMENTING":
+        fail("CSS2 top-level profile exceeds the implemented selector slice")
+    fields = golden_fields(directory, "selectors-manifest.txt")
+    for key, value in (("schema", 1), ("ids", 22), ("selector_attribute_records", 9),
+            ("record_bytes", 12), ("section_version", 1), ("feature_extension_section", 54),
+            ("selector_attribute_section", 63), ("feature_id", 73), ("variants", 2),
+            ("text_runs", 22), ("glyphs", 22), ("commands", 22), ("batches", 1),
+            ("draw_calls", 1), ("computed_colors_exact", 44), ("geometry_exact", 192),
+            ("geometry_deltas", 0), ("glyph_exact", 44), ("glyph_deltas", 0),
+            ("negative_manifests", 1), ("raster_pixel_deltas", 16079),
+            ("differences", 0), ("package_bytes", 10432), ("complete_css2", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS2 selector manifest mismatch: " + key)
+    if fields["profile"] != "CSS_2_SELECTORS" or fields["status"] != "PASS":
+        fail("CSS2 selector profile/status mismatch")
+    for path, content in generate_css2_selectors_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS2 selector reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "selectors-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or supported["ids"] != 22 or \
+            supported["selector_attribute_records"] != 9 or supported["dom_nodes"] != 80 or \
+            supported["rules"] != 23 or supported["boxes"] != 26 or supported["text_runs"] != 22 or \
+            supported["glyphs"] != 22 or supported["commands"] != 22 or supported["batches"] != 1 or \
+            supported["draw_calls"] != 1 or supported["feature_extension_section"] != 54 or \
+            supported["selector_attribute_section"] != 63 or supported["feature_id"] != 73 or \
+            supported["variants"] != 2 or supported["sections"] != 25 or \
+            supported["negative_manifests"] != 1 or supported["differences"] != 0 or \
+            not supported["deterministic_repeated_bake"] or not supported["physical_preorder_validated"]:
+        fail("CSS2 selector comparison inventory mismatch")
+    for name in ("idle", "active"):
+        binary = (ROOT / supported["package_path"][name]).read_bytes()
+        if len(binary) != supported["package_bytes"][name] or \
+                supported["package_fnv1a"][name] != "0x{:08X}".format(fnv1a(binary)):
+            fail("CSS2 selector package identity mismatch: " + name)
+        rgba = (directory / (name + "-v1.rgba")).read_bytes()
+        if evidence["rendering"]["reference_rgba_fnv1a"][name] != "0x{:08X}".format(fnv1a(rgba)):
+            fail("CSS2 selector RGBA identity mismatch: " + name)
+        browser_path = directory / ("browser-" + name + ".json")
+        if evidence["browser_comparisons"]["metadata_fnv1a"][name] != \
+                html50_metadata_content_id(browser_path):
+            fail("CSS2 selector browser metadata identity mismatch: " + name)
+        browser_png = (directory / ("browser-" + name + ".png")).read_bytes()
+        if evidence["rendering"]["browser_png_sha256"][name] != hashlib.sha256(browser_png).hexdigest():
+            fail("CSS2 selector browser PNG identity mismatch: " + name)
+    browser = evidence["browser_comparisons"]
+    if browser["computed_colors_exact"] != 44 or browser["computed_color_deltas"] != 0 or \
+            browser["geometry_exact"] != 192 or browser["geometry_deltas"] != 0 or \
+            browser["glyph_y_exact"] != 44 or browser["glyph_y_deltas"] != 0 or \
+            browser["range_y_offsets"] != 44:
+        fail("CSS2 selector browser inventory mismatch")
+    rendering = evidence["rendering"]
+    if rendering["visible_glyph_checks"] != 44 or not rendering["from_surface"] or \
+            rendering["browser_pixel_identity_claimed"] or rendering["raster_pixel_deltas"] != 16079:
+        fail("CSS2 selector rendering evidence mismatch")
+    scope = evidence["scope"]
+    if not scope["attribute_forms"] or not scope["empty_quoted_value"] or not scope["child_adjacent"] or \
+            not scope["first_child"] or not scope["language_inheritance"] or not scope["hover_focus"] or \
+            not scope["negative_and_recovery_rules"] or scope["complete_css2_claimed"] or \
+            scope["browser_identical_typography_claimed"] or scope["existing_config_and_header_abi_changed"]:
+        fail("CSS2 selector scope exceeds implemented behavior")
+    if not evidence["validation"]["reference_rgba_reproduced"] or \
+            not evidence["validation"]["legacy_profile_without_directive"] or \
+            not evidence["validation"]["malformed_records_rejected"] or \
+            not evidence["validation"]["invalid_directive_rejected"] or \
+            not evidence["validation"]["compile_and_runtime_switches"]:
+        fail("CSS2 selector validation contract mismatch")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS2 selector input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css2_selectors_smoke" not in cmake or "athena_css2_selectors_corpus" not in cmake or \
+            "athena_css2_selectors_disabled_smoke" not in cmake:
+        fail("CSS2 selector CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -4027,6 +4109,10 @@ def validate_feature_registry(case_entries, coverage_entries):
         if css1 is not None and (fields.get("evidence_case") != css1[0] or
                 fields.get("evidence") != css1[1]):
             fail("CSS1 linked evidence mismatch: " + str(case_file))
+        css2 = css2_evidence(group)
+        if css2 is not None and (fields.get("evidence_case") != css2[0] or
+                fields.get("evidence") != css2[1]):
+            fail("CSS2 linked evidence mismatch: " + str(case_file))
         if html10_evidence(group) and (fields.get("evidence_case") != "001157_html10_draft" or
                 fields.get("evidence") != "golden/html10-v1.json"):
             fail("HTML 1.0 linked evidence mismatch: " + str(case_file))
@@ -4121,8 +4207,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 156:
-        fail("VS2013 runner must invoke 156 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 158:
+        fail("VS2013 runner must invoke 158 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -4376,6 +4462,7 @@ def main():
         validate_css1_cascade()
         validate_css1_pseudo()
         validate_css1_acceptance()
+        validate_css2_selectors()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()
@@ -4482,6 +4569,7 @@ def main():
         shared_size, shared_id))
     print("From-memory compiler: feature 33, six targets, exact 3,008-byte parity golden: PASS")
     print("CSS1 acceptance: 53 properties, 6 behaviors, 59 registry links, 23 focused cases: PASS")
+    print("CSS2 selectors: 44 exact colors, 192 exact geometry, 44 exact glyph-Y, 22 commands: PASS")
     print("Per-feature registry: {} cases, {} baseline mappings: PASS".format(
         feature_case_count, feature_mapping_count))
     print("Stream sidecar: {} bytes, FNV-1a 0x{:08X}, {} chunks: PASS".format(

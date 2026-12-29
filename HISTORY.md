@@ -1,5 +1,46 @@
 # Athena — история выполненной работы
 
+## 2026-12-29 — Этап 5.2.1.1: CSS2 selectors и deterministic pseudo states
+
+1. **Feature 73 и append-only binary records.**
+   - Добавлены default-on `ATHENA_CSS2_SELECTORS_ENABLED`, independent extended runtime switch и optional section 63 v1 с 12-byte `{rule_index, part_index, name_id, value_id, kind, reserved}` records. Section 54 содержит optional word `0x0200`.
+   - Presence использует invalid value ID, language records — invalid name ID. Empty quoted values используют shared empty string record. C99 `athena_css2_selector_attribute` валидирует rule/part ownership, kinds, strings и ordinal; compile-off возвращает `NOT_COMPILED`, compile-disabled layout отклоняет section 63.
+   - Section 63 записывается и при нулевом числе records, поэтому runtime opt-out однозначно отклоняет package. Старые 16-byte selector parts, config/header ABI и CSS1 packages сохранены.
+
+2. **Bounded parser и selector relations.**
+   - Реализованы `[name]`, `[name=value]`, `[name~=value]`, `[name|=value]`, quoted/unquoted/empty values, `>`, `+`, `:first-child`, `:lang(...)`, `:hover`, `:focus`. Attribute names используют lowercase HTML lookup, values — shared interned strings.
+   - Relation flags хранятся на правом simple selector, как и прежний `DESCENDANT_BEFORE`. Child использует direct parent, adjacent — previous element sibling, descendant — iterative ancestor lookup. `first-child` игнорирует non-element nodes, lang ищет nearest `lang` ancestor.
+   - Attribute selectors и каждый pseudo-class учитываются в class-level specificity. CSS2 attribute records проходят final string remap. Recovery откатывает parts/classes/lookups и CSS2 attributes; invalid rule не мешает следующему valid declaration.
+   - `selector-hover` и `selector-focus` — per-element bake-local directives без mutable global state. Escape forms вне текущего subset явно отклоняются.
+
+3. **Две deterministic package variants.**
+   - Case `001214_css2_selectors` содержит **22 targets**, **9 selector records**, **80 DOM nodes**, **23 valid rules**, **26 boxes**, **22 text runs**, **22 glyphs**, **22 commands / 1 batch / 1 draw call**. Каждый package — **10 432 bytes / 25 sections**.
+   - Package FNV-1a: idle `0xB6B8B41F`, active `0x1DA84646`. RGBA FNV-1a: `0xD3386AB5` и `0xAB7D82CD`. Raster comparison — **16 079 different pixels** across two captures; browser-identical contours не заявляются.
+   - Все **44 computed colors**, **192 total rectangle components (96 per variant)** и **44 normalized glyph-Y/codepoint checks** совпадают с Brave Browser **159.1.101.68** при 640×480, DPR 1, `fromSurface=true`. Active capture выполняет real focus и mouse hover.
+   - Raw Range Y отличается от line-box origin на 2px из-за font leading во всех 44 measurements; это записано отдельным `range_y_offsets=44`, а glyph-Y сравнивается после явной normalization, без подмены метрик.
+
+4. **C99 API и executable evidence.**
+   - Default/disabled smoke проверяет все records, colors, negative cases, malformed reserved fields, ordinal errors, two reads, runtime opt-out и compile-off `NOT_COMPILED`. Corpus проверяет repeated bake, physical preorder, reference RGBA, invalid directive и legacy profile без sections 54/63.
+   - `tools/css2_selectors_evidence.py --check` — **0 differences, 0 changed**. `tools/check_manifests.py` независимо проверяет package/RGBA/browser hashes, inputs, scope и CTest registration.
+   - Для quoted `:lang("fr")` Brave не применял rule в исходном fixture; тест использует unquoted `:lang(fr)`, а quoted empty/attribute values проверяются отдельно. Общий checker поймал первичный hardcoded-summary mismatch, после чего evidence был исправлен на фактические значения.
+
+5. **Registry и offline integration.**
+   - Behavior cases `000071_attribute-selectors` и `000078_selector-combinators` получили CSS2.0-specific `PASS` и linked evidence; overall CSS2.0 остаётся `IMPLEMENTING`. Добавлены manual mappings для dynamic pseudo classes.
+   - Пять committed solutions содержат **191/191/258/258/258 projects**, GUIDs `...0133–0135`; native runner выполняет **158 unique VS2013 tests**. Добавлены default/disabled smoke, C++11 compile-off target и Python corpus.
+   - Manifests — **1 214 cases / 2 361 mappings**, solutions **5/5**. Добавлены English case README, `docs/css-2-selectors.md`, обновлённые `docs/binary-format.md`, root README и IDE documentation.
+
+6. **Полная VS2026 verification.**
+   - Полная VS2026 сборка и CTest прошли **1 369/1 369 за 104.78 s**. Все три новых CSS2 selector tests, 1 094 registry tests и прежние goldens зелёные.
+   - `athena_css2_selectors_corpus` завершился за **11.48 s**, default/disabled smoke и две deterministic package/RGBA variants подтверждены на итоговом дереве.
+
+7. **Предыдущий hosted результат.**
+   - Для CSS1 acceptance `0d6e1689` hosted run **52569107479** завершился с **9/11 success и 0 failures**: MSVC/GCC/Clang Debug/Release, ASan/UBSan и manifests успешны; обе AppleClang jobs отменены инфраструктурой. Macro braces и binary RGBA fixes подтверждены.
+
+8. **Focused verification и следующий пункт.**
+   - Итоговый focused gate завершился успешно за **20:26.717**: VS2013 **14:03.821**, VS2026 **3:49.993**, manifest/license **2:32.696**, whitespace **0.168 s**. Все четыре VS2013 configurations, VS2026 applications, 158 native tests, offline solutions и manifests успешны.
+   - Повторные evidence и `git diff --check` проходят. Полная WSL/hosted matrix по cadence на этом промежуточном пункте не запускалась; hosted CI проверяется на опубликованном SHA.
+   - Следующий пункт — **5.2.1.2 cascade origins**: author/user/UA important order, iterative imports/media и revision-specific specificity с отдельным executable case.
+
 ## 2026-12-29 — Этап 5.1.24.4: CSS1 acceptance и profile evidence registry
 
 1. **Полный normative inventory.**

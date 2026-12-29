@@ -1,0 +1,113 @@
+{
+  "browser_comparisons": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "computed_color_deltas": 0,
+    "computed_colors_exact": 44,
+    "documents": 2,
+    "dpr": 1,
+    "geometry_deltas": 0,
+    "geometry_exact": 192,
+    "glyph_y_deltas": 0,
+    "glyph_y_exact": 44,
+    "metadata_fnv1a": {
+      "active": "0xD7EE14B8",
+      "idle": "0xB7C545CD"
+    },
+    "range_y_offsets": 44,
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "active.athbake": {
+      "fnv1a": "0xDDE1E5CE",
+      "path": "tests/cases/001214_css2_selectors/input/active.athbake"
+    },
+    "idle.athbake": {
+      "fnv1a": "0x7C338D36",
+      "path": "tests/cases/001214_css2_selectors/input/idle.athbake"
+    },
+    "invalid.athbake": {
+      "fnv1a": "0xB1F388D7",
+      "path": "tests/cases/001214_css2_selectors/input/invalid.athbake"
+    },
+    "selectors.css": {
+      "fnv1a": "0xBCB63A8E",
+      "path": "tests/cases/001214_css2_selectors/input/selectors.css"
+    },
+    "selectors.html": {
+      "fnv1a": "0x2A8A8AD3",
+      "path": "tests/cases/001214_css2_selectors/input/selectors.html"
+    }
+  },
+  "profile": "CSS_2_SELECTORS",
+  "rendering": {
+    "browser_pixel_identity_claimed": false,
+    "browser_png_sha256": {
+      "active": "a2e249d110853de3752eed976e108624c019fdb843c15d4703f5179cbd637bcc",
+      "idle": "2176c627af59338aef9f6976c3865509d7fb34d81de3fe8dae82fae94e0b610a"
+    },
+    "comparison": "Computed colors, rectangles and glyph-Y/codepoints are compared; fallback contours are not claimed identical",
+    "from_surface": true,
+    "raster_pixel_deltas": 16079,
+    "reference_rgba_fnv1a": {
+      "active": "0xAB7D82CD",
+      "idle": "0xD3386AB5"
+    },
+    "visible_glyph_checks": 44
+  },
+  "schema": 1,
+  "scope": {
+    "attribute_forms": true,
+    "browser_identical_typography_claimed": false,
+    "child_adjacent": true,
+    "complete_css2_claimed": false,
+    "empty_quoted_value": true,
+    "existing_config_and_header_abi_changed": false,
+    "first_child": true,
+    "hover_focus": true,
+    "language_inheritance": true,
+    "negative_and_recovery_rules": true
+  },
+  "status": "PASS",
+  "supported": {
+    "batches": 1,
+    "boxes": 26,
+    "commands": 22,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "dom_nodes": 80,
+    "draw_calls": 1,
+    "feature_extension_section": 54,
+    "feature_id": 73,
+    "glyphs": 22,
+    "ids": 22,
+    "negative_manifests": 1,
+    "package_bytes": {
+      "active": 10432,
+      "idle": 10432
+    },
+    "package_fnv1a": {
+      "active": "0x1DA84646",
+      "idle": "0xB6B8B41F"
+    },
+    "package_path": {
+      "active": "tests/cases/001214_css2_selectors/golden/active-v1.athb",
+      "idle": "tests/cases/001214_css2_selectors/golden/idle-v1.athb"
+    },
+    "physical_preorder_validated": true,
+    "rules": 23,
+    "sections": 25,
+    "selector_attribute_records": 9,
+    "selector_attribute_section": 63,
+    "text_runs": 22,
+    "variants": 2
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_and_runtime_switches": true,
+    "invalid_directive_rejected": true,
+    "legacy_profile_without_directive": true,
+    "malformed_records_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

@@ -56,6 +56,10 @@ CSS1_PROPERTY_EVIDENCE = {
     for feature in features
 }
 CSS1_CASE_EVIDENCE = {case: evidence for _, case, evidence in CSS1_FOCUSED_CASES}
+CSS2_BEHAVIOR_EVIDENCE = {
+    "attribute-selectors": ("001214_css2_selectors", "golden/selectors-v1.json"),
+    "selector-combinators": ("001214_css2_selectors", "golden/selectors-v1.json"),
+}
 CSS1_BEHAVIOR_EVIDENCE = {
     "selector-class-id": ("001211_css1_cascade", "golden/cascade-v1.json"),
     "cascade-important": ("001211_css1_cascade", "golden/cascade-v1.json"),
@@ -76,6 +80,20 @@ def css1_record_evidence(module, record):
 def css1_evidence(group):
     for module, record in group["records"]:
         evidence = css1_record_evidence(module, record)
+        if evidence is not None:
+            return evidence
+    return None
+
+
+def css2_record_evidence(module, record):
+    if module["id"] != "CSS_2_0":
+        return None
+    return CSS2_BEHAVIOR_EVIDENCE.get(record.get("feature", ""))
+
+
+def css2_evidence(group):
+    for module, record in group["records"]:
+        evidence = css2_record_evidence(module, record)
         if evidence is not None:
             return evidence
     return None
@@ -217,6 +235,8 @@ def html50_evidence(group):
 def profile_status(group, module):
     if css1_evidence(group) is not None and module["id"] == "CSS_1":
         return "PASS"
+    if css2_evidence(group) is not None and module["id"] == "CSS_2_0":
+        return "PASS"
     if html10_record(module) and group["kind"] in ("html", "behavior"):
         return "PASS"
     if html20_record(module) and group["kind"] == "behavior" and \
@@ -244,6 +264,9 @@ def profile_reference(module, record):
     css1 = css1_record_evidence(module, record)
     if css1 is not None:
         return "SPEC_GOLDEN tests/cases/{}/{}; {}".format(css1[0], css1[1], reference)
+    css2 = css2_record_evidence(module, record)
+    if css2 is not None:
+        return "SPEC_GOLDEN tests/cases/{}/{}; {}".format(css2[0], css2[1], reference)
     if html10_record(module):
         return "SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; " + reference
     if html20_record(module) and record.get("feature") in {
@@ -267,8 +290,9 @@ def profile_reference(module, record):
 
 def case_status(group):
     if group["kind"] == "behavior":
-        if css1_evidence(group) is not None or html10_record(group["records"][0][0]) or \
-                html20_evidence(group) or html32_evidence(group) or html401_evidence(group) or \
+        if css1_evidence(group) is not None or css2_evidence(group) is not None or \
+                html10_record(group["records"][0][0]) or html20_evidence(group) or \
+                html32_evidence(group) or html401_evidence(group) or \
                 xhtml_evidence(group) or html50_evidence(group):
             return "PASS"
         return group["status"]
@@ -338,6 +362,7 @@ def clean(value):
 def case_readme(case_id, directory, group):
     status = case_status(group)
     css1 = css1_evidence(group)
+    css2 = css2_evidence(group)
     module, _, reference = primary_record(group)
     lines = [
         "# {} — {}".format(case_id, group["feature"]),
@@ -398,6 +423,10 @@ def case_readme(case_id, directory, group):
             "Documented metric/raster deltas remain explicit in the focused evidence.".format(css1[0], css1[1]))
         if status != "PASS":
             lines.append("The overall case remains `IMPLEMENTING` because its other linked CSS profiles still require behavioral evidence.")
+    elif css2 is not None:
+        lines.append(
+            "CSS2.0 has profile-specific `PASS` [executable and spec-derived evidence](../{}/{}). "
+            "Other CSS2.0 properties and behaviors remain independent.".format(css2[0], css2[1]))
     elif html10_evidence(group):
         lines.append(
             "HTML 1.0 has profile-specific `PASS` [executable and spec-derived evidence](../001157_html10_draft/golden/html10-v1.json). "
@@ -482,6 +511,7 @@ def manifest_text(case_id, directory, group):
     css = input_css(group).encode("utf-8")
     status = case_status(group)
     css1 = css1_evidence(group)
+    css2 = css2_evidence(group)
     reason = status[4:] if status.startswith("N/A:") else ""
     fields = {
         "schema": 1,
@@ -499,6 +529,7 @@ def manifest_text(case_id, directory, group):
         "html_fnv1a": fnv1a(html),
         "css_fnv1a": fnv1a(css),
         "evidence": css1[1] if css1 is not None else
+            css2[1] if css2 is not None else
             "golden/html10-v1.json" if html10_evidence(group) else
             "golden/forms-v1.json" if html20_evidence(group) else
             "golden/tables-v1.json" if html32_evidence(group) else
@@ -506,6 +537,7 @@ def manifest_text(case_id, directory, group):
             "golden/xhtml-v1.json" if xhtml_evidence(group) else
             "golden/html50-v1.json" if html50_evidence(group) else "",
         "evidence_case": css1[0] if css1 is not None else
+            css2[0] if css2 is not None else
             "001157_html10_draft" if html10_evidence(group) else
             "001160_html20_forms" if html20_evidence(group) else
             "001161_html32_tables" if html32_evidence(group) else

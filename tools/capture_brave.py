@@ -769,6 +769,8 @@ def main():
                         help="Navigate to target.html before the document to mark links visited")
     parser.add_argument("--active-anchor", action="store_true",
                         help="Hold the left mouse button on the anchor element during capture")
+    parser.add_argument("--selector-states", action="store_true",
+                        help="Hover hover-target and focus focus-target during selector capture")
     args = parser.parse_args()
     args.native_zoom = args.native_zoom or args.command_zoom
     process = None
@@ -875,6 +877,19 @@ def main():
                     "y": rect["y"] + rect["height"] / 2,
                     "button": "left", "clickCount": 1,
                 })
+            if args.selector_states:
+                tools.call("Runtime.evaluate", {
+                    "expression": "document.getElementById('focus-target').focus()",
+                })
+                state = tools.call("Runtime.evaluate", {
+                    "expression": "JSON.stringify((r=>({x:r.x,y:r.y,width:r.width,height:r.height}))(document.getElementById('hover-target').getBoundingClientRect()))",
+                    "returnByValue": True,
+                })
+                rect = json.loads(state["result"]["value"])
+                tools.call("Input.dispatchMouseEvent", {
+                    "type": "mouseMoved", "x": rect["x"] + rect["width"] / 2,
+                    "y": rect["y"] + rect["height"] / 2,
+                })
             drive_browser_zoom(tools, args.zoom, args.native_zoom, args.trace_zoom,
                                process.pid, args.command_zoom)
             actual_zoom = tools.call("Page.getLayoutMetrics")["cssVisualViewport"]["zoom"]
@@ -935,6 +950,8 @@ def main():
             }
             if args.scripting_off:
                 metadata["scripting"] = "off"
+            if args.selector_states:
+                metadata["selector_states"] = "hover+focus"
             if args.forms:
                 expression = """JSON.stringify((()=>{
                     const validityNames = ['valueMissing', 'typeMismatch', 'patternMismatch',

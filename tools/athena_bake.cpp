@@ -1210,11 +1210,14 @@ namespace
     athena_status_t parse_manifest(const char* path, source_collection& sources,
         document_collection& documents, resource_collection& resources,
         athena_bake_config_t& config, athena_feature_set_t& feature_extensions,
-        bool& scripting_off, uint8_t& anchor_state, char* active_anchor) ATHENA_NOEXCEPT
+        bool& scripting_off, uint8_t& anchor_state, char* active_anchor,
+        char* selector_hover, char* selector_focus) ATHENA_NOEXCEPT
     {
         memset(&feature_extensions, 0, sizeof(feature_extensions));
         scripting_off = false;
         active_anchor[0] = '\0';
+        selector_hover[0] = '\0';
+        selector_focus[0] = '\0';
         anchor_state = ATHENA_CSS1_ANCHOR_LINK;
         FILE* file = fopen(path, "rb");
         if (file == 0)
@@ -1265,8 +1268,11 @@ namespace
         bool white_space_seen = false;
         bool cascade_seen = false;
         bool pseudo_seen = false;
+        bool css2_selectors_seen = false;
         bool anchor_seen = false;
         bool anchor_active_seen = false;
+        bool selector_hover_seen = false;
+        bool selector_focus_seen = false;
         char line[1024];
         while ((status == ATHENA_STATUS_SUCCESS) && (fgets(line, sizeof(line), file) != 0))
         {
@@ -1869,6 +1875,46 @@ namespace
                     ATHENA_FEATURE_EXTENSION_BASE) % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
             }
+            else if (strcmp(command, "css2-selectors") == 0)
+            {
+                if (css2_selectors_seen || (*arguments != '\0') ||
+                    (config.css_profile != ATHENA_CSS_PROFILE_LEVEL_2))
+                {
+                    status = ATHENA_STATUS_INVALID_ARGUMENT;
+                    break;
+                }
+                css2_selectors_seen = true;
+#if !ATHENA_CSS2_SELECTORS_ENABLED
+                status = ATHENA_STATUS_NOT_COMPILED;
+#else
+                feature_extensions.words[(ATHENA_FEATURE_CSS_2_SELECTORS -
+                    ATHENA_FEATURE_EXTENSION_BASE) / ATHENA_FEATURE_BITS_PER_WORD] |=
+                    (uint16_t)((uint16_t)1u << ((ATHENA_FEATURE_CSS_2_SELECTORS -
+                    ATHENA_FEATURE_EXTENSION_BASE) % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+            }
+            else if (strcmp(command, "selector-hover") == 0)
+            {
+                const size_t size = strlen(arguments);
+                if (selector_hover_seen || size == 0u || size >= 64u)
+                {
+                    status = ATHENA_STATUS_INVALID_ARGUMENT;
+                    break;
+                }
+                selector_hover_seen = true;
+                memcpy(selector_hover, arguments, size + 1u);
+            }
+            else if (strcmp(command, "selector-focus") == 0)
+            {
+                const size_t size = strlen(arguments);
+                if (selector_focus_seen || size == 0u || size >= 64u)
+                {
+                    status = ATHENA_STATUS_INVALID_ARGUMENT;
+                    break;
+                }
+                selector_focus_seen = true;
+                memcpy(selector_focus, arguments, size + 1u);
+            }
             else if (strcmp(command, "anchor-state") == 0)
             {
                 if (anchor_seen) { status = ATHENA_STATUS_INVALID_ARGUMENT; break; }
@@ -2280,6 +2326,7 @@ namespace
         athena::vector<athena_dom_doctype_t> doctypes_;
         athena::vector<athena_css_rule_t> rules_;
         athena::vector<athena_css_selector_part_t> parts_;
+        athena::vector<athena_css2_selector_attribute_t> css2_attributes_;
         athena::vector<athena_css_declaration_t> declarations_;
         athena::vector<athena_css_lookup_t> lookup_;
         athena::vector<uint16_t> classes_;
@@ -2287,8 +2334,11 @@ namespace
         const source_collection* css_sources_ = 0;
         uint8_t css1_cascade_ = 0u;
         uint8_t css1_pseudo_ = 0u;
+        uint8_t css2_selectors_ = 0u;
         uint8_t anchor_state_ = 0u;
         uint16_t active_anchor_id_ = ATHENA_INVALID_ID16;
+        uint16_t hover_id_ = ATHENA_INVALID_ID16;
+        uint16_t focus_id_ = ATHENA_INVALID_ID16;
         uint16_t html_profile_;
         uint8_t html20_mode_;
         bool html5_comments_ = false;
@@ -10035,6 +10085,10 @@ namespace
             ATHENA_NOEXCEPT;
         athena_status_t add_lookup(uint16_t string_id, uint16_t rule_index,
             uint16_t part_index, uint16_t kind) ATHENA_NOEXCEPT;
+        athena_status_t parse_css2_value(const uint8_t* data, uint32_t size,
+            uint32_t& cursor, uint8_t closing, uint16_t* value_id) ATHENA_NOEXCEPT;
+        athena_status_t parse_css2_attribute(const uint8_t* data, uint32_t size,
+            uint32_t& cursor, uint16_t rule_index, uint16_t part_index) ATHENA_NOEXCEPT;
         athena_status_t parse_selector(const uint8_t* data, uint32_t size,
             uint16_t rule_index) ATHENA_NOEXCEPT;
         athena_status_t sort_css_lookup() ATHENA_NOEXCEPT;
@@ -10053,7 +10107,7 @@ namespace
               encoding_scratch_(memory), html20_normalized_(memory),
               nodes_(memory), attributes_(memory), id_lookup_(memory), doctypes_(memory),
               rules_(memory),
-              parts_(memory), declarations_(memory), lookup_(memory), classes_(memory),
+              parts_(memory), css2_attributes_(memory), declarations_(memory), lookup_(memory), classes_(memory),
               html_profile_(ATHENA_HTML_PROFILE_HTML_5_3), html20_mode_(0u),
               xhtml_case_sensitive_(false), ready_(false)
         {
@@ -10072,6 +10126,7 @@ namespace
                 doctypes_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 rules_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 parts_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                css2_attributes_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 declarations_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 lookup_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 classes_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -10110,6 +10165,31 @@ namespace
         void set_css1_pseudo(uint8_t enabled) ATHENA_NOEXCEPT
         {
             css1_pseudo_ = enabled;
+        }
+
+        void set_css2_selectors(uint8_t enabled) ATHENA_NOEXCEPT
+        {
+            css2_selectors_ = enabled;
+        }
+
+        void set_css2_hover(const char* id) ATHENA_NOEXCEPT
+        {
+            if (id == 0 || *id == '\0')
+            {
+                hover_id_ = ATHENA_INVALID_ID16;
+                return;
+            }
+            (void)intern((const uint8_t*)id, (uint32_t)strlen(id), false, &hover_id_);
+        }
+
+        void set_css2_focus(const char* id) ATHENA_NOEXCEPT
+        {
+            if (id == 0 || *id == '\0')
+            {
+                focus_id_ = ATHENA_INVALID_ID16;
+                return;
+            }
+            (void)intern((const uint8_t*)id, (uint32_t)strlen(id), false, &focus_id_);
         }
 
         void set_css1_anchor_state(uint8_t state) ATHENA_NOEXCEPT
@@ -10677,11 +10757,94 @@ namespace
         return lookup_.push_back(entry);
     }
 
+    athena_status_t semantic_builder::parse_css2_value(const uint8_t* data,
+        uint32_t size, uint32_t& cursor, uint8_t closing, uint16_t* value_id) ATHENA_NOEXCEPT
+    {
+        skip_css(data, size, cursor);
+        if (cursor >= size) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        uint32_t first = cursor;
+        uint32_t length = 0u;
+        if (data[cursor] == (uint8_t)'\'' || data[cursor] == (uint8_t)'"')
+        {
+            const uint8_t quote = data[cursor];
+            first = ++cursor;
+            while (cursor < size && data[cursor] != quote)
+            {
+                if (data[cursor] == (uint8_t)'\\') return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+                ++cursor;
+            }
+            if (cursor >= size) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            length = cursor - first;
+            ++cursor;
+        }
+        else
+        {
+            first = cursor;
+            while (cursor < size && !space(data[cursor]) && data[cursor] != closing)
+            {
+                if (data[cursor] == (uint8_t)'\\' || data[cursor] == (uint8_t)'\'' ||
+                    data[cursor] == (uint8_t)'"') return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+                ++cursor;
+            }
+            length = cursor - first;
+            if (length == 0u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+        skip_css(data, size, cursor);
+        if (cursor >= size || data[cursor] != closing) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        ++cursor;
+        return intern(data + first, length, false, value_id);
+    }
+
+    athena_status_t semantic_builder::parse_css2_attribute(const uint8_t* data,
+        uint32_t size, uint32_t& cursor, uint16_t rule_index, uint16_t part_index) ATHENA_NOEXCEPT
+    {
+        athena_css2_selector_attribute_t attribute;
+        memset(&attribute, 0, sizeof(attribute));
+        attribute.rule_index = rule_index;
+        attribute.part_index = part_index;
+        attribute.value_id = ATHENA_INVALID_ID16;
+        attribute.kind = ATHENA_CSS2_ATTRIBUTE_PRESENT;
+        ++cursor;
+        skip_css(data, size, cursor);
+        if (cursor >= size) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        athena_status_t status = css_identifier(data, size, cursor, true, &attribute.name_id);
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+        skip_css(data, size, cursor);
+        if (cursor < size && data[cursor] != (uint8_t)']')
+        {
+            if (data[cursor] == (uint8_t)'=')
+            {
+                attribute.kind = ATHENA_CSS2_ATTRIBUTE_EXACT;
+                ++cursor;
+            }
+            else if ((data[cursor] == (uint8_t)'~' || data[cursor] == (uint8_t)'|') &&
+                cursor + 1u < size && data[cursor + 1u] == (uint8_t)'=')
+            {
+                attribute.kind = data[cursor] == (uint8_t)'~' ?
+                    (uint16_t)ATHENA_CSS2_ATTRIBUTE_INCLUDES : (uint16_t)ATHENA_CSS2_ATTRIBUTE_DASH;
+                cursor += 2u;
+            }
+            else
+            {
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            }
+            status = parse_css2_value(data, size, cursor, (uint8_t)']', &attribute.value_id);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+        }
+        else
+        {
+            if (cursor >= size) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            ++cursor;
+        }
+        return css2_attributes_.push_back(attribute);
+    }
+
     athena_status_t semantic_builder::parse_selector(const uint8_t* data,
         uint32_t size, uint16_t rule_index) ATHENA_NOEXCEPT
     {
         uint32_t cursor = 0u;
         uint16_t part_index = 0u;
+        uint16_t relation = ATHENA_CSS_SELECTOR_DESCENDANT_BEFORE;
         const uint16_t first_part = parts_.size();
         skip_css(data, size, cursor);
         while (cursor < size)
@@ -10693,9 +10856,9 @@ namespace
             part.tag_name_id = ATHENA_INVALID_ID16;
             part.id_name_id = ATHENA_INVALID_ID16;
             part.first_class = classes_.size();
-            part.flags = part_index != 0u ?
-                (uint16_t)ATHENA_CSS_SELECTOR_DESCENDANT_BEFORE : 0u;
+            part.flags = part_index != 0u ? relation : 0u;
             bool universal = false;
+            const uint16_t first_css2_attribute = css2_attributes_.size();
             if (data[cursor] == (uint8_t)'*')
             {
                 universal = true;
@@ -10713,13 +10876,23 @@ namespace
             for (;;)
             {
                 if (cursor == size || space(data[cursor]) ||
-                    (data[cursor] == (uint8_t)'/'))
+                    (data[cursor] == (uint8_t)'/') || (data[cursor] == (uint8_t)'>') ||
+                    (data[cursor] == (uint8_t)'+'))
                 {
                     break;
                 }
-                if (data[cursor] == (uint8_t)':' && css1_pseudo_ != 0u)
+                if (data[cursor] == (uint8_t)'[' && css2_selectors_ != 0u)
                 {
-                    if ((part.flags & ATHENA_CSS_SELECTOR_PSEUDO_MASK) != 0u)
+                    const athena_status_t attribute_status = parse_css2_attribute(
+                        data, size, cursor, rule_index, part_index);
+                    if (attribute_status != ATHENA_STATUS_SUCCESS) return attribute_status;
+                    continue;
+                }
+                if (data[cursor] == (uint8_t)':' &&
+                    (css1_pseudo_ != 0u || css2_selectors_ != 0u))
+                {
+                    if ((part.flags & (ATHENA_CSS_SELECTOR_FIRST_LINE |
+                        ATHENA_CSS_SELECTOR_FIRST_LETTER)) != 0u)
                         return ATHENA_STATUS_UNSUPPORTED_FEATURE;
                     ++cursor;
                     uint16_t pseudo_id = 0u;
@@ -10728,18 +10901,71 @@ namespace
                     if (pseudo_status != ATHENA_STATUS_SUCCESS) return pseudo_status;
                     const athena_interned_string_t& name = strings_[pseudo_id];
                     const uint8_t* bytes = semantic_builder::bytes(name);
-                    if (equal_literal(bytes, name.size, "first-line", 10u, true))
-                        part.flags |= ATHENA_CSS_SELECTOR_FIRST_LINE;
-                    else if (equal_literal(bytes, name.size, "first-letter", 12u, true))
-                        part.flags |= ATHENA_CSS_SELECTOR_FIRST_LETTER;
-                    else if (equal_literal(bytes, name.size, "link", 4u, true))
-                        part.flags |= ATHENA_CSS_SELECTOR_LINK;
-                    else if (equal_literal(bytes, name.size, "visited", 7u, true))
-                        part.flags |= ATHENA_CSS_SELECTOR_VISITED;
-                    else if (equal_literal(bytes, name.size, "active", 6u, true))
-                        part.flags |= ATHENA_CSS_SELECTOR_ACTIVE;
-                    else return ATHENA_STATUS_UNSUPPORTED_FEATURE;
-                    continue;
+                    if (equal_literal(bytes, name.size, "first-line", 10u, true) ||
+                        equal_literal(bytes, name.size, "first-letter", 12u, true))
+                    {
+                        if ((part.flags & (ATHENA_CSS_SELECTOR_PSEUDO_MASK |
+                            ATHENA_CSS2_SELECTOR_PSEUDO_MASK)) != 0u)
+                            return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+                        if (equal_literal(bytes, name.size, "first-line", 10u, true))
+                            part.flags |= ATHENA_CSS_SELECTOR_FIRST_LINE;
+                        else
+                            part.flags |= ATHENA_CSS_SELECTOR_FIRST_LETTER;
+                        continue;
+                    }
+                    if (equal_literal(bytes, name.size, "link", 4u, true) ||
+                        equal_literal(bytes, name.size, "visited", 7u, true) ||
+                        equal_literal(bytes, name.size, "active", 6u, true))
+                    {
+                        if (css1_pseudo_ != 0u &&
+                            (part.flags & ATHENA_CSS_SELECTOR_PSEUDO_MASK) != 0u)
+                            return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+                        if (equal_literal(bytes, name.size, "link", 4u, true))
+                            part.flags |= ATHENA_CSS_SELECTOR_LINK;
+                        else if (equal_literal(bytes, name.size, "visited", 7u, true))
+                            part.flags |= ATHENA_CSS_SELECTOR_VISITED;
+                        else
+                            part.flags |= ATHENA_CSS_SELECTOR_ACTIVE;
+                        continue;
+                    }
+                    if (css2_selectors_ != 0u)
+                    {
+                        if (equal_literal(bytes, name.size, "first-child", 11u, true))
+                        {
+                            part.flags |= ATHENA_CSS2_SELECTOR_FIRST_CHILD;
+                            continue;
+                        }
+                        if (equal_literal(bytes, name.size, "hover", 5u, true))
+                        {
+                            part.flags |= ATHENA_CSS2_SELECTOR_HOVER;
+                            continue;
+                        }
+                        if (equal_literal(bytes, name.size, "focus", 5u, true))
+                        {
+                            part.flags |= ATHENA_CSS2_SELECTOR_FOCUS;
+                            continue;
+                        }
+                        if (equal_literal(bytes, name.size, "lang", 4u, true))
+                        {
+                            if (cursor >= size || data[cursor] != (uint8_t)'(')
+                                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                            ++cursor;
+                            athena_css2_selector_attribute_t language;
+                            memset(&language, 0, sizeof(language));
+                            language.rule_index = rule_index;
+                            language.part_index = part_index;
+                            language.name_id = ATHENA_INVALID_ID16;
+                            language.kind = ATHENA_CSS2_ATTRIBUTE_LANGUAGE;
+                            const athena_status_t language_status = parse_css2_value(
+                                data, size, cursor, (uint8_t)')', &language.value_id);
+                            if (language_status != ATHENA_STATUS_SUCCESS) return language_status;
+                            const athena_status_t append_status = css2_attributes_.push_back(language);
+                            if (append_status != ATHENA_STATUS_SUCCESS) return append_status;
+                            part.flags |= ATHENA_CSS2_SELECTOR_LANG;
+                            continue;
+                        }
+                    }
+                    return ATHENA_STATUS_UNSUPPORTED_FEATURE;
                 }
                 if ((data[cursor] != (uint8_t)'#') &&
                     (data[cursor] != (uint8_t)'.'))
@@ -10779,7 +11005,9 @@ namespace
             part.class_count = (uint16_t)(classes_.size() - part.first_class);
             if (!universal && (part.tag_name_id == ATHENA_INVALID_ID16) &&
                 (part.id_name_id == ATHENA_INVALID_ID16) && (part.class_count == 0u) &&
-                (part.flags & ATHENA_CSS_SELECTOR_PSEUDO_MASK) == 0u)
+                (part.flags & (ATHENA_CSS_SELECTOR_PSEUDO_MASK |
+                    ATHENA_CSS2_SELECTOR_PSEUDO_MASK)) == 0u &&
+                css2_attributes_.size() == first_css2_attribute)
             {
                 return ATHENA_STATUS_UNSUPPORTED_FORMAT;
             }
@@ -10825,6 +11053,17 @@ namespace
             }
             ++part_index;
             skip_css(data, size, cursor);
+            relation = ATHENA_CSS_SELECTOR_DESCENDANT_BEFORE;
+            if (cursor < size && (data[cursor] == (uint8_t)'>' || data[cursor] == (uint8_t)'+'))
+            {
+                if (css2_selectors_ == 0u) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+                relation = data[cursor] == (uint8_t)'>' ?
+                    (uint16_t)ATHENA_CSS2_SELECTOR_CHILD_BEFORE :
+                    (uint16_t)ATHENA_CSS2_SELECTOR_ADJACENT_BEFORE;
+                ++cursor;
+                skip_css(data, size, cursor);
+                if (cursor == size) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            }
             if ((part.flags & (ATHENA_CSS_SELECTOR_FIRST_LINE | ATHENA_CSS_SELECTOR_FIRST_LETTER)) != 0u &&
                 cursor < size) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
         }
@@ -11165,15 +11404,18 @@ namespace
                 const uint16_t group_first = parts_.size();
                 const uint16_t lookup_first = lookup_.size();
                 const uint16_t class_first = classes_.size();
+                const uint16_t css2_attribute_first = css2_attributes_.size();
                 status = parse_selector(source.bytes + group_begin, group_end - group_begin,
                     rule_index);
                 if (status != ATHENA_STATUS_SUCCESS)
                 {
-                    if (css1_cascade_ == 0u || status == ATHENA_STATUS_OUT_OF_MEMORY)
+                    if ((css1_cascade_ == 0u && css2_selectors_ == 0u) ||
+                        status == ATHENA_STATUS_OUT_OF_MEMORY)
                         return status;
                     (void)parts_.resize(group_first);
                     (void)lookup_.resize(lookup_first);
                     (void)classes_.resize(class_first);
+                    (void)css2_attributes_.resize(css2_attribute_first);
                     status = css_skip_rule(source.bytes, source.byte_size, cursor);
                     if (status != ATHENA_STATUS_SUCCESS) return status;
                     skip_rule = true;
@@ -11511,6 +11753,15 @@ namespace
         }
         if (active_anchor_id_ != ATHENA_INVALID_ID16)
             active_anchor_id_ = remap_[active_anchor_id_];
+        if (hover_id_ != ATHENA_INVALID_ID16) hover_id_ = remap_[hover_id_];
+        if (focus_id_ != ATHENA_INVALID_ID16) focus_id_ = remap_[focus_id_];
+        for (uint16_t index = 0u; index < css2_attributes_.size(); ++index)
+        {
+            if (css2_attributes_[index].name_id != ATHENA_INVALID_ID16)
+                css2_attributes_[index].name_id = remap_[css2_attributes_[index].name_id];
+            if (css2_attributes_[index].value_id != ATHENA_INVALID_ID16)
+                css2_attributes_[index].value_id = remap_[css2_attributes_[index].value_id];
+        }
         for (uint16_t index = 0u; index < doctypes_.size(); ++index)
         {
             doctypes_[index].public_id = remap_[doctypes_[index].public_id];
@@ -11631,6 +11882,8 @@ namespace
             ATHENA_PACKAGE_SECTION_DOM_ATTRIBUTES, attributes_, chunk_bytes, false);
         if (status == ATHENA_STATUS_SUCCESS) status = add_stream(output, sections,
             ATHENA_PACKAGE_SECTION_CSS_SELECTOR_PARTS, parts_, chunk_bytes, false);
+        if (status == ATHENA_STATUS_SUCCESS && css2_selectors_ != 0u) status = add_stream(output, sections,
+            ATHENA_PACKAGE_SECTION_CSS_2_SELECTOR_ATTRIBUTES, css2_attributes_, chunk_bytes, false);
         if (status == ATHENA_STATUS_SUCCESS) status = add_stream(output, sections,
             ATHENA_PACKAGE_SECTION_CSS_DECLARATIONS, declarations_, chunk_bytes, false);
         if (status == ATHENA_STATUS_SUCCESS) status = add_stream(output, sections,
@@ -11667,6 +11920,8 @@ namespace
             status = add_records(sections, ATHENA_PACKAGE_SECTION_DOM_DOCTYPE, doctypes_);
         if (status == ATHENA_STATUS_SUCCESS) status = add_records(sections,
             ATHENA_PACKAGE_SECTION_CSS_SELECTOR_PARTS, parts_);
+        if (status == ATHENA_STATUS_SUCCESS && css2_selectors_ != 0u) status = add_records(sections,
+            ATHENA_PACKAGE_SECTION_CSS_2_SELECTOR_ATTRIBUTES, css2_attributes_);
         if (status == ATHENA_STATUS_SUCCESS) status = add_records(sections,
             ATHENA_PACKAGE_SECTION_CSS_DECLARATIONS, declarations_);
         if (status == ATHENA_STATUS_SUCCESS) status = add_records(sections,
@@ -12223,6 +12478,14 @@ namespace
             const athena_dom_node_t& node, const char* name) ATHENA_NOEXCEPT;
         static bool class_has(const semantic_builder& semantic, uint16_t value_id,
             uint16_t class_id) ATHENA_NOEXCEPT;
+        static uint16_t attribute_value_id(const semantic_builder& semantic,
+            const athena_dom_node_t& node, uint16_t name_id) ATHENA_NOEXCEPT;
+        static bool match_css2_attributes(const semantic_builder& semantic,
+            const athena_css_selector_part_t& part, const athena_dom_node_t& node) ATHENA_NOEXCEPT;
+        static bool first_element_child(const semantic_builder& semantic,
+            const athena_dom_node_t& node, uint16_t node_index) ATHENA_NOEXCEPT;
+        static uint16_t previous_element_sibling(const semantic_builder& semantic,
+            const athena_dom_node_t& node) ATHENA_NOEXCEPT;
         static bool match_part(const semantic_builder& semantic,
             const athena_css_selector_part_t& part, uint16_t node_index)
             ATHENA_NOEXCEPT;
@@ -12783,6 +13046,76 @@ namespace
         return false;
     }
 
+    uint16_t layout_builder::attribute_value_id(const semantic_builder& semantic,
+        const athena_dom_node_t& node, uint16_t name_id) ATHENA_NOEXCEPT
+    {
+        for (uint16_t offset = 0u; offset < node.attribute_count; ++offset)
+        {
+            const athena_dom_attribute_t& attribute =
+                semantic.attributes_[(uint16_t)(node.first_attribute + offset)];
+            if (attribute.name_id == name_id) return attribute.value_id;
+        }
+        return ATHENA_INVALID_ID16;
+    }
+
+    bool layout_builder::match_css2_attributes(const semantic_builder& semantic,
+        const athena_css_selector_part_t& part, const athena_dom_node_t& node) ATHENA_NOEXCEPT
+    {
+        for (uint16_t index = 0u; index < semantic.css2_attributes_.size(); ++index)
+        {
+            const athena_css2_selector_attribute_t& selector = semantic.css2_attributes_[index];
+            if (selector.rule_index != part.rule_index || selector.part_index != part.part_index ||
+                selector.kind == ATHENA_CSS2_ATTRIBUTE_LANGUAGE) continue;
+            const uint16_t actual_id = attribute_value_id(semantic, node, selector.name_id);
+            if (selector.kind == ATHENA_CSS2_ATTRIBUTE_PRESENT)
+            {
+                if (actual_id == ATHENA_INVALID_ID16) return false;
+                continue;
+            }
+            if (actual_id == ATHENA_INVALID_ID16) return false;
+            if (selector.kind == ATHENA_CSS2_ATTRIBUTE_EXACT)
+            {
+                if (actual_id != selector.value_id) return false;
+                continue;
+            }
+            if (selector.kind == ATHENA_CSS2_ATTRIBUTE_INCLUDES)
+            {
+                if (!class_has(semantic, actual_id, selector.value_id)) return false;
+                continue;
+            }
+            if (actual_id == selector.value_id) continue;
+            const athena_interned_string_t& actual = semantic.strings_[actual_id];
+            const athena_interned_string_t& expected = semantic.strings_[selector.value_id];
+            const uint8_t* actual_bytes = semantic.pool_.data() + actual.offset;
+            const uint8_t* expected_bytes = semantic.pool_.data() + expected.offset;
+            if (actual.size <= expected.size ||
+                memcmp(actual_bytes, expected_bytes, expected.size) != 0 ||
+                actual_bytes[expected.size] != (uint8_t)'-') return false;
+        }
+        return true;
+    }
+
+    bool layout_builder::first_element_child(const semantic_builder& semantic,
+        const athena_dom_node_t& node, uint16_t node_index) ATHENA_NOEXCEPT
+    {
+        if (node.parent == ATHENA_INVALID_ID16) return false;
+        uint16_t current = semantic.nodes_[node.parent].first_child;
+        while (current != ATHENA_INVALID_ID16 &&
+            (semantic.nodes_[current].flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT)
+            current = semantic.nodes_[current].next_sibling;
+        return current == node_index;
+    }
+
+    uint16_t layout_builder::previous_element_sibling(const semantic_builder& semantic,
+        const athena_dom_node_t& node) ATHENA_NOEXCEPT
+    {
+        uint16_t current = node.previous_sibling;
+        while (current != ATHENA_INVALID_ID16 &&
+            (semantic.nodes_[current].flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT)
+            current = semantic.nodes_[current].previous_sibling;
+        return current;
+    }
+
     bool layout_builder::match_part(const semantic_builder& semantic,
         const athena_css_selector_part_t& part, uint16_t node_index) ATHENA_NOEXCEPT
     {
@@ -12806,6 +13139,36 @@ namespace
                     (uint8_t)ATHENA_CSS1_ANCHOR_ACTIVE : (uint8_t)ATHENA_CSS1_ANCHOR_LINK;
             if (actual != required) return false;
         }
+        if ((part.flags & ATHENA_CSS2_SELECTOR_FIRST_CHILD) != 0u &&
+            !first_element_child(semantic, node, node_index)) return false;
+        if ((part.flags & ATHENA_CSS2_SELECTOR_HOVER) != 0u &&
+            attribute(semantic, node, "id") != semantic.hover_id_) return false;
+        if ((part.flags & ATHENA_CSS2_SELECTOR_FOCUS) != 0u &&
+            attribute(semantic, node, "id") != semantic.focus_id_) return false;
+        if ((part.flags & ATHENA_CSS2_SELECTOR_LANG) != 0u)
+        {
+            uint16_t expected = ATHENA_INVALID_ID16;
+            for (uint16_t index = 0u; index < semantic.css2_attributes_.size(); ++index)
+            {
+                const athena_css2_selector_attribute_t& language = semantic.css2_attributes_[index];
+                if (language.rule_index == part.rule_index &&
+                    language.part_index == part.part_index &&
+                    language.kind == ATHENA_CSS2_ATTRIBUTE_LANGUAGE)
+                {
+                    expected = language.value_id;
+                    break;
+                }
+            }
+            uint16_t current = node_index;
+            uint16_t actual = ATHENA_INVALID_ID16;
+            while (current != ATHENA_INVALID_ID16 && actual == ATHENA_INVALID_ID16)
+            {
+                actual = attribute(semantic, semantic.nodes_[current], "lang");
+                current = semantic.nodes_[current].parent;
+            }
+            if (expected == ATHENA_INVALID_ID16 || actual != expected) return false;
+        }
+        if (!match_css2_attributes(semantic, part, node)) return false;
         if ((part.tag_name_id != ATHENA_INVALID_ID16) &&
             (part.tag_name_id != node.name_id))
         {
@@ -12845,15 +13208,32 @@ namespace
                     semantic.parts_[rule.first_part + part_index];
                 if (offset != 0u)
                 {
+                    const athena_css_selector_part_t& relation_part =
+                        semantic.parts_[rule.first_part + part_index + 1u];
+                    const uint16_t relation = relation_part.flags &
+                        (ATHENA_CSS_SELECTOR_DESCENDANT_BEFORE | ATHENA_CSS2_SELECTOR_RELATION_MASK);
                     bool found = false;
-                    while (current != ATHENA_INVALID_ID16)
+                    if (relation == ATHENA_CSS2_SELECTOR_CHILD_BEFORE)
                     {
                         current = semantic.nodes_[current].parent;
-                        if ((current != ATHENA_INVALID_ID16) &&
-                            match_part(semantic, part, current))
+                        found = current != ATHENA_INVALID_ID16 && match_part(semantic, part, current);
+                    }
+                    else if (relation == ATHENA_CSS2_SELECTOR_ADJACENT_BEFORE)
+                    {
+                        current = previous_element_sibling(semantic, semantic.nodes_[current]);
+                        found = current != ATHENA_INVALID_ID16 && match_part(semantic, part, current);
+                    }
+                    else
+                    {
+                        while (current != ATHENA_INVALID_ID16)
                         {
-                            found = true;
-                            break;
+                            current = semantic.nodes_[current].parent;
+                            if ((current != ATHENA_INVALID_ID16) &&
+                                match_part(semantic, part, current))
+                            {
+                                found = true;
+                                break;
+                            }
                         }
                     }
                     if (!found)
@@ -13000,8 +13380,22 @@ namespace
             {
                 const athena_css_selector_part_t& part = semantic.parts_[rule.first_part + index];
                 group.ids += part.id_name_id != ATHENA_INVALID_ID16 ? 1u : 0u;
-                group.classes = (uint16_t)(group.classes + part.class_count +
-                    ((part.flags & ATHENA_CSS_SELECTOR_PSEUDO_MASK) != 0u ? 1u : 0u));
+                uint16_t pseudo = part.flags & (ATHENA_CSS_SELECTOR_PSEUDO_MASK |
+                    ATHENA_CSS2_SELECTOR_PSEUDO_MASK);
+                uint16_t pseudo_count = 0u;
+                while (pseudo != 0u)
+                {
+                    ++pseudo_count;
+                    pseudo = (uint16_t)(pseudo & (uint16_t)(pseudo - 1u));
+                }
+                uint16_t attribute_count = 0u;
+                for (uint16_t attribute = 0u; attribute < semantic.css2_attributes_.size(); ++attribute)
+                {
+                    const athena_css2_selector_attribute_t& selector = semantic.css2_attributes_[attribute];
+                    if (selector.rule_index == part.rule_index && selector.part_index == part.part_index &&
+                        selector.kind != ATHENA_CSS2_ATTRIBUTE_LANGUAGE) ++attribute_count;
+                }
+                group.classes = (uint16_t)(group.classes + part.class_count + pseudo_count + attribute_count);
                 group.tags += part.tag_name_id != ATHENA_INVALID_ID16 ? 1u : 0u;
             }
             if (better(group, result))
@@ -20677,9 +21071,11 @@ namespace
         bool scripting_off = false;
         uint8_t anchor_state = ATHENA_CSS1_ANCHOR_LINK;
         char active_anchor[64];
+        char selector_hover[64];
+        char selector_focus[64];
         athena_status_t status = parse_manifest(
             manifest_path, sources, documents, resources, config, feature_extensions,
-            scripting_off, anchor_state, active_anchor);
+            scripting_off, anchor_state, active_anchor, selector_hover, selector_focus);
         if (status != ATHENA_STATUS_SUCCESS)
         {
             return report(status, manifest_path);
@@ -20690,6 +21086,11 @@ namespace
         semantic.set_css1_pseudo((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_1 &&
             athena_feature_set_contains_extension(&feature_extensions,
                 ATHENA_FEATURE_CSS_1_PSEUDO) != 0u));
+        semantic.set_css2_selectors((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_2 &&
+            athena_feature_set_contains_extension(&feature_extensions,
+                ATHENA_FEATURE_CSS_2_SELECTORS) != 0u));
+        semantic.set_css2_hover(selector_hover);
+        semantic.set_css2_focus(selector_focus);
         semantic.set_css1_anchor_state(anchor_state);
         semantic.set_css1_anchor_active(active_anchor);
         semantic.set_html5_comments((uint8_t)((config.package_flags &

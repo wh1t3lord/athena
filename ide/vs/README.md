@@ -6,11 +6,11 @@ This directory contains **ready-to-open `.sln` and `.vcxproj` files**, plus gene
 
 | Directory | IDE/toolchain | Solution | Projects |
 | --- | --- | --- | --- |
-| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 188 core |
-| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 188 core |
-| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 255 core + tools/applications |
-| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 255 core + tools/applications |
-| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 255 core + tools/applications |
+| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 191 core |
+| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 191 core |
+| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 258 core + tools/applications |
+| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 258 core + tools/applications |
+| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 258 core + tools/applications |
 
 All projects use relative source and include paths. Object files, libraries, executables, and logs are written only to `build/ide/<version>`, never next to the sources.
 
@@ -101,6 +101,7 @@ VS2013 and VS2017 include:
 - `athena_html50_media_smoke` and `athena_html50_media_cpp11_smoke` — feature 44 source selection, embedded/sidecar/runtime reads, resource dependencies, and two-read loading.
 - `athena_html50_media_disabled_smoke` — physical media feature removal with matching implementation/consumer definitions.
 - `athena_css1_color_smoke`, `athena_css1_background_smoke`, `athena_css1_position_smoke`, `athena_css1_shorthand_smoke`, `athena_css1_spacing_smoke`, `athena_css1_decoration_smoke`, `athena_css1_transform_smoke`, `athena_css1_align_smoke`, `athena_css1_indent_smoke`, `athena_css1_vertical_smoke`, `athena_css1_margin_smoke`, `athena_css1_padding_smoke`, `athena_css1_border_smoke`, `athena_css1_border_color_smoke`, `athena_css1_border_style_smoke`, `athena_css1_border_shorthand_smoke`, `athena_css1_display_smoke`, `athena_css1_float_smoke`, `athena_css1_list_style_smoke`, `athena_css1_box_smoke`, `athena_css1_cascade_smoke`, and `athena_css1_pseudo_smoke` — CSS1 computed records, geometry, paint batching, and reference RGBA checks; disabled variants verify physical feature removal.
+- `athena_css2_selectors_smoke` — CSS2 attribute selectors, combinators, first-child, inherited language, hover/focus, exact computed colors, and reference RGBA; disabled variant verifies physical feature removal.
 - `athena_pmr_string_smoke` — C++11 PMR string SSO, contiguous resource growth, aliases, mutations, lookup, and bounded errors.
 - `athena_pmr_string_disabled_smoke` — physical PMR string feature removal.
 

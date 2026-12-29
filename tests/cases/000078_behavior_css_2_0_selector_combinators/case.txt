@@ -1,8 +1,8 @@
 behavior=Match descendant, child and adjacent selectors
 css=input/site.css
 css_fnv1a=0xD66FA002
-evidence=
-evidence_case=
+evidence=golden/selectors-v1.json
+evidence_case=001214_css2_selectors
 family=CSS2.0
 feature=selector-combinators
 html=input/index.html
@@ -13,4 +13,4 @@ profiles=CSS_2_0
 reason=
 reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#selector
 schema=1
-status=IMPLEMENTING
+status=PASS

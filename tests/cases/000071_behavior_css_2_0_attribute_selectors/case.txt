@@ -1,8 +1,8 @@
 behavior=Match presence, exact, includes and dash attribute selectors
 css=input/site.css
 css_fnv1a=0x9CB2336B
-evidence=
-evidence_case=
+evidence=golden/selectors-v1.json
+evidence_case=001214_css2_selectors
 family=CSS2.0
 feature=attribute-selectors
 html=input/index.html
@@ -13,4 +13,4 @@ profiles=CSS_2_0
 reason=
 reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#attribute-selectors
 schema=1
-status=IMPLEMENTING
+status=PASS

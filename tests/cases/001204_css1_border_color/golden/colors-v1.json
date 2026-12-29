@@ -1,0 +1,100 @@
+{
+  "browser_comparisons": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "computed_deltas": 0,
+    "computed_exact": 80,
+    "computed_values": 80,
+    "deltas": {
+      "inline_font": {
+        "athena_advance": 8.0,
+        "athena_box_height": 30.0,
+        "brave_advance": 8.796875,
+        "brave_range_height": 29.0
+      }
+    },
+    "documents": 1,
+    "dpr": 1,
+    "glyph_y": 3,
+    "glyph_y_deltas": 0,
+    "glyph_y_exact": 3,
+    "horizontal_dom_checks": 3,
+    "local_geometry": 80,
+    "local_geometry_deltas": 3,
+    "local_geometry_exact": 77,
+    "metadata": "tests/cases/001204_css1_border_color/golden/browser-colors.json",
+    "metadata_fnv1a": "0x0DD0BC3B",
+    "viewport": "640x900"
+  },
+  "inputs": {
+    "colors.athbake": {
+      "fnv1a": "0x547AA330",
+      "path": "tests/cases/001204_css1_border_color/input/colors.athbake"
+    },
+    "colors.css": {
+      "fnv1a": "0xE6E3C314",
+      "path": "tests/cases/001204_css1_border_color/input/colors.css"
+    },
+    "colors.html": {
+      "fnv1a": "0xF5642CC9",
+      "path": "tests/cases/001204_css1_border_color/input/colors.html"
+    }
+  },
+  "profile": "CSS_1_BORDER_COLOR",
+  "rendering": {
+    "border_pixel_samples": 80,
+    "border_pixel_samples_exact": 80,
+    "browser_pixel_identity_claimed": false,
+    "browser_png_path": "tests/cases/001204_css1_border_color/golden/browser-colors.png",
+    "browser_png_sha256": "11196f665b71cfcb4a3b45b4957cd8ab23d0c59cb9c03a482e85f63885b8ba3b",
+    "comparison": "Per-side RGBA commands and 80 side samples are checked in each renderer's local box",
+    "from_surface": true,
+    "reference_rgba_bytes": 2304000,
+    "reference_rgba_fnv1a": "0x485D4315",
+    "reference_rgba_path": "tests/cases/001204_css1_border_color/golden/colors-v1.rgba",
+    "visible_glyph_checks": 3
+  },
+  "schema": 1,
+  "scope": {
+    "browser_identical_typography_claimed": false,
+    "complete_css1_claimed": false,
+    "currentcolor_and_custom_rgba": true,
+    "existing_c99_abi_changed": false,
+    "explicit_inherit_no_implicit": true,
+    "four_longhands_and_shorthand": true,
+    "hex_rgb_percent_clamping": true,
+    "inline_borders_preserve_baseline": true,
+    "other_border_styles": false,
+    "raw_byte_components_without_interning": true,
+    "transparent_border": true
+  },
+  "specification": "https://www.w3.org/TR/2008/REC-CSS1-20080411/#border-color",
+  "status": "PASS",
+  "supported": {
+    "batches": 4,
+    "border_color_records": 41,
+    "commands": 83,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "dom_nodes": 65,
+    "draw_calls": 4,
+    "glyphs": 3,
+    "ids": 39,
+    "package_bytes": 15232,
+    "package_fnv1a": "0xD4CF1359",
+    "package_path": "tests/cases/001204_css1_border_color/golden/colors-v1.athb",
+    "physical_preorder_validated": true,
+    "record_bytes": 20,
+    "section_version": 1,
+    "sections": 28,
+    "targets": 20,
+    "text_runs": 3
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_and_runtime_switches": true,
+    "legacy_profile_without_directive": true,
+    "malformed_records_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

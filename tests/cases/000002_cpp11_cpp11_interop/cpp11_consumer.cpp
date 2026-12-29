@@ -51,7 +51,7 @@ int main()
                       ATHENA_STATUS_SUCCESS);
     header.required_features[3] = 0x8000u;
     ATHENA_TEST_CHECK(athena_binary_header_validate(&header) ==
-                      ATHENA_STATUS_NOT_COMPILED);
+                      ATHENA_STATUS_SUCCESS);
     header = athena_binary_header_create();
     header.payload_alignment = 3u;
     ATHENA_TEST_CHECK(athena_binary_header_validate(&header) ==

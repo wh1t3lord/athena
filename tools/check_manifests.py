@@ -92,6 +92,7 @@ from css1_vertical_evidence import outputs as generate_css1_vertical_evidence
 from css1_margin_evidence import outputs as generate_css1_margin_evidence
 from css1_padding_evidence import outputs as generate_css1_padding_evidence
 from css1_border_evidence import outputs as generate_css1_border_evidence
+from css1_border_color_evidence import outputs as generate_css1_border_color_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -266,11 +267,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 159),
-        "vs17": ("v141", 159),
-        "vs19": ("v142", 226),
-        "vs22": ("v143", 226),
-        "vs26": ("v145", 226),
+        "vs13": ("v120", 162),
+        "vs17": ("v141", 162),
+        "vs19": ("v142", 229),
+        "vs22": ("v143", 229),
+        "vs26": ("v145", 229),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -2780,6 +2781,84 @@ def validate_css1_border():
         fail("CSS1 border CTest registration is incomplete")
 
 
+def validate_css1_border_color():
+    case = "001204_css1_border_color"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "colors-manifest.txt")
+    for key, value in (("schema", 1), ("ids", 39), ("targets", 20),
+            ("border_color_records", 41), ("record_bytes", 20), ("section_version", 1),
+            ("text_runs", 3), ("glyphs", 3), ("commands", 83), ("batches", 4),
+            ("draw_calls", 4), ("computed_values", 80), ("computed_exact", 80),
+            ("computed_deltas", 0), ("local_geometry", 80), ("geometry_exact", 77),
+            ("geometry_deltas", 3), ("glyph_y", 3), ("glyph_exact", 3),
+            ("glyph_deltas", 0), ("border_pixel_samples", 80), ("pixel_exact", 80),
+            ("visible_glyph_checks", 3), ("differences", 0), ("package_bytes", 15232),
+            ("complete_css1", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS1 border-color manifest mismatch: " + key)
+    if fields["profile"] != "CSS_1_BORDER_COLOR" or fields["status"] != "PASS":
+        fail("CSS1 border-color profile/status mismatch")
+    for path, content in generate_css1_border_color_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS1 border-color reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "colors-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
+            supported["ids"] != 39 or supported["targets"] != 20 or \
+            supported["border_color_records"] != 41 or supported["text_runs"] != 3 or \
+            supported["glyphs"] != 3 or supported["commands"] != 83 or \
+            supported["batches"] != 4 or supported["draw_calls"] != 4 or \
+            supported["differences"] != 0 or not supported["deterministic_repeated_bake"] or \
+            not supported["physical_preorder_validated"]:
+        fail("CSS1 border-color comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            fields["package_fnv1a"] != supported["package_fnv1a"]:
+        fail("CSS1 border-color package identity mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["computed_values"] != 80 or browser["computed_exact"] != 80 or \
+            browser["computed_deltas"] != 0 or browser["local_geometry"] != 80 or \
+            browser["local_geometry_exact"] != 77 or browser["local_geometry_deltas"] != 3 or \
+            browser["glyph_y"] != 3 or browser["glyph_y_exact"] != 3 or \
+            browser["glyph_y_deltas"] != 0 or browser["horizontal_dom_checks"] != 3 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x900" or browser["dpr"] != 1 or \
+            browser["metadata_fnv1a"] != html50_metadata_content_id(ROOT / browser["metadata"]):
+        fail("CSS1 border-color browser inventory mismatch")
+    rendering = evidence["rendering"]
+    rgba = (ROOT / rendering["reference_rgba_path"]).read_bytes()
+    browser_png = (ROOT / rendering["browser_png_path"]).read_bytes()
+    if rendering["visible_glyph_checks"] != 3 or rendering["border_pixel_samples"] != 80 or \
+            rendering["border_pixel_samples_exact"] != 80 or not rendering["from_surface"] or \
+            rendering["browser_pixel_identity_claimed"] or len(rgba) != 640 * 900 * 4 or \
+            rendering["reference_rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)) or \
+            fields["rgba_fnv1a"] != rendering["reference_rgba_fnv1a"] or \
+            rendering["browser_png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("CSS1 border-color rendering evidence mismatch")
+    scope = evidence["scope"]
+    if not scope["four_longhands_and_shorthand"] or not scope["currentcolor_and_custom_rgba"] or \
+            not scope["hex_rgb_percent_clamping"] or not scope["transparent_border"] or \
+            not scope["explicit_inherit_no_implicit"] or \
+            not scope["raw_byte_components_without_interning"] or \
+            not scope["inline_borders_preserve_baseline"] or scope["other_border_styles"] or \
+            scope["complete_css1_claimed"] or scope["browser_identical_typography_claimed"] or \
+            scope["existing_c99_abi_changed"]:
+        fail("CSS1 border-color scope exceeds implemented behavior")
+    if not evidence["validation"]["reference_rgba_reproduced"] or \
+            not evidence["validation"]["legacy_profile_without_directive"] or \
+            not evidence["validation"]["malformed_records_rejected"] or \
+            not evidence["validation"]["compile_and_runtime_switches"]:
+        fail("CSS1 border-color validation contract mismatch")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS1 border-color input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css1_border_color_smoke" not in cmake or "athena_css1_border_color_corpus" not in cmake or \
+            "athena_css1_border_color_disabled_smoke" not in cmake:
+        fail("CSS1 border-color CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -3282,8 +3361,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 137:
-        fail("VS2013 runner must invoke 137 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 139:
+        fail("VS2013 runner must invoke 139 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -3521,6 +3600,7 @@ def main():
         validate_css1_margin()
         validate_css1_padding()
         validate_css1_border()
+        validate_css1_border_color()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()
@@ -3614,6 +3694,7 @@ def main():
     print("CSS1 margins: 100 exact + 8 computed deltas, 101 exact + 7 geometry deltas, 29 commands: PASS")
     print("CSS1 padding: 72 exact + 8 computed deltas, 73 exact + 7 geometry deltas, 22 commands: PASS")
     print("CSS1 border: 92 exact + 4 computed deltas, 91 exact + 5 geometry deltas, 96 pixels/commands: PASS")
+    print("CSS1 border-color: 80 exact computed, 77 exact + 3 geometry deltas, 80 pixels/83 commands: PASS")
     print("HTML 5.0 document nodes: feature 50, DOM v3, 17 nodes, 1216 bytes, zero DOM differences: PASS")
     print("HTML 5.1 temporal: 38 exact Brave comparisons, 12 invalid controls, feature 45: PASS")
     print("HTML 5.2 delta: open/closed dialog, removed keygen, exact Brave DOM/rect/GET: PASS")

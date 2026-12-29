@@ -172,10 +172,10 @@ int main(int argc, char** argv)
             ATHENA_STATUS_SUCCESS);
         header.required_features[ATHENA_FEATURE_WORD_COUNT - 1u] = 0x8000u;
         ATHENA_TEST_CHECK(athena_binary_header_validate(&header) ==
-            ATHENA_STATUS_NOT_COMPILED);
+            ATHENA_STATUS_SUCCESS);
         ATHENA_TEST_CHECK(load_package(&header, file + ATHENA_BINARY_HEADER_SIZE,
             (uint32_t)file_size - ATHENA_BINARY_HEADER_SIZE, &package, &io) ==
-            ATHENA_STATUS_NOT_COMPILED);
+            ATHENA_STATUS_SUCCESS);
         ATHENA_TEST_CHECK(package.read_calls == 1u && io.read_calls == 1u);
         {
             athena_bake_config_t bake_config = athena_bake_config_create();

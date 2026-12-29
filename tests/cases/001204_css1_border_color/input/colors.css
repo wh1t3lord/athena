@@ -1,0 +1,25 @@
+body, div, span { color: #000; font-family: monospace; font-size: 16px; line-height: 20px; }
+body { margin: 0; }
+.case { width: 200px; }
+.target { width: 80px; height: 20px; border-width: 2px; border-style: solid; }
+.family { height: auto; }
+.family .target { width: 40px; }
+#color-initial { color: #112233; }
+#color-longhands { border-top-color: red; border-right-color: #00FF00; border-bottom-color: #0000FF; border-left-color: rgb(1,2,3); }
+#color-short1 { border-color: #AABBCC; }
+#color-short2 { border-color: #112233 #445566; }
+#color-short3 { border-color: #112233 #445566 #778899; }
+#color-short4 { border-color: #112233 #445566 #778899 #AABBCC; }
+#color-named { border-color: red; }
+#color-hex { border-color: #0F0; }
+#color-rgb { border-color: rgb(1,2,3); }
+#color-rgb-percent { border-color: rgb(100%,50%,0%); }
+#color-clamp { border-color: rgb(300,-5,260); }
+#color-current { color: #ABCDEF; border-color: currentColor; }
+#color-override { border-color: #112233; border-top-color: #AABBCC; }
+#color-invalid { border-color: #112233; border-color: #AABBCC bogus; }
+#color-parent-default, #color-parent-inherit { color: #123456; border-color: #789ABC; }
+#color-child-default { color: #654321; }
+#color-child-inherit { color: #654321; border-color: inherit; }
+#color-transparent { border-color: transparent; }
+#color-inline { padding: 1px 2px; border-width: 2px 4px 6px 8px; border-style: solid; border-top-color: red; border-right-color: #00FF00; border-bottom-color: #0000FF; border-left-color: #112233; }

@@ -1,5 +1,35 @@
 # Athena — история выполненной работы
 
+## 2026-12-29 — Этап 5.1.18: CSS1 border-color
+
+1. **Feature 63 и compact per-side color records.**
+   - Добавлены default-on `ATHENA_CSS1_BORDER_COLOR_ENABLED`, independent runtime switch и optional section 53 v1. 20-byte record содержит node index, зарезервированное поле для natural 4-byte alignment и four RGBA32 values. C99 lookup проверяет ownership, reserved и duplicates; compile-off возвращает `NOT_COMPILED`.
+   - Manifest directive `css1-border-color` выбирает новый profile; без него section 53 отсутствует и прежний currentColor paint сохраняется. Runtime disable отклоняет section 53, compile-disabled consumer возвращает `NOT_COMPILED`.
+   - Four longhands и shorthand используют independent per-side cascade priorities. Named/hex/RGB/percentage values разбираются прямо из raw bytes без `std::string` и interning; out-of-range RGB/percentage channels ограничиваются диапазоном. `transparent` даёт RGBA 0, malformed declarations не меняют предыдущее значение.
+
+2. **CurrentColor, inheritance и paint.**
+   - `currentColor` вычисляется после полного каскада, поэтому наследуется именно ключевое слово, а не устаревший RGBA родителя. Explicit `inherit` копирует resolved parent RGBA; default child использует собственный `color`.
+   - Border paint получает отдельные top/right/bottom/left RGBA. При отсутствии section 53 сохраняется прежний `box.color`; inline vertical borders по-прежнему не меняют baseline или line height.
+   - Runtime validator проверяет каждую border rect по per-side color record вместе с геометрией. Некорректная сторона больше не может пройти как background или другой border.
+
+3. **Brave и deterministic evidence.**
+   - Case `001204_css1_border_color` содержит **39 IDs, 20 targets, 41 records, 65 nodes и 40 boxes** при 640×900, DPR 1. Все **80/80 computed colors** совпадают; local geometry — **77/80 exact**, три documented inline font deltas. Glyph-Y совпадает **3/3**.
+   - Все **80/80 per-side pixel samples** совпадают. Package содержит **3 runs / 3 glyphs, 83 commands, 4 batches / 4 draw calls**. Размер — **15 232 bytes**, FNV-1a `0xD4CF1359`; reference RGBA — `0x485D4315`.
+   - Brave Browser **159.1.101.68**, `fromSurface=true`; evidence runner подтверждает **0 differences, 0 changed**. C99 smoke проверяет raw records, pixels, malformed inputs, two reads, physical/runtime opt-outs; repeated bake и reference RGBA детерминированы.
+
+4. **Compatibility и offline integration.**
+   - Feature 63 занял последний свободный bit существующего four-word bitmap. Три compatibility fixtures, которые использовали bit 63 как неизвестный feature, переведены на корректные success expectations и соответствующие two-read paths.
+   - Пять committed solutions содержат **162/162/229/229/229 projects**, GUIDs `...0116–0118`; native runner выполняет **139 unique VS2013 tests**. Добавлены default/disabled smoke, C++11 compile-off target и Python corpus.
+   - Manifests — **1 204 cases / 2 331 mappings**, solutions **5/5**, evidence — **0 changed**. Добавлены English case README, `docs/css-1-border-color.md`, root README и IDE documentation. `AGENTS.md` — **32 691 byte**, ниже 32 KiB; `athena.cpp` отсутствует.
+
+5. **Focused и полная verification.**
+   - Полная VS2026 сборка успешна за **47.075 s**. Первый CTest выявил четыре ожидаемых compatibility failures из-за ставшего известным bit 63; после исправления fixtures focused tests и полный CTest прошли **1 340/1 340 за 45.10 s**.
+   - Итоговый focused gate — **7:53.097**: VS2013 **3:52.428**, VS2026 **2:05.510**, manifest/license **1:55.028**, whitespace **0.115 s**. Все четыре VS2013 configurations, applications и committed offline solutions успешны.
+   - Повторные evidence и manifests успешны; `git diff --check` проходит. Полная WSL/hosted matrix по cadence на этом промежуточном пункте не запускалась.
+
+6. **Следующий пункт.**
+   - Следующий этап — **5.1.19 CSS1 border-style**. Поскольку feature IDs 0–63 заняты, сначала необходим append-only versioned feature-extension contract с новыми runtime switches и сохранением `ATHENA_FEATURE_WORD_COUNT == 4`, существующих header arrays и public/binary ABI.
+
 ## 2026-12-29 — Этап 5.1.17: CSS1 border-width
 
 1. **Feature 62 и compact border records.**

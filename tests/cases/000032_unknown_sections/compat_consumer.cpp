@@ -189,11 +189,11 @@ int main(int argc, char** argv)
     ATHENA_TEST_CHECK(athena_bake_write(&plan, inputs, generated,
         sizeof(generated)) == ATHENA_STATUS_SUCCESS);
     ATHENA_TEST_CHECK(athena_binary_header_validate(&plan.header) ==
-        ATHENA_STATUS_NOT_COMPILED);
+        ATHENA_STATUS_SUCCESS);
     ATHENA_TEST_CHECK(load_package(&plan.header,
         generated + ATHENA_BINARY_HEADER_SIZE, plan.header.payload_size,
-        package, io) == ATHENA_STATUS_NOT_COMPILED);
-    ATHENA_TEST_CHECK(package.read_calls == 1u && io.read_calls == 1u);
+        package, io) == ATHENA_STATUS_SUCCESS);
+    ATHENA_TEST_CHECK(package.read_calls == 2u && io.read_calls == 2u);
 
     config.required_features[ATHENA_FEATURE_WORD_COUNT - 1u] = 0u;
     plan.header.format_minor = (uint16_t)(ATHENA_BINARY_FORMAT_MINOR + 1u);

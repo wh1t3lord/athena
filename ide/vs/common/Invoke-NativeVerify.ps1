@@ -394,6 +394,12 @@ $tests = @(
     ) },
     @{ Name = 'athena_css1_border_shorthand_disabled_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001206_css1_border_shorthand\golden\shorthand-v1.athb')
+    ) },
+    @{ Name = 'athena_css1_display_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001207_css1_display\golden\display-v1.athb')
+    ) },
+    @{ Name = 'athena_css1_display_disabled_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001207_css1_display\golden\display-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

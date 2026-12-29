@@ -1,0 +1,10 @@
+body, div, span, ul, ol, li { color: #000; font-family: monospace; font-size: 16px; line-height: 20px; }
+body { margin: 0; }
+#display-block { display: block; }
+#display-inline { display: inline; }
+#display-list-item { display: list-item; }
+#display-none { display: none; }
+#display-parent { display: list-item; }
+#display-inherit { display: inherit; }
+#display-invalid { display: block; display: bogus; }
+#suppressed-item { display: none; }

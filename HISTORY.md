@@ -1,5 +1,40 @@
 # Athena — история выполненной работы
 
+## 2026-12-29 — Этап 5.1.21: CSS1 display
+
+1. **Feature 66 и compact display records.**
+   - Добавлены default-on `ATHENA_CSS1_DISPLAY_ENABLED`, independent extended runtime switch и optional section 56 v1 с 4-byte `{node_index, display, reserved}` records. Section 54 advertises optional word `0x0004`.
+   - C99 `athena_css1_display` валидирует ownership, reserved, value range и duplicates; compile-off возвращает `NOT_COMPILED`, compile-disabled layout отклоняет section 56. Legacy config/header ABI и прежние section IDs/strides сохранены.
+   - `ATHENA_LAYOUT_DISPLAY_LIST_ITEM` добавлен к block/inline flags, `ATHENA_LAYOUT_TEXT_LIST_MARKER` — к text flags. Marker runs используют `ATHENA_INVALID_ID16` только при наличии marker flag и требуют `display:list-item` owner.
+
+2. **Cascade, block generation и suppressed subtrees.**
+   - `block` и `list-item` используют общий block-level path для line generation, alignment и parent cursor. `inline` сохраняет прежнее поведение. Explicit `inherit` копирует parent display, default child не наследует его; invalid declarations не меняют значение.
+   - UA defaults для `ul/ol` задают block, 16px vertical margins и 40px left padding; `li` получает list-item. Author declarations переопределяют defaults через обычный cascade.
+   - Dedicated hidden-subtree range сохраняет computed display records для всех descendants, но запрещает boxes, text runs, glyphs и paint commands во всём диапазоне. Исправлен промежуточный defect, когда hidden parent пропускался, а child создавал layout. Legacy packages без directive сохраняют прежний subtree skip.
+
+3. **Linear UL/OL markers.**
+   - `append_marker` создаёт U+2022 bullet для `ul` и decimal ordinal с точкой для `ol`. Ordinal вычисляется итеративно по preceding `li` siblings, без recursion или дополнительных DOM nodes.
+   - Marker glyphs размещаются outside content origin и затем cursor восстанавливается, поэтому содержимое не сдвигается. Все runs остаются линейными и используют обычный text batching.
+   - Исправлен paint-owner: раньше marker command назначался parent box. Теперь builder и validator используют list-item owner, поэтому `text.node_index == box.node_index` и runtime принимает пакет без fallback.
+
+4. **Brave и deterministic evidence.**
+   - Case `001207_css1_display` содержит **25 IDs, 28 records, 52 DOM nodes, 23 boxes, 19 text runs и 54 glyphs** при 640×900, DPR 1. Все **25 computed display values** совпадают.
+   - Geometry — **85/88 exact**: root list-margin delta 16px и два inline font deltas. Все **43 normal glyph-Y** совпадают; **11 marker glyphs** имеют exact codepoints/owners. `display:none` и `suppressed-item` не создают boxes или markers.
+   - Package содержит **19 commands / 1 batch / 1 draw call**. Размер — **8 896 bytes**, FNV-1a `0xA95EBEE7`; reference RGBA — `0x04DF6235`. Brave Browser **159.1.101.68**, `fromSurface=true`; evidence — **0 differences, 0 changed**. Bullet contours заявлены как fallback rasterization, не pixel-identical browser circles.
+
+5. **Offline integration и VS2026 verification.**
+   - Пять committed solutions содержат **171/171/238/238/238 projects**, GUIDs `...011F–0121`; native runner выполняет **145 unique VS2013 tests**. Добавлены default/disabled smoke, C++11 compile-off target и Python corpus.
+   - Manifests — **1 207 cases / 2 342 mappings**, solutions **5/5**. Добавлены English case README, `docs/css-1-display.md`, обновлённые `docs/binary-format.md`, root README и IDE documentation. `AGENTS.md` — **32 635 bytes**, ниже 32 KiB; `athena.cpp` отсутствует.
+   - Полная VS2026 сборка и CTest прошли **1 349/1 349 за 49.13 s**. Все три новых tests и прежние goldens зелёные.
+
+6. **Focused verification.**
+   - Итоговый focused gate с `disable_timeout` завершился успешно за **8:21.208**: VS2013 **4:30.478**, VS2026 **1:52.568**, manifest/license **1:58.022**, whitespace **0.127 s**.
+   - Все четыре VS2013 configurations, VS2026 applications, committed offline solutions, default/disabled smoke и manifests успешны. Повторные evidence и `git diff --check` проходят.
+   - Полная WSL/hosted matrix по cadence на этом промежуточном пункте не запускалась.
+
+7. **Следующий пункт.**
+   - Следующий этап — **5.1.22 CSS1 float и clear**: left/right/none, block/inline wrapping, parent geometry, bounded iterative placement и отдельные numbered tests для значений и взаимодействий.
+
 ## 2026-12-29 — Этап 5.1.20: CSS1 border shorthands
 
 1. **Feature 65 без дублирования binary records.**

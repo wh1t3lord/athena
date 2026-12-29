@@ -1,0 +1,103 @@
+{
+  "browser_comparisons": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "computed_display": 25,
+    "computed_display_deltas": 0,
+    "computed_display_exact": 25,
+    "deltas": {
+      "inline_font": {
+        "athena_height": 20.0,
+        "athena_width": 8.0,
+        "brave_height": 19.0,
+        "brave_width": 8.796875
+      },
+      "root_list_margin": {
+        "athena_height": 268.0,
+        "brave_height": 252.0
+      }
+    },
+    "documents": 1,
+    "dpr": 1,
+    "glyph_y_deltas": 0,
+    "glyph_y_exact": 43,
+    "local_geometry": 88,
+    "local_geometry_deltas": 3,
+    "local_geometry_exact": 85,
+    "metadata": "tests/cases/001207_css1_display/golden/browser-display.json",
+    "metadata_fnv1a": "0xF6BB40D4",
+    "normal_glyphs": 43,
+    "viewport": "640x900"
+  },
+  "inputs": {
+    "display.athbake": {
+      "fnv1a": "0x53B85164",
+      "path": "tests/cases/001207_css1_display/input/display.athbake"
+    },
+    "display.css": {
+      "fnv1a": "0xC604EED9",
+      "path": "tests/cases/001207_css1_display/input/display.css"
+    },
+    "display.html": {
+      "fnv1a": "0x62582C19",
+      "path": "tests/cases/001207_css1_display/input/display.html"
+    }
+  },
+  "profile": "CSS_1_DISPLAY",
+  "rendering": {
+    "browser_pixel_identity_claimed": false,
+    "browser_png_path": "tests/cases/001207_css1_display/golden/browser-display.png",
+    "browser_png_sha256": "f6ede3cf0126e5907d0550b641cacd05bd801974ebf08c291c7dad0e258c752d",
+    "comparison": "Computed display, box geometry, marker ordinals and normal glyph-Y are compared; bullet raster shapes are not claimed identical",
+    "from_surface": true,
+    "reference_rgba_bytes": 2304000,
+    "reference_rgba_fnv1a": "0x04DF6235",
+    "reference_rgba_path": "tests/cases/001207_css1_display/golden/display-v1.rgba",
+    "visible_glyph_checks": 54
+  },
+  "schema": 1,
+  "scope": {
+    "block_inline_list_item_none": true,
+    "browser_identical_typography_claimed": false,
+    "complete_css1_claimed": false,
+    "existing_config_and_header_abi_changed": false,
+    "explicit_inherit_no_implicit": true,
+    "hidden_descendants_records_without_boxes": true,
+    "outside_markers_without_dom_nodes": true,
+    "ul_bullet_and_ol_decimal": true
+  },
+  "specification": "https://www.w3.org/TR/2008/REC-CSS1-20080411/#display",
+  "status": "PASS",
+  "supported": {
+    "batches": 1,
+    "boxes": 23,
+    "commands": 19,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "display_records": 28,
+    "display_section": 56,
+    "dom_nodes": 52,
+    "draw_calls": 1,
+    "feature_extension_section": 54,
+    "feature_id": 66,
+    "glyphs": 54,
+    "ids": 25,
+    "list_markers": 8,
+    "marker_glyphs": 11,
+    "package_bytes": 8896,
+    "package_fnv1a": "0xA95EBEE7",
+    "package_path": "tests/cases/001207_css1_display/golden/display-v1.athb",
+    "physical_preorder_validated": true,
+    "record_bytes": 4,
+    "section_version": 1,
+    "sections": 28,
+    "text_runs": 19
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_and_runtime_switches": true,
+    "legacy_profile_without_directive": true,
+    "malformed_records_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

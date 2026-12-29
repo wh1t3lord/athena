@@ -98,6 +98,7 @@ from css1_border_shorthand_evidence import outputs as generate_css1_border_short
 from css1_display_evidence import outputs as generate_css1_display_evidence
 from css1_float_evidence import outputs as generate_css1_float_evidence
 from css1_list_style_evidence import outputs as generate_css1_list_style_evidence
+from css1_box_evidence import outputs as generate_css1_box_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -272,11 +273,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 177),
-        "vs17": ("v141", 177),
-        "vs19": ("v142", 244),
-        "vs22": ("v143", 244),
-        "vs26": ("v145", 244),
+        "vs13": ("v120", 182),
+        "vs17": ("v141", 182),
+        "vs19": ("v142", 249),
+        "vs22": ("v143", 249),
+        "vs26": ("v145", 249),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -3301,6 +3302,91 @@ def validate_css1_list_style():
         fail("CSS1 list-style CTest registration is incomplete")
 
 
+def validate_css1_box():
+    case = "001210_css1_box_whitespace"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "box-manifest.txt")
+    for key, value in (("schema", 1), ("ids", 23), ("box_records", 25),
+            ("white_space_records", 25), ("box_record_bytes", 16), ("white_space_record_bytes", 4),
+            ("section_version", 1), ("feature_extension_section", 54), ("box_section", 59),
+            ("white_space_section", 60), ("box_feature_id", 69), ("white_space_feature_id", 70),
+            ("text_runs", 32), ("glyphs", 44), ("commands", 32), ("batches", 1),
+            ("draw_calls", 1), ("computed_white_space", 23), ("white_space_exact", 23),
+            ("white_space_deltas", 0), ("local_geometry", 92), ("geometry_exact", 89),
+            ("geometry_deltas", 3), ("normal_glyphs", 44), ("glyph_exact", 44),
+            ("glyph_deltas", 0), ("visible_glyph_checks", 44), ("raster_pixel_deltas", 2283),
+            ("athena_nonwhite_pixels", 1428), ("browser_nonwhite_pixels", 1246),
+            ("differences", 0), ("package_bytes", 10432), ("complete_css1", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS1 box manifest mismatch: " + key)
+    if fields["profile"] != "CSS_1_BOX_WHITESPACE" or fields["status"] != "PASS":
+        fail("CSS1 box profile/status mismatch")
+    for path, content in generate_css1_box_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS1 box reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "box-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
+            supported["ids"] != 23 or supported["box_records"] != 25 or \
+            supported["white_space_records"] != 25 or supported["text_runs"] != 32 or \
+            supported["glyphs"] != 44 or supported["commands"] != 32 or \
+            supported["batches"] != 1 or supported["draw_calls"] != 1 or \
+            supported["feature_extension_section"] != 54 or supported["box_section"] != 59 or \
+            supported["white_space_section"] != 60 or supported["box_feature_id"] != 69 or \
+            supported["white_space_feature_id"] != 70 or supported["sections"] != 29 or \
+            supported["dom_nodes"] != 48 or supported["boxes"] != 24 or \
+            supported["differences"] != 0 or not supported["deterministic_repeated_bake"] or \
+            not supported["physical_preorder_validated"]:
+        fail("CSS1 box comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            fields["package_fnv1a"] != supported["package_fnv1a"]:
+        fail("CSS1 box package identity mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["computed_white_space"] != 23 or browser["computed_white_space_exact"] != 23 or \
+            browser["computed_white_space_deltas"] != 0 or browser["local_geometry"] != 92 or \
+            browser["local_geometry_exact"] != 89 or browser["local_geometry_deltas"] != 3 or \
+            browser["normal_glyphs"] != 44 or browser["glyph_y_exact"] != 44 or \
+            browser["glyph_y_deltas"] != 0 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x900" or browser["dpr"] != 1 or \
+            browser["metadata_fnv1a"] != html50_metadata_content_id(ROOT / browser["metadata"]):
+        fail("CSS1 box browser inventory mismatch")
+    rendering = evidence["rendering"]
+    rgba = (ROOT / rendering["reference_rgba_path"]).read_bytes()
+    browser_png = (ROOT / rendering["browser_png_path"]).read_bytes()
+    if rendering["visible_glyph_checks"] != 44 or not rendering["from_surface"] or \
+            rendering["browser_pixel_identity_claimed"] or len(rgba) != 640 * 900 * 4 or \
+            rendering["raster_pixel_deltas"] != 2283 or \
+            rendering["athena_nonwhite_pixels"] != 1428 or \
+            rendering["browser_nonwhite_pixels"] != 1246 or \
+            rendering["reference_rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)) or \
+            fields["rgba_fnv1a"] != rendering["reference_rgba_fnv1a"] or \
+            rendering["browser_png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("CSS1 box rendering evidence mismatch")
+    scope = evidence["scope"]
+    if not scope["physical_and_relative_units"] or not scope["auto_percent_and_inherit"] or \
+            not scope["normal_pre_nowrap"] or not scope["preserved_newline_and_double_space"] or \
+            not scope["collapsed_whitespace_and_no_wrap"] or not scope["invalid_suppression"] or \
+            scope["complete_css1_claimed"] or scope["browser_identical_typography_claimed"] or \
+            scope["existing_config_and_header_abi_changed"]:
+        fail("CSS1 box scope exceeds implemented behavior")
+    if not evidence["validation"]["reference_rgba_reproduced"] or \
+            not evidence["validation"]["legacy_profile_without_directive"] or \
+            not evidence["validation"]["malformed_records_rejected"] or \
+            not evidence["validation"]["compile_and_runtime_switches"]:
+        fail("CSS1 box validation contract mismatch")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS1 box input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css1_box_smoke" not in cmake or "athena_css1_box_corpus" not in cmake or \
+            "athena_css1_box_disabled_smoke" not in cmake or \
+            "athena_css1_white_space_disabled_smoke" not in cmake:
+        fail("CSS1 box CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -3803,8 +3889,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 149:
-        fail("VS2013 runner must invoke 149 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 152:
+        fail("VS2013 runner must invoke 152 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -4048,6 +4134,7 @@ def main():
         validate_css1_display()
         validate_css1_float()
         validate_css1_list_style()
+        validate_css1_box()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

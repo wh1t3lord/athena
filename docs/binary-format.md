@@ -83,6 +83,8 @@ Validation covers directory size, duplicate IDs, record version, stride/count co
 | CSS1 display | 56 | 4-byte block/inline/list-item/none records |
 | CSS1 float/clear | 57 | 4-byte node/flags/reserved records for left/right and clear directions |
 | CSS1 list-style | 58 | 8-byte node/image-ID/resource/type/position records |
+| CSS1 box size | 59 | 16-byte specified width/height values and dimension kinds |
+| CSS1 white-space | 60 | 4-byte node/mode/reserved records for normal/pre/nowrap |
 | Application/user | 0x8000+ | Optional application-owned data |
 
 Existing numeric IDs and strides never change. Extensions use new optional IDs, parallel sections, and new operations. Unknown required IDs are not a compatibility mechanism. The original four required/optional feature words and their header offsets remain fixed. Section 54 adds independent extended words: unknown required bits return `ATHENA_STATUS_NOT_COMPILED` during package loading, while optional bits remain forward-compatible at the package layer. Extended semantic opening validates both used groups against the versioned runtime extension config. See [`css-1-border-style.md`](css-1-border-style.md).

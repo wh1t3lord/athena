@@ -1,5 +1,45 @@
 # Athena — история выполненной работы
 
+## 2026-12-29 — Этап 5.1.24.1: CSS1 width/height и white-space
+
+1. **Independent features 69/70 и compact records.**
+   - Добавлены default-on `ATHENA_CSS1_BOX_SIZE_ENABLED` и `ATHENA_CSS1_WHITE_SPACE_ENABLED` с independent runtime switches. Section 54 содержит optional word `0x0060`.
+   - Section 59 v1 содержит 16-byte `{width_value, height_value, node_index, width_kind, height_kind, reserved[4]}` records. Section 60 v1 содержит 4-byte `{node_index, mode, reserved}` records. Каждая секция содержит 25 records для case.
+   - C99 `athena_css1_box_size` и `athena_css1_white_space` валидируют ownership, kinds/modes, reserved, nonnegative finite values и duplicates. Compile-off lookups возвращают `NOT_COMPILED`, compile-disabled layout отклоняет соответствующую секцию. Legacy config/header ABI и прежние IDs/strides сохранены.
+   - Manifest directives `css1-box-size` и `css1-white-space` независимы. Legacy bake без directives не создаёт sections 54/59/60 и сохраняет generic layout behavior.
+
+2. **Dimensions и physical/relative units.**
+   - Width/height используют cascade IDs 64/65. Реализованы auto, zero, px, pt, pc, mm, cm, in, em, ex, width percentages и explicit inherit. Default dimension не наследуется и остаётся auto.
+   - Physical/relative lengths проходят bounded font-unit conversion и Q4 quantization перед float representation. Это устраняет cumulative conversion error у cm/mm без изменения координатной float модели.
+   - Width percentages сохраняют numeric percent для containing-block resolution. CSS1 height percentages отклоняются. Negative dimensions и malformed declarations сохраняют предыдущее valid value.
+   - `dimension-inherit` копирует specified 80×40 родителя; `dimension-default` остаётся auto. `zero` имеет width/height kind length с нулевыми values.
+
+3. **White-space и text-node propagation fix.**
+   - `normal` схлопывает whitespace и разрешает wrapping; `nowrap` схлопывает whitespace, но запрещает wrapping; `pre` сохраняет spaces/newlines и запрещает wrapping. Значение наследуется по умолчанию и через explicit inherit.
+   - Исправлен промежуточный defect: computed record уже содержал `pre`, но text-node layout не получал parent mode и продолжал collapsed path. Теперь text-node style копирует preserve/nowrap из active parent frame только при включённом profile, без изменения legacy behavior.
+   - Pre input `a`, два spaces, `b`, newline, `c` создаёт два runs, пять visible glyphs и две 20px lines. Normal/nowrap создают collapsed `a b c` в одной line. Parent и оба child white-space cases имеют 40px каждый, parent auto height — 80px.
+   - Единственный font-dependent `ex` case перенесён в конец fixture, чтобы его метрика не создавала cumulative deltas у остальных IDs.
+
+4. **Brave и deterministic evidence.**
+   - Case `001210_css1_box_whitespace` содержит **23 IDs, 25 records per section, 48 DOM nodes, 24 boxes, 32 text runs и 44 glyphs** при 640×900, DPR 1. Все **23 computed white-space** и **44 glyph-Y/codepoints** совпадают.
+   - Geometry — **89/92 exact**. Только ex width/height и связанная root height отличаются: Athena 16px против Brave 15.6875px. Остальные physical units, percent/auto/inherit, whitespace heights и line positions совпадают.
+   - Package содержит **32 commands / 1 batch / 1 draw call**. Размер — **10 432 bytes**, FNV-1a `0x5B618990`; reference RGBA — `0x8A058FF5`. Brave Browser **159.1.101.68**, `fromSurface=true`; evidence — **0 differences, 0 changed**.
+   - Raster comparison фиксирует **2 283 different pixels**, **1 428 nonwhite Athena pixels** и **1 246 nonwhite Brave pixels**. Это documented fallback glyph/horizontal advance delta.
+   - C99 smoke проверяет records, collapsed/preserved codepoints, first/last Y, malformed sections, оба runtime switches и two reads. Оба compile-disabled smoke независимо проверяют physical feature removal.
+
+5. **Offline integration и VS2026 verification.**
+   - Пять committed solutions содержат **182/182/249/249/249 projects**, GUIDs `...0128–012C`; native runner выполняет **152 unique VS2013 tests**. Добавлены default smoke, два disabled smoke, два C++11 compile-off targets и Python corpus.
+   - Manifests — **1 210 cases / 2 351 mappings**, solutions **5/5**. Добавлены English case README, `docs/css-1-box-whitespace.md`, обновлённые `docs/binary-format.md`, root README, browser capture width/height/white-space fields и IDE documentation. `AGENTS.md` сокращён до **32 566 bytes**.
+   - Полная VS2026 сборка и CTest прошли **1 359/1 359 за 49.74 s**. Все четыре новых tests и прежние goldens зелёные.
+
+6. **Focused verification.**
+   - Итоговый focused gate с `disable_timeout` завершился успешно за **9:27.125**: VS2013 **5:19.841**, VS2026 **2:01.357**, manifest/license **2:05.774**, whitespace **0.139 s**.
+   - Все четыре VS2013 configurations, VS2026 applications, committed offline solutions, default/disabled smoke, 152 native tests и manifests успешны. Повторные evidence и `git diff --check` проходят.
+   - Полная WSL/hosted matrix по cadence на этом промежуточном пункте не запускалась.
+
+7. **Следующий пункт.**
+   - Следующий этап — **5.1.24.2 selectors/cascade/units/recovery**: class/ID/contextual selectors, specificity, important/order, at-import/media и legacy error recovery с executable cases.
+
 ## 2026-12-29 — Этап 5.1.23: CSS1 list-style
 
 1. **Feature 68 и compact list-style records.**

@@ -412,6 +412,15 @@ $tests = @(
     ) },
     @{ Name = 'athena_css1_list_style_disabled_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001209_css1_list_style\golden\list-v1.athb')
+    ) },
+    @{ Name = 'athena_css1_box_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001210_css1_box_whitespace\golden\box-v1.athb')
+    ) },
+    @{ Name = 'athena_css1_box_disabled_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001210_css1_box_whitespace\golden\box-v1.athb')
+    ) },
+    @{ Name = 'athena_css1_white_space_disabled_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001210_css1_box_whitespace\golden\box-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

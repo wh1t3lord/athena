@@ -1,0 +1,121 @@
+{
+  "browser_comparisons": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "computed_white_space": 23,
+    "computed_white_space_deltas": 0,
+    "computed_white_space_exact": 23,
+    "deltas": [
+      {
+        "athena": 648.0,
+        "brave": 647.6875,
+        "component": "height",
+        "id": "root"
+      },
+      {
+        "athena": 16.0,
+        "brave": 15.6875,
+        "component": "width",
+        "id": "ex"
+      },
+      {
+        "athena": 16.0,
+        "brave": 15.6875,
+        "component": "height",
+        "id": "ex"
+      }
+    ],
+    "documents": 1,
+    "dpr": 1,
+    "glyph_y_deltas": 0,
+    "glyph_y_exact": 44,
+    "local_geometry": 92,
+    "local_geometry_deltas": 3,
+    "local_geometry_exact": 89,
+    "metadata": "tests/cases/001210_css1_box_whitespace/golden/browser-box.json",
+    "metadata_fnv1a": "0x4F7F2E63",
+    "normal_glyphs": 44,
+    "viewport": "640x900"
+  },
+  "inputs": {
+    "box.athbake": {
+      "fnv1a": "0x95021DCE",
+      "path": "tests/cases/001210_css1_box_whitespace/input/box.athbake"
+    },
+    "box.css": {
+      "fnv1a": "0xC2AE9FFE",
+      "path": "tests/cases/001210_css1_box_whitespace/input/box.css"
+    },
+    "box.html": {
+      "fnv1a": "0x95690FB7",
+      "path": "tests/cases/001210_css1_box_whitespace/input/box.html"
+    }
+  },
+  "profile": "CSS_1_BOX_WHITESPACE",
+  "rendering": {
+    "athena_nonwhite_pixels": 1428,
+    "browser_nonwhite_pixels": 1246,
+    "browser_pixel_identity_claimed": false,
+    "browser_png_path": "tests/cases/001210_css1_box_whitespace/golden/browser-box.png",
+    "browser_png_sha256": "b573c5d1e744346ee6bca6b99db3c81047556f2c16ab7318e6419edf843e38e1",
+    "comparison": "Computed white-space, box geometry and glyph-Y are compared; horizontal font advances and fallback rasterization are not claimed identical",
+    "from_surface": true,
+    "raster_pixel_deltas": 2283,
+    "reference_rgba_bytes": 2304000,
+    "reference_rgba_fnv1a": "0x8A058FF5",
+    "reference_rgba_path": "tests/cases/001210_css1_box_whitespace/golden/box-v1.rgba",
+    "visible_glyph_checks": 44
+  },
+  "schema": 1,
+  "scope": {
+    "auto_percent_and_inherit": true,
+    "browser_identical_typography_claimed": false,
+    "collapsed_whitespace_and_no_wrap": true,
+    "complete_css1_claimed": false,
+    "existing_config_and_header_abi_changed": false,
+    "invalid_suppression": true,
+    "normal_pre_nowrap": true,
+    "physical_and_relative_units": true,
+    "preserved_newline_and_double_space": true
+  },
+  "specification": [
+    "https://www.w3.org/TR/2008/REC-CSS1-20080411/#width",
+    "https://www.w3.org/TR/2008/REC-CSS1-20080411/#height",
+    "https://www.w3.org/TR/2008/REC-CSS1-20080411/#white-space"
+  ],
+  "status": "PASS",
+  "supported": {
+    "batches": 1,
+    "box_feature_id": 69,
+    "box_record_bytes": 16,
+    "box_records": 25,
+    "box_section": 59,
+    "boxes": 24,
+    "commands": 32,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "dom_nodes": 48,
+    "draw_calls": 1,
+    "feature_extension_section": 54,
+    "glyphs": 44,
+    "ids": 23,
+    "package_bytes": 10432,
+    "package_fnv1a": "0x5B618990",
+    "package_path": "tests/cases/001210_css1_box_whitespace/golden/box-v1.athb",
+    "physical_preorder_validated": true,
+    "section_version": 1,
+    "sections": 29,
+    "text_runs": 32,
+    "white_space_feature_id": 70,
+    "white_space_record_bytes": 4,
+    "white_space_records": 25,
+    "white_space_section": 60
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_and_runtime_switches": true,
+    "legacy_profile_without_directive": true,
+    "malformed_records_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

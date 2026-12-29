@@ -1,0 +1,21 @@
+body, div { color: #000; font-family: monospace; font-size: 16px; line-height: 20px; margin: 0; padding: 0; }
+#auto { width: auto; height: auto; }
+#px { width: 64px; height: 40px; }
+#percent { width: 50%; height: auto; }
+#em { width: 2em; height: 2em; }
+#ex { width: 2ex; height: 2ex; }
+#pt { width: 72pt; height: 36pt; }
+#pc { width: 6pc; height: 3pc; }
+#mm { width: 25.4mm; height: 12.7mm; }
+#cm { width: 2.54cm; height: 1.27cm; }
+#in { width: 1in; height: 0.5in; }
+#zero { width: 0; height: 0; }
+#dimension-parent { width: 80px; height: 40px; }
+#dimension-inherit { width: inherit; height: inherit; }
+#dimension-invalid { width: 32px; width: -1px; height: 20px; height: -1px; }
+#normal { width: 48px; white-space: normal; }
+#pre { width: 48px; white-space: pre; }
+#nowrap { width: 48px; white-space: nowrap; }
+#white-parent { width: 96px; white-space: pre; }
+#white-inherit { white-space: inherit; }
+#white-invalid { width: 48px; white-space: pre; white-space: bogus; }

@@ -1,0 +1,108 @@
+{
+  "browser_comparisons": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "computed_deltas": 8,
+    "computed_exact": 72,
+    "computed_values": 80,
+    "deltas": {
+      "ex_q4": {
+        "athena": 8.0,
+        "brave": 7.84375,
+        "components": 4
+      },
+      "inline_font": {
+        "athena_advance": 8.0,
+        "athena_box_height": 36.0,
+        "brave_advance": 8.796875,
+        "brave_range_height": 35.0
+      },
+      "pt_q4": {
+        "athena": 1.3125,
+        "brave_computed": 1.33333,
+        "brave_range": 1.328125,
+        "components": 4
+      }
+    },
+    "documents": 1,
+    "dpr": 1,
+    "glyph_y": 22,
+    "glyph_y_deltas": 2,
+    "glyph_y_exact": 20,
+    "horizontal_dom_checks": 22,
+    "local_geometry": 80,
+    "local_geometry_deltas": 7,
+    "local_geometry_exact": 73,
+    "metadata": "tests/cases/001202_css1_padding/golden/browser-padding.json",
+    "metadata_fnv1a": "0x3EDC8FF2",
+    "viewport": "640x900"
+  },
+  "inputs": {
+    "padding.athbake": {
+      "fnv1a": "0x31F8B399",
+      "path": "tests/cases/001202_css1_padding/input/padding.athbake"
+    },
+    "padding.css": {
+      "fnv1a": "0xAC707D79",
+      "path": "tests/cases/001202_css1_padding/input/padding.css"
+    },
+    "padding.html": {
+      "fnv1a": "0x18F44520",
+      "path": "tests/cases/001202_css1_padding/input/padding.html"
+    }
+  },
+  "profile": "CSS_1_PADDING",
+  "rendering": {
+    "browser_pixel_identity_claimed": false,
+    "browser_png_path": "tests/cases/001202_css1_padding/golden/browser-padding.png",
+    "browser_png_sha256": "c49b87115f74aa258dc8b40576120ef8347cfd67dab94479fdbb2cc9cb74f157",
+    "comparison": "Specified records, resolved padding, local boxes and local glyph Y are checked independently",
+    "from_surface": true,
+    "reference_rgba_bytes": 2304000,
+    "reference_rgba_fnv1a": "0x003CDACC",
+    "reference_rgba_path": "tests/cases/001202_css1_padding/golden/padding-v1.rgba",
+    "visible_glyph_checks": 22
+  },
+  "schema": 1,
+  "scope": {
+    "auto_width_and_nested_boxes": true,
+    "browser_identical_typography_claimed": false,
+    "complete_css1_claimed": false,
+    "content_box_and_containing_width": true,
+    "existing_c99_abi_changed": false,
+    "explicit_inherit_no_implicit": true,
+    "four_longhands_and_shorthand": true,
+    "inline_vertical_padding_preserves_baseline": true,
+    "negative_and_auto_rejected": true,
+    "nonnegative_lengths_percentages": true
+  },
+  "specification": "https://www.w3.org/TR/2008/REC-CSS1-20080411/#padding-properties",
+  "status": "PASS",
+  "supported": {
+    "batches": 1,
+    "commands": 22,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "dom_nodes": 84,
+    "draw_calls": 1,
+    "glyphs": 22,
+    "ids": 39,
+    "package_bytes": 13248,
+    "package_fnv1a": "0xA7D4C6C4",
+    "package_path": "tests/cases/001202_css1_padding/golden/padding-v1.athb",
+    "padding_records": 41,
+    "physical_preorder_validated": true,
+    "record_bytes": 12,
+    "section_version": 1,
+    "sections": 27,
+    "targets": 20,
+    "text_runs": 22
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_and_runtime_switches": true,
+    "legacy_profile_without_directive": true,
+    "malformed_records_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

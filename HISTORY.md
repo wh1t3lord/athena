@@ -1,5 +1,34 @@
 # Athena — история выполненной работы
 
+## 2026-12-29 — Этап 5.1.16: CSS1 padding
+
+1. **Feature 61 и compact padding records.**
+   - Добавлены default-on `ATHENA_CSS1_PADDING_ENABLED`, independent runtime switch и optional section 51 v1. 12-byte record содержит node index, four Q4 values, four percent bits и zeroed reserved byte. C99 lookup отклоняет negative values, upper flags, malformed ownership и duplicates; compile-off возвращает `NOT_COMPILED`.
+   - Manifest directive `css1-padding` выбирает новое поведение; без него section 51 отсутствует. Runtime disable отклоняет section 51, compile-disabled layout отклоняет пакет.
+   - Four longhands и shorthand используют independent per-side priorities. Parsing завершается во временные stack arrays до изменения сторон, поэтому negative/`auto`/malformed declarations не имеют partial effect. Explicit `inherit` копирует specified values/percent flags; implicit inheritance отсутствует.
+
+2. **Content boxes и inline baseline.**
+   - Non-negative lengths и percentages вычисляются во время bake; vertical percentages также зависят от containing block content width. Specified width/height получают resolved padding снаружи, auto width остаётся ограниченной containing block.
+   - Parent 10% padding от 200px равен 20px, inherited child 10% от parent content 80px равен 8px. Default child имеет нулевой padding. Nested auto heights и outer widths совпадают с Brave.
+   - Inline horizontal padding двигает следующий текст. Vertical padding расширяет outer inline box, но не двигает baseline и не увеличивает line height: все три glyph Y одинаковы, outer box выступает на 12px вверх и 4px вниз.
+
+3. **Brave и deterministic evidence.**
+   - Case `001202_css1_padding` содержит **39 IDs, 20 targets, 41 records и 22 glyphs** при 640×900, DPR 1. **72 exact computed components + 8 Q4 deltas**, **73 exact local-geometry components + 7 deltas**, **20 exact local glyph-Y + 2 deltas**.
+   - `ex` — Athena 8px, Chromium 7.84375px; `pt` — Q4 1.3125px, Chromium computed 1.33333px/Range 1.328125px. Inline deltas: advance 8px/8.796875px и padded box height 36px/35px. Все **22 DOM-order/codepoint checks** и inline advance/baseline relationships успешны.
+   - Package содержит **22 runs, 22 glyphs, 22 commands и 1 draw call**. Размер — **13 248 bytes**, FNV-1a `0xA7D4C6C4`; reference RGBA — `0x003CDACC`. C99 smoke проверяет specified/resolved values, **22 visible glyphs**, malformed records, two reads и switches. Repeated bake, physical preorder и deterministic RGBA успешны.
+
+4. **Offline integration и manifests.**
+   - Пять committed solutions содержат **156/156/223/223/223 projects**, GUIDs `...0110–0112`; native runner выполняет **135 unique VS2013 tests**. Добавлены default/disabled smoke и Python corpus.
+   - Manifests — **1 202 cases / 2 321 mappings**, включая пять mappings для longhands/shorthand; solutions **5/5**, evidence — **0 changed**. `AGENTS.md` — **32 734 bytes**, ниже 32 KiB. Добавлены English case README, `docs/css-1-padding.md`, root README и IDE documentation.
+
+5. **Focused и полная verification.**
+   - Полная VS2026 сборка успешна; полный CTest — **1 334/1 334**, **55.82 s**. Все три новых tests и прежние goldens зелёные.
+   - Итоговый focused gate — **8:30.732**: VS2013 **4:26.517**, VS2026 **2:06.519**, manifest/license **1:57.575**, whitespace **0.103 s**. Все четыре VS2013 configurations, applications и committed offline solutions успешны; padding default/disabled smoke проходят в каждой конфигурации.
+   - Полная WSL/hosted matrix по cadence на этом промежуточном пункте не запускалась; локальные VS2013/VS2026 gates и все evidence зелёные.
+
+6. **Следующий пункт.**
+   - Следующий этап — **5.1.17 CSS1 border-width**: four longhands, shorthand, thin/medium/thick и non-negative lengths с compact binary records, border paint и Brave/pixel comparisons.
+
 ## 2026-12-29 — Этап 5.1.15: CSS1 margins
 
 1. **Feature 60 и compact margin records.**

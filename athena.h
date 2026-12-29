@@ -334,6 +334,9 @@
 #ifndef ATHENA_CSS1_MARGIN_ENABLED
     #define ATHENA_CSS1_MARGIN_ENABLED 1
 #endif
+#ifndef ATHENA_CSS1_PADDING_ENABLED
+    #define ATHENA_CSS1_PADDING_ENABLED 1
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 1
 #endif
@@ -524,6 +527,9 @@
 #ifndef ATHENA_CSS1_MARGIN_ENABLED
     #define ATHENA_CSS1_MARGIN_ENABLED 0
 #endif
+#ifndef ATHENA_CSS1_PADDING_ENABLED
+    #define ATHENA_CSS1_PADDING_ENABLED 0
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 0
 #endif
@@ -687,7 +693,8 @@ enum
     ATHENA_FEATURE_CSS_1_ALIGN = 57,
     ATHENA_FEATURE_CSS_1_INDENT = 58,
     ATHENA_FEATURE_CSS_1_VERTICAL_ALIGN = 59,
-    ATHENA_FEATURE_CSS_1_MARGIN = 60
+    ATHENA_FEATURE_CSS_1_MARGIN = 60,
+    ATHENA_FEATURE_CSS_1_PADDING = 61
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -998,6 +1005,7 @@ enum
     ATHENA_PACKAGE_SECTION_CSS_1_TEXT_INDENT = 48,
     ATHENA_PACKAGE_SECTION_CSS_1_VERTICAL_ALIGN = 49,
     ATHENA_PACKAGE_SECTION_CSS_1_MARGIN = 50,
+    ATHENA_PACKAGE_SECTION_CSS_1_PADDING = 51,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -1673,6 +1681,27 @@ enum
     ATHENA_CSS1_MARGIN_LEFT_AUTO = 0x80,
     ATHENA_CSS1_MARGIN_PERCENT_MASK = 0x0F,
     ATHENA_CSS1_MARGIN_AUTO_MASK = 0xF0
+};
+
+typedef struct athena_css1_padding_t
+{
+    uint16_t node_index;
+    int16_t values_q4[4];
+    uint8_t flags;
+    uint8_t reserved;
+} athena_css1_padding_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css1_padding_t) == 12u,
+    "athena_css1_padding_t must remain exactly 12 bytes");
+
+enum
+{
+    ATHENA_CSS1_PADDING_TOP_PERCENT = 0x01,
+    ATHENA_CSS1_PADDING_RIGHT_PERCENT = 0x02,
+    ATHENA_CSS1_PADDING_BOTTOM_PERCENT = 0x04,
+    ATHENA_CSS1_PADDING_LEFT_PERCENT = 0x08,
+    ATHENA_CSS1_PADDING_PERCENT_MASK = 0x0F,
+    ATHENA_CSS1_PADDING_FLAGS_MASK = 0x0F
 };
 
 enum
@@ -2537,6 +2566,10 @@ athena_status_t athena_css1_vertical_align(const athena_semantic_image_t* image,
  * and auto bits are per side; used auto values are resolved by layout boxes. */
 athena_status_t athena_css1_margin(const athena_semantic_image_t* image,
     uint16_t node_index, athena_css1_margin_t* margin) ATHENA_NOEXCEPT;
+
+/** Returns specified non-negative CSS1 padding in top/right/bottom/left order. */
+athena_status_t athena_css1_padding(const athena_semantic_image_t* image,
+    uint16_t node_index, athena_css1_padding_t* padding) ATHENA_NOEXCEPT;
 
 /** Finds a document root by stable document ID using binary lookup. */
 uint8_t athena_dom_document_root(const athena_semantic_image_t* image,
@@ -3741,6 +3774,12 @@ athena_feature_set_t athena_get_compiled_features(void) ATHENA_NOEXCEPT
     ATHENA_PACKAGE_LOADER_ENABLED
     set.words[ATHENA_FEATURE_CSS_1_MARGIN / ATHENA_FEATURE_BITS_PER_WORD] |=
         (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_CSS_1_MARGIN %
+            ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_CSS1_PADDING_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && \
+    ATHENA_PACKAGE_LOADER_ENABLED
+    set.words[ATHENA_FEATURE_CSS_1_PADDING / ATHENA_FEATURE_BITS_PER_WORD] |=
+        (uint16_t)((uint16_t)1u << (ATHENA_FEATURE_CSS_1_PADDING %
             ATHENA_FEATURE_BITS_PER_WORD));
 #endif
 #if ATHENA_HTML50_CONTROLS_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_PAINT_ENABLED && \
@@ -16670,6 +16709,18 @@ athena_status_t athena_semantic_open_config(const athena_package_t* package,
             return ATHENA_STATUS_UNSUPPORTED_FEATURE;
         }
     }
+    {
+        athena_package_section_t padding_section;
+        if (athena_package_section_find(&package->header, package->payload,
+            ATHENA_PACKAGE_SECTION_CSS_1_PADDING, &padding_section) != 0u &&
+            (config->enabled_features[ATHENA_FEATURE_CSS_1_PADDING /
+            ATHENA_FEATURE_BITS_PER_WORD] & (uint16_t)((uint16_t)1u <<
+            (ATHENA_FEATURE_CSS_1_PADDING % ATHENA_FEATURE_BITS_PER_WORD))) == 0u)
+        {
+            memset(image, 0, sizeof(*image));
+            return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        }
+    }
     if ((image->nodes.version == ATHENA_PACKAGE_SECTION_DOM_VERSION_2 ||
          image->nodes.version == ATHENA_PACKAGE_SECTION_DOM_VERSION_3) &&
         (config->enabled_features[ATHENA_FEATURE_HTML_5_0_COMMENTS /
@@ -17503,6 +17554,58 @@ athena_status_t athena_css1_margin(const athena_semantic_image_t* image,
     (void)image;
     (void)node_index;
     (void)margin;
+    return ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
+athena_status_t athena_css1_padding(const athena_semantic_image_t* image,
+    uint16_t node_index, athena_css1_padding_t* padding) ATHENA_NOEXCEPT
+{
+#if ATHENA_CSS1_PADDING_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    if ((padding == 0) || !athena_detail_semantic_valid(image))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(padding, 0, sizeof(*padding));
+    athena_dom_node_t node;
+    if (!athena_dom_node(image, node_index, &node))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    if ((node.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_CSS_1_PADDING, &section) == 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    athena_package_section_view_t view;
+    athena_status_t status = athena_package_section_view(
+        &image->package->header, image->package->payload, &section, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view.version != ATHENA_PACKAGE_SECTION_VERSION ||
+        view.stride != sizeof(athena_css1_padding_t) || view.flags != 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    bool found = false;
+    for (uint16_t index = 0u; index < view.count; ++index)
+    {
+        athena_css1_padding_t record;
+        memcpy(&record, view.data + (size_t)index * sizeof(record), sizeof(record));
+        if ((record.flags & (uint8_t)~ATHENA_CSS1_PADDING_FLAGS_MASK) != 0u ||
+            record.reserved != 0u || record.node_index >= image->nodes.count)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        for (uint8_t side = 0u; side < 4u; ++side)
+            if (record.values_q4[side] < 0) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        athena_dom_node_t owner;
+        athena_detail_semantic_node_at(image, record.node_index, &owner);
+        if ((owner.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        if (record.node_index != node_index) continue;
+        if (found) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        found = true;
+        *padding = record;
+    }
+    if (found) return ATHENA_STATUS_SUCCESS;
+    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+#else
+    (void)image;
+    (void)node_index;
+    (void)padding;
     return ATHENA_STATUS_NOT_COMPILED;
 #endif
 }
@@ -25179,6 +25282,15 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
     athena_package_section_t margin_section;
     if (athena_package_section_find(&package->header, package->payload,
         ATHENA_PACKAGE_SECTION_CSS_1_MARGIN, &margin_section) != 0u)
+    {
+        memset(image, 0, sizeof(*image));
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    }
+#endif
+#if !ATHENA_CSS1_PADDING_ENABLED
+    athena_package_section_t padding_section;
+    if (athena_package_section_find(&package->header, package->payload,
+        ATHENA_PACKAGE_SECTION_CSS_1_PADDING, &padding_section) != 0u)
     {
         memset(image, 0, sizeof(*image));
         return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;

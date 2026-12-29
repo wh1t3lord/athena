@@ -1,0 +1,141 @@
+{
+  "browser_comparisons": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "computed_image": 58,
+    "computed_image_deltas": 0,
+    "computed_image_exact": 58,
+    "computed_position": 58,
+    "computed_position_deltas": 0,
+    "computed_position_exact": 58,
+    "computed_type": 58,
+    "computed_type_deltas": 0,
+    "computed_type_exact": 58,
+    "documents": 1,
+    "dpr": 1,
+    "glyph_x_delta_values": [
+      {
+        "athena": 64.0,
+        "brave": 66.390625,
+        "id": "inherit-all-item"
+      },
+      {
+        "athena": 56.0,
+        "brave": 62.0,
+        "id": "inherit-default-item"
+      },
+      {
+        "athena": 56.0,
+        "brave": 62.0,
+        "id": "inside-item"
+      },
+      {
+        "athena": 56.0,
+        "brave": 62.0,
+        "id": "longhand-invalid-item"
+      },
+      {
+        "athena": 56.0,
+        "brave": 62.0,
+        "id": "shorthand-invalid-item"
+      }
+    ],
+    "glyph_x_deltas": 5,
+    "glyph_x_exact": 28,
+    "glyph_y_deltas": 0,
+    "glyph_y_exact": 33,
+    "image_pixel_exact": 4,
+    "local_geometry": 232,
+    "local_geometry_deltas": 0,
+    "local_geometry_exact": 232,
+    "metadata": "tests/cases/001209_css1_list_style/golden/browser-list.json",
+    "metadata_fnv1a": "0x3D43D117",
+    "normal_glyphs": 33,
+    "viewport": "640x900"
+  },
+  "inputs": {
+    "list.athbake": {
+      "fnv1a": "0x9AF7BCAF",
+      "path": "tests/cases/001209_css1_list_style/input/list.athbake"
+    },
+    "list.css": {
+      "fnv1a": "0x70B365A9",
+      "path": "tests/cases/001209_css1_list_style/input/list.css"
+    },
+    "list.html": {
+      "fnv1a": "0x7213A710",
+      "path": "tests/cases/001209_css1_list_style/input/list.html"
+    },
+    "pixel.bmp": {
+      "fnv1a": "0xAACBB681",
+      "path": "tests/cases/001209_css1_list_style/input/pixel.bmp"
+    }
+  },
+  "profile": "CSS_1_LIST_STYLE",
+  "rendering": {
+    "athena_nonwhite_pixels": 3320,
+    "browser_nonwhite_pixels": 2656,
+    "browser_pixel_identity_claimed": false,
+    "browser_png_path": "tests/cases/001209_css1_list_style/golden/browser-list.png",
+    "browser_png_sha256": "c3fb836db89ab914d7952967ce0cf1bf7557492e91f048255661580f6eb0415e",
+    "comparison": "Computed list values, box geometry, normal glyph positions and four BMP pixels are compared; fallback marker shapes and horizontal text-marker metrics are not claimed identical",
+    "from_surface": true,
+    "raster_pixel_deltas": 5510,
+    "reference_rgba_bytes": 2304000,
+    "reference_rgba_fnv1a": "0xA8AAEF95",
+    "reference_rgba_path": "tests/cases/001209_css1_list_style/golden/list-v1.rgba",
+    "visible_glyph_checks": 87
+  },
+  "schema": 1,
+  "scope": {
+    "all_nine_css1_types": true,
+    "browser_identical_typography_claimed": false,
+    "complete_css1_claimed": false,
+    "embedded_and_missing_image_fallback": true,
+    "existing_config_and_header_abi_changed": false,
+    "inside_outside": true,
+    "none_suppresses_marker": true,
+    "roman_alpha_and_decimal_sequences": true,
+    "shorthand_reset_invalid_and_inherit": true
+  },
+  "specification": [
+    "https://www.w3.org/TR/2008/REC-CSS1-20080411/#list-style-type",
+    "https://www.w3.org/TR/2008/REC-CSS1-20080411/#list-style-image",
+    "https://www.w3.org/TR/2008/REC-CSS1-20080411/#list-style-position",
+    "https://www.w3.org/TR/2008/REC-CSS1-20080411/#list-style"
+  ],
+  "status": "PASS",
+  "supported": {
+    "batches": 9,
+    "boxes": 59,
+    "commands": 62,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "dom_nodes": 96,
+    "draw_calls": 9,
+    "feature_extension_section": 54,
+    "feature_id": 68,
+    "glyphs": 87,
+    "ids": 58,
+    "image_markers": 4,
+    "list_style_records": 61,
+    "list_style_section": 58,
+    "marker_glyphs": 54,
+    "package_bytes": 19904,
+    "package_fnv1a": "0x7E9FCDC0",
+    "package_path": "tests/cases/001209_css1_list_style/golden/list-v1.athb",
+    "physical_preorder_validated": true,
+    "record_bytes": 8,
+    "section_version": 1,
+    "sections": 31,
+    "text_markers": 25,
+    "text_runs": 58
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_and_runtime_switches": true,
+    "legacy_profile_without_directive": true,
+    "malformed_records_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

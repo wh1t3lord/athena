@@ -1,5 +1,46 @@
 # Athena — история выполненной работы
 
+## 2026-12-29 — Этап 5.1.23: CSS1 list-style
+
+1. **Feature 68 и compact list-style records.**
+   - Добавлены default-on `ATHENA_CSS1_LIST_STYLE_ENABLED`, independent extended runtime switch и optional section 58 v1 с 8-byte `{node_index, image_id, image_resource, type, position}` records. Case одновременно включает display feature 66, поэтому section 54 содержит optional word `0x0014`.
+   - Record сохраняет interned `url(...)` и resolved resource независимо: missing URL не теряет image ID, но получает invalid resource и использует computed type fallback. Runtime URL parsing не выполняется.
+   - C99 `athena_css1_list_style` валидирует element ownership, ranges, image strings/resources и duplicates. Compile-off lookup возвращает `NOT_COMPILED`, compile-disabled layout отклоняет section 58. Legacy config/header ABI и прежние section IDs/strides сохранены.
+   - Manifest directive `css1-list-style` включает profile только для CSS1 documents с одним из четырёх properties. Display-only legacy package сохраняет section 54 word `0x0004` и не создаёт section 58.
+
+2. **Cascade, shorthand и resource lookup.**
+   - Реализованы все девять CSS1 list types, inside/outside, embedded/missing image, default и explicit inheritance. `ol` получает decimal UA type, остальные lists по умолчанию disc/outside.
+   - Longhands получили cascade IDs 60–62, shorthand — 63. Bounded three-token stack parser учитывает quotes/parentheses, reset omitted values, arbitrary order и independent per-longhand priorities. Later longhands и `!important` используют общий каскад.
+   - `none` разрешается по присутствию type/image: `none url(pixel.bmp)` показывает image, `none url(missing.bmp)` не создаёт marker. Два `none` допускаются только при omitted type/image. Duplicate/excess components и invalid declarations не имеют partial effect.
+   - Invalid fixture использует numeric `123`, поскольку Chromium принимает `bogus` как custom list-type ident. После замены все invalid-suppression computed values совпали с Brave.
+   - Background и list markers используют общий offline `css1_image_resource` helper с linear source lookup, без нового cache. Missing resources не создают image commands.
+
+3. **Linear text и image marker pipeline.**
+   - Disc/circle/square используют U+2022/U+25E6/U+25AA. Decimal/alpha используют bounded reverse digit generation, alpha — base-26. Roman использует 13-entry subtractive lookup и forward emission. Все sequences остаются ordinary linear text/glyph records с `ATHENA_LAYOUT_TEXT_LIST_MARKER`, без дополнительных DOM nodes.
+   - Outside markers восстанавливают content cursor. Inside text markers начинаются у content origin и включают trailing whitespace. Inside images продвигают content на basic marker advance.
+   - Available images становятся `ATHENA_PAINT_IMAGE` commands с list-item owner, resolved resource, 1×1 dimensions и baseline Y. Runtime validator принимает non-box-sized image только при точном совпадении ownership, resource, inside/outside X и Y.
+   - Исправлен первоначальный Y image marker на один pixel после реального Brave capture: все четыре координаты и цвет `0x40C080FF` теперь совпадают. Inside image content X=48 также совпадает.
+
+4. **Brave и deterministic evidence.**
+   - Case `001209_css1_list_style` содержит **58 IDs, 61 records, 96 DOM nodes, 59 boxes, 58 text runs и 87 glyphs** при 640×900, DPR 1. Все **58 type + 58 position + 58 image** и **232/232 geometry components** совпадают.
+   - Все **33 normal glyph-Y** совпадают; glyph X — **28 exact + 5 documented text-marker deltas**. Все **25 text marker runs / 54 glyphs** имеют exact codepoints/owners. Четыре image pixels точно совпадают.
+   - Package содержит **62 commands / 9 batches / 9 draw calls**. Размер — **19 904 bytes**, FNV-1a `0x7E9FCDC0`; reference RGBA — `0xA8AAEF95`. Brave Browser **159.1.101.68**, `fromSurface=true`; evidence — **0 differences, 0 changed**.
+   - Raster comparison фиксирует **5 510 different pixels**, **3 320 nonwhite Athena pixels** и **2 656 nonwhite Brave pixels**. Это documented fallback marker/horizontal metric delta, не claim browser-identical contours.
+   - C99 smoke проверяет records, sequences, ownership, image coordinates/pixels, malformed records, two reads и runtime switches. Compile-disabled smoke проверяет physical feature removal и layout rejection.
+
+5. **Offline integration и VS2026 verification.**
+   - Пять committed solutions содержат **177/177/244/244/244 projects**, GUIDs `...0125–0127`; native runner выполняет **149 unique VS2013 tests**. Добавлены default/disabled smoke, C++11 compile-off target и Python corpus.
+   - Manifests — **1 209 cases / 2 348 mappings**, solutions **5/5**. Добавлены English case README, `docs/css-1-list-style.md`, обновлённые `docs/binary-format.md`, root README, browser capture list-style fields и IDE documentation. `AGENTS.md` — **32 696 bytes**, ниже 32 KiB.
+   - Полная VS2026 сборка и CTest прошли **1 355/1 355 за 48.24 s** с первого итогового прогона. Все три новых tests и прежние marker/background goldens зелёные.
+
+6. **Focused verification.**
+   - Итоговый focused gate с `disable_timeout` завершился успешно за **8:33.898**: VS2013 **4:35.916**, VS2026 **1:57.318**, manifest/license **2:00.512**, whitespace **0.140 s**.
+   - Все четыре VS2013 configurations, VS2026 applications, committed offline solutions, default/disabled smoke, 149 native tests и manifests успешны. Повторные evidence и `git diff --check` проходят.
+   - Полная WSL/hosted matrix по cadence на этом промежуточном пункте не запускалась.
+
+7. **Следующий пункт.**
+   - Следующий этап — **5.1.24 CSS1 acceptance**: selectors, cascade/important/specificity, pseudo-elements/anchor states, units, legacy error recovery и оставшиеся behavior mappings с executable evidence.
+
 ## 2026-12-29 — Этап 5.1.22: CSS1 float и clear
 
 1. **Feature 67 и compact float/clear records.**

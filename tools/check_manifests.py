@@ -97,6 +97,7 @@ from css1_border_style_evidence import outputs as generate_css1_border_style_evi
 from css1_border_shorthand_evidence import outputs as generate_css1_border_shorthand_evidence
 from css1_display_evidence import outputs as generate_css1_display_evidence
 from css1_float_evidence import outputs as generate_css1_float_evidence
+from css1_list_style_evidence import outputs as generate_css1_list_style_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -271,11 +272,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 174),
-        "vs17": ("v141", 174),
-        "vs19": ("v142", 241),
-        "vs22": ("v143", 241),
-        "vs26": ("v145", 241),
+        "vs13": ("v120", 177),
+        "vs17": ("v141", 177),
+        "vs19": ("v142", 244),
+        "vs22": ("v143", 244),
+        "vs26": ("v145", 244),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -3209,6 +3210,97 @@ def validate_css1_float():
         fail("CSS1 float CTest registration is incomplete")
 
 
+def validate_css1_list_style():
+    case = "001209_css1_list_style"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "list-manifest.txt")
+    for key, value in (("schema", 1), ("ids", 58), ("list_style_records", 61),
+            ("record_bytes", 8), ("section_version", 1), ("feature_extension_section", 54),
+            ("list_style_section", 58), ("feature_id", 68), ("text_runs", 58), ("glyphs", 87),
+            ("commands", 62), ("batches", 9), ("draw_calls", 9), ("text_markers", 25),
+            ("image_markers", 4), ("marker_glyphs", 54), ("computed_type", 58),
+            ("type_exact", 58), ("type_deltas", 0), ("computed_position", 58),
+            ("position_exact", 58), ("position_deltas", 0), ("computed_image", 58),
+            ("image_exact", 58), ("image_deltas", 0), ("local_geometry", 232),
+            ("geometry_exact", 232), ("geometry_deltas", 0), ("normal_glyphs", 33),
+            ("glyph_y_exact", 33), ("glyph_y_deltas", 0), ("glyph_x_exact", 28),
+            ("glyph_x_deltas", 5), ("image_pixel_exact", 4), ("visible_glyph_checks", 87),
+            ("raster_pixel_deltas", 5510), ("athena_nonwhite_pixels", 3320),
+            ("browser_nonwhite_pixels", 2656), ("differences", 0),
+            ("package_bytes", 19904), ("complete_css1", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS1 list-style manifest mismatch: " + key)
+    if fields["profile"] != "CSS_1_LIST_STYLE" or fields["status"] != "PASS":
+        fail("CSS1 list-style profile/status mismatch")
+    for path, content in generate_css1_list_style_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS1 list-style reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "list-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
+            supported["ids"] != 58 or supported["list_style_records"] != 61 or \
+            supported["text_runs"] != 58 or supported["glyphs"] != 87 or \
+            supported["commands"] != 62 or supported["batches"] != 9 or \
+            supported["draw_calls"] != 9 or supported["text_markers"] != 25 or \
+            supported["image_markers"] != 4 or supported["marker_glyphs"] != 54 or \
+            supported["feature_extension_section"] != 54 or supported["list_style_section"] != 58 or \
+            supported["feature_id"] != 68 or supported["sections"] != 31 or \
+            supported["dom_nodes"] != 96 or supported["boxes"] != 59 or \
+            supported["differences"] != 0 or not supported["deterministic_repeated_bake"] or \
+            not supported["physical_preorder_validated"]:
+        fail("CSS1 list-style comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            fields["package_fnv1a"] != supported["package_fnv1a"]:
+        fail("CSS1 list-style package identity mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["computed_type"] != 58 or browser["computed_type_exact"] != 58 or \
+            browser["computed_type_deltas"] != 0 or browser["computed_position"] != 58 or \
+            browser["computed_position_exact"] != 58 or browser["computed_position_deltas"] != 0 or \
+            browser["computed_image"] != 58 or browser["computed_image_exact"] != 58 or \
+            browser["computed_image_deltas"] != 0 or browser["local_geometry"] != 232 or \
+            browser["local_geometry_exact"] != 232 or browser["local_geometry_deltas"] != 0 or \
+            browser["normal_glyphs"] != 33 or browser["glyph_y_exact"] != 33 or \
+            browser["glyph_y_deltas"] != 0 or browser["glyph_x_exact"] != 28 or \
+            browser["glyph_x_deltas"] != 5 or browser["image_pixel_exact"] != 4 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x900" or browser["dpr"] != 1 or \
+            browser["metadata_fnv1a"] != html50_metadata_content_id(ROOT / browser["metadata"]):
+        fail("CSS1 list-style browser inventory mismatch")
+    rendering = evidence["rendering"]
+    rgba = (ROOT / rendering["reference_rgba_path"]).read_bytes()
+    browser_png = (ROOT / rendering["browser_png_path"]).read_bytes()
+    if rendering["visible_glyph_checks"] != 87 or not rendering["from_surface"] or \
+            rendering["browser_pixel_identity_claimed"] or len(rgba) != 640 * 900 * 4 or \
+            rendering["raster_pixel_deltas"] != 5510 or \
+            rendering["athena_nonwhite_pixels"] != 3320 or \
+            rendering["browser_nonwhite_pixels"] != 2656 or \
+            rendering["reference_rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)) or \
+            fields["rgba_fnv1a"] != rendering["reference_rgba_fnv1a"] or \
+            rendering["browser_png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("CSS1 list-style rendering evidence mismatch")
+    scope = evidence["scope"]
+    if not scope["all_nine_css1_types"] or not scope["roman_alpha_and_decimal_sequences"] or \
+            not scope["embedded_and_missing_image_fallback"] or not scope["inside_outside"] or \
+            not scope["shorthand_reset_invalid_and_inherit"] or not scope["none_suppresses_marker"] or \
+            scope["complete_css1_claimed"] or scope["browser_identical_typography_claimed"] or \
+            scope["existing_config_and_header_abi_changed"]:
+        fail("CSS1 list-style scope exceeds implemented behavior")
+    if not evidence["validation"]["reference_rgba_reproduced"] or \
+            not evidence["validation"]["legacy_profile_without_directive"] or \
+            not evidence["validation"]["malformed_records_rejected"] or \
+            not evidence["validation"]["compile_and_runtime_switches"]:
+        fail("CSS1 list-style validation contract mismatch")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS1 list-style input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css1_list_style_smoke" not in cmake or "athena_css1_list_style_corpus" not in cmake or \
+            "athena_css1_list_style_disabled_smoke" not in cmake:
+        fail("CSS1 list-style CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -3711,8 +3803,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 147:
-        fail("VS2013 runner must invoke 147 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 149:
+        fail("VS2013 runner must invoke 149 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -3955,6 +4047,7 @@ def main():
         validate_css1_border_shorthand()
         validate_css1_display()
         validate_css1_float()
+        validate_css1_list_style()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

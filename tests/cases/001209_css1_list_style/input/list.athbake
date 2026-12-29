@@ -1,0 +1,8 @@
+html-profile html5.0
+css-profile css1
+css1-display
+css1-list-style
+source html list.html
+source css list.css
+source resource embedded pixel.bmp
+depends list.css pixel.bmp prefetch

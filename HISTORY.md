@@ -1,5 +1,46 @@
 # Athena — история выполненной работы
 
+## 2026-12-29 — Этап 5.1.22: CSS1 float и clear
+
+1. **Feature 67 и compact float/clear records.**
+   - Добавлены default-on `ATHENA_CSS1_FLOAT_ENABLED`, independent extended runtime switch и optional section 57 v1 с 4-byte `{node_index, flags, reserved}` records. Section 54 advertises optional word `0x0008`.
+   - Bits 0–1 кодируют left/right float, bits 2–3 — left/right/both clear; zero означает none. C99 `athena_css1_float` проверяет element ownership, reserved, exclusive directions, range и duplicates. Compile-off lookup возвращает `NOT_COMPILED`, compile-disabled layout отклоняет section 57.
+   - Layout flags дополнены до `ATHENA_LAYOUT_DISPLAY_MASK = 0x007F`. `ATHENA_FEATURE_WORD_COUNT` и extension word count остаются равны 4; legacy config/header ABI и существующие section IDs/strides не изменены.
+   - Manifest directive `css1-float` включает profile только для CSS1 documents с declarations `float` или `clear`. Legacy package без directive не создаёт sections 54/57.
+
+2. **Cascade и bounded sibling placement.**
+   - Реализованы `float:left/right/none`, `clear:left/right/both/none`, explicit `clear:inherit`, default float non-inheritance и invalid suppression без partial declaration effect.
+   - Frame хранит constant containing-block boundaries, текущие float-constrained line boundaries и left/right float bottoms. Все данные остаются scalar fields в fixed frame stack; рекурсия, pointer-linked float lists и новые runtime caches отсутствуют.
+   - Left float перемещает left boundary, right float уменьшает available right boundary. Floating element получает block-level placement и не продвигает normal-flow cursor. Explicit width сохраняется; auto width вычисляется iterative UTF-8 codepoint count через активный basic font advance.
+   - Normal block сохраняет containing-block X/width, тогда как content frame ограничивает только inline line width. Это устраняет двойное применение float offset к обычному block-box.
+   - При закрытии normal-flow block outstanding float boundaries/bottoms переносятся в parent frame. Последующий `clear` может опуститься ниже float, даже если normal-flow sibling короче. Cleared block восстанавливает соответствующие boundaries.
+   - Независимые scenarios в fixture начинаются с `clear:both`. Документирован bounded sibling-float profile; arbitrary nested formatting contexts, полный CSS2 clearance/margin model, browser typography и полный shrink-to-fit остаются последующей работой.
+
+3. **Legacy compatibility regression и исправление.**
+   - Первый полный VS2026 прогон выявил 6 failures: `html32/html401/xhtml/html50_bake_smoke`, `css1_color_corpus` и `css1_margin_corpus`. Причина — новое clamping дочерних right boundaries применялось без проверки profile и сжимало legacy explicit-width overflow.
+   - Clamp теперь выполняется только для active `css1-float` profile у non-floating elements. Повторный focused regression прошёл **9/9**, включая все шесть прежних failures и три новых float tests; старые golden packages снова совпадают byte-exact.
+
+4. **Brave и deterministic evidence.**
+   - Case `001208_css1_float_clear` содержит **38 IDs, 40 records, 80 DOM nodes, 39 boxes, 41 text runs и 80 glyphs** при 640×900, DPR 1. Все **38 computed float + 38 computed clear** и **80 codepoint/glyph-Y** совпадают.
+   - Geometry — **148/152 exact**. Четыре deltas: три auto-width values и один right-float X, вызванные Athena advance 8px против Brave 8.796875px. Root height — **540px**, normal flow blocks сохраняют width 200px.
+   - Long left/right fixtures создают по две 20px lines; second-line `c` positions — `(80,20)` и `(0,60)`, оба exact. `clear:none`, `clear:inherit` и invalid suppression проверены computed values и boxes.
+   - Package содержит **41 command / 1 batch / 1 draw call**. Размер — **14 272 bytes**, FNV-1a `0x608F7A63`; reference RGBA — `0xCE44DA05`. Brave Browser **159.1.101.68**, `fromSurface=true`; evidence — **0 differences, 0 changed**.
+   - Raster comparison фиксирует **5 459 different pixels**, **3 696 nonwhite Athena pixels** и **3 158 nonwhite Brave pixels**. Это documented fallback glyph raster/horizontal-font delta, не claim pixel-identical typography.
+
+5. **Offline integration и VS2026 verification.**
+   - Пять committed solutions содержат **174/174/241/241/241 projects**, GUIDs `...0122–0124`; native runner выполняет **147 unique VS2013 tests**. Добавлены default/disabled smoke, C++11 compile-off target и Python corpus.
+   - Manifests — **1 208 cases / 2 344 mappings**, solutions **5/5**. Добавлены English case README, `docs/css-1-float.md`, обновлённые `docs/binary-format.md`, root README, browser capture computed float/clear fields и IDE documentation. `AGENTS.md` — **32 667 bytes**, ниже 32 KiB; root `.obj` artifacts отсутствуют.
+   - Полная VS2026 сборка и финальный CTest прошли **1 352/1 352 за 46.82 s**. Все три новых tests и прежние goldens зелёные.
+
+6. **Focused verification.**
+   - Первый gate остановился через **48.14 s** на VS2013 `C4127/C2220`: runtime `FLOAT_CHECK` содержал compile-time constant expression. Проверки размеров feature words переведены на два `ATHENA_STATIC_ASSERT`; отдельная VS2013 Win32 Debug сборка нового target завершилась с **0 warnings / 0 errors**, executable прошёл.
+   - Итоговый focused gate с `disable_timeout` завершился успешно за **7:17.720**: VS2013 **3:17.758**, VS2026 **2:02.601**, manifest/license **1:57.228**, whitespace **0.120 s**.
+   - Все четыре VS2013 configurations, VS2026 applications, committed offline solutions, default/disabled smoke, 147 native tests и manifests успешны. Повторные evidence и `git diff --check` проходят.
+   - Полная WSL/hosted matrix по cadence на этом промежуточном пункте не запускалась.
+
+7. **Следующий пункт.**
+   - Следующий этап — **5.1.23 CSS1 list-style**: list-style-type/image/position и shorthand, marker/resource behavior, invalid/reset/inherit rules и Brave/pixel evidence.
+
 ## 2026-12-29 — Этап 5.1.21: CSS1 display
 
 1. **Feature 66 и compact display records.**

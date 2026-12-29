@@ -332,6 +332,8 @@ Case `001206_css1_border_shorthand` adds extended feature 65 for the full and fo
 
 Case `001207_css1_display` adds extended feature 66 and section 56 with four-byte computed display records. Block, inline, list-item, and none are covered, including hidden-descendant records without boxes, UL bullet markers, and OL decimal markers with exact owner/codepoint validation. All 25 computed display values and 43 normal glyph-Y checks match; geometry has three documented deltas. The package has 19 commands in one draw call. See [`docs/css-1-display.md`](docs/css-1-display.md).
 
+Case `001208_css1_float_clear` adds extended feature 67 and section 57 with four-byte computed float/clear flags. The bounded sibling-float profile covers left/right/none, every CSS1 clear value, clear inheritance, default float non-inheritance, auto widths, normal block geometry, and iterative line wrapping. All 38 computed float and clear values and all 80 glyph-Y checks match Brave; geometry has four documented font-metric deltas. The package has 41 commands in one draw call. See [`docs/css-1-float.md`](docs/css-1-float.md).
+
 Default-on `ATHENA_HTML51_ENABLED` adds optional feature 45 for `html-profile html5.1`. Month, week, and datetime-local inputs receive bounded sanitization and exact scalar min/max/step constraints through the existing C99 form APIs. Case `001181_html51_temporal` matches 38 Brave values, validity records, and GET fields with zero unexpected differences; compile and runtime switches are independent. See [`docs/html-5.1-temporal.md`](docs/html-5.1-temporal.md).
 
 Default-on `ATHENA_HTML52_ENABLED` adds optional feature 46 for `html-profile html5.2`. Open dialogs become block boxes, closed dialogs produce no layout text, and removed keygen controls are omitted from form validation/encoding. Case `001182_html52_delta` matches canonical DOM, Brave dialog display/rectangles, and one exact GET field. See [`docs/html-5.2-delta.md`](docs/html-5.2-delta.md).
@@ -374,11 +376,11 @@ Open the required `athena.sln` directly. No CMake configuration is needed.
 
 | IDE | Toolset | Solution | Projects |
 | --- | --- | --- | --- |
-| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 72 core |
-| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 72 core |
-| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 113 core + tools/apps |
-| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 113 core + tools/apps |
-| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 113 core + tools/apps |
+| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 174 core |
+| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 174 core |
+| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 241 core + tools/apps |
+| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 241 core + tools/apps |
+| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 241 core + tools/apps |
 
 All projects use relative paths. Build output is written only to `build/ide/<version>`.
 

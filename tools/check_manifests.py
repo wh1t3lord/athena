@@ -96,6 +96,7 @@ from css1_border_color_evidence import outputs as generate_css1_border_color_evi
 from css1_border_style_evidence import outputs as generate_css1_border_style_evidence
 from css1_border_shorthand_evidence import outputs as generate_css1_border_shorthand_evidence
 from css1_display_evidence import outputs as generate_css1_display_evidence
+from css1_float_evidence import outputs as generate_css1_float_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -270,11 +271,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 171),
-        "vs17": ("v141", 171),
-        "vs19": ("v142", 238),
-        "vs22": ("v143", 238),
-        "vs26": ("v145", 238),
+        "vs13": ("v120", 174),
+        "vs17": ("v141", 174),
+        "vs19": ("v142", 241),
+        "vs22": ("v143", 241),
+        "vs26": ("v145", 241),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -3122,6 +3123,92 @@ def validate_css1_display():
         fail("CSS1 display CTest registration is incomplete")
 
 
+def validate_css1_float():
+    case = "001208_css1_float_clear"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "float-manifest.txt")
+    for key, value in (("schema", 1), ("ids", 38), ("float_records", 40),
+            ("record_bytes", 4), ("section_version", 1), ("feature_extension_section", 54),
+            ("float_section", 57), ("feature_id", 67), ("text_runs", 41), ("glyphs", 80),
+            ("commands", 41), ("batches", 1), ("draw_calls", 1), ("wrapped_line_breaks", 2),
+            ("computed_float", 38), ("float_exact", 38), ("float_deltas", 0),
+            ("computed_clear", 38), ("clear_exact", 38), ("clear_deltas", 0),
+            ("local_geometry", 152), ("geometry_exact", 148), ("geometry_deltas", 4),
+            ("normal_glyphs", 80), ("glyph_exact", 80), ("glyph_deltas", 0),
+            ("visible_glyph_checks", 80), ("raster_pixel_deltas", 5459),
+            ("athena_nonwhite_pixels", 3696), ("browser_nonwhite_pixels", 3158),
+            ("differences", 0), ("package_bytes", 14272), ("complete_css1", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS1 float manifest mismatch: " + key)
+    if fields["profile"] != "CSS_1_FLOAT" or fields["status"] != "PASS":
+        fail("CSS1 float profile/status mismatch")
+    for path, content in generate_css1_float_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS1 float reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "float-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
+            supported["ids"] != 38 or supported["float_records"] != 40 or \
+            supported["text_runs"] != 41 or supported["glyphs"] != 80 or \
+            supported["commands"] != 41 or supported["batches"] != 1 or \
+            supported["draw_calls"] != 1 or supported["wrapped_line_breaks"] != 2 or \
+            supported["feature_extension_section"] != 54 or supported["float_section"] != 57 or \
+            supported["feature_id"] != 67 or supported["sections"] != 28 or \
+            supported["dom_nodes"] != 80 or supported["boxes"] != 39 or \
+            supported["differences"] != 0 or not supported["deterministic_repeated_bake"] or \
+            not supported["physical_preorder_validated"]:
+        fail("CSS1 float comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            fields["package_fnv1a"] != supported["package_fnv1a"]:
+        fail("CSS1 float package identity mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["computed_float"] != 38 or browser["computed_float_exact"] != 38 or \
+            browser["computed_float_deltas"] != 0 or browser["computed_clear"] != 38 or \
+            browser["computed_clear_exact"] != 38 or browser["computed_clear_deltas"] != 0 or \
+            browser["local_geometry"] != 152 or browser["local_geometry_exact"] != 148 or \
+            browser["local_geometry_deltas"] != 4 or browser["normal_glyphs"] != 80 or \
+            browser["glyph_y_exact"] != 80 or browser["glyph_y_deltas"] != 0 or \
+            browser["wrapped_line_breaks"] != 2 or browser["wrapped_line_breaks_exact"] != 2 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x900" or browser["dpr"] != 1 or \
+            browser["metadata_fnv1a"] != html50_metadata_content_id(ROOT / browser["metadata"]):
+        fail("CSS1 float browser inventory mismatch")
+    rendering = evidence["rendering"]
+    rgba = (ROOT / rendering["reference_rgba_path"]).read_bytes()
+    browser_png = (ROOT / rendering["browser_png_path"]).read_bytes()
+    if rendering["visible_glyph_checks"] != 80 or not rendering["from_surface"] or \
+            rendering["browser_pixel_identity_claimed"] or len(rgba) != 640 * 900 * 4 or \
+            rendering["raster_pixel_deltas"] != 5459 or \
+            rendering["athena_nonwhite_pixels"] != 3696 or \
+            rendering["browser_nonwhite_pixels"] != 3158 or \
+            rendering["reference_rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)) or \
+            fields["rgba_fnv1a"] != rendering["reference_rgba_fnv1a"] or \
+            rendering["browser_png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("CSS1 float rendering evidence mismatch")
+    scope = evidence["scope"]
+    if not scope["left_right_none"] or not scope["clear_left_right_both_none"] or \
+            not scope["explicit_clear_inherit_no_implicit_float"] or \
+            not scope["normal_block_full_width_line_shortening"] or \
+            not scope["independent_cases_clear_isolation"] or \
+            not scope["basic_sibling_float_profile_only"] or scope["complete_css_float_claimed"] or \
+            scope["browser_identical_typography_claimed"] or scope["existing_config_and_header_abi_changed"]:
+        fail("CSS1 float scope exceeds implemented behavior")
+    if not evidence["validation"]["reference_rgba_reproduced"] or \
+            not evidence["validation"]["legacy_profile_without_directive"] or \
+            not evidence["validation"]["malformed_records_rejected"] or \
+            not evidence["validation"]["compile_and_runtime_switches"]:
+        fail("CSS1 float validation contract mismatch")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS1 float input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css1_float_smoke" not in cmake or "athena_css1_float_corpus" not in cmake or \
+            "athena_css1_float_disabled_smoke" not in cmake:
+        fail("CSS1 float CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -3624,8 +3711,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 145:
-        fail("VS2013 runner must invoke 145 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 147:
+        fail("VS2013 runner must invoke 147 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -3867,6 +3954,7 @@ def main():
         validate_css1_border_style()
         validate_css1_border_shorthand()
         validate_css1_display()
+        validate_css1_float()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

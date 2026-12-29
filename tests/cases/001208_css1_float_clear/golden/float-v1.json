@@ -1,0 +1,128 @@
+{
+  "browser_comparisons": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "computed_clear": 38,
+    "computed_clear_deltas": 0,
+    "computed_clear_exact": 38,
+    "computed_float": 38,
+    "computed_float_deltas": 0,
+    "computed_float_exact": 38,
+    "deltas": [
+      {
+        "athena": 8.0,
+        "brave": 8.796875,
+        "component": "width",
+        "id": "float-auto-left"
+      },
+      {
+        "athena": 192.0,
+        "brave": 191.203125,
+        "component": "x",
+        "id": "float-auto-right"
+      },
+      {
+        "athena": 8.0,
+        "brave": 8.796875,
+        "component": "width",
+        "id": "float-auto-right"
+      },
+      {
+        "athena": 8.0,
+        "brave": 8.796875,
+        "component": "width",
+        "id": "float-parent"
+      }
+    ],
+    "documents": 1,
+    "dpr": 1,
+    "glyph_y_deltas": 0,
+    "glyph_y_exact": 80,
+    "local_geometry": 152,
+    "local_geometry_deltas": 4,
+    "local_geometry_exact": 148,
+    "metadata": "tests/cases/001208_css1_float_clear/golden/browser-float.json",
+    "metadata_fnv1a": "0xFC0FD7F7",
+    "normal_glyphs": 80,
+    "viewport": "640x900",
+    "wrapped_line_breaks": 2,
+    "wrapped_line_breaks_exact": 2
+  },
+  "inputs": {
+    "float.athbake": {
+      "fnv1a": "0x2922EE24",
+      "path": "tests/cases/001208_css1_float_clear/input/float.athbake"
+    },
+    "float.css": {
+      "fnv1a": "0xABA8572A",
+      "path": "tests/cases/001208_css1_float_clear/input/float.css"
+    },
+    "float.html": {
+      "fnv1a": "0xED126E02",
+      "path": "tests/cases/001208_css1_float_clear/input/float.html"
+    }
+  },
+  "profile": "CSS_1_FLOAT",
+  "rendering": {
+    "athena_nonwhite_pixels": 3696,
+    "browser_nonwhite_pixels": 3158,
+    "browser_pixel_identity_claimed": false,
+    "browser_png_path": "tests/cases/001208_css1_float_clear/golden/browser-float.png",
+    "browser_png_sha256": "98fdfd582f09c7d589288cf1f5ca593dcad4f9b7ce4a5e7dafa73071a409da77",
+    "comparison": "Computed float/clear, box geometry, codepoints, line placement and glyph-Y are compared; horizontal font metrics and fallback raster shapes are not claimed identical",
+    "from_surface": true,
+    "raster_pixel_deltas": 5459,
+    "reference_rgba_bytes": 2304000,
+    "reference_rgba_fnv1a": "0xCE44DA05",
+    "reference_rgba_path": "tests/cases/001208_css1_float_clear/golden/float-v1.rgba",
+    "visible_glyph_checks": 80
+  },
+  "schema": 1,
+  "scope": {
+    "basic_sibling_float_profile_only": true,
+    "browser_identical_typography_claimed": false,
+    "clear_left_right_both_none": true,
+    "complete_css_float_claimed": false,
+    "existing_config_and_header_abi_changed": false,
+    "explicit_clear_inherit_no_implicit_float": true,
+    "independent_cases_clear_isolation": true,
+    "left_right_none": true,
+    "normal_block_full_width_line_shortening": true
+  },
+  "specification": [
+    "https://www.w3.org/TR/2008/REC-CSS1-20080411/#float",
+    "https://www.w3.org/TR/2008/REC-CSS1-20080411/#clear"
+  ],
+  "status": "PASS",
+  "supported": {
+    "batches": 1,
+    "boxes": 39,
+    "commands": 41,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "dom_nodes": 80,
+    "draw_calls": 1,
+    "feature_extension_section": 54,
+    "feature_id": 67,
+    "float_records": 40,
+    "float_section": 57,
+    "glyphs": 80,
+    "ids": 38,
+    "package_bytes": 14272,
+    "package_fnv1a": "0x608F7A63",
+    "package_path": "tests/cases/001208_css1_float_clear/golden/float-v1.athb",
+    "physical_preorder_validated": true,
+    "record_bytes": 4,
+    "section_version": 1,
+    "sections": 28,
+    "text_runs": 41,
+    "wrapped_line_breaks": 2
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_and_runtime_switches": true,
+    "legacy_profile_without_directive": true,
+    "malformed_records_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

@@ -1,0 +1,18 @@
+body, div { color: #000; font-family: monospace; font-size: 16px; line-height: 20px; }
+body { margin: 0; }
+.case { width: 200px; clear: both; }
+#case-clear-inherit { clear: left; }
+.float { width: 80px; height: 40px; }
+#float-left, #clear-left-float, #clear-both-left,
+#clear-none-float, #float-parent, #clear-inherit-float { float: left; }
+#float-right, #clear-right-float, #clear-both-right { float: right; }
+#float-auto-left { float: left; }
+#float-auto-right { float: right; }
+#clear-left { clear: left; }
+#clear-right { clear: right; }
+#clear-both { clear: both; }
+#float-none { float: left; float: none; }
+#clear-none { clear: left; clear: none; }
+#clear-inherit { clear: inherit; }
+#float-invalid { float: left; float: bogus; }
+#clear-invalid { clear: left; clear: bogus; }

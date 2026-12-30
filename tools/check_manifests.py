@@ -116,6 +116,7 @@ from css2_aural_evidence import outputs as generate_css2_aural_evidence
 from css2_acceptance_evidence import outputs as generate_css2_acceptance_evidence
 from css21_delta_evidence import outputs as generate_css21_delta_evidence
 from css21_list_font_evidence import outputs as generate_css21_list_font_evidence
+from css21_table_content_evidence import outputs as generate_css21_table_content_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -290,11 +291,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 224),
-        "vs17": ("v141", 224),
-        "vs19": ("v142", 291),
-        "vs22": ("v143", 291),
-        "vs26": ("v145", 291),
+        "vs13": ("v120", 226),
+        "vs17": ("v141", 226),
+        "vs19": ("v142", 293),
+        "vs22": ("v143", 293),
+        "vs26": ("v145", 293),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -4642,6 +4643,88 @@ def validate_css21_list_font():
         fail("CSS2.1 list/font CTest registration is incomplete")
 
 
+def validate_css21_table_content():
+    case = "001227_css21_table_content"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "table-content-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 84), ("section", 78), ("ids", 8),
+            ("dom_nodes", 37), ("rules", 8), ("boxes", 19), ("text_runs", 8),
+            ("glyphs", 8), ("commands", 44), ("batches", 12), ("table_records", 15),
+            ("content_records", 1), ("delta_records", 20), ("caption_side_exact", 3),
+            ("geometry_exact", 17), ("geometry_deltas", 15),
+            ("generated_marker_codepoint_exact", 1), ("css20_marker_offset_q4", 128),
+            ("css21_marker_offset_q4", 0), ("raster_pixel_deltas", 729),
+            ("negative_manifests", 1), ("differences", 0), ("package_bytes", 8448),
+            ("css20_package_bytes", 7360), ("complete_css2_1", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS2.1 table/content manifest mismatch: " + key)
+    if fields["profile"] != "CSS_2_1_TABLE_CONTENT" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0xF93578DF" or \
+            fields["css20_package_fnv1a"] != "0x2756A3BF" or fields["rgba_fnv1a"] != "0x8C3CF9B5":
+        fail("CSS2.1 table/content profile/status/identity mismatch")
+    for path, content in generate_css21_table_content_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS2.1 table/content reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "table-content-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or supported["ids"] != 8 or \
+            supported["dom_nodes"] != 37 or supported["rules"] != 8 or supported["boxes"] != 19 or \
+            supported["text_runs"] != 8 or supported["glyphs"] != 8 or supported["commands"] != 44 or \
+            supported["batches"] != 12 or supported["table_records"] != 15 or \
+            supported["content_records"] != 1 or supported["delta_records"] != 20 or \
+            supported["feature_id"] != 84 or supported["section"] != 78 or \
+            supported["table_section"] != 70 or supported["content_section"] != 71 or \
+            supported["negative_manifests"] != 1 or supported["sections"] != 28 or \
+            supported["differences"] != 0 or not supported["deterministic_repeated_bake"] or \
+            not supported["physical_preorder_validated"]:
+        fail("CSS2.1 table/content comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+        fail("CSS2.1 table/content package identity mismatch")
+    legacy = evidence["css20_comparison"]
+    if legacy["package_bytes"] != 7360 or legacy["package_fnv1a"] != "0x2756A3BF" or \
+            legacy["caption_left"] != "left" or legacy["caption_right"] != "right" or \
+            legacy["marker_offset_q4"] != 128 or legacy["marker_x"] != -16.0 or \
+            legacy["marker_y"] != 88.0 or legacy["sections"] != 26:
+        fail("CSS2.1 table/content CSS2.0 comparison mismatch")
+    rgba = (directory / "table-content-v1.rgba").read_bytes()
+    if evidence["rendering"]["reference_rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)) or \
+            evidence["rendering"]["raster_pixel_deltas"] != 729 or \
+            evidence["rendering"]["browser_pixel_identity_claimed"]:
+        fail("CSS2.1 table/content rendering identity mismatch")
+    browser = evidence["browser_comparisons"]
+    browser_path = directory / "browser-table-content.json"
+    if browser["metadata_fnv1a"] != html50_metadata_content_id(browser_path):
+        fail("CSS2.1 table/content browser metadata identity mismatch")
+    browser_png = (directory / "browser-table-content.png").read_bytes()
+    if browser["browser_png_sha256"] != hashlib.sha256(browser_png).hexdigest() or \
+            browser["caption_side_exact"] != 3 or browser["geometry_exact"] != 17 or \
+            len(browser["geometry_deltas"]) != 15 or browser["generated_marker_codepoint_exact"] != 1 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x480" or browser["dpr"] != 1:
+        fail("CSS2.1 table/content browser inventory mismatch")
+    scope = evidence["scope"]
+    if scope["complete_css2_1_claimed"] or scope["browser_pixel_identity_claimed"] or \
+            scope["full_table_layout_claimed"] or scope["complete_generated_content_claimed"] or \
+            not scope["css20_left_right_preserved"] or \
+            not scope["css21_removed_caption_values_suppressed"] or not scope["css21_marker_offset_removed"]:
+        fail("CSS2.1 table/content scope exceeds implemented behavior")
+    validation = evidence["validation"]
+    for key in ("c99_two_sequential_reads", "compile_disabled_smoke", "deterministic_repeated_bake",
+                "reference_rgba_reproduced", "css20_behavior_compared"):
+        if not validation[key]:
+            fail("CSS2.1 table/content validation contract mismatch: " + key)
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS2.1 table/content input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css21_table_content_smoke" not in cmake or \
+            "athena_css21_table_content_corpus" not in cmake or \
+            "athena_css21_table_content_disabled_smoke" not in cmake:
+        fail("CSS2.1 table/content CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -5154,8 +5237,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 181:
-        fail("VS2013 runner must invoke 181 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 183:
+        fail("VS2013 runner must invoke 183 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -5422,6 +5505,7 @@ def main():
         validate_css2_acceptance()
         validate_css21_delta()
         validate_css21_list_font()
+        validate_css21_table_content()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

@@ -1,5 +1,37 @@
 # Athena — история выполненной работы
 
+## 2026-12-30 — Этап 5.3.3: CSS2.1 tables и generated content
+
+1. **Revision-specific caption cascade.**
+   - `html32_measure_table` теперь вычисляет caption style через общий `default_style` → `gather_rules` → `apply_rules` с явными CSS2.0/CSS2.1 profiles. Больше нет отдельного упрощённого caption path, который терял ранее применённый `bottom`.
+   - В CSS2.1 removed `left/right` подавляются: `cap-left` получает initial `top`, `cap-right` сохраняет предшествующий valid `bottom`, `cap-top` остаётся обычным top. Section 70 хранит effective side, section 78 — `ATHENA_CSS21_CAPTION_SUPPRESSED` только для двух removed declarations.
+   - CSS2.0 comparison из того же source сохраняет `left/right`; прежний `001219_css2_tables` evidence остаётся byte-identical.
+
+2. **Generated marker revision и bounded layout.**
+   - CSS2.0 сохраняет `marker-offset: 8px` как signed Q4 `128` и glyph `*` при X `-16`; CSS2.1 игнорирует removed property, записывает zero и размещает glyph при X `-8`.
+   - Bottom caption реально участвует в layout: Athena `cap-right y=64`, следующая table начинается с Y `80`, generated marker — Y `120`. Bounded tables имеют height `40` против Brave `36`; browser bottom caption — Y `56`.
+   - C99 default smoke проверяет 37 DOM nodes, 8 rules, 19 boxes, 8 runs/glyphs, 44 commands, 12 batches/draw calls, caption flags/sides, marker offsets/codepoint/geometry, two sequential reads и RGBA. Compile-disabled smoke возвращает `NOT_COMPILED` и отклоняет feature 84 при layout open.
+
+3. **Binary, Brave и independent RGBA evidence.**
+   - CSS2.1 package — **8 448 bytes / 28 sections**, FNV-1a `0xF93578DF`; CSS2.0 package — **7 360 bytes / 26 sections**, FNV-1a `0x2756A3BF`. Independent RGBA — `0x8C3CF9B5`.
+   - Brave **159.1.101.68**, 640×480, DPR 1, `fromSurface=true`: **3/3 computed caption sides exact**, generated marker codepoint exact. Geometry — **17 exact / 15 explicit deltas**, raster — **729 different pixels**. Полный table layout, generated content, browser pixel identity и complete CSS2.1 не объявляются.
+   - `tools/css21_table_content_evidence.py` проверяет repeated deterministic bake, invalid manifest, physical preorder, CSS2.0 behavior, Brave metadata/PNG, two-read rendering и reference RGBA. VS2026, GCC Release и Clang Release повторно дают **0 changed**.
+
+4. **Cross-compiler FMA determinism.**
+   - Hosted run [`52725158556`](https://github.com/wh1t3lord/athena/actions/runs/52725158556) показал один ULP в GCC Release dotted-outline gap: golden `0x41D2AAAB`, generated `0x41D2AAAA`. Причина — contraction `actual_gap + rect_index * stride` в FMA вместо пошагового IEEE float rounding.
+   - Полный перевод в `double` был проверен и отклонён: он менял другие serialized coordinates. В CSS1 border и CSS2 outline сохранён float, а `volatile float advance` фиксирует округление произведения до сложения. Public ABI/binary layout не изменились.
+   - GCC/Clang Release и VS2026 теперь воспроизводят CSS2 outline `0x0B8DFF0A`, CSS1 border-style, CSS2 tables и CSS2.1 list/font goldens с **0 changed**. Apple Debug/Release в прежнем hosted run были отменены до запуска из-за runner capacity, поэтому не считаются ни compiler failure, ни подтверждённым PASS.
+
+5. **Registry, offline solutions и документация.**
+   - Добавлены case `001227_css21_table_content`, English README, `docs/css-2.1-table-content.md`, root/IDE README и `validate_css21_table_content` с проверками inventory, identities, CSS2.0 comparison, scope, browser и input hashes.
+   - Manifests — **1 227 cases / 2 364 mappings**; solutions — **226/226/293/293/293**, native tests — **183**, GUIDs `...0157–0158`. `AGENTS.md` содержит правило explicit float rounding/FMA barriers и занимает менее 32 KiB.
+   - Общий manifest/license gate прошёл: **1 227 cases**, **5/5 solutions**, **183 native runner registrations**. Полный VS2026 Debug CTest — **1 407/1 407**, **62.86 s**, включая default/disabled/corpus `001227` и applications.
+
+6. **Focused compiler gate и реальный render output.**
+   - Focused gate — **12:03.521**: VS2013 **6:55.694**, VS2026 **2:41.379**, manifest/license **2:26.298**, whitespace **0.132 s**. Все четыре VS2013 configurations, VS2026 solution, applications и **183 native tests** успешны.
+   - Committed RGBA дополнительно encoded во temporary PNG и визуально проверен рядом с Brave: caption/cell glyph ordering и bottom placement соответствуют записанным bounded geometry deltas; generated-marker raster delta остаётся явным и не скрывается.
+   - Следующий пункт — **5.3.4 CSS2.1 acceptance**: **98 properties/11 behaviors**, семь normative `N/A:removed-from-css2.1` и pinned W3C corpus distribution.
+
 ## 2026-12-30 — Этап 5.3.2: CSS2.1 list markers и system fonts
 
 1. **Bounded ordered-list ranges.**

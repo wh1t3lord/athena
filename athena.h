@@ -20745,7 +20745,8 @@ uint8_t athena_css1_border_style_rect(const athena_layout_box_t* box,
             {
                 const float actual_gap = (length - (float)count * (float)unit) /
                     (float)(count + 1u);
-                start = actual_gap + (float)rect_index * ((float)unit + actual_gap);
+                const volatile float advance = (float)rect_index * ((float)unit + actual_gap);
+                start = actual_gap + advance;
             }
             else
             {
@@ -20872,7 +20873,8 @@ uint8_t athena_css2_outline_rect(const athena_layout_box_t* box, uint16_t width_
             {
                 const float actual_gap = (length - (float)count * (float)unit) /
                     (float)(count + 1u);
-                start = actual_gap + (float)rect_index * ((float)unit + actual_gap);
+                const volatile float advance = (float)rect_index * ((float)unit + actual_gap);
+                start = actual_gap + advance;
             }
             else
             {

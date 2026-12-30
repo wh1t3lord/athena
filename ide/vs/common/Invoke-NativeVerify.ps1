@@ -511,6 +511,12 @@ $tests = @(
     ) },
     @{ Name = 'athena_css21_list_font_disabled_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001226_css21_list_font\golden\ranges-v1.athb')
+    ) },
+    @{ Name = 'athena_css21_table_content_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001227_css21_table_content\golden\table-content-v1.athb')
+    ) },
+    @{ Name = 'athena_css21_table_content_disabled_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001227_css21_table_content\golden\table-content-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

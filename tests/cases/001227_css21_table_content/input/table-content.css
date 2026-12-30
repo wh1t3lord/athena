@@ -1,0 +1,8 @@
+* { color: #111111; font-family: monospace; font-size: 16px; line-height: 16px; margin: 0; padding: 0; }
+main, div, span, ul, li { display: block; }
+#cap-left { caption-side: left; }
+#cap-right { caption-side: bottom; caption-side: right; }
+#cap-top { caption-side: top; }
+#markers { list-style: none; }
+#marker-one { display: list-item; }
+#marker-one:before { display: marker; marker-offset: 8px; content: "*"; }

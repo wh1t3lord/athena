@@ -1,0 +1,1 @@
+CSS 2.1 table captions and generated markers: removed left/right caption values preserve top/bottom, removed marker-offset is zero, CSS2.0 comparison uses left/right and 8px, with versioned records and executable rendering.

@@ -1,0 +1,184 @@
+{
+  "browser_comparisons": {
+    "browser_png_sha256": "5091923e2ced106234f4f23c7116d6cbfdaf4482f0a189813a78a0f34171202c",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "caption_side_exact": 3,
+    "dpr": 1,
+    "generated_marker_codepoint_exact": 1,
+    "geometry_deltas": [
+      {
+        "athena": 16.0,
+        "brave": 12.796875,
+        "component": "width",
+        "id": "table-left"
+      },
+      {
+        "athena": 40.0,
+        "brave": 36,
+        "component": "height",
+        "id": "table-left"
+      },
+      {
+        "athena": 10.0,
+        "brave": 12.796875,
+        "component": "width",
+        "id": "cap-left"
+      },
+      {
+        "athena": 40.0,
+        "brave": 36,
+        "component": "y",
+        "id": "table-right"
+      },
+      {
+        "athena": 16.0,
+        "brave": 12.796875,
+        "component": "width",
+        "id": "table-right"
+      },
+      {
+        "athena": 40.0,
+        "brave": 36,
+        "component": "height",
+        "id": "table-right"
+      },
+      {
+        "athena": 64.0,
+        "brave": 56,
+        "component": "y",
+        "id": "cap-right"
+      },
+      {
+        "athena": 10.0,
+        "brave": 12.796875,
+        "component": "width",
+        "id": "cap-right"
+      },
+      {
+        "athena": 80.0,
+        "brave": 72,
+        "component": "y",
+        "id": "table-top"
+      },
+      {
+        "athena": 16.0,
+        "brave": 12.796875,
+        "component": "width",
+        "id": "table-top"
+      },
+      {
+        "athena": 40.0,
+        "brave": 36,
+        "component": "height",
+        "id": "table-top"
+      },
+      {
+        "athena": 80.0,
+        "brave": 72,
+        "component": "y",
+        "id": "cap-top"
+      },
+      {
+        "athena": 10.0,
+        "brave": 12.796875,
+        "component": "width",
+        "id": "cap-top"
+      },
+      {
+        "athena": 120.0,
+        "brave": 108,
+        "component": "y",
+        "id": "markers"
+      },
+      {
+        "athena": 120.0,
+        "brave": 108,
+        "component": "y",
+        "id": "marker-one"
+      }
+    ],
+    "geometry_exact": 17,
+    "metadata_fnv1a": "0xBDCB8708",
+    "viewport": "640x480"
+  },
+  "css20_comparison": {
+    "caption_left": "left",
+    "caption_right": "right",
+    "marker_offset_q4": 128,
+    "marker_x": -16.0,
+    "marker_y": 88.0,
+    "package_bytes": 7360,
+    "package_fnv1a": "0x2756A3BF",
+    "sections": 26
+  },
+  "inputs": {
+    "invalid.athbake": {
+      "fnv1a": "0x6A19E594",
+      "path": "tests/cases/001227_css21_table_content/input/invalid.athbake"
+    },
+    "table-content.athbake": {
+      "fnv1a": "0xF3347EC4",
+      "path": "tests/cases/001227_css21_table_content/input/table-content.athbake"
+    },
+    "table-content.css": {
+      "fnv1a": "0x2C8EB82A",
+      "path": "tests/cases/001227_css21_table_content/input/table-content.css"
+    },
+    "table-content.html": {
+      "fnv1a": "0x0C0AA53F",
+      "path": "tests/cases/001227_css21_table_content/input/table-content.html"
+    }
+  },
+  "profile": "CSS_2_1_TABLE_CONTENT",
+  "rendering": {
+    "browser_pixel_identity_claimed": false,
+    "comparison": "Revision records and marker codepoint are exact; bounded table metrics and RGBA deltas are reported",
+    "raster_pixel_deltas": 729,
+    "reference_rgba_fnv1a": "0x8C3CF9B5"
+  },
+  "schema": 1,
+  "scope": {
+    "browser_pixel_identity_claimed": false,
+    "complete_css2_1_claimed": false,
+    "complete_generated_content_claimed": false,
+    "css20_left_right_preserved": true,
+    "css21_marker_offset_removed": true,
+    "css21_removed_caption_values_suppressed": true,
+    "full_table_layout_claimed": false
+  },
+  "status": "PASS",
+  "supported": {
+    "batches": 12,
+    "boxes": 19,
+    "commands": 44,
+    "content_records": 1,
+    "content_section": 71,
+    "delta_records": 20,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "dom_nodes": 37,
+    "draw_calls": 12,
+    "feature_id": 84,
+    "glyphs": 8,
+    "ids": 8,
+    "negative_manifests": 1,
+    "package_bytes": 8448,
+    "package_fnv1a": "0xF93578DF",
+    "package_path": "tests/cases/001227_css21_table_content/golden/table-content-v1.athb",
+    "physical_preorder_validated": true,
+    "rules": 8,
+    "section": 78,
+    "sections": 28,
+    "table_records": 15,
+    "table_section": 70,
+    "text_runs": 8
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_disabled_smoke": true,
+    "css20_behavior_compared": true,
+    "deterministic_repeated_bake": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

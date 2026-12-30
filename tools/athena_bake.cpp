@@ -14828,6 +14828,7 @@ namespace
         uint16_t columns = 0u;
         float caption_height = 0.0f;
         float caption_width = 0.0f;
+        uint8_t caption_side = css2_style != 0 ? css2_style->caption_side : 0u;
         uint8_t next_group = 0u;
         for (uint16_t child = table.first_child; child != ATHENA_INVALID_ID16;
             child = semantic.nodes_[child].next_sibling)
@@ -14835,8 +14836,23 @@ namespace
             const athena_dom_node_t& node = semantic.nodes_[child];
             if (is_tag(semantic, node, "caption"))
             {
-                const uint8_t side = css2_style != 0 ? css2_style->caption_side :
+                uint8_t side = css2_style != 0 ? css2_style->caption_side :
                     (string_equal(semantic, attribute(semantic, node, "align"), "bottom") ? 1u : 0u);
+                if (css2_style != 0)
+                {
+                    computed_style caption_style = default_style(semantic, node, font_size,
+                        parent_width, css2_style);
+                    caption_style.css2_table_profile = css2_table_;
+                    caption_style.css21_profile = css21_;
+                    priority caption_priorities[123];
+                    memset(caption_priorities, 0, sizeof(caption_priorities));
+                    status = gather_rules(semantic, child, candidates_);
+                    if (status == ATHENA_STATUS_SUCCESS)
+                        status = apply_rules(semantic, child, candidates_, caption_style, caption_priorities);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                    side = caption_style.caption_side;
+                    caption_side = side;
+                }
                 caption_height = side >= ATHENA_CSS2_CAPTION_LEFT ? 0.0f : (float)font_size;
                 caption_width = side >= ATHENA_CSS2_CAPTION_LEFT ?
                     html32_text_width(semantic, node, font_size, false) + 2.0f * padding : 0.0f;
@@ -15106,7 +15122,7 @@ namespace
                 width += widths[geometry.column - 1u + part];
             for (uint16_t part = 0u; part < geometry.rowspan; ++part)
                 height += row_heights[geometry.row + part];
-            float x = css2_style != 0 && css2_style->caption_side == ATHENA_CSS2_CAPTION_LEFT ?
+            float x = css2_style != 0 && caption_side == ATHENA_CSS2_CAPTION_LEFT ?
                 caption_width : 0.0f;
             x += spacing;
             geometry.border_color = table_geometry.border_color;

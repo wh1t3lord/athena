@@ -119,6 +119,7 @@ from css21_list_font_evidence import outputs as generate_css21_list_font_evidenc
 from css21_table_content_evidence import outputs as generate_css21_table_content_evidence
 from css21_acceptance_evidence import outputs as generate_css21_acceptance_evidence
 from css_syntax3_evidence import outputs as generate_css_syntax3_evidence
+from css_values3_evidence import outputs as generate_css_values3_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -293,11 +294,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 229),
-        "vs17": ("v141", 229),
-        "vs19": ("v142", 296),
-        "vs22": ("v143", 296),
-        "vs26": ("v145", 296),
+        "vs13": ("v120", 232),
+        "vs17": ("v141", 232),
+        "vs19": ("v142", 299),
+        "vs22": ("v143", 299),
+        "vs26": ("v145", 299),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -4860,6 +4861,60 @@ def validate_css_syntax3():
         fail("CSS Syntax CTest registration is incomplete")
 
 
+def validate_css_values3():
+    case = "001230_css_values3"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "values-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 86), ("section", 80),
+            ("record_bytes", 12), ("units", 26), ("keywords", 3), ("calc_expressions", 9),
+            ("owners", 38), ("records", 58), ("sections", 25), ("negative_manifests", 1),
+            ("differences", 0), ("package_bytes", 3904), ("complete_css_values", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS Values manifest mismatch: " + key)
+    if fields["profile"] != "CSS_VALUES_3_UNITS_CALC" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0x7C36CF4E":
+        fail("CSS Values profile/status/package identity mismatch")
+    for path, content in generate_css_values3_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS Values reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "values-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or supported["units"] != 26 or \
+            supported["keywords"] != 3 or supported["calc_expressions"] != 9 or \
+            supported["owners"] != 38 or supported["records"] != 58 or supported["record_bytes"] != 12 or \
+            supported["feature_id"] != 86 or supported["section"] != 80 or supported["sections"] != 25 or \
+            supported["negative_manifests"] != 1 or supported["differences"] != 0 or \
+            not supported["deterministic_repeated_bake"] or not supported["physical_preorder_validated"]:
+        fail("CSS Values comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+        fail("CSS Values package identity mismatch")
+    reference = evidence["reference"]
+    if reference["kind"] != "SPEC_GOLDEN" or reference["revision"] != \
+            "fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a" or reference["browser_comparison_applicable"]:
+        fail("CSS Values spec reference mismatch")
+    scope = evidence["scope"]
+    if not scope["all_26_units"] or not scope["initial_inherit_unset"] or \
+            not scope["calc_rpn_and_type_checks"] or scope["complete_css_values_grammar_claimed"] or \
+            scope["complete_css3_claimed"] or scope["browser_rendering_claimed"] or \
+            scope["min_max_clamp_round_mod_claimed"]:
+        fail("CSS Values scope exceeds implemented behavior")
+    validation = evidence["validation"]
+    for key in ("c99_two_sequential_reads", "standalone_unit_and_calc_checks", "all_38_owners_evaluated",
+                "compile_disabled_smoke", "runtime_disabled_smoke", "deterministic_repeated_bake"):
+        if not validation[key]:
+            fail("CSS Values validation contract mismatch: " + key)
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS Values input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css_values3_smoke" not in cmake or "athena_css_values3_corpus" not in cmake or \
+            "athena_css_values3_disabled_smoke" not in cmake or \
+            "athena_implementation_css_values3_disabled_cpp11" not in cmake:
+        fail("CSS Values CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -5374,8 +5429,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 185:
-        fail("VS2013 runner must invoke 185 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 187:
+        fail("VS2013 runner must invoke 187 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -5645,6 +5700,7 @@ def main():
         validate_css21_table_content()
         validate_css21_acceptance()
         validate_css_syntax3()
+        validate_css_values3()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

@@ -1,0 +1,66 @@
+{
+  "inputs": {
+    "invalid.athbake": {
+      "fnv1a": "0x4D6805FF",
+      "path": "tests/cases/001230_css_values3/input/invalid.athbake"
+    },
+    "values.athbake": {
+      "fnv1a": "0x3518E312",
+      "path": "tests/cases/001230_css_values3/input/values.athbake"
+    },
+    "values.css": {
+      "fnv1a": "0x041E98B2",
+      "path": "tests/cases/001230_css_values3/input/values.css"
+    },
+    "values.html": {
+      "fnv1a": "0xC193B2D0",
+      "path": "tests/cases/001230_css_values3/input/values.html"
+    }
+  },
+  "profile": "CSS_VALUES_3_UNITS_CALC",
+  "reference": {
+    "browser_comparison_applicable": false,
+    "kind": "SPEC_GOLDEN",
+    "module": "CSS Values and Units Level 3",
+    "revision": "fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a",
+    "source": "https://raw.githubusercontent.com/w3c/csswg-drafts/fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a/css-values-3/Overview.bs"
+  },
+  "schema": 1,
+  "scope": {
+    "all_26_units": true,
+    "browser_rendering_claimed": false,
+    "calc_rpn_and_type_checks": true,
+    "complete_css3_claimed": false,
+    "complete_css_values_grammar_claimed": false,
+    "initial_inherit_unset": true,
+    "min_max_clamp_round_mod_claimed": false
+  },
+  "status": "PASS",
+  "supported": {
+    "calc_expressions": 9,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "feature_id": 86,
+    "keywords": 3,
+    "negative_manifests": 1,
+    "owners": 38,
+    "package_bytes": 3904,
+    "package_fnv1a": "0x7C36CF4E",
+    "package_path": "tests/cases/001230_css_values3/golden/values-v1.athb",
+    "physical_preorder_validated": true,
+    "record_bytes": 12,
+    "records": 58,
+    "section": 80,
+    "sections": 25,
+    "units": 26
+  },
+  "validation": {
+    "all_38_owners_evaluated": true,
+    "c99_two_sequential_reads": true,
+    "compile_disabled_smoke": true,
+    "deterministic_repeated_bake": true,
+    "per_package_timeout_seconds": 15,
+    "runtime_disabled_smoke": true,
+    "standalone_unit_and_calc_checks": true
+  }
+}

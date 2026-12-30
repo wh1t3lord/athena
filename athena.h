@@ -409,6 +409,9 @@
 #ifndef ATHENA_CSS_SYNTAX3_ENABLED
     #define ATHENA_CSS_SYNTAX3_ENABLED 1
 #endif
+#ifndef ATHENA_CSS_VALUES3_ENABLED
+    #define ATHENA_CSS_VALUES3_ENABLED 1
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 1
 #endif
@@ -674,6 +677,9 @@
 #ifndef ATHENA_CSS_SYNTAX3_ENABLED
     #define ATHENA_CSS_SYNTAX3_ENABLED 0
 #endif
+#ifndef ATHENA_CSS_VALUES3_ENABLED
+    #define ATHENA_CSS_VALUES3_ENABLED 0
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 0
 #endif
@@ -867,7 +873,8 @@ enum
     ATHENA_FEATURE_CSS_2_PAGE = 82,
     ATHENA_FEATURE_CSS_2_AURAL = 83,
     ATHENA_FEATURE_CSS_2_1 = 84,
-    ATHENA_FEATURE_CSS_SYNTAX_3 = 85
+    ATHENA_FEATURE_CSS_SYNTAX_3 = 85,
+    ATHENA_FEATURE_CSS_VALUES_3 = 86
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -1220,6 +1227,7 @@ enum
     ATHENA_PACKAGE_SECTION_CSS_2_AURAL = 77,
     ATHENA_PACKAGE_SECTION_CSS_2_1 = 78,
     ATHENA_PACKAGE_SECTION_CSS_SYNTAX_3 = 79,
+    ATHENA_PACKAGE_SECTION_CSS_VALUES_3 = 80,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -2536,6 +2544,87 @@ enum
     ATHENA_CSS_SYNTAX_FLAGS_MASK = 0x3F
 };
 
+typedef struct athena_css_value_t
+{
+    float number;
+    uint16_t owner_index;
+    uint16_t next_index;
+    uint8_t kind;
+    uint8_t unit;
+    uint8_t flags;
+    uint8_t reserved;
+} athena_css_value_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css_value_t) == 12u,
+    "athena_css_value_t must remain exactly 12 bytes");
+
+typedef struct athena_css_value_context_t
+{
+    float font_size;
+    float root_font_size;
+    float ex;
+    float ch;
+    float viewport_width;
+    float viewport_height;
+} athena_css_value_context_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css_value_context_t) == 24u,
+    "athena_css_value_context_t must remain exactly 24 bytes");
+
+enum
+{
+    ATHENA_CSS_VALUE_NUMBER = 1,
+    ATHENA_CSS_VALUE_LENGTH = 2,
+    ATHENA_CSS_VALUE_ANGLE = 3,
+    ATHENA_CSS_VALUE_TIME = 4,
+    ATHENA_CSS_VALUE_FREQUENCY = 5,
+    ATHENA_CSS_VALUE_RESOLUTION = 6,
+    ATHENA_CSS_VALUE_CALC_OPERATOR = 7,
+    ATHENA_CSS_VALUE_KEYWORD_INITIAL = 8,
+    ATHENA_CSS_VALUE_KEYWORD_INHERIT = 9,
+    ATHENA_CSS_VALUE_KEYWORD_UNSET = 10,
+    ATHENA_CSS_VALUE_PERCENTAGE = 11,
+    ATHENA_CSS_VALUE_KIND_MAX = ATHENA_CSS_VALUE_PERCENTAGE
+};
+
+enum
+{
+    ATHENA_CSS_VALUE_UNIT_NONE = 0,
+    ATHENA_CSS_VALUE_UNIT_PX = 1,
+    ATHENA_CSS_VALUE_UNIT_EM = 2,
+    ATHENA_CSS_VALUE_UNIT_EX = 3,
+    ATHENA_CSS_VALUE_UNIT_CH = 4,
+    ATHENA_CSS_VALUE_UNIT_REM = 5,
+    ATHENA_CSS_VALUE_UNIT_VW = 6,
+    ATHENA_CSS_VALUE_UNIT_VH = 7,
+    ATHENA_CSS_VALUE_UNIT_VMIN = 8,
+    ATHENA_CSS_VALUE_UNIT_VMAX = 9,
+    ATHENA_CSS_VALUE_UNIT_CM = 10,
+    ATHENA_CSS_VALUE_UNIT_MM = 11,
+    ATHENA_CSS_VALUE_UNIT_Q = 12,
+    ATHENA_CSS_VALUE_UNIT_IN = 13,
+    ATHENA_CSS_VALUE_UNIT_PT = 14,
+    ATHENA_CSS_VALUE_UNIT_PC = 15,
+    ATHENA_CSS_VALUE_UNIT_DEG = 16,
+    ATHENA_CSS_VALUE_UNIT_GRAD = 17,
+    ATHENA_CSS_VALUE_UNIT_RAD = 18,
+    ATHENA_CSS_VALUE_UNIT_TURN = 19,
+    ATHENA_CSS_VALUE_UNIT_S = 20,
+    ATHENA_CSS_VALUE_UNIT_MS = 21,
+    ATHENA_CSS_VALUE_UNIT_HZ = 22,
+    ATHENA_CSS_VALUE_UNIT_KHZ = 23,
+    ATHENA_CSS_VALUE_UNIT_DPI = 24,
+    ATHENA_CSS_VALUE_UNIT_DPCM = 25,
+    ATHENA_CSS_VALUE_UNIT_DPPX = 26,
+    ATHENA_CSS_VALUE_CALC_ADD = 27,
+    ATHENA_CSS_VALUE_CALC_SUBTRACT = 28,
+    ATHENA_CSS_VALUE_CALC_MULTIPLY = 29,
+    ATHENA_CSS_VALUE_CALC_DIVIDE = 30,
+    ATHENA_CSS_VALUE_CALC_NEGATE = 31,
+    ATHENA_CSS_VALUE_CALC_POSITIVE = 32,
+    ATHENA_CSS_VALUE_UNIT_MAX = ATHENA_CSS_VALUE_CALC_POSITIVE
+};
+
 enum
 {
     ATHENA_CSS2_AURAL_PAUSE_BEFORE_PERCENT = 0x0001,
@@ -3744,6 +3833,25 @@ athena_status_t athena_css_syntax_tokens(const athena_semantic_image_t* image,
 /** Returns one zero-based token from the versioned section 79. */
 athena_status_t athena_css_syntax_token_at(const athena_semantic_image_t* image,
     uint16_t token_index, athena_css_syntax_token_t* token) ATHENA_NOEXCEPT;
+
+/** Returns default font, root-font and viewport metrics for CSS Values Level 3. */
+athena_css_value_context_t athena_css_value_context_create(void) ATHENA_NOEXCEPT;
+/** Parses one typed value or calc() into caller-owned linear RPN records. */
+athena_status_t athena_css_value_parse(athena_text_view_t input,
+    const athena_feature_extension_t* extension, athena_css_value_t* values,
+    uint16_t capacity, uint16_t* count) ATHENA_NOEXCEPT;
+/** Evaluates linear RPN with a bounded stack and canonical CSS units. */
+athena_status_t athena_css_value_evaluate(const athena_css_value_t* values,
+    uint16_t count, const athena_css_value_context_t* context,
+    athena_css_value_t* result) ATHENA_NOEXCEPT;
+/** Returns declaration-owned CSS value records with independent runtime control. */
+athena_status_t athena_css_values(const athena_semantic_image_t* image,
+    uint16_t owner_index, const athena_feature_extension_t* extension,
+    athena_package_section_view_t* values) ATHENA_NOEXCEPT;
+/** Returns one zero-based value record from versioned section 80. */
+athena_status_t athena_css_value_at(const athena_semantic_image_t* image,
+    uint16_t value_index, const athena_feature_extension_t* extension,
+    athena_css_value_t* value) ATHENA_NOEXCEPT;
 
 /** Produces one deterministic rect fragment for a styled border side. Increasing
  * rect_index until zero enumerates the side without allocation or style caches. */
@@ -5182,6 +5290,12 @@ athena_feature_set_t athena_get_compiled_feature_extensions(void) ATHENA_NOEXCEP
     set.words[(ATHENA_FEATURE_CSS_SYNTAX_3 - ATHENA_FEATURE_EXTENSION_BASE) /
         ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
         ((ATHENA_FEATURE_CSS_SYNTAX_3 - ATHENA_FEATURE_EXTENSION_BASE) %
+            ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_CSS_VALUES3_ENABLED && ATHENA_CSS_SYNTAX3_ENABLED
+    set.words[(ATHENA_FEATURE_CSS_VALUES_3 - ATHENA_FEATURE_EXTENSION_BASE) /
+        ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
+        ((ATHENA_FEATURE_CSS_VALUES_3 - ATHENA_FEATURE_EXTENSION_BASE) %
             ATHENA_FEATURE_BITS_PER_WORD));
 #endif
     return set;
@@ -21393,6 +21507,511 @@ athena_status_t athena_css_syntax_token_at(const athena_semantic_image_t* image,
 #undef ATHENA_CSS_SYNTAX_CURSOR_READY
 #undef ATHENA_CSS_SYNTAX_CURSOR_EOF
 
+#if ATHENA_CSS_VALUES3_ENABLED && ATHENA_CSS_SYNTAX3_ENABLED
+#define ATHENA_CSS_VALUE_PAREN 0xFFu
+
+typedef struct athena_detail_css_unit_entry_t
+{
+    const char* name;
+    uint8_t kind;
+    uint8_t unit;
+} athena_detail_css_unit_entry_t;
+
+static const athena_detail_css_unit_entry_t athena_detail_css_units[] = {
+    {"px", ATHENA_CSS_VALUE_LENGTH, ATHENA_CSS_VALUE_UNIT_PX},
+    {"em", ATHENA_CSS_VALUE_LENGTH, ATHENA_CSS_VALUE_UNIT_EM},
+    {"ex", ATHENA_CSS_VALUE_LENGTH, ATHENA_CSS_VALUE_UNIT_EX},
+    {"ch", ATHENA_CSS_VALUE_LENGTH, ATHENA_CSS_VALUE_UNIT_CH},
+    {"rem", ATHENA_CSS_VALUE_LENGTH, ATHENA_CSS_VALUE_UNIT_REM},
+    {"vw", ATHENA_CSS_VALUE_LENGTH, ATHENA_CSS_VALUE_UNIT_VW},
+    {"vh", ATHENA_CSS_VALUE_LENGTH, ATHENA_CSS_VALUE_UNIT_VH},
+    {"vmin", ATHENA_CSS_VALUE_LENGTH, ATHENA_CSS_VALUE_UNIT_VMIN},
+    {"vmax", ATHENA_CSS_VALUE_LENGTH, ATHENA_CSS_VALUE_UNIT_VMAX},
+    {"cm", ATHENA_CSS_VALUE_LENGTH, ATHENA_CSS_VALUE_UNIT_CM},
+    {"mm", ATHENA_CSS_VALUE_LENGTH, ATHENA_CSS_VALUE_UNIT_MM},
+    {"q", ATHENA_CSS_VALUE_LENGTH, ATHENA_CSS_VALUE_UNIT_Q},
+    {"in", ATHENA_CSS_VALUE_LENGTH, ATHENA_CSS_VALUE_UNIT_IN},
+    {"pt", ATHENA_CSS_VALUE_LENGTH, ATHENA_CSS_VALUE_UNIT_PT},
+    {"pc", ATHENA_CSS_VALUE_LENGTH, ATHENA_CSS_VALUE_UNIT_PC},
+    {"deg", ATHENA_CSS_VALUE_ANGLE, ATHENA_CSS_VALUE_UNIT_DEG},
+    {"grad", ATHENA_CSS_VALUE_ANGLE, ATHENA_CSS_VALUE_UNIT_GRAD},
+    {"rad", ATHENA_CSS_VALUE_ANGLE, ATHENA_CSS_VALUE_UNIT_RAD},
+    {"turn", ATHENA_CSS_VALUE_ANGLE, ATHENA_CSS_VALUE_UNIT_TURN},
+    {"s", ATHENA_CSS_VALUE_TIME, ATHENA_CSS_VALUE_UNIT_S},
+    {"ms", ATHENA_CSS_VALUE_TIME, ATHENA_CSS_VALUE_UNIT_MS},
+    {"hz", ATHENA_CSS_VALUE_FREQUENCY, ATHENA_CSS_VALUE_UNIT_HZ},
+    {"khz", ATHENA_CSS_VALUE_FREQUENCY, ATHENA_CSS_VALUE_UNIT_KHZ},
+    {"dpi", ATHENA_CSS_VALUE_RESOLUTION, ATHENA_CSS_VALUE_UNIT_DPI},
+    {"dpcm", ATHENA_CSS_VALUE_RESOLUTION, ATHENA_CSS_VALUE_UNIT_DPCM},
+    {"dppx", ATHENA_CSS_VALUE_RESOLUTION, ATHENA_CSS_VALUE_UNIT_DPPX}
+};
+
+static athena_status_t athena_detail_css_values_extension(
+    const athena_feature_extension_t* extension) ATHENA_NOEXCEPT
+{
+    if (extension == 0) return ATHENA_STATUS_SUCCESS;
+    const athena_status_t status = athena_feature_extension_validate(extension);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    const uint16_t relative = ATHENA_FEATURE_CSS_VALUES_3 - ATHENA_FEATURE_EXTENSION_BASE;
+    return (extension->enabled_features[relative / ATHENA_FEATURE_BITS_PER_WORD] &
+        (uint16_t)((uint16_t)1u << (relative % ATHENA_FEATURE_BITS_PER_WORD))) != 0u ?
+        (athena_status_t)ATHENA_STATUS_SUCCESS : (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+}
+
+static uint8_t athena_detail_css_unit_byte(uint8_t value) ATHENA_NOEXCEPT
+{
+    return value >= (uint8_t)'A' && value <= (uint8_t)'Z' ?
+        (uint8_t)(value + (uint8_t)'a' - (uint8_t)'A') : value;
+}
+
+static uint8_t athena_detail_css_unit_lookup(const char* data, uint32_t size,
+    uint8_t* kind, uint8_t* unit) ATHENA_NOEXCEPT
+{
+    for (uint8_t index = 0u; index < sizeof(athena_detail_css_units) /
+        sizeof(athena_detail_css_units[0]); ++index)
+    {
+        const athena_detail_css_unit_entry_t& entry = athena_detail_css_units[index];
+        uint32_t length = 0u;
+        while (entry.name[length] != '\0') ++length;
+        if (length != size) continue;
+        uint32_t part = 0u;
+        while (part < size && athena_detail_css_unit_byte((uint8_t)data[part]) ==
+            (uint8_t)entry.name[part]) ++part;
+        if (part == size)
+        {
+            *kind = entry.kind;
+            *unit = entry.unit;
+            return 1u;
+        }
+    }
+    return 0u;
+}
+
+static uint8_t athena_detail_css_value_name(athena_text_view_t input,
+    const athena_css_syntax_token_t* token, const char* name, uint32_t size) ATHENA_NOEXCEPT
+{
+    if (token->unit_size != size || token->unit_begin > token->size ||
+        token->begin + token->unit_begin > input.size || input.size - token->begin -
+            token->unit_begin < size) return 0u;
+    const char* data = input.data + token->begin + token->unit_begin;
+    for (uint32_t index = 0u; index < size; ++index)
+        if (athena_detail_css_unit_byte((uint8_t)data[index]) != (uint8_t)name[index]) return 0u;
+    return 1u;
+}
+
+athena_css_value_context_t athena_css_value_context_create(void) ATHENA_NOEXCEPT
+{
+    athena_css_value_context_t context;
+    context.font_size = 16.0f;
+    context.root_font_size = 16.0f;
+    context.ex = 8.0f;
+    context.ch = 8.0f;
+    context.viewport_width = 640.0f;
+    context.viewport_height = 480.0f;
+    return context;
+}
+
+static void athena_detail_css_value_link(athena_css_value_t* values, uint16_t count) ATHENA_NOEXCEPT
+{
+    for (uint16_t index = 0u; index < count; ++index)
+        values[index].next_index = index + 1u < count ? (uint16_t)(index + 1u) : ATHENA_INVALID_ID16;
+}
+
+static athena_status_t athena_detail_css_value_operator(athena_css_value_t* values,
+    uint16_t* count, uint16_t capacity, uint8_t unit) ATHENA_NOEXCEPT
+{
+    if (*count == capacity) return ATHENA_STATUS_OUT_OF_MEMORY;
+    athena_css_value_t* value = values + (*count)++;
+    memset(value, 0, sizeof(*value));
+    value->kind = ATHENA_CSS_VALUE_CALC_OPERATOR;
+    value->unit = unit;
+    value->next_index = ATHENA_INVALID_ID16;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static uint8_t athena_detail_css_value_precedence(uint8_t unit) ATHENA_NOEXCEPT
+{
+    if (unit == ATHENA_CSS_VALUE_CALC_MULTIPLY || unit == ATHENA_CSS_VALUE_CALC_DIVIDE) return 2u;
+    if (unit == ATHENA_CSS_VALUE_CALC_ADD || unit == ATHENA_CSS_VALUE_CALC_SUBTRACT) return 1u;
+    return 3u;
+}
+
+athena_status_t athena_css_value_parse(athena_text_view_t input,
+    const athena_feature_extension_t* extension, athena_css_value_t* values,
+    uint16_t capacity, uint16_t* count) ATHENA_NOEXCEPT
+{
+    if (count == 0 || (values == 0 && capacity != 0u)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    *count = 0u;
+    const athena_status_t enabled = athena_detail_css_values_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_css_syntax_cursor_t cursor;
+    const athena_status_t initialized = athena_css_syntax_cursor_init(&cursor, input, extension);
+    if (initialized != ATHENA_STATUS_SUCCESS) return initialized;
+    uint8_t operators[32];
+    uint8_t operator_count = 0u;
+    uint8_t expect_value = 1u;
+    for (;;)
+    {
+        athena_css_syntax_token_t token;
+        const athena_status_t status = athena_css_syntax_next(&cursor, &token);
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+        if (token.kind == ATHENA_CSS_SYNTAX_WHITESPACE || token.kind == ATHENA_CSS_SYNTAX_COMMENT)
+            continue;
+        if (token.kind == ATHENA_CSS_SYNTAX_EOF) break;
+        if (token.kind == ATHENA_CSS_SYNTAX_NUMBER || token.kind == ATHENA_CSS_SYNTAX_PERCENTAGE ||
+            token.kind == ATHENA_CSS_SYNTAX_DIMENSION)
+        {
+            if (expect_value == 0u || *count == capacity)
+                return expect_value == 0u ? (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT :
+                    (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
+            athena_css_value_t* value = values + (*count)++;
+            memset(value, 0, sizeof(*value));
+            memcpy(&value->number, &token.value_bits, sizeof(value->number));
+            value->next_index = ATHENA_INVALID_ID16;
+            if (token.kind == ATHENA_CSS_SYNTAX_PERCENTAGE)
+            {
+                value->kind = ATHENA_CSS_VALUE_PERCENTAGE;
+            }
+            else if (token.kind == ATHENA_CSS_SYNTAX_DIMENSION)
+            {
+                if (token.unit_size == 0u || token.begin + token.unit_begin + token.unit_size > input.size)
+                    return ATHENA_STATUS_INVALID_ARGUMENT;
+                if (!athena_detail_css_unit_lookup(input.data + token.begin + token.unit_begin,
+                    token.unit_size, &value->kind, &value->unit)) return ATHENA_STATUS_INVALID_ARGUMENT;
+            }
+            else value->kind = ATHENA_CSS_VALUE_NUMBER;
+            expect_value = 0u;
+            continue;
+        }
+        if (token.kind == ATHENA_CSS_SYNTAX_IDENT && *count == 0u && operator_count == 0u)
+        {
+            uint8_t kind = 0u;
+            if (athena_detail_css_value_name(input, &token, "initial", 7u))
+                kind = ATHENA_CSS_VALUE_KEYWORD_INITIAL;
+            else if (athena_detail_css_value_name(input, &token, "inherit", 7u))
+                kind = ATHENA_CSS_VALUE_KEYWORD_INHERIT;
+            else if (athena_detail_css_value_name(input, &token, "unset", 5u))
+                kind = ATHENA_CSS_VALUE_KEYWORD_UNSET;
+            if (kind == 0u || *count == capacity) return ATHENA_STATUS_INVALID_ARGUMENT;
+            memset(values, 0, sizeof(*values));
+            values[0].kind = kind;
+            values[0].next_index = ATHENA_INVALID_ID16;
+            *count = 1u;
+            expect_value = 0u;
+            continue;
+        }
+        if ((token.kind == ATHENA_CSS_SYNTAX_FUNCTION &&
+                athena_detail_css_value_name(input, &token, "calc", 4u)) ||
+            token.kind == ATHENA_CSS_SYNTAX_LEFT_PAREN)
+        {
+            if (expect_value == 0u || operator_count == sizeof(operators)) return ATHENA_STATUS_INVALID_ARGUMENT;
+            operators[operator_count++] = ATHENA_CSS_VALUE_PAREN;
+            expect_value = 1u;
+            continue;
+        }
+        if (token.kind == ATHENA_CSS_SYNTAX_RIGHT_PAREN)
+        {
+            if (expect_value != 0u || operator_count == 0u) return ATHENA_STATUS_INVALID_ARGUMENT;
+            while (operator_count != 0u && operators[operator_count - 1u] != ATHENA_CSS_VALUE_PAREN)
+            {
+                const athena_status_t emitted = athena_detail_css_value_operator(values, count,
+                    capacity, operators[--operator_count]);
+                if (emitted != ATHENA_STATUS_SUCCESS) return emitted;
+            }
+            if (operator_count == 0u) return ATHENA_STATUS_INVALID_ARGUMENT;
+            --operator_count;
+            expect_value = 0u;
+            continue;
+        }
+        if (token.kind == ATHENA_CSS_SYNTAX_DELIM)
+        {
+            uint8_t unit = 0u;
+            const char* data = input.data + token.begin;
+            if (*data == '+') unit = ATHENA_CSS_VALUE_CALC_ADD;
+            else if (*data == '-') unit = ATHENA_CSS_VALUE_CALC_SUBTRACT;
+            else if (*data == '*') unit = ATHENA_CSS_VALUE_CALC_MULTIPLY;
+            else if (*data == '/') unit = ATHENA_CSS_VALUE_CALC_DIVIDE;
+            if (unit == 0u) return ATHENA_STATUS_INVALID_ARGUMENT;
+            if (expect_value != 0u)
+            {
+                if (unit == ATHENA_CSS_VALUE_CALC_ADD) unit = ATHENA_CSS_VALUE_CALC_POSITIVE;
+                else if (unit == ATHENA_CSS_VALUE_CALC_SUBTRACT) unit = ATHENA_CSS_VALUE_CALC_NEGATE;
+                else return ATHENA_STATUS_INVALID_ARGUMENT;
+                if (operator_count == sizeof(operators)) return ATHENA_STATUS_OUT_OF_MEMORY;
+                operators[operator_count++] = unit;
+                continue;
+            }
+            while (operator_count != 0u && operators[operator_count - 1u] != ATHENA_CSS_VALUE_PAREN &&
+                athena_detail_css_value_precedence(operators[operator_count - 1u]) >=
+                    athena_detail_css_value_precedence(unit))
+            {
+                const athena_status_t emitted = athena_detail_css_value_operator(values, count,
+                    capacity, operators[--operator_count]);
+                if (emitted != ATHENA_STATUS_SUCCESS) return emitted;
+            }
+            if (operator_count == sizeof(operators)) return ATHENA_STATUS_OUT_OF_MEMORY;
+            operators[operator_count++] = unit;
+            expect_value = 1u;
+            continue;
+        }
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    }
+    if (expect_value != 0u || *count == 0u) return ATHENA_STATUS_INVALID_ARGUMENT;
+    while (operator_count != 0u)
+    {
+        const uint8_t unit = operators[--operator_count];
+        if (unit == ATHENA_CSS_VALUE_PAREN) return ATHENA_STATUS_INVALID_ARGUMENT;
+        const athena_status_t emitted = athena_detail_css_value_operator(values, count, capacity, unit);
+        if (emitted != ATHENA_STATUS_SUCCESS) return emitted;
+    }
+    athena_detail_css_value_link(values, *count);
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_css_canonical(const athena_css_value_t* input,
+    const athena_css_value_context_t* context, athena_css_value_t* output) ATHENA_NOEXCEPT
+{
+    *output = *input;
+    float factor = 1.0f;
+    switch (input->unit)
+    {
+        case ATHENA_CSS_VALUE_UNIT_EM: factor = context->font_size; break;
+        case ATHENA_CSS_VALUE_UNIT_EX: factor = context->ex; break;
+        case ATHENA_CSS_VALUE_UNIT_CH: factor = context->ch; break;
+        case ATHENA_CSS_VALUE_UNIT_REM: factor = context->root_font_size; break;
+        case ATHENA_CSS_VALUE_UNIT_VW: factor = context->viewport_width * 0.01f; break;
+        case ATHENA_CSS_VALUE_UNIT_VH: factor = context->viewport_height * 0.01f; break;
+        case ATHENA_CSS_VALUE_UNIT_VMIN:
+            factor = (context->viewport_width < context->viewport_height ?
+                context->viewport_width : context->viewport_height) * 0.01f;
+            break;
+        case ATHENA_CSS_VALUE_UNIT_VMAX:
+            factor = (context->viewport_width > context->viewport_height ?
+                context->viewport_width : context->viewport_height) * 0.01f;
+            break;
+        case ATHENA_CSS_VALUE_UNIT_CM: factor = 96.0f / 2.54f; break;
+        case ATHENA_CSS_VALUE_UNIT_MM: factor = 96.0f / 25.4f; break;
+        case ATHENA_CSS_VALUE_UNIT_Q: factor = 96.0f / 101.6f; break;
+        case ATHENA_CSS_VALUE_UNIT_IN: factor = 96.0f; break;
+        case ATHENA_CSS_VALUE_UNIT_PT: factor = 96.0f / 72.0f; break;
+        case ATHENA_CSS_VALUE_UNIT_PC: factor = 16.0f; break;
+        case ATHENA_CSS_VALUE_UNIT_GRAD: factor = 0.9f; break;
+        case ATHENA_CSS_VALUE_UNIT_RAD: factor = 57.29577951308232f; break;
+        case ATHENA_CSS_VALUE_UNIT_TURN: factor = 360.0f; break;
+        case ATHENA_CSS_VALUE_UNIT_S: factor = 1000.0f; break;
+        case ATHENA_CSS_VALUE_UNIT_KHZ: factor = 1000.0f; break;
+        case ATHENA_CSS_VALUE_UNIT_DPCM: factor = 2.54f; break;
+        case ATHENA_CSS_VALUE_UNIT_DPPX: factor = 96.0f; break;
+        default: break;
+    }
+    output->number = input->number * factor;
+    switch (input->kind)
+    {
+        case ATHENA_CSS_VALUE_LENGTH: output->unit = ATHENA_CSS_VALUE_UNIT_PX; break;
+        case ATHENA_CSS_VALUE_ANGLE: output->unit = ATHENA_CSS_VALUE_UNIT_DEG; break;
+        case ATHENA_CSS_VALUE_TIME: output->unit = ATHENA_CSS_VALUE_UNIT_MS; break;
+        case ATHENA_CSS_VALUE_FREQUENCY: output->unit = ATHENA_CSS_VALUE_UNIT_HZ; break;
+        case ATHENA_CSS_VALUE_RESOLUTION: output->unit = ATHENA_CSS_VALUE_UNIT_DPI; break;
+        default: output->unit = ATHENA_CSS_VALUE_UNIT_NONE; break;
+    }
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css_value_evaluate(const athena_css_value_t* values,
+    uint16_t count, const athena_css_value_context_t* context,
+    athena_css_value_t* result) ATHENA_NOEXCEPT
+{
+    if (values == 0 || context == 0 || result == 0 || count == 0u)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_css_value_t stack[32];
+    uint8_t depth = 0u;
+    for (uint16_t index = 0u; index < count; ++index)
+    {
+        if (values[index].kind != ATHENA_CSS_VALUE_CALC_OPERATOR)
+        {
+            if (depth == sizeof(stack) / sizeof(stack[0])) return ATHENA_STATUS_OUT_OF_MEMORY;
+            athena_detail_css_canonical(values + index, context, stack + depth++);
+            continue;
+        }
+        const uint8_t unit = values[index].unit;
+        if (unit == ATHENA_CSS_VALUE_CALC_NEGATE || unit == ATHENA_CSS_VALUE_CALC_POSITIVE)
+        {
+            if (depth == 0u) return ATHENA_STATUS_INVALID_ARGUMENT;
+            if (unit == ATHENA_CSS_VALUE_CALC_NEGATE) stack[depth - 1u].number = -stack[depth - 1u].number;
+            continue;
+        }
+        if (depth < 2u) return ATHENA_STATUS_INVALID_ARGUMENT;
+        athena_css_value_t left = stack[depth - 2u];
+        const athena_css_value_t right = stack[depth - 1u];
+        if (unit == ATHENA_CSS_VALUE_CALC_ADD || unit == ATHENA_CSS_VALUE_CALC_SUBTRACT)
+        {
+            if (left.kind != right.kind) return ATHENA_STATUS_INVALID_ARGUMENT;
+            left.number = unit == ATHENA_CSS_VALUE_CALC_ADD ?
+                left.number + right.number : left.number - right.number;
+        }
+        else if (unit == ATHENA_CSS_VALUE_CALC_MULTIPLY)
+        {
+            if (left.kind == ATHENA_CSS_VALUE_NUMBER)
+            {
+                left.kind = right.kind;
+                left.unit = right.unit;
+            }
+            else if (right.kind != ATHENA_CSS_VALUE_NUMBER) return ATHENA_STATUS_INVALID_ARGUMENT;
+            left.number *= right.number;
+        }
+        else if (unit == ATHENA_CSS_VALUE_CALC_DIVIDE)
+        {
+            if (right.kind != ATHENA_CSS_VALUE_NUMBER || right.number == 0.0f)
+                return ATHENA_STATUS_INVALID_ARGUMENT;
+            left.number /= right.number;
+        }
+        else return ATHENA_STATUS_INVALID_ARGUMENT;
+        stack[depth - 2u] = left;
+        --depth;
+    }
+    if (depth != 1u) return ATHENA_STATUS_INVALID_ARGUMENT;
+    *result = stack[0];
+    result->owner_index = 0u;
+    result->next_index = ATHENA_INVALID_ID16;
+    result->flags = 0u;
+    result->reserved = 0u;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_css_values_view(const athena_semantic_image_t* image,
+    athena_package_section_view_t* view) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_semantic_valid(image)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (!athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_CSS_VALUES_3, &section)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    const athena_status_t status = athena_package_section_view(
+        &image->package->header, image->package->payload, &section, view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view->version != ATHENA_PACKAGE_SECTION_VERSION ||
+        view->stride != sizeof(athena_css_value_t) || view->flags != 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    uint16_t previous_owner = 0u;
+    for (uint16_t index = 0u; index < view->count; ++index)
+    {
+        athena_css_value_t record;
+        memcpy(&record, view->data + (size_t)index * sizeof(record), sizeof(record));
+        if (record.kind == 0u || record.kind > ATHENA_CSS_VALUE_KIND_MAX ||
+            record.unit > ATHENA_CSS_VALUE_UNIT_MAX || record.owner_index == ATHENA_INVALID_ID16 ||
+            record.reserved != 0u ||
+            (index != 0u && record.owner_index < previous_owner) ||
+            (record.next_index != ATHENA_INVALID_ID16 && record.next_index != index + 1u))
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        previous_owner = record.owner_index;
+    }
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css_values(const athena_semantic_image_t* image,
+    uint16_t owner_index, const athena_feature_extension_t* extension,
+    athena_package_section_view_t* values) ATHENA_NOEXCEPT
+{
+    if (values == 0 || owner_index == ATHENA_INVALID_ID16) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(values, 0, sizeof(*values));
+    const athena_status_t enabled = athena_detail_css_values_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_css_values_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    uint16_t left = 0u, right = view.count;
+    while (left < right)
+    {
+        const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+        athena_css_value_t record;
+        memcpy(&record, view.data + (size_t)middle * sizeof(record), sizeof(record));
+        if (record.owner_index < owner_index) left = (uint16_t)(middle + 1u);
+        else right = middle;
+    }
+    uint16_t end = left;
+    while (end < view.count)
+    {
+        athena_css_value_t record;
+        memcpy(&record, view.data + (size_t)end * sizeof(record), sizeof(record));
+        if (record.owner_index != owner_index) break;
+        ++end;
+    }
+    *values = view;
+    values->data = view.data + (size_t)left * view.stride;
+    values->count = (uint16_t)(end - left);
+    values->size = (uint32_t)values->count * view.stride;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css_value_at(const athena_semantic_image_t* image,
+    uint16_t value_index, const athena_feature_extension_t* extension,
+    athena_css_value_t* value) ATHENA_NOEXCEPT
+{
+    if (value == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(value, 0, sizeof(*value));
+    const athena_status_t enabled = athena_detail_css_values_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_css_values_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (value_index >= view.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memcpy(value, view.data + (size_t)value_index * sizeof(*value), sizeof(*value));
+    return ATHENA_STATUS_SUCCESS;
+}
+#else
+athena_css_value_context_t athena_css_value_context_create(void) ATHENA_NOEXCEPT
+{
+    athena_css_value_context_t context;
+    memset(&context, 0, sizeof(context));
+    return context;
+}
+
+athena_status_t athena_css_value_parse(athena_text_view_t input,
+    const athena_feature_extension_t* extension, athena_css_value_t* values,
+    uint16_t capacity, uint16_t* count) ATHENA_NOEXCEPT
+{
+    (void)input;
+    (void)extension;
+    (void)values;
+    (void)capacity;
+    (void)count;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_css_value_evaluate(const athena_css_value_t* values,
+    uint16_t count, const athena_css_value_context_t* context,
+    athena_css_value_t* result) ATHENA_NOEXCEPT
+{
+    (void)values;
+    (void)count;
+    (void)context;
+    (void)result;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_css_values(const athena_semantic_image_t* image,
+    uint16_t owner_index, const athena_feature_extension_t* extension,
+    athena_package_section_view_t* values) ATHENA_NOEXCEPT
+{
+    (void)image;
+    (void)owner_index;
+    (void)extension;
+    (void)values;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_css_value_at(const athena_semantic_image_t* image,
+    uint16_t value_index, const athena_feature_extension_t* extension,
+    athena_css_value_t* value) ATHENA_NOEXCEPT
+{
+    (void)image;
+    (void)value_index;
+    (void)extension;
+    (void)value;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+#endif
+#undef ATHENA_CSS_VALUE_PAREN
+
 #if (ATHENA_CSS1_BORDER_STYLE_ENABLED || ATHENA_CSS2_OUTLINE_ENABLED) && \
     ATHENA_LAYOUT_ENABLED && ATHENA_PAINT_ENABLED
 static uint32_t athena_detail_border_shade(uint32_t color, uint8_t light) ATHENA_NOEXCEPT
@@ -29594,6 +30213,15 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
     athena_package_section_t css_syntax_section;
     if (athena_package_section_find(&package->header, package->payload,
         ATHENA_PACKAGE_SECTION_CSS_SYNTAX_3, &css_syntax_section) != 0u)
+    {
+        memset(image, 0, sizeof(*image));
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    }
+#endif
+#if !ATHENA_CSS_VALUES3_ENABLED
+    athena_package_section_t css_values_section;
+    if (athena_package_section_find(&package->header, package->payload,
+        ATHENA_PACKAGE_SECTION_CSS_VALUES_3, &css_values_section) != 0u)
     {
         memset(image, 0, sizeof(*image));
         return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;

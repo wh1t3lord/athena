@@ -1,5 +1,37 @@
 # Athena — история выполненной работы
 
+## 2026-12-30 — Этап 5.4.2: CSS Values and Units Level 3
+
+1. **Feature 86 и canonical unit model.**
+   - Добавлены default-on `ATHENA_CSS_VALUES3_ENABLED`, extended feature 86 и independent runtime switch. Compile-off parse/evaluate/lookups возвращают `NOT_COMPILED`, runtime-off — `UNSUPPORTED_FEATURE`.
+   - Unit lookup покрывает `cm/mm/q/in/pt/pc/px`, `em/ex/ch/rem`, `vw/vh/vmin/vmax`, `deg/grad/rad/turn`, `s/ms`, `hz/khz` и `dpi/dpcm/dppx`. Length канонизируется в px, angle — deg, time — ms, frequency — Hz, resolution — dpi.
+   - `athena_css_value_context_create()` задаёт 16px fonts, 8px ex/ch и 640×480 viewport. Caller может заменить metrics до evaluation. Percentages отделены от plain numbers, keywords `initial/inherit/unset` сохраняют kinds.
+
+2. **Calc RPN и bounded evaluator.**
+   - `athena_css_value_parse` использует общий CSS Syntax cursor и caller-owned reverse Polish records. `athena_css_value_evaluate` работает bounded stack, без recursion/allocation/locale.
+   - Реализованы precedence `+ - * /`, nested parentheses и unary signs. Addition требует одинаковый kind, multiplication — plain number на одной стороне, division — nonzero plain number справа. Invalid types, malformed expressions и division by zero отклоняются.
+   - Девять calc expressions покрывают length, angle, time, frequency, resolution, percentages, precedence, nesting и unary. Standalone проверяет все **26 units**, keywords и error cases.
+
+3. **Versioned declaration-owned section 80.**
+   - `athena_css_value_t` занимает **12 bytes**: float number, owner/next RPN indices, kind/unit/flags/reserved. Binary lookup проверяет owner ordering, next links, kinds/units и zero reserved.
+   - Baker сохраняет single-value/calc declarations и пропускает multi-value/unknown-unit declarations. Каждый owner получает отдельную RPN chain, без parser/runtime reconstruction после two-read open.
+   - Case `001230_css_values3`: **58 records / 38 owners**, package **3 904 bytes / 25 sections**, FNV-1a `0x7C36CF4E`. Все owners находятся по property name и дают те же canonical results, что и standalone.
+   - Compile-disabled library отклоняет evaluation и section 80. Runtime-off parse/lookups проверены независимо, отключение feature 85 также блокирует source parse при сохранённом feature 86.
+
+4. **Offline projects, evidence и documentation.**
+   - Добавлены `athena_implementation_css_values3_disabled_cpp11`, default/disabled smokes и evidence CTest. GUIDs `...0162–0164`; solutions — **232/232/299/299/299**, native tests — **187**, общий CTest — **1 414**.
+   - Добавлены English case README, `docs/css-values-3-units-calc.md`, root/IDE README и `validate_css_values3`. Evidence проверяет repeated deterministic bake, invalid manifest, physical preorder, все owners/results, spec revision, scope и input hashes.
+   - Общий manifest/license gate — **1 230 cases / 2 364 mappings**, **5/5 solutions**, **187 native registrations**. `AGENTS.md` остаётся ниже 32 KiB.
+
+5. **Compiler verification.**
+   - Полный VS2026 Debug CTest — **1 414/1 414**, **57.65 s**, включая default/disabled/corpus и **1 094 registry tests**.
+   - GCC Release и Clang Release воспроизводят package/evidence с **0 changed** и подтверждают compile-off rejection. Generator повторно даёт **0 changed**.
+   - Full CSS Values grammar, `min/max/clamp/round/mod` и browser rendering conformance не объявляются.
+
+6. **Focused gate и следующий пункт.**
+   - Focused gate — **11:56.244**: VS2013 **6:57.792**, VS2026 **2:38.118**, manifest/license **2:20.183**, whitespace **0.142 s**. Все четыре VS2013 configurations, VS2026 solution, applications и **187 native tests** успешны.
+   - Следующий пункт — **5.4.3 Namespaces и custom identifiers**: `@namespace`, prefixes, namespace selectors и identifier edge cases.
+
 ## 2026-12-30 — Этап 5.4.1: CSS Syntax Level 3 tokenization
 
 1. **Feature 85, C99 cursor и compact token ABI.**

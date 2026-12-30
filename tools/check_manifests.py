@@ -113,6 +113,7 @@ from css2_content_evidence import outputs as generate_css2_content_evidence
 from css2_outline_evidence import outputs as generate_css2_outline_evidence
 from css2_pages_evidence import outputs as generate_css2_pages_evidence
 from css2_aural_evidence import outputs as generate_css2_aural_evidence
+from css2_acceptance_evidence import outputs as generate_css2_acceptance_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -287,11 +288,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 218),
-        "vs17": ("v141", 218),
-        "vs19": ("v142", 285),
-        "vs22": ("v143", 285),
-        "vs26": ("v145", 285),
+        "vs13": ("v120", 219),
+        "vs17": ("v141", 219),
+        "vs19": ("v142", 286),
+        "vs22": ("v143", 286),
+        "vs26": ("v145", 286),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -4269,8 +4270,10 @@ def validate_css2_pages():
             ("style_section", 75), ("page_section", 76), ("feature_id", 82),
             ("text_runs", 13), ("glyphs", 13), ("commands", 26), ("batches", 26),
             ("computed_properties_exact", 84), ("computed_property_deltas", 0),
-            ("size_variants", 4), ("fragmentation_pages", 3), ("negative_manifests", 1),
-            ("invalid_page_declarations", 2), ("differences", 0), ("package_bytes", 7808),
+            ("size_variants", 4), ("fragmentation_pages", 3), ("page_margin_packages", 1),
+            ("page_margin_contexts", 3), ("page_margin_geometry_checks", 9),
+            ("negative_manifests", 1), ("invalid_page_declarations", 2),
+            ("differences", 0), ("package_bytes", 7808),
             ("complete_css2", 0), ("browser_print_identical", 0)):
         if int(fields[key], 0) != value:
             fail("CSS2 page manifest mismatch: " + key)
@@ -4291,6 +4294,8 @@ def validate_css2_pages():
             supported["feature_id"] != 82 or supported["sections"] != 26 or \
             supported["negative_manifests"] != 1 or supported["invalid_page_declarations"] != 2 or \
             supported["size_variants"] != 4 or supported["fragmentation_pages"] != 3 or \
+            supported["page_margin_packages"] != 1 or supported["page_margin_contexts"] != 3 or \
+            supported["page_margin_geometry_checks"] != 9 or \
             supported["differences"] != 0 or not supported["deterministic_repeated_bake"] or \
             not supported["physical_preorder_validated"]:
         fail("CSS2 page comparison inventory mismatch")
@@ -4319,7 +4324,7 @@ def validate_css2_pages():
     scope = evidence["scope"]
     if not scope["forced_before_after"] or not scope["named_pages"] or \
             not scope["left_right_blank_page"] or not scope["size_and_marks"] or \
-            not scope["orphans_widows_thresholds"] or scope["maximum_pages"] != 16 or \
+            not scope["page_margins"] or not scope["orphans_widows_thresholds"] or scope["maximum_pages"] != 16 or \
             scope["maximum_page_contexts"] != 16 or not scope["whole_block_fallback"] or \
             not scope["tall_block_overflow_when_lines_sufficient"] or \
             scope["inline_or_line_fragmentation"] or scope["browser_print_identical_claimed"] or \
@@ -4408,6 +4413,76 @@ def validate_css2_aural():
     if "athena_css2_aural_smoke" not in cmake or "athena_css2_aural_corpus" not in cmake or \
             "athena_css2_aural_disabled_smoke" not in cmake:
         fail("CSS2 aural CTest registration is incomplete")
+
+
+def validate_css2_acceptance():
+    case = "001224_css2_acceptance"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "float-position-manifest.txt")
+    for key, value in (("schema", 1), ("properties", 104), ("behaviors", 11),
+            ("float_stacking_records", 5), ("text_runs", 5), ("glyphs", 5),
+            ("commands", 10), ("batches", 10), ("draw_calls", 10),
+            ("geometry_exact", 24), ("geometry_deltas", 0), ("computed_exact", 24),
+            ("computed_deltas", 0), ("page_margin_geometry_checks", 9),
+            ("raster_pixel_deltas", 395), ("differences", 0), ("package_bytes", 4928),
+            ("complete_css2", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS2 acceptance manifest mismatch: " + key)
+    if fields["profile"] != "CSS_2_0_ACCEPTANCE" or fields["status"] != "PASS":
+        fail("CSS2 acceptance profile/status mismatch")
+    for path, content in generate_css2_acceptance_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS2 acceptance reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "float-position-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or supported["properties"] != 104 or \
+            supported["behaviors"] != 11 or len(supported["property_links"]) != 104 or \
+            len(supported["behavior_links"]) != 11 or supported["float_stacking_records"] != 5 or \
+            supported["dom_nodes"] != 20 or supported["rules"] != 8 or supported["boxes"] != 8 or \
+            supported["text_runs"] != 5 or supported["glyphs"] != 5 or supported["commands"] != 10 or \
+            supported["batches"] != 10 or supported["draw_calls"] != 10 or \
+            supported["page_margin_geometry_checks"] != 9 or supported["sections"] != 28 or \
+            supported["differences"] != 0 or not supported["deterministic_repeated_bake"] or \
+            not supported["physical_preorder_validated"]:
+        fail("CSS2 acceptance comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+        fail("CSS2 acceptance package identity mismatch")
+    rgba = (directory / "float-position-v1.rgba").read_bytes()
+    if evidence["rendering"]["reference_rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)) or \
+            evidence["rendering"]["raster_pixel_deltas"] != 395 or \
+            evidence["rendering"]["browser_pixel_identity_claimed"]:
+        fail("CSS2 acceptance rendering identity mismatch")
+    browser_path = directory / "browser-float-position.json"
+    browser = evidence["browser_comparisons"]
+    if browser["metadata_fnv1a"] != html50_metadata_content_id(browser_path):
+        fail("CSS2 acceptance browser metadata identity mismatch")
+    browser_png = (directory / "browser-float-position.png").read_bytes()
+    if browser["browser_png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("CSS2 acceptance browser PNG identity mismatch")
+    if browser["geometry_exact"] != 24 or len(browser["geometry_deltas"]) != 0 or \
+            browser["computed_exact"] != 24 or len(browser["computed_deltas"]) != 0 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x480" or browser["dpr"] != 1:
+        fail("CSS2 acceptance browser inventory mismatch")
+    scope = evidence["scope"]
+    if not scope["all_104_properties_linked"] or not scope["all_11_behaviors_linked"] or \
+            not scope["float_clearance_and_positioned_stacking"] or not scope["four_side_page_margins"] or \
+            scope["nested_stacking_conformance_claimed"] or scope["complete_css2_1_claimed"] or \
+            scope["browser_identical_typography_claimed"] or scope["complete_css2_claimed"]:
+        fail("CSS2 acceptance scope exceeds implemented behavior")
+    validation = evidence["validation"]
+    if not validation["c99_two_sequential_reads"] or not validation["runtime_feature_switch"] or \
+            not validation["deterministic_repeated_bake"] or not validation["canonical_preorder"] or \
+            not validation["aggregate_link_coverage"]:
+        fail("CSS2 acceptance validation contract mismatch")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS2 acceptance input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css2_acceptance_smoke" not in cmake or "athena_css2_acceptance_corpus" not in cmake:
+        fail("CSS2 acceptance CTest registration is incomplete")
 
 
 def validate_document_nodes():
@@ -4922,8 +4997,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 176:
-        fail("VS2013 runner must invoke 176 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 177:
+        fail("VS2013 runner must invoke 177 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -5187,6 +5262,7 @@ def main():
         validate_css2_outline()
         validate_css2_pages()
         validate_css2_aural()
+        validate_css2_acceptance()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

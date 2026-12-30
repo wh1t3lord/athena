@@ -1633,6 +1633,13 @@ if(ATHENA_BUILD_TESTS)
     set_target_properties(athena_css2_aural_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_css2_aural_disabled_smoke COMMAND athena_css2_aural_disabled_smoke
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001223_css2_aural/golden/aural-v1.athb")
+    add_executable(athena_css2_acceptance_smoke
+        tests/cases/001224_css2_acceptance/css2_acceptance_smoke.c)
+    target_link_libraries(athena_css2_acceptance_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_css2_acceptance_smoke)
+    set_target_properties(athena_css2_acceptance_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_css2_acceptance_smoke COMMAND athena_css2_acceptance_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001224_css2_acceptance/golden/float-position-v1.athb")
     set(ATHENA_HTML50_CONSTRAINTS_PACKAGE
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001172_html50_constraints/golden/constraints-v1.athb")
     add_executable(athena_html50_constraints_smoke tests/cases/001172_html50_constraints/html50_constraints_smoke.c)
@@ -2201,6 +2208,9 @@ if(ATHENA_BUILD_TESTS)
         add_test(NAME athena_css2_aural_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/css2_aural_evidence.py"
             --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_css2_aural_smoke> --check)
+        add_test(NAME athena_css2_acceptance_corpus COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/css2_acceptance_evidence.py"
+            --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_css2_acceptance_smoke> --check)
         add_test(NAME athena_html51_temporal_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/html51_temporal_evidence.py" --check)
         add_test(NAME athena_html52_delta_corpus COMMAND "${Python3_EXECUTABLE}"

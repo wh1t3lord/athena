@@ -1,0 +1,1 @@
+CSS2.0 acceptance support: combined float clearance and positioned stacking evidence with compact linear records, exact geometry, paint order, and Brave comparisons. The aggregate acceptance also links the 104 properties and 11 behavior records without duplicating focused cases.

@@ -1,8 +1,8 @@
 behavior=Apply named page rules and page margins
 css=input/site.css
 css_fnv1a=0x3CEFFE6E
-evidence=
-evidence_case=
+evidence=golden/pages-v1.json
+evidence_case=001222_css2_pages
 family=CSS2.0
 feature=at-page
 html=input/index.html
@@ -13,4 +13,4 @@ profiles=CSS_2_0
 reason=
 reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#at-page
 schema=1
-status=IMPLEMENTING
+status=PASS

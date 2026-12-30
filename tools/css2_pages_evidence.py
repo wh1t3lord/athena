@@ -33,7 +33,8 @@ EXPECTED_MARKS = (3, 1, 0, 1, 0, 1, 0, 2, 0, 1, 0)
 EXPECTED_PAGE_NAMES = (":first", ":left", ":right", ":left", ":right", ":left",
                        ":right", "chapter", ":right", ":left", ":right")
 INPUTS = ("pages.html", "pages.css", "pages.athbake", "invalid.athbake",
-          "fragment.html", "fragment.css", "fragment.athbake")
+          "fragment.html", "fragment.css", "fragment.athbake",
+          "margins.html", "margins.css", "margins.athbake")
 
 
 def relative(path):
@@ -125,6 +126,8 @@ def bake(baker, work):
         raise ValueError("CSS2 page bake is not deterministic")
     fragment = require_bake(baker, CASE / "input/fragment.athbake", work / "fragment.athb",
                             "CSS2 fragmentation bake")
+    margins = require_bake(baker, CASE / "input/margins.athbake", work / "margins.athb",
+                           "CSS2 page margin bake")
     invalid_output = work / "invalid.athb"
     result = invoke_bake(baker, CASE / "input/invalid.athbake", invalid_output)
     if result.returncode == 0 or "invalid argument" not in result.stdout or invalid_output.exists():
@@ -158,7 +161,8 @@ def bake(baker, work):
         write_size_fixture(baker, work, label, declaration, expected)
     preorder_records(work / "pages-first.athb")
     preorder_records(fragment)
-    return work / "pages-first.athb", fragment
+    preorder_records(margins)
+    return work / "pages-first.athb", fragment, margins
 
 
 def validate_main(info):
@@ -214,6 +218,22 @@ def validate_fragment(info):
         raise ValueError("CSS2 bounded overflow geometry changed")
 
 
+def validate_margins(info):
+    if len(info["pages"]) != 3:
+        raise ValueError("CSS2 page margin page count mismatch")
+    expected = {"first": (40.0, 10.0, 140.0, 20.0),
+                "second": (5.0, 5.0, 175.0, 20.0),
+                "third": (0.0, 0.0, 200.0, 20.0)}
+    for element_id, rect in expected.items():
+        actual = info["boxes"][element_id]
+        if any(abs(actual[index] - rect[index]) > 0.001 for index in range(4)):
+            raise ValueError("CSS2 page margin geometry mismatch for {}: {}".format(element_id, actual))
+    for index, name in enumerate((None, ":left", ":right")):
+        page = info["pages"][index]
+        if (page["width"], page["height"], page["marks"], page["name"]) != (200, 100, 1, name):
+            raise ValueError("CSS2 page margin context mismatch at " + str(index))
+
+
 def break_value(flags, shift):
     group = (flags >> shift) & 31
     if group & 8:
@@ -230,14 +250,20 @@ def break_value(flags, shift):
 def outputs(baker=None, smoke=None):
     package = GOLDEN / "pages-v1.athb"
     fragment = None
+    margins = None
     if baker is not None:
         work = ROOT / "build/css2-pages-evidence" / "{}-{}".format(sys.platform, os.getpid())
         work.mkdir(parents=True, exist_ok=True)
-        package, fragment = bake(baker, work)
+        package, fragment, margins = bake(baker, work)
     info = package_info(package)
     validate_main(info)
     if fragment is not None:
         validate_fragment(package_info(fragment))
+    if margins is not None:
+        validate_margins(package_info(margins))
+    else:
+        margins = GOLDEN / "margins-v1.athb"
+        validate_margins(package_info(margins))
     browser_path = GOLDEN / "browser-pages.json"
     browser = json.loads(browser_path.read_text(encoding="utf-8"))
     if browser["browser_version"] != "Brave Browser 159.1.101.68" or \
@@ -287,6 +313,7 @@ def outputs(baker=None, smoke=None):
             "feature_extension_section": 54, "style_section": 75, "page_section": 76,
             "feature_id": 82, "sections": len(info["sections"]), "negative_manifests": 1,
             "invalid_page_declarations": 2, "size_variants": 4, "fragmentation_pages": 3,
+            "page_margin_packages": 1, "page_margin_contexts": 3, "page_margin_geometry_checks": 9,
             "differences": 0, "package_bytes": len(info["binary"]),
             "package_path": relative(GOLDEN / "pages-v1.athb"),
             "package_fnv1a": content_id(info["binary"]), "deterministic_repeated_bake": True,
@@ -307,7 +334,7 @@ def outputs(baker=None, smoke=None):
         },
         "scope": {
             "forced_before_after": True, "named_pages": True, "left_right_blank_page": True,
-            "size_and_marks": True, "orphans_widows_thresholds": True,
+            "size_and_marks": True, "page_margins": True, "orphans_widows_thresholds": True,
             "maximum_pages": 16, "maximum_page_contexts": 16,
             "whole_block_fallback": True, "tall_block_overflow_when_lines_sufficient": True,
             "inline_or_line_fragmentation": False, "browser_print_identical_claimed": False,
@@ -328,7 +355,9 @@ def outputs(baker=None, smoke=None):
         ("feature_id", 82), ("text_runs", 13), ("glyphs", 13), ("commands", 26),
         ("batches", 26), ("computed_properties_exact", exact),
         ("computed_property_deltas", len(deltas)), ("size_variants", 4),
-        ("fragmentation_pages", 3), ("negative_manifests", 1), ("invalid_page_declarations", 2),
+        ("fragmentation_pages", 3), ("page_margin_packages", 1),
+        ("page_margin_contexts", 3), ("page_margin_geometry_checks", 9),
+        ("negative_manifests", 1), ("invalid_page_declarations", 2),
         ("differences", 0), ("package_bytes", len(info["binary"])),
         ("package_fnv1a", content_id(info["binary"])), ("rgba_fnv1a", content_id(rgba)),
         ("complete_css2", 0), ("browser_print_identical", 0),
@@ -342,6 +371,7 @@ def outputs(baker=None, smoke=None):
     }
     if baker is not None:
         result[GOLDEN / "pages-v1.athb"] = info["binary"]
+        result[GOLDEN / "margins-v1.athb"] = margins.read_bytes()
     if smoke is not None:
         result[GOLDEN / "pages-v1.rgba"] = rgba
     return result

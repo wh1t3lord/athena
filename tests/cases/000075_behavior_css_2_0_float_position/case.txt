@@ -1,8 +1,8 @@
 behavior=Resolve float clearance and positioned stacking
 css=input/site.css
 css_fnv1a=0xF5529659
-evidence=
-evidence_case=
+evidence=golden/float-position-v1.json
+evidence_case=001224_css2_acceptance
 family=CSS2.0
 feature=float-position
 html=input/index.html
@@ -13,4 +13,4 @@ profiles=CSS_2_0
 reason=
 reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#float-position
 schema=1
-status=IMPLEMENTING
+status=PASS

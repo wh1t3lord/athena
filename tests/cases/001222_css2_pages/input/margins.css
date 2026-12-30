@@ -1,0 +1,8 @@
+@page :left { margin-top: 5px; margin-left: 5px; }
+@page :right { margin: 0px; }
+@page { size: 200px 100px; margin: 10px 20px 30px 40px; marks: crop; }
+* { font-family: monospace; font-size: 16px; line-height: 16px; margin: 0; padding: 0; }
+html, body, section { display: block; }
+section { height: 20px; }
+#second { page-break-before: always; }
+#third { page-break-before: right; }

@@ -66,6 +66,8 @@ CSS2_BEHAVIOR_EVIDENCE = {
     "generated-content": ("001220_css2_content", "golden/content-v1.json"),
     "quotes": ("001220_css2_content", "golden/content-v1.json"),
     "aural-media": ("001223_css2_aural", "golden/aural-v1.json"),
+    "at-page": ("001222_css2_pages", "golden/pages-v1.json"),
+    "float-position": ("001224_css2_acceptance", "golden/float-position-v1.json"),
 }
 CSS2_PROPERTY_EVIDENCE = {
     feature: ("001216_css2_text", "golden/text-v1.json")
@@ -103,6 +105,87 @@ CSS2_PROPERTY_EVIDENCE.update({
         "pause-after", "pause-before", "pitch", "pitch-range", "play-during", "richness",
         "speak", "speak-header", "speak-numeral", "speak-punctuation", "speech-rate", "stress",
         "voice-family", "volume")
+})
+CSS2_PROPERTY_EVIDENCE.update({
+    feature: ("001194_css1_background_shorthand", "golden/shorthand-v1.json")
+    for feature in ("background",)
+})
+CSS2_PROPERTY_EVIDENCE.update({
+    feature: ("001193_css1_background_position", "golden/position-v1.json")
+    for feature in ("background-attachment", "background-position")
+})
+CSS2_PROPERTY_EVIDENCE.update({
+    feature: ("001191_css1_color", "golden/color-v1.json")
+    for feature in ("background-color", "color")
+})
+CSS2_PROPERTY_EVIDENCE.update({
+    feature: ("001192_css1_background", "golden/background-v1.json")
+    for feature in ("background-image", "background-repeat")
+})
+CSS2_PROPERTY_EVIDENCE.update({
+    feature: ("001206_css1_border_shorthand", "golden/shorthand-v1.json")
+    for feature in ("border", "border-top")
+})
+CSS2_PROPERTY_EVIDENCE.update({
+    feature: ("001204_css1_border_color", "golden/colors-v1.json")
+    for feature in ("border-color", "border-top-color")
+})
+CSS2_PROPERTY_EVIDENCE.update({
+    feature: ("001205_css1_border_style", "golden/styles-v1.json")
+    for feature in ("border-style", "border-top-style")
+})
+CSS2_PROPERTY_EVIDENCE.update({
+    feature: ("001203_css1_border_width", "golden/border-v1.json")
+    for feature in ("border-width", "border-top-width")
+})
+CSS2_PROPERTY_EVIDENCE.update({
+    feature: ("001208_css1_float_clear", "golden/float-v1.json")
+    for feature in ("clear", "float")
+})
+CSS2_PROPERTY_EVIDENCE.update({
+    feature: ("001190_css1_font", "golden/font-v1.json")
+    for feature in ("font", "font-family", "font-size", "font-style", "font-variant", "font-weight",
+        "line-height")
+})
+CSS2_PROPERTY_EVIDENCE.update({
+    feature: ("001210_css1_box_whitespace", "golden/box-v1.json")
+    for feature in ("height", "width", "white-space")
+})
+CSS2_PROPERTY_EVIDENCE.update({
+    feature: ("001195_css1_text_spacing", "golden/spacing-v1.json")
+    for feature in ("letter-spacing", "word-spacing")
+})
+CSS2_PROPERTY_EVIDENCE.update({
+    feature: ("001209_css1_list_style", "golden/list-v1.json")
+    for feature in ("list-style", "list-style-image", "list-style-position", "list-style-type")
+})
+CSS2_PROPERTY_EVIDENCE.update({
+    feature: ("001201_css1_margins", "golden/margins-v1.json")
+    for feature in ("margin", "margin-top")
+})
+CSS2_PROPERTY_EVIDENCE.update({
+    feature: ("001202_css1_padding", "golden/padding-v1.json")
+    for feature in ("padding", "padding-top")
+})
+CSS2_PROPERTY_EVIDENCE.update({
+    feature: ("001198_css1_text_align", "golden/align-v1.json")
+    for feature in ("text-align",)
+})
+CSS2_PROPERTY_EVIDENCE.update({
+    feature: ("001196_css1_text_decoration", "golden/decoration-v1.json")
+    for feature in ("text-decoration",)
+})
+CSS2_PROPERTY_EVIDENCE.update({
+    feature: ("001199_css1_text_indent", "golden/indent-v1.json")
+    for feature in ("text-indent",)
+})
+CSS2_PROPERTY_EVIDENCE.update({
+    feature: ("001197_css1_text_transform", "golden/transform-v1.json")
+    for feature in ("text-transform",)
+})
+CSS2_PROPERTY_EVIDENCE.update({
+    feature: ("001200_css1_vertical_align", "golden/vertical-v1.json")
+    for feature in ("vertical-align",)
 })
 CSS1_BEHAVIOR_EVIDENCE = {
     "selector-class-id": ("001211_css1_cascade", "golden/cascade-v1.json"),

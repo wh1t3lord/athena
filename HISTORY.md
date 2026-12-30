@@ -1,5 +1,37 @@
 # Athena — история выполненной работы
 
+## 2026-12-30 — Этап 5.2.10: CSS2.0 evidence-complete acceptance
+
+1. **104 properties и 11 behavior records.**
+   - Aggregate case `001224_css2_acceptance` проверяет наличие executable evidence для всех **104 CSS2.0 properties и 11 behaviors**. **42 shared properties** получили profile-specific links на reviewed CSS1 cases после проверки CSS2.0 behavior deltas; CSS2-specific modules сохранили отдельные cases.
+   - Evidence generator отклоняет отсутствующие links/files и проверяет aggregate counts. Registry generation — **0 changed**. Это evidence-complete profile, без заявления полного browser-identical layout, print, speech, nested stacking или typography.
+
+2. **`at-page`: four-side margins и context merging.**
+   - `margin` и все longhands поддерживаются в default/named/first/left/right `@page`, включая zero и absolute units. Context хранит Q4 margins и `specified` bits: базовый `@page` заполняет только незаданные поля named/pseudo contexts.
+   - Layout применяет margins к X/Y и доступной ширине/высоте. При смене page auto-width пересчитывается, explicit widths сохраняются. Public binary records не изменились, zero-margin package остаётся byte-identical.
+   - Три страницы подтверждают **9 geometry checks**: `(40,10,140)`, `(5,5,175)`, `(0,0,200)` для X/Y/width. Margin at-rules, running headers и полный browser print остаются отдельным scope; behavior `at-page` получил linked evidence.
+
+3. **`float-position`: clearance и stacking.**
+   - Fixture сочетает relative floats с z-index 1/2, static `clear:both`, absolute sibling z-index 3 и absolute child z-index 4 с float-left parent. Static clear корректно не имеет stacking record.
+   - Ожидаемый paint order — `clear → float-left → float-right → absolute → left-child`. Все rectangles и containing blocks совпадают: floats 80×40, clear y=40, absolute child x/y=5/5, sibling=10/10.
+   - Package — **4 928 bytes / 28 sections**, FNV-1a `0x4747FDA0`; **20 DOM nodes**, **8 rules**, **8 boxes**, **5 runs/glyphs**, **10 commands/batches/draw calls**. C99 smoke проверяет geometry, five stacking records, parent links, command order, runtime position switch и two sequential reads.
+
+4. **Brave и RGBA evidence.**
+   - Brave **159.1.101.68**, 640×480, DPR 1, `fromSurface=true`: **24/24 geometry components** и **24/24 computed position/float/clear/z-index values exact**, **0 deltas**.
+   - Independent RGBA — FNV-1a `0xA7001791`, **395 raster pixel deltas**; browser-identical contours и nested stacking не заявляются. Repeated bake и physical preorder воспроизводятся.
+   - Все **104/11 links**, margin geometry и reference raster входят в `tools/css2_acceptance_evidence.py`; evidence — **0 changed**.
+
+5. **Registry, solutions и documentation.**
+   - Пять committed solutions содержат **219/219/286/286/286 projects**, GUID `...0151`; native runner выполняет **177 unique VS2013 tests**. Manifests — **1 224 cases / 2 364 mappings**, **5/5 solutions**.
+   - Добавлены English `docs/css-2-acceptance.md`, case README, root/IDE README и обновлённые paged-media limits. `AGENTS.md` занимает **32 415 bytes** и фиксирует evidence-complete acceptance.
+   - `at-page` и `float-position` получили linked evidence, родительский CSS2.0 пункт отмечен завершённым как documented evidence-complete profile.
+
+6. **Compiler/hosted fixes и verification.**
+   - Hosted run [`52696372676`](https://github.com/wh1t3lord/athena/actions/runs/52696372676) предыдущего `82d1c5a3` выявил семь `enumerated and non-enumerated type in conditional expression` ошибок в aural builder у GCC. Все flag ternaries получили fixed-width casts; GCC и Clang Release теперь собирают baker и проходят **4/4 aural/acceptance tests**.
+   - Полный VS2026 Debug CTest — **1 398/1 398**, **51.89 s**. Manifest validator подтверждает **1 224 cases**, **177 native tests** и все golden contracts.
+   - Focused gate — **4:23.186**: VS2013 **1:38.938**, VS2026 **0:33.729**, manifest/license **2:10.335**, whitespace **0.120 s**. Все четыре VS2013 configurations, applications и manifests успешны.
+   - Hosted CI нового SHA проверяется после публикации. Следующий пункт — **5.3 CSS2.1**: box model, positioning, floats, tables, generated content и W3C suite.
+
 ## 2026-12-30 — Этап 5.2.9: CSS2 aural computed profile и stress portability
 
 1. **Feature 83 и compact aural records.**

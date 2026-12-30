@@ -8,12 +8,12 @@ BEHAVIOR:CSS1:CSS_1:pseudo-line-letter|000066|000066_behavior_css_1_pseudo_line_
 BEHAVIOR:CSS1:CSS_1:selector-class-id|000067|000067_behavior_css_1_selector_class_id|CSS1|selector-class-id|PASS
 BEHAVIOR:CSS2.0:CSS_2_0:at-import|000068|000068_behavior_css_2_0_at_import|CSS2.0|at-import|PASS
 BEHAVIOR:CSS2.0:CSS_2_0:at-media|000069|000069_behavior_css_2_0_at_media|CSS2.0|at-media|PASS
-BEHAVIOR:CSS2.0:CSS_2_0:at-page|000070|000070_behavior_css_2_0_at_page|CSS2.0|at-page|IMPLEMENTING
+BEHAVIOR:CSS2.0:CSS_2_0:at-page|000070|000070_behavior_css_2_0_at_page|CSS2.0|at-page|PASS
 BEHAVIOR:CSS2.0:CSS_2_0:attribute-selectors|000071|000071_behavior_css_2_0_attribute_selectors|CSS2.0|attribute-selectors|PASS
 BEHAVIOR:CSS2.0:CSS_2_0:aural-media|000072|000072_behavior_css_2_0_aural_media|CSS2.0|aural-media|PASS
 BEHAVIOR:CSS2.0:CSS_2_0:cascade-important|000073|000073_behavior_css_2_0_cascade_important|CSS2.0|cascade-important|PASS
 BEHAVIOR:CSS2.0:CSS_2_0:counters|000074|000074_behavior_css_2_0_counters|CSS2.0|counters|PASS
-BEHAVIOR:CSS2.0:CSS_2_0:float-position|000075|000075_behavior_css_2_0_float_position|CSS2.0|float-position|IMPLEMENTING
+BEHAVIOR:CSS2.0:CSS_2_0:float-position|000075|000075_behavior_css_2_0_float_position|CSS2.0|float-position|PASS
 BEHAVIOR:CSS2.0:CSS_2_0:generated-content|000076|000076_behavior_css_2_0_generated_content|CSS2.0|generated-content|PASS
 BEHAVIOR:CSS2.0:CSS_2_0:quotes|000077|000077_behavior_css_2_0_quotes|CSS2.0|quotes|PASS
 BEHAVIOR:CSS2.0:CSS_2_0:selector-combinators|000078|000078_behavior_css_2_0_selector_combinators|CSS2.0|selector-combinators|PASS

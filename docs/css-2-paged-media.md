@@ -10,7 +10,7 @@ C99 `athena_css2_page_style`, `athena_css2_page_count`, and `athena_css2_page` e
 
 ## `@page` and computed properties
 
-The baker accepts default, named, `:first`, `:left`, and `:right` page contexts, with at most 16 contexts. `size` supports `auto`, explicit lengths in `px`, `mm`, `cm`, `in`, `pt`, and `pc`, A4, Letter, portrait, and landscape. `marks` supports `none`, `crop`, `cross`, and `crop cross`. Page names participate in canonical string remapping, so binary lookup never retains a source pointer.
+The baker accepts default, named, `:first`, `:left`, and `:right` page contexts, with at most 16 contexts. `size` supports `auto`, explicit lengths in `px`, `mm`, `cm`, `in`, `pt`, and `pc`, A4, Letter, portrait, and landscape. `marks` supports `none`, `crop`, `cross`, and `crop cross`. Four-side `margin` and its longhands use the same absolute units, including zero. Base page declarations flow into named/pseudo contexts unless explicitly overridden; auto-width blocks are recalculated for each page's content rectangle. Page names participate in canonical string remapping, so binary lookup never retains a source pointer.
 
 `page`, `page-break-before`, `page-break-after`, `page-break-inside`, `orphans`, and `widows` participate in the ordinary CSS cascade. Auto, always, avoid, left, right, and inherit are accepted where CSS2 permits them. Orphans and widows default to two and use bounded positive `uint8_t` values from 1 through 255. Invalid declarations do not displace a valid lower-priority declaration.
 
@@ -28,9 +28,9 @@ Case `001222_css2_pages` contains 17 computed style records, 11 pages including 
 
 Brave 159.1.101.68 at 640×640 and DPR 1 matches all 84 computed `page`, three page-break, orphans, and widows comparisons. The Brave screenshot is screen-media metadata evidence. Athena's first-page RGBA is a separate paged reference; screen and print pixels are not presented as identical.
 
-Four additional packages cover A4 landscape, Letter portrait, physical inches, and explicit pixels. A separate three-page fixture distinguishes the orphan/widow whole-block threshold from the documented tall-block overflow fallback. Repeated bake, malformed input rejection, legacy manifests, canonical preorder, two sequential reads, malformed records, and compile/runtime switches are checked.
+Four additional packages cover A4 landscape, Letter portrait, physical inches, and explicit pixels. A separate three-page fixture distinguishes the orphan/widow whole-block threshold from the documented tall-block overflow fallback. A three-page margin fixture verifies base/pseudo context merging, four-side margins, page-local X/Y, and auto-width recalculation. Repeated bake, malformed input rejection, legacy manifests, canonical preorder, two sequential reads, malformed records, and compile/runtime switches are checked.
 
-Page-margin boxes, margin resolution inside `@page`, running headers, line-level splitting, and complete browser print layout are not implemented by this stage. The `at-page` behavior registry therefore remains `IMPLEMENTING`; the eight implemented CSS2.0 property rows link to this scoped evidence.
+Margin at-rules, running headers, line-level splitting, and complete browser print layout are not implemented by this stage. The eight implemented CSS2.0 property rows and the bounded `at-page` behavior link to this scoped evidence.
 
 ```sh
 py -3 tools/css2_pages_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css2_pages_smoke.exe --check

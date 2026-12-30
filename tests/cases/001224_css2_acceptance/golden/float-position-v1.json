@@ -1,0 +1,540 @@
+{
+  "browser_comparisons": {
+    "browser_png_sha256": "051847301ce977e694d3b736d03084a944402d3ecc7323e11fe6a49e941cab6d",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "computed_deltas": [],
+    "computed_exact": 24,
+    "documents": 1,
+    "dpr": 1,
+    "geometry_deltas": [],
+    "geometry_exact": 24,
+    "metadata_fnv1a": "0x052CF07E",
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "float-position.athbake": {
+      "fnv1a": "0xD4288C3B",
+      "path": "tests/cases/001224_css2_acceptance/input/float-position.athbake"
+    },
+    "float-position.css": {
+      "fnv1a": "0xBA8EED3A",
+      "path": "tests/cases/001224_css2_acceptance/input/float-position.css"
+    },
+    "float-position.html": {
+      "fnv1a": "0x920B59A4",
+      "path": "tests/cases/001224_css2_acceptance/input/float-position.html"
+    }
+  },
+  "profile": "CSS_2_0_ACCEPTANCE",
+  "rendering": {
+    "browser_pixel_identity_claimed": false,
+    "comparison": "Float/clear/absolute rectangles and z-order are compared with the pinned Brave surface",
+    "raster_pixel_deltas": 395,
+    "reference_rgba_fnv1a": "0xA7001791"
+  },
+  "schema": 1,
+  "scope": {
+    "all_104_properties_linked": true,
+    "all_11_behaviors_linked": true,
+    "browser_identical_typography_claimed": false,
+    "complete_css2_1_claimed": false,
+    "complete_css2_claimed": false,
+    "float_clearance_and_positioned_stacking": true,
+    "four_side_page_margins": true,
+    "nested_stacking_conformance_claimed": false
+  },
+  "status": "PASS",
+  "supported": {
+    "batches": 10,
+    "behavior_links": {
+      "at-import": {
+        "case": "001215_css2_cascade_origins",
+        "evidence": "golden/origins-v1.json"
+      },
+      "at-media": {
+        "case": "001215_css2_cascade_origins",
+        "evidence": "golden/origins-v1.json"
+      },
+      "at-page": {
+        "case": "001222_css2_pages",
+        "evidence": "golden/pages-v1.json"
+      },
+      "attribute-selectors": {
+        "case": "001214_css2_selectors",
+        "evidence": "golden/selectors-v1.json"
+      },
+      "aural-media": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "cascade-important": {
+        "case": "001215_css2_cascade_origins",
+        "evidence": "golden/origins-v1.json"
+      },
+      "counters": {
+        "case": "001220_css2_content",
+        "evidence": "golden/content-v1.json"
+      },
+      "float-position": {
+        "case": "001224_css2_acceptance",
+        "evidence": "golden/float-position-v1.json"
+      },
+      "generated-content": {
+        "case": "001220_css2_content",
+        "evidence": "golden/content-v1.json"
+      },
+      "quotes": {
+        "case": "001220_css2_content",
+        "evidence": "golden/content-v1.json"
+      },
+      "selector-combinators": {
+        "case": "001214_css2_selectors",
+        "evidence": "golden/selectors-v1.json"
+      }
+    },
+    "behaviors": 11,
+    "boxes": 8,
+    "commands": 10,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "dom_nodes": 20,
+    "draw_calls": 10,
+    "float_stacking_records": 5,
+    "glyphs": 5,
+    "package_bytes": 4928,
+    "package_fnv1a": "0x4747FDA0",
+    "package_path": "tests/cases/001224_css2_acceptance/golden/float-position-v1.athb",
+    "page_margin_geometry_checks": 9,
+    "physical_preorder_validated": true,
+    "properties": 104,
+    "property_links": {
+      "azimuth": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "background": {
+        "case": "001194_css1_background_shorthand",
+        "evidence": "golden/shorthand-v1.json"
+      },
+      "background-attachment": {
+        "case": "001193_css1_background_position",
+        "evidence": "golden/position-v1.json"
+      },
+      "background-color": {
+        "case": "001191_css1_color",
+        "evidence": "golden/color-v1.json"
+      },
+      "background-image": {
+        "case": "001192_css1_background",
+        "evidence": "golden/background-v1.json"
+      },
+      "background-position": {
+        "case": "001193_css1_background_position",
+        "evidence": "golden/position-v1.json"
+      },
+      "background-repeat": {
+        "case": "001192_css1_background",
+        "evidence": "golden/background-v1.json"
+      },
+      "border": {
+        "case": "001206_css1_border_shorthand",
+        "evidence": "golden/shorthand-v1.json"
+      },
+      "border-collapse": {
+        "case": "001219_css2_tables",
+        "evidence": "golden/tables-v1.json"
+      },
+      "border-color": {
+        "case": "001204_css1_border_color",
+        "evidence": "golden/colors-v1.json"
+      },
+      "border-spacing": {
+        "case": "001219_css2_tables",
+        "evidence": "golden/tables-v1.json"
+      },
+      "border-style": {
+        "case": "001205_css1_border_style",
+        "evidence": "golden/styles-v1.json"
+      },
+      "border-top": {
+        "case": "001206_css1_border_shorthand",
+        "evidence": "golden/shorthand-v1.json"
+      },
+      "border-top-color": {
+        "case": "001204_css1_border_color",
+        "evidence": "golden/colors-v1.json"
+      },
+      "border-top-style": {
+        "case": "001205_css1_border_style",
+        "evidence": "golden/styles-v1.json"
+      },
+      "border-top-width": {
+        "case": "001203_css1_border_width",
+        "evidence": "golden/border-v1.json"
+      },
+      "border-width": {
+        "case": "001203_css1_border_width",
+        "evidence": "golden/border-v1.json"
+      },
+      "bottom": {
+        "case": "001217_css2_position",
+        "evidence": "golden/position-v1.json"
+      },
+      "caption-side": {
+        "case": "001219_css2_tables",
+        "evidence": "golden/tables-v1.json"
+      },
+      "clear": {
+        "case": "001208_css1_float_clear",
+        "evidence": "golden/float-v1.json"
+      },
+      "clip": {
+        "case": "001217_css2_position",
+        "evidence": "golden/position-v1.json"
+      },
+      "color": {
+        "case": "001191_css1_color",
+        "evidence": "golden/color-v1.json"
+      },
+      "content": {
+        "case": "001220_css2_content",
+        "evidence": "golden/content-v1.json"
+      },
+      "counter-increment": {
+        "case": "001220_css2_content",
+        "evidence": "golden/content-v1.json"
+      },
+      "counter-reset": {
+        "case": "001220_css2_content",
+        "evidence": "golden/content-v1.json"
+      },
+      "cue": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "cue-after": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "cue-before": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "cursor": {
+        "case": "001221_css2_outline_cursor",
+        "evidence": "golden/outline-v1.json"
+      },
+      "direction": {
+        "case": "001216_css2_text",
+        "evidence": "golden/text-v1.json"
+      },
+      "display": {
+        "case": "001219_css2_tables",
+        "evidence": "golden/tables-v1.json"
+      },
+      "elevation": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "empty-cells": {
+        "case": "001219_css2_tables",
+        "evidence": "golden/tables-v1.json"
+      },
+      "float": {
+        "case": "001208_css1_float_clear",
+        "evidence": "golden/float-v1.json"
+      },
+      "font": {
+        "case": "001190_css1_font",
+        "evidence": "golden/font-v1.json"
+      },
+      "font-family": {
+        "case": "001190_css1_font",
+        "evidence": "golden/font-v1.json"
+      },
+      "font-size": {
+        "case": "001190_css1_font",
+        "evidence": "golden/font-v1.json"
+      },
+      "font-size-adjust": {
+        "case": "001216_css2_text",
+        "evidence": "golden/text-v1.json"
+      },
+      "font-stretch": {
+        "case": "001216_css2_text",
+        "evidence": "golden/text-v1.json"
+      },
+      "font-style": {
+        "case": "001190_css1_font",
+        "evidence": "golden/font-v1.json"
+      },
+      "font-variant": {
+        "case": "001190_css1_font",
+        "evidence": "golden/font-v1.json"
+      },
+      "font-weight": {
+        "case": "001190_css1_font",
+        "evidence": "golden/font-v1.json"
+      },
+      "height": {
+        "case": "001210_css1_box_whitespace",
+        "evidence": "golden/box-v1.json"
+      },
+      "left": {
+        "case": "001217_css2_position",
+        "evidence": "golden/position-v1.json"
+      },
+      "letter-spacing": {
+        "case": "001195_css1_text_spacing",
+        "evidence": "golden/spacing-v1.json"
+      },
+      "line-height": {
+        "case": "001190_css1_font",
+        "evidence": "golden/font-v1.json"
+      },
+      "list-style": {
+        "case": "001209_css1_list_style",
+        "evidence": "golden/list-v1.json"
+      },
+      "list-style-image": {
+        "case": "001209_css1_list_style",
+        "evidence": "golden/list-v1.json"
+      },
+      "list-style-position": {
+        "case": "001209_css1_list_style",
+        "evidence": "golden/list-v1.json"
+      },
+      "list-style-type": {
+        "case": "001209_css1_list_style",
+        "evidence": "golden/list-v1.json"
+      },
+      "margin": {
+        "case": "001201_css1_margins",
+        "evidence": "golden/margins-v1.json"
+      },
+      "margin-top": {
+        "case": "001201_css1_margins",
+        "evidence": "golden/margins-v1.json"
+      },
+      "marker-offset": {
+        "case": "001220_css2_content",
+        "evidence": "golden/content-v1.json"
+      },
+      "marks": {
+        "case": "001222_css2_pages",
+        "evidence": "golden/pages-v1.json"
+      },
+      "max-height": {
+        "case": "001218_css2_sizing",
+        "evidence": "golden/sizing-v1.json"
+      },
+      "max-width": {
+        "case": "001218_css2_sizing",
+        "evidence": "golden/sizing-v1.json"
+      },
+      "min-height": {
+        "case": "001218_css2_sizing",
+        "evidence": "golden/sizing-v1.json"
+      },
+      "min-width": {
+        "case": "001218_css2_sizing",
+        "evidence": "golden/sizing-v1.json"
+      },
+      "orphans": {
+        "case": "001222_css2_pages",
+        "evidence": "golden/pages-v1.json"
+      },
+      "outline": {
+        "case": "001221_css2_outline_cursor",
+        "evidence": "golden/outline-v1.json"
+      },
+      "outline-color": {
+        "case": "001221_css2_outline_cursor",
+        "evidence": "golden/outline-v1.json"
+      },
+      "outline-style": {
+        "case": "001221_css2_outline_cursor",
+        "evidence": "golden/outline-v1.json"
+      },
+      "outline-width": {
+        "case": "001221_css2_outline_cursor",
+        "evidence": "golden/outline-v1.json"
+      },
+      "overflow": {
+        "case": "001217_css2_position",
+        "evidence": "golden/position-v1.json"
+      },
+      "padding": {
+        "case": "001202_css1_padding",
+        "evidence": "golden/padding-v1.json"
+      },
+      "padding-top": {
+        "case": "001202_css1_padding",
+        "evidence": "golden/padding-v1.json"
+      },
+      "page": {
+        "case": "001222_css2_pages",
+        "evidence": "golden/pages-v1.json"
+      },
+      "page-break-after": {
+        "case": "001222_css2_pages",
+        "evidence": "golden/pages-v1.json"
+      },
+      "page-break-before": {
+        "case": "001222_css2_pages",
+        "evidence": "golden/pages-v1.json"
+      },
+      "page-break-inside": {
+        "case": "001222_css2_pages",
+        "evidence": "golden/pages-v1.json"
+      },
+      "pause": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "pause-after": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "pause-before": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "pitch": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "pitch-range": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "play-during": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "position": {
+        "case": "001217_css2_position",
+        "evidence": "golden/position-v1.json"
+      },
+      "quotes": {
+        "case": "001220_css2_content",
+        "evidence": "golden/content-v1.json"
+      },
+      "richness": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "right": {
+        "case": "001217_css2_position",
+        "evidence": "golden/position-v1.json"
+      },
+      "size": {
+        "case": "001222_css2_pages",
+        "evidence": "golden/pages-v1.json"
+      },
+      "speak": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "speak-header": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "speak-numeral": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "speak-punctuation": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "speech-rate": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "stress": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "table-layout": {
+        "case": "001219_css2_tables",
+        "evidence": "golden/tables-v1.json"
+      },
+      "text-align": {
+        "case": "001198_css1_text_align",
+        "evidence": "golden/align-v1.json"
+      },
+      "text-decoration": {
+        "case": "001196_css1_text_decoration",
+        "evidence": "golden/decoration-v1.json"
+      },
+      "text-indent": {
+        "case": "001199_css1_text_indent",
+        "evidence": "golden/indent-v1.json"
+      },
+      "text-shadow": {
+        "case": "001216_css2_text",
+        "evidence": "golden/text-v1.json"
+      },
+      "text-transform": {
+        "case": "001197_css1_text_transform",
+        "evidence": "golden/transform-v1.json"
+      },
+      "top": {
+        "case": "001217_css2_position",
+        "evidence": "golden/position-v1.json"
+      },
+      "unicode-bidi": {
+        "case": "001216_css2_text",
+        "evidence": "golden/text-v1.json"
+      },
+      "vertical-align": {
+        "case": "001200_css1_vertical_align",
+        "evidence": "golden/vertical-v1.json"
+      },
+      "visibility": {
+        "case": "001217_css2_position",
+        "evidence": "golden/position-v1.json"
+      },
+      "voice-family": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "volume": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "white-space": {
+        "case": "001210_css1_box_whitespace",
+        "evidence": "golden/box-v1.json"
+      },
+      "widows": {
+        "case": "001222_css2_pages",
+        "evidence": "golden/pages-v1.json"
+      },
+      "width": {
+        "case": "001210_css1_box_whitespace",
+        "evidence": "golden/box-v1.json"
+      },
+      "word-spacing": {
+        "case": "001195_css1_text_spacing",
+        "evidence": "golden/spacing-v1.json"
+      },
+      "z-index": {
+        "case": "001217_css2_position",
+        "evidence": "golden/position-v1.json"
+      }
+    },
+    "rules": 8,
+    "sections": 28,
+    "text_runs": 5
+  },
+  "validation": {
+    "aggregate_link_coverage": true,
+    "c99_two_sequential_reads": true,
+    "canonical_preorder": true,
+    "deterministic_repeated_bake": true,
+    "per_package_timeout_seconds": 15,
+    "runtime_feature_switch": true
+  }
+}

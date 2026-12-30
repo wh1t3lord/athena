@@ -28,6 +28,18 @@
       "fnv1a": "0x3961B12C",
       "path": "tests/cases/001222_css2_pages/input/invalid.athbake"
     },
+    "margins.athbake": {
+      "fnv1a": "0xF79996AD",
+      "path": "tests/cases/001222_css2_pages/input/margins.athbake"
+    },
+    "margins.css": {
+      "fnv1a": "0x0211FBA8",
+      "path": "tests/cases/001222_css2_pages/input/margins.css"
+    },
+    "margins.html": {
+      "fnv1a": "0xACB0978F",
+      "path": "tests/cases/001222_css2_pages/input/margins.html"
+    },
     "pages.athbake": {
       "fnv1a": "0xD4CC976D",
       "path": "tests/cases/001222_css2_pages/input/pages.athbake"
@@ -62,6 +74,7 @@
     "maximum_pages": 16,
     "named_pages": true,
     "orphans_widows_thresholds": true,
+    "page_margins": true,
     "size_and_marks": true,
     "tall_block_overflow_when_lines_sufficient": true,
     "whole_block_fallback": true
@@ -86,6 +99,9 @@
     "package_bytes": 7808,
     "package_fnv1a": "0x749D42C3",
     "package_path": "tests/cases/001222_css2_pages/golden/pages-v1.athb",
+    "page_margin_contexts": 3,
+    "page_margin_geometry_checks": 9,
+    "page_margin_packages": 1,
     "page_section": 76,
     "page_style_records": 17,
     "pages": 11,

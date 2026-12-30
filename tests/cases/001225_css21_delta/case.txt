@@ -1,0 +1,1 @@
+CSS 2.1 revision delta: inline-block, pre-wrap/pre-line, extended list markers, system font keywords, aural changes, removed declarations, percentage page margins, versioned binary records and independent compile/runtime switches.

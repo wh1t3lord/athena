@@ -114,6 +114,7 @@ from css2_outline_evidence import outputs as generate_css2_outline_evidence
 from css2_pages_evidence import outputs as generate_css2_pages_evidence
 from css2_aural_evidence import outputs as generate_css2_aural_evidence
 from css2_acceptance_evidence import outputs as generate_css2_acceptance_evidence
+from css21_delta_evidence import outputs as generate_css21_delta_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -288,11 +289,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 219),
-        "vs17": ("v141", 219),
-        "vs19": ("v142", 286),
-        "vs22": ("v143", 286),
-        "vs26": ("v145", 286),
+        "vs13": ("v120", 222),
+        "vs17": ("v141", 222),
+        "vs19": ("v142", 289),
+        "vs22": ("v143", 289),
+        "vs26": ("v145", 289),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -4485,6 +4486,86 @@ def validate_css2_acceptance():
         fail("CSS2 acceptance CTest registration is incomplete")
 
 
+def validate_css21_delta():
+    case = "001225_css21_delta"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "delta-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 84), ("section", 78),
+            ("delta_records", 46), ("record_bytes", 12), ("list_markers", 6),
+            ("system_fonts", 6), ("aural_revision_keywords", 7), ("pages", 2),
+            ("negative_manifests", 3), ("computed_properties_exact", 11),
+            ("computed_property_deltas", 13), ("geometry_exact", 19),
+            ("geometry_deltas", 1), ("normalized_glyph_y_exact", 9),
+            ("raster_pixel_deltas", 10099), ("differences", 0),
+            ("package_bytes", 20160), ("complete_css2_1", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS2.1 delta manifest mismatch: " + key)
+    if fields["profile"] != "CSS_2_1_REVISION_DELTA" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0x3271D142" or fields["rgba_fnv1a"] != "0xD62881D5":
+        fail("CSS2.1 delta profile/status/identity mismatch")
+    for path, content in generate_css21_delta_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS2.1 delta reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "delta-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
+            supported["delta_records"] != 46 or supported["record_bytes"] != 12 or \
+            supported["feature_id"] != 84 or supported["section"] != 78 or \
+            supported["dom_nodes"] != 102 or supported["rules"] != 37 or \
+            supported["boxes"] != 45 or supported["text_runs"] != 51 or \
+            supported["glyphs"] != 71 or supported["commands"] != 53 or \
+            supported["batches"] != 3 or supported["pages"] != 2 or \
+            supported["negative_manifests"] != 3 or supported["list_markers"] != 6 or \
+            supported["system_fonts"] != 6 or supported["aural_revision_keywords"] != 7 or \
+            supported["removed_speak_values"] != 3 or supported["sections"] != 30 or \
+            supported["differences"] != 0 or not supported["deterministic_repeated_bake"] or \
+            not supported["physical_preorder_validated"]:
+        fail("CSS2.1 delta comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+        fail("CSS2.1 delta package identity mismatch")
+    rgba = (directory / "delta-v1.rgba").read_bytes()
+    if evidence["rendering"]["reference_rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)) or \
+            evidence["rendering"]["raster_pixel_deltas"] != 10099 or \
+            evidence["rendering"]["browser_pixel_identity_claimed"]:
+        fail("CSS2.1 delta rendering identity mismatch")
+    browser = evidence["browser_comparisons"]
+    browser_path = directory / "browser-delta.json"
+    if browser["metadata_fnv1a"] != html50_metadata_content_id(browser_path):
+        fail("CSS2.1 delta browser metadata identity mismatch")
+    browser_png = (directory / "browser-delta.png").read_bytes()
+    if browser["browser_png_sha256"] != hashlib.sha256(browser_png).hexdigest() or \
+            browser["computed_properties_exact"] != 11 or browser["computed_property_deltas"] != 13 or \
+            browser["geometry_exact"] != 19 or len(browser["geometry_deltas"]) != 1 or \
+            browser["normalized_glyph_y_exact"] != 9 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x480" or browser["dpr"] != 1:
+        fail("CSS2.1 delta browser inventory mismatch")
+    scope = evidence["scope"]
+    if scope["complete_css2_1_claimed"] or scope["browser_identical_claimed"] or \
+            scope["system_font_metric_identity_claimed"] or scope["full_counter_range_claimed"] or \
+            not scope["chromium_removed_speak_extensions_kept_as_deltas"]:
+        fail("CSS2.1 delta scope exceeds implemented behavior")
+    validation = evidence["validation"]
+    for key in ("c99_two_sequential_reads", "two_sequential_opens",
+                "compile_and_runtime_switches", "malformed_records_rejected",
+                "deterministic_repeated_bake", "reference_rgba_reproduced"):
+        if not validation[key]:
+            fail("CSS2.1 delta validation contract mismatch: " + key)
+    revision = evidence["revision_comparison"]
+    if not revision["css20_delta_section_absent"] or not revision["css20_size_marks_preserved"] or \
+            not revision["css20_speak_digits_preserved"] or not revision["css20_font_adjust_stretch_preserved"]:
+        fail("CSS2.1 delta CSS2.0 compatibility contract mismatch")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS2.1 delta input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css21_delta_smoke" not in cmake or "athena_css21_delta_corpus" not in cmake or \
+            "athena_implementation_css21_disabled_cpp11" not in cmake:
+        fail("CSS2.1 delta CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -4997,8 +5078,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 177:
-        fail("VS2013 runner must invoke 177 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 179:
+        fail("VS2013 runner must invoke 179 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -5263,6 +5344,7 @@ def main():
         validate_css2_pages()
         validate_css2_aural()
         validate_css2_acceptance()
+        validate_css21_delta()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

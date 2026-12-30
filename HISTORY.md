@@ -1,5 +1,44 @@
 # Athena — история выполненной работы
 
+## 2026-12-30 — Этап 5.3.1: CSS2.1 revision delta и executable case 001225
+
+1. **Feature 84 и versioned binary extension.**
+   - Добавлены default-on `ATHENA_CSS21_ENABLED`, extended feature `ATHENA_FEATURE_CSS_2_1=84`, independent runtime switch, C99 `athena_css21_delta` и optional section 78 version 1. Compile-off lookup возвращает `NOT_COMPILED`, compile-disabled semantic/layout opening отклоняет section 78.
+   - `athena_css21_delta_t` занимает **12 bytes** и хранит node, system-font string ID, display/white-space/list type, volume/azimuth keywords и bit flags `CAPTION_SUPPRESSED`/`LIST_ITEM`. Existing header/config ABI, прежние IDs и records не изменены.
+   - Lookup проверяет sorted unique nodes, string IDs, enum/flag ranges и zero reserved bytes. Default/compile-disabled C99 smoke проверяет malformed/duplicate records, independent switches, rendering и два последовательных открытия с двумя sequential reads каждое.
+
+2. **Общие CSS2 modules и revision-specific behavior.**
+   - Все `css2-*` manifest directives принимают CSS2.0 и CSS2.1. Новый `css21` включается только для `css-profile css2.1`; duplicate/unexpected/wrong-profile directives отклоняются без output.
+   - Реализованы `inline-block` как atomic inline-level block container, fixed-size flow и empty-box bottom baseline с bounded descent; `pre-wrap` сохраняет пробелы/newlines, `pre-line` сворачивает пробелы и сохраняет newlines. Два блока 40×24 расположены горизонтально, следующий block учитывает line-box height.
+   - Неподдерживаемый `display` в CSS2.0 теперь использует обычный invalid-declaration suppression, поэтому один source корректно различает CSS2.0 и CSS2.1. Старые CSS2.0 pages/aural/acceptance goldens остаются byte-identical.
+
+3. **Lists, system fonts, aural и removed declarations.**
+   - Добавлены `decimal-leading-zero`, `lower-greek`, `armenian`, `georgian`, `lower-latin`, `upper-latin` в revision-gated longhand/shorthand parsing. Marker formatting использует stack arrays и lookup tables; вторые items дают `02.`, `β.`, `Բ.`, `ბ.`, `b.`, `B.`. Armenian/Georgian выше 9999 используют decimal fallback; unrestricted counter ranges не заявляются.
+   - Шесть system-font keywords сохраняются как interned IDs с basic family fallback, без выдуманных OS metrics. `azimuth:leftwards/rightwards` и пять `volume` keywords используют shared aural records; CSS2.0 writer сохраняет reserved field нулевым.
+   - CSS2.1 удалённые `speak` values, `caption-side:left/right`, `font-size-adjust`, `font-stretch`, `text-shadow`, `page`, `marker-offset`, `@page size/marks` подавляются. CSS2.0 comparison package сохраняет соответствующие старые значения и не содержит section 78.
+
+4. **Percentage page margins и layout validation.**
+   - `@page` margins принимают percentages и unitless zero; percent разрешается по ширине для left/right и высоте для top/bottom. Base/pseudo merging, page-local origin, доступная ширина/высота и auto-width shift используют resolved values. Trailing garbage отклоняется.
+   - Main package имеет две страницы 640×480 после удаления `size/marks`. Content rectangles — `(64,395,448,20)` и `(0,0,640,20)`; CSS2.0 comparison сохраняет 200×100 и crop marks.
+   - List ownership получил отдельный `ATHENA_CSS21_LIST_ITEM` bit для layout/paint validation без CSS1 display section. CSS1-only text-advance serialization не включается скрыто для CSS2.1.
+
+5. **Case `001225_css21_delta` и доказательства.**
+   - Package — **20 160 bytes / 30 sections**, FNV-1a `0x3271D142`; **46 delta records**, **102 DOM nodes**, **37 rules**, **45 boxes**, **51 runs**, **71 glyphs**, **53 commands**, **3 batches**, **2 pages**. Reference RGBA — `0xD62881D5`.
+   - Brave **159.1.101.68**, 640×480, DPR 1, `fromSurface=true`: **11 computed exact**, **13 explicit deltas** (три Chromium `speak` extensions, четыре removed font/page properties, шесть host system-font families).
+   - **19/20 print-adjusted geometry exact** с одной screen/content-width delta; **9/9 normalized glyph-Y exact**. Raster — **10 099 pixel deltas**, browser pixel identity и unrestricted inline-block/counter/font behavior не заявляются.
+   - `tools/css21_delta_evidence.py` проверяет deterministic repeated bake, три negative manifests, CSS2.0 comparison, physical preorder и independent RGBA. Повторный запуск — **0 changed**; CSS2.0 pages/aural/acceptance — также **0 changed**.
+
+6. **Registry, solutions и documentation.**
+   - Manifests содержат **1 225 cases / 2 364 mappings**. Пять committed solutions содержат **222/222/289/289/289 projects**, GUIDs `...0152–0154`; VS2013 runner выполняет **179 unique tests** (фактическое число после двух новых executables).
+   - Добавлены English case README, `docs/css-2.1-delta.md`, root/IDE README и CMake/native registration. `AGENTS.md` сокращён до **32 320 bytes** и фиксирует scoped CSS2.1 behavior без полного W3C/browser-identical claim.
+
+7. **Compiler и CI verification.**
+   - Полный VS2026 Debug CTest — **1 401/1 401**, **64.24 s**, включая default/disabled/corpus и applications. WSL GCC Release — **1 096/1 096 registry tests** и **14/14 CSS2 selector/origin/text/position/sizing/table/content smoke/corpus tests**.
+   - Предыдущий hosted run `52701864199` имеет failures в GCC Release и AppleClang Debug/Release, но annotations выбирали последний успешный profiler вместо failing test. Workflow теперь выбирает до трёх реальных failed blocks по `Test Failed.`/`***Failed`; selector проверен на CTest console и `LastTest.log`, без включения последнего passed block.
+   - Focused gate — **10:59.850**: VS2013 **6:12.805**, VS2026 **2:15.134**, manifest/license **2:31.742**, whitespace **0.145 s**. Все четыре VS2013 configurations, applications и **179 native tests** успешны.
+   - CSS2.1-specific validator проверяет manifest, package/RGBA identities, Brave metadata/PNG, browser/scope/validation contracts, CSS2.0 compatibility, input hashes и CTest registration. Общий manifest gate повторно прошёл **1 225 cases / 2 364 mappings**, solutions **5/5**, evidence generator — **0 changed**, registry generator — **0 changed**.
+   - Следующий пункт — **5.3.2 list/font ranges**, затем **5.3.3 tables/generated content** и **5.3.4 acceptance**.
+
 ## 2026-12-30 — Этап 5.2.10: CSS2.0 evidence-complete acceptance
 
 1. **104 properties и 11 behavior records.**

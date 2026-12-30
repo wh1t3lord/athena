@@ -1,0 +1,119 @@
+{
+  "browser_comparisons": {
+    "browser_png_sha256": "816f26b16f15691d322756ccfc9f62e68417aca6983c47ab38ff1afe845b20d3",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "chromium_speak_extensions": {
+      "speak-digits": "digits",
+      "speak-literal": "literal-punctuation",
+      "speak-none": "no-punctuation"
+    },
+    "computed_properties_exact": 11,
+    "computed_property_deltas": 13,
+    "dpr": 1,
+    "geometry_deltas": [
+      {
+        "athena_print_adjusted": 448,
+        "brave_screen": 640,
+        "component": "width",
+        "id": "after-inline"
+      }
+    ],
+    "geometry_exact": 19,
+    "metadata_fnv1a": "0x02634A2C",
+    "normalized_glyph_y_exact": 9,
+    "system_fonts": {
+      "font-caption": "Arial",
+      "font-icon": "Arial",
+      "font-menu": "\"Segoe UI\"",
+      "font-message": "Arial",
+      "font-small-caption": "\"Segoe UI\"",
+      "font-status-bar": "\"Segoe UI\""
+    },
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "delta.athbake": {
+      "fnv1a": "0x8E25D9DF",
+      "path": "tests/cases/001225_css21_delta/input/delta.athbake"
+    },
+    "delta.css": {
+      "fnv1a": "0x250D21E0",
+      "path": "tests/cases/001225_css21_delta/input/delta.css"
+    },
+    "delta.html": {
+      "fnv1a": "0x4C770287",
+      "path": "tests/cases/001225_css21_delta/input/delta.html"
+    },
+    "duplicate.athbake": {
+      "fnv1a": "0x85367DA3",
+      "path": "tests/cases/001225_css21_delta/input/duplicate.athbake"
+    },
+    "invalid.athbake": {
+      "fnv1a": "0x486F2438",
+      "path": "tests/cases/001225_css21_delta/input/invalid.athbake"
+    },
+    "wrong-profile.athbake": {
+      "fnv1a": "0x2EEB2FA8",
+      "path": "tests/cases/001225_css21_delta/input/wrong-profile.athbake"
+    }
+  },
+  "profile": "CSS_2_1_REVISION_DELTA",
+  "rendering": {
+    "browser_pixel_identity_claimed": false,
+    "comparison": "Print-adjusted inline/pre geometry and normalized glyph Y; full raster delta retained",
+    "raster_pixel_deltas": 10099,
+    "reference_rgba_fnv1a": "0xD62881D5"
+  },
+  "revision_comparison": {
+    "css20_delta_section_absent": true,
+    "css20_font_adjust_stretch_preserved": true,
+    "css20_size_marks_preserved": true,
+    "css20_speak_digits_preserved": true
+  },
+  "schema": 1,
+  "scope": {
+    "browser_identical_claimed": false,
+    "chromium_removed_speak_extensions_kept_as_deltas": true,
+    "complete_css2_1_claimed": false,
+    "full_counter_range_claimed": false,
+    "inline_block_baseline_scope": "Empty inline-block bottom baseline with bounded font descent",
+    "system_font_metric_identity_claimed": false
+  },
+  "status": "PASS",
+  "supported": {
+    "aural_revision_keywords": 7,
+    "batches": 3,
+    "boxes": 45,
+    "commands": 53,
+    "delta_records": 46,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "dom_nodes": 102,
+    "feature_id": 84,
+    "glyphs": 71,
+    "list_markers": 6,
+    "negative_manifests": 3,
+    "package_bytes": 20160,
+    "package_fnv1a": "0x3271D142",
+    "package_path": "tests/cases/001225_css21_delta/golden/delta-v1.athb",
+    "page_margin_geometry_checks": 12,
+    "pages": 2,
+    "physical_preorder_validated": true,
+    "record_bytes": 12,
+    "removed_speak_values": 3,
+    "rules": 37,
+    "section": 78,
+    "sections": 30,
+    "system_fonts": 6,
+    "text_runs": 51
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_and_runtime_switches": true,
+    "deterministic_repeated_bake": true,
+    "malformed_records_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true,
+    "two_sequential_opens": true
+  }
+}

@@ -1,0 +1,39 @@
+* { font-family: monospace; font-size: 16px; line-height: 16px; margin: 0; padding: 0; }
+html, body, div, ol, section { display: block; }
+li { display: list-item; height: 16px; }
+span { display: inline; }
+#pre-wrap, #pre-line { width: 48px; }
+#pre-wrap { white-space: pre-wrap; }
+#pre-line { white-space: pre-line; }
+#inline-a, #inline-b { display: inline-block; width: 40px; height: 24px; }
+#inline-a { background-color: #FF0000; }
+#inline-b { background-color: #00FF00; }
+ol { margin-left: 40px; }
+#list-decimal li { list-style-type: decimal-leading-zero; }
+#list-greek li { list-style-type: lower-greek; }
+#list-armenian li { list-style-type: armenian; }
+#list-georgian li { list-style-type: georgian; }
+#list-lower-latin li { list-style: lower-latin outside; }
+#list-upper-latin li { list-style-type: upper-latin; }
+#font-caption { font: caption; }
+#font-icon { font: icon; }
+#font-menu { font: menu; }
+#font-message { font: message-box; }
+#font-small-caption { font: small-caption; }
+#font-status-bar { font: status-bar; }
+#azimuth-leftwards { azimuth: leftwards; }
+#azimuth-rightwards { azimuth: rightwards; }
+#volume-x-soft { volume: x-soft; }
+#volume-soft { volume: soft; }
+#volume-medium { volume: medium; }
+#volume-loud { volume: loud; }
+#volume-x-loud { volume: x-loud; }
+#speak-digits { speak: digits; }
+#speak-literal { speak: literal-punctuation; }
+#speak-none { speak: none; speak: no-punctuation; }
+#caption-removed { caption-side: top; caption-side: left; }
+#removed { font-size-adjust: 0.5; font-stretch: expanded; text-shadow: 1px 1px #FF0000; page: named; marker-offset: 5px; }
+#page-first, #page-second { height: 20px; }
+#page-second { page-break-before: always; }
+@page { size: 200px 100px; marks: crop; margin: 10% 20% 5% 10%; }
+@page :left { margin: 0; }

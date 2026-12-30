@@ -68,7 +68,7 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | Browser comparison | Actual Brave DevTools capture, decoded RGB/RGBA comparison, versioned metadata, and zero-difference rect/clip golden |
 | Visual Studio | Ready-to-open solutions for VS2013–VS2026 and offline regeneration |
 | Applications | `athena_conformance`, `athena_stress`, `athena_profiler` |
-| Tests | 1,190 numbered cases with dedicated README files and 1,298 tests in the local VS2026 CTest run |
+| Tests | 1,225 numbered cases with dedicated README files and 1,401 tests in the local VS2026 CTest run |
 | Feature registry | 1,094 feature cases with 2,205 baseline mappings, input hashes, explicit per-profile statuses, shared evidence, and a bounded C99 runner |
 | Standards inventory | HTML/XHTML, 66 CSS records, 36/36 Level 3 modules, RML/RCSS |
 | CI | Windows, Linux, macOS; Debug/Release; hosted and legacy workflows |
@@ -365,6 +365,8 @@ Case `001222_css2_pages` adds extended feature 82 and sections 75/76 with 12-byt
 Case `001223_css2_aural` adds extended feature 83 and section 77 with 40-byte computed records for all 20 aural properties. Keywords, angles, time/percent, URI shorthand, inheritance, and aural/speech media selection produce 580 CSS2 spec-oracle checks. Brave matches 28 of 29 `speak` values; the remaining media-context delta is explicit, and all 551 values for the other 19 properties are empty in the pinned Chromium capture. Audio playback and speech-engine conformance are outside this computed profile. See [`docs/css-2-aural.md`](docs/css-2-aural.md).
 
 Case `001224_css2_acceptance` links all **104 CSS2.0 properties and 11 behaviors** to executable evidence. Four-side page margins and combined float/positioned stacking close the remaining behavior gaps. The float fixture matches all 24 geometry components and 24 computed values in Brave, while its independent RGBA records 395 raster deltas. The aggregate validator also checks deterministic packages, nine margin geometry results, and every linked case. See [`docs/css-2-acceptance.md`](docs/css-2-acceptance.md).
+
+Case `001225_css21_delta` adds extended feature 84 and section 78 with 12-byte revision records. It covers inline-block layout and empty-box baselines, pre-wrap/pre-line text, six extended marker types, six system-font keywords, aural deltas, removed declarations, and percentage page margins. Brave confirms 11 computed values and 19 of 20 print-adjusted geometry components plus all nine normalized glyph-Y checks; Chromium extensions, host fonts, one width delta, and 10,099 raster deltas remain explicit. A CSS2.0 comparison and independent compile/runtime switches protect revision compatibility. Complete CSS2.1 and W3C-suite conformance remain later work. See [`docs/css-2.1-delta.md`](docs/css-2.1-delta.md).
 
 Default-on `ATHENA_HTML51_ENABLED` adds optional feature 45 for `html-profile html5.1`. Month, week, and datetime-local inputs receive bounded sanitization and exact scalar min/max/step constraints through the existing C99 form APIs. Case `001181_html51_temporal` matches 38 Brave values, validity records, and GET fields with zero unexpected differences; compile and runtime switches are independent. See [`docs/html-5.1-temporal.md`](docs/html-5.1-temporal.md).
 

@@ -67,18 +67,13 @@
 - Source/stream sidecars versioned и deterministic. External I/O имеет отдельный instrumented callback contract; two-read относится только к self-contained package. Package хранит полный dependency graph, external resources не теряются.
 - Semantic DOM/CSS, basic layout, paint, zoom variants — versioned linear sections с direct views. Текущие grammar/raster profiles ограничены и описаны в docs; они не выдаются за полный browser/font/image conformance.
 - Zoom: feature ID 30, per-session `uint16_t` percent/default 100, independent compile/runtime flags, effective CSS viewport, до 18 non-default variants, optional sections 29–37. 100% identity, no bitmap-stretch substitute, no mutable global/cache/layout on lookup. BMP feature ID 31 — bounded 58-byte 24-bit 1×1 profile; raw RGBA4 остаётся byte-exact.
-- Legacy HTML profiles 1–4/features 32/34/35/36: exact DTD, Latin-1, iterative DOM/tables/forms и caller output; scoped docs `html-{1.0,2.0,3.2,4.01}.md`, cases `001157`, `001160–001162`.
-- From-memory feature 33 компилирует raw HTML/CSS в ATHB до load по общему file/memory pipeline с canonical remap/chunks и caller budgets; matched-load parsing запрещён. Limits — `docs/from-memory.md`.
-- XHTML feature 41/profiles 5/6: strict iterative XML, exact IDs/namespace, CDATA/Ruby/direct-TR; HTML recovery запрещён. Contract — `docs/xhtml.md`, case `001168`.
-- HTML5 feature 42/profile 7: bounded parser/tokenizer и canonical Brave DOM; `--html5-tokenize --stdin` использует `html5_next`. Полный parser PASS не заявлять.
-- HTML5 forms/constraints (`001170–001175`): owner lookup, caller output/no network, initial/snapshot/override states, CRLF и GET/POST. Temporal feature 45 использует bounded Windows-1252/NCR и NFA <=64 states; полный validation PASS не заявлять.
-- Corpora: `001189`=DOCTYPE; `001190–001212`=CSS1, `001213`=acceptance; `tests24#3`=Chromium delta. HTML5 PASS не заявлять.
-- CSS2 cases `001214–001223`: features 73–83/sections 63–77, independent switches. `001224` связывает **104 properties/11 behaviors**. Origin order: UA<user<author<author!important<user!important<UA!important. Полный CSS2/browser-identical PASS не заявлять.
-- CSS2.1 `001225–001228`: feature 84/section 78, **98 properties/11 behaviors**; WPT `4ad746aa…` — **3 supported / 9 302 pending / 3 700 excluded**. CSS2.0 goldens не менять; unrestricted behavior и полный CSS2.1/W3C/browser PASS не заявлять.
-- CSS3 `001229–001236`: features 85–91/sections 79–86; WPT grammar 4/276/203, cascade 3/98/61, selectors 3/553/431, conditional 3/134/393. `001236` связывает три profiles/inventories. Полный CSS3/W3C PASS не заявлять.
-- HTML5.1–5.3: features 45/46/47 с independent switches; `001181–001183` покрывают temporal, dialog/keygen, object/IDNA. Полные profiles PASS не объявлять.
-- DOM mutations: feature 48, caller arena, linear preorder/detached subtrees, generations и structural links без recursion. Reserve учитывает compile/runtime reallocation; fixed OOM/compile-off явны. Callbacks не JS bubbling, reentrant mutation `BUSY`; dynamic CSS/layout PASS не заявлять.
-- HTML5 controls/media: features 43/44 с independent switches, linear controls/glyphs/batches, 16-byte media sessions и bounded I/O. Basic 5x7/metadata; full UA/playback PASS не заявлять. Cases `001176/001177`.
+- Legacy HTML `001157/001160–001162` (features 32/34–36): exact DTD, Latin-1, iterative DOM/tables/forms. XHTML 41 — strict XML, exact IDs/namespace, CDATA/Ruby/direct-TR, no recovery (`001168`).
+- From-memory 33 компилирует raw HTML/CSS в ATHB по общему pipeline с canonical remap/chunks и caller budgets; matched-load parsing запрещён. Limits — `docs/from-memory.md`.
+- HTML5 42/profile 7: bounded parser/tokenizer, canonical Brave DOM; `--html5-tokenize --stdin` использует `html5_next`. Comments/document nodes — 49/50. Полный parser PASS не заявлять.
+- HTML5 forms/constraints (`001170–001175`): owner lookup, caller output/no network, initial/snapshot/override, CRLF, GET/POST. Temporal 45 — Windows-1252/NCR, NFA <=64. HTML5.1–5.3 — features 45–47 (`001181–001183`); полные profiles PASS не объявлять.
+- Corpora: `001189`=DOCTYPE, `001190–001212`=CSS1, `001213`=acceptance. CSS2 `001214–001224`: features 73–83/sections 63–77, **104 properties/11 behaviors**, UA<user<author<author!important<user!important<UA!important. CSS2.1 `001225–001228`: **98/11**, WPT 3/9302/3700. Полные suites не заявлять.
+- CSS3 `001229–001236`: features 85–91/sections 79–86; WPT grammar 4/276/203, cascade 3/98/61, selectors 3/553/431, conditional 3/134/393. `001236` связывает три profiles/inventories. Color3 `001237`: feature 92/section 87, WPT 4/344/220 из 568. Полный CSS3/W3C PASS не заявлять.
+- DOM mutations 48: caller arena, linear preorder/subtrees, generations, no recursion; reentrant mutation `BUSY`, dynamic CSS/layout PASS не заявлять. Controls/media 43/44 — linear controls/glyphs/batches, 16-byte sessions, bounded I/O; full UA/playback PASS не заявлять (`001176/001177`).
 
 ## 7. Rendering и GAPI integration
 

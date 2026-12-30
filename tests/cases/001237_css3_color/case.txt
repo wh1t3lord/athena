@@ -1,0 +1,1 @@
+CSS Color Level 3: RGB/RGBA, HSL/HSLA, hex, named, transparent/currentColor, canonical RGBA8 records, feature 92, section 87 and independent switches.

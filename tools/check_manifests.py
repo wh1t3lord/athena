@@ -126,6 +126,7 @@ from css3_cascade_evidence import outputs as generate_css3_cascade_evidence
 from selectors3_evidence import outputs as generate_selectors3_evidence
 from conditional3_evidence import outputs as generate_conditional3_evidence
 from css3_acceptance_evidence import outputs as generate_css3_acceptance_evidence
+from css3_color_evidence import outputs as generate_css3_color_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -300,11 +301,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 248),
-        "vs17": ("v141", 248),
-        "vs19": ("v142", 315),
-        "vs22": ("v143", 315),
-        "vs26": ("v145", 315),
+        "vs13": ("v120", 251),
+        "vs17": ("v141", 251),
+        "vs19": ("v142", 318),
+        "vs22": ("v143", 318),
+        "vs26": ("v145", 318),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -5451,6 +5452,100 @@ def validate_css3_acceptance():
         fail("CSS3 acceptance CTest registration is incomplete")
 
 
+def validate_css3_color():
+    case = "001237_css3_color"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "color-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 92), ("section", 87),
+            ("record_bytes", 16), ("color_records", 32), ("targets", 13), ("format_values", 7),
+            ("text_runs", 12), ("glyphs", 12), ("commands", 22), ("batches", 18),
+            ("draw_calls", 18), ("negative_manifests", 2), ("sections", 25),
+            ("wpt_total", 568), ("wpt_supported", 4), ("wpt_pending", 344),
+            ("wpt_excluded", 220), ("wpt_executed", 4), ("author_exact", 26),
+            ("raster_pixel_deltas", 11682), ("differences", 0), ("package_bytes", 7424),
+            ("complete_css_color3", 0), ("wide_gamut_color4", 0), ("full_w3c_suite", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS3 color manifest mismatch: " + key)
+    if fields["profile"] != "CSS_COLOR_3" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0x95BA9302" or fields["rgba_fnv1a"] != "0xB0C1F775" or \
+            fields["wpt_inventory_fnv1a"] != "0x42B8062C" or \
+            fields["wpt_tree"] != "54afdc6e0a8bd3bbb5f4e4089c79f5107cc3758b":
+        fail("CSS3 color profile/status/package/WPT identity mismatch")
+    for path, content in generate_css3_color_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS3 color reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "color-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
+            supported["feature_id"] != 92 or supported["section"] != 87 or \
+            supported["record_bytes"] != 16 or supported["color_records"] != 32 or \
+            supported["targets"] != 13 or supported["format_values"] != 7 or \
+            supported["text_runs"] != 12 or supported["glyphs"] != 12 or \
+            supported["commands"] != 22 or supported["batches"] != 18 or \
+            supported["draw_calls"] != 18 or supported["negative_manifests"] != 2 or \
+            supported["sections"] != 25 or supported["differences"] != 0 or \
+            not supported["deterministic_repeated_bake"] or not supported["physical_preorder_validated"]:
+        fail("CSS3 color comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+        fail("CSS3 color package identity mismatch")
+    wpt = supported["wpt"]
+    if wpt["revision"] != "4ad746aa56904f76f7ae069c404c66de1e30564d" or \
+            wpt["tree"] != "54afdc6e0a8bd3bbb5f4e4089c79f5107cc3758b" or \
+            wpt["total_files"] != 568 or wpt["supported"] != 4 or wpt["pending"] != 344 or \
+            wpt["excluded"] != 220 or wpt["inventory_fnv1a"] != "0x42B8062C" or \
+            wpt["full_suite_pass_claimed"] or wpt["executed"] != [
+                {"path": "t421-rgb-func-int-a.xht", "colors": [0x000000FF, 0xFFFFFFFF, 0xFF0000FF, 0x00FF00FF, 0x0000FFFF],
+                 "backgrounds": [0xFFFFFFFF, 0x000000FF], "format": 2, "status": "PASS"},
+                {"path": "t422-rgba-func-int-a.xht", "colors": [0x000000FF, 0xFFFFFFFF, 0xFF0000FF, 0x00FF00FF, 0x0000FFFF],
+                 "backgrounds": [0xFFFFFFFF, 0x000000FF], "format": 2, "status": "PASS"},
+                {"path": "t424-hsl-basic-a.xht", "color": 0x008000FF, "format": 3, "status": "PASS"},
+                {"path": "t44-currentcolor-inherited-c.xht", "background": 0x008000FF,
+                 "format": 5, "status": "PASS"}] or wpt["pending_inputs"] != ["t425-hsla-basic-a.xht"]:
+        fail("CSS3 color WPT execution or inventory mismatch")
+    inventory = (ROOT / wpt["inventory_path"]).read_bytes()
+    if "0x{:08X}".format(fnv1a(inventory)) != wpt["inventory_fnv1a"] or \
+            len(inventory.splitlines()) != 573:
+        fail("CSS3 color WPT inventory identity mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["documents"] != 1 or browser["author_exact"] != 26 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x480" or browser["dpr"] != 1 or \
+            browser["raster_pixel_deltas"] != 11682 or not browser["from_surface"] or \
+            browser["browser_pixel_identity_claimed"]:
+        fail("CSS3 color Brave comparison mismatch")
+    reference = evidence["reference"]
+    if reference["kind"] != "SPEC_GOLDEN" or reference["revision"] != \
+            "fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a" or not reference["browser_comparison_applicable"]:
+        fail("CSS3 color spec reference mismatch")
+    scope = evidence["scope"]
+    for key in ("rgb_rgba_integer_and_percent", "hsl_hsla", "hex_named_transparent",
+                "currentcolor_and_inheritance", "initial_and_unset", "unexecuted_wpt_inputs_are_pending"):
+        if not scope[key]:
+            fail("CSS3 color implemented-scope mismatch: " + key)
+    for key in ("complete_css_color3_claimed", "wide_gamut_and_color4_claimed",
+                "full_w3c_suite_claimed", "browser_identical_claimed"):
+        if scope[key]:
+            fail("CSS3 color scope exceeds implemented behavior: " + key)
+    validation = evidence["validation"]
+    for key in ("c99_two_sequential_reads", "all_formats_checked",
+                "layout_text_and_background_colors_checked", "currentcolor_inheritance_checked",
+                "malformed_record_rejected", "invalid_color_rejected", "upstream_wpt_executed",
+                "wpt_inventory_complete", "compile_disabled_smoke", "runtime_disabled_smoke",
+                "deterministic_repeated_bake"):
+        if not validation[key]:
+            fail("CSS3 color validation contract mismatch: " + key)
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS3 color input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css3_color_smoke" not in cmake or "athena_css3_color_corpus" not in cmake or \
+            "athena_css3_color_disabled_smoke" not in cmake or \
+            "athena_implementation_color3_disabled_cpp11" not in cmake:
+        fail("CSS3 color CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -5965,8 +6060,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 198:
-        fail("VS2013 runner must invoke 198 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 200:
+        fail("VS2013 runner must invoke 200 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -6243,6 +6338,7 @@ def main():
         validate_selectors3()
         validate_conditional3()
         validate_css3_acceptance()
+        validate_css3_color()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

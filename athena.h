@@ -427,6 +427,9 @@
 #ifndef ATHENA_CONDITIONAL3_ENABLED
     #define ATHENA_CONDITIONAL3_ENABLED 1
 #endif
+#ifndef ATHENA_CSS_COLOR3_ENABLED
+    #define ATHENA_CSS_COLOR3_ENABLED 1
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 1
 #endif
@@ -710,6 +713,9 @@
 #ifndef ATHENA_CONDITIONAL3_ENABLED
     #define ATHENA_CONDITIONAL3_ENABLED 0
 #endif
+#ifndef ATHENA_CSS_COLOR3_ENABLED
+    #define ATHENA_CSS_COLOR3_ENABLED 0
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 0
 #endif
@@ -909,7 +915,8 @@ enum
     ATHENA_FEATURE_CSS_GRAMMAR_3 = 88,
     ATHENA_FEATURE_CSS_CASCADE_3 = 89,
     ATHENA_FEATURE_SELECTORS_3 = 90,
-    ATHENA_FEATURE_CONDITIONAL_3 = 91
+    ATHENA_FEATURE_CONDITIONAL_3 = 91,
+    ATHENA_FEATURE_CSS_COLOR_3 = 92
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -1269,6 +1276,7 @@ enum
     ATHENA_PACKAGE_SECTION_CSS_CASCADE_3 = 84,
     ATHENA_PACKAGE_SECTION_SELECTORS_3 = 85,
     ATHENA_PACKAGE_SECTION_CONDITIONAL_3 = 86,
+    ATHENA_PACKAGE_SECTION_CSS_COLOR_3 = 87,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -2884,6 +2892,39 @@ enum
     ATHENA_CSS3_CONDITION_FLAGS_MASK = 0x03
 };
 
+typedef struct athena_css3_color_record_t
+{
+    uint16_t node_index;
+    uint16_t declaration_index;
+    uint16_t property_name_id;
+    uint16_t format;
+    uint16_t flags;
+    uint16_t reserved;
+    uint32_t rgba;
+} athena_css3_color_record_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css3_color_record_t) == 16u,
+    "athena_css3_color_record_t must remain exactly 16 bytes");
+
+enum
+{
+    ATHENA_CSS3_COLOR_FORMAT_DEFAULT = 0,
+    ATHENA_CSS3_COLOR_FORMAT_HEX = 1,
+    ATHENA_CSS3_COLOR_FORMAT_RGB = 2,
+    ATHENA_CSS3_COLOR_FORMAT_HSL = 3,
+    ATHENA_CSS3_COLOR_FORMAT_NAMED = 4,
+    ATHENA_CSS3_COLOR_FORMAT_CURRENT_COLOR = 5,
+    ATHENA_CSS3_COLOR_FORMAT_TRANSPARENT = 6,
+    ATHENA_CSS3_COLOR_FORMAT_MAX = ATHENA_CSS3_COLOR_FORMAT_TRANSPARENT
+};
+
+enum
+{
+    ATHENA_CSS3_COLOR_BACKGROUND = 0x0001,
+    ATHENA_CSS3_COLOR_ALPHA = 0x0002,
+    ATHENA_CSS3_COLOR_FLAGS_MASK = 0x0003
+};
+
 enum
 {
     ATHENA_CSS2_AURAL_PAUSE_BEFORE_PERCENT = 0x0001,
@@ -4173,6 +4214,15 @@ athena_status_t athena_css3_condition_evaluate(const athena_semantic_image_t* im
 athena_status_t athena_css3_condition_rule_active(const athena_semantic_image_t* image,
     uint16_t rule_index, athena_text_view_t media, const athena_feature_extension_t* extension,
     uint8_t* matches) ATHENA_NOEXCEPT;
+
+/** Returns one CSS Color Level 3 computed record from versioned section 87. */
+athena_status_t athena_css3_color_record_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_color_record_t* record) ATHENA_NOEXCEPT;
+/** Looks up the final foreground or background color for one element node. */
+athena_status_t athena_css3_color(const athena_semantic_image_t* image, uint16_t node_index,
+    uint8_t background, const athena_feature_extension_t* extension,
+    athena_css3_color_record_t* record) ATHENA_NOEXCEPT;
 
 /** Produces one deterministic rect fragment for a styled border side. Increasing
  * rect_index until zero enumerates the side without allocation or style caches. */
@@ -5647,6 +5697,12 @@ athena_feature_set_t athena_get_compiled_feature_extensions(void) ATHENA_NOEXCEP
     set.words[(ATHENA_FEATURE_CONDITIONAL_3 - ATHENA_FEATURE_EXTENSION_BASE) /
         ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
         ((ATHENA_FEATURE_CONDITIONAL_3 - ATHENA_FEATURE_EXTENSION_BASE) %
+            ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_CSS_COLOR3_ENABLED
+    set.words[(ATHENA_FEATURE_CSS_COLOR_3 - ATHENA_FEATURE_EXTENSION_BASE) /
+        ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
+        ((ATHENA_FEATURE_CSS_COLOR_3 - ATHENA_FEATURE_EXTENSION_BASE) %
             ATHENA_FEATURE_BITS_PER_WORD));
 #endif
     return set;
@@ -24015,6 +24071,147 @@ athena_status_t athena_css3_condition_rule_active(const athena_semantic_image_t*
 }
 #endif
 
+#if ATHENA_CSS_COLOR3_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+static athena_status_t athena_detail_css3_color_extension(
+    const athena_feature_extension_t* extension) ATHENA_NOEXCEPT
+{
+    if (extension == 0) return ATHENA_STATUS_SUCCESS;
+    const athena_status_t status = athena_feature_extension_validate(extension);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    const uint16_t relative = ATHENA_FEATURE_CSS_COLOR_3 - ATHENA_FEATURE_EXTENSION_BASE;
+    return (extension->enabled_features[relative / ATHENA_FEATURE_BITS_PER_WORD] &
+        (uint16_t)((uint16_t)1u << (relative % ATHENA_FEATURE_BITS_PER_WORD))) != 0u ?
+        (athena_status_t)ATHENA_STATUS_SUCCESS : (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+}
+
+static athena_status_t athena_detail_css3_color_view(const athena_semantic_image_t* image,
+    athena_package_section_view_t* view) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_semantic_valid(image)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (!athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_CSS_COLOR_3, &section)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    const athena_status_t status = athena_package_section_view(
+        &image->package->header, image->package->payload, &section, view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view->version != ATHENA_PACKAGE_SECTION_VERSION ||
+        view->stride != sizeof(athena_css3_color_record_t) || view->flags != 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    uint16_t previous_node = 0u, previous_background = 0u;
+    for (uint16_t index = 0u; index < view->count; ++index)
+    {
+        athena_css3_color_record_t record;
+        memcpy(&record, view->data + (size_t)index * sizeof(record), sizeof(record));
+        const uint16_t background = record.flags & ATHENA_CSS3_COLOR_BACKGROUND;
+        athena_dom_node_t node;
+        if (record.format > ATHENA_CSS3_COLOR_FORMAT_MAX || record.reserved != 0u ||
+            (record.flags & (uint16_t)~ATHENA_CSS3_COLOR_FLAGS_MASK) != 0u ||
+            record.node_index >= image->nodes.count ||
+            !athena_dom_node(image, record.node_index, &node) ||
+            (node.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT ||
+            (index != 0u && (record.node_index < previous_node ||
+             (record.node_index == previous_node && background <= previous_background))))
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        previous_node = record.node_index;
+        previous_background = background;
+        athena_interned_string_t property_string;
+        athena_text_view_t property;
+        if (!athena_detail_semantic_string_at(image, record.property_name_id,
+            &property_string, &property)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        if ((background == 0u && (property.size != 5u || memcmp(property.data, "color", 5u) != 0)) ||
+            (background != 0u && (property.size != 16u ||
+             memcmp(property.data, "background-color", 16u) != 0)))
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        if (record.declaration_index != ATHENA_INVALID_ID16)
+        {
+            athena_css_declaration_t declaration;
+            if (record.declaration_index >= image->declarations.count)
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            memcpy(&declaration, image->declarations.data +
+                (size_t)record.declaration_index * sizeof(declaration), sizeof(declaration));
+            if (declaration.property_name_id != record.property_name_id)
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+    }
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_color_record_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_color_record_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_css3_color_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_css3_color_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (record_index >= view.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memcpy(record, view.data + (size_t)record_index * sizeof(*record), sizeof(*record));
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_color(const athena_semantic_image_t* image, uint16_t node_index,
+    uint8_t background, const athena_feature_extension_t* extension,
+    athena_css3_color_record_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_css3_color_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    if (background > 1u) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_css3_color_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    uint16_t left = 0u, right = view.count;
+    const uint16_t background_flag = background != 0u ?
+        (uint16_t)ATHENA_CSS3_COLOR_BACKGROUND : (uint16_t)0u;
+    while (left < right)
+    {
+        const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+        athena_css3_color_record_t current;
+        memcpy(&current, view.data + (size_t)middle * sizeof(current), sizeof(current));
+        const uint16_t current_background = current.flags & ATHENA_CSS3_COLOR_BACKGROUND;
+        if (current.node_index < node_index ||
+            (current.node_index == node_index && current_background < background_flag))
+            left = (uint16_t)(middle + 1u);
+        else right = middle;
+    }
+    if (left == view.count) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    athena_css3_color_record_t current;
+    memcpy(&current, view.data + (size_t)left * sizeof(current), sizeof(current));
+    if (current.node_index != node_index ||
+        (current.flags & ATHENA_CSS3_COLOR_BACKGROUND) != background_flag)
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    *record = current;
+    return ATHENA_STATUS_SUCCESS;
+}
+#else
+athena_status_t athena_css3_color_record_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_color_record_t* record) ATHENA_NOEXCEPT
+{
+    (void)image;
+    (void)record_index;
+    (void)extension;
+    (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_css3_color(const athena_semantic_image_t* image, uint16_t node_index,
+    uint8_t background, const athena_feature_extension_t* extension,
+    athena_css3_color_record_t* record) ATHENA_NOEXCEPT
+{
+    (void)image;
+    (void)node_index;
+    (void)background;
+    (void)extension;
+    (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+#endif
+
 #if (ATHENA_CSS1_BORDER_STYLE_ENABLED || ATHENA_CSS2_OUTLINE_ENABLED) && \
     ATHENA_LAYOUT_ENABLED && ATHENA_PAINT_ENABLED
 static uint32_t athena_detail_border_shade(uint32_t color, uint8_t light) ATHENA_NOEXCEPT
@@ -32273,6 +32470,15 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
     athena_package_section_t conditional3_section;
     if (athena_package_section_find(&package->header, package->payload,
         ATHENA_PACKAGE_SECTION_CONDITIONAL_3, &conditional3_section) != 0u)
+    {
+        memset(image, 0, sizeof(*image));
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    }
+#endif
+#if !ATHENA_CSS_COLOR3_ENABLED
+    athena_package_section_t color3_section;
+    if (athena_package_section_find(&package->header, package->payload,
+        ATHENA_PACKAGE_SECTION_CSS_COLOR_3, &color3_section) != 0u)
     {
         memset(image, 0, sizeof(*image));
         return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;

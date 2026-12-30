@@ -1,5 +1,38 @@
 # Athena — история выполненной работы
 
+## 2026-12-31 — Этап 5.6.1: CSS Color Level 3
+
+1. **Feature 92 и computed color ABI.**
+   - Добавлены default-on `ATHENA_CSS_COLOR3_ENABLED`, extended feature 92 и independent runtime switch. Compile-off lookup/package возвращает `NOT_COMPILED`, runtime-off — `UNSUPPORTED_FEATURE`.
+   - Section 87 содержит 16-byte records: node/declaration/property IDs, format, background/alpha bit flags и canonical straight RGBA8. Foreground сортирован перед background для каждого element; C99 `athena_css3_color_record_at` и binary `athena_css3_color` не требуют parsing/cache.
+   - Validation проверяет node/property/declaration links, format/flags, strict order и malformed values. Existing sections и двухпроходный loader не изменены.
+
+2. **RGB/HSL conversion и defaulting.**
+   - `rgb()`/`rgba()` поддерживают integer и percentage channels с clamping; `hsl()`/`hsla()` — wrapped hue, required percentage saturation/lightness и alpha. Rounding каналов явный `+0.5`; format IDs различают default/hex/RGB/HSL/named/currentColor/transparent.
+   - Исправлен optional-percent contract: `%` разрешён и optional для RGB и required только для HSL saturation/lightness. Percentage `50%` даёт 128, alpha 0.5/0.25 — 128/64.
+   - `inherit`, `initial`, `unset` работают независимо от Cascade3: foreground `unset` наследует, background `unset` прозрачен. Inherited `currentColor` вычисляется от цвета inheriting element, а не копирует parent background; upstream nested fixture подтверждает green result.
+   - Color/property interning вызван при `cascade || color3`, background interning ограничен Color3, поэтому старые Cascade/Selectors/Conditional package hashes остались byte-identical.
+
+3. **WPT, Brave и render evidence.**
+   - Case `001237_css3_color`: **47 DOM nodes / 15 rules / 32 declarations / 32 color records / 15 boxes**, **12 text runs / 12 glyphs / 22 commands / 18 batches / 18 draw calls** при существующих clip boundaries. Package — **7 424 bytes / 25 sections**, FNV-1a `0x95BA9302`; RGBA — `0xB0C1F775`.
+   - Четыре byte-exact upstream fixtures исполняются: integer RGB, integer RGBA, basic HSL и inherited currentColor. `t425-hsla-basic-a.xht` остаётся pending из-за `em` layout; HSLA покрыт основным fixture.
+   - Полный `css/css-color` inventory — **568 files = 4 supported / 344 pending / 220 excluded**, tree `54afdc6e…`, FNV-1a `0x42B8062C`. Modern gamut/mix/light-dark и reference/support/metadata явно классифицированы.
+   - Brave 159.1.101.68 при 640×480/DPR 1 подтверждает все **26 foreground/background computed values**. Full raster — **11 682 channel-byte deltas**, browser-identical PASS не объявляется.
+
+4. **Integration и regressions.**
+   - Добавлены default/disabled C99 smokes, evidence generator и CTest `athena_css3_color_corpus`; ordered manifest, English case/docs, root/IDE README и `validate_css3_color` обновлены. Offline GUIDs `...0181–0183`; solutions — **251/251/318/318/318**, native tests — **200**, manifest — **1 237 cases / 2 364 mappings**.
+   - Исправлены property/declaration interning guards, optional percentages, inherited currentColor и enum/unsigned conditional в C99 lookup. Полный CTest сначала обнаружил изменённые acceptance packages; после ограничения background interning Color3 acceptance и Color3 evidence снова **0 changed**.
+   - `AGENTS.md` компактно сокращён до **31 859 bytes** без потери действующих contracts. Complete Color3/Color4 gamut/full WPT/browser-identical PASS не объявляются.
+
+5. **Полный VS2026 и Release verification.**
+   - Финальный VS2026 Debug build и CTest — **1 434/1 434**, **48.22 s**, включая Color3 default/disabled/corpus и **1 094 registry tests**.
+   - GCC Release и Clang Release воспроизводят Color3 и linked acceptance evidence с **0 changed** и подтверждают compile-off rejection. Repeated bakes deterministic, обе invalid manifests и malformed records отклоняются.
+
+6. **Focused gate и переход к Backgrounds Level 3.**
+   - Focused gate — **14:21.171**: VS2013 **7:54.121**, VS2026 **3:39.976**, WSL manifest/license **2:46.895**, whitespace **0.162 s**. Все четыре VS2013 configurations, VS2026 native solution, applications и **200 native tests** успешны.
+   - Финальный manifest подтвердил **1 237 cases / 2 364 mappings**, **5/5 committed solutions**, complete Color3 и regression acceptance evidence. Feature registry — **4 380 generated files / 0 changed**; root `.obj`/executables отсутствуют, `git diff --check` проходит.
+   - **Этап 5.6.1 завершён в подтверждённом scope.** Следующий пункт — **5.6.2 CSS Backgrounds Level 3**: origins/clips/size, multiple images, gradients, linear resource/paint records и atlas batching.
+
 ## 2026-12-30 — Этап 5.5.4: Cascade/selectors/conditional acceptance
 
 1. **Единый combined package без нового feature ID.**

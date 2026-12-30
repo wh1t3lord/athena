@@ -19782,8 +19782,8 @@ static uint8_t athena_detail_content_part(const athena_semantic_image_t* image,
     athena_css_selector_part_t part;
     memcpy(&part, parts.data + (size_t)(parts.count - 1u) * sizeof(part), sizeof(part));
     const uint16_t selector_placement = placement == ATHENA_CSS2_CONTENT_BEFORE ?
-        ATHENA_CSS2_SELECTOR_BEFORE : placement == ATHENA_CSS2_CONTENT_AFTER ?
-        ATHENA_CSS2_SELECTOR_AFTER : 0u;
+        (uint16_t)ATHENA_CSS2_SELECTOR_BEFORE : placement == ATHENA_CSS2_CONTENT_AFTER ?
+        (uint16_t)ATHENA_CSS2_SELECTOR_AFTER : 0u;
     return (part.flags & (ATHENA_CSS2_SELECTOR_BEFORE | ATHENA_CSS2_SELECTOR_AFTER)) ==
         selector_placement;
 }
@@ -19812,8 +19812,10 @@ athena_status_t athena_css2_content(const athena_semantic_image_t* image,
     if (view.version != ATHENA_PACKAGE_SECTION_VERSION ||
         view.stride != sizeof(athena_css2_content_t) || view.flags != 0u)
         return ATHENA_STATUS_UNSUPPORTED_FORMAT;
-    athena_package_section_view_t texts = {0};
-    athena_package_section_view_t glyphs = {0};
+    athena_package_section_view_t texts;
+    athena_package_section_view_t glyphs;
+    memset(&texts, 0, sizeof(texts));
+    memset(&glyphs, 0, sizeof(glyphs));
     const uint8_t layout_sections = (uint8_t)(athena_detail_document_section(image->package,
         ATHENA_PACKAGE_SECTION_LAYOUT_TEXT, (uint16_t)sizeof(athena_layout_text_t), &texts) &&
         athena_detail_document_section(image->package,

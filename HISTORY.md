@@ -26,6 +26,7 @@
    - Focused CTest — **3/3**, полный VS2026 Debug CTest — **1 387/1 387**, **51.39 s**. Manifest validator подтверждает **1 220 cases**, **5/5 solutions**, **170 native tests**.
    - Focused gate — **10:11.945**: VS2013 **5:43.049**, VS2026 **2:15.683**, manifest/license **2:13.051**, whitespace **0.148 s**. Все четыре VS2013 configurations, applications, 170 native tests и manifests успешны.
    - Hosted run [`52653587052`](https://github.com/wh1t3lord/athena/actions/runs/52653587052) предыдущего `7e7af55c` — **11/11 jobs success**.
+   - Hosted run `52668008238` выявил пять GCC/Clang failures: агрегатная инициализация `{0}` section views и mixed enum conditional в content lookup. Views переведены на `memset`, selector branches получили fixed-width casts. WSL GCC и Clang собирают baker/default/disabled targets и проходят **3/3 content tests**; evidence остаётся unchanged.
 
 ## 2026-12-30 — Этап 5.2.5: CSS2 tables
 

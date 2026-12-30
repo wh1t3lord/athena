@@ -19964,8 +19964,8 @@ namespace
     {
         uint16_t best = ATHENA_INVALID_ID16;
         const uint16_t selector_placement = placement == ATHENA_CSS2_CONTENT_BEFORE ?
-            ATHENA_CSS2_SELECTOR_BEFORE : placement == ATHENA_CSS2_CONTENT_AFTER ?
-            ATHENA_CSS2_SELECTOR_AFTER : 0u;
+            (uint16_t)ATHENA_CSS2_SELECTOR_BEFORE : placement == ATHENA_CSS2_CONTENT_AFTER ?
+            (uint16_t)ATHENA_CSS2_SELECTOR_AFTER : 0u;
         priority best_priority;
         memset(&best_priority, 0, sizeof(best_priority));
         for (uint16_t rule_index = 0u; rule_index < semantic.rules_.size(); ++rule_index)

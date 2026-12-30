@@ -1,0 +1,32 @@
+* { color: #111111; font-family: monospace; font-size: 16px; line-height: 16px; margin: 0; padding: 0; }
+main, section, div, span { display: block; }
+section:not(*) { color: #474849; }
+section:not(#third) { color: #4a4b4c; }
+section:not(.gamma) { color: #323334; }
+section:not([data-value]) { color: #353637; }
+span:not(em) { color: #444546; }
+:root { color: #010203; }
+#first { color: #020304; }
+section:empty { color: #050607; }
+section:first-child { color: #08090a; }
+section:last-child { color: #0b0c0d; }
+span:only-child { color: #0e0f10; }
+span:first-of-type { color: #111213; }
+span:last-of-type { color: #141516; }
+span:nth-child(2n+1) { color: #1a1b1c; }
+span:nth-last-child(2) { color: #1d1e1f; }
+span:nth-of-type(2) { color: #202122; }
+span:nth-last-of-type(1) { color: #232425; }
+span:only-of-type { color: #171819; }
+section[data-value=prefix-middle-suffix] { color: #262728; }
+section[data-value~=prefix] { color: #262728; }
+section[data-value|=prefix] { color: #262728; }
+section[data-value^=prefix] { color: #262728; }
+section[data-value$=other] { color: #292a2b; }
+section[data-value$=suffix] { color: #2c2d2e; }
+section[data-value*=middle] { color: #2f3031; }
+#third[data-value^=""], #third[data-value$=""], #third[data-value*=""] { color: #3a3b3c; }
+#target:target { color: #38393a; }
+input:enabled { color: #3b3c3d; }
+input:disabled { color: #3e3f40; }
+input:checked { color: #414243; }

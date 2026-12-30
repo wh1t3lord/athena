@@ -1,5 +1,39 @@
 # Athena — история выполненной работы
 
+## 2026-12-30 — Этап 5.5.2: Selectors Level 3
+
+1. **Feature 90 и компактный selector ABI.**
+   - Добавлены default-on `ATHENA_SELECTORS3_ENABLED`, extended feature 90 и independent runtime switch. Compile-off lookup/package возвращает `NOT_COMPILED`, runtime-off — `UNSUPPORTED_FEATURE`.
+   - Section 85 содержит 16-byte records: rule/part indices, kind/flags, interned name/value IDs и два signed 16-bit `an+b` arguments. Отдельный record index не сериализуется; `:not` ссылается на непосредственно следующий auxiliary record.
+   - Public C99 API `athena_css3_selector_records` и `athena_css3_selector_record_at` использует sorted lookup и проверяет complete section. Строгая validation выполняется за один linear pass: допустимые kinds/flags/names/values, immediate negation links и отсутствие self/orphan links.
+
+2. **Parsing, matching и specificity.**
+   - Реализованы 28 record kinds: root/empty, child/type structural pseudo-classes, four nth variants, universal/type/class/ID negation arguments, substring attributes, target и enabled/disabled/checked states. Существующие descendant/child/adjacent combinators используются совместно с CSS3 records.
+   - `odd/even`, integer и signed `an+b` хранятся в compact `int16_t` fields. Specificity `:not` определяется аргументом: ID/type/class-or-attribute/universal; CSS2+CSS3 attribute double counting устранён.
+   - Исправлено отбрасывание rules из одних attribute/pseudo-class selectors: parser учитывает первый CSS3 record части. Для selector lists добавлены final part-index rebase и rollback CSS3 records при rejected group.
+   - Empty prefix/suffix/substring operands никогда не совпадают. Три grouped regressions сохраняют цвет `#third` и имеют part indices 0/1/2; malformed negation self-link отклоняется C99 smoke.
+
+3. **WPT, Brave и binary/render evidence.**
+   - Case `001234_selectors3`: **47 DOM nodes / 32 rules / 37 declarations / 36 selector records / 18 boxes**, **9 text runs / 9 glyphs / 9 commands / 1 batch / 1 draw call**. Package — **9 088 bytes / 26 sections**, FNV-1a `0xD3A6B1A4`; RGBA — `0xBBF9BCBD`.
+   - Три byte-exact upstream XHTML fixtures исполняются: `[id=div2]`, `[id]`, `div:first-child`; target green и non-target black проверены. Полный `css/CSS2/selectors` inventory — **987 files = 3 supported / 553 pending / 431 excluded**, FNV-1a `0xBE2A1434`.
+   - Brave 159.1.101.68 при 640×480/DPR 1 и `#target` fragment повторно захвачен после изменения CSS. Все **9 text + 5 box computed colors** совпадают; full raster — **16 867 channel-byte deltas**, browser-identical PASS не объявляется.
+   - Repeated bakes byte-identical, invalid manifest отклоняется без output, physical preorder валиден. Два sequential C99 reads открывают готовый package без parsing/DOM/layout reconstruction.
+
+4. **Integration и документация.**
+   - Добавлены default/disabled C99 smokes, evidence generator и CTest `athena_selectors3_corpus`; case `001234` внесён в ordered manifest. `tools/check_manifests.py` проверяет exact counts/hashes, WPT/Brave scope, input identities и registrations.
+   - English case README, `docs/selectors-3.md`, root/IDE README и компактный AGENTS обновлены. Normative URL проверен по pinned revision: `selectors-3/Overview.html` существует; неправильный `.bs` URL в документацию не включён.
+   - Offline projects получили GUIDs `...0174–0176`; committed solutions — **244/244/311/311/311**, native tests — **195**, manifest — **1 234 cases / 2 364 mappings**. `AGENTS.md` — **32 686 bytes**.
+
+5. **Полный VS2026 и Release verification.**
+   - Полный VS2026 Debug build и CTest на финальном коде — **1 426/1 426**, **51.36 s**, включая Selectors3 default/disabled/corpus и **1 094 registry tests**.
+   - GCC Release и Clang Release повторно собирают baker/smokes, исполняют три WPT и воспроизводят package/evidence с **0 changed**; compile-off rejection успешен на обоих compilers.
+   - Complete Selectors3, dynamic invalidation, full WPT/W3C и browser-identical PASS не объявляются.
+
+6. **Focused gate и следующий пункт.**
+   - Focused gate — **11:57.065**: VS2013 **7:02.294**, VS2026 **2:32.459**, WSL manifest/license **2:22.150**, whitespace **0.146 s**. Все четыре VS2013 configurations, VS2026 native solution, applications и **195 native tests** успешны.
+   - Финальный manifest подтвердил **1 234 cases / 2 364 mappings**, **5/5 committed solutions**, complete Selectors3 evidence и source/sanitizer guards. Feature registry — **4 380 generated files / 0 changed**; root `.obj`/executables отсутствуют, `git diff --check` проходит.
+   - **Этап 5.5.2 завершён в подтверждённом scope.** Следующий пункт — **5.5.3 Conditional Rules Level 3**: nested `@media`, linear condition records, iterative `@supports` boolean grammar и deterministic invalidation.
+
 ## 2026-12-30 — Этап 5.5.1: CSS Cascading Level 3
 
 1. **Feature 89 и совместимый cascade ABI.**

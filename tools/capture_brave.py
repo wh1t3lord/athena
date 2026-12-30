@@ -738,6 +738,7 @@ def main():
     parser.add_argument("--command-zoom", action="store_true",
                         help="Send IDC_ZOOM commands directly to the isolated Brave HWND")
     parser.add_argument("--geometry-selector")
+    parser.add_argument("--url-fragment", help="Append a URL fragment for :target selector captures")
     parser.add_argument("--from-surface", action="store_true")
     parser.add_argument("--text-metrics", action="store_true",
                         help="Include per-character Range rectangles for direct text nodes")
@@ -803,6 +804,10 @@ def main():
                                           timeout=30.0).strip()
         port = free_port()
         html_url = html.as_uri()
+        if args.url_fragment:
+            if len(args.url_fragment) > 64 or any(ord(value) < 0x20 for value in args.url_fragment):
+                raise ValueError("url fragment must be at most 64 printable characters")
+            html_url += "#" + args.url_fragment
         httpd = None
         http_thread = None
         if args.visit_target:

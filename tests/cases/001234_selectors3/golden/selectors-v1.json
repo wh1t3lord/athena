@@ -1,0 +1,147 @@
+{
+  "browser_comparisons": {
+    "author_exact": 9,
+    "box_exact": 5,
+    "browser_pixel_identity_claimed": false,
+    "browser_png_sha256": "55982edef88cebe94a47e3b49ecb85215e38889bc75188ec6fa92ece422e561c",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "comparison": "All nine text and five box colors match Brave at 640x480 with the target fragment",
+    "documents": 1,
+    "dpr": 1,
+    "from_surface": true,
+    "metadata_fnv1a": "0x335331B9",
+    "raster_pixel_deltas": 16867,
+    "reference_rgba_fnv1a": "0xBBF9BCBD",
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "invalid.athbake": {
+      "fnv1a": "0xCD79DA85",
+      "path": "tests/cases/001234_selectors3/input/invalid.athbake"
+    },
+    "selectors.athbake": {
+      "fnv1a": "0x312D7DAC",
+      "path": "tests/cases/001234_selectors3/input/selectors.athbake"
+    },
+    "selectors.css": {
+      "fnv1a": "0x4A00F9C2",
+      "path": "tests/cases/001234_selectors3/input/selectors.css"
+    },
+    "selectors.html": {
+      "fnv1a": "0x0E99E7E0",
+      "path": "tests/cases/001234_selectors3/input/selectors.html"
+    },
+    "wpt-inventory.txt": {
+      "fnv1a": "0xBE2A1434",
+      "path": "tests/cases/001234_selectors3/input/wpt-inventory.txt"
+    },
+    "wpt/attribute-selector-002.xht": {
+      "fnv1a": "0xA00B8F5E",
+      "path": "tests/cases/001234_selectors3/input/wpt/attribute-selector-002.xht"
+    },
+    "wpt/attribute-value-selector-001.xht": {
+      "fnv1a": "0xC3DEA6A7",
+      "path": "tests/cases/001234_selectors3/input/wpt/attribute-value-selector-001.xht"
+    },
+    "wpt/first-child-selector-001.xht": {
+      "fnv1a": "0x957F7AD6",
+      "path": "tests/cases/001234_selectors3/input/wpt/first-child-selector-001.xht"
+    }
+  },
+  "profile": "SELECTORS_3",
+  "reference": {
+    "browser_comparison_applicable": true,
+    "kind": "SPEC_GOLDEN",
+    "module": "Selectors Level 3",
+    "revision": "fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a",
+    "source": "https://raw.githubusercontent.com/w3c/csswg-drafts/fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a/selectors-3/Overview.html"
+  },
+  "schema": 1,
+  "scope": {
+    "browser_identical_claimed": false,
+    "complete_selectors3_claimed": false,
+    "empty_substring_never_matches": true,
+    "full_w3c_suite_claimed": false,
+    "not_specificity_by_argument": true,
+    "not_universal_type_class_id_attribute_arguments": true,
+    "nth_an_plus_b": true,
+    "selector_list_part_rebase": true,
+    "structural_pseudo_classes": true,
+    "substring_attributes": true,
+    "target_and_ui_states": true,
+    "unexecuted_wpt_inputs_are_pending": true
+  },
+  "status": "PASS",
+  "supported": {
+    "commands": 9,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "draw_calls": 1,
+    "empty_substring_groups": 3,
+    "feature_id": 90,
+    "glyphs": 9,
+    "kind_values": 28,
+    "negative_manifests": 1,
+    "not_argument_kinds": 5,
+    "nth_formulas": 4,
+    "package_bytes": 9088,
+    "package_fnv1a": "0xD3A6B1A4",
+    "package_path": "tests/cases/001234_selectors3/golden/selectors-v1.athb",
+    "physical_preorder_validated": true,
+    "rebased_selector_list_records": 3,
+    "record_bytes": 16,
+    "section": 85,
+    "sections": 26,
+    "selector_records": 36,
+    "text_runs": 9,
+    "wpt": {
+      "excluded": 431,
+      "executed": [
+        {
+          "color": 8388863,
+          "kind": 26,
+          "other_color": 255,
+          "path": "selectors/attribute-value-selector-001.xht",
+          "status": "PASS"
+        },
+        {
+          "color": 8388863,
+          "kind": 25,
+          "other_color": -1,
+          "path": "selectors/attribute-selector-002.xht",
+          "status": "PASS"
+        },
+        {
+          "color": 8388863,
+          "kind": 3,
+          "other_color": 255,
+          "path": "selectors/first-child-selector-001.xht",
+          "status": "PASS"
+        }
+      ],
+      "full_suite_pass_claimed": false,
+      "inventory_fnv1a": "0xBE2A1434",
+      "inventory_path": "tests/cases/001234_selectors3/input/wpt-inventory.txt",
+      "pending": 553,
+      "revision": "4ad746aa56904f76f7ae069c404c66de1e30564d",
+      "supported": 3,
+      "total_files": 987,
+      "tree": "b390983ed6d7a6cf9064feee4116670169961f77",
+      "upstream": "https://github.com/web-platform-tests/wpt/tree/4ad746aa56904f76f7ae069c404c66de1e30564d/css/CSS2/selectors"
+    }
+  },
+  "validation": {
+    "all_28_kinds_checked": true,
+    "c99_two_sequential_reads": true,
+    "compile_disabled_smoke": true,
+    "deterministic_repeated_bake": true,
+    "empty_substring_groups_checked": true,
+    "layout_text_and_box_colors_checked": true,
+    "malformed_not_self_link_checked": true,
+    "not_links_checked": true,
+    "per_package_timeout_seconds": 15,
+    "runtime_disabled_smoke": true,
+    "upstream_wpt_executed": true,
+    "wpt_inventory_complete": true
+  }
+}

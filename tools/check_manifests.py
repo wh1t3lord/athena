@@ -123,6 +123,7 @@ from css_values3_evidence import outputs as generate_css_values3_evidence
 from css_namespaces3_evidence import outputs as generate_css_namespaces3_evidence
 from css_grammar3_evidence import outputs as generate_css_grammar3_evidence
 from css3_cascade_evidence import outputs as generate_css3_cascade_evidence
+from selectors3_evidence import outputs as generate_selectors3_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -297,11 +298,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 241),
-        "vs17": ("v141", 241),
-        "vs19": ("v142", 308),
-        "vs22": ("v143", 308),
-        "vs26": ("v145", 308),
+        "vs13": ("v120", 244),
+        "vs17": ("v141", 244),
+        "vs19": ("v142", 311),
+        "vs22": ("v143", 311),
+        "vs26": ("v145", 311),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -5162,6 +5163,104 @@ def validate_css3_cascade():
         fail("CSS3 cascade CTest registration is incomplete")
 
 
+def validate_selectors3():
+    case = "001234_selectors3"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "selectors-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 90), ("section", 85),
+            ("record_bytes", 16), ("selector_records", 36), ("kind_values", 28),
+            ("text_runs", 9), ("glyphs", 9), ("commands", 9), ("draw_calls", 1),
+            ("not_argument_kinds", 5), ("nth_formulas", 4), ("empty_substring_groups", 3),
+            ("rebased_selector_list_records", 3), ("sections", 26),
+            ("negative_manifests", 1), ("wpt_total", 987), ("wpt_supported", 3),
+            ("wpt_pending", 553), ("wpt_excluded", 431), ("wpt_executed", 3),
+            ("author_exact", 9), ("box_exact", 5), ("raster_pixel_deltas", 16867),
+            ("differences", 0), ("package_bytes", 9088), ("complete_selectors3", 0),
+            ("full_w3c_suite", 0)):
+        if int(fields[key], 0) != value:
+            fail("Selectors3 manifest mismatch: " + key)
+    if fields["profile"] != "SELECTORS_3" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0xD3A6B1A4" or fields["rgba_fnv1a"] != "0xBBF9BCBD" or \
+            fields["wpt_inventory_fnv1a"] != "0xBE2A1434" or \
+            fields["wpt_tree"] != "b390983ed6d7a6cf9064feee4116670169961f77":
+        fail("Selectors3 profile/status/package/WPT identity mismatch")
+    for path, content in generate_selectors3_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Selectors3 reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "selectors-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
+            supported["feature_id"] != 90 or supported["section"] != 85 or \
+            supported["record_bytes"] != 16 or supported["selector_records"] != 36 or \
+            supported["kind_values"] != 28 or supported["text_runs"] != 9 or \
+            supported["glyphs"] != 9 or supported["commands"] != 9 or \
+            supported["draw_calls"] != 1 or supported["not_argument_kinds"] != 5 or \
+            supported["nth_formulas"] != 4 or supported["empty_substring_groups"] != 3 or \
+            supported["rebased_selector_list_records"] != 3 or supported["sections"] != 26 or \
+            supported["negative_manifests"] != 1 or supported["differences"] != 0 or \
+            not supported["deterministic_repeated_bake"] or not supported["physical_preorder_validated"]:
+        fail("Selectors3 comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+        fail("Selectors3 package identity mismatch")
+    wpt = supported["wpt"]
+    if wpt["revision"] != "4ad746aa56904f76f7ae069c404c66de1e30564d" or \
+            wpt["tree"] != "b390983ed6d7a6cf9064feee4116670169961f77" or \
+            wpt["total_files"] != 987 or wpt["supported"] != 3 or wpt["pending"] != 553 or \
+            wpt["excluded"] != 431 or wpt["inventory_fnv1a"] != "0xBE2A1434" or \
+            wpt["full_suite_pass_claimed"] or wpt["executed"] != [
+                {"path": "selectors/attribute-value-selector-001.xht", "color": 0x008000FF,
+                 "other_color": 0x000000FF, "kind": 26, "status": "PASS"},
+                {"path": "selectors/attribute-selector-002.xht", "color": 0x008000FF,
+                 "other_color": -1, "kind": 25, "status": "PASS"},
+                {"path": "selectors/first-child-selector-001.xht", "color": 0x008000FF,
+                 "other_color": 0x000000FF, "kind": 3, "status": "PASS"}]:
+        fail("Selectors3 WPT execution or inventory mismatch")
+    inventory = (ROOT / wpt["inventory_path"]).read_bytes()
+    if "0x{:08X}".format(fnv1a(inventory)) != wpt["inventory_fnv1a"] or \
+            len(inventory.splitlines()) != 992:
+        fail("Selectors3 WPT inventory identity mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["documents"] != 1 or browser["author_exact"] != 9 or browser["box_exact"] != 5 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x480" or browser["dpr"] != 1 or \
+            browser["raster_pixel_deltas"] != 16867 or not browser["from_surface"] or \
+            browser["browser_pixel_identity_claimed"]:
+        fail("Selectors3 Brave comparison mismatch")
+    reference = evidence["reference"]
+    if reference["kind"] != "SPEC_GOLDEN" or reference["revision"] != \
+            "fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a" or not reference["browser_comparison_applicable"]:
+        fail("Selectors3 spec reference mismatch")
+    scope = evidence["scope"]
+    for key in ("structural_pseudo_classes", "substring_attributes",
+                "not_universal_type_class_id_attribute_arguments", "nth_an_plus_b",
+                "target_and_ui_states", "not_specificity_by_argument",
+                "empty_substring_never_matches", "selector_list_part_rebase",
+                "unexecuted_wpt_inputs_are_pending"):
+        if not scope[key]:
+            fail("Selectors3 implemented-scope mismatch: " + key)
+    for key in ("complete_selectors3_claimed", "full_w3c_suite_claimed", "browser_identical_claimed"):
+        if scope[key]:
+            fail("Selectors3 scope exceeds implemented behavior: " + key)
+    validation = evidence["validation"]
+    for key in ("c99_two_sequential_reads", "all_28_kinds_checked",
+                "layout_text_and_box_colors_checked", "not_links_checked",
+                "malformed_not_self_link_checked", "empty_substring_groups_checked", "upstream_wpt_executed",
+                "wpt_inventory_complete", "compile_disabled_smoke", "runtime_disabled_smoke",
+                "deterministic_repeated_bake"):
+        if not validation[key]:
+            fail("Selectors3 validation contract mismatch: " + key)
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("Selectors3 input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_selectors3_smoke" not in cmake or "athena_selectors3_corpus" not in cmake or \
+            "athena_selectors3_disabled_smoke" not in cmake or \
+            "athena_implementation_selectors3_disabled_cpp11" not in cmake:
+        fail("Selectors3 CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -5676,8 +5775,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 193:
-        fail("VS2013 runner must invoke 193 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 195:
+        fail("VS2013 runner must invoke 195 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -5951,6 +6050,7 @@ def main():
         validate_css_namespaces3()
         validate_css_grammar3()
         validate_css3_cascade()
+        validate_selectors3()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

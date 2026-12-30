@@ -547,6 +547,12 @@ $tests = @(
     ) },
     @{ Name = 'athena_css3_cascade_disabled_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001233_css3_cascade\golden\cascade-v1.athb')
+    ) },
+    @{ Name = 'athena_selectors3_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001234_selectors3\golden\selectors-v1.athb')
+    ) },
+    @{ Name = 'athena_selectors3_disabled_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001234_selectors3\golden\selectors-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

@@ -1,0 +1,14 @@
+@namespace svg "http://www.w3.org/2000/svg";
+@namespace "http://example.com/default";
+@namespace ext url(http://example.com/ext);
+@namespace ext "http://example.com/ext2";
+@namespace a\62 "http://example.com/ab";
+@namespace --custom "http://example.com/custom";
+main { display: block; }
+svg|rect { display: block; }
+*|circle { display: block; }
+|local { display: block; }
+ext|* { display: block; }
+[ext|href] { display: block; }
+a\62|th\69 ng { display: block; }
+--custom|x { display: block; }

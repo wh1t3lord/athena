@@ -1,0 +1,83 @@
+{
+  "inputs": {
+    "invalid-directive.athbake": {
+      "fnv1a": "0xAF374885",
+      "path": "tests/cases/001231_css_namespaces3/input/invalid-directive.athbake"
+    },
+    "invalid.athbake": {
+      "fnv1a": "0x348EAA73",
+      "path": "tests/cases/001231_css_namespaces3/input/invalid.athbake"
+    },
+    "invalid.css": {
+      "fnv1a": "0xA8367046",
+      "path": "tests/cases/001231_css_namespaces3/input/invalid.css"
+    },
+    "namespaces.athbake": {
+      "fnv1a": "0x7CE75E8C",
+      "path": "tests/cases/001231_css_namespaces3/input/namespaces.athbake"
+    },
+    "namespaces.css": {
+      "fnv1a": "0xA7342468",
+      "path": "tests/cases/001231_css_namespaces3/input/namespaces.css"
+    },
+    "namespaces.html": {
+      "fnv1a": "0x1377CDA6",
+      "path": "tests/cases/001231_css_namespaces3/input/namespaces.html"
+    }
+  },
+  "profile": "CSS_NAMESPACES_3",
+  "reference": {
+    "browser_comparison_applicable": false,
+    "kind": "SPEC_GOLDEN",
+    "module": "CSS Namespaces Level 3",
+    "revision": "fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a",
+    "source": "https://raw.githubusercontent.com/w3c/csswg-drafts/fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a/css-namespaces-3/Overview.bs"
+  },
+  "schema": 1,
+  "scope": {
+    "at_namespace": true,
+    "browser_rendering_claimed": false,
+    "complete_css3_claimed": false,
+    "complete_namespace_grammar_claimed": false,
+    "escaped_and_custom_identifiers": true,
+    "namespace_attributes": true,
+    "namespace_cssom_lookup": true,
+    "namespace_prefixes": true
+  },
+  "status": "PASS",
+  "supported": {
+    "any_namespace_selectors": 1,
+    "attribute_selectors": 1,
+    "custom_identifiers": 1,
+    "declarations": 5,
+    "default_namespaces": 1,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "duplicate_uri_updates": 1,
+    "empty_namespace_selectors": 1,
+    "escaped_local_names": 1,
+    "escaped_prefixes": 1,
+    "feature_id": 87,
+    "local_wildcards": 1,
+    "named_prefixes": 4,
+    "namespace_section": 81,
+    "negative_manifests": 2,
+    "package_bytes": 4032,
+    "package_fnv1a": "0x0CF65D88",
+    "package_path": "tests/cases/001231_css_namespaces3/golden/namespaces-v1.athb",
+    "physical_preorder_validated": true,
+    "record_bytes": 12,
+    "sections": 26,
+    "selector_section": 82,
+    "selectors": 7
+  },
+  "validation": {
+    "all_namespace_uris_checked": true,
+    "all_selector_records_checked": true,
+    "c99_two_sequential_reads": true,
+    "compile_disabled_smoke": true,
+    "deterministic_repeated_bake": true,
+    "per_package_timeout_seconds": 15,
+    "runtime_disabled_smoke": true
+  }
+}

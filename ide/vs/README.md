@@ -6,11 +6,11 @@ This directory contains **ready-to-open `.sln` and `.vcxproj` files**, plus gene
 
 | Directory | IDE/toolchain | Solution | Projects |
 | --- | --- | --- | --- |
-| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 232 core |
-| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 232 core |
-| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 299 core + tools/applications |
-| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 299 core + tools/applications |
-| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 299 core + tools/applications |
+| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 235 core |
+| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 235 core |
+| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 302 core + tools/applications |
+| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 302 core + tools/applications |
+| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 302 core + tools/applications |
 
 All projects use relative source and include paths. Object files, libraries, executables, and logs are written only to `build/ide/<version>`, never next to the sources.
 
@@ -239,8 +239,8 @@ To verify a committed solution without regenerating it, call `Invoke-NativeVerif
 
 Coverage:
 
-- VS2013: `Debug/Release × Win32/x64`, 187 unique test executables per configuration.
-- VS2017: x64 Debug, 187 unique core test executables.
+- VS2013: `Debug/Release × Win32/x64`, 189 unique test executables per configuration.
+- VS2017: x64 Debug, 189 unique core test executables.
 - VS2019/2022/2026: x64 Debug Rebuild and all registered core/tool/application test executables. The `athena_bake` tool is also built and exercised by its integration tests.
 
 ## Requirements

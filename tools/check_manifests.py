@@ -120,6 +120,7 @@ from css21_table_content_evidence import outputs as generate_css21_table_content
 from css21_acceptance_evidence import outputs as generate_css21_acceptance_evidence
 from css_syntax3_evidence import outputs as generate_css_syntax3_evidence
 from css_values3_evidence import outputs as generate_css_values3_evidence
+from css_namespaces3_evidence import outputs as generate_css_namespaces3_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -294,11 +295,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 232),
-        "vs17": ("v141", 232),
-        "vs19": ("v142", 299),
-        "vs22": ("v143", 299),
-        "vs26": ("v145", 299),
+        "vs13": ("v120", 235),
+        "vs17": ("v141", 235),
+        "vs19": ("v142", 302),
+        "vs22": ("v143", 302),
+        "vs26": ("v145", 302),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -4915,6 +4916,68 @@ def validate_css_values3():
         fail("CSS Values CTest registration is incomplete")
 
 
+def validate_css_namespaces3():
+    case = "001231_css_namespaces3"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "namespaces-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 87), ("namespace_section", 81),
+            ("selector_section", 82), ("record_bytes", 12), ("declarations", 5),
+            ("selectors", 7), ("named_prefixes", 4), ("attribute_selectors", 1),
+            ("escaped_prefixes", 1), ("escaped_local_names", 1), ("custom_identifiers", 1),
+            ("duplicate_uri_updates", 1), ("sections", 26), ("negative_manifests", 2),
+            ("differences", 0), ("package_bytes", 4032), ("complete_namespaces", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS Namespaces manifest mismatch: " + key)
+    if fields["profile"] != "CSS_NAMESPACES_3" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0x0CF65D88":
+        fail("CSS Namespaces profile/status/package identity mismatch")
+    for path, content in generate_css_namespaces3_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS Namespaces reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "namespaces-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
+            supported["declarations"] != 5 or supported["selectors"] != 7 or \
+            supported["named_prefixes"] != 4 or supported["default_namespaces"] != 1 or \
+            supported["any_namespace_selectors"] != 1 or supported["empty_namespace_selectors"] != 1 or \
+            supported["local_wildcards"] != 1 or supported["attribute_selectors"] != 1 or \
+            supported["escaped_prefixes"] != 1 or supported["escaped_local_names"] != 1 or \
+            supported["custom_identifiers"] != 1 or supported["duplicate_uri_updates"] != 1 or \
+            supported["feature_id"] != 87 or supported["namespace_section"] != 81 or \
+            supported["selector_section"] != 82 or supported["record_bytes"] != 12 or \
+            supported["sections"] != 26 or supported["negative_manifests"] != 2 or \
+            supported["differences"] != 0 or not supported["deterministic_repeated_bake"] or \
+            not supported["physical_preorder_validated"]:
+        fail("CSS Namespaces comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+        fail("CSS Namespaces package identity mismatch")
+    reference = evidence["reference"]
+    if reference["kind"] != "SPEC_GOLDEN" or reference["revision"] != \
+            "fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a" or reference["browser_comparison_applicable"]:
+        fail("CSS Namespaces spec reference mismatch")
+    scope = evidence["scope"]
+    if not scope["at_namespace"] or not scope["namespace_prefixes"] or \
+            not scope["namespace_attributes"] or not scope["namespace_cssom_lookup"] or \
+            not scope["escaped_and_custom_identifiers"] or scope["complete_namespace_grammar_claimed"] or \
+            scope["complete_css3_claimed"] or scope["browser_rendering_claimed"]:
+        fail("CSS Namespaces scope exceeds implemented behavior")
+    validation = evidence["validation"]
+    for key in ("c99_two_sequential_reads", "all_namespace_uris_checked", "all_selector_records_checked",
+                "compile_disabled_smoke", "runtime_disabled_smoke", "deterministic_repeated_bake"):
+        if not validation[key]:
+            fail("CSS Namespaces validation contract mismatch: " + key)
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS Namespaces input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css_namespaces3_smoke" not in cmake or "athena_css_namespaces3_corpus" not in cmake or \
+            "athena_css_namespaces3_disabled_smoke" not in cmake or \
+            "athena_implementation_css_namespaces3_disabled_cpp11" not in cmake:
+        fail("CSS Namespaces CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -5429,8 +5492,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 187:
-        fail("VS2013 runner must invoke 187 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 189:
+        fail("VS2013 runner must invoke 189 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -5701,6 +5764,7 @@ def main():
         validate_css21_acceptance()
         validate_css_syntax3()
         validate_css_values3()
+        validate_css_namespaces3()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

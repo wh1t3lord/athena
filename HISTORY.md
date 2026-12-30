@@ -1,5 +1,36 @@
 # Athena — история выполненной работы
 
+## 2026-12-30 — Этап 5.4.3: CSS Namespaces and custom identifiers
+
+1. **Feature 87 и shared string model.**
+   - Добавлены default-on `ATHENA_CSS_NAMESPACES3_ENABLED`, extended feature 87 и independent runtime switch. Compile-off APIs возвращают `NOT_COMPILED`, runtime-off — `UNSUPPORTED_FEATURE`.
+   - `@namespace` принимает optional prefix и quoted/`url()` URI. Prefix/URI проходят общий `intern` и string-ID remap; отдельного строкового хранилища или runtime allocation нет.
+   - Duplicate prefix обновляет URI в существующей записи и сохраняет selector links. Unknown named prefixes отклоняются. `*|` и `|` не требуют declarations; default namespace используется для unprefixed selectors при наличии declaration.
+
+2. **Namespace declarations и selector records.**
+   - Section 81 хранит 12-byte declarations; section 82 — 12-byte records с rule/part indices, namespace index, local name и bit flags `ANY/EMPTY/LOCAL_WILDCARD/ATTRIBUTE`.
+   - C99 `athena_css_namespace`, `athena_css_namespace_uri`, `athena_css_namespace_selectors` и `athena_css_namespace_match` проверяют version/stride/flags/ranges/order и используют direct views/binary lookup. Attribute records не участвуют в type matching.
+   - Fixture содержит **5 declarations / 7 selectors**: SVG/default/ext/ab/custom, `svg|rect`, `*|circle`, `|local`, `ext|*`, `[ext|href]`, escaped prefix/local и `--custom|x`.
+
+3. **Identifier decoding и parser regressions.**
+   - `namespace_identifier` использует общий CSS Syntax cursor и bounded `scratch_`: hex escapes и optional escape whitespace преобразуются в UTF-8, invalid codepoints — U+FFFD. `a\62→ab`, `th\69 ng→thing`, `--custom` проверены.
+   - Исправлены найденные реальные ошибки: no-prefix path восстанавливает cursor и сохраняет обычные selectors; namespace attributes включаются при feature 87; string-ID remap обновляет prefix/URI/local names; escaped whitespace не обрезает local identifier.
+   - Duplicate URI `ext` заменяется `ext2` без invalidation. Package — **4 032 bytes / 26 sections**, FNV-1a `0x0CF65D88`. Default и compile-disabled smokes успешны.
+
+4. **Offline projects, evidence и documentation.**
+   - Добавлены `athena_implementation_css_namespaces3_disabled_cpp11`, default/disabled smokes и evidence CTest. GUIDs `...0165–0167`; solutions — **235/235/302/302/302**, native tests — **189**, общий CTest — **1 417**.
+   - Добавлены English case README, `docs/css-namespaces-3.md`, root/IDE README и `validate_css_namespaces3`. Evidence проверяет repeated bake, оба invalid inputs, preorder, declarations/selectors/URIs/flags, package identity и input hashes.
+   - Общий manifest/license gate — **1 231 cases / 2 364 mappings**, **5/5 solutions**, **189 native registrations**. `AGENTS.md` остаётся ниже 32 KiB.
+
+5. **Compiler verification и scope.**
+   - Полный VS2026 Debug CTest — **1 417/1 417**, **52.40 s**, включая default/disabled/corpus и **1 094 registry tests**.
+   - GCC Release и Clang Release воспроизводят package/evidence с **0 changed** и подтверждают compile-off rejection. Generator повторно даёт **0 changed**.
+   - Complete namespace grammar, XML namespace processing и complete CSS3 PASS не объявляются. Следующий пункт — **5.4.4 grammar/error recovery acceptance**.
+
+6. **Focused gate и следующий этап.**
+   - Focused gate — **11:22.299**: VS2013 **6:22.515**, VS2026 **2:37.920**, manifest/license **2:21.696**, whitespace **0.156 s**. Все четыре VS2013 configurations, VS2026 solution, applications и **189 native tests** успешны.
+   - Hosted CI предыдущего CSS Values `91da9282` завершился **success**. Далее — grammar/error recovery acceptance с linked WPT inputs и явным supported/pending/excluded distribution.
+
 ## 2026-12-30 — Этап 5.4.2: CSS Values and Units Level 3
 
 1. **Feature 86 и canonical unit model.**

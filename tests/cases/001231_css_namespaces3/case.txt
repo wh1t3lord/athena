@@ -1,0 +1,1 @@
+CSS Namespaces Level 3: @namespace, default and prefixed selectors, wildcard and attribute forms, escaped/custom identifiers, feature 87, sections 81/82 and independent switches.

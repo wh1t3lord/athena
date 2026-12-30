@@ -1,0 +1,13 @@
+* { color: #111111; font-family: monospace; font-size: 16px; line-height: 16px; margin: 0; padding: 0; }
+main, section, div { display: block; }
+@media screen { #media { color: #010203; } }
+@media print { #media-off { color: #040506; } }
+@supports (color: #010203) { #supports { color: #070809; } }
+@supports not ((display: bogus)) { #not { color: #0d0e0f; } }
+@supports (display: block) and (color: green) { #and { color: #101112; } }
+@supports (unknown: x) or (width: 16px) { #or { color: #131415; } }
+@supports (unknown: x) or ((display: block) and (display: bogus)) { #precedence { color: #1d1e1f; } }
+@media screen { @supports (display: block) { @media all { #nested { color: #161718; } } } }
+@media print { @supports not (display: bogus) { #nested-off { color: #192021; } } }
+@supports (display: bogus) { #unsupported { color: #0a0b0c; } }
+#unconditional { color: #1a1b1c; }

@@ -1,0 +1,2 @@
+* { color: #111111; }
+@supports (display: block) and { #media { color: #010203; } }

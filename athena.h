@@ -424,6 +424,9 @@
 #ifndef ATHENA_SELECTORS3_ENABLED
     #define ATHENA_SELECTORS3_ENABLED 1
 #endif
+#ifndef ATHENA_CONDITIONAL3_ENABLED
+    #define ATHENA_CONDITIONAL3_ENABLED 1
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 1
 #endif
@@ -704,6 +707,9 @@
 #ifndef ATHENA_SELECTORS3_ENABLED
     #define ATHENA_SELECTORS3_ENABLED 0
 #endif
+#ifndef ATHENA_CONDITIONAL3_ENABLED
+    #define ATHENA_CONDITIONAL3_ENABLED 0
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 0
 #endif
@@ -902,7 +908,8 @@ enum
     ATHENA_FEATURE_CSS_NAMESPACES_3 = 87,
     ATHENA_FEATURE_CSS_GRAMMAR_3 = 88,
     ATHENA_FEATURE_CSS_CASCADE_3 = 89,
-    ATHENA_FEATURE_SELECTORS_3 = 90
+    ATHENA_FEATURE_SELECTORS_3 = 90,
+    ATHENA_FEATURE_CONDITIONAL_3 = 91
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -1261,6 +1268,7 @@ enum
     ATHENA_PACKAGE_SECTION_CSS_GRAMMAR_3 = 83,
     ATHENA_PACKAGE_SECTION_CSS_CASCADE_3 = 84,
     ATHENA_PACKAGE_SECTION_SELECTORS_3 = 85,
+    ATHENA_PACKAGE_SECTION_CONDITIONAL_3 = 86,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -2840,6 +2848,42 @@ enum
     ATHENA_CSS3_SELECTOR_FLAGS_MASK = 0x0001
 };
 
+typedef struct athena_css3_condition_record_t
+{
+    uint16_t source_index;
+    uint16_t parent;
+    uint16_t first_operation;
+    uint16_t operation_count;
+    uint16_t first_rule;
+    uint16_t rule_count;
+    uint16_t name_id;
+    uint16_t value_id;
+    uint8_t kind;
+    uint8_t flags;
+} athena_css3_condition_record_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css3_condition_record_t) == 18u,
+    "athena_css3_condition_record_t must remain exactly 18 bytes");
+
+enum
+{
+    ATHENA_CSS3_CONDITION_MEDIA_GROUP = 1,
+    ATHENA_CSS3_CONDITION_SUPPORTS_GROUP = 2,
+    ATHENA_CSS3_CONDITION_NOT = 3,
+    ATHENA_CSS3_CONDITION_AND = 4,
+    ATHENA_CSS3_CONDITION_OR = 5,
+    ATHENA_CSS3_CONDITION_DECLARATION = 6,
+    ATHENA_CSS3_CONDITION_MEDIA_TYPE = 7,
+    ATHENA_CSS3_CONDITION_KIND_MAX = ATHENA_CSS3_CONDITION_MEDIA_TYPE
+};
+
+enum
+{
+    ATHENA_CSS3_CONDITION_LOCAL_MATCH = 0x01,
+    ATHENA_CSS3_CONDITION_EFFECTIVE_MATCH = 0x02,
+    ATHENA_CSS3_CONDITION_FLAGS_MASK = 0x03
+};
+
 enum
 {
     ATHENA_CSS2_AURAL_PAUSE_BEFORE_PERCENT = 0x0001,
@@ -4113,6 +4157,22 @@ athena_status_t athena_css3_selector_records(const athena_semantic_image_t* imag
 athena_status_t athena_css3_selector_record_at(const athena_semantic_image_t* image,
     uint16_t record_index, const athena_feature_extension_t* extension,
     athena_css3_selector_record_t* record) ATHENA_NOEXCEPT;
+
+/** Tests one declaration against the bounded Conditional Rules support lookup. */
+athena_status_t athena_css3_supports(athena_text_view_t property, athena_text_view_t value,
+    const athena_feature_extension_t* extension, uint8_t* supported) ATHENA_NOEXCEPT;
+/** Returns one group or postfix operation from versioned section 86. */
+athena_status_t athena_css3_condition_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_condition_record_t* record) ATHENA_NOEXCEPT;
+/** Re-evaluates a condition group, including ancestors, for the supplied media type. */
+athena_status_t athena_css3_condition_evaluate(const athena_semantic_image_t* image,
+    uint16_t group_index, athena_text_view_t media, const athena_feature_extension_t* extension,
+    uint8_t* matches) ATHENA_NOEXCEPT;
+/** Re-evaluates the innermost condition owning a rule; unconditional rules match. */
+athena_status_t athena_css3_condition_rule_active(const athena_semantic_image_t* image,
+    uint16_t rule_index, athena_text_view_t media, const athena_feature_extension_t* extension,
+    uint8_t* matches) ATHENA_NOEXCEPT;
 
 /** Produces one deterministic rect fragment for a styled border side. Increasing
  * rect_index until zero enumerates the side without allocation or style caches. */
@@ -5581,6 +5641,12 @@ athena_feature_set_t athena_get_compiled_feature_extensions(void) ATHENA_NOEXCEP
     set.words[(ATHENA_FEATURE_SELECTORS_3 - ATHENA_FEATURE_EXTENSION_BASE) /
         ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
         ((ATHENA_FEATURE_SELECTORS_3 - ATHENA_FEATURE_EXTENSION_BASE) %
+            ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_CONDITIONAL3_ENABLED
+    set.words[(ATHENA_FEATURE_CONDITIONAL_3 - ATHENA_FEATURE_EXTENSION_BASE) /
+        ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
+        ((ATHENA_FEATURE_CONDITIONAL_3 - ATHENA_FEATURE_EXTENSION_BASE) %
             ATHENA_FEATURE_BITS_PER_WORD));
 #endif
     return set;
@@ -23229,6 +23295,214 @@ athena_status_t athena_css3_cascade_color(const athena_semantic_image_t* image,
 }
 #endif
 
+#if ATHENA_CONDITIONAL3_ENABLED
+static void athena_detail_conditional_trim(athena_text_view_t* text) ATHENA_NOEXCEPT
+{
+    while (text->size != 0u)
+    {
+        const uint8_t value = (uint8_t)text->data[0];
+        if (value != (uint8_t)' ' && value != (uint8_t)'\t' && value != (uint8_t)'\r' &&
+            value != (uint8_t)'\n' && value != (uint8_t)'\f') break;
+        ++text->data;
+        --text->size;
+    }
+    while (text->size != 0u)
+    {
+        const uint8_t value = (uint8_t)text->data[text->size - 1u];
+        if (value != (uint8_t)' ' && value != (uint8_t)'\t' && value != (uint8_t)'\r' &&
+            value != (uint8_t)'\n' && value != (uint8_t)'\f') break;
+        --text->size;
+    }
+}
+
+static int athena_detail_conditional_compare(athena_text_view_t left,
+    const char* right, uint32_t right_size) ATHENA_NOEXCEPT
+{
+    const uint32_t count = left.size < right_size ? left.size : right_size;
+    for (uint32_t index = 0u; index < count; ++index)
+    {
+        uint8_t a = (uint8_t)left.data[index];
+        uint8_t b = (uint8_t)right[index];
+        if (a >= (uint8_t)'A' && a <= (uint8_t)'Z') a = (uint8_t)(a + 32u);
+        if (b >= (uint8_t)'A' && b <= (uint8_t)'Z') b = (uint8_t)(b + 32u);
+        if (a != b) return a < b ? -1 : 1;
+    }
+    return left.size < right_size ? -1 : (left.size > right_size ? 1 : 0);
+}
+
+static uint8_t athena_detail_conditional_equal(athena_text_view_t left,
+    const char* right, uint32_t right_size) ATHENA_NOEXCEPT
+{
+    return athena_detail_conditional_compare(left, right, right_size) == 0 ? 1u : 0u;
+}
+
+static uint8_t athena_detail_conditional_css_wide(athena_text_view_t value) ATHENA_NOEXCEPT
+{
+    return athena_detail_conditional_equal(value, "inherit", 7u) ||
+        athena_detail_conditional_equal(value, "initial", 7u) ||
+        athena_detail_conditional_equal(value, "unset", 5u);
+}
+
+static uint8_t athena_detail_conditional_color(athena_text_view_t value) ATHENA_NOEXCEPT
+{
+    static const char* const names[] = {
+        "aqua", "black", "blue", "currentcolor", "fuchsia", "gray", "green", "lime",
+        "maroon", "navy", "olive", "purple", "red", "silver", "teal", "transparent", "white", "yellow"
+    };
+    static const uint8_t sizes[] = {
+        4u, 5u, 4u, 12u, 7u, 4u, 5u, 4u, 6u, 4u, 5u, 6u, 3u, 6u, 4u, 11u, 5u, 6u
+    };
+    for (uint8_t index = 0u; index < sizeof(names) / sizeof(names[0]); ++index)
+        if (athena_detail_conditional_equal(value, names[index], sizes[index])) return 1u;
+    if (value.size != 0u && value.data[0] == '#')
+    {
+        if (value.size != 4u && value.size != 5u && value.size != 7u && value.size != 9u) return 0u;
+        for (uint32_t index = 1u; index < value.size; ++index)
+        {
+            const uint8_t c = (uint8_t)value.data[index];
+            if (!((c >= (uint8_t)'0' && c <= (uint8_t)'9') ||
+                  (c >= (uint8_t)'a' && c <= (uint8_t)'f') ||
+                  (c >= (uint8_t)'A' && c <= (uint8_t)'F'))) return 0u;
+        }
+        return 1u;
+    }
+    const uint8_t rgb = value.size >= 5u &&
+        athena_detail_conditional_compare(athena_text_view_make(value.data, 4u), "rgb(", 4u) == 0;
+    const uint8_t rgba = value.size >= 6u &&
+        athena_detail_conditional_compare(athena_text_view_make(value.data, 5u), "rgba(", 5u) == 0;
+    if ((rgb == 0u && rgba == 0u) || value.data[value.size - 1u] != ')') return 0u;
+    uint8_t digit = 0u;
+    for (uint32_t index = rgb != 0u ? 4u : 5u; index + 1u < value.size; ++index)
+    {
+        const uint8_t c = (uint8_t)value.data[index];
+        if (c >= (uint8_t)'0' && c <= (uint8_t)'9') digit = 1u;
+        else if (!((c >= (uint8_t)'a' && c <= (uint8_t)'z') ||
+                   (c >= (uint8_t)'A' && c <= (uint8_t)'Z') || c == (uint8_t)' ' ||
+                   c == (uint8_t)'\t' || c == (uint8_t)',' || c == (uint8_t)'.' ||
+                   c == (uint8_t)'%' || c == (uint8_t)'/' || c == (uint8_t)'+' ||
+                   c == (uint8_t)'-')) return 0u;
+    }
+    return digit;
+}
+
+static uint8_t athena_detail_conditional_length(athena_text_view_t value) ATHENA_NOEXCEPT
+{
+    static const char* const units[] = {
+        "px", "em", "rem", "ex", "ch", "vw", "vh", "vmin", "vmax",
+        "cm", "mm", "in", "pt", "pc", "q"
+    };
+    static const uint8_t sizes[] = {2u, 2u, 3u, 2u, 2u, 2u, 2u, 4u, 4u, 2u, 2u, 2u, 2u, 2u, 1u};
+    if (athena_detail_conditional_equal(value, "auto", 4u)) return 1u;
+    uint32_t cursor = 0u;
+    if (cursor < value.size && (value.data[cursor] == '+' || value.data[cursor] == '-')) ++cursor;
+    uint8_t digits = 0u, nonzero = 0u;
+    while (cursor < value.size)
+    {
+        const uint8_t c = (uint8_t)value.data[cursor];
+        if (c >= (uint8_t)'0' && c <= (uint8_t)'9')
+        {
+            digits = 1u;
+            if (c != (uint8_t)'0') nonzero = 1u;
+        }
+        else if (c != (uint8_t)'.') break;
+        ++cursor;
+    }
+    if (digits == 0u) return 0u;
+    if (cursor == value.size) return nonzero == 0u ? 1u : 0u;
+    if (value.size - cursor == 1u && value.data[cursor] == '%') return 1u;
+    const athena_text_view_t unit = athena_text_view_make(value.data + cursor, value.size - cursor);
+    for (uint8_t index = 0u; index < sizeof(units) / sizeof(units[0]); ++index)
+        if (athena_detail_conditional_equal(unit, units[index], sizes[index])) return 1u;
+    return 0u;
+}
+
+static uint8_t athena_detail_conditional_keyword(athena_text_view_t value,
+    const char* const* names, const uint8_t* sizes, uint8_t count) ATHENA_NOEXCEPT
+{
+    for (uint8_t index = 0u; index < count; ++index)
+        if (athena_detail_conditional_equal(value, names[index], sizes[index])) return 1u;
+    return 0u;
+}
+
+static uint8_t athena_detail_conditional_support(athena_text_view_t property,
+    athena_text_view_t value) ATHENA_NOEXCEPT
+{
+    struct property_entry { const char* name; uint8_t size; uint8_t kind; };
+    static const property_entry properties[] = {
+        {"background-color", 16u, 1u}, {"color", 5u, 1u}, {"display", 7u, 2u},
+        {"height", 6u, 3u}, {"margin", 6u, 3u}, {"position", 8u, 4u}, {"width", 5u, 3u}
+    };
+    static const char* const displays[] = {
+        "block", "inline", "inline-block", "inline-table", "list-item", "none", "table",
+        "table-caption", "table-cell", "table-column", "table-column-group",
+        "table-footer-group", "table-header-group", "table-row", "table-row-group"
+    };
+    static const uint8_t display_sizes[] = {
+        5u, 6u, 12u, 12u, 9u, 4u, 5u, 13u, 10u, 12u, 18u, 18u, 18u, 9u, 15u
+    };
+    static const char* const positions[] = {"absolute", "fixed", "relative", "static"};
+    static const uint8_t position_sizes[] = {8u, 5u, 8u, 6u};
+    athena_detail_conditional_trim(&property);
+    athena_detail_conditional_trim(&value);
+    if (property.size == 0u || value.size == 0u) return 0u;
+    uint16_t left = 0u, right = sizeof(properties) / sizeof(properties[0]);
+    while (left < right)
+    {
+        const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+        const int order = athena_detail_conditional_compare(property,
+            properties[middle].name, properties[middle].size);
+        if (order > 0) left = (uint16_t)(middle + 1u);
+        else right = middle;
+    }
+    if (left == sizeof(properties) / sizeof(properties[0]) ||
+        athena_detail_conditional_compare(property, properties[left].name,
+            properties[left].size) != 0) return 0u;
+    if (athena_detail_conditional_css_wide(value)) return 1u;
+    if (properties[left].kind == 1u) return athena_detail_conditional_color(value);
+    if (properties[left].kind == 2u)
+        return athena_detail_conditional_keyword(value, displays, display_sizes,
+            (uint8_t)(sizeof(displays) / sizeof(displays[0])));
+    if (properties[left].kind == 3u) return athena_detail_conditional_length(value);
+    return athena_detail_conditional_keyword(value, positions, position_sizes,
+        (uint8_t)(sizeof(positions) / sizeof(positions[0])));
+}
+
+static athena_status_t athena_detail_conditional_extension(
+    const athena_feature_extension_t* extension) ATHENA_NOEXCEPT
+{
+    if (extension == 0) return ATHENA_STATUS_SUCCESS;
+    const athena_status_t status = athena_feature_extension_validate(extension);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    const uint16_t relative = ATHENA_FEATURE_CONDITIONAL_3 - ATHENA_FEATURE_EXTENSION_BASE;
+    return (extension->enabled_features[relative / ATHENA_FEATURE_BITS_PER_WORD] &
+        (uint16_t)((uint16_t)1u << (relative % ATHENA_FEATURE_BITS_PER_WORD))) != 0u ?
+        (athena_status_t)ATHENA_STATUS_SUCCESS : (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+}
+
+athena_status_t athena_css3_supports(athena_text_view_t property, athena_text_view_t value,
+    const athena_feature_extension_t* extension, uint8_t* supported) ATHENA_NOEXCEPT
+{
+    if (supported == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    *supported = 0u;
+    const athena_status_t enabled = athena_detail_conditional_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    if ((property.data == 0 && property.size != 0u) || (value.data == 0 && value.size != 0u))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    *supported = athena_detail_conditional_support(property, value);
+    return ATHENA_STATUS_SUCCESS;
+}
+#else
+athena_status_t athena_css3_supports(athena_text_view_t property, athena_text_view_t value,
+    const athena_feature_extension_t* extension, uint8_t* supported) ATHENA_NOEXCEPT
+{
+    (void)property;
+    (void)value;
+    (void)extension;
+    (void)supported;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+#endif
+
 #if ATHENA_SELECTORS3_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
 static athena_status_t athena_detail_selectors3_extension(
     const athena_feature_extension_t* extension) ATHENA_NOEXCEPT
@@ -23422,6 +23696,321 @@ athena_status_t athena_css3_selector_record_at(const athena_semantic_image_t* im
     (void)record_index;
     (void)extension;
     (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+#endif
+
+#if ATHENA_CONDITIONAL3_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+static uint8_t athena_detail_conditional_group(uint8_t kind) ATHENA_NOEXCEPT
+{
+    return kind == ATHENA_CSS3_CONDITION_MEDIA_GROUP || kind == ATHENA_CSS3_CONDITION_SUPPORTS_GROUP;
+}
+
+static uint8_t athena_detail_conditional_media(athena_text_view_t name,
+    athena_text_view_t media) ATHENA_NOEXCEPT
+{
+    athena_detail_conditional_trim(&name);
+    athena_detail_conditional_trim(&media);
+    if (athena_detail_conditional_equal(name, "all", 3u)) return 1u;
+    return name.size != 0u && media.size != 0u &&
+        athena_detail_conditional_compare(name, media.data, media.size) == 0;
+}
+
+static athena_status_t athena_detail_conditional_local(const athena_semantic_image_t* image,
+    const athena_package_section_view_t* view, uint16_t group_index, athena_text_view_t media,
+    uint8_t check_flags, uint8_t* result) ATHENA_NOEXCEPT
+{
+    athena_css3_condition_record_t group;
+    memcpy(&group, view->data + (size_t)group_index * sizeof(group), sizeof(group));
+    uint8_t stack[32];
+    uint8_t depth = 0u;
+    for (uint16_t offset = 0u; offset < group.operation_count; ++offset)
+    {
+        const uint16_t index = (uint16_t)(group.first_operation + offset);
+        athena_css3_condition_record_t record;
+        memcpy(&record, view->data + (size_t)index * sizeof(record), sizeof(record));
+        uint8_t value = 0u;
+        if (record.kind == ATHENA_CSS3_CONDITION_DECLARATION)
+        {
+            athena_interned_string_t name_string, value_string;
+            athena_text_view_t name, declaration_value;
+            if (!athena_detail_semantic_string_at(image, record.name_id, &name_string, &name) ||
+                !athena_detail_semantic_string_at(image, record.value_id, &value_string,
+                    &declaration_value)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            value = athena_detail_conditional_support(name, declaration_value);
+            if (depth == 32u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            stack[depth++] = value;
+        }
+        else if (record.kind == ATHENA_CSS3_CONDITION_MEDIA_TYPE)
+        {
+            athena_interned_string_t name_string;
+            athena_text_view_t name;
+            if (!athena_detail_semantic_string_at(image, record.name_id, &name_string, &name))
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            value = athena_detail_conditional_media(name, media);
+            if (depth == 32u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            stack[depth++] = value;
+        }
+        else if (record.kind == ATHENA_CSS3_CONDITION_NOT)
+        {
+            if (depth == 0u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            stack[depth - 1u] = (uint8_t)(stack[depth - 1u] == 0u ? 1u : 0u);
+            value = stack[depth - 1u];
+        }
+        else if (record.kind == ATHENA_CSS3_CONDITION_AND || record.kind == ATHENA_CSS3_CONDITION_OR)
+        {
+            if (depth < 2u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            value = record.kind == ATHENA_CSS3_CONDITION_AND ?
+                (uint8_t)(stack[depth - 2u] != 0u && stack[depth - 1u] != 0u) :
+                (uint8_t)(stack[depth - 2u] != 0u || stack[depth - 1u] != 0u);
+            stack[depth - 2u] = value;
+            --depth;
+        }
+        else return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        if (check_flags != 0u && ((record.flags & ATHENA_CSS3_CONDITION_LOCAL_MATCH) != 0u) !=
+            (value != 0u)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    }
+    if (depth != 1u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    *result = stack[0];
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_conditional_view(const athena_semantic_image_t* image,
+    athena_package_section_view_t* view) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_semantic_valid(image)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (!athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_CONDITIONAL_3, &section)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    const athena_status_t status = athena_package_section_view(
+        &image->package->header, image->package->payload, &section, view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view->version != ATHENA_PACKAGE_SECTION_VERSION ||
+        view->stride != sizeof(athena_css3_condition_record_t) || view->flags != 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    athena_package_section_view_t sources;
+    if (!athena_detail_document_section(image->package, ATHENA_PACKAGE_SECTION_SOURCE_MANIFEST,
+        (uint16_t)sizeof(athena_source_record_t), &sources)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    for (uint16_t index = 0u; index < view->count; ++index)
+    {
+        athena_css3_condition_record_t record;
+        memcpy(&record, view->data + (size_t)index * sizeof(record), sizeof(record));
+        if (record.kind == 0u || record.kind > ATHENA_CSS3_CONDITION_KIND_MAX ||
+            (record.flags & (uint8_t)~ATHENA_CSS3_CONDITION_FLAGS_MASK) != 0u ||
+            record.source_index >= sources.count)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        if (athena_detail_conditional_group(record.kind) != 0u)
+        {
+            if (record.name_id != ATHENA_INVALID_ID16 || record.value_id != ATHENA_INVALID_ID16 ||
+                record.first_operation != index + 1u || record.operation_count == 0u ||
+                (uint32_t)record.first_operation + record.operation_count > view->count ||
+                (uint32_t)record.first_rule + record.rule_count > image->rules.count)
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            if (record.parent != ATHENA_INVALID_ID16)
+            {
+                athena_css3_condition_record_t parent;
+                if (record.parent >= index) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                memcpy(&parent, view->data + (size_t)record.parent * sizeof(parent), sizeof(parent));
+                if (!athena_detail_conditional_group(parent.kind) ||
+                    record.first_rule < parent.first_rule ||
+                    (uint32_t)record.first_rule + record.rule_count >
+                        (uint32_t)parent.first_rule + parent.rule_count)
+                    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                uint16_t ancestor = record.parent;
+                uint8_t depth = 1u;
+                while (ancestor != ATHENA_INVALID_ID16)
+                {
+                    if (depth == 16u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    memcpy(&parent, view->data + (size_t)ancestor * sizeof(parent), sizeof(parent));
+                    ancestor = parent.parent;
+                    ++depth;
+                }
+            }
+        }
+        else
+        {
+            athena_css3_condition_record_t parent;
+            if (record.parent == ATHENA_INVALID_ID16 || record.parent >= index ||
+                record.first_operation != 0u || record.operation_count != 0u ||
+                record.first_rule != 0u || record.rule_count != 0u ||
+                (record.flags & ATHENA_CSS3_CONDITION_EFFECTIVE_MATCH) != 0u)
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            memcpy(&parent, view->data + (size_t)record.parent * sizeof(parent), sizeof(parent));
+            if (!athena_detail_conditional_group(parent.kind) || index < parent.first_operation ||
+                index >= parent.first_operation + parent.operation_count)
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            if (record.kind == ATHENA_CSS3_CONDITION_DECLARATION)
+            {
+                athena_interned_string_t name, value;
+                athena_text_view_t name_text, value_text;
+                if (!athena_detail_semantic_string_at(image, record.name_id, &name, &name_text) ||
+                    !athena_detail_semantic_string_at(image, record.value_id, &value, &value_text) ||
+                    name_text.size == 0u || value_text.size == 0u)
+                    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            }
+            else if (record.kind == ATHENA_CSS3_CONDITION_MEDIA_TYPE)
+            {
+                athena_interned_string_t name;
+                athena_text_view_t name_text;
+                if (record.value_id != ATHENA_INVALID_ID16 ||
+                    !athena_detail_semantic_string_at(image, record.name_id, &name, &name_text) ||
+                    name_text.size == 0u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            }
+            else if (record.name_id != ATHENA_INVALID_ID16 || record.value_id != ATHENA_INVALID_ID16)
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+    }
+    const athena_text_view_t media = athena_text_view_make("screen", 6u);
+    for (uint16_t index = 0u; index < view->count; ++index)
+    {
+        athena_css3_condition_record_t record;
+        memcpy(&record, view->data + (size_t)index * sizeof(record), sizeof(record));
+        if (!athena_detail_conditional_group(record.kind)) continue;
+        uint8_t local = 0u;
+        const athena_status_t evaluated = athena_detail_conditional_local(image, view, index,
+            media, 1u, &local);
+        if (evaluated != ATHENA_STATUS_SUCCESS) return evaluated;
+        uint8_t effective = local;
+        if (record.parent != ATHENA_INVALID_ID16)
+        {
+            athena_css3_condition_record_t parent;
+            memcpy(&parent, view->data + (size_t)record.parent * sizeof(parent), sizeof(parent));
+            effective = (uint8_t)(effective != 0u &&
+                (parent.flags & ATHENA_CSS3_CONDITION_EFFECTIVE_MATCH) != 0u);
+        }
+        const uint8_t expected = (uint8_t)((local != 0u ?
+            (uint8_t)ATHENA_CSS3_CONDITION_LOCAL_MATCH : (uint8_t)0u) |
+            (effective != 0u ? (uint8_t)ATHENA_CSS3_CONDITION_EFFECTIVE_MATCH : (uint8_t)0u));
+        if (record.flags != expected) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    }
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_conditional_effective(const athena_semantic_image_t* image,
+    const athena_package_section_view_t* view, uint16_t group_index, athena_text_view_t media,
+    uint8_t* matches) ATHENA_NOEXCEPT
+{
+    *matches = 1u;
+    uint16_t current = group_index;
+    for (uint8_t depth = 0u; depth < 16u; ++depth)
+    {
+        athena_css3_condition_record_t group;
+        memcpy(&group, view->data + (size_t)current * sizeof(group), sizeof(group));
+        uint8_t local = 0u;
+        const athena_status_t status = athena_detail_conditional_local(image, view, current,
+            media, 0u, &local);
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+        *matches = (uint8_t)(*matches != 0u && local != 0u);
+        if (group.parent == ATHENA_INVALID_ID16) return ATHENA_STATUS_SUCCESS;
+        current = group.parent;
+    }
+    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+}
+
+athena_status_t athena_css3_condition_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_condition_record_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_conditional_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_conditional_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (record_index >= view.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memcpy(record, view.data + (size_t)record_index * sizeof(*record), sizeof(*record));
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_condition_evaluate(const athena_semantic_image_t* image,
+    uint16_t group_index, athena_text_view_t media, const athena_feature_extension_t* extension,
+    uint8_t* matches) ATHENA_NOEXCEPT
+{
+    if (matches == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    *matches = 0u;
+    const athena_status_t enabled = athena_detail_conditional_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    if (media.data == 0 && media.size != 0u) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_detail_conditional_trim(&media);
+    if (media.size == 0u) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_conditional_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (group_index >= view.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_css3_condition_record_t group;
+    memcpy(&group, view.data + (size_t)group_index * sizeof(group), sizeof(group));
+    if (!athena_detail_conditional_group(group.kind)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    return athena_detail_conditional_effective(image, &view, group_index, media, matches);
+}
+
+athena_status_t athena_css3_condition_rule_active(const athena_semantic_image_t* image,
+    uint16_t rule_index, athena_text_view_t media, const athena_feature_extension_t* extension,
+    uint8_t* matches) ATHENA_NOEXCEPT
+{
+    if (matches == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    *matches = 0u;
+    const athena_status_t enabled = athena_detail_conditional_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    if (media.data == 0 && media.size != 0u) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_detail_conditional_trim(&media);
+    if (media.size == 0u) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_conditional_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (rule_index >= image->rules.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    uint16_t owner = ATHENA_INVALID_ID16, owner_count = ATHENA_INVALID_ID16;
+    for (uint16_t index = 0u; index < view.count; ++index)
+    {
+        athena_css3_condition_record_t group;
+        memcpy(&group, view.data + (size_t)index * sizeof(group), sizeof(group));
+        if (!athena_detail_conditional_group(group.kind) || rule_index < group.first_rule ||
+            rule_index >= group.first_rule + group.rule_count ||
+            (owner != ATHENA_INVALID_ID16 && group.rule_count > owner_count))
+            continue;
+        owner = index;
+        owner_count = group.rule_count;
+    }
+    if (owner == ATHENA_INVALID_ID16)
+    {
+        *matches = 1u;
+        return ATHENA_STATUS_SUCCESS;
+    }
+    return athena_detail_conditional_effective(image, &view, owner, media, matches);
+}
+#else
+athena_status_t athena_css3_condition_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_condition_record_t* record) ATHENA_NOEXCEPT
+{
+    (void)image;
+    (void)record_index;
+    (void)extension;
+    (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_css3_condition_evaluate(const athena_semantic_image_t* image,
+    uint16_t group_index, athena_text_view_t media, const athena_feature_extension_t* extension,
+    uint8_t* matches) ATHENA_NOEXCEPT
+{
+    (void)image;
+    (void)group_index;
+    (void)media;
+    (void)extension;
+    (void)matches;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_css3_condition_rule_active(const athena_semantic_image_t* image,
+    uint16_t rule_index, athena_text_view_t media, const athena_feature_extension_t* extension,
+    uint8_t* matches) ATHENA_NOEXCEPT
+{
+    (void)image;
+    (void)rule_index;
+    (void)media;
+    (void)extension;
+    (void)matches;
     return ATHENA_STATUS_NOT_COMPILED;
 }
 #endif
@@ -31675,6 +32264,15 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
     athena_package_section_t selectors3_section;
     if (athena_package_section_find(&package->header, package->payload,
         ATHENA_PACKAGE_SECTION_SELECTORS_3, &selectors3_section) != 0u)
+    {
+        memset(image, 0, sizeof(*image));
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    }
+#endif
+#if !ATHENA_CONDITIONAL3_ENABLED
+    athena_package_section_t conditional3_section;
+    if (athena_package_section_find(&package->header, package->payload,
+        ATHENA_PACKAGE_SECTION_CONDITIONAL_3, &conditional3_section) != 0u)
     {
         memset(image, 0, sizeof(*image));
         return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;

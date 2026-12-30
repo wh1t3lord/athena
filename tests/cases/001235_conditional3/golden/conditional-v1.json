@@ -1,0 +1,156 @@
+{
+  "browser_comparisons": {
+    "author_exact": 11,
+    "browser_pixel_identity_claimed": false,
+    "browser_png_sha256": "f39ea259af1c43339887709292e3792a59b3c998167f55dbdb598a976ecea897",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "comparison": "All eleven conditional and unconditional text colors match Brave at 640x480",
+    "documents": 1,
+    "dpr": 1,
+    "from_surface": true,
+    "metadata_fnv1a": "0x5C75F8F8",
+    "raster_pixel_deltas": 2146,
+    "reference_rgba_fnv1a": "0xDD15C3FD",
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "conditional.athbake": {
+      "fnv1a": "0xD0418812",
+      "path": "tests/cases/001235_conditional3/input/conditional.athbake"
+    },
+    "conditional.css": {
+      "fnv1a": "0x199B3D9A",
+      "path": "tests/cases/001235_conditional3/input/conditional.css"
+    },
+    "conditional.html": {
+      "fnv1a": "0xC3E25439",
+      "path": "tests/cases/001235_conditional3/input/conditional.html"
+    },
+    "invalid-condition.athbake": {
+      "fnv1a": "0xCE9B0D43",
+      "path": "tests/cases/001235_conditional3/input/invalid-condition.athbake"
+    },
+    "invalid-condition.css": {
+      "fnv1a": "0x4FD98199",
+      "path": "tests/cases/001235_conditional3/input/invalid-condition.css"
+    },
+    "invalid.athbake": {
+      "fnv1a": "0x587D0DE3",
+      "path": "tests/cases/001235_conditional3/input/invalid.athbake"
+    },
+    "wpt-inventory.txt": {
+      "fnv1a": "0x7898CBC4",
+      "path": "tests/cases/001235_conditional3/input/wpt-inventory.txt"
+    },
+    "wpt/at-supports-001.html": {
+      "fnv1a": "0x9BB580C9",
+      "path": "tests/cases/001235_conditional3/input/wpt/at-supports-001.html"
+    },
+    "wpt/at-supports-002.html": {
+      "fnv1a": "0xE58E0B46",
+      "path": "tests/cases/001235_conditional3/input/wpt/at-supports-002.html"
+    },
+    "wpt/at-supports-003.html": {
+      "fnv1a": "0xC7B19D4E",
+      "path": "tests/cases/001235_conditional3/input/wpt/at-supports-003.html"
+    }
+  },
+  "profile": "CONDITIONAL_3",
+  "reference": {
+    "browser_comparison_applicable": true,
+    "kind": "SPEC_GOLDEN",
+    "module": "CSS Conditional Rules Level 3",
+    "revision": "fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a",
+    "source": "https://raw.githubusercontent.com/w3c/csswg-drafts/fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a/css-conditional-3/Overview.bs"
+  },
+  "schema": 1,
+  "scope": {
+    "browser_identical_claimed": false,
+    "complete_conditional3_claimed": false,
+    "declaration_support_lookup": true,
+    "dynamic_condition_and_rule_invalidation": true,
+    "dynamic_relayout_claimed": false,
+    "full_w3c_suite_claimed": false,
+    "nested_media_and_supports": true,
+    "postfix_not_and_or_precedence": true,
+    "unexecuted_wpt_inputs_are_pending": true
+  },
+  "status": "PASS",
+  "supported": {
+    "commands": 11,
+    "condition_records": 36,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "draw_calls": 1,
+    "feature_id": 91,
+    "glyphs": 11,
+    "groups": 13,
+    "kind_values": 7,
+    "media_groups": 5,
+    "negative_manifests": 2,
+    "nested_depth": 3,
+    "operations": 23,
+    "package_bytes": 6528,
+    "package_fnv1a": "0xE09D783F",
+    "package_path": "tests/cases/001235_conditional3/golden/conditional-v1.athb",
+    "physical_preorder_validated": true,
+    "record_bytes": 18,
+    "section": 86,
+    "sections": 25,
+    "supports_groups": 8,
+    "text_runs": 11,
+    "wpt": {
+      "excluded": 393,
+      "executed": [
+        {
+          "backgrounds": [
+            8388863,
+            8388863
+          ],
+          "condition_records": 2,
+          "path": "at-supports-001.html",
+          "status": "PASS"
+        },
+        {
+          "backgrounds": [
+            8388863
+          ],
+          "condition_records": 4,
+          "path": "at-supports-002.html",
+          "status": "PASS"
+        },
+        {
+          "backgrounds": [
+            8388863
+          ],
+          "condition_records": 4,
+          "path": "at-supports-003.html",
+          "status": "PASS"
+        }
+      ],
+      "full_suite_pass_claimed": false,
+      "inventory_fnv1a": "0x7898CBC4",
+      "inventory_path": "tests/cases/001235_conditional3/input/wpt-inventory.txt",
+      "pending": 134,
+      "revision": "4ad746aa56904f76f7ae069c404c66de1e30564d",
+      "supported": 3,
+      "total_files": 530,
+      "tree": "a0ee8310b225c171baa0c795c10128784c2bafdf",
+      "upstream": "https://github.com/web-platform-tests/wpt/tree/4ad746aa56904f76f7ae069c404c66de1e30564d/css/css-conditional"
+    }
+  },
+  "validation": {
+    "all_7_kinds_checked": true,
+    "c99_two_sequential_reads": true,
+    "compile_disabled_smoke": true,
+    "deterministic_repeated_bake": true,
+    "dynamic_screen_and_print_checked": true,
+    "group_rule_links_checked": true,
+    "invalid_condition_rejected": true,
+    "layout_text_colors_checked": true,
+    "per_package_timeout_seconds": 15,
+    "runtime_disabled_smoke": true,
+    "upstream_wpt_executed": true,
+    "wpt_inventory_complete": true
+  }
+}

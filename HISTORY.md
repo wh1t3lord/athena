@@ -1,5 +1,39 @@
 # Athena — история выполненной работы
 
+## 2026-12-30 — Этап 5.5.3: CSS Conditional Rules Level 3
+
+1. **Feature 91 и линейный condition ABI.**
+   - Добавлены default-on `ATHENA_CONDITIONAL3_ENABLED`, extended feature 91 и independent runtime switch. Compile-off lookup/package возвращает `NOT_COMPILED`, runtime-off — `UNSUPPORTED_FEATURE`.
+   - Section 86 содержит 18-byte records: source/parent IDs, contiguous postfix operation range, contiguous rule range, interned name/value IDs, 8-bit kind и local/effective match bit flags. Старые section/rule IDs и layout ABI не изменены.
+   - Public C99 API включает `athena_css3_supports`, `athena_css3_condition_at`, `athena_css3_condition_evaluate` и `athena_css3_condition_rule_active`. Validation проверяет sources, parents, depth <=16, postfix arity/intermediate flags, rule ranges и baked truth.
+
+2. **Nested parser и bounded declaration lookup.**
+   - `@media` и `@supports` могут вкладываться друг в друга; parent/effective truth и rule ranges вычисляются во время bake. `@supports` использует iterative shunting-yard: `not` > `and` > `or`, parentheses, declaration leaves и postfix operators с operand/operator stacks <=32.
+   - Declaration lookup общий для C99 и baker: `background-color`, `color`, `display`, `height`, `margin`, `position`, `width` с property-specific value validators и CSS-wide keywords. Unknown properties/invalid values возвращают false без allocations/exceptions.
+   - Исправлена предварительная граница property identifier: общий `name_byte` допускает `:` для namespaces, поэтому supports scanner теперь явно останавливается на colon. Добавлены nested-parentheses regressions и incomplete-`and` rejection.
+   - `athena_css3_condition_rule_active` выбирает innermost owner даже при одинаковых rule ranges и пересчитывает media/supports для нового environment. Dynamic relayout не объявляется.
+
+3. **WPT, Brave и binary/render evidence.**
+   - Case `001235_conditional3`: **44 DOM nodes / 13 rules / 18 declarations / 36 condition records / 14 boxes**, **11 text runs / 11 glyphs / 11 commands / 1 batch / 1 draw call**. Package — **6 528 bytes / 25 sections**, FNV-1a `0xE09D783F`; RGBA — `0xDD15C3FD`.
+   - Три byte-exact upstream fixtures исполняются: simple `(margin: 0)`, `@supports` в `@media all`, `@media all` в `@supports`; backgrounds green, records 2/4/4. Полный `css/css-conditional` inventory — **530 files = 3 supported / 134 pending / 393 excluded**, tree `a0ee8310…`, FNV-1a `0x7898CBC4`.
+   - Brave 159.1.101.68 при 640×480/DPR 1 подтверждает все **11 computed text colors** после nested-parentheses fixture update. Full raster — **2 146 channel-byte deltas**, browser-identical PASS не объявляется.
+   - Repeated bakes byte-identical, обе invalid manifests и incomplete condition отклоняются без output, physical preorder валиден. Два sequential C99 reads открывают готовый package без condition parsing.
+
+4. **Integration и документация.**
+   - Добавлены default/disabled C99 smokes, evidence generator и CTest `athena_conditional3_corpus`; case `001235` внесён в ordered manifest. `tools/check_manifests.py` проверяет exact records/groups/operations, package/RGBA identities, WPT/Brave scope, inputs и registrations.
+   - English case README, `docs/conditional-3.md`, root/IDE README и компактный AGENTS обновлены. Normative `css-conditional-3/Overview.bs` проверен HTTP 200; несуществующий `Overview.html` не используется.
+   - Offline projects получили GUIDs `...0177–0179`; committed solutions — **247/247/314/314/314**, native tests — **197**, manifest — **1 235 cases / 2 364 mappings**. `AGENTS.md` — **32 705 bytes**.
+
+5. **Полный VS2026 и Release verification.**
+   - Полный VS2026 Debug build и CTest на финальном коде — **1 429/1 429**, **52.03 s**, включая Conditional3 default/disabled/corpus и **1 094 registry tests**.
+   - GCC сначала обнаружил два `enum/unsigned` warnings в conditional expressions; обе ветки приведены к `uint8_t`, после чего GCC Release и Clang Release воспроизводят package/evidence с **0 changed** и подтверждают compile-off rejection.
+   - Complete Conditional3, advanced media queries, dynamic relayout, full WPT/W3C и browser-identical PASS не объявляются.
+
+6. **Focused gate и следующий пункт.**
+   - Focused gate — **13:02.643**: VS2013 **7:35.728**, VS2026 **2:55.567**, WSL manifest/license **2:31.175**, whitespace **0.157 s**. Все четыре VS2013 configurations, VS2026 native solution, applications и **197 native tests** успешны.
+   - Финальный manifest подтвердил **1 235 cases / 2 364 mappings**, **5/5 committed solutions**, complete Conditional3 evidence и source/sanitizer guards. Feature registry — **4 380 generated files / 0 changed**; root `.obj`/executables отсутствуют, `git diff --check` проходит.
+   - **Этап 5.5.3 завершён в подтверждённом scope.** Следующий пункт — **5.5.4 Cascade/selectors/conditional acceptance**: cross-feature conditions, specificity, linked WPT/Brave evidence и compatibility verification.
+
 ## 2026-12-30 — Этап 5.5.2: Selectors Level 3
 
 1. **Feature 90 и компактный selector ABI.**

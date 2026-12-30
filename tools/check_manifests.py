@@ -124,6 +124,7 @@ from css_namespaces3_evidence import outputs as generate_css_namespaces3_evidenc
 from css_grammar3_evidence import outputs as generate_css_grammar3_evidence
 from css3_cascade_evidence import outputs as generate_css3_cascade_evidence
 from selectors3_evidence import outputs as generate_selectors3_evidence
+from conditional3_evidence import outputs as generate_conditional3_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -298,11 +299,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 244),
-        "vs17": ("v141", 244),
-        "vs19": ("v142", 311),
-        "vs22": ("v143", 311),
-        "vs26": ("v145", 311),
+        "vs13": ("v120", 247),
+        "vs17": ("v141", 247),
+        "vs19": ("v142", 314),
+        "vs22": ("v143", 314),
+        "vs26": ("v145", 314),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -5261,6 +5262,103 @@ def validate_selectors3():
         fail("Selectors3 CTest registration is incomplete")
 
 
+def validate_conditional3():
+    case = "001235_conditional3"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "conditional-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 91), ("section", 86),
+            ("record_bytes", 18), ("condition_records", 36), ("groups", 13), ("operations", 23),
+            ("kind_values", 7), ("media_groups", 5), ("supports_groups", 8), ("nested_depth", 3),
+            ("text_runs", 11), ("glyphs", 11), ("commands", 11), ("draw_calls", 1),
+            ("negative_manifests", 2), ("sections", 25), ("wpt_total", 530), ("wpt_supported", 3),
+            ("wpt_pending", 134), ("wpt_excluded", 393), ("wpt_executed", 3),
+            ("author_exact", 11), ("raster_pixel_deltas", 2146), ("differences", 0),
+            ("package_bytes", 6528), ("complete_conditional3", 0), ("dynamic_relayout", 0),
+            ("full_w3c_suite", 0)):
+        if int(fields[key], 0) != value:
+            fail("Conditional3 manifest mismatch: " + key)
+    if fields["profile"] != "CONDITIONAL_3" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0xE09D783F" or fields["rgba_fnv1a"] != "0xDD15C3FD" or \
+            fields["wpt_inventory_fnv1a"] != "0x7898CBC4" or \
+            fields["wpt_tree"] != "a0ee8310b225c171baa0c795c10128784c2bafdf":
+        fail("Conditional3 profile/status/package/WPT identity mismatch")
+    for path, content in generate_conditional3_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Conditional3 reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "conditional-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
+            supported["feature_id"] != 91 or supported["section"] != 86 or \
+            supported["record_bytes"] != 18 or supported["condition_records"] != 36 or \
+            supported["groups"] != 13 or supported["operations"] != 23 or \
+            supported["kind_values"] != 7 or supported["media_groups"] != 5 or \
+            supported["supports_groups"] != 8 or supported["nested_depth"] != 3 or \
+            supported["text_runs"] != 11 or supported["glyphs"] != 11 or \
+            supported["commands"] != 11 or supported["draw_calls"] != 1 or \
+            supported["negative_manifests"] != 2 or supported["sections"] != 25 or \
+            supported["differences"] != 0 or not supported["deterministic_repeated_bake"] or \
+            not supported["physical_preorder_validated"]:
+        fail("Conditional3 comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+        fail("Conditional3 package identity mismatch")
+    wpt = supported["wpt"]
+    if wpt["revision"] != "4ad746aa56904f76f7ae069c404c66de1e30564d" or \
+            wpt["tree"] != "a0ee8310b225c171baa0c795c10128784c2bafdf" or \
+            wpt["total_files"] != 530 or wpt["supported"] != 3 or wpt["pending"] != 134 or \
+            wpt["excluded"] != 393 or wpt["inventory_fnv1a"] != "0x7898CBC4" or \
+            wpt["full_suite_pass_claimed"] or wpt["executed"] != [
+                {"path": "at-supports-001.html", "backgrounds": [0x008000FF, 0x008000FF],
+                 "condition_records": 2, "status": "PASS"},
+                {"path": "at-supports-002.html", "backgrounds": [0x008000FF],
+                 "condition_records": 4, "status": "PASS"},
+                {"path": "at-supports-003.html", "backgrounds": [0x008000FF],
+                 "condition_records": 4, "status": "PASS"}]:
+        fail("Conditional3 WPT execution or inventory mismatch")
+    inventory = (ROOT / wpt["inventory_path"]).read_bytes()
+    if "0x{:08X}".format(fnv1a(inventory)) != wpt["inventory_fnv1a"] or \
+            len(inventory.splitlines()) != 535:
+        fail("Conditional3 WPT inventory identity mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["documents"] != 1 or browser["author_exact"] != 11 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x480" or browser["dpr"] != 1 or \
+            browser["raster_pixel_deltas"] != 2146 or not browser["from_surface"] or \
+            browser["browser_pixel_identity_claimed"]:
+        fail("Conditional3 Brave comparison mismatch")
+    reference = evidence["reference"]
+    if reference["kind"] != "SPEC_GOLDEN" or reference["revision"] != \
+            "fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a" or not reference["browser_comparison_applicable"]:
+        fail("Conditional3 spec reference mismatch")
+    scope = evidence["scope"]
+    for key in ("nested_media_and_supports", "postfix_not_and_or_precedence",
+                "declaration_support_lookup", "dynamic_condition_and_rule_invalidation",
+                "unexecuted_wpt_inputs_are_pending"):
+        if not scope[key]:
+            fail("Conditional3 implemented-scope mismatch: " + key)
+    for key in ("dynamic_relayout_claimed", "complete_conditional3_claimed",
+                "full_w3c_suite_claimed", "browser_identical_claimed"):
+        if scope[key]:
+            fail("Conditional3 scope exceeds implemented behavior: " + key)
+    validation = evidence["validation"]
+    for key in ("c99_two_sequential_reads", "all_7_kinds_checked",
+                "layout_text_colors_checked", "group_rule_links_checked",
+                "dynamic_screen_and_print_checked", "invalid_condition_rejected",
+                "upstream_wpt_executed", "wpt_inventory_complete", "compile_disabled_smoke",
+                "runtime_disabled_smoke", "deterministic_repeated_bake"):
+        if not validation[key]:
+            fail("Conditional3 validation contract mismatch: " + key)
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("Conditional3 input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_conditional3_smoke" not in cmake or "athena_conditional3_corpus" not in cmake or \
+            "athena_conditional3_disabled_smoke" not in cmake or \
+            "athena_implementation_conditional3_disabled_cpp11" not in cmake:
+        fail("Conditional3 CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -5775,8 +5873,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 195:
-        fail("VS2013 runner must invoke 195 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 197:
+        fail("VS2013 runner must invoke 197 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -6051,6 +6149,7 @@ def main():
         validate_css_grammar3()
         validate_css3_cascade()
         validate_selectors3()
+        validate_conditional3()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

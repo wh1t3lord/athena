@@ -553,6 +553,12 @@ $tests = @(
     ) },
     @{ Name = 'athena_selectors3_disabled_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001234_selectors3\golden\selectors-v1.athb')
+    ) },
+    @{ Name = 'athena_conditional3_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001235_conditional3\golden\conditional-v1.athb')
+    ) },
+    @{ Name = 'athena_conditional3_disabled_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001235_conditional3\golden\conditional-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

@@ -1,5 +1,40 @@
 # Athena — история выполненной работы
 
+## 2026-12-30 — Этап 5.4.4: CSS grammar and error recovery acceptance
+
+1. **Feature 88, bounded parser и versioned tree ABI.**
+   - Добавлены default-on `ATHENA_CSS_GRAMMAR3_ENABLED`, extended feature 88 и independent runtime switch. Compile-off parse/lookups возвращают `NOT_COMPILED`, runtime-off — `UNSUPPORTED_FEATURE`.
+   - `athena_css_parse` поддерживает stylesheet/rule/declaration/component-values modes, caller-owned output, iterative nesting и `OUT_OF_MEMORY` при исчерпании capacity. Рекурсии, hidden allocation и mutable globals отсутствуют.
+   - Section 83 хранит 24-byte preorder records: begin/end, parent/first_child/next_sibling/subtree_end, source index, kind и bit flags `SUPPRESSED/RECOVERY/IMPORTANT/QUALIFIED/EMPTY`.
+
+2. **Исправленные parser defects.**
+   - Consumed `;`, `}` и EOF передаются из declaration parser в rule loop, поэтому EOF token не запрашивается повторно и не превращается в ложный `END_OF_STREAM`.
+   - Open/close сохраняют previous-sibling на уровне родителя и очищают только child level. Nested functions/blocks получают фактического preorder parent вместо outer declaration.
+   - Baker перебазирует local parent/child/sibling/subtree indices в package-global indices для каждого CSS source. C99 source views и global `node_at` проверяют границы и отсутствие cross-source links.
+   - Отдельный regression test выявил и исправил длину `important`: 9 байт вместо ошибочных 8. Проверены qualified/empty/recovery flags, nested blocks, siblings, empty stylesheet, invalid arguments и capacity.
+
+3. **WPT acceptance и полный inventory.**
+   - Добавлены четыре upstream XHTML fixtures из WPT revision `4ad746aa56904f76f7ae069c404c66de1e30564d`, tree `b390983ed6d7a6cf9064feee4116670169961f77`. Генератор извлекает ровно один inline `<style>` и исполняет CSS через реальный baker.
+   - `declaration-001` даёт 5 nodes/1 suppressed error; `blocks-002` — 5 nodes/1 empty qualified rule; `eof-001` — 4 nodes/1 recovered rule; `at-rule-001` — 11 nodes/1 suppressed error/3 valid subsequent rules.
+   - Полный `css/CSS2/syntax` inventory содержит **483 files / 319 markup tests = 4 supported / 276 pending / 203 excluded**. Каждая строка имеет Git blob SHA и причину; inventory FNV-1a — `0x326BEC84`. Неисполненные inputs не скрываются и не считаются PASS.
+
+4. **Package, evidence и integration.**
+   - Case `001232_css_grammar3` содержит **22 grammar nodes / 4 CSS sources**: **6 qualified rules, 5 declarations, 5 component values, 2 suppressed errors, 1 empty qualified rule, 1 recovered rule**. Package — **4 352 bytes / 26 sections**, FNV-1a `0x0515A180`.
+   - Evidence проверяет repeated deterministic bake, invalid manifest без output, physical DOM preorder, tree/sibling integrity, cross-source links, exact WPT node/flag inventories, package/input hashes и two sequential reads. Default/disabled smokes успешны.
+   - Добавлены English case README, `docs/css-grammar-3.md`, root/IDE README, manifest registration и `validate_css_grammar3`. Manifest gate — **1 232 cases / 2 364 mappings**, **5/5 solutions**, **191 native registration**.
+   - Добавлены disabled implementation/default/disabled smoke projects с GUIDs `...0168–0170`; committed solutions — **238/238/305/305/305**, общий CTest — **1 420**. `AGENTS.md` — **32 677 bytes**, ниже 32 KiB.
+
+5. **Полный VS2026 и upstream identity.**
+   - Полный VS2026 Debug build и CTest — **1 420/1 420**, **51.68 s**, включая default/disabled/corpus и **1 094 registry tests**.
+   - Byte comparison с downloaded WPT выявил добавленный final LF в `blocks-002`, `eof-001` и `at-rule-001`; LF удалён, все четыре committed XHTML теперь побайтово равны upstream. Input hashes обновлены, CSS extraction/package identity не изменились, evidence повторно даёт **0 changed**.
+   - GCC Release и Clang Release собрали baker/default/disabled targets; оба evidence generator runs дают **0 changed**, оба compile-disabled smokes успешны.
+   - Complete CSS grammar, nested at-rule grammars, full WPT suite, complete CSS3 и browser-identical rendering PASS не объявляются.
+
+6. **Focused gate и переход к Cascade/Selectors/Conditional.**
+   - Focused gate — **13:08.089**: VS2013 **6:57.259**, VS2026 **3:12.108**, WSL manifest/license **2:58.558**, whitespace **0.148 s**. Все четыре VS2013 configurations, VS2026 native solution, applications и **191 native tests** успешны.
+   - Финальный manifest подтвердил **1 232 cases / 2 364 mappings**, **5/5 committed solutions**, complete grammar evidence и source/sanitizer guards. Root `.obj`/executables отсутствуют, `git diff --check` проходит.
+   - **Этап 5.4 завершён в подтверждённом scope.** Этап 5.5 детализирован: 5.5.1 Cascade3 `all`/defaulting/origins/order, 5.5.2 Selectors3, 5.5.3 Conditional3, 5.5.4 linked acceptance. Следующий пункт — **5.5.1 CSS Cascading Level 3** с parallel records вместо изменения CSS2 ABI.
+
 ## 2026-12-30 — Этап 5.4.3: CSS Namespaces and custom identifiers
 
 1. **Feature 87 и shared string model.**

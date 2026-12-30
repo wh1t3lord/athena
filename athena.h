@@ -415,6 +415,9 @@
 #ifndef ATHENA_CSS_NAMESPACES3_ENABLED
     #define ATHENA_CSS_NAMESPACES3_ENABLED 1
 #endif
+#ifndef ATHENA_CSS_GRAMMAR3_ENABLED
+    #define ATHENA_CSS_GRAMMAR3_ENABLED 1
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 1
 #endif
@@ -686,6 +689,9 @@
 #ifndef ATHENA_CSS_NAMESPACES3_ENABLED
     #define ATHENA_CSS_NAMESPACES3_ENABLED 0
 #endif
+#ifndef ATHENA_CSS_GRAMMAR3_ENABLED
+    #define ATHENA_CSS_GRAMMAR3_ENABLED 0
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 0
 #endif
@@ -881,7 +887,8 @@ enum
     ATHENA_FEATURE_CSS_2_1 = 84,
     ATHENA_FEATURE_CSS_SYNTAX_3 = 85,
     ATHENA_FEATURE_CSS_VALUES_3 = 86,
-    ATHENA_FEATURE_CSS_NAMESPACES_3 = 87
+    ATHENA_FEATURE_CSS_NAMESPACES_3 = 87,
+    ATHENA_FEATURE_CSS_GRAMMAR_3 = 88
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -1237,6 +1244,7 @@ enum
     ATHENA_PACKAGE_SECTION_CSS_VALUES_3 = 80,
     ATHENA_PACKAGE_SECTION_CSS_NAMESPACES_3 = 81,
     ATHENA_PACKAGE_SECTION_CSS_NAMESPACE_SELECTORS_3 = 82,
+    ATHENA_PACKAGE_SECTION_CSS_GRAMMAR_3 = 83,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -2669,6 +2677,53 @@ enum
     ATHENA_CSS_NAMESPACE_FLAGS_MASK = 0x0F
 };
 
+typedef struct athena_css_parse_node_t
+{
+    uint32_t begin;
+    uint32_t end;
+    uint16_t parent;
+    uint16_t first_child;
+    uint16_t next_sibling;
+    uint16_t subtree_end;
+    uint16_t source_index;
+    uint16_t kind;
+    uint16_t flags;
+} athena_css_parse_node_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css_parse_node_t) == 24u,
+    "athena_css_parse_node_t must remain exactly 24 bytes");
+
+enum
+{
+    ATHENA_CSS_PARSE_STYLESHEET = 1,
+    ATHENA_CSS_PARSE_RULE = 2,
+    ATHENA_CSS_PARSE_AT_RULE = 3,
+    ATHENA_CSS_PARSE_DECLARATION = 4,
+    ATHENA_CSS_PARSE_COMPONENT = 5,
+    ATHENA_CSS_PARSE_BLOCK = 6,
+    ATHENA_CSS_PARSE_FUNCTION = 7,
+    ATHENA_CSS_PARSE_ERROR = 8,
+    ATHENA_CSS_PARSE_KIND_MAX = ATHENA_CSS_PARSE_ERROR
+};
+
+enum
+{
+    ATHENA_CSS_PARSE_MODE_STYLESHEET = 1,
+    ATHENA_CSS_PARSE_MODE_RULE = 2,
+    ATHENA_CSS_PARSE_MODE_DECLARATION = 3,
+    ATHENA_CSS_PARSE_MODE_COMPONENT_VALUES = 4
+};
+
+enum
+{
+    ATHENA_CSS_PARSE_SUPPRESSED = 0x0001,
+    ATHENA_CSS_PARSE_RECOVERY = 0x0002,
+    ATHENA_CSS_PARSE_IMPORTANT = 0x0004,
+    ATHENA_CSS_PARSE_QUALIFIED = 0x0008,
+    ATHENA_CSS_PARSE_EMPTY = 0x0010,
+    ATHENA_CSS_PARSE_FLAGS_MASK = 0x001F
+};
+
 enum
 {
     ATHENA_CSS2_AURAL_PAUSE_BEFORE_PERCENT = 0x0001,
@@ -3913,6 +3968,20 @@ athena_status_t athena_css_namespace_selectors(const athena_semantic_image_t* im
 athena_status_t athena_css_namespace_match(const athena_semantic_image_t* image,
     uint16_t rule_index, athena_text_view_t local_name,
     const athena_feature_extension_t* extension, athena_css_namespace_t* value) ATHENA_NOEXCEPT;
+
+/** Parses a stylesheet, rule, declaration or component-value sequence into
+ * caller-owned preorder nodes with iterative recovery and no allocation. */
+athena_status_t athena_css_parse(athena_text_view_t input, uint8_t mode,
+    const athena_feature_extension_t* extension, athena_css_parse_node_t* nodes,
+    uint16_t capacity, uint16_t* count) ATHENA_NOEXCEPT;
+/** Returns a contiguous preorder grammar view for one CSS source. */
+athena_status_t athena_css_parse_nodes(const athena_semantic_image_t* image,
+    uint16_t source_index, const athena_feature_extension_t* extension,
+    athena_package_section_view_t* nodes) ATHENA_NOEXCEPT;
+/** Returns one zero-based grammar node from versioned section 83. */
+athena_status_t athena_css_parse_node_at(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_css_parse_node_t* node) ATHENA_NOEXCEPT;
 
 /** Produces one deterministic rect fragment for a styled border side. Increasing
  * rect_index until zero enumerates the side without allocation or style caches. */
@@ -5363,6 +5432,12 @@ athena_feature_set_t athena_get_compiled_feature_extensions(void) ATHENA_NOEXCEP
     set.words[(ATHENA_FEATURE_CSS_NAMESPACES_3 - ATHENA_FEATURE_EXTENSION_BASE) /
         ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
         ((ATHENA_FEATURE_CSS_NAMESPACES_3 - ATHENA_FEATURE_EXTENSION_BASE) %
+            ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_CSS_GRAMMAR3_ENABLED && ATHENA_CSS_SYNTAX3_ENABLED
+    set.words[(ATHENA_FEATURE_CSS_GRAMMAR_3 - ATHENA_FEATURE_EXTENSION_BASE) /
+        ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
+        ((ATHENA_FEATURE_CSS_GRAMMAR_3 - ATHENA_FEATURE_EXTENSION_BASE) %
             ATHENA_FEATURE_BITS_PER_WORD));
 #endif
     return set;
@@ -22325,6 +22400,529 @@ athena_status_t athena_css_namespace_match(const athena_semantic_image_t* image,
 }
 #endif
 
+#if ATHENA_CSS_GRAMMAR3_ENABLED && ATHENA_CSS_SYNTAX3_ENABLED
+#define ATHENA_CSS_PARSE_DEPTH_MAX 16u
+
+typedef struct athena_detail_css_parse_builder_t
+{
+    athena_text_view_t input;
+    athena_css_parse_node_t* nodes;
+    uint16_t capacity;
+    uint16_t count;
+    uint16_t parents[ATHENA_CSS_PARSE_DEPTH_MAX];
+    uint16_t previous[ATHENA_CSS_PARSE_DEPTH_MAX];
+    uint8_t depth;
+} athena_detail_css_parse_builder_t;
+
+static athena_status_t athena_detail_parse_extension(
+    const athena_feature_extension_t* extension) ATHENA_NOEXCEPT
+{
+    if (extension == 0) return ATHENA_STATUS_SUCCESS;
+    const athena_status_t status = athena_feature_extension_validate(extension);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    const uint16_t relative = ATHENA_FEATURE_CSS_GRAMMAR_3 - ATHENA_FEATURE_EXTENSION_BASE;
+    return (extension->enabled_features[relative / ATHENA_FEATURE_BITS_PER_WORD] &
+        (uint16_t)((uint16_t)1u << (relative % ATHENA_FEATURE_BITS_PER_WORD))) != 0u ?
+        (athena_status_t)ATHENA_STATUS_SUCCESS : (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+}
+
+static uint16_t athena_detail_parse_append(athena_detail_css_parse_builder_t* builder,
+    uint16_t parent, uint16_t kind, uint32_t begin, uint32_t end, uint16_t flags,
+    athena_status_t* status) ATHENA_NOEXCEPT
+{
+    if (builder->count == builder->capacity)
+    {
+        *status = ATHENA_STATUS_OUT_OF_MEMORY;
+        return ATHENA_INVALID_ID16;
+    }
+    const uint16_t index = builder->count++;
+    athena_css_parse_node_t* node = builder->nodes + index;
+    memset(node, 0, sizeof(*node));
+    node->begin = begin;
+    node->end = end;
+    node->parent = parent;
+    node->first_child = ATHENA_INVALID_ID16;
+    node->next_sibling = ATHENA_INVALID_ID16;
+    node->subtree_end = (uint16_t)(index + 1u);
+    node->source_index = 0u;
+    node->kind = kind;
+    node->flags = flags;
+    if (parent != ATHENA_INVALID_ID16)
+    {
+        const uint16_t previous = builder->previous[builder->depth];
+        if (previous != ATHENA_INVALID_ID16)
+            builder->nodes[previous].next_sibling = index;
+        else if (builder->nodes[parent].first_child == ATHENA_INVALID_ID16)
+            builder->nodes[parent].first_child = index;
+        builder->previous[builder->depth] = index;
+    }
+    *status = ATHENA_STATUS_SUCCESS;
+    return index;
+}
+
+static uint16_t athena_detail_parse_open(athena_detail_css_parse_builder_t* builder,
+    uint16_t parent, uint16_t kind, uint32_t begin, uint32_t end, uint16_t flags,
+    athena_status_t* status) ATHENA_NOEXCEPT
+{
+    if (builder->depth == ATHENA_CSS_PARSE_DEPTH_MAX)
+    {
+        *status = ATHENA_STATUS_OUT_OF_MEMORY;
+        return ATHENA_INVALID_ID16;
+    }
+    const uint16_t index = athena_detail_parse_append(builder, parent, kind, begin, end, flags, status);
+    if (index != ATHENA_INVALID_ID16)
+    {
+        builder->parents[builder->depth] = index;
+        if (builder->depth + 1u < ATHENA_CSS_PARSE_DEPTH_MAX)
+            builder->previous[builder->depth + 1u] = ATHENA_INVALID_ID16;
+        ++builder->depth;
+    }
+    return index;
+}
+
+static void athena_detail_parse_close(athena_detail_css_parse_builder_t* builder,
+    uint8_t recovery) ATHENA_NOEXCEPT
+{
+    if (builder->depth == 0u) return;
+    --builder->depth;
+    const uint16_t index = builder->parents[builder->depth];
+    builder->nodes[index].subtree_end = builder->count;
+    if (recovery != 0u) builder->nodes[index].flags |= ATHENA_CSS_PARSE_RECOVERY;
+    if (builder->depth + 1u < ATHENA_CSS_PARSE_DEPTH_MAX)
+        builder->previous[builder->depth + 1u] = ATHENA_INVALID_ID16;
+}
+
+static athena_status_t athena_detail_parse_next(athena_css_syntax_cursor_t* cursor,
+    athena_css_syntax_token_t* token) ATHENA_NOEXCEPT
+{
+    for (;;)
+    {
+        const athena_status_t status = athena_css_syntax_next(cursor, token);
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+        if (token->kind != ATHENA_CSS_SYNTAX_WHITESPACE && token->kind != ATHENA_CSS_SYNTAX_COMMENT)
+            return ATHENA_STATUS_SUCCESS;
+    }
+}
+
+static uint8_t athena_detail_parse_important(athena_text_view_t input,
+    const athena_css_syntax_token_t* token) ATHENA_NOEXCEPT
+{
+    static const char name[] = "important";
+    if (token->kind != ATHENA_CSS_SYNTAX_IDENT || token->size != 9u) return 0u;
+    const char* data = input.data + token->begin;
+    for (uint8_t index = 0u; index < 9u; ++index)
+    {
+        uint8_t value = (uint8_t)data[index];
+        if (value >= (uint8_t)'A' && value <= (uint8_t)'Z') value = (uint8_t)(value + 32u);
+        if (value != (uint8_t)name[index]) return 0u;
+    }
+    return 1u;
+}
+
+static athena_status_t athena_detail_parse_components(
+    athena_detail_css_parse_builder_t* builder, athena_css_syntax_cursor_t* cursor,
+    uint16_t declaration, uint8_t stop_semicolon, uint8_t stop_brace,
+    uint8_t* terminator) ATHENA_NOEXCEPT
+{
+    const uint8_t base_depth = builder->depth;
+    *terminator = ATHENA_CSS_SYNTAX_EOF;
+    for (;;)
+    {
+        athena_css_syntax_token_t token;
+        athena_status_t status = athena_detail_parse_next(cursor, &token);
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+        if (token.kind == ATHENA_CSS_SYNTAX_EOF) break;
+        if (builder->depth == base_depth && stop_semicolon != 0u &&
+            token.kind == ATHENA_CSS_SYNTAX_SEMICOLON)
+        {
+            *terminator = token.kind;
+            return ATHENA_STATUS_SUCCESS;
+        }
+        if (builder->depth == base_depth && stop_brace != 0u &&
+            token.kind == ATHENA_CSS_SYNTAX_RIGHT_BRACE)
+        {
+            *terminator = token.kind;
+            return ATHENA_STATUS_SUCCESS;
+        }
+        const uint16_t container = builder->depth == base_depth ? declaration :
+            builder->parents[builder->depth - 1u];
+        if (token.kind == ATHENA_CSS_SYNTAX_FUNCTION)
+        {
+            if (athena_detail_parse_open(builder, container, ATHENA_CSS_PARSE_FUNCTION,
+                token.begin, token.begin + token.size, 0u, &status) == ATHENA_INVALID_ID16) return status;
+            continue;
+        }
+        if (token.kind == ATHENA_CSS_SYNTAX_LEFT_PAREN || token.kind == ATHENA_CSS_SYNTAX_LEFT_BRACKET ||
+            token.kind == ATHENA_CSS_SYNTAX_LEFT_BRACE)
+        {
+            if (athena_detail_parse_open(builder, container, ATHENA_CSS_PARSE_BLOCK,
+                token.begin, token.begin + token.size, 0u, &status) == ATHENA_INVALID_ID16) return status;
+            continue;
+        }
+        if (token.kind == ATHENA_CSS_SYNTAX_RIGHT_PAREN || token.kind == ATHENA_CSS_SYNTAX_RIGHT_BRACKET ||
+            token.kind == ATHENA_CSS_SYNTAX_RIGHT_BRACE)
+        {
+            if (builder->depth == base_depth)
+            {
+                if (athena_detail_parse_append(builder, container, ATHENA_CSS_PARSE_ERROR,
+                    token.begin, token.begin + token.size, ATHENA_CSS_PARSE_RECOVERY | ATHENA_CSS_PARSE_SUPPRESSED,
+                    &status) == ATHENA_INVALID_ID16) return status;
+                *terminator = token.kind;
+                return ATHENA_STATUS_SUCCESS;
+            }
+            const uint16_t open = builder->parents[builder->depth - 1u];
+            const uint8_t expected = token.kind == ATHENA_CSS_SYNTAX_RIGHT_PAREN ?
+                (uint8_t)ATHENA_CSS_SYNTAX_LEFT_PAREN : token.kind == ATHENA_CSS_SYNTAX_RIGHT_BRACKET ?
+                (uint8_t)ATHENA_CSS_SYNTAX_LEFT_BRACKET : (uint8_t)ATHENA_CSS_SYNTAX_LEFT_BRACE;
+            const uint8_t open_kind = builder->nodes[open].kind == ATHENA_CSS_PARSE_FUNCTION ?
+                (uint8_t)ATHENA_CSS_SYNTAX_LEFT_PAREN : expected;
+            if (open_kind != expected) builder->nodes[open].flags |= ATHENA_CSS_PARSE_RECOVERY;
+            athena_detail_parse_close(builder, 0u);
+            continue;
+        }
+        if (declaration != ATHENA_INVALID_ID16 && token.kind == ATHENA_CSS_SYNTAX_DELIM &&
+            token.size == 1u && builder->input.data[token.begin] == (uint8_t)'!')
+        {
+            athena_css_syntax_token_t next;
+            const athena_status_t next_status = athena_detail_parse_next(cursor, &next);
+            if (next_status != ATHENA_STATUS_SUCCESS) return next_status;
+            if (athena_detail_parse_important(builder->input, &next))
+                builder->nodes[declaration].flags |= ATHENA_CSS_PARSE_IMPORTANT;
+            if (athena_detail_parse_append(builder, container, ATHENA_CSS_PARSE_COMPONENT,
+                token.begin, next.begin + next.size, 0u, &status) == ATHENA_INVALID_ID16) return status;
+            if (next.kind == ATHENA_CSS_SYNTAX_EOF) break;
+            continue;
+        }
+        if (athena_detail_parse_append(builder, container, ATHENA_CSS_PARSE_COMPONENT,
+            token.begin, token.begin + token.size, 0u, &status) == ATHENA_INVALID_ID16) return status;
+    }
+    while (builder->depth > base_depth) athena_detail_parse_close(builder, 1u);
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_parse_declaration(
+    athena_detail_css_parse_builder_t* builder, athena_css_syntax_cursor_t* cursor,
+    uint16_t parent, uint8_t* terminator) ATHENA_NOEXCEPT
+{
+    athena_css_syntax_token_t first;
+    athena_status_t status = athena_detail_parse_next(cursor, &first);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (first.kind == ATHENA_CSS_SYNTAX_RIGHT_BRACE || first.kind == ATHENA_CSS_SYNTAX_SEMICOLON ||
+        first.kind == ATHENA_CSS_SYNTAX_EOF)
+    {
+        *terminator = first.kind;
+        return ATHENA_STATUS_SUCCESS;
+    }
+    if (first.kind != ATHENA_CSS_SYNTAX_IDENT)
+    {
+        const uint16_t error = athena_detail_parse_open(builder, parent, ATHENA_CSS_PARSE_ERROR,
+            first.begin, first.begin + first.size, ATHENA_CSS_PARSE_SUPPRESSED, &status);
+        if (error == ATHENA_INVALID_ID16) return status;
+        const athena_status_t component_status = athena_detail_parse_components(builder, cursor,
+            error, 1u, 1u, terminator);
+        athena_detail_parse_close(builder, 0u);
+        return component_status;
+    }
+    athena_css_syntax_token_t colon;
+    status = athena_detail_parse_next(cursor, &colon);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (colon.kind != ATHENA_CSS_SYNTAX_COLON)
+    {
+        const uint16_t error = athena_detail_parse_open(builder, parent, ATHENA_CSS_PARSE_ERROR,
+            first.begin, colon.begin + colon.size, ATHENA_CSS_PARSE_SUPPRESSED, &status);
+        if (error == ATHENA_INVALID_ID16) return status;
+        if (colon.kind == ATHENA_CSS_SYNTAX_RIGHT_BRACE || colon.kind == ATHENA_CSS_SYNTAX_SEMICOLON ||
+            colon.kind == ATHENA_CSS_SYNTAX_EOF)
+        {
+            *terminator = colon.kind;
+            athena_detail_parse_close(builder, 0u);
+            return ATHENA_STATUS_SUCCESS;
+        }
+        const athena_status_t component_status = athena_detail_parse_components(builder, cursor,
+            error, 1u, 1u, terminator);
+        athena_detail_parse_close(builder, 0u);
+        return component_status;
+    }
+    const uint16_t declaration = athena_detail_parse_open(builder, parent,
+        ATHENA_CSS_PARSE_DECLARATION, first.begin, colon.begin + colon.size, 0u, &status);
+    if (declaration == ATHENA_INVALID_ID16) return status;
+    const athena_status_t component_status = athena_detail_parse_components(builder, cursor,
+        declaration, 1u, 1u, terminator);
+    builder->nodes[declaration].end = cursor->cursor;
+    if (builder->nodes[declaration].first_child == ATHENA_INVALID_ID16)
+        builder->nodes[declaration].flags |= ATHENA_CSS_PARSE_SUPPRESSED;
+    athena_detail_parse_close(builder, 0u);
+    return component_status;
+}
+
+static athena_status_t athena_detail_parse_rule(athena_detail_css_parse_builder_t* builder,
+    athena_css_syntax_cursor_t* cursor, uint16_t parent) ATHENA_NOEXCEPT
+{
+    athena_css_syntax_token_t first;
+    athena_status_t status = athena_detail_parse_next(cursor, &first);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (first.kind == ATHENA_CSS_SYNTAX_EOF) return ATHENA_STATUS_SUCCESS;
+    while (first.kind == ATHENA_CSS_SYNTAX_CDO || first.kind == ATHENA_CSS_SYNTAX_CDC)
+    {
+        status = athena_detail_parse_next(cursor, &first);
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+        if (first.kind == ATHENA_CSS_SYNTAX_EOF) return ATHENA_STATUS_SUCCESS;
+    }
+    const uint32_t selector_begin = first.begin;
+    uint32_t selector_end = first.begin + first.size;
+    uint8_t depth = 0u;
+    athena_css_syntax_token_t token = first;
+    uint8_t at_keyword = (uint8_t)(first.kind == ATHENA_CSS_SYNTAX_AT_KEYWORD);
+    while (token.kind != ATHENA_CSS_SYNTAX_EOF)
+    {
+        if (depth == 0u && (token.kind == ATHENA_CSS_SYNTAX_LEFT_BRACE ||
+            token.kind == ATHENA_CSS_SYNTAX_SEMICOLON || token.kind == ATHENA_CSS_SYNTAX_RIGHT_BRACE))
+            break;
+        if (token.kind == ATHENA_CSS_SYNTAX_LEFT_PAREN || token.kind == ATHENA_CSS_SYNTAX_LEFT_BRACKET)
+        {
+            if (depth == 255u) return ATHENA_STATUS_OUT_OF_MEMORY;
+            ++depth;
+        }
+        else if ((token.kind == ATHENA_CSS_SYNTAX_RIGHT_PAREN || token.kind == ATHENA_CSS_SYNTAX_RIGHT_BRACKET) &&
+            depth != 0u) --depth;
+        status = athena_detail_parse_next(cursor, &token);
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+        if (token.kind != ATHENA_CSS_SYNTAX_EOF) selector_end = token.begin;
+    }
+    if (token.kind == ATHENA_CSS_SYNTAX_LEFT_BRACE) selector_end = token.begin;
+    const uint16_t kind = at_keyword != 0u ? (uint16_t)ATHENA_CSS_PARSE_AT_RULE :
+        first.kind == ATHENA_CSS_SYNTAX_DELIM && builder->input.data[first.begin] == (uint8_t)'@' ?
+            (uint16_t)ATHENA_CSS_PARSE_ERROR : (uint16_t)ATHENA_CSS_PARSE_RULE;
+    const uint16_t rule = athena_detail_parse_open(builder, parent, kind,
+        selector_begin, selector_end, kind == ATHENA_CSS_PARSE_ERROR ?
+            (uint16_t)ATHENA_CSS_PARSE_SUPPRESSED : kind == ATHENA_CSS_PARSE_RULE ?
+            (uint16_t)ATHENA_CSS_PARSE_QUALIFIED : (uint16_t)0u,
+        &status);
+    if (rule == ATHENA_INVALID_ID16) return status;
+    if (token.kind == ATHENA_CSS_SYNTAX_LEFT_BRACE)
+    {
+        for (;;)
+        {
+            uint8_t terminator = ATHENA_CSS_SYNTAX_EOF;
+            const athena_status_t declaration_status = athena_detail_parse_declaration(
+                builder, cursor, rule, &terminator);
+            if (declaration_status != ATHENA_STATUS_SUCCESS) return declaration_status;
+            if (terminator == ATHENA_CSS_SYNTAX_RIGHT_BRACE || terminator == ATHENA_CSS_SYNTAX_EOF)
+            {
+                if (builder->nodes[rule].first_child == ATHENA_INVALID_ID16)
+                    builder->nodes[rule].flags |= ATHENA_CSS_PARSE_EMPTY;
+                athena_detail_parse_close(builder, (uint8_t)(terminator == ATHENA_CSS_SYNTAX_EOF));
+                return ATHENA_STATUS_SUCCESS;
+            }
+            if (terminator != ATHENA_CSS_SYNTAX_SEMICOLON)
+            {
+                const athena_status_t recovery_status = athena_detail_parse_components(builder, cursor,
+                    rule, 1u, 1u, &terminator);
+                if (recovery_status != ATHENA_STATUS_SUCCESS) return recovery_status;
+                if (terminator == ATHENA_CSS_SYNTAX_RIGHT_BRACE || terminator == ATHENA_CSS_SYNTAX_EOF)
+                {
+                    athena_detail_parse_close(builder, (uint8_t)(terminator == ATHENA_CSS_SYNTAX_EOF));
+                    return ATHENA_STATUS_SUCCESS;
+                }
+            }
+        }
+    }
+    if (builder->nodes[rule].first_child == ATHENA_INVALID_ID16)
+        builder->nodes[rule].flags |= ATHENA_CSS_PARSE_EMPTY;
+    athena_detail_parse_close(builder, (uint8_t)(token.kind == ATHENA_CSS_SYNTAX_EOF));
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css_parse(athena_text_view_t input, uint8_t mode,
+    const athena_feature_extension_t* extension, athena_css_parse_node_t* nodes,
+    uint16_t capacity, uint16_t* count) ATHENA_NOEXCEPT
+{
+    if (count == 0 || (nodes == 0 && capacity != 0u) || mode == 0u ||
+        mode > ATHENA_CSS_PARSE_MODE_COMPONENT_VALUES || (input.data == 0 && input.size != 0u))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    *count = 0u;
+    const athena_status_t enabled = athena_detail_parse_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_detail_css_parse_builder_t builder;
+    memset(&builder, 0, sizeof(builder));
+    builder.input = input;
+    builder.nodes = nodes;
+    builder.capacity = capacity;
+    athena_css_syntax_cursor_t cursor;
+    const athena_status_t initialized = athena_css_syntax_cursor_init(&cursor, input, extension);
+    if (initialized != ATHENA_STATUS_SUCCESS) return initialized;
+    athena_status_t status = ATHENA_STATUS_SUCCESS;
+    if (mode == ATHENA_CSS_PARSE_MODE_STYLESHEET)
+    {
+        const uint16_t root = athena_detail_parse_open(&builder, ATHENA_INVALID_ID16,
+            ATHENA_CSS_PARSE_STYLESHEET, 0u, input.size,
+            input.size == 0u ? (uint16_t)ATHENA_CSS_PARSE_EMPTY : (uint16_t)0u, &status);
+        if (root == ATHENA_INVALID_ID16) return status;
+        while (cursor.cursor < input.size)
+        {
+            status = athena_detail_parse_rule(&builder, &cursor, root);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+        }
+        if (builder.nodes[root].first_child == ATHENA_INVALID_ID16)
+            builder.nodes[root].flags |= ATHENA_CSS_PARSE_EMPTY;
+        athena_detail_parse_close(&builder, 0u);
+    }
+    else if (mode == ATHENA_CSS_PARSE_MODE_RULE)
+    {
+        if (input.size == 0u) return ATHENA_STATUS_INVALID_ARGUMENT;
+        const uint16_t root = athena_detail_parse_open(&builder, ATHENA_INVALID_ID16,
+            ATHENA_CSS_PARSE_STYLESHEET, 0u, input.size, 0u, &status);
+        if (root == ATHENA_INVALID_ID16) return status;
+        status = athena_detail_parse_rule(&builder, &cursor, root);
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+        athena_detail_parse_close(&builder, 0u);
+    }
+    else if (mode == ATHENA_CSS_PARSE_MODE_DECLARATION)
+    {
+        if (input.size == 0u) return ATHENA_STATUS_INVALID_ARGUMENT;
+        const uint16_t root = athena_detail_parse_open(&builder, ATHENA_INVALID_ID16,
+            ATHENA_CSS_PARSE_STYLESHEET, 0u, input.size, 0u, &status);
+        if (root == ATHENA_INVALID_ID16) return status;
+        uint8_t terminator = ATHENA_CSS_SYNTAX_EOF;
+        status = athena_detail_parse_declaration(&builder, &cursor, root, &terminator);
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+        athena_detail_parse_close(&builder, 0u);
+    }
+    else
+    {
+        if (input.size == 0u) return ATHENA_STATUS_INVALID_ARGUMENT;
+        const uint16_t root = athena_detail_parse_open(&builder, ATHENA_INVALID_ID16,
+            ATHENA_CSS_PARSE_COMPONENT, 0u, input.size, 0u, &status);
+        if (root == ATHENA_INVALID_ID16) return status;
+        uint8_t terminator = ATHENA_CSS_SYNTAX_EOF;
+        status = athena_detail_parse_components(&builder, &cursor, root, 0u, 0u, &terminator);
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+        athena_detail_parse_close(&builder, 0u);
+    }
+    *count = builder.count;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_parse_view(const athena_semantic_image_t* image,
+    athena_package_section_view_t* view) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_semantic_valid(image)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (!athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_CSS_GRAMMAR_3, &section)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    const athena_status_t status = athena_package_section_view(
+        &image->package->header, image->package->payload, &section, view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view->version != ATHENA_PACKAGE_SECTION_VERSION ||
+        view->stride != sizeof(athena_css_parse_node_t) || view->flags != 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    uint16_t previous_source = 0u;
+    for (uint16_t index = 0u; index < view->count; ++index)
+    {
+        athena_css_parse_node_t record;
+        memcpy(&record, view->data + (size_t)index * sizeof(record), sizeof(record));
+        if (record.kind == 0u || record.kind > ATHENA_CSS_PARSE_KIND_MAX ||
+            (record.flags & (uint16_t)~ATHENA_CSS_PARSE_FLAGS_MASK) != 0u ||
+            record.begin > record.end || record.subtree_end <= index || record.subtree_end > view->count ||
+            (record.parent != ATHENA_INVALID_ID16 && record.parent >= index) ||
+            (record.first_child != ATHENA_INVALID_ID16 &&
+                (record.first_child <= index || record.first_child >= record.subtree_end)) ||
+            (record.next_sibling != ATHENA_INVALID_ID16 && record.next_sibling <= index) ||
+            (index != 0u && record.source_index < previous_source))
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        previous_source = record.source_index;
+    }
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css_parse_nodes(const athena_semantic_image_t* image,
+    uint16_t source_index, const athena_feature_extension_t* extension,
+    athena_package_section_view_t* nodes) ATHENA_NOEXCEPT
+{
+    if (nodes == 0 || source_index == ATHENA_INVALID_ID16) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(nodes, 0, sizeof(*nodes));
+    const athena_status_t enabled = athena_detail_parse_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_parse_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    uint16_t left = 0u, right = view.count;
+    while (left < right)
+    {
+        const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+        athena_css_parse_node_t record;
+        memcpy(&record, view.data + (size_t)middle * sizeof(record), sizeof(record));
+        if (record.source_index < source_index) left = (uint16_t)(middle + 1u);
+        else right = middle;
+    }
+    uint16_t end = left;
+    while (end < view.count)
+    {
+        athena_css_parse_node_t record;
+        memcpy(&record, view.data + (size_t)end * sizeof(record), sizeof(record));
+        if (record.source_index != source_index) break;
+        ++end;
+    }
+    *nodes = view;
+    nodes->data = view.data + (size_t)left * view.stride;
+    nodes->count = (uint16_t)(end - left);
+    nodes->size = (uint32_t)nodes->count * view.stride;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css_parse_node_at(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_css_parse_node_t* node) ATHENA_NOEXCEPT
+{
+    if (node == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(node, 0, sizeof(*node));
+    const athena_status_t enabled = athena_detail_parse_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_parse_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (node_index >= view.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memcpy(node, view.data + (size_t)node_index * sizeof(*node), sizeof(*node));
+    return ATHENA_STATUS_SUCCESS;
+}
+#else
+athena_status_t athena_css_parse(athena_text_view_t input, uint8_t mode,
+    const athena_feature_extension_t* extension, athena_css_parse_node_t* nodes,
+    uint16_t capacity, uint16_t* count) ATHENA_NOEXCEPT
+{
+    (void)input;
+    (void)mode;
+    (void)extension;
+    (void)nodes;
+    (void)capacity;
+    (void)count;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_css_parse_nodes(const athena_semantic_image_t* image,
+    uint16_t source_index, const athena_feature_extension_t* extension,
+    athena_package_section_view_t* nodes) ATHENA_NOEXCEPT
+{
+    (void)image;
+    (void)source_index;
+    (void)extension;
+    (void)nodes;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_css_parse_node_at(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_css_parse_node_t* node) ATHENA_NOEXCEPT
+{
+    (void)image;
+    (void)node_index;
+    (void)extension;
+    (void)node;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+#endif
+#undef ATHENA_CSS_PARSE_DEPTH_MAX
+
 #if (ATHENA_CSS1_BORDER_STYLE_ENABLED || ATHENA_CSS2_OUTLINE_ENABLED) && \
     ATHENA_LAYOUT_ENABLED && ATHENA_PAINT_ENABLED
 static uint32_t athena_detail_border_shade(uint32_t color, uint8_t light) ATHENA_NOEXCEPT
@@ -30547,6 +31145,15 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
         ATHENA_PACKAGE_SECTION_CSS_NAMESPACES_3, &css_namespace_section) != 0u ||
         athena_package_section_find(&package->header, package->payload,
             ATHENA_PACKAGE_SECTION_CSS_NAMESPACE_SELECTORS_3, &css_namespace_selector_section) != 0u)
+    {
+        memset(image, 0, sizeof(*image));
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    }
+#endif
+#if !ATHENA_CSS_GRAMMAR3_ENABLED
+    athena_package_section_t css_grammar_section;
+    if (athena_package_section_find(&package->header, package->payload,
+        ATHENA_PACKAGE_SECTION_CSS_GRAMMAR_3, &css_grammar_section) != 0u)
     {
         memset(image, 0, sizeof(*image));
         return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;

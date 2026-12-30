@@ -1,0 +1,3 @@
+@ import "support/at-rule-red.css";
+div { color: red; }
+* { color: green; }

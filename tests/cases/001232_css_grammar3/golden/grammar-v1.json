@@ -1,0 +1,165 @@
+{
+  "inputs": {
+    "at-rule.css": {
+      "fnv1a": "0x25C8E1F5",
+      "path": "tests/cases/001232_css_grammar3/input/at-rule.css"
+    },
+    "eof.css": {
+      "fnv1a": "0x1135825B",
+      "path": "tests/cases/001232_css_grammar3/input/eof.css"
+    },
+    "grammar.athbake": {
+      "fnv1a": "0x0D9CA178",
+      "path": "tests/cases/001232_css_grammar3/input/grammar.athbake"
+    },
+    "grammar.css": {
+      "fnv1a": "0x6341A207",
+      "path": "tests/cases/001232_css_grammar3/input/grammar.css"
+    },
+    "grammar.html": {
+      "fnv1a": "0xD81D7D38",
+      "path": "tests/cases/001232_css_grammar3/input/grammar.html"
+    },
+    "invalid.athbake": {
+      "fnv1a": "0x02B0AFC6",
+      "path": "tests/cases/001232_css_grammar3/input/invalid.athbake"
+    },
+    "malformed.css": {
+      "fnv1a": "0xEA714E39",
+      "path": "tests/cases/001232_css_grammar3/input/malformed.css"
+    },
+    "wpt-inventory.txt": {
+      "fnv1a": "0x326BEC84",
+      "path": "tests/cases/001232_css_grammar3/input/wpt-inventory.txt"
+    },
+    "wpt/at-rule-001.xht": {
+      "fnv1a": "0x32D21E9A",
+      "path": "tests/cases/001232_css_grammar3/input/wpt/at-rule-001.xht"
+    },
+    "wpt/blocks-002.xht": {
+      "fnv1a": "0x3F0F23D4",
+      "path": "tests/cases/001232_css_grammar3/input/wpt/blocks-002.xht"
+    },
+    "wpt/declaration-001.xht": {
+      "fnv1a": "0x2860BCB4",
+      "path": "tests/cases/001232_css_grammar3/input/wpt/declaration-001.xht"
+    },
+    "wpt/eof-001.xht": {
+      "fnv1a": "0x656ED625",
+      "path": "tests/cases/001232_css_grammar3/input/wpt/eof-001.xht"
+    }
+  },
+  "profile": "CSS_GRAMMAR_3",
+  "reference": {
+    "browser_comparison_applicable": false,
+    "kind": "SPEC_GOLDEN",
+    "module": "CSS Syntax Level 3 grammar and error recovery",
+    "revision": "fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a",
+    "source": "https://raw.githubusercontent.com/w3c/csswg-drafts/fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a/css-syntax-3/Overview.bs"
+  },
+  "schema": 1,
+  "scope": {
+    "bounded_iterative_trees": true,
+    "browser_rendering_claimed": false,
+    "complete_css3_claimed": false,
+    "complete_css_grammar_claimed": false,
+    "cross_source_binary_links": true,
+    "error_recovery_flags": true,
+    "full_w3c_suite_claimed": false,
+    "stylesheet_rule_declaration_component_modes": true,
+    "unexecuted_wpt_inputs_are_pending": true
+  },
+  "status": "PASS",
+  "supported": {
+    "component_values": 5,
+    "css_sources": 4,
+    "declarations": 5,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "empty_qualified_rules": 1,
+    "errors": 2,
+    "feature_id": 88,
+    "grammar_nodes": 22,
+    "important_declarations": 1,
+    "negative_manifests": 1,
+    "nested_component_blocks": 1,
+    "package_bytes": 4352,
+    "package_fnv1a": "0x0515A180",
+    "package_path": "tests/cases/001232_css_grammar3/golden/grammar-v1.athb",
+    "parse_modes": 4,
+    "physical_preorder_validated": true,
+    "qualified_rules": 6,
+    "record_bytes": 24,
+    "recovery_rules": 1,
+    "section": 83,
+    "sections": 26,
+    "suppressed_errors": 2,
+    "wpt": {
+      "excluded": 203,
+      "executed": [
+        {
+          "declarations": 1,
+          "empty_rules": 0,
+          "errors": 1,
+          "nodes": 5,
+          "path": "syntax/declaration-001.xht",
+          "recovery_rules": 0,
+          "rules": 1,
+          "status": "PASS"
+        },
+        {
+          "declarations": 1,
+          "empty_rules": 1,
+          "errors": 0,
+          "nodes": 5,
+          "path": "syntax/blocks-002.xht",
+          "recovery_rules": 0,
+          "rules": 2,
+          "status": "PASS"
+        },
+        {
+          "declarations": 1,
+          "empty_rules": 0,
+          "errors": 0,
+          "nodes": 4,
+          "path": "syntax/eof-001.xht",
+          "recovery_rules": 1,
+          "rules": 1,
+          "status": "PASS"
+        },
+        {
+          "declarations": 3,
+          "empty_rules": 0,
+          "errors": 1,
+          "nodes": 11,
+          "path": "syntax/at-rule-001.xht",
+          "recovery_rules": 0,
+          "rules": 3,
+          "status": "PASS"
+        }
+      ],
+      "full_suite_pass_claimed": false,
+      "inventory_fnv1a": "0x326BEC84",
+      "inventory_path": "tests/cases/001232_css_grammar3/input/wpt-inventory.txt",
+      "markup_tests": 319,
+      "pending": 276,
+      "revision": "4ad746aa56904f76f7ae069c404c66de1e30564d",
+      "supported": 4,
+      "total_files": 483,
+      "tree": "b390983ed6d7a6cf9064feee4116670169961f77",
+      "upstream": "https://github.com/web-platform-tests/wpt/tree/4ad746aa56904f76f7ae069c404c66de1e30564d/css/CSS2/syntax"
+    }
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_disabled_smoke": true,
+    "cross_source_indices": true,
+    "deterministic_repeated_bake": true,
+    "four_parse_modes": true,
+    "per_package_timeout_seconds": 15,
+    "physical_preorder_and_siblings": true,
+    "runtime_disabled_smoke": true,
+    "upstream_style_extraction": true,
+    "wpt_inventory_complete": true
+  }
+}

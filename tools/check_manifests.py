@@ -121,6 +121,7 @@ from css21_acceptance_evidence import outputs as generate_css21_acceptance_evide
 from css_syntax3_evidence import outputs as generate_css_syntax3_evidence
 from css_values3_evidence import outputs as generate_css_values3_evidence
 from css_namespaces3_evidence import outputs as generate_css_namespaces3_evidence
+from css_grammar3_evidence import outputs as generate_css_grammar3_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -295,11 +296,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 235),
-        "vs17": ("v141", 235),
-        "vs19": ("v142", 302),
-        "vs22": ("v143", 302),
-        "vs26": ("v145", 302),
+        "vs13": ("v120", 238),
+        "vs17": ("v141", 238),
+        "vs19": ("v142", 305),
+        "vs22": ("v143", 305),
+        "vs26": ("v145", 305),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -4978,6 +4979,93 @@ def validate_css_namespaces3():
         fail("CSS Namespaces CTest registration is incomplete")
 
 
+def validate_css_grammar3():
+    case = "001232_css_grammar3"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "grammar-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 88), ("section", 83),
+            ("record_bytes", 24), ("parse_modes", 4), ("grammar_nodes", 22), ("css_sources", 4),
+            ("qualified_rules", 6), ("declarations", 5), ("component_values", 5), ("errors", 2),
+            ("recovery_rules", 1), ("important_declarations", 1), ("sections", 26),
+            ("negative_manifests", 1), ("wpt_total", 483), ("wpt_markup", 319),
+            ("wpt_supported", 4), ("wpt_pending", 276), ("wpt_excluded", 203),
+            ("wpt_executed", 4), ("differences", 0), ("package_bytes", 4352),
+            ("complete_css_grammar", 0), ("full_w3c_suite", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS Grammar manifest mismatch: " + key)
+    if fields["profile"] != "CSS_GRAMMAR_3" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0x0515A180" or \
+            fields["wpt_inventory_fnv1a"] != "0x326BEC84" or \
+            fields["wpt_tree"] != "b390983ed6d7a6cf9064feee4116670169961f77":
+        fail("CSS Grammar profile/status/package/WPT identity mismatch")
+    for path, content in generate_css_grammar3_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS Grammar reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "grammar-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
+            supported["feature_id"] != 88 or supported["section"] != 83 or \
+            supported["record_bytes"] != 24 or supported["parse_modes"] != 4 or \
+            supported["grammar_nodes"] != 22 or supported["css_sources"] != 4 or \
+            supported["qualified_rules"] != 6 or supported["declarations"] != 5 or \
+            supported["component_values"] != 5 or supported["errors"] != 2 or \
+            supported["recovery_rules"] != 1 or supported["important_declarations"] != 1 or \
+            supported["nested_component_blocks"] != 1 or supported["sections"] != 26 or \
+            supported["negative_manifests"] != 1 or supported["differences"] != 0 or \
+            not supported["deterministic_repeated_bake"] or not supported["physical_preorder_validated"]:
+        fail("CSS Grammar comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+        fail("CSS Grammar package identity mismatch")
+    wpt = supported["wpt"]
+    if wpt["revision"] != "4ad746aa56904f76f7ae069c404c66de1e30564d" or \
+            wpt["tree"] != "b390983ed6d7a6cf9064feee4116670169961f77" or \
+            wpt["total_files"] != 483 or wpt["markup_tests"] != 319 or wpt["supported"] != 4 or \
+            wpt["pending"] != 276 or wpt["excluded"] != 203 or \
+            wpt["inventory_fnv1a"] != "0x326BEC84" or wpt["full_suite_pass_claimed"] or \
+            wpt["executed"] != [
+                {"path": "syntax/declaration-001.xht", "nodes": 5, "rules": 1, "declarations": 1,
+                 "errors": 1, "empty_rules": 0, "recovery_rules": 0, "status": "PASS"},
+                {"path": "syntax/blocks-002.xht", "nodes": 5, "rules": 2, "declarations": 1,
+                 "errors": 0, "empty_rules": 1, "recovery_rules": 0, "status": "PASS"},
+                {"path": "syntax/eof-001.xht", "nodes": 4, "rules": 1, "declarations": 1,
+                 "errors": 0, "empty_rules": 0, "recovery_rules": 1, "status": "PASS"},
+                {"path": "syntax/at-rule-001.xht", "nodes": 11, "rules": 3, "declarations": 3,
+                 "errors": 1, "empty_rules": 0, "recovery_rules": 0, "status": "PASS"}]:
+        fail("CSS Grammar WPT execution or inventory mismatch")
+    inventory = (ROOT / wpt["inventory_path"]).read_bytes()
+    if "0x{:08X}".format(fnv1a(inventory)) != wpt["inventory_fnv1a"] or len(inventory.splitlines()) != 488:
+        fail("CSS Grammar WPT inventory identity mismatch")
+    reference = evidence["reference"]
+    if reference["kind"] != "SPEC_GOLDEN" or reference["revision"] != \
+            "fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a" or reference["browser_comparison_applicable"]:
+        fail("CSS Grammar spec reference mismatch")
+    scope = evidence["scope"]
+    for key in ("stylesheet_rule_declaration_component_modes", "bounded_iterative_trees",
+                "error_recovery_flags", "cross_source_binary_links", "unexecuted_wpt_inputs_are_pending"):
+        if not scope[key]:
+            fail("CSS Grammar implemented-scope mismatch: " + key)
+    for key in ("complete_css_grammar_claimed", "full_w3c_suite_claimed", "complete_css3_claimed",
+                "browser_rendering_claimed"):
+        if scope[key]:
+            fail("CSS Grammar scope exceeds implemented behavior: " + key)
+    validation = evidence["validation"]
+    for key in ("c99_two_sequential_reads", "four_parse_modes", "physical_preorder_and_siblings",
+                "cross_source_indices", "upstream_style_extraction", "wpt_inventory_complete",
+                "compile_disabled_smoke", "runtime_disabled_smoke", "deterministic_repeated_bake"):
+        if not validation[key]:
+            fail("CSS Grammar validation contract mismatch: " + key)
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS Grammar input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css_grammar3_smoke" not in cmake or "athena_css_grammar3_corpus" not in cmake or \
+            "athena_css_grammar3_disabled_smoke" not in cmake or \
+            "athena_implementation_css_grammar3_disabled_cpp11" not in cmake:
+        fail("CSS Grammar CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -5492,8 +5580,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 189:
-        fail("VS2013 runner must invoke 189 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 191:
+        fail("VS2013 runner must invoke 191 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -5765,6 +5853,7 @@ def main():
         validate_css_syntax3()
         validate_css_values3()
         validate_css_namespaces3()
+        validate_css_grammar3()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()
@@ -5873,6 +5962,7 @@ def main():
     print("CSS1 acceptance: 53 properties, 6 behaviors, 59 registry links, 23 focused cases: PASS")
     print("CSS2 selectors: 44 exact colors, 192 exact geometry, 44 exact glyph-Y, 22 commands: PASS")
     print("CSS2 origins: 5 author exact, 4 spec-golden ranks, 40 exact geometry, 9 normalized glyph-Y: PASS")
+    print("CSS Grammar 3: feature 88, 22 nodes, 4 WPT inputs, 4/276/483-file supported/pending/total inventory: PASS")
     print("Per-feature registry: {} cases, {} baseline mappings: PASS".format(
         feature_case_count, feature_mapping_count))
     print("Stream sidecar: {} bytes, FNV-1a 0x{:08X}, {} chunks: PASS".format(

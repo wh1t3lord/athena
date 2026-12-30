@@ -125,6 +125,7 @@ from css_grammar3_evidence import outputs as generate_css_grammar3_evidence
 from css3_cascade_evidence import outputs as generate_css3_cascade_evidence
 from selectors3_evidence import outputs as generate_selectors3_evidence
 from conditional3_evidence import outputs as generate_conditional3_evidence
+from css3_acceptance_evidence import outputs as generate_css3_acceptance_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -299,11 +300,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 247),
-        "vs17": ("v141", 247),
-        "vs19": ("v142", 314),
-        "vs22": ("v143", 314),
-        "vs26": ("v145", 314),
+        "vs13": ("v120", 248),
+        "vs17": ("v141", 248),
+        "vs19": ("v142", 315),
+        "vs22": ("v143", 315),
+        "vs26": ("v145", 315),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -5359,6 +5360,97 @@ def validate_conditional3():
         fail("Conditional3 CTest registration is incomplete")
 
 
+def validate_css3_acceptance():
+    case = "001236_css3_cascade_acceptance"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "acceptance-manifest.txt")
+    for key, value in (("schema", 1), ("sections", 28), ("cascade_records", 9),
+            ("selector_records", 5), ("condition_records", 9), ("condition_groups", 4),
+            ("text_runs", 5), ("glyphs", 5), ("commands", 5), ("draw_calls", 1),
+            ("negative_manifests", 1), ("linked_inventory_count", 3), ("wpt_executed", 3),
+            ("author_exact", 5), ("raster_pixel_deltas", 1049), ("differences", 0),
+            ("package_bytes", 4608), ("complete_css3", 0), ("full_w3c_suite", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS3 acceptance manifest mismatch: " + key)
+    if fields["profile"] != "CSS3_CASCADE_ACCEPTANCE" or fields["status"] != "PASS" or \
+            fields["feature_ids"] != "89,90,91" or fields["section_ids"] != "84,85,86" or \
+            fields["package_fnv1a"] != "0x8C7BE281" or fields["rgba_fnv1a"] != "0x0B827F85":
+        fail("CSS3 acceptance profile/status/package identity mismatch")
+    for path, content in generate_css3_acceptance_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS3 acceptance reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "acceptance-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
+            supported["feature_ids"] != [89, 90, 91] or supported["sections"] != [84, 85, 86] or \
+            supported["section_count"] != 28 or supported["cascade_records"] != 9 or \
+            supported["selector_records"] != 5 or supported["condition_records"] != 9 or \
+            supported["condition_groups"] != 4 or supported["text_runs"] != 5 or \
+            supported["glyphs"] != 5 or supported["commands"] != 5 or supported["draw_calls"] != 1 or \
+            supported["negative_manifests"] != 1 or supported["differences"] != 0 or \
+            not supported["deterministic_repeated_bake"] or not supported["physical_preorder_validated"]:
+        fail("CSS3 acceptance comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+        fail("CSS3 acceptance package identity mismatch")
+    expected_inventories = [
+        ("cascade", 162, 3, 98, 61, "0x6D7CE7B3"),
+        ("selectors", 987, 3, 553, 431, "0xBE2A1434"),
+        ("conditional", 530, 3, 134, 393, "0x7898CBC4")]
+    if len(supported["linked_inventories"]) != 3:
+        fail("CSS3 acceptance linked inventory count mismatch")
+    for record, expected in zip(supported["linked_inventories"], expected_inventories):
+        module, total, supported_count, pending, excluded, identity = expected
+        if (record["module"], record["total_files"], record["supported"], record["pending"],
+                record["excluded"], record["inventory_fnv1a"]) != \
+                (module, total, supported_count, pending, excluded, identity) or \
+                record["full_suite_pass_claimed"] or \
+                "0x{:08X}".format(fnv1a((ROOT / record["path"]).read_bytes())) != identity:
+            fail("CSS3 acceptance linked inventory mismatch: " + module)
+    wpt = supported["wpt"]
+    if wpt["revision"] != "4ad746aa56904f76f7ae069c404c66de1e30564d" or \
+            wpt["full_suite_pass_claimed"] or wpt["executed"] != [
+                {"path": "cascade/specificity-003.xht", "color": 0x008000FF, "inline": 0,
+                 "ids": 1, "tags": 0, "condition_records": 0, "status": "PASS"},
+                {"path": "selectors/attribute-value-selector-001.xht", "color": 0x008000FF,
+                 "other_color": 0x000000FF, "kind": 26, "condition_records": 0, "status": "PASS"},
+                {"path": "conditional/at-supports-002.html", "backgrounds": [0x008000FF],
+                 "condition_records": 4, "status": "PASS"}]:
+        fail("CSS3 acceptance WPT execution mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["documents"] != 1 or browser["author_exact"] != 5 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x480" or browser["dpr"] != 1 or \
+            browser["raster_pixel_deltas"] != 1049 or not browser["from_surface"] or \
+            browser["browser_pixel_identity_claimed"]:
+        fail("CSS3 acceptance Brave comparison mismatch")
+    scope = evidence["scope"]
+    for key in ("conditional_specificity", "negation_argument_specificity",
+                "all_defaulting_inside_conditions", "dynamic_rule_queries",
+                "three_compile_disabled_rejections", "three_runtime_disabled_switches",
+                "unexecuted_wpt_inputs_are_pending"):
+        if not scope[key]:
+            fail("CSS3 acceptance implemented-scope mismatch: " + key)
+    for key in ("complete_css3_claimed", "full_w3c_suite_claimed", "browser_identical_claimed"):
+        if scope[key]:
+            fail("CSS3 acceptance scope exceeds implemented behavior: " + key)
+    validation = evidence["validation"]
+    for key in ("c99_two_sequential_reads", "all_three_sections_checked",
+                "layout_text_colors_checked", "linked_wpt_executed", "linked_inventories_complete",
+                "compile_disabled_smoke", "runtime_disabled_smoke", "deterministic_repeated_bake"):
+        if not validation[key]:
+            fail("CSS3 acceptance validation contract mismatch: " + key)
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS3 acceptance input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css3_acceptance_smoke" not in cmake or "athena_css3_acceptance_corpus" not in cmake or \
+            "--cascade-disabled" not in cmake or "--selectors-disabled" not in cmake or \
+            "--conditional-disabled" not in cmake:
+        fail("CSS3 acceptance CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -5873,8 +5965,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 197:
-        fail("VS2013 runner must invoke 197 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 198:
+        fail("VS2013 runner must invoke 198 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -6150,6 +6242,7 @@ def main():
         validate_css3_cascade()
         validate_selectors3()
         validate_conditional3()
+        validate_css3_acceptance()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

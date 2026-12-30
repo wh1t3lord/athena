@@ -1,5 +1,36 @@
 # Athena — история выполненной работы
 
+## 2026-12-30 — Этап 5.5.4: Cascade/selectors/conditional acceptance
+
+1. **Единый combined package без нового feature ID.**
+   - Case `001236_css3_cascade_acceptance` включает `css-cascade3`, `selectors3` и `conditional3` одновременно. Package содержит sections 84/85/86 с прежними 24/16/18-byte strides и optional bitmap `512+1024+2048=3584`.
+   - C99 smoke проверяет два sequential reads, все три record APIs и независимость runtime switches: отключение одного модуля не меняет два других. Existing compile-disabled Cascade3/Selectors3/Conditional3 loaders независимо отклоняют combined package.
+
+2. **Conditional specificity и `all` defaulting.**
+   - `section:not(#gamma)[data-value^=prefix]` побеждает поздний `#alpha`: negated ID, attribute и type компоненты дают `(ids=1, classes=1, tags=1)`. `.beta:not(.gamma)` даёт два class components; `#gamma` выполняет `all: initial` перед explicit color.
+   - Четыре condition groups владеют rule ranges. Print-only `#delta` suppressed в baked screen layout, но `athena_css3_condition_rule_active` возвращает active для print; unconditional rule активен для обоих media. Dynamic relayout не объявляется.
+   - Исправлен innermost owner lookup при одинаковых ranges: более поздняя nested group выбирается перед parent, сохраняя deterministic screen/print results.
+
+3. **Linked WPT и полные inventories.**
+   - Три byte-exact upstream inputs исполняются сразу со всеми директивами: cascade `specificity-003.xht` (green/ID/no inline), selectors `attribute-value-selector-001.xht` (green div2/black div1/kind 26), conditional `at-supports-002.html` (green background/four records).
+   - Полные classifications не дублируются: linked inventory хранит paths/counts/FNV для cascade **162 = 3/98/61**, selectors **987 = 3/553/431**, conditional **530 = 3/134/393**. Evidence читает каждый linked file и проверяет identity и totals.
+   - Unexecuted inputs остаются pending; complete CSS3/full W3C PASS не объявляется.
+
+4. **Binary, Brave и integration evidence.**
+   - Package — **4 608 bytes / 28 sections**, FNV-1a `0x8C7BE281`; RGBA — `0x0B827F85`. Содержит **26 DOM nodes / 8 rules / 14 declarations**, **9 cascade + 5 selector + 9 condition records**, **5 text runs / 5 glyphs / 5 commands / 1 batch / 1 draw call**.
+   - Brave 159.1.101.68 при 640×480/DPR 1 подтверждает все **5 computed text colors**. Full raster — **1 049 channel-byte deltas**, browser-identical PASS не объявляется.
+   - Добавлены acceptance smoke/evidence/CTest, ordered manifest, English case/docs, root/IDE README и `validate_css3_acceptance`. Offline GUID `...0180`; solutions — **248/248/315/315/315**, native tests — **198**, manifest — **1 236 cases / 2 364 mappings**. `AGENTS.md` — **32 753 bytes**, ниже 32 KiB; следующий этап начинается с компактного сокращения перед новыми правилами.
+
+5. **Полный VS2026 и Release verification.**
+   - Полный VS2026 Debug build и CTest — **1 431/1 431**, **57.11 s**, включая acceptance smoke/corpus и **1 094 registry tests**.
+   - GCC Release и Clang Release воспроизводят combined package, три linked WPT и все compile-disabled rejections с **0 changed**. Manifests и source/sanitizer guards проходят.
+   - Complete CSS3, dynamic relayout, full WPT и browser-identical PASS не объявляются.
+
+6. **Focused gate и переход к Color/Backgrounds/Borders.**
+   - Focused gate — **5:27.940**: VS2013 **1:54.171**, VS2026 **1:07.377**, WSL manifest/license **2:26.274**, whitespace **0.102 s**. Все четыре VS2013 configurations, VS2026 native solution, applications и **198 native tests** успешны.
+   - Финальный manifest подтвердил **1 236 cases / 2 364 mappings**, **5/5 committed solutions**, linked CSS3 acceptance evidence и source/sanitizer guards. Feature registry — **4 380 generated files / 0 changed**; root `.obj`/executables отсутствуют, `git diff --check` проходит.
+   - **Этап 5.5 завершён в подтверждённом scope.** Следующий пункт — **5.6.1 CSS Color Level 3**: RGB/RGBA/HSL/HSLA, `transparent`/`currentColor`, canonical RGBA8 records и независимые switches. Перед новыми правилами AGENTS требуется компактно сократить, сохранив действующие contracts.
+
 ## 2026-12-30 — Этап 5.5.3: CSS Conditional Rules Level 3
 
 1. **Feature 91 и линейный condition ABI.**

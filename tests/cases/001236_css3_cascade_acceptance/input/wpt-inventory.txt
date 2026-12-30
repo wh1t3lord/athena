@@ -1,0 +1,6 @@
+# CSS3 acceptance linked inventories v1
+# revision=4ad746aa56904f76f7ae069c404c66de1e30564d
+# module|path|fnv1a|total|supported|pending|excluded
+cascade|tests/cases/001233_css3_cascade/input/wpt-inventory.txt|0x6D7CE7B3|162|3|98|61
+selectors|tests/cases/001234_selectors3/input/wpt-inventory.txt|0xBE2A1434|987|3|553|431
+conditional|tests/cases/001235_conditional3/input/wpt-inventory.txt|0x7898CBC4|530|3|134|393

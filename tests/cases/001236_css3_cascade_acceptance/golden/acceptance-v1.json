@@ -1,0 +1,177 @@
+{
+  "browser_comparisons": {
+    "author_exact": 5,
+    "browser_pixel_identity_claimed": false,
+    "browser_png_sha256": "28d78b91a7dacf9657519b1480c49b5305b11b1f531e005f1b80a2ff2fa92aff",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "comparison": "All five linked-feature text colors match Brave at 640x480",
+    "documents": 1,
+    "dpr": 1,
+    "from_surface": true,
+    "metadata_fnv1a": "0xD0534A12",
+    "raster_pixel_deltas": 1049,
+    "reference_rgba_fnv1a": "0x0B827F85",
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "acceptance.athbake": {
+      "fnv1a": "0x4CBEECEE",
+      "path": "tests/cases/001236_css3_cascade_acceptance/input/acceptance.athbake"
+    },
+    "acceptance.css": {
+      "fnv1a": "0xBF94632D",
+      "path": "tests/cases/001236_css3_cascade_acceptance/input/acceptance.css"
+    },
+    "acceptance.html": {
+      "fnv1a": "0x3C08BBE7",
+      "path": "tests/cases/001236_css3_cascade_acceptance/input/acceptance.html"
+    },
+    "invalid.athbake": {
+      "fnv1a": "0x648BAB53",
+      "path": "tests/cases/001236_css3_cascade_acceptance/input/invalid.athbake"
+    },
+    "wpt-inventory.txt": {
+      "fnv1a": "0x12ED9F8E",
+      "path": "tests/cases/001236_css3_cascade_acceptance/input/wpt-inventory.txt"
+    },
+    "wpt/at-supports-002.html": {
+      "fnv1a": "0xE58E0B46",
+      "path": "tests/cases/001236_css3_cascade_acceptance/input/wpt/at-supports-002.html"
+    },
+    "wpt/attribute-value-selector-001.xht": {
+      "fnv1a": "0xC3DEA6A7",
+      "path": "tests/cases/001236_css3_cascade_acceptance/input/wpt/attribute-value-selector-001.xht"
+    },
+    "wpt/specificity-003.xht": {
+      "fnv1a": "0x59F958DC",
+      "path": "tests/cases/001236_css3_cascade_acceptance/input/wpt/specificity-003.xht"
+    }
+  },
+  "profile": "CSS3_CASCADE_ACCEPTANCE",
+  "reference": {
+    "browser_comparison_applicable": true,
+    "kind": "LINKED_SPEC_GOLDEN",
+    "modules": [
+      "CSS Cascading Level 3",
+      "Selectors Level 3",
+      "CSS Conditional Rules Level 3"
+    ],
+    "revision": "fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a"
+  },
+  "schema": 1,
+  "scope": {
+    "all_defaulting_inside_conditions": true,
+    "browser_identical_claimed": false,
+    "complete_css3_claimed": false,
+    "conditional_specificity": true,
+    "dynamic_rule_queries": true,
+    "full_w3c_suite_claimed": false,
+    "negation_argument_specificity": true,
+    "three_compile_disabled_rejections": true,
+    "three_runtime_disabled_switches": true,
+    "unexecuted_wpt_inputs_are_pending": true
+  },
+  "status": "PASS",
+  "supported": {
+    "cascade_records": 9,
+    "commands": 5,
+    "condition_groups": 4,
+    "condition_records": 9,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "draw_calls": 1,
+    "feature_ids": [
+      89,
+      90,
+      91
+    ],
+    "glyphs": 5,
+    "linked_inventories": [
+      {
+        "excluded": 61,
+        "full_suite_pass_claimed": false,
+        "inventory_fnv1a": "0x6D7CE7B3",
+        "module": "cascade",
+        "path": "tests/cases/001233_css3_cascade/input/wpt-inventory.txt",
+        "pending": 98,
+        "supported": 3,
+        "total_files": 162
+      },
+      {
+        "excluded": 431,
+        "full_suite_pass_claimed": false,
+        "inventory_fnv1a": "0xBE2A1434",
+        "module": "selectors",
+        "path": "tests/cases/001234_selectors3/input/wpt-inventory.txt",
+        "pending": 553,
+        "supported": 3,
+        "total_files": 987
+      },
+      {
+        "excluded": 393,
+        "full_suite_pass_claimed": false,
+        "inventory_fnv1a": "0x7898CBC4",
+        "module": "conditional",
+        "path": "tests/cases/001235_conditional3/input/wpt-inventory.txt",
+        "pending": 134,
+        "supported": 3,
+        "total_files": 530
+      }
+    ],
+    "negative_manifests": 1,
+    "package_bytes": 4608,
+    "package_fnv1a": "0x8C7BE281",
+    "package_path": "tests/cases/001236_css3_cascade_acceptance/golden/acceptance-v1.athb",
+    "physical_preorder_validated": true,
+    "section_count": 28,
+    "sections": [
+      84,
+      85,
+      86
+    ],
+    "selector_records": 5,
+    "text_runs": 5,
+    "wpt": {
+      "executed": [
+        {
+          "color": 8388863,
+          "condition_records": 0,
+          "ids": 1,
+          "inline": 0,
+          "path": "cascade/specificity-003.xht",
+          "status": "PASS",
+          "tags": 0
+        },
+        {
+          "color": 8388863,
+          "condition_records": 0,
+          "kind": 26,
+          "other_color": 255,
+          "path": "selectors/attribute-value-selector-001.xht",
+          "status": "PASS"
+        },
+        {
+          "backgrounds": [
+            8388863
+          ],
+          "condition_records": 4,
+          "path": "conditional/at-supports-002.html",
+          "status": "PASS"
+        }
+      ],
+      "full_suite_pass_claimed": false,
+      "revision": "4ad746aa56904f76f7ae069c404c66de1e30564d"
+    }
+  },
+  "validation": {
+    "all_three_sections_checked": true,
+    "c99_two_sequential_reads": true,
+    "compile_disabled_smoke": true,
+    "deterministic_repeated_bake": true,
+    "layout_text_colors_checked": true,
+    "linked_inventories_complete": true,
+    "linked_wpt_executed": true,
+    "per_package_timeout_seconds": 15,
+    "runtime_disabled_smoke": true
+  }
+}

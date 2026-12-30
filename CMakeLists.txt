@@ -1856,6 +1856,13 @@ if(ATHENA_BUILD_TESTS)
     set_target_properties(athena_conditional3_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_conditional3_disabled_smoke COMMAND athena_conditional3_disabled_smoke
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001235_conditional3/golden/conditional-v1.athb")
+    add_executable(athena_css3_acceptance_smoke
+        tests/cases/001236_css3_cascade_acceptance/acceptance_smoke.c)
+    target_link_libraries(athena_css3_acceptance_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_css3_acceptance_smoke)
+    set_target_properties(athena_css3_acceptance_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_css3_acceptance_smoke COMMAND athena_css3_acceptance_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001236_css3_cascade_acceptance/golden/acceptance-v1.athb")
     set(ATHENA_HTML50_CONSTRAINTS_PACKAGE
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001172_html50_constraints/golden/constraints-v1.athb")
     add_executable(athena_html50_constraints_smoke tests/cases/001172_html50_constraints/html50_constraints_smoke.c)
@@ -2460,6 +2467,12 @@ if(ATHENA_BUILD_TESTS)
         add_test(NAME athena_conditional3_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/conditional3_evidence.py"
             --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_conditional3_smoke> --check)
+        add_test(NAME athena_css3_acceptance_corpus COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/css3_acceptance_evidence.py"
+            --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_css3_acceptance_smoke>
+            --cascade-disabled $<TARGET_FILE:athena_css3_cascade_disabled_smoke>
+            --selectors-disabled $<TARGET_FILE:athena_selectors3_disabled_smoke>
+            --conditional-disabled $<TARGET_FILE:athena_conditional3_disabled_smoke> --check)
         add_test(NAME athena_html51_temporal_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/html51_temporal_evidence.py" --check)
         add_test(NAME athena_html52_delta_corpus COMMAND "${Python3_EXECUTABLE}"

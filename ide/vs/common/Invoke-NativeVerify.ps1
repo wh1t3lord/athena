@@ -559,6 +559,9 @@ $tests = @(
     ) },
     @{ Name = 'athena_conditional3_disabled_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001235_conditional3\golden\conditional-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_acceptance_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001236_css3_cascade_acceptance\golden\acceptance-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

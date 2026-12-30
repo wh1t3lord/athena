@@ -568,6 +568,15 @@ $tests = @(
     ) },
     @{ Name = 'athena_css3_color_disabled_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001237_css3_color\golden\color-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_background_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001238_css3_background\golden\background-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_background_disabled_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001238_css3_background\golden\background-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_background_clip_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001238_css3_background\golden\background-clip-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

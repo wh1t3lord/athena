@@ -127,6 +127,7 @@ from selectors3_evidence import outputs as generate_selectors3_evidence
 from conditional3_evidence import outputs as generate_conditional3_evidence
 from css3_acceptance_evidence import outputs as generate_css3_acceptance_evidence
 from css3_color_evidence import outputs as generate_css3_color_evidence
+from background3_evidence import outputs as generate_background3_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -301,11 +302,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 251),
-        "vs17": ("v141", 251),
-        "vs19": ("v142", 318),
-        "vs22": ("v143", 318),
-        "vs26": ("v145", 318),
+        "vs13": ("v120", 255),
+        "vs17": ("v141", 255),
+        "vs19": ("v142", 322),
+        "vs22": ("v143", 322),
+        "vs26": ("v145", 322),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -5546,6 +5547,104 @@ def validate_css3_color():
         fail("CSS3 color CTest registration is incomplete")
 
 
+def validate_background3():
+    case = "001238_css3_background"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "background-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 93), ("section", 88),
+            ("record_bytes", 32), ("background_records", 8), ("gradient_layers", 6),
+            ("solid_layers", 2), ("targets", 5), ("sections", 25), ("text_runs", 5),
+            ("glyphs", 5), ("commands", 13), ("batches", 12), ("draw_calls", 12),
+            ("negative_manifests", 2), ("wpt_total", 1161), ("wpt_supported", 1),
+            ("wpt_pending", 705), ("wpt_excluded", 455), ("wpt_executed", 1),
+            ("author_exact", 6), ("raster_pixel_deltas", 71898), ("differences", 0),
+            ("package_bytes", 5184), ("clip_package_bytes", 5952), ("clip_sections", 27),
+            ("complete_css_background3", 0), ("full_w3c_suite", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS3 background manifest mismatch: " + key)
+    if fields["profile"] != "CSS_BACKGROUND_3" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0xA7B4D956" or fields["rgba_fnv1a"] != "0x4159829D" or \
+            fields["clip_package_fnv1a"] != "0x7010A1B4" or fields["clip_rgba_fnv1a"] != "0xF31E9245" or \
+            fields["wpt_inventory_fnv1a"] != "0xB97AA17F" or \
+            fields["wpt_tree"] != "3aa5ec6e3fa55acf5eb743ef321aa67284bd6ee4":
+        fail("CSS3 background profile/status/package/WPT identity mismatch")
+    for path, content in generate_background3_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS3 background reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "background-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
+            supported["feature_id"] != 93 or supported["section"] != 88 or \
+            supported["record_bytes"] != 32 or supported["background_records"] != 8 or \
+            supported["gradient_layers"] != 6 or supported["solid_layers"] != 2 or \
+            supported["targets"] != 5 or supported["sections"] != 25 or \
+            supported["text_runs"] != 5 or supported["glyphs"] != 5 or \
+            supported["commands"] != 13 or supported["batches"] != 12 or \
+            supported["draw_calls"] != 12 or supported["negative_manifests"] != 2 or \
+            supported["differences"] != 0 or not supported["deterministic_repeated_bake"] or \
+            not supported["physical_preorder_validated"]:
+        fail("CSS3 background comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+        fail("CSS3 background package identity mismatch")
+    wpt = supported["wpt"]
+    if wpt["revision"] != "4ad746aa56904f76f7ae069c404c66de1e30564d" or \
+            wpt["tree"] != "3aa5ec6e3fa55acf5eb743ef321aa67284bd6ee4" or \
+            wpt["total_files"] != 1161 or wpt["supported"] != 1 or wpt["pending"] != 705 or \
+            wpt["excluded"] != 455 or wpt["inventory_fnv1a"] != "0xB97AA17F" or \
+            wpt["full_suite_pass_claimed"] or wpt["executed"] != [
+                {"path": "background-clip-content-box-001.html", "sections": 27,
+                 "layers": 2, "commands": 25, "batches": 3, "status": "PASS"}] or \
+            wpt["package_fnv1a"] != "0x7010A1B4" or wpt["rgba_fnv1a"] != "0xF31E9245":
+        fail("CSS3 background WPT execution or inventory mismatch")
+    inventory = (ROOT / wpt["inventory_path"]).read_bytes()
+    if "0x{:08X}".format(fnv1a(inventory)) != wpt["inventory_fnv1a"] or \
+            len(inventory.splitlines()) != 1166:
+        fail("CSS3 background WPT inventory identity mismatch")
+    clip_binary = (ROOT / wpt["package_path"]).read_bytes()
+    if len(clip_binary) != 5952 or "0x{:08X}".format(fnv1a(clip_binary)) != wpt["package_fnv1a"]:
+        fail("CSS3 background clip package identity mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["documents"] != 1 or browser["author_exact"] != 6 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x480" or browser["dpr"] != 1 or \
+            browser["raster_pixel_deltas"] != 71898 or not browser["from_surface"] or \
+            browser["browser_pixel_identity_claimed"]:
+        fail("CSS3 background Brave comparison mismatch")
+    reference = evidence["reference"]
+    if reference["kind"] != "SPEC_GOLDEN" or reference["revision"] != \
+            "fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a" or not reference["browser_comparison_applicable"]:
+        fail("CSS3 background spec reference mismatch")
+    scope = evidence["scope"]
+    for key in ("linear_gradients", "multiple_layers", "solid_underlay",
+                "origin_clip_explicit_size", "procedural_reference_raster",
+                "unexecuted_wpt_inputs_are_pending"):
+        if not scope[key]:
+            fail("CSS3 background implemented-scope mismatch: " + key)
+    for key in ("d3d11_gradient_supported", "complete_css_background3_claimed",
+                "full_w3c_suite_claimed", "browser_identical_claimed"):
+        if scope[key]:
+            fail("CSS3 background scope exceeds implemented behavior: " + key)
+    validation = evidence["validation"]
+    for key in ("c99_two_sequential_reads", "layer_order_checked",
+                "gradient_pixels_checked", "solid_clip_pixels_checked", "origin_clip_size_checked",
+                "malformed_record_rejected", "invalid_gradient_rejected", "upstream_wpt_executed",
+                "wpt_inventory_complete", "compile_disabled_smoke", "runtime_disabled_smoke",
+                "deterministic_repeated_bake"):
+        if not validation[key]:
+            fail("CSS3 background validation contract mismatch: " + key)
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS3 background input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css3_background_smoke" not in cmake or "athena_css3_background_corpus" not in cmake or \
+            "athena_css3_background_clip_smoke" not in cmake or \
+            "athena_css3_background_disabled_smoke" not in cmake or \
+            "athena_implementation_background3_disabled_cpp11" not in cmake:
+        fail("CSS3 background CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -6060,8 +6159,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 200:
-        fail("VS2013 runner must invoke 200 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 203:
+        fail("VS2013 runner must invoke 203 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -6339,6 +6438,7 @@ def main():
         validate_conditional3()
         validate_css3_acceptance()
         validate_css3_color()
+        validate_background3()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

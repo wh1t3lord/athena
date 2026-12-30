@@ -435,6 +435,13 @@ if(ATHENA_BUILD_TESTS)
         ATHENA_CSS_COLOR3_ENABLED=0)
     athena_configure_cxx(athena_implementation_color3_disabled_cpp11 11)
 
+    add_library(athena_implementation_background3_disabled_cpp11 STATIC
+        tests/support/implementation_cpp11.cpp)
+    target_link_libraries(athena_implementation_background3_disabled_cpp11 PUBLIC athena)
+    target_compile_definitions(athena_implementation_background3_disabled_cpp11 PRIVATE
+        ATHENA_BACKGROUND3_ENABLED=0)
+    athena_configure_cxx(athena_implementation_background3_disabled_cpp11 11)
+
     enable_testing()
     find_package(Threads REQUIRED)
 
@@ -1886,6 +1893,29 @@ if(ATHENA_BUILD_TESTS)
     set_target_properties(athena_css3_color_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_css3_color_disabled_smoke COMMAND athena_css3_color_disabled_smoke
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001237_css3_color/golden/color-v1.athb")
+    add_executable(athena_css3_background_smoke
+        tests/cases/001238_css3_background/css3_background_smoke.c)
+    target_link_libraries(athena_css3_background_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_css3_background_smoke)
+    set_target_properties(athena_css3_background_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_css3_background_smoke COMMAND athena_css3_background_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001238_css3_background/golden/background-v1.athb")
+    add_executable(athena_css3_background_clip_smoke
+        tests/cases/001238_css3_background/background_clip_smoke.c)
+    target_link_libraries(athena_css3_background_clip_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_css3_background_clip_smoke)
+    set_target_properties(athena_css3_background_clip_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_css3_background_clip_smoke COMMAND athena_css3_background_clip_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001238_css3_background/golden/background-clip-v1.athb")
+    add_executable(athena_css3_background_disabled_smoke
+        tests/cases/001238_css3_background/css3_background_disabled_smoke.c)
+    target_link_libraries(athena_css3_background_disabled_smoke PRIVATE
+        athena_implementation_background3_disabled_cpp11)
+    target_compile_definitions(athena_css3_background_disabled_smoke PRIVATE ATHENA_BACKGROUND3_ENABLED=0)
+    athena_configure_c(athena_css3_background_disabled_smoke)
+    set_target_properties(athena_css3_background_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_css3_background_disabled_smoke COMMAND athena_css3_background_disabled_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001238_css3_background/golden/background-v1.athb")
     set(ATHENA_HTML50_CONSTRAINTS_PACKAGE
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001172_html50_constraints/golden/constraints-v1.athb")
     add_executable(athena_html50_constraints_smoke tests/cases/001172_html50_constraints/html50_constraints_smoke.c)
@@ -2499,6 +2529,10 @@ if(ATHENA_BUILD_TESTS)
         add_test(NAME athena_css3_color_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/css3_color_evidence.py"
             --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_css3_color_smoke> --check)
+        add_test(NAME athena_css3_background_corpus COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/background3_evidence.py"
+            --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_css3_background_smoke>
+            --clip-smoke $<TARGET_FILE:athena_css3_background_clip_smoke> --check)
         add_test(NAME athena_html51_temporal_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/html51_temporal_evidence.py" --check)
         add_test(NAME athena_html52_delta_corpus COMMAND "${Python3_EXECUTABLE}"

@@ -184,6 +184,8 @@ def package_data(package):
         for index in range(sections[86]["count"])] if 86 in sections else []
     color_records = [struct.unpack_from("<6HI", payload, sections[87]["offset"] + index * 16)
         for index in range(sections[87]["count"])] if 87 in sections else []
+    background_records = [struct.unpack_from("<8H2I2f", payload, sections[88]["offset"] + index * 32)
+        for index in range(sections[88]["count"])] if 88 in sections else []
     declarations = [struct.unpack_from("<4H", payload, sections[19]["offset"] + index * 8)
                     for index in range(sections[19]["count"])]
     rules = [struct.unpack_from("<8H", payload, sections[2]["offset"] + index * 16)
@@ -192,7 +194,7 @@ def package_data(package):
             "nodes": nodes, "ids": ids, "names": names, "texts": texts, "glyphs": glyphs,
             "boxes": boxes, "records": records, "selector_records": selector_records,
             "condition_records": condition_records, "color_records": color_records,
-            "declarations": declarations, "rules": rules}
+            "background_records": background_records, "declarations": declarations, "rules": rules}
 
 
 def validate_main(data):

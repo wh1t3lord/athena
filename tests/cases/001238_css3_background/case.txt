@@ -1,0 +1,1 @@
+CSS Backgrounds Level 3: linear gradients, multiple layers, origin/clip/size, procedural paint commands, feature 93, section 88 and independent switches.

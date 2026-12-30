@@ -1,0 +1,134 @@
+{
+  "browser_comparisons": {
+    "author_exact": 6,
+    "browser_pixel_identity_claimed": false,
+    "browser_png_sha256": "16d7747520443836ffeb7998857f116b30fad0ae8dbf00aacd2f07ef5f28765a",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "comparison": "All six background images, origins, clips, sizes, and colors match Brave",
+    "documents": 1,
+    "dpr": 1,
+    "from_surface": true,
+    "metadata_fnv1a": "0xC819C483",
+    "raster_pixel_deltas": 71898,
+    "reference_rgba_fnv1a": "0x4159829D",
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "background.athbake": {
+      "fnv1a": "0xFDFBABAE",
+      "path": "tests/cases/001238_css3_background/input/background.athbake"
+    },
+    "background.css": {
+      "fnv1a": "0x7448E5AB",
+      "path": "tests/cases/001238_css3_background/input/background.css"
+    },
+    "background.html": {
+      "fnv1a": "0x4D839A96",
+      "path": "tests/cases/001238_css3_background/input/background.html"
+    },
+    "invalid-gradient.athbake": {
+      "fnv1a": "0x02FF2FAC",
+      "path": "tests/cases/001238_css3_background/input/invalid-gradient.athbake"
+    },
+    "invalid-gradient.css": {
+      "fnv1a": "0x386BC329",
+      "path": "tests/cases/001238_css3_background/input/invalid-gradient.css"
+    },
+    "invalid.athbake": {
+      "fnv1a": "0xF4E88F47",
+      "path": "tests/cases/001238_css3_background/input/invalid.athbake"
+    },
+    "wpt-inventory.txt": {
+      "fnv1a": "0xB97AA17F",
+      "path": "tests/cases/001238_css3_background/input/wpt-inventory.txt"
+    },
+    "wpt/background-clip-content-box-001.html": {
+      "fnv1a": "0x7E4A25B9",
+      "path": "tests/cases/001238_css3_background/input/wpt/background-clip-content-box-001.html"
+    }
+  },
+  "profile": "CSS_BACKGROUND_3",
+  "reference": {
+    "browser_comparison_applicable": true,
+    "kind": "SPEC_GOLDEN",
+    "module": "CSS Backgrounds Level 3",
+    "revision": "fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a",
+    "source": "https://raw.githubusercontent.com/w3c/csswg-drafts/fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a/css-backgrounds-3/Overview.bs"
+  },
+  "schema": 1,
+  "scope": {
+    "browser_identical_claimed": false,
+    "complete_css_background3_claimed": false,
+    "d3d11_gradient_supported": false,
+    "full_w3c_suite_claimed": false,
+    "linear_gradients": true,
+    "multiple_layers": true,
+    "origin_clip_explicit_size": true,
+    "procedural_reference_raster": true,
+    "solid_underlay": true,
+    "unexecuted_wpt_inputs_are_pending": true
+  },
+  "status": "PASS",
+  "supported": {
+    "background_records": 8,
+    "batches": 12,
+    "commands": 13,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "draw_calls": 12,
+    "feature_id": 93,
+    "glyphs": 5,
+    "gradient_layers": 6,
+    "negative_manifests": 2,
+    "package_bytes": 5184,
+    "package_fnv1a": "0xA7B4D956",
+    "package_path": "tests/cases/001238_css3_background/golden/background-v1.athb",
+    "physical_preorder_validated": true,
+    "record_bytes": 32,
+    "section": 88,
+    "sections": 25,
+    "solid_layers": 2,
+    "targets": 5,
+    "text_runs": 5,
+    "wpt": {
+      "excluded": 455,
+      "executed": [
+        {
+          "batches": 3,
+          "commands": 25,
+          "layers": 2,
+          "path": "background-clip-content-box-001.html",
+          "sections": 27,
+          "status": "PASS"
+        }
+      ],
+      "full_suite_pass_claimed": false,
+      "inventory_fnv1a": "0xB97AA17F",
+      "inventory_path": "tests/cases/001238_css3_background/input/wpt-inventory.txt",
+      "package_fnv1a": "0x7010A1B4",
+      "package_path": "tests/cases/001238_css3_background/golden/background-clip-v1.athb",
+      "pending": 705,
+      "revision": "4ad746aa56904f76f7ae069c404c66de1e30564d",
+      "rgba_fnv1a": "0xF31E9245",
+      "supported": 1,
+      "total_files": 1161,
+      "tree": "3aa5ec6e3fa55acf5eb743ef321aa67284bd6ee4",
+      "upstream": "https://github.com/web-platform-tests/wpt/tree/4ad746aa56904f76f7ae069c404c66de1e30564d/css/css-backgrounds"
+    }
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_disabled_smoke": true,
+    "deterministic_repeated_bake": true,
+    "gradient_pixels_checked": true,
+    "invalid_gradient_rejected": true,
+    "layer_order_checked": true,
+    "malformed_record_rejected": true,
+    "origin_clip_size_checked": true,
+    "per_package_timeout_seconds": 15,
+    "runtime_disabled_smoke": true,
+    "solid_clip_pixels_checked": true,
+    "upstream_wpt_executed": true,
+    "wpt_inventory_complete": true
+  }
+}

@@ -226,6 +226,9 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_acceptance_smoke.exe" "%ATHENA_ROOT%\tests\cases\001236_css3_cascade_acceptance\golden\acceptance-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_color_smoke.exe" "%ATHENA_ROOT%\tests\cases\001237_css3_color\golden\color-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_color_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001237_css3_color\golden\color-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_background_smoke.exe" "%ATHENA_ROOT%\tests\cases\001238_css3_background\golden\background-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_background_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001238_css3_background\golden\background-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_background_clip_smoke.exe" "%ATHENA_ROOT%\tests\cases\001238_css3_background\golden\background-clip-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

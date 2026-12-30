@@ -1,5 +1,39 @@
 # Athena — история выполненной работы
 
+## 2026-12-31 — Этап 5.6.2: CSS Backgrounds Level 3
+
+1. **Feature 93 и линейный background ABI.**
+   - Добавлены default-on `ATHENA_BACKGROUND3_ENABLED`, extended feature 93 и independent runtime switch. Compile-off lookup/package возвращает `NOT_COMPILED`, runtime-off — `UNSUPPORTED_FEATURE`.
+   - Optional section 88 содержит 32-byte records: node/declaration/layer IDs, origin/clip/size/direction lookup values, bit flags, две RGBA8 color stops и explicit dimensions. Public C99 `athena_css3_background_layer_at` и `athena_css3_background_layers` читают records напрямую без CSS parsing/cache.
+   - Validation проверяет node/declaration/layer ranges, preorder, known flag mask, origin/clip/size/direction values, explicit dimensions и alpha. Existing section IDs/strides и two-read loader не изменены.
+   - Полная сборка выявила unguarded solid helper в compile-off paint validation; вызов помещён под `#if ATHENA_BACKGROUND3_ENABLED`. После исправления default/clip/disabled focused tests проходят **3/3**.
+
+2. **Multiple layers, gradients и clipping.**
+   - Baker поддерживает до восьми layers на node, two-stop `linear-gradient()` в направлениях right/bottom/bottom-right/top-right, solid underlay, `background-origin`, `background-clip` и `background-size:auto/cover/contain/explicit`.
+   - Color stops используют общий Color3 parser, включая alpha. Properties 123–125 interned вместе с background declaration metadata; combined CSS3 manifest поддерживает необходимый upstream absolute positioning.
+   - Solid underlay рисуется первым, gradient commands выдаются в обратном порядке, чтобы первый CSS layer оставался сверху. Origin/content clipping и nearest parent clip используют общий clip index; reference backend исполняет procedural RGBA raster, D3D11 gradient возвращает `UNSUPPORTED_FEATURE`.
+
+3. **WPT, Brave и render evidence.**
+   - Case `001238_css3_background`: **26 DOM nodes / 8 rules / 31 declarations / 8 background records**, **5 text runs / 5 glyphs / 13 commands / 12 batches / 12 draw calls**. Шесть gradient layers и два solid underlays; package — **5 184 bytes / 25 sections**, FNV-1a `0xA7B4D956`, RGBA `0x4159829D`.
+   - Upstream `background-clip-content-box-001.html` исполняется с exact blue-edge/orange-content checks. Package — **5 952 bytes / 27 sections**, FNV-1a `0x7010A1B4`, RGBA `0xF31E9245`, **25 commands / 3 batches / 3 draw calls**.
+   - Полный `css/css-backgrounds` inventory — **1 161 files = 1 supported / 705 pending / 455 excluded**, tree `3aa5ec6e…`, FNV-1a `0xB97AA17F`. Unexecuted inputs остаются pending.
+   - Alpha target дополнительно исполняет `background-size:contain` и `linear-gradient(to top right, ...)`, поэтому executable evidence покрывает все четыре direction values и auto/cover/contain/explicit size modes.
+   - Brave **159.1.101.68**, 640×480, DPR 1: **6 background image/origin/clip/size/color profiles exact**, включая Chromium serialization `to right top`; raster delta **71 898** channel bytes. Browser-identical pixels и complete Background3/full WPT PASS не объявляются.
+
+4. **Offline integration и deterministic evidence.**
+   - Добавлены C99 default/compile-disabled/clip smokes, CMake corpus, committed VS2013–VS2026 projects и native runners. English case README фиксирует supported scope, provenance, exact pass criteria и команды воспроизведения.
+   - Manifest gate подтвердил **1 238 cases / 2 364 mappings**, committed solutions **255/255/322/322/322**, **203 VS2013 native tests** и source/sanitizer guards. `tools/background3_evidence.py --check` завершился с **0 changed**; repeated bakes byte-identical, invalid source/manifest/records отклоняются.
+   - Feature registry — **1 094 cases / 4 380 generated files / 0 changed**; root `.obj`/executables/PDB отсутствуют, `git diff --check` проходит.
+
+5. **Полный VS2026 и Release verification.**
+   - Финальный VS2026 Debug build и CTest — **1 438/1 438**, **52.03 s**, включая Background3 default/disabled/clip/corpus и **1 094 registry tests**.
+   - GCC Release и Clang Release повторно воспроизводят main/upstream packages и RGBA с **0 changed**; compile-off executable отклоняет feature 93 и package. Обновлённый contain/top-right fixture проверен на финальном дереве.
+
+6. **Focused gate и переход к Borders Level 3.**
+   - Focused gate — **13:30.165**: VS2013 **7:57.570**, VS2026 **3:03.116**, WSL manifest/license **2:29.278**, whitespace **0.186 s**. Все четыре VS2013 configurations, VS2026 native solution, applications и **203 native tests** успешны; default/clip/disabled Background3 smokes прошли в каждой конфигурации.
+   - Финальный manifest подтвердил **1 238 cases / 2 364 mappings**, **5/5 committed solutions**, source/sanitizer guards и reproducible Background3 evidence. Feature registry — **4 380 generated files / 0 changed**; root `.obj`/executables/PDB отсутствуют, `git diff --check` проходит.
+   - **Этап 5.6.2 завершён в подтверждённом scope.** Следующий пункт — **5.6.3 CSS Borders Level 3 и acceptance**: border-radius corners, box shadows, linked WPT/Brave evidence и deterministic package/RGBA compatibility.
+
 ## 2026-12-31 — Этап 5.6.1: CSS Color Level 3
 
 1. **Feature 92 и computed color ABI.**

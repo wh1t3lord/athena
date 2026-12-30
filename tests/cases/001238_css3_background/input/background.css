@@ -1,0 +1,8 @@
+* { font-family: monospace; font-size: 16px; line-height: 16px; margin: 0; }
+main, section { display: block; }
+#root { background-color: #111111; }
+#right { width: 128px; height: 32px; padding: 4px; background-image: linear-gradient(to right, #010203, #040506); background-origin: content-box; background-clip: padding-box; }
+#bottom { width: 128px; height: 32px; background-image: linear-gradient(#010203, #040506); background-size: cover; }
+#diagonal { width: 64px; height: 64px; background-image: linear-gradient(to bottom right, #010203, #040506); background-size: 64px 64px; }
+#layers { width: 128px; height: 32px; padding: 4px; background-color: #111111; background-image: linear-gradient(to right, #010203, #040506), linear-gradient(to bottom, #040506, #070809); background-origin: content-box; background-clip: content-box; }
+#alpha { width: 128px; height: 32px; background-image: linear-gradient(to top right, rgba(1,2,3,0.5), rgba(4,5,6,0.25)); background-size: contain; }

@@ -1,0 +1,19 @@
+* { color: #111111; font-family: monospace; font-size: 16px; line-height: 16px; margin: 0; padding: 0; }
+main, div { display: block; }
+#none { outline: 1px none #010203; cursor: auto; }
+#dotted { outline: thin dotted #0a0b0c; cursor: url("missing.cur"), crosshair; }
+#dashed { outline: medium dashed #0d0e0f; cursor: default; }
+#solid { outline: thick solid invert; cursor: pointer; }
+#double { outline: 2px double #131415; cursor: move; }
+#groove { outline: 3px groove currentColor; cursor: e-resize; }
+#ridge { outline: 3px ridge #191a1b; cursor: ne-resize; }
+#inset { outline: 2px inset #1c1d1e; cursor: nw-resize; }
+#outset { outline: 2px outset #1f2021; cursor: n-resize; }
+#shorthand { outline: 1px dashed #222324; cursor: se-resize; }
+#inherit-parent { outline: 1px solid #252627; cursor: sw-resize; }
+#inherit-child { outline: inherit; cursor: s-resize; }
+#zero { outline: hidden; outline-width: 0px; cursor: w-resize; }
+#text-target { cursor: text; }
+#wait-target { cursor: wait; }
+#help-target { cursor: help; }
+#progress-target { cursor: progress; }

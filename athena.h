@@ -391,6 +391,12 @@
 #ifndef ATHENA_CSS2_CONTENT_ENABLED
     #define ATHENA_CSS2_CONTENT_ENABLED 1
 #endif
+#ifndef ATHENA_CSS2_OUTLINE_ENABLED
+    #define ATHENA_CSS2_OUTLINE_ENABLED 1
+#endif
+#ifndef ATHENA_CSS2_CURSOR_ENABLED
+    #define ATHENA_CSS2_CURSOR_ENABLED 1
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 1
 #endif
@@ -638,6 +644,12 @@
 #ifndef ATHENA_CSS2_CONTENT_ENABLED
     #define ATHENA_CSS2_CONTENT_ENABLED 0
 #endif
+#ifndef ATHENA_CSS2_OUTLINE_ENABLED
+    #define ATHENA_CSS2_OUTLINE_ENABLED 0
+#endif
+#ifndef ATHENA_CSS2_CURSOR_ENABLED
+    #define ATHENA_CSS2_CURSOR_ENABLED 0
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 0
 #endif
@@ -825,7 +837,9 @@ enum
     ATHENA_FEATURE_CSS_2_POSITION = 76,
     ATHENA_FEATURE_CSS_2_SIZING = 77,
     ATHENA_FEATURE_CSS_2_TABLE = 78,
-    ATHENA_FEATURE_CSS_2_CONTENT = 79
+    ATHENA_FEATURE_CSS_2_CONTENT = 79,
+    ATHENA_FEATURE_CSS_2_OUTLINE = 80,
+    ATHENA_FEATURE_CSS_2_CURSOR = 81
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -1171,6 +1185,8 @@ enum
     ATHENA_PACKAGE_SECTION_CSS_2_TABLE = 70,
     ATHENA_PACKAGE_SECTION_CSS_2_CONTENT = 71,
     ATHENA_PACKAGE_SECTION_CSS_2_COUNTERS = 72,
+    ATHENA_PACKAGE_SECTION_CSS_2_OUTLINE = 73,
+    ATHENA_PACKAGE_SECTION_CSS_2_CURSOR = 74,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -2294,6 +2310,53 @@ typedef struct athena_css2_counter_t
 ATHENA_STATIC_ASSERT(sizeof(athena_css2_counter_t) == 16u,
     "athena_css2_counter_t must remain exactly 16 bytes");
 
+typedef struct athena_css2_outline_t
+{
+    uint16_t node_index;
+    uint16_t width_q4;
+    uint32_t color;
+    uint8_t style;
+    uint8_t flags;
+    uint16_t reserved;
+} athena_css2_outline_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css2_outline_t) == 12u,
+    "athena_css2_outline_t must remain exactly 12 bytes");
+
+typedef struct athena_css2_cursor_t
+{
+    uint16_t node_index;
+    uint8_t cursor;
+    uint8_t flags;
+} athena_css2_cursor_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css2_cursor_t) == 4u,
+    "athena_css2_cursor_t must remain exactly 4 bytes");
+
+enum
+{
+    ATHENA_CSS2_OUTLINE_INVERT = 0x01,
+    ATHENA_CSS2_CURSOR_URI_FALLBACK = 0x01,
+    ATHENA_CSS2_CURSOR_AUTO = 0,
+    ATHENA_CSS2_CURSOR_CROSSHAIR = 1,
+    ATHENA_CSS2_CURSOR_DEFAULT = 2,
+    ATHENA_CSS2_CURSOR_POINTER = 3,
+    ATHENA_CSS2_CURSOR_MOVE = 4,
+    ATHENA_CSS2_CURSOR_E_RESIZE = 5,
+    ATHENA_CSS2_CURSOR_NE_RESIZE = 6,
+    ATHENA_CSS2_CURSOR_NW_RESIZE = 7,
+    ATHENA_CSS2_CURSOR_N_RESIZE = 8,
+    ATHENA_CSS2_CURSOR_SE_RESIZE = 9,
+    ATHENA_CSS2_CURSOR_SW_RESIZE = 10,
+    ATHENA_CSS2_CURSOR_S_RESIZE = 11,
+    ATHENA_CSS2_CURSOR_W_RESIZE = 12,
+    ATHENA_CSS2_CURSOR_TEXT = 13,
+    ATHENA_CSS2_CURSOR_WAIT = 14,
+    ATHENA_CSS2_CURSOR_HELP = 15,
+    ATHENA_CSS2_CURSOR_PROGRESS = 16,
+    ATHENA_CSS2_CURSOR_MAX = 16
+};
+
 enum
 {
     ATHENA_CSS2_CONTENT_BEFORE = 0x0001,
@@ -3356,12 +3419,22 @@ athena_status_t athena_css2_content(const athena_semantic_image_t* image,
 athena_status_t athena_css2_counter(const athena_semantic_image_t* image,
     uint16_t node_index, athena_text_view_t name,
     athena_css2_counter_t* value) ATHENA_NOEXCEPT;
+/** Returns the computed outline record without changing layout geometry. */
+athena_status_t athena_css2_outline(const athena_semantic_image_t* image,
+    uint16_t node_index, athena_css2_outline_t* value) ATHENA_NOEXCEPT;
+/** Returns the compact system-cursor lookup and URI fallback flags. */
+athena_status_t athena_css2_cursor(const athena_semantic_image_t* image,
+    uint16_t node_index, athena_css2_cursor_t* value) ATHENA_NOEXCEPT;
 
 /** Produces one deterministic rect fragment for a styled border side. Increasing
  * rect_index until zero enumerates the side without allocation or style caches. */
 uint8_t athena_css1_border_style_rect(const athena_layout_box_t* box,
     const uint16_t widths_q4[4], uint8_t style, uint32_t color, uint8_t side,
     uint16_t rect_index, athena_paint_command_t* command) ATHENA_NOEXCEPT;
+/** Produces one deterministic CSS2 outline fragment without affecting layout. */
+uint8_t athena_css2_outline_rect(const athena_layout_box_t* box, uint16_t width_q4,
+    uint8_t style, uint32_t color, uint8_t side, uint16_t rect_index,
+    athena_paint_command_t* command) ATHENA_NOEXCEPT;
 
 /** Finds a document root by stable document ID using binary lookup. */
 uint8_t athena_dom_document_root(const athena_semantic_image_t* image,
@@ -4750,6 +4823,19 @@ athena_feature_set_t athena_get_compiled_feature_extensions(void) ATHENA_NOEXCEP
     set.words[(ATHENA_FEATURE_CSS_2_CONTENT - ATHENA_FEATURE_EXTENSION_BASE) /
         ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
         ((ATHENA_FEATURE_CSS_2_CONTENT - ATHENA_FEATURE_EXTENSION_BASE) %
+            ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_CSS2_OUTLINE_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_PAINT_ENABLED && \
+    ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    set.words[(ATHENA_FEATURE_CSS_2_OUTLINE - ATHENA_FEATURE_EXTENSION_BASE) /
+        ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
+        ((ATHENA_FEATURE_CSS_2_OUTLINE - ATHENA_FEATURE_EXTENSION_BASE) %
+            ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_CSS2_CURSOR_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    set.words[(ATHENA_FEATURE_CSS_2_CURSOR - ATHENA_FEATURE_EXTENSION_BASE) /
+        ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
+        ((ATHENA_FEATURE_CSS_2_CURSOR - ATHENA_FEATURE_EXTENSION_BASE) %
             ATHENA_FEATURE_BITS_PER_WORD));
 #endif
     return set;
@@ -19927,7 +20013,96 @@ athena_status_t athena_css2_counter(const athena_semantic_image_t* image,
 #endif
 }
 
-#if ATHENA_CSS1_BORDER_STYLE_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_PAINT_ENABLED
+athena_status_t athena_css2_outline(const athena_semantic_image_t* image,
+    uint16_t node_index, athena_css2_outline_t* value) ATHENA_NOEXCEPT
+{
+#if ATHENA_CSS2_OUTLINE_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    if (value == 0 || !athena_detail_semantic_valid(image)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(value, 0, sizeof(*value));
+    athena_dom_node_t node;
+    if (!athena_dom_node(image, node_index, &node)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    if ((node.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_CSS_2_OUTLINE, &section) == 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_package_section_view(
+        &image->package->header, image->package->payload, &section, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view.version != ATHENA_PACKAGE_SECTION_VERSION ||
+        view.stride != sizeof(athena_css2_outline_t) || view.flags != 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    bool found = false;
+    for (uint16_t index = 0u; index < view.count; ++index)
+    {
+        athena_css2_outline_t record;
+        memcpy(&record, view.data + (size_t)index * sizeof(record), sizeof(record));
+        if (record.node_index >= image->nodes.count || record.style > ATHENA_CSS1_BORDER_STYLE_MAX ||
+            record.style == ATHENA_CSS1_BORDER_STYLE_HIDDEN ||
+            (record.flags & (uint8_t)~ATHENA_CSS2_OUTLINE_INVERT) != 0u ||
+            record.reserved != 0u)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        if (record.node_index != node_index) continue;
+        if (found) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        found = true;
+        *value = record;
+    }
+    return (athena_status_t)(found ? ATHENA_STATUS_SUCCESS : ATHENA_STATUS_UNSUPPORTED_FORMAT);
+#else
+    (void)image;
+    (void)node_index;
+    (void)value;
+    return ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
+athena_status_t athena_css2_cursor(const athena_semantic_image_t* image,
+    uint16_t node_index, athena_css2_cursor_t* value) ATHENA_NOEXCEPT
+{
+#if ATHENA_CSS2_CURSOR_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    if (value == 0 || !athena_detail_semantic_valid(image)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(value, 0, sizeof(*value));
+    athena_dom_node_t node;
+    if (!athena_dom_node(image, node_index, &node)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    if ((node.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_CSS_2_CURSOR, &section) == 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_package_section_view(
+        &image->package->header, image->package->payload, &section, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view.version != ATHENA_PACKAGE_SECTION_VERSION ||
+        view.stride != sizeof(athena_css2_cursor_t) || view.flags != 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    bool found = false;
+    for (uint16_t index = 0u; index < view.count; ++index)
+    {
+        athena_css2_cursor_t record;
+        memcpy(&record, view.data + (size_t)index * sizeof(record), sizeof(record));
+        if (record.node_index >= image->nodes.count || record.cursor > ATHENA_CSS2_CURSOR_MAX ||
+            (record.flags & (uint8_t)~ATHENA_CSS2_CURSOR_URI_FALLBACK) != 0u)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        if (record.node_index != node_index) continue;
+        if (found) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        found = true;
+        *value = record;
+    }
+    return (athena_status_t)(found ? ATHENA_STATUS_SUCCESS : ATHENA_STATUS_UNSUPPORTED_FORMAT);
+#else
+    (void)image;
+    (void)node_index;
+    (void)value;
+    return ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
+#if (ATHENA_CSS1_BORDER_STYLE_ENABLED || ATHENA_CSS2_OUTLINE_ENABLED) && \
+    ATHENA_LAYOUT_ENABLED && ATHENA_PAINT_ENABLED
 static uint32_t athena_detail_border_shade(uint32_t color, uint8_t light) ATHENA_NOEXCEPT
 {
     uint32_t channels[3];
@@ -20064,6 +20239,133 @@ uint8_t athena_css1_border_style_rect(const athena_layout_box_t* box,
 #else
     (void)box;
     (void)widths_q4;
+    (void)style;
+    (void)color;
+    (void)side;
+    (void)rect_index;
+    (void)command;
+    return 0u;
+#endif
+}
+
+uint8_t athena_css2_outline_rect(const athena_layout_box_t* box, uint16_t width_q4,
+    uint8_t style, uint32_t color, uint8_t side, uint16_t rect_index,
+    athena_paint_command_t* command) ATHENA_NOEXCEPT
+{
+#if ATHENA_CSS2_OUTLINE_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_PAINT_ENABLED
+    if (box == 0 || command == 0 || side > 3u || style > ATHENA_CSS1_BORDER_STYLE_MAX ||
+        style == ATHENA_CSS1_BORDER_STYLE_HIDDEN) return 0u;
+    memset(command, 0, sizeof(*command));
+    const uint16_t width = (uint16_t)(width_q4 / 16u);
+    if (width == 0u || style <= ATHENA_CSS1_BORDER_STYLE_HIDDEN) return 0u;
+    command->x = side == 1u ? box->x + box->width - (float)width : box->x;
+    command->y = side == 2u ? box->y + box->height - (float)width :
+        (side == 0u ? box->y : box->y + (float)width);
+    command->width = (side & 1u) != 0u ? (float)width : box->width;
+    command->height = (side & 1u) != 0u ?
+        (box->height - 2.0f * (float)width > 0.0f ?
+            box->height - 2.0f * (float)width : 0.0f) : (float)width;
+    if (command->width <= 0.0f || command->height <= 0.0f) return 0u;
+    command->color = color;
+    command->kind = ATHENA_PAINT_RECT;
+    const uint8_t dark_side = (uint8_t)(side == 0u || side == 3u);
+    if (style == ATHENA_CSS1_BORDER_STYLE_INSET || style == ATHENA_CSS1_BORDER_STYLE_OUTSET)
+    {
+        if (rect_index != 0u) return 0u;
+        const uint8_t light = (uint8_t)(style == ATHENA_CSS1_BORDER_STYLE_INSET ?
+            !dark_side : dark_side);
+        command->color = athena_detail_border_shade(color, light);
+        return 1u;
+    }
+    if (style == ATHENA_CSS1_BORDER_STYLE_DOUBLE ||
+        style == ATHENA_CSS1_BORDER_STYLE_GROOVE || style == ATHENA_CSS1_BORDER_STYLE_RIDGE)
+    {
+        const uint16_t outer = style == ATHENA_CSS1_BORDER_STYLE_DOUBLE ?
+            (uint16_t)(width / 3u) : (uint16_t)(width / 2u);
+        if (outer == 0u) return rect_index == 0u ? 1u : 0u;
+        if (rect_index > 1u) return 0u;
+        const uint16_t inset = rect_index == 0u ?
+            ((side == 1u || side == 2u) ? (uint16_t)(width - outer) : 0u) :
+            ((side == 1u || side == 2u) ? 0u :
+                (style == ATHENA_CSS1_BORDER_STYLE_DOUBLE ? (uint16_t)(width - outer) : outer));
+        const uint16_t thickness = rect_index == 0u ? outer :
+            (style == ATHENA_CSS1_BORDER_STYLE_DOUBLE ? outer : (uint16_t)(width - outer));
+        if ((side & 1u) == 0u)
+        {
+            command->y += (float)inset;
+            command->height = (float)thickness;
+        }
+        else
+        {
+            command->x += (float)inset;
+            command->width = (float)thickness;
+        }
+        if (style != ATHENA_CSS1_BORDER_STYLE_DOUBLE)
+        {
+            const uint8_t outer_light = (uint8_t)(style == ATHENA_CSS1_BORDER_STYLE_GROOVE ?
+                !dark_side : dark_side);
+            command->color = athena_detail_border_shade(color,
+                rect_index == 0u ? outer_light : (uint8_t)!outer_light);
+        }
+        return thickness != 0u ? 1u : 0u;
+    }
+    if (style == ATHENA_CSS1_BORDER_STYLE_DOTTED || style == ATHENA_CSS1_BORDER_STYLE_DASHED)
+    {
+        const uint32_t unit = style == ATHENA_CSS1_BORDER_STYLE_DOTTED ?
+            (uint32_t)width : (uint32_t)width * 2u;
+        const uint32_t gap = (uint32_t)width;
+        const uint32_t period = unit + gap;
+        const float length = (side & 1u) == 0u ? command->width : command->height;
+        uint32_t count = (uint32_t)(length / (float)period) + 1u;
+        if (style == ATHENA_CSS1_BORDER_STYLE_DOTTED && (side & 1u) != 0u)
+            count = (uint32_t)(length / (float)period);
+        if (count > 65535u) count = 65535u;
+        if (rect_index >= count) return 0u;
+        float start = 0.0f;
+        float fragment = (float)unit;
+        if (style == ATHENA_CSS1_BORDER_STYLE_DOTTED)
+        {
+            if ((side & 1u) != 0u)
+            {
+                const float actual_gap = (length - (float)count * (float)unit) /
+                    (float)(count + 1u);
+                start = actual_gap + (float)rect_index * ((float)unit + actual_gap);
+            }
+            else
+            {
+                const float actual_gap = count > 1u ?
+                    (length - (float)count * (float)unit) / (float)(count - 1u) : 0.0f;
+                start = (float)rect_index * ((float)unit + actual_gap);
+            }
+            if ((float)unit > length - start) fragment = length - start;
+        }
+        else
+        {
+            const float occupied = (float)count * (float)unit +
+                (float)(count - 1u) * (float)gap;
+            const float origin = (length - occupied) * 0.5f;
+            const float raw = origin + (float)rect_index * (float)period;
+            start = raw > 0.0f ? raw : 0.0f;
+            const float end = raw + (float)unit < length ? raw + (float)unit : length;
+            fragment = end - start;
+        }
+        if (fragment <= 0.0f) return 0u;
+        if ((side & 1u) == 0u)
+        {
+            command->x += start;
+            command->width = fragment;
+        }
+        else
+        {
+            command->y += start;
+            command->height = fragment;
+        }
+        return 1u;
+    }
+    return rect_index == 0u ? 1u : 0u;
+#else
+    (void)box;
+    (void)width_q4;
     (void)style;
     (void)color;
     (void)side;
@@ -27946,6 +28248,24 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
         return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
     }
 #endif
+#if !ATHENA_CSS2_OUTLINE_ENABLED
+    athena_package_section_t css2_outline_section;
+    if (athena_package_section_find(&package->header, package->payload,
+        ATHENA_PACKAGE_SECTION_CSS_2_OUTLINE, &css2_outline_section) != 0u)
+    {
+        memset(image, 0, sizeof(*image));
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    }
+#endif
+#if !ATHENA_CSS2_CURSOR_ENABLED
+    athena_package_section_t css2_cursor_section;
+    if (athena_package_section_find(&package->header, package->payload,
+        ATHENA_PACKAGE_SECTION_CSS_2_CURSOR, &css2_cursor_section) != 0u)
+    {
+        memset(image, 0, sizeof(*image));
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    }
+#endif
     athena_package_section_view_t profile_view;
 #if ATHENA_ZOOM_ENABLED
     const athena_status_t profile_status = athena_detail_zoom_section(package,
@@ -28838,6 +29158,47 @@ static uint8_t athena_detail_table_border_command(const athena_semantic_image_t*
 }
 #endif
 
+#if ATHENA_CSS2_OUTLINE_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_PAINT_ENABLED && \
+    ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+static uint8_t athena_detail_outline_command(const athena_semantic_image_t* semantic,
+    const athena_paint_command_t* command, const athena_layout_box_t* box) ATHENA_NOEXCEPT
+{
+    if (command->source_index != command->box_index) return 0u;
+    athena_package_section_t section;
+    if (athena_package_section_find(&semantic->package->header, semantic->package->payload,
+        ATHENA_PACKAGE_SECTION_CSS_2_OUTLINE, &section) == 0u) return 0u;
+    athena_package_section_view_t view;
+    if (athena_package_section_view(&semantic->package->header, semantic->package->payload,
+        &section, &view) != ATHENA_STATUS_SUCCESS || view.version != ATHENA_PACKAGE_SECTION_VERSION ||
+        view.stride != sizeof(athena_css2_outline_t) || view.flags != 0u) return 0u;
+    for (uint16_t index = 0u; index < view.count; ++index)
+    {
+        athena_css2_outline_t record;
+        memcpy(&record, view.data + (size_t)index * sizeof(record), sizeof(record));
+        if (record.node_index != box->node_index || record.style <= ATHENA_CSS1_BORDER_STYLE_HIDDEN ||
+            record.width_q4 == 0u || record.reserved != 0u) continue;
+        athena_layout_box_t expanded = *box;
+        const float width = (float)record.width_q4 / 16.0f;
+        expanded.x -= width;
+        expanded.y -= width;
+        expanded.width += 2.0f * width;
+        expanded.height += 2.0f * width;
+        for (uint8_t side = 0u; side < 4u; ++side)
+            for (uint16_t rect_index = 0u;; ++rect_index)
+            {
+                athena_paint_command_t fragment;
+                if (!athena_css2_outline_rect(&expanded, record.width_q4,
+                    record.style, record.color, side, rect_index, &fragment)) break;
+                if (command->x == fragment.x && command->y == fragment.y &&
+                    command->width == fragment.width && command->height == fragment.height &&
+                    command->color == fragment.color) return 1u;
+                if (rect_index == 65535u) break;
+            }
+    }
+    return 0u;
+}
+#endif
+
 static athena_status_t athena_detail_paint_open(const athena_package_t* package,
     const athena_layout_profile_t* expected, athena_paint_frame_t* frame,
     uint16_t zoom_percent) ATHENA_NOEXCEPT
@@ -29043,13 +29404,17 @@ static athena_status_t athena_detail_paint_open(const athena_package_t* package,
 #if ATHENA_CSS2_TABLE_ENABLED
                 table_border = athena_detail_table_border_command(&semantic, &command, &box);
 #endif
+                uint8_t outline = 0u;
+#if ATHENA_CSS2_OUTLINE_ENABLED
+                outline = athena_detail_outline_command(&semantic, &command, &box);
+#endif
                 if ((batch.atlas_page != ATHENA_INVALID_ID16) ||
                     (command.source_index == ATHENA_INVALID_ID16 &&
                         ((command.x != box.x) || (command.y != box.y) ||
                         (command.width != box.width) || (command.height != box.height) ||
                         (command.color != box.background))) ||
                     (command.source_index != ATHENA_INVALID_ID16 && decoration == 0u && border == 0u &&
-                        table_border == 0u))
+                        table_border == 0u && outline == 0u))
                 {
                     return athena_detail_paint_fail(frame,
                         (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT);

@@ -1280,6 +1280,8 @@ namespace
         bool css2_sizing_seen = false;
         bool css2_table_seen = false;
         bool css2_content_seen = false;
+        bool css2_outline_seen = false;
+        bool css2_cursor_seen = false;
         uint8_t source_origin = ATHENA_CSS2_ORIGIN_AUTHOR_NORMAL;
         char line[1024];
         while ((status == ATHENA_STATUS_SUCCESS) && (fgets(line, sizeof(line), file) != 0))
@@ -2010,6 +2012,42 @@ namespace
                 feature_extensions.words[(ATHENA_FEATURE_CSS_2_CONTENT -
                     ATHENA_FEATURE_EXTENSION_BASE) / ATHENA_FEATURE_BITS_PER_WORD] |=
                     (uint16_t)((uint16_t)1u << ((ATHENA_FEATURE_CSS_2_CONTENT -
+                    ATHENA_FEATURE_EXTENSION_BASE) % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+            }
+            else if (strcmp(command, "css2-outline") == 0)
+            {
+                if (css2_outline_seen || (*arguments != '\0') ||
+                    (config.css_profile != ATHENA_CSS_PROFILE_LEVEL_2))
+                {
+                    status = ATHENA_STATUS_INVALID_ARGUMENT;
+                    break;
+                }
+                css2_outline_seen = true;
+#if !ATHENA_CSS2_OUTLINE_ENABLED
+                status = ATHENA_STATUS_NOT_COMPILED;
+#else
+                feature_extensions.words[(ATHENA_FEATURE_CSS_2_OUTLINE -
+                    ATHENA_FEATURE_EXTENSION_BASE) / ATHENA_FEATURE_BITS_PER_WORD] |=
+                    (uint16_t)((uint16_t)1u << ((ATHENA_FEATURE_CSS_2_OUTLINE -
+                    ATHENA_FEATURE_EXTENSION_BASE) % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+            }
+            else if (strcmp(command, "css2-cursor") == 0)
+            {
+                if (css2_cursor_seen || (*arguments != '\0') ||
+                    (config.css_profile != ATHENA_CSS_PROFILE_LEVEL_2))
+                {
+                    status = ATHENA_STATUS_INVALID_ARGUMENT;
+                    break;
+                }
+                css2_cursor_seen = true;
+#if !ATHENA_CSS2_CURSOR_ENABLED
+                status = ATHENA_STATUS_NOT_COMPILED;
+#else
+                feature_extensions.words[(ATHENA_FEATURE_CSS_2_CURSOR -
+                    ATHENA_FEATURE_EXTENSION_BASE) / ATHENA_FEATURE_BITS_PER_WORD] |=
+                    (uint16_t)((uint16_t)1u << ((ATHENA_FEATURE_CSS_2_CURSOR -
                     ATHENA_FEATURE_EXTENSION_BASE) % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
             }
@@ -10724,6 +10762,33 @@ namespace
             return false;
         }
 
+        bool css2_outline_document() const ATHENA_NOEXCEPT
+        {
+#if ATHENA_CSS2_OUTLINE_ENABLED
+            for (uint16_t index = 0u; index < declarations_.size(); ++index)
+            {
+                const athena_interned_string_t& name = strings_[declarations_[index].property_name_id];
+                if (equal_literal(bytes(name), name.size, "outline", 7u) ||
+                    equal_literal(bytes(name), name.size, "outline-width", 13u) ||
+                    equal_literal(bytes(name), name.size, "outline-style", 13u) ||
+                    equal_literal(bytes(name), name.size, "outline-color", 13u)) return true;
+            }
+#endif
+            return false;
+        }
+
+        bool css2_cursor_document() const ATHENA_NOEXCEPT
+        {
+#if ATHENA_CSS2_CURSOR_ENABLED
+            for (uint16_t index = 0u; index < declarations_.size(); ++index)
+            {
+                const athena_interned_string_t& name = strings_[declarations_[index].property_name_id];
+                if (equal_literal(bytes(name), name.size, "cursor", 6u)) return true;
+            }
+#endif
+            return false;
+        }
+
         bool css1_cascade_document() const ATHENA_NOEXCEPT
         {
 #if ATHENA_CSS1_CASCADE_ENABLED
@@ -12594,6 +12659,20 @@ namespace
             uint8_t parent_table_layout;
             uint8_t css2_table_profile;
             uint8_t css2_content_profile;
+            uint16_t outline_width_q4;
+            uint16_t parent_outline_width_q4;
+            uint32_t outline_color;
+            uint32_t parent_outline_color;
+            uint8_t outline_style;
+            uint8_t parent_outline_style;
+            uint8_t outline_flags;
+            uint8_t parent_outline_flags;
+            uint8_t cursor;
+            uint8_t parent_cursor;
+            uint8_t cursor_flags;
+            uint8_t parent_cursor_flags;
+            uint8_t css2_outline_profile;
+            uint8_t css2_cursor_profile;
             uint16_t node_index;
             uint16_t text_shadow_count;
             uint16_t parent_text_shadow_count;
@@ -12741,6 +12820,8 @@ namespace
         athena::vector<athena_css2_table_t> tables_;
         athena::vector<athena_css2_content_t> contents_;
         athena::vector<athena_css2_counter_t> counters_;
+        athena::vector<athena_css2_outline_t> outlines_;
+        athena::vector<athena_css2_cursor_t> cursors_;
         athena::vector<athena_css2_counter_t> active_counters_;
         athena::vector<athena_css1_pseudo_t> pseudos_;
         athena::vector<list_image_request> list_image_requests_;
@@ -12780,6 +12861,8 @@ namespace
         uint8_t css2_sizing_;
         uint8_t css2_table_;
         uint8_t css2_content_;
+        uint8_t css2_outline_;
+        uint8_t css2_cursor_;
         uint16_t hidden_subtree_end_;
         uint16_t quote_depth_;
         bool ready_;
@@ -12934,6 +13017,11 @@ namespace
             uint32_t* colors, uint8_t& color_flags) ATHENA_NOEXCEPT;
         static bool css1_border_color_data(const semantic_builder& semantic, uint16_t string_id,
             const computed_style& style, uint32_t* colors) ATHENA_NOEXCEPT;
+        static bool css2_outline_shorthand(const semantic_builder& semantic, uint16_t string_id,
+            const computed_style& style, uint16_t& width, uint8_t& outline_style,
+            uint32_t& color, uint8_t& flags) ATHENA_NOEXCEPT;
+        static bool css2_cursor_data(const semantic_builder& semantic, uint16_t string_id,
+            const computed_style& style, uint8_t& cursor, uint8_t& flags) ATHENA_NOEXCEPT;
         static float css1_border_side(const computed_style& style, uint8_t side) ATHENA_NOEXCEPT;
         static float css1_float_auto_width(const semantic_builder& semantic,
             const athena_dom_node_t& node, const computed_style& style) ATHENA_NOEXCEPT;
@@ -13038,8 +13126,8 @@ namespace
               list_styles_(memory), box_sizes_(memory), white_spaces_(memory), cascades_(memory),
               origin_cascades_(memory), text_styles_(memory), text_shadows_(memory),
               positions_(memory), stacking_(memory), sizings_(memory), tables_(memory),
-              contents_(memory), counters_(memory), active_counters_(memory),
-              pseudos_(memory), list_image_requests_(memory),
+              contents_(memory), counters_(memory), outlines_(memory), cursors_(memory),
+              active_counters_(memory), pseudos_(memory), list_image_requests_(memory),
               vertical_glyphs_(memory), box_map_(memory), candidates_(memory), word_(memory), depth_(0u),
               html50_controls_(0u), css1_font_(0u), css1_color_(0u),
               css1_background_(0u), css1_spacing_(0u), css1_decoration_(0u), css1_transform_(0u),
@@ -13049,7 +13137,7 @@ namespace
               css1_float_(0u), css1_list_style_(0u), css1_box_size_(0u), css1_white_space_(0u),
               css1_cascade_(0u), css1_pseudo_(0u), css2_origins_(0u), css2_text_(0u),
               css2_position_(0u), css2_sizing_(0u), css2_table_(0u), css2_content_(0u),
-              hidden_subtree_end_(0u), quote_depth_(0u), ready_(false)
+              css2_outline_(0u), css2_cursor_(0u), hidden_subtree_end_(0u), quote_depth_(0u), ready_(false)
         {
             memset(&profile_, 0, sizeof(profile_));
             ready_ = html32_geometry_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -13089,6 +13177,8 @@ namespace
                 tables_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 contents_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 counters_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                outlines_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                cursors_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 active_counters_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 pseudos_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 list_image_requests_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -13109,6 +13199,8 @@ namespace
                 word_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
                 contents_.reserve(32u) == ATHENA_STATUS_SUCCESS &&
                 counters_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
+                outlines_.reserve(32u) == ATHENA_STATUS_SUCCESS &&
+                cursors_.reserve(32u) == ATHENA_STATUS_SUCCESS &&
                 active_counters_.reserve(32u) == ATHENA_STATUS_SUCCESS;
         }
 
@@ -13257,6 +13349,16 @@ namespace
             css2_content_ = enabled;
         }
 
+        void set_css2_outline(uint8_t enabled) ATHENA_NOEXCEPT
+        {
+            css2_outline_ = enabled;
+        }
+
+        void set_css2_cursor(uint8_t enabled) ATHENA_NOEXCEPT
+        {
+            css2_cursor_ = enabled;
+        }
+
         bool ready() const ATHENA_NOEXCEPT
         {
             return ready_;
@@ -13301,6 +13403,8 @@ namespace
             tables_.clear();
             contents_.clear();
             counters_.clear();
+            outlines_.clear();
+            cursors_.clear();
             active_counters_.clear();
             quote_depth_ = 0u;
             pseudos_.clear();
@@ -14753,6 +14857,20 @@ namespace
             style.table_display = ATHENA_CSS2_TABLE_COLUMN;
             if (css2_table_ != 0u) style.display = 0u;
         }
+        style.outline_width_q4 = 48u;
+        style.parent_outline_width_q4 = parent_style != 0 ? parent_style->outline_width_q4 : 48u;
+        style.outline_style = (uint8_t)ATHENA_CSS1_BORDER_STYLE_NONE;
+        style.parent_outline_style = parent_style != 0 ? parent_style->outline_style :
+            (uint8_t)ATHENA_CSS1_BORDER_STYLE_NONE;
+        style.outline_color = 0x000000FFu;
+        style.parent_outline_color = parent_style != 0 ? parent_style->outline_color : 0x000000FFu;
+        style.outline_flags = ATHENA_CSS2_OUTLINE_INVERT;
+        style.parent_outline_flags = parent_style != 0 ? parent_style->outline_flags :
+            (uint8_t)ATHENA_CSS2_OUTLINE_INVERT;
+        style.cursor = parent_style != 0 ? parent_style->cursor : (uint8_t)ATHENA_CSS2_CURSOR_AUTO;
+        style.parent_cursor = style.cursor;
+        style.cursor_flags = parent_style != 0 ? parent_style->cursor_flags : 0u;
+        style.parent_cursor_flags = style.cursor_flags;
         style.color_rule = ATHENA_INVALID_ID16;
         style.color_declaration = ATHENA_INVALID_ID16;
         style.first_line_rule = ATHENA_INVALID_ID16;
@@ -16770,6 +16888,139 @@ namespace
         return count != 0u;
     }
 
+    bool layout_builder::css2_outline_shorthand(const semantic_builder& semantic,
+        uint16_t string_id, const computed_style& style, uint16_t& width,
+        uint8_t& outline_style, uint32_t& color, uint8_t& flags) ATHENA_NOEXCEPT
+    {
+        if (string_equal(semantic, string_id, "inherit"))
+        {
+            width = style.parent_outline_width_q4;
+            outline_style = style.parent_outline_style;
+            color = style.parent_outline_color;
+            flags = style.parent_outline_flags;
+            return true;
+        }
+        width = 48u;
+        outline_style = (uint8_t)ATHENA_CSS1_BORDER_STYLE_NONE;
+        color = 0x000000FFu;
+        flags = ATHENA_CSS2_OUTLINE_INVERT;
+        const athena_interned_string_t& text = semantic.strings_[string_id];
+        const uint8_t* data = semantic.bytes(text);
+        uint8_t seen = 0u;
+        uint8_t count = 0u;
+        uint32_t cursor = 0u;
+        while (cursor < text.size)
+        {
+            while (cursor < text.size && layout_space(data[cursor])) ++cursor;
+            if (cursor == text.size) break;
+            if (++count > 3u) return false;
+            const uint32_t begin = cursor;
+            while (cursor < text.size && !layout_space(data[cursor])) ++cursor;
+            const uint32_t size = cursor - begin;
+            uint8_t parsed_style = 0u;
+            uint16_t parsed_width = 0u;
+            uint32_t parsed_color = 0u;
+            if ((seen & 4u) == 0u && semantic_builder::equal_literal(data + begin, size,
+                "invert", 6u, true))
+            {
+                color = 0x000000FFu;
+                flags = ATHENA_CSS2_OUTLINE_INVERT;
+                seen |= 4u;
+                continue;
+            }
+            if ((seen & 2u) == 0u && css1_border_style_atom(data + begin, size, parsed_style) &&
+                parsed_style != ATHENA_CSS1_BORDER_STYLE_HIDDEN)
+            {
+                outline_style = parsed_style;
+                seen |= 2u;
+                continue;
+            }
+            if ((seen & 1u) == 0u && css1_border_width_atom(data + begin, size, style, parsed_width))
+            {
+                width = parsed_width;
+                seen |= 1u;
+                continue;
+            }
+            const bool current = semantic_builder::equal_literal(data + begin, size,
+                "currentcolor", 12u, true);
+            if ((seen & 4u) == 0u && (current || css1_border_color_atom(data + begin, size,
+                style, parsed_color)))
+            {
+                color = current ? style.color : parsed_color;
+                flags = 0u;
+                seen |= 4u;
+                continue;
+            }
+            return false;
+        }
+        return count != 0u;
+    }
+
+    bool layout_builder::css2_cursor_data(const semantic_builder& semantic,
+        uint16_t string_id, const computed_style& style, uint8_t& cursor, uint8_t& flags)
+        ATHENA_NOEXCEPT
+    {
+        if (string_equal(semantic, string_id, "inherit"))
+        {
+            cursor = style.parent_cursor;
+            flags = style.parent_cursor_flags;
+            return true;
+        }
+        const athena_interned_string_t& text = semantic.strings_[string_id];
+        const uint8_t* data = semantic.bytes(text);
+        uint32_t cursor_pos = 0u;
+        flags = 0u;
+        if (text.size >= 4u && memcmp(data, "url(", 4u) == 0)
+        {
+            while (cursor_pos < text.size && data[cursor_pos] != (uint8_t)')') ++cursor_pos;
+            if (cursor_pos == text.size) return false;
+            ++cursor_pos;
+            while (cursor_pos < text.size && layout_space(data[cursor_pos])) ++cursor_pos;
+            if (cursor_pos == text.size || data[cursor_pos] != (uint8_t)',') return false;
+            ++cursor_pos;
+            while (cursor_pos < text.size && layout_space(data[cursor_pos])) ++cursor_pos;
+            flags = ATHENA_CSS2_CURSOR_URI_FALLBACK;
+        }
+        const uint32_t begin = cursor_pos;
+        while (cursor_pos < text.size && !layout_space(data[cursor_pos])) ++cursor_pos;
+        const uint32_t size = cursor_pos - begin;
+        while (cursor_pos < text.size && layout_space(data[cursor_pos])) ++cursor_pos;
+        if (cursor_pos != text.size) return false;
+        struct cursor_keyword
+        {
+            const char* name;
+            uint8_t size;
+            uint8_t value;
+        };
+        static const cursor_keyword keywords[] = {
+            {"auto", 4u, ATHENA_CSS2_CURSOR_AUTO},
+            {"crosshair", 9u, ATHENA_CSS2_CURSOR_CROSSHAIR},
+            {"default", 7u, ATHENA_CSS2_CURSOR_DEFAULT},
+            {"pointer", 7u, ATHENA_CSS2_CURSOR_POINTER},
+            {"move", 4u, ATHENA_CSS2_CURSOR_MOVE},
+            {"e-resize", 8u, ATHENA_CSS2_CURSOR_E_RESIZE},
+            {"ne-resize", 9u, ATHENA_CSS2_CURSOR_NE_RESIZE},
+            {"nw-resize", 9u, ATHENA_CSS2_CURSOR_NW_RESIZE},
+            {"n-resize", 8u, ATHENA_CSS2_CURSOR_N_RESIZE},
+            {"se-resize", 9u, ATHENA_CSS2_CURSOR_SE_RESIZE},
+            {"sw-resize", 9u, ATHENA_CSS2_CURSOR_SW_RESIZE},
+            {"s-resize", 8u, ATHENA_CSS2_CURSOR_S_RESIZE},
+            {"w-resize", 8u, ATHENA_CSS2_CURSOR_W_RESIZE},
+            {"text", 4u, ATHENA_CSS2_CURSOR_TEXT},
+            {"wait", 4u, ATHENA_CSS2_CURSOR_WAIT},
+            {"help", 4u, ATHENA_CSS2_CURSOR_HELP},
+            {"progress", 8u, ATHENA_CSS2_CURSOR_PROGRESS}
+        };
+        for (uint8_t index = 0u; index < sizeof(keywords) / sizeof(keywords[0]); ++index)
+            if (semantic_builder::equal_literal(data + begin, size, keywords[index].name,
+                keywords[index].size, true))
+            {
+                cursor = keywords[index].value;
+                return true;
+            }
+        return false;
+    }
+
     bool layout_builder::css1_list_type_atom(const uint8_t* data, uint32_t size,
         uint8_t& type) ATHENA_NOEXCEPT
     {
@@ -17094,6 +17345,16 @@ namespace
             string_equal(semantic, declaration.property_name_id, "empty-cells")) property = 90u;
         else if (style.css2_table_profile != 0u &&
             string_equal(semantic, declaration.property_name_id, "table-layout")) property = 91u;
+        else if (style.css2_outline_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "outline-width")) property = 92u;
+        else if (style.css2_outline_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "outline-style")) property = 93u;
+        else if (style.css2_outline_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "outline-color")) property = 94u;
+        else if (style.css2_outline_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "outline")) property = 95u;
+        else if (style.css2_cursor_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "cursor")) property = 96u;
         else if (string_equal(semantic, declaration.property_name_id, "left")) property = 12u;
         else if (string_equal(semantic, declaration.property_name_id, "top")) property = 13u;
         if (property == 1u)
@@ -17562,6 +17823,58 @@ namespace
             else if (string_equal(semantic, declaration.value_id, "fixed"))
                 style.table_layout = ATHENA_CSS2_LAYOUT_FIXED;
             else return ATHENA_STATUS_SUCCESS;
+        }
+        else if (property == 92u)
+        {
+            uint16_t values[4];
+            if (!css1_border_width_data(semantic, declaration.value_id, style, values))
+                return ATHENA_STATUS_SUCCESS;
+            style.outline_width_q4 = values[0];
+        }
+        else if (property == 93u)
+        {
+            uint8_t styles[4];
+            if (!css1_border_style_data(semantic, declaration.value_id, style, styles) ||
+                styles[0] == ATHENA_CSS1_BORDER_STYLE_HIDDEN) return ATHENA_STATUS_SUCCESS;
+            style.outline_style = styles[0];
+        }
+        else if (property == 94u)
+        {
+            if (string_equal(semantic, declaration.value_id, "invert"))
+            {
+                style.outline_color = 0x000000FFu;
+                style.outline_flags = ATHENA_CSS2_OUTLINE_INVERT;
+            }
+            else
+            {
+                uint32_t colors[4];
+                if (!css1_border_color_data(semantic, declaration.value_id, style, colors))
+                    return ATHENA_STATUS_SUCCESS;
+                style.outline_color = colors[0];
+                style.outline_flags = 0u;
+            }
+        }
+        else if (property == 95u)
+        {
+            uint16_t width = 0u;
+            uint8_t outline_style = 0u;
+            uint32_t color = 0u;
+            uint8_t flags = 0u;
+            if (!css2_outline_shorthand(semantic, declaration.value_id, style,
+                width, outline_style, color, flags)) return ATHENA_STATUS_SUCCESS;
+            style.outline_width_q4 = width;
+            style.outline_style = outline_style;
+            style.outline_color = color;
+            style.outline_flags = flags;
+        }
+        else if (property == 96u)
+        {
+            uint8_t cursor = 0u;
+            uint8_t flags = 0u;
+            if (!css2_cursor_data(semantic, declaration.value_id, style, cursor, flags))
+                return ATHENA_STATUS_SUCCESS;
+            style.cursor = cursor;
+            style.cursor_flags = flags;
         }
         else if (property == 0u)
         {
@@ -20252,6 +20565,8 @@ namespace
                 style.css2_sizing_profile = css2_sizing_;
                 style.css2_table_profile = css2_table_;
                 style.css2_content_profile = css2_content_;
+                style.css2_outline_profile = css2_outline_;
+                style.css2_cursor_profile = css2_cursor_;
                 if (style.css1_display_profile != 0u || style.css1_list_style_profile != 0u)
                 {
                     if (is_tag(semantic, node, "ul") || is_tag(semantic, node, "ol"))
@@ -20280,7 +20595,7 @@ namespace
                     style.font_size_exact = (float)style.font_size;
                     css1_line_height_refresh(style);
                 }
-                priority priorities[92];
+                priority priorities[97];
                 memset(priorities, 0, sizeof(priorities));
                 status = gather_rules(semantic, index, candidates_);
                 if (status == ATHENA_STATUS_SUCCESS)
@@ -20665,6 +20980,29 @@ namespace
                     value.border_color = geometry != 0 ? geometry->border_color : 0u;
                     value.border_width_q4 = geometry != 0 ? geometry->border_width_q4 : 0u;
                     status = tables_.push_back(value);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                }
+                if (css2_outline_ != 0u)
+                {
+                    athena_css2_outline_t value;
+                    memset(&value, 0, sizeof(value));
+                    value.node_index = index;
+                    value.width_q4 = style.outline_width_q4;
+                    value.style = style.outline_style;
+                    value.flags = style.outline_flags;
+                    const uint32_t backdrop = style.background == 0u ? 0xFFFFFFFFu : style.background;
+                    value.color = (style.outline_flags & ATHENA_CSS2_OUTLINE_INVERT) != 0u ?
+                        ((backdrop ^ 0xFFFFFF00u) | 0xFFu) : style.outline_color;
+                    status = outlines_.push_back(value);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                }
+                if (css2_cursor_ != 0u)
+                {
+                    athena_css2_cursor_t value;
+                    value.node_index = index;
+                    value.cursor = style.cursor;
+                    value.flags = style.cursor_flags;
+                    status = cursors_.push_back(value);
                     if (status != ATHENA_STATUS_SUCCESS) return status;
                 }
                 if (css2_origins_ != 0u)
@@ -21063,6 +21401,16 @@ namespace
         {
             status = add_records(sections, ATHENA_PACKAGE_SECTION_CSS_2_COUNTERS,
                 counters_.data(), (uint16_t)sizeof(athena_css2_counter_t), counters_.size(), 4u);
+        }
+        if (status == ATHENA_STATUS_SUCCESS && css2_outline_ != 0u && outlines_.size() != 0u)
+        {
+            status = add_records(sections, ATHENA_PACKAGE_SECTION_CSS_2_OUTLINE,
+                outlines_.data(), (uint16_t)sizeof(athena_css2_outline_t), outlines_.size(), 4u);
+        }
+        if (status == ATHENA_STATUS_SUCCESS && css2_cursor_ != 0u && cursors_.size() != 0u)
+        {
+            status = add_records(sections, ATHENA_PACKAGE_SECTION_CSS_2_CURSOR,
+                cursors_.data(), (uint16_t)sizeof(athena_css2_cursor_t), cursors_.size(), 4u);
         }
         if (status == ATHENA_STATUS_SUCCESS && css2_origins_ != 0u && origin_cascades_.size() != 0u)
         {
@@ -21535,6 +21883,34 @@ namespace
                 }
                 status = append_borders(layout, box_index);
                 if (status != ATHENA_STATUS_SUCCESS) return status;
+                if (visible_box(layout, box.node_index) && layout.css2_outline_ != 0u)
+                {
+                    for (uint16_t record_index = 0u; record_index < layout.outlines_.size(); ++record_index)
+                    {
+                        const athena_css2_outline_t& outline = layout.outlines_[record_index];
+                        if (outline.node_index != box.node_index ||
+                            outline.style <= ATHENA_CSS1_BORDER_STYLE_HIDDEN || outline.width_q4 == 0u)
+                            continue;
+                        athena_layout_box_t expanded = box;
+                        const float width = (float)outline.width_q4 / 16.0f;
+                        expanded.x -= width;
+                        expanded.y -= width;
+                        expanded.width += 2.0f * width;
+                        expanded.height += 2.0f * width;
+                        for (uint8_t side = 0u; side < 4u; ++side)
+                            for (uint16_t rect_index = 0u;; ++rect_index)
+                            {
+                                athena_paint_command_t fragment;
+                                if (!athena_css2_outline_rect(&expanded, outline.width_q4,
+                                    outline.style, outline.color, side, rect_index, &fragment)) break;
+                                status = append_command(box_index, box_index, fragment.color,
+                                    fragment.x, fragment.y, fragment.width, fragment.height,
+                                    ATHENA_PAINT_RECT);
+                                if (status != ATHENA_STATUS_SUCCESS) return status;
+                                if (rect_index == 65535u) break;
+                            }
+                    }
+                }
                 if (visible_box(layout, box.node_index) && images_[box_index] != ATHENA_INVALID_ID16)
                 {
                     const athena_css1_background_t* background = 0;
@@ -22713,6 +23089,12 @@ namespace
             layout.set_css2_content((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_2 &&
                 athena_feature_set_contains_extension(&feature_extensions,
                     ATHENA_FEATURE_CSS_2_CONTENT) != 0u && semantic.css2_content_document()));
+            layout.set_css2_outline((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_2 &&
+                athena_feature_set_contains_extension(&feature_extensions,
+                    ATHENA_FEATURE_CSS_2_OUTLINE) != 0u && semantic.css2_outline_document()));
+            layout.set_css2_cursor((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_2 &&
+                athena_feature_set_contains_extension(&feature_extensions,
+                    ATHENA_FEATURE_CSS_2_CURSOR) != 0u && semantic.css2_cursor_document()));
             layout.set_html50_controls((uint8_t)((config.optional_features[
                 ATHENA_FEATURE_HTML_5_0_CONTROLS / ATHENA_FEATURE_BITS_PER_WORD] &
                 (uint16_t)(1u << (ATHENA_FEATURE_HTML_5_0_CONTROLS % ATHENA_FEATURE_BITS_PER_WORD))) != 0u));

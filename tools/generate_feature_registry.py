@@ -87,6 +87,10 @@ CSS2_PROPERTY_EVIDENCE.update({
     feature: ("001220_css2_content", "golden/content-v1.json")
     for feature in ("content", "counter-increment", "counter-reset", "quotes", "marker-offset")
 })
+CSS2_PROPERTY_EVIDENCE.update({
+    feature: ("001221_css2_outline_cursor", "golden/outline-v1.json")
+    for feature in ("outline", "outline-width", "outline-style", "outline-color", "cursor")
+})
 CSS1_BEHAVIOR_EVIDENCE = {
     "selector-class-id": ("001211_css1_cascade", "golden/cascade-v1.json"),
     "cascade-important": ("001211_css1_cascade", "golden/cascade-v1.json"),

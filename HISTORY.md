@@ -1,5 +1,32 @@
 # Athena — история выполненной работы
 
+## 2026-12-30 — Этап 5.2.7: CSS2 outline и cursor
+
+1. **Features 80/81 и compact lookups.**
+   - Добавлены default-on `ATHENA_CSS2_OUTLINE_ENABLED` и `ATHENA_CSS2_CURSOR_ENABLED`, independent extended runtime switches, optional words `0,3`, C99 `athena_css2_outline` и `athena_css2_cursor`. Compile-off lookups возвращают `NOT_COMPILED`, compile-disabled semantic/layout opening отклоняет соответствующие sections.
+   - Section 73 хранит 12-byte records с Q4 width, RGBA, style и invert flags. Section 74 хранит 4-byte records с numeric cursor и URI fallback flags. Existing IDs, header и config ABI не изменены.
+
+2. **Outline paint и cursor behavior.**
+   - Реализованы все CSS2 outline styles, width keywords/lengths, invert/currentColor/direct color, shorthand/inherit и hidden/zero suppression. C99 `athena_css2_outline_rect` используется baker и runtime validator без зависимости от CSS1 border feature.
+   - Outline расширяет только paint geometry; owner boxes и flow не изменяются. Cursor покрывает все 17 CSS2 keywords и `url()` fallback без загрузки native cursor images или OS window dependency.
+   - Invert вычисляется в RGBA при bake. Исправлены channel mask, white-backdrop fallback и n/s/se/sw-resize keyword lengths. CSS3 behavior прежних packages не затрагивается.
+
+3. **Case `001221_css2_outline_cursor` и Brave evidence.**
+   - Fixture содержит **21 outline records**, **21 cursor records**, **49 DOM nodes**, **19 rules**, **20 boxes**, **16 text runs/glyphs**, **1 306 commands / 21 batches/draw calls**. Package — **49 728 bytes / 26 sections**, FNV-1a `0x0B8DFF0A`; RGBA — `0xED881079`.
+   - Проверены все styles, thin/medium/thick/Q4 widths, shorthand/inherit, hidden/zero, URI fallback и independent runtime switches. Malformed records отклоняются, package загружается двумя sequential reads.
+   - Brave **159.1.101.68**, 640×480, DPR 1, `fromSurface=true`: **43/51 computed outline exact + 8 CSS2 invert deltas**, **17/17 cursor**, **72/72 geometry**, **16/16 codepoints и glyph-X**, **16 glyph-Y deltas**.
+   - Три deltas относятся к explicit invert shorthand, пять — к CSS2 initial `outline-color:invert`, который Chromium заменяет на `currentColor`. Raster — **22 883 pixel deltas**; browser-identical contours не заявляются.
+
+4. **Registry, solutions и documentation.**
+   - CSS2.0 `outline`, `outline-width`, `outline-style`, `outline-color`, `cursor` получили linked evidence на `001221`.
+   - Пять committed solutions содержат **212/212/279/279/279 projects**, GUIDs `...0148–014A`; native runner выполняет **172 unique VS2013 tests**. Manifests — **1 221 cases / 2 364 mappings**, registry generation и evidence — **0 changed**.
+   - Добавлены English case README, `docs/css-2-outline-cursor.md`, binary section contract, root/IDE README и outline/cursor computed fields в `capture_brave.py`.
+
+5. **Verification и CI hotfix.**
+   - Focused CTest — **3/3**, полный VS2026 Debug CTest — **1 390/1 390**, **56.50 s**. Manifest validator подтверждает **1 221 cases**, **5/5 solutions**, **172 native tests**.
+   - Focused gate — **10:25.810**: VS2013 **5:44.696**, VS2026 **2:24.564**, manifest/license **2:15.567**, whitespace **0.949 s**. Все четыре VS2013 configurations, applications, 172 native tests и manifests успешны.
+   - Hosted run [`52669063509`](https://github.com/wh1t3lord/athena/actions/runs/52669063509) для `68a1d1ac` — **11/11 jobs success**. Он подтвердил исправления missing-field-initializers и mixed enum conditional из предыдущего content stage.
+
 ## 2026-12-30 — Этап 5.2.6: CSS2 generated content и counters
 
 1. **Feature 79 и versioned generated records.**

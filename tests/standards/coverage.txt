@@ -960,7 +960,7 @@ CSS_2_1|2.1|margin-top|margin-top|Registry baseline for grammar, cascade, comput
 CSS_BOX_3|3|margin-top|margin-top|Registry baseline for grammar, cascade, computed value, layout and paint|000672|IMPLEMENTING|https://www.w3.org/TR/css-box-3/#placement
 CSS_2_0|2.0 original|marker-offset|marker-offset|Registry baseline for grammar, cascade, computed value, layout and paint|000673|PASS|SPEC_GOLDEN tests/cases/001220_css2_content/golden/content-v1.json; https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-marker-offset
 CSS_LISTS_3|3|marker-side|marker-side|Registry baseline for grammar, cascade, computed value, layout and paint|000674|IMPLEMENTING|https://www.w3.org/TR/css-lists-3/#marker-side
-CSS_2_0|2.0 original|marks|marks|Registry baseline for grammar, cascade, computed value, layout and paint|000675|IMPLEMENTING|https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-marks
+CSS_2_0|2.0 original|marks|marks|Registry baseline for grammar, cascade, computed value, layout and paint|000675|PASS|SPEC_GOLDEN tests/cases/001222_css2_pages/golden/pages-v1.json; https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-marks
 CSS_MARQUEE_3|3 historical|marquee-direction|marquee-direction|Registry baseline for grammar, cascade, computed value, layout and paint|000676|IMPLEMENTING|https://www.w3.org/TR/2008/CR-css3-marquee-20081205/#marquee-direction
 CSS_MARQUEE_3|3 historical|marquee-play-count|marquee-play-count|Registry baseline for grammar, cascade, computed value, layout and paint|000677|IMPLEMENTING|https://www.w3.org/TR/2008/CR-css3-marquee-20081205/#marquee-play-count
 CSS_MARQUEE_3|3 historical|marquee-speed|marquee-speed|Registry baseline for grammar, cascade, computed value, layout and paint|000678|IMPLEMENTING|https://www.w3.org/TR/2008/CR-css3-marquee-20081205/#marquee-speed
@@ -1007,7 +1007,7 @@ CSS_IMAGES_3|3|object-fit|object-fit|Registry baseline for grammar, cascade, com
 CSS_IMAGES_3|3|object-position|object-position|Registry baseline for grammar, cascade, computed value, layout and paint|000707|IMPLEMENTING|https://www.w3.org/TR/css-images-3/#color-stop-fixup
 CSS_COLOR_3|3|opacity|opacity|Registry baseline for grammar, cascade, computed value, layout and paint|000708|IMPLEMENTING|https://www.w3.org/TR/css-color-3/#opacity
 CSS_DISPLAY_3|3|order|order|Registry baseline for grammar, cascade, computed value, layout and paint|000709|IMPLEMENTING|https://www.w3.org/TR/css-display-3/#order-property
-CSS_2_0|2.0 original|orphans|orphans|Registry baseline for grammar, cascade, computed value, layout and paint|000710|IMPLEMENTING|https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-orphans
+CSS_2_0|2.0 original|orphans|orphans|Registry baseline for grammar, cascade, computed value, layout and paint|000710|PASS|SPEC_GOLDEN tests/cases/001222_css2_pages/golden/pages-v1.json; https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-orphans
 CSS_2_1|2.1|orphans|orphans|Registry baseline for grammar, cascade, computed value, layout and paint|000710|IMPLEMENTING|https://www.w3.org/TR/2011/REC-CSS2-20110607/#propdef-orphans
 CSS_BREAK_3|3|orphans|orphans|Registry baseline for grammar, cascade, computed value, layout and paint|000710|IMPLEMENTING|https://www.w3.org/TR/css-break-3/#widows-orphans
 CSS_2_0|2.0 original|outline|outline|Registry baseline for grammar, cascade, computed value, layout and paint|000711|PASS|SPEC_GOLDEN tests/cases/001221_css2_outline_cursor/golden/outline-v1.json; https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-outline
@@ -1053,13 +1053,13 @@ CSS_1|1 revised 11 Apr 2008|padding-top|padding-top|Registry baseline for gramma
 CSS_2_0|2.0 original|padding-top|padding-top|Registry baseline for grammar, cascade, computed value, layout and paint|000734|IMPLEMENTING|https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-padding-top
 CSS_2_1|2.1|padding-top|padding-top|Registry baseline for grammar, cascade, computed value, layout and paint|000734|IMPLEMENTING|https://www.w3.org/TR/2011/REC-CSS2-20110607/#propdef-padding-top
 CSS_BOX_3|3|padding-top|padding-top|Registry baseline for grammar, cascade, computed value, layout and paint|000734|IMPLEMENTING|https://www.w3.org/TR/css-box-3/#placement
-CSS_2_0|2.0 original|page|page|Registry baseline for grammar, cascade, computed value, layout and paint|000735|IMPLEMENTING|https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-page
+CSS_2_0|2.0 original|page|page|Registry baseline for grammar, cascade, computed value, layout and paint|000735|PASS|SPEC_GOLDEN tests/cases/001222_css2_pages/golden/pages-v1.json; https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-page
 CSS_PAGE_3|3|page|page|Registry baseline for grammar, cascade, computed value, layout and paint|000735|IMPLEMENTING|https://www.w3.org/TR/css-page-3/#using-named-pages
-CSS_2_0|2.0 original|page-break-after|page-break-after|Registry baseline for grammar, cascade, computed value, layout and paint|000736|IMPLEMENTING|https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-page-break-after
+CSS_2_0|2.0 original|page-break-after|page-break-after|Registry baseline for grammar, cascade, computed value, layout and paint|000736|PASS|SPEC_GOLDEN tests/cases/001222_css2_pages/golden/pages-v1.json; https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-page-break-after
 CSS_2_1|2.1|page-break-after|page-break-after|Registry baseline for grammar, cascade, computed value, layout and paint|000736|IMPLEMENTING|https://www.w3.org/TR/2011/REC-CSS2-20110607/#propdef-page-break-after
-CSS_2_0|2.0 original|page-break-before|page-break-before|Registry baseline for grammar, cascade, computed value, layout and paint|000737|IMPLEMENTING|https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-page-break-before
+CSS_2_0|2.0 original|page-break-before|page-break-before|Registry baseline for grammar, cascade, computed value, layout and paint|000737|PASS|SPEC_GOLDEN tests/cases/001222_css2_pages/golden/pages-v1.json; https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-page-break-before
 CSS_2_1|2.1|page-break-before|page-break-before|Registry baseline for grammar, cascade, computed value, layout and paint|000737|IMPLEMENTING|https://www.w3.org/TR/2011/REC-CSS2-20110607/#propdef-page-break-before
-CSS_2_0|2.0 original|page-break-inside|page-break-inside|Registry baseline for grammar, cascade, computed value, layout and paint|000738|IMPLEMENTING|https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-page-break-inside
+CSS_2_0|2.0 original|page-break-inside|page-break-inside|Registry baseline for grammar, cascade, computed value, layout and paint|000738|PASS|SPEC_GOLDEN tests/cases/001222_css2_pages/golden/pages-v1.json; https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-page-break-inside
 CSS_2_1|2.1|page-break-inside|page-break-inside|Registry baseline for grammar, cascade, computed value, layout and paint|000738|IMPLEMENTING|https://www.w3.org/TR/2011/REC-CSS2-20110607/#propdef-page-break-inside
 CSS_2_0|2.0 original|pause|pause|Registry baseline for grammar, cascade, computed value, layout and paint|000739|IMPLEMENTING|https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-pause
 CSS_2_1|2.1|pause|pause|Registry baseline for grammar, cascade, computed value, layout and paint|000739|IMPLEMENTING|https://www.w3.org/TR/2011/REC-CSS2-20110607/#propdef-pause
@@ -1140,7 +1140,7 @@ CSS_EXCLUSIONS_3|3 historical|shape|shape|Registry baseline for grammar, cascade
 CSS_SHAPES_1|1|shape-image-threshold|shape-image-threshold|Registry baseline for grammar, cascade, computed value, layout and paint|000792|IMPLEMENTING|https://www.w3.org/TR/css-shapes-1/#shape-image-threshold-property
 CSS_SHAPES_1|1|shape-margin|shape-margin|Registry baseline for grammar, cascade, computed value, layout and paint|000793|IMPLEMENTING|https://www.w3.org/TR/css-shapes-1/#shape-margin-property
 CSS_SHAPES_1|1|shape-outside|shape-outside|Registry baseline for grammar, cascade, computed value, layout and paint|000794|IMPLEMENTING|https://www.w3.org/TR/css-shapes-1/#shape-outside-property
-CSS_2_0|2.0 original|size|size|Registry baseline for grammar, cascade, computed value, layout and paint|000795|IMPLEMENTING|https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-size
+CSS_2_0|2.0 original|size|size|Registry baseline for grammar, cascade, computed value, layout and paint|000795|PASS|SPEC_GOLDEN tests/cases/001222_css2_pages/golden/pages-v1.json; https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-size
 CSS_2_0|2.0 original|speak|speak|Registry baseline for grammar, cascade, computed value, layout and paint|000796|IMPLEMENTING|https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-speak
 CSS_2_1|2.1|speak|speak|Registry baseline for grammar, cascade, computed value, layout and paint|000796|IMPLEMENTING|https://www.w3.org/TR/2011/REC-CSS2-20110607/#propdef-speak
 CSS_SPEECH_1|1|speak|speak|Registry baseline for grammar, cascade, computed value, layout and paint|000796|IMPLEMENTING|https://www.w3.org/TR/css-speech-1/#speaking-props-speak
@@ -1265,7 +1265,7 @@ CSS_1|1 revised 11 Apr 2008|white-space|white-space|Registry baseline for gramma
 CSS_2_0|2.0 original|white-space|white-space|Registry baseline for grammar, cascade, computed value, layout and paint|000869|IMPLEMENTING|https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-white-space
 CSS_2_1|2.1|white-space|white-space|Registry baseline for grammar, cascade, computed value, layout and paint|000869|IMPLEMENTING|https://www.w3.org/TR/2011/REC-CSS2-20110607/#propdef-white-space
 CSS_TEXT_3|3|white-space|white-space|Registry baseline for grammar, cascade, computed value, layout and paint|000869|IMPLEMENTING|https://www.w3.org/TR/css-text-3/#white-space-property
-CSS_2_0|2.0 original|widows|widows|Registry baseline for grammar, cascade, computed value, layout and paint|000870|IMPLEMENTING|https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-widows
+CSS_2_0|2.0 original|widows|widows|Registry baseline for grammar, cascade, computed value, layout and paint|000870|PASS|SPEC_GOLDEN tests/cases/001222_css2_pages/golden/pages-v1.json; https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-widows
 CSS_2_1|2.1|widows|widows|Registry baseline for grammar, cascade, computed value, layout and paint|000870|IMPLEMENTING|https://www.w3.org/TR/2011/REC-CSS2-20110607/#propdef-widows
 CSS_BREAK_3|3|widows|widows|Registry baseline for grammar, cascade, computed value, layout and paint|000870|IMPLEMENTING|https://www.w3.org/TR/css-break-3/#widows-orphans
 CSS_1|1 revised 11 Apr 2008|width|width|Registry baseline for grammar, cascade, computed value, layout and paint|000871|PASS|SPEC_GOLDEN tests/cases/001210_css1_box_whitespace/golden/box-v1.json; https://www.w3.org/TR/2008/REC-CSS1-20080411/#width

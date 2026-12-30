@@ -1,0 +1,20 @@
+@page { size: 200px 100px; marks: crop cross; }
+@page :first { size: 200px 100px; marks: crop cross; }
+@page :left { size: 200px 100px; marks: crop; }
+@page :right { size: 200px 100px; marks: none; }
+@page chapter { size: 200px 100px; marks: cross; }
+* { color: #111111; font-family: monospace; font-size: 16px; line-height: 16px; margin: 0; padding: 0; }
+html, body, section { display: block; }
+section { height: 40px; background-color: #dddddd; }
+#alpha { background-color: #ff0000; }
+#beta { background-color: #00ff00; }
+#gamma { background-color: #0000ff; }
+#forced { page-break-before: always; background-color: #ffff00; }
+#after { height: 20px; page-break-after: always; }
+#left { page-break-before: left; }
+#right, #right-again { page-break-before: right; }
+#chapter, #chapter-next { page: chapter; }
+#avoid { height: 120px; page: auto; page-break-inside: avoid; orphans: 1; widows: 1; }
+#inherit-parent { page-break-after: always; orphans: 3; widows: 4; }
+#inherit-child { page-break-after: inherit; orphans: inherit; widows: inherit; }
+#tail { page: auto; orphans: 2; widows: 2; }

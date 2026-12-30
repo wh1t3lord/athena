@@ -1,0 +1,1 @@
+CSS 2.0 section 13 paged media: bounded block boundaries, named pages, parity, page declarations, computed page-break properties, orphans/widows, two-read binary loading and compile/runtime switches. Screen capture compares computed CSS only; full browser print fragmentation is outside this profile.

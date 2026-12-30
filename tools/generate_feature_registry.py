@@ -91,6 +91,11 @@ CSS2_PROPERTY_EVIDENCE.update({
     feature: ("001221_css2_outline_cursor", "golden/outline-v1.json")
     for feature in ("outline", "outline-width", "outline-style", "outline-color", "cursor")
 })
+CSS2_PROPERTY_EVIDENCE.update({
+    feature: ("001222_css2_pages", "golden/pages-v1.json")
+    for feature in ("page", "page-break-before", "page-break-after", "page-break-inside",
+        "orphans", "widows", "size", "marks")
+})
 CSS1_BEHAVIOR_EVIDENCE = {
     "selector-class-id": ("001211_css1_cascade", "golden/cascade-v1.json"),
     "cascade-important": ("001211_css1_cascade", "golden/cascade-v1.json"),

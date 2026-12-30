@@ -1,0 +1,109 @@
+{
+  "browser_comparisons": {
+    "browser_png_sha256": "1f584ce0ec35bacc968faabedec0e1bf4afb25f17cb303accfdaf9eba41ceb6b",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "computed_properties_exact": 84,
+    "computed_property_deltas": [],
+    "documents": 1,
+    "dpr": 1,
+    "metadata_fnv1a": "0x0BD4D5AB",
+    "scope": "Computed page CSS on screen; Athena page coordinates are print-profile data",
+    "screen_rectangles_compared": 0,
+    "viewport": "640x640"
+  },
+  "inputs": {
+    "fragment.athbake": {
+      "fnv1a": "0x382B0C0F",
+      "path": "tests/cases/001222_css2_pages/input/fragment.athbake"
+    },
+    "fragment.css": {
+      "fnv1a": "0xDC6D74C9",
+      "path": "tests/cases/001222_css2_pages/input/fragment.css"
+    },
+    "fragment.html": {
+      "fnv1a": "0x8E51C0E7",
+      "path": "tests/cases/001222_css2_pages/input/fragment.html"
+    },
+    "invalid.athbake": {
+      "fnv1a": "0x3961B12C",
+      "path": "tests/cases/001222_css2_pages/input/invalid.athbake"
+    },
+    "pages.athbake": {
+      "fnv1a": "0xD4CC976D",
+      "path": "tests/cases/001222_css2_pages/input/pages.athbake"
+    },
+    "pages.css": {
+      "fnv1a": "0xA33A3052",
+      "path": "tests/cases/001222_css2_pages/input/pages.css"
+    },
+    "pages.html": {
+      "fnv1a": "0x31B7901A",
+      "path": "tests/cases/001222_css2_pages/input/pages.html"
+    }
+  },
+  "profile": "CSS_2_PAGED_MEDIA_BOUNDED",
+  "rendering": {
+    "browser_pixel_identity_claimed": false,
+    "comparison": "Independent 200x100 first-page reference; Brave screen PNG is metadata evidence",
+    "page_zero_commands": 4,
+    "page_zero_draw_calls": 4,
+    "page_zero_rgba": true,
+    "reference_rgba_fnv1a": "0x17774B35"
+  },
+  "schema": 1,
+  "scope": {
+    "browser_print_identical_claimed": false,
+    "complete_css2_claimed": false,
+    "existing_config_and_header_abi_changed": false,
+    "forced_before_after": true,
+    "inline_or_line_fragmentation": false,
+    "left_right_blank_page": true,
+    "maximum_page_contexts": 16,
+    "maximum_pages": 16,
+    "named_pages": true,
+    "orphans_widows_thresholds": true,
+    "size_and_marks": true,
+    "tall_block_overflow_when_lines_sufficient": true,
+    "whole_block_fallback": true
+  },
+  "status": "PASS",
+  "supported": {
+    "batches": 26,
+    "blank_pages": 1,
+    "boxes": 16,
+    "commands": 26,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "dom_nodes": 41,
+    "draw_calls_all_pages": 26,
+    "feature_extension_section": 54,
+    "feature_id": 82,
+    "fragmentation_pages": 3,
+    "glyphs": 13,
+    "ids": 14,
+    "invalid_page_declarations": 2,
+    "negative_manifests": 1,
+    "package_bytes": 7808,
+    "package_fnv1a": "0x749D42C3",
+    "package_path": "tests/cases/001222_css2_pages/golden/pages-v1.athb",
+    "page_section": 76,
+    "page_style_records": 17,
+    "pages": 11,
+    "physical_preorder_validated": true,
+    "rules": 15,
+    "sections": 26,
+    "size_variants": 4,
+    "style_section": 75,
+    "text_runs": 13
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "canonical_page_name_remap": true,
+    "compile_and_runtime_switches": true,
+    "invalid_directive_rejected": true,
+    "legacy_profile_without_directive": true,
+    "malformed_records_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

@@ -99,6 +99,8 @@ Validation covers directory size, duplicate IDs, record version, stride/count co
 | CSS2 counters | 72 | 16-byte node/scope/value/declaration-name-range records |
 | CSS2 outlines | 73 | 12-byte width/style/color/invert records |
 | CSS2 cursor lookups | 74 | 4-byte node/cursor/URI-fallback records |
+| CSS2 page styles | 75 | 12-byte node/name/page/packed-break/orphans/widows records |
+| CSS2 pages | 76 | 28-byte page-local box/text/glyph/command ranges, dimensions, marks and name |
 | Application/user | 0x8000+ | Optional application-owned data |
 
 Existing numeric IDs and strides never change. Extensions use new optional IDs, parallel sections, and new operations. Unknown required IDs are not a compatibility mechanism. The original four required/optional feature words and their header offsets remain fixed. Section 54 adds independent extended words: unknown required bits return `ATHENA_STATUS_NOT_COMPILED` during package loading, while optional bits remain forward-compatible at the package layer. Extended semantic opening validates both used groups against the versioned runtime extension config. See [`css-1-border-style.md`](css-1-border-style.md).

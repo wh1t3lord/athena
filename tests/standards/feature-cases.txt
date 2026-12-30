@@ -613,7 +613,7 @@ CSS_PROPERTY:margin-right|000671|000671_css_margin_right|CSS|margin-right|IMPLEM
 CSS_PROPERTY:margin-top|000672|000672_css_margin_top|CSS|margin-top|IMPLEMENTING
 CSS_PROPERTY:marker-offset|000673|000673_css_marker_offset|CSS|marker-offset|PASS
 CSS_PROPERTY:marker-side|000674|000674_css_marker_side|CSS|marker-side|IMPLEMENTING
-CSS_PROPERTY:marks|000675|000675_css_marks|CSS|marks|IMPLEMENTING
+CSS_PROPERTY:marks|000675|000675_css_marks|CSS|marks|PASS
 CSS_PROPERTY:marquee-direction|000676|000676_css_marquee_direction|CSS|marquee-direction|IMPLEMENTING
 CSS_PROPERTY:marquee-play-count|000677|000677_css_marquee_play_count|CSS|marquee-play-count|IMPLEMENTING
 CSS_PROPERTY:marquee-speed|000678|000678_css_marquee_speed|CSS|marquee-speed|IMPLEMENTING
@@ -733,7 +733,7 @@ CSS_PROPERTY:shape|000791|000791_css_shape|CSS|shape|IMPLEMENTING
 CSS_PROPERTY:shape-image-threshold|000792|000792_css_shape_image_threshold|CSS|shape-image-threshold|IMPLEMENTING
 CSS_PROPERTY:shape-margin|000793|000793_css_shape_margin|CSS|shape-margin|IMPLEMENTING
 CSS_PROPERTY:shape-outside|000794|000794_css_shape_outside|CSS|shape-outside|IMPLEMENTING
-CSS_PROPERTY:size|000795|000795_css_size|CSS|size|IMPLEMENTING
+CSS_PROPERTY:size|000795|000795_css_size|CSS|size|PASS
 CSS_PROPERTY:speak|000796|000796_css_speak|CSS|speak|IMPLEMENTING
 CSS_PROPERTY:speak-as|000797|000797_css_speak_as|CSS|speak-as|IMPLEMENTING
 CSS_PROPERTY:speak-header|000798|000798_css_speak_header|CSS|speak-header|IMPLEMENTING

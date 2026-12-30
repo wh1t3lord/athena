@@ -163,6 +163,11 @@ jobs:
             Write-Host '::error ::CTest failed before LastTest.log was created.'
           }
           exit 1
+      - name: Annotate failed CTest cases for GCC and Clang
+        if: failure() && steps.test.outcome == 'failure' && matrix.compiler != 'MSVC'
+        shell: bash
+        run: |
+          python3 -c 'from pathlib import Path; p = Path("build/Testing/Temporary/LastTest.log"); text = p.read_text(encoding="utf-8", errors="replace") if p.is_file() else "CTest failed before LastTest.log was created."; print("::error ::" + text[-6000:].replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
       - name: Configure applications only
         run: >-
           cmake -S . -B build-apps-only

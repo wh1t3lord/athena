@@ -6,11 +6,11 @@ This directory contains **ready-to-open `.sln` and `.vcxproj` files**, plus gene
 
 | Directory | IDE/toolchain | Solution | Projects |
 | --- | --- | --- | --- |
-| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 212 core |
-| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 212 core |
-| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 279 core + tools/applications |
-| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 279 core + tools/applications |
-| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 279 core + tools/applications |
+| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 215 core |
+| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 215 core |
+| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 282 core + tools/applications |
+| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 282 core + tools/applications |
+| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 282 core + tools/applications |
 
 All projects use relative source and include paths. Object files, libraries, executables, and logs are written only to `build/ide/<version>`, never next to the sources.
 
@@ -109,6 +109,7 @@ VS2013 and VS2017 include:
 - `athena_css2_tables_smoke` — CSS2 table display modes, source-order spans, row groups, border models, captions, empty-cell suppression, fixed/auto layout, and reference RGBA; disabled variant verifies physical feature removal.
 - `athena_css2_content_smoke` — CSS2 before/after content, attributes, counter scopes, quotes, inherit, marker offset, generated glyphs, and reference RGBA; disabled variant verifies physical feature removal.
 - `athena_css2_outline_smoke` — all CSS2 outline styles, invert/currentColor, shorthand/inherit, cursor keywords, URI fallback, and reference RGBA; disabled variant verifies physical feature removal.
+- `athena_css2_pages_smoke` — CSS2 named pages, size/marks, forced and bounded block breaks, left/right parity, orphans/widows, linear page ranges, and first-page RGBA; disabled variant verifies physical feature removal.
 - `athena_pmr_string_smoke` — C++11 PMR string SSO, contiguous resource growth, aliases, mutations, lookup, and bounded errors.
 - `athena_pmr_string_disabled_smoke` — physical PMR string feature removal.
 
@@ -234,8 +235,8 @@ To verify a committed solution without regenerating it, call `Invoke-NativeVerif
 
 Coverage:
 
-- VS2013: `Debug/Release × Win32/x64`, 172 unique test executables per configuration.
-- VS2017: x64 Debug, 172 unique core test executables.
+- VS2013: `Debug/Release × Win32/x64`, 174 unique test executables per configuration.
+- VS2017: x64 Debug, 174 unique core test executables.
 - VS2019/2022/2026: x64 Debug Rebuild and all registered core/tool/application test executables. The `athena_bake` tool is also built and exercised by its integration tests.
 
 ## Requirements

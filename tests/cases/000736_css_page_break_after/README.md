@@ -23,7 +23,7 @@ The implementation must satisfy every linked content model, grammar rule, inheri
 
 A conformance `PASS` requires executable coverage of the linked behavior and applicable reference output. Visual cases use pinned Brave, RmlUi, WPT, or specification goldens with explicit environment and tolerances. Registry metadata validation alone is not a conformance pass.
 
-Current status is `IMPLEMENTING`; no full-feature conformance is claimed. Existing evidence-linked cases remain separate and keep their own measured results.
+CSS2.0 has profile-specific `PASS` [executable and spec-derived evidence](../001222_css2_pages/golden/pages-v1.json). Other CSS2.0 properties and behaviors remain independent.
 
 `case.txt` binds the stable case ID, status, profile list and input hashes. Changing the inputs requires regenerating the registry and adding real behavioral evidence before changing the status to `PASS`.
 

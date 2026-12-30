@@ -1,5 +1,34 @@
 # Athena — история выполненной работы
 
+## 2026-12-30 — Этап 5.2.8: CSS2 bounded paged media
+
+1. **Feature 82 и versioned page model.**
+   - Добавлены default-on `ATHENA_CSS2_PAGE_ENABLED`, independent extended runtime switch, optional word `4`, C99 `athena_css2_page_style`, `athena_css2_page_count` и `athena_css2_page`. Compile-off lookups возвращают `NOT_COMPILED`, compile-disabled semantic/layout opening отклоняет sections 75/76.
+   - Section 75 хранит 12-byte records с node/name/page, packed before/after/inside groups, orphans/widows и reserved bytes. Section 76 хранит 28-byte records с contiguous box/text/glyph/command ranges, dimensions, marks и page-name ID. Existing header/config ABI, IDs и strides не изменены.
+
+2. **`@page`, cascade и bounded fragmentation.**
+   - Реализованы default/named/`:first`/`:left`/`:right` contexts (до 16), `size` с absolute units/A4/Letter/orientation, `marks: none/crop/cross`, canonical string remap и named-page transitions.
+   - `page`, три `page-break-*`, `orphans`, `widows` используют общий cascade. Три пятибитовые break groups сохраняются независимо; explicit inherit выбирает только свою группу. Left/right parity может создавать blank page; максимум — 16 страниц.
+   - Автоматический profile переносит целые direct body-flow blocks, которые помещаются на новой странице, учитывает avoid и `orphans + widows`. Оставшиеся siblings получают page-local Y. Высокий блок с достаточным числом строк остаётся contiguous и может overflow; line-level fragmentation не заявляется.
+   - Paint sorting использует page index до stacking order, поэтому каждая страница имеет непрерывный command range. Первая страница независимо rasterized в 200×100 RGBA; page margins/running headers/browser-identical print не заявляются.
+
+3. **Case `001222_css2_pages` и Brave evidence.**
+   - Main fixture содержит **17 computed records**, **11 pages / 1 blank**, **41 DOM nodes**, **15 rules**, **16 boxes**, **13 text runs/glyphs**, **26 commands/batches/draw calls**. Package — **7 808 bytes / 26 sections**, FNV-1a `0x749D42C3`; first-page RGBA — `0x17774B35`.
+   - Проверены forced before/after, automatic overflow move, named `chapter`, repeated right parity с blank page, inside avoid, inherited after/orphans/widows, empty ranges, malformed records, two sequential reads и independent compile/runtime switches.
+   - Brave **159.1.101.68**, 640×640, DPR 1, `fromSurface=true`: **84/84 computed comparisons exact**, **0 deltas**. Screen capture используется только для computed CSS; independent paged RGBA не выдаётся за browser print pixels.
+   - Четыре generated packages подтверждают A4 landscape, Letter portrait, inches и pixels. Отдельный **3-page fragmentation fixture** различает sufficient-lines overflow, avoid и orphan/widow threshold. Repeated bake, legacy manifests, malformed size/marks/directive, canonical preorder и registry evidence воспроизводятся с **0 changed**.
+
+4. **Registry, solutions и documentation.**
+   - CSS2.0 `page`, `page-break-before/after/inside`, `orphans`, `widows`, `size`, `marks` получили profile-specific linked evidence. Behavior `at-page` остаётся `IMPLEMENTING`, поскольку page margins не входят в реализованный profile.
+   - Пять committed solutions содержат **215/215/282/282/282 projects**, GUIDs `...014B–014D`; native runner выполняет **174 unique VS2013 tests**. Manifests — **1 222 cases / 2 364 mappings**, registry generation — **0 changed**.
+   - Добавлены English case README, `docs/css-2-paged-media.md`, binary section contract, root/IDE README и computed page fields в `capture_brave.py`. `AGENTS.md` содержит новые limits и занимает **32 464 bytes**.
+
+5. **Verification и hosted diagnostics.**
+   - Focused CTest — **3/3**, **3.11 s**; полный VS2026 Debug CTest — **1 393/1 393**, **53.14 s**. Manifest validator подтверждает **1 222 cases**, **5/5 solutions**, **174 native tests**.
+   - Focused gate — **12:56.733**: VS2013 **7:16.905**, VS2026 **2:51.899**, manifest/license **2:47.684**, whitespace **0.172 s**. Все четыре VS2013 configurations, applications, 174 native tests и manifests успешны. Текущий GCC Release также прошёл **6/6 outline/page tests**.
+   - Hosted run [`52676954413`](https://github.com/wh1t3lord/athena/actions/runs/52676954413) предыдущего `367b918b` завершился с failures в GCC Release и AppleClang Debug/Release test steps. Тот же SHA локально прошёл **GCC 13.3.0 Release 1 389/1 389** с applications и **Clang 20.1.8 Release 1 386/1 386** core tests; причина hosted failure не воспроизвелась.
+   - Для следующих runs в `.github/workflows/ci.yml` добавлены failed-test annotations для GCC/Clang: прежний workflow печатал подробный LastTest.log только для MSVC. Hosted status нового SHA проверяется после публикации.
+
 ## 2026-12-30 — Этап 5.2.7: CSS2 outline и cursor
 
 1. **Features 80/81 и compact lookups.**

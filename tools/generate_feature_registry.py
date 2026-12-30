@@ -75,6 +75,11 @@ CSS2_PROPERTY_EVIDENCE.update({
     feature: ("001218_css2_sizing", "golden/sizing-v1.json")
     for feature in ("min-width", "max-width", "min-height", "max-height")
 })
+CSS2_PROPERTY_EVIDENCE.update({
+    feature: ("001219_css2_tables", "golden/tables-v1.json")
+    for feature in ("display", "border-collapse", "border-spacing", "caption-side", "empty-cells",
+        "table-layout")
+})
 CSS1_BEHAVIOR_EVIDENCE = {
     "selector-class-id": ("001211_css1_cascade", "golden/cascade-v1.json"),
     "cascade-important": ("001211_css1_cascade", "golden/cascade-v1.json"),
@@ -440,6 +445,11 @@ def case_readme(case_id, directory, group):
             "Documented metric/raster deltas remain explicit in the focused evidence.".format(css1[0], css1[1]))
         if status != "PASS":
             lines.append("The overall case remains `IMPLEMENTING` because its other linked CSS profiles still require behavioral evidence.")
+        if css2 is not None and css2 != css1:
+            lines.append(
+                "CSS2.0 has a separate profile-specific `PASS` [executable and spec-derived evidence](../{}/{}). "
+                "The primary manifest retains the CSS1 evidence link; coverage.txt stores both profile links.".format(
+                    css2[0], css2[1]))
     elif css2 is not None:
         lines.append(
             "CSS2.0 has profile-specific `PASS` [executable and spec-derived evidence](../{}/{}). "

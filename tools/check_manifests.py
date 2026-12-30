@@ -108,6 +108,7 @@ from css2_origins_evidence import outputs as generate_css2_origins_evidence
 from css2_text_evidence import outputs as generate_css2_text_evidence
 from css2_position_evidence import outputs as generate_css2_position_evidence
 from css2_sizing_evidence import outputs as generate_css2_sizing_evidence
+from css2_tables_evidence import outputs as generate_css2_tables_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -282,11 +283,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 203),
-        "vs17": ("v141", 203),
-        "vs19": ("v142", 270),
-        "vs22": ("v143", 270),
-        "vs26": ("v145", 270),
+        "vs13": ("v120", 206),
+        "vs17": ("v141", 206),
+        "vs19": ("v142", 273),
+        "vs22": ("v143", 273),
+        "vs26": ("v145", 273),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -4010,6 +4011,83 @@ def validate_css2_sizing():
         fail("CSS2 sizing CTest registration is incomplete")
 
 
+def validate_css2_tables():
+    case = "001219_css2_tables"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "tables-manifest.txt")
+    for key, value in (("schema", 1), ("ids", 42), ("table_records", 42),
+            ("record_bytes", 32), ("section_version", 1), ("feature_extension_section", 54),
+            ("table_section", 70), ("feature_id", 78), ("text_runs", 20), ("glyphs", 20),
+            ("commands", 132), ("batches", 40), ("draw_calls", 40),
+            ("computed_style_exact", 229), ("computed_style_deltas", 23), ("geometry_exact", 58),
+            ("geometry_deltas", 106), ("glyph_exact", 0), ("glyph_deltas", 20),
+            ("range_y_offsets", 20), ("negative_manifests", 1), ("raster_pixel_deltas", 25716),
+            ("differences", 0), ("package_bytes", 17024), ("complete_css2", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS2 tables manifest mismatch: " + key)
+    if fields["profile"] != "CSS_2_TABLES" or fields["status"] != "PASS":
+        fail("CSS2 tables profile/status mismatch")
+    for path, content in generate_css2_tables_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS2 tables reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "tables-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or supported["ids"] != 42 or \
+            supported["table_records"] != 42 or supported["dom_nodes"] != 77 or \
+            supported["rules"] != 24 or supported["boxes"] != 43 or supported["text_runs"] != 20 or \
+            supported["glyphs"] != 20 or supported["commands"] != 132 or supported["batches"] != 40 or \
+            supported["draw_calls"] != 40 or supported["feature_extension_section"] != 54 or \
+            supported["table_section"] != 70 or supported["feature_id"] != 78 or \
+            supported["sections"] != 25 or supported["negative_manifests"] != 1 or \
+            supported["differences"] != 0 or not supported["deterministic_repeated_bake"] or \
+            not supported["physical_preorder_validated"]:
+        fail("CSS2 tables comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+        fail("CSS2 tables package identity mismatch")
+    rgba = (directory / "tables-v1.rgba").read_bytes()
+    if evidence["rendering"]["reference_rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("CSS2 tables RGBA identity mismatch")
+    browser_path = directory / "browser-tables.json"
+    if evidence["browser_comparisons"]["metadata_fnv1a"] != html50_metadata_content_id(browser_path):
+        fail("CSS2 tables browser metadata identity mismatch")
+    browser_png = (directory / "browser-tables.png").read_bytes()
+    if evidence["rendering"]["browser_png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("CSS2 tables browser PNG identity mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["computed_style_exact"] != 229 or len(browser["computed_style_deltas"]) != 23 or \
+            browser["geometry_exact"] != 58 or len(browser["geometry_deltas"]) != 106 or \
+            browser["glyph_y_exact"] != 0 or len(browser["glyph_y_deltas"]) != 20 or \
+            browser["range_y_offsets"] != 20:
+        fail("CSS2 tables browser inventory mismatch")
+    rendering = evidence["rendering"]
+    if rendering["visible_glyph_checks"] != 20 or not rendering["from_surface"] or \
+            rendering["browser_pixel_identity_claimed"] or rendering["raster_pixel_deltas"] != 25716:
+        fail("CSS2 tables rendering evidence mismatch")
+    scope = evidence["scope"]
+    if not scope["table_display_modes"] or not scope["source_order_spans"] or \
+            not scope["ordered_row_groups"] or not scope["separate_and_collapsed_borders"] or \
+            not scope["fixed_and_auto_layout"] or not scope["css2_caption_sides"] or \
+            not scope["empty_cell_paint_suppression"] or scope["chromium_caption_side_deltas"] != 18 or \
+            scope["chromium_default_border_spacing_deltas"] != 5 or scope["complete_css2_claimed"] or \
+            scope["browser_identical_layout_claimed"] or scope["browser_identical_typography_claimed"] or \
+            scope["existing_config_and_header_abi_changed"]:
+        fail("CSS2 tables scope exceeds implemented behavior")
+    validation = evidence["validation"]
+    if not validation["reference_rgba_reproduced"] or not validation["legacy_profile_without_directive"] or \
+            not validation["malformed_records_rejected"] or not validation["invalid_directive_rejected"] or \
+            not validation["compile_and_runtime_switches"]:
+        fail("CSS2 tables validation contract mismatch")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS2 tables input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css2_tables_smoke" not in cmake or "athena_css2_tables_corpus" not in cmake or \
+            "athena_css2_tables_disabled_smoke" not in cmake:
+        fail("CSS2 tables CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -4424,8 +4502,8 @@ def validate_feature_registry(case_entries, coverage_entries):
                 fields.get("evidence") != css1[1]):
             fail("CSS1 linked evidence mismatch: " + str(case_file))
         css2 = css2_evidence(group)
-        if css2 is not None and (fields.get("evidence_case") != css2[0] or
-                fields.get("evidence") != css2[1]):
+        if css2 is not None and (css1 is None or css1 == css2) and \
+                (fields.get("evidence_case") != css2[0] or fields.get("evidence") != css2[1]):
             fail("CSS2 linked evidence mismatch: " + str(case_file))
         if html10_evidence(group) and (fields.get("evidence_case") != "001157_html10_draft" or
                 fields.get("evidence") != "golden/html10-v1.json"):
@@ -4522,8 +4600,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 166:
-        fail("VS2013 runner must invoke 166 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 168:
+        fail("VS2013 runner must invoke 168 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -4782,6 +4860,7 @@ def main():
         validate_css2_text()
         validate_css2_position()
         validate_css2_sizing()
+        validate_css2_tables()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

@@ -1,5 +1,32 @@
 # Athena — история выполненной работы
 
+## 2026-12-30 — Этап 5.2.5: CSS2 tables
+
+1. **Feature 78 и versioned table records.**
+   - Добавлены default-on `ATHENA_CSS2_TABLE_ENABLED`, independent extended runtime switch, optional word `0x4000` в section 54 и C99 `athena_css2_table`. Compile-off lookup возвращает `NOT_COMPILED`, compile-disabled semantic/layout opening отклоняет section 70.
+   - Section 70 version 1 содержит 32-byte records с node/parent, source row/column, rowspan/colspan, signed-Q4 spacing, display/border/caption/empty-cell/layout bytes, RGBA/Q4 border data и reserved validation. Существующие IDs, header и config ABI не изменены.
+
+2. **Grid, inheritance и paint.**
+   - Реализованы все десять CSS2 table display values, iterative source-order occupancy со spans, ordered thead/tbody/tfoot, separate/collapsed borders, fixed/auto layout и captions top/bottom/left/right. Row groups получают neutral spans; colgroup/col имеют semantic records без layout boxes.
+   - `border-collapse`, `border-spacing`, `caption-side` и `empty-cells` наследуются; `table-layout` и `display` — нет. Collapsed layout игнорирует spacing при сохранении computed value. Пустая ячейка с `empty-cells:hide` не создаёт ни background, ни border commands.
+   - Paint validator использует table records и правильный layout-box owner. Для CSS2 удалён legacy серый table background; прежние HTML3.2/4.01 presentation paths сохранены.
+
+3. **Case `001219_css2_tables` и Brave evidence.**
+   - Fixture содержит **42 table records**, **77 DOM nodes**, **24 rules**, **43 boxes**, **20 text runs/glyphs**, **132 commands / 40 batches/draw calls**. Package — **17 024 bytes / 25 sections**, FNV-1a `0xDC1A6394`; RGBA — `0x41968539`.
+   - Проверены separate 48×100, collapsed inline 310×38, fixed-right 210×41, top-auto 200×36, четыре caption positions, source row spans и fixed cell widths. Повторный bake byte-identical, physical preorder валиден, invalid directive отклоняется, legacy package не содержит sections 54/70.
+   - Brave **159.1.101.68**, 640×480, DPR 1, `fromSurface=true`: **229/252 computed exact**. **18 deltas** — наследуемые CSS2 `caption-side:left/right`, которые Chromium заменяет на `top`; **5 deltas** — Chromium UA `border-spacing:2px` при CSS initial zero.
+   - Geometry: **58/164 exact + 106 deltas**; relative glyph-Y: **20 deltas**; raster: **25 716 pixel deltas**. Ограниченная intrinsic/fixed geometry, font/Range metrics и raster задокументированы без browser-identical или полного CSS2 claims. Evidence воспроизводится с **0 changed files**.
+
+4. **Registry, solutions и documentation.**
+   - CSS2.0 `display`, `border-collapse`, `border-spacing`, `caption-side`, `empty-cells`, `table-layout` получили linked evidence на `001219`. Для `display` primary CSS1 manifest сохранён, а generated README и `coverage.txt` содержат отдельную CSS2 profile link.
+   - Пять committed solutions содержат **206/206/273/273/273 projects**, GUIDs `...0142–0144`; native runner выполняет **168 unique VS2013 tests**. Manifests — **1 219 cases / 2 364 mappings**, solutions **5/5**, registry generation — **0 changed**.
+   - Добавлены English case README, `docs/css-2-tables.md`, binary section contract, root/IDE README и `capture_brave.py` computed fields для пяти table properties. `AGENTS.md` сокращён до **31.6 KiB** с сохранением действующих правил.
+
+5. **Regression analysis и полный CTest.**
+   - Первый полный прогон выявил два baker golden failures: CSS2 display defaults ошибочно применялись к CSS3, удаляя два HTML5 boxes и один DOM-mutation glyph. Новые defaults ограничены активным `css2_table_`; `athena_html50_bake_smoke` и `athena_dom_mutation_bake_smoke` снова воспроизводят прежние packages байт-в-байт.
+   - Финальный VS2026 Debug CTest — **1 384/1 384**, **46.82 s**. Focused gate — **12:12.872**: VS2013 **6:15.823**, VS2026 **2:34.678**, manifest/license **3:22.171**, whitespace **0.181 s**. Все четыре VS2013 configurations, applications, 168 native tests и manifests успешны.
+   - Hosted run [`52636088087`](https://github.com/wh1t3lord/athena/actions/runs/52636088087) предыдущего `a28ffd17` — **11/11 jobs success**, включая MSVC/GCC/Clang/AppleClang Debug/Release и sanitizers.
+
 ## 2026-12-30 — Этап 5.2.4: CSS2 sizing constraints
 
 1. **Feature 77 и compact dimension records.**

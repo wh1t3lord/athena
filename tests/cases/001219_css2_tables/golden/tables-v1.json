@@ -1,0 +1,970 @@
+{
+  "browser_comparisons": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "computed_style_deltas": [
+      {
+        "athena": "left",
+        "brave": "top",
+        "id": "collapsed",
+        "property": "captionSide"
+      },
+      {
+        "athena": "left",
+        "brave": "top",
+        "id": "cap-left",
+        "property": "captionSide"
+      },
+      {
+        "athena": "left",
+        "brave": "top",
+        "id": "collapsed-body",
+        "property": "captionSide"
+      },
+      {
+        "athena": "left",
+        "brave": "top",
+        "id": "collapsed-row-a",
+        "property": "captionSide"
+      },
+      {
+        "athena": "left",
+        "brave": "top",
+        "id": "c1a",
+        "property": "captionSide"
+      },
+      {
+        "athena": "left",
+        "brave": "top",
+        "id": "c1b",
+        "property": "captionSide"
+      },
+      {
+        "athena": "left",
+        "brave": "top",
+        "id": "collapsed-row-b",
+        "property": "captionSide"
+      },
+      {
+        "athena": "left",
+        "brave": "top",
+        "id": "c2a",
+        "property": "captionSide"
+      },
+      {
+        "athena": "left",
+        "brave": "top",
+        "id": "c2b",
+        "property": "captionSide"
+      },
+      {
+        "athena": "right",
+        "brave": "top",
+        "id": "fixed-right",
+        "property": "captionSide"
+      },
+      {
+        "athena": "right",
+        "brave": "top",
+        "id": "cap-right",
+        "property": "captionSide"
+      },
+      {
+        "athena": "right",
+        "brave": "top",
+        "id": "fixed-body",
+        "property": "captionSide"
+      },
+      {
+        "athena": "right",
+        "brave": "top",
+        "id": "fixed-row-a",
+        "property": "captionSide"
+      },
+      {
+        "athena": "right",
+        "brave": "top",
+        "id": "f1a",
+        "property": "captionSide"
+      },
+      {
+        "athena": "right",
+        "brave": "top",
+        "id": "f1b",
+        "property": "captionSide"
+      },
+      {
+        "athena": "right",
+        "brave": "top",
+        "id": "fixed-row-b",
+        "property": "captionSide"
+      },
+      {
+        "athena": "right",
+        "brave": "top",
+        "id": "f2a",
+        "property": "captionSide"
+      },
+      {
+        "athena": "right",
+        "brave": "top",
+        "id": "f2b",
+        "property": "captionSide"
+      },
+      {
+        "athena": "0px",
+        "brave": "2px",
+        "id": "top-auto",
+        "property": "borderSpacing"
+      },
+      {
+        "athena": "0px",
+        "brave": "2px",
+        "id": "cap-top",
+        "property": "borderSpacing"
+      },
+      {
+        "athena": "0px",
+        "brave": "2px",
+        "id": "top-body",
+        "property": "borderSpacing"
+      },
+      {
+        "athena": "0px",
+        "brave": "2px",
+        "id": "top-row",
+        "property": "borderSpacing"
+      },
+      {
+        "athena": "0px",
+        "brave": "2px",
+        "id": "top-cell",
+        "property": "borderSpacing"
+      }
+    ],
+    "computed_style_exact": 229,
+    "documents": 1,
+    "dpr": 1,
+    "geometry_deltas": [
+      {
+        "athena": 215.0,
+        "brave": 248,
+        "component": "height",
+        "id": "root"
+      },
+      {
+        "athena": 48.0,
+        "brave": 50.390625,
+        "component": "width",
+        "id": "separate"
+      },
+      {
+        "athena": 1.0,
+        "brave": 0,
+        "component": "x",
+        "id": "cap-bottom"
+      },
+      {
+        "athena": 46.0,
+        "brave": 50.390625,
+        "component": "width",
+        "id": "cap-bottom"
+      },
+      {
+        "athena": 1.0,
+        "brave": 5,
+        "component": "x",
+        "id": "footer"
+      },
+      {
+        "athena": 61.0,
+        "brave": 63,
+        "component": "y",
+        "id": "footer"
+      },
+      {
+        "athena": 46.0,
+        "brave": 40.390625,
+        "component": "width",
+        "id": "footer"
+      },
+      {
+        "athena": 20.0,
+        "brave": 18,
+        "component": "height",
+        "id": "footer"
+      },
+      {
+        "athena": 1.0,
+        "brave": 5,
+        "component": "x",
+        "id": "row-footer"
+      },
+      {
+        "athena": 46.0,
+        "brave": 40.390625,
+        "component": "width",
+        "id": "row-footer"
+      },
+      {
+        "athena": 10.0,
+        "brave": 10.796875,
+        "component": "width",
+        "id": "empty"
+      },
+      {
+        "athena": 19.0,
+        "brave": 19.796875,
+        "component": "x",
+        "id": "footer-cell"
+      },
+      {
+        "athena": 10.0,
+        "brave": 10.796875,
+        "component": "width",
+        "id": "footer-cell"
+      },
+      {
+        "athena": 1.0,
+        "brave": 5,
+        "component": "x",
+        "id": "header"
+      },
+      {
+        "athena": 1.0,
+        "brave": 3,
+        "component": "y",
+        "id": "header"
+      },
+      {
+        "athena": 46.0,
+        "brave": 40.390625,
+        "component": "width",
+        "id": "header"
+      },
+      {
+        "athena": 20.0,
+        "brave": 18,
+        "component": "height",
+        "id": "header"
+      },
+      {
+        "athena": 1.0,
+        "brave": 5,
+        "component": "x",
+        "id": "row-header"
+      },
+      {
+        "athena": 46.0,
+        "brave": 40.390625,
+        "component": "width",
+        "id": "row-header"
+      },
+      {
+        "athena": 24.0,
+        "brave": 25.59375,
+        "component": "width",
+        "id": "span-col"
+      },
+      {
+        "athena": 33.0,
+        "brave": 34.59375,
+        "component": "x",
+        "id": "header-cell"
+      },
+      {
+        "athena": 10.0,
+        "brave": 10.796875,
+        "component": "width",
+        "id": "header-cell"
+      },
+      {
+        "athena": 1.0,
+        "brave": 5,
+        "component": "x",
+        "id": "body"
+      },
+      {
+        "athena": 21.0,
+        "brave": 23,
+        "component": "y",
+        "id": "body"
+      },
+      {
+        "athena": 46.0,
+        "brave": 40.390625,
+        "component": "width",
+        "id": "body"
+      },
+      {
+        "athena": 40.0,
+        "brave": 38,
+        "component": "height",
+        "id": "body"
+      },
+      {
+        "athena": 1.0,
+        "brave": 5,
+        "component": "x",
+        "id": "row-body"
+      },
+      {
+        "athena": 46.0,
+        "brave": 40.390625,
+        "component": "width",
+        "id": "row-body"
+      },
+      {
+        "athena": 10.0,
+        "brave": 10.796875,
+        "component": "width",
+        "id": "span-row"
+      },
+      {
+        "athena": 19.0,
+        "brave": 19.796875,
+        "component": "x",
+        "id": "cell-b"
+      },
+      {
+        "athena": 10.0,
+        "brave": 10.796875,
+        "component": "width",
+        "id": "cell-b"
+      },
+      {
+        "athena": 1.0,
+        "brave": 5,
+        "component": "x",
+        "id": "row-body-next"
+      },
+      {
+        "athena": 46.0,
+        "brave": 40.390625,
+        "component": "width",
+        "id": "row-body-next"
+      },
+      {
+        "athena": 19.0,
+        "brave": 19.796875,
+        "component": "x",
+        "id": "cell-c"
+      },
+      {
+        "athena": 10.0,
+        "brave": 10.796875,
+        "component": "width",
+        "id": "cell-c"
+      },
+      {
+        "athena": 33.0,
+        "brave": 34.59375,
+        "component": "x",
+        "id": "cell-d"
+      },
+      {
+        "athena": 10.0,
+        "brave": 10.796875,
+        "component": "width",
+        "id": "cell-d"
+      },
+      {
+        "athena": 310.0,
+        "brave": 300,
+        "component": "width",
+        "id": "collapsed"
+      },
+      {
+        "athena": 38.0,
+        "brave": 51,
+        "component": "height",
+        "id": "collapsed"
+      },
+      {
+        "athena": 1.0,
+        "brave": 0,
+        "component": "x",
+        "id": "cap-left"
+      },
+      {
+        "athena": 101.0,
+        "brave": 100,
+        "component": "y",
+        "id": "cap-left"
+      },
+      {
+        "athena": 10.0,
+        "brave": 300,
+        "component": "width",
+        "id": "cap-left"
+      },
+      {
+        "athena": 38.0,
+        "brave": 16,
+        "component": "height",
+        "id": "cap-left"
+      },
+      {
+        "athena": 1.0,
+        "brave": 0.5,
+        "component": "x",
+        "id": "collapsed-body"
+      },
+      {
+        "athena": 100.0,
+        "brave": 116.5,
+        "component": "y",
+        "id": "collapsed-body"
+      },
+      {
+        "athena": 308.0,
+        "brave": 299,
+        "component": "width",
+        "id": "collapsed-body"
+      },
+      {
+        "athena": 36.0,
+        "brave": 34,
+        "component": "height",
+        "id": "collapsed-body"
+      },
+      {
+        "athena": 1.0,
+        "brave": 0.5,
+        "component": "x",
+        "id": "collapsed-row-a"
+      },
+      {
+        "athena": 100.0,
+        "brave": 116.5,
+        "component": "y",
+        "id": "collapsed-row-a"
+      },
+      {
+        "athena": 308.0,
+        "brave": 299,
+        "component": "width",
+        "id": "collapsed-row-a"
+      },
+      {
+        "athena": 18.0,
+        "brave": 17,
+        "component": "height",
+        "id": "collapsed-row-a"
+      },
+      {
+        "athena": 11.0,
+        "brave": 0.5,
+        "component": "x",
+        "id": "c1a"
+      },
+      {
+        "athena": 100.0,
+        "brave": 116.5,
+        "component": "y",
+        "id": "c1a"
+      },
+      {
+        "athena": 149.0,
+        "brave": 149.5,
+        "component": "width",
+        "id": "c1a"
+      },
+      {
+        "athena": 18.0,
+        "brave": 17,
+        "component": "height",
+        "id": "c1a"
+      },
+      {
+        "athena": 160.0,
+        "brave": 150,
+        "component": "x",
+        "id": "c1b"
+      },
+      {
+        "athena": 100.0,
+        "brave": 116.5,
+        "component": "y",
+        "id": "c1b"
+      },
+      {
+        "athena": 149.0,
+        "brave": 149.5,
+        "component": "width",
+        "id": "c1b"
+      },
+      {
+        "athena": 18.0,
+        "brave": 17,
+        "component": "height",
+        "id": "c1b"
+      },
+      {
+        "athena": 1.0,
+        "brave": 0.5,
+        "component": "x",
+        "id": "collapsed-row-b"
+      },
+      {
+        "athena": 118.0,
+        "brave": 133.5,
+        "component": "y",
+        "id": "collapsed-row-b"
+      },
+      {
+        "athena": 308.0,
+        "brave": 299,
+        "component": "width",
+        "id": "collapsed-row-b"
+      },
+      {
+        "athena": 18.0,
+        "brave": 17,
+        "component": "height",
+        "id": "collapsed-row-b"
+      },
+      {
+        "athena": 11.0,
+        "brave": 0.5,
+        "component": "x",
+        "id": "c2a"
+      },
+      {
+        "athena": 118.0,
+        "brave": 133.5,
+        "component": "y",
+        "id": "c2a"
+      },
+      {
+        "athena": 149.0,
+        "brave": 149.5,
+        "component": "width",
+        "id": "c2a"
+      },
+      {
+        "athena": 18.0,
+        "brave": 17,
+        "component": "height",
+        "id": "c2a"
+      },
+      {
+        "athena": 160.0,
+        "brave": 150,
+        "component": "x",
+        "id": "c2b"
+      },
+      {
+        "athena": 118.0,
+        "brave": 133.5,
+        "component": "y",
+        "id": "c2b"
+      },
+      {
+        "athena": 149.0,
+        "brave": 149.5,
+        "component": "width",
+        "id": "c2b"
+      },
+      {
+        "athena": 18.0,
+        "brave": 17,
+        "component": "height",
+        "id": "c2b"
+      },
+      {
+        "athena": 138.0,
+        "brave": 151,
+        "component": "y",
+        "id": "fixed-right"
+      },
+      {
+        "athena": 210.0,
+        "brave": 200,
+        "component": "width",
+        "id": "fixed-right"
+      },
+      {
+        "athena": 41.0,
+        "brave": 57,
+        "component": "height",
+        "id": "fixed-right"
+      },
+      {
+        "athena": 201.0,
+        "brave": 0,
+        "component": "x",
+        "id": "cap-right"
+      },
+      {
+        "athena": 139.0,
+        "brave": 151,
+        "component": "y",
+        "id": "cap-right"
+      },
+      {
+        "athena": 10.0,
+        "brave": 200,
+        "component": "width",
+        "id": "cap-right"
+      },
+      {
+        "athena": 41.0,
+        "brave": 16,
+        "component": "height",
+        "id": "cap-right"
+      },
+      {
+        "athena": 1.0,
+        "brave": 6,
+        "component": "x",
+        "id": "fixed-body"
+      },
+      {
+        "athena": 138.0,
+        "brave": 169,
+        "component": "y",
+        "id": "fixed-body"
+      },
+      {
+        "athena": 208.0,
+        "brave": 188,
+        "component": "width",
+        "id": "fixed-body"
+      },
+      {
+        "athena": 38.0,
+        "brave": 37,
+        "component": "height",
+        "id": "fixed-body"
+      },
+      {
+        "athena": 1.0,
+        "brave": 6,
+        "component": "x",
+        "id": "fixed-row-a"
+      },
+      {
+        "athena": 139.0,
+        "brave": 169,
+        "component": "y",
+        "id": "fixed-row-a"
+      },
+      {
+        "athena": 208.0,
+        "brave": 188,
+        "component": "width",
+        "id": "fixed-row-a"
+      },
+      {
+        "athena": 139.0,
+        "brave": 169,
+        "component": "y",
+        "id": "f1a"
+      },
+      {
+        "athena": 139.0,
+        "brave": 169,
+        "component": "y",
+        "id": "f1b"
+      },
+      {
+        "athena": 1.0,
+        "brave": 6,
+        "component": "x",
+        "id": "fixed-row-b"
+      },
+      {
+        "athena": 158.0,
+        "brave": 188,
+        "component": "y",
+        "id": "fixed-row-b"
+      },
+      {
+        "athena": 208.0,
+        "brave": 188,
+        "component": "width",
+        "id": "fixed-row-b"
+      },
+      {
+        "athena": 158.0,
+        "brave": 188,
+        "component": "y",
+        "id": "f2a"
+      },
+      {
+        "athena": 158.0,
+        "brave": 188,
+        "component": "y",
+        "id": "f2b"
+      },
+      {
+        "athena": 179.0,
+        "brave": 208,
+        "component": "y",
+        "id": "top-auto"
+      },
+      {
+        "athena": 36.0,
+        "brave": 40,
+        "component": "height",
+        "id": "top-auto"
+      },
+      {
+        "athena": 1.0,
+        "brave": 0,
+        "component": "x",
+        "id": "cap-top"
+      },
+      {
+        "athena": 180.0,
+        "brave": 208,
+        "component": "y",
+        "id": "cap-top"
+      },
+      {
+        "athena": 198.0,
+        "brave": 200,
+        "component": "width",
+        "id": "cap-top"
+      },
+      {
+        "athena": 1.0,
+        "brave": 3,
+        "component": "x",
+        "id": "top-body"
+      },
+      {
+        "athena": 196.0,
+        "brave": 227,
+        "component": "y",
+        "id": "top-body"
+      },
+      {
+        "athena": 198.0,
+        "brave": 194,
+        "component": "width",
+        "id": "top-body"
+      },
+      {
+        "athena": 1.0,
+        "brave": 3,
+        "component": "x",
+        "id": "top-row"
+      },
+      {
+        "athena": 196.0,
+        "brave": 227,
+        "component": "y",
+        "id": "top-row"
+      },
+      {
+        "athena": 198.0,
+        "brave": 194,
+        "component": "width",
+        "id": "top-row"
+      },
+      {
+        "athena": 1.0,
+        "brave": 3,
+        "component": "x",
+        "id": "top-cell"
+      },
+      {
+        "athena": 196.0,
+        "brave": 227,
+        "component": "y",
+        "id": "top-cell"
+      },
+      {
+        "athena": 198.0,
+        "brave": 194,
+        "component": "width",
+        "id": "top-cell"
+      }
+    ],
+    "geometry_exact": 58,
+    "glyph_y_deltas": [
+      {
+        "athena": 0.0,
+        "brave": -2,
+        "id": "cap-bottom"
+      },
+      {
+        "athena": 1.0,
+        "brave": -1,
+        "id": "footer-cell"
+      },
+      {
+        "athena": 1.0,
+        "brave": -1,
+        "id": "span-col"
+      },
+      {
+        "athena": 1.0,
+        "brave": -1,
+        "id": "header-cell"
+      },
+      {
+        "athena": 11.0,
+        "brave": 9,
+        "id": "span-row"
+      },
+      {
+        "athena": 1.0,
+        "brave": -1,
+        "id": "cell-b"
+      },
+      {
+        "athena": 1.0,
+        "brave": -1,
+        "id": "cell-c"
+      },
+      {
+        "athena": 1.0,
+        "brave": -1,
+        "id": "cell-d"
+      },
+      {
+        "athena": 0.0,
+        "brave": -2,
+        "id": "cap-left"
+      },
+      {
+        "athena": 1.0,
+        "brave": -1.5,
+        "id": "c1a"
+      },
+      {
+        "athena": 1.0,
+        "brave": -1.5,
+        "id": "c1b"
+      },
+      {
+        "athena": 1.0,
+        "brave": -1.5,
+        "id": "c2a"
+      },
+      {
+        "athena": 1.0,
+        "brave": -1.5,
+        "id": "c2b"
+      },
+      {
+        "athena": 0.0,
+        "brave": -2,
+        "id": "cap-right"
+      },
+      {
+        "athena": 1.0,
+        "brave": -1,
+        "id": "f1a"
+      },
+      {
+        "athena": 1.0,
+        "brave": -1,
+        "id": "f1b"
+      },
+      {
+        "athena": 1.0,
+        "brave": -1,
+        "id": "f2a"
+      },
+      {
+        "athena": 1.0,
+        "brave": -1,
+        "id": "f2b"
+      },
+      {
+        "athena": 0.0,
+        "brave": -2,
+        "id": "cap-top"
+      },
+      {
+        "athena": 1.0,
+        "brave": -1,
+        "id": "top-cell"
+      }
+    ],
+    "glyph_y_exact": 0,
+    "metadata_fnv1a": "0x24B119E7",
+    "range_y_offsets": 20,
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "invalid.athbake": {
+      "fnv1a": "0x0BCC8D9D",
+      "path": "tests/cases/001219_css2_tables/input/invalid.athbake"
+    },
+    "tables.athbake": {
+      "fnv1a": "0x643AD91C",
+      "path": "tests/cases/001219_css2_tables/input/tables.athbake"
+    },
+    "tables.css": {
+      "fnv1a": "0x34B810B4",
+      "path": "tests/cases/001219_css2_tables/input/tables.css"
+    },
+    "tables.html": {
+      "fnv1a": "0xF847DB2A",
+      "path": "tests/cases/001219_css2_tables/input/tables.html"
+    }
+  },
+  "profile": "CSS_2_TABLES",
+  "rendering": {
+    "browser_pixel_identity_claimed": false,
+    "browser_png_sha256": "f6090b679d05bdcd643ff00cfe7dd604bcbf9010e40370598355910d9f0fbeb1",
+    "comparison": "Computed CSS2 behavior is compared separately from bounded layout, fallback glyphs and raster output",
+    "from_surface": true,
+    "raster_pixel_deltas": 25716,
+    "reference_rgba_fnv1a": "0x41968539",
+    "visible_glyph_checks": 20
+  },
+  "schema": 1,
+  "scope": {
+    "browser_identical_layout_claimed": false,
+    "browser_identical_typography_claimed": false,
+    "chromium_caption_side_deltas": 18,
+    "chromium_default_border_spacing_deltas": 5,
+    "complete_css2_claimed": false,
+    "css2_caption_sides": true,
+    "empty_cell_paint_suppression": true,
+    "existing_config_and_header_abi_changed": false,
+    "fixed_and_auto_layout": true,
+    "ordered_row_groups": true,
+    "separate_and_collapsed_borders": true,
+    "source_order_spans": true,
+    "table_display_modes": true
+  },
+  "status": "PASS",
+  "supported": {
+    "batches": 40,
+    "boxes": 43,
+    "commands": 132,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "dom_nodes": 77,
+    "draw_calls": 40,
+    "feature_extension_section": 54,
+    "feature_id": 78,
+    "glyphs": 20,
+    "ids": 42,
+    "negative_manifests": 1,
+    "package_bytes": 17024,
+    "package_fnv1a": "0xDC1A6394",
+    "package_path": "tests/cases/001219_css2_tables/golden/tables-v1.athb",
+    "physical_preorder_validated": true,
+    "rules": 24,
+    "sections": 25,
+    "table_records": 42,
+    "table_section": 70,
+    "text_runs": 20
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_and_runtime_switches": true,
+    "invalid_directive_rejected": true,
+    "legacy_profile_without_directive": true,
+    "malformed_records_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

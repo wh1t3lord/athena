@@ -1,0 +1,95 @@
+{
+  "browser_comparisons": {
+    "browser_png_sha256": "bcee45a2236eb11dcf6e7b5db81fd9af3b36728a04296fc40d22adcbfb354a46",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "dpr": 1,
+    "geometry_deltas": [],
+    "geometry_exact": 216,
+    "list_style_exact": 54,
+    "metadata_fnv1a": "0x27BBCB1C",
+    "system_cascade_exact": 12,
+    "system_fonts": {
+      "sys-caption": "Arial",
+      "sys-icon": "Arial",
+      "sys-inherit": "Arial",
+      "sys-invalid": "Arial",
+      "sys-longhand": "monospace",
+      "sys-message": "Arial",
+      "sys-priority": "\"Segoe UI\"",
+      "sys-reset": "monospace",
+      "sys-shorthand": "Arial",
+      "sys-small-caption": "\"Segoe UI\"",
+      "sys-source": "\"Segoe UI\"",
+      "sys-status": "\"Segoe UI\""
+    },
+    "system_metric_deltas": 1,
+    "viewport": "640x900"
+  },
+  "inputs": {
+    "invalid.athbake": {
+      "fnv1a": "0x5C30A56E",
+      "path": "tests/cases/001226_css21_list_font/input/invalid.athbake"
+    },
+    "ranges.athbake": {
+      "fnv1a": "0xCF64FA25",
+      "path": "tests/cases/001226_css21_list_font/input/ranges.athbake"
+    },
+    "ranges.css": {
+      "fnv1a": "0xC2730C20",
+      "path": "tests/cases/001226_css21_list_font/input/ranges.css"
+    },
+    "ranges.html": {
+      "fnv1a": "0x535E99C8",
+      "path": "tests/cases/001226_css21_list_font/input/ranges.html"
+    }
+  },
+  "profile": "CSS_2_1_LIST_FONT",
+  "rendering": {
+    "browser_pixel_identity_claimed": false,
+    "comparison": "Spec-oracle marker codepoints, exact list geometry, independent RGBA and host-font deltas",
+    "raster_pixel_deltas": 12322,
+    "reference_rgba_fnv1a": "0xE2B81785"
+  },
+  "schema": 1,
+  "scope": {
+    "armenian_georgian_fallback_above_9999": true,
+    "browser_pixel_identity_claimed": false,
+    "complete_css2_1_claimed": false,
+    "full_counter_range_claimed": false,
+    "negative_or_reversed_start_claimed": false,
+    "roman_fallback_above_3999": true,
+    "system_font_metric_identity_claimed": false
+  },
+  "status": "PASS",
+  "supported": {
+    "batches": 1,
+    "boxes": 87,
+    "commands": 65,
+    "delta_records": 88,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "dom_nodes": 127,
+    "feature_id": 84,
+    "glyphs": 195,
+    "ids": 85,
+    "marker_ranges": 54,
+    "negative_manifests": 1,
+    "package_bytes": 28160,
+    "package_fnv1a": "0xEB343336",
+    "package_path": "tests/cases/001226_css21_list_font/golden/ranges-v1.athb",
+    "physical_preorder_validated": true,
+    "record_bytes": 12,
+    "rules": 28,
+    "section": 78,
+    "sections": 26,
+    "system_font_cases": 12,
+    "text_runs": 65
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_disabled_smoke": true,
+    "deterministic_repeated_bake": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

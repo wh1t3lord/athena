@@ -13051,6 +13051,8 @@ namespace
             float line_height_ratio;
             float parent_line_height_ratio;
             uint16_t font_family_id;
+            uint16_t parent_font_family_id;
+            uint16_t parent_system_font_id;
             uint16_t font_weight;
             uint16_t font_style;
             uint16_t font_variant;
@@ -15710,12 +15712,16 @@ namespace
         style.parent_widows = parent_style != 0 ? parent_style->widows : 2u;
         css2_aural_default(style.parent_aural, parent_style != 0 ? &parent_style->aural : 0);
         style.aural = style.parent_aural;
-        style.css21_delta.font_family_id = ATHENA_INVALID_ID16;
+        style.css21_delta.font_family_id = parent_style != 0 ?
+            parent_style->css21_delta.font_family_id : ATHENA_INVALID_ID16;
         style.color_rule = ATHENA_INVALID_ID16;
         style.color_declaration = ATHENA_INVALID_ID16;
         style.first_line_rule = ATHENA_INVALID_ID16;
         style.first_letter_rule = ATHENA_INVALID_ID16;
         style.font_family_id = ATHENA_INVALID_ID16;
+        style.parent_font_family_id = parent_style != 0 ? parent_style->font_family_id : ATHENA_INVALID_ID16;
+        style.parent_system_font_id = parent_style != 0 ?
+            parent_style->css21_delta.font_family_id : ATHENA_INVALID_ID16;
         style.font_weight = 400u;
         style.font_style = ATHENA_CSS1_FONT_STYLE_NORMAL;
         style.font_variant = ATHENA_CSS1_FONT_VARIANT_NORMAL;
@@ -18322,6 +18328,16 @@ namespace
         const priority next = rule_priority(semantic, rule, declaration);
         if (property == 18u)
         {
+            if (style.css21_profile != 0u && string_equal(semantic, declaration.value_id, "inherit"))
+            {
+                if (better(next, priorities[14]))
+                {
+                    style.font_family_id = style.parent_font_family_id;
+                    style.css21_delta.font_family_id = style.parent_system_font_id;
+                    priorities[14] = next;
+                }
+                return ATHENA_STATUS_SUCCESS;
+            }
             if (style.css21_profile != 0u &&
                 (string_equal(semantic, declaration.value_id, "caption") ||
                     string_equal(semantic, declaration.value_id, "icon") ||
@@ -18330,9 +18346,12 @@ namespace
                     string_equal(semantic, declaration.value_id, "small-caption") ||
                     string_equal(semantic, declaration.value_id, "status-bar")))
             {
-                style.font_family_id = declaration.value_id;
-                style.css21_delta.font_family_id = declaration.value_id;
-                priorities[14] = next;
+                if (better(next, priorities[14]))
+                {
+                    style.font_family_id = declaration.value_id;
+                    style.css21_delta.font_family_id = declaration.value_id;
+                    priorities[14] = next;
+                }
                 return ATHENA_STATUS_SUCCESS;
             }
             const athena_interned_string_t& text = semantic.strings_[declaration.value_id];
@@ -18394,6 +18413,7 @@ namespace
             if (better(next, priorities[14]))
             {
                 style.font_family_id = expanded.font_family_id;
+                style.css21_delta.font_family_id = ATHENA_INVALID_ID16;
                 priorities[14] = next;
             }
             if (better(next, priorities[19]))
@@ -18540,7 +18560,10 @@ namespace
         else if (property == 14u)
         {
             if (!string_equal(semantic, declaration.value_id, "inherit"))
+            {
                 style.font_family_id = declaration.value_id;
+                style.css21_delta.font_family_id = ATHENA_INVALID_ID16;
+            }
         }
         else if (property == 15u)
         {
@@ -20939,6 +20962,9 @@ namespace
         uint32_t digits[40];
         uint8_t digit_count = 0u;
         uint8_t marker_type = type;
+        if (style.css21_profile != 0u &&
+            (marker_type == ATHENA_CSS1_LIST_LOWER_ROMAN || marker_type == ATHENA_CSS1_LIST_UPPER_ROMAN) &&
+            (ordinal == 0u || ordinal > 3999u)) marker_type = ATHENA_CSS1_LIST_DECIMAL;
         if ((marker_type == ATHENA_CSS1_LIST_ARMENIAN || marker_type == ATHENA_CSS1_LIST_GEORGIAN) &&
             (ordinal == 0u || ordinal > 9999u)) marker_type = ATHENA_CSS1_LIST_DECIMAL;
         const bool ordered = marker_type >= ATHENA_CSS1_LIST_DECIMAL &&
@@ -22608,11 +22634,12 @@ namespace
                 {
                     athena_css1_white_space_t value;
                     value.node_index = index;
-                    value.mode = (uint8_t)(style.preserve_space == 3u ? ATHENA_CSS1_WHITE_SPACE_PRE_LINE :
-                        style.preserve_space == 1u && style.nowrap == 0u ? ATHENA_CSS1_WHITE_SPACE_PRE_WRAP :
-                        style.preserve_space == 1u ? ATHENA_CSS1_WHITE_SPACE_PRE :
-                        style.nowrap != 0u ? ATHENA_CSS1_WHITE_SPACE_NOWRAP :
-                        ATHENA_CSS1_WHITE_SPACE_NORMAL);
+                    value.mode = (uint8_t)(style.preserve_space == 3u ? (uint8_t)ATHENA_CSS1_WHITE_SPACE_PRE_LINE :
+                        style.preserve_space == 1u && style.nowrap == 0u ?
+                            (uint8_t)ATHENA_CSS1_WHITE_SPACE_PRE_WRAP :
+                        style.preserve_space == 1u ? (uint8_t)ATHENA_CSS1_WHITE_SPACE_PRE :
+                        style.nowrap != 0u ? (uint8_t)ATHENA_CSS1_WHITE_SPACE_NOWRAP :
+                            (uint8_t)ATHENA_CSS1_WHITE_SPACE_NORMAL);
                     value.reserved = 0u;
                     status = white_spaces_.push_back(value);
                     if (status != ATHENA_STATUS_SUCCESS) return status;
@@ -22773,11 +22800,13 @@ namespace
                     athena_css21_delta_t value = style.css21_delta;
                     value.node_index = index;
                     value.display = (uint8_t)(style.display == ATHENA_LAYOUT_DISPLAY_INLINE_BLOCK ?
-                        ATHENA_LAYOUT_DISPLAY_INLINE_BLOCK : 0u);
-                    value.white_space = (uint8_t)(style.preserve_space == 3u ? ATHENA_CSS1_WHITE_SPACE_PRE_LINE :
-                        style.preserve_space == 1u && style.nowrap == 0u ? ATHENA_CSS1_WHITE_SPACE_PRE_WRAP :
-                        style.preserve_space == 1u ? ATHENA_CSS1_WHITE_SPACE_PRE :
-                        style.nowrap != 0u ? ATHENA_CSS1_WHITE_SPACE_NOWRAP : ATHENA_CSS1_WHITE_SPACE_NORMAL);
+                        (uint8_t)ATHENA_LAYOUT_DISPLAY_INLINE_BLOCK : (uint8_t)0u);
+                    value.white_space = (uint8_t)(style.preserve_space == 3u ? (uint8_t)ATHENA_CSS1_WHITE_SPACE_PRE_LINE :
+                        style.preserve_space == 1u && style.nowrap == 0u ?
+                            (uint8_t)ATHENA_CSS1_WHITE_SPACE_PRE_WRAP :
+                        style.preserve_space == 1u ? (uint8_t)ATHENA_CSS1_WHITE_SPACE_PRE :
+                        style.nowrap != 0u ? (uint8_t)ATHENA_CSS1_WHITE_SPACE_NOWRAP :
+                            (uint8_t)ATHENA_CSS1_WHITE_SPACE_NORMAL);
                     value.list_type = style.list_type;
                     value.volume_keyword = (uint8_t)((style.aural.value_flags &
                         ATHENA_CSS2_AURAL_VOLUME_KEYWORD) != 0u ? style.aural.reserved : 0u);
@@ -22851,12 +22880,18 @@ namespace
                 {
                     uint16_t ordinal = 1u;
                     const uint16_t parent = node.parent;
+                    if (css21_ != 0u && parent != ATHENA_INVALID_ID16 &&
+                        is_tag(semantic, semantic.nodes_[parent], "ol"))
+                    {
+                        const float start = html20_number(semantic, semantic.nodes_[parent], "start", 1.0f);
+                        if (start >= 1.0f && start <= 65535.0f) ordinal = (uint16_t)start;
+                    }
                     for (uint16_t previous = index; previous != 0u;)
                     {
                         --previous;
                         if (previous <= parent) break;
                         if (semantic.nodes_[previous].parent == parent &&
-                            is_tag(semantic, semantic.nodes_[previous], "li")) ++ordinal;
+                            is_tag(semantic, semantic.nodes_[previous], "li") && ordinal < 65535u) ++ordinal;
                     }
                     status = append_marker(semantic, node, style, index, ordinal);
                     if (status != ATHENA_STATUS_SUCCESS) return status;

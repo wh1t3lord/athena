@@ -1,0 +1,28 @@
+* { font-family: monospace; font-size: 16px; line-height: 16px; margin: 0; padding: 0; }
+html, body, div, ol { display: block; }
+ol { margin-left: 40px; }
+li { display: list-item; height: 16px; }
+span { display: inline; }
+#decimal-a li, #decimal-b li, #decimal-invalid li { list-style-type: decimal-leading-zero; }
+#greek-a li, #greek-b li { list-style-type: lower-greek; }
+#armenian-a li, #armenian-b li, #armenian-c li, #armenian-d li { list-style-type: armenian; }
+#georgian-a li, #georgian-b li, #georgian-c li, #georgian-d li { list-style-type: georgian; }
+#lower-roman li { list-style-type: lower-roman; }
+#upper-roman li { list-style-type: upper-roman; }
+#lower-latin-a li, #lower-latin-b li { list-style: lower-latin outside; }
+#upper-latin li { list-style-type: upper-latin; }
+#lower-alpha li { list-style-type: lower-alpha; }
+#sys-caption { font: caption; }
+#sys-inherit { font: inherit; }
+#sys-reset { font-family: monospace; }
+#sys-priority { font: menu; }
+.sys-priority { font: caption; }
+#sys-source { font: caption; }
+#sys-source { font: menu; }
+#sys-longhand { font: caption; font-family: monospace; }
+#sys-shorthand { font-family: monospace; font: caption; }
+#sys-icon { font: icon; }
+#sys-message { font: message-box; }
+#sys-small-caption { font: small-caption; }
+#sys-status { font: status-bar; }
+#sys-invalid { font: caption; font: bogus; }

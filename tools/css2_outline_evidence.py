@@ -306,6 +306,42 @@ def outputs(baker=None, smoke=None):
     return result
 
 
+def describe_change(path, previous, current):
+    if previous is None:
+        print("CSS2 outline new output: " + relative(path), file=sys.stderr)
+        return
+    if path.suffix == ".athb":
+        first = next((index for index in range(min(len(previous), len(current)))
+                      if previous[index] != current[index]), min(len(previous), len(current)))
+        print("CSS2 outline package mismatch: golden={} actual={} bytes={}/{} first_diff={}".format(
+            content_id(previous), content_id(current), len(previous), len(current), first), file=sys.stderr)
+        try:
+            _, sections = section_views(current)
+            relative_offset = first - 64
+            for section_id, section in sections.items():
+                if section["offset"] <= relative_offset < section["offset"] + section["size"]:
+                    record_offset = relative_offset - section["offset"]
+                    print("CSS2 outline difference section={} stride={} record={} record_byte={}".format(
+                        section_id, section["stride"], record_offset // section["stride"],
+                        record_offset % section["stride"]), file=sys.stderr)
+                    break
+            print("CSS2 outline difference bytes golden={} actual={}".format(
+                previous[max(0, first - 8):first + 8].hex(),
+                current[max(0, first - 8):first + 8].hex()), file=sys.stderr)
+        except (ValueError, struct.error):
+            pass
+        return
+    old_lines = previous.decode("utf-8", errors="replace").splitlines()
+    new_lines = current.decode("utf-8", errors="replace").splitlines()
+    for index in range(max(len(old_lines), len(new_lines))):
+        old = old_lines[index] if index < len(old_lines) else "<missing>"
+        new = new_lines[index] if index < len(new_lines) else "<missing>"
+        if old != new:
+            print("CSS2 outline text difference {}:{}: {} != {}".format(
+                relative(path), index + 1, old[:240], new[:240]), file=sys.stderr)
+            break
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bake", type=Path)
@@ -319,7 +355,9 @@ def main():
             previous = path.read_bytes() if path.is_file() else None
             if previous != content:
                 changed.append(path)
-                if not args.check:
+                if args.check:
+                    describe_change(path, previous, content)
+                else:
                     path.write_bytes(content)
         if args.check and changed:
             for path in changed:

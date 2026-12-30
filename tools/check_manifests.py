@@ -115,6 +115,7 @@ from css2_pages_evidence import outputs as generate_css2_pages_evidence
 from css2_aural_evidence import outputs as generate_css2_aural_evidence
 from css2_acceptance_evidence import outputs as generate_css2_acceptance_evidence
 from css21_delta_evidence import outputs as generate_css21_delta_evidence
+from css21_list_font_evidence import outputs as generate_css21_list_font_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -289,11 +290,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 222),
-        "vs17": ("v141", 222),
-        "vs19": ("v142", 289),
-        "vs22": ("v143", 289),
-        "vs26": ("v145", 289),
+        "vs13": ("v120", 224),
+        "vs17": ("v141", 224),
+        "vs19": ("v142", 291),
+        "vs22": ("v143", 291),
+        "vs26": ("v145", 291),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -4566,6 +4567,81 @@ def validate_css21_delta():
         fail("CSS2.1 delta CTest registration is incomplete")
 
 
+def validate_css21_list_font():
+    case = "001226_css21_list_font"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "ranges-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 84), ("section", 78),
+            ("marker_ranges", 54), ("system_font_cases", 12), ("ids", 85),
+            ("dom_nodes", 127), ("rules", 28), ("boxes", 87), ("text_runs", 65),
+            ("glyphs", 195), ("commands", 65), ("batches", 1), ("delta_records", 88),
+            ("record_bytes", 12), ("list_style_exact", 54), ("geometry_exact", 216),
+            ("geometry_deltas", 0), ("system_cascade_exact", 12),
+            ("system_metric_deltas", 1), ("raster_pixel_deltas", 12322),
+            ("negative_manifests", 1), ("differences", 0), ("package_bytes", 28160),
+            ("complete_css2_1", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS2.1 list/font manifest mismatch: " + key)
+    if fields["profile"] != "CSS_2_1_LIST_FONT" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0xEB343336" or fields["rgba_fnv1a"] != "0xE2B81785":
+        fail("CSS2.1 list/font profile/status/identity mismatch")
+    for path, content in generate_css21_list_font_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS2.1 list/font reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "ranges-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
+            supported["marker_ranges"] != 54 or supported["system_font_cases"] != 12 or \
+            supported["ids"] != 85 or supported["dom_nodes"] != 127 or supported["rules"] != 28 or \
+            supported["boxes"] != 87 or supported["text_runs"] != 65 or supported["glyphs"] != 195 or \
+            supported["commands"] != 65 or supported["batches"] != 1 or \
+            supported["delta_records"] != 88 or supported["record_bytes"] != 12 or \
+            supported["feature_id"] != 84 or supported["section"] != 78 or \
+            supported["negative_manifests"] != 1 or supported["sections"] != 26 or \
+            supported["differences"] != 0 or not supported["deterministic_repeated_bake"] or \
+            not supported["physical_preorder_validated"]:
+        fail("CSS2.1 list/font comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+        fail("CSS2.1 list/font package identity mismatch")
+    rgba = (directory / "ranges-v1.rgba").read_bytes()
+    if evidence["rendering"]["reference_rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)) or \
+            evidence["rendering"]["raster_pixel_deltas"] != 12322 or \
+            evidence["rendering"]["browser_pixel_identity_claimed"]:
+        fail("CSS2.1 list/font rendering identity mismatch")
+    browser = evidence["browser_comparisons"]
+    browser_path = directory / "browser-ranges.json"
+    if browser["metadata_fnv1a"] != html50_metadata_content_id(browser_path):
+        fail("CSS2.1 list/font browser metadata identity mismatch")
+    browser_png = (directory / "browser-ranges.png").read_bytes()
+    if browser["browser_png_sha256"] != hashlib.sha256(browser_png).hexdigest() or \
+            browser["list_style_exact"] != 54 or browser["geometry_exact"] != 216 or \
+            len(browser["geometry_deltas"]) != 0 or browser["system_cascade_exact"] != 12 or \
+            browser["system_metric_deltas"] != 1 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x900" or browser["dpr"] != 1:
+        fail("CSS2.1 list/font browser inventory mismatch")
+    scope = evidence["scope"]
+    if scope["complete_css2_1_claimed"] or scope["browser_pixel_identity_claimed"] or \
+            scope["full_counter_range_claimed"] or scope["system_font_metric_identity_claimed"] or \
+            scope["negative_or_reversed_start_claimed"] or not scope["roman_fallback_above_3999"] or \
+            not scope["armenian_georgian_fallback_above_9999"]:
+        fail("CSS2.1 list/font scope exceeds implemented behavior")
+    validation = evidence["validation"]
+    for key in ("c99_two_sequential_reads", "compile_disabled_smoke",
+                "deterministic_repeated_bake", "reference_rgba_reproduced"):
+        if not validation[key]:
+            fail("CSS2.1 list/font validation contract mismatch: " + key)
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS2.1 list/font input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css21_list_font_smoke" not in cmake or "athena_css21_list_font_corpus" not in cmake or \
+            "athena_css21_list_font_disabled_smoke" not in cmake:
+        fail("CSS2.1 list/font CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -5078,8 +5154,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 179:
-        fail("VS2013 runner must invoke 179 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 181:
+        fail("VS2013 runner must invoke 181 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -5345,6 +5421,7 @@ def main():
         validate_css2_aural()
         validate_css2_acceptance()
         validate_css21_delta()
+        validate_css21_list_font()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

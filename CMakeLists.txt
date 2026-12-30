@@ -1663,6 +1663,22 @@ if(ATHENA_BUILD_TESTS)
     set_target_properties(athena_css21_delta_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_css21_delta_disabled_smoke COMMAND athena_css21_delta_disabled_smoke
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001225_css21_delta/golden/delta-v1.athb")
+    add_executable(athena_css21_list_font_smoke
+        tests/cases/001226_css21_list_font/css21_list_font_smoke.c)
+    target_link_libraries(athena_css21_list_font_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_css21_list_font_smoke)
+    set_target_properties(athena_css21_list_font_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_css21_list_font_smoke COMMAND athena_css21_list_font_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001226_css21_list_font/golden/ranges-v1.athb")
+    add_executable(athena_css21_list_font_disabled_smoke
+        tests/cases/001226_css21_list_font/css21_list_font_disabled_smoke.c)
+    target_link_libraries(athena_css21_list_font_disabled_smoke PRIVATE
+        athena_implementation_css21_disabled_cpp11)
+    target_compile_definitions(athena_css21_list_font_disabled_smoke PRIVATE ATHENA_CSS21_ENABLED=0)
+    athena_configure_c(athena_css21_list_font_disabled_smoke)
+    set_target_properties(athena_css21_list_font_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_css21_list_font_disabled_smoke COMMAND athena_css21_list_font_disabled_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001226_css21_list_font/golden/ranges-v1.athb")
     set(ATHENA_HTML50_CONSTRAINTS_PACKAGE
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001172_html50_constraints/golden/constraints-v1.athb")
     add_executable(athena_html50_constraints_smoke tests/cases/001172_html50_constraints/html50_constraints_smoke.c)
@@ -2237,6 +2253,9 @@ if(ATHENA_BUILD_TESTS)
         add_test(NAME athena_css21_delta_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/css21_delta_evidence.py"
             --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_css21_delta_smoke> --check)
+        add_test(NAME athena_css21_list_font_corpus COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/css21_list_font_evidence.py"
+            --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_css21_list_font_smoke> --check)
         add_test(NAME athena_html51_temporal_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/html51_temporal_evidence.py" --check)
         add_test(NAME athena_html52_delta_corpus COMMAND "${Python3_EXECUTABLE}"

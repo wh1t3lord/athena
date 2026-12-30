@@ -1,5 +1,34 @@
 # Athena — история выполненной работы
 
+## 2026-12-30 — Этап 5.3.2: CSS2.1 list markers и system fonts
+
+1. **Bounded ordered-list ranges.**
+   - `ol start` принимает positive values 1–65535, sibling increments ограничены 65535; invalid string использует первый ordinal. Это позволяет проверить большие диапазоны без тысяч DOM nodes и unbounded памяти.
+   - Реализованы decimal-leading-zero, lower/upper Roman, lower Greek, lower/upper Latin и Alpha aliases, Armenian и Georgian. Roman >3999 и Armenian/Georgian >9999 используют decimal fallback. Алфавитные повторы работают через base-24/base-26 lookup, stack digits и numeric tables.
+   - Case `001226_css21_list_font` содержит **54 boundary markers**: 9/10, 24/25/26/27, 98/99/100, 999/1000, 3998/3999/4000, 9998/9999/10000, 701/702/703 и invalid start. Каждый marker имеет отдельный executable codepoint oracle.
+
+2. **System-font cascade и independent parent state.**
+   - Добавлены `parent_font_family_id` и `parent_system_font_id`, поэтому `font: inherit` восстанавливает inherited keyword после универсального `font-family`. Обычный `font-family` и non-system shorthand сбрасывают keyword, system shorthand использует обычный priority вместо безусловного overwrite.
+   - Двенадцать cases проверяют inheritance, longhand reset, ID-versus-class specificity, source order, shorthand/longhand order и invalid shorthand. OS-dependent families сравниваются relationally, без выдуманных универсальных metrics.
+   - В Brave `font: caption` имеет line-height 18px, bounded fallback сохраняет явные 16px; это единственный system metric delta, а не скрытое несовпадение.
+
+3. **Executable binary и rendering evidence.**
+   - Package — **28 160 bytes / 26 sections**, FNV-1a `0xEB343336`; **85 IDs**, **127 DOM nodes**, **28 rules**, **87 boxes**, **65 runs**, **195 glyphs**, **65 commands**, **1 batch**, **88 delta records**. Independent RGBA — `0xE2B81785`.
+   - Brave **159.1.101.68**, 640×900, DPR 1, `fromSurface=true`: **54/54 list-style exact**, **216/216 geometry exact**, **12/12 system cascade exact**, **1 metric delta**, **12 322 raster deltas**. Browser pixel identity и full counter/font metrics не заявляются.
+   - C99 default/disabled smoke проверяет все codepoints, system-font IDs, two sequential reads, actual RGBA и compile-off rejection. `tools/css21_list_font_evidence.py` повторно даёт **0 changed**; `001225` compatibility evidence также **0 changed**.
+
+4. **Registry, solutions и manifest contract.**
+   - Добавлены English case README, `docs/css-2.1-list-font.md`, root/IDE README и `validate_css21_list_font` в общий manifest gate: package/RGBA/Brave identities, inventory, scope, validation и input hashes.
+   - Manifests — **1 226 cases / 2 364 mappings**, solutions — **224/224/291/291/291**, native tests — **181**, `AGENTS.md` — **32 315 bytes**. Полный VS2026 CTest — **1 404/1 404**, **51.56 s**.
+   - Negative/reversed starts, unrestricted counter ranges, complete system metrics и complete CSS2.1 не объявляются.
+
+5. **Compiler и hosted diagnostics.**
+   - Hosted run `52716962894` выявил GCC `enumerated and non-enumerated type in conditional expression` в nested white-space ternaries. Все enum constants в обоих serializers и display conditional получили fixed-width casts.
+   - GCC Debug/Release и Clang Debug успешно собирают baker/list-font/outline targets; все три набора `css21_list_font_evidence.py` и `css2_outline_evidence.py` дают **0 changed**.
+   - AppleClang Release показывает outline package mismatch. В `css2_outline_evidence.py` добавлен вывод FNV/size/first differing byte, section/stride/record/record-byte и first text difference. Проверено на реальном modified record и нормальном zero-diff run; golden не подменяется. Следующий hosted run должен дать фактический Apple delta для исправления.
+   - Focused gate — **6:00.728**: VS2013 **1:32.381**, VS2026 **1:36.702**, manifest/license **2:51.498**, whitespace **0.128 s**. Все четыре VS2013 configurations, applications и **181 native test** успешны. Manifest gate повторно подтверждает **1 226 cases / 2 364 mappings**, solutions **5/5** и оба CSS2.1-specific contracts.
+   - Следующий пункт — **5.3.3 tables/generated content**, затем **5.3.4 acceptance**.
+
 ## 2026-12-30 — Этап 5.3.1: CSS2.1 revision delta и executable case 001225
 
 1. **Feature 84 и versioned binary extension.**

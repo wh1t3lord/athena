@@ -1,8 +1,8 @@
 behavior=Generate before and after content
 css=input/site.css
 css_fnv1a=0xDCC37BB3
-evidence=
-evidence_case=
+evidence=golden/table-content-v1.json
+evidence_case=001227_css21_table_content
 family=CSS2.1
 feature=generated-content
 html=input/index.html
@@ -13,4 +13,4 @@ profiles=CSS_2_1
 reason=
 reference=https://www.w3.org/TR/2011/REC-CSS2-20110607/#generate
 schema=1
-status=IMPLEMENTING
+status=PASS

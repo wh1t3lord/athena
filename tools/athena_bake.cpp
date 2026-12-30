@@ -14727,9 +14727,18 @@ namespace
     athena_status_t layout_builder::html32_push_geometry(
         const html32_geometry& geometry) ATHENA_NOEXCEPT
     {
-        uint16_t position = html32_geometry_.size();
+        uint16_t position = 0u;
+        while (position < html32_geometry_.size() &&
+            html32_geometry_[position].node_index < geometry.node_index) ++position;
+        if (position < html32_geometry_.size() &&
+            html32_geometry_[position].node_index == geometry.node_index)
+        {
+            html32_geometry_[position] = geometry;
+            return ATHENA_STATUS_SUCCESS;
+        }
         const athena_status_t status = html32_geometry_.push_back(geometry);
         if (status != ATHENA_STATUS_SUCCESS) return status;
+        position = (uint16_t)(html32_geometry_.size() - 1u);
         while (position != 0u &&
             html32_geometry_[position - 1u].node_index > geometry.node_index)
         {

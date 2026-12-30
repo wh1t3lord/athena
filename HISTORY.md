@@ -1,5 +1,39 @@
 # Athena — история выполненной работы
 
+## 2026-12-30 — Этап 5.3.4: CSS2.1 evidence-complete acceptance
+
+1. **Profile-specific registry для 98 properties/11 behaviors.**
+   - Добавлены `CSS21_PROPERTY_EVIDENCE`, `CSS21_BEHAVIOR_EVIDENCE` и отдельный `css21_record_evidence`; CSS2.0 map не используется неявно как доказательство CSS2.1. Shared properties сохраняют reviewed CSS1/CSS2 links, а revision-specific display/white-space/paged/aural ведут в `001225`, fonts/lists — в `001226`, captions/generated content — в `001227`.
+   - `margin-right` получил явную ссылку на `001201_css1_margins`. `profile_reference`, `profile_status`, `case_status`, generated README/case manifests и `coverage.txt` учитывают CSS2.1; собственный manifest validator получил такое же status propagation.
+   - Registry generation изменил **139 files**, stable IDs сохранены. Итог — **77 PASS cases**, **992 IMPLEMENTING**, прежние **25 N/A**; generator повторно даёт **0 changed**.
+
+2. **Семь normative removed-property N/A.**
+   - `font-size-adjust`, `font-stretch`, `marker-offset`, `marks`, `page`, `size`, `text-shadow` имеют machine-readable `N/A:removed-from-css2.1`, а не фиктивный rendering PASS.
+   - Каждая запись ссылается на CSS2.1 Appendix C: C.2.89 для marker-offset, C.2.91 для page/size/marks, C.2.97 для font-size-adjust/font-stretch и C.2.103 для text-shadow. Executable suppression evidence находится в `001225_css21_delta`.
+   - Aggregate validator проверяет полный set, нормативные ссылки и файлы. Evidence-complete CSS2.1 profile не объявляется unrestricted или browser-identical.
+
+3. **Pinned WPT CSS2 inventory и реальные upstream inputs.**
+   - Закреплены WPT revision `4ad746aa56904f76f7ae069c404c66de1e30564d`, `css/CSS2` tree `b390983ed6d7a6cf9064feee4116670169961f77` и historical W3C snapshot 2011-03-23. Git Trees response не truncated и содержит **13 005 files**.
+   - `input/wpt-inventory.txt` занимает **1 471 927 bytes**, FNV-1a `0xA1C7B233`, и распределяет каждый файл: **3 SUPPORTED**, **9 302 PENDING**, **3 700 EXCLUDED**. Pending означает not-yet-classified-or-executed; support/reference/metadata exclusions имеют reasons. Скрытых пропусков нет.
+   - В репозиторий добавлены три upstream XHTML: caption-side-001/002/003 с сохранёнными elements/attributes/declarations и одним canonical final LF. Inline CSS извлекается из единственного `<style>` для CSS2.1 manifest. `.xht` получил обязательный LF `.gitattributes` и manifest contract.
+
+4. **Исправление duplicate/stale table geometry.**
+   - Первый upstream bottom test вычислял `caption-side: bottom`, но выдавал top placement. Диагностический прогон показал два измерения: XHTML/HTML4.01 presentation pass создавал top geometry, CSS2 pass — bottom geometry; sorted binary lookup возвращал первую запись с тем же node index.
+   - `html32_push_geometry` теперь выполняет sorted upsert: существующий node заменяется без дополнительной аллокации, новые records вставляются отсортированно. Это соответствует unique-node lookup и устраняет stale first record.
+   - Top: `caption_y=80 < cell_y=128`, package **13 760 bytes**, FNV-1a `0xBC2657E6`. Bottom и inherited-bottom: `caption_y=104 > cell_y=96`, packages **13 760/13 824 bytes**, FNV-1a `0x7305F2C8/0xE8900213`. Все имеют **27 sections / 8 delta records** и валидный physical preorder.
+   - Старые `001219`, `001225` и `001227` evidence остаются **0 changed**. Temporary diagnostic output удалён перед финальной сборкой.
+
+5. **Verification и публикация evidence.**
+   - Полный VS2026 Debug CTest — **1 408/1 408**, **53.14 s**, включая `athena_css21_acceptance_corpus` и **1 094 registry tests**. Native runner/solution counts не изменились: **183 tests**, **226/226/293/293/293 projects**.
+   - Общий manifest/license gate — **1 228 cases / 2 364 mappings**, **5/5 solutions**, все contracts и input hashes успешны. VS2026, GCC Release и Clang Release воспроизводят aggregate evidence и три package identities с **0 changed**.
+   - Hosted run [`52732832290`](https://github.com/wh1t3lord/athena/actions/runs/52732832290) предыдущего `d9cfcbff` подтвердил FMA fix: **GCC Release success**, AppleClang Release success; остальные completed jobs зелёные; AppleClang Debug отменён до запуска из-за runner capacity и не считается compiler failure.
+   - Добавлены English case README, `docs/css-2.1-acceptance.md`, root README и `validate_css21_acceptance` с aggregate/WPT identities, removed N/A, executed geometry, scope и validation checks.
+
+6. **Focused gate и upstream canonicalization check.**
+   - Focused gate — **5:00.153**: VS2013 **1:37.754**, VS2026 **1:01.574**, manifest/license **2:20.663**, whitespace **0.141 s**. Все четыре VS2013 configurations, VS2026 solution, applications и **183 native tests** успешны.
+   - Побайтовое сравнение с raw upstream подтвердило, что repository inputs отличаются только одним final LF; elements/attributes/declarations идентичны. README/docs/HISTORY явно фиксируют эту canonicalization, package/input FNV относится к проверенной repository form.
+   - Следующий пункт — **5.4 CSS Syntax/Values/Naming**: bounded tokenization, units, custom identifiers и error recovery.
+
 ## 2026-12-30 — Этап 5.3.3: CSS2.1 tables и generated content
 
 1. **Revision-specific caption cascade.**

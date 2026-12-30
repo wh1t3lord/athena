@@ -26,6 +26,7 @@
 /tests/cases/**/*.txt text eol=lf
 /tests/cases/**/expected-*.h text eol=lf
 /tests/cases/**/input/*.html text eol=lf
+/tests/cases/**/input/**/*.xht text eol=lf
 /tests/cases/**/input/*.css text eol=lf
 /tests/cases/**/input/*.athbake text eol=lf
 /tests/manifest.txt text eol=lf

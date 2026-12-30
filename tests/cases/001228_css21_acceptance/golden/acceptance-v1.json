@@ -1,0 +1,590 @@
+{
+  "inputs": {
+    "caption-side-001.xht": {
+      "fnv1a": "0x1B09BFC5",
+      "path": "tests/cases/001228_css21_acceptance/input/wpt/caption-side-001.xht"
+    },
+    "caption-side-002.xht": {
+      "fnv1a": "0xC0FBB71B",
+      "path": "tests/cases/001228_css21_acceptance/input/wpt/caption-side-002.xht"
+    },
+    "caption-side-003.xht": {
+      "fnv1a": "0x18CA2CBE",
+      "path": "tests/cases/001228_css21_acceptance/input/wpt/caption-side-003.xht"
+    },
+    "wpt-inventory.txt": {
+      "fnv1a": "0xA1C7B233",
+      "path": "tests/cases/001228_css21_acceptance/input/wpt-inventory.txt"
+    }
+  },
+  "profile": "CSS_2_1_ACCEPTANCE",
+  "schema": 1,
+  "scope": {
+    "all_11_behaviors_linked": true,
+    "all_98_properties_linked": true,
+    "browser_identical_claimed": false,
+    "complete_css2_1_claimed": false,
+    "evidence_complete_profile": true,
+    "full_w3c_suite_claimed": false,
+    "margin_right_uses_css1_evidence": true,
+    "seven_removed_properties_na": true,
+    "unexecuted_wpt_inputs_are_pending": true
+  },
+  "status": "PASS",
+  "supported": {
+    "behavior_links": {
+      "at-import": {
+        "case": "001215_css2_cascade_origins",
+        "evidence": "golden/origins-v1.json"
+      },
+      "at-media": {
+        "case": "001215_css2_cascade_origins",
+        "evidence": "golden/origins-v1.json"
+      },
+      "at-page": {
+        "case": "001225_css21_delta",
+        "evidence": "golden/delta-v1.json"
+      },
+      "attribute-selectors": {
+        "case": "001214_css2_selectors",
+        "evidence": "golden/selectors-v1.json"
+      },
+      "aural-media": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "cascade-important": {
+        "case": "001215_css2_cascade_origins",
+        "evidence": "golden/origins-v1.json"
+      },
+      "counters": {
+        "case": "001220_css2_content",
+        "evidence": "golden/content-v1.json"
+      },
+      "float-position": {
+        "case": "001224_css2_acceptance",
+        "evidence": "golden/float-position-v1.json"
+      },
+      "generated-content": {
+        "case": "001227_css21_table_content",
+        "evidence": "golden/table-content-v1.json"
+      },
+      "quotes": {
+        "case": "001220_css2_content",
+        "evidence": "golden/content-v1.json"
+      },
+      "selector-combinators": {
+        "case": "001214_css2_selectors",
+        "evidence": "golden/selectors-v1.json"
+      }
+    },
+    "behaviors": 11,
+    "differences": 0,
+    "properties": 98,
+    "property_links": {
+      "azimuth": {
+        "case": "001225_css21_delta",
+        "evidence": "golden/delta-v1.json"
+      },
+      "background": {
+        "case": "001194_css1_background_shorthand",
+        "evidence": "golden/shorthand-v1.json"
+      },
+      "background-attachment": {
+        "case": "001193_css1_background_position",
+        "evidence": "golden/position-v1.json"
+      },
+      "background-color": {
+        "case": "001191_css1_color",
+        "evidence": "golden/color-v1.json"
+      },
+      "background-image": {
+        "case": "001192_css1_background",
+        "evidence": "golden/background-v1.json"
+      },
+      "background-position": {
+        "case": "001193_css1_background_position",
+        "evidence": "golden/position-v1.json"
+      },
+      "background-repeat": {
+        "case": "001192_css1_background",
+        "evidence": "golden/background-v1.json"
+      },
+      "border": {
+        "case": "001206_css1_border_shorthand",
+        "evidence": "golden/shorthand-v1.json"
+      },
+      "border-collapse": {
+        "case": "001219_css2_tables",
+        "evidence": "golden/tables-v1.json"
+      },
+      "border-color": {
+        "case": "001204_css1_border_color",
+        "evidence": "golden/colors-v1.json"
+      },
+      "border-spacing": {
+        "case": "001219_css2_tables",
+        "evidence": "golden/tables-v1.json"
+      },
+      "border-style": {
+        "case": "001205_css1_border_style",
+        "evidence": "golden/styles-v1.json"
+      },
+      "border-top": {
+        "case": "001206_css1_border_shorthand",
+        "evidence": "golden/shorthand-v1.json"
+      },
+      "border-top-color": {
+        "case": "001204_css1_border_color",
+        "evidence": "golden/colors-v1.json"
+      },
+      "border-top-style": {
+        "case": "001205_css1_border_style",
+        "evidence": "golden/styles-v1.json"
+      },
+      "border-top-width": {
+        "case": "001203_css1_border_width",
+        "evidence": "golden/border-v1.json"
+      },
+      "border-width": {
+        "case": "001203_css1_border_width",
+        "evidence": "golden/border-v1.json"
+      },
+      "bottom": {
+        "case": "001217_css2_position",
+        "evidence": "golden/position-v1.json"
+      },
+      "caption-side": {
+        "case": "001227_css21_table_content",
+        "evidence": "golden/table-content-v1.json"
+      },
+      "clear": {
+        "case": "001208_css1_float_clear",
+        "evidence": "golden/float-v1.json"
+      },
+      "clip": {
+        "case": "001217_css2_position",
+        "evidence": "golden/position-v1.json"
+      },
+      "color": {
+        "case": "001191_css1_color",
+        "evidence": "golden/color-v1.json"
+      },
+      "content": {
+        "case": "001220_css2_content",
+        "evidence": "golden/content-v1.json"
+      },
+      "counter-increment": {
+        "case": "001220_css2_content",
+        "evidence": "golden/content-v1.json"
+      },
+      "counter-reset": {
+        "case": "001220_css2_content",
+        "evidence": "golden/content-v1.json"
+      },
+      "cue": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "cue-after": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "cue-before": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "cursor": {
+        "case": "001221_css2_outline_cursor",
+        "evidence": "golden/outline-v1.json"
+      },
+      "direction": {
+        "case": "001216_css2_text",
+        "evidence": "golden/text-v1.json"
+      },
+      "display": {
+        "case": "001225_css21_delta",
+        "evidence": "golden/delta-v1.json"
+      },
+      "elevation": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "empty-cells": {
+        "case": "001219_css2_tables",
+        "evidence": "golden/tables-v1.json"
+      },
+      "float": {
+        "case": "001208_css1_float_clear",
+        "evidence": "golden/float-v1.json"
+      },
+      "font": {
+        "case": "001226_css21_list_font",
+        "evidence": "golden/ranges-v1.json"
+      },
+      "font-family": {
+        "case": "001226_css21_list_font",
+        "evidence": "golden/ranges-v1.json"
+      },
+      "font-size": {
+        "case": "001190_css1_font",
+        "evidence": "golden/font-v1.json"
+      },
+      "font-style": {
+        "case": "001190_css1_font",
+        "evidence": "golden/font-v1.json"
+      },
+      "font-variant": {
+        "case": "001190_css1_font",
+        "evidence": "golden/font-v1.json"
+      },
+      "font-weight": {
+        "case": "001190_css1_font",
+        "evidence": "golden/font-v1.json"
+      },
+      "height": {
+        "case": "001210_css1_box_whitespace",
+        "evidence": "golden/box-v1.json"
+      },
+      "left": {
+        "case": "001217_css2_position",
+        "evidence": "golden/position-v1.json"
+      },
+      "letter-spacing": {
+        "case": "001195_css1_text_spacing",
+        "evidence": "golden/spacing-v1.json"
+      },
+      "line-height": {
+        "case": "001190_css1_font",
+        "evidence": "golden/font-v1.json"
+      },
+      "list-style": {
+        "case": "001225_css21_delta",
+        "evidence": "golden/delta-v1.json"
+      },
+      "list-style-image": {
+        "case": "001209_css1_list_style",
+        "evidence": "golden/list-v1.json"
+      },
+      "list-style-position": {
+        "case": "001209_css1_list_style",
+        "evidence": "golden/list-v1.json"
+      },
+      "list-style-type": {
+        "case": "001226_css21_list_font",
+        "evidence": "golden/ranges-v1.json"
+      },
+      "margin": {
+        "case": "001201_css1_margins",
+        "evidence": "golden/margins-v1.json"
+      },
+      "margin-right": {
+        "case": "001201_css1_margins",
+        "evidence": "golden/margins-v1.json"
+      },
+      "margin-top": {
+        "case": "001201_css1_margins",
+        "evidence": "golden/margins-v1.json"
+      },
+      "max-height": {
+        "case": "001218_css2_sizing",
+        "evidence": "golden/sizing-v1.json"
+      },
+      "max-width": {
+        "case": "001218_css2_sizing",
+        "evidence": "golden/sizing-v1.json"
+      },
+      "min-height": {
+        "case": "001218_css2_sizing",
+        "evidence": "golden/sizing-v1.json"
+      },
+      "min-width": {
+        "case": "001218_css2_sizing",
+        "evidence": "golden/sizing-v1.json"
+      },
+      "orphans": {
+        "case": "001222_css2_pages",
+        "evidence": "golden/pages-v1.json"
+      },
+      "outline": {
+        "case": "001221_css2_outline_cursor",
+        "evidence": "golden/outline-v1.json"
+      },
+      "outline-color": {
+        "case": "001221_css2_outline_cursor",
+        "evidence": "golden/outline-v1.json"
+      },
+      "outline-style": {
+        "case": "001221_css2_outline_cursor",
+        "evidence": "golden/outline-v1.json"
+      },
+      "outline-width": {
+        "case": "001221_css2_outline_cursor",
+        "evidence": "golden/outline-v1.json"
+      },
+      "overflow": {
+        "case": "001217_css2_position",
+        "evidence": "golden/position-v1.json"
+      },
+      "padding": {
+        "case": "001202_css1_padding",
+        "evidence": "golden/padding-v1.json"
+      },
+      "padding-top": {
+        "case": "001202_css1_padding",
+        "evidence": "golden/padding-v1.json"
+      },
+      "page-break-after": {
+        "case": "001222_css2_pages",
+        "evidence": "golden/pages-v1.json"
+      },
+      "page-break-before": {
+        "case": "001222_css2_pages",
+        "evidence": "golden/pages-v1.json"
+      },
+      "page-break-inside": {
+        "case": "001222_css2_pages",
+        "evidence": "golden/pages-v1.json"
+      },
+      "pause": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "pause-after": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "pause-before": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "pitch": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "pitch-range": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "play-during": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "position": {
+        "case": "001217_css2_position",
+        "evidence": "golden/position-v1.json"
+      },
+      "quotes": {
+        "case": "001220_css2_content",
+        "evidence": "golden/content-v1.json"
+      },
+      "richness": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "right": {
+        "case": "001217_css2_position",
+        "evidence": "golden/position-v1.json"
+      },
+      "speak": {
+        "case": "001225_css21_delta",
+        "evidence": "golden/delta-v1.json"
+      },
+      "speak-header": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "speak-numeral": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "speak-punctuation": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "speech-rate": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "stress": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "table-layout": {
+        "case": "001219_css2_tables",
+        "evidence": "golden/tables-v1.json"
+      },
+      "text-align": {
+        "case": "001198_css1_text_align",
+        "evidence": "golden/align-v1.json"
+      },
+      "text-decoration": {
+        "case": "001196_css1_text_decoration",
+        "evidence": "golden/decoration-v1.json"
+      },
+      "text-indent": {
+        "case": "001199_css1_text_indent",
+        "evidence": "golden/indent-v1.json"
+      },
+      "text-transform": {
+        "case": "001197_css1_text_transform",
+        "evidence": "golden/transform-v1.json"
+      },
+      "top": {
+        "case": "001217_css2_position",
+        "evidence": "golden/position-v1.json"
+      },
+      "unicode-bidi": {
+        "case": "001216_css2_text",
+        "evidence": "golden/text-v1.json"
+      },
+      "vertical-align": {
+        "case": "001200_css1_vertical_align",
+        "evidence": "golden/vertical-v1.json"
+      },
+      "visibility": {
+        "case": "001217_css2_position",
+        "evidence": "golden/position-v1.json"
+      },
+      "voice-family": {
+        "case": "001223_css2_aural",
+        "evidence": "golden/aural-v1.json"
+      },
+      "volume": {
+        "case": "001225_css21_delta",
+        "evidence": "golden/delta-v1.json"
+      },
+      "white-space": {
+        "case": "001225_css21_delta",
+        "evidence": "golden/delta-v1.json"
+      },
+      "widows": {
+        "case": "001222_css2_pages",
+        "evidence": "golden/pages-v1.json"
+      },
+      "width": {
+        "case": "001210_css1_box_whitespace",
+        "evidence": "golden/box-v1.json"
+      },
+      "word-spacing": {
+        "case": "001195_css1_text_spacing",
+        "evidence": "golden/spacing-v1.json"
+      },
+      "z-index": {
+        "case": "001217_css2_position",
+        "evidence": "golden/position-v1.json"
+      }
+    },
+    "removed_links": {
+      "font-size-adjust": {
+        "case": "001225_css21_delta",
+        "evidence": "golden/delta-v1.json",
+        "reference": "https://www.w3.org/TR/2011/REC-CSS2-20110607/changes.html",
+        "section": "C.2.97",
+        "status": "N/A:removed-from-css2.1"
+      },
+      "font-stretch": {
+        "case": "001225_css21_delta",
+        "evidence": "golden/delta-v1.json",
+        "reference": "https://www.w3.org/TR/2011/REC-CSS2-20110607/changes.html",
+        "section": "C.2.97",
+        "status": "N/A:removed-from-css2.1"
+      },
+      "marker-offset": {
+        "case": "001225_css21_delta",
+        "evidence": "golden/delta-v1.json",
+        "reference": "https://www.w3.org/TR/2011/REC-CSS2-20110607/changes.html",
+        "section": "C.2.89",
+        "status": "N/A:removed-from-css2.1"
+      },
+      "marks": {
+        "case": "001225_css21_delta",
+        "evidence": "golden/delta-v1.json",
+        "reference": "https://www.w3.org/TR/2011/REC-CSS2-20110607/changes.html",
+        "section": "C.2.91",
+        "status": "N/A:removed-from-css2.1"
+      },
+      "page": {
+        "case": "001225_css21_delta",
+        "evidence": "golden/delta-v1.json",
+        "reference": "https://www.w3.org/TR/2011/REC-CSS2-20110607/changes.html",
+        "section": "C.2.91",
+        "status": "N/A:removed-from-css2.1"
+      },
+      "size": {
+        "case": "001225_css21_delta",
+        "evidence": "golden/delta-v1.json",
+        "reference": "https://www.w3.org/TR/2011/REC-CSS2-20110607/changes.html",
+        "section": "C.2.91",
+        "status": "N/A:removed-from-css2.1"
+      },
+      "text-shadow": {
+        "case": "001225_css21_delta",
+        "evidence": "golden/delta-v1.json",
+        "reference": "https://www.w3.org/TR/2011/REC-CSS2-20110607/changes.html",
+        "section": "C.2.103",
+        "status": "N/A:removed-from-css2.1"
+      }
+    },
+    "removed_properties": 7,
+    "wpt": {
+      "excluded": 3700,
+      "executed": [
+        {
+          "assertion": "caption-side:top",
+          "caption_side": "top",
+          "caption_y": 80.0,
+          "cell_y": 128.0,
+          "delta_records": 8,
+          "package_bytes": 13760,
+          "package_fnv1a": "0xBC2657E6",
+          "path": "tables/caption-side-001.xht",
+          "sections": 27,
+          "status": "PASS"
+        },
+        {
+          "assertion": "caption-side:bottom",
+          "caption_side": "bottom",
+          "caption_y": 104.0,
+          "cell_y": 96.0,
+          "delta_records": 8,
+          "package_bytes": 13760,
+          "package_fnv1a": "0x7305F2C8",
+          "path": "tables/caption-side-002.xht",
+          "sections": 27,
+          "status": "PASS"
+        },
+        {
+          "assertion": "caption-side:bottom",
+          "caption_side": "bottom",
+          "caption_y": 104.0,
+          "cell_y": 96.0,
+          "delta_records": 8,
+          "package_bytes": 13824,
+          "package_fnv1a": "0xE8900213",
+          "path": "tables/caption-side-003.xht",
+          "sections": 27,
+          "status": "PASS"
+        }
+      ],
+      "full_suite_pass_claimed": false,
+      "historical_snapshot": "https://www.w3.org/Style/CSS/Test/CSS2.1/20110323/",
+      "inventory_fnv1a": "0xA1C7B233",
+      "inventory_path": "tests/cases/001228_css21_acceptance/input/wpt-inventory.txt",
+      "pending": 9302,
+      "revision": "4ad746aa56904f76f7ae069c404c66de1e30564d",
+      "supported": 3,
+      "total_files": 13005,
+      "tree": "b390983ed6d7a6cf9064feee4116670169961f77",
+      "upstream": "https://github.com/web-platform-tests/wpt/tree/4ad746aa56904f76f7ae069c404c66de1e30564d/css/CSS2"
+    }
+  },
+  "validation": {
+    "aggregate_link_coverage": true,
+    "caption_side_and_cell_order_checked": true,
+    "per_package_timeout_seconds": 15,
+    "physical_preorder_validated": true,
+    "removed_declarations_covered_by_001225": true,
+    "three_upstream_xhtml_bakes": true
+  }
+}

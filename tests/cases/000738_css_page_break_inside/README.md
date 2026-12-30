@@ -4,7 +4,7 @@
 
 Parse, cascade, compute, lay out and paint the property across the linked profile revisions.
 
-Registry key: `000738_css_page_break_inside`. Profiles: **CSS_2_0, CSS_2_1**. Status: **IMPLEMENTING**.
+Registry key: `000738_css_page_break_inside`. Profiles: **CSS_2_0, CSS_2_1**. Status: **PASS**.
 
 The numbered case covers the complete feature behavior across its linked revisions. Existing focused cases cover individual evidence slices and are not duplicated here.
 
@@ -24,6 +24,7 @@ The implementation must satisfy every linked content model, grammar rule, inheri
 A conformance `PASS` requires executable coverage of the linked behavior and applicable reference output. Visual cases use pinned Brave, RmlUi, WPT, or specification goldens with explicit environment and tolerances. Registry metadata validation alone is not a conformance pass.
 
 CSS2.0 has profile-specific `PASS` [executable and spec-derived evidence](../001222_css2_pages/golden/pages-v1.json). Other CSS2.0 properties and behaviors remain independent.
+CSS2.1 has profile-specific `PASS` [executable and spec-derived evidence](../001222_css2_pages/golden/pages-v1.json). Revision deltas and documented limits remain explicit in the focused evidence.
 
 `case.txt` binds the stable case ID, status, profile list and input hashes. Changing the inputs requires regenerating the registry and adding real behavioral evidence before changing the status to `PASS`.
 

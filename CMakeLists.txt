@@ -2275,6 +2275,9 @@ if(ATHENA_BUILD_TESTS)
         add_test(NAME athena_css21_table_content_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/css21_table_content_evidence.py"
             --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_css21_table_content_smoke> --check)
+        add_test(NAME athena_css21_acceptance_corpus COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/css21_acceptance_evidence.py"
+            --bake $<TARGET_FILE:athena_bake> --check)
         add_test(NAME athena_html51_temporal_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/html51_temporal_evidence.py" --check)
         add_test(NAME athena_html52_delta_corpus COMMAND "${Python3_EXECUTABLE}"

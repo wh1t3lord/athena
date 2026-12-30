@@ -187,6 +187,36 @@ CSS2_PROPERTY_EVIDENCE.update({
     feature: ("001200_css1_vertical_align", "golden/vertical-v1.json")
     for feature in ("vertical-align",)
 })
+CSS21_BEHAVIOR_EVIDENCE = dict(CSS2_BEHAVIOR_EVIDENCE)
+CSS21_BEHAVIOR_EVIDENCE.update({
+    "generated-content": ("001227_css21_table_content", "golden/table-content-v1.json"),
+    "at-page": ("001225_css21_delta", "golden/delta-v1.json"),
+})
+CSS21_PROPERTY_EVIDENCE = dict(CSS2_PROPERTY_EVIDENCE)
+CSS21_PROPERTY_EVIDENCE.update({
+    "display": ("001225_css21_delta", "golden/delta-v1.json"),
+    "white-space": ("001225_css21_delta", "golden/delta-v1.json"),
+    "font": ("001226_css21_list_font", "golden/ranges-v1.json"),
+    "font-family": ("001226_css21_list_font", "golden/ranges-v1.json"),
+    "list-style": ("001225_css21_delta", "golden/delta-v1.json"),
+    "list-style-type": ("001226_css21_list_font", "golden/ranges-v1.json"),
+    "caption-side": ("001227_css21_table_content", "golden/table-content-v1.json"),
+    "margin-right": ("001201_css1_margins", "golden/margins-v1.json"),
+    "speak": ("001225_css21_delta", "golden/delta-v1.json"),
+    "volume": ("001225_css21_delta", "golden/delta-v1.json"),
+    "azimuth": ("001225_css21_delta", "golden/delta-v1.json"),
+})
+CSS21_REMOVED_PROPERTY_REFERENCES = {
+    "font-size-adjust": ("C.2.97", "https://www.w3.org/TR/2011/REC-CSS2-20110607/changes.html"),
+    "font-stretch": ("C.2.97", "https://www.w3.org/TR/2011/REC-CSS2-20110607/changes.html"),
+    "marker-offset": ("C.2.89", "https://www.w3.org/TR/2011/REC-CSS2-20110607/changes.html"),
+    "marks": ("C.2.91", "https://www.w3.org/TR/2011/REC-CSS2-20110607/changes.html"),
+    "page": ("C.2.91", "https://www.w3.org/TR/2011/REC-CSS2-20110607/changes.html"),
+    "size": ("C.2.91", "https://www.w3.org/TR/2011/REC-CSS2-20110607/changes.html"),
+    "text-shadow": ("C.2.103", "https://www.w3.org/TR/2011/REC-CSS2-20110607/changes.html"),
+}
+
+
 CSS1_BEHAVIOR_EVIDENCE = {
     "selector-class-id": ("001211_css1_cascade", "golden/cascade-v1.json"),
     "cascade-important": ("001211_css1_cascade", "golden/cascade-v1.json"),
@@ -222,6 +252,21 @@ def css2_record_evidence(module, record):
 def css2_evidence(group):
     for module, record in group["records"]:
         evidence = css2_record_evidence(module, record)
+        if evidence is not None:
+            return evidence
+    return None
+
+
+def css21_record_evidence(module, record):
+    if module["id"] != "CSS_2_1":
+        return None
+    feature = record.get("name", record.get("feature", ""))
+    return CSS21_PROPERTY_EVIDENCE.get(feature) or CSS21_BEHAVIOR_EVIDENCE.get(record.get("feature", ""))
+
+
+def css21_evidence(group):
+    for module, record in group["records"]:
+        evidence = css21_record_evidence(module, record)
         if evidence is not None:
             return evidence
     return None
@@ -365,6 +410,8 @@ def profile_status(group, module):
         return "PASS"
     if css2_evidence(group) is not None and module["id"] == "CSS_2_0":
         return "PASS"
+    if css21_evidence(group) is not None and module["id"] == "CSS_2_1":
+        return "PASS"
     if html10_record(module) and group["kind"] in ("html", "behavior"):
         return "PASS"
     if html20_record(module) and group["kind"] == "behavior" and \
@@ -395,6 +442,9 @@ def profile_reference(module, record):
     css2 = css2_record_evidence(module, record)
     if css2 is not None:
         return "SPEC_GOLDEN tests/cases/{}/{}; {}".format(css2[0], css2[1], reference)
+    css21 = css21_record_evidence(module, record)
+    if css21 is not None:
+        return "SPEC_GOLDEN tests/cases/{}/{}; {}".format(css21[0], css21[1], reference)
     if html10_record(module):
         return "SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; " + reference
     if html20_record(module) and record.get("feature") in {
@@ -419,14 +469,15 @@ def profile_reference(module, record):
 def case_status(group):
     if group["kind"] == "behavior":
         if css1_evidence(group) is not None or css2_evidence(group) is not None or \
-                html10_record(group["records"][0][0]) or html20_evidence(group) or \
-                html32_evidence(group) or html401_evidence(group) or \
+                css21_evidence(group) is not None or html10_record(group["records"][0][0]) or \
+                html20_evidence(group) or html32_evidence(group) or html401_evidence(group) or \
                 xhtml_evidence(group) or html50_evidence(group):
             return "PASS"
         return group["status"]
     if group["kind"] == "css":
         statuses = {"PASS" if css1_record_evidence(module, record) is not None or
-                    css2_record_evidence(module, record) is not None else
+                    css2_record_evidence(module, record) is not None or
+                    css21_record_evidence(module, record) is not None else
                     module_status(module["id"]) for module, record in group["records"]}
         if len(statuses) == 1:
             return next(iter(statuses))
@@ -492,6 +543,7 @@ def case_readme(case_id, directory, group):
     status = case_status(group)
     css1 = css1_evidence(group)
     css2 = css2_evidence(group)
+    css21 = css21_evidence(group)
     module, _, reference = primary_record(group)
     lines = [
         "# {} — {}".format(case_id, group["feature"]),
@@ -589,6 +641,13 @@ def case_readme(case_id, directory, group):
             "The four pinned profiles and RGBA8 outputs are in `001169_html50_parser/golden`.")
     else:
         lines.append("Current status is `IMPLEMENTING`; no full-feature conformance is claimed. Existing evidence-linked cases remain separate and keep their own measured results.")
+    if css21 is not None:
+        lines.append(
+            "CSS2.1 has profile-specific `PASS` [executable and spec-derived evidence](../{}/{}). "
+            "Revision deltas and documented limits remain explicit in the focused evidence.".format(
+                css21[0], css21[1]))
+        if status != "PASS":
+            lines.append("The overall case remains `IMPLEMENTING` because its other linked profiles still require behavioral evidence.")
     lines += [
         "",
         "`case.txt` binds the stable case ID, status, profile list and input hashes. Changing the inputs requires regenerating the registry and adding real behavioral evidence before changing the status to `PASS`.",
@@ -646,6 +705,7 @@ def manifest_text(case_id, directory, group):
     status = case_status(group)
     css1 = css1_evidence(group)
     css2 = css2_evidence(group)
+    css21 = css21_evidence(group)
     reason = status[4:] if status.startswith("N/A:") else ""
     fields = {
         "schema": 1,
@@ -664,6 +724,7 @@ def manifest_text(case_id, directory, group):
         "css_fnv1a": fnv1a(css),
         "evidence": css1[1] if css1 is not None else
             css2[1] if css2 is not None else
+            css21[1] if css21 is not None else
             "golden/html10-v1.json" if html10_evidence(group) else
             "golden/forms-v1.json" if html20_evidence(group) else
             "golden/tables-v1.json" if html32_evidence(group) else
@@ -672,6 +733,7 @@ def manifest_text(case_id, directory, group):
             "golden/html50-v1.json" if html50_evidence(group) else "",
         "evidence_case": css1[0] if css1 is not None else
             css2[0] if css2 is not None else
+            css21[0] if css21 is not None else
             "001157_html10_draft" if html10_evidence(group) else
             "001160_html20_forms" if html20_evidence(group) else
             "001161_html32_tables" if html32_evidence(group) else
@@ -690,7 +752,8 @@ def coverage_lines(case_entries):
             kind = group["kind"]
             if kind == "css":
                 row_status = "PASS" if css1_record_evidence(module, record) is not None or \
-                    css2_record_evidence(module, record) is not None else module_status(module["id"])
+                    css2_record_evidence(module, record) is not None or \
+                    css21_record_evidence(module, record) is not None else module_status(module["id"])
                 result.append("|".join((
                     module["id"], module["revision"], group["feature"], group["feature"],
                     "Registry baseline for grammar, cascade, computed value, layout and paint",

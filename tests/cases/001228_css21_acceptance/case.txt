@@ -1,0 +1,1 @@
+CSS 2.1 evidence-complete acceptance: 98 properties and 11 behaviors linked to executable cases, seven removed properties recorded as normative N/A, and pinned WPT CSS2 inventory with three executed upstream caption tests.

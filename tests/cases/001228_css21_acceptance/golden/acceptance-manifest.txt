@@ -1,0 +1,17 @@
+schema=1
+profile=CSS_2_1_ACCEPTANCE
+properties=98
+behaviors=11
+removed_properties=7
+wpt_total=13005
+wpt_supported=3
+wpt_pending=9302
+wpt_excluded=3700
+wpt_executed=3
+wpt_tree=b390983ed6d7a6cf9064feee4116670169961f77
+wpt_inventory_fnv1a=0xA1C7B233
+differences=0
+complete_css2_1=0
+full_w3c_suite=0
+evidence=golden/acceptance-v1.json
+status=PASS

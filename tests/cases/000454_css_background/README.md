@@ -32,6 +32,8 @@ A conformance `PASS` requires executable coverage of the linked behavior and app
 
 CSS1 has profile-specific `PASS` [executable and spec-derived evidence](../001194_css1_background_shorthand/golden/shorthand-v1.json). Documented metric/raster deltas remain explicit in the focused evidence.
 The overall case remains `IMPLEMENTING` because its other linked CSS profiles still require behavioral evidence.
+CSS2.1 has profile-specific `PASS` [executable and spec-derived evidence](../001194_css1_background_shorthand/golden/shorthand-v1.json). Revision deltas and documented limits remain explicit in the focused evidence.
+The overall case remains `IMPLEMENTING` because its other linked profiles still require behavioral evidence.
 
 `case.txt` binds the stable case ID, status, profile list and input hashes. Changing the inputs requires regenerating the registry and adding real behavioral evidence before changing the status to `PASS`.
 

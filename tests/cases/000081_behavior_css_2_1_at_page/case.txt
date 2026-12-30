@@ -1,8 +1,8 @@
 behavior=Apply named page rules and page margins
 css=input/site.css
 css_fnv1a=0x3CEFFE6E
-evidence=
-evidence_case=
+evidence=golden/delta-v1.json
+evidence_case=001225_css21_delta
 family=CSS2.1
 feature=at-page
 html=input/index.html
@@ -13,4 +13,4 @@ profiles=CSS_2_1
 reason=
 reference=https://www.w3.org/TR/2011/REC-CSS2-20110607/#at-page
 schema=1
-status=IMPLEMENTING
+status=PASS

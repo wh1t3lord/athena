@@ -13,7 +13,7 @@ import zlib
 from png_rgba import decode_png, encode_png, fnv1a
 from generate_feature_registry import (
     group_inventory, case_status, module_status, profile_status, profile_reference,
-    css1_evidence, css1_record_evidence, css2_evidence, css2_record_evidence,
+    css1_evidence, css1_record_evidence, css2_evidence, css2_record_evidence, css21_record_evidence,
     html10_evidence, html20_evidence, html32_evidence, html401_evidence, xhtml_evidence,
     html50_evidence,
 )
@@ -117,6 +117,7 @@ from css2_acceptance_evidence import outputs as generate_css2_acceptance_evidenc
 from css21_delta_evidence import outputs as generate_css21_delta_evidence
 from css21_list_font_evidence import outputs as generate_css21_list_font_evidence
 from css21_table_content_evidence import outputs as generate_css21_table_content_evidence
+from css21_acceptance_evidence import outputs as generate_css21_acceptance_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -4725,6 +4726,82 @@ def validate_css21_table_content():
         fail("CSS2.1 table/content CTest registration is incomplete")
 
 
+def validate_css21_acceptance():
+    case = "001228_css21_acceptance"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "acceptance-manifest.txt")
+    for key, value in (("schema", 1), ("properties", 98), ("behaviors", 11),
+            ("removed_properties", 7), ("wpt_total", 13005), ("wpt_supported", 3),
+            ("wpt_pending", 9302), ("wpt_excluded", 3700), ("wpt_executed", 3),
+            ("differences", 0), ("complete_css2_1", 0), ("full_w3c_suite", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS2.1 acceptance manifest mismatch: " + key)
+    if fields["profile"] != "CSS_2_1_ACCEPTANCE" or fields["status"] != "PASS" or \
+            fields["wpt_tree"] != "b390983ed6d7a6cf9064feee4116670169961f77" or \
+            fields["wpt_inventory_fnv1a"] != "0xA1C7B233":
+        fail("CSS2.1 acceptance profile/status/WPT identity mismatch")
+    for path, content in generate_css21_acceptance_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS2.1 acceptance reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "acceptance-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
+            supported["properties"] != 98 or supported["behaviors"] != 11 or \
+            len(supported["property_links"]) != 98 or len(supported["behavior_links"]) != 11 or \
+            supported["removed_properties"] != 7 or len(supported["removed_links"]) != 7 or \
+            supported["differences"] != 0:
+        fail("CSS2.1 acceptance aggregate inventory mismatch")
+    if supported["property_links"]["margin-right"] != {
+            "case": "001201_css1_margins", "evidence": "golden/margins-v1.json"}:
+        fail("CSS2.1 acceptance margin-right evidence mismatch")
+    removed_names = {"font-size-adjust", "font-stretch", "marker-offset", "marks", "page", "size", "text-shadow"}
+    if set(supported["removed_links"]) != removed_names:
+        fail("CSS2.1 acceptance removed-property set mismatch")
+    for name, item in supported["removed_links"].items():
+        if item["status"] != "N/A:removed-from-css2.1" or not item["section"] or \
+                not item["reference"].startswith("https://www.w3.org/TR/2011/REC-CSS2-20110607/changes.html") or \
+                item["case"] != "001225_css21_delta" or item["evidence"] != "golden/delta-v1.json":
+            fail("CSS2.1 acceptance removed-property N/A mismatch: " + name)
+    wpt = supported["wpt"]
+    if wpt["revision"] != "4ad746aa56904f76f7ae069c404c66de1e30564d" or \
+            wpt["tree"] != "b390983ed6d7a6cf9064feee4116670169961f77" or \
+            wpt["total_files"] != 13005 or wpt["supported"] != 3 or wpt["pending"] != 9302 or \
+            wpt["excluded"] != 3700 or wpt["inventory_fnv1a"] != "0xA1C7B233" or \
+            wpt["full_suite_pass_claimed"] or len(wpt["executed"]) != 3:
+        fail("CSS2.1 acceptance WPT inventory mismatch")
+    inventory = (ROOT / wpt["inventory_path"]).read_bytes()
+    if "0x{:08X}".format(fnv1a(inventory)) != wpt["inventory_fnv1a"]:
+        fail("CSS2.1 acceptance WPT inventory content identity mismatch")
+    expected = (("tables/caption-side-001.xht", "top", 80.0, 128.0, 13760, "0xBC2657E6"),
+                ("tables/caption-side-002.xht", "bottom", 104.0, 96.0, 13760, "0x7305F2C8"),
+                ("tables/caption-side-003.xht", "bottom", 104.0, 96.0, 13824, "0xE8900213"))
+    for item, expected_item in zip(wpt["executed"], expected):
+        path, side, caption_y, cell_y, size, identity = expected_item
+        if item["path"] != path or item["caption_side"] != side or item["caption_y"] != caption_y or \
+                item["cell_y"] != cell_y or item["package_bytes"] != size or \
+                item["package_fnv1a"] != identity or item["sections"] != 27 or \
+                item["delta_records"] != 8 or item["status"] != "PASS":
+            fail("CSS2.1 acceptance executed WPT result mismatch: " + path)
+    scope = evidence["scope"]
+    for key in ("all_98_properties_linked", "all_11_behaviors_linked", "seven_removed_properties_na",
+                "margin_right_uses_css1_evidence", "evidence_complete_profile", "unexecuted_wpt_inputs_are_pending"):
+        if not scope[key]:
+            fail("CSS2.1 acceptance scope contract missing: " + key)
+    for key in ("complete_css2_1_claimed", "full_w3c_suite_claimed", "browser_identical_claimed"):
+        if scope[key]:
+            fail("CSS2.1 acceptance scope exceeds implemented behavior: " + key)
+    validation = evidence["validation"]
+    for key in ("aggregate_link_coverage", "removed_declarations_covered_by_001225",
+                "three_upstream_xhtml_bakes", "caption_side_and_cell_order_checked", "physical_preorder_validated"):
+        if not validation[key]:
+            fail("CSS2.1 acceptance validation contract mismatch: " + key)
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS2.1 acceptance input hash mismatch")
+    if "athena_css21_acceptance_corpus" not in (ROOT / "CMakeLists.txt").read_text(encoding="utf-8"):
+        fail("CSS2.1 acceptance CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -5205,7 +5282,8 @@ def validate_feature_registry(case_entries, coverage_entries):
             if len(matches) != 1:
                 fail("missing or duplicate feature coverage for {} in {}".format(key, module["id"]))
             expected_status = ("PASS" if css1_record_evidence(module, record) is not None or
-                css2_record_evidence(module, record) is not None else
+                css2_record_evidence(module, record) is not None or
+                css21_record_evidence(module, record) is not None else
                 module_status(module["id"])) if kind == "css" else profile_status(group, module)
             if matches[0][6] != expected_status:
                 fail("feature coverage status mismatch for " + key)
@@ -5220,6 +5298,7 @@ def validate_feature_registry(case_entries, coverage_entries):
     for required in ("/tests/cases/**/golden/*.rgba binary",
                      "/tests/cases/*/case.txt text eol=lf",
                      "/tests/cases/**/input/*.html text eol=lf",
+                     "/tests/cases/**/input/**/*.xht text eol=lf",
                      "/tests/cases/**/input/*.css text eol=lf",
                      "/tests/cases/**/input/*.dat text eol=lf",
                      "/tests/cases/**/input/*.md text eol=lf",
@@ -5506,6 +5585,7 @@ def main():
         validate_css21_delta()
         validate_css21_list_font()
         validate_css21_table_content()
+        validate_css21_acceptance()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

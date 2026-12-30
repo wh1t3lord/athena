@@ -1,0 +1,33 @@
+* { font-family: monospace; font-size: 16px; line-height: 16px; margin: 0; padding: 0; }
+section { display: block; height: 20px; }
+#angles { azimuth: 45deg; elevation: -30deg; }
+#spatial { azimuth: left-side; elevation: above; }
+#behind { azimuth: 120grad behind; elevation: 0.5rad; }
+#behind-only { azimuth: behind; }
+#times { pause-before: 100ms; pause-after: 1.5s; pitch: 2kHz; speech-rate: 240; volume: 75%; }
+#pause-short { pause: 25% 50%; richness: 80; stress: 70; pitch-range: 60; }
+#cues { cue: url("before.wav") url("after.wav"); play-during: url("ambient.wav") mix repeat; voice-family: "serene", sans-serif; }
+#speech { speak: spell-out; speak-header: always; speak-numeral: digits; speak-punctuation: code; pitch: high; speech-rate: fast; volume: silent; }
+#speech-alt { speak: digits; speak-header: once; speak-numeral: continuous; speak-punctuation: none; pitch: x-low; speech-rate: slower; volume: 25; }
+#play-auto { play-during: auto; cue-before: none; cue-after: none; }
+#play-none { play-during: none; }
+#parent { azimuth: right-side; elevation: lower; cue-before: url("parent-before.wav"); cue-after: url("parent-after.wav"); pause: 10ms 20ms; pitch: low; pitch-range: 10; play-during: url("parent.wav") mix; richness: 30; speak: literal-punctuation; speak-header: always; speak-numeral: digits; speak-punctuation: code; speech-rate: x-slow; stress: 40; voice-family: parent-voice; volume: 60; }
+#child { azimuth: inherit; cue: inherit; elevation: inherit; pause: inherit; pitch: inherit; pitch-range: inherit; play-during: inherit; richness: inherit; speak: inherit; speak-header: inherit; speak-numeral: inherit; speak-punctuation: inherit; speech-rate: inherit; stress: inherit; voice-family: inherit; volume: inherit; }
+@media aural { #media-aural { speak: none; volume: 10; richness: 90; } }
+@media screen { #media-aural { speak: normal; volume: 90; stress: 0; } }
+@media speech { #media-speech { pitch: x-high; } }
+@media all { #media-speech { speak: no-punctuation; } }
+#invalid { azimuth: 20deg; elevation: 10deg; pause-before: 10ms; pause-after: 20ms; pitch: 200Hz; speech-rate: 180; volume: 40; richness: 60; }
+#invalid { azimuth: 500deg; elevation: -100deg; pause-before: -1ms; pause-after: bad; pitch: -2kHz; speech-rate: 0; volume: 101%; richness: 101; }
+#az-far-left { azimuth: far-left; }
+#az-left { azimuth: left; }
+#az-center-left { azimuth: center-left; }
+#az-center { azimuth: center; }
+#az-center-right { azimuth: center-right; }
+#az-right { azimuth: right; }
+#az-far-right { azimuth: far-right; }
+#elev-below { elevation: below; }
+#elev-level { elevation: level; }
+#rate-slow { speech-rate: slow; }
+#rate-x-fast { speech-rate: x-fast; }
+#rate-faster { speech-rate: faster; }

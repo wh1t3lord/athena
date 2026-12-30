@@ -112,6 +112,7 @@ from css2_tables_evidence import outputs as generate_css2_tables_evidence
 from css2_content_evidence import outputs as generate_css2_content_evidence
 from css2_outline_evidence import outputs as generate_css2_outline_evidence
 from css2_pages_evidence import outputs as generate_css2_pages_evidence
+from css2_aural_evidence import outputs as generate_css2_aural_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -286,11 +287,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 215),
-        "vs17": ("v141", 215),
-        "vs19": ("v142", 282),
-        "vs22": ("v143", 282),
-        "vs26": ("v145", 282),
+        "vs13": ("v120", 218),
+        "vs17": ("v141", 218),
+        "vs19": ("v142", 285),
+        "vs22": ("v143", 285),
+        "vs26": ("v145", 285),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -4339,6 +4340,76 @@ def validate_css2_pages():
         fail("CSS2 page CTest registration is incomplete")
 
 
+def validate_css2_aural():
+    case = "001223_css2_aural"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "aural-manifest.txt")
+    for key, value in (("schema", 1), ("ids", 29), ("aural_records", 32),
+            ("properties_per_element", 20), ("computed_property_checks", 580),
+            ("aural_record_bytes", 40), ("section_version", 1), ("feature_extension_section", 54),
+            ("aural_section", 77), ("feature_id", 83), ("text_runs", 28), ("glyphs", 28),
+            ("commands", 28), ("batches", 1), ("speak_exact", 28), ("speak_deltas", 1),
+            ("unsupported_empty_comparisons", 551), ("negative_manifests", 1),
+            ("differences", 0), ("package_bytes", 14016), ("complete_css2", 0),
+            ("audio_playback", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS2 aural manifest mismatch: " + key)
+    if fields["profile"] != "CSS_2_AURAL_COMPUTED" or fields["status"] != "PASS":
+        fail("CSS2 aural profile/status mismatch")
+    for path, content in generate_css2_aural_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS2 aural reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "aural-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or supported["ids"] != 29 or \
+            supported["aural_records"] != 32 or supported["properties_per_element"] != 20 or \
+            supported["computed_property_checks"] != 580 or supported["dom_nodes"] != 76 or \
+            supported["rules"] != 33 or supported["boxes"] != 31 or supported["text_runs"] != 28 or \
+            supported["glyphs"] != 28 or supported["commands"] != 28 or supported["batches"] != 1 or \
+            supported["feature_extension_section"] != 54 or supported["aural_section"] != 77 or \
+            supported["feature_id"] != 83 or supported["sections"] != 25 or \
+            supported["negative_manifests"] != 1 or supported["differences"] != 0 or \
+            not supported["deterministic_repeated_bake"] or not supported["physical_preorder_validated"]:
+        fail("CSS2 aural comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+        fail("CSS2 aural package identity mismatch")
+    browser_path = directory / "browser-aural.json"
+    browser = evidence["browser_comparisons"]
+    if browser["metadata_fnv1a"] != html50_metadata_content_id(browser_path):
+        fail("CSS2 aural browser metadata identity mismatch")
+    browser_png = (directory / "browser-aural.png").read_bytes()
+    if browser["browser_png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("CSS2 aural browser PNG identity mismatch")
+    if browser["speak_exact"] != 28 or len(browser["speak_deltas"]) != 1 or \
+            browser["unsupported_empty_comparisons"] != 551 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x640" or browser["dpr"] != 1 or \
+            browser["browser_identical_aural_claimed"]:
+        fail("CSS2 aural browser inventory mismatch")
+    scope = evidence["scope"]
+    if not scope["all_twenty_properties"] or not scope["keywords_and_angles"] or \
+            not scope["time_and_percent"] or not scope["uri_shorthand"] or not scope["inherit"] or \
+            not scope["aural_speech_media"] or not scope["invalid_suppression"] or \
+            not scope["css2_spec_computed_oracle"] or scope["audio_playback_claimed"] or \
+            scope["speech_engine_compared"] or scope["complete_css2_claimed"] or \
+            scope["existing_config_and_header_abi_changed"]:
+        fail("CSS2 aural scope exceeds implemented behavior")
+    validation = evidence["validation"]
+    if not validation["c99_two_sequential_reads"] or not validation["legacy_profile_without_directive"] or \
+            not validation["malformed_records_rejected"] or not validation["invalid_directive_rejected"] or \
+            not validation["compile_and_runtime_switches"] or not validation["canonical_preorder"]:
+        fail("CSS2 aural validation contract mismatch")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS2 aural input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css2_aural_smoke" not in cmake or "athena_css2_aural_corpus" not in cmake or \
+            "athena_css2_aural_disabled_smoke" not in cmake:
+        fail("CSS2 aural CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -4851,8 +4922,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 174:
-        fail("VS2013 runner must invoke 174 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 176:
+        fail("VS2013 runner must invoke 176 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -5115,6 +5186,7 @@ def main():
         validate_css2_content()
         validate_css2_outline()
         validate_css2_pages()
+        validate_css2_aural()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

@@ -1,0 +1,1 @@
+CSS 2.0 aural profile: all 20 properties, keywords, angles, time/percent, URI shorthand, inheritance, aural/speech media selection, bounded computed records and compile/runtime switches. No audio playback or browser speech-engine conformance is claimed.

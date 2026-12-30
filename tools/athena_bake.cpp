@@ -1283,6 +1283,7 @@ namespace
         bool css2_outline_seen = false;
         bool css2_cursor_seen = false;
         bool css2_page_seen = false;
+        bool css2_aural_seen = false;
         uint8_t source_origin = ATHENA_CSS2_ORIGIN_AUTHOR_NORMAL;
         char line[1024];
         while ((status == ATHENA_STATUS_SUCCESS) && (fgets(line, sizeof(line), file) != 0))
@@ -2070,6 +2071,24 @@ namespace
                     ATHENA_FEATURE_EXTENSION_BASE) % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
             }
+            else if (strcmp(command, "css2-aural") == 0)
+            {
+                if (css2_aural_seen || (*arguments != '\0') ||
+                    (config.css_profile != ATHENA_CSS_PROFILE_LEVEL_2))
+                {
+                    status = ATHENA_STATUS_INVALID_ARGUMENT;
+                    break;
+                }
+                css2_aural_seen = true;
+#if !ATHENA_CSS2_AURAL_ENABLED
+                status = ATHENA_STATUS_NOT_COMPILED;
+#else
+                feature_extensions.words[(ATHENA_FEATURE_CSS_2_AURAL -
+                    ATHENA_FEATURE_EXTENSION_BASE) / ATHENA_FEATURE_BITS_PER_WORD] |=
+                    (uint16_t)((uint16_t)1u << ((ATHENA_FEATURE_CSS_2_AURAL -
+                    ATHENA_FEATURE_EXTENSION_BASE) % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+            }
             else if (strcmp(command, "source-origin") == 0)
             {
                 if (strcmp(arguments, "ua") == 0) source_origin = ATHENA_CSS2_ORIGIN_UA_NORMAL;
@@ -2533,6 +2552,7 @@ namespace
         uint8_t css2_page_ = 0u;
         page_context page_contexts_[16];
         uint8_t page_context_count_ = 0u;
+        uint8_t css2_aural_ = 0u;
         uint8_t anchor_state_ = 0u;
         uint16_t active_anchor_id_ = ATHENA_INVALID_ID16;
         uint16_t hover_id_ = ATHENA_INVALID_ID16;
@@ -10395,6 +10415,11 @@ namespace
             }
         }
 
+        void set_css2_aural(uint8_t enabled) ATHENA_NOEXCEPT
+        {
+            css2_aural_ = enabled;
+        }
+
         void set_css2_hover(const char* id) ATHENA_NOEXCEPT
         {
             if (id == 0 || *id == '\0')
@@ -10905,6 +10930,7 @@ namespace
         athena_status_t css_import_next(const source_collection& sources,
             uint16_t source_index, uint32_t& cursor, uint16_t& target_index,
             bool& found) ATHENA_NOEXCEPT;
+        athena_status_t prepare_aural_strings() ATHENA_NOEXCEPT;
         athena_status_t finish() ATHENA_NOEXCEPT;
         athena_status_t attach(section_storage& sections) ATHENA_NOEXCEPT;
         athena_status_t attach_stream(semantic_chunk_output& output,
@@ -11885,8 +11911,8 @@ namespace
         while (cursor < source.byte_size)
         {
             skip_css(source.bytes, source.byte_size, cursor);
-            if ((css1_cascade_ != 0u || css2_origins_ != 0u) && cursor < source.byte_size &&
-                source.bytes[cursor] == (uint8_t)'}' && media_depth != 0u)
+            if ((css1_cascade_ != 0u || css2_origins_ != 0u || css2_aural_ != 0u) &&
+                cursor < source.byte_size && source.bytes[cursor] == (uint8_t)'}' && media_depth != 0u)
             {
                 --media_depth;
                 media_active = media_stack[media_depth];
@@ -11904,8 +11930,8 @@ namespace
                 if (page_status != ATHENA_STATUS_SUCCESS) return page_status;
                 continue;
             }
-            if ((css1_cascade_ != 0u || css2_origins_ != 0u) && cursor + 6u <= source.byte_size &&
-                memcmp(source.bytes + cursor, "@media", 6u) == 0)
+            if ((css1_cascade_ != 0u || css2_origins_ != 0u || css2_aural_ != 0u) &&
+                cursor + 6u <= source.byte_size && memcmp(source.bytes + cursor, "@media", 6u) == 0)
             {
                 cursor += 6u;
                 if (cursor == source.byte_size || !space(source.bytes[cursor]))
@@ -11917,8 +11943,11 @@ namespace
                     const uint32_t begin = cursor;
                     while (cursor < source.byte_size && name_byte(source.bytes[cursor])) ++cursor;
                     if (begin == cursor) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
-                    if (equal_literal(source.bytes + begin, cursor - begin, "all", 3u, true) ||
-                        equal_literal(source.bytes + begin, cursor - begin, "screen", 6u, true))
+                    const bool aural_match = css2_aural_ != 0u ?
+                        (equal_literal(source.bytes + begin, cursor - begin, "aural", 5u, true) ||
+                            equal_literal(source.bytes + begin, cursor - begin, "speech", 6u, true)) :
+                        equal_literal(source.bytes + begin, cursor - begin, "screen", 6u, true);
+                    if (equal_literal(source.bytes + begin, cursor - begin, "all", 3u, true) || aural_match)
                         matches = true;
                     skip_css(source.bytes, source.byte_size, cursor);
                     if (cursor < source.byte_size && source.bytes[cursor] == (uint8_t)',')
@@ -12283,8 +12312,50 @@ namespace
         return ATHENA_STATUS_SUCCESS;
     }
 
+    athena_status_t semantic_builder::prepare_aural_strings() ATHENA_NOEXCEPT
+    {
+        if (css2_aural_ == 0u) return ATHENA_STATUS_SUCCESS;
+        for (uint16_t index = 0u; index < declarations_.size(); ++index)
+        {
+            const athena_css_declaration_t& declaration = declarations_[index];
+            const athena_interned_string_t& property = strings_[declaration.property_name_id];
+            if (!equal_literal(bytes(property), property.size, "cue", 3u) &&
+                !equal_literal(bytes(property), property.size, "cue-before", 10u) &&
+                !equal_literal(bytes(property), property.size, "cue-after", 9u) &&
+                !equal_literal(bytes(property), property.size, "play-during", 11u)) continue;
+            const athena_interned_string_t value = strings_[declaration.value_id];
+            uint32_t cursor = 0u;
+            while (cursor + 5u <= value.size)
+            {
+                const uint8_t* data = pool_.data() + value.offset;
+                if (!equal_literal(data + cursor, 4u, "url(", 4u, true))
+                {
+                    ++cursor;
+                    continue;
+                }
+                const uint32_t begin = cursor;
+                cursor += 4u;
+                while (cursor < value.size && data[cursor] != (uint8_t)')') ++cursor;
+                if (cursor == value.size) break;
+                ++cursor;
+                const uint32_t size = cursor - begin;
+                athena_status_t status = scratch_.resize((uint16_t)size);
+                if (status == ATHENA_STATUS_SUCCESS)
+                {
+                    memcpy(scratch_.data(), data + begin, size);
+                    uint16_t resource = ATHENA_INVALID_ID16;
+                    status = intern(scratch_.data(), size, false, &resource);
+                }
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+            }
+        }
+        return ATHENA_STATUS_SUCCESS;
+    }
+
     athena_status_t semantic_builder::finish() ATHENA_NOEXCEPT
     {
+        const athena_status_t aural_status = prepare_aural_strings();
+        if (aural_status != ATHENA_STATUS_SUCCESS) return aural_status;
         if ((html_profile_ == ATHENA_HTML_PROFILE_HTML_1_0) &&
             !html1_unique_anchor_names()) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
         athena_status_t status = sort_css_lookup();
@@ -12955,6 +13026,9 @@ namespace
             uint8_t parent_orphans;
             uint8_t parent_widows;
             uint8_t css2_page_profile;
+            uint8_t css2_aural_profile;
+            athena_css2_aural_t aural;
+            athena_css2_aural_t parent_aural;
             uint16_t node_index;
             uint16_t text_shadow_count;
             uint16_t parent_text_shadow_count;
@@ -13107,6 +13181,7 @@ namespace
         athena::vector<athena_css2_page_style_t> page_styles_;
         athena::vector<athena_css2_page_t> pages_;
         athena::vector<uint16_t> box_pages_;
+        athena::vector<athena_css2_aural_t> aural_records_;
         athena::vector<athena_css2_counter_t> active_counters_;
         athena::vector<athena_css1_pseudo_t> pseudos_;
         athena::vector<list_image_request> list_image_requests_;
@@ -13149,6 +13224,7 @@ namespace
         uint8_t css2_outline_;
         uint8_t css2_cursor_;
         uint8_t css2_page_;
+        uint8_t css2_aural_;
         uint16_t hidden_subtree_end_;
         uint16_t quote_depth_;
         bool ready_;
@@ -13308,6 +13384,23 @@ namespace
             uint32_t& color, uint8_t& flags) ATHENA_NOEXCEPT;
         static bool css2_cursor_data(const semantic_builder& semantic, uint16_t string_id,
             const computed_style& style, uint8_t& cursor, uint8_t& flags) ATHENA_NOEXCEPT;
+        static void css2_aural_default(athena_css2_aural_t& value,
+            const athena_css2_aural_t* parent) ATHENA_NOEXCEPT;
+        static bool css2_aural_number(const uint8_t* data, uint32_t size, float& value,
+            uint32_t& unit_begin) ATHENA_NOEXCEPT;
+        static bool css2_aural_time_data(const uint8_t* data, uint32_t size,
+            uint16_t& value, uint8_t& percent) ATHENA_NOEXCEPT;
+        static bool css2_aural_angle_data(const uint8_t* data, uint32_t size,
+            int16_t& value) ATHENA_NOEXCEPT;
+        static bool css2_aural_frequency(const semantic_builder& semantic, uint16_t string_id,
+            uint16_t& value) ATHENA_NOEXCEPT;
+        static bool css2_aural_url(const semantic_builder& semantic, uint16_t string_id) ATHENA_NOEXCEPT;
+        static bool css2_aural_cue(const semantic_builder& semantic, uint16_t string_id,
+            uint16_t& before, uint16_t& after) ATHENA_NOEXCEPT;
+        static bool css2_aural_pause(const semantic_builder& semantic, uint16_t string_id,
+            uint16_t& before, uint16_t& after, uint8_t& flags) ATHENA_NOEXCEPT;
+        static bool css2_aural_play(const semantic_builder& semantic, uint16_t string_id,
+            uint16_t& resource, uint16_t& flags) ATHENA_NOEXCEPT;
         static float css1_border_side(const computed_style& style, uint8_t side) ATHENA_NOEXCEPT;
         static float css1_float_auto_width(const semantic_builder& semantic,
             const athena_dom_node_t& node, const computed_style& style) ATHENA_NOEXCEPT;
@@ -13417,7 +13510,7 @@ namespace
               origin_cascades_(memory), text_styles_(memory), text_shadows_(memory),
               positions_(memory), stacking_(memory), sizings_(memory), tables_(memory),
               contents_(memory), counters_(memory), outlines_(memory), cursors_(memory),
-              page_styles_(memory), pages_(memory), box_pages_(memory),
+              page_styles_(memory), pages_(memory), box_pages_(memory), aural_records_(memory),
               active_counters_(memory), pseudos_(memory), list_image_requests_(memory),
               vertical_glyphs_(memory), box_map_(memory), candidates_(memory), word_(memory), depth_(0u),
               html50_controls_(0u), css1_font_(0u), css1_color_(0u),
@@ -13428,7 +13521,7 @@ namespace
               css1_float_(0u), css1_list_style_(0u), css1_box_size_(0u), css1_white_space_(0u),
               css1_cascade_(0u), css1_pseudo_(0u), css2_origins_(0u), css2_text_(0u),
               css2_position_(0u), css2_sizing_(0u), css2_table_(0u), css2_content_(0u),
-              css2_outline_(0u), css2_cursor_(0u), css2_page_(0u), hidden_subtree_end_(0u),
+              css2_outline_(0u), css2_cursor_(0u), css2_page_(0u), css2_aural_(0u), hidden_subtree_end_(0u),
               quote_depth_(0u), ready_(false)
         {
             memset(&profile_, 0, sizeof(profile_));
@@ -13474,6 +13567,7 @@ namespace
                 page_styles_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 pages_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 box_pages_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                aural_records_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 active_counters_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 pseudos_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 list_image_requests_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -13499,6 +13593,7 @@ namespace
                 page_styles_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
                 pages_.reserve(16u) == ATHENA_STATUS_SUCCESS &&
                 box_pages_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
+                aural_records_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
                 active_counters_.reserve(32u) == ATHENA_STATUS_SUCCESS;
         }
 
@@ -13662,6 +13757,11 @@ namespace
             css2_page_ = enabled;
         }
 
+        void set_css2_aural(uint8_t enabled) ATHENA_NOEXCEPT
+        {
+            css2_aural_ = enabled;
+        }
+
         bool ready() const ATHENA_NOEXCEPT
         {
             return ready_;
@@ -13711,6 +13811,7 @@ namespace
             page_styles_.clear();
             pages_.clear();
             box_pages_.clear();
+            aural_records_.clear();
             active_counters_.clear();
             quote_depth_ = 0u;
             pseudos_.clear();
@@ -15032,6 +15133,260 @@ namespace
             attribute(semantic, row, "align") == ATHENA_INVALID_ID16) style.text_align = 1u;
     }
 
+    void layout_builder::css2_aural_default(athena_css2_aural_t& value,
+        const athena_css2_aural_t* parent) ATHENA_NOEXCEPT
+    {
+        if (parent != 0)
+        {
+            value = *parent;
+            return;
+        }
+        memset(&value, 0, sizeof(value));
+        value.voice_family_id = ATHENA_INVALID_ID16;
+        value.play_during_id = ATHENA_INVALID_ID16;
+        value.cue_before_id = ATHENA_INVALID_ID16;
+        value.cue_after_id = ATHENA_INVALID_ID16;
+        value.keyword_values = (uint16_t)((ATHENA_CSS2_AURAL_PITCH_MEDIUM << ATHENA_CSS2_AURAL_PITCH_SHIFT) |
+            (ATHENA_CSS2_AURAL_RATE_MEDIUM << ATHENA_CSS2_AURAL_SPEECH_RATE_SHIFT) |
+            (ATHENA_CSS2_AURAL_AZIMUTH_CENTER << ATHENA_CSS2_AURAL_AZIMUTH_SHIFT) |
+            (ATHENA_CSS2_AURAL_ELEVATION_LEVEL << ATHENA_CSS2_AURAL_ELEVATION_SHIFT));
+        value.value_flags = ATHENA_CSS2_AURAL_AZIMUTH_KEYWORD | ATHENA_CSS2_AURAL_ELEVATION_KEYWORD |
+            ATHENA_CSS2_AURAL_PITCH_KEYWORD | ATHENA_CSS2_AURAL_SPEECH_RATE_KEYWORD;
+        value.pitch_range = 50u;
+        value.richness = 50u;
+        value.stress = 50u;
+        value.volume_q4 = 800u;
+    }
+
+    bool layout_builder::css2_aural_number(const uint8_t* data, uint32_t size, float& value,
+        uint32_t& unit_begin) ATHENA_NOEXCEPT
+    {
+        if (data == 0 || size == 0u) return false;
+        uint32_t cursor = 0u;
+        bool negative = false;
+        if (data[cursor] == (uint8_t)'-' || data[cursor] == (uint8_t)'+')
+        {
+            negative = data[cursor] == (uint8_t)'-';
+            if (++cursor == size) return false;
+        }
+        uint32_t whole = 0u;
+        uint32_t fraction = 0u;
+        uint32_t scale = 1u;
+        uint8_t digits = 0u;
+        while (cursor < size && data[cursor] >= (uint8_t)'0' && data[cursor] <= (uint8_t)'9')
+        {
+            if (whole > 1000000u) return false;
+            whole = whole * 10u + (uint32_t)(data[cursor++] - (uint8_t)'0');
+            digits = 1u;
+        }
+        if (cursor < size && data[cursor] == (uint8_t)'.')
+        {
+            ++cursor;
+            while (cursor < size && data[cursor] >= (uint8_t)'0' && data[cursor] <= (uint8_t)'9')
+            {
+                if (scale >= 1000000u) return false;
+                fraction = fraction * 10u + (uint32_t)(data[cursor++] - (uint8_t)'0');
+                scale *= 10u;
+                digits = 1u;
+            }
+        }
+        if (digits == 0u) return false;
+        unit_begin = cursor;
+        value = (float)whole + (float)fraction / (float)scale;
+        if (negative) value = -value;
+        return true;
+    }
+
+    bool layout_builder::css2_aural_time_data(const uint8_t* data, uint32_t size,
+        uint16_t& value, uint8_t& percent) ATHENA_NOEXCEPT
+    {
+        float number = 0.0f;
+        uint32_t unit = 0u;
+        if (!css2_aural_number(data, size, number, unit) || number < 0.0f) return false;
+        float milliseconds = 0.0f;
+        if (unit + 1u == size && data[unit] == (uint8_t)'%')
+        {
+            if (number > 100.0f) return false;
+            percent = 1u;
+            milliseconds = number;
+        }
+        else
+        {
+            percent = 0u;
+            if (unit + 2u == size && semantic_builder::equal_literal(data + unit, 2u, "ms", 2u, true))
+                milliseconds = number;
+            else if (unit + 1u == size && semantic_builder::equal_literal(data + unit, 1u, "s", 1u, true))
+                milliseconds = number * 1000.0f;
+            else return false;
+        }
+        const float q4 = milliseconds * 16.0f;
+        if (q4 < 0.0f || q4 > 65535.0f) return false;
+        value = (uint16_t)(q4 + 0.5f);
+        return true;
+    }
+
+    bool layout_builder::css2_aural_angle_data(const uint8_t* data, uint32_t size,
+        int16_t& value) ATHENA_NOEXCEPT
+    {
+        float number = 0.0f;
+        uint32_t unit = 0u;
+        if (!css2_aural_number(data, size, number, unit)) return false;
+        const uint32_t suffix = size - unit;
+        float degrees = 0.0f;
+        if (suffix == 3u && semantic_builder::equal_literal(data + unit, 3u, "deg", 3u, true))
+            degrees = number;
+        else if (suffix == 4u && semantic_builder::equal_literal(data + unit, 4u, "grad", 4u, true))
+            degrees = number * 0.9f;
+        else if (suffix == 3u && semantic_builder::equal_literal(data + unit, 3u, "rad", 3u, true))
+            degrees = number * 57.2957795f;
+        else return false;
+        const float q1 = degrees * 10.0f;
+        if (q1 < -32768.0f || q1 > 32767.0f) return false;
+        value = (int16_t)(q1 < 0.0f ? q1 - 0.5f : q1 + 0.5f);
+        return true;
+    }
+
+    bool layout_builder::css2_aural_frequency(const semantic_builder& semantic, uint16_t string_id,
+        uint16_t& value) ATHENA_NOEXCEPT
+    {
+        const athena_interned_string_t& text = semantic.strings_[string_id];
+        const uint8_t* data = semantic.bytes(text);
+        float number = 0.0f;
+        uint32_t unit = 0u;
+        if (!css2_aural_number(data, text.size, number, unit) || number <= 0.0f) return false;
+        const uint32_t suffix = text.size - unit;
+        float hertz = 0.0f;
+        if (suffix == 2u && semantic_builder::equal_literal(data + unit, 2u, "Hz", 2u, true))
+            hertz = number;
+        else if (suffix == 3u && semantic_builder::equal_literal(data + unit, 3u, "kHz", 3u, true))
+            hertz = number * 1000.0f;
+        else return false;
+        const float q4 = hertz * 16.0f;
+        if (q4 <= 0.0f || q4 > 65535.0f) return false;
+        value = (uint16_t)(q4 + 0.5f);
+        return true;
+    }
+
+    bool layout_builder::css2_aural_url(const semantic_builder& semantic, uint16_t string_id) ATHENA_NOEXCEPT
+    {
+        const athena_interned_string_t& text = semantic.strings_[string_id];
+        const uint8_t* data = semantic.bytes(text);
+        return text.size >= 5u && semantic_builder::equal_literal(data, 4u, "url(", 4u, true) &&
+            data[text.size - 1u] == (uint8_t)')';
+    }
+
+    bool layout_builder::css2_aural_cue(const semantic_builder& semantic, uint16_t string_id,
+        uint16_t& before, uint16_t& after) ATHENA_NOEXCEPT
+    {
+        const athena_interned_string_t& text = semantic.strings_[string_id];
+        const uint8_t* data = semantic.bytes(text);
+        uint32_t cursor = 0u;
+        uint8_t count = 0u;
+        before = ATHENA_INVALID_ID16;
+        after = ATHENA_INVALID_ID16;
+        while (cursor < text.size)
+        {
+            while (cursor < text.size && space(data[cursor])) ++cursor;
+            if (cursor == text.size) break;
+            if (count == 2u) return false;
+            uint16_t resource = ATHENA_INVALID_ID16;
+            if (cursor + 4u <= text.size && semantic_builder::equal_literal(data + cursor, 4u, "none", 4u, true))
+            {
+                cursor += 4u;
+            }
+            else
+            {
+                if (cursor + 5u > text.size || !semantic_builder::equal_literal(data + cursor, 4u, "url(", 4u, true))
+                    return false;
+                const uint32_t begin = cursor;
+                while (cursor < text.size && data[cursor] != (uint8_t)')') ++cursor;
+                if (cursor == text.size) return false;
+                ++cursor;
+                resource = find_bytes(semantic, data + begin, cursor - begin, false);
+                if (resource == ATHENA_INVALID_ID16) return false;
+            }
+            if (cursor < text.size && !space(data[cursor])) return false;
+            if (count == 0u) before = after = resource;
+            else after = resource;
+            ++count;
+        }
+        return count != 0u;
+    }
+
+    bool layout_builder::css2_aural_pause(const semantic_builder& semantic, uint16_t string_id,
+        uint16_t& before, uint16_t& after, uint8_t& flags) ATHENA_NOEXCEPT
+    {
+        const athena_interned_string_t& text = semantic.strings_[string_id];
+        const uint8_t* data = semantic.bytes(text);
+        uint32_t cursor = 0u;
+        flags = 0u;
+        uint8_t count = 0u;
+        before = after = 0u;
+        while (cursor < text.size)
+        {
+            while (cursor < text.size && space(data[cursor])) ++cursor;
+            if (cursor == text.size) break;
+            if (count == 2u) return false;
+            const uint32_t begin = cursor;
+            while (cursor < text.size && !space(data[cursor])) ++cursor;
+            uint16_t value = 0u;
+            uint8_t percent = 0u;
+            if (!css2_aural_time_data(data + begin, cursor - begin, value, percent)) return false;
+            if (count == 0u)
+            {
+                before = after = value;
+                flags = (uint8_t)((percent != 0u ? 3u : 0u));
+            }
+            else
+            {
+                after = value;
+                flags = (uint8_t)((flags & 1u) | (percent != 0u ? 2u : 0u));
+            }
+            ++count;
+        }
+        return count != 0u;
+    }
+
+    bool layout_builder::css2_aural_play(const semantic_builder& semantic, uint16_t string_id,
+        uint16_t& resource, uint16_t& flags) ATHENA_NOEXCEPT
+    {
+        if (string_equal(semantic, string_id, "auto"))
+        {
+            resource = ATHENA_INVALID_ID16;
+            flags = 0u;
+            return true;
+        }
+        if (string_equal(semantic, string_id, "none"))
+        {
+            resource = ATHENA_INVALID_ID16;
+            flags = ATHENA_CSS2_AURAL_PLAY_NONE;
+            return true;
+        }
+        const athena_interned_string_t& text = semantic.strings_[string_id];
+        const uint8_t* data = semantic.bytes(text);
+        if (text.size < 5u || !semantic_builder::equal_literal(data, 4u, "url(", 4u, true)) return false;
+        uint32_t cursor = 0u;
+        while (cursor < text.size && data[cursor] != (uint8_t)')') ++cursor;
+        if (cursor == text.size) return false;
+        ++cursor;
+        resource = find_bytes(semantic, data, cursor, false);
+        if (resource == ATHENA_INVALID_ID16) return false;
+        flags = 0u;
+        while (cursor < text.size)
+        {
+            while (cursor < text.size && space(data[cursor])) ++cursor;
+            if (cursor == text.size) break;
+            const uint32_t begin = cursor;
+            while (cursor < text.size && !space(data[cursor])) ++cursor;
+            if (semantic_builder::equal_literal(data + begin, cursor - begin, "mix", 3u, true))
+                flags |= ATHENA_CSS2_AURAL_PLAY_MIX;
+            else if (semantic_builder::equal_literal(data + begin, cursor - begin, "repeat", 6u, true))
+                flags |= ATHENA_CSS2_AURAL_PLAY_REPEAT;
+            else return false;
+        }
+        return true;
+    }
+
     layout_builder::computed_style layout_builder::default_style(
         const semantic_builder& semantic, const athena_dom_node_t& node,
         uint16_t font_size, float parent_width, const computed_style* parent_style)
@@ -15185,6 +15540,8 @@ namespace
         style.widows = 2u;
         style.parent_orphans = parent_style != 0 ? parent_style->orphans : 2u;
         style.parent_widows = parent_style != 0 ? parent_style->widows : 2u;
+        css2_aural_default(style.parent_aural, parent_style != 0 ? &parent_style->aural : 0);
+        style.aural = style.parent_aural;
         style.color_rule = ATHENA_INVALID_ID16;
         style.color_declaration = ATHENA_INVALID_ID16;
         style.first_line_rule = ATHENA_INVALID_ID16;
@@ -17681,6 +18038,46 @@ namespace
             string_equal(semantic, declaration.property_name_id, "orphans")) property = 101u;
         else if (style.css2_page_profile != 0u &&
             string_equal(semantic, declaration.property_name_id, "widows")) property = 102u;
+        else if (style.css2_aural_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "azimuth")) property = 103u;
+        else if (style.css2_aural_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "cue-after")) property = 104u;
+        else if (style.css2_aural_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "cue-before")) property = 105u;
+        else if (style.css2_aural_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "cue")) property = 106u;
+        else if (style.css2_aural_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "elevation")) property = 107u;
+        else if (style.css2_aural_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "pause-after")) property = 108u;
+        else if (style.css2_aural_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "pause-before")) property = 109u;
+        else if (style.css2_aural_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "pause")) property = 110u;
+        else if (style.css2_aural_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "pitch")) property = 111u;
+        else if (style.css2_aural_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "pitch-range")) property = 112u;
+        else if (style.css2_aural_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "play-during")) property = 113u;
+        else if (style.css2_aural_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "richness")) property = 114u;
+        else if (style.css2_aural_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "speak")) property = 115u;
+        else if (style.css2_aural_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "speak-header")) property = 116u;
+        else if (style.css2_aural_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "speak-numeral")) property = 117u;
+        else if (style.css2_aural_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "speak-punctuation")) property = 118u;
+        else if (style.css2_aural_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "speech-rate")) property = 119u;
+        else if (style.css2_aural_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "stress")) property = 120u;
+        else if (style.css2_aural_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "voice-family")) property = 121u;
+        else if (style.css2_aural_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "volume")) property = 122u;
         else if (string_equal(semantic, declaration.property_name_id, "left")) property = 12u;
         else if (string_equal(semantic, declaration.property_name_id, "top")) property = 13u;
         if (property == 1u)
@@ -17863,6 +18260,50 @@ namespace
             {
                 style.list_position = expanded.list_position;
                 priorities[62] = next;
+            }
+            return ATHENA_STATUS_SUCCESS;
+        }
+        if (property == 106u)
+        {
+            uint16_t before = style.parent_aural.cue_before_id;
+            uint16_t after = style.parent_aural.cue_after_id;
+            if (!string_equal(semantic, declaration.value_id, "inherit") &&
+                !css2_aural_cue(semantic, declaration.value_id, before, after)) return ATHENA_STATUS_SUCCESS;
+            if (better(next, priorities[104]))
+            {
+                style.aural.cue_after_id = after;
+                priorities[104] = next;
+            }
+            if (better(next, priorities[105]))
+            {
+                style.aural.cue_before_id = before;
+                priorities[105] = next;
+            }
+            return ATHENA_STATUS_SUCCESS;
+        }
+        if (property == 110u)
+        {
+            uint16_t before = style.parent_aural.pause_before_q4;
+            uint16_t after = style.parent_aural.pause_after_q4;
+            uint8_t flags = (uint8_t)(((style.parent_aural.value_flags & ATHENA_CSS2_AURAL_PAUSE_BEFORE_PERCENT) != 0u ? 1u : 0u) |
+                ((style.parent_aural.value_flags & ATHENA_CSS2_AURAL_PAUSE_AFTER_PERCENT) != 0u ? 2u : 0u));
+            if (!string_equal(semantic, declaration.value_id, "inherit") &&
+                !css2_aural_pause(semantic, declaration.value_id, before, after, flags)) return ATHENA_STATUS_SUCCESS;
+            if (better(next, priorities[108]))
+            {
+                style.aural.pause_after_q4 = after;
+                style.aural.value_flags = (uint16_t)((style.aural.value_flags &
+                    ~ATHENA_CSS2_AURAL_PAUSE_AFTER_PERCENT) | ((flags & 2u) != 0u ?
+                        ATHENA_CSS2_AURAL_PAUSE_AFTER_PERCENT : 0u));
+                priorities[108] = next;
+            }
+            if (better(next, priorities[109]))
+            {
+                style.aural.pause_before_q4 = before;
+                style.aural.value_flags = (uint16_t)((style.aural.value_flags &
+                    ~ATHENA_CSS2_AURAL_PAUSE_BEFORE_PERCENT) | ((flags & 1u) != 0u ?
+                        ATHENA_CSS2_AURAL_PAUSE_BEFORE_PERCENT : 0u));
+                priorities[109] = next;
             }
             return ATHENA_STATUS_SUCCESS;
         }
@@ -18269,6 +18710,304 @@ namespace
                 if (number == 0u || number > 255u) return ATHENA_STATUS_SUCCESS;
                 if (property == 101u) style.orphans = (uint8_t)number;
                 else style.widows = (uint8_t)number;
+            }
+        }
+        else if (property == 103u)
+        {
+            if (string_equal(semantic, declaration.value_id, "inherit"))
+            {
+                style.aural.azimuth_q1 = style.parent_aural.azimuth_q1;
+                style.aural.value_flags = (uint16_t)((style.aural.value_flags &
+                    ~(ATHENA_CSS2_AURAL_AZIMUTH_BEHIND | ATHENA_CSS2_AURAL_AZIMUTH_KEYWORD)) |
+                    (style.parent_aural.value_flags & (ATHENA_CSS2_AURAL_AZIMUTH_BEHIND |
+                        ATHENA_CSS2_AURAL_AZIMUTH_KEYWORD)));
+                style.aural.keyword_values = (uint16_t)((style.aural.keyword_values &
+                    ~ATHENA_CSS2_AURAL_AZIMUTH_MASK) | (style.parent_aural.keyword_values &
+                        ATHENA_CSS2_AURAL_AZIMUTH_MASK));
+            }
+            else
+            {
+                const athena_interned_string_t& text = semantic.strings_[declaration.value_id];
+                const uint8_t* data = semantic.bytes(text);
+                uint16_t keyword = 0u;
+                int16_t angle = 0;
+                uint16_t flags = 0u;
+                static const char* const names[10] = {"", "left-side", "far-left", "left", "center-left",
+                    "center", "center-right", "right", "far-right", "right-side"};
+                for (uint8_t index = 1u; index <= 9u; ++index)
+                    if (string_equal(semantic, declaration.value_id, names[index])) keyword = index;
+                if (keyword != 0u)
+                {
+                    flags = ATHENA_CSS2_AURAL_AZIMUTH_KEYWORD;
+                }
+                else
+                {
+                    uint32_t angle_size = text.size;
+                    if (string_equal(semantic, declaration.value_id, "behind"))
+                    {
+                        angle = 1800;
+                        flags = ATHENA_CSS2_AURAL_AZIMUTH_BEHIND;
+                    }
+                    else
+                    {
+                        if (angle_size > 7u && semantic_builder::equal_literal(data + angle_size - 7u, 7u,
+                            " behind", 7u, true))
+                        {
+                            flags = ATHENA_CSS2_AURAL_AZIMUTH_BEHIND;
+                            angle_size -= 7u;
+                        }
+                        if (angle_size == 0u || !css2_aural_angle_data(data, angle_size, angle) ||
+                            angle < -3600 || angle > 3600) return ATHENA_STATUS_SUCCESS;
+                    }
+                }
+                style.aural.azimuth_q1 = angle;
+                style.aural.value_flags = (uint16_t)((style.aural.value_flags &
+                    ~(ATHENA_CSS2_AURAL_AZIMUTH_BEHIND | ATHENA_CSS2_AURAL_AZIMUTH_KEYWORD)) | flags);
+                style.aural.keyword_values = (uint16_t)((style.aural.keyword_values &
+                    ~ATHENA_CSS2_AURAL_AZIMUTH_MASK) | (keyword << ATHENA_CSS2_AURAL_AZIMUTH_SHIFT));
+            }
+        }
+        else if (property == 104u || property == 105u)
+        {
+            const uint8_t before = property == 105u;
+            uint16_t resource = declaration.value_id;
+            if (string_equal(semantic, declaration.value_id, "inherit"))
+                resource = before != 0u ? style.parent_aural.cue_before_id : style.parent_aural.cue_after_id;
+            else if (string_equal(semantic, declaration.value_id, "none")) resource = ATHENA_INVALID_ID16;
+            else if (!css2_aural_url(semantic, declaration.value_id)) return ATHENA_STATUS_SUCCESS;
+            if (before != 0u) style.aural.cue_before_id = resource;
+            else style.aural.cue_after_id = resource;
+        }
+        else if (property == 107u)
+        {
+            if (string_equal(semantic, declaration.value_id, "inherit"))
+            {
+                style.aural.elevation_q1 = style.parent_aural.elevation_q1;
+                style.aural.value_flags = (uint16_t)((style.aural.value_flags &
+                    ~ATHENA_CSS2_AURAL_ELEVATION_KEYWORD) | (style.parent_aural.value_flags &
+                        ATHENA_CSS2_AURAL_ELEVATION_KEYWORD));
+                style.aural.keyword_values = (uint16_t)((style.aural.keyword_values &
+                    ~ATHENA_CSS2_AURAL_ELEVATION_MASK) | (style.parent_aural.keyword_values &
+                        ATHENA_CSS2_AURAL_ELEVATION_MASK));
+            }
+            else
+            {
+                uint16_t keyword = 0u;
+                int16_t angle = 0;
+                static const char* const names[6] = {"", "below", "level", "above", "higher", "lower"};
+                for (uint8_t index = 1u; index <= 5u; ++index)
+                    if (string_equal(semantic, declaration.value_id, names[index])) keyword = index;
+                if (keyword == 0u)
+                {
+                    const athena_interned_string_t& text = semantic.strings_[declaration.value_id];
+                    if (!css2_aural_angle_data(semantic.bytes(text), text.size, angle) ||
+                        angle < -900 || angle > 900) return ATHENA_STATUS_SUCCESS;
+                }
+                style.aural.elevation_q1 = angle;
+                style.aural.value_flags = (uint16_t)((style.aural.value_flags &
+                    ~ATHENA_CSS2_AURAL_ELEVATION_KEYWORD) | (keyword != 0u ?
+                        ATHENA_CSS2_AURAL_ELEVATION_KEYWORD : 0u));
+                style.aural.keyword_values = (uint16_t)((style.aural.keyword_values &
+                    ~ATHENA_CSS2_AURAL_ELEVATION_MASK) | (keyword << ATHENA_CSS2_AURAL_ELEVATION_SHIFT));
+            }
+        }
+        else if (property == 108u || property == 109u)
+        {
+            const athena_interned_string_t& text = semantic.strings_[declaration.value_id];
+            uint16_t time = 0u;
+            uint8_t percent = 0u;
+            if (string_equal(semantic, declaration.value_id, "inherit"))
+            {
+                time = property == 108u ? style.parent_aural.pause_after_q4 : style.parent_aural.pause_before_q4;
+                percent = property == 108u ?
+                    (style.parent_aural.value_flags & ATHENA_CSS2_AURAL_PAUSE_AFTER_PERCENT) != 0u :
+                    (style.parent_aural.value_flags & ATHENA_CSS2_AURAL_PAUSE_BEFORE_PERCENT) != 0u;
+            }
+            else if (!css2_aural_time_data(semantic.bytes(text), text.size, time, percent))
+                return ATHENA_STATUS_SUCCESS;
+            if (property == 108u)
+            {
+                style.aural.pause_after_q4 = time;
+                style.aural.value_flags = (uint16_t)((style.aural.value_flags &
+                    ~ATHENA_CSS2_AURAL_PAUSE_AFTER_PERCENT) | (percent != 0u ?
+                        ATHENA_CSS2_AURAL_PAUSE_AFTER_PERCENT : 0u));
+            }
+            else
+            {
+                style.aural.pause_before_q4 = time;
+                style.aural.value_flags = (uint16_t)((style.aural.value_flags &
+                    ~ATHENA_CSS2_AURAL_PAUSE_BEFORE_PERCENT) | (percent != 0u ?
+                        ATHENA_CSS2_AURAL_PAUSE_BEFORE_PERCENT : 0u));
+            }
+        }
+        else if (property == 111u)
+        {
+            uint16_t keyword = 0u;
+            uint16_t frequency = 0u;
+            if (string_equal(semantic, declaration.value_id, "inherit"))
+            {
+                keyword = (style.parent_aural.keyword_values & ATHENA_CSS2_AURAL_PITCH_MASK) >>
+                    ATHENA_CSS2_AURAL_PITCH_SHIFT;
+                frequency = style.parent_aural.pitch_q4;
+            }
+            else
+            {
+                static const char* const names[6] = {"", "x-low", "low", "medium", "high", "x-high"};
+                for (uint8_t index = 1u; index <= 5u; ++index)
+                    if (string_equal(semantic, declaration.value_id, names[index])) keyword = index;
+                if (keyword == 0u && !css2_aural_frequency(semantic, declaration.value_id, frequency))
+                    return ATHENA_STATUS_SUCCESS;
+            }
+            style.aural.pitch_q4 = frequency;
+            style.aural.value_flags = (uint16_t)((style.aural.value_flags & ~ATHENA_CSS2_AURAL_PITCH_KEYWORD) |
+                (keyword != 0u ? ATHENA_CSS2_AURAL_PITCH_KEYWORD : 0u));
+            style.aural.keyword_values = (uint16_t)((style.aural.keyword_values & ~ATHENA_CSS2_AURAL_PITCH_MASK) |
+                (keyword << ATHENA_CSS2_AURAL_PITCH_SHIFT));
+        }
+        else if (property == 112u || property == 114u || property == 120u)
+        {
+            if (string_equal(semantic, declaration.value_id, "inherit"))
+            {
+                if (property == 112u) style.aural.pitch_range = style.parent_aural.pitch_range;
+                else if (property == 114u) style.aural.richness = style.parent_aural.richness;
+                else style.aural.stress = style.parent_aural.stress;
+            }
+            else
+            {
+                const athena_interned_string_t& text = semantic.strings_[declaration.value_id];
+                float number = 0.0f;
+                uint32_t unit = 0u;
+                if (!css2_aural_number(semantic.bytes(text), text.size, number, unit) || unit != text.size ||
+                    number < 0.0f || number > 100.0f) return ATHENA_STATUS_SUCCESS;
+                const uint8_t value = (uint8_t)(number + 0.5f);
+                if (property == 112u) style.aural.pitch_range = value;
+                else if (property == 114u) style.aural.richness = value;
+                else style.aural.stress = value;
+            }
+        }
+        else if (property == 113u)
+        {
+            uint16_t resource = 0u;
+            uint16_t flags = 0u;
+            if (string_equal(semantic, declaration.value_id, "inherit"))
+            {
+                resource = style.parent_aural.play_during_id;
+                flags = style.parent_aural.value_flags & (ATHENA_CSS2_AURAL_PLAY_MIX |
+                    ATHENA_CSS2_AURAL_PLAY_REPEAT | ATHENA_CSS2_AURAL_PLAY_NONE);
+            }
+            else if (!css2_aural_play(semantic, declaration.value_id, resource, flags)) return ATHENA_STATUS_SUCCESS;
+            style.aural.play_during_id = resource;
+            style.aural.value_flags = (uint16_t)((style.aural.value_flags & ~(ATHENA_CSS2_AURAL_PLAY_MIX |
+                ATHENA_CSS2_AURAL_PLAY_REPEAT | ATHENA_CSS2_AURAL_PLAY_NONE)) | flags);
+        }
+        else if (property == 115u)
+        {
+            if (string_equal(semantic, declaration.value_id, "inherit")) style.aural.speak = style.parent_aural.speak;
+            else
+            {
+                static const char* const names[6] = {"normal", "none", "spell-out", "digits",
+                    "literal-punctuation", "no-punctuation"};
+                uint8_t value = 0xFFu;
+                for (uint8_t index = 0u; index < 6u; ++index)
+                    if (string_equal(semantic, declaration.value_id, names[index])) value = index;
+                if (value == 0xFFu) return ATHENA_STATUS_SUCCESS;
+                style.aural.speak = value;
+            }
+        }
+        else if (property >= 116u && property <= 118u)
+        {
+            uint8_t value = 0u;
+            if (string_equal(semantic, declaration.value_id, "inherit"))
+            {
+                if (property == 116u) value = style.parent_aural.speak_header;
+                else if (property == 117u) value = style.parent_aural.speak_numeral;
+                else value = style.parent_aural.speak_punctuation;
+            }
+            else if ((property == 116u && string_equal(semantic, declaration.value_id, "always")) ||
+                (property == 117u && string_equal(semantic, declaration.value_id, "digits")) ||
+                (property == 118u && string_equal(semantic, declaration.value_id, "code"))) value = 1u;
+            else if (!((property == 116u && string_equal(semantic, declaration.value_id, "once")) ||
+                (property == 117u && string_equal(semantic, declaration.value_id, "continuous")) ||
+                (property == 118u && string_equal(semantic, declaration.value_id, "none"))))
+                return ATHENA_STATUS_SUCCESS;
+            if (property == 116u) style.aural.speak_header = value;
+            else if (property == 117u) style.aural.speak_numeral = value;
+            else style.aural.speak_punctuation = value;
+        }
+        else if (property == 119u)
+        {
+            uint16_t keyword = 0u;
+            uint16_t rate = 0u;
+            if (string_equal(semantic, declaration.value_id, "inherit"))
+            {
+                keyword = (style.parent_aural.keyword_values & ATHENA_CSS2_AURAL_SPEECH_RATE_MASK) >>
+                    ATHENA_CSS2_AURAL_SPEECH_RATE_SHIFT;
+                rate = style.parent_aural.speech_rate;
+            }
+            else
+            {
+                static const char* const names[8] = {"", "x-slow", "slow", "medium", "fast", "x-fast",
+                    "faster", "slower"};
+                for (uint8_t index = 1u; index <= 7u; ++index)
+                    if (string_equal(semantic, declaration.value_id, names[index])) keyword = index;
+                if (keyword == 0u)
+                {
+                    const athena_interned_string_t& text = semantic.strings_[declaration.value_id];
+                    float number = 0.0f;
+                    uint32_t unit = 0u;
+                    if (!css2_aural_number(semantic.bytes(text), text.size, number, unit) || unit != text.size ||
+                        number <= 0.0f || number > 65535.0f) return ATHENA_STATUS_SUCCESS;
+                    rate = (uint16_t)(number + 0.5f);
+                }
+            }
+            style.aural.speech_rate = rate;
+            style.aural.value_flags = (uint16_t)((style.aural.value_flags &
+                ~ATHENA_CSS2_AURAL_SPEECH_RATE_KEYWORD) | (keyword != 0u ?
+                    ATHENA_CSS2_AURAL_SPEECH_RATE_KEYWORD : 0u));
+            style.aural.keyword_values = (uint16_t)((style.aural.keyword_values &
+                ~ATHENA_CSS2_AURAL_SPEECH_RATE_MASK) | (keyword << ATHENA_CSS2_AURAL_SPEECH_RATE_SHIFT));
+        }
+        else if (property == 121u)
+        {
+            if (string_equal(semantic, declaration.value_id, "inherit"))
+                style.aural.voice_family_id = style.parent_aural.voice_family_id;
+            else
+            {
+                const athena_interned_string_t& text = semantic.strings_[declaration.value_id];
+                if (text.size == 0u) return ATHENA_STATUS_SUCCESS;
+                style.aural.voice_family_id = declaration.value_id;
+            }
+        }
+        else if (property == 122u)
+        {
+            if (string_equal(semantic, declaration.value_id, "inherit"))
+            {
+                style.aural.volume_q4 = style.parent_aural.volume_q4;
+                style.aural.value_flags = (uint16_t)((style.aural.value_flags &
+                    ~(ATHENA_CSS2_AURAL_VOLUME_PERCENT | ATHENA_CSS2_AURAL_VOLUME_SILENT)) |
+                    (style.parent_aural.value_flags & (ATHENA_CSS2_AURAL_VOLUME_PERCENT |
+                        ATHENA_CSS2_AURAL_VOLUME_SILENT)));
+            }
+            else if (string_equal(semantic, declaration.value_id, "silent"))
+            {
+                style.aural.volume_q4 = 0u;
+                style.aural.value_flags = (uint16_t)((style.aural.value_flags &
+                    ~ATHENA_CSS2_AURAL_VOLUME_PERCENT) | ATHENA_CSS2_AURAL_VOLUME_SILENT);
+            }
+            else
+            {
+                const athena_interned_string_t& text = semantic.strings_[declaration.value_id];
+                const uint8_t* data = semantic.bytes(text);
+                float number = 0.0f;
+                uint32_t unit = 0u;
+                if (!css2_aural_number(data, text.size, number, unit) || number < 0.0f || number > 100.0f)
+                    return ATHENA_STATUS_SUCCESS;
+                const bool percent = unit + 1u == text.size && data[unit] == (uint8_t)'%';
+                if (!percent && unit != text.size) return ATHENA_STATUS_SUCCESS;
+                style.aural.volume_q4 = (uint16_t)(number * 16.0f + 0.5f);
+                style.aural.value_flags = (uint16_t)((style.aural.value_flags &
+                    ~(ATHENA_CSS2_AURAL_VOLUME_PERCENT | ATHENA_CSS2_AURAL_VOLUME_SILENT)) |
+                    (percent ? ATHENA_CSS2_AURAL_VOLUME_PERCENT : 0u));
             }
         }
         else if (property == 0u)
@@ -21179,6 +21918,7 @@ namespace
                 style.css2_outline_profile = css2_outline_;
                 style.css2_cursor_profile = css2_cursor_;
                 style.css2_page_profile = css2_page_;
+                style.css2_aural_profile = css2_aural_;
                 if (style.css1_display_profile != 0u || style.css1_list_style_profile != 0u)
                 {
                     if (is_tag(semantic, node, "ul") || is_tag(semantic, node, "ol"))
@@ -21207,7 +21947,7 @@ namespace
                     style.font_size_exact = (float)style.font_size;
                     css1_line_height_refresh(style);
                 }
-                priority priorities[103];
+                priority priorities[123];
                 memset(priorities, 0, sizeof(priorities));
                 status = gather_rules(semantic, index, candidates_);
                 if (status == ATHENA_STATUS_SUCCESS)
@@ -21629,6 +22369,17 @@ namespace
                     status = page_styles_.push_back(value);
                     if (status != ATHENA_STATUS_SUCCESS) return status;
                 }
+                if (css2_aural_ != 0u)
+                {
+                    athena_css2_aural_t value = style.aural;
+                    value.node_index = index;
+                    value.reserved = 0u;
+                    value.reserved_bytes[0] = 0u;
+                    value.reserved_bytes[1] = 0u;
+                    value.reserved_bytes[2] = 0u;
+                    status = aural_records_.push_back(value);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                }
                 if (css2_origins_ != 0u)
                 {
                     athena_css2_cascade_origin_t value;
@@ -22045,6 +22796,11 @@ namespace
             if (status == ATHENA_STATUS_SUCCESS)
                 status = add_records(sections, ATHENA_PACKAGE_SECTION_CSS_2_PAGES,
                     pages_.data(), (uint16_t)sizeof(athena_css2_page_t), pages_.size(), 4u);
+        }
+        if (status == ATHENA_STATUS_SUCCESS && css2_aural_ != 0u)
+        {
+            status = add_records(sections, ATHENA_PACKAGE_SECTION_CSS_2_AURAL,
+                aural_records_.data(), (uint16_t)sizeof(athena_css2_aural_t), aural_records_.size(), 4u);
         }
         if (status == ATHENA_STATUS_SUCCESS && css2_origins_ != 0u && origin_cascades_.size() != 0u)
         {
@@ -23762,6 +24518,9 @@ namespace
             layout.set_css2_page((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_2 &&
                 athena_feature_set_contains_extension(&feature_extensions,
                     ATHENA_FEATURE_CSS_2_PAGE) != 0u));
+            layout.set_css2_aural((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_2 &&
+                athena_feature_set_contains_extension(&feature_extensions,
+                    ATHENA_FEATURE_CSS_2_AURAL) != 0u));
             layout.set_html50_controls((uint8_t)((config.optional_features[
                 ATHENA_FEATURE_HTML_5_0_CONTROLS / ATHENA_FEATURE_BITS_PER_WORD] &
                 (uint16_t)(1u << (ATHENA_FEATURE_HTML_5_0_CONTROLS % ATHENA_FEATURE_BITS_PER_WORD))) != 0u));
@@ -24465,6 +25224,9 @@ namespace
         semantic.set_css2_page((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_2 &&
             athena_feature_set_contains_extension(&feature_extensions,
                 ATHENA_FEATURE_CSS_2_PAGE) != 0u));
+        semantic.set_css2_aural((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_2 &&
+            athena_feature_set_contains_extension(&feature_extensions,
+                ATHENA_FEATURE_CSS_2_AURAL) != 0u));
         semantic.set_css2_hover(selector_hover);
         semantic.set_css2_focus(selector_focus);
         semantic.set_css1_anchor_state(anchor_state);

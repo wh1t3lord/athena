@@ -1,8 +1,8 @@
 behavior=Evaluate the profile's aural or speech behavior
 css=input/site.css
 css_fnv1a=0x19AF4C1C
-evidence=
-evidence_case=
+evidence=golden/aural-v1.json
+evidence_case=001223_css2_aural
 family=CSS2.0
 feature=aural-media
 html=input/index.html
@@ -13,4 +13,4 @@ profiles=CSS_2_0
 reason=
 reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#aural
 schema=1
-status=IMPLEMENTING
+status=PASS

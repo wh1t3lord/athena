@@ -65,6 +65,7 @@ CSS2_BEHAVIOR_EVIDENCE = {
     "counters": ("001220_css2_content", "golden/content-v1.json"),
     "generated-content": ("001220_css2_content", "golden/content-v1.json"),
     "quotes": ("001220_css2_content", "golden/content-v1.json"),
+    "aural-media": ("001223_css2_aural", "golden/aural-v1.json"),
 }
 CSS2_PROPERTY_EVIDENCE = {
     feature: ("001216_css2_text", "golden/text-v1.json")
@@ -95,6 +96,13 @@ CSS2_PROPERTY_EVIDENCE.update({
     feature: ("001222_css2_pages", "golden/pages-v1.json")
     for feature in ("page", "page-break-before", "page-break-after", "page-break-inside",
         "orphans", "widows", "size", "marks")
+})
+CSS2_PROPERTY_EVIDENCE.update({
+    feature: ("001223_css2_aural", "golden/aural-v1.json")
+    for feature in ("azimuth", "cue", "cue-after", "cue-before", "elevation", "pause",
+        "pause-after", "pause-before", "pitch", "pitch-range", "play-during", "richness",
+        "speak", "speak-header", "speak-numeral", "speak-punctuation", "speech-rate", "stress",
+        "voice-family", "volume")
 })
 CSS1_BEHAVIOR_EVIDENCE = {
     "selector-class-id": ("001211_css1_cascade", "golden/cascade-v1.json"),

@@ -1,5 +1,39 @@
 # Athena — история выполненной работы
 
+## 2026-12-30 — Этап 5.2.9: CSS2 aural computed profile и stress portability
+
+1. **Feature 83 и compact aural records.**
+   - Добавлены default-on `ATHENA_CSS2_AURAL_ENABLED`, independent extended runtime switch, optional word `8`, C99 `athena_css2_aural` и section 77 version 1. Compile-off lookup возвращает `NOT_COMPILED`, compile-disabled semantic/layout opening отклоняет section 77.
+   - Каждая 40-byte запись хранит interned voice/play/cue IDs, unsigned Q4 time/frequency/volume, signed Q1 azimuth/elevation, bit flags и packed pitch/rate/spatial keywords, pitch-range/richness/stress и четыре `speak*` значения. Existing header/config ABI и прежние IDs/strides не изменены.
+   - C99 lookup проверяет element ownership, sorted unique nodes, string IDs, numeric ranges, keyword/flag agreement и reserved bytes. Matched package не требует aural parsing, allocation или reconstruction.
+
+2. **Все 20 properties и media behavior.**
+   - Реализованы `azimuth`, `cue*`, `elevation`, `pause*`, `pitch`, `pitch-range`, `play-during`, `richness`, `speak*`, `speech-rate`, `stress`, `voice-family`, `volume`. Все наследуются и поддерживают explicit `inherit`; `cue` и `pause` раскрываются в longhands через обычные priorities.
+   - Angles поддерживают deg/grad/rad, time — ms/s/percent, pitch — Hz/kHz, volume — number/percent/silent. URI atoms интернируются до canonical remap; shorthand URIs получают отдельные stable IDs без source pointers. Invalid units/ranges не заменяют winning declaration.
+   - `css2-aural` активирует `@media aural` и `@media speech`, подавляет `@media screen`, сохраняет `@media all`. Прежние packages без directive сохраняют screen path.
+
+3. **Case `001223_css2_aural` и spec/browser evidence.**
+   - **29 targets / 32 records** проверяют все keyword families, `azimuth: behind`, составные cue/pause, play auto/none/mix/repeat, parent/child inherit, aural/screen/speech selection и invalid suppression.
+   - Package — **14 016 bytes / 25 sections**, FNV-1a `0x7420D11C`; **76 DOM nodes**, **33 rules**, **31 boxes**, **28 runs/glyphs/commands**, **1 batch**. Все **580 computed checks** совпадают с hand-written CSS2 oracle.
+   - Brave **159.1.101.68**, 640×640, DPR 1, `fromSurface=true`: **28/29 speak exact**. `media-aural` отличается из-за aural-vs-screen context. Остальные **551 comparisons** по 19 properties пустые в pinned Chromium и задокументированы как unsupported browser values, а не как browser PASS.
+   - C99 default/disabled smoke проверяет malformed/duplicate records, independent runtime switches и two sequential reads. Corpus подтверждает deterministic repeated bake, legacy manifest, invalid directive и physical preorder; evidence — **0 changed**. Audio playback и speech-engine conformance не заявляются.
+
+4. **Registry, solutions и documentation.**
+   - Все **20 aural properties** и behavior `aural-media` получили profile-specific linked evidence. Общий registry — **1 223 cases / 2 364 mappings**, generation — **0 changed**.
+   - Пять committed solutions содержат **218/218/285/285/285 projects**, GUIDs `...014E–150`; native runner выполняет **176 unique VS2013 tests**.
+   - Добавлены English case README, `docs/css-2-aural.md`, binary section contract, root/IDE README и все 20 computed fields в `capture_brave.py`. `AGENTS.md` занимает **32 328 bytes** и фиксирует computed-only scope.
+
+5. **Hosted stress diagnosis и portability fix.**
+   - Hosted run [`52689551096`](https://github.com/wh1t3lord/athena/actions/runs/52689551096) для `d47ee22b` повторил failures только в GCC Release и AppleClang Debug/Release. Новые annotations локализовали их в `athena_stress_smoke`; остальные **8/11 jobs**, включая manifests, MSVC и sanitizers, успешны.
+   - Прежняя task-system фаза создавала 32 коротких `std::thread` подряд. Она заменена на два workers с atomic task indices и independent partial results для всех frames/tasks. Протокол сохраняет **1 024 operations**, **16 frames** и checksum **2 207 944 547 019**, устраняя per-frame thread churn и vector reallocations.
+   - VS2026 stress — **10/10**, GCC Release — **5/5**, Clang Release — **5/5** повторных запусков с одинаковым checksum. Прежний `367b918b` также прошёл локальные GCC/Clang full tests, поэтому hosted-only nature failure зафиксирована без ложного compiler claim.
+   - GCC/Clang annotations теперь извлекают последний CTest testing block, а не общий хвост log, чтобы будущие failures содержали фактический failing output.
+
+6. **Verification.**
+   - Focused CTest — **3/3**, **0.43 s**; полный VS2026 Debug CTest после portability fix — **1 396/1 396**, **48.72 s**. Manifest validator подтверждает **1 223 cases**, **5/5 solutions**, **176 native tests**.
+   - Focused gate — **11:23.957**: VS2013 **6:12.244**, VS2026 **2:47.353**, manifest/license **2:24.139**, whitespace **0.157 s**. Все четыре VS2013 configurations, applications и manifests успешны.
+   - Hosted CI нового SHA проверяется после публикации. Следующий пункт — **5.2.10 CSS2.0 acceptance**: связать **104 properties / 11 behavior records** с executable evidence и проверить CSS2.0/CSS2.1 deltas.
+
 ## 2026-12-30 — Этап 5.2.8: CSS2 bounded paged media
 
 1. **Feature 82 и versioned page model.**

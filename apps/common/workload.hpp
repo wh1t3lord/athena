@@ -5,7 +5,6 @@
 #include <atomic>
 #include <cstdint>
 #include <thread>
-#include <vector>
 
 namespace athena::apps
 {
@@ -101,35 +100,29 @@ namespace athena::apps
                                            std::uint32_t tasks)
     {
         workload_result result;
-        std::vector<std::uint32_t> values(tasks);
-
-        for (std::uint32_t frame = 0u; frame < frames; ++frame)
-        {
-            std::atomic<std::uint32_t> next{0u};
-            auto worker = [&]() {
-                for (;;)
-                {
-                    const std::uint32_t task = next.fetch_add(
-                        1u, std::memory_order_relaxed);
-                    if (task >= tasks)
-                    {
-                        break;
-                    }
-                    values[task] = workload_value(frame, task);
-                }
-            };
-
-            std::thread first(worker);
-            std::thread second(worker);
-            first.join();
-            second.join();
-
-            for (const std::uint32_t value : values)
+        std::array<workload_result, 2u> partial{};
+        std::atomic<std::uint32_t> next{0u};
+        const std::uint32_t total = frames * tasks;
+        auto worker = [&](std::uint32_t worker_index) {
+            workload_result& output = partial[worker_index];
+            for (;;)
             {
-                result.checksum += value;
+                const std::uint32_t task = next.fetch_add(1u, std::memory_order_relaxed);
+                if (task >= total)
+                {
+                    break;
+                }
+                output.checksum += workload_value(task / tasks, task % tasks);
+                ++output.operations;
             }
-            result.operations += tasks;
-        }
+        };
+
+        std::thread first(worker, 0u);
+        std::thread second(worker, 1u);
+        first.join();
+        second.join();
+        result.checksum = partial[0].checksum + partial[1].checksum;
+        result.operations = partial[0].operations + partial[1].operations;
         result.frames = frames;
         return result;
     }

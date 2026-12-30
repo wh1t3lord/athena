@@ -365,6 +365,13 @@ if(ATHENA_BUILD_TESTS)
         ATHENA_CSS2_PAGE_ENABLED=0)
     athena_configure_cxx(athena_implementation_css2_page_disabled_cpp11 11)
 
+    add_library(athena_implementation_css2_aural_disabled_cpp11 STATIC
+        tests/support/implementation_cpp11.cpp)
+    target_link_libraries(athena_implementation_css2_aural_disabled_cpp11 PUBLIC athena)
+    target_compile_definitions(athena_implementation_css2_aural_disabled_cpp11 PRIVATE
+        ATHENA_CSS2_AURAL_ENABLED=0)
+    athena_configure_cxx(athena_implementation_css2_aural_disabled_cpp11 11)
+
     enable_testing()
     find_package(Threads REQUIRED)
 
@@ -1610,6 +1617,22 @@ if(ATHENA_BUILD_TESTS)
     set_target_properties(athena_css2_pages_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_css2_pages_disabled_smoke COMMAND athena_css2_pages_disabled_smoke
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001222_css2_pages/golden/pages-v1.athb")
+    add_executable(athena_css2_aural_smoke
+        tests/cases/001223_css2_aural/css2_aural_smoke.c)
+    target_link_libraries(athena_css2_aural_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_css2_aural_smoke)
+    set_target_properties(athena_css2_aural_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_css2_aural_smoke COMMAND athena_css2_aural_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001223_css2_aural/golden/aural-v1.athb")
+    add_executable(athena_css2_aural_disabled_smoke
+        tests/cases/001223_css2_aural/css2_aural_disabled_smoke.c)
+    target_link_libraries(athena_css2_aural_disabled_smoke PRIVATE
+        athena_implementation_css2_aural_disabled_cpp11)
+    target_compile_definitions(athena_css2_aural_disabled_smoke PRIVATE ATHENA_CSS2_AURAL_ENABLED=0)
+    athena_configure_c(athena_css2_aural_disabled_smoke)
+    set_target_properties(athena_css2_aural_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_css2_aural_disabled_smoke COMMAND athena_css2_aural_disabled_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001223_css2_aural/golden/aural-v1.athb")
     set(ATHENA_HTML50_CONSTRAINTS_PACKAGE
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001172_html50_constraints/golden/constraints-v1.athb")
     add_executable(athena_html50_constraints_smoke tests/cases/001172_html50_constraints/html50_constraints_smoke.c)
@@ -2175,6 +2198,9 @@ if(ATHENA_BUILD_TESTS)
         add_test(NAME athena_css2_pages_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/css2_pages_evidence.py"
             --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_css2_pages_smoke> --check)
+        add_test(NAME athena_css2_aural_corpus COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/css2_aural_evidence.py"
+            --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_css2_aural_smoke> --check)
         add_test(NAME athena_html51_temporal_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/html51_temporal_evidence.py" --check)
         add_test(NAME athena_html52_delta_corpus COMMAND "${Python3_EXECUTABLE}"

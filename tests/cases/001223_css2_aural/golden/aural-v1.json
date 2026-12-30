@@ -1,0 +1,110 @@
+{
+  "browser_comparisons": {
+    "browser_identical_aural_claimed": false,
+    "browser_png_sha256": "27f28c05d397db2ca6b058bdd5cd83179b698bee6b9c28e39dc8fe38261821de",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "documents": 1,
+    "dpr": 1,
+    "metadata_fnv1a": "0x07914883",
+    "speak_deltas": [
+      {
+        "athena": "none",
+        "brave": "normal",
+        "id": "media-aural",
+        "reason": "aural media selected by Athena, screen media by Brave"
+      }
+    ],
+    "speak_exact": 28,
+    "unsupported_empty_comparisons": 551,
+    "unsupported_properties": [
+      "azimuth",
+      "cue",
+      "cueAfter",
+      "cueBefore",
+      "elevation",
+      "pause",
+      "pauseAfter",
+      "pauseBefore",
+      "pitch",
+      "pitchRange",
+      "playDuring",
+      "richness",
+      "speakHeader",
+      "speakNumeral",
+      "speakPunctuation",
+      "speechRate",
+      "stress",
+      "voiceFamily",
+      "volume"
+    ],
+    "viewport": "640x640"
+  },
+  "inputs": {
+    "aural.athbake": {
+      "fnv1a": "0x513B5673",
+      "path": "tests/cases/001223_css2_aural/input/aural.athbake"
+    },
+    "aural.css": {
+      "fnv1a": "0x7970B618",
+      "path": "tests/cases/001223_css2_aural/input/aural.css"
+    },
+    "aural.html": {
+      "fnv1a": "0x11AC8A02",
+      "path": "tests/cases/001223_css2_aural/input/aural.html"
+    },
+    "invalid.athbake": {
+      "fnv1a": "0x94687ADC",
+      "path": "tests/cases/001223_css2_aural/input/invalid.athbake"
+    }
+  },
+  "profile": "CSS_2_AURAL_COMPUTED",
+  "schema": 1,
+  "scope": {
+    "all_twenty_properties": true,
+    "audio_playback_claimed": false,
+    "aural_speech_media": true,
+    "complete_css2_claimed": false,
+    "css2_spec_computed_oracle": true,
+    "existing_config_and_header_abi_changed": false,
+    "inherit": true,
+    "invalid_suppression": true,
+    "keywords_and_angles": true,
+    "speech_engine_compared": false,
+    "time_and_percent": true,
+    "uri_shorthand": true
+  },
+  "status": "PASS",
+  "supported": {
+    "aural_records": 32,
+    "aural_section": 77,
+    "batches": 1,
+    "boxes": 31,
+    "commands": 28,
+    "computed_property_checks": 580,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "dom_nodes": 76,
+    "feature_extension_section": 54,
+    "feature_id": 83,
+    "glyphs": 28,
+    "ids": 29,
+    "negative_manifests": 1,
+    "package_bytes": 14016,
+    "package_fnv1a": "0x7420D11C",
+    "package_path": "tests/cases/001223_css2_aural/golden/aural-v1.athb",
+    "physical_preorder_validated": true,
+    "properties_per_element": 20,
+    "rules": 33,
+    "sections": 25,
+    "text_runs": 28
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "canonical_preorder": true,
+    "compile_and_runtime_switches": true,
+    "invalid_directive_rejected": true,
+    "legacy_profile_without_directive": true,
+    "malformed_records_rejected": true,
+    "per_package_timeout_seconds": 15
+  }
+}

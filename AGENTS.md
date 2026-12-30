@@ -72,9 +72,8 @@
 - HTML5 feature 42/profile 7: bounded parser/tokenizer и canonical Brave DOM; `--html5-tokenize --stdin` использует `html5_next`. Полный parser PASS не заявлять.
 - HTML5 forms/constraints (`001170–001175`): owner lookup, caller output/no network, initial/snapshot/override states, CRLF и GET/POST. Temporal feature 45 использует bounded Windows-1252/NCR и NFA <=64 states; полный validation PASS не заявлять.
 - Corpora: `001189`=DOCTYPE; `001190–001212`=CSS1, `001213`=acceptance; `tests24#3`=Chromium delta. HTML5 PASS не заявлять.
-- CSS2 cases `001214–001222` используют features 73–82/sections 63–76 с independent switches и compact linear records. Origin order: UA<user<author<author!important<user!important<UA!important. Числа — в `TASKS.md`/`HISTORY.md`.
-- CSS2 content/outline/cursor — features 79–81/sections 71–74: iterative scopes, no pseudo-DOM, decimal counters, invert deltas. Paged feature 82/sections 75/76: до 16 pages/contexts, block breaks, parity blanks; line fragmentation, page margins и print-identical PASS не заявлять.
-- CSS2 limits: bounded shadows/blur/bidi/stacking/tables/percent height; Chromium deltas явны. Полный CSS2/browser-identical PASS не заявлять.
+- CSS2 cases `001214–001223` используют features 73–83/sections 63–77 с independent switches и compact linear records. Origin order: UA<user<author<author!important<user!important<UA!important. Числа — в `TASKS.md`/`HISTORY.md`.
+- CSS2 modules: no pseudo-DOM; decimal counters; bounded shadows/bidi/stacking/tables. Paged 82: до 16 block pages, parity blanks; line fragmentation/page margins не заявлять. Aural 83: computed only, playback/speech-engine PASS не заявлять. Полный CSS2/browser-identical PASS не заявлять.
 - HTML5.1–5.3: features 45/46/47 с independent switches; `001181–001183` покрывают temporal, dialog/keygen, object/IDNA. Полные profiles PASS не объявлять.
 - DOM mutations: feature 48, caller arena, linear preorder/detached subtrees, generations и structural links без recursion. Reserve учитывает compile/runtime reallocation; fixed OOM/compile-off явны. Callbacks не JS bubbling, reentrant mutation `BUSY`; dynamic CSS/layout PASS не заявлять.
 - HTML5 controls/media: features 43/44 с independent switches, linear controls/glyphs/batches, 16-byte media sessions и bounded I/O. Basic 5x7/metadata; full UA/playback PASS не заявлять. Cases `001176/001177`.

@@ -1,5 +1,39 @@
 # Athena — история выполненной работы
 
+## 2026-12-30 — Этап 5.5.1: CSS Cascading Level 3
+
+1. **Feature 89 и совместимый cascade ABI.**
+   - Добавлены default-on `ATHENA_CSS_CASCADE3_ENABLED`, extended feature 89 и independent runtime switch. Compile-off lookup/package возвращает `NOT_COMPILED`, runtime-off — `UNSUPPORTED_FEATURE`.
+   - Section 84 хранит 24-byte winner records: node/rule/declaration/property IDs, ID/class/tag specificity, origin, appearance order, inline/all/CSS-wide flags и compact direction/bidi state. CSS2 origin IDs и numeric values не изменены.
+   - CSS3 origin order: UA normal < user normal < author normal < author!important < animation < user!important < UA!important < transition. `athena_css3_cascade_color` проверяет records и использует binary node lookup.
+
+2. **Exact-node inline rules и lexical selector groups.**
+   - Inline `style` проходит существующий declaration parser и преобразуется в exact-node rule с HTML/RML source. Priority получает отдельный inline bit после origin/important и перед ID/class/tag specificity. Фиктивный CSS source и runtime reconstruction не нужны.
+   - Selector-list splitting учитывает comments, quotes, parentheses и brackets: запятые внутри `specificity = 0,1,0,0` больше не разделяют selector. CSS2 selector matcher доступен CSS3 cascade profile.
+   - Inline rules валидируются только при section 84. C99 validation проверяет inline/all/keyword flags, property name, direction/bidi ranges и source/node links.
+
+3. **`all` и исправленные computed-value defects.**
+   - Strongest `all` формирует default style и его priorities, затем обычные declarations проходят существующий pipeline. `initial` использует initial values с фактическим parent context, `inherit` — parent computed style с восстановленной parent metadata, `unset` — inherited/initial по свойству.
+   - `direction` и `unicode-bidi` исключены из reset; custom-property declarations сохраняются. RTL override проверен порядком глифов `f,e`. `all:inherit` переносит color/background/display/margins, `all:unset` наследует color и сбрасывает non-inherited values.
+   - Исправлены profile-independent `color: inherit`, CSS3 `initial/unset`, named colors (`green=0x008000FF`, `blue`, `gray`, `yellow`) и opaque-black normalization. Исправлен string-ID remap для CSS3 property name.
+
+4. **WPT, Brave и integration evidence.**
+   - Case `001233_css3_cascade`: **16 records**, **12 text runs / 13 glyphs / 14 commands / 4 draw calls**, package **8 256 bytes / 26 sections**, FNV-1a `0x5F5812FC`, RGBA `0x07B1ED15`.
+   - Три upstream WPT fixtures byte-exact: inline specificity, ID против `:first-child`, `color: inherit`. Полный `css/CSS2/cascade` inventory — **162 files = 3 supported / 98 pending / 61 excluded**, FNV-1a `0x6D7CE7B3`.
+   - Brave 159.1.101.68 при 640×480/DPR 1 подтверждает **8 author/inline/all colors**. Четыре virtual-origin cases имеют spec-golden deltas; Chromium сбрасывает `unicode-bidi` после `all: initial` как `normal`, Athena сохраняет `override` — зафиксирована одна delta. Full raster — **28 985 channel-byte deltas**, browser-identical PASS не объявляется.
+   - Добавлены default/disabled smokes, evidence CTest, English case/docs, root/IDE README и `validate_css3_cascade`. GUIDs `...0171–0173`; committed solutions — **241/241/308/308/308**, native tests — **193**, manifest — **1 233 cases / 2 364 mappings**. `AGENTS.md` — **32 656 bytes**.
+
+5. **Полный VS2026 и regression verification.**
+   - Полный VS2026 Debug build и CTest — **1 423/1 423**, **52.78 s**, включая CSS3 default/disabled/corpus и **1 094 registry tests**.
+   - Existing CSS2 origins/selectors smokes сохраняют прежнее поведение. Selector comment regression, WPT inline/ID/inherit cases, string remap, malformed records и two-read compile/runtime switches проверены исполняемыми tests.
+   - GCC Release и Clang Release воспроизводят package/evidence с **0 changed** и подтверждают compile-off rejection.
+   - Complete Cascade3, animation engine, complete selectors, full WPT и browser-identical PASS не объявляются.
+
+6. **Focused gate и следующий пункт.**
+   - Focused gate — **12:55.723**: VS2013 **7:06.347**, VS2026 **2:44.805**, WSL manifest/license **3:04.346**, whitespace **0.209 s**. Все четыре VS2013 configurations, VS2026 native solution, applications и **193 native tests** успешны.
+   - Финальный manifest подтвердил **1 233 cases / 2 364 mappings**, **5/5 committed solutions**, complete CSS3 cascade evidence и source/sanitizer guards. Root `.obj`/executables отсутствуют, `git diff --check` проходит.
+   - **Этап 5.5.1 завершён в подтверждённом scope.** Следующий пункт — **5.5.2 Selectors Level 3**: structural pseudo-classes, substring attributes, combinators, selector-list specificity и lookup-based matching.
+
 ## 2026-12-30 — Этап 5.4.4: CSS grammar and error recovery acceptance
 
 1. **Feature 88, bounded parser и versioned tree ABI.**

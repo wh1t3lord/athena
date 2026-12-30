@@ -122,6 +122,7 @@ from css_syntax3_evidence import outputs as generate_css_syntax3_evidence
 from css_values3_evidence import outputs as generate_css_values3_evidence
 from css_namespaces3_evidence import outputs as generate_css_namespaces3_evidence
 from css_grammar3_evidence import outputs as generate_css_grammar3_evidence
+from css3_cascade_evidence import outputs as generate_css3_cascade_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -296,11 +297,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 238),
-        "vs17": ("v141", 238),
-        "vs19": ("v142", 305),
-        "vs22": ("v143", 305),
-        "vs26": ("v145", 305),
+        "vs13": ("v120", 241),
+        "vs17": ("v141", 241),
+        "vs19": ("v142", 308),
+        "vs22": ("v143", 308),
+        "vs26": ("v145", 308),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -5066,6 +5067,101 @@ def validate_css_grammar3():
         fail("CSS Grammar CTest registration is incomplete")
 
 
+def validate_css3_cascade():
+    case = "001233_css3_cascade"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "cascade-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 89), ("section", 84),
+            ("record_bytes", 24), ("cascade_records", 16), ("targets", 12), ("text_runs", 12),
+            ("glyphs", 13), ("commands", 14), ("draw_calls", 4), ("inline_rules", 4),
+            ("all_keywords", 3), ("origin_ranks", 8), ("sections", 26), ("negative_manifests", 1),
+            ("wpt_total", 162), ("wpt_supported", 3), ("wpt_pending", 98), ("wpt_excluded", 61),
+            ("wpt_executed", 3), ("author_all_exact", 8), ("origin_spec_deltas", 4),
+            ("chromium_unicode_bidi_deltas", 1), ("raster_pixel_deltas", 28985),
+            ("differences", 0), ("package_bytes", 8256), ("complete_cascade3", 0),
+            ("full_w3c_suite", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS3 cascade manifest mismatch: " + key)
+    if fields["profile"] != "CSS_CASCADE_3" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0x5F5812FC" or fields["rgba_fnv1a"] != "0x07B1ED15" or \
+            fields["wpt_inventory_fnv1a"] != "0x6D7CE7B3" or \
+            fields["wpt_tree"] != "b390983ed6d7a6cf9064feee4116670169961f77":
+        fail("CSS3 cascade profile/status/package/WPT identity mismatch")
+    for path, content in generate_css3_cascade_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS3 cascade reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "cascade-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or \
+            supported["feature_id"] != 89 or supported["section"] != 84 or \
+            supported["record_bytes"] != 24 or supported["cascade_records"] != 16 or \
+            supported["targets"] != 12 or supported["text_runs"] != 12 or supported["glyphs"] != 13 or \
+            supported["commands"] != 14 or supported["draw_calls"] != 4 or \
+            supported["inline_rules"] != 4 or supported["all_keywords"] != 3 or \
+            supported["origin_ranks"] != 8 or supported["custom_properties_preserved"] != 1 or \
+            supported["sections"] != 26 or supported["negative_manifests"] != 1 or \
+            supported["differences"] != 0 or not supported["deterministic_repeated_bake"] or \
+            not supported["physical_preorder_validated"]:
+        fail("CSS3 cascade comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+        fail("CSS3 cascade package identity mismatch")
+    wpt = supported["wpt"]
+    if wpt["revision"] != "4ad746aa56904f76f7ae069c404c66de1e30564d" or \
+            wpt["tree"] != "b390983ed6d7a6cf9064feee4116670169961f77" or \
+            wpt["total_files"] != 162 or wpt["supported"] != 3 or wpt["pending"] != 98 or \
+            wpt["excluded"] != 61 or wpt["inventory_fnv1a"] != "0x6D7CE7B3" or \
+            wpt["full_suite_pass_claimed"] or wpt["executed"] != [
+                {"path": "cascade/specificity-002.xht", "color": 0x008000FF, "origin": 3,
+                 "inline": 1, "ids": 0, "tags": 0, "declaration": "color", "status": "PASS"},
+                {"path": "cascade/specificity-003.xht", "color": 0x008000FF, "origin": 3,
+                 "inline": 0, "ids": 1, "tags": 0, "declaration": "color", "status": "PASS"},
+                {"path": "cascade/inherit-001.xht", "color": 0x008000FF, "origin": 3,
+                 "inline": 0, "ids": 0, "tags": 2, "declaration": "inherit", "status": "PASS"}]:
+        fail("CSS3 cascade WPT execution or inventory mismatch")
+    inventory = (ROOT / wpt["inventory_path"]).read_bytes()
+    if "0x{:08X}".format(fnv1a(inventory)) != wpt["inventory_fnv1a"] or len(inventory.splitlines()) != 167:
+        fail("CSS3 cascade WPT inventory identity mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["documents"] != 1 or browser["author_all_exact"] != 8 or \
+            len(browser["origin_spec_deltas"]) != 4 or browser["chromium_unicode_bidi_deltas"] != 1 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x480" or browser["dpr"] != 1 or \
+            browser["raster_pixel_deltas"] != 28985 or not browser["from_surface"] or \
+            browser["browser_pixel_identity_claimed"]:
+        fail("CSS3 cascade Brave comparison mismatch")
+    reference = evidence["reference"]
+    if reference["kind"] != "SPEC_GOLDEN" or reference["revision"] != \
+            "fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a" or not reference["browser_comparison_applicable"]:
+        fail("CSS3 cascade spec reference mismatch")
+    scope = evidence["scope"]
+    for key in ("origin_importance_specificity_order", "inline_style_rules", "all_initial_inherit_unset",
+                "direction_unicode_bidi_exclusions", "custom_properties_preserved",
+                "animation_transition_manifest_origins", "unexecuted_wpt_inputs_are_pending"):
+        if not scope[key]:
+            fail("CSS3 cascade implemented-scope mismatch: " + key)
+    for key in ("animation_engine_claimed", "complete_cascade3_claimed", "complete_selectors_claimed",
+                "full_w3c_suite_claimed", "browser_identical_claimed"):
+        if scope[key]:
+            fail("CSS3 cascade scope exceeds implemented behavior: " + key)
+    validation = evidence["validation"]
+    for key in ("c99_two_sequential_reads", "layout_text_colors_checked", "all_box_inheritance_checked",
+                "rtl_glyph_order_checked", "custom_property_checked", "upstream_wpt_executed",
+                "wpt_inventory_complete", "compile_disabled_smoke", "runtime_disabled_smoke",
+                "deterministic_repeated_bake"):
+        if not validation[key]:
+            fail("CSS3 cascade validation contract mismatch: " + key)
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS3 cascade input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css3_cascade_smoke" not in cmake or "athena_css3_cascade_corpus" not in cmake or \
+            "athena_css3_cascade_disabled_smoke" not in cmake or \
+            "athena_implementation_css_cascade3_disabled_cpp11" not in cmake:
+        fail("CSS3 cascade CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -5580,8 +5676,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 191:
-        fail("VS2013 runner must invoke 191 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 193:
+        fail("VS2013 runner must invoke 193 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -5854,6 +5950,7 @@ def main():
         validate_css_values3()
         validate_css_namespaces3()
         validate_css_grammar3()
+        validate_css3_cascade()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()
@@ -5963,6 +6060,7 @@ def main():
     print("CSS2 selectors: 44 exact colors, 192 exact geometry, 44 exact glyph-Y, 22 commands: PASS")
     print("CSS2 origins: 5 author exact, 4 spec-golden ranks, 40 exact geometry, 9 normalized glyph-Y: PASS")
     print("CSS Grammar 3: feature 88, 22 nodes, 4 WPT inputs, 4/276/483-file supported/pending/total inventory: PASS")
+    print("CSS Cascade 3: feature 89, 16 records, 3 WPT inputs, 8 author/all exact, 4 origin deltas: PASS")
     print("Per-feature registry: {} cases, {} baseline mappings: PASS".format(
         feature_case_count, feature_mapping_count))
     print("Stream sidecar: {} bytes, FNV-1a 0x{:08X}, {} chunks: PASS".format(

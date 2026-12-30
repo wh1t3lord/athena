@@ -75,7 +75,7 @@
 - Corpora: `001189`=DOCTYPE; `001190–001212`=CSS1, `001213`=acceptance; `tests24#3`=Chromium delta. HTML5 PASS не заявлять.
 - CSS2 cases `001214–001223`: features 73–83/sections 63–77, independent switches. `001224` связывает **104 properties/11 behaviors**. Origin order: UA<user<author<author!important<user!important<UA!important. Полный CSS2/browser-identical PASS не заявлять.
 - CSS2.1 `001225–001228`: feature 84/section 78, **98 properties/11 behaviors**; WPT `4ad746aa…` — **3 supported / 9 302 pending / 3 700 excluded**. CSS2.0 goldens не менять; unrestricted behavior и полный CSS2.1/W3C/browser PASS не заявлять.
-- CSS3 `001229–001232`: features 85–88/sections 79–83; grammar WPT syntax — 4 supported/276 pending/203 excluded. Полный CSS3/XML/W3C PASS не заявлять.
+- CSS3 `001229–001233`: features 85–89/sections 79–84; WPT grammar 4/276/203, cascade 3/98/61. Полный CSS3/XML/W3C PASS не заявлять.
 - HTML5.1–5.3: features 45/46/47 с independent switches; `001181–001183` покрывают temporal, dialog/keygen, object/IDNA. Полные profiles PASS не объявлять.
 - DOM mutations: feature 48, caller arena, linear preorder/detached subtrees, generations и structural links без recursion. Reserve учитывает compile/runtime reallocation; fixed OOM/compile-off явны. Callbacks не JS bubbling, reentrant mutation `BUSY`; dynamic CSS/layout PASS не заявлять.
 - HTML5 controls/media: features 43/44 с independent switches, linear controls/glyphs/batches, 16-byte media sessions и bounded I/O. Basic 5x7/metadata; full UA/playback PASS не заявлять. Cases `001176/001177`.

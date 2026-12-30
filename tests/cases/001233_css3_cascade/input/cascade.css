@@ -1,0 +1,17 @@
+* { color: #111111; font-family: monospace; font-size: 16px; line-height: 16px; margin: 0; padding: 0; }
+main, section, div, span { display: block; }
+#specificity { color: #010203; }
+div#specificity { color: #040506; }
+#order { color: #070809; }
+#order { color: #0a0b0c; }
+#inline { color: #0d0e0f; }
+#inline-important { color: #101112 !important; }
+#all-initial { color: #131415; background-color: #161718; direction: rtl; unicode-bidi: override; --keep: #010203; }
+#all-initial { all: initial; }
+#all-inherit { all: inherit; }
+#all-unset { all: unset; }
+#all-inline { color: #191a1b; }
+#animation { color: #1c1d1e !important; }
+#transition { color: #1f2021; }
+#user-important { color: #222324; }
+#ua-important { color: #252627; }

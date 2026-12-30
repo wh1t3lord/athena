@@ -418,6 +418,9 @@
 #ifndef ATHENA_CSS_GRAMMAR3_ENABLED
     #define ATHENA_CSS_GRAMMAR3_ENABLED 1
 #endif
+#ifndef ATHENA_CSS_CASCADE3_ENABLED
+    #define ATHENA_CSS_CASCADE3_ENABLED 1
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 1
 #endif
@@ -692,6 +695,9 @@
 #ifndef ATHENA_CSS_GRAMMAR3_ENABLED
     #define ATHENA_CSS_GRAMMAR3_ENABLED 0
 #endif
+#ifndef ATHENA_CSS_CASCADE3_ENABLED
+    #define ATHENA_CSS_CASCADE3_ENABLED 0
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 0
 #endif
@@ -888,7 +894,8 @@ enum
     ATHENA_FEATURE_CSS_SYNTAX_3 = 85,
     ATHENA_FEATURE_CSS_VALUES_3 = 86,
     ATHENA_FEATURE_CSS_NAMESPACES_3 = 87,
-    ATHENA_FEATURE_CSS_GRAMMAR_3 = 88
+    ATHENA_FEATURE_CSS_GRAMMAR_3 = 88,
+    ATHENA_FEATURE_CSS_CASCADE_3 = 89
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -1245,6 +1252,7 @@ enum
     ATHENA_PACKAGE_SECTION_CSS_NAMESPACES_3 = 81,
     ATHENA_PACKAGE_SECTION_CSS_NAMESPACE_SELECTORS_3 = 82,
     ATHENA_PACKAGE_SECTION_CSS_GRAMMAR_3 = 83,
+    ATHENA_PACKAGE_SECTION_CSS_CASCADE_3 = 84,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -1726,7 +1734,8 @@ enum
 
 enum
 {
-    ATHENA_CSS_RULE_SUPPRESSED = 0x0001
+    ATHENA_CSS_RULE_SUPPRESSED = 0x0001,
+    ATHENA_CSS_RULE_INLINE_STYLE = 0x0002
 };
 
 typedef struct athena_interned_string_t
@@ -2722,6 +2731,51 @@ enum
     ATHENA_CSS_PARSE_QUALIFIED = 0x0008,
     ATHENA_CSS_PARSE_EMPTY = 0x0010,
     ATHENA_CSS_PARSE_FLAGS_MASK = 0x001F
+};
+
+typedef struct athena_css3_cascade_t
+{
+    uint16_t node_index;
+    uint16_t rule_index;
+    uint16_t declaration_index;
+    uint16_t property_name_id;
+    uint16_t ids;
+    uint16_t classes;
+    uint16_t tags;
+    uint16_t origin;
+    uint32_t order_appearance;
+    uint16_t flags;
+    uint16_t style_flags;
+} athena_css3_cascade_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css3_cascade_t) == 24u,
+    "athena_css3_cascade_t must remain exactly 24 bytes");
+
+enum
+{
+    ATHENA_CSS3_ORIGIN_UA_NORMAL = 1,
+    ATHENA_CSS3_ORIGIN_USER_NORMAL = 2,
+    ATHENA_CSS3_ORIGIN_AUTHOR_NORMAL = 3,
+    ATHENA_CSS3_ORIGIN_AUTHOR_IMPORTANT = 4,
+    ATHENA_CSS3_ORIGIN_ANIMATION = 5,
+    ATHENA_CSS3_ORIGIN_USER_IMPORTANT = 6,
+    ATHENA_CSS3_ORIGIN_UA_IMPORTANT = 7,
+    ATHENA_CSS3_ORIGIN_TRANSITION = 8
+};
+
+enum
+{
+    ATHENA_CSS3_CASCADE_IMPORTANT = 0x0001,
+    ATHENA_CSS3_CASCADE_INLINE = 0x0002,
+    ATHENA_CSS3_CASCADE_ALL = 0x0004,
+    ATHENA_CSS3_CASCADE_INITIAL = 0x0008,
+    ATHENA_CSS3_CASCADE_INHERIT = 0x0010,
+    ATHENA_CSS3_CASCADE_UNSET = 0x0020,
+    ATHENA_CSS3_CASCADE_FLAGS_MASK = 0x003F,
+    ATHENA_CSS3_CASCADE_DIRECTION_MASK = 0x000F,
+    ATHENA_CSS3_CASCADE_BIDI_MASK = 0x00F0,
+    ATHENA_CSS3_CASCADE_BIDI_SHIFT = 4,
+    ATHENA_CSS3_CASCADE_STYLE_FLAGS_MASK = 0x00FF
 };
 
 enum
@@ -3982,6 +4036,12 @@ athena_status_t athena_css_parse_nodes(const athena_semantic_image_t* image,
 athena_status_t athena_css_parse_node_at(const athena_semantic_image_t* image,
     uint16_t node_index, const athena_feature_extension_t* extension,
     athena_css_parse_node_t* node) ATHENA_NOEXCEPT;
+
+/** Returns the CSS Cascading Level 3 color winner, origin, specificity, order,
+ * inline/all flags and CSS-wide keyword state from versioned section 84. */
+athena_status_t athena_css3_cascade_color(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_css3_cascade_t* value) ATHENA_NOEXCEPT;
 
 /** Produces one deterministic rect fragment for a styled border side. Increasing
  * rect_index until zero enumerates the side without allocation or style caches. */
@@ -5438,6 +5498,12 @@ athena_feature_set_t athena_get_compiled_feature_extensions(void) ATHENA_NOEXCEP
     set.words[(ATHENA_FEATURE_CSS_GRAMMAR_3 - ATHENA_FEATURE_EXTENSION_BASE) /
         ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
         ((ATHENA_FEATURE_CSS_GRAMMAR_3 - ATHENA_FEATURE_EXTENSION_BASE) %
+            ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_CSS_CASCADE3_ENABLED
+    set.words[(ATHENA_FEATURE_CSS_CASCADE_3 - ATHENA_FEATURE_EXTENSION_BASE) /
+        ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
+        ((ATHENA_FEATURE_CSS_CASCADE_3 - ATHENA_FEATURE_EXTENSION_BASE) %
             ATHENA_FEATURE_BITS_PER_WORD));
 #endif
     return set;
@@ -17916,6 +17982,8 @@ static athena_status_t athena_detail_semantic_validate(
     athena_package_section_t cascade_section;
     const bool css1_cascade_order = athena_package_section_find(&image->package->header,
         image->package->payload, ATHENA_PACKAGE_SECTION_CSS_1_CASCADE, &cascade_section) != 0u;
+    const bool css3_cascade_order = athena_package_section_find(&image->package->header,
+        image->package->payload, ATHENA_PACKAGE_SECTION_CSS_CASCADE_3, &cascade_section) != 0u;
     for (uint16_t index = 0u; index < image->rules.count; ++index)
     {
         athena_css_rule_t rule;
@@ -17923,9 +17991,11 @@ static athena_status_t athena_detail_semantic_validate(
         athena_source_record_t source;
         athena_interned_string_t string;
         athena_text_view_t text;
-        if ((rule.flags & (uint16_t)~ATHENA_CSS_RULE_SUPPRESSED) != 0u ||
+        const uint16_t inline_style = rule.flags & ATHENA_CSS_RULE_INLINE_STYLE;
+        if ((rule.flags & (uint16_t)~(ATHENA_CSS_RULE_SUPPRESSED | ATHENA_CSS_RULE_INLINE_STYLE)) != 0u ||
             (rule.reserved != 0u) ||
-            (rule.source_index >= sources.count) || (rule.part_count == 0u) ||
+            (rule.source_index >= sources.count) ||
+            (inline_style != 0u ? (!css3_cascade_order || rule.part_count != 1u) : rule.part_count == 0u) ||
             ((uint32_t)rule.first_part + rule.part_count > image->parts.count) ||
             ((uint32_t)rule.first_declaration + rule.declaration_count >
              image->declarations.count) ||
@@ -17936,7 +18006,12 @@ static athena_status_t athena_detail_semantic_validate(
         }
         memcpy(&source, sources.data + (size_t)rule.source_index * sizeof(source),
             sizeof(source));
-        if ((source.kind != ATHENA_SOURCE_KIND_CSS) &&
+        if (inline_style != 0u)
+        {
+            if (source.kind != ATHENA_SOURCE_KIND_HTML && source.kind != ATHENA_SOURCE_KIND_RML)
+                return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+        else if ((source.kind != ATHENA_SOURCE_KIND_CSS) &&
             (source.kind != ATHENA_SOURCE_KIND_RCSS))
         {
             return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
@@ -17946,7 +18021,7 @@ static athena_status_t athena_detail_semantic_validate(
             athena_css_rule_t previous;
             memcpy(&previous, image->rules.data +
                 (size_t)(index - 1u) * sizeof(previous), sizeof(previous));
-            if (!css1_cascade_order && rule.source_index < previous.source_index)
+            if (!css1_cascade_order && !css3_cascade_order && rule.source_index < previous.source_index)
             {
                 return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
             }
@@ -17957,6 +18032,19 @@ static athena_status_t athena_detail_semantic_validate(
         athena_css_selector_part_t part;
         athena_detail_semantic_part_at(image, index, &part);
         athena_css_rule_t rule;
+        if (part.rule_index < image->rules.count)
+            athena_css_rule(image, part.rule_index, &rule);
+        else
+            memset(&rule, 0, sizeof(rule));
+        if ((rule.flags & ATHENA_CSS_RULE_INLINE_STYLE) != 0u)
+        {
+            if (!css3_cascade_order || part.part_index != 0u ||
+                part.tag_name_id != ATHENA_INVALID_ID16 || part.id_name_id != ATHENA_INVALID_ID16 ||
+                part.first_class >= image->nodes.count || part.class_count != 0u ||
+                part.flags != ATHENA_CSS_SELECTOR_PART_LAST || part.reserved != 0u)
+                return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            continue;
+        }
         if ((part.rule_index >= image->rules.count) ||
             ((part.flags & (uint16_t)(0xFFFFu ^ (uint16_t)(ATHENA_CSS_SELECTOR_PART_LAST |
                  ATHENA_CSS_SELECTOR_DESCENDANT_BEFORE | ATHENA_CSS_SELECTOR_GROUP_START |
@@ -22922,6 +23010,147 @@ athena_status_t athena_css_parse_node_at(const athena_semantic_image_t* image,
 }
 #endif
 #undef ATHENA_CSS_PARSE_DEPTH_MAX
+
+#if ATHENA_CSS_CASCADE3_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+static athena_status_t athena_detail_cascade3_extension(
+    const athena_feature_extension_t* extension) ATHENA_NOEXCEPT
+{
+    if (extension == 0) return ATHENA_STATUS_SUCCESS;
+    const athena_status_t status = athena_feature_extension_validate(extension);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    const uint16_t relative = ATHENA_FEATURE_CSS_CASCADE_3 - ATHENA_FEATURE_EXTENSION_BASE;
+    return (extension->enabled_features[relative / ATHENA_FEATURE_BITS_PER_WORD] &
+        (uint16_t)((uint16_t)1u << (relative % ATHENA_FEATURE_BITS_PER_WORD))) != 0u ?
+        (athena_status_t)ATHENA_STATUS_SUCCESS : (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+}
+
+static athena_status_t athena_detail_cascade3_view(const athena_semantic_image_t* image,
+    athena_package_section_view_t* view) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_semantic_valid(image)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (!athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_CSS_CASCADE_3, &section)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    const athena_status_t status = athena_package_section_view(
+        &image->package->header, image->package->payload, &section, view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view->version != ATHENA_PACKAGE_SECTION_VERSION ||
+        view->stride != sizeof(athena_css3_cascade_t) || view->flags != 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    uint16_t previous_node = 0u;
+    for (uint16_t index = 0u; index < view->count; ++index)
+    {
+        athena_css3_cascade_t record;
+        memcpy(&record, view->data + (size_t)index * sizeof(record), sizeof(record));
+        athena_dom_node_t node;
+        athena_interned_string_t property;
+        athena_text_view_t property_text;
+        const uint16_t keywords = record.flags & (ATHENA_CSS3_CASCADE_INITIAL |
+            ATHENA_CSS3_CASCADE_INHERIT | ATHENA_CSS3_CASCADE_UNSET);
+        const uint16_t direction = record.style_flags & ATHENA_CSS3_CASCADE_DIRECTION_MASK;
+        const uint16_t bidi = (record.style_flags & ATHENA_CSS3_CASCADE_BIDI_MASK) >>
+            ATHENA_CSS3_CASCADE_BIDI_SHIFT;
+        if ((record.style_flags & (uint16_t)~ATHENA_CSS3_CASCADE_STYLE_FLAGS_MASK) != 0u ||
+            (direction != ATHENA_CSS2_DIRECTION_LTR && direction != ATHENA_CSS2_DIRECTION_RTL) ||
+            bidi > ATHENA_CSS2_BIDI_OVERRIDE ||
+            (record.flags & (uint16_t)~ATHENA_CSS3_CASCADE_FLAGS_MASK) != 0u ||
+            (keywords != 0u && keywords != ATHENA_CSS3_CASCADE_INITIAL &&
+             keywords != ATHENA_CSS3_CASCADE_INHERIT && keywords != ATHENA_CSS3_CASCADE_UNSET) ||
+            (keywords != 0u && (record.flags & ATHENA_CSS3_CASCADE_ALL) == 0u) ||
+            record.node_index >= image->nodes.count ||
+            (index != 0u && record.node_index <= previous_node) ||
+            !athena_dom_node(image, record.node_index, &node) ||
+            (node.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT ||
+            !athena_detail_semantic_string_at(image, record.property_name_id,
+                &property, &property_text) || property_text.size != 5u ||
+            memcmp(property_text.data, "color", 5u) != 0)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        previous_node = record.node_index;
+        if (record.rule_index == ATHENA_INVALID_ID16)
+        {
+            if (record.declaration_index != ATHENA_INVALID_ID16 || record.ids != 0u ||
+                record.classes != 0u || record.tags != 0u || record.origin != 0u ||
+                record.order_appearance != 0u || record.flags != 0u)
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            continue;
+        }
+        athena_css_rule_t rule;
+        if (record.rule_index >= image->rules.count || record.origin == 0u ||
+            record.origin > ATHENA_CSS3_ORIGIN_TRANSITION ||
+            record.order_appearance != record.rule_index ||
+            !athena_css_rule(image, record.rule_index, &rule) ||
+            record.declaration_index < rule.first_declaration ||
+            record.declaration_index >= rule.first_declaration + rule.declaration_count)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        athena_package_section_view_t declarations;
+        if (athena_css_declarations(image, record.rule_index, &declarations) != ATHENA_STATUS_SUCCESS)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        athena_css_declaration_t declaration;
+        memcpy(&declaration, declarations.data + (size_t)(record.declaration_index -
+            rule.first_declaration) * sizeof(declaration), sizeof(declaration));
+        const uint16_t inline_flag = (rule.flags & ATHENA_CSS_RULE_INLINE_STYLE) != 0u ?
+            (uint16_t)ATHENA_CSS3_CASCADE_INLINE : (uint16_t)0u;
+        const uint16_t important = (declaration.flags & ATHENA_CSS_DECLARATION_IMPORTANT) != 0u ?
+            (uint16_t)ATHENA_CSS3_CASCADE_IMPORTANT : (uint16_t)0u;
+        if (declaration.rule_index != record.rule_index ||
+            (record.flags & (ATHENA_CSS3_CASCADE_INLINE | ATHENA_CSS3_CASCADE_IMPORTANT)) !=
+            (inline_flag | important))
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        if ((inline_flag != 0u && (record.ids != 0u || record.classes != 0u || record.tags != 0u)) ||
+            ((record.flags & ATHENA_CSS3_CASCADE_ALL) == 0u &&
+             record.property_name_id != declaration.property_name_id))
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        if ((record.flags & ATHENA_CSS3_CASCADE_ALL) != 0u)
+        {
+            athena_interned_string_t name;
+            athena_text_view_t text;
+            if (!athena_detail_semantic_string_at(image, declaration.property_name_id,
+                &name, &text) || text.size != 3u || memcmp(text.data, "all", 3u) != 0)
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+    }
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_cascade_color(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_css3_cascade_t* value) ATHENA_NOEXCEPT
+{
+    if (value == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(value, 0, sizeof(*value));
+    const athena_status_t enabled = athena_detail_cascade3_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_cascade3_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    uint16_t left = 0u, right = view.count;
+    while (left < right)
+    {
+        const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+        athena_css3_cascade_t record;
+        memcpy(&record, view.data + (size_t)middle * sizeof(record), sizeof(record));
+        if (record.node_index < node_index) left = (uint16_t)(middle + 1u);
+        else right = middle;
+    }
+    if (left == view.count) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    athena_css3_cascade_t record;
+    memcpy(&record, view.data + (size_t)left * sizeof(record), sizeof(record));
+    if (record.node_index != node_index) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    *value = record;
+    return ATHENA_STATUS_SUCCESS;
+}
+#else
+athena_status_t athena_css3_cascade_color(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_css3_cascade_t* value) ATHENA_NOEXCEPT
+{
+    (void)image;
+    (void)node_index;
+    (void)extension;
+    (void)value;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+#endif
 
 #if (ATHENA_CSS1_BORDER_STYLE_ENABLED || ATHENA_CSS2_OUTLINE_ENABLED) && \
     ATHENA_LAYOUT_ENABLED && ATHENA_PAINT_ENABLED
@@ -31154,6 +31383,15 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
     athena_package_section_t css_grammar_section;
     if (athena_package_section_find(&package->header, package->payload,
         ATHENA_PACKAGE_SECTION_CSS_GRAMMAR_3, &css_grammar_section) != 0u)
+    {
+        memset(image, 0, sizeof(*image));
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    }
+#endif
+#if !ATHENA_CSS_CASCADE3_ENABLED
+    athena_package_section_t css_cascade3_section;
+    if (athena_package_section_find(&package->header, package->payload,
+        ATHENA_PACKAGE_SECTION_CSS_CASCADE_3, &css_cascade3_section) != 0u)
     {
         memset(image, 0, sizeof(*image));
         return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;

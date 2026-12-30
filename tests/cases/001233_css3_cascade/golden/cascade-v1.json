@@ -1,0 +1,197 @@
+{
+  "browser_comparisons": {
+    "author_all_exact": 8,
+    "browser_pixel_identity_claimed": false,
+    "browser_png_sha256": "6c7658936718ebb130e39b60f86c07285069bfea3cc639a14873b254bff0d18f",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "chromium_unicode_bidi_deltas": 1,
+    "comparison": "Eight author/inline/all colors match; virtual origin ranks and the Chromium unicode-bidi reset delta are explicit",
+    "documents": 1,
+    "dpr": 1,
+    "from_surface": true,
+    "metadata_fnv1a": "0xC93C0A7E",
+    "origin_spec_deltas": [
+      {
+        "athena": 875902719,
+        "athena_origin": 5,
+        "brave_author": 471670527,
+        "id": "animation"
+      },
+      {
+        "athena": 926431743,
+        "athena_origin": 8,
+        "brave_author": 522199551,
+        "id": "transition"
+      },
+      {
+        "athena": 673786623,
+        "athena_origin": 6,
+        "brave_author": 572728575,
+        "id": "user-important"
+      },
+      {
+        "athena": 825373695,
+        "athena_origin": 7,
+        "brave_author": 623257599,
+        "id": "ua-important"
+      }
+    ],
+    "raster_pixel_deltas": 28985,
+    "reference_rgba_fnv1a": "0x07B1ED15",
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "animation.css": {
+      "fnv1a": "0x2283FCBF",
+      "path": "tests/cases/001233_css3_cascade/input/animation.css"
+    },
+    "cascade.athbake": {
+      "fnv1a": "0xDDB1BEBA",
+      "path": "tests/cases/001233_css3_cascade/input/cascade.athbake"
+    },
+    "cascade.css": {
+      "fnv1a": "0x36631B3B",
+      "path": "tests/cases/001233_css3_cascade/input/cascade.css"
+    },
+    "cascade.html": {
+      "fnv1a": "0x0913E49C",
+      "path": "tests/cases/001233_css3_cascade/input/cascade.html"
+    },
+    "invalid.athbake": {
+      "fnv1a": "0x0837E9E3",
+      "path": "tests/cases/001233_css3_cascade/input/invalid.athbake"
+    },
+    "transition.css": {
+      "fnv1a": "0x0C6CD153",
+      "path": "tests/cases/001233_css3_cascade/input/transition.css"
+    },
+    "ua.css": {
+      "fnv1a": "0xE949A940",
+      "path": "tests/cases/001233_css3_cascade/input/ua.css"
+    },
+    "user.css": {
+      "fnv1a": "0x923FDD8F",
+      "path": "tests/cases/001233_css3_cascade/input/user.css"
+    },
+    "wpt-inventory.txt": {
+      "fnv1a": "0x6D7CE7B3",
+      "path": "tests/cases/001233_css3_cascade/input/wpt-inventory.txt"
+    },
+    "wpt/inherit-001.xht": {
+      "fnv1a": "0x41AF1D88",
+      "path": "tests/cases/001233_css3_cascade/input/wpt/inherit-001.xht"
+    },
+    "wpt/specificity-002.xht": {
+      "fnv1a": "0x9CA065F9",
+      "path": "tests/cases/001233_css3_cascade/input/wpt/specificity-002.xht"
+    },
+    "wpt/specificity-003.xht": {
+      "fnv1a": "0x59F958DC",
+      "path": "tests/cases/001233_css3_cascade/input/wpt/specificity-003.xht"
+    }
+  },
+  "profile": "CSS_CASCADE_3",
+  "reference": {
+    "browser_comparison_applicable": true,
+    "kind": "SPEC_GOLDEN",
+    "module": "CSS Cascading Level 3",
+    "revision": "fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a",
+    "source": "https://raw.githubusercontent.com/w3c/csswg-drafts/fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a/css-cascade-3/Overview.bs"
+  },
+  "schema": 1,
+  "scope": {
+    "all_initial_inherit_unset": true,
+    "animation_engine_claimed": false,
+    "animation_transition_manifest_origins": true,
+    "browser_identical_claimed": false,
+    "complete_cascade3_claimed": false,
+    "complete_selectors_claimed": false,
+    "custom_properties_preserved": true,
+    "direction_unicode_bidi_exclusions": true,
+    "full_w3c_suite_claimed": false,
+    "inline_style_rules": true,
+    "origin_importance_specificity_order": true,
+    "unexecuted_wpt_inputs_are_pending": true
+  },
+  "status": "PASS",
+  "supported": {
+    "all_keywords": 3,
+    "cascade_records": 16,
+    "commands": 14,
+    "custom_properties_preserved": 1,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "draw_calls": 4,
+    "feature_id": 89,
+    "glyphs": 13,
+    "inline_rules": 4,
+    "negative_manifests": 1,
+    "origin_ranks": 8,
+    "package_bytes": 8256,
+    "package_fnv1a": "0x5F5812FC",
+    "package_path": "tests/cases/001233_css3_cascade/golden/cascade-v1.athb",
+    "physical_preorder_validated": true,
+    "record_bytes": 24,
+    "section": 84,
+    "sections": 26,
+    "targets": 12,
+    "text_runs": 12,
+    "wpt": {
+      "excluded": 61,
+      "executed": [
+        {
+          "color": 8388863,
+          "declaration": "color",
+          "ids": 0,
+          "inline": 1,
+          "origin": 3,
+          "path": "cascade/specificity-002.xht",
+          "status": "PASS",
+          "tags": 0
+        },
+        {
+          "color": 8388863,
+          "declaration": "color",
+          "ids": 1,
+          "inline": 0,
+          "origin": 3,
+          "path": "cascade/specificity-003.xht",
+          "status": "PASS",
+          "tags": 0
+        },
+        {
+          "color": 8388863,
+          "declaration": "inherit",
+          "ids": 0,
+          "inline": 0,
+          "origin": 3,
+          "path": "cascade/inherit-001.xht",
+          "status": "PASS",
+          "tags": 2
+        }
+      ],
+      "full_suite_pass_claimed": false,
+      "inventory_fnv1a": "0x6D7CE7B3",
+      "inventory_path": "tests/cases/001233_css3_cascade/input/wpt-inventory.txt",
+      "pending": 98,
+      "revision": "4ad746aa56904f76f7ae069c404c66de1e30564d",
+      "supported": 3,
+      "total_files": 162,
+      "tree": "b390983ed6d7a6cf9064feee4116670169961f77",
+      "upstream": "https://github.com/web-platform-tests/wpt/tree/4ad746aa56904f76f7ae069c404c66de1e30564d/css/CSS2/cascade"
+    }
+  },
+  "validation": {
+    "all_box_inheritance_checked": true,
+    "c99_two_sequential_reads": true,
+    "compile_disabled_smoke": true,
+    "custom_property_checked": true,
+    "deterministic_repeated_bake": true,
+    "layout_text_colors_checked": true,
+    "per_package_timeout_seconds": 15,
+    "rtl_glyph_order_checked": true,
+    "runtime_disabled_smoke": true,
+    "upstream_wpt_executed": true,
+    "wpt_inventory_complete": true
+  }
+}

@@ -12,10 +12,10 @@ BEHAVIOR:CSS2.0:CSS_2_0:at-page|000070|000070_behavior_css_2_0_at_page|CSS2.0|at
 BEHAVIOR:CSS2.0:CSS_2_0:attribute-selectors|000071|000071_behavior_css_2_0_attribute_selectors|CSS2.0|attribute-selectors|PASS
 BEHAVIOR:CSS2.0:CSS_2_0:aural-media|000072|000072_behavior_css_2_0_aural_media|CSS2.0|aural-media|IMPLEMENTING
 BEHAVIOR:CSS2.0:CSS_2_0:cascade-important|000073|000073_behavior_css_2_0_cascade_important|CSS2.0|cascade-important|PASS
-BEHAVIOR:CSS2.0:CSS_2_0:counters|000074|000074_behavior_css_2_0_counters|CSS2.0|counters|IMPLEMENTING
+BEHAVIOR:CSS2.0:CSS_2_0:counters|000074|000074_behavior_css_2_0_counters|CSS2.0|counters|PASS
 BEHAVIOR:CSS2.0:CSS_2_0:float-position|000075|000075_behavior_css_2_0_float_position|CSS2.0|float-position|IMPLEMENTING
-BEHAVIOR:CSS2.0:CSS_2_0:generated-content|000076|000076_behavior_css_2_0_generated_content|CSS2.0|generated-content|IMPLEMENTING
-BEHAVIOR:CSS2.0:CSS_2_0:quotes|000077|000077_behavior_css_2_0_quotes|CSS2.0|quotes|IMPLEMENTING
+BEHAVIOR:CSS2.0:CSS_2_0:generated-content|000076|000076_behavior_css_2_0_generated_content|CSS2.0|generated-content|PASS
+BEHAVIOR:CSS2.0:CSS_2_0:quotes|000077|000077_behavior_css_2_0_quotes|CSS2.0|quotes|PASS
 BEHAVIOR:CSS2.0:CSS_2_0:selector-combinators|000078|000078_behavior_css_2_0_selector_combinators|CSS2.0|selector-combinators|PASS
 BEHAVIOR:CSS2.1:CSS_2_1:at-import|000079|000079_behavior_css_2_1_at_import|CSS2.1|at-import|IMPLEMENTING
 BEHAVIOR:CSS2.1:CSS_2_1:at-media|000080|000080_behavior_css_2_1_at_media|CSS2.1|at-media|IMPLEMENTING
@@ -611,7 +611,7 @@ CSS_PROPERTY:margin-inline-start|000669|000669_css_margin_inline_start|CSS|margi
 CSS_PROPERTY:margin-left|000670|000670_css_margin_left|CSS|margin-left|IMPLEMENTING
 CSS_PROPERTY:margin-right|000671|000671_css_margin_right|CSS|margin-right|IMPLEMENTING
 CSS_PROPERTY:margin-top|000672|000672_css_margin_top|CSS|margin-top|IMPLEMENTING
-CSS_PROPERTY:marker-offset|000673|000673_css_marker_offset|CSS|marker-offset|IMPLEMENTING
+CSS_PROPERTY:marker-offset|000673|000673_css_marker_offset|CSS|marker-offset|PASS
 CSS_PROPERTY:marker-side|000674|000674_css_marker_side|CSS|marker-side|IMPLEMENTING
 CSS_PROPERTY:marks|000675|000675_css_marks|CSS|marks|IMPLEMENTING
 CSS_PROPERTY:marquee-direction|000676|000676_css_marquee_direction|CSS|marquee-direction|IMPLEMENTING

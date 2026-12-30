@@ -173,10 +173,10 @@ CSS2.0|2.0 original|at-page|N/A:behavior-only|Apply named page rules and page ma
 CSS2.0|2.0 original|attribute-selectors|N/A:behavior-only|Match presence, exact, includes and dash attribute selectors|000071|PASS|SPEC_GOLDEN tests/cases/001214_css2_selectors/golden/selectors-v1.json; https://www.w3.org/TR/1998/REC-CSS2-19980512/#attribute-selectors
 CSS2.0|2.0 original|aural-media|N/A:behavior-only|Evaluate the profile's aural or speech behavior|000072|IMPLEMENTING|https://www.w3.org/TR/1998/REC-CSS2-19980512/#aural
 CSS2.0|2.0 original|cascade-important|N/A:behavior-only|Resolve author, user and important origin ordering|000073|PASS|SPEC_GOLDEN tests/cases/001215_css2_cascade_origins/golden/origins-v1.json; https://www.w3.org/TR/1998/REC-CSS2-19980512/#cascade
-CSS2.0|2.0 original|counters|N/A:behavior-only|Increment, reset and render nested counters|000074|IMPLEMENTING|https://www.w3.org/TR/1998/REC-CSS2-19980512/#counters
+CSS2.0|2.0 original|counters|N/A:behavior-only|Increment, reset and render nested counters|000074|PASS|SPEC_GOLDEN tests/cases/001220_css2_content/golden/content-v1.json; https://www.w3.org/TR/1998/REC-CSS2-19980512/#counters
 CSS2.0|2.0 original|float-position|N/A:behavior-only|Resolve float clearance and positioned stacking|000075|IMPLEMENTING|https://www.w3.org/TR/1998/REC-CSS2-19980512/#float-position
-CSS2.0|2.0 original|generated-content|N/A:behavior-only|Generate before and after content|000076|IMPLEMENTING|https://www.w3.org/TR/1998/REC-CSS2-19980512/#generate
-CSS2.0|2.0 original|quotes|N/A:behavior-only|Resolve quote pairs and nesting|000077|IMPLEMENTING|https://www.w3.org/TR/1998/REC-CSS2-19980512/#quotes
+CSS2.0|2.0 original|generated-content|N/A:behavior-only|Generate before and after content|000076|PASS|SPEC_GOLDEN tests/cases/001220_css2_content/golden/content-v1.json; https://www.w3.org/TR/1998/REC-CSS2-19980512/#generate
+CSS2.0|2.0 original|quotes|N/A:behavior-only|Resolve quote pairs and nesting|000077|PASS|SPEC_GOLDEN tests/cases/001220_css2_content/golden/content-v1.json; https://www.w3.org/TR/1998/REC-CSS2-19980512/#quotes
 CSS2.0|2.0 original|selector-combinators|N/A:behavior-only|Match descendant, child and adjacent selectors|000078|PASS|SPEC_GOLDEN tests/cases/001214_css2_selectors/golden/selectors-v1.json; https://www.w3.org/TR/1998/REC-CSS2-19980512/#selector
 CSS2.1|2.1|at-import|N/A:behavior-only|Import and order external style sheets|000079|IMPLEMENTING|https://www.w3.org/TR/2011/REC-CSS2-20110607/#at-import
 CSS2.1|2.1|at-media|N/A:behavior-only|Evaluate media-dependent style rules|000080|IMPLEMENTING|https://www.w3.org/TR/2011/REC-CSS2-20110607/#at-media
@@ -729,14 +729,14 @@ CSS_SIZING_3|3|column-width|column-width|Registry baseline for grammar, cascade,
 CSS_MULTICOL_1|1|column-width|column-width|Registry baseline for grammar, cascade, computed value, layout and paint|000553|IMPLEMENTING|https://www.w3.org/TR/css-multicol-1/#cw
 CSS_MULTICOL_1|1|columns|columns|Registry baseline for grammar, cascade, computed value, layout and paint|000554|IMPLEMENTING|https://www.w3.org/TR/css-multicol-1/#columns
 CSS_CONTAIN_1|1|contain|contain|Registry baseline for grammar, cascade, computed value, layout and paint|000555|IMPLEMENTING|https://www.w3.org/TR/css-contain-1/#contain-property
-CSS_2_0|2.0 original|content|content|Registry baseline for grammar, cascade, computed value, layout and paint|000556|IMPLEMENTING|https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-content
+CSS_2_0|2.0 original|content|content|Registry baseline for grammar, cascade, computed value, layout and paint|000556|PASS|SPEC_GOLDEN tests/cases/001220_css2_content/golden/content-v1.json; https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-content
 CSS_2_1|2.1|content|content|Registry baseline for grammar, cascade, computed value, layout and paint|000556|IMPLEMENTING|https://www.w3.org/TR/2011/REC-CSS2-20110607/#propdef-content
 CSS_CONTENT_3|3|content|content|Registry baseline for grammar, cascade, computed value, layout and paint|000556|IMPLEMENTING|https://www.w3.org/TR/css-content-3/#content-property
 CSS_GCPM_3|3|content|content|Registry baseline for grammar, cascade, computed value, layout and paint|000556|IMPLEMENTING|https://www.w3.org/TR/css-gcpm-3/#element-syntax
-CSS_2_0|2.0 original|counter-increment|counter-increment|Registry baseline for grammar, cascade, computed value, layout and paint|000557|IMPLEMENTING|https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-counter-increment
+CSS_2_0|2.0 original|counter-increment|counter-increment|Registry baseline for grammar, cascade, computed value, layout and paint|000557|PASS|SPEC_GOLDEN tests/cases/001220_css2_content/golden/content-v1.json; https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-counter-increment
 CSS_2_1|2.1|counter-increment|counter-increment|Registry baseline for grammar, cascade, computed value, layout and paint|000557|IMPLEMENTING|https://www.w3.org/TR/2011/REC-CSS2-20110607/#propdef-counter-increment
 CSS_LISTS_3|3|counter-increment|counter-increment|Registry baseline for grammar, cascade, computed value, layout and paint|000557|IMPLEMENTING|https://www.w3.org/TR/css-lists-3/#increment-set
-CSS_2_0|2.0 original|counter-reset|counter-reset|Registry baseline for grammar, cascade, computed value, layout and paint|000558|IMPLEMENTING|https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-counter-reset
+CSS_2_0|2.0 original|counter-reset|counter-reset|Registry baseline for grammar, cascade, computed value, layout and paint|000558|PASS|SPEC_GOLDEN tests/cases/001220_css2_content/golden/content-v1.json; https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-counter-reset
 CSS_2_1|2.1|counter-reset|counter-reset|Registry baseline for grammar, cascade, computed value, layout and paint|000558|IMPLEMENTING|https://www.w3.org/TR/2011/REC-CSS2-20110607/#propdef-counter-reset
 CSS_LISTS_3|3|counter-reset|counter-reset|Registry baseline for grammar, cascade, computed value, layout and paint|000558|IMPLEMENTING|https://www.w3.org/TR/css-lists-3/#counter-reset
 CSS_LISTS_3|3|counter-set|counter-set|Registry baseline for grammar, cascade, computed value, layout and paint|000559|IMPLEMENTING|https://www.w3.org/TR/css-lists-3/#increment-set
@@ -958,7 +958,7 @@ CSS_1|1 revised 11 Apr 2008|margin-top|margin-top|Registry baseline for grammar,
 CSS_2_0|2.0 original|margin-top|margin-top|Registry baseline for grammar, cascade, computed value, layout and paint|000672|IMPLEMENTING|https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-margin-top
 CSS_2_1|2.1|margin-top|margin-top|Registry baseline for grammar, cascade, computed value, layout and paint|000672|IMPLEMENTING|https://www.w3.org/TR/2011/REC-CSS2-20110607/#propdef-margin-top
 CSS_BOX_3|3|margin-top|margin-top|Registry baseline for grammar, cascade, computed value, layout and paint|000672|IMPLEMENTING|https://www.w3.org/TR/css-box-3/#placement
-CSS_2_0|2.0 original|marker-offset|marker-offset|Registry baseline for grammar, cascade, computed value, layout and paint|000673|IMPLEMENTING|https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-marker-offset
+CSS_2_0|2.0 original|marker-offset|marker-offset|Registry baseline for grammar, cascade, computed value, layout and paint|000673|PASS|SPEC_GOLDEN tests/cases/001220_css2_content/golden/content-v1.json; https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-marker-offset
 CSS_LISTS_3|3|marker-side|marker-side|Registry baseline for grammar, cascade, computed value, layout and paint|000674|IMPLEMENTING|https://www.w3.org/TR/css-lists-3/#marker-side
 CSS_2_0|2.0 original|marks|marks|Registry baseline for grammar, cascade, computed value, layout and paint|000675|IMPLEMENTING|https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-marks
 CSS_MARQUEE_3|3 historical|marquee-direction|marquee-direction|Registry baseline for grammar, cascade, computed value, layout and paint|000676|IMPLEMENTING|https://www.w3.org/TR/2008/CR-css3-marquee-20081205/#marquee-direction
@@ -1088,7 +1088,7 @@ CSS_2_0|2.0 original|position|position|Registry baseline for grammar, cascade, c
 CSS_2_1|2.1|position|position|Registry baseline for grammar, cascade, computed value, layout and paint|000750|IMPLEMENTING|https://www.w3.org/TR/2011/REC-CSS2-20110607/#propdef-position
 CSS_GCPM_3|3|position|position|Registry baseline for grammar, cascade, computed value, layout and paint|000750|IMPLEMENTING|https://www.w3.org/TR/css-gcpm-3/#running-syntax
 CSS_POSITION_3|3|position|position|Registry baseline for grammar, cascade, computed value, layout and paint|000750|IMPLEMENTING|https://www.w3.org/TR/css-position-3/#position-property
-CSS_2_0|2.0 original|quotes|quotes|Registry baseline for grammar, cascade, computed value, layout and paint|000751|IMPLEMENTING|https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-quotes
+CSS_2_0|2.0 original|quotes|quotes|Registry baseline for grammar, cascade, computed value, layout and paint|000751|PASS|SPEC_GOLDEN tests/cases/001220_css2_content/golden/content-v1.json; https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-quotes
 CSS_2_1|2.1|quotes|quotes|Registry baseline for grammar, cascade, computed value, layout and paint|000751|IMPLEMENTING|https://www.w3.org/TR/2011/REC-CSS2-20110607/#propdef-quotes
 CSS_CONTENT_3|3|quotes|quotes|Registry baseline for grammar, cascade, computed value, layout and paint|000751|IMPLEMENTING|https://www.w3.org/TR/css-content-3/#quotes-property
 CSS_REGIONS_3|3 historical|region-overflow|region-overflow|Registry baseline for grammar, cascade, computed value, layout and paint|000752|IMPLEMENTING|https://www.w3.org/TR/2012/WD-css3-regions-20120823/#region-overflow

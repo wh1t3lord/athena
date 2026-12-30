@@ -1,5 +1,32 @@
 # Athena — история выполненной работы
 
+## 2026-12-30 — Этап 5.2.6: CSS2 generated content и counters
+
+1. **Feature 79 и versioned generated records.**
+   - Добавлены default-on `ATHENA_CSS2_CONTENT_ENABLED`, independent extended runtime switch, optional word `0x8000`, C99 `athena_css2_content` и `athena_css2_counter`. Compile-off lookups возвращают `NOT_COMPILED`, compile-disabled semantic/layout opening отклоняет sections 71/72.
+   - Section 71 содержит 20-byte records с owner/declaration/rule/pseudo/run ranges и signed-Q4 marker offset. Section 72 содержит 16-byte counter snapshots с update/scope nodes, signed value и declaration-relative name range. Дополнительные strings и pointer fixups не требуются.
+
+2. **Generated content и iterative counters.**
+   - Реализованы single/double-colon before/after, strings/escapes, `attr()`, `counter()`, `counters()`, reset/increment, все quote keywords, `none`, `normal`, `inherit`, `display:marker` и `marker-offset`. Pseudo declarations используют существующий specificity/origin priority и не попадают в обычный style элемента.
+   - Counter reset создаёт scope, increment обновляет ближайший active counter, subtree exit удаляет expired scope. Сериализуются только изменённые snapshots; `counter()` выбирает nearest value, `counters()` проходит active scopes outer→inner.
+   - Generated strings/counters разрешены в existing text/glyph arrays во время bake. Matched loading выполняет два sequential reads без pseudo-DOM construction или runtime content parsing; весь fixture занимает один draw call.
+
+3. **Case `001220_css2_content` и Brave evidence.**
+   - Fixture содержит **13 content records**, **9 counter snapshots**, **33 DOM nodes**, **17 rules**, **13 boxes**, **43 text runs**, **63 glyphs**, **43 commands / 1 batch/draw call**. Package — **9 408 bytes / 26 sections**, FNV-1a `0xA8E13BBB`; RGBA — `0x89F5FCE5`.
+   - Проверены first/second/third generated strings, final item values 2/3/4, nested values 2/4, fresh marker scope, quote sequence `<Q<<N>>>Q`, suppressed records, after-pass increment и marker `*` с 8px offset.
+   - Brave **159.1.101.68**, 640×480, DPR 1, `fromSurface=true`: **13/13 content**, **10/10 counter reset/increment**, **1/1 quotes**, **44/44 geometry**, **63/63 codepoints**. `content:inherit` исправлен по реальному Chromium behavior: используется ordinary parent `content`, а не parent `::before`; child suppressed.
+   - Marker offset имеет **1 delta**; direct glyph-X — **2 exact + 5 deltas**, direct glyph-Y — **7 deltas** из-за fallback font/Range metrics. Raster — **4 679 pixel deltas**. Decimal counter style и scoped pseudo behavior не выдаются за полный CSS2 или browser-identical typography.
+
+4. **Registry, solutions и documentation.**
+   - CSS2.0 `content`, `counter-increment`, `counter-reset`, `quotes`, `marker-offset` и behaviors `generated-content`, `counters`, `quotes` получили linked evidence на `001220`.
+   - Пять committed solutions содержат **209/209/276/276/276 projects**, GUIDs `...0145–0147`; native runner выполняет **170 unique VS2013 tests**. Manifests — **1 220 cases / 2 364 mappings**, registry generation и evidence — **0 changed**.
+   - Добавлены English case README, `docs/css-2-generated-content.md`, binary section contract, root/IDE README и pseudo computed fields в `capture_brave.py`. `AGENTS.md` содержит запрет pseudo-DOM и runtime generated construction.
+
+5. **Verification.**
+   - Focused CTest — **3/3**, полный VS2026 Debug CTest — **1 387/1 387**, **51.39 s**. Manifest validator подтверждает **1 220 cases**, **5/5 solutions**, **170 native tests**.
+   - Focused gate — **10:11.945**: VS2013 **5:43.049**, VS2026 **2:15.683**, manifest/license **2:13.051**, whitespace **0.148 s**. Все четыре VS2013 configurations, applications, 170 native tests и manifests успешны.
+   - Hosted run [`52653587052`](https://github.com/wh1t3lord/athena/actions/runs/52653587052) предыдущего `7e7af55c` — **11/11 jobs success**.
+
 ## 2026-12-30 — Этап 5.2.5: CSS2 tables
 
 1. **Feature 78 и versioned table records.**

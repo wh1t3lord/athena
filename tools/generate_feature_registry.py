@@ -62,6 +62,9 @@ CSS2_BEHAVIOR_EVIDENCE = {
     "cascade-important": ("001215_css2_cascade_origins", "golden/origins-v1.json"),
     "at-import": ("001215_css2_cascade_origins", "golden/origins-v1.json"),
     "at-media": ("001215_css2_cascade_origins", "golden/origins-v1.json"),
+    "counters": ("001220_css2_content", "golden/content-v1.json"),
+    "generated-content": ("001220_css2_content", "golden/content-v1.json"),
+    "quotes": ("001220_css2_content", "golden/content-v1.json"),
 }
 CSS2_PROPERTY_EVIDENCE = {
     feature: ("001216_css2_text", "golden/text-v1.json")
@@ -79,6 +82,10 @@ CSS2_PROPERTY_EVIDENCE.update({
     feature: ("001219_css2_tables", "golden/tables-v1.json")
     for feature in ("display", "border-collapse", "border-spacing", "caption-side", "empty-cells",
         "table-layout")
+})
+CSS2_PROPERTY_EVIDENCE.update({
+    feature: ("001220_css2_content", "golden/content-v1.json")
+    for feature in ("content", "counter-increment", "counter-reset", "quotes", "marker-offset")
 })
 CSS1_BEHAVIOR_EVIDENCE = {
     "selector-class-id": ("001211_css1_cascade", "golden/cascade-v1.json"),

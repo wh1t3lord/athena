@@ -1,0 +1,17 @@
+* { color: #111111; font-family: monospace; font-size: 16px; line-height: 16px; margin: 0; padding: 0; }
+main, ol, ul, li, div, span { display: block; }
+#list { counter-reset: item 0 nested 4 negative -2; }
+li { counter-increment: item 1; }
+li:before { content: counter(item) ":" counter(negative) ":" attr(data-label) "[" counters(nested, ".") "]"; }
+li:after { content: "!"; }
+#first { counter-reset: nested 2; }
+#first:after { content: "!"; counter-increment: item 1; }
+#quotes { quotes: '<' '>' '<<' '>>'; }
+#quotes:before { content: open-quote "Q" no-open-quote open-quote "N" close-quote no-close-quote close-quote; }
+#suppressed:before { content: none; }
+#suppressed:after { content: normal; }
+#inherit-parent:before { content: "P"; }
+#inherit-child:before { content: inherit; }
+#markers { list-style: none; }
+#marker-one { display: list-item; }
+#marker-one:before { display: marker; marker-offset: 8px; content: "*"; }

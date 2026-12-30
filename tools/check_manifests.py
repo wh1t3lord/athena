@@ -109,6 +109,7 @@ from css2_text_evidence import outputs as generate_css2_text_evidence
 from css2_position_evidence import outputs as generate_css2_position_evidence
 from css2_sizing_evidence import outputs as generate_css2_sizing_evidence
 from css2_tables_evidence import outputs as generate_css2_tables_evidence
+from css2_content_evidence import outputs as generate_css2_content_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -283,11 +284,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 206),
-        "vs17": ("v141", 206),
-        "vs19": ("v142", 273),
-        "vs22": ("v143", 273),
-        "vs26": ("v145", 273),
+        "vs13": ("v120", 209),
+        "vs17": ("v141", 209),
+        "vs19": ("v142", 276),
+        "vs22": ("v143", 276),
+        "vs26": ("v145", 276),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -4088,6 +4089,89 @@ def validate_css2_tables():
         fail("CSS2 tables CTest registration is incomplete")
 
 
+def validate_css2_content():
+    case = "001220_css2_content"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "content-manifest.txt")
+    for key, value in (("schema", 1), ("ids", 11), ("content_records", 13),
+            ("counter_records", 9), ("content_record_bytes", 20), ("counter_record_bytes", 16),
+            ("section_version", 1), ("feature_extension_section", 54), ("content_section", 71),
+            ("counter_section", 72), ("feature_id", 79), ("text_runs", 43), ("glyphs", 63),
+            ("commands", 43), ("batches", 1), ("draw_calls", 1), ("computed_content_exact", 13),
+            ("computed_content_deltas", 0), ("counter_style_exact", 10), ("counter_style_deltas", 0),
+            ("quotes_exact", 1), ("marker_offset_deltas", 1), ("geometry_exact", 44),
+            ("geometry_deltas", 0), ("glyph_sequence_exact", 63), ("glyph_sequence_deltas", 0),
+            ("direct_glyph_y_exact", 0), ("direct_glyph_y_deltas", 7), ("direct_glyph_x_exact", 2),
+            ("direct_glyph_x_deltas", 5), ("negative_manifests", 1), ("raster_pixel_deltas", 4679),
+            ("differences", 0), ("package_bytes", 9408), ("complete_css2", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS2 content manifest mismatch: " + key)
+    if fields["profile"] != "CSS_2_GENERATED_CONTENT" or fields["status"] != "PASS":
+        fail("CSS2 content profile/status mismatch")
+    for path, content in generate_css2_content_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS2 content reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "content-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or supported["ids"] != 11 or \
+            supported["content_records"] != 13 or supported["counter_records"] != 9 or \
+            supported["dom_nodes"] != 33 or supported["rules"] != 17 or supported["boxes"] != 13 or \
+            supported["text_runs"] != 43 or supported["glyphs"] != 63 or supported["commands"] != 43 or \
+            supported["batches"] != 1 or supported["draw_calls"] != 1 or \
+            supported["feature_extension_section"] != 54 or supported["content_section"] != 71 or \
+            supported["counter_section"] != 72 or supported["feature_id"] != 79 or \
+            supported["sections"] != 26 or supported["negative_manifests"] != 1 or \
+            supported["differences"] != 0 or not supported["deterministic_repeated_bake"] or \
+            not supported["physical_preorder_validated"]:
+        fail("CSS2 content comparison inventory mismatch")
+    binary = (ROOT / supported["package_path"]).read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+        fail("CSS2 content package identity mismatch")
+    rgba = (directory / "content-v1.rgba").read_bytes()
+    if evidence["rendering"]["reference_rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("CSS2 content RGBA identity mismatch")
+    browser_path = directory / "browser-content.json"
+    if evidence["browser_comparisons"]["metadata_fnv1a"] != html50_metadata_content_id(browser_path):
+        fail("CSS2 content browser metadata identity mismatch")
+    browser_png = (directory / "browser-content.png").read_bytes()
+    if evidence["rendering"]["browser_png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("CSS2 content browser PNG identity mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["computed_content_exact"] != 13 or len(browser["computed_content_deltas"]) != 0 or \
+            browser["counter_style_exact"] != 10 or len(browser["counter_style_deltas"]) != 0 or \
+            browser["quotes_exact"] != 1 or browser["marker_offset_deltas"] != 1 or \
+            browser["geometry_exact"] != 44 or len(browser["geometry_deltas"]) != 0 or \
+            browser["glyph_sequence_exact"] != 63 or browser["glyph_sequence_deltas"] != 0 or \
+            browser["direct_glyph_y_exact"] != 0 or len(browser["direct_glyph_y_deltas"]) != 7 or \
+            browser["direct_glyph_x_exact"] != 2 or len(browser["direct_glyph_x_deltas"]) != 5:
+        fail("CSS2 content browser inventory mismatch")
+    rendering = evidence["rendering"]
+    if rendering["visible_glyph_checks"] != 63 or not rendering["from_surface"] or \
+            rendering["browser_pixel_identity_claimed"] or rendering["raster_pixel_deltas"] != 4679:
+        fail("CSS2 content rendering evidence mismatch")
+    scope = evidence["scope"]
+    if not scope["before_after"] or not scope["strings_and_escapes"] or \
+            not scope["attr_counter_counters"] or not scope["iterative_counter_scopes"] or \
+            not scope["quote_keywords"] or not scope["none_normal_inherit"] or \
+            not scope["display_marker_and_offset"] or not scope["decimal_counter_style_only"] or \
+            scope["pseudo_style_cascade_claimed"] or scope["complete_css2_claimed"] or \
+            scope["browser_identical_typography_claimed"] or scope["existing_config_and_header_abi_changed"]:
+        fail("CSS2 content scope exceeds implemented behavior")
+    validation = evidence["validation"]
+    if not validation["reference_rgba_reproduced"] or not validation["legacy_profile_without_directive"] or \
+            not validation["malformed_records_rejected"] or not validation["invalid_directive_rejected"] or \
+            not validation["compile_and_runtime_switches"]:
+        fail("CSS2 content validation contract mismatch")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS2 content input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    if "athena_css2_content_smoke" not in cmake or "athena_css2_content_corpus" not in cmake or \
+            "athena_css2_content_disabled_smoke" not in cmake:
+        fail("CSS2 content CTest registration is incomplete")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -4600,8 +4684,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 168:
-        fail("VS2013 runner must invoke 168 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 170:
+        fail("VS2013 runner must invoke 170 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -4861,6 +4945,7 @@ def main():
         validate_css2_position()
         validate_css2_sizing()
         validate_css2_tables()
+        validate_css2_content()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

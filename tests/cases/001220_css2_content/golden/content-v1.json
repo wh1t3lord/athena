@@ -1,0 +1,163 @@
+{
+  "browser_comparisons": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "computed_content_deltas": [],
+    "computed_content_exact": 13,
+    "counter_style_deltas": [],
+    "counter_style_exact": 10,
+    "direct_glyph_x_deltas": [
+      {
+        "athena": 120.0,
+        "brave": 131.953125,
+        "id": "first"
+      },
+      {
+        "athena": 112.0,
+        "brave": 123.15625,
+        "id": "second"
+      },
+      {
+        "athena": 104.0,
+        "brave": 114.359375,
+        "id": "third"
+      },
+      {
+        "athena": 64.0,
+        "brave": 70.375,
+        "id": "quotes"
+      },
+      {
+        "athena": 0.0,
+        "brave": 8.796875,
+        "id": "marker-one"
+      }
+    ],
+    "direct_glyph_x_exact": 2,
+    "direct_glyph_y_deltas": [
+      {
+        "athena": 0.0,
+        "brave": -2,
+        "id": "first"
+      },
+      {
+        "athena": 0.0,
+        "brave": -2,
+        "id": "second"
+      },
+      {
+        "athena": 0.0,
+        "brave": -2,
+        "id": "third"
+      },
+      {
+        "athena": 0.0,
+        "brave": -2,
+        "id": "quotes"
+      },
+      {
+        "athena": 0.0,
+        "brave": -2,
+        "id": "suppressed"
+      },
+      {
+        "athena": 0.0,
+        "brave": -2,
+        "id": "inherit-child"
+      },
+      {
+        "athena": 0.0,
+        "brave": -2,
+        "id": "marker-one"
+      }
+    ],
+    "direct_glyph_y_exact": 0,
+    "documents": 1,
+    "dpr": 1,
+    "geometry_deltas": [],
+    "geometry_exact": 44,
+    "glyph_sequence_deltas": 0,
+    "glyph_sequence_exact": 63,
+    "marker_offset_deltas": 1,
+    "metadata_fnv1a": "0x85A1F33D",
+    "quotes_exact": 1,
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "content.athbake": {
+      "fnv1a": "0xAA17FA57",
+      "path": "tests/cases/001220_css2_content/input/content.athbake"
+    },
+    "content.css": {
+      "fnv1a": "0xC7353619",
+      "path": "tests/cases/001220_css2_content/input/content.css"
+    },
+    "content.html": {
+      "fnv1a": "0x2539C56C",
+      "path": "tests/cases/001220_css2_content/input/content.html"
+    },
+    "invalid.athbake": {
+      "fnv1a": "0x35CFB5A0",
+      "path": "tests/cases/001220_css2_content/input/invalid.athbake"
+    }
+  },
+  "profile": "CSS_2_GENERATED_CONTENT",
+  "rendering": {
+    "browser_pixel_identity_claimed": false,
+    "browser_png_sha256": "1ded329f1850bbc4f23e5cebeb5cc3a5bf5339e3b3790476a8a7257b2fedeb45",
+    "comparison": "Generated codepoints and owner geometry match; fallback font contours and advances are reported separately",
+    "from_surface": true,
+    "raster_pixel_deltas": 4679,
+    "reference_rgba_fnv1a": "0x89F5FCE5",
+    "visible_glyph_checks": 63
+  },
+  "schema": 1,
+  "scope": {
+    "attr_counter_counters": true,
+    "before_after": true,
+    "browser_identical_typography_claimed": false,
+    "complete_css2_claimed": false,
+    "decimal_counter_style_only": true,
+    "display_marker_and_offset": true,
+    "existing_config_and_header_abi_changed": false,
+    "iterative_counter_scopes": true,
+    "none_normal_inherit": true,
+    "pseudo_style_cascade_claimed": false,
+    "quote_keywords": true,
+    "strings_and_escapes": true
+  },
+  "status": "PASS",
+  "supported": {
+    "batches": 1,
+    "boxes": 13,
+    "commands": 43,
+    "content_records": 13,
+    "content_section": 71,
+    "counter_records": 9,
+    "counter_section": 72,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "dom_nodes": 33,
+    "draw_calls": 1,
+    "feature_extension_section": 54,
+    "feature_id": 79,
+    "glyphs": 63,
+    "ids": 11,
+    "negative_manifests": 1,
+    "package_bytes": 9408,
+    "package_fnv1a": "0xA8E13BBB",
+    "package_path": "tests/cases/001220_css2_content/golden/content-v1.athb",
+    "physical_preorder_validated": true,
+    "rules": 17,
+    "sections": 26,
+    "text_runs": 43
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_and_runtime_switches": true,
+    "invalid_directive_rejected": true,
+    "legacy_profile_without_directive": true,
+    "malformed_records_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "reference_rgba_reproduced": true
+  }
+}

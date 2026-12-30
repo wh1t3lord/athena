@@ -1,8 +1,8 @@
 behavior=Increment, reset and render nested counters
 css=input/site.css
 css_fnv1a=0xC3DA267F
-evidence=
-evidence_case=
+evidence=golden/content-v1.json
+evidence_case=001220_css2_content
 family=CSS2.0
 feature=counters
 html=input/index.html
@@ -13,4 +13,4 @@ profiles=CSS_2_0
 reason=
 reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#counters
 schema=1
-status=IMPLEMENTING
+status=PASS

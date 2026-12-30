@@ -1,0 +1,1 @@
+CSS Syntax Level 3 tokenizer: all 27 token kinds, caller-owned C99 cursor, numeric and Unicode payloads, feature 85, versioned section 79, independent compile/runtime switches and invalid manifests.

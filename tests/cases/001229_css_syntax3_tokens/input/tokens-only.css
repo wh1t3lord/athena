@@ -1,0 +1,6 @@
+/*c*/
+x {
+  a: ident func( #id #123 's' "d" "bad
+  b: url(foo) url("q") url(foo bar) +42 -3.5 25% 12px 1e2em U+00A0 U+1?? U+100-1FF;
+  c: : ; , [ ] ( ) { } <!-- --> @media @;
+}

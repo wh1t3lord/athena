@@ -1,0 +1,103 @@
+{
+  "inputs": {
+    "invalid.athbake": {
+      "fnv1a": "0x8D4ADD7C",
+      "path": "tests/cases/001229_css_syntax3_tokens/input/invalid.athbake"
+    },
+    "tokens-only.css": {
+      "fnv1a": "0xB5080A3A",
+      "path": "tests/cases/001229_css_syntax3_tokens/input/tokens-only.css"
+    },
+    "tokens.athbake": {
+      "fnv1a": "0x22566264",
+      "path": "tests/cases/001229_css_syntax3_tokens/input/tokens.athbake"
+    },
+    "tokens.css": {
+      "fnv1a": "0x69CA315E",
+      "path": "tests/cases/001229_css_syntax3_tokens/input/tokens.css"
+    },
+    "tokens.html": {
+      "fnv1a": "0x2C5DB84F",
+      "path": "tests/cases/001229_css_syntax3_tokens/input/tokens.html"
+    }
+  },
+  "profile": "CSS_SYNTAX_3_TOKENS",
+  "reference": {
+    "browser_comparison_applicable": false,
+    "kind": "SPEC_GOLDEN",
+    "module": "CSS Syntax Level 3",
+    "revision": "fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a",
+    "source": "https://raw.githubusercontent.com/w3c/csswg-drafts/fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a/css-syntax-3/Overview.bs"
+  },
+  "schema": 1,
+  "scope": {
+    "all_27_token_kinds": true,
+    "browser_rendering_claimed": false,
+    "compile_and_runtime_switches": true,
+    "complete_css3_claimed": false,
+    "complete_css_syntax_tokenization_claimed": false,
+    "full_css_grammar_claimed": false,
+    "numeric_and_unicode_payloads": true
+  },
+  "status": "PASS",
+  "supported": {
+    "css_sources": 2,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "dimensions": 2,
+    "feature_id": 85,
+    "kind_names": [
+      "ident",
+      "function",
+      "at-keyword",
+      "hash",
+      "string",
+      "bad-string",
+      "url",
+      "bad-url",
+      "delim",
+      "number",
+      "percentage",
+      "dimension",
+      "unicode-range",
+      "whitespace",
+      "cdo",
+      "cdc",
+      "colon",
+      "semicolon",
+      "comma",
+      "left-bracket",
+      "right-bracket",
+      "left-paren",
+      "right-paren",
+      "left-brace",
+      "right-brace",
+      "comment",
+      "eof"
+    ],
+    "negative_manifests": 1,
+    "package_bytes": 4160,
+    "package_fnv1a": "0xB800E9A3",
+    "package_path": "tests/cases/001229_css_syntax3_tokens/golden/tokens-v1.athb",
+    "physical_preorder_validated": true,
+    "record_bytes": 24,
+    "records": 97,
+    "section": 79,
+    "sections": 25,
+    "source_record_counts": {
+      "0": 84,
+      "1": 13
+    },
+    "token_kinds": 27,
+    "unicode_ranges": 3
+  },
+  "validation": {
+    "baked_lookup_all_27": true,
+    "c99_two_sequential_reads": true,
+    "compile_disabled_smoke": true,
+    "deterministic_repeated_bake": true,
+    "per_package_timeout_seconds": 15,
+    "runtime_disabled_smoke": true,
+    "standalone_cursor_all_27": true
+  }
+}

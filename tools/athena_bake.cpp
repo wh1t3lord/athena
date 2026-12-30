@@ -290,7 +290,7 @@ namespace
         {
             return ATHENA_SOURCE_KIND_HTML;
         }
-        if (strcmp(name, "css") == 0)
+        if (strcmp(name, "css") == 0 || strcmp(name, "tokens") == 0)
         {
             return ATHENA_SOURCE_KIND_CSS;
         }
@@ -340,6 +340,7 @@ namespace
         uint16_t resource_mode;
         uint32_t baked_offset;
         uint8_t origin;
+        uint8_t tokenize_only;
     };
 
     void normalize_text_source(source_file& file) ATHENA_NOEXCEPT
@@ -1285,6 +1286,7 @@ namespace
         bool css2_page_seen = false;
         bool css2_aural_seen = false;
         bool css21_seen = false;
+        bool css_syntax3_seen = false;
         uint8_t source_origin = ATHENA_CSS2_ORIGIN_AUTHOR_NORMAL;
         char line[1024];
         while ((status == ATHENA_STATUS_SUCCESS) && (fgets(line, sizeof(line), file) != 0))
@@ -1327,10 +1329,18 @@ namespace
                 {
                     status = external_runtime_size(source_path, &external_size);
                 }
+                if (strcmp(kind_name, "tokens") == 0 && !css_syntax3_seen)
+                {
+                    status = ATHENA_STATUS_INVALID_ARGUMENT;
+                }
                 if (status == ATHENA_STATUS_SUCCESS)
                 {
                     status = sources.add(source_path, path, root_size, kind,
                         resource_mode, external_size, &source_index);
+                }
+                if (status == ATHENA_STATUS_SUCCESS && strcmp(kind_name, "tokens") == 0)
+                {
+                    sources.items[source_index].tokenize_only = 1u;
                 }
                 if (status == ATHENA_STATUS_SUCCESS)
                 {
@@ -2116,6 +2126,24 @@ namespace
                 feature_extensions.words[(ATHENA_FEATURE_CSS_2_1 -
                     ATHENA_FEATURE_EXTENSION_BASE) / ATHENA_FEATURE_BITS_PER_WORD] |=
                     (uint16_t)((uint16_t)1u << ((ATHENA_FEATURE_CSS_2_1 -
+                    ATHENA_FEATURE_EXTENSION_BASE) % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+            }
+            else if (strcmp(command, "css-syntax3") == 0)
+            {
+                if (css_syntax3_seen || (*arguments != '\0') ||
+                    (config.css_profile != ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST))
+                {
+                    status = ATHENA_STATUS_INVALID_ARGUMENT;
+                    break;
+                }
+                css_syntax3_seen = true;
+#if !ATHENA_CSS_SYNTAX3_ENABLED
+                status = ATHENA_STATUS_NOT_COMPILED;
+#else
+                feature_extensions.words[(ATHENA_FEATURE_CSS_SYNTAX_3 -
+                    ATHENA_FEATURE_EXTENSION_BASE) / ATHENA_FEATURE_BITS_PER_WORD] |=
+                    (uint16_t)((uint16_t)1u << ((ATHENA_FEATURE_CSS_SYNTAX_3 -
                     ATHENA_FEATURE_EXTENSION_BASE) % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
             }
@@ -11567,7 +11595,8 @@ namespace
         for (uint16_t index = 0u; index < sources.items.size(); ++index)
         {
             const source_file& candidate = sources.items[index];
-            if (candidate.kind == ATHENA_SOURCE_KIND_CSS && candidate.path_size == end - begin &&
+            if (candidate.kind == ATHENA_SOURCE_KIND_CSS && candidate.tokenize_only == 0u &&
+                candidate.path_size == end - begin &&
                 memcmp(candidate.logical_path, data + begin, end - begin) == 0)
             {
                 target_index = index;
@@ -11585,7 +11614,8 @@ namespace
         uint32_t scan_positions[256] = {};
         for (uint16_t root = 0u; root < sources.items.size(); ++root)
         {
-            if (sources.items[root].kind != ATHENA_SOURCE_KIND_CSS || css_parsed_[root] != 0u)
+            if (sources.items[root].kind != ATHENA_SOURCE_KIND_CSS ||
+                sources.items[root].tokenize_only != 0u || css_parsed_[root] != 0u)
                 continue;
             uint16_t depth = 1u;
             stack[0] = root;
@@ -12796,6 +12826,7 @@ namespace
             else if ((source.kind == ATHENA_SOURCE_KIND_CSS) ||
                 (source.kind == ATHENA_SOURCE_KIND_RCSS))
             {
+                if (source.tokenize_only != 0u) continue;
                 if ((css1_cascade_ != 0u || css2_origins_ != 0u) && css_parsed_[index] != 0u) continue;
                 status = parse_css(source, index);
             }
@@ -13337,6 +13368,7 @@ namespace
         athena::vector<uint16_t> box_pages_;
         athena::vector<athena_css2_aural_t> aural_records_;
         athena::vector<athena_css21_delta_t> css21_deltas_;
+        athena::vector<athena_css_syntax_token_t> syntax_tokens_;
         athena::vector<athena_css2_counter_t> active_counters_;
         athena::vector<athena_css1_pseudo_t> pseudos_;
         athena::vector<list_image_request> list_image_requests_;
@@ -13381,6 +13413,7 @@ namespace
         uint8_t css2_page_;
         uint8_t css2_aural_;
         uint8_t css21_;
+        uint8_t css_syntax3_;
         uint16_t hidden_subtree_end_;
         uint16_t quote_depth_;
         bool ready_;
@@ -13672,7 +13705,7 @@ namespace
               positions_(memory), stacking_(memory), sizings_(memory), tables_(memory),
               contents_(memory), counters_(memory), outlines_(memory), cursors_(memory),
               page_styles_(memory), pages_(memory), box_pages_(memory), aural_records_(memory),
-              css21_deltas_(memory), active_counters_(memory), pseudos_(memory), list_image_requests_(memory),
+              css21_deltas_(memory), syntax_tokens_(memory), active_counters_(memory), pseudos_(memory), list_image_requests_(memory),
               vertical_glyphs_(memory), box_map_(memory), candidates_(memory), word_(memory), depth_(0u),
               html50_controls_(0u), css1_font_(0u), css1_color_(0u),
               css1_background_(0u), css1_spacing_(0u), css1_decoration_(0u), css1_transform_(0u),
@@ -13683,7 +13716,7 @@ namespace
               css1_cascade_(0u), css1_pseudo_(0u), css2_origins_(0u), css2_text_(0u),
               css2_position_(0u), css2_sizing_(0u), css2_table_(0u), css2_content_(0u),
               css2_outline_(0u), css2_cursor_(0u), css2_page_(0u), css2_aural_(0u), css21_(0u),
-              hidden_subtree_end_(0u),
+              css_syntax3_(0u), hidden_subtree_end_(0u),
               quote_depth_(0u), ready_(false)
         {
             memset(&profile_, 0, sizeof(profile_));
@@ -13731,6 +13764,7 @@ namespace
                 box_pages_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 aural_records_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 css21_deltas_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                syntax_tokens_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 active_counters_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 pseudos_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 list_image_requests_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -13758,6 +13792,7 @@ namespace
                 box_pages_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
                 aural_records_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
                 css21_deltas_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
+                syntax_tokens_.reserve(256u) == ATHENA_STATUS_SUCCESS &&
                 active_counters_.reserve(32u) == ATHENA_STATUS_SUCCESS;
         }
 
@@ -13931,6 +13966,11 @@ namespace
             css21_ = enabled;
         }
 
+        void set_css_syntax3(uint8_t enabled) ATHENA_NOEXCEPT
+        {
+            css_syntax3_ = enabled;
+        }
+
         bool ready() const ATHENA_NOEXCEPT
         {
             return ready_;
@@ -13982,6 +14022,7 @@ namespace
             box_pages_.clear();
             aural_records_.clear();
             css21_deltas_.clear();
+            syntax_tokens_.clear();
             active_counters_.clear();
             quote_depth_ = 0u;
             pseudos_.clear();
@@ -22209,7 +22250,31 @@ namespace
         profile_.font_size = font_size;
         profile_.flags = 0u;
         profile_.reserved = 0u;
-        athena_status_t status = box_map_.resize(semantic.nodes_.size());
+        athena_status_t status = ATHENA_STATUS_SUCCESS;
+        if (css_syntax3_ != 0u)
+        {
+            for (uint16_t source_index = 0u; source_index < sources.items.size(); ++source_index)
+            {
+                const source_file& source = sources.items[source_index];
+                if (source.kind != ATHENA_SOURCE_KIND_CSS && source.kind != ATHENA_SOURCE_KIND_RCSS)
+                    continue;
+                athena_css_syntax_cursor_t cursor;
+                status = athena_css_syntax_cursor_init(&cursor,
+                    athena_text_view_make((const char*)source.bytes, source.byte_size), 0);
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+                for (;;)
+                {
+                    athena_css_syntax_token_t token;
+                    status = athena_css_syntax_next(&cursor, &token);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                    token.source_index = source_index;
+                    status = syntax_tokens_.push_back(token);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                    if (token.kind == ATHENA_CSS_SYNTAX_EOF) break;
+                }
+            }
+        }
+        status = box_map_.resize(semantic.nodes_.size());
         if (status != ATHENA_STATUS_SUCCESS)
         {
             return status;
@@ -23276,6 +23341,11 @@ namespace
         {
             status = add_records(sections, ATHENA_PACKAGE_SECTION_CSS_2_1,
                 css21_deltas_.data(), (uint16_t)sizeof(athena_css21_delta_t), css21_deltas_.size(), 4u);
+        }
+        if (status == ATHENA_STATUS_SUCCESS && css_syntax3_ != 0u)
+        {
+            status = add_records(sections, ATHENA_PACKAGE_SECTION_CSS_SYNTAX_3,
+                syntax_tokens_.data(), (uint16_t)sizeof(athena_css_syntax_token_t), syntax_tokens_.size(), 4u);
         }
         if (status == ATHENA_STATUS_SUCCESS && css2_origins_ != 0u && origin_cascades_.size() != 0u)
         {
@@ -25009,6 +25079,9 @@ namespace
             layout.set_css21((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_2_1 &&
                 athena_feature_set_contains_extension(&feature_extensions,
                     ATHENA_FEATURE_CSS_2_1) != 0u));
+            layout.set_css_syntax3((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST &&
+                athena_feature_set_contains_extension(&feature_extensions,
+                    ATHENA_FEATURE_CSS_SYNTAX_3) != 0u));
             layout.set_html50_controls((uint8_t)((config.optional_features[
                 ATHENA_FEATURE_HTML_5_0_CONTROLS / ATHENA_FEATURE_BITS_PER_WORD] &
                 (uint16_t)(1u << (ATHENA_FEATURE_HTML_5_0_CONTROLS % ATHENA_FEATURE_BITS_PER_WORD))) != 0u));

@@ -1,5 +1,37 @@
 # Athena — история выполненной работы
 
+## 2026-12-30 — Этап 5.4.1: CSS Syntax Level 3 tokenization
+
+1. **Feature 85, C99 cursor и compact token ABI.**
+   - Добавлены default-on `ATHENA_CSS_SYNTAX3_ENABLED`, extended feature 85 и independent runtime switch в `athena_feature_extension_t`. Compile-off APIs возвращают `NOT_COMPILED`, runtime-off cursor initialization — `UNSUPPORTED_FEATURE`.
+   - `athena_css_syntax_cursor_init` принимает borrowed `athena_text_view_t`; `athena_css_syntax_next` не выделяет память, не использует locale, recursion или mutable globals. Возвращается один EOF token, затем `ATHENA_STATUS_END_OF_STREAM`.
+   - `athena_css_syntax_token_t` занимает **24 bytes**: source offset/size, numeric или Unicode payload, 16-bit unit span/source index, 8-bit kind/flags. Section 79 version 1 хранит linear records, source subview использует binary lookup; validation проверяет kinds/flags/order/ranges/unicode payload.
+
+2. **Все 27 token kinds и краевые случаи.**
+   - Реализованы identifiers/functions, at-keyword/hash, string/bad-string, URL/bad-url, delimiters, number/percentage/dimension, unicode-range, whitespace, CDO/CDC, punctuation, comments и EOF.
+   - Исправлены найденные tests ошибки: EOF отделён от physical NUL и больше не начинает dimension; quoted `url()` остаётся `FUNCTION url(`; bad-string newline остаётся следующим token; unterminated/bad string unit span сохраняет все content bytes; negative numeric overflow сохраняет `-Infinity`.
+   - Numeric flags охватывают integer/exponent, hash ID, string quote, non-ASCII и Unicode suffix. `U+00A0=160..160`, `U+1??=256..511`, `U+100-1FF=256..511`; dimensions содержат 12px и 100em. C99 harness различает helper failure и main failure, поэтому преждевременный success больше невозможен.
+
+3. **Token-only sources и versioned binary package.**
+   - `css-syntax3` directive работает для CSS3 profile. `source tokens <path>` регистрирует CSS для tokenization без semantic declaration parsing; это позволяет сериализовать bad-string/bad-url, не требуя принятия их stylesheet parser. Token-only sources исключены из `@import` resolution.
+   - Case `001229_css_syntax3_tokens` содержит **97 records**: **84 token-only + 13 normal CSS**, все **27 kinds** и EOF на каждый source. Package — **4 160 bytes / 25 sections**, FNV-1a `0xB800E9A3`.
+   - Default smoke проверяет standalone cursor, runtime switch, все kinds/payloads, two sequential reads и binary lookup. Compile-disabled library отклоняет cursor и section 79. Invalid manifest отклоняется без output, physical preorder и repeated deterministic bake успешны.
+   - Full stylesheet grammar и exhaustive tokenization/CSS3 conformance не объявляются. Browser comparison не требуется для lexical spec oracle; normal HTML layout остаётся в пакете.
+
+4. **Offline projects, registry и English documentation.**
+   - Добавлены `athena_implementation_css_syntax3_disabled_cpp11`, default/disabled smokes и evidence CTest. GUIDs `...0159–0161`; solutions — **229/229/296/296/296**, native tests — **185**, общий CTest — **1 411**.
+   - Добавлены English case README, `docs/css-syntax-3-tokens.md`, root/IDE README, `validate_css_syntax3` и manifest entry. Проверяются package identity, all-kind inventory, source partition, spec revision, scope, validation и input hashes.
+   - Общий manifest/license gate — **1 229 cases / 2 364 mappings**, **5/5 solutions**, **185 native registrations**. `AGENTS.md` остаётся ниже 32 KiB.
+
+5. **Compiler verification.**
+   - Полный VS2026 Debug CTest — **1 411/1 411**, **51.90 s**, включая default/disabled/corpus и **1 094 registry tests**.
+   - GCC Release и Clang Release собирают baker/default/disabled targets, воспроизводят package/evidence с **0 changed** и подтверждают compile-off rejection.
+   - Добавлены воспроизводимые golden `tokens-v1.athb/.json`, `tokens-manifest.txt`; generator повторно даёт **0 changed**.
+
+6. **Focused gate и следующий пункт.**
+   - Focused gate — **12:28.183**: VS2013 **7:02.695**, VS2026 **2:58.903**, manifest/license **2:26.417**, whitespace **0.144 s**. Все четыре VS2013 configurations, VS2026 solution, applications и **185 native tests** успешны.
+   - Hosted CI предыдущего CSS2.1 acceptance `34bc89d4` завершился **success**. Следующий пункт — **5.4.2 CSS Values and Units Level 3**: fixed-point absolute/font/viewport units, angles/time/frequency/resolution и calc.
+
 ## 2026-12-30 — Этап 5.3.4: CSS2.1 evidence-complete acceptance
 
 1. **Profile-specific registry для 98 properties/11 behaviors.**

@@ -300,6 +300,16 @@ CSS3_PROPERTY_EVIDENCE = {
     ("CSS_TEXT_DECOR_3", "text-emphasis-color"): ("001243_css3_text_decor", "golden/decor-v1.json"),
     ("CSS_TEXT_DECOR_3", "text-emphasis-position"): ("001243_css3_text_decor", "golden/decor-v1.json"),
     ("CSS_TEXT_DECOR_3", "text-shadow"): ("001243_css3_text_decor", "golden/decor-v1.json"),
+    ("CSS_BOX_3", "margin"): ("001244_css3_box", "golden/box-v1.json"),
+    ("CSS_BOX_3", "margin-top"): ("001244_css3_box", "golden/box-v1.json"),
+    ("CSS_BOX_3", "margin-right"): ("001244_css3_box", "golden/box-v1.json"),
+    ("CSS_BOX_3", "margin-bottom"): ("001244_css3_box", "golden/box-v1.json"),
+    ("CSS_BOX_3", "margin-left"): ("001244_css3_box", "golden/box-v1.json"),
+    ("CSS_BOX_3", "padding"): ("001244_css3_box", "golden/box-v1.json"),
+    ("CSS_BOX_3", "padding-top"): ("001244_css3_box", "golden/box-v1.json"),
+    ("CSS_BOX_3", "padding-right"): ("001244_css3_box", "golden/box-v1.json"),
+    ("CSS_BOX_3", "padding-bottom"): ("001244_css3_box", "golden/box-v1.json"),
+    ("CSS_BOX_3", "padding-left"): ("001244_css3_box", "golden/box-v1.json"),
 }
 
 

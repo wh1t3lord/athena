@@ -1,5 +1,42 @@
 # Athena — история выполненной работы
 
+## 2026-12-31 — Этап 5.8.1: CSS Box Level 3
+
+1. **Feature 98 и append-only Box3 model.**
+   - Добавлены default-on `ATHENA_BOX3_ENABLED`, extended feature 98 и independent runtime switch. Compile-off C99 lookup и used-side helper возвращают `NOT_COMPILED`, runtime-off lookup — `UNSUPPORTED_FEATURE`; compile-disabled layout loader отклоняет section 97.
+   - Section 97 содержит **20-byte records**: node, четыре signed Q4 lengths, четыре signed Q4 percentages, kind margin/padding и auto-side mask. Records строго отсортированы по `(node,kind)` и читаются binary search без CSS parsing или style cache. Старые CSS1 sections 50/51 и two-read ABI не изменены.
+   - C99 `athena_css3_box_at`, `athena_css3_box` и `athena_css3_box_side` проверяют complete section, owners, kinds, ordering и masks. Used-side вычисляет length + containing-width percentage и clamp padding; auto distribution остаётся в precomputed layout box.
+
+2. **Bounded mixed calc и transactional cascade.**
+   - Реализованы все десять physical margin/padding properties, 1–4 component shorthands и single-component longhands. Используются существующие per-side priorities, поэтому новых property IDs и отдельного parallel cascade не потребовалось.
+   - Существующий CSS Values parser дополнен локальным двухкомпонентным evaluator: **64 RPN records**, **32 stack entries**, **32 nested parentheses**. Поддержаны mixed addition/subtraction, typed multiplication/division, canonical units, comments и precedence без allocations/exceptions.
+   - Longhand с несколькими component values отклоняется целиком; malformed shorthand не меняет computed style частично. `initial`, non-inherited `unset` и explicit `inherit` сохраняют length+percentage representation. Простой negative padding отклоняется, signed computed calc допускается с non-negative clamp только при used resolution.
+
+3. **Layout и executable main evidence.**
+   - Case `001244_css3_box` содержит **22 elements / 41 record**, **62 commands / 42 batches / 42 draw calls**. Package — **14 976 bytes / 25 sections**, FNV-1a `0x1341D44F`; RGBA FNV-1a `0x932FA245`.
+   - Default C99 smoke проверяет все records, used sides, malformed records, runtime-off, два sequential reads и actual pixels. Compile-disabled feature 98 отклоняет lookup/helper/package. Duplicate и invalid-profile manifests отклоняются без output.
+   - Initial geometry check выявил отсутствие `box3_profile` в common used-box path; исправление подключило общий margin/padding layout. WPT invalid-longhand выявил принятие первого component вместо отклонения declaration; добавлена regression check с сохранением base `8px`.
+   - Финальный аудит обнаружил потерю percentage при `number * percentage/mixed`. Исправлено независимое scaling обоих components; `2 * 10%` и `2 * (10% + 5px)` дают `20%` и `20% + 10px`. VS2013 `C4127` устранён возвратом к project `if/else` CHECK macro с braced call sites.
+
+4. **Upstream inventory и Brave comparison.**
+   - Неизменённые WPT `parsing/margin-computed.html` и `parsing/padding-computed.html` дают **8 margin + 13 padding vectors**. Static HTML/CSS expansion использует declarations и expected resolved values из WPT; JavaScript harness не исполняется и явно не засчитывается. Packages — `0x045E9337` и `0x7F8C13D6`, independent C99 runner успешен.
+   - Полный `css/css-box` inventory — **106 files = 2 supported / 30 pending / 74 excluded**, tree `3bffb11377cb204c5ffc5cdd7c071459bbb09422`, FNV-1a `0x147F3B7D`. `tools/box3_evidence.py --check` — **0 changed**.
+   - Brave **159.1.101.68**, 640×1000, DPR 1: **156 computed exact + 18 reviewed ex/Q4 deltas + 2 auto-side comparisons**, **1 geometry exact + 21 accumulated block delta**, raster difference **287 971 channel bytes**. Complete margin collapsing, font-specific `ex`, complete fragmentation, full WPT и browser-identical layout не объявляются.
+
+5. **Registry и интеграция.**
+   - Все десять Box3 properties связаны с case evidence: registry — **1 094 cases / 4 380 generated files / 23 changes / 114 PASS**. Ordered manifest — **1 244 cases**, offline projects — **276/276/343/343/343**, native tests — **219**, append-only GUIDs `...0205–0208`.
+   - Добавлены C99 default/disabled/upstream runners, CMake corpus, English case/module docs, root/IDE README и `validate_box3`. Полный VS2026 CTest, GCC/Clang Release и focused VS2013/VS2026 gate выполняются перед `[done]`.
+
+6. **Полный VS2026 и cross-compiler verification.**
+   - Полный VS2026 Debug build и CTest на финальном scalar-fix tree — **1 460/1 460**, **54.93 s**, включая Box3 default/disabled/upstream/corpus и **1 094 registry tests**. Прежние packages и RGBA goldens не изменились.
+   - GCC и Clang Release собирают baker/default/disabled/upstream targets; evidence — **0 changed**, compile-disabled feature 98 успешно отклоняет records/lookup/package. VS2013 Win32 Debug предварительно подтвердил все три target с нулём warnings после `if/else` macro fix.
+   - Manifest gate — **1 244 cases**, **2 364 mappings**, **5/5 solutions**, **219 native tests**, source/sanitizer guards и reproducible Box3 evidence успешны. `AGENTS.md` — **32 635 bytes**, ниже 32 KiB.
+
+7. **Focused native verification и acceptance.**
+   - VS2013 четыре конфигурации и **219 tests** завершены за **6:36.194**; VS2026 committed solution, native tests и applications — за **2:56.040**. Box3 default/disabled/upstream успешны во всех native configurations.
+   - WSL manifest/license — **2:40.628**, whitespace — **0.181 s**. Полный focused gate — **12:13.056**: manifests **1 244 cases**, **5/5 solutions**, registry **114 PASS**, source/sanitizer guards и whitespace успешны.
+   - `git diff --check` проходит, root `.obj`/executables/PDB отсутствуют. **Этап 5.8.1 завершён в подтверждённом scope.** Следующий пункт — **5.8.2 CSS Sizing Level 3**: physical sizing, `box-sizing`, mixed calc и min/max clamp. Pinned WPT tree `08c07806c0c8d25afb741e4a9bc9a24670e9a86d` содержит **1 044 files**, включая static XHT border/content-box references.
+
 ## 2026-12-31 — Этап 5.7.3: CSS Text Decoration Level 3
 
 1. **Feature 97 и append-only decoration/emphasis model.**

@@ -1,0 +1,26 @@
+html, body { margin: 0; }
+body { color: #000; font-family: monospace; font-size: 40px; line-height: 40px; }
+.case { width: 200px; background-color: #f8f8f8; }
+.target { width: 40px; background-color: #c0c0c0; }
+.controlled { margin: 8px; padding: 9px; }
+#basic { margin: 1px 2px 3px 4px; padding: 4px 3px 2px 1px; }
+#percents { margin: 5% auto -10% 15%; padding: 10% 20% 30% 40%; }
+#mixed-margin { margin: calc(0.5em + 10px) calc(10% - 5px) calc(2em + 3ex) auto; }
+#mixed-padding { padding-top: calc(10% - 40px); padding-right: calc(10% + 40px); padding-bottom: calc(10px - 0.5em); padding-left: calc(10px + 0.5em); }
+#shorthand-calc { margin: calc(2em + 3ex); padding: calc(2em + 3ex); }
+#negative { margin: -10px -20%; }
+#initial { margin: initial; padding: initial; }
+#unset { margin: unset; padding: unset; }
+#inherit-parent { margin: calc(5% + 2px) 7px; padding: calc(3% + 1px) 4px; }
+#inherit { margin: inherit; padding: inherit; }
+#override { margin: 1px 2px 3px 4px; margin-left: calc(5% + 1px); margin-top: 9px; padding: 1px 2px; padding-bottom: calc(10% + 1px); }
+#invalid { margin: 10px border-box; padding: -10px; }
+#invalid-longhand { margin-top: auto calc(2em + 3ex); padding-bottom: 10px 20px calc(2em + 3ex) auto; }
+#malformed-calc { margin: calc(10% + ) 2px; padding: calc(10px + 1%) auto; }
+#precedence { margin: calc(2px + 3px * 4); padding: calc((2px + 3px) * 4); }
+#units { margin: 1rem 1vw 1vh 1vmin; padding: 1cm 1mm 1q 1in; }
+#commented { margin: calc(10px /* comment */ + 5%) 2px; padding: 4px /* gap */ calc(2em + 3ex); }
+#zero { margin: calc(0 * 1px); padding: calc(0); }
+#padding-auto { padding: auto; }
+#too-many { margin: 1% 2% 3% 4% 5%; }
+#scalar-multiply { margin: calc(2 * 10%); padding: calc(2 * (10% + 5px)); }

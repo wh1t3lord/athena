@@ -132,6 +132,7 @@ from border3_evidence import outputs as generate_border3_evidence
 from font3_evidence import outputs as generate_font3_evidence
 from text3_evidence import outputs as generate_text3_evidence
 from decor3_evidence import outputs as generate_decor3_evidence
+from box3_evidence import outputs as generate_box3_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -306,11 +307,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 272),
-        "vs17": ("v141", 272),
-        "vs19": ("v142", 339),
-        "vs22": ("v143", 339),
-        "vs26": ("v145", 339),
+        "vs13": ("v120", 276),
+        "vs17": ("v141", 276),
+        "vs19": ("v142", 343),
+        "vs22": ("v143", 343),
+        "vs26": ("v145", 343),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -6012,6 +6013,93 @@ def validate_decor3():
             fail("CSS3 text decoration CTest registration is incomplete: " + target)
 
 
+def validate_box3():
+    case = "001244_css3_box"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "box-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 98), ("section", 97), ("record_bytes", 20),
+            ("records", 41), ("sections", 25), ("commands", 62), ("batches", 42), ("draw_calls", 42),
+            ("negative_manifests", 2), ("wpt_total", 106), ("wpt_supported", 2),
+            ("wpt_pending", 30), ("wpt_excluded", 74), ("wpt_executed", 2),
+            ("computed_exact", 156), ("computed_deltas", 18), ("auto_side_comparisons", 2),
+            ("geometry_exact", 1), ("geometry_deltas", 21), ("raster_pixel_deltas", 287971),
+            ("differences", 0), ("package_bytes", 14976), ("complete_css_box3", 0), ("full_w3c_suite", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS3 box manifest mismatch: " + key)
+    identities = {
+        "package_fnv1a": "0x1341D44F", "rgba_fnv1a": "0x932FA245",
+        "upstream_margin_package_fnv1a": "0x045E9337",
+        "upstream_padding_package_fnv1a": "0x7F8C13D6",
+        "wpt_inventory_fnv1a": "0x147F3B7D"}
+    if fields["profile"] != "CSS_BOX_3" or fields["status"] != "PASS" or \
+            fields["wpt_tree"] != "3bffb11377cb204c5ffc5cdd7c071459bbb09422":
+        fail("CSS3 box profile/status/WPT identity mismatch")
+    for key, expected in identities.items():
+        if fields[key] != expected:
+            fail("CSS3 box identity mismatch: " + key)
+    for path, content in generate_box3_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS3 box reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "box-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or supported["feature_id"] != 98 or \
+            supported["section"] != 97 or supported["record_bytes"] != 20 or supported["records"] != 41 or \
+            supported["commands"] != 62 or supported["batches"] != 42 or supported["draw_calls"] != 42 or \
+            supported["negative_manifests"] != 2 or supported["differences"] != 0 or \
+            not supported["deterministic_repeated_bake"] or not supported["physical_preorder_validated"]:
+        fail("CSS3 box comparison inventory mismatch")
+    binary = (directory / "box-v1.athb").read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+        fail("CSS3 box package identity mismatch")
+    wpt = supported["wpt"]
+    if wpt["revision"] != "4ad746aa56904f76f7ae069c404c66de1e30564d" or \
+            wpt["tree"] != "3bffb11377cb204c5ffc5cdd7c071459bbb09422" or \
+            wpt["total_files"] != 106 or wpt["supported"] != 2 or wpt["pending"] != 30 or \
+            wpt["excluded"] != 74 or wpt["inventory_fnv1a"] != "0x147F3B7D" or \
+            wpt["full_suite_pass_claimed"] or len(wpt["executed"]) != 2:
+        fail("CSS3 box WPT execution or inventory mismatch")
+    inventory = (ROOT / wpt["inventory_path"]).read_bytes()
+    if "0x{:08X}".format(fnv1a(inventory)) != wpt["inventory_fnv1a"] or \
+            len(inventory.splitlines()) != 111:
+        fail("CSS3 box WPT inventory identity mismatch")
+    for actual, vectors, expected_hash in zip(wpt["executed"], (8, 13),
+            ("0x045E9337", "0x7F8C13D6")):
+        if actual["vectors"] != vectors or actual["package_fnv1a"] != expected_hash or \
+                actual["declaration_expansion"] != "static-html-css-no-js-execution":
+            fail("CSS3 box upstream evidence mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["computed_exact"] != 156 or browser["computed_deltas"] != 18 or \
+            browser["auto_side_comparisons"] != 2 or browser["geometry_exact"] != 1 or \
+            browser["geometry_deltas"] != 21 or browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x1000" or browser["dpr"] != 1 or \
+            browser["raster_pixel_deltas"] != 287971 or not browser["from_surface"] or \
+            browser["browser_pixel_identity_claimed"]:
+        fail("CSS3 box Brave comparison mismatch")
+    scope = evidence["scope"]
+    for key in ("physical_margin_padding", "mixed_length_percentage_calc",
+                "containing_width_percentages", "nonnegative_used_padding", "css_wide_keywords",
+                "transactional_shorthands", "single_component_longhands", "q4_fixed_point_components",
+                "auto_distribution_lookup_is_unresolved", "unexecuted_wpt_inputs_are_pending"):
+        if not scope[key]:
+            fail("CSS3 box implemented-scope mismatch: " + key)
+    for key in ("full_margin_collapsing", "font_specific_ex_metrics", "complete_fragmentation",
+                "complete_css_box3_claimed", "full_w3c_suite_claimed", "browser_identical_claimed"):
+        if scope[key]:
+            fail("CSS3 box scope exceeds implemented behavior: " + key)
+    if evidence["validation"]["wpt_javascript_harness_executed"]:
+        fail("CSS3 box JavaScript harness was not executed and must remain explicit")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS3 box input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_box_smoke", "athena_css3_box_disabled_smoke",
+                   "athena_css3_box_upstream_smoke", "athena_css3_box_corpus",
+                   "athena_implementation_box3_disabled_cpp11"):
+        if target not in cmake:
+            fail("CSS3 box CTest registration is incomplete: " + target)
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -6527,8 +6615,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 216:
-        fail("VS2013 runner must invoke 216 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 219:
+        fail("VS2013 runner must invoke 219 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -6811,6 +6899,7 @@ def main():
         validate_font3()
         validate_text3()
         validate_decor3()
+        validate_box3()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

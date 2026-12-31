@@ -1,0 +1,819 @@
+{
+  "browser_comparisons": {
+    "auto_side_comparisons": 2,
+    "browser_pixel_identity_claimed": false,
+    "browser_png_sha256": "c6bffde3ca95d523beb21b9e8d08e13f84864633f55e4fd4a7e53a99934ab1e4",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "comparison": "Computed values match except reviewed ex/Q4 deltas; auto and accumulated block geometry are separate",
+    "computed_delta_details": [
+      {
+        "athena": 140.0,
+        "brave": 138.828,
+        "id": "mixed-margin",
+        "property": "marginBottom"
+      },
+      {
+        "athena": 140.0,
+        "brave": 138.828,
+        "id": "shorthand-calc",
+        "property": "marginTop"
+      },
+      {
+        "athena": 140.0,
+        "brave": 138.828,
+        "id": "shorthand-calc",
+        "property": "marginRight"
+      },
+      {
+        "athena": 140.0,
+        "brave": 138.828,
+        "id": "shorthand-calc",
+        "property": "marginBottom"
+      },
+      {
+        "athena": 140.0,
+        "brave": 138.828,
+        "id": "shorthand-calc",
+        "property": "marginLeft"
+      },
+      {
+        "athena": 140.0,
+        "brave": 138.828,
+        "id": "shorthand-calc",
+        "property": "paddingTop"
+      },
+      {
+        "athena": 140.0,
+        "brave": 138.828,
+        "id": "shorthand-calc",
+        "property": "paddingRight"
+      },
+      {
+        "athena": 140.0,
+        "brave": 138.828,
+        "id": "shorthand-calc",
+        "property": "paddingBottom"
+      },
+      {
+        "athena": 140.0,
+        "brave": 138.828,
+        "id": "shorthand-calc",
+        "property": "paddingLeft"
+      },
+      {
+        "athena": 20.2,
+        "brave": 20.1875,
+        "id": "inherit-parent",
+        "property": "paddingTop"
+      },
+      {
+        "athena": 20.2,
+        "brave": 20.1875,
+        "id": "inherit-parent",
+        "property": "paddingBottom"
+      },
+      {
+        "athena": 6.375,
+        "brave": 6.4,
+        "id": "units",
+        "property": "marginRight"
+      },
+      {
+        "athena": 6.375,
+        "brave": 6.4,
+        "id": "units",
+        "property": "marginLeft"
+      },
+      {
+        "athena": 37.8125,
+        "brave": 37.7953,
+        "id": "units",
+        "property": "paddingTop"
+      },
+      {
+        "athena": 3.75,
+        "brave": 3.77953,
+        "id": "units",
+        "property": "paddingRight"
+      },
+      {
+        "athena": 0.9375,
+        "brave": 0.944882,
+        "id": "units",
+        "property": "paddingBottom"
+      },
+      {
+        "athena": 140.0,
+        "brave": 138.828,
+        "id": "commented",
+        "property": "paddingRight"
+      },
+      {
+        "athena": 140.0,
+        "brave": 138.828,
+        "id": "commented",
+        "property": "paddingLeft"
+      }
+    ],
+    "computed_deltas": 18,
+    "computed_exact": 156,
+    "dpr": 1,
+    "from_surface": true,
+    "geometry_delta_details": [
+      {
+        "athena": [
+          30.000001907348633,
+          60.0,
+          160.0,
+          120.0
+        ],
+        "brave": [
+          30,
+          57,
+          160,
+          120
+        ],
+        "id": "percents"
+      },
+      {
+        "athena": [
+          145.0,
+          190.0,
+          40.0,
+          40.0
+        ],
+        "brave": [
+          145,
+          187,
+          40,
+          40
+        ],
+        "id": "mixed-margin"
+      },
+      {
+        "athena": [
+          0.0,
+          370.0,
+          130.0,
+          40.0
+        ],
+        "brave": [
+          0,
+          365.828125,
+          130,
+          40
+        ],
+        "id": "mixed-padding"
+      },
+      {
+        "athena": [
+          140.0,
+          550.0,
+          320.0,
+          320.0
+        ],
+        "brave": [
+          138.828125,
+          544.65625,
+          317.65625,
+          317.65625
+        ],
+        "id": "shorthand-calc"
+      },
+      {
+        "athena": [
+          -40.0,
+          1000.0,
+          40.0,
+          40.0
+        ],
+        "brave": [
+          -40,
+          991.140625,
+          40,
+          40
+        ],
+        "id": "negative"
+      },
+      {
+        "athena": [
+          0.0,
+          1030.0,
+          40.0,
+          40.0
+        ],
+        "brave": [
+          0,
+          1021.140625,
+          40,
+          40
+        ],
+        "id": "initial"
+      },
+      {
+        "athena": [
+          0.0,
+          1070.0,
+          40.0,
+          40.0
+        ],
+        "brave": [
+          0,
+          1061.140625,
+          40,
+          40
+        ],
+        "id": "unset"
+      },
+      {
+        "athena": [
+          7.0,
+          1144.0,
+          208.0,
+          158.3999481201172
+        ],
+        "brave": [
+          7,
+          1135.140625,
+          208,
+          158.375
+        ],
+        "id": "inherit-parent"
+      },
+      {
+        "athena": [
+          18.0,
+          1176.199951171875,
+          48.0,
+          54.0
+        ],
+        "brave": [
+          18,
+          1167.328125,
+          48,
+          54
+        ],
+        "id": "inherit"
+      },
+      {
+        "athena": [
+          11.0,
+          1242.199951171875,
+          40.0,
+          40.0
+        ],
+        "brave": [
+          11,
+          1233.328125,
+          40,
+          40
+        ],
+        "id": "default-child"
+      },
+      {
+        "athena": [
+          11.0,
+          1345.39990234375,
+          44.0,
+          62.0
+        ],
+        "brave": [
+          11,
+          1327.515625,
+          44,
+          62
+        ],
+        "id": "override"
+      },
+      {
+        "athena": [
+          8.0,
+          1418.39990234375,
+          58.0,
+          58.0
+        ],
+        "brave": [
+          8,
+          1397.515625,
+          58,
+          58
+        ],
+        "id": "invalid"
+      },
+      {
+        "athena": [
+          8.0,
+          1492.39990234375,
+          58.0,
+          58.0
+        ],
+        "brave": [
+          8,
+          1463.515625,
+          58,
+          58
+        ],
+        "id": "invalid-longhand"
+      },
+      {
+        "athena": [
+          8.0,
+          1566.39990234375,
+          58.0,
+          58.0
+        ],
+        "brave": [
+          8,
+          1529.515625,
+          58,
+          58
+        ],
+        "id": "malformed-calc"
+      },
+      {
+        "athena": [
+          14.0,
+          1646.39990234375,
+          80.0,
+          80.0
+        ],
+        "brave": [
+          14,
+          1601.515625,
+          80,
+          80
+        ],
+        "id": "precedence"
+      },
+      {
+        "athena": [
+          6.375,
+          1756.39990234375,
+          139.75,
+          78.75
+        ],
+        "brave": [
+          6.390625,
+          1697.515625,
+          139.765625,
+          78.71875
+        ],
+        "id": "units"
+      },
+      {
+        "athena": [
+          2.0,
+          1865.14990234375,
+          320.0,
+          48.0
+        ],
+        "brave": [
+          2,
+          1796.234375,
+          317.65625,
+          48
+        ],
+        "id": "commented"
+      },
+      {
+        "athena": [
+          0.0,
+          1933.14990234375,
+          40.0,
+          40.0
+        ],
+        "brave": [
+          0,
+          1864.234375,
+          40,
+          40
+        ],
+        "id": "zero"
+      },
+      {
+        "athena": [
+          8.0,
+          1981.14990234375,
+          58.0,
+          58.0
+        ],
+        "brave": [
+          8,
+          1912.234375,
+          58,
+          58
+        ],
+        "id": "padding-auto"
+      },
+      {
+        "athena": [
+          8.0,
+          2055.14990234375,
+          58.0,
+          58.0
+        ],
+        "brave": [
+          8,
+          1978.234375,
+          58,
+          58
+        ],
+        "id": "too-many"
+      },
+      {
+        "athena": [
+          40.0,
+          2161.14990234375,
+          140.0,
+          140.0
+        ],
+        "brave": [
+          40,
+          2076.234375,
+          140,
+          140
+        ],
+        "id": "scalar-multiply"
+      }
+    ],
+    "geometry_deltas": 21,
+    "geometry_exact": 1,
+    "metadata_fnv1a": "0xB215E303",
+    "raster_pixel_deltas": 287971,
+    "reference_rgba_fnv1a": "0x932FA245",
+    "viewport": "640x1000"
+  },
+  "inputs": {
+    "box.athbake": {
+      "fnv1a": "0x679E7673",
+      "path": "tests/cases/001244_css3_box/input/box.athbake"
+    },
+    "box.css": {
+      "fnv1a": "0xFD1080D6",
+      "path": "tests/cases/001244_css3_box/input/box.css"
+    },
+    "box.html": {
+      "fnv1a": "0x1EAE1F27",
+      "path": "tests/cases/001244_css3_box/input/box.html"
+    },
+    "duplicate.athbake": {
+      "fnv1a": "0x624A93AD",
+      "path": "tests/cases/001244_css3_box/input/duplicate.athbake"
+    },
+    "invalid-profile.athbake": {
+      "fnv1a": "0x3DA55FB0",
+      "path": "tests/cases/001244_css3_box/input/invalid-profile.athbake"
+    },
+    "wpt-inventory.txt": {
+      "fnv1a": "0x147F3B7D",
+      "path": "tests/cases/001244_css3_box/input/wpt-inventory.txt"
+    },
+    "wpt/parsing/margin-computed.html": {
+      "fnv1a": "0xB161E0AC",
+      "path": "tests/cases/001244_css3_box/input/wpt/parsing/margin-computed.html"
+    },
+    "wpt/parsing/padding-computed.html": {
+      "fnv1a": "0x6378D373",
+      "path": "tests/cases/001244_css3_box/input/wpt/parsing/padding-computed.html"
+    }
+  },
+  "profile": "CSS_BOX_3",
+  "reference": {
+    "browser_comparison_applicable": true,
+    "kind": "SPEC_GOLDEN",
+    "module": "CSS Box Level 3",
+    "revision": "fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a",
+    "source": "https://raw.githubusercontent.com/w3c/csswg-drafts/fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a/css-box-3/Overview.bs"
+  },
+  "schema": 1,
+  "scope": {
+    "auto_distribution_lookup_is_unresolved": true,
+    "browser_identical_claimed": false,
+    "complete_css_box3_claimed": false,
+    "complete_fragmentation": false,
+    "containing_width_percentages": true,
+    "css_wide_keywords": true,
+    "font_specific_ex_metrics": false,
+    "full_margin_collapsing": false,
+    "full_w3c_suite_claimed": false,
+    "mixed_length_percentage_calc": true,
+    "nonnegative_used_padding": true,
+    "physical_margin_padding": true,
+    "q4_fixed_point_components": true,
+    "single_component_longhands": true,
+    "transactional_shorthands": true,
+    "unexecuted_wpt_inputs_are_pending": true
+  },
+  "status": "PASS",
+  "supported": {
+    "batches": 42,
+    "commands": 62,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "draw_calls": 42,
+    "feature_id": 98,
+    "negative_manifests": 2,
+    "package_bytes": 14976,
+    "package_fnv1a": "0x1341D44F",
+    "physical_preorder_validated": true,
+    "record_bytes": 20,
+    "records": 41,
+    "rgba_fnv1a": "0x932FA245",
+    "section": 97,
+    "sections": 25,
+    "wpt": {
+      "excluded": 74,
+      "executed": [
+        {
+          "declaration_expansion": "static-html-css-no-js-execution",
+          "package_fnv1a": "0x045E9337",
+          "vectors": 8
+        },
+        {
+          "declaration_expansion": "static-html-css-no-js-execution",
+          "package_fnv1a": "0x7F8C13D6",
+          "vectors": 13
+        }
+      ],
+      "full_suite_pass_claimed": false,
+      "inventory_fnv1a": "0x147F3B7D",
+      "inventory_path": "tests/cases/001244_css3_box/input/wpt-inventory.txt",
+      "pending": 30,
+      "revision": "4ad746aa56904f76f7ae069c404c66de1e30564d",
+      "supported": 2,
+      "total_files": 106,
+      "tree": "3bffb11377cb204c5ffc5cdd7c071459bbb09422"
+    }
+  },
+  "upstream_vectors": {
+    "parsing/margin-computed.html": [
+      {
+        "expected": [
+          10.0,
+          10.0,
+          10.0,
+          10.0
+        ],
+        "expected_text": "10px",
+        "id": "up00",
+        "property": "margin",
+        "value": "10px"
+      },
+      {
+        "expected": [
+          10.0,
+          20.0,
+          30.0,
+          40.0
+        ],
+        "expected_text": "10px 20px 30px 40px",
+        "id": "up01",
+        "property": "margin",
+        "value": "10px 20px 30px 40px"
+      },
+      {
+        "expected": [
+          30.0,
+          30.0,
+          30.0,
+          30.0
+        ],
+        "expected_text": "30px",
+        "id": "up02",
+        "property": "margin",
+        "value": "calc(0.5em + 10px)"
+      },
+      {
+        "expected": [
+          60.0,
+          60.0,
+          60.0,
+          60.0
+        ],
+        "expected_text": "60px",
+        "id": "up03",
+        "property": "margin",
+        "value": "30%"
+      },
+      {
+        "expected": [
+          10.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "expected_text": "10px",
+        "id": "up04",
+        "property": "margin-top",
+        "value": "10px"
+      },
+      {
+        "expected": [
+          0.0,
+          20.0,
+          0.0,
+          0.0
+        ],
+        "expected_text": "20px",
+        "id": "up05",
+        "property": "margin-right",
+        "value": "20px"
+      },
+      {
+        "expected": [
+          0.0,
+          0.0,
+          30.0,
+          0.0
+        ],
+        "expected_text": "30px",
+        "id": "up06",
+        "property": "margin-bottom",
+        "value": "30px"
+      },
+      {
+        "expected": [
+          0.0,
+          0.0,
+          0.0,
+          40.0
+        ],
+        "expected_text": "40px",
+        "id": "up07",
+        "property": "margin-left",
+        "value": "40px"
+      }
+    ],
+    "parsing/padding-computed.html": [
+      {
+        "expected": [
+          10.0,
+          10.0,
+          10.0,
+          10.0
+        ],
+        "expected_text": "10px",
+        "id": "up00",
+        "property": "padding",
+        "value": "10px"
+      },
+      {
+        "expected": [
+          10.0,
+          20.0,
+          30.0,
+          40.0
+        ],
+        "expected_text": "10px 20px 30px 40px",
+        "id": "up01",
+        "property": "padding",
+        "value": "10px 20px 30px 40px"
+      },
+      {
+        "expected": [
+          10.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "expected_text": "10px",
+        "id": "up02",
+        "property": "padding-top",
+        "value": "10px"
+      },
+      {
+        "expected": [
+          0.0,
+          20.0,
+          0.0,
+          0.0
+        ],
+        "expected_text": "20px",
+        "id": "up03",
+        "property": "padding-right",
+        "value": "20px"
+      },
+      {
+        "expected": [
+          0.0,
+          0.0,
+          30.0,
+          0.0
+        ],
+        "expected_text": "30px",
+        "id": "up04",
+        "property": "padding-bottom",
+        "value": "30px"
+      },
+      {
+        "expected": [
+          0.0,
+          0.0,
+          0.0,
+          40.0
+        ],
+        "expected_text": "40px",
+        "id": "up05",
+        "property": "padding-left",
+        "value": "40px"
+      },
+      {
+        "expected": [
+          40.0,
+          40.0,
+          40.0,
+          40.0
+        ],
+        "expected_text": "40px",
+        "id": "up06",
+        "property": "padding",
+        "value": "20%"
+      },
+      {
+        "expected": [
+          10.0,
+          40.0,
+          60.0,
+          40.0
+        ],
+        "expected_text": "10px 40px 60px",
+        "id": "up07",
+        "property": "padding",
+        "value": "10px 20% 30% 40px"
+      },
+      {
+        "expected": [
+          0.0,
+          40.0,
+          0.0,
+          0.0
+        ],
+        "expected_text": "40px",
+        "id": "up08",
+        "property": "padding-right",
+        "value": "20%"
+      },
+      {
+        "expected": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "expected_text": "0px",
+        "id": "up09",
+        "property": "padding-top",
+        "value": "calc(10% - 40px)"
+      },
+      {
+        "expected": [
+          0.0,
+          60.0,
+          0.0,
+          0.0
+        ],
+        "expected_text": "60px",
+        "id": "up10",
+        "property": "padding-right",
+        "value": "calc(10% + 40px)"
+      },
+      {
+        "expected": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "expected_text": "0px",
+        "id": "up11",
+        "property": "padding-bottom",
+        "value": "calc(10px - 0.5em)"
+      },
+      {
+        "expected": [
+          0.0,
+          0.0,
+          0.0,
+          30.0
+        ],
+        "expected_text": "30px",
+        "id": "up12",
+        "property": "padding-left",
+        "value": "calc(10px + 0.5em)"
+      }
+    ]
+  },
+  "validation": {
+    "actual_pixels_checked": true,
+    "c99_two_sequential_reads": true,
+    "compile_disabled_smoke": true,
+    "deterministic_repeated_bake": true,
+    "invalid_manifest_rejected": true,
+    "malformed_record_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "runtime_disabled_smoke": true,
+    "upstream_wpt_static_expansion": true,
+    "wpt_inventory_complete": true,
+    "wpt_javascript_harness_executed": false
+  }
+}

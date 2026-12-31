@@ -470,6 +470,13 @@ if(ATHENA_BUILD_TESTS)
         ATHENA_TEXT_DECOR3_ENABLED=0)
     athena_configure_cxx(athena_implementation_textdecor3_disabled_cpp11 11)
 
+    add_library(athena_implementation_box3_disabled_cpp11 STATIC
+        tests/support/implementation_cpp11.cpp)
+    target_link_libraries(athena_implementation_box3_disabled_cpp11 PUBLIC athena)
+    target_compile_definitions(athena_implementation_box3_disabled_cpp11 PRIVATE
+        ATHENA_BOX3_ENABLED=0)
+    athena_configure_cxx(athena_implementation_box3_disabled_cpp11 11)
+
     enable_testing()
     find_package(Threads REQUIRED)
 
@@ -2050,6 +2057,30 @@ if(ATHENA_BUILD_TESTS)
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001243_css3_text_decor/golden/upstream-multiple-v1.athb"
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001243_css3_text_decor/golden/upstream-emphasis-v1.athb"
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001243_css3_text_decor/golden/upstream-shadow-v1.athb")
+    add_executable(athena_css3_box_smoke
+        tests/cases/001244_css3_box/css3_box_smoke.c)
+    target_link_libraries(athena_css3_box_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_css3_box_smoke)
+    set_target_properties(athena_css3_box_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_css3_box_smoke COMMAND athena_css3_box_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001244_css3_box/golden/box-v1.athb")
+    add_executable(athena_css3_box_disabled_smoke
+        tests/cases/001244_css3_box/css3_box_disabled_smoke.c)
+    target_link_libraries(athena_css3_box_disabled_smoke PRIVATE
+        athena_implementation_box3_disabled_cpp11)
+    target_compile_definitions(athena_css3_box_disabled_smoke PRIVATE ATHENA_BOX3_ENABLED=0)
+    athena_configure_c(athena_css3_box_disabled_smoke)
+    set_target_properties(athena_css3_box_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_css3_box_disabled_smoke COMMAND athena_css3_box_disabled_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001244_css3_box/golden/box-v1.athb")
+    add_executable(athena_css3_box_upstream_smoke
+        tests/cases/001244_css3_box/css3_box_upstream_smoke.c)
+    target_link_libraries(athena_css3_box_upstream_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_css3_box_upstream_smoke)
+    set_target_properties(athena_css3_box_upstream_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_css3_box_upstream_smoke COMMAND athena_css3_box_upstream_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001244_css3_box/golden/upstream-margin-v1.athb"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001244_css3_box/golden/upstream-padding-v1.athb")
     set(ATHENA_HTML50_CONSTRAINTS_PACKAGE
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001172_html50_constraints/golden/constraints-v1.athb")
     add_executable(athena_html50_constraints_smoke tests/cases/001172_html50_constraints/html50_constraints_smoke.c)
@@ -2684,6 +2715,10 @@ if(ATHENA_BUILD_TESTS)
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/decor3_evidence.py"
             --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_css3_text_decor_smoke>
             --upstream-smoke $<TARGET_FILE:athena_css3_text_decor_upstream_smoke> --check)
+        add_test(NAME athena_css3_box_corpus COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/box3_evidence.py"
+            --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_css3_box_smoke>
+            --upstream-smoke $<TARGET_FILE:athena_css3_box_upstream_smoke> --check)
         add_test(NAME athena_html51_temporal_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/html51_temporal_evidence.py" --check)
         add_test(NAME athena_html52_delta_corpus COMMAND "${Python3_EXECUTABLE}"

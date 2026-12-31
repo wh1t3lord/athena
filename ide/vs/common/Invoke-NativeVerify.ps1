@@ -612,6 +612,18 @@ $tests = @(
         (Join-Path $root 'tests\cases\001242_css3_text\golden\upstream-tab-v1.athb'),
         (Join-Path $root 'tests\cases\001242_css3_text\golden\upstream-nowrap-v1.athb'),
         (Join-Path $root 'tests\cases\001242_css3_text\golden\upstream-inline-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_text_decor_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001243_css3_text_decor\golden\decor-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_text_decor_disabled_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001243_css3_text_decor\golden\decor-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_text_decor_upstream_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001243_css3_text_decor\golden\upstream-color-v1.athb'),
+        (Join-Path $root 'tests\cases\001243_css3_text_decor\golden\upstream-multiple-v1.athb'),
+        (Join-Path $root 'tests\cases\001243_css3_text_decor\golden\upstream-emphasis-v1.athb'),
+        (Join-Path $root 'tests\cases\001243_css3_text_decor\golden\upstream-shadow-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

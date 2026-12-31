@@ -240,6 +240,9 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_text_smoke.exe" "%ATHENA_ROOT%\tests\cases\001242_css3_text\golden\text-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_text_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001242_css3_text\golden\text-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_text_upstream_smoke.exe" "%ATHENA_ROOT%\tests\cases\001242_css3_text\golden\upstream-tab-v1.athb" "%ATHENA_ROOT%\tests\cases\001242_css3_text\golden\upstream-nowrap-v1.athb" "%ATHENA_ROOT%\tests\cases\001242_css3_text\golden\upstream-inline-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_text_decor_smoke.exe" "%ATHENA_ROOT%\tests\cases\001243_css3_text_decor\golden\decor-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_text_decor_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001243_css3_text_decor\golden\decor-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_text_decor_upstream_smoke.exe" "%ATHENA_ROOT%\tests\cases\001243_css3_text_decor\golden\upstream-color-v1.athb" "%ATHENA_ROOT%\tests\cases\001243_css3_text_decor\golden\upstream-multiple-v1.athb" "%ATHENA_ROOT%\tests\cases\001243_css3_text_decor\golden\upstream-emphasis-v1.athb" "%ATHENA_ROOT%\tests\cases\001243_css3_text_decor\golden\upstream-shadow-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

@@ -131,6 +131,7 @@ from background3_evidence import outputs as generate_background3_evidence
 from border3_evidence import outputs as generate_border3_evidence
 from font3_evidence import outputs as generate_font3_evidence
 from text3_evidence import outputs as generate_text3_evidence
+from decor3_evidence import outputs as generate_decor3_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -305,11 +306,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 268),
-        "vs17": ("v141", 268),
-        "vs19": ("v142", 335),
-        "vs22": ("v143", 335),
-        "vs26": ("v145", 335),
+        "vs13": ("v120", 272),
+        "vs17": ("v141", 272),
+        "vs19": ("v142", 339),
+        "vs22": ("v143", 339),
+        "vs26": ("v145", 339),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -5917,6 +5918,100 @@ def validate_text3():
             fail("CSS3 text CTest registration is incomplete: " + target)
 
 
+def validate_decor3():
+    case = "001243_css3_text_decor"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "decor-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 97), ("decoration_section", 95),
+            ("emphasis_section", 96), ("shadow_section", 66), ("record_bytes", 16),
+            ("decoration_records", 20), ("emphasis_records", 20), ("shadow_records", 18),
+            ("sections", 28), ("commands", 261), ("batches", 76), ("draw_calls", 76),
+            ("negative_manifests", 2), ("wpt_total", 747), ("wpt_supported", 4),
+            ("wpt_pending", 481), ("wpt_excluded", 262), ("wpt_executed", 4),
+            ("computed_exact", 20), ("geometry_exact", 0), ("geometry_deltas", 20),
+            ("raster_pixel_deltas", 14506), ("differences", 0), ("package_bytes", 19520),
+            ("complete_css_text_decor3", 0), ("full_w3c_suite", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS3 text decoration manifest mismatch: " + key)
+    identities = {
+        "package_fnv1a": "0x23C2DE9D", "rgba_fnv1a": "0x8F27A3B3",
+        "upstream_color_package_fnv1a": "0x3FEE850F",
+        "upstream_multiple_package_fnv1a": "0x0F886301",
+        "upstream_emphasis_package_fnv1a": "0x6E9B1D87",
+        "upstream_shadow_package_fnv1a": "0xCD9B8605",
+        "wpt_inventory_fnv1a": "0x32198BB3"}
+    if fields["profile"] != "CSS_TEXT_DECOR_3" or fields["status"] != "PASS" or \
+            fields["wpt_tree"] != "0f12b2aaf19e3bb9bf265f697b5991c31c858259":
+        fail("CSS3 text decoration profile/status/WPT identity mismatch")
+    for key, expected in identities.items():
+        if fields[key] != expected:
+            fail("CSS3 text decoration identity mismatch: " + key)
+    for path, content in generate_decor3_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS3 text decoration reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "decor-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or supported["feature_id"] != 97 or \
+            supported["decoration_section"] != 95 or supported["emphasis_section"] != 96 or \
+            supported["shadow_section"] != 66 or supported["decoration_records"] != 20 or \
+            supported["emphasis_records"] != 20 or supported["shadow_records"] != 18 or \
+            supported["commands"] != 261 or supported["batches"] != 76 or supported["draw_calls"] != 76 or \
+            supported["negative_manifests"] != 2 or supported["differences"] != 0 or \
+            not supported["deterministic_repeated_bake"] or not supported["physical_preorder_validated"]:
+        fail("CSS3 text decoration comparison inventory mismatch")
+    binary = (directory / "decor-v1.athb").read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+        fail("CSS3 text decoration package identity mismatch")
+    wpt = supported["wpt"]
+    if wpt["revision"] != "4ad746aa56904f76f7ae069c404c66de1e30564d" or \
+            wpt["tree"] != "0f12b2aaf19e3bb9bf265f697b5991c31c858259" or \
+            wpt["total_files"] != 747 or wpt["supported"] != 4 or wpt["pending"] != 481 or \
+            wpt["excluded"] != 262 or wpt["inventory_fnv1a"] != "0x32198BB3" or \
+            wpt["full_suite_pass_claimed"] or len(wpt["executed"]) != 4:
+        fail("CSS3 text decoration WPT execution or inventory mismatch")
+    inventory = (ROOT / wpt["inventory_path"]).read_bytes()
+    if "0x{:08X}".format(fnv1a(inventory)) != wpt["inventory_fnv1a"] or \
+            len(inventory.splitlines()) != 752:
+        fail("CSS3 text decoration WPT inventory identity mismatch")
+    expected_upstream = (
+        ("text-decoration-color.html", 26, 231, 163, "0x3FEE850F"),
+        ("text-decoration-style-multiple.html", 30, 71, 4, "0x0F886301"),
+        ("text-emphasis-style-001.html", 28, 27, 1, "0x6E9B1D87"),
+        ("text-shadow/basic.html", 32, 2, 1, "0xCD9B8605"))
+    for actual, expected in zip(wpt["executed"], expected_upstream):
+        if (actual["path"], actual["sections"], actual["commands"], actual["batches"],
+                actual["package_fnv1a"], actual["status"]) != expected + ("PASS",):
+            fail("CSS3 text decoration upstream evidence mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["documents"] != 1 or browser["computed_exact"] != 20 or browser["geometry_exact"] != 0 or \
+            browser["geometry_deltas"] != 20 or browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x480" or browser["dpr"] != 1 or \
+            browser["raster_pixel_deltas"] != 14506 or not browser["from_surface"] or \
+            browser["browser_pixel_identity_claimed"]:
+        fail("CSS3 text decoration Brave comparison mismatch")
+    scope = evidence["scope"]
+    for key in ("line_style_color", "underline_position", "standard_emphasis_shapes",
+                "emphasis_position_color", "shared_css2_shadow_records", "unset_noninherited_initial",
+                "ascii_string_computed_only", "unexecuted_wpt_inputs_are_pending"):
+        if not scope[key]:
+            fail("CSS3 text decoration implemented-scope mismatch: " + key)
+    for key in ("full_vertical_writing_modes", "arbitrary_font_decoration_metrics",
+                "full_grapheme_emphasis_strings", "complete_css_text_decor3_claimed",
+                "full_w3c_suite_claimed", "browser_identical_claimed"):
+        if scope[key]:
+            fail("CSS3 text decoration scope exceeds implemented behavior: " + key)
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS3 text decoration input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_text_decor_smoke", "athena_css3_text_decor_disabled_smoke",
+                   "athena_css3_text_decor_upstream_smoke", "athena_css3_text_decor_corpus",
+                   "athena_implementation_textdecor3_disabled_cpp11"):
+        if target not in cmake:
+            fail("CSS3 text decoration CTest registration is incomplete: " + target)
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -6432,8 +6527,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 213:
-        fail("VS2013 runner must invoke 213 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 216:
+        fail("VS2013 runner must invoke 216 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -6715,6 +6810,7 @@ def main():
         validate_border3()
         validate_font3()
         validate_text3()
+        validate_decor3()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

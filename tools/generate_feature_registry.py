@@ -292,6 +292,14 @@ CSS3_PROPERTY_EVIDENCE = {
     ("CSS_TEXT_3", "word-break"): ("001242_css3_text", "golden/text-v1.json"),
     ("CSS_TEXT_3", "line-break"): ("001242_css3_text", "golden/text-v1.json"),
     ("CSS_TEXT_3", "tab-size"): ("001242_css3_text", "golden/text-v1.json"),
+    ("CSS_TEXT_DECOR_3", "text-decoration-line"): ("001243_css3_text_decor", "golden/decor-v1.json"),
+    ("CSS_TEXT_DECOR_3", "text-decoration-style"): ("001243_css3_text_decor", "golden/decor-v1.json"),
+    ("CSS_TEXT_DECOR_3", "text-decoration-color"): ("001243_css3_text_decor", "golden/decor-v1.json"),
+    ("CSS_TEXT_DECOR_3", "text-underline-position"): ("001243_css3_text_decor", "golden/decor-v1.json"),
+    ("CSS_TEXT_DECOR_3", "text-emphasis-style"): ("001243_css3_text_decor", "golden/decor-v1.json"),
+    ("CSS_TEXT_DECOR_3", "text-emphasis-color"): ("001243_css3_text_decor", "golden/decor-v1.json"),
+    ("CSS_TEXT_DECOR_3", "text-emphasis-position"): ("001243_css3_text_decor", "golden/decor-v1.json"),
+    ("CSS_TEXT_DECOR_3", "text-shadow"): ("001243_css3_text_decor", "golden/decor-v1.json"),
 }
 
 

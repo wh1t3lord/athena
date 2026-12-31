@@ -1,0 +1,23 @@
+* { font-family: monospace; font-size: 16px; line-height: 16px; margin: 0; color: #102030; }
+main, section { display: block; }
+#root { text-decoration-line: underline overline line-through; text-decoration-style: solid; text-decoration-color: currentColor; text-underline-position: under; text-emphasis-style: filled dot; text-emphasis-color: currentColor; text-emphasis-position: over right; text-shadow: grey 3px 3px; }
+section { text-decoration-line: inherit; text-emphasis-style: inherit; text-shadow: inherit; }
+#inherit { text-decoration-style: inherit; text-decoration-color: inherit; text-underline-position: inherit; text-emphasis-color: inherit; text-emphasis-position: inherit; }
+#double { text-decoration-line: underline; text-decoration-style: double; text-decoration-color: blue; text-underline-position: auto; }
+#dotted { text-decoration-line: overline; text-decoration-style: dotted; text-decoration-color: #FF0000; }
+#dashed { text-decoration-line: line-through; text-decoration-style: dashed; text-decoration-color: green; }
+#wavy { text-decoration-line: underline overline line-through; text-decoration-style: wavy; text-decoration-color: currentColor; }
+#under { text-decoration-line: underline; text-underline-position: under right; }
+#left { text-decoration-line: underline; text-underline-position: left; }
+#open-circle { text-decoration-line: none; text-emphasis-style: open circle; text-emphasis-color: blue; text-emphasis-position: under left; }
+#double-circle { text-decoration-line: none; text-emphasis-style: filled double-circle; text-emphasis-color: green; text-emphasis-position: over right; }
+#triangle { text-decoration-line: none; text-emphasis-style: open triangle; }
+#sesame { text-decoration-line: none; text-emphasis-style: filled sesame; }
+#string { text-decoration-line: none; text-emphasis-style: "*"; text-emphasis-color: blue; }
+#none { text-decoration-line: none; text-emphasis-style: none; }
+#initial { text-decoration-line: initial; text-decoration-style: initial; text-decoration-color: initial; text-underline-position: initial; text-emphasis-style: initial; text-emphasis-color: initial; text-emphasis-position: initial; text-shadow: initial; }
+#unset { text-decoration-line: unset; text-decoration-style: unset; text-decoration-color: unset; text-underline-position: unset; text-emphasis-style: unset; text-emphasis-color: unset; text-emphasis-position: unset; text-shadow: unset; }
+#shorthand { text-decoration: underline dashed blue; text-emphasis: open triangle green; }
+#rgba { text-decoration-color: rgba(1, 2, 3, 0.5); text-emphasis-color: #ABCDEF; }
+#invalid { text-decoration-line: underline; text-decoration-style: bogus; text-decoration-color: bogus; text-underline-position: left right; text-emphasis-style: filled open; text-emphasis-color: bogus; text-emphasis-position: over under; }
+#no-lines { text-decoration-line: none; text-emphasis-style: none; text-shadow: none; }

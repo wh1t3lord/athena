@@ -1,8 +1,8 @@
 behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
 css=input/site.css
 css_fnv1a=0xCC26029B
-evidence=
-evidence_case=
+evidence=golden/decor-v1.json
+evidence_case=001243_css3_text_decor
 family=CSS
 feature=text-decoration-style
 html=input/index.html
@@ -13,4 +13,4 @@ profiles=CSS_TEXT_DECOR_3
 reason=
 reference=https://www.w3.org/TR/css-text-decor-3/#text-decoration-style-property
 schema=1
-status=IMPLEMENTING
+status=PASS

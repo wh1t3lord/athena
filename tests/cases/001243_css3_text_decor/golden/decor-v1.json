@@ -1,0 +1,169 @@
+{
+  "browser_comparisons": {
+    "browser_pixel_identity_claimed": false,
+    "browser_png_sha256": "3f6cf75da813e45bbad01d0a32969871e051ef5115e780fc83ccc9cb2e3e358c",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "comparison": "All computed profiles match; procedural fragments and font/line metrics are separate",
+    "computed_exact": 20,
+    "documents": 1,
+    "dpr": 1,
+    "from_surface": true,
+    "geometry_deltas": 20,
+    "geometry_exact": 0,
+    "metadata_fnv1a": "0x1B88D4AA",
+    "raster_pixel_deltas": 14506,
+    "reference_rgba_fnv1a": "0x8F27A3B3",
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "decor.athbake": {
+      "fnv1a": "0x89DA35C2",
+      "path": "tests/cases/001243_css3_text_decor/input/decor.athbake"
+    },
+    "decor.css": {
+      "fnv1a": "0x79DC9A5F",
+      "path": "tests/cases/001243_css3_text_decor/input/decor.css"
+    },
+    "decor.html": {
+      "fnv1a": "0x3BBFA86F",
+      "path": "tests/cases/001243_css3_text_decor/input/decor.html"
+    },
+    "duplicate.athbake": {
+      "fnv1a": "0x28CF92C3",
+      "path": "tests/cases/001243_css3_text_decor/input/duplicate.athbake"
+    },
+    "invalid-profile.athbake": {
+      "fnv1a": "0xA2A2715C",
+      "path": "tests/cases/001243_css3_text_decor/input/invalid-profile.athbake"
+    },
+    "wpt-inventory.txt": {
+      "fnv1a": "0x32198BB3",
+      "path": "tests/cases/001243_css3_text_decor/input/wpt-inventory.txt"
+    },
+    "wpt/basic.html": {
+      "fnv1a": "0x655B17F1",
+      "path": "tests/cases/001243_css3_text_decor/input/wpt/text-shadow__basic.html"
+    },
+    "wpt/text-decoration-color.html": {
+      "fnv1a": "0xF6FCECD5",
+      "path": "tests/cases/001243_css3_text_decor/input/wpt/text-decoration-color.html"
+    },
+    "wpt/text-decoration-style-multiple.html": {
+      "fnv1a": "0x06C335D1",
+      "path": "tests/cases/001243_css3_text_decor/input/wpt/text-decoration-style-multiple.html"
+    },
+    "wpt/text-emphasis-style-001.html": {
+      "fnv1a": "0xE9379F56",
+      "path": "tests/cases/001243_css3_text_decor/input/wpt/text-emphasis-style-001.html"
+    }
+  },
+  "profile": "CSS_TEXT_DECOR_3",
+  "reference": {
+    "browser_comparison_applicable": true,
+    "kind": "SPEC_GOLDEN",
+    "module": "CSS Text Decoration Level 3",
+    "revision": "fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a",
+    "source": "https://raw.githubusercontent.com/w3c/csswg-drafts/fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a/css-text-decor-3/Overview.bs"
+  },
+  "schema": 1,
+  "scope": {
+    "arbitrary_font_decoration_metrics": false,
+    "ascii_string_computed_only": true,
+    "browser_identical_claimed": false,
+    "complete_css_text_decor3_claimed": false,
+    "emphasis_position_color": true,
+    "full_grapheme_emphasis_strings": false,
+    "full_vertical_writing_modes": false,
+    "full_w3c_suite_claimed": false,
+    "line_style_color": true,
+    "shared_css2_shadow_records": true,
+    "standard_emphasis_shapes": true,
+    "underline_position": true,
+    "unexecuted_wpt_inputs_are_pending": true,
+    "unset_noninherited_initial": true
+  },
+  "status": "PASS",
+  "supported": {
+    "batches": 76,
+    "commands": 261,
+    "decoration_records": 20,
+    "decoration_section": 95,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "draw_calls": 76,
+    "emphasis_records": 20,
+    "emphasis_section": 96,
+    "feature_id": 97,
+    "negative_manifests": 2,
+    "package_bytes": 19520,
+    "package_fnv1a": "0x23C2DE9D",
+    "physical_preorder_validated": true,
+    "record_bytes": 16,
+    "rgba_fnv1a": "0x8F27A3B3",
+    "sections": 28,
+    "shadow_records": 18,
+    "shadow_section": 66,
+    "wpt": {
+      "excluded": 262,
+      "executed": [
+        {
+          "batches": 163,
+          "commands": 231,
+          "comparison": "computed-layout-paint-behavior",
+          "package_fnv1a": "0x3FEE850F",
+          "path": "text-decoration-color.html",
+          "sections": 26,
+          "status": "PASS"
+        },
+        {
+          "batches": 4,
+          "commands": 71,
+          "comparison": "computed-layout-paint-behavior",
+          "package_fnv1a": "0x0F886301",
+          "path": "text-decoration-style-multiple.html",
+          "sections": 30,
+          "status": "PASS"
+        },
+        {
+          "batches": 1,
+          "commands": 27,
+          "comparison": "computed-layout-paint-behavior",
+          "package_fnv1a": "0x6E9B1D87",
+          "path": "text-emphasis-style-001.html",
+          "sections": 28,
+          "status": "PASS"
+        },
+        {
+          "batches": 1,
+          "commands": 2,
+          "comparison": "computed-layout-paint-behavior",
+          "package_fnv1a": "0xCD9B8605",
+          "path": "text-shadow/basic.html",
+          "sections": 32,
+          "status": "PASS"
+        }
+      ],
+      "full_suite_pass_claimed": false,
+      "inventory_fnv1a": "0x32198BB3",
+      "inventory_path": "tests/cases/001243_css3_text_decor/input/wpt-inventory.txt",
+      "pending": 481,
+      "revision": "4ad746aa56904f76f7ae069c404c66de1e30564d",
+      "supported": 4,
+      "total_files": 747,
+      "tree": "0f12b2aaf19e3bb9bf265f697b5991c31c858259"
+    }
+  },
+  "validation": {
+    "actual_pixels_checked": true,
+    "c99_two_sequential_reads": true,
+    "compile_disabled_smoke": true,
+    "deterministic_repeated_bake": true,
+    "fragment_geometry_checked": true,
+    "invalid_manifest_rejected": true,
+    "malformed_record_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "runtime_disabled_smoke": true,
+    "upstream_wpt_executed": true,
+    "wpt_inventory_complete": true
+  }
+}

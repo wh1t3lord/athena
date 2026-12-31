@@ -13,4 +13,4 @@ profiles=CSS_2_0,CSS_TEXT_DECOR_3
 reason=
 reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-text-shadow
 schema=1
-status=IMPLEMENTING
+status=PASS

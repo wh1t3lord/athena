@@ -1,5 +1,44 @@
 # Athena — история выполненной работы
 
+## 2026-12-31 — Этап 5.7.3: CSS Text Decoration Level 3
+
+1. **Feature 97 и append-only decoration/emphasis model.**
+   - Добавлены default-on `ATHENA_TEXT_DECOR3_ENABLED`, extended feature 97 и independent runtime switch. Compile-off C99 lookup возвращает `NOT_COMPILED`, compile-off layout loader отклоняет новые sections, runtime-off — `UNSUPPORTED_FEATURE`.
+   - Section 95 содержит 16-byte decoration records: node/declaration, line bits, style, underline position, RGBA, current-color flag и zeroed reserved fields. Section 96 содержит 16-byte emphasis records: shape, fill, position, flags, RGBA и standard/single-ASCII codepoint. Records отсортированы по node и читаются binary search без CSS parsing или decoration cache.
+   - Text shadows продолжают использовать существующий section 66 без второго хранилища. Text Decor manifest включает проверенный CSS2 shadow path при его собственном compile/runtime разрешении. Старые IDs, strides и two-read ABI не изменены.
+
+2. **Cascade и bounded C++11 helpers.**
+   - Реализованы property IDs 139–147 для decoration line/style/color, underline-position, emphasis style/color/position и обоих shorthands. `currentColor` разрешается после cascade. `unset` для non-inherited decoration line/style/color возвращает initial; underline/emphasis наследуются по своим правилам.
+   - Shorthands сначала собирают временные значения и только потом меняют computed style: malformed declarations не оставляют частичных значений. Bounded interner не зависит от standalone token IDs в других declarations. Добавлены `grey`, `coral` и `skyblue` только в новый color profile.
+   - `text-shadow` использует существующий bounded two-layer parser, включая initial/unset и grey в новом профиле. Старые Font3/Text3/CSS1 decoration/CSS2 shadow evidence — **0 changed**.
+   - Накопленный `apply_declaration` разделён на static mapping/fallback/value helpers после MSVC nesting limit. `apply_decor3_declaration` отдельно обрабатывает новую группу. Поведение прежних packages подтверждено byte-identical goldens.
+
+3. **Shared fragment generation и validation.**
+   - C99 enumerators создают solid/double/dotted/dashed/wavy rect fragments и bounded 5×5 emphasis masks. Baker и binary validator вызывают один и тот же lookup, поэтому raster и validated geometry совпадают.
+   - Paint order: shadows, underline/overline, text, emphasis, line-through. Decoration propagation идёт по linear ancestor boxes без рекурсии. Separators и ASCII punctuation не получают emphasis. Single-ASCII strings сохраняются computed-only.
+   - Complete vertical writing modes, arbitrary string/grapheme shaping, font-specific decoration metrics и browser-identical decoration raster не объявляются.
+
+4. **Main/upstream/Brave evidence и integration.**
+   - Case `001243_css3_text_decor` содержит **20 decoration + 20 emphasis + 18 shared shadow records**, **261 commands / 76 batches / 76 draw calls**. Package — **19 520 bytes / 28 sections**, FNV-1a `0x23C2DE9D`; RGBA FNV-1a `0x8F27A3B3`.
+   - Default smoke проверяет все records, fragment counts, actual pixels, malformed records, runtime-off и два sequential reads. Compile-disabled feature 97 отклоняет lookup и package. Два invalid manifests отклоняются без output.
+   - WPT `text-decoration-color.html` — `0x3FEE850F`, `text-decoration-style-multiple.html` — `0x0F886301`, `text-emphasis-style-001.html` — `0x6E9B1D87`, `text-shadow/basic.html` — `0xCD9B8605`. Каждый проверен independent C99 runner.
+   - Полный `css/css-text-decor` inventory — **747 files = 4 supported / 481 pending / 262 excluded**, tree `0f12b2aaf19e3bb9bf265f697b5991c31c858259`, FNV-1a `0x32198BB3`.
+   - Brave **159.1.101.68**, 640×480, DPR 1: **20/20 computed profiles exact**. Все **20 geometry comparisons** имеют documented line/font metric deltas; raster difference — **14 506 channel bytes**, browser-identical decoration не объявляется.
+   - Registry получил восемь новых links и **104 PASS**. Ordered manifest — **1 243 cases**, offline projects — **272/272/339/339/339**, native tests — **216**, GUIDs `...0201–0204`. `tools/decor3_evidence.py --check` — **0 changed**; registry — **4 380 generated files**, **19 changed** при добавлении links.
+
+5. **Полный VS2026 и cross-compiler evidence.**
+   - Полный VS2026 Debug build и CTest — **1 456/1 456**, **49.41 s**, включая Decor3 default/disabled/upstream/corpus и **1 094 registry tests**. Прежние package/RGBA goldens не изменились.
+   - GCC и Clang Release собирают baker/default/disabled/upstream targets; evidence — **0 changed**, compile-disabled smoke успешен. GCC `-Werror=extra` для conditional `uint8_t`/enum исправлен явным приведением без изменения значения; затронутый baker пересобран на всех трёх toolchains.
+   - Manifest gate — **1 243 cases**, **2 364 mappings**, **5/5 solutions**, **216 native tests**, source/sanitizer guards и reproducible Decor3 evidence успешны. `AGENTS.md` — **32 496 bytes**, ниже 32 KiB.
+
+6. **Focused native verification.**
+   - VS2013 четыре конфигурации и **216 tests** завершены за **7:37.137**; VS2026 committed solution, native tests и applications — за **4:42.652**. Decor3 default/disabled/upstream успешны во всех native configurations.
+   - WSL manifest/license — **3:01.002**, whitespace — **0.170 s**. Полный focused gate — **15:20.978**: manifests **1 243 cases**, **5/5 solutions**, registry **104 PASS**, source/sanitizer guards и whitespace успешны.
+
+7. **Завершение этапа и следующий пункт.**
+   - Финальный VS2026 build и CTest на дереве публикации — **1 456/1 456**, **49.41 s**. `git diff --check` проходит, root `.obj`/executables/PDB отсутствуют, новые files находятся только в исходниках, документации и committed goldens.
+   - **Этапы 5.7.3 и 5.7 завершены в подтверждённом scope.** Следующий пункт — **5.8.1 CSS Box Level 3**: physical margin/padding, mixed length+percentage `calc()`, containing-width resolution и non-negative used padding. Pinned WPT tree `3bffb11377cb204c5ffc5cdd7c071459bbb09422` содержит **106 files**.
+
 ## 2026-12-31 — Этап 5.7.2: CSS Text Level 3
 
 1. **Feature 96 и append-only binary model.**

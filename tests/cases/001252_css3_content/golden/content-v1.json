@@ -1,0 +1,73 @@
+{
+  "bounded_profile": {
+    "bookmark_properties": false,
+    "complete_css_content3": false,
+    "content_marker": false,
+    "maximum_content_nesting": 8,
+    "maximum_utf8_pool_bytes": 65535,
+    "page_aware_start_entry_exit": false
+  },
+  "browser": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "exact": 4,
+    "pixel": {
+      "channel_deltas": 0,
+      "differing_pixels": 0,
+      "max_channel_delta": 0,
+      "ratio": 0.0,
+      "threshold": 0.001,
+      "threshold_pass": true,
+      "total_pixels": 307200
+    },
+    "unsupported_content_function_in_content_declaration": true,
+    "unsupported_string_outside_page_margin": true
+  },
+  "browser_deltas": {
+    "content_function_in_content_declaration_is_invalid": true,
+    "string_outside_page_margin_computes_none": true
+  },
+  "browser_identical_claimed": false,
+  "browser_pixel_threshold": 0.001,
+  "browser_pixel_threshold_pass": true,
+  "complete_css_content3": false,
+  "content_operations": 7,
+  "content_record_bytes": 16,
+  "content_section": 108,
+  "content_string_bytes": 37,
+  "content_string_section": 109,
+  "d3d_non_windows_rejection": false,
+  "d3d_reference_parity": true,
+  "deterministic_crlf_sources": true,
+  "deterministic_repeated_bake": true,
+  "deterministic_reversed_source_order": true,
+  "feature_id": 106,
+  "font_raster_parity_claimed": false,
+  "full_w3c_suite": false,
+  "glyph_scope": "exact codepoints, generated ownership and glyph ranges",
+  "glyph_sequence": "Chapter 1LoomingsChapter 1: Loomings!IntroMetaIChapter 1: Loomings/SecondOverride/SecondROut",
+  "glyphs": 92,
+  "named_record_bytes": 16,
+  "named_string_section": 107,
+  "named_strings": 3,
+  "negative_manifests": 2,
+  "package": {
+    "bytes": 7808,
+    "fnv1a": "0xB6F84621",
+    "rgba_fnv1a": "0xABF5BDC5",
+    "sections": 33,
+    "sequential_reads": 2
+  },
+  "pixel_scope": "block geometry with transparent text",
+  "profile": "CSS_CONTENT_3",
+  "schema": 1,
+  "status": "PASS",
+  "supported_scope": {
+    "attribute_and_counter_values": true,
+    "content_text_before_after_first_letter": true,
+    "contents_keyword": true,
+    "preorder_sibling_lookup": true,
+    "string_first_last_first_except": true,
+    "string_start_uses_first_in_flow": true
+  },
+  "text_runs": 15
+}

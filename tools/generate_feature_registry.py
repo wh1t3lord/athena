@@ -362,6 +362,8 @@ CSS3_PROPERTY_EVIDENCE = {
     ("CSS_LISTS_3", "counter-increment"): ("001251_css3_lists", "golden/lists-v1.json"),
     ("CSS_LISTS_3", "counter-set"): ("001251_css3_lists", "golden/lists-v1.json"),
     ("CSS_LISTS_3", "list-style-type"): ("001251_css3_lists", "golden/lists-v1.json"),
+    ("CSS_CONTENT_3", "content"): ("001252_css3_content", "golden/content-v1.json"),
+    ("CSS_CONTENT_3", "string-set"): ("001252_css3_content", "golden/content-v1.json"),
 }
 
 

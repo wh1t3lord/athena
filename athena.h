@@ -469,6 +469,9 @@
 #ifndef ATHENA_LISTS3_ENABLED
     #define ATHENA_LISTS3_ENABLED 1
 #endif
+#ifndef ATHENA_CONTENT3_ENABLED
+    #define ATHENA_CONTENT3_ENABLED 1
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 1
 #endif
@@ -794,6 +797,9 @@
 #ifndef ATHENA_LISTS3_ENABLED
     #define ATHENA_LISTS3_ENABLED 0
 #endif
+#ifndef ATHENA_CONTENT3_ENABLED
+    #define ATHENA_CONTENT3_ENABLED 0
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 0
 #endif
@@ -1007,7 +1013,8 @@ enum
     ATHENA_FEATURE_POSITION_3 = 102,
     ATHENA_FEATURE_OVERFLOW_3 = 103,
     ATHENA_FEATURE_FRAGMENTATION_3 = 104,
-    ATHENA_FEATURE_LISTS_3 = 105
+    ATHENA_FEATURE_LISTS_3 = 105,
+    ATHENA_FEATURE_CONTENT_3 = 106
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -1387,6 +1394,9 @@ enum
     ATHENA_PACKAGE_SECTION_INLINE_FRAGMENTS_3 = 104,
     ATHENA_PACKAGE_SECTION_COUNTER_STYLES_3 = 105,
     ATHENA_PACKAGE_SECTION_COUNTER_SYMBOLS_3 = 106,
+    ATHENA_PACKAGE_SECTION_NAMED_STRINGS_3 = 107,
+    ATHENA_PACKAGE_SECTION_CONTENT_3 = 108,
+    ATHENA_PACKAGE_SECTION_CONTENT_STRINGS_3 = 109,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -3753,6 +3763,59 @@ enum
     ATHENA_CSS3_COUNTER_AFFIX_SUFFIX = 1
 };
 
+typedef struct athena_css3_named_string_t
+{
+    uint16_t node_index;
+    uint16_t declaration_index;
+    uint16_t name_id;
+    uint16_t value_offset;
+    uint16_t value_size;
+    uint16_t scope_node;
+    uint8_t kind;
+    uint8_t flags;
+    uint16_t reserved;
+} athena_css3_named_string_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css3_named_string_t) == 16u,
+    "athena_css3_named_string_t must remain exactly 16 bytes");
+
+typedef struct athena_css3_content_t
+{
+    uint16_t node_index;
+    uint16_t declaration_index;
+    uint8_t kind;
+    uint8_t flags;
+    uint16_t name_id;
+    uint16_t first_text;
+    uint16_t text_count;
+    uint16_t first_glyph;
+    uint16_t glyph_count;
+} athena_css3_content_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css3_content_t) == 16u,
+    "athena_css3_content_t must remain exactly 16 bytes");
+
+enum
+{
+    ATHENA_CSS3_NAMED_STRING_VALUE = 1,
+    ATHENA_CSS3_CONTENT_TEXT = 2,
+    ATHENA_CSS3_CONTENT_BEFORE = 3,
+    ATHENA_CSS3_CONTENT_AFTER = 4,
+    ATHENA_CSS3_CONTENT_FIRST_LETTER = 5,
+    ATHENA_CSS3_CONTENT_MARKER = 6,
+    ATHENA_CSS3_STRING_FIRST = 7,
+    ATHENA_CSS3_STRING_START = 8,
+    ATHENA_CSS3_STRING_LAST = 9,
+    ATHENA_CSS3_STRING_FIRST_EXCEPT = 10
+};
+
+enum
+{
+    ATHENA_CSS3_CONTENT_SUPPRESSED = 0x0001,
+    ATHENA_CSS3_CONTENT_PSEUDO = 0x0002,
+    ATHENA_CSS3_CONTENT_FLAGS_MASK = 0x0003
+};
+
 #define ATHENA_FONT_TAG(a, b, c, d) \
     (((uint32_t)(a) << 24u) | ((uint32_t)(b) << 16u) | ((uint32_t)(c) << 8u) | (uint32_t)(d))
 #define ATHENA_FONT_TAG_KERN ATHENA_FONT_TAG('k', 'e', 'r', 'n')
@@ -5281,6 +5344,21 @@ athena_status_t athena_css3_counter_format(const athena_semantic_image_t* image,
     const athena_css3_counter_style_t* style, const athena_css3_counter_symbol_t* symbols,
     uint16_t symbol_count, int16_t value, char* output, uint16_t capacity,
     uint16_t* byte_size) ATHENA_NOEXCEPT;
+/** Returns one named-string record from versioned section 107. */
+athena_status_t athena_css3_named_string_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_named_string_t* record) ATHENA_NOEXCEPT;
+/** Looks up the latest named string assigned at or before a preorder node. */
+athena_status_t athena_css3_named_string(const athena_semantic_image_t* image,
+    uint16_t node_index, athena_text_view_t name, const athena_feature_extension_t* extension,
+    athena_css3_named_string_t* record) ATHENA_NOEXCEPT;
+/** Borrows a named string's UTF-8 bytes from section 109. */
+athena_status_t athena_css3_named_string_text(const athena_semantic_image_t* image,
+    const athena_css3_named_string_t* record, athena_text_view_t* text) ATHENA_NOEXCEPT;
+/** Returns one generated-content operation from versioned section 108. */
+athena_status_t athena_css3_content_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_content_t* record) ATHENA_NOEXCEPT;
 
 /** Produces one deterministic rect fragment for a styled border side. Increasing
  * rect_index until zero enumerates the side without allocation or style caches. */
@@ -6839,6 +6917,12 @@ athena_feature_set_t athena_get_compiled_feature_extensions(void) ATHENA_NOEXCEP
     set.words[(ATHENA_FEATURE_LISTS_3 - ATHENA_FEATURE_EXTENSION_BASE) /
         ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
         ((ATHENA_FEATURE_LISTS_3 - ATHENA_FEATURE_EXTENSION_BASE) %
+            ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_CONTENT3_ENABLED
+    set.words[(ATHENA_FEATURE_CONTENT_3 - ATHENA_FEATURE_EXTENSION_BASE) /
+        ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
+        ((ATHENA_FEATURE_CONTENT_3 - ATHENA_FEATURE_EXTENSION_BASE) %
             ATHENA_FEATURE_BITS_PER_WORD));
 #endif
     return set;
@@ -29112,6 +29196,194 @@ athena_status_t athena_css3_counter_format(const athena_semantic_image_t* image,
 {
     (void)image; (void)style; (void)symbols; (void)symbol_count; (void)value;
     (void)output; (void)capacity; (void)byte_size;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+#endif
+
+#if ATHENA_CONTENT3_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+static athena_status_t athena_detail_content3_extension(
+    const athena_feature_extension_t* extension) ATHENA_NOEXCEPT
+{
+    if (extension == 0) return ATHENA_STATUS_SUCCESS;
+    const athena_status_t status = athena_feature_extension_validate(extension);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    const uint16_t relative = ATHENA_FEATURE_CONTENT_3 - ATHENA_FEATURE_EXTENSION_BASE;
+    return (extension->enabled_features[relative / ATHENA_FEATURE_BITS_PER_WORD] &
+        (uint16_t)((uint16_t)1u << (relative % ATHENA_FEATURE_BITS_PER_WORD))) != 0u ?
+        (athena_status_t)ATHENA_STATUS_SUCCESS : (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+}
+
+static athena_status_t athena_detail_content3_named_views(const athena_semantic_image_t* image,
+    athena_package_section_view_t* records, athena_package_section_view_t* bytes) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_semantic_valid(image)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (!athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_NAMED_STRINGS_3, &section)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    athena_status_t status = athena_package_section_view(&image->package->header,
+        image->package->payload, &section, records);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (records->version != ATHENA_PACKAGE_SECTION_VERSION || records->flags != 0u ||
+        records->stride != sizeof(athena_css3_named_string_t)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    memset(bytes, 0, sizeof(*bytes));
+    athena_package_section_t pool;
+    if (athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_CONTENT_STRINGS_3, &pool))
+    {
+        status = athena_package_section_view(&image->package->header, image->package->payload,
+            &pool, bytes);
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+        if (bytes->version != ATHENA_PACKAGE_SECTION_VERSION || bytes->stride != 1u ||
+            (bytes->flags & (uint16_t)~ATHENA_PACKAGE_SECTION_CHUNKED) != 0u)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    }
+    uint16_t previous_node = 0u;
+    for (uint16_t index = 0u; index < records->count; ++index)
+    {
+        athena_css3_named_string_t record;
+        memcpy(&record, records->data + (size_t)index * sizeof(record), sizeof(record));
+        athena_dom_node_t scope;
+        if (record.node_index >= image->nodes.count || record.scope_node >= image->nodes.count ||
+            record.declaration_index >= image->declarations.count || record.name_id >= image->string_table.count ||
+            record.kind != ATHENA_CSS3_NAMED_STRING_VALUE || record.flags != 0u || record.reserved != 0u ||
+            record.scope_node > record.node_index || (index != 0u && record.node_index < previous_node) ||
+            !athena_dom_node(image, record.scope_node, &scope) || record.node_index >= scope.subtree_end ||
+            record.value_offset > bytes->size || record.value_size > bytes->size - record.value_offset)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        previous_node = record.node_index;
+    }
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_named_string_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_named_string_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_content3_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t records, bytes;
+    const athena_status_t status = athena_detail_content3_named_views(image, &records, &bytes);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (record_index >= records.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memcpy(record, records.data + (size_t)record_index * sizeof(*record), sizeof(*record));
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_named_string(const athena_semantic_image_t* image,
+    uint16_t node_index, athena_text_view_t name, const athena_feature_extension_t* extension,
+    athena_css3_named_string_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0 || (name.data == 0 && name.size != 0u) || name.size == 0u)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_content3_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t records, bytes;
+    const athena_status_t status = athena_detail_content3_named_views(image, &records, &bytes);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    uint16_t name_id = ATHENA_INVALID_ID16;
+    if (!athena_semantic_string_find(image, name, &name_id)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    uint8_t found = 0u;
+    for (uint16_t index = 0u; index < records.count; ++index)
+    {
+        athena_css3_named_string_t candidate;
+        memcpy(&candidate, records.data + (size_t)index * sizeof(candidate), sizeof(candidate));
+        if (candidate.name_id != name_id || candidate.node_index > node_index ||
+            candidate.scope_node > node_index) continue;
+        *record = candidate;
+        found = 1u;
+    }
+    return found != 0u ? (athena_status_t)ATHENA_STATUS_SUCCESS :
+        (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+}
+
+athena_status_t athena_css3_named_string_text(const athena_semantic_image_t* image,
+    const athena_css3_named_string_t* record, athena_text_view_t* text) ATHENA_NOEXCEPT
+{
+    if (record == 0 || text == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    text->data = 0;
+    text->size = 0u;
+    athena_package_section_view_t records, bytes;
+    const athena_status_t status = athena_detail_content3_named_views(image, &records, &bytes);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    uint8_t found = 0u;
+    for (uint16_t index = 0u; index < records.count; ++index)
+    {
+        athena_css3_named_string_t candidate;
+        memcpy(&candidate, records.data + (size_t)index * sizeof(candidate), sizeof(candidate));
+        if (memcmp(&candidate, record, sizeof(candidate)) == 0)
+        {
+            found = 1u;
+            break;
+        }
+    }
+    if (found == 0u) return ATHENA_STATUS_INVALID_ARGUMENT;
+    if (record->value_size == 0u) return ATHENA_STATUS_SUCCESS;
+    text->data = (const char*)bytes.data + record->value_offset;
+    text->size = record->value_size;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_content_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_content_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_content3_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    if (!athena_detail_semantic_valid(image)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (!athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_CONTENT_3, &section)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_package_section_view(&image->package->header,
+        image->package->payload, &section, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view.version != ATHENA_PACKAGE_SECTION_VERSION || view.flags != 0u ||
+        view.stride != sizeof(athena_css3_content_t)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    if (record_index >= view.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_css3_content_t candidate;
+    memcpy(&candidate, view.data + (size_t)record_index * sizeof(candidate), sizeof(candidate));
+    if (candidate.node_index >= image->nodes.count || candidate.declaration_index >= image->declarations.count ||
+        candidate.kind < ATHENA_CSS3_CONTENT_TEXT || candidate.kind > ATHENA_CSS3_STRING_FIRST_EXCEPT ||
+        (candidate.flags & (uint8_t)~ATHENA_CSS3_CONTENT_FLAGS_MASK) != 0u ||
+        (candidate.name_id != ATHENA_INVALID_ID16 && candidate.name_id >= image->string_table.count))
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    *record = candidate;
+    return ATHENA_STATUS_SUCCESS;
+}
+#else
+athena_status_t athena_css3_named_string_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_named_string_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)record_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_css3_named_string(const athena_semantic_image_t* image,
+    uint16_t node_index, athena_text_view_t name, const athena_feature_extension_t* extension,
+    athena_css3_named_string_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)node_index; (void)name; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_css3_named_string_text(const athena_semantic_image_t* image,
+    const athena_css3_named_string_t* record, athena_text_view_t* text) ATHENA_NOEXCEPT
+{
+    (void)image; (void)record; (void)text;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_css3_content_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_content_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)record_index; (void)extension; (void)record;
     return ATHENA_STATUS_NOT_COMPILED;
 }
 #endif

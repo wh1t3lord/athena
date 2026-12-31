@@ -1,0 +1,1 @@
+CSS Content Level 3: named string-set values, content() scopes, string() selection, compact sections 107–109, exact generated glyph ownership and independent compile/runtime switches.

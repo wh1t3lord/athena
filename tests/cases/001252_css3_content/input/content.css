@@ -1,0 +1,15 @@
+body { counter-reset: chapter 0; }
+#chapter { string-set: heading content(before) ": " content(text); }
+#chapter::before { content: "Chapter " counter(chapter); counter-increment: chapter 1; }
+#intro { string-set: intro-name attr(data-label); }
+#intro::before { content: string(heading, first-except) "!"; }
+#intro::after { content: string(intro-name, last) content(first-letter); }
+#second { string-set: heading "SecondOverride"; }
+#second::before { content: string(heading, first) "/" string(heading, last) "/"; }
+#output::before { content: attr(data-label); }
+* { margin: 0; padding: 0; font-size: 16px; line-height: 16px; color: transparent; }
+#chapter { background: #ff0000; }
+#intro { background: #00ff00; }
+#second { background: #0000ff; }
+#output { background: #ffff00; }
+#chapter, #intro, #second, #output { display: block; }

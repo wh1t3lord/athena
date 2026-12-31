@@ -1,5 +1,43 @@
 # Athena — история выполненной работы
 
+## 2027-01-01 — Этап 5.9.2: CSS Content Level 3
+
+1. **Feature 106 и линейное binary representation.**
+   - Добавлены default-on `ATHENA_CONTENT3_ENABLED`, extended feature 106 и independent runtime switch. Compile-off C99 APIs возвращают `NOT_COMPILED`, runtime-off lookup — `UNSUPPORTED_FEATURE`.
+   - Section 107 содержит 16-byte `athena_css3_named_string_t` с node/declaration/name IDs, UTF-8 offset/size, assignment node и bit flags. Section 108 содержит 16-byte `athena_css3_content_t` с kind/name и 16-bit text/glyph ranges. Section 109 содержит общий bounded UTF-8 pool. Все записи линейны, preorder и не требуют allocations при lookup.
+   - C99 APIs предоставляют indexed named-string/content access, latest-assignment lookup и borrowed UTF-8 view. Validation проверяет section versions/strides, declaration/name/node indices, assignment order, scope и pool bounds.
+
+2. **String-set, content() и generated layout.**
+   - Реализованы named assignments из literals, `attr()`, counters, `contents`, `content(text|before|after|first-letter)` и `string(name)` с `first`, `last`, `first-except`; `start` в текущем non-paged flow использует first assignment. Expansion depth ограничен 8, UTF-8 pool — 65 535 bytes.
+   - Named lookup работает в document preorder, включая последующие sibling elements. Prepass интернирования копирует исходное значение в bounded scratch перед ростом string pool, исключая dangling references при reallocation.
+   - `content(marker)`, page-aware start/entry/exit и bookmark properties не заявляются как поддержанные.
+
+3. **Generated ownership и исправление лишней строки.**
+   - Каждая видимая `string()`/`content()` operation теперь завершает собственный generated run и получает точные text/glyph ranges. Финальный flush generated value выполняется до обработки следующего DOM text node.
+   - Regression показал, что `MetaI` из `#intro::after` ранее оставался в scratch и выводился следующим whitespace node на `y=32`. Теперь оба run принадлежат `#intro` на `y=16`, `#second` расположен на `y=32`, `#output` — на `y=48`; лишняя 16px line устранена.
+   - C99 tests проверяют 15 text runs, 92 exact codepoints, семь operation kinds/ranges, четыре block rectangles и отсутствие generated text у whitespace node 11.
+
+4. **Package и deterministic evidence.**
+   - `001252_css3_content` содержит English README/case manifest, inputs, два negative manifests, golden package/RGBA и `tools/content3_evidence.py`. Package — **7 808 bytes / 33 sections**, FNV-1a `0xB6F84621`; RGBA — `0xABF5BDC5`.
+   - Хранятся три named strings, семь operations, 37 UTF-8 bytes и 92 glyphs. Loading выполняет два sequential reads. Repeated bake, reversed source order и CRLF inputs дают побайтово одинаковый package; invalid profile и duplicate directive отклоняются.
+   - Registry mappings для `CSS_CONTENT_3/content` и `CSS_CONTENT_3/string-set` ссылаются на executable `content-v1.json`; `tools/generate_feature_registry.py --check` возвращает zero changed files.
+
+5. **Brave и renderer comparison.**
+   - Реальный Brave **159.1.101.68**, 640×480/DPR 1, surface capture подтверждает четыре full-width block backgrounds и **0 / 307 200 differing pixels**. D3D11 WARP/reference RGBA совпадает байт-в-байт. Общий threshold — `differing_pixels * 1000 <= total_pixels` (0.1%).
+   - Pixel fixture использует transparent text и проверяет geometry; exact codepoints и generated ownership проверяются отдельно. Font shaping/raster parity и browser-identical rendering не заявляются.
+   - В capture зафиксированы две Chromium deltas: `string()` вне page-margin boxes вычисляется как `none`, а `content()` в `content` declaration отклоняется. Поэтому specification behavior доказывается exact binary/glyph tests, а browser raster oracle — block geometry. Первый headless capture без surface вернул прозрачный регион и был заменён штатным surface capture, без редактирования pixels.
+
+6. **Solutions, registry и документация.**
+   - Добавлены C99/C++11/disabled/pixel/D3D11 targets и corpus test; offline solutions получили append-only GUID `022E–0232`, **318/318/385/385/385 projects** и **253 native tests**. `ide/vs/vs13/verify.bat` и общий native verifier включают все четыре новых executable tests.
+   - Добавлены `docs/css-content-3.md`, root README и IDE documentation. `AGENTS.md` сокращён до **32 388 bytes** и включает новый feature/section диапазон. Полный CSS Content 3, full W3C suite и page-aware generated behavior не объявляются завершёнными.
+
+7. **Проверенные gates.**
+   - Полный VS2026 CTest — **1 502/1 502**, **53.68 s**, включая Content3 compile/runtime, exact binary/glyph, pixel, D3D11 и corpus tests.
+   - VS2013 `Debug/Release × Win32/x64` — **253 tests** в каждой конфигурации; все успешны, включая Content3 C99/compile-off/pixel и D3D11/reference parity. Лог завершился `VS2013 four-configuration verification passed`.
+   - Committed VS2026 native verifier — **253 core tests** и applications; лог завершился `Native solution verification passed: vs26`.
+   - Manifest validator — **1 252 cases**, **2 364 focused mappings**, **2 205 baseline mappings**, registry **144 PASS**, solutions **5/5**, native runner registration **253**. `tools/content3_evidence.py --check` и feature registry `--check` успешны.
+   - По правилу 100 пунктов полная compiler/sanitizer/hosted matrix не запускается; после публикации 5.9.2 остаётся **97 пунктов**. Следующий пункт — **5.9.3 Table display acceptance**.
+
 ## 2027-01-01 — Этап 5.9.1: CSS Lists and Counter Styles Level 3
 
 1. **Feature 105 и compact versioned records.**

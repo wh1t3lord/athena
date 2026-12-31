@@ -418,6 +418,8 @@ Case `001250_css3_fragmentation` adds default-on feature 104 and sections 103/10
 
 Case `001251_css3_lists` adds default-on feature 105 and sections 105/106 for CSS Lists and Counter Styles Level 3. Fifty-nine predefined algorithms pass 206 exact UTF-8 oracle cases; custom descriptors use 32-byte style and 8-byte symbol records with 16-bit lookup. `counter-set`, `counter(name, style)`, string/custom markers and reversed/signed starts are baked through the same formatter used by package loading. Brave reports **0 differing pixels / 307,200** for the transparent-text list-item geometry fixture, while generated-content and marker codepoints are checked exactly and D3D11 matches reference RGBA. Multiple ranges, image symbols, `speak-as`, full implicit-counter scope behavior, general font shaping/raster parity, complete Lists 3 and full WPT are not claimed. See [`docs/css-lists-3.md`](docs/css-lists-3.md).
 
+Case `001252_css3_content` adds default-on feature 106 and sections 107–109 for CSS Content Level 3. Three 16-byte named-string records and seven 16-byte content operations cover `string-set`, `content(text/before/first-letter)`, `string(first/last/first-except)`, and preorder sibling lookup through a bounded UTF-8 pool. Ninety-two exact codepoints validate generated ownership and ranges. Brave reports **0 differing pixels / 307,200** for the transparent-text block geometry, and D3D11 matches reference RGBA. The 7,808-byte package has FNV-1a `0xB6F84621`. Chromium's unsupported regular-pseudo `string()`/`content()` behavior is recorded separately; page-aware selection, `content(marker)`, bookmarks, complete Content 3, full WPT, and general font raster parity are not claimed. See [`docs/css-content-3.md`](docs/css-content-3.md).
+
 Default-on `ATHENA_HTML51_ENABLED` adds optional feature 45 for `html-profile html5.1`. Month, week, and datetime-local inputs receive bounded sanitization and exact scalar min/max/step constraints through the existing C99 form APIs. Case `001181_html51_temporal` matches 38 Brave values, validity records, and GET fields with zero unexpected differences; compile and runtime switches are independent. See [`docs/html-5.1-temporal.md`](docs/html-5.1-temporal.md).
 
 Default-on `ATHENA_HTML52_ENABLED` adds optional feature 46 for `html-profile html5.2`. Open dialogs become block boxes, closed dialogs produce no layout text, and removed keygen controls are omitted from form validation/encoding. Case `001182_html52_delta` matches canonical DOM, Brave dialog display/rectangles, and one exact GET field. See [`docs/html-5.2-delta.md`](docs/html-5.2-delta.md).
@@ -442,7 +444,7 @@ Run focused verification through the sequential runner:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\Verify-LocalMatrix.ps1
 ```
 
-It builds and tests **VS2013 and VS2026**, then validates manifests. After **10 completed `TASKS.md` items**, run the complete matrix and hosted CI:
+It builds and tests **VS2013 and VS2026**, then validates manifests. After **100 completed `TASKS.md` items**, run the complete matrix and hosted CI:
 
 ```bat
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\Verify-LocalMatrix.ps1 -Full -HostedCI

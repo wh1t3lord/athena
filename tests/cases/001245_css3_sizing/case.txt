@@ -1,0 +1,1 @@
+CSS Sizing Level 3: physical width/height/min/max, box-sizing content-box/border-box, mixed length+percentage calc, min-over-max clamp, content floor, feature 99, section 98 and independent switches.

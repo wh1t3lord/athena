@@ -1,0 +1,155 @@
+{
+  "browser_comparisons": {
+    "box_sizing_exact": 17,
+    "browser_pixel_identity_claimed": false,
+    "browser_png_sha256": "5c6eb6afd3b22d320d57d456f21058b8c2d4ed57145ea220f1573f8a6ac142d3",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "comparison": "All boxSizing values and DOM rectangles match; font raster and border filtering differ separately",
+    "dpr": 1,
+    "from_surface": true,
+    "geometry_deltas": 0,
+    "geometry_exact": 17,
+    "metadata_fnv1a": "0x41A37780",
+    "raster_pixel_deltas": 9136,
+    "reference_rgba_fnv1a": "0x71F011A5",
+    "viewport": "640x1000"
+  },
+  "inputs": {
+    "duplicate.athbake": {
+      "fnv1a": "0x13A0100B",
+      "path": "tests/cases/001245_css3_sizing/input/duplicate.athbake"
+    },
+    "invalid-profile.athbake": {
+      "fnv1a": "0x3AF90F01",
+      "path": "tests/cases/001245_css3_sizing/input/invalid-profile.athbake"
+    },
+    "sizing.athbake": {
+      "fnv1a": "0xDF78668F",
+      "path": "tests/cases/001245_css3_sizing/input/sizing.athbake"
+    },
+    "sizing.css": {
+      "fnv1a": "0x91834E24",
+      "path": "tests/cases/001245_css3_sizing/input/sizing.css"
+    },
+    "sizing.html": {
+      "fnv1a": "0xBED71DB8",
+      "path": "tests/cases/001245_css3_sizing/input/sizing.html"
+    },
+    "wpt-inventory.txt": {
+      "fnv1a": "0xC5469F6E",
+      "path": "tests/cases/001245_css3_sizing/input/wpt-inventory.txt"
+    },
+    "wpt/box-sizing-border-box-001-ref.xht": {
+      "fnv1a": "0xB8989FEF",
+      "path": "tests/cases/001245_css3_sizing/input/wpt/box-sizing-border-box-001-ref.xht"
+    },
+    "wpt/box-sizing-border-box-001.xht": {
+      "fnv1a": "0xBDB396E6",
+      "path": "tests/cases/001245_css3_sizing/input/wpt/box-sizing-border-box-001.xht"
+    },
+    "wpt/box-sizing-content-box-001-ref.xht": {
+      "fnv1a": "0x5C681B59",
+      "path": "tests/cases/001245_css3_sizing/input/wpt/box-sizing-content-box-001-ref.xht"
+    },
+    "wpt/box-sizing-content-box-001.xht": {
+      "fnv1a": "0x2EAD65F7",
+      "path": "tests/cases/001245_css3_sizing/input/wpt/box-sizing-content-box-001.xht"
+    }
+  },
+  "profile": "CSS_SIZING_3",
+  "reference": {
+    "browser_comparison_applicable": true,
+    "kind": "SPEC_GOLDEN",
+    "module": "CSS Sizing Level 3",
+    "revision": "fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a",
+    "source": "https://raw.githubusercontent.com/w3c/csswg-drafts/fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a/css-sizing-3/Overview.bs"
+  },
+  "schema": 1,
+  "scope": {
+    "aspect_ratio": false,
+    "auto_fallback_bounded": true,
+    "box_sizing_content_border": true,
+    "browser_identical_claimed": false,
+    "complete_css_sizing3_claimed": false,
+    "complete_fragmentation": false,
+    "complete_intrinsic_sizing": false,
+    "content_floor_at_zero": true,
+    "css_wide_keywords": true,
+    "full_w3c_suite_claimed": false,
+    "logical_sizing": false,
+    "min_over_max_clamp": true,
+    "mixed_length_percentage_calc": true,
+    "physical_width_height_min_max": true,
+    "unexecuted_wpt_inputs_are_pending": true
+  },
+  "status": "PASS",
+  "supported": {
+    "batches": 44,
+    "commands": 53,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "draw_calls": 44,
+    "feature_id": 99,
+    "negative_manifests": 2,
+    "package_bytes": 13376,
+    "package_fnv1a": "0x19921134",
+    "physical_preorder_validated": true,
+    "record_bytes": 30,
+    "records": 32,
+    "reference_packages": [
+      {
+        "package_fnv1a": "0x9786F288",
+        "rgba_deltas": 0
+      },
+      {
+        "package_fnv1a": "0x8B0ADF99",
+        "rgba_deltas": 0
+      }
+    ],
+    "rgba_fnv1a": "0x71F011A5",
+    "section": 98,
+    "sections": 26,
+    "wpt": {
+      "excluded": 211,
+      "executed": [
+        {
+          "batches": 9,
+          "commands": 45,
+          "package_fnv1a": "0xD6F564F2",
+          "records": 3,
+          "sections": 28,
+          "status": "PASS"
+        },
+        {
+          "batches": 7,
+          "commands": 43,
+          "package_fnv1a": "0x8D996370",
+          "records": 3,
+          "sections": 28,
+          "status": "PASS"
+        }
+      ],
+      "full_suite_pass_claimed": false,
+      "inventory_fnv1a": "0xC5469F6E",
+      "inventory_path": "tests/cases/001245_css3_sizing/input/wpt-inventory.txt",
+      "pending": 831,
+      "revision": "4ad746aa56904f76f7ae069c404c66de1e30564d",
+      "supported": 2,
+      "total_files": 1044,
+      "tree": "08c07806c0c8d25afb741e4a9bc9a24670e9a86d"
+    }
+  },
+  "validation": {
+    "actual_pixels_checked": true,
+    "c99_two_sequential_reads": true,
+    "compile_disabled_smoke": true,
+    "deterministic_repeated_bake": true,
+    "invalid_manifest_rejected": true,
+    "malformed_record_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "runtime_disabled_smoke": true,
+    "upstream_reference_rgba_zero_diff": true,
+    "upstream_xhtml_executed": true,
+    "wpt_inventory_complete": true
+  }
+}

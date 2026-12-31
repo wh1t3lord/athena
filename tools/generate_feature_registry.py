@@ -310,6 +310,14 @@ CSS3_PROPERTY_EVIDENCE = {
     ("CSS_BOX_3", "padding-right"): ("001244_css3_box", "golden/box-v1.json"),
     ("CSS_BOX_3", "padding-bottom"): ("001244_css3_box", "golden/box-v1.json"),
     ("CSS_BOX_3", "padding-left"): ("001244_css3_box", "golden/box-v1.json"),
+    ("CSS_SIZING_3", "box-sizing"): ("001245_css3_sizing", "golden/sizing-v1.json"),
+    ("CSS_UI_3", "box-sizing"): ("001245_css3_sizing", "golden/sizing-v1.json"),
+    ("CSS_SIZING_3", "width"): ("001245_css3_sizing", "golden/sizing-v1.json"),
+    ("CSS_SIZING_3", "height"): ("001245_css3_sizing", "golden/sizing-v1.json"),
+    ("CSS_SIZING_3", "min-width"): ("001245_css3_sizing", "golden/sizing-v1.json"),
+    ("CSS_SIZING_3", "max-width"): ("001245_css3_sizing", "golden/sizing-v1.json"),
+    ("CSS_SIZING_3", "min-height"): ("001245_css3_sizing", "golden/sizing-v1.json"),
+    ("CSS_SIZING_3", "max-height"): ("001245_css3_sizing", "golden/sizing-v1.json"),
 }
 
 

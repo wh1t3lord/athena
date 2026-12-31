@@ -133,6 +133,7 @@ from font3_evidence import outputs as generate_font3_evidence
 from text3_evidence import outputs as generate_text3_evidence
 from decor3_evidence import outputs as generate_decor3_evidence
 from box3_evidence import outputs as generate_box3_evidence
+from sizing3_evidence import outputs as generate_sizing3_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -307,11 +308,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 276),
-        "vs17": ("v141", 276),
-        "vs19": ("v142", 343),
-        "vs22": ("v143", 343),
-        "vs26": ("v145", 343),
+        "vs13": ("v120", 280),
+        "vs17": ("v141", 280),
+        "vs19": ("v142", 347),
+        "vs22": ("v143", 347),
+        "vs26": ("v145", 347),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -6100,6 +6101,96 @@ def validate_box3():
             fail("CSS3 box CTest registration is incomplete: " + target)
 
 
+def validate_sizing3():
+    case = "001245_css3_sizing"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "sizing-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 99), ("section", 98), ("record_bytes", 30),
+            ("records", 32), ("sections", 26), ("commands", 53), ("batches", 44), ("draw_calls", 44),
+            ("negative_manifests", 2), ("wpt_total", 1044), ("wpt_supported", 2),
+            ("wpt_pending", 831), ("wpt_excluded", 211), ("wpt_executed", 2),
+            ("box_sizing_exact", 17), ("geometry_exact", 17), ("geometry_deltas", 0),
+            ("raster_pixel_deltas", 9136), ("differences", 0), ("package_bytes", 13376),
+            ("reference_rgba_deltas", 0), ("complete_css_sizing3", 0), ("full_w3c_suite", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS3 sizing manifest mismatch: " + key)
+    identities = {
+        "package_fnv1a": "0x19921134", "rgba_fnv1a": "0x71F011A5",
+        "upstream_border_package_fnv1a": "0xD6F564F2",
+        "upstream_content_package_fnv1a": "0x8D996370",
+        "reference_border_package_fnv1a": "0x9786F288",
+        "reference_content_package_fnv1a": "0x8B0ADF99",
+        "wpt_inventory_fnv1a": "0xC5469F6E"}
+    if fields["profile"] != "CSS_SIZING_3" or fields["status"] != "PASS" or \
+            fields["wpt_tree"] != "08c07806c0c8d25afb741e4a9bc9a24670e9a86d":
+        fail("CSS3 sizing profile/status/WPT identity mismatch")
+    for key, expected in identities.items():
+        if fields[key] != expected:
+            fail("CSS3 sizing identity mismatch: " + key)
+    for path, content in generate_sizing3_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS3 sizing reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "sizing-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or supported["feature_id"] != 99 or \
+            supported["section"] != 98 or supported["record_bytes"] != 30 or supported["records"] != 32 or \
+            supported["commands"] != 53 or supported["batches"] != 44 or supported["draw_calls"] != 44 or \
+            supported["negative_manifests"] != 2 or supported["differences"] != 0 or \
+            not supported["deterministic_repeated_bake"] or not supported["physical_preorder_validated"]:
+        fail("CSS3 sizing comparison inventory mismatch")
+    binary = (directory / "sizing-v1.athb").read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+        fail("CSS3 sizing package identity mismatch")
+    wpt = supported["wpt"]
+    if wpt["revision"] != "4ad746aa56904f76f7ae069c404c66de1e30564d" or \
+            wpt["tree"] != "08c07806c0c8d25afb741e4a9bc9a24670e9a86d" or \
+            wpt["total_files"] != 1044 or wpt["supported"] != 2 or wpt["pending"] != 831 or \
+            wpt["excluded"] != 211 or wpt["inventory_fnv1a"] != "0xC5469F6E" or \
+            wpt["full_suite_pass_claimed"] or len(wpt["executed"]) != 2:
+        fail("CSS3 sizing WPT execution or inventory mismatch")
+    inventory = (ROOT / wpt["inventory_path"]).read_bytes()
+    if "0x{:08X}".format(fnv1a(inventory)) != wpt["inventory_fnv1a"] or \
+            len(inventory.splitlines()) != 1049:
+        fail("CSS3 sizing WPT inventory identity mismatch")
+    expected_upstream = ((28, 45, 9, "0xD6F564F2"), (28, 43, 7, "0x8D996370"))
+    for actual, expected in zip(wpt["executed"], expected_upstream):
+        if (actual["sections"], actual["commands"], actual["batches"], actual["package_fnv1a"],
+                actual["status"]) != expected + ("PASS",):
+            fail("CSS3 sizing upstream evidence mismatch")
+    for actual, expected in zip(supported["reference_packages"], ("0x9786F288", "0x8B0ADF99")):
+        if actual["package_fnv1a"] != expected or actual["rgba_deltas"] != 0:
+            fail("CSS3 sizing reference package/raster mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["box_sizing_exact"] != 17 or browser["geometry_exact"] != 17 or \
+            browser["geometry_deltas"] != 0 or browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x1000" or browser["dpr"] != 1 or \
+            browser["raster_pixel_deltas"] != 9136 or not browser["from_surface"] or \
+            browser["browser_pixel_identity_claimed"]:
+        fail("CSS3 sizing Brave comparison mismatch")
+    scope = evidence["scope"]
+    for key in ("physical_width_height_min_max", "box_sizing_content_border",
+                "mixed_length_percentage_calc", "min_over_max_clamp", "content_floor_at_zero",
+                "auto_fallback_bounded", "css_wide_keywords", "unexecuted_wpt_inputs_are_pending"):
+        if not scope[key]:
+            fail("CSS3 sizing implemented-scope mismatch: " + key)
+    for key in ("complete_intrinsic_sizing", "logical_sizing", "aspect_ratio", "complete_fragmentation",
+                "complete_css_sizing3_claimed", "full_w3c_suite_claimed", "browser_identical_claimed"):
+        if scope[key]:
+            fail("CSS3 sizing scope exceeds implemented behavior: " + key)
+    if not evidence["validation"]["upstream_reference_rgba_zero_diff"]:
+        fail("CSS3 sizing upstream reference raster is not zero-diff")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS3 sizing input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_sizing_smoke", "athena_css3_sizing_disabled_smoke",
+                   "athena_css3_sizing_upstream_smoke", "athena_css3_sizing_corpus",
+                   "athena_implementation_sizing3_disabled_cpp11"):
+        if target not in cmake:
+            fail("CSS3 sizing CTest registration is incomplete: " + target)
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -6615,8 +6706,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 219:
-        fail("VS2013 runner must invoke 219 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 222:
+        fail("VS2013 runner must invoke 222 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -6900,6 +6991,7 @@ def main():
         validate_text3()
         validate_decor3()
         validate_box3()
+        validate_sizing3()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

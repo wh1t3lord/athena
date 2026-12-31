@@ -1,5 +1,40 @@
 # Athena — история выполненной работы
 
+## 2026-12-31 — Этап 5.8.2: CSS Sizing Level 3
+
+1. **Feature 99 и append-only physical sizing model.**
+   - Добавлены default-on `ATHENA_SIZING3_ENABLED`, extended feature 99 и independent runtime switch. Compile-off lookup/resolver возвращают `NOT_COMPILED`, runtime-off lookup — `UNSUPPORTED_FEATURE`; compile-disabled layout loader отклоняет section 98.
+   - Section 98 содержит **30-byte records**: node, шесть signed Q4 length+percentage pairs для width/height/min/max, `box-sizing`, auto/none flags и zeroed reserved field. Records строго отсортированы по node и читаются binary search без CSS parsing или style cache. CSS2 sizing records и ABI не изменены.
+   - C99 `athena_css3_sizing_at`, `athena_css3_sizing` и `athena_css3_sizing_resolve` проверяют complete section, owners, ordering и flags. Resolver применяет preferred size, min/max и повторный minimum после maximum. Auto fallback bounded, negative used size ограничивается нулём.
+
+2. **Cascade и box geometry.**
+   - Physical width/height используют priorities 64/65, min/max — 83–86, `box-sizing` получил append-only property ID 148. Существующий Box3 evaluator повторно используется для mixed length+percentage calc, canonical units и typed arithmetic без allocations.
+   - `content-box` добавляет padding/border к specified size; `border-box` включает их и ограничивает content area нулём. Percentage width использует containing width; percentage height — containing content height за вычетом border/padding родителя. Legacy CSS2 clamp в `close_box` отключён при Sizing3.
+   - Исправлены constraint index mapping, явные max flags, second clamp path и negative auto fallback. `min-over-max` снова применяет минимум после максимума. Computed default border-radius с `declaration_index=65535` признан корректным generated record.
+
+3. **Main и upstream executable evidence.**
+   - Case `001245_css3_sizing` содержит **16 targets + inherit parent / 32 records**, **53 commands / 44 batches / 44 draw calls**. Package — **13 376 bytes / 26 sections**, FNV-1a `0x19921134`; RGBA FNV-1a `0x71F011A5`.
+   - Default C99 smoke проверяет все records, preferred dimensions, layout boxes, malformed records, runtime-off, два sequential reads и actual pixels. Compile-disabled feature 99 отклоняет lookup/resolver/package. Duplicate и invalid-profile manifests отклоняются без output.
+   - Неизменённые XHT `box-sizing-border-box-001.xht` и `box-sizing-content-box-001.xht` исполняются через CDATA extraction. Actual packages — `0xD6F564F2` и `0x8D996370`; reference packages — `0x9786F288` и `0x8B0ADF99`. **Оба upstream reference RGBA сравнения имеют 0 differing bytes.**
+
+4. **Brave и полный inventory.**
+   - Brave **159.1.101.68**, 640×1000, DPR 1: **17/17 boxSizing values и 17/17 DOM rectangles exact**, raster difference **9 136 channel bytes**. Browser-identical font rasterization и border filtering не объявляются.
+   - Полный `css/css-sizing` inventory — **1 044 files = 2 supported / 831 pending / 211 excluded**, tree `08c07806c0c8d25afb741e4a9bc9a24670e9a86d`, FNV-1a `0xC5469F6E`. `tools/sizing3_evidence.py --check` — **0 changed**.
+   - Complete intrinsic/logical sizing, aspect ratio, complete fragmentation и full WPT не объявляются.
+
+5. **Registry и интеграция.**
+   - Семь Sizing3 properties связаны с evidence; `box-sizing` дополнительно связан с CSS UI 3. Registry — **1 094 cases / 121 PASS**. Ordered manifest — **1 245 cases**, offline projects — **280/280/347/347/347**, native tests — **222**, append-only GUIDs `...0209–020C`.
+   - Добавлены C99 default/disabled/upstream runners, shared `--raster` mode, CMake corpus, English case/module docs, root/IDE README и `validate_sizing3`.
+
+6. **Полный VS2026 и cross-compiler verification.**
+   - Полный VS2026 Debug build и CTest — **1 464/1 464**, **61.62 s**, включая Sizing3 default/disabled/upstream/corpus и **1 094 registry tests**. Все прежние package/RGBA goldens сохранены.
+   - GCC и Clang Release собирают baker/default/disabled/upstream targets; evidence — **0 changed**. Compile-disabled feature 99 отклоняет records, resolver и package. `tools/sizing3_evidence.py --check` воспроизводит все inputs/goldens без изменений.
+
+7. **Focused native verification и acceptance.**
+   - VS2013 четыре конфигурации и **222 tests** завершены за **8:32.804**; VS2026 committed solution, native tests и applications — за **3:12.346**. Sizing3 default/disabled/upstream успешны во всех native configurations.
+   - Manifest/license validation — **2:58.672**: **1 245 cases**, **5/5 solutions**, **222 native tests**, registry **121 PASS**, source/sanitizer guards успешны. Whitespace validation — **0.161 s**; полный focused gate — **14:43.999**.
+   - **Этап 5.8.2 завершён в подтверждённом scope.** Следующий пункт — **5.8.3 CSS Display Level 3**: outer/inner/list-item display, box suppression, visibility и computed order inputs. Pinned WPT tree `b3cab4e234da2228154a3c8ae3b0c124f4547d11` содержит **444 files**; Flex/Grid layout остаются за этапами 5.11/5.12.
+
 ## 2026-12-31 — Этап 5.8.1: CSS Box Level 3
 
 1. **Feature 98 и append-only Box3 model.**

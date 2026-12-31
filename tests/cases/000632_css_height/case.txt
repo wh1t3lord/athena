@@ -13,4 +13,4 @@ profiles=CSS_1,CSS_2_0,CSS_2_1,CSS_SIZING_3
 reason=
 reference=https://www.w3.org/TR/2008/REC-CSS1-20080411/#height
 schema=1
-status=IMPLEMENTING
+status=PASS

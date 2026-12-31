@@ -4,7 +4,7 @@
 
 Parse, cascade, compute, lay out and paint the property across the linked profile revisions.
 
-Registry key: `000632_css_height`. Profiles: **CSS_1, CSS_2_0, CSS_2_1, CSS_SIZING_3**. Status: **IMPLEMENTING**.
+Registry key: `000632_css_height`. Profiles: **CSS_1, CSS_2_0, CSS_2_1, CSS_SIZING_3**. Status: **PASS**.
 
 The numbered case covers the complete feature behavior across its linked revisions. Existing focused cases cover individual evidence slices and are not duplicated here.
 
@@ -31,9 +31,8 @@ The implementation must satisfy every linked content model, grammar rule, inheri
 A conformance `PASS` requires executable coverage of the linked behavior and applicable reference output. Visual cases use pinned Brave, RmlUi, WPT, or specification goldens with explicit environment and tolerances. Registry metadata validation alone is not a conformance pass.
 
 CSS1 has profile-specific `PASS` [executable and spec-derived evidence](../001210_css1_box_whitespace/golden/box-v1.json). Documented metric/raster deltas remain explicit in the focused evidence.
-The overall case remains `IMPLEMENTING` because its other linked CSS profiles still require behavioral evidence.
 CSS2.1 has profile-specific `PASS` [executable and spec-derived evidence](../001210_css1_box_whitespace/golden/box-v1.json). Revision deltas and documented limits remain explicit in the focused evidence.
-The overall case remains `IMPLEMENTING` because its other linked profiles still require behavioral evidence.
+CSS3 has profile-specific `PASS` [executable and spec-derived evidence](../001245_css3_sizing/golden/sizing-v1.json). The documented value and raster profile limits remain explicit in the focused evidence.
 
 `case.txt` binds the stable case ID, status, profile list and input hashes. Changing the inputs requires regenerating the registry and adding real behavioral evidence before changing the status to `PASS`.
 

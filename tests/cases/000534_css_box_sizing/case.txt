@@ -1,8 +1,8 @@
 behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
 css=input/site.css
 css_fnv1a=0xB0D68AAD
-evidence=
-evidence_case=
+evidence=golden/sizing-v1.json
+evidence_case=001245_css3_sizing
 family=CSS
 feature=box-sizing
 html=input/index.html
@@ -13,4 +13,4 @@ profiles=CSS_SIZING_3,CSS_UI_3
 reason=
 reference=https://www.w3.org/TR/css-sizing-3/#box-sizing
 schema=1
-status=IMPLEMENTING
+status=PASS

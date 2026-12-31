@@ -1302,6 +1302,7 @@ namespace
         bool text3_seen = false;
         bool textdecor3_seen = false;
         bool box3_seen = false;
+        bool sizing3_seen = false;
         uint8_t source_origin = ATHENA_CSS2_ORIGIN_AUTHOR_NORMAL;
         char line[1024];
         while ((status == ATHENA_STATUS_SUCCESS) && (fgets(line, sizeof(line), file) != 0))
@@ -2400,6 +2401,24 @@ namespace
                 feature_extensions.words[(ATHENA_FEATURE_BOX_3 -
                     ATHENA_FEATURE_EXTENSION_BASE) / ATHENA_FEATURE_BITS_PER_WORD] |=
                     (uint16_t)((uint16_t)1u << ((ATHENA_FEATURE_BOX_3 -
+                    ATHENA_FEATURE_EXTENSION_BASE) % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+            }
+            else if (strcmp(command, "sizing3") == 0)
+            {
+                if (sizing3_seen || (*arguments != '\0') ||
+                    (config.css_profile != ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST))
+                {
+                    status = ATHENA_STATUS_INVALID_ARGUMENT;
+                    break;
+                }
+                sizing3_seen = true;
+#if !ATHENA_SIZING3_ENABLED || !ATHENA_CSS_VALUES3_ENABLED || !ATHENA_CSS_SYNTAX3_ENABLED
+                status = ATHENA_STATUS_NOT_COMPILED;
+#else
+                feature_extensions.words[(ATHENA_FEATURE_SIZING_3 -
+                    ATHENA_FEATURE_EXTENSION_BASE) / ATHENA_FEATURE_BITS_PER_WORD] |=
+                    (uint16_t)((uint16_t)1u << ((ATHENA_FEATURE_SIZING_3 -
                     ATHENA_FEATURE_EXTENSION_BASE) % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
             }
@@ -14658,8 +14677,16 @@ namespace
             uint8_t css2_position_profile;
             int16_t sizing_values_q4[4];
             int16_t parent_sizing_values_q4[4];
+            int16_t sizing3_preferred_percentage_q4[2];
+            int16_t parent_sizing3_preferred_percentage_q4[2];
+            int16_t sizing3_constraint_percentage_q4[4];
+            int16_t parent_sizing3_constraint_percentage_q4[4];
             uint8_t sizing_kinds[4];
             uint8_t parent_sizing_kinds[4];
+            uint8_t box_sizing;
+            uint8_t parent_box_sizing;
+            uint8_t sizing3_profile;
+            uint8_t sizing3_specified;
             uint8_t css2_sizing_profile;
             int16_t table_spacing_q4[2];
             int16_t parent_table_spacing_q4[2];
@@ -14882,6 +14909,7 @@ namespace
         athena::vector<athena_css3_text_decoration_t> decor3_records_;
         athena::vector<athena_css3_text_emphasis_t> emphasis3_records_;
         athena::vector<athena_css3_box_edges_t> box3_records_;
+        athena::vector<athena_css3_sizing_t> sizing3_records_;
         uint8_t text3_soft_wrap_;
         athena::vector<athena_css2_counter_t> active_counters_;
         athena::vector<athena_css1_pseudo_t> pseudos_;
@@ -14900,6 +14928,7 @@ namespace
         uint8_t text3_;
         uint8_t textdecor3_;
         uint8_t box3_;
+        uint8_t sizing3_;
         uint8_t html50_controls_;
         uint8_t css1_font_;
         uint8_t css1_color_;
@@ -15071,6 +15100,13 @@ namespace
         float text3_tab_advance() const ATHENA_NOEXCEPT;
         athena_status_t append_decor3(uint16_t node_index, const computed_style& style) ATHENA_NOEXCEPT;
         athena_status_t append_box3(uint16_t node_index, const computed_style& style) ATHENA_NOEXCEPT;
+        athena_status_t append_sizing3(uint16_t node_index, const computed_style& style) ATHENA_NOEXCEPT;
+        static athena_css3_sizing_t sizing3_record(const computed_style& style) ATHENA_NOEXCEPT;
+        static athena_status_t apply_sizing3_declaration(const semantic_builder& semantic,
+            const athena_css_declaration_t& declaration, uint16_t property,
+            computed_style& style, priority* priorities) ATHENA_NOEXCEPT;
+        static float sizing3_measure(const computed_style& style, uint8_t part,
+            float containing_width, float containing_size, float auto_value) ATHENA_NOEXCEPT;
         static bool box3_skip(const uint8_t* data, uint32_t size, uint32_t& cursor) ATHENA_NOEXCEPT;
         static bool box3_atom(const uint8_t* data, uint32_t size, const computed_style& style,
             uint8_t kind, int16_t& length_q4, int16_t& percentage_q4,
@@ -15209,7 +15245,8 @@ namespace
         static void css1_line_height_refresh(computed_style& style) ATHENA_NOEXCEPT;
         static float width_of(const computed_style& style, float parent_width)
             ATHENA_NOEXCEPT;
-        static float height_of(const computed_style& style, float parent_width) ATHENA_NOEXCEPT;
+        static float height_of(const computed_style& style, float parent_width,
+            float parent_height) ATHENA_NOEXCEPT;
         static float css2_clamp_size(const computed_style& style, uint8_t part,
             float value, float containing_size) ATHENA_NOEXCEPT;
 
@@ -15311,10 +15348,10 @@ namespace
               cascade3_records_(memory), color3_records_(memory), background3_layers_(memory),
               border3_radii_(memory), border3_shadows_(memory), font3_records_(memory), font3_features_(memory),
               text3_records_(memory), text3_breaks_(memory), decor3_records_(memory), emphasis3_records_(memory),
-              box3_records_(memory), text3_soft_wrap_(0u), active_counters_(memory), pseudos_(memory), list_image_requests_(memory),
+              box3_records_(memory), sizing3_records_(memory), text3_soft_wrap_(0u), active_counters_(memory), pseudos_(memory), list_image_requests_(memory),
               vertical_glyphs_(memory), box_map_(memory), candidates_(memory), word_(memory), depth_(0u),
               color3_(0u), background3_(0u), border3_(0u), font3_(0u), text3_(0u), textdecor3_(0u),
-              box3_(0u), html50_controls_(0u), css1_font_(0u), css1_color_(0u),
+              box3_(0u), sizing3_(0u), html50_controls_(0u), css1_font_(0u), css1_color_(0u),
               css1_background_(0u), css1_spacing_(0u), css1_decoration_(0u), css1_transform_(0u),
               css1_align_(0u), css1_indent_(0u), css1_vertical_align_(0u), css1_margin_(0u),
               css1_padding_(0u), css1_border_(0u), css1_border_color_(0u),
@@ -15386,6 +15423,7 @@ namespace
                 decor3_records_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 emphasis3_records_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 box3_records_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                sizing3_records_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 active_counters_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 pseudos_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 list_image_requests_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -15428,6 +15466,7 @@ namespace
                 decor3_records_.reserve(32u) == ATHENA_STATUS_SUCCESS &&
                 emphasis3_records_.reserve(32u) == ATHENA_STATUS_SUCCESS &&
                 box3_records_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
+                sizing3_records_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
                 active_counters_.reserve(32u) == ATHENA_STATUS_SUCCESS;
         }
 
@@ -15656,6 +15695,11 @@ namespace
             box3_ = enabled;
         }
 
+        void set_sizing3(uint8_t enabled) ATHENA_NOEXCEPT
+        {
+            sizing3_ = enabled;
+        }
+
         bool ready() const ATHENA_NOEXCEPT
         {
             return ready_;
@@ -15722,6 +15766,7 @@ namespace
             decor3_records_.clear();
             emphasis3_records_.clear();
             box3_records_.clear();
+            sizing3_records_.clear();
             text3_soft_wrap_ = 0u;
             active_counters_.clear();
             quote_depth_ = 0u;
@@ -17690,7 +17735,14 @@ namespace
             style.sizing_kinds[part] = initial;
             style.parent_sizing_kinds[part] = parent_style != 0 ? parent_style->sizing_kinds[part] : initial;
             style.parent_sizing_values_q4[part] = parent_style != 0 ? parent_style->sizing_values_q4[part] : 0;
+            style.parent_sizing3_constraint_percentage_q4[part] = parent_style != 0 ?
+                parent_style->sizing3_constraint_percentage_q4[part] : 0;
         }
+        for (uint8_t part = 0u; part < 2u; ++part)
+            style.parent_sizing3_preferred_percentage_q4[part] = parent_style != 0 ?
+                parent_style->sizing3_preferred_percentage_q4[part] : 0;
+        style.parent_box_sizing = parent_style != 0 ? parent_style->box_sizing :
+            (uint8_t)ATHENA_CSS3_BOX_SIZING_CONTENT_BOX;
         style.parent_table_display = parent_style != 0 ? parent_style->table_display : 0u;
         style.table_collapse = parent_style != 0 ? parent_style->table_collapse :
             (uint8_t)ATHENA_CSS2_TABLE_SEPARATE;
@@ -21833,6 +21885,8 @@ namespace
         else if (string_equal(semantic, declaration.property_name_id, "color")) property = 1u;
         else if (string_equal(semantic, declaration.property_name_id, "background-color") ||
             string_equal(semantic, declaration.property_name_id, "background")) property = 2u;
+        else if (style.sizing3_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "box-sizing")) property = 148u;
         else if (string_equal(semantic, declaration.property_name_id, "width"))
             property = style.css1_box_size_profile != 0u ? 64u : 3u;
         else if (string_equal(semantic, declaration.property_name_id, "height"))
@@ -22056,6 +22110,9 @@ namespace
         if (style.box3_profile != 0u && (property == 5u || property == 6u ||
             (property >= 30u && property <= 37u)))
             return apply_box3_declaration(semantic, declaration, property, style, priorities);
+        if (style.sizing3_profile != 0u && (property == 64u || property == 65u ||
+            (property >= 83u && property <= 86u) || property == 148u))
+            return apply_sizing3_declaration(semantic, declaration, property, style, priorities);
         if (property == 18u)
         {
             if (style.css21_profile != 0u && string_equal(semantic, declaration.value_id, "inherit"))
@@ -24120,8 +24177,15 @@ namespace
         style.parent_position_z_auto = context.parent_position_z_auto;
         memcpy(style.parent_sizing_values_q4, context.parent_sizing_values_q4,
             sizeof(style.parent_sizing_values_q4));
+        memcpy(style.parent_sizing3_constraint_percentage_q4,
+            context.parent_sizing3_constraint_percentage_q4,
+            sizeof(style.parent_sizing3_constraint_percentage_q4));
+        memcpy(style.parent_sizing3_preferred_percentage_q4,
+            context.parent_sizing3_preferred_percentage_q4,
+            sizeof(style.parent_sizing3_preferred_percentage_q4));
         memcpy(style.parent_sizing_kinds, context.parent_sizing_kinds,
             sizeof(style.parent_sizing_kinds));
+        style.parent_box_sizing = context.parent_box_sizing;
         memcpy(style.parent_table_spacing_q4, context.parent_table_spacing_q4,
             sizeof(style.parent_table_spacing_q4));
         style.parent_table_display = context.parent_table_display;
@@ -24165,6 +24229,7 @@ namespace
         style.text3_profile = previous.text3_profile;
         style.textdecor3_profile = previous.textdecor3_profile;
         style.box3_profile = previous.box3_profile;
+        style.sizing3_profile = previous.sizing3_profile;
         style.css1_profile = previous.css1_profile;
         style.css1_color_profile = previous.css1_color_profile;
         style.css1_background_profile = previous.css1_background_profile;
@@ -24238,7 +24303,7 @@ namespace
             if (reset.parent_color == 0xFF000000u) reset.parent_color = 0x000000FFu;
         }
         style = reset;
-        for (uint16_t property = 1u; property < 148u; ++property)
+        for (uint16_t property = 1u; property < 149u; ++property)
         {
             if (property == 10u || property == 72u || property == 73u) continue;
             priorities[property] = all_priority;
@@ -24318,9 +24383,185 @@ namespace
         return ATHENA_STATUS_SUCCESS;
     }
 
+    athena_status_t layout_builder::apply_sizing3_declaration(const semantic_builder& semantic,
+        const athena_css_declaration_t& declaration, uint16_t property,
+        computed_style& style, priority* priorities) ATHENA_NOEXCEPT
+    {
+        const athena_css_rule_t& rule = semantic.rules_[declaration.rule_index];
+        const priority next = rule_priority(semantic, rule, declaration);
+        if (property == 148u)
+        {
+            uint8_t value = ATHENA_CSS3_BOX_SIZING_CONTENT_BOX;
+            if (string_equal(semantic, declaration.value_id, "inherit"))
+                value = style.parent_box_sizing;
+            else if (string_equal(semantic, declaration.value_id, "content-box"))
+                value = ATHENA_CSS3_BOX_SIZING_CONTENT_BOX;
+            else if (string_equal(semantic, declaration.value_id, "border-box"))
+                value = ATHENA_CSS3_BOX_SIZING_BORDER_BOX;
+            else if (!string_equal(semantic, declaration.value_id, "initial") &&
+                !string_equal(semantic, declaration.value_id, "unset")) return ATHENA_STATUS_SUCCESS;
+            if (better(next, priorities[property]))
+            {
+                style.box_sizing = value;
+                style.sizing3_specified = 1u;
+                priorities[property] = next;
+            }
+            return ATHENA_STATUS_SUCCESS;
+        }
+
+        const uint8_t preferred = (uint8_t)(property == 64u || property == 65u);
+        const uint8_t part = (uint8_t)(property - (preferred != 0u ? 64u : 83u));
+        dimension preferred_value;
+        preferred_value.kind = 0u;
+        preferred_value.value = 0.0f;
+        int16_t preferred_percentage = 0;
+        int16_t constraint_value = 0;
+        int16_t constraint_percentage = 0;
+        uint8_t constraint_kind = (part & 1u) != 0u ? (uint8_t)ATHENA_CSS2_SIZE_NONE :
+            (uint8_t)ATHENA_CSS2_SIZE_AUTO;
+        if (string_equal(semantic, declaration.value_id, "initial") ||
+            string_equal(semantic, declaration.value_id, "unset"))
+        {
+            (void)0;
+        }
+        else if (string_equal(semantic, declaration.value_id, "inherit"))
+        {
+            if (preferred != 0u)
+            {
+                preferred_value = part == 0u ? style.parent_width : style.parent_height;
+                preferred_percentage = style.parent_sizing3_preferred_percentage_q4[part];
+            }
+            else
+            {
+                constraint_value = style.parent_sizing_values_q4[part];
+                constraint_percentage = style.parent_sizing3_constraint_percentage_q4[part];
+                constraint_kind = style.parent_sizing_kinds[part];
+            }
+        }
+        else if (preferred == 0u && (part & 1u) != 0u &&
+            string_equal(semantic, declaration.value_id, "none"))
+        {
+            constraint_kind = ATHENA_CSS2_SIZE_NONE;
+        }
+        else if ((preferred != 0u || (part & 1u) == 0u) &&
+            string_equal(semantic, declaration.value_id, "auto"))
+        {
+            constraint_kind = ATHENA_CSS2_SIZE_AUTO;
+        }
+        else
+        {
+            const athena_interned_string_t& text = semantic.strings_[declaration.value_id];
+            uint8_t automatic = 0u;
+            if (!box3_atom(semantic.bytes(text), text.size, style, ATHENA_CSS3_BOX_PADDING,
+                constraint_value, constraint_percentage, automatic)) return ATHENA_STATUS_SUCCESS;
+            if (preferred != 0u)
+            {
+                preferred_value.kind = 1u;
+                preferred_value.value = (float)constraint_value / 16.0f;
+                preferred_percentage = constraint_percentage;
+            }
+            else constraint_kind = ATHENA_CSS2_SIZE_LENGTH;
+        }
+        if (!better(next, priorities[property])) return ATHENA_STATUS_SUCCESS;
+        if (preferred != 0u)
+        {
+            if (part == 0u) style.width = preferred_value;
+            else style.height = preferred_value;
+            style.sizing3_preferred_percentage_q4[part] = preferred_percentage;
+        }
+        else
+        {
+            style.sizing_values_q4[part] = constraint_value;
+            style.sizing3_constraint_percentage_q4[part] = constraint_percentage;
+            style.sizing_kinds[part] = constraint_kind;
+        }
+        style.sizing3_specified = 1u;
+        priorities[property] = next;
+        return ATHENA_STATUS_SUCCESS;
+    }
+
+    athena_css3_sizing_t layout_builder::sizing3_record(const computed_style& style) ATHENA_NOEXCEPT
+    {
+        athena_css3_sizing_t record;
+        memset(&record, 0, sizeof(record));
+        record.box_sizing = style.box_sizing;
+        record.length_q4[0] = (int16_t)(style.width.value * 16.0f);
+        record.length_q4[1] = (int16_t)(style.height.value * 16.0f);
+        record.percentage_q4[0] = style.sizing3_preferred_percentage_q4[0];
+        record.percentage_q4[1] = style.sizing3_preferred_percentage_q4[1];
+        static const uint8_t constraint_indices[4] = {2u, 4u, 3u, 5u};
+        for (uint8_t part = 0u; part < 4u; ++part)
+        {
+            const uint8_t index = constraint_indices[part];
+            record.length_q4[index] = style.sizing_values_q4[part];
+            record.percentage_q4[index] = style.sizing3_constraint_percentage_q4[part];
+        }
+        if (style.width.kind == 0u) record.flags |= ATHENA_CSS3_SIZING_WIDTH_AUTO;
+        if (style.height.kind == 0u) record.flags |= ATHENA_CSS3_SIZING_HEIGHT_AUTO;
+        for (uint8_t part = 0u; part < 4u; ++part)
+        {
+            if (style.sizing_kinds[part] == ATHENA_CSS2_SIZE_AUTO)
+                record.flags |= (uint8_t)(part == 0u ? ATHENA_CSS3_SIZING_MIN_WIDTH_AUTO :
+                    ATHENA_CSS3_SIZING_MIN_HEIGHT_AUTO);
+            else if (style.sizing_kinds[part] == ATHENA_CSS2_SIZE_NONE)
+                record.flags |= (uint8_t)(part == 1u ? ATHENA_CSS3_SIZING_MAX_WIDTH_NONE :
+                    ATHENA_CSS3_SIZING_MAX_HEIGHT_NONE);
+        }
+        return record;
+    }
+
+    float layout_builder::sizing3_measure(const computed_style& style, uint8_t part,
+        float containing_width, float containing_size, float auto_value) ATHENA_NOEXCEPT
+    {
+        const athena_css3_sizing_t record = sizing3_record(style);
+        if (auto_value < 0.0f) auto_value = 0.0f;
+        float value = auto_value;
+        if (athena_css3_sizing_resolve(&record, part, containing_size, auto_value, &value) !=
+            ATHENA_STATUS_SUCCESS) return auto_value;
+        const uint8_t first = part == 0u ? 1u : 0u;
+        const uint8_t second = part == 0u ? 3u : 2u;
+        const float padding = css1_padding_side(style, first, containing_width) +
+            css1_padding_side(style, second, containing_width);
+        const float border = css1_border_side(style, first) + css1_border_side(style, second);
+        if (record.box_sizing == ATHENA_CSS3_BOX_SIZING_BORDER_BOX)
+        {
+            const float outer = padding + border;
+            return (value > outer ? value : outer) - border;
+        }
+        return value + padding;
+    }
+
+    athena_status_t layout_builder::append_sizing3(uint16_t node_index,
+        const computed_style& style) ATHENA_NOEXCEPT
+    {
+        if (style.sizing3_specified == 0u) return ATHENA_STATUS_SUCCESS;
+        athena_css3_sizing_t record = sizing3_record(style);
+        record.node_index = node_index;
+        return sizing3_records_.push_back(record);
+    }
+
     float layout_builder::width_of(const computed_style& style, float parent_width)
         ATHENA_NOEXCEPT
     {
+        if (style.sizing3_profile != 0u)
+        {
+            float auto_value = 0.0f;
+            if (style.width.kind == 1u)
+                auto_value = style.width.value + (style.css1_padding_profile != 0u ?
+                    css1_padding_side(style, 1u, parent_width) + css1_padding_side(style, 3u, parent_width) :
+                    style.padding[1] + style.padding[3]);
+            else if (style.width.kind == 2u)
+                auto_value = parent_width * style.width.value * 0.01f +
+                    (style.css1_padding_profile != 0u ? css1_padding_side(style, 1u, parent_width) +
+                        css1_padding_side(style, 3u, parent_width) : style.padding[1] + style.padding[3]);
+            else
+                auto_value = parent_width - (style.css1_margin_profile != 0u ?
+                    css1_margin_side(style, 1u, parent_width) + css1_margin_side(style, 3u, parent_width) :
+                    style.margin[1] + style.margin[3]) - (style.css1_border_profile != 0u ?
+                        css1_border_side(style, 1u) + css1_border_side(style, 3u) : 0.0f);
+            if (auto_value < 0.0f) auto_value = 0.0f;
+            return sizing3_measure(style, 0u, parent_width, parent_width, auto_value);
+        }
         if (style.width.kind == 1u)
         {
             return style.width.value + ((style.css1_margin_profile != 0u ||
@@ -24345,8 +24586,16 @@ namespace
         return width > 0.0f ? width : 0.0f;
     }
 
-    float layout_builder::height_of(const computed_style& style, float parent_width) ATHENA_NOEXCEPT
+    float layout_builder::height_of(const computed_style& style, float parent_width,
+        float parent_height) ATHENA_NOEXCEPT
     {
+        if (style.sizing3_profile != 0u)
+        {
+            const float auto_value = style.height.kind == 1u ? style.height.value +
+                (style.css1_padding_profile != 0u ? css1_padding_side(style, 0u, parent_width) +
+                    css1_padding_side(style, 2u, parent_width) : 0.0f) : 0.0f;
+            return sizing3_measure(style, 1u, parent_width, parent_height, auto_value);
+        }
         return style.height.kind == 1u ? style.height.value +
             (style.css1_padding_profile != 0u ? css1_padding_side(style, 0u, parent_width) +
                 css1_padding_side(style, 2u, parent_width) : 0.0f) : 0.0f;
@@ -24594,8 +24843,19 @@ namespace
             box.x = parent.right - box.width - margins[1];
         else if (style.float_mode == 1u)
             box.x = parent.left + margins[3];
-        box.height = height_of(style, containing_width) + border[0] + border[2];
-        if (style.css2_sizing_profile != 0u)
+        float sizing_containing_height = (float)profile_.viewport_height;
+        if (parent.box_index < boxes_.size() && parent.style.height.kind == 0u)
+            sizing_containing_height = -1.0f;
+        else if (parent.box_index < boxes_.size())
+        {
+            const athena_layout_box_t& containing_box = boxes_[parent.box_index];
+            sizing_containing_height = containing_box.height - containing_box.padding[0] -
+                containing_box.padding[2] - css1_border_side(parent.style, 0u) -
+                css1_border_side(parent.style, 2u);
+            if (sizing_containing_height < 0.0f) sizing_containing_height = 0.0f;
+        }
+        box.height = height_of(style, containing_width, sizing_containing_height) + border[0] + border[2];
+        if (style.css2_sizing_profile != 0u && style.sizing3_profile == 0u)
         {
             float containing_height = (float)profile_.viewport_height;
             if (parent.box_index < boxes_.size() && parent.style.height.kind == 0u)
@@ -24870,7 +25130,7 @@ namespace
         box.subtree_end = boxes_.size();
         --depth_;
         frame& parent = frames_[depth_ - 1u];
-        if (current_style.css2_sizing_profile != 0u)
+        if (current_style.css2_sizing_profile != 0u && current_style.sizing3_profile == 0u)
         {
             float border[4] = {0.0f, 0.0f, 0.0f, 0.0f};
             for (uint8_t side = 0u; side < 4u; ++side)
@@ -26802,12 +27062,12 @@ namespace
                 style.css1_display_profile = (uint8_t)(css1_display_ != 0u || css21_ != 0u);
                 style.css1_float_profile = (uint8_t)(css1_float_ != 0u || css21_ != 0u);
                 style.css1_list_style_profile = (uint8_t)(css1_list_style_ != 0u || css21_ != 0u);
-                style.css1_box_size_profile = (uint8_t)(css1_box_size_ != 0u || css21_ != 0u || text3_ != 0u);
+                style.css1_box_size_profile = (uint8_t)(css1_box_size_ != 0u || css21_ != 0u || text3_ != 0u || sizing3_ != 0u);
                 style.css1_white_space_profile = (uint8_t)(css1_white_space_ != 0u || css21_ != 0u || text3_ != 0u);
                 style.css1_pseudo_profile = css1_pseudo_;
                 style.css2_text_profile = (uint8_t)(css2_text_ || css3_cascade_ || textdecor3_);
                 style.css2_position_profile = css2_position_;
-                style.css2_sizing_profile = css2_sizing_;
+                style.css2_sizing_profile = (uint8_t)(css2_sizing_ != 0u || sizing3_ != 0u);
                 style.css2_table_profile = css2_table_;
                 style.css2_content_profile = css2_content_;
                 style.css2_outline_profile = css2_outline_;
@@ -26823,6 +27083,7 @@ namespace
                 style.text3_profile = text3_;
                 style.textdecor3_profile = textdecor3_;
                 style.box3_profile = box3_;
+                style.sizing3_profile = sizing3_;
                 if (style.css1_display_profile != 0u || style.css1_list_style_profile != 0u)
                 {
                     if (is_tag(semantic, node, "ul") || is_tag(semantic, node, "ol"))
@@ -26851,7 +27112,7 @@ namespace
                     style.font_size_exact = (float)style.font_size;
                     css1_line_height_refresh(style);
                 }
-                priority priorities[148];
+                priority priorities[149];
                 memset(priorities, 0, sizeof(priorities));
                 status = gather_rules(semantic, index, candidates_);
                 if (status == ATHENA_STATUS_SUCCESS)
@@ -27413,6 +27674,11 @@ namespace
                     status = append_box3(index, style);
                     if (status != ATHENA_STATUS_SUCCESS) return status;
                 }
+                if (sizing3_ != 0u)
+                {
+                    status = append_sizing3(index, style);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                }
                 if (css1_pseudo_ != 0u && semantic.css1_pseudo_document())
                 {
                     athena_css1_pseudo_t value;
@@ -27966,6 +28232,12 @@ namespace
             status = add_records(sections, ATHENA_PACKAGE_SECTION_BOX_3,
                 box3_records_.data(), (uint16_t)sizeof(athena_css3_box_edges_t),
                 box3_records_.size(), 2u);
+        }
+        if (status == ATHENA_STATUS_SUCCESS && sizing3_ != 0u)
+        {
+            status = add_records(sections, ATHENA_PACKAGE_SECTION_SIZING_3,
+                sizing3_records_.data(), (uint16_t)sizeof(athena_css3_sizing_t),
+                sizing3_records_.size(), 2u);
         }
         if (status == ATHENA_STATUS_SUCCESS && css2_origins_ != 0u && origin_cascades_.size() != 0u)
         {
@@ -30041,6 +30313,9 @@ namespace
             layout.set_box3((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST &&
                 athena_feature_set_contains_extension(&feature_extensions,
                     ATHENA_FEATURE_BOX_3) != 0u));
+            layout.set_sizing3((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST &&
+                athena_feature_set_contains_extension(&feature_extensions,
+                    ATHENA_FEATURE_SIZING_3) != 0u));
             layout.set_html50_controls((uint8_t)((config.optional_features[
                 ATHENA_FEATURE_HTML_5_0_CONTROLS / ATHENA_FEATURE_BITS_PER_WORD] &
                 (uint16_t)(1u << (ATHENA_FEATURE_HTML_5_0_CONTROLS % ATHENA_FEATURE_BITS_PER_WORD))) != 0u));

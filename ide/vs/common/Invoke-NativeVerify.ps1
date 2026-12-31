@@ -654,6 +654,22 @@ $tests = @(
     @{ Name = 'athena_css3_display_upstream_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001246_css3_display\golden\upstream-contents-v1.athb'),
         (Join-Path $root 'tests\cases\001246_css3_display\golden\upstream-contents-ref-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_inline_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001247_css3_inline\golden\inline-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_inline_disabled_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001247_css3_inline\golden\inline-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_inline_upstream_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001247_css3_inline\golden\upstream-baseline-v1.athb'),
+        (Join-Path $root 'tests\cases\001247_css3_inline\golden\upstream-baseline-ref-v1.athb'),
+        (Join-Path $root 'tests\cases\001247_css3_inline\golden\upstream-br-v1.athb'),
+        (Join-Path $root 'tests\cases\001247_css3_inline\golden\upstream-br-ref-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_inline_pixel_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001247_css3_inline\golden\pixel-v1.athb'),
+        (Join-Path $root "build\ide\$Version\inline3-pixel.rgba")
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

@@ -1,0 +1,35 @@
+html, body { margin: 0; }
+body { color: #000; font-family: monospace; font-size: 16px; line-height: 20px; }
+#parent { line-height: 1.5; line-fit-edge: cap alphabetic; text-box-edge: ex alphabetic; text-box-trim: trim-start; inline-sizing: stretch; initial-letter: 2; initial-letter-align: border-box hanging; baseline-source: last; }
+#unset { line-height: unset; line-fit-edge: unset; text-box-edge: unset; inline-sizing: unset; initial-letter-align: unset; }
+#trim-inherit { text-box-trim: inherit; }
+#trim-unset { text-box-trim: unset; }
+#letter-inherit { initial-letter: inherit; }
+#baseline-inherit { baseline-source: inherit; }
+#line-length { line-height: 24px; }
+#line-number { line-height: 1.25; }
+#line-percent { line-height: 150%; }
+#line-normal { line-height: normal; }
+#line-zero { line-height: 0; }
+#fit-text { line-fit-edge: text; }
+#fit-cap { line-fit-edge: cap alphabetic; }
+#fit-ideo { line-fit-edge: ideographic ideographic-ink; }
+#box-trim { text-box: trim-both cap; }
+#box-normal { text-box: normal; }
+#box-short { text-box: trim-start; }
+#box-ex { text-box: ex; }
+#inline-stretch { inline-sizing: stretch; }
+#box-trim, #box-normal, #box-short, #box-ex, #inline-stretch, #vertical-first, #vertical-last, #vertical-suffix, #vertical-percent { display: inline; }
+#vertical-first { vertical-align: first baseline; }
+#vertical-last { vertical-align: last 2px; }
+#vertical-suffix { vertical-align: baseline first; }
+#vertical-percent { vertical-align: 20% last; }
+#baseline-first { baseline-source: first; }
+#baseline-last { baseline-source: last; }
+#initial-drop { initial-letter: 3; }
+#initial-raise { initial-letter: raise 2.5; }
+#initial-sink { initial-letter: 4 2; }
+#initial-fraction { initial-letter: drop 2.25; }
+#initial-align { initial-letter: 2; initial-letter-align: border-box hanging; }
+#initial-normal { initial-letter: normal; }
+#invalid-values { line-height: 20px; line-height: -1px; line-fit-edge: leading; line-fit-edge: auto; text-box: normal; text-box: trim-start alphabetic alphabetic; initial-letter: 2; initial-letter: 0.5; initial-letter-align: alphabetic alphabetic; baseline-source: last; baseline-source: invalid; inline-sizing: normal; inline-sizing: invalid; }

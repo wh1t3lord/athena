@@ -1,0 +1,200 @@
+{
+  "browser_comparisons": {
+    "computed": {
+      "baseline_source_exact": 4,
+      "browser_version": "Brave Browser 159.1.101.68",
+      "dpr": 1,
+      "inherited_text_edge_exact": 3,
+      "initial_letter_exact": 10,
+      "line_height_exact": 12,
+      "metadata_fnv1a": "0x952DA143",
+      "text_box_shorthand_deltas": 2,
+      "trim_exact": 4,
+      "unsupported_initial_letter_align": true,
+      "unsupported_inline_sizing": true,
+      "unsupported_line_fit_edge": true,
+      "vertical_shorthand_deltas": 4,
+      "viewport": "640x1000"
+    },
+    "pixel": {
+      "browser_png_sha256": "1f2dfccace419611f4d179df72a59b918f615ffafb5c7bdadef87a777d53cc81",
+      "browser_version": "Brave Browser 159.1.101.68",
+      "channel_deltas": 151,
+      "comparison": "Transparent text and solid backgrounds compare line-height, initial-letter span, text trim and vertical shift; unsupported inline-sizing/ex/cap are excluded explicitly",
+      "differing_pixels": 90,
+      "dpr": 1,
+      "from_surface": true,
+      "max_channel_delta": 255,
+      "metadata_fnv1a": "0x3352AC4A",
+      "ratio": 0.00029296875,
+      "reference_rgba_fnv1a": "0xA726AEC5",
+      "threshold": 0.001,
+      "threshold_pass": true,
+      "total_pixels": 307200,
+      "viewport": "640x480"
+    }
+  },
+  "inputs": {
+    "duplicate.athbake": {
+      "fnv1a": "0x6AC83A89",
+      "path": "tests/cases/001247_css3_inline/input/duplicate.athbake"
+    },
+    "inline.athbake": {
+      "fnv1a": "0x5D04A541",
+      "path": "tests/cases/001247_css3_inline/input/inline.athbake"
+    },
+    "inline.css": {
+      "fnv1a": "0x61F50663",
+      "path": "tests/cases/001247_css3_inline/input/inline.css"
+    },
+    "inline.html": {
+      "fnv1a": "0x66E086B3",
+      "path": "tests/cases/001247_css3_inline/input/inline.html"
+    },
+    "invalid-profile.athbake": {
+      "fnv1a": "0xDC4C08DB",
+      "path": "tests/cases/001247_css3_inline/input/invalid-profile.athbake"
+    },
+    "pixel.athbake": {
+      "fnv1a": "0xB94D934E",
+      "path": "tests/cases/001247_css3_inline/input/pixel.athbake"
+    },
+    "pixel.css": {
+      "fnv1a": "0x90A775BA",
+      "path": "tests/cases/001247_css3_inline/input/pixel.css"
+    },
+    "pixel.html": {
+      "fnv1a": "0xD0FC6280",
+      "path": "tests/cases/001247_css3_inline/input/pixel.html"
+    },
+    "wpt-inventory.txt": {
+      "fnv1a": "0x676C1995",
+      "path": "tests/cases/001247_css3_inline/input/wpt-inventory.txt"
+    },
+    "wpt/Ahem.ttf": {
+      "fnv1a": "0x429B6588",
+      "path": "tests/cases/001247_css3_inline/input/wpt/Ahem.ttf"
+    },
+    "wpt/ahem.css": {
+      "fnv1a": "0x4B0ED388",
+      "path": "tests/cases/001247_css3_inline/input/wpt/ahem.css"
+    },
+    "wpt/baseline-source-inline-box-ref.html": {
+      "fnv1a": "0x984D206F",
+      "path": "tests/cases/001247_css3_inline/input/wpt/baseline-source-inline-box-ref.html"
+    },
+    "wpt/baseline-source-inline-box.html": {
+      "fnv1a": "0x230282EA",
+      "path": "tests/cases/001247_css3_inline/input/wpt/baseline-source-inline-box.html"
+    },
+    "wpt/br-line-height-ref.html": {
+      "fnv1a": "0xCF7F6266",
+      "path": "tests/cases/001247_css3_inline/input/wpt/br-line-height-ref.html"
+    },
+    "wpt/br-line-height.html": {
+      "fnv1a": "0xEF9AC682",
+      "path": "tests/cases/001247_css3_inline/input/wpt/br-line-height.html"
+    }
+  },
+  "profile": "CSS_INLINE_3",
+  "reference": {
+    "browser_comparison_applicable": true,
+    "kind": "SPEC_GOLDEN",
+    "module": "CSS Inline Level 3",
+    "revision": "fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a",
+    "source": "https://raw.githubusercontent.com/w3c/csswg-drafts/fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a/css-inline-3/Overview.bs"
+  },
+  "schema": 1,
+  "scope": {
+    "baseline_shift": true,
+    "bounded_initial_letter_runs": true,
+    "browser_identical_claimed": false,
+    "cap_ex_browser_support": false,
+    "complete_css_inline3_claimed": false,
+    "full_w3c_suite_claimed": false,
+    "initial_letter_full_float": false,
+    "inline_sizing_browser_support": false,
+    "inline_sizing_stretch_record": true,
+    "line_fit_text_box_records": true,
+    "line_height_forms": true,
+    "multi_line_baseline_selection": false,
+    "text_trim_inline_edges": true,
+    "unexecuted_wpt_inputs_are_pending": true
+  },
+  "status": "PASS",
+  "supported": {
+    "batches": 1,
+    "commands": 37,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "draw_calls": 1,
+    "feature_id": 101,
+    "negative_manifests": 2,
+    "package_bytes": 14592,
+    "package_fnv1a": "0xE1F5BF8F",
+    "physical_preorder_validated": true,
+    "pixel": {
+      "batches": 14,
+      "commands": 17,
+      "package_bytes": 6656,
+      "package_fnv1a": "0xBFC7A4F9",
+      "rgba_fnv1a": "0xA726AEC5",
+      "sections": 27
+    },
+    "record_bytes": 16,
+    "records": 36,
+    "rgba_fnv1a": "0x6AD2C3C5",
+    "section": 100,
+    "sections": 26,
+    "wpt": {
+      "excluded": 275,
+      "executed": [
+        {
+          "batches": 2,
+          "commands": 2,
+          "package_fnv1a": "0x192FF511",
+          "path": "baseline-source/baseline-source-inline-box.html",
+          "records": 5,
+          "reference_package_fnv1a": "0xF3520D86",
+          "rgba_deltas": 0,
+          "sections": 27,
+          "status": "PASS"
+        },
+        {
+          "batches": 1,
+          "commands": 4,
+          "package_fnv1a": "0xB098A4C8",
+          "path": "br-line-height.html",
+          "records": 7,
+          "reference_package_fnv1a": "0x0F3645D4",
+          "rgba_deltas": 0,
+          "sections": 26,
+          "status": "PASS"
+        }
+      ],
+      "full_suite_pass_claimed": false,
+      "inventory_fnv1a": "0x676C1995",
+      "inventory_path": "tests/cases/001247_css3_inline/input/wpt-inventory.txt",
+      "pending": 210,
+      "revision": "4ad746aa56904f76f7ae069c404c66de1e30564d",
+      "supported": 2,
+      "total_files": 487,
+      "tree": "1fa7be9a63c5565dedda68e99c9c93db63b2ef02"
+    }
+  },
+  "validation": {
+    "actual_pixels_checked": true,
+    "browser_pixel_threshold": 0.001,
+    "browser_pixel_threshold_pass": true,
+    "c99_two_sequential_reads": true,
+    "compile_disabled_smoke": true,
+    "deterministic_repeated_bake": true,
+    "invalid_manifest_rejected": true,
+    "malformed_record_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "runtime_disabled_smoke": true,
+    "upstream_reference_rgba_zero_diff": true,
+    "upstream_static_html_executed": true,
+    "wpt_inventory_complete": true
+  }
+}

@@ -1,5 +1,53 @@
 # Athena — история выполненной работы
 
+## 2026-12-31 — Этап 5.8.4: CSS Inline Level 3
+
+1. **Feature 101 и append-only Inline3 model.**
+   - Добавлены default-on `ATHENA_INLINE3_ENABLED`, extended feature 101, section 100 и independent runtime switch. Compile-off lookup/metrics возвращают `NOT_COMPILED`, runtime-off lookup — `UNSUPPORTED_FEATURE`; compile-disabled layout loader отклоняет section 100.
+   - Section 100 содержит **16-byte records**: node/declaration indices, Q4 line height, Q8 number, packed line-fit/text-box edges, line-height kind/trim/inline-sizing/baseline-source flags, bounded initial-letter size/sink/alignment и zeroed reserved field. Records строго отсортированы по node и проверяются перед binary lookup.
+   - C99 `athena_css3_inline_at`, `athena_css3_inline` и `athena_css3_inline_metrics` вычисляют preferred line height и content edges в caller font-metric profile. Legacy vertical-align section сохраняет baseline shifts; старые packages не меняют ABI.
+
+2. **Bounded parser и inheritance.**
+   - Реализованы normal/number/length/percentage line-height, line-fit/text-box edge pairs, trim shorthand/longhands, inline-sizing, baseline-source, vertical-align first/last в любом порядке и initial-letter size/sink/drop/raise/alignment. Duplicate/incompatible components не меняют computed style или priorities.
+   - Исправлено default inheritance для line-fit/text-box edges, inline-sizing и initial-letter-align. `inherit` и `unset` различаются по каждому property, включая non-inherited trim/baseline/initial-letter. CSS3 `all` и priorities array расширены без изменения старых IDs.
+   - Frame и binary record получили общую line-height sync перед `start_box`; это устранило расхождение inherited line-height между runtime layout и packaged lookup.
+
+3. **Layout и binary validation.**
+   - Trim и inline-sizing stretch меняют только inline box edges, не перемещая текст. Initial-letter создаёт отдельный enlarged first run с independent font-size/advance и sink-aware line metrics; остальные glyphs сохраняют исходный font-size. Полный float/fragmentation и multi-line baseline selection не объявляются.
+   - Добавлена legacy vertical-align section при Inline3. Paint loader учитывает фактический advance profile без изменения старых packages. Проверены 36 records, 37 commands и один batch/draw call.
+
+4. **Executable main/upstream evidence.**
+   - Main package — **14 592 bytes / 26 sections**, FNV-1a `0xE1F5BF8F`; RGBA FNV-1a `0x6AD2C3C5`. C99 default/disabled/upstream/pixel runners проверяют records, metrics, trim/stretch geometry, initial run positions, malformed records, runtime/compile switches, actual pixels и два sequential reads.
+   - Неизменённые `baseline-source-inline-box.html` и `br-line-height.html` исполняются со своими reference documents и embedded Ahem resources. Packages — `0x192FF511`, `0xF3520D86`, `0xB098A4C8`, `0x0F3645D4`; **обе actual/reference RGBA pairs имеют 0 differing bytes**. Upstream baseline содержит 5 records/2 commands, br — 7 records/4 commands.
+   - Полный recursive `css/css-inline` inventory — **487 files = 2 supported / 210 pending / 275 excluded**, tree `1fa7be9a63c5565dedda68e99c9c93db63b2ef02`, FNV-1a `0x676C1995`. `tools/inline3_evidence.py --check` — **0 changed**.
+
+5. **Brave computed и per-pixel gate.**
+   - Computed comparisons подтверждают **12 line-height**, **4 baseline-source**, **10 initial-letter**, **4 trim**, **3 inherited text-edge**. Этот Brave игнорирует line-fit-edge, inline-sizing и initial-letter-align; ex/cap и vertical-align first/last shorthand получили explicit support deltas, а не скрытый PASS.
+   - Pixel fixture использует transparent text и solid backgrounds: line-height, initial-letter span, text trim и vertical shift. Package — **6 656 bytes / 27 sections**, FNV-1a `0xBFC7A4F9`; RGBA — `0xA726AEC5`.
+   - Brave **159.1.101.68**, 640×480, DPR 1: **90 differing pixels / 307 200 = 0.0293%**, что проходит обязательный `differing_pixels * 1000 <= total_pixels` gate (0.1%). Эти 90 pixels явно относятся к font-metric differences; цель остаётся 0, полного browser-identical rendering не объявляется.
+   - Дополнительные 0.5em/0.6em advance experiments были отклонены по фактическим captures; стабильный 0.5em profile сохранён. `text-box` shorthand и unsupported inline-sizing/ex/cap исключены из pixel claims с документированной причиной.
+
+6. **Registry и интеграция.**
+   - Шесть новых Inline3 properties получили evidence; завершение line-height/vertical-align profiles добавило ещё два PASS. Registry — **1 094 cases / 131 PASS**, generated changes — 19 files. `baseline-source` и `initial-letter-align` остаются IMPLEMENTING.
+   - Ordered manifest — **1 247 cases**. Добавлены C99 default/disabled/upstream/pixel runners, CMake corpus, English module/case docs, root/IDE README и `validate_inline3`.
+   - Offline projects — **289/289/356/356/356**, native tests — **229**, append-only GUIDs `...0211–0215`.
+
+7. **Полный VS2026 и cross-compiler verification.**
+   - Полный VS2026 Debug build и CTest — **1 473/1 473**, **94.13 s**, включая Inline3 default/disabled/upstream/pixel/corpus и **1 094 registry tests**. Все прежние goldens сохранены.
+   - GCC и Clang Release собирают baker и все четыре runners; evidence — **0 changed**, compile-disabled feature 101 отклоняет records, metrics и package.
+
+8. **Focused native verification и acceptance.**
+   - VS2013 Win32/x64 × Debug/Release и **229 tests** завершены за **9:47**; все Inline3 runners успешны в каждой конфигурации. Committed VS2026 solution, native tests и applications завершены за **4:21**.
+   - WSL manifest/license validation — **313 s**: **1 247 cases**, **5/5 solutions**, **229 native tests**, registry **131 PASS**, source/sanitizer guards успешны.
+   - **Этап 5.8.4 завершён в подтверждённом scope.** Следующий пункт — **5.8.5 CSS Positioned Layout Level 3**: physical inset/shorthands, containing blocks, relative/absolute/fixed/sticky behavior и stacking interactions.
+
+## 2026-12-31 — Уточнение acceptance 11.2 и PMR vector
+
+1. **Per-pixel browser gate.** По запросу пользователя `TASKS.md` 11.2 получил единый threshold: цель — 0 differing pixels, максимум — `differing_pixels * 1000 <= total_pixels` (0.1%). Превышение — FAIL. Каждая разница подлежит анализу и исправлению; усреднение и perceptual tolerance не используются.
+2. **All-features, stress и shaping comparisons.** Добавлены отдельные numbered all-features sites для CSS1/CSS2.0/CSS2.1/CSS Level 3, обязательные per-pixel checks каждой representative stress scene из 9.8/9.20 и test-only HarfBuzz oracle для 7.1. Browser-equivalent behavior объявляется только после прохождения соответствующих comparisons; pending behavior не входит в гарантию.
+3. **PMR vector и temporary buffers.** Аудит подтвердил, что текущий `athena::vector` является PMR-like: 16-bit size/capacity, move-only API и status returns, а не полный `std::pmr::vector` API. Новый pending пункт 1.2.1 требует полный C++20-compatible API/behavior parity с VS2013 support, external storage и отдельные reallocation tests. Временные операции должны повторно использовать stack/session scratch и reserve/capacity, избегая постоянного роста памяти.
+4. **Синхронизация правил.** `AGENTS.md` содержит тот же threshold, stress pixel gate и scratch/PMR parity требования. Размер сохранён ниже 32 KiB. Изменения относятся к acceptance plan; незавершённая реализация Inline3 продолжается без преждевременной публикации.
+
 ## 2026-12-31 — Этап 5.8.3: CSS Display Level 3
 
 1. **Feature 100 и append-only Display3 model.**

@@ -135,6 +135,7 @@ from decor3_evidence import outputs as generate_decor3_evidence
 from box3_evidence import outputs as generate_box3_evidence
 from sizing3_evidence import outputs as generate_sizing3_evidence
 from display3_evidence import outputs as generate_display3_evidence
+from inline3_evidence import outputs as generate_inline3_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -309,11 +310,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 284),
-        "vs17": ("v141", 284),
-        "vs19": ("v142", 351),
-        "vs22": ("v143", 351),
-        "vs26": ("v145", 351),
+        "vs13": ("v120", 289),
+        "vs17": ("v141", 289),
+        "vs19": ("v142", 356),
+        "vs22": ("v143", 356),
+        "vs26": ("v145", 356),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -6279,6 +6280,113 @@ def validate_display3():
             fail("CSS3 display CTest registration is incomplete: " + target)
 
 
+def validate_inline3():
+    directory = ROOT / "tests/cases/001247_css3_inline/golden"
+    fields = golden_fields(directory, "inline-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 101), ("section", 100), ("record_bytes", 16),
+            ("records", 36), ("sections", 26), ("commands", 37), ("batches", 1), ("draw_calls", 1),
+            ("negative_manifests", 2), ("pixel_package_bytes", 6656), ("pixel_sections", 27),
+            ("pixel_records", 15), ("pixel_commands", 17), ("pixel_batches", 14),
+            ("wpt_total", 487), ("wpt_supported", 2), ("wpt_pending", 210), ("wpt_excluded", 275),
+            ("wpt_executed", 2), ("line_height_exact", 12), ("baseline_source_exact", 4),
+            ("initial_letter_exact", 10), ("trim_exact", 4), ("raster_differing_pixels", 90),
+            ("raster_total_pixels", 307200), ("raster_threshold_per_mille", 1),
+            ("raster_threshold_pass", 1), ("package_bytes", 14592), ("reference_rgba_deltas", 0),
+            ("complete_css_inline3", 0), ("full_w3c_suite", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS3 inline manifest mismatch: " + key)
+    if abs(float(fields["raster_ratio_per_mille"]) - 0.292969) > 0.000001:
+        fail("CSS3 inline pixel ratio mismatch")
+    identities = {"package_fnv1a": "0xE1F5BF8F", "rgba_fnv1a": "0x6AD2C3C5",
+        "pixel_package_fnv1a": "0xBFC7A4F9", "pixel_rgba_fnv1a": "0xA726AEC5",
+        "upstream_baseline_package_fnv1a": "0x192FF511",
+        "reference_baseline_package_fnv1a": "0xF3520D86",
+        "upstream_br_package_fnv1a": "0xB098A4C8", "reference_br_package_fnv1a": "0x0F3645D4",
+        "wpt_inventory_fnv1a": "0x676C1995"}
+    if fields["profile"] != "CSS_INLINE_3" or fields["status"] != "PASS" or \
+            fields["wpt_tree"] != "1fa7be9a63c5565dedda68e99c9c93db63b2ef02":
+        fail("CSS3 inline profile/status/WPT identity mismatch")
+    for key, expected in identities.items():
+        if fields[key] != expected:
+            fail("CSS3 inline identity mismatch: " + key)
+    for path, content in generate_inline3_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS3 inline reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "inline-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or supported["feature_id"] != 101 or \
+            supported["section"] != 100 or supported["record_bytes"] != 16 or supported["records"] != 36 or \
+            supported["commands"] != 37 or supported["batches"] != 1 or supported["draw_calls"] != 1 or \
+            supported["negative_manifests"] != 2 or supported["differences"] != 0 or \
+            not supported["deterministic_repeated_bake"] or not supported["physical_preorder_validated"]:
+        fail("CSS3 inline comparison inventory mismatch")
+    binary = (directory / "inline-v1.athb").read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+        fail("CSS3 inline package identity mismatch")
+    pixel = supported["pixel"]
+    if pixel["package_bytes"] != 6656 or pixel["sections"] != 27 or pixel["commands"] != 17 or \
+            pixel["batches"] != 14 or pixel["package_fnv1a"] != "0xBFC7A4F9" or \
+            pixel["rgba_fnv1a"] != "0xA726AEC5":
+        fail("CSS3 inline pixel package mismatch")
+    wpt = supported["wpt"]
+    if wpt["revision"] != "4ad746aa56904f76f7ae069c404c66de1e30564d" or \
+            wpt["tree"] != "1fa7be9a63c5565dedda68e99c9c93db63b2ef02" or \
+            wpt["total_files"] != 487 or wpt["supported"] != 2 or wpt["pending"] != 210 or \
+            wpt["excluded"] != 275 or wpt["inventory_fnv1a"] != "0x676C1995" or \
+            wpt["full_suite_pass_claimed"] or len(wpt["executed"]) != 2:
+        fail("CSS3 inline WPT execution or inventory mismatch")
+    inventory = (ROOT / wpt["inventory_path"]).read_bytes()
+    if "0x{:08X}".format(fnv1a(inventory)) != wpt["inventory_fnv1a"] or \
+            len(inventory.splitlines()) != 492:
+        fail("CSS3 inline WPT inventory identity mismatch")
+    expected_upstream = ((27, 2, 2, 5, "0x192FF511", "0xF3520D86"),
+                         (26, 4, 1, 7, "0xB098A4C8", "0x0F3645D4"))
+    for actual, expected in zip(wpt["executed"], expected_upstream):
+        if (actual["sections"], actual["commands"], actual["batches"], actual["records"],
+                actual["package_fnv1a"], actual["reference_package_fnv1a"]) != expected or \
+                actual["rgba_deltas"] != 0 or actual["status"] != "PASS":
+            fail("CSS3 inline upstream/reference evidence mismatch")
+    computed = evidence["browser_comparisons"]["computed"]
+    if computed["line_height_exact"] != 12 or computed["baseline_source_exact"] != 4 or \
+            computed["initial_letter_exact"] != 10 or computed["trim_exact"] != 4 or \
+            computed["inherited_text_edge_exact"] != 3 or computed["vertical_shorthand_deltas"] != 4 or \
+            computed["text_box_shorthand_deltas"] != 2 or not computed["unsupported_line_fit_edge"] or \
+            not computed["unsupported_inline_sizing"] or not computed["unsupported_initial_letter_align"] or \
+            computed["browser_version"] != "Brave Browser 159.1.101.68" or computed["viewport"] != "640x1000":
+        fail("CSS3 inline computed Brave comparison mismatch")
+    browser = evidence["browser_comparisons"]["pixel"]
+    if browser["differing_pixels"] != 90 or browser["total_pixels"] != 307200 or \
+            browser["threshold"] != 0.001 or not browser["threshold_pass"] or \
+            browser["differing_pixels"] * 1000 > browser["total_pixels"] or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x480" or browser["dpr"] != 1 or not browser["from_surface"]:
+        fail("CSS3 inline per-pixel gate mismatch")
+    scope = evidence["scope"]
+    for key in ("line_height_forms", "line_fit_text_box_records", "text_trim_inline_edges",
+                "baseline_shift", "bounded_initial_letter_runs", "inline_sizing_stretch_record",
+                "unexecuted_wpt_inputs_are_pending"):
+        if not scope[key]:
+            fail("CSS3 inline implemented-scope mismatch: " + key)
+    for key in ("initial_letter_full_float", "multi_line_baseline_selection",
+                "inline_sizing_browser_support", "cap_ex_browser_support",
+                "complete_css_inline3_claimed", "full_w3c_suite_claimed", "browser_identical_claimed"):
+        if scope[key]:
+            fail("CSS3 inline scope exceeds implemented behavior: " + key)
+    if not evidence["validation"]["upstream_reference_rgba_zero_diff"] or \
+            not evidence["validation"]["browser_pixel_threshold_pass"]:
+        fail("CSS3 inline upstream or browser pixel acceptance is not satisfied")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS3 inline input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_inline_smoke", "athena_css3_inline_disabled_smoke",
+                   "athena_css3_inline_upstream_smoke", "athena_css3_inline_pixel_smoke",
+                   "athena_css3_inline_corpus", "athena_implementation_inline3_disabled_cpp11"):
+        if target not in cmake:
+            fail("CSS3 inline CTest registration is incomplete: " + target)
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -6794,8 +6902,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 225:
-        fail("VS2013 runner must invoke 225 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 229:
+        fail("VS2013 runner must invoke 229 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -7081,6 +7189,7 @@ def main():
         validate_box3()
         validate_sizing3()
         validate_display3()
+        validate_inline3()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

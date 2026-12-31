@@ -1,0 +1,13 @@
+html, body { margin: 0; }
+body { font-family: monospace; font-size: 16px; line-height: 20px; }
+.target { color: transparent; background-color: #008000; }
+#line-length { line-height: 20px; }
+#line-number { line-height: 2; }
+#line-long { line-height: 40px; }
+#line-percent { line-height: 150%; }
+#initial-drop { initial-letter: 3 drop; width: 200px; }
+.row { width: 640px; }
+#box-trim { display: none; text-box: trim-both cap; }
+#box-ex { display: inline; text-box-trim: trim-both; text-box-edge: text; background-color: #0000ff; }
+#inline-stretch { display: none; inline-sizing: stretch; background-color: #ff0000; }
+#vertical-shift { display: inline; vertical-align: 2px; background-color: #ffff00; }

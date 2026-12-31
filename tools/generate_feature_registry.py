@@ -321,6 +321,14 @@ CSS3_PROPERTY_EVIDENCE = {
     ("CSS_DISPLAY_3", "display"): ("001246_css3_display", "golden/display-v1.json"),
     ("CSS_DISPLAY_3", "order"): ("001246_css3_display", "golden/display-v1.json"),
     ("CSS_DISPLAY_3", "visibility"): ("001246_css3_display", "golden/display-v1.json"),
+    ("CSS_INLINE_3", "line-height"): ("001247_css3_inline", "golden/inline-v1.json"),
+    ("CSS_INLINE_3", "line-fit-edge"): ("001247_css3_inline", "golden/inline-v1.json"),
+    ("CSS_INLINE_3", "text-box"): ("001247_css3_inline", "golden/inline-v1.json"),
+    ("CSS_INLINE_3", "text-box-trim"): ("001247_css3_inline", "golden/inline-v1.json"),
+    ("CSS_INLINE_3", "text-box-edge"): ("001247_css3_inline", "golden/inline-v1.json"),
+    ("CSS_INLINE_3", "inline-sizing"): ("001247_css3_inline", "golden/inline-v1.json"),
+    ("CSS_INLINE_3", "initial-letter"): ("001247_css3_inline", "golden/inline-v1.json"),
+    ("CSS_INLINE_3", "vertical-align"): ("001247_css3_inline", "golden/inline-v1.json"),
 }
 
 

@@ -574,11 +574,11 @@ CSS_PROPERTY:height|000632|000632_css_height|CSS|height|PASS
 CSS_PROPERTY:hyphens|000633|000633_css_hyphens|CSS|hyphens|IMPLEMENTING
 CSS_PROPERTY:image-orientation|000634|000634_css_image_orientation|CSS|image-orientation|IMPLEMENTING
 CSS_PROPERTY:image-rendering|000635|000635_css_image_rendering|CSS|image-rendering|IMPLEMENTING
-CSS_PROPERTY:initial-letter|000636|000636_css_initial_letter|CSS|initial-letter|IMPLEMENTING
+CSS_PROPERTY:initial-letter|000636|000636_css_initial_letter|CSS|initial-letter|PASS
 CSS_PROPERTY:initial-letter-align|000637|000637_css_initial_letter_align|CSS|initial-letter-align|IMPLEMENTING
 CSS_PROPERTY:initial-letter-wrap|000638|000638_css_initial_letter_wrap|CSS|initial-letter-wrap|IMPLEMENTING
 CSS_PROPERTY:inline-size|000639|000639_css_inline_size|CSS|inline-size|IMPLEMENTING
-CSS_PROPERTY:inline-sizing|000640|000640_css_inline_sizing|CSS|inline-sizing|IMPLEMENTING
+CSS_PROPERTY:inline-sizing|000640|000640_css_inline_sizing|CSS|inline-sizing|PASS
 CSS_PROPERTY:inset|000641|000641_css_inset|CSS|inset|IMPLEMENTING
 CSS_PROPERTY:inset-block|000642|000642_css_inset_block|CSS|inset-block|IMPLEMENTING
 CSS_PROPERTY:inset-block-end|000643|000643_css_inset_block_end|CSS|inset-block-end|IMPLEMENTING
@@ -594,8 +594,8 @@ CSS_PROPERTY:left|000652|000652_css_left|CSS|left|IMPLEMENTING
 CSS_PROPERTY:letter-spacing|000653|000653_css_letter_spacing|CSS|letter-spacing|IMPLEMENTING
 CSS_PROPERTY:lighting-color|000654|000654_css_lighting_color|CSS|lighting-color|IMPLEMENTING
 CSS_PROPERTY:line-break|000655|000655_css_line_break|CSS|line-break|PASS
-CSS_PROPERTY:line-fit-edge|000656|000656_css_line_fit_edge|CSS|line-fit-edge|IMPLEMENTING
-CSS_PROPERTY:line-height|000657|000657_css_line_height|CSS|line-height|IMPLEMENTING
+CSS_PROPERTY:line-fit-edge|000656|000656_css_line_fit_edge|CSS|line-fit-edge|PASS
+CSS_PROPERTY:line-height|000657|000657_css_line_height|CSS|line-height|PASS
 CSS_PROPERTY:list-style|000658|000658_css_list_style|CSS|list-style|IMPLEMENTING
 CSS_PROPERTY:list-style-image|000659|000659_css_list_style_image|CSS|list-style-image|IMPLEMENTING
 CSS_PROPERTY:list-style-position|000660|000660_css_list_style_position|CSS|list-style-position|IMPLEMENTING
@@ -765,9 +765,9 @@ CSS_PROPERTY:table-layout|000823|000823_css_table_layout|CSS|table-layout|IMPLEM
 CSS_PROPERTY:text-align|000824|000824_css_text_align|CSS|text-align|IMPLEMENTING
 CSS_PROPERTY:text-align-all|000825|000825_css_text_align_all|CSS|text-align-all|IMPLEMENTING
 CSS_PROPERTY:text-align-last|000826|000826_css_text_align_last|CSS|text-align-last|IMPLEMENTING
-CSS_PROPERTY:text-box|000827|000827_css_text_box|CSS|text-box|IMPLEMENTING
-CSS_PROPERTY:text-box-edge|000828|000828_css_text_box_edge|CSS|text-box-edge|IMPLEMENTING
-CSS_PROPERTY:text-box-trim|000829|000829_css_text_box_trim|CSS|text-box-trim|IMPLEMENTING
+CSS_PROPERTY:text-box|000827|000827_css_text_box|CSS|text-box|PASS
+CSS_PROPERTY:text-box-edge|000828|000828_css_text_box_edge|CSS|text-box-edge|PASS
+CSS_PROPERTY:text-box-trim|000829|000829_css_text_box_trim|CSS|text-box-trim|PASS
 CSS_PROPERTY:text-combine-upright|000830|000830_css_text_combine_upright|CSS|text-combine-upright|IMPLEMENTING
 CSS_PROPERTY:text-decoration|000831|000831_css_text_decoration|CSS|text-decoration|IMPLEMENTING
 CSS_PROPERTY:text-decoration-color|000832|000832_css_text_decoration_color|CSS|text-decoration-color|PASS
@@ -796,7 +796,7 @@ CSS_PROPERTY:transition-property|000854|000854_css_transition_property|CSS|trans
 CSS_PROPERTY:transition-timing-function|000855|000855_css_transition_timing_function|CSS|transition-timing-function|IMPLEMENTING
 CSS_PROPERTY:translate|000856|000856_css_translate|CSS|translate|IMPLEMENTING
 CSS_PROPERTY:unicode-bidi|000857|000857_css_unicode_bidi|CSS|unicode-bidi|IMPLEMENTING
-CSS_PROPERTY:vertical-align|000858|000858_css_vertical_align|CSS|vertical-align|IMPLEMENTING
+CSS_PROPERTY:vertical-align|000858|000858_css_vertical_align|CSS|vertical-align|PASS
 CSS_PROPERTY:visibility|000859|000859_css_visibility|CSS|visibility|PASS
 CSS_PROPERTY:voice-balance|000860|000860_css_voice_balance|CSS|voice-balance|IMPLEMENTING
 CSS_PROPERTY:voice-duration|000861|000861_css_voice_duration|CSS|voice-duration|IMPLEMENTING

@@ -1,8 +1,8 @@
 behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
 css=input/site.css
 css_fnv1a=0xE29FF920
-evidence=
-evidence_case=
+evidence=golden/borders-v1.json
+evidence_case=001239_css3_borders
 family=CSS
 feature=border-bottom-left-radius
 html=input/index.html
@@ -13,4 +13,4 @@ profiles=CSS_BACKGROUNDS_3
 reason=
 reference=https://www.w3.org/TR/css-backgrounds-3/#border-radius
 schema=1
-status=IMPLEMENTING
+status=PASS

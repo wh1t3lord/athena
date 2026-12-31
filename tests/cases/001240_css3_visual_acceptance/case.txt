@@ -1,0 +1,1 @@
+CSS3 visual acceptance: combined Color3, Background3 and Borders3 package, linked evidence, independent switches, rounded gradients, shadows and deterministic RGBA.

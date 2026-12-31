@@ -14,7 +14,7 @@ from png_rgba import decode_png, encode_png, fnv1a
 from generate_feature_registry import (
     group_inventory, case_status, module_status, profile_status, profile_reference,
     css1_evidence, css1_record_evidence, css2_evidence, css2_record_evidence, css21_record_evidence,
-    html10_evidence, html20_evidence, html32_evidence, html401_evidence, xhtml_evidence,
+    css3_record_evidence, html10_evidence, html20_evidence, html32_evidence, html401_evidence, xhtml_evidence,
     html50_evidence,
 )
 from html20_evidence import outputs as generate_html20_evidence
@@ -128,6 +128,7 @@ from conditional3_evidence import outputs as generate_conditional3_evidence
 from css3_acceptance_evidence import outputs as generate_css3_acceptance_evidence
 from css3_color_evidence import outputs as generate_css3_color_evidence
 from background3_evidence import outputs as generate_background3_evidence
+from border3_evidence import outputs as generate_border3_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -302,11 +303,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 255),
-        "vs17": ("v141", 255),
-        "vs19": ("v142", 322),
-        "vs22": ("v143", 322),
-        "vs26": ("v145", 322),
+        "vs13": ("v120", 260),
+        "vs17": ("v141", 260),
+        "vs19": ("v142", 327),
+        "vs22": ("v143", 327),
+        "vs26": ("v145", 327),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -5645,6 +5646,99 @@ def validate_background3():
         fail("CSS3 background CTest registration is incomplete")
 
 
+def validate_border3():
+    case = "001239_css3_borders"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "borders-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 94), ("radius_section", 89),
+            ("shadow_section", 90), ("radius_record_bytes", 64), ("shadow_record_bytes", 28),
+            ("radius_records", 6), ("shadow_records", 6), ("sections", 27), ("commands", 12),
+            ("batches", 10), ("draw_calls", 10), ("negative_manifests", 2),
+            ("wpt_total", 1161), ("wpt_supported", 3), ("wpt_pending", 703),
+            ("wpt_excluded", 455), ("wpt_executed", 2), ("author_exact", 8),
+            ("geometry_exact", 8), ("raster_pixel_deltas", 5409), ("differences", 0),
+            ("package_bytes", 5952), ("upstream_shadow_package_bytes", 3456),
+            ("upstream_clip_package_bytes", 9408), ("acceptance_package_bytes", 3200),
+            ("complete_css_backgrounds_borders3", 0), ("full_w3c_suite", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS3 borders manifest mismatch: " + key)
+    identities = {
+        "package_fnv1a": "0xA7528B02", "rgba_fnv1a": "0xB876ABFF",
+        "upstream_shadow_package_fnv1a": "0x1819C830", "upstream_shadow_rgba_fnv1a": "0x47A54F45",
+        "upstream_clip_package_fnv1a": "0xA2F36DFD", "upstream_clip_rgba_fnv1a": "0xD05E6AE5",
+        "acceptance_package_fnv1a": "0x0A6CAC92", "acceptance_rgba_fnv1a": "0x016FB9C5",
+        "wpt_inventory_fnv1a": "0x2506EDD8"}
+    if fields["profile"] != "CSS_BORDERS_3" or fields["status"] != "PASS" or \
+            fields["wpt_tree"] != "3aa5ec6e3fa55acf5eb743ef321aa67284bd6ee4":
+        fail("CSS3 borders profile/status/WPT identity mismatch")
+    for key, expected in identities.items():
+        if fields[key] != expected:
+            fail("CSS3 borders identity mismatch: " + key)
+    for path, content in generate_border3_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS3 borders reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "borders-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or supported["feature_id"] != 94 or \
+            supported["radius_section"] != 89 or supported["shadow_section"] != 90 or \
+            supported["radius_records"] != 6 or supported["shadow_records"] != 6 or \
+            supported["commands"] != 12 or supported["batches"] != 10 or \
+            supported["draw_calls"] != 10 or supported["negative_manifests"] != 2 or \
+            supported["differences"] != 0 or not supported["deterministic_repeated_bake"] or \
+            not supported["physical_preorder_validated"]:
+        fail("CSS3 borders comparison inventory mismatch")
+    binary = (directory / "borders-v1.athb").read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+        fail("CSS3 borders package identity mismatch")
+    wpt = supported["wpt"]
+    if wpt["revision"] != "4ad746aa56904f76f7ae069c404c66de1e30564d" or \
+            wpt["tree"] != "3aa5ec6e3fa55acf5eb743ef321aa67284bd6ee4" or \
+            wpt["total_files"] != 1161 or wpt["supported"] != 3 or wpt["pending"] != 703 or \
+            wpt["excluded"] != 455 or wpt["inventory_fnv1a"] != "0x2506EDD8" or \
+            wpt["full_suite_pass_claimed"] or len(wpt["executed"]) != 2:
+        fail("CSS3 borders WPT execution or inventory mismatch")
+    inventory = (ROOT / wpt["inventory_path"]).read_bytes()
+    if "0x{:08X}".format(fnv1a(inventory)) != wpt["inventory_fnv1a"] or \
+            len(inventory.splitlines()) != 1166:
+        fail("CSS3 borders WPT inventory identity mismatch")
+    acceptance = evidence["acceptance"]
+    if acceptance["case"] != "001240_css3_visual_acceptance" or acceptance["sections"] != 28 or \
+            acceptance["package_bytes"] != 3200 or acceptance["package_fnv1a"] != "0x0A6CAC92" or \
+            acceptance["rgba_fnv1a"] != "0x016FB9C5" or acceptance["color_records"] != 10 or \
+            acceptance["background_records"] != 2 or acceptance["radius_records"] != 1 or \
+            acceptance["shadow_records"] != 1 or acceptance["commands"] != 5 or \
+            acceptance["batches"] != 5 or acceptance["draw_calls"] != 5 or \
+            acceptance["feature_bits"] != 28672 or acceptance["status"] != "PASS":
+        fail("CSS3 visual acceptance evidence mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["documents"] != 1 or browser["author_exact"] != 8 or browser["geometry_exact"] != 8 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x480" or browser["dpr"] != 1 or \
+            browser["raster_pixel_deltas"] != 5409 or not browser["from_surface"] or \
+            browser["browser_pixel_identity_claimed"]:
+        fail("CSS3 borders Brave comparison mismatch")
+    scope = evidence["scope"]
+    for key in ("elliptical_percentage_radii", "radius_scaling", "solid_rounded_borders",
+                "outer_inner_multiple_shadows", "signed_offsets_currentcolor",
+                "linear_blur_coverage_profile", "unexecuted_wpt_inputs_are_pending"):
+        if not scope[key]:
+            fail("CSS3 borders implemented-scope mismatch: " + key)
+    for key in ("d3d11_procedural_effects_supported", "complete_css_backgrounds_borders3_claimed",
+                "full_w3c_suite_claimed", "browser_identical_claimed"):
+        if scope[key]:
+            fail("CSS3 borders scope exceeds implemented behavior: " + key)
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS3 borders input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_borders_smoke", "athena_css3_borders_disabled_smoke",
+                   "athena_css3_borders_upstream_smoke", "athena_css3_visual_acceptance_smoke",
+                   "athena_css3_borders_corpus", "athena_implementation_border3_disabled_cpp11"):
+        if target not in cmake:
+            fail("CSS3 borders CTest registration is incomplete: " + target)
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -6126,7 +6220,8 @@ def validate_feature_registry(case_entries, coverage_entries):
                 fail("missing or duplicate feature coverage for {} in {}".format(key, module["id"]))
             expected_status = ("PASS" if css1_record_evidence(module, record) is not None or
                 css2_record_evidence(module, record) is not None or
-                css21_record_evidence(module, record) is not None else
+                css21_record_evidence(module, record) is not None or
+                css3_record_evidence(module, record) is not None else
                 module_status(module["id"])) if kind == "css" else profile_status(group, module)
             if matches[0][6] != expected_status:
                 fail("feature coverage status mismatch for " + key)
@@ -6159,8 +6254,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 203:
-        fail("VS2013 runner must invoke 203 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 207:
+        fail("VS2013 runner must invoke 207 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -6439,6 +6534,7 @@ def main():
         validate_css3_acceptance()
         validate_css3_color()
         validate_background3()
+        validate_border3()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

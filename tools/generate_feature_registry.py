@@ -272,6 +272,35 @@ def css21_evidence(group):
     return None
 
 
+CSS3_PROPERTY_EVIDENCE = {
+    ("CSS_COLOR_3", "color"): ("001237_css3_color", "golden/color-v1.json"),
+    ("CSS_BACKGROUNDS_3", "background-color"): ("001238_css3_background", "golden/background-v1.json"),
+    ("CSS_BACKGROUNDS_3", "background-image"): ("001238_css3_background", "golden/background-v1.json"),
+    ("CSS_BACKGROUNDS_3", "background-origin"): ("001238_css3_background", "golden/background-v1.json"),
+    ("CSS_BACKGROUNDS_3", "background-clip"): ("001238_css3_background", "golden/background-v1.json"),
+    ("CSS_BACKGROUNDS_3", "background-size"): ("001238_css3_background", "golden/background-v1.json"),
+    ("CSS_BACKGROUNDS_3", "border-radius"): ("001239_css3_borders", "golden/borders-v1.json"),
+    ("CSS_BACKGROUNDS_3", "border-top-left-radius"): ("001239_css3_borders", "golden/borders-v1.json"),
+    ("CSS_BACKGROUNDS_3", "border-top-right-radius"): ("001239_css3_borders", "golden/borders-v1.json"),
+    ("CSS_BACKGROUNDS_3", "border-bottom-right-radius"): ("001239_css3_borders", "golden/borders-v1.json"),
+    ("CSS_BACKGROUNDS_3", "border-bottom-left-radius"): ("001239_css3_borders", "golden/borders-v1.json"),
+    ("CSS_BACKGROUNDS_3", "box-shadow"): ("001239_css3_borders", "golden/borders-v1.json"),
+}
+
+
+def css3_record_evidence(module, record):
+    feature = record.get("name", record.get("feature", ""))
+    return CSS3_PROPERTY_EVIDENCE.get((module["id"], feature))
+
+
+def css3_evidence(group):
+    for module, record in group["records"]:
+        evidence = css3_record_evidence(module, record)
+        if evidence is not None:
+            return evidence
+    return None
+
+
 def rows(path, count):
     result = []
     for raw in path.read_text(encoding="utf-8").splitlines():
@@ -412,6 +441,8 @@ def profile_status(group, module):
         return "PASS"
     if css21_evidence(group) is not None and module["id"] == "CSS_2_1":
         return "PASS"
+    if css3_evidence(group) is not None and module["id"] in ("CSS_COLOR_3", "CSS_BACKGROUNDS_3"):
+        return "PASS"
     if html10_record(module) and group["kind"] in ("html", "behavior"):
         return "PASS"
     if html20_record(module) and group["kind"] == "behavior" and \
@@ -445,6 +476,9 @@ def profile_reference(module, record):
     css21 = css21_record_evidence(module, record)
     if css21 is not None:
         return "SPEC_GOLDEN tests/cases/{}/{}; {}".format(css21[0], css21[1], reference)
+    css3 = css3_record_evidence(module, record)
+    if css3 is not None:
+        return "SPEC_GOLDEN tests/cases/{}/{}; {}".format(css3[0], css3[1], reference)
     if html10_record(module):
         return "SPEC_GOLDEN tests/cases/001157_html10_draft/golden/html10-v1.json; " + reference
     if html20_record(module) and record.get("feature") in {
@@ -477,7 +511,8 @@ def case_status(group):
     if group["kind"] == "css":
         statuses = {"PASS" if css1_record_evidence(module, record) is not None or
                     css2_record_evidence(module, record) is not None or
-                    css21_record_evidence(module, record) is not None else
+                    css21_record_evidence(module, record) is not None or
+                    css3_record_evidence(module, record) is not None else
                     module_status(module["id"]) for module, record in group["records"]}
         if len(statuses) == 1:
             return next(iter(statuses))
@@ -544,6 +579,7 @@ def case_readme(case_id, directory, group):
     css1 = css1_evidence(group)
     css2 = css2_evidence(group)
     css21 = css21_evidence(group)
+    css3 = css3_evidence(group)
     module, _, reference = primary_record(group)
     lines = [
         "# {} — {}".format(case_id, group["feature"]),
@@ -648,6 +684,13 @@ def case_readme(case_id, directory, group):
                 css21[0], css21[1]))
         if status != "PASS":
             lines.append("The overall case remains `IMPLEMENTING` because its other linked profiles still require behavioral evidence.")
+    if css3 is not None:
+        lines.append(
+            "CSS3 has profile-specific `PASS` [executable and spec-derived evidence](../{}/{}). "
+            "The documented value and raster profile limits remain explicit in the focused evidence.".format(
+                css3[0], css3[1]))
+        if status != "PASS":
+            lines.append("The overall case remains `IMPLEMENTING` because its other linked profiles still require behavioral evidence.")
     lines += [
         "",
         "`case.txt` binds the stable case ID, status, profile list and input hashes. Changing the inputs requires regenerating the registry and adding real behavioral evidence before changing the status to `PASS`.",
@@ -706,6 +749,7 @@ def manifest_text(case_id, directory, group):
     css1 = css1_evidence(group)
     css2 = css2_evidence(group)
     css21 = css21_evidence(group)
+    css3 = css3_evidence(group)
     reason = status[4:] if status.startswith("N/A:") else ""
     fields = {
         "schema": 1,
@@ -725,6 +769,7 @@ def manifest_text(case_id, directory, group):
         "evidence": css1[1] if css1 is not None else
             css2[1] if css2 is not None else
             css21[1] if css21 is not None else
+            css3[1] if css3 is not None else
             "golden/html10-v1.json" if html10_evidence(group) else
             "golden/forms-v1.json" if html20_evidence(group) else
             "golden/tables-v1.json" if html32_evidence(group) else
@@ -734,6 +779,7 @@ def manifest_text(case_id, directory, group):
         "evidence_case": css1[0] if css1 is not None else
             css2[0] if css2 is not None else
             css21[0] if css21 is not None else
+            css3[0] if css3 is not None else
             "001157_html10_draft" if html10_evidence(group) else
             "001160_html20_forms" if html20_evidence(group) else
             "001161_html32_tables" if html32_evidence(group) else
@@ -753,7 +799,8 @@ def coverage_lines(case_entries):
             if kind == "css":
                 row_status = "PASS" if css1_record_evidence(module, record) is not None or \
                     css2_record_evidence(module, record) is not None or \
-                    css21_record_evidence(module, record) is not None else module_status(module["id"])
+                    css21_record_evidence(module, record) is not None or \
+                    css3_record_evidence(module, record) is not None else module_status(module["id"])
                 result.append("|".join((
                     module["id"], module["revision"], group["feature"], group["feature"],
                     "Registry baseline for grammar, cascade, computed value, layout and paint",

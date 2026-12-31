@@ -1,0 +1,173 @@
+{
+  "acceptance": {
+    "background_records": 2,
+    "batches": 5,
+    "case": "001240_css3_visual_acceptance",
+    "color_records": 10,
+    "commands": 5,
+    "draw_calls": 5,
+    "feature_bits": 28672,
+    "package_bytes": 3200,
+    "package_fnv1a": "0x0A6CAC92",
+    "radius_records": 1,
+    "rgba_fnv1a": "0x016FB9C5",
+    "sections": 28,
+    "shadow_records": 1,
+    "status": "PASS"
+  },
+  "browser_comparisons": {
+    "author_exact": 8,
+    "browser_pixel_identity_claimed": false,
+    "browser_png_sha256": "d6651ac07e72c4e1d9b85288eeff39d80b30346f7a5ca045bdd9bc9ffe85aafe",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "comparison": "All eight radius/shadow styles and geometry records match Brave",
+    "documents": 1,
+    "dpr": 1,
+    "from_surface": true,
+    "geometry_exact": 8,
+    "metadata_fnv1a": "0x2B476085",
+    "raster_pixel_deltas": 5409,
+    "reference_rgba_fnv1a": "0xB876ABFF",
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "acceptance/acceptance.athbake": {
+      "fnv1a": "0xBDEE022B",
+      "path": "tests/cases/001240_css3_visual_acceptance/input/acceptance.athbake"
+    },
+    "acceptance/acceptance.css": {
+      "fnv1a": "0xFA27D5A3",
+      "path": "tests/cases/001240_css3_visual_acceptance/input/acceptance.css"
+    },
+    "acceptance/acceptance.html": {
+      "fnv1a": "0xC4B6D2A2",
+      "path": "tests/cases/001240_css3_visual_acceptance/input/acceptance.html"
+    },
+    "borders.athbake": {
+      "fnv1a": "0x86B21253",
+      "path": "tests/cases/001239_css3_borders/input/borders.athbake"
+    },
+    "borders.css": {
+      "fnv1a": "0x683EBB78",
+      "path": "tests/cases/001239_css3_borders/input/borders.css"
+    },
+    "borders.html": {
+      "fnv1a": "0xE68319F8",
+      "path": "tests/cases/001239_css3_borders/input/borders.html"
+    },
+    "invalid-shadow-count.athbake": {
+      "fnv1a": "0xD5064C88",
+      "path": "tests/cases/001239_css3_borders/input/invalid-shadow-count.athbake"
+    },
+    "invalid-shadow-count.css": {
+      "fnv1a": "0x448989F9",
+      "path": "tests/cases/001239_css3_borders/input/invalid-shadow-count.css"
+    },
+    "invalid-shadow.athbake": {
+      "fnv1a": "0xFF822386",
+      "path": "tests/cases/001239_css3_borders/input/invalid-shadow.athbake"
+    },
+    "invalid-shadow.css": {
+      "fnv1a": "0xF71B79E1",
+      "path": "tests/cases/001239_css3_borders/input/invalid-shadow.css"
+    },
+    "wpt-inventory.txt": {
+      "fnv1a": "0x2506EDD8",
+      "path": "tests/cases/001239_css3_borders/input/wpt-inventory.txt"
+    },
+    "wpt/background-clip-padding-box-with-border-radius.html": {
+      "fnv1a": "0x86257BBF",
+      "path": "tests/cases/001239_css3_borders/input/wpt/background-clip-padding-box-with-border-radius.html"
+    },
+    "wpt/box-shadow-border-radius-001.html": {
+      "fnv1a": "0x69D4C8C0",
+      "path": "tests/cases/001239_css3_borders/input/wpt/box-shadow-border-radius-001.html"
+    }
+  },
+  "profile": "CSS_BORDERS_3",
+  "reference": {
+    "browser_comparison_applicable": true,
+    "kind": "SPEC_GOLDEN",
+    "module": "CSS Backgrounds and Borders Level 3",
+    "revision": "fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a",
+    "source": "https://raw.githubusercontent.com/w3c/csswg-drafts/fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a/css-backgrounds-3/Overview.bs"
+  },
+  "schema": 1,
+  "scope": {
+    "browser_identical_claimed": false,
+    "complete_css_backgrounds_borders3_claimed": false,
+    "d3d11_procedural_effects_supported": false,
+    "elliptical_percentage_radii": true,
+    "full_w3c_suite_claimed": false,
+    "linear_blur_coverage_profile": true,
+    "outer_inner_multiple_shadows": true,
+    "radius_scaling": true,
+    "signed_offsets_currentcolor": true,
+    "solid_rounded_borders": true,
+    "unexecuted_wpt_inputs_are_pending": true
+  },
+  "status": "PASS",
+  "supported": {
+    "batches": 10,
+    "commands": 12,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "draw_calls": 10,
+    "feature_id": 94,
+    "negative_manifests": 2,
+    "package_bytes": 5952,
+    "package_fnv1a": "0xA7528B02",
+    "physical_preorder_validated": true,
+    "radius_record_bytes": 64,
+    "radius_records": 6,
+    "radius_section": 89,
+    "rgba_fnv1a": "0xB876ABFF",
+    "sections": 27,
+    "shadow_record_bytes": 28,
+    "shadow_records": 6,
+    "shadow_section": 90,
+    "wpt": {
+      "excluded": 455,
+      "executed": [
+        {
+          "batches": 2,
+          "commands": 2,
+          "package_fnv1a": "0x1819C830",
+          "path": "box-shadow-border-radius-001.html",
+          "rgba_fnv1a": "0x47A54F45",
+          "sections": 27,
+          "status": "PASS"
+        },
+        {
+          "batches": 7,
+          "commands": 31,
+          "package_fnv1a": "0xA2F36DFD",
+          "path": "background-clip-padding-box-with-border-radius.html",
+          "rgba_fnv1a": "0xD05E6AE5",
+          "sections": 28,
+          "status": "PASS"
+        }
+      ],
+      "full_suite_pass_claimed": false,
+      "inventory_fnv1a": "0x2506EDD8",
+      "inventory_path": "tests/cases/001239_css3_borders/input/wpt-inventory.txt",
+      "pending": 703,
+      "revision": "4ad746aa56904f76f7ae069c404c66de1e30564d",
+      "supported": 3,
+      "total_files": 1161,
+      "tree": "3aa5ec6e3fa55acf5eb743ef321aa67284bd6ee4"
+    }
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_disabled_smoke": true,
+    "deterministic_repeated_bake": true,
+    "invalid_shadow_rejected": true,
+    "malformed_record_rejected": true,
+    "padding_content_clip_geometry": true,
+    "per_package_timeout_seconds": 15,
+    "runtime_disabled_smoke": true,
+    "upstream_wpt_executed": true,
+    "wpt_inventory_complete": true
+  }
+}

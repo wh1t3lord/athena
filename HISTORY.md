@@ -1,5 +1,45 @@
 # Athena — история выполненной работы
 
+## 2026-12-31 — Этап 5.6.3: CSS Borders Level 3 и visual acceptance
+
+1. **Feature 94 и компактные binary records.**
+   - Добавлены default-on `ATHENA_BORDER3_ENABLED`, extended feature 94 и independent runtime switch. Compile-off lookup/package возвращает `NOT_COMPILED`, runtime-off — `UNSUPPORTED_FEATURE`.
+   - Section 89 содержит 64-byte radius records: node/declaration IDs, percentage/elliptical flags, восемь used radii, solid-side bits, used border widths и side colors. Section 90 содержит 28-byte shadow records: node/declaration/layer IDs, inset/alpha/currentColor flags, signed offsets, blur, spread и RGBA8.
+   - Public C99 API предоставляет indexed/by-node radius lookup и indexed/per-node shadow layers с binary search. Validation проверяет ordering, ranges, flags, dimensions и element ownership; existing IDs/strides не изменены.
+   - Новые paint operations используют существующее 32-bit `reserved` только как auxiliary radius index. Старые commands сохраняют zero, ABI и two-read package layout не меняются.
+
+2. **Bounded parser и computed geometry.**
+   - Реализованы shorthand и четыре longhands, one/two-value corners, slash elliptical forms, percentages, inherit/initial/unset и uniform scaling переполненных radii. `border-style:none` канонически имеет zero used width.
+   - Box-shadow поддерживает до восьми layers, outer/inset, signed offsets, blur, spread, omitted/current colors и CSS-wide defaults. Negative blur и пять length operands отклоняются без output package.
+   - Defaulting fixture последовательно исполняет `initial` для обоих properties, `unset` для обоих и `none`; финальные `unset` дают zero radii/no shadow с теми же Brave computed values и RGBA.
+   - Padding/content origin/clip учитывает border и padding, inner radii уменьшаются независимо по осям. Для Border3 включён корректный padding-aware box sizing: восемь browser geometry records совпадают exact.
+   - GCC Release выявил чтение соседних radii до инициализации при scaling. Разрешение всех восьми значений и расчёт общего scale разделены; MSVC evidence остался **0 changed**, GCC/Clang повторно проверяются.
+   - MSVC dispatcher nesting limit устранён объединением шести property lookups в одну плоскую ветку. Signed shadow offsets используют существующий Q4 parser, поэтому отрицательные значения не попадают в color fallback.
+
+3. **Reference paint, batching и clip ownership.**
+   - Reference backend вычисляет elliptical signed distance на stack для rounded fill/ring и outer/inner shadows. Blur использует documented linear signed-edge coverage profile; D3D11 возвращает `UNSUPPORTED_FEATURE` для новых procedural operations.
+   - Outer shadows расположены под background с knockout исходной формы, inner shadows — над background и под border внутри padding shape. Multiple layers выдаются back-to-front, rounded gradients используют ту же distance mask.
+   - Исправлены background-only clip rules: background clip не обрезает outer shadows или rounded border. Для них сохраняется parent nearest clip и отдельная binary validation, старые paint paths остаются byte-identical.
+   - Полная сборка выявила unreferenced helper при `ATHENA_BACKGROUND3_ENABLED=0`; совместный compile guard исправлен. Focused Background3-disabled/Border3-default/Border3-disabled tests — **3/3**.
+   - Main fixture содержит **12 commands / 10 batches / 10 draw calls**: совместимые outer shadows объединяются. Package — **5 952 bytes / 27 sections**, FNV-1a `0xA7528B02`, RGBA `0xB876ABFF`.
+
+4. **WPT, Brave и combined acceptance.**
+   - Byte-exact upstream `box-shadow-border-radius-001.html` исполняет 300px circular silhouette: **2 commands / 2 draw calls**, package **3 456 bytes**, FNV-1a `0x1819C830`, RGBA `0x47A54F45`.
+   - `background-clip-padding-box-with-border-radius.html` исполняет два green rounded squares без red: **31 commands / 7 draw calls**, package **9 408 bytes**, FNV-1a `0xA2F36DFD`, RGBA `0xD05E6AE5`.
+   - Combined WPT inventory — **1 161 files = 3 supported / 703 pending / 455 excluded**, FNV-1a `0x2506EDD8`. Unexecuted inputs остаются pending.
+   - Brave **159.1.101.68**, 640×480, DPR 1: **8 radius/shadow styles exact + 8 geometry exact**, raster delta **5 409** channel bytes. Browser-identical filtering и complete Borders3/full WPT PASS не объявляются.
+   - Case `001240_css3_visual_acceptance` объединяет Color3/Background3/Border3: **28 sections**, feature bits **28 672**, ten color records, two background layers, one radius/shadow record, **5 commands / 5 draw calls**. Package **3 200 bytes**, FNV-1a `0x0A6CAC92`, RGBA `0x016FB9C5`.
+   - Registry получил **12 новых CSS3 evidence links** и **89 PASS**; остальные properties остаются `IMPLEMENTING`. Offline solutions — **260/260/327/327/327**, native tests — **207**, manifest — **1 240 cases**. Evidence generator и registry — **0 changed**.
+
+5. **Полный VS2026 и Release verification.**
+   - Финальный VS2026 Debug build и CTest — **1 444/1 444**, **67.87 s**, включая Border3 default/disabled, два upstream tests, visual acceptance, corpus и **1 094 registry tests**.
+   - GCC Release и Clang Release воспроизводят main/upstream/acceptance packages и RGBA с **0 changed**. Compile-off features 93/94 отклоняются корректно; percentage/radius bytes после initialization fix совпадают на всех compilers.
+
+6. **Focused gate и переход к Fonts/Text.**
+   - Финальный focused gate — **5:38.818**: VS2013 **2:01.985**, VS2026 **1:03.644**, WSL manifest/license **2:32.997**, whitespace **0.174 s**. Все четыре VS2013 configurations, VS2026 native solution, applications и **207 native tests** успешны.
+   - Финальный manifest подтвердил **1 240 cases**, **5/5 committed solutions**, source/sanitizer guards и reproducible Border3/acceptance evidence. Feature registry — **4 380 generated files / 0 changed**, **89 PASS**; root `.obj`/executables/PDB отсутствуют, `git diff --check` проходит.
+   - **Этап 5.6.3 и родительский 5.6 завершены в подтверждённом scope.** Следующий пункт — **5.7 Fonts/Text/Text Decor**: selection, shaping inputs, spacing, line breaking и decorations.
+
 ## 2026-12-31 — Этап 5.6.2: CSS Backgrounds Level 3
 
 1. **Feature 93 и линейный background ABI.**

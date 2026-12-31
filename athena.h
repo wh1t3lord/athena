@@ -433,6 +433,9 @@
 #ifndef ATHENA_BACKGROUND3_ENABLED
     #define ATHENA_BACKGROUND3_ENABLED 1
 #endif
+#ifndef ATHENA_BORDER3_ENABLED
+    #define ATHENA_BORDER3_ENABLED 1
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 1
 #endif
@@ -722,6 +725,9 @@
 #ifndef ATHENA_BACKGROUND3_ENABLED
     #define ATHENA_BACKGROUND3_ENABLED 0
 #endif
+#ifndef ATHENA_BORDER3_ENABLED
+    #define ATHENA_BORDER3_ENABLED 0
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 0
 #endif
@@ -923,7 +929,8 @@ enum
     ATHENA_FEATURE_SELECTORS_3 = 90,
     ATHENA_FEATURE_CONDITIONAL_3 = 91,
     ATHENA_FEATURE_CSS_COLOR_3 = 92,
-    ATHENA_FEATURE_BACKGROUND_3 = 93
+    ATHENA_FEATURE_BACKGROUND_3 = 93,
+    ATHENA_FEATURE_BORDER_3 = 94
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -1285,6 +1292,8 @@ enum
     ATHENA_PACKAGE_SECTION_CONDITIONAL_3 = 86,
     ATHENA_PACKAGE_SECTION_CSS_COLOR_3 = 87,
     ATHENA_PACKAGE_SECTION_BACKGROUND_3 = 88,
+    ATHENA_PACKAGE_SECTION_BORDER_RADIUS_3 = 89,
+    ATHENA_PACKAGE_SECTION_BOX_SHADOW_3 = 90,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -2987,6 +2996,53 @@ enum
     ATHENA_CSS3_BACKGROUND_DIRECTION_MAX = ATHENA_CSS3_BACKGROUND_TO_TOP_RIGHT
 };
 
+typedef struct athena_css3_border_radius_t
+{
+    uint16_t node_index;
+    uint16_t declaration_index;
+    uint16_t flags;
+    uint16_t border_solid_flags;
+    float horizontal[4];
+    float vertical[4];
+    uint16_t border_width_q4[4];
+    uint32_t border_colors[4];
+} athena_css3_border_radius_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css3_border_radius_t) == 64u,
+    "athena_css3_border_radius_t must remain exactly 64 bytes");
+
+enum
+{
+    ATHENA_CSS3_BORDER_RADIUS_PERCENT = 0x0001,
+    ATHENA_CSS3_BORDER_RADIUS_ELLIPTICAL = 0x0002,
+    ATHENA_CSS3_BORDER_RADIUS_FLAGS_MASK = 0x0003,
+    ATHENA_CSS3_BORDER_SOLID_MASK = 0x000F
+};
+
+typedef struct athena_css3_box_shadow_t
+{
+    uint16_t node_index;
+    uint16_t declaration_index;
+    uint16_t layer_index;
+    uint16_t flags;
+    float offset_x;
+    float offset_y;
+    float blur;
+    float spread;
+    uint32_t rgba;
+} athena_css3_box_shadow_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css3_box_shadow_t) == 28u,
+    "athena_css3_box_shadow_t must remain exactly 28 bytes");
+
+enum
+{
+    ATHENA_CSS3_BOX_SHADOW_INSET = 0x0001,
+    ATHENA_CSS3_BOX_SHADOW_ALPHA = 0x0002,
+    ATHENA_CSS3_BOX_SHADOW_CURRENT_COLOR = 0x0004,
+    ATHENA_CSS3_BOX_SHADOW_FLAGS_MASK = 0x0007
+};
+
 enum
 {
     ATHENA_CSS2_AURAL_PAUSE_BEFORE_PERCENT = 0x0001,
@@ -3584,7 +3640,10 @@ enum
     ATHENA_PAINT_RECT = 0,
     ATHENA_PAINT_TEXT = 1,
     ATHENA_PAINT_IMAGE = 2,
-    ATHENA_PAINT_LINEAR_GRADIENT = 3
+    ATHENA_PAINT_LINEAR_GRADIENT = 3,
+    ATHENA_PAINT_ROUNDED_RECT = 4,
+    ATHENA_PAINT_ROUNDED_BORDER = 5,
+    ATHENA_PAINT_BOX_SHADOW = 6
 };
 
 enum
@@ -4295,6 +4354,23 @@ athena_status_t athena_css3_background_layers(const athena_semantic_image_t* ima
 athena_status_t athena_css3_background_layer_at(const athena_semantic_image_t* image,
     uint16_t record_index, const athena_feature_extension_t* extension,
     athena_css3_background_layer_t* layer) ATHENA_NOEXCEPT;
+
+/** Returns one rounded-corner record from versioned section 89. */
+athena_status_t athena_css3_border_radius_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_border_radius_t* record) ATHENA_NOEXCEPT;
+/** Looks up rounded corners in top-left/top-right/bottom-right/bottom-left order. */
+athena_status_t athena_css3_border_radius(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_css3_border_radius_t* record) ATHENA_NOEXCEPT;
+/** Returns one outer/inner shadow record from versioned section 90. */
+athena_status_t athena_css3_box_shadow_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_box_shadow_t* record) ATHENA_NOEXCEPT;
+/** Returns the contiguous front-to-back shadow records for one element node. */
+athena_status_t athena_css3_box_shadow_layers(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_package_section_view_t* layers) ATHENA_NOEXCEPT;
 
 /** Produces one deterministic rect fragment for a styled border side. Increasing
  * rect_index until zero enumerates the side without allocation or style caches. */
@@ -5781,6 +5857,12 @@ athena_feature_set_t athena_get_compiled_feature_extensions(void) ATHENA_NOEXCEP
     set.words[(ATHENA_FEATURE_BACKGROUND_3 - ATHENA_FEATURE_EXTENSION_BASE) /
         ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
         ((ATHENA_FEATURE_BACKGROUND_3 - ATHENA_FEATURE_EXTENSION_BASE) %
+            ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_BORDER3_ENABLED
+    set.words[(ATHENA_FEATURE_BORDER_3 - ATHENA_FEATURE_EXTENSION_BASE) /
+        ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
+        ((ATHENA_FEATURE_BORDER_3 - ATHENA_FEATURE_EXTENSION_BASE) %
             ATHENA_FEATURE_BITS_PER_WORD));
 #endif
     return set;
@@ -24427,6 +24509,220 @@ athena_status_t athena_css3_background_layers(const athena_semantic_image_t* ima
 }
 #endif
 
+#if ATHENA_BORDER3_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+static athena_status_t athena_detail_border3_extension(
+    const athena_feature_extension_t* extension) ATHENA_NOEXCEPT
+{
+    if (extension == 0) return ATHENA_STATUS_SUCCESS;
+    const athena_status_t status = athena_feature_extension_validate(extension);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    const uint16_t relative = ATHENA_FEATURE_BORDER_3 - ATHENA_FEATURE_EXTENSION_BASE;
+    return (extension->enabled_features[relative / ATHENA_FEATURE_BITS_PER_WORD] &
+        (uint16_t)((uint16_t)1u << (relative % ATHENA_FEATURE_BITS_PER_WORD))) != 0u ?
+        (athena_status_t)ATHENA_STATUS_SUCCESS : (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+}
+
+static athena_status_t athena_detail_border3_view(const athena_semantic_image_t* image,
+    uint16_t section_id, athena_package_section_view_t* view) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_semantic_valid(image)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (!athena_package_section_find(&image->package->header, image->package->payload,
+        section_id, &section)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    const athena_status_t status = athena_package_section_view(
+        &image->package->header, image->package->payload, &section, view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    const uint16_t stride = section_id == ATHENA_PACKAGE_SECTION_BORDER_RADIUS_3 ?
+        (uint16_t)sizeof(athena_css3_border_radius_t) : (uint16_t)sizeof(athena_css3_box_shadow_t);
+    if (view->version != ATHENA_PACKAGE_SECTION_VERSION || view->stride != stride || view->flags != 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    uint16_t previous_node = 0u, previous_layer = 0u;
+    for (uint16_t index = 0u; index < view->count; ++index)
+    {
+        uint16_t node_index, declaration_index, layer_index, flags;
+        if (section_id == ATHENA_PACKAGE_SECTION_BORDER_RADIUS_3)
+        {
+            athena_css3_border_radius_t record;
+            memcpy(&record, view->data + (size_t)index * sizeof(record), sizeof(record));
+            node_index = record.node_index;
+            declaration_index = record.declaration_index;
+            layer_index = 0u;
+            flags = record.flags;
+            uint8_t elliptical = 0u;
+            for (uint8_t corner = 0u; corner < 4u; ++corner)
+            {
+                if (!(record.horizontal[corner] >= 0.0f) || record.horizontal[corner] > 65536.0f ||
+                    !(record.vertical[corner] >= 0.0f) || record.vertical[corner] > 65536.0f)
+                    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                if (record.horizontal[corner] != record.vertical[corner]) elliptical = 1u;
+            }
+            if ((record.border_solid_flags & (uint16_t)~ATHENA_CSS3_BORDER_SOLID_MASK) != 0u ||
+                ((record.flags & ATHENA_CSS3_BORDER_RADIUS_ELLIPTICAL) != 0u) != elliptical)
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+        else
+        {
+            athena_css3_box_shadow_t record;
+            memcpy(&record, view->data + (size_t)index * sizeof(record), sizeof(record));
+            node_index = record.node_index;
+            declaration_index = record.declaration_index;
+            layer_index = record.layer_index;
+            flags = record.flags;
+            if (!(record.offset_x >= -65536.0f) || record.offset_x > 65536.0f ||
+                !(record.offset_y >= -65536.0f) || record.offset_y > 65536.0f ||
+                !(record.blur >= 0.0f) || record.blur > 65536.0f ||
+                !(record.spread >= -65536.0f) || record.spread > 65536.0f ||
+                ((record.flags & ATHENA_CSS3_BOX_SHADOW_ALPHA) != 0u) != ((uint8_t)record.rgba != 255u))
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+        athena_dom_node_t node;
+        if ((flags & (section_id == ATHENA_PACKAGE_SECTION_BORDER_RADIUS_3 ?
+            (uint16_t)~ATHENA_CSS3_BORDER_RADIUS_FLAGS_MASK :
+            (uint16_t)~ATHENA_CSS3_BOX_SHADOW_FLAGS_MASK)) != 0u ||
+            node_index >= image->nodes.count || declaration_index >= image->declarations.count ||
+            !athena_dom_node(image, node_index, &node) ||
+            (node.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT ||
+            (index != 0u && (node_index < previous_node ||
+             (node_index == previous_node && layer_index <= previous_layer))) ||
+            (index != 0u && node_index == previous_node && layer_index != previous_layer + 1u) ||
+            (index == 0u && layer_index != 0u) || (node_index != previous_node && layer_index != 0u))
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        previous_node = node_index;
+        previous_layer = layer_index;
+    }
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_border_radius_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_border_radius_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_border3_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_border3_view(image,
+        ATHENA_PACKAGE_SECTION_BORDER_RADIUS_3, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (record_index >= view.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memcpy(record, view.data + (size_t)record_index * sizeof(*record), sizeof(*record));
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_border_radius(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_css3_border_radius_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_border3_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_border3_view(image,
+        ATHENA_PACKAGE_SECTION_BORDER_RADIUS_3, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    uint16_t left = 0u, right = view.count;
+    while (left < right)
+    {
+        const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+        athena_css3_border_radius_t current;
+        memcpy(&current, view.data + (size_t)middle * sizeof(current), sizeof(current));
+        if (current.node_index < node_index) left = (uint16_t)(middle + 1u);
+        else right = middle;
+    }
+    if (left < view.count)
+    {
+        memcpy(record, view.data + (size_t)left * sizeof(*record), sizeof(*record));
+        if (record->node_index == node_index) return ATHENA_STATUS_SUCCESS;
+    }
+    memset(record, 0, sizeof(*record));
+    return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+}
+
+athena_status_t athena_css3_box_shadow_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_box_shadow_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_border3_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_border3_view(image,
+        ATHENA_PACKAGE_SECTION_BOX_SHADOW_3, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (record_index >= view.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memcpy(record, view.data + (size_t)record_index * sizeof(*record), sizeof(*record));
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_box_shadow_layers(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_package_section_view_t* layers) ATHENA_NOEXCEPT
+{
+    if (layers == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(layers, 0, sizeof(*layers));
+    const athena_status_t enabled = athena_detail_border3_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_border3_view(image,
+        ATHENA_PACKAGE_SECTION_BOX_SHADOW_3, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    uint16_t left = 0u, right = view.count;
+    while (left < right)
+    {
+        const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+        athena_css3_box_shadow_t record;
+        memcpy(&record, view.data + (size_t)middle * sizeof(record), sizeof(record));
+        if (record.node_index < node_index) left = (uint16_t)(middle + 1u);
+        else right = middle;
+    }
+    uint16_t end = left;
+    while (end < view.count)
+    {
+        athena_css3_box_shadow_t record;
+        memcpy(&record, view.data + (size_t)end * sizeof(record), sizeof(record));
+        if (record.node_index != node_index) break;
+        ++end;
+    }
+    *layers = view;
+    layers->data = view.data + (size_t)left * view.stride;
+    layers->count = (uint16_t)(end - left);
+    layers->size = (uint32_t)layers->count * view.stride;
+    return ATHENA_STATUS_SUCCESS;
+}
+#else
+athena_status_t athena_css3_border_radius_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_border_radius_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)record_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_css3_border_radius(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_css3_border_radius_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)node_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_css3_box_shadow_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_box_shadow_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)record_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_css3_box_shadow_layers(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_package_section_view_t* layers) ATHENA_NOEXCEPT
+{
+    (void)image; (void)node_index; (void)extension; (void)layers;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+#endif
+
 #if (ATHENA_CSS1_BORDER_STYLE_ENABLED || ATHENA_CSS2_OUTLINE_ENABLED) && \
     ATHENA_LAYOUT_ENABLED && ATHENA_PAINT_ENABLED
 static uint32_t athena_detail_border_shade(uint32_t color, uint8_t light) ATHENA_NOEXCEPT
@@ -32708,6 +33004,17 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
         return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
     }
 #endif
+#if !ATHENA_BORDER3_ENABLED
+    athena_package_section_t border3_section;
+    if (athena_package_section_find(&package->header, package->payload,
+        ATHENA_PACKAGE_SECTION_BORDER_RADIUS_3, &border3_section) != 0u ||
+        athena_package_section_find(&package->header, package->payload,
+            ATHENA_PACKAGE_SECTION_BOX_SHADOW_3, &border3_section) != 0u)
+    {
+        memset(image, 0, sizeof(*image));
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    }
+#endif
     athena_package_section_view_t profile_view;
 #if ATHENA_ZOOM_ENABLED
     const athena_status_t profile_status = athena_detail_zoom_section(package,
@@ -33776,6 +34083,18 @@ static athena_status_t athena_detail_paint_open(const athena_package_t* package,
                 athena_css3_background_layer_t layer;
                 memcpy(&layer, layers.data + (size_t)layer_index * sizeof(layer), sizeof(layer));
                 if (layer.node_index != box.node_index) continue;
+#if ATHENA_BORDER3_ENABLED
+                athena_css3_border_radius_t border_radius;
+                if (layer.clip != ATHENA_CSS3_BACKGROUND_BORDER_BOX &&
+                    athena_css3_border_radius(&semantic, box.node_index, 0, &border_radius) ==
+                        ATHENA_STATUS_SUCCESS)
+                {
+                    x += (float)(border_radius.border_width_q4[3] / 16u);
+                    y += (float)(border_radius.border_width_q4[0] / 16u);
+                    right -= (float)(border_radius.border_width_q4[1] / 16u);
+                    bottom -= (float)(border_radius.border_width_q4[2] / 16u);
+                }
+#endif
                 if (layer.clip == ATHENA_CSS3_BACKGROUND_CONTENT_BOX)
                 {
                     x += box.padding[3];
@@ -33847,7 +34166,7 @@ static athena_status_t athena_detail_paint_open(const athena_package_t* package,
             (previous.clip_index == batch.clip_index) &&
             (previous.blend == batch.blend)) ||
             (batch.first_command != next_command) || (batch.command_count == 0u) ||
-            (end > frame->commands.count) || (batch.pipeline > ATHENA_PAINT_LINEAR_GRADIENT) ||
+            (end > frame->commands.count) || (batch.pipeline > ATHENA_PAINT_BOX_SHADOW) ||
             (batch.blend != ATHENA_PAINT_BLEND_ALPHA) || (batch.reserved != 0u) ||
             ((batch.clip_index != ATHENA_INVALID_ID16) &&
                 (batch.clip_index >= frame->clips.count)))
@@ -33861,18 +34180,27 @@ static athena_status_t athena_detail_paint_open(const athena_package_t* package,
             athena_paint_command_t command;
             memcpy(&command, frame->commands.data +
                 (size_t)command_index * sizeof(command), sizeof(command));
+            uint16_t expected_clip = athena_detail_paint_nearest_clip(frame, command.box_index);
+            if ((command.kind == ATHENA_PAINT_BOX_SHADOW || command.kind == ATHENA_PAINT_ROUNDED_BORDER) &&
+                expected_clip != ATHENA_INVALID_ID16)
+            {
+                athena_paint_clip_t background_clip;
+                if (athena_paint_clip(frame, expected_clip, &background_clip) &&
+                    command.clip_index == background_clip.parent)
+                    expected_clip = command.clip_index;
+            }
             athena_layout_box_t box;
             if ((command.kind != batch.pipeline) ||
                 (command.clip_index != batch.clip_index) || (command.flags != 0u) ||
-                (command.reserved != 0u) ||
+                (command.kind <= ATHENA_PAINT_LINEAR_GRADIENT && command.reserved != 0u) ||
+                (command.kind >= ATHENA_PAINT_ROUNDED_RECT && command.reserved > ATHENA_INVALID_ID16) ||
                 !athena_layout_box(&frame->layout, command.box_index, &box) ||
                 !athena_detail_layout_number(command.x) ||
                 !athena_detail_layout_number(command.y) ||
                 !athena_detail_layout_number(command.width) ||
                 !athena_detail_layout_number(command.height) ||
                 (command.width < 0.0f) || (command.height < 0.0f) ||
-                (command.clip_index != athena_detail_paint_nearest_clip(frame,
-                    command.box_index)))
+                (command.clip_index != expected_clip))
             {
                 return athena_detail_paint_fail(frame,
                     (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT);
@@ -33919,6 +34247,58 @@ static athena_status_t athena_detail_paint_open(const athena_package_t* package,
                     command.color != layer.start_rgba || batch.atlas_page != ATHENA_INVALID_ID16)
                     return athena_detail_paint_fail(frame,
                         (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT);
+            }
+#endif
+#if ATHENA_BORDER3_ENABLED
+            else if (command.kind == ATHENA_PAINT_ROUNDED_RECT ||
+                command.kind == ATHENA_PAINT_ROUNDED_BORDER)
+            {
+                athena_css3_border_radius_t radius;
+                const uint16_t radius_index = (uint16_t)(command.kind == ATHENA_PAINT_ROUNDED_RECT ?
+                    command.reserved : command.source_index);
+                if (athena_css3_border_radius_at(&semantic, radius_index, 0, &radius) !=
+                    ATHENA_STATUS_SUCCESS || radius.node_index != box.node_index ||
+                    (command.kind == ATHENA_PAINT_ROUNDED_BORDER &&
+                        (command.reserved != 0u || radius.border_solid_flags == 0u ||
+                         command.color != radius.border_colors[0])))
+                    return athena_detail_paint_fail(frame,
+                        (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT);
+                if (command.kind == ATHENA_PAINT_ROUNDED_RECT)
+                {
+                    if (command.source_index == ATHENA_INVALID_ID16)
+                    {
+                        if (command.color != box.background)
+                            return athena_detail_paint_fail(frame,
+                                (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT);
+                    }
+                    else
+                    {
+                        athena_css3_background_layer_t layer;
+                        if (athena_css3_background_layer_at(&semantic, command.source_index, 0, &layer) !=
+                            ATHENA_STATUS_SUCCESS || layer.node_index != box.node_index ||
+                            (layer.flags & ATHENA_CSS3_BACKGROUND_SOLID) == 0u ||
+                            command.color != layer.start_rgba)
+                            return athena_detail_paint_fail(frame,
+                                (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT);
+                    }
+                }
+            }
+            else if (command.kind == ATHENA_PAINT_BOX_SHADOW)
+            {
+                athena_css3_box_shadow_t shadow;
+                if (athena_css3_box_shadow_at(&semantic, command.source_index, 0, &shadow) !=
+                    ATHENA_STATUS_SUCCESS || shadow.node_index != box.node_index ||
+                    command.color != shadow.rgba)
+                    return athena_detail_paint_fail(frame,
+                        (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT);
+                if (command.reserved != ATHENA_INVALID_ID16)
+                {
+                    athena_css3_border_radius_t radius;
+                    if (athena_css3_border_radius_at(&semantic, (uint16_t)command.reserved, 0, &radius) !=
+                        ATHENA_STATUS_SUCCESS || radius.node_index != box.node_index)
+                        return athena_detail_paint_fail(frame,
+                            (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT);
+                }
             }
 #endif
             else if (command.kind == ATHENA_PAINT_TEXT)
@@ -34618,11 +34998,30 @@ static uint8_t athena_detail_gradient_channel(uint8_t start, uint8_t end, float 
     return (uint8_t)(value + 0.5f);
 }
 
+#if ATHENA_BORDER3_ENABLED
+static float athena_detail_border3_distance(float px, float py, float x, float y,
+    float width, float height, const float horizontal[4], const float vertical[4]) ATHENA_NOEXCEPT;
+#endif
+
 static void athena_detail_render_gradient(athena_render_target_t* target,
     const athena_paint_command_t* command, const athena_css3_background_layer_t* layer,
-    const athena_paint_clip_t* clip) ATHENA_NOEXCEPT
+    const athena_paint_clip_t* clip, const athena_css3_border_radius_t* radius,
+    float radius_scale) ATHENA_NOEXCEPT
 {
     if (!(command->width > 0.0f) || !(command->height > 0.0f)) return;
+#if ATHENA_BORDER3_ENABLED
+    float horizontal[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+    float vertical[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+    if (radius != 0)
+        for (uint8_t corner = 0u; corner < 4u; ++corner)
+        {
+            horizontal[corner] = radius->horizontal[corner] * radius_scale;
+            vertical[corner] = radius->vertical[corner] * radius_scale;
+        }
+#else
+    (void)radius;
+    (void)radius_scale;
+#endif
     float left = command->x, top = command->y;
     float right = command->x + command->width, bottom = command->y + command->height;
     if (clip != 0)
@@ -34657,9 +35056,299 @@ static void athena_detail_render_gradient(athena_render_target_t* target,
                     (uint8_t)(layer->end_rgba >> 8u), amount) << 8u) |
                 athena_detail_gradient_channel((uint8_t)layer->start_rgba,
                     (uint8_t)layer->end_rgba, amount);
+#if ATHENA_BORDER3_ENABLED
+            if (radius != 0 && athena_detail_border3_distance((float)px + 0.5f, (float)py + 0.5f,
+                command->x, command->y, command->width, command->height, horizontal, vertical) > 0.0f)
+                continue;
+#endif
             athena_detail_render_pixel(target, px, py, color);
         }
     }
+}
+#endif
+
+#if ATHENA_BORDER3_ENABLED
+static athena_status_t athena_detail_border3_radius(const athena_paint_frame_t* frame,
+    uint16_t node_index, athena_css3_border_radius_t* record) ATHENA_NOEXCEPT
+{
+    athena_package_section_t section;
+    if (!athena_package_section_find(&frame->layout.package->header,
+        frame->layout.package->payload, ATHENA_PACKAGE_SECTION_BORDER_RADIUS_3, &section))
+        return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_package_section_view(&frame->layout.package->header,
+        frame->layout.package->payload, &section, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view.version != ATHENA_PACKAGE_SECTION_VERSION ||
+        view.stride != sizeof(athena_css3_border_radius_t) || view.flags != 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    uint16_t left = 0u, right = view.count;
+    while (left < right)
+    {
+        const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+        athena_css3_border_radius_t current;
+        memcpy(&current, view.data + (size_t)middle * sizeof(current), sizeof(current));
+        if (current.node_index < node_index) left = (uint16_t)(middle + 1u);
+        else right = middle;
+    }
+    if (left >= view.count) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    memcpy(record, view.data + (size_t)left * sizeof(*record), sizeof(*record));
+    if (record->node_index != node_index) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_border3_shadow(const athena_paint_frame_t* frame,
+    uint16_t record_index, athena_css3_box_shadow_t* record) ATHENA_NOEXCEPT
+{
+    athena_package_section_t section;
+    if (!athena_package_section_find(&frame->layout.package->header,
+        frame->layout.package->payload, ATHENA_PACKAGE_SECTION_BOX_SHADOW_3, &section))
+        return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_package_section_view(&frame->layout.package->header,
+        frame->layout.package->payload, &section, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view.version != ATHENA_PACKAGE_SECTION_VERSION ||
+        view.stride != sizeof(athena_css3_box_shadow_t) || view.flags != 0u ||
+        record_index >= view.count) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    memcpy(record, view.data + (size_t)record_index * sizeof(*record), sizeof(*record));
+    return ATHENA_STATUS_SUCCESS;
+}
+
+#if ATHENA_BACKGROUND3_ENABLED
+static void athena_detail_border3_adjust_radius(athena_css3_border_radius_t* radius,
+    const athena_layout_box_t* box, uint16_t box_kind, float scale) ATHENA_NOEXCEPT
+{
+    if (box_kind == ATHENA_CSS3_BACKGROUND_BORDER_BOX) return;
+    for (uint8_t corner = 0u; corner < 4u; ++corner)
+    {
+        const uint8_t side_x = (corner == 0u || corner == 3u) ? 3u : 1u;
+        const uint8_t side_y = corner < 2u ? 0u : 2u;
+        float inset_x = (float)(radius->border_width_q4[side_x] / 16u) * scale;
+        float inset_y = (float)(radius->border_width_q4[side_y] / 16u) * scale;
+        if (box_kind == ATHENA_CSS3_BACKGROUND_CONTENT_BOX)
+        {
+            inset_x += box->padding[side_x] * scale;
+            inset_y += box->padding[side_y] * scale;
+        }
+        radius->horizontal[corner] -= inset_x;
+        radius->vertical[corner] -= inset_y;
+        if (radius->horizontal[corner] < 0.0f) radius->horizontal[corner] = 0.0f;
+        if (radius->vertical[corner] < 0.0f) radius->vertical[corner] = 0.0f;
+    }
+}
+#endif
+
+static float athena_detail_border3_rect_distance(float px, float py, float x, float y,
+    float width, float height) ATHENA_NOEXCEPT
+{
+    const float dx = (x - px) > (px - x - width) ? (x - px) : (px - x - width);
+    const float dy = (y - py) > (py - y - height) ? (y - py) : (py - y - height);
+    if (dx > 0.0f && dy > 0.0f) return sqrtf(dx * dx + dy * dy);
+    return dx > dy ? dx : dy;
+}
+
+static float athena_detail_border3_distance(float px, float py, float x, float y,
+    float width, float height, const float horizontal[4], const float vertical[4]) ATHENA_NOEXCEPT
+{
+    if (!(width > 0.0f) || !(height > 0.0f)) return 65536.0f;
+    uint8_t corner = 0u;
+    uint8_t rounded = 0u;
+    float cx = 0.0f, cy = 0.0f;
+    if (px < x + horizontal[0] && py < y + vertical[0])
+    {
+        rounded = 1u; corner = 0u; cx = x + horizontal[0]; cy = y + vertical[0];
+    }
+    else if (px > x + width - horizontal[1] && py < y + vertical[1])
+    {
+        rounded = 1u; corner = 1u; cx = x + width - horizontal[1]; cy = y + vertical[1];
+    }
+    else if (px > x + width - horizontal[2] && py > y + height - vertical[2])
+    {
+        rounded = 1u; corner = 2u; cx = x + width - horizontal[2]; cy = y + height - vertical[2];
+    }
+    else if (px < x + horizontal[3] && py > y + height - vertical[3])
+    {
+        rounded = 1u; corner = 3u; cx = x + horizontal[3]; cy = y + height - vertical[3];
+    }
+    if (rounded != 0u && horizontal[corner] > 0.0f && vertical[corner] > 0.0f)
+    {
+        const float nx = (px - cx) / horizontal[corner];
+        const float ny = (py - cy) / vertical[corner];
+        const float radius = horizontal[corner] < vertical[corner] ?
+            horizontal[corner] : vertical[corner];
+        return (sqrtf(nx * nx + ny * ny) - 1.0f) * radius;
+    }
+    return athena_detail_border3_rect_distance(px, py, x, y, width, height);
+}
+
+static uint32_t athena_detail_border3_coverage(uint32_t color, float coverage) ATHENA_NOEXCEPT
+{
+    if (coverage < 0.0f) coverage = 0.0f;
+    if (coverage > 1.0f) coverage = 1.0f;
+    const uint8_t alpha = (uint8_t)((float)(uint8_t)color * coverage + 0.5f);
+    return (color & 0xFFFFFF00u) | alpha;
+}
+
+static void athena_detail_render_rounded(athena_render_target_t* target,
+    const athena_paint_command_t* command, const athena_css3_border_radius_t* radius,
+    uint8_t border, const athena_paint_clip_t* clip, float scale) ATHENA_NOEXCEPT
+{
+    float left = command->x, top = command->y;
+    float right = command->x + command->width, bottom = command->y + command->height;
+    if (clip != 0)
+    {
+        left = left > clip->x ? left : clip->x;
+        top = top > clip->y ? top : clip->y;
+        right = right < clip->x + clip->width ? right : clip->x + clip->width;
+        bottom = bottom < clip->y + clip->height ? bottom : clip->y + clip->height;
+    }
+    const uint16_t x0 = athena_detail_raster_floor(left, target->width);
+    const uint16_t y0 = athena_detail_raster_floor(top, target->height);
+    const uint16_t x1 = athena_detail_raster_ceil(right, target->width);
+    const uint16_t y1 = athena_detail_raster_ceil(bottom, target->height);
+    float horizontal[4], vertical[4], inner_horizontal[4], inner_vertical[4];
+    float inner_x = command->x, inner_y = command->y;
+    float inner_width = command->width, inner_height = command->height;
+    for (uint8_t corner = 0u; corner < 4u; ++corner)
+    {
+        horizontal[corner] = radius->horizontal[corner] * scale;
+        vertical[corner] = radius->vertical[corner] * scale;
+        inner_horizontal[corner] = horizontal[corner];
+        inner_vertical[corner] = vertical[corner];
+    }
+    if (border != 0u)
+    {
+        const float widths[4] = {
+            (float)(radius->border_width_q4[0] / 16u) * scale,
+            (float)(radius->border_width_q4[1] / 16u) * scale,
+            (float)(radius->border_width_q4[2] / 16u) * scale,
+            (float)(radius->border_width_q4[3] / 16u) * scale};
+        inner_x += widths[3]; inner_y += widths[0];
+        inner_width -= widths[1] + widths[3]; inner_height -= widths[0] + widths[2];
+        for (uint8_t corner = 0u; corner < 4u; ++corner)
+        {
+            const uint8_t side_x = (corner == 0u || corner == 3u) ? 3u : 1u;
+            const uint8_t side_y = corner < 2u ? 0u : 2u;
+            inner_horizontal[corner] -= widths[side_x];
+            inner_vertical[corner] -= widths[side_y];
+            if (inner_horizontal[corner] < 0.0f) inner_horizontal[corner] = 0.0f;
+            if (inner_vertical[corner] < 0.0f) inner_vertical[corner] = 0.0f;
+        }
+    }
+    for (uint16_t py = y0; py < y1; ++py)
+    {
+        for (uint16_t px = x0; px < x1; ++px)
+        {
+            const float x = (float)px + 0.5f, y = (float)py + 0.5f;
+            if (athena_detail_border3_distance(x, y, command->x, command->y,
+                command->width, command->height, horizontal, vertical) > 0.0f) continue;
+            uint32_t color = command->color;
+            if (border != 0u)
+            {
+                if (athena_detail_border3_distance(x, y, inner_x, inner_y,
+                    inner_width, inner_height, inner_horizontal, inner_vertical) <= 0.0f) continue;
+                const float distances[4] = {y - command->y,
+                    command->x + command->width - x, command->y + command->height - y,
+                    x - command->x};
+                uint8_t side = 0u;
+                for (uint8_t candidate = 1u; candidate < 4u; ++candidate)
+                    if (distances[candidate] < distances[side]) side = candidate;
+                color = radius->border_colors[side];
+            }
+            athena_detail_render_pixel(target, px, py, color);
+        }
+    }
+}
+
+static void athena_detail_render_shadow(athena_render_target_t* target,
+    const athena_paint_command_t* command, const athena_layout_box_t* box,
+    const athena_css3_border_radius_t* radius, const athena_css3_box_shadow_t* shadow,
+    const athena_paint_clip_t* clip, float scale) ATHENA_NOEXCEPT
+{
+    float left = command->x, top = command->y;
+    float right = command->x + command->width, bottom = command->y + command->height;
+    if (clip != 0)
+    {
+        left = left > clip->x ? left : clip->x;
+        top = top > clip->y ? top : clip->y;
+        right = right < clip->x + clip->width ? right : clip->x + clip->width;
+        bottom = bottom < clip->y + clip->height ? bottom : clip->y + clip->height;
+    }
+    const uint16_t x0 = athena_detail_raster_floor(left, target->width);
+    const uint16_t y0 = athena_detail_raster_floor(top, target->height);
+    const uint16_t x1 = athena_detail_raster_ceil(right, target->width);
+    const uint16_t y1 = athena_detail_raster_ceil(bottom, target->height);
+    float horizontal[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+    float vertical[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+    if (radius != 0)
+        for (uint8_t corner = 0u; corner < 4u; ++corner)
+        {
+            horizontal[corner] = radius->horizontal[corner] * scale;
+            vertical[corner] = radius->vertical[corner] * scale;
+        }
+    const uint8_t inset = (shadow->flags & ATHENA_CSS3_BOX_SHADOW_INSET) != 0u ? 1u : 0u;
+    float original_x = box->x, original_y = box->y;
+    float original_width = box->width, original_height = box->height;
+    if (inset != 0u && radius != 0)
+    {
+        original_x += (float)(radius->border_width_q4[3] / 16u) * scale;
+        original_y += (float)(radius->border_width_q4[0] / 16u) * scale;
+        original_width -= (float)((radius->border_width_q4[1] + radius->border_width_q4[3]) / 16u) * scale;
+        original_height -= (float)((radius->border_width_q4[0] + radius->border_width_q4[2]) / 16u) * scale;
+        for (uint8_t corner = 0u; corner < 4u; ++corner)
+        {
+            const uint8_t side_x = (corner == 0u || corner == 3u) ? 3u : 1u;
+            const uint8_t side_y = corner < 2u ? 0u : 2u;
+            horizontal[corner] -= (float)(radius->border_width_q4[side_x] / 16u) * scale;
+            vertical[corner] -= (float)(radius->border_width_q4[side_y] / 16u) * scale;
+            if (horizontal[corner] < 0.0f) horizontal[corner] = 0.0f;
+            if (vertical[corner] < 0.0f) vertical[corner] = 0.0f;
+        }
+    }
+    const float spread = shadow->spread * scale;
+    float shape_x = original_x + shadow->offset_x * scale;
+    float shape_y = original_y + shadow->offset_y * scale;
+    float shape_width = original_width, shape_height = original_height;
+    if (inset != 0u)
+    {
+        shape_x += spread; shape_y += spread;
+        shape_width -= 2.0f * spread; shape_height -= 2.0f * spread;
+    }
+    else
+    {
+        shape_x -= spread; shape_y -= spread;
+        shape_width += 2.0f * spread; shape_height += 2.0f * spread;
+    }
+    if (shape_width < 0.0f) shape_width = 0.0f;
+    if (shape_height < 0.0f) shape_height = 0.0f;
+    float shape_horizontal[4], shape_vertical[4];
+    for (uint8_t corner = 0u; corner < 4u; ++corner)
+    {
+        shape_horizontal[corner] = inset != 0u ? horizontal[corner] - spread : horizontal[corner] + spread;
+        shape_vertical[corner] = inset != 0u ? vertical[corner] - spread : vertical[corner] + spread;
+        if (shape_horizontal[corner] < 0.0f) shape_horizontal[corner] = 0.0f;
+        if (shape_vertical[corner] < 0.0f) shape_vertical[corner] = 0.0f;
+    }
+    const float blur = shadow->blur * scale;
+    for (uint16_t py = y0; py < y1; ++py)
+        for (uint16_t px = x0; px < x1; ++px)
+        {
+            const float x = (float)px + 0.5f, y = (float)py + 0.5f;
+            const float original = athena_detail_border3_distance(x, y, original_x, original_y,
+                original_width, original_height, horizontal, vertical);
+            if ((inset == 0u && original <= 0.0f) || (inset != 0u && original > 0.0f)) continue;
+            const float distance = athena_detail_border3_distance(x, y, shape_x, shape_y,
+                shape_width, shape_height, shape_horizontal, shape_vertical);
+            float coverage = 0.0f;
+            if (blur > 0.0f)
+                coverage = inset != 0u ? 0.5f + distance / (2.0f * blur) : 0.5f - distance / (2.0f * blur);
+            else if ((inset != 0u && distance > 0.0f) || (inset == 0u && distance <= 0.0f))
+                coverage = 1.0f;
+            if (coverage > 0.0f)
+                athena_detail_render_pixel(target, px, py,
+                    athena_detail_border3_coverage(shadow->rgba, coverage));
+        }
 }
 #endif
 
@@ -35503,7 +36192,8 @@ static athena_status_t athena_detail_d3d_draw(athena_render_context_t* context,
                 return status;
             }
         }
-        else if (command.kind == ATHENA_PAINT_LINEAR_GRADIENT)
+        else if (command.kind >= ATHENA_PAINT_LINEAR_GRADIENT &&
+            command.kind <= ATHENA_PAINT_BOX_SHADOW)
         {
             return ATHENA_STATUS_UNSUPPORTED_FEATURE;
         }
@@ -36058,7 +36748,76 @@ athena_status_t athena_render_draw(athena_render_context_t* context,
                     command.source_index, &layer);
                 if (status != ATHENA_STATUS_SUCCESS) return status;
                 has_geometry = 1u;
-                athena_detail_render_gradient(target, &command, &layer, clip_pointer);
+                const athena_css3_border_radius_t* radius = 0;
+                float scale = 1.0f;
+#if ATHENA_BORDER3_ENABLED
+                athena_layout_box_t box;
+                athena_css3_border_radius_t found;
+                if (!athena_layout_box(&frame->layout, command.box_index, &box))
+                    return ATHENA_STATUS_INVALID_ARGUMENT;
+                const athena_status_t radius_status = athena_detail_border3_radius(frame,
+                    box.node_index, &found);
+                if (radius_status == ATHENA_STATUS_SUCCESS) radius = &found;
+                else if (radius_status != ATHENA_STATUS_UNSUPPORTED_FEATURE) return radius_status;
+                if ((frame->flags & ATHENA_PAINT_FRAME_ZOOMED) != 0u)
+                    scale = (float)frame->reserved / 100.0f;
+                if (radius != 0)
+                    athena_detail_border3_adjust_radius(&found, &box, layer.origin, scale);
+#endif
+                athena_detail_render_gradient(target, &command, &layer, clip_pointer, radius, scale);
+            }
+#endif
+#if ATHENA_BORDER3_ENABLED
+            else if (command.kind == ATHENA_PAINT_ROUNDED_RECT ||
+                command.kind == ATHENA_PAINT_ROUNDED_BORDER)
+            {
+                athena_layout_box_t box;
+                athena_css3_border_radius_t radius;
+                if (!athena_layout_box(&frame->layout, command.box_index, &box))
+                    return ATHENA_STATUS_INVALID_ARGUMENT;
+                const athena_status_t status = athena_detail_border3_radius(frame,
+                    box.node_index, &radius);
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+                const float scale = (frame->flags & ATHENA_PAINT_FRAME_ZOOMED) != 0u ?
+                    (float)frame->reserved / 100.0f : 1.0f;
+#if ATHENA_BACKGROUND3_ENABLED
+                if (command.kind == ATHENA_PAINT_ROUNDED_RECT &&
+                    command.source_index != ATHENA_INVALID_ID16)
+                {
+                    athena_css3_background_layer_t layer;
+                    const athena_status_t layer_status = athena_detail_background_layer(frame,
+                        command.source_index, &layer);
+                    if (layer_status != ATHENA_STATUS_SUCCESS) return layer_status;
+                    athena_detail_border3_adjust_radius(&radius, &box, layer.origin, scale);
+                }
+#endif
+                has_geometry = 1u;
+                athena_detail_render_rounded(target, &command, &radius,
+                    (uint8_t)(command.kind == ATHENA_PAINT_ROUNDED_BORDER), clip_pointer, scale);
+            }
+            else if (command.kind == ATHENA_PAINT_BOX_SHADOW)
+            {
+                athena_layout_box_t box;
+                athena_css3_box_shadow_t shadow;
+                athena_css3_border_radius_t radius;
+                const athena_css3_border_radius_t* radius_pointer = 0;
+                if (!athena_layout_box(&frame->layout, command.box_index, &box))
+                    return ATHENA_STATUS_INVALID_ARGUMENT;
+                athena_status_t status = athena_detail_border3_shadow(frame,
+                    command.source_index, &shadow);
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+                if (command.reserved != ATHENA_INVALID_ID16)
+                {
+                    status = athena_detail_border3_radius(frame, box.node_index, &radius);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                    radius_pointer = &radius;
+                }
+                const float scale = (frame->flags & ATHENA_PAINT_FRAME_ZOOMED) != 0u ?
+                    (float)frame->reserved / 100.0f : 1.0f;
+                athena_detail_render_zoom_rect(frame, &box.x, &box.y, &box.width, &box.height);
+                has_geometry = 1u;
+                athena_detail_render_shadow(target, &command, &box, radius_pointer, &shadow,
+                    clip_pointer, scale);
             }
 #endif
             else

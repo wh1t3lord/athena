@@ -1,0 +1,10 @@
+* { font-family: monospace; font-size: 16px; line-height: 16px; margin: 0; }
+main, section { display: block; }
+#root { border-radius: 3px; box-shadow: 1px 1px #010203; }
+#uniform { width: 64px; height: 48px; padding: 8px; border: 4px solid #102030; background-color: #c0c0c0; border-radius: 12px; box-shadow: 4px 6px 0 0 rgba(1,2,3,0.5); }
+#inherited { width: 16px; height: 8px; border-radius: inherit; box-shadow: inherit; }
+#elliptical { width: 96px; height: 64px; border: 2px solid red; background-color: green; color: #202020; border-radius: 16px 8px 24px 12px / 8px 16px 12px 24px; box-shadow: inset 2px 3px 4px 1px #ff0000, -4px -5px currentColor; }
+#percent { width: 80px; height: 40px; background-color: blue; border-radius: 50%; box-shadow: 0 0 0 4px rgba(255,0,0,0.5); }
+#longhand { width: 100px; height: 60px; border-top-left-radius: 10% 20%; border-top-right-radius: 8px 12px; border-bottom-right-radius: 6px; border-bottom-left-radius: 25% 10%; }
+#scaling { width: 40px; height: 20px; border-radius: 30px; background-color: #111111; }
+#initial { border-radius: initial; box-shadow: 1px 1px #000; box-shadow: initial; border-radius: 12px; border-radius: unset; box-shadow: none; box-shadow: unset; }

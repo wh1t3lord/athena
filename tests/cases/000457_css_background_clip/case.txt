@@ -1,8 +1,8 @@
 behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
 css=input/site.css
 css_fnv1a=0xB1D18EA4
-evidence=
-evidence_case=
+evidence=golden/background-v1.json
+evidence_case=001238_css3_background
 family=CSS
 feature=background-clip
 html=input/index.html
@@ -13,4 +13,4 @@ profiles=CSS_BACKGROUNDS_3
 reason=
 reference=https://www.w3.org/TR/css-backgrounds-3/#background-clip
 schema=1
-status=IMPLEMENTING
+status=PASS

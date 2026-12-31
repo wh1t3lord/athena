@@ -577,6 +577,21 @@ $tests = @(
     ) },
     @{ Name = 'athena_css3_background_clip_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001238_css3_background\golden\background-clip-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_borders_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001239_css3_borders\golden\borders-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_borders_disabled_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001239_css3_borders\golden\borders-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_borders_upstream_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001239_css3_borders\golden\upstream-shadow-v1.athb'), 'shadow'
+    ) },
+    @{ Name = 'athena_css3_borders_upstream_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001239_css3_borders\golden\upstream-clip-v1.athb'), 'clip'
+    ) },
+    @{ Name = 'athena_css3_visual_acceptance_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001240_css3_visual_acceptance\golden\acceptance-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

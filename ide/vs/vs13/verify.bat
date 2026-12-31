@@ -272,6 +272,10 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_fragmentation_upstream_smoke.exe" "%ATHENA_ROOT%\tests\cases\001250_css3_fragmentation\golden\upstream-inline-v1.athb" "%ATHENA_ROOT%\tests\cases\001250_css3_fragmentation\golden\upstream-inline-ref-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_fragmentation_pixel_smoke.exe" "%ATHENA_ROOT%\tests\cases\001250_css3_fragmentation\golden\pixel-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\fragmentation3-pixel.rgba" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_fragmentation_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001250_css3_fragmentation\golden\pixel-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_lists_smoke.exe" "%ATHENA_ROOT%\tests\cases\001251_css3_lists\input\predefined-oracle.txt" "%ATHENA_ROOT%\tests\cases\001251_css3_lists\golden\custom-v1.athb" "%ATHENA_ROOT%\tests\cases\001251_css3_lists\golden\lists-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_lists_disabled_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_lists_pixel_smoke.exe" "%ATHENA_ROOT%\tests\cases\001251_css3_lists\golden\pixel-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\lists3-pixel.rgba" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_lists_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001251_css3_lists\golden\pixel-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

@@ -1,0 +1,6 @@
+#string { list-style-type: "\2605\0020"; }
+#tiny { list-style-type: tiny-roman; }
+#set { counter-set: list-item 7; }
+#reverse { list-style-type: decimal; }
+#css-reverse { counter-reset: reversed(list-item); list-style-type: decimal; }
+#negative { list-style-type: decimal; }

@@ -1,0 +1,2 @@
+@counter-style duplicate { system: numeric; symbols: "0" "1"; }
+@counter-style duplicate { system: cyclic; symbols: "x"; }

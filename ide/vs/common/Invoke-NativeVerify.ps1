@@ -721,6 +721,19 @@ $tests = @(
     ) },
     @{ Name = 'athena_css3_fragmentation_d3d11_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001250_css3_fragmentation\golden\pixel-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_lists_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001251_css3_lists\input\predefined-oracle.txt'),
+        (Join-Path $root 'tests\cases\001251_css3_lists\golden\custom-v1.athb'),
+        (Join-Path $root 'tests\cases\001251_css3_lists\golden\lists-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_lists_disabled_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_css3_lists_pixel_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001251_css3_lists\golden\pixel-v1.athb'),
+        (Join-Path $root "build\ide\$Version\lists3-pixel.rgba")
+    ) },
+    @{ Name = 'athena_css3_lists_d3d11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001251_css3_lists\golden\pixel-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

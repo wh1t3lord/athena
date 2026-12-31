@@ -1,0 +1,29 @@
+@counter-style triangles {
+  system: cyclic;
+  symbols: "\25B6" "\25CB";
+  prefix: "[";
+  suffix: "] ";
+}
+@counter-style roman-extended {
+  system: extends upper-roman;
+  pad: 4 "0";
+  range: -5 4000;
+  fallback: decimal;
+}
+@counter-style binary {
+  system: numeric;
+  symbols: "0" "1";
+  suffix: ". ";
+}
+@counter-style tiny-roman {
+  additive-symbols: 10 X 9 IX 5 V 4 IV 1 I;
+  system: additive;
+  suffix: ". ";
+  range: 1 3999;
+  fallback: decimal;
+}
+#target { counter-reset: item 4; counter-increment: item 2; counter-set: item 7; }
+#target:before {
+  content: counter(item, binary) "/" counter(item, tiny-roman) "/"
+    counter(item, triangles) "/" counter(item, roman-extended);
+}

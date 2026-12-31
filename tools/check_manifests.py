@@ -139,6 +139,7 @@ from inline3_evidence import outputs as generate_inline3_evidence
 from position3_evidence import outputs as generate_position3_evidence
 from overflow3_evidence import outputs as generate_overflow3_evidence
 from fragmentation3_evidence import outputs as generate_fragmentation3_evidence
+from lists3_evidence import outputs as generate_lists3_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -313,11 +314,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 308),
-        "vs17": ("v141", 308),
-        "vs19": ("v142", 375),
-        "vs22": ("v143", 375),
-        "vs26": ("v145", 375),
+        "vs13": ("v120", 313),
+        "vs17": ("v141", 313),
+        "vs19": ("v142", 380),
+        "vs22": ("v143", 380),
+        "vs26": ("v145", 380),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -6728,6 +6729,73 @@ def validate_fragmentation3():
             fail("CSS3 fragmentation CTest registration is incomplete: " + target)
 
 
+def validate_lists3():
+    directory = ROOT / "tests/cases/001251_css3_lists/golden"
+    fields = golden_fields(directory, "lists-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 105), ("section", 105),
+            ("symbol_section", 106), ("record_bytes", 32), ("symbol_bytes", 8),
+            ("predefined_styles", 59), ("predefined_oracle_cases", 206), ("custom_styles", 4),
+            ("custom_symbols", 9), ("custom_package_bytes", 3392), ("custom_generated_glyphs", 22),
+            ("list_package_bytes", 7552), ("list_markers", 10), ("list_glyphs", 50),
+            ("pixel_package_bytes", 6208), ("pixel_sections", 33), ("pixel_markers", 5),
+            ("pixel_glyphs", 21), ("negative_manifests", 2), ("computed_exact", 3),
+            ("raster_differing_pixels", 0), ("raster_total_pixels", 307200),
+            ("raster_threshold_per_mille", 1), ("raster_threshold_pass", 1),
+            ("deterministic_repeated", 1), ("deterministic_reversed_crlf", 1),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0),
+            ("font_raster_parity_claimed", 0), ("complete_css_lists3", 0), ("full_w3c_suite", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS3 lists manifest mismatch: " + key)
+    if fields["profile"] != "CSS_LISTS_3" or fields["status"] != "PASS" or \
+            fields["pixel_scope"] != "geometry-transparent-text" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("CSS3 lists profile/status/pixel scope mismatch")
+    for path, content in generate_lists3_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS3 lists reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "lists-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_LISTS_3" or \
+            evidence["status"] != "PASS" or evidence["feature_id"] != 105 or evidence["predefined_styles"] != 59 or \
+            evidence["predefined_oracle_cases"] != 206 or evidence["custom_styles"] != 4 or \
+            evidence["custom_symbols"] != 9 or evidence["negative_manifests"] != 2 or \
+            evidence["complete_css_lists3"] or evidence["full_w3c_suite"] or \
+            evidence["font_raster_parity_claimed"] or not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or not evidence["deterministic_crlf_sources"] or \
+            (sys.platform == "win32" and not evidence["d3d_reference_parity"]) or \
+            (sys.platform != "win32" and not evidence["d3d_non_windows_rejection"]):
+        fail("CSS3 lists evidence inventory mismatch")
+    for name, key in (("custom", "custom_package"), ("lists", "list_package"),
+            ("pixel", "pixel_package")):
+        binary = (directory / (name + "-v1.athb")).read_bytes()
+        expected = evidence[key]
+        if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+            fail("CSS3 lists package identity mismatch: " + name)
+    pixel_rgba = (directory / "pixel-v1.rgba").read_bytes()
+    if len(pixel_rgba) != 640 * 480 * 4 or \
+            evidence["pixel_package"]["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(pixel_rgba)):
+        fail("CSS3 lists pixel RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["exact"] != 3 or browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or pixel["channel_deltas"] != 0 or \
+            pixel["differing_pixels"] * 1000 > pixel["total_pixels"] or not pixel["threshold_pass"]:
+        fail("CSS3 lists Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-lists.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-lists.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("CSS3 lists Brave capture identity mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_lists_smoke", "athena_css3_lists_disabled_smoke",
+                   "athena_css3_lists_pixel_smoke", "athena_css3_lists_d3d11_smoke",
+                   "athena_css3_lists_corpus",
+                   "athena_implementation_lists3_disabled_cpp11"):
+        if target not in cmake:
+            fail("CSS3 lists CTest registration is incomplete: " + target)
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -7243,8 +7311,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 245:
-        fail("VS2013 runner must invoke 245 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 249:
+        fail("VS2013 runner must invoke 249 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -7534,6 +7602,7 @@ def main():
         validate_position3()
         validate_overflow3()
         validate_fragmentation3()
+        validate_lists3()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

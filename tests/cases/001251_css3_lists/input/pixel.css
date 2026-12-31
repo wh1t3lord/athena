@@ -1,0 +1,10 @@
+* { margin: 0; padding: 0; }
+body { font-size: 16px; line-height: 16px; color: transparent; background: #ffffff; }
+ol, ul { display: block; padding-left: 64px; }
+@counter-style binary { system: numeric; symbols: "…" "……"; suffix: " "; }
+#binary { list-style-type: binary; }
+#binary li { background: #ff0000; }
+#reverse { list-style-type: binary; }
+#reverse li { background: #00ff00; }
+#string { list-style-type: "… "; }
+#string li { background: #0000ff; }

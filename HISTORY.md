@@ -1,5 +1,42 @@
 # Athena — история выполненной работы
 
+## 2027-01-01 — Этап 5.9.1: CSS Lists and Counter Styles Level 3
+
+1. **Feature 105 и compact versioned records.**
+   - Добавлены default-on `ATHENA_LISTS3_ENABLED`, extended feature 105 и independent runtime switch. Compile-off APIs возвращают `NOT_COMPILED`, runtime-off lookup — `UNSUPPORTED_FEATURE`.
+   - Section 105 содержит 32-byte `athena_css3_counter_style_t` с name/declaration/extends IDs, linear symbol range, affix IDs, signed range, pad/fallback, system, bit flags и 16-bit FNV-1a hash. Section 106 содержит 8-byte `athena_css3_counter_symbol_t` с weight/text ID/reserved. Все indices и offsets остаются 16-bit, representation ограничено 60 codepoints, counter values — signed 16-bit.
+   - C99 APIs реализуют predefined/custom indexed/name lookup, symbol lookup, effective affixes и bounded formatting. Predefined registry разделён на 44 base + 15 complex records; lookup ищет hash candidate range и затем выполняет exact-name comparison.
+
+2. **Predefined algorithms и deterministic generator.**
+   - Добавлены 59 predefined styles и 206 exact UTF-8 oracle cases: numeric, alphabetic, symbolic, additive, cyclic, fixed, aliases, negative/pad/range/fallback и CJK simplified/traditional/formal variants.
+   - `tools/counter_style_data.py` генерирует shared text/symbol/index tables и атомарно заменяет обе generated regions в `athena.h`. Исправлены отсутствующие UTF-8 byte `0xE5`, потерянный range `korean-hanja`, initial suffix `". "` и separation 44 base + 15 complex records. Повторная генерация воспроизводит те же 206 cases без ручного редактирования таблиц.
+
+3. **Custom @counter-style и binary baking.**
+   - Offline parser поддерживает `system`, `symbols`, `additive-symbols`, `negative`, `prefix`, `suffix`, `range`, `pad`, `fallback` и `extends`, включая descriptor order independence, CSS escapes и bounded validation. Duplicate names и несовместимые profiles отклоняются.
+   - Custom records сортируются по hash/name ID и сериализуются через `semantic_builder` в sections 105/106, включая streaming attach. `counter_semantic_view` создаёт validated temporary package для offline layout, поэтому baked layout и loaded document используют один formatter без второго алгоритма.
+   - Исправлено смешивание string namespaces при `extends`: pad/negative/prefix/suffix сохраняют source style переопределения, а representation наследует parent algorithm. Добавлен C99 affix lookup с bounded depth 16.
+
+4. **Counter-set, reversed и generated content.**
+   - `counter(name, style)` и `counters()` поддерживают predefined/custom styles и optional style arguments. Операции выполняются в нормативном порядке reset → increment → set со signed 16-bit saturation. Existing 16-byte counter snapshots получили flags `OPERATION_SET`, `REVERSED` и `LIST_ITEM` без изменения stride.
+   - HTML `reversed`, signed `start`, `li[value]` и CSS `reversed(list-item)` используют linear DOM sibling counts. `counter-set: list-item` и signed attributes проверены через exact values/flags и glyph sequences.
+
+5. **String/custom list-item markers и UTF-8.**
+   - Реализованы string markers без автоматического suffix, custom style markers с effective affixes, predefined fallback decimal и inside/outside positioning. `athena_css1_list_style` layout/paint validation распознаёт Lists3 marker ownership.
+   - Исправлен разбор неэкранированного UTF-8 в custom symbols: многобайтовые codepoints больше не превращаются в отдельные glyphs. Bitmap metrics учитывают Q4 advance для full-em test profiles, а legacy CSS1/CSS2.1 positive list ordinals сохранены.
+
+6. **Executable fixtures и negative coverage.**
+   - `001251_css3_lists` содержит custom package **3 392 bytes / 30 sections / 22 glyphs**, FNV-1a `0x7AED861C`; list package **7 552 bytes / 30 sections / 10 markers / 50 glyphs**, `0x18DE8015`; geometry package **6 208 bytes / 33 sections / 5 markers / 21 glyphs**, `0x4C502EDA`, RGBA `0x87AC05C5`.
+   - `invalid-profile.athbake` и duplicate custom names отклоняются. Repeated bakes, reversed source order и CRLF sources побайтово совпадают. Package loading по-прежнему выполняет два sequential reads; compile/runtime switches проверены независимо.
+
+7. **Brave и backend comparison.**
+   - Brave 159.1.101.68 при 640×480/DPR 1 сообщает **0 differing pixels / 307 200** для list-item geometry. Текст сделан прозрачным, поэтому pixel gate проверяет boxes/colors/geometry и не зависит от platform font rasterization. Exact codepoint sequences проверяются отдельно в C tests.
+   - D3D11 WARP/reference RGBA совпадает байт-в-байт. Threshold `differing_pixels * 1000 <= total_pixels` (0.1%) зафиксирован; complete font shaping/raster parity не заявляется.
+
+8. **Tests, manifests и generated solutions.**
+   - Полный VS2026 CTest — **1 497/1 497**, **50.33 s**. VS2013 four configurations и committed VS2026 native verifier — **249 tests** каждая, все успешны, включая D3D11 parity.
+   - Manifests — **1 251 cases**, registry **144 PASS**, generated solutions **313/313/380/380/380**. `tools/lists3_evidence.py --check`, feature registry `--check` и `tools/check_manifests.py` успешны.
+   - Добавлены `docs/css-lists-3.md`, case README/case manifest, C99/C++11/disabled/pixel/D3D11 runners, native projects и English documentation ограничений. Multiple ranges, image symbols, `speak-as`, full implicit-counter scope, complete Lists3/full WPT/browser-identical PASS не заявляются. По правилу 100 пунктов полная matrix/hosted CI не запускается; после публикации 5.9.1 остаётся **98 пунктов**. Следующий пункт — **5.9.2 CSS Content Level 3**.
+
 ## 2026-12-31 — Cadence полной матрицы: 100 пунктов
 
 - По новому правилу пользователя обычный gate включает только VS2013 и VS2026, applications и manifests. Полная compiler/sanitizer/hosted matrix выполняется после **100 завершённых пунктов `TASKS.md`** и обязательно перед release.

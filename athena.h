@@ -466,6 +466,9 @@
 #ifndef ATHENA_FRAGMENTATION3_ENABLED
     #define ATHENA_FRAGMENTATION3_ENABLED 1
 #endif
+#ifndef ATHENA_LISTS3_ENABLED
+    #define ATHENA_LISTS3_ENABLED 1
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 1
 #endif
@@ -788,6 +791,9 @@
 #ifndef ATHENA_FRAGMENTATION3_ENABLED
     #define ATHENA_FRAGMENTATION3_ENABLED 0
 #endif
+#ifndef ATHENA_LISTS3_ENABLED
+    #define ATHENA_LISTS3_ENABLED 0
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 0
 #endif
@@ -1000,7 +1006,8 @@ enum
     ATHENA_FEATURE_INLINE_3 = 101,
     ATHENA_FEATURE_POSITION_3 = 102,
     ATHENA_FEATURE_OVERFLOW_3 = 103,
-    ATHENA_FEATURE_FRAGMENTATION_3 = 104
+    ATHENA_FEATURE_FRAGMENTATION_3 = 104,
+    ATHENA_FEATURE_LISTS_3 = 105
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -1378,6 +1385,8 @@ enum
     ATHENA_PACKAGE_SECTION_OVERFLOW_3 = 102,
     ATHENA_PACKAGE_SECTION_FRAGMENTATION_3 = 103,
     ATHENA_PACKAGE_SECTION_INLINE_FRAGMENTS_3 = 104,
+    ATHENA_PACKAGE_SECTION_COUNTER_STYLES_3 = 105,
+    ATHENA_PACKAGE_SECTION_COUNTER_SYMBOLS_3 = 106,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -2510,6 +2519,14 @@ typedef struct athena_css2_counter_t
 
 ATHENA_STATIC_ASSERT(sizeof(athena_css2_counter_t) == 16u,
     "athena_css2_counter_t must remain exactly 16 bytes");
+
+enum
+{
+    ATHENA_CSS2_COUNTER_OPERATION_SET = 0x0001,
+    ATHENA_CSS2_COUNTER_REVERSED = 0x0002,
+    ATHENA_CSS2_COUNTER_LIST_ITEM = 0x0004,
+    ATHENA_CSS2_COUNTER_FLAGS_MASK = 0x0007
+};
 
 typedef struct athena_css2_outline_t
 {
@@ -3668,6 +3685,74 @@ enum
     ATHENA_CSS3_FRAGMENT_CONTEXT_REGION = 3
 };
 
+typedef struct athena_css3_counter_symbol_t
+{
+    uint16_t weight;
+    uint16_t text_id;
+    uint16_t reserved[2];
+} athena_css3_counter_symbol_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css3_counter_symbol_t) == 8u,
+    "athena_css3_counter_symbol_t must remain exactly 8 bytes");
+
+typedef struct athena_css3_counter_style_t
+{
+    uint16_t name_id;
+    uint16_t declaration_index;
+    uint16_t extends_id;
+    uint16_t symbols_offset;
+    uint16_t symbols_count;
+    uint16_t negative_prefix_id;
+    uint16_t negative_suffix_id;
+    uint16_t prefix_id;
+    uint16_t suffix_id;
+    int16_t range_min;
+    int16_t range_max;
+    uint16_t pad_minimum;
+    uint16_t pad_symbol_id;
+    uint16_t fallback_id;
+    uint8_t system;
+    uint8_t flags;
+    uint16_t name_hash;
+} athena_css3_counter_style_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css3_counter_style_t) == 32u,
+    "athena_css3_counter_style_t must remain exactly 32 bytes");
+
+enum
+{
+    ATHENA_CSS3_COUNTER_NUMERIC = 1,
+    ATHENA_CSS3_COUNTER_ALPHABETIC = 2,
+    ATHENA_CSS3_COUNTER_SYMBOLIC = 3,
+    ATHENA_CSS3_COUNTER_ADDITIVE = 4,
+    ATHENA_CSS3_COUNTER_CYCLIC = 5,
+    ATHENA_CSS3_COUNTER_FIXED = 6,
+    ATHENA_CSS3_COUNTER_EXTENDS = 7,
+    ATHENA_CSS3_COUNTER_COMPLEX = 8,
+    ATHENA_CSS3_COUNTER_COMPLEX_SIMPLIFIED = 9,
+    ATHENA_CSS3_COUNTER_COMPLEX_SIMPLIFIED_FORMAL = 10,
+    ATHENA_CSS3_COUNTER_COMPLEX_TRADITIONAL = 11,
+    ATHENA_CSS3_COUNTER_COMPLEX_TRADITIONAL_FORMAL = 12
+};
+
+enum
+{
+    ATHENA_CSS3_COUNTER_STYLE_STATIC = 0x01,
+    ATHENA_CSS3_COUNTER_STYLE_RANGE = 0x02,
+    ATHENA_CSS3_COUNTER_STYLE_PAD = 0x04,
+    ATHENA_CSS3_COUNTER_STYLE_NEGATIVE = 0x08,
+    ATHENA_CSS3_COUNTER_STYLE_PREFIX = 0x10,
+    ATHENA_CSS3_COUNTER_STYLE_SUFFIX = 0x20,
+    ATHENA_CSS3_COUNTER_STYLE_FALLBACK = 0x40,
+    ATHENA_CSS3_COUNTER_STYLE_EXTENDS = 0x80
+};
+
+enum
+{
+    ATHENA_CSS3_COUNTER_AFFIX_PREFIX = 0,
+    ATHENA_CSS3_COUNTER_AFFIX_SUFFIX = 1
+};
+
 #define ATHENA_FONT_TAG(a, b, c, d) \
     (((uint32_t)(a) << 24u) | ((uint32_t)(b) << 16u) | ((uint32_t)(c) << 8u) | (uint32_t)(d))
 #define ATHENA_FONT_TAG_KERN ATHENA_FONT_TAG('k', 'e', 'r', 'n')
@@ -4221,7 +4306,7 @@ typedef struct athena_layout_text_t
     uint16_t glyph_count;
     uint16_t font_size;
     uint16_t flags;
-    /** Run advance in Q4 when CSS1 text-spacing section 44 is present; zero in legacy packages. */
+    /** Run advance in Q4 for CSS1 spacing/alignment or Lists3 full-em metrics; zero otherwise. */
     uint16_t reserved;
 } athena_layout_text_t;
 
@@ -5168,6 +5253,34 @@ athena_status_t athena_css3_fragmentation_edges(const athena_css3_inline_fragmen
 athena_status_t athena_css3_fragmentation_rect(const athena_css3_inline_fragment_t* fragment,
     const float padding[4], const uint16_t border_width_q4[4], uint8_t decoration,
     float first_x, float first_y, float advance, float rect[4]) ATHENA_NOEXCEPT;
+
+/** Resolves one algorithmic predefined counter style without allocations. */
+athena_status_t athena_css3_counter_predefined(athena_text_view_t name,
+    athena_css3_counter_style_t* record, const athena_css3_counter_symbol_t** symbols,
+    uint16_t* symbol_count) ATHENA_NOEXCEPT;
+/** Returns one custom counter-style record from versioned section 105. */
+athena_status_t athena_css3_counter_style_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_counter_style_t* record, const athena_css3_counter_symbol_t** symbols,
+    uint16_t* symbol_count) ATHENA_NOEXCEPT;
+/** Looks up a custom style first, then an algorithmic predefined style by exact name. */
+athena_status_t athena_css3_counter_style(const athena_semantic_image_t* image,
+    athena_text_view_t name, const athena_feature_extension_t* extension,
+    athena_css3_counter_style_t* record, const athena_css3_counter_symbol_t** symbols,
+    uint16_t* symbol_count) ATHENA_NOEXCEPT;
+/** Resolves one symbol through the shared or package-local 16-bit index space. */
+athena_status_t athena_css3_counter_symbol_at(const athena_semantic_image_t* image,
+    const athena_css3_counter_style_t* style, const athena_css3_counter_symbol_t* symbols,
+    uint16_t symbol_count, uint16_t symbol_index, athena_css3_counter_symbol_t* record) ATHENA_NOEXCEPT;
+/** Returns the effective prefix or suffix after bounded extends resolution. */
+athena_status_t athena_css3_counter_affix(const athena_semantic_image_t* image,
+    const athena_css3_counter_style_t* style, uint8_t kind,
+    athena_text_view_t* text) ATHENA_NOEXCEPT;
+/** Formats one bounded counter representation. Prefix/suffix are intentionally excluded. */
+athena_status_t athena_css3_counter_format(const athena_semantic_image_t* image,
+    const athena_css3_counter_style_t* style, const athena_css3_counter_symbol_t* symbols,
+    uint16_t symbol_count, int16_t value, char* output, uint16_t capacity,
+    uint16_t* byte_size) ATHENA_NOEXCEPT;
 
 /** Produces one deterministic rect fragment for a styled border side. Increasing
  * rect_index until zero enumerates the side without allocation or style caches. */
@@ -6720,6 +6833,12 @@ athena_feature_set_t athena_get_compiled_feature_extensions(void) ATHENA_NOEXCEP
     set.words[(ATHENA_FEATURE_FRAGMENTATION_3 - ATHENA_FEATURE_EXTENSION_BASE) /
         ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
         ((ATHENA_FEATURE_FRAGMENTATION_3 - ATHENA_FEATURE_EXTENSION_BASE) %
+            ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_LISTS3_ENABLED
+    set.words[(ATHENA_FEATURE_LISTS_3 - ATHENA_FEATURE_EXTENSION_BASE) /
+        ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
+        ((ATHENA_FEATURE_LISTS_3 - ATHENA_FEATURE_EXTENSION_BASE) %
             ATHENA_FEATURE_BITS_PER_WORD));
 #endif
     return set;
@@ -21885,7 +22004,8 @@ athena_status_t athena_css2_counter(const athena_semantic_image_t* image,
         athena_dom_node_t scope;
         athena_css_declaration_t declaration;
         if (record.node_index >= image->nodes.count || record.scope_node >= image->nodes.count ||
-            record.declaration_index >= image->declarations.count || record.flags != 0u ||
+            record.declaration_index >= image->declarations.count ||
+            (record.flags & (uint16_t)~ATHENA_CSS2_COUNTER_FLAGS_MASK) != 0u ||
             record.reserved != 0u || record.name_size == 0u ||
             !athena_dom_node(image, record.scope_node, &scope) ||
             record.scope_node > record.node_index || record.node_index >= scope.subtree_end)
@@ -27647,6 +27767,1351 @@ athena_status_t athena_css3_inline_fragment(const athena_semantic_image_t* image
     const athena_feature_extension_t* extension, athena_css3_inline_fragment_t* record) ATHENA_NOEXCEPT
 {
     (void)image; (void)node_index; (void)fragment_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+#endif
+
+#if ATHENA_LISTS3_ENABLED
+/* Generated from css-counter-styles-3.source; see tools/counter_style_data.py. */
+static const uint16_t athena_detail_counter_text_offsets[] = {
+    0u,2u,3u,6u,10u,14u,18u,22u,26u,30u,34u,38u,42u,46u,50u,54u,58u,62u,66u,70u,74u,78u,82u,86u,
+    88u,92u,96u,100u,104u,108u,112u,116u,120u,124u,128u,132u,136u,140u,144u,146u,148u,150u,152u,154u,156u,158u,160u,162u,
+    164u,166u,168u,170u,172u,174u,176u,178u,180u,182u,184u,186u,188u,190u,192u,194u,196u,198u,200u,202u,204u,206u,208u,210u,
+    212u,214u,216u,218u,220u,222u,224u,226u,228u,230u,232u,234u,236u,238u,240u,242u,244u,246u,248u,251u,254u,257u,260u,263u,
+    266u,269u,272u,275u,278u,281u,284u,287u,290u,293u,296u,299u,302u,305u,308u,311u,314u,317u,320u,323u,326u,329u,332u,335u,
+    338u,341u,344u,347u,350u,353u,356u,360u,364u,368u,372u,376u,380u,384u,388u,392u,396u,400u,404u,408u,412u,416u,420u,424u,
+    428u,432u,436u,440u,443u,446u,449u,452u,455u,458u,462u,466u,470u,474u,478u,482u,486u,490u,494u,498u,502u,506u,510u,514u,
+    518u,522u,526u,530u,534u,538u,542u,546u,550u,554u,558u,562u,566u,570u,574u,578u,582u,586u,590u,594u,598u,602u,606u,610u,
+    614u,618u,622u,626u,630u,634u,638u,642u,646u,650u,654u,658u,662u,666u,670u,674u,678u,682u,686u,690u,694u,698u,702u,706u,
+    710u,714u,718u,722u,726u,731u,736u,741u,746u,751u,756u,761u,766u,771u,776u,779u,782u,785u,788u,791u,794u,797u,800u,803u,
+    806u,809u,812u,817u,822u,827u,832u,837u,840u,843u,846u,849u,852u,855u,858u,861u,864u,867u,871u,875u,879u,883u,887u,891u,
+    895u,899u,903u,907u,911u,915u,919u,923u,927u,931u,935u,939u,943u,947u,951u,955u,959u,963u,967u,971u,975u,979u,983u,987u,
+    991u,995u,999u,1003u,1007u,1011u,1015u,1019u,1023u,1027u,1029u,1031u,1033u,1035u,1037u,1039u,1041u,1043u,1045u,1047u,1051u,1055u,1059u,1063u,
+    1067u,1071u,1075u,1079u,1083u,1087u,1091u,1094u,1097u,1100u,1103u,1106u,1109u,1112u,1115u,1118u,1121u,1124u,1127u,1130u,1133u,1136u,1139u,1142u,
+    1145u,1148u,1151u,1154u,1157u,1160u,1163u,1166u,1169u,1172u,1175u,1178u,1181u,1184u,1187u,1190u,1193u,1196u,1199u,1203u,1207u,1211u,1215u,1219u,
+    1223u,1227u,1231u,1235u,1239u,1242u,1245u,1248u,1251u,1254u,1257u,1260u,1263u,1266u,1269u,1273u,1277u,1281u,1285u,1289u,1293u,1297u,1301u,1305u,
+    1309u,1313u,1317u,1321u,1325u,1329u,1333u,1337u,1341u,1345u,1349u,1353u,1357u,1361u,1365u,1369u,1373u,1377u,1381u,1385u,1389u,1393u,1397u,1401u,
+    1405u,1409u,1413u,1417u,1421u,1425u,1429u,1433u,1437u,1441u,1445u,1449u,1453u,1457u,1461u,1464u,1467u,1470u,1473u,1476u,1479u,1482u,1485u,1488u,
+    1491u,1494u,1497u,1500u,1503u,1506u,1509u,1512u,1515u,1518u,1521u,1524u,1527u,1530u,1533u,1537u,1541u,1545u,1549u,1553u,1557u,1561u,1565u,1569u,
+    1573u,1577u,1581u,1585u,1589u,1593u,1597u,1601u,1605u,1609u,1613u,1617u,1621u,1625u,1629u,1633u,1637u,1641u,1645u,1649u,1653u,1657u,1661u,1665u,
+    1669u,1673u,1677u,1681u,1685u,1689u,1693u,1697u,1701u,1705u,1709u,1713u,1717u,1721u,1725u,1728u,1731u,1734u,1737u,1740u,1743u,1747u,1751u,1755u,
+    1759u,1763u,1767u,1771u,1775u,1779u,1783u,1786u,1789u,1792u,1795u,1798u,1801u,1804u,1807u,1810u,1813u,1817u,1821u,1825u,1829u,1833u,1837u,1841u,
+    1845u,1849u,1853u,1857u,1861u,1865u,1869u,1873u,1877u,1881u,1885u,1889u,1893u,1897u,1901u,1905u,1909u,1913u,1917u,1921u,1925u,1929u,
+};
+static const uint8_t athena_detail_counter_text_storage[] = {
+    0x2D,0x00,0x00,0x2E,0x20,0x00,0xE0,0xB1,0xA6,0x00,0xE0,0xB1,0xA7,0x00,0xE0,0xB1,0xA8,0x00,0xE0,0xB1,0xA9,0x00,0xE0,0xB1,
+    0xAA,0x00,0xE0,0xB1,0xAB,0x00,0xE0,0xB1,0xAC,0x00,0xE0,0xB1,0xAD,0x00,0xE0,0xB1,0xAE,0x00,0xE0,0xB1,0xAF,0x00,0xE0,0xAB,
+    0xA6,0x00,0xE0,0xAB,0xA7,0x00,0xE0,0xAB,0xA8,0x00,0xE0,0xAB,0xA9,0x00,0xE0,0xAB,0xAA,0x00,0xE0,0xAB,0xAB,0x00,0xE0,0xAB,
+    0xAC,0x00,0xE0,0xAB,0xAD,0x00,0xE0,0xAB,0xAE,0x00,0xE0,0xAB,0xAF,0x00,0x20,0x00,0xE2,0x96,0xAA,0x00,0xE3,0x80,0x81,0x00,
+    0xE5,0xAD,0x90,0x00,0xE4,0xB8,0x91,0x00,0xE5,0xAF,0x85,0x00,0xE5,0x8D,0xAF,0x00,0xE8,0xBE,0xB0,0x00,0xE5,0xB7,0xB3,0x00,
+    0xE5,0x8D,0x88,0x00,0xE6,0x9C,0xAA,0x00,0xE7,0x94,0xB3,0x00,0xE9,0x85,0x89,0x00,0xE6,0x88,0x8C,0x00,0xE4,0xBA,0xA5,0x00,
+    0x61,0x00,0x62,0x00,0x63,0x00,0x64,0x00,0x65,0x00,0x66,0x00,0x67,0x00,0x68,0x00,0x69,0x00,0x6A,0x00,0x6B,0x00,0x6C,0x00,
+    0x6D,0x00,0x6E,0x00,0x6F,0x00,0x70,0x00,0x71,0x00,0x72,0x00,0x73,0x00,0x74,0x00,0x75,0x00,0x76,0x00,0x77,0x00,0x78,0x00,
+    0x79,0x00,0x7A,0x00,0x41,0x00,0x42,0x00,0x43,0x00,0x44,0x00,0x45,0x00,0x46,0x00,0x47,0x00,0x48,0x00,0x49,0x00,0x4A,0x00,
+    0x4B,0x00,0x4C,0x00,0x4D,0x00,0x4E,0x00,0x4F,0x00,0x50,0x00,0x51,0x00,0x52,0x00,0x53,0x00,0x54,0x00,0x55,0x00,0x56,0x00,
+    0x57,0x00,0x58,0x00,0x59,0x00,0x5A,0x00,0xD5,0x94,0x00,0xD5,0x93,0x00,0xD5,0x92,0x00,0xD5,0x91,0x00,0xD5,0x90,0x00,0xD5,
+    0x8F,0x00,0xD5,0x8E,0x00,0xD5,0x8D,0x00,0xD5,0x8C,0x00,0xD5,0x8B,0x00,0xD5,0x8A,0x00,0xD5,0x89,0x00,0xD5,0x88,0x00,0xD5,
+    0x87,0x00,0xD5,0x86,0x00,0xD5,0x85,0x00,0xD5,0x84,0x00,0xD5,0x83,0x00,0xD5,0x82,0x00,0xD5,0x81,0x00,0xD5,0x80,0x00,0xD4,
+    0xBF,0x00,0xD4,0xBE,0x00,0xD4,0xBD,0x00,0xD4,0xBC,0x00,0xD4,0xBB,0x00,0xD4,0xBA,0x00,0xD4,0xB9,0x00,0xD4,0xB8,0x00,0xD4,
+    0xB7,0x00,0xD4,0xB6,0x00,0xD4,0xB5,0x00,0xD4,0xB4,0x00,0xD4,0xB3,0x00,0xD4,0xB2,0x00,0xD4,0xB1,0x00,0xE0,0xBC,0xA0,0x00,
+    0xE0,0xBC,0xA1,0x00,0xE0,0xBC,0xA2,0x00,0xE0,0xBC,0xA3,0x00,0xE0,0xBC,0xA4,0x00,0xE0,0xBC,0xA5,0x00,0xE0,0xBC,0xA6,0x00,
+    0xE0,0xBC,0xA7,0x00,0xE0,0xBC,0xA8,0x00,0xE0,0xBC,0xA9,0x00,0xE2,0x80,0xA2,0x00,0xE0,0xB5,0xA6,0x00,0xE0,0xB5,0xA7,0x00,
+    0xE0,0xB5,0xA8,0x00,0xE0,0xB5,0xA9,0x00,0xE0,0xB5,0xAA,0x00,0xE0,0xB5,0xAB,0x00,0xE0,0xB5,0xAC,0x00,0xE0,0xB5,0xAD,0x00,
+    0xE0,0xB5,0xAE,0x00,0xE0,0xB5,0xAF,0x00,0x43,0x4D,0x00,0x43,0x44,0x00,0x58,0x43,0x00,0x58,0x4C,0x00,0x49,0x58,0x00,0x49,
+    0x56,0x00,0xE7,0x94,0xB2,0x00,0xE4,0xB9,0x99,0x00,0xE4,0xB8,0x99,0x00,0xE4,0xB8,0x81,0x00,0xE6,0x88,0x8A,0x00,0xE5,0xB7,
+    0xB1,0x00,0xE5,0xBA,0x9A,0x00,0xE8,0xBE,0x9B,0x00,0xE5,0xA3,0xAC,0x00,0xE7,0x99,0xB8,0x00,0xE3,0x82,0xA4,0x00,0xE3,0x83,
+    0xAD,0x00,0xE3,0x83,0x8F,0x00,0xE3,0x83,0x8B,0x00,0xE3,0x83,0x9B,0x00,0xE3,0x83,0x98,0x00,0xE3,0x83,0x88,0x00,0xE3,0x83,
+    0x81,0x00,0xE3,0x83,0xAA,0x00,0xE3,0x83,0x8C,0x00,0xE3,0x83,0xAB,0x00,0xE3,0x83,0xB2,0x00,0xE3,0x83,0xAF,0x00,0xE3,0x82,
+    0xAB,0x00,0xE3,0x83,0xA8,0x00,0xE3,0x82,0xBF,0x00,0xE3,0x83,0xAC,0x00,0xE3,0x82,0xBD,0x00,0xE3,0x83,0x84,0x00,0xE3,0x83,
+    0x8D,0x00,0xE3,0x83,0x8A,0x00,0xE3,0x83,0xA9,0x00,0xE3,0x83,0xA0,0x00,0xE3,0x82,0xA6,0x00,0xE3,0x83,0xB0,0x00,0xE3,0x83,
+    0x8E,0x00,0xE3,0x82,0xAA,0x00,0xE3,0x82,0xAF,0x00,0xE3,0x83,0xA4,0x00,0xE3,0x83,0x9E,0x00,0xE3,0x82,0xB1,0x00,0xE3,0x83,
+    0x95,0x00,0xE3,0x82,0xB3,0x00,0xE3,0x82,0xA8,0x00,0xE3,0x83,0x86,0x00,0xE3,0x82,0xA2,0x00,0xE3,0x82,0xB5,0x00,0xE3,0x82,
+    0xAD,0x00,0xE3,0x83,0xA6,0x00,0xE3,0x83,0xA1,0x00,0xE3,0x83,0x9F,0x00,0xE3,0x82,0xB7,0x00,0xE3,0x83,0xB1,0x00,0xE3,0x83,
+    0x92,0x00,0xE3,0x83,0xA2,0x00,0xE3,0x82,0xBB,0x00,0xE3,0x82,0xB9,0x00,0xE0,0xA9,0xA6,0x00,0xE0,0xA9,0xA7,0x00,0xE0,0xA9,
+    0xA8,0x00,0xE0,0xA9,0xA9,0x00,0xE0,0xA9,0xAA,0x00,0xE0,0xA9,0xAB,0x00,0xE0,0xA9,0xAC,0x00,0xE0,0xA9,0xAD,0x00,0xE0,0xA9,
+    0xAE,0x00,0xE0,0xA9,0xAF,0x00,0xD7,0x99,0xD7,0xB3,0x00,0xD7,0x98,0xD7,0xB3,0x00,0xD7,0x97,0xD7,0xB3,0x00,0xD7,0x96,0xD7,
+    0xB3,0x00,0xD7,0x95,0xD7,0xB3,0x00,0xD7,0x94,0xD7,0xB3,0x00,0xD7,0x93,0xD7,0xB3,0x00,0xD7,0x92,0xD7,0xB3,0x00,0xD7,0x91,
+    0xD7,0xB3,0x00,0xD7,0x90,0xD7,0xB3,0x00,0xD7,0xAA,0x00,0xD7,0xA9,0x00,0xD7,0xA8,0x00,0xD7,0xA7,0x00,0xD7,0xA6,0x00,0xD7,
+    0xA4,0x00,0xD7,0xA2,0x00,0xD7,0xA1,0x00,0xD7,0xA0,0x00,0xD7,0x9E,0x00,0xD7,0x9C,0x00,0xD7,0x9B,0x00,0xD7,0x99,0xD7,0x98,
+    0x00,0xD7,0x99,0xD7,0x97,0x00,0xD7,0x99,0xD7,0x96,0x00,0xD7,0x98,0xD7,0x96,0x00,0xD7,0x98,0xD7,0x95,0x00,0xD7,0x99,0x00,
+    0xD7,0x98,0x00,0xD7,0x97,0x00,0xD7,0x96,0x00,0xD7,0x95,0x00,0xD7,0x94,0x00,0xD7,0x93,0x00,0xD7,0x92,0x00,0xD7,0x91,0x00,
+    0xD7,0x90,0x00,0xE0,0xA7,0xA6,0x00,0xE0,0xA7,0xA7,0x00,0xE0,0xA7,0xA8,0x00,0xE0,0xA7,0xA9,0x00,0xE0,0xA7,0xAA,0x00,0xE0,
+    0xA7,0xAB,0x00,0xE0,0xA7,0xAC,0x00,0xE0,0xA7,0xAD,0x00,0xE0,0xA7,0xAE,0x00,0xE0,0xA7,0xAF,0x00,0xE3,0x80,0x87,0x00,0xE4,
+    0xB8,0x80,0x00,0xE4,0xBA,0x8C,0x00,0xE4,0xB8,0x89,0x00,0xE5,0x9B,0x9B,0x00,0xE4,0xBA,0x94,0x00,0xE5,0x85,0xAD,0x00,0xE4,
+    0xB8,0x83,0x00,0xE5,0x85,0xAB,0x00,0xE4,0xB9,0x9D,0x00,0xE0,0xAF,0xA6,0x00,0xE0,0xAF,0xA7,0x00,0xE0,0xAF,0xA8,0x00,0xE0,
+    0xAF,0xA9,0x00,0xE0,0xAF,0xAA,0x00,0xE0,0xAF,0xAB,0x00,0xE0,0xAF,0xAC,0x00,0xE0,0xAF,0xAD,0x00,0xE0,0xAF,0xAE,0x00,0xE0,
+    0xAF,0xAF,0x00,0xE0,0xB9,0x90,0x00,0xE0,0xB9,0x91,0x00,0xE0,0xB9,0x92,0x00,0xE0,0xB9,0x93,0x00,0xE0,0xB9,0x94,0x00,0xE0,
+    0xB9,0x95,0x00,0xE0,0xB9,0x96,0x00,0xE0,0xB9,0x97,0x00,0xE0,0xB9,0x98,0x00,0xE0,0xB9,0x99,0x00,0x30,0x00,0x31,0x00,0x32,
+    0x00,0x33,0x00,0x34,0x00,0x35,0x00,0x36,0x00,0x37,0x00,0x38,0x00,0x39,0x00,0xE1,0xA0,0x90,0x00,0xE1,0xA0,0x91,0x00,0xE1,
+    0xA0,0x92,0x00,0xE1,0xA0,0x93,0x00,0xE1,0xA0,0x94,0x00,0xE1,0xA0,0x95,0x00,0xE1,0xA0,0x96,0x00,0xE1,0xA0,0x97,0x00,0xE1,
+    0xA0,0x98,0x00,0xE1,0xA0,0x99,0x00,0xE2,0x97,0xA6,0x00,0xD6,0x84,0x00,0xD6,0x83,0x00,0xD6,0x82,0x00,0xD6,0x81,0x00,0xD6,
+    0x80,0x00,0xD5,0xBF,0x00,0xD5,0xBE,0x00,0xD5,0xBD,0x00,0xD5,0xBC,0x00,0xD5,0xBB,0x00,0xD5,0xBA,0x00,0xD5,0xB9,0x00,0xD5,
+    0xB8,0x00,0xD5,0xB7,0x00,0xD5,0xB6,0x00,0xD5,0xB5,0x00,0xD5,0xB4,0x00,0xD5,0xB3,0x00,0xD5,0xB2,0x00,0xD5,0xB1,0x00,0xD5,
+    0xB0,0x00,0xD5,0xAF,0x00,0xD5,0xAE,0x00,0xD5,0xAD,0x00,0xD5,0xAC,0x00,0xD5,0xAB,0x00,0xD5,0xAA,0x00,0xD5,0xA9,0x00,0xD5,
+    0xA8,0x00,0xD5,0xA7,0x00,0xD5,0xA6,0x00,0xD5,0xA5,0x00,0xD5,0xA4,0x00,0xD5,0xA3,0x00,0xD5,0xA2,0x00,0xD5,0xA1,0x00,0xE1,
+    0x9F,0xA0,0x00,0xE1,0x9F,0xA1,0x00,0xE1,0x9F,0xA2,0x00,0xE1,0x9F,0xA3,0x00,0xE1,0x9F,0xA4,0x00,0xE1,0x9F,0xA5,0x00,0xE1,
+    0x9F,0xA6,0x00,0xE1,0x9F,0xA7,0x00,0xE1,0x9F,0xA8,0x00,0xE1,0x9F,0xA9,0x00,0xDB,0xB0,0x00,0xDB,0xB1,0x00,0xDB,0xB2,0x00,
+    0xDB,0xB3,0x00,0xDB,0xB4,0x00,0xDB,0xB5,0x00,0xDB,0xB6,0x00,0xDB,0xB7,0x00,0xDB,0xB8,0x00,0xDB,0xB9,0x00,0xE0,0xBB,0x90,
+    0x00,0xE0,0xBB,0x91,0x00,0xE0,0xBB,0x92,0x00,0xE0,0xBB,0x93,0x00,0xE0,0xBB,0x94,0x00,0xE0,0xBB,0x95,0x00,0xE0,0xBB,0x96,
+    0x00,0xE0,0xBB,0x97,0x00,0xE0,0xBB,0x98,0x00,0xE0,0xBB,0x99,0x00,0xE3,0x83,0xB3,0x00,0xE1,0x83,0xB5,0x00,0xE1,0x83,0xB0,
+    0x00,0xE1,0x83,0xAF,0x00,0xE1,0x83,0xB4,0x00,0xE1,0x83,0xAE,0x00,0xE1,0x83,0xAD,0x00,0xE1,0x83,0xAC,0x00,0xE1,0x83,0xAB,
+    0x00,0xE1,0x83,0xAA,0x00,0xE1,0x83,0xA9,0x00,0xE1,0x83,0xA8,0x00,0xE1,0x83,0xA7,0x00,0xE1,0x83,0xA6,0x00,0xE1,0x83,0xA5,
+    0x00,0xE1,0x83,0xA4,0x00,0xE1,0x83,0xB3,0x00,0xE1,0x83,0xA2,0x00,0xE1,0x83,0xA1,0x00,0xE1,0x83,0xA0,0x00,0xE1,0x83,0x9F,
+    0x00,0xE1,0x83,0x9E,0x00,0xE1,0x83,0x9D,0x00,0xE1,0x83,0xB2,0x00,0xE1,0x83,0x9C,0x00,0xE1,0x83,0x9B,0x00,0xE1,0x83,0x9A,
+    0x00,0xE1,0x83,0x99,0x00,0xE1,0x83,0x98,0x00,0xE1,0x83,0x97,0x00,0xE1,0x83,0xB1,0x00,0xE1,0x83,0x96,0x00,0xE1,0x83,0x95,
+    0x00,0xE1,0x83,0x94,0x00,0xE1,0x83,0x93,0x00,0xE1,0x83,0x92,0x00,0xE1,0x83,0x91,0x00,0xE1,0x83,0x90,0x00,0xCE,0xB1,0x00,
+    0xCE,0xB2,0x00,0xCE,0xB3,0x00,0xCE,0xB4,0x00,0xCE,0xB5,0x00,0xCE,0xB6,0x00,0xCE,0xB7,0x00,0xCE,0xB8,0x00,0xCE,0xB9,0x00,
+    0xCE,0xBA,0x00,0xCE,0xBB,0x00,0xCE,0xBC,0x00,0xCE,0xBD,0x00,0xCE,0xBE,0x00,0xCE,0xBF,0x00,0xCF,0x80,0x00,0xCF,0x81,0x00,
+    0xCF,0x83,0x00,0xCF,0x84,0x00,0xCF,0x85,0x00,0xCF,0x86,0x00,0xCF,0x87,0x00,0xCF,0x88,0x00,0xCF,0x89,0x00,0xE3,0x81,0x82,
+    0x00,0xE3,0x81,0x84,0x00,0xE3,0x81,0x86,0x00,0xE3,0x81,0x88,0x00,0xE3,0x81,0x8A,0x00,0xE3,0x81,0x8B,0x00,0xE3,0x81,0x8D,
+    0x00,0xE3,0x81,0x8F,0x00,0xE3,0x81,0x91,0x00,0xE3,0x81,0x93,0x00,0xE3,0x81,0x95,0x00,0xE3,0x81,0x97,0x00,0xE3,0x81,0x99,
+    0x00,0xE3,0x81,0x9B,0x00,0xE3,0x81,0x9D,0x00,0xE3,0x81,0x9F,0x00,0xE3,0x81,0xA1,0x00,0xE3,0x81,0xA4,0x00,0xE3,0x81,0xA6,
+    0x00,0xE3,0x81,0xA8,0x00,0xE3,0x81,0xAA,0x00,0xE3,0x81,0xAB,0x00,0xE3,0x81,0xAC,0x00,0xE3,0x81,0xAD,0x00,0xE3,0x81,0xAE,
+    0x00,0xE3,0x81,0xAF,0x00,0xE3,0x81,0xB2,0x00,0xE3,0x81,0xB5,0x00,0xE3,0x81,0xB8,0x00,0xE3,0x81,0xBB,0x00,0xE3,0x81,0xBE,
+    0x00,0xE3,0x81,0xBF,0x00,0xE3,0x82,0x80,0x00,0xE3,0x82,0x81,0x00,0xE3,0x82,0x82,0x00,0xE3,0x82,0x84,0x00,0xE3,0x82,0x86,
+    0x00,0xE3,0x82,0x88,0x00,0xE3,0x82,0x89,0x00,0xE3,0x82,0x8A,0x00,0xE3,0x82,0x8B,0x00,0xE3,0x82,0x8C,0x00,0xE3,0x82,0x8D,
+    0x00,0xE3,0x82,0x8F,0x00,0xE3,0x82,0x90,0x00,0xE3,0x82,0x91,0x00,0xE3,0x82,0x92,0x00,0xE3,0x82,0x93,0x00,0x63,0x6D,0x00,
+    0x63,0x64,0x00,0x78,0x63,0x00,0x78,0x6C,0x00,0x69,0x78,0x00,0x69,0x76,0x00,0xE1,0x81,0x80,0x00,0xE1,0x81,0x81,0x00,0xE1,
+    0x81,0x82,0x00,0xE1,0x81,0x83,0x00,0xE1,0x81,0x84,0x00,0xE1,0x81,0x85,0x00,0xE1,0x81,0x86,0x00,0xE1,0x81,0x87,0x00,0xE1,
+    0x81,0x88,0x00,0xE1,0x81,0x89,0x00,0xD9,0xA0,0x00,0xD9,0xA1,0x00,0xD9,0xA2,0x00,0xD9,0xA3,0x00,0xD9,0xA4,0x00,0xD9,0xA5,
+    0x00,0xD9,0xA6,0x00,0xD9,0xA7,0x00,0xD9,0xA8,0x00,0xD9,0xA9,0x00,0xE0,0xAD,0xA6,0x00,0xE0,0xAD,0xA7,0x00,0xE0,0xAD,0xA8,
+    0x00,0xE0,0xAD,0xA9,0x00,0xE0,0xAD,0xAA,0x00,0xE0,0xAD,0xAB,0x00,0xE0,0xAD,0xAC,0x00,0xE0,0xAD,0xAD,0x00,0xE0,0xAD,0xAE,
+    0x00,0xE0,0xAD,0xAF,0x00,0xE0,0xA5,0xA6,0x00,0xE0,0xA5,0xA7,0x00,0xE0,0xA5,0xA8,0x00,0xE0,0xA5,0xA9,0x00,0xE0,0xA5,0xAA,
+    0x00,0xE0,0xA5,0xAB,0x00,0xE0,0xA5,0xAC,0x00,0xE0,0xA5,0xAD,0x00,0xE0,0xA5,0xAE,0x00,0xE0,0xA5,0xAF,0x00,0xE0,0xB3,0xA6,
+    0x00,0xE0,0xB3,0xA7,0x00,0xE0,0xB3,0xA8,0x00,0xE0,0xB3,0xA9,0x00,0xE0,0xB3,0xAA,0x00,0xE0,0xB3,0xAB,0x00,0xE0,0xB3,0xAC,
+    0x00,0xE0,0xB3,0xAD,0x00,0xE0,0xB3,0xAE,0x00,0xE0,0xB3,0xAF,0x00,
+};
+static const uint16_t athena_detail_counter_name_offsets[] = {
+    0u,7u,16u,23u,42u,54u,66u,81u,89u,94u,104u,116u,134u,149u,161u,170u,177u,185u,203u,215u,221u,226u,247u,257u,
+    264u,279u,289u,297u,303u,307u,316u,324u,333u,349u,361u,370u,382u,390u,403u,409u,420u,432u,441u,456u,
+};
+static const uint8_t athena_detail_counter_name_storage[] = {
+    0x74,0x65,0x6C,0x75,0x67,0x75,0x00,0x67,0x75,0x6A,0x61,0x72,0x61,0x74,0x69,0x00,0x73,0x71,0x75,0x61,0x72,0x65,0x00,0x63,
+    0x6A,0x6B,0x2D,0x65,0x61,0x72,0x74,0x68,0x6C,0x79,0x2D,0x62,0x72,0x61,0x6E,0x63,0x68,0x00,0x6C,0x6F,0x77,0x65,0x72,0x2D,
+    0x6C,0x61,0x74,0x69,0x6E,0x00,0x75,0x70,0x70,0x65,0x72,0x2D,0x6C,0x61,0x74,0x69,0x6E,0x00,0x75,0x70,0x70,0x65,0x72,0x2D,
+    0x61,0x72,0x6D,0x65,0x6E,0x69,0x61,0x6E,0x00,0x74,0x69,0x62,0x65,0x74,0x61,0x6E,0x00,0x64,0x69,0x73,0x63,0x00,0x6D,0x61,
+    0x6C,0x61,0x79,0x61,0x6C,0x61,0x6D,0x00,0x75,0x70,0x70,0x65,0x72,0x2D,0x72,0x6F,0x6D,0x61,0x6E,0x00,0x63,0x6A,0x6B,0x2D,
+    0x68,0x65,0x61,0x76,0x65,0x6E,0x6C,0x79,0x2D,0x73,0x74,0x65,0x6D,0x00,0x6B,0x61,0x74,0x61,0x6B,0x61,0x6E,0x61,0x2D,0x69,
+    0x72,0x6F,0x68,0x61,0x00,0x6C,0x6F,0x77,0x65,0x72,0x2D,0x61,0x6C,0x70,0x68,0x61,0x00,0x67,0x75,0x72,0x6D,0x75,0x6B,0x68,
+    0x69,0x00,0x68,0x65,0x62,0x72,0x65,0x77,0x00,0x62,0x65,0x6E,0x67,0x61,0x6C,0x69,0x00,0x64,0x69,0x73,0x63,0x6C,0x6F,0x73,
+    0x75,0x72,0x65,0x2D,0x63,0x6C,0x6F,0x73,0x65,0x64,0x00,0x63,0x6A,0x6B,0x2D,0x64,0x65,0x63,0x69,0x6D,0x61,0x6C,0x00,0x74,
+    0x61,0x6D,0x69,0x6C,0x00,0x74,0x68,0x61,0x69,0x00,0x64,0x65,0x63,0x69,0x6D,0x61,0x6C,0x2D,0x6C,0x65,0x61,0x64,0x69,0x6E,
+    0x67,0x2D,0x7A,0x65,0x72,0x6F,0x00,0x6D,0x6F,0x6E,0x67,0x6F,0x6C,0x69,0x61,0x6E,0x00,0x63,0x69,0x72,0x63,0x6C,0x65,0x00,
+    0x6C,0x6F,0x77,0x65,0x72,0x2D,0x61,0x72,0x6D,0x65,0x6E,0x69,0x61,0x6E,0x00,0x63,0x61,0x6D,0x62,0x6F,0x64,0x69,0x61,0x6E,
+    0x00,0x70,0x65,0x72,0x73,0x69,0x61,0x6E,0x00,0x6B,0x68,0x6D,0x65,0x72,0x00,0x6C,0x61,0x6F,0x00,0x6B,0x61,0x74,0x61,0x6B,
+    0x61,0x6E,0x61,0x00,0x64,0x65,0x63,0x69,0x6D,0x61,0x6C,0x00,0x67,0x65,0x6F,0x72,0x67,0x69,0x61,0x6E,0x00,0x64,0x69,0x73,
+    0x63,0x6C,0x6F,0x73,0x75,0x72,0x65,0x2D,0x6F,0x70,0x65,0x6E,0x00,0x6C,0x6F,0x77,0x65,0x72,0x2D,0x67,0x72,0x65,0x65,0x6B,
+    0x00,0x68,0x69,0x72,0x61,0x67,0x61,0x6E,0x61,0x00,0x6C,0x6F,0x77,0x65,0x72,0x2D,0x72,0x6F,0x6D,0x61,0x6E,0x00,0x6D,0x79,
+    0x61,0x6E,0x6D,0x61,0x72,0x00,0x61,0x72,0x61,0x62,0x69,0x63,0x2D,0x69,0x6E,0x64,0x69,0x63,0x00,0x6F,0x72,0x69,0x79,0x61,
+    0x00,0x64,0x65,0x76,0x61,0x6E,0x61,0x67,0x61,0x72,0x69,0x00,0x75,0x70,0x70,0x65,0x72,0x2D,0x61,0x6C,0x70,0x68,0x61,0x00,
+    0x61,0x72,0x6D,0x65,0x6E,0x69,0x61,0x6E,0x00,0x68,0x69,0x72,0x61,0x67,0x61,0x6E,0x61,0x2D,0x69,0x72,0x6F,0x68,0x61,0x00,
+    0x6B,0x61,0x6E,0x6E,0x61,0x64,0x61,0x00,
+};
+static const athena_css3_counter_symbol_t athena_detail_counter_symbols[] = {
+    {0u, 3u, {0u, 0u}},{0u, 4u, {0u, 0u}},{0u, 5u, {0u, 0u}},{0u, 6u, {0u, 0u}},
+    {0u, 7u, {0u, 0u}},{0u, 8u, {0u, 0u}},{0u, 9u, {0u, 0u}},{0u, 10u, {0u, 0u}},
+    {0u, 11u, {0u, 0u}},{0u, 12u, {0u, 0u}},{0u, 13u, {0u, 0u}},{0u, 14u, {0u, 0u}},
+    {0u, 15u, {0u, 0u}},{0u, 16u, {0u, 0u}},{0u, 17u, {0u, 0u}},{0u, 18u, {0u, 0u}},
+    {0u, 19u, {0u, 0u}},{0u, 20u, {0u, 0u}},{0u, 21u, {0u, 0u}},{0u, 22u, {0u, 0u}},
+    {0u, 24u, {0u, 0u}},{0u, 26u, {0u, 0u}},{0u, 27u, {0u, 0u}},{0u, 28u, {0u, 0u}},
+    {0u, 29u, {0u, 0u}},{0u, 30u, {0u, 0u}},{0u, 31u, {0u, 0u}},{0u, 32u, {0u, 0u}},
+    {0u, 33u, {0u, 0u}},{0u, 34u, {0u, 0u}},{0u, 35u, {0u, 0u}},{0u, 36u, {0u, 0u}},
+    {0u, 37u, {0u, 0u}},{0u, 38u, {0u, 0u}},{0u, 39u, {0u, 0u}},{0u, 40u, {0u, 0u}},
+    {0u, 41u, {0u, 0u}},{0u, 42u, {0u, 0u}},{0u, 43u, {0u, 0u}},{0u, 44u, {0u, 0u}},
+    {0u, 45u, {0u, 0u}},{0u, 46u, {0u, 0u}},{0u, 47u, {0u, 0u}},{0u, 48u, {0u, 0u}},
+    {0u, 49u, {0u, 0u}},{0u, 50u, {0u, 0u}},{0u, 51u, {0u, 0u}},{0u, 52u, {0u, 0u}},
+    {0u, 53u, {0u, 0u}},{0u, 54u, {0u, 0u}},{0u, 55u, {0u, 0u}},{0u, 56u, {0u, 0u}},
+    {0u, 57u, {0u, 0u}},{0u, 58u, {0u, 0u}},{0u, 59u, {0u, 0u}},{0u, 60u, {0u, 0u}},
+    {0u, 61u, {0u, 0u}},{0u, 62u, {0u, 0u}},{0u, 63u, {0u, 0u}},{0u, 64u, {0u, 0u}},
+    {0u, 65u, {0u, 0u}},{0u, 66u, {0u, 0u}},{0u, 67u, {0u, 0u}},{0u, 68u, {0u, 0u}},
+    {0u, 69u, {0u, 0u}},{0u, 70u, {0u, 0u}},{0u, 71u, {0u, 0u}},{0u, 72u, {0u, 0u}},
+    {0u, 73u, {0u, 0u}},{0u, 74u, {0u, 0u}},{0u, 75u, {0u, 0u}},{0u, 76u, {0u, 0u}},
+    {0u, 77u, {0u, 0u}},{0u, 78u, {0u, 0u}},{0u, 79u, {0u, 0u}},{0u, 80u, {0u, 0u}},
+    {0u, 81u, {0u, 0u}},{0u, 82u, {0u, 0u}},{0u, 83u, {0u, 0u}},{0u, 84u, {0u, 0u}},
+    {0u, 85u, {0u, 0u}},{0u, 86u, {0u, 0u}},{0u, 87u, {0u, 0u}},{0u, 88u, {0u, 0u}},
+    {0u, 89u, {0u, 0u}},{9000u, 90u, {0u, 0u}},{8000u, 91u, {0u, 0u}},{7000u, 92u, {0u, 0u}},
+    {6000u, 93u, {0u, 0u}},{5000u, 94u, {0u, 0u}},{4000u, 95u, {0u, 0u}},{3000u, 96u, {0u, 0u}},
+    {2000u, 97u, {0u, 0u}},{1000u, 98u, {0u, 0u}},{900u, 99u, {0u, 0u}},{800u, 100u, {0u, 0u}},
+    {700u, 101u, {0u, 0u}},{600u, 102u, {0u, 0u}},{500u, 103u, {0u, 0u}},{400u, 104u, {0u, 0u}},
+    {300u, 105u, {0u, 0u}},{200u, 106u, {0u, 0u}},{100u, 107u, {0u, 0u}},{90u, 108u, {0u, 0u}},
+    {80u, 109u, {0u, 0u}},{70u, 110u, {0u, 0u}},{60u, 111u, {0u, 0u}},{50u, 112u, {0u, 0u}},
+    {40u, 113u, {0u, 0u}},{30u, 114u, {0u, 0u}},{20u, 115u, {0u, 0u}},{10u, 116u, {0u, 0u}},
+    {9u, 117u, {0u, 0u}},{8u, 118u, {0u, 0u}},{7u, 119u, {0u, 0u}},{6u, 120u, {0u, 0u}},
+    {5u, 121u, {0u, 0u}},{4u, 122u, {0u, 0u}},{3u, 123u, {0u, 0u}},{2u, 124u, {0u, 0u}},
+    {1u, 125u, {0u, 0u}},{0u, 126u, {0u, 0u}},{0u, 127u, {0u, 0u}},{0u, 128u, {0u, 0u}},
+    {0u, 129u, {0u, 0u}},{0u, 130u, {0u, 0u}},{0u, 131u, {0u, 0u}},{0u, 132u, {0u, 0u}},
+    {0u, 133u, {0u, 0u}},{0u, 134u, {0u, 0u}},{0u, 135u, {0u, 0u}},{0u, 136u, {0u, 0u}},
+    {0u, 137u, {0u, 0u}},{0u, 138u, {0u, 0u}},{0u, 139u, {0u, 0u}},{0u, 140u, {0u, 0u}},
+    {0u, 141u, {0u, 0u}},{0u, 142u, {0u, 0u}},{0u, 143u, {0u, 0u}},{0u, 144u, {0u, 0u}},
+    {0u, 145u, {0u, 0u}},{0u, 146u, {0u, 0u}},{1000u, 76u, {0u, 0u}},{900u, 147u, {0u, 0u}},
+    {500u, 67u, {0u, 0u}},{400u, 148u, {0u, 0u}},{100u, 66u, {0u, 0u}},{90u, 149u, {0u, 0u}},
+    {50u, 75u, {0u, 0u}},{40u, 150u, {0u, 0u}},{10u, 87u, {0u, 0u}},{9u, 151u, {0u, 0u}},
+    {5u, 85u, {0u, 0u}},{4u, 152u, {0u, 0u}},{1u, 72u, {0u, 0u}},{0u, 153u, {0u, 0u}},
+    {0u, 154u, {0u, 0u}},{0u, 155u, {0u, 0u}},{0u, 156u, {0u, 0u}},{0u, 157u, {0u, 0u}},
+    {0u, 158u, {0u, 0u}},{0u, 159u, {0u, 0u}},{0u, 160u, {0u, 0u}},{0u, 161u, {0u, 0u}},
+    {0u, 162u, {0u, 0u}},{0u, 163u, {0u, 0u}},{0u, 164u, {0u, 0u}},{0u, 165u, {0u, 0u}},
+    {0u, 166u, {0u, 0u}},{0u, 167u, {0u, 0u}},{0u, 168u, {0u, 0u}},{0u, 169u, {0u, 0u}},
+    {0u, 170u, {0u, 0u}},{0u, 171u, {0u, 0u}},{0u, 172u, {0u, 0u}},{0u, 173u, {0u, 0u}},
+    {0u, 174u, {0u, 0u}},{0u, 175u, {0u, 0u}},{0u, 176u, {0u, 0u}},{0u, 177u, {0u, 0u}},
+    {0u, 178u, {0u, 0u}},{0u, 179u, {0u, 0u}},{0u, 180u, {0u, 0u}},{0u, 181u, {0u, 0u}},
+    {0u, 182u, {0u, 0u}},{0u, 183u, {0u, 0u}},{0u, 184u, {0u, 0u}},{0u, 185u, {0u, 0u}},
+    {0u, 186u, {0u, 0u}},{0u, 187u, {0u, 0u}},{0u, 188u, {0u, 0u}},{0u, 189u, {0u, 0u}},
+    {0u, 190u, {0u, 0u}},{0u, 191u, {0u, 0u}},{0u, 192u, {0u, 0u}},{0u, 193u, {0u, 0u}},
+    {0u, 194u, {0u, 0u}},{0u, 195u, {0u, 0u}},{0u, 196u, {0u, 0u}},{0u, 197u, {0u, 0u}},
+    {0u, 198u, {0u, 0u}},{0u, 199u, {0u, 0u}},{0u, 200u, {0u, 0u}},{0u, 201u, {0u, 0u}},
+    {0u, 202u, {0u, 0u}},{0u, 203u, {0u, 0u}},{0u, 204u, {0u, 0u}},{0u, 205u, {0u, 0u}},
+    {0u, 206u, {0u, 0u}},{0u, 207u, {0u, 0u}},{0u, 208u, {0u, 0u}},{0u, 209u, {0u, 0u}},
+    {0u, 210u, {0u, 0u}},{0u, 211u, {0u, 0u}},{0u, 212u, {0u, 0u}},{0u, 213u, {0u, 0u}},
+    {0u, 214u, {0u, 0u}},{0u, 215u, {0u, 0u}},{0u, 216u, {0u, 0u}},{0u, 217u, {0u, 0u}},
+    {0u, 218u, {0u, 0u}},{0u, 219u, {0u, 0u}},{10000u, 220u, {0u, 0u}},{9000u, 221u, {0u, 0u}},
+    {8000u, 222u, {0u, 0u}},{7000u, 223u, {0u, 0u}},{6000u, 224u, {0u, 0u}},{5000u, 225u, {0u, 0u}},
+    {4000u, 226u, {0u, 0u}},{3000u, 227u, {0u, 0u}},{2000u, 228u, {0u, 0u}},{1000u, 229u, {0u, 0u}},
+    {400u, 230u, {0u, 0u}},{300u, 231u, {0u, 0u}},{200u, 232u, {0u, 0u}},{100u, 233u, {0u, 0u}},
+    {90u, 234u, {0u, 0u}},{80u, 235u, {0u, 0u}},{70u, 236u, {0u, 0u}},{60u, 237u, {0u, 0u}},
+    {50u, 238u, {0u, 0u}},{40u, 239u, {0u, 0u}},{30u, 240u, {0u, 0u}},{20u, 241u, {0u, 0u}},
+    {19u, 242u, {0u, 0u}},{18u, 243u, {0u, 0u}},{17u, 244u, {0u, 0u}},{16u, 245u, {0u, 0u}},
+    {15u, 246u, {0u, 0u}},{10u, 247u, {0u, 0u}},{9u, 248u, {0u, 0u}},{8u, 249u, {0u, 0u}},
+    {7u, 250u, {0u, 0u}},{6u, 251u, {0u, 0u}},{5u, 252u, {0u, 0u}},{4u, 253u, {0u, 0u}},
+    {3u, 254u, {0u, 0u}},{2u, 255u, {0u, 0u}},{1u, 256u, {0u, 0u}},{0u, 257u, {0u, 0u}},
+    {0u, 258u, {0u, 0u}},{0u, 259u, {0u, 0u}},{0u, 260u, {0u, 0u}},{0u, 261u, {0u, 0u}},
+    {0u, 262u, {0u, 0u}},{0u, 263u, {0u, 0u}},{0u, 264u, {0u, 0u}},{0u, 265u, {0u, 0u}},
+    {0u, 266u, {0u, 0u}},{0u, 267u, {0u, 0u}},{0u, 268u, {0u, 0u}},{0u, 269u, {0u, 0u}},
+    {0u, 270u, {0u, 0u}},{0u, 271u, {0u, 0u}},{0u, 272u, {0u, 0u}},{0u, 273u, {0u, 0u}},
+    {0u, 274u, {0u, 0u}},{0u, 275u, {0u, 0u}},{0u, 276u, {0u, 0u}},{0u, 277u, {0u, 0u}},
+    {0u, 278u, {0u, 0u}},{0u, 279u, {0u, 0u}},{0u, 280u, {0u, 0u}},{0u, 281u, {0u, 0u}},
+    {0u, 282u, {0u, 0u}},{0u, 283u, {0u, 0u}},{0u, 284u, {0u, 0u}},{0u, 285u, {0u, 0u}},
+    {0u, 286u, {0u, 0u}},{0u, 287u, {0u, 0u}},{0u, 288u, {0u, 0u}},{0u, 289u, {0u, 0u}},
+    {0u, 290u, {0u, 0u}},{0u, 291u, {0u, 0u}},{0u, 292u, {0u, 0u}},{0u, 293u, {0u, 0u}},
+    {0u, 294u, {0u, 0u}},{0u, 295u, {0u, 0u}},{0u, 296u, {0u, 0u}},{0u, 297u, {0u, 0u}},
+    {0u, 298u, {0u, 0u}},{0u, 299u, {0u, 0u}},{0u, 300u, {0u, 0u}},{0u, 301u, {0u, 0u}},
+    {0u, 302u, {0u, 0u}},{0u, 303u, {0u, 0u}},{0u, 304u, {0u, 0u}},{0u, 305u, {0u, 0u}},
+    {0u, 306u, {0u, 0u}},{0u, 307u, {0u, 0u}},{0u, 308u, {0u, 0u}},{0u, 309u, {0u, 0u}},
+    {0u, 310u, {0u, 0u}},{0u, 311u, {0u, 0u}},{0u, 312u, {0u, 0u}},{0u, 313u, {0u, 0u}},
+    {0u, 314u, {0u, 0u}},{0u, 315u, {0u, 0u}},{0u, 316u, {0u, 0u}},{0u, 317u, {0u, 0u}},
+    {9000u, 318u, {0u, 0u}},{8000u, 319u, {0u, 0u}},{7000u, 320u, {0u, 0u}},{6000u, 321u, {0u, 0u}},
+    {5000u, 322u, {0u, 0u}},{4000u, 323u, {0u, 0u}},{3000u, 324u, {0u, 0u}},{2000u, 325u, {0u, 0u}},
+    {1000u, 326u, {0u, 0u}},{900u, 327u, {0u, 0u}},{800u, 328u, {0u, 0u}},{700u, 329u, {0u, 0u}},
+    {600u, 330u, {0u, 0u}},{500u, 331u, {0u, 0u}},{400u, 332u, {0u, 0u}},{300u, 333u, {0u, 0u}},
+    {200u, 334u, {0u, 0u}},{100u, 335u, {0u, 0u}},{90u, 336u, {0u, 0u}},{80u, 337u, {0u, 0u}},
+    {70u, 338u, {0u, 0u}},{60u, 339u, {0u, 0u}},{50u, 340u, {0u, 0u}},{40u, 341u, {0u, 0u}},
+    {30u, 342u, {0u, 0u}},{20u, 343u, {0u, 0u}},{10u, 344u, {0u, 0u}},{9u, 345u, {0u, 0u}},
+    {8u, 346u, {0u, 0u}},{7u, 347u, {0u, 0u}},{6u, 348u, {0u, 0u}},{5u, 349u, {0u, 0u}},
+    {4u, 350u, {0u, 0u}},{3u, 351u, {0u, 0u}},{2u, 352u, {0u, 0u}},{1u, 353u, {0u, 0u}},
+    {0u, 354u, {0u, 0u}},{0u, 355u, {0u, 0u}},{0u, 356u, {0u, 0u}},{0u, 357u, {0u, 0u}},
+    {0u, 358u, {0u, 0u}},{0u, 359u, {0u, 0u}},{0u, 360u, {0u, 0u}},{0u, 361u, {0u, 0u}},
+    {0u, 362u, {0u, 0u}},{0u, 363u, {0u, 0u}},{0u, 364u, {0u, 0u}},{0u, 365u, {0u, 0u}},
+    {0u, 366u, {0u, 0u}},{0u, 367u, {0u, 0u}},{0u, 368u, {0u, 0u}},{0u, 369u, {0u, 0u}},
+    {0u, 370u, {0u, 0u}},{0u, 371u, {0u, 0u}},{0u, 372u, {0u, 0u}},{0u, 373u, {0u, 0u}},
+    {0u, 374u, {0u, 0u}},{0u, 375u, {0u, 0u}},{0u, 376u, {0u, 0u}},{0u, 377u, {0u, 0u}},
+    {0u, 378u, {0u, 0u}},{0u, 379u, {0u, 0u}},{0u, 380u, {0u, 0u}},{0u, 381u, {0u, 0u}},
+    {0u, 382u, {0u, 0u}},{0u, 383u, {0u, 0u}},{0u, 384u, {0u, 0u}},{10000u, 385u, {0u, 0u}},
+    {9000u, 386u, {0u, 0u}},{8000u, 387u, {0u, 0u}},{7000u, 388u, {0u, 0u}},{6000u, 389u, {0u, 0u}},
+    {5000u, 390u, {0u, 0u}},{4000u, 391u, {0u, 0u}},{3000u, 392u, {0u, 0u}},{2000u, 393u, {0u, 0u}},
+    {1000u, 394u, {0u, 0u}},{900u, 395u, {0u, 0u}},{800u, 396u, {0u, 0u}},{700u, 397u, {0u, 0u}},
+    {600u, 398u, {0u, 0u}},{500u, 399u, {0u, 0u}},{400u, 400u, {0u, 0u}},{300u, 401u, {0u, 0u}},
+    {200u, 402u, {0u, 0u}},{100u, 403u, {0u, 0u}},{90u, 404u, {0u, 0u}},{80u, 405u, {0u, 0u}},
+    {70u, 406u, {0u, 0u}},{60u, 407u, {0u, 0u}},{50u, 408u, {0u, 0u}},{40u, 409u, {0u, 0u}},
+    {30u, 410u, {0u, 0u}},{20u, 411u, {0u, 0u}},{10u, 412u, {0u, 0u}},{9u, 413u, {0u, 0u}},
+    {8u, 414u, {0u, 0u}},{7u, 415u, {0u, 0u}},{6u, 416u, {0u, 0u}},{5u, 417u, {0u, 0u}},
+    {4u, 418u, {0u, 0u}},{3u, 419u, {0u, 0u}},{2u, 420u, {0u, 0u}},{1u, 421u, {0u, 0u}},
+    {0u, 422u, {0u, 0u}},{0u, 423u, {0u, 0u}},{0u, 424u, {0u, 0u}},{0u, 425u, {0u, 0u}},
+    {0u, 426u, {0u, 0u}},{0u, 427u, {0u, 0u}},{0u, 428u, {0u, 0u}},{0u, 429u, {0u, 0u}},
+    {0u, 430u, {0u, 0u}},{0u, 431u, {0u, 0u}},{0u, 432u, {0u, 0u}},{0u, 433u, {0u, 0u}},
+    {0u, 434u, {0u, 0u}},{0u, 435u, {0u, 0u}},{0u, 436u, {0u, 0u}},{0u, 437u, {0u, 0u}},
+    {0u, 438u, {0u, 0u}},{0u, 439u, {0u, 0u}},{0u, 440u, {0u, 0u}},{0u, 441u, {0u, 0u}},
+    {0u, 442u, {0u, 0u}},{0u, 443u, {0u, 0u}},{0u, 444u, {0u, 0u}},{0u, 445u, {0u, 0u}},
+    {0u, 446u, {0u, 0u}},{0u, 447u, {0u, 0u}},{0u, 448u, {0u, 0u}},{0u, 449u, {0u, 0u}},
+    {0u, 450u, {0u, 0u}},{0u, 451u, {0u, 0u}},{0u, 452u, {0u, 0u}},{0u, 453u, {0u, 0u}},
+    {0u, 454u, {0u, 0u}},{0u, 455u, {0u, 0u}},{0u, 456u, {0u, 0u}},{0u, 457u, {0u, 0u}},
+    {0u, 458u, {0u, 0u}},{0u, 459u, {0u, 0u}},{0u, 460u, {0u, 0u}},{0u, 461u, {0u, 0u}},
+    {0u, 462u, {0u, 0u}},{0u, 463u, {0u, 0u}},{0u, 464u, {0u, 0u}},{0u, 465u, {0u, 0u}},
+    {0u, 466u, {0u, 0u}},{0u, 467u, {0u, 0u}},{0u, 468u, {0u, 0u}},{0u, 469u, {0u, 0u}},
+    {0u, 470u, {0u, 0u}},{0u, 471u, {0u, 0u}},{0u, 472u, {0u, 0u}},{0u, 473u, {0u, 0u}},
+    {0u, 474u, {0u, 0u}},{0u, 475u, {0u, 0u}},{0u, 476u, {0u, 0u}},{0u, 477u, {0u, 0u}},
+    {0u, 478u, {0u, 0u}},{0u, 479u, {0u, 0u}},{0u, 480u, {0u, 0u}},{0u, 481u, {0u, 0u}},
+    {0u, 482u, {0u, 0u}},{0u, 483u, {0u, 0u}},{0u, 484u, {0u, 0u}},{0u, 485u, {0u, 0u}},
+    {0u, 486u, {0u, 0u}},{0u, 487u, {0u, 0u}},{0u, 488u, {0u, 0u}},{0u, 489u, {0u, 0u}},
+    {0u, 490u, {0u, 0u}},{0u, 491u, {0u, 0u}},{0u, 492u, {0u, 0u}},{0u, 493u, {0u, 0u}},
+    {1000u, 50u, {0u, 0u}},{900u, 494u, {0u, 0u}},{500u, 41u, {0u, 0u}},{400u, 495u, {0u, 0u}},
+    {100u, 40u, {0u, 0u}},{90u, 496u, {0u, 0u}},{50u, 49u, {0u, 0u}},{40u, 497u, {0u, 0u}},
+    {10u, 61u, {0u, 0u}},{9u, 498u, {0u, 0u}},{5u, 59u, {0u, 0u}},{4u, 499u, {0u, 0u}},
+    {1u, 46u, {0u, 0u}},{0u, 500u, {0u, 0u}},{0u, 501u, {0u, 0u}},{0u, 502u, {0u, 0u}},
+    {0u, 503u, {0u, 0u}},{0u, 504u, {0u, 0u}},{0u, 505u, {0u, 0u}},{0u, 506u, {0u, 0u}},
+    {0u, 507u, {0u, 0u}},{0u, 508u, {0u, 0u}},{0u, 509u, {0u, 0u}},{0u, 510u, {0u, 0u}},
+    {0u, 511u, {0u, 0u}},{0u, 512u, {0u, 0u}},{0u, 513u, {0u, 0u}},{0u, 514u, {0u, 0u}},
+    {0u, 515u, {0u, 0u}},{0u, 516u, {0u, 0u}},{0u, 517u, {0u, 0u}},{0u, 518u, {0u, 0u}},
+    {0u, 519u, {0u, 0u}},{0u, 520u, {0u, 0u}},{0u, 521u, {0u, 0u}},{0u, 522u, {0u, 0u}},
+    {0u, 523u, {0u, 0u}},{0u, 524u, {0u, 0u}},{0u, 525u, {0u, 0u}},{0u, 526u, {0u, 0u}},
+    {0u, 527u, {0u, 0u}},{0u, 528u, {0u, 0u}},{0u, 529u, {0u, 0u}},{0u, 530u, {0u, 0u}},
+    {0u, 531u, {0u, 0u}},{0u, 532u, {0u, 0u}},{0u, 533u, {0u, 0u}},{0u, 534u, {0u, 0u}},
+    {0u, 535u, {0u, 0u}},{0u, 536u, {0u, 0u}},{0u, 537u, {0u, 0u}},{0u, 538u, {0u, 0u}},
+    {0u, 539u, {0u, 0u}},{0u, 540u, {0u, 0u}},{0u, 541u, {0u, 0u}},{0u, 542u, {0u, 0u}},
+    {0u, 543u, {0u, 0u}},{0u, 544u, {0u, 0u}},{0u, 545u, {0u, 0u}},{0u, 546u, {0u, 0u}},
+    {0u, 547u, {0u, 0u}},{0u, 548u, {0u, 0u}},{0u, 549u, {0u, 0u}},
+};
+static const uint16_t athena_detail_counter_style_symbol_indices[] = {
+    0u,1u,2u,3u,4u,5u,6u,7u,8u,9u,10u,11u,12u,13u,14u,15u,16u,17u,18u,19u,20u,21u,22u,23u,
+    24u,25u,26u,27u,28u,29u,30u,31u,32u,33u,34u,35u,36u,37u,38u,39u,40u,41u,42u,43u,44u,45u,46u,47u,
+    48u,49u,50u,51u,52u,53u,54u,55u,56u,57u,58u,59u,60u,61u,62u,63u,64u,65u,66u,67u,68u,69u,70u,71u,
+    72u,73u,74u,75u,76u,77u,78u,79u,80u,81u,82u,83u,84u,85u,86u,87u,88u,89u,90u,91u,92u,93u,94u,95u,
+    96u,97u,98u,99u,100u,101u,102u,103u,104u,105u,106u,107u,108u,109u,110u,111u,112u,113u,114u,115u,116u,117u,118u,119u,
+    120u,121u,122u,123u,124u,125u,126u,127u,128u,129u,130u,131u,132u,133u,134u,135u,136u,137u,138u,139u,140u,141u,142u,143u,
+    144u,145u,146u,147u,148u,149u,150u,151u,152u,153u,154u,155u,156u,157u,158u,159u,160u,161u,162u,163u,164u,165u,166u,167u,
+    168u,169u,170u,171u,172u,173u,174u,175u,176u,177u,178u,179u,180u,181u,182u,183u,184u,185u,186u,187u,188u,189u,190u,191u,
+    192u,193u,194u,195u,196u,197u,198u,199u,200u,201u,202u,203u,204u,205u,206u,207u,208u,209u,210u,211u,33u,34u,35u,36u,
+    37u,38u,39u,40u,41u,42u,43u,44u,45u,46u,47u,48u,49u,50u,51u,52u,53u,54u,55u,56u,57u,58u,212u,213u,
+    214u,215u,216u,217u,218u,219u,220u,221u,222u,223u,224u,225u,226u,227u,228u,229u,230u,231u,232u,233u,234u,235u,236u,237u,
+    238u,239u,240u,241u,242u,243u,244u,245u,246u,247u,248u,249u,250u,251u,252u,253u,254u,255u,256u,257u,258u,259u,260u,261u,
+    262u,263u,264u,265u,266u,267u,268u,269u,270u,271u,272u,273u,274u,275u,276u,277u,278u,279u,280u,281u,282u,283u,284u,285u,
+    286u,287u,288u,289u,290u,291u,292u,293u,294u,295u,296u,297u,298u,299u,300u,301u,302u,303u,304u,305u,306u,307u,308u,309u,
+    310u,311u,312u,313u,314u,315u,316u,317u,318u,319u,320u,321u,322u,323u,324u,325u,326u,327u,328u,329u,330u,331u,332u,333u,
+    334u,335u,336u,337u,338u,339u,340u,341u,342u,343u,344u,345u,346u,347u,348u,349u,350u,351u,352u,353u,354u,355u,356u,357u,
+    358u,359u,360u,361u,362u,363u,364u,365u,366u,367u,368u,369u,370u,371u,372u,373u,374u,375u,356u,357u,358u,359u,360u,361u,
+    362u,363u,364u,365u,376u,377u,378u,379u,380u,381u,382u,383u,384u,385u,200u,165u,188u,198u,191u,178u,202u,192u,195u,197u,
+    201u,206u,211u,210u,182u,180u,172u,183u,199u,171u,185u,168u,174u,184u,190u,167u,208u,196u,170u,169u,194u,205u,187u,204u,
+    209u,193u,203u,179u,186u,173u,175u,181u,166u,177u,189u,207u,176u,386u,299u,300u,301u,302u,303u,304u,305u,306u,307u,308u,
+    387u,388u,389u,390u,391u,392u,393u,394u,395u,396u,397u,398u,399u,400u,401u,402u,403u,404u,405u,406u,407u,408u,409u,410u,
+    411u,412u,413u,414u,415u,416u,417u,418u,419u,420u,421u,422u,423u,424u,425u,426u,427u,428u,429u,430u,431u,432u,433u,434u,
+    435u,436u,437u,438u,439u,440u,441u,442u,443u,444u,445u,446u,447u,448u,449u,450u,451u,452u,453u,454u,455u,456u,457u,458u,
+    459u,460u,461u,462u,463u,464u,465u,466u,467u,468u,469u,470u,471u,472u,473u,474u,475u,476u,477u,478u,479u,480u,481u,482u,
+    483u,484u,485u,486u,487u,488u,489u,490u,491u,492u,493u,494u,495u,496u,497u,498u,499u,500u,501u,502u,503u,504u,505u,506u,
+    507u,508u,509u,510u,511u,512u,513u,514u,515u,516u,517u,518u,519u,520u,521u,522u,523u,524u,525u,526u,527u,528u,529u,530u,
+    531u,532u,533u,534u,535u,536u,537u,538u,539u,540u,541u,542u,543u,544u,545u,546u,547u,548u,59u,60u,61u,62u,63u,64u,
+    65u,66u,67u,68u,69u,70u,71u,72u,73u,74u,75u,76u,77u,78u,79u,80u,81u,82u,83u,84u,85u,86u,87u,88u,
+    89u,90u,91u,92u,93u,94u,95u,96u,97u,98u,99u,100u,101u,102u,103u,104u,105u,106u,107u,108u,109u,110u,111u,112u,
+    113u,114u,115u,116u,117u,118u,119u,120u,449u,490u,473u,469u,477u,476u,467u,464u,487u,470u,488u,494u,491u,453u,485u,463u,
+    489u,462u,465u,471u,468u,486u,480u,450u,492u,472u,452u,455u,483u,478u,456u,475u,457u,451u,466u,448u,458u,454u,484u,481u,
+    479u,459u,493u,474u,482u,461u,460u,549u,550u,551u,552u,553u,554u,555u,556u,557u,558u,
+};
+static const athena_css3_counter_style_t athena_detail_counter_styles[] = {
+    {0u, 65535u, 65535u, 0u, 10u, 0u, 1u, 1u, 2u, -32768, 32767, 0u, 1u, 30u, 1u, 1u, 0x0221u},
+    {1u, 65535u, 65535u, 10u, 10u, 0u, 1u, 1u, 2u, -32768, 32767, 0u, 1u, 30u, 1u, 1u, 0x0DC6u},
+    {2u, 65535u, 65535u, 20u, 1u, 0u, 1u, 1u, 23u, -32768, 32767, 0u, 1u, 30u, 5u, 33u, 0x1246u},
+    {3u, 65535u, 65535u, 21u, 12u, 0u, 1u, 1u, 25u, -32768, 32767, 0u, 1u, 18u, 6u, 97u, 0x1326u},
+    {4u, 65535u, 13u, 33u, 26u, 0u, 1u, 1u, 2u, -32768, 32767, 0u, 1u, 30u, 2u, 129u, 0x1491u},
+    {5u, 65535u, 40u, 59u, 26u, 0u, 1u, 1u, 2u, -32768, 32767, 0u, 1u, 30u, 2u, 129u, 0x1620u},
+    {6u, 65535u, 41u, 85u, 36u, 0u, 1u, 1u, 2u, 1, 9999, 0u, 1u, 30u, 4u, 131u, 0x18D9u},
+    {7u, 65535u, 65535u, 121u, 10u, 0u, 1u, 1u, 2u, -32768, 32767, 0u, 1u, 30u, 1u, 1u, 0x2B16u},
+    {8u, 65535u, 65535u, 131u, 1u, 0u, 1u, 1u, 23u, -32768, 32767, 0u, 1u, 30u, 5u, 33u, 0x340Cu},
+    {9u, 65535u, 65535u, 132u, 10u, 0u, 1u, 1u, 2u, -32768, 32767, 0u, 1u, 30u, 1u, 1u, 0x363Cu},
+    {10u, 65535u, 65535u, 142u, 13u, 0u, 1u, 1u, 2u, 1, 3999, 0u, 1u, 30u, 4u, 3u, 0x3813u},
+    {11u, 65535u, 65535u, 155u, 10u, 0u, 1u, 1u, 25u, -32768, 32767, 0u, 1u, 18u, 6u, 97u, 0x388Au},
+    {12u, 65535u, 65535u, 165u, 47u, 0u, 1u, 1u, 25u, -32768, 32767, 0u, 1u, 30u, 2u, 33u, 0x430Du},
+    {13u, 65535u, 65535u, 212u, 26u, 0u, 1u, 1u, 2u, -32768, 32767, 0u, 1u, 30u, 2u, 1u, 0x439Bu},
+    {14u, 65535u, 65535u, 238u, 10u, 0u, 1u, 1u, 2u, -32768, 32767, 0u, 1u, 30u, 1u, 1u, 0x44DBu},
+    {15u, 65535u, 65535u, 248u, 37u, 0u, 1u, 1u, 2u, 1, 10999, 0u, 1u, 30u, 4u, 3u, 0x4A3Eu},
+    {16u, 65535u, 65535u, 285u, 10u, 0u, 1u, 1u, 2u, -32768, 32767, 0u, 1u, 30u, 1u, 1u, 0x4E59u},
+    {17u, 65535u, 65535u, 295u, 0u, 0u, 1u, 1u, 23u, -32768, 32767, 0u, 1u, 30u, 5u, 33u, 0x5023u},
+    {18u, 65535u, 65535u, 295u, 10u, 0u, 1u, 1u, 25u, 0, 32767, 0u, 1u, 30u, 1u, 35u, 0x524Bu},
+    {19u, 65535u, 65535u, 305u, 10u, 0u, 1u, 1u, 2u, -32768, 32767, 0u, 1u, 30u, 1u, 1u, 0x540Cu},
+    {20u, 65535u, 65535u, 315u, 10u, 0u, 1u, 1u, 2u, -32768, 32767, 0u, 1u, 30u, 1u, 1u, 0x543Bu},
+    {21u, 65535u, 30u, 325u, 10u, 0u, 1u, 1u, 2u, -32768, 32767, 2u, 297u, 30u, 1u, 133u, 0x6408u},
+    {22u, 65535u, 65535u, 335u, 10u, 0u, 1u, 1u, 2u, -32768, 32767, 0u, 1u, 30u, 1u, 1u, 0x667Fu},
+    {23u, 65535u, 65535u, 345u, 1u, 0u, 1u, 1u, 23u, -32768, 32767, 0u, 1u, 30u, 5u, 33u, 0x7089u},
+    {24u, 65535u, 65535u, 346u, 36u, 0u, 1u, 1u, 2u, 1, 9999, 0u, 1u, 30u, 4u, 3u, 0x7752u},
+    {25u, 65535u, 65535u, 382u, 10u, 0u, 1u, 1u, 2u, -32768, 32767, 0u, 1u, 30u, 1u, 1u, 0x79EFu},
+    {26u, 65535u, 65535u, 392u, 10u, 0u, 1u, 1u, 2u, -32768, 32767, 0u, 1u, 30u, 1u, 1u, 0x7D53u},
+    {27u, 65535u, 25u, 402u, 10u, 0u, 1u, 1u, 2u, -32768, 32767, 0u, 1u, 30u, 1u, 129u, 0x802Au},
+    {28u, 65535u, 65535u, 412u, 10u, 0u, 1u, 1u, 2u, -32768, 32767, 0u, 1u, 30u, 1u, 1u, 0x81A3u},
+    {29u, 65535u, 65535u, 422u, 48u, 0u, 1u, 1u, 25u, -32768, 32767, 0u, 1u, 30u, 2u, 33u, 0x8B9Bu},
+    {30u, 65535u, 65535u, 470u, 10u, 0u, 1u, 1u, 2u, -32768, 32767, 0u, 1u, 30u, 1u, 1u, 0x8D4Cu},
+    {31u, 65535u, 65535u, 480u, 37u, 0u, 1u, 1u, 2u, 1, 19999, 0u, 1u, 30u, 4u, 3u, 0x9F73u},
+    {32u, 65535u, 65535u, 517u, 0u, 0u, 1u, 1u, 23u, -32768, 32767, 0u, 1u, 30u, 5u, 33u, 0xA1D3u},
+    {33u, 65535u, 65535u, 517u, 24u, 0u, 1u, 1u, 2u, -32768, 32767, 0u, 1u, 30u, 2u, 1u, 0xA5F3u},
+    {34u, 65535u, 65535u, 541u, 48u, 0u, 1u, 1u, 25u, -32768, 32767, 0u, 1u, 30u, 2u, 33u, 0xAA56u},
+    {35u, 65535u, 65535u, 589u, 13u, 0u, 1u, 1u, 2u, 1, 3999, 0u, 1u, 30u, 4u, 3u, 0xB0E2u},
+    {36u, 65535u, 65535u, 602u, 10u, 0u, 1u, 1u, 2u, -32768, 32767, 0u, 1u, 30u, 1u, 1u, 0xC418u},
+    {37u, 65535u, 65535u, 612u, 10u, 0u, 1u, 1u, 2u, -32768, 32767, 0u, 1u, 30u, 1u, 1u, 0xCAA5u},
+    {38u, 65535u, 65535u, 622u, 10u, 0u, 1u, 1u, 2u, -32768, 32767, 0u, 1u, 30u, 1u, 1u, 0xCD11u},
+    {39u, 65535u, 65535u, 632u, 10u, 0u, 1u, 1u, 2u, -32768, 32767, 0u, 1u, 30u, 1u, 1u, 0xD227u},
+    {40u, 65535u, 65535u, 642u, 26u, 0u, 1u, 1u, 2u, -32768, 32767, 0u, 1u, 30u, 2u, 1u, 0xE126u},
+    {41u, 65535u, 65535u, 668u, 36u, 0u, 1u, 1u, 2u, 1, 9999, 0u, 1u, 30u, 4u, 3u, 0xEF82u},
+    {42u, 65535u, 65535u, 704u, 47u, 0u, 1u, 1u, 25u, -32768, 32767, 0u, 1u, 30u, 2u, 33u, 0xF190u},
+    {43u, 65535u, 65535u, 751u, 10u, 0u, 1u, 1u, 2u, -32768, 32767, 0u, 1u, 30u, 1u, 1u, 0xF83Fu},
+};
+/* Generated complex counter styles; see tools/counter_style_data.py. */
+static const uint16_t athena_detail_counter_extra_text_offsets[] = {
+    0u,4u,5u,9u,13u,17u,21u,25u,29u,33u,37u,41u,45u,49u,53u,57u,61u,74u,81u,88u,95u,102u,109u,116u,
+    123u,130u,134u,141u,148u,155u,162u,169u,176u,183u,190u,194u,201u,208u,215u,222u,229u,236u,243u,250u,254u,258u,262u,266u,
+    270u,274u,278u,282u,286u,290u,294u,309u,312u,319u,326u,333u,340u,347u,354u,361u,368u,375u,382u,389u,396u,403u,410u,417u,
+    424u,431u,438u,445u,452u,459u,466u,473u,480u,487u,494u,501u,505u,509u,513u,517u,521u,525u,529u,533u,537u,541u,548u,555u,
+    562u,569u,576u,583u,590u,597u,604u,611u,618u,625u,632u,639u,646u,653u,660u,667u,674u,681u,688u,695u,702u,709u,716u,723u,
+    730u,737u,744u,751u,758u,765u,772u,779u,786u,793u,800u,807u,811u,815u,819u,823u,827u,831u,
+};
+static const uint8_t athena_detail_counter_extra_text_storage[] = {
+    0xE8,0xB2,0xA0,0x00,0x00,0xE3,0x80,0x81,0x00,0xE9,0x9B,0xB6,0x00,0xE5,0xA3,0xB9,0x00,0xE8,0xB2,0xB3,0x00,0xE5,0x8F,0x83,
+    0x00,0xE8,0x82,0x86,0x00,0xE4,0xBC,0x8D,0x00,0xE9,0x99,0xB8,0x00,0xE6,0x9F,0x92,0x00,0xE6,0x8D,0x8C,0x00,0xE7,0x8E,0x96,
+    0x00,0xE4,0xBB,0x9F,0x00,0xE4,0xBD,0xB0,0x00,0xE6,0x8B,0xBE,0x00,0xE3,0x83,0x9E,0xE3,0x82,0xA4,0xE3,0x83,0x8A,0xE3,0x82,
+    0xB9,0x00,0xE4,0xB9,0x9D,0xE5,0x8D,0x83,0x00,0xE5,0x85,0xAB,0xE5,0x8D,0x83,0x00,0xE4,0xB8,0x83,0xE5,0x8D,0x83,0x00,0xE5,
+    0x85,0xAD,0xE5,0x8D,0x83,0x00,0xE4,0xBA,0x94,0xE5,0x8D,0x83,0x00,0xE5,0x9B,0x9B,0xE5,0x8D,0x83,0x00,0xE4,0xB8,0x89,0xE5,
+    0x8D,0x83,0x00,0xE4,0xBA,0x8C,0xE5,0x8D,0x83,0x00,0xE5,0x8D,0x83,0x00,0xE4,0xB9,0x9D,0xE7,0x99,0xBE,0x00,0xE5,0x85,0xAB,
+    0xE7,0x99,0xBE,0x00,0xE4,0xB8,0x83,0xE7,0x99,0xBE,0x00,0xE5,0x85,0xAD,0xE7,0x99,0xBE,0x00,0xE4,0xBA,0x94,0xE7,0x99,0xBE,
+    0x00,0xE5,0x9B,0x9B,0xE7,0x99,0xBE,0x00,0xE4,0xB8,0x89,0xE7,0x99,0xBE,0x00,0xE4,0xBA,0x8C,0xE7,0x99,0xBE,0x00,0xE7,0x99,
+    0xBE,0x00,0xE4,0xB9,0x9D,0xE5,0x8D,0x81,0x00,0xE5,0x85,0xAB,0xE5,0x8D,0x81,0x00,0xE4,0xB8,0x83,0xE5,0x8D,0x81,0x00,0xE5,
+    0x85,0xAD,0xE5,0x8D,0x81,0x00,0xE4,0xBA,0x94,0xE5,0x8D,0x81,0x00,0xE5,0x9B,0x9B,0xE5,0x8D,0x81,0x00,0xE4,0xB8,0x89,0xE5,
+    0x8D,0x81,0x00,0xE4,0xBA,0x8C,0xE5,0x8D,0x81,0x00,0xE5,0x8D,0x81,0x00,0xE4,0xB9,0x9D,0x00,0xE5,0x85,0xAB,0x00,0xE4,0xB8,
+    0x83,0x00,0xE5,0x85,0xAD,0x00,0xE4,0xBA,0x94,0x00,0xE5,0x9B,0x9B,0x00,0xE4,0xB8,0x89,0x00,0xE4,0xBA,0x8C,0x00,0xE4,0xB8,
+    0x80,0x00,0xE3,0x80,0x87,0x00,0xEB,0xA7,0x88,0xEC,0x9D,0xB4,0xEB,0x84,0x88,0xEC,0x8A,0xA4,0x20,0x20,0x00,0x2C,0x20,0x00,
+    0xEA,0xB5,0xAC,0xEC,0xB2,0x9C,0x00,0xED,0x8C,0x94,0xEC,0xB2,0x9C,0x00,0xEC,0xB9,0xA0,0xEC,0xB2,0x9C,0x00,0xEC,0x9C,0xA1,
+    0xEC,0xB2,0x9C,0x00,0xEC,0x98,0xA4,0xEC,0xB2,0x9C,0x00,0xEC,0x82,0xAC,0xEC,0xB2,0x9C,0x00,0xEC,0x82,0xBC,0xEC,0xB2,0x9C,
+    0x00,0xEC,0x9D,0xB4,0xEC,0xB2,0x9C,0x00,0xEC,0x9D,0xBC,0xEC,0xB2,0x9C,0x00,0xEA,0xB5,0xAC,0xEB,0xB0,0xB1,0x00,0xED,0x8C,
+    0x94,0xEB,0xB0,0xB1,0x00,0xEC,0xB9,0xA0,0xEB,0xB0,0xB1,0x00,0xEC,0x9C,0xA1,0xEB,0xB0,0xB1,0x00,0xEC,0x98,0xA4,0xEB,0xB0,
+    0xB1,0x00,0xEC,0x82,0xAC,0xEB,0xB0,0xB1,0x00,0xEC,0x82,0xBC,0xEB,0xB0,0xB1,0x00,0xEC,0x9D,0xB4,0xEB,0xB0,0xB1,0x00,0xEC,
+    0x9D,0xBC,0xEB,0xB0,0xB1,0x00,0xEA,0xB5,0xAC,0xEC,0x8B,0xAD,0x00,0xED,0x8C,0x94,0xEC,0x8B,0xAD,0x00,0xEC,0xB9,0xA0,0xEC,
+    0x8B,0xAD,0x00,0xEC,0x9C,0xA1,0xEC,0x8B,0xAD,0x00,0xEC,0x98,0xA4,0xEC,0x8B,0xAD,0x00,0xEC,0x82,0xAC,0xEC,0x8B,0xAD,0x00,
+    0xEC,0x82,0xBC,0xEC,0x8B,0xAD,0x00,0xEC,0x9D,0xB4,0xEC,0x8B,0xAD,0x00,0xEC,0x9D,0xBC,0xEC,0x8B,0xAD,0x00,0xEA,0xB5,0xAC,
+    0x00,0xED,0x8C,0x94,0x00,0xEC,0xB9,0xA0,0x00,0xEC,0x9C,0xA1,0x00,0xEC,0x98,0xA4,0x00,0xEC,0x82,0xAC,0x00,0xEC,0x82,0xBC,
+    0x00,0xEC,0x9D,0xB4,0x00,0xEC,0x9D,0xBC,0x00,0xEC,0x98,0x81,0x00,0xE4,0xB9,0x9D,0xE4,0xBB,0x9F,0x00,0xE5,0x85,0xAB,0xE4,
+    0xBB,0x9F,0x00,0xE4,0xB8,0x83,0xE4,0xBB,0x9F,0x00,0xE5,0x85,0xAD,0xE4,0xBB,0x9F,0x00,0xE4,0xBA,0x94,0xE4,0xBB,0x9F,0x00,
+    0xE5,0x9B,0x9B,0xE4,0xBB,0x9F,0x00,0xE5,0x8F,0x83,0xE4,0xBB,0x9F,0x00,0xE8,0xB2,0xB3,0xE4,0xBB,0x9F,0x00,0xE5,0xA3,0xB9,
+    0xE4,0xBB,0x9F,0x00,0xE5,0x8F,0x83,0xE7,0x99,0xBE,0x00,0xE8,0xB2,0xB3,0xE7,0x99,0xBE,0x00,0xE5,0xA3,0xB9,0xE7,0x99,0xBE,
+    0x00,0xE4,0xB9,0x9D,0xE6,0x8B,0xBE,0x00,0xE5,0x85,0xAB,0xE6,0x8B,0xBE,0x00,0xE4,0xB8,0x83,0xE6,0x8B,0xBE,0x00,0xE5,0x85,
+    0xAD,0xE6,0x8B,0xBE,0x00,0xE4,0xBA,0x94,0xE6,0x8B,0xBE,0x00,0xE5,0x9B,0x9B,0xE6,0x8B,0xBE,0x00,0xE5,0x8F,0x83,0xE6,0x8B,
+    0xBE,0x00,0xE8,0xB2,0xB3,0xE6,0x8B,0xBE,0x00,0xE5,0xA3,0xB9,0xE6,0x8B,0xBE,0x00,0xE4,0xB9,0x9D,0xE9,0x98,0xA1,0x00,0xE5,
+    0x85,0xAB,0xE9,0x98,0xA1,0x00,0xE4,0xB8,0x83,0xE9,0x98,0xA1,0x00,0xE5,0x85,0xAD,0xE9,0x98,0xA1,0x00,0xE4,0xBC,0x8D,0xE9,
+    0x98,0xA1,0x00,0xE5,0x9B,0x9B,0xE9,0x98,0xA1,0x00,0xE5,0x8F,0x82,0xE9,0x98,0xA1,0x00,0xE5,0xBC,0x90,0xE9,0x98,0xA1,0x00,
+    0xE5,0xA3,0xB1,0xE9,0x98,0xA1,0x00,0xE4,0xBC,0x8D,0xE7,0x99,0xBE,0x00,0xE5,0x8F,0x82,0xE7,0x99,0xBE,0x00,0xE5,0xBC,0x90,
+    0xE7,0x99,0xBE,0x00,0xE5,0xA3,0xB1,0xE7,0x99,0xBE,0x00,0xE4,0xBC,0x8D,0xE6,0x8B,0xBE,0x00,0xE5,0x8F,0x82,0xE6,0x8B,0xBE,
+    0x00,0xE5,0xBC,0x90,0xE6,0x8B,0xBE,0x00,0xE5,0xA3,0xB1,0xE6,0x8B,0xBE,0x00,0xE5,0x8F,0x82,0x00,0xE5,0xBC,0x90,0x00,0xE5,
+    0xA3,0xB1,0x00,0xE8,0xB4,0x9F,0x00,0xE8,0xB4,0xB0,0x00,0xE5,0x8F,0x81,0x00,0xE9,0x99,0x86,0x00,
+};
+static const uint16_t athena_detail_counter_extra_name_offsets[] = {
+    0u,20u,29u,50u,72u,92u,108u,124u,144u,166u,179u,201u,214u,228u,246u,
+};
+static const uint8_t athena_detail_counter_extra_name_storage[] = {
+    0x74,0x72,0x61,0x64,0x2D,0x63,0x68,0x69,0x6E,0x65,0x73,0x65,0x2D,0x66,0x6F,0x72,0x6D,0x61,0x6C,0x00,0x6A,0x61,0x70,0x61,
+    0x6E,0x65,0x73,0x65,0x00,0x6B,0x6F,0x72,0x65,0x61,0x6E,0x2D,0x68,0x61,0x6E,0x67,0x75,0x6C,0x2D,0x66,0x6F,0x72,0x6D,0x61,
+    0x6C,0x00,0x6B,0x6F,0x72,0x65,0x61,0x6E,0x2D,0x68,0x61,0x6E,0x6A,0x61,0x2D,0x69,0x6E,0x66,0x6F,0x72,0x6D,0x61,0x6C,0x00,
+    0x6B,0x6F,0x72,0x65,0x61,0x6E,0x2D,0x68,0x61,0x6E,0x6A,0x61,0x2D,0x66,0x6F,0x72,0x6D,0x61,0x6C,0x00,0x6A,0x61,0x70,0x61,
+    0x6E,0x65,0x73,0x65,0x2D,0x66,0x6F,0x72,0x6D,0x61,0x6C,0x00,0x63,0x6A,0x6B,0x2D,0x69,0x64,0x65,0x6F,0x67,0x72,0x61,0x70,
+    0x68,0x69,0x63,0x00,0x73,0x69,0x6D,0x70,0x2D,0x63,0x68,0x69,0x6E,0x65,0x73,0x65,0x2D,0x66,0x6F,0x72,0x6D,0x61,0x6C,0x00,
+    0x74,0x72,0x61,0x64,0x2D,0x63,0x68,0x69,0x6E,0x65,0x73,0x65,0x2D,0x69,0x6E,0x66,0x6F,0x72,0x6D,0x61,0x6C,0x00,0x73,0x69,
+    0x6D,0x70,0x2D,0x63,0x68,0x69,0x6E,0x65,0x73,0x65,0x00,0x73,0x69,0x6D,0x70,0x2D,0x63,0x68,0x69,0x6E,0x65,0x73,0x65,0x2D,
+    0x69,0x6E,0x66,0x6F,0x72,0x6D,0x61,0x6C,0x00,0x74,0x72,0x61,0x64,0x2D,0x63,0x68,0x69,0x6E,0x65,0x73,0x65,0x00,0x6B,0x6F,
+    0x72,0x65,0x61,0x6E,0x2D,0x68,0x61,0x6E,0x67,0x75,0x6C,0x00,0x6A,0x61,0x70,0x61,0x6E,0x65,0x73,0x65,0x2D,0x69,0x6E,0x66,
+    0x6F,0x72,0x6D,0x61,0x6C,0x00,0x6B,0x6F,0x72,0x65,0x61,0x6E,0x2D,0x68,0x61,0x6E,0x6A,0x61,0x00,
+};
+static const athena_css3_counter_symbol_t athena_detail_counter_extra_symbols[] = {
+    {9000u, 17u, {0u, 0u}},{8000u, 18u, {0u, 0u}},{7000u, 19u, {0u, 0u}},{6000u, 20u, {0u, 0u}},
+    {5000u, 21u, {0u, 0u}},{4000u, 22u, {0u, 0u}},{3000u, 23u, {0u, 0u}},{2000u, 24u, {0u, 0u}},
+    {1000u, 25u, {0u, 0u}},{900u, 26u, {0u, 0u}},{800u, 27u, {0u, 0u}},{700u, 28u, {0u, 0u}},
+    {600u, 29u, {0u, 0u}},{500u, 30u, {0u, 0u}},{400u, 31u, {0u, 0u}},{300u, 32u, {0u, 0u}},
+    {200u, 33u, {0u, 0u}},{100u, 34u, {0u, 0u}},{90u, 35u, {0u, 0u}},{80u, 36u, {0u, 0u}},
+    {70u, 37u, {0u, 0u}},{60u, 38u, {0u, 0u}},{50u, 39u, {0u, 0u}},{40u, 40u, {0u, 0u}},
+    {30u, 41u, {0u, 0u}},{20u, 42u, {0u, 0u}},{10u, 43u, {0u, 0u}},{9u, 44u, {0u, 0u}},
+    {8u, 45u, {0u, 0u}},{7u, 46u, {0u, 0u}},{6u, 47u, {0u, 0u}},{5u, 48u, {0u, 0u}},
+    {4u, 49u, {0u, 0u}},{3u, 50u, {0u, 0u}},{2u, 51u, {0u, 0u}},{1u, 52u, {0u, 0u}},
+    {0u, 53u, {0u, 0u}},{9000u, 56u, {0u, 0u}},{8000u, 57u, {0u, 0u}},{7000u, 58u, {0u, 0u}},
+    {6000u, 59u, {0u, 0u}},{5000u, 60u, {0u, 0u}},{4000u, 61u, {0u, 0u}},{3000u, 62u, {0u, 0u}},
+    {2000u, 63u, {0u, 0u}},{1000u, 64u, {0u, 0u}},{900u, 65u, {0u, 0u}},{800u, 66u, {0u, 0u}},
+    {700u, 67u, {0u, 0u}},{600u, 68u, {0u, 0u}},{500u, 69u, {0u, 0u}},{400u, 70u, {0u, 0u}},
+    {300u, 71u, {0u, 0u}},{200u, 72u, {0u, 0u}},{100u, 73u, {0u, 0u}},{90u, 74u, {0u, 0u}},
+    {80u, 75u, {0u, 0u}},{70u, 76u, {0u, 0u}},{60u, 77u, {0u, 0u}},{50u, 78u, {0u, 0u}},
+    {40u, 79u, {0u, 0u}},{30u, 80u, {0u, 0u}},{20u, 81u, {0u, 0u}},{10u, 82u, {0u, 0u}},
+    {9u, 83u, {0u, 0u}},{8u, 84u, {0u, 0u}},{7u, 85u, {0u, 0u}},{6u, 86u, {0u, 0u}},
+    {5u, 87u, {0u, 0u}},{4u, 88u, {0u, 0u}},{3u, 89u, {0u, 0u}},{2u, 90u, {0u, 0u}},
+    {1u, 91u, {0u, 0u}},{0u, 92u, {0u, 0u}},{0u, 3u, {0u, 0u}},{9000u, 93u, {0u, 0u}},
+    {8000u, 94u, {0u, 0u}},{7000u, 95u, {0u, 0u}},{6000u, 96u, {0u, 0u}},{5000u, 97u, {0u, 0u}},
+    {4000u, 98u, {0u, 0u}},{3000u, 99u, {0u, 0u}},{2000u, 100u, {0u, 0u}},{1000u, 101u, {0u, 0u}},
+    {300u, 102u, {0u, 0u}},{200u, 103u, {0u, 0u}},{100u, 104u, {0u, 0u}},{90u, 105u, {0u, 0u}},
+    {80u, 106u, {0u, 0u}},{70u, 107u, {0u, 0u}},{60u, 108u, {0u, 0u}},{50u, 109u, {0u, 0u}},
+    {40u, 110u, {0u, 0u}},{30u, 111u, {0u, 0u}},{20u, 112u, {0u, 0u}},{10u, 113u, {0u, 0u}},
+    {3u, 6u, {0u, 0u}},{2u, 5u, {0u, 0u}},{1u, 4u, {0u, 0u}},{9000u, 114u, {0u, 0u}},
+    {8000u, 115u, {0u, 0u}},{7000u, 116u, {0u, 0u}},{6000u, 117u, {0u, 0u}},{5000u, 118u, {0u, 0u}},
+    {4000u, 119u, {0u, 0u}},{3000u, 120u, {0u, 0u}},{2000u, 121u, {0u, 0u}},{1000u, 122u, {0u, 0u}},
+    {500u, 123u, {0u, 0u}},{300u, 124u, {0u, 0u}},{200u, 125u, {0u, 0u}},{100u, 126u, {0u, 0u}},
+    {50u, 127u, {0u, 0u}},{30u, 128u, {0u, 0u}},{20u, 129u, {0u, 0u}},{10u, 130u, {0u, 0u}},
+    {5u, 8u, {0u, 0u}},{3u, 131u, {0u, 0u}},{2u, 132u, {0u, 0u}},{1u, 133u, {0u, 0u}},
+};
+static const uint16_t athena_detail_counter_extra_symbol_indices[] = {
+    0u,1u,2u,3u,4u,5u,6u,7u,8u,9u,10u,11u,12u,13u,14u,15u,16u,17u,18u,19u,20u,21u,22u,23u,
+    24u,25u,26u,27u,28u,29u,30u,31u,32u,33u,34u,35u,36u,37u,38u,39u,40u,41u,42u,43u,44u,45u,46u,47u,
+    48u,49u,50u,51u,52u,53u,54u,55u,56u,57u,58u,59u,60u,61u,62u,63u,64u,65u,66u,67u,68u,69u,70u,71u,
+    72u,73u,0u,1u,2u,3u,4u,5u,6u,7u,8u,9u,10u,11u,12u,13u,14u,15u,16u,17u,18u,19u,20u,21u,
+    22u,23u,24u,25u,26u,27u,28u,29u,30u,31u,32u,33u,34u,35u,74u,75u,76u,77u,78u,79u,80u,81u,82u,83u,
+    9u,10u,11u,12u,13u,14u,84u,85u,86u,87u,88u,89u,90u,91u,92u,93u,94u,95u,27u,28u,29u,30u,31u,32u,
+    96u,97u,98u,74u,99u,100u,101u,102u,103u,104u,105u,106u,107u,9u,10u,11u,12u,108u,14u,109u,110u,111u,87u,88u,
+    89u,90u,112u,92u,113u,114u,115u,27u,28u,29u,30u,116u,32u,117u,118u,119u,74u,37u,38u,39u,40u,41u,42u,43u,
+    44u,45u,46u,47u,48u,49u,50u,51u,52u,53u,54u,55u,56u,57u,58u,59u,60u,61u,62u,63u,64u,65u,66u,67u,
+    68u,69u,70u,71u,72u,73u,0u,1u,2u,3u,4u,5u,6u,7u,8u,9u,10u,11u,12u,13u,14u,15u,16u,17u,
+    18u,19u,20u,21u,22u,23u,24u,25u,26u,27u,28u,29u,30u,31u,32u,33u,34u,35u,36u,0u,1u,2u,3u,4u,
+    5u,6u,7u,8u,9u,10u,11u,12u,13u,14u,15u,16u,17u,18u,19u,20u,21u,22u,23u,24u,25u,26u,27u,28u,
+    29u,30u,31u,32u,33u,34u,35u,74u,
+};
+static const uint16_t athena_detail_counter_chinese_digits[4][10] = {
+    {3u,52u,51u,50u,49u,48u,47u,46u,45u,44u},
+    {3u,4u,135u,136u,7u,8u,137u,10u,11u,12u},
+    {3u,52u,51u,50u,49u,48u,47u,46u,45u,44u},
+    {3u,4u,5u,6u,7u,8u,9u,10u,11u,12u},
+};
+static const uint16_t athena_detail_counter_chinese_markers[4][4] = {
+    {25u,34u,43u,1u},
+    {13u,14u,15u,1u},
+    {25u,34u,43u,1u},
+    {13u,14u,15u,1u},
+};
+static const athena_css3_counter_style_t athena_detail_counter_extra_styles[] = {
+    {16384u, 65535u, 65535u, 0u, 0u, 0u, 1u, 1u, 2u, -9999, 9999, 0u, 1u, 18u, 12u, 107u, 0x056Cu},
+    {16385u, 65535u, 65535u, 0u, 37u, 16u, 1u, 1u, 2u, -9999, 9999, 0u, 1u, 18u, 4u, 107u, 0x06EAu},
+    {16386u, 65535u, 16396u, 37u, 37u, 54u, 1u, 1u, 55u, -9999, 9999, 0u, 1u, 18u, 4u, 235u, 0x1123u},
+    {16387u, 65535u, 16398u, 74u, 37u, 54u, 1u, 1u, 55u, -9999, 9999, 0u, 1u, 18u, 4u, 235u, 0x1751u},
+    {16388u, 65535u, 65535u, 111u, 37u, 54u, 1u, 1u, 55u, -9999, 9999, 0u, 1u, 18u, 4u, 107u, 0x31AEu},
+    {16389u, 65535u, 65535u, 148u, 37u, 16u, 1u, 1u, 2u, -9999, 9999, 0u, 1u, 18u, 4u, 107u, 0x4C9Au},
+    {16390u, 65535u, 16395u, 185u, 0u, 0u, 1u, 1u, 2u, -9999, 9999, 0u, 1u, 18u, 11u, 235u, 0x557Fu},
+    {16391u, 65535u, 65535u, 185u, 0u, 134u, 1u, 1u, 2u, -9999, 9999, 0u, 1u, 18u, 10u, 107u, 0x688Eu},
+    {16392u, 65535u, 16395u, 185u, 0u, 0u, 1u, 1u, 2u, -9999, 9999, 0u, 1u, 18u, 11u, 235u, 0x8C53u},
+    {16393u, 65535u, 65535u, 185u, 0u, 134u, 1u, 1u, 2u, -9999, 9999, 0u, 1u, 18u, 9u, 107u, 0x957Eu},
+    {16394u, 65535u, 16393u, 185u, 0u, 134u, 1u, 1u, 2u, -9999, 9999, 0u, 1u, 18u, 9u, 235u, 0x9C31u},
+    {16395u, 65535u, 65535u, 185u, 0u, 0u, 1u, 1u, 2u, -9999, 9999, 0u, 1u, 18u, 11u, 107u, 0xA504u},
+    {16396u, 65535u, 65535u, 185u, 37u, 54u, 1u, 1u, 55u, -9999, 9999, 0u, 1u, 18u, 4u, 107u, 0xD615u},
+    {16397u, 65535u, 16385u, 222u, 37u, 16u, 1u, 1u, 2u, -9999, 9999, 0u, 1u, 18u, 4u, 235u, 0xE005u},
+    {16398u, 65535u, 65535u, 259u, 37u, 54u, 1u, 1u, 55u, -9999, 9999, 0u, 1u, 18u, 4u, 107u, 0xE59Eu},
+};
+#define ATHENA_DETAIL_COUNTER_STYLE_COUNT \
+    (sizeof(athena_detail_counter_styles) / sizeof(athena_detail_counter_styles[0]))
+#define ATHENA_DETAIL_COUNTER_EXTRA_STYLE_COUNT \
+    (sizeof(athena_detail_counter_extra_styles) / sizeof(athena_detail_counter_extra_styles[0]))
+#define ATHENA_DETAIL_COUNTER_EXTRA_SYMBOL_COUNT \
+    (sizeof(athena_detail_counter_extra_symbols) / sizeof(athena_detail_counter_extra_symbols[0]))
+#define ATHENA_DETAIL_COUNTER_EXTRA_INDEX_COUNT \
+    (sizeof(athena_detail_counter_extra_symbol_indices) / \
+        sizeof(athena_detail_counter_extra_symbol_indices[0]))
+#define ATHENA_DETAIL_COUNTER_EXTRA_TEXT_COUNT \
+    (sizeof(athena_detail_counter_extra_text_offsets) / \
+        sizeof(athena_detail_counter_extra_text_offsets[0]))
+#define ATHENA_DETAIL_COUNTER_SYMBOL_COUNT \
+    (sizeof(athena_detail_counter_symbols) / sizeof(athena_detail_counter_symbols[0]))
+#define ATHENA_DETAIL_COUNTER_INDEX_COUNT \
+    (sizeof(athena_detail_counter_style_symbol_indices) / \
+        sizeof(athena_detail_counter_style_symbol_indices[0]))
+#define ATHENA_DETAIL_COUNTER_TEXT_COUNT \
+    (sizeof(athena_detail_counter_text_offsets) / sizeof(athena_detail_counter_text_offsets[0]))
+
+static uint16_t athena_detail_counter_hash(athena_text_view_t name) ATHENA_NOEXCEPT
+{
+    uint32_t hash = 0x811C9DC5u;
+    for (uint32_t index = 0u; index < name.size; ++index)
+        hash = (hash ^ (uint8_t)name.data[index]) * 0x01000193u;
+    return (uint16_t)hash;
+}
+
+static uint16_t athena_detail_counter_zsize(const char* text) ATHENA_NOEXCEPT
+{
+    uint16_t size = 0u;
+    while (size < 64u && text[size] != '\0') ++size;
+    return size;
+}
+
+static const char* athena_detail_counter_name(
+    const athena_css3_counter_style_t* style) ATHENA_NOEXCEPT
+{
+    if (style->name_id >= 0x4000u)
+        return (const char*)athena_detail_counter_extra_name_storage +
+            athena_detail_counter_extra_name_offsets[style->name_id - 0x4000u];
+    return (const char*)athena_detail_counter_name_storage +
+        athena_detail_counter_name_offsets[style->name_id];
+}
+
+static athena_text_view_t athena_detail_counter_text(const athena_semantic_image_t* image,
+    const athena_css3_counter_style_t* style, uint16_t text_id) ATHENA_NOEXCEPT
+{
+    athena_text_view_t result = {0, 0};
+    if ((style->flags & ATHENA_CSS3_COUNTER_STYLE_STATIC) != 0u)
+    {
+        if (style->name_id >= 0x4000u)
+        {
+            if (text_id >= ATHENA_DETAIL_COUNTER_EXTRA_TEXT_COUNT) return result;
+            result.data = (const char*)athena_detail_counter_extra_text_storage +
+                athena_detail_counter_extra_text_offsets[text_id];
+        }
+        else
+        {
+            if (text_id >= ATHENA_DETAIL_COUNTER_TEXT_COUNT) return result;
+            result.data = (const char*)athena_detail_counter_text_storage +
+                athena_detail_counter_text_offsets[text_id];
+        }
+        result.size = athena_detail_counter_zsize(result.data);
+        return result;
+    }
+    if (image == 0) return result;
+    if (!athena_semantic_string(image, text_id, &result))
+    {
+        result.data = 0;
+        result.size = 0u;
+    }
+    return result;
+}
+
+static void athena_detail_counter_symbol_view(const athena_css3_counter_style_t* style,
+    const athena_css3_counter_symbol_t** symbols, uint16_t* symbol_count) ATHENA_NOEXCEPT
+{
+    if (style->name_id >= 0x4000u)
+        *symbols = athena_detail_counter_extra_symbols +
+            athena_detail_counter_extra_symbol_indices[style->symbols_offset];
+    else
+        *symbols = athena_detail_counter_symbols +
+            athena_detail_counter_style_symbol_indices[style->symbols_offset];
+    *symbol_count = style->symbols_count;
+}
+
+static athena_status_t athena_detail_counter_predefined_index(uint16_t index,
+    athena_css3_counter_style_t* record, const athena_css3_counter_symbol_t** symbols,
+    uint16_t* symbol_count) ATHENA_NOEXCEPT
+{
+    if (record == 0 || symbols == 0 || symbol_count == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    if (index >= 0x4000u)
+    {
+        if (index - 0x4000u >= ATHENA_DETAIL_COUNTER_EXTRA_STYLE_COUNT)
+            return ATHENA_STATUS_INVALID_ARGUMENT;
+        *record = athena_detail_counter_extra_styles[index - 0x4000u];
+    }
+    else
+    {
+        if (index >= ATHENA_DETAIL_COUNTER_STYLE_COUNT) return ATHENA_STATUS_INVALID_ARGUMENT;
+        *record = athena_detail_counter_styles[index];
+    }
+    athena_detail_counter_symbol_view(record, symbols, symbol_count);
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_counter_predefined(athena_text_view_t name,
+    athena_css3_counter_style_t* record, const athena_css3_counter_symbol_t** symbols,
+    uint16_t* symbol_count) ATHENA_NOEXCEPT
+{
+#if ATHENA_LISTS3_ENABLED
+    if (record == 0 || symbols == 0 || symbol_count == 0 ||
+        (name.data == 0 && name.size != 0u) || name.size == 0u)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    *symbols = 0;
+    *symbol_count = 0u;
+    const uint16_t hash = athena_detail_counter_hash(name);
+    uint16_t left = 0u, right = ATHENA_DETAIL_COUNTER_STYLE_COUNT;
+    while (left < right)
+    {
+        const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+        if (athena_detail_counter_styles[middle].name_hash < hash)
+            left = (uint16_t)(middle + 1u);
+        else right = middle;
+    }
+    for (uint16_t index = left; index < ATHENA_DETAIL_COUNTER_STYLE_COUNT &&
+        athena_detail_counter_styles[index].name_hash == hash; ++index)
+    {
+        const athena_css3_counter_style_t* candidate = athena_detail_counter_styles + index;
+        const char* candidate_name = athena_detail_counter_name(candidate);
+        if (athena_detail_counter_zsize(candidate_name) == name.size &&
+            memcmp(candidate_name, name.data, name.size) == 0)
+            return athena_detail_counter_predefined_index(index, record, symbols, symbol_count);
+    }
+    left = 0u;
+    right = ATHENA_DETAIL_COUNTER_EXTRA_STYLE_COUNT;
+    while (left < right)
+    {
+        const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+        if (athena_detail_counter_extra_styles[middle].name_hash < hash)
+            left = (uint16_t)(middle + 1u);
+        else right = middle;
+    }
+    for (uint16_t index = left; index < ATHENA_DETAIL_COUNTER_EXTRA_STYLE_COUNT &&
+        athena_detail_counter_extra_styles[index].name_hash == hash; ++index)
+    {
+        const athena_css3_counter_style_t* candidate = athena_detail_counter_extra_styles + index;
+        const char* candidate_name = athena_detail_counter_name(candidate);
+        if (athena_detail_counter_zsize(candidate_name) == name.size &&
+            memcmp(candidate_name, name.data, name.size) == 0)
+            return athena_detail_counter_predefined_index((uint16_t)(0x4000u + index),
+                record, symbols, symbol_count);
+    }
+    return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+#else
+    (void)name; (void)record; (void)symbols; (void)symbol_count;
+    return ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
+#if ATHENA_LISTS3_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+static athena_status_t athena_detail_counter_extension(
+    const athena_feature_extension_t* extension) ATHENA_NOEXCEPT
+{
+    if (extension == 0) return ATHENA_STATUS_SUCCESS;
+    const athena_status_t status = athena_feature_extension_validate(extension);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    const uint16_t relative = ATHENA_FEATURE_LISTS_3 - ATHENA_FEATURE_EXTENSION_BASE;
+    return (extension->enabled_features[relative / ATHENA_FEATURE_BITS_PER_WORD] &
+        (uint16_t)((uint16_t)1u << (relative % ATHENA_FEATURE_BITS_PER_WORD))) != 0u ?
+        (athena_status_t)ATHENA_STATUS_SUCCESS : (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+}
+
+static athena_status_t athena_detail_counter_views(const athena_semantic_image_t* image,
+    athena_package_section_view_t* styles, athena_package_section_view_t* symbols) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_semantic_valid(image)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t style_section;
+    if (!athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_COUNTER_STYLES_3, &style_section))
+        return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    athena_package_section_t symbol_section;
+    if (!athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_COUNTER_SYMBOLS_3, &symbol_section))
+        return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    athena_status_t status = athena_package_section_view(&image->package->header,
+        image->package->payload, &style_section, styles);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    status = athena_package_section_view(&image->package->header, image->package->payload,
+        &symbol_section, symbols);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (styles->version != ATHENA_PACKAGE_SECTION_VERSION ||
+        symbols->version != ATHENA_PACKAGE_SECTION_VERSION ||
+        styles->stride != sizeof(athena_css3_counter_style_t) ||
+        symbols->stride != sizeof(athena_css3_counter_symbol_t) ||
+        styles->flags != 0u || symbols->flags != 0u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    uint16_t previous_hash = 0u;
+    for (uint16_t index = 0u; index < styles->count; ++index)
+    {
+        athena_css3_counter_style_t record;
+        memcpy(&record, styles->data + (size_t)index * sizeof(record), sizeof(record));
+        athena_text_view_t name;
+        if (record.system == 0u || record.system > ATHENA_CSS3_COUNTER_EXTENDS ||
+            (record.flags & ATHENA_CSS3_COUNTER_STYLE_STATIC) != 0u ||
+            record.range_min > record.range_max || record.name_id >= image->string_table.count ||
+            (record.declaration_index != ATHENA_INVALID_ID16 &&
+                record.declaration_index >= image->declarations.count) ||
+            (index != 0u && record.name_hash < previous_hash) ||
+            (record.symbols_count != 0u && (record.symbols_offset >= symbols->count ||
+                (uint32_t)record.symbols_offset + record.symbols_count > symbols->count)) ||
+            !athena_semantic_string(image, record.name_id, &name) ||
+            athena_detail_counter_hash(name) != record.name_hash)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        if (record.extends_id != ATHENA_INVALID_ID16 && record.extends_id >= image->string_table.count)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        if (record.fallback_id != ATHENA_INVALID_ID16 && record.fallback_id >= image->string_table.count)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        previous_hash = record.name_hash;
+    }
+    for (uint16_t index = 0u; index < symbols->count; ++index)
+    {
+        athena_css3_counter_symbol_t record;
+        memcpy(&record, symbols->data + (size_t)index * sizeof(record), sizeof(record));
+        if (record.text_id >= image->string_table.count || record.reserved[0] != 0u ||
+            record.reserved[1] != 0u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    }
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_counter_custom_get(const athena_semantic_image_t* image,
+    uint16_t key, athena_text_view_t name, const athena_feature_extension_t* extension,
+    athena_css3_counter_style_t* record, const athena_css3_counter_symbol_t** symbols,
+    uint16_t* symbol_count, uint8_t by_name) ATHENA_NOEXCEPT
+{
+    if (record == 0 || symbols == 0 || symbol_count == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    *symbols = 0;
+    *symbol_count = 0u;
+    const athena_status_t enabled = athena_detail_counter_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t styles, symbol_view;
+    const athena_status_t status = athena_detail_counter_views(image, &styles, &symbol_view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    uint16_t found = key;
+    if (by_name != 0u)
+    {
+        const uint16_t hash = athena_detail_counter_hash(name);
+        uint16_t left = 0u, right = styles.count;
+        while (left < right)
+        {
+            const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+            uint16_t candidate_hash;
+            memcpy(&candidate_hash, styles.data + (size_t)middle * sizeof(athena_css3_counter_style_t) +
+                offsetof(athena_css3_counter_style_t, name_hash), sizeof(candidate_hash));
+            if (candidate_hash < hash) left = (uint16_t)(middle + 1u);
+            else right = middle;
+        }
+        found = ATHENA_INVALID_ID16;
+        for (uint16_t index = left; index < styles.count; ++index)
+        {
+            athena_css3_counter_style_t candidate;
+            memcpy(&candidate, styles.data + (size_t)index * sizeof(candidate), sizeof(candidate));
+            if (candidate.name_hash != hash) break;
+            athena_text_view_t candidate_name;
+            if (athena_semantic_string(image, candidate.name_id, &candidate_name) &&
+                candidate_name.size == name.size && memcmp(candidate_name.data, name.data, name.size) == 0)
+            {
+                found = index;
+                break;
+            }
+        }
+        if (found == ATHENA_INVALID_ID16) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    }
+    if (found >= styles.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memcpy(record, styles.data + (size_t)found * sizeof(*record), sizeof(*record));
+    *symbols = record->symbols_count == 0u ? 0 :
+        (const athena_css3_counter_symbol_t*)(symbol_view.data +
+            (size_t)record->symbols_offset * sizeof(athena_css3_counter_symbol_t));
+    *symbol_count = record->symbols_count;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_counter_style_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_counter_style_t* record, const athena_css3_counter_symbol_t** symbols,
+    uint16_t* symbol_count) ATHENA_NOEXCEPT
+{
+    athena_text_view_t empty = {0, 0};
+    return athena_detail_counter_custom_get(image, record_index, empty, extension,
+        record, symbols, symbol_count, 0u);
+}
+
+athena_status_t athena_css3_counter_style(const athena_semantic_image_t* image,
+    athena_text_view_t name, const athena_feature_extension_t* extension,
+    athena_css3_counter_style_t* record, const athena_css3_counter_symbol_t** symbols,
+    uint16_t* symbol_count) ATHENA_NOEXCEPT
+{
+    if ((name.data == 0 && name.size != 0u) || name.size == 0u) return ATHENA_STATUS_INVALID_ARGUMENT;
+    if (image != 0)
+    {
+        const athena_status_t custom = athena_detail_counter_custom_get(image, 0u, name,
+            extension, record, symbols, symbol_count, 1u);
+        if (custom != ATHENA_STATUS_UNSUPPORTED_FEATURE) return custom;
+    }
+    const athena_status_t enabled = athena_detail_counter_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    return athena_css3_counter_predefined(name, record, symbols, symbol_count);
+}
+#else
+athena_status_t athena_css3_counter_style_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_counter_style_t* record, const athena_css3_counter_symbol_t** symbols,
+    uint16_t* symbol_count) ATHENA_NOEXCEPT
+{
+    (void)image; (void)record_index; (void)extension; (void)record; (void)symbols; (void)symbol_count;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_css3_counter_style(const athena_semantic_image_t* image,
+    athena_text_view_t name, const athena_feature_extension_t* extension,
+    athena_css3_counter_style_t* record, const athena_css3_counter_symbol_t** symbols,
+    uint16_t* symbol_count) ATHENA_NOEXCEPT
+{
+    (void)image; (void)name; (void)extension; (void)record; (void)symbols; (void)symbol_count;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+#endif
+
+athena_status_t athena_css3_counter_symbol_at(const athena_semantic_image_t* image,
+    const athena_css3_counter_style_t* style, const athena_css3_counter_symbol_t* symbols,
+    uint16_t symbol_count, uint16_t symbol_index, athena_css3_counter_symbol_t* record) ATHENA_NOEXCEPT
+{
+#if ATHENA_LISTS3_ENABLED
+    (void)image;
+    if (style == 0 || record == 0 || symbol_index >= symbol_count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    if ((style->flags & ATHENA_CSS3_COUNTER_STYLE_STATIC) != 0u)
+    {
+        const uint32_t mapped = (uint32_t)style->symbols_offset + symbol_index;
+        if (style->name_id >= 0x4000u)
+        {
+            if (mapped >= ATHENA_DETAIL_COUNTER_EXTRA_INDEX_COUNT)
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            const uint16_t actual = athena_detail_counter_extra_symbol_indices[mapped];
+            if (actual >= ATHENA_DETAIL_COUNTER_EXTRA_SYMBOL_COUNT)
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            *record = athena_detail_counter_extra_symbols[actual];
+        }
+        else
+        {
+            if (mapped >= ATHENA_DETAIL_COUNTER_INDEX_COUNT) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            const uint16_t actual = athena_detail_counter_style_symbol_indices[mapped];
+            if (actual >= ATHENA_DETAIL_COUNTER_SYMBOL_COUNT) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            *record = athena_detail_counter_symbols[actual];
+        }
+    }
+    else
+    {
+        if (symbols == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+        *record = symbols[symbol_index];
+    }
+    return record->reserved[0] == 0u && record->reserved[1] == 0u ?
+        (athena_status_t)ATHENA_STATUS_SUCCESS : (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+#else
+    (void)image; (void)style; (void)symbols; (void)symbol_count; (void)symbol_index; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
+typedef struct athena_detail_counter_writer_t
+{
+    char* output;
+    uint16_t capacity;
+    uint16_t used;
+    uint16_t codepoints;
+    uint8_t too_long;
+    uint8_t overflow;
+} athena_detail_counter_writer_t;
+
+static uint16_t athena_detail_counter_codepoints(const char* data, uint16_t size) ATHENA_NOEXCEPT
+{
+    uint16_t count = 0u;
+    for (uint16_t index = 0u; index < size; ++index)
+        if (((uint8_t)data[index] & 0xC0u) != 0x80u) ++count;
+    return count;
+}
+
+static void athena_detail_counter_append(athena_detail_counter_writer_t* writer,
+    athena_text_view_t text, uint8_t prepend) ATHENA_NOEXCEPT
+{
+    if (writer->too_long != 0u || writer->overflow != 0u) return;
+    const uint16_t points = athena_detail_counter_codepoints(text.data, (uint16_t)text.size);
+    if ((uint32_t)writer->used + text.size >= writer->capacity)
+    {
+        writer->overflow = 1u;
+        return;
+    }
+    if (writer->codepoints + points > 60u)
+    {
+        writer->too_long = 1u;
+        return;
+    }
+    if (prepend != 0u)
+    {
+        memmove(writer->output + text.size, writer->output, writer->used);
+        memcpy(writer->output, text.data, text.size);
+    }
+    else memcpy(writer->output + writer->used, text.data, text.size);
+    writer->used = (uint16_t)(writer->used + text.size);
+    writer->codepoints = (uint16_t)(writer->codepoints + points);
+    writer->output[writer->used] = '\0';
+}
+
+static void athena_detail_counter_emit(const athena_semantic_image_t* image,
+    const athena_css3_counter_style_t* style, const athena_css3_counter_symbol_t* symbols,
+    uint16_t symbol_count, uint16_t index, athena_detail_counter_writer_t* writer,
+    uint8_t prepend) ATHENA_NOEXCEPT
+{
+    athena_css3_counter_symbol_t symbol;
+    if (athena_css3_counter_symbol_at(image, style, symbols, symbol_count, index, &symbol) !=
+        ATHENA_STATUS_SUCCESS)
+    {
+        writer->too_long = 1u;
+        return;
+    }
+    athena_text_view_t text = athena_detail_counter_text(image, style, symbol.text_id);
+    if (text.data == 0) writer->too_long = 1u;
+    else athena_detail_counter_append(writer, text, prepend);
+}
+
+static void athena_detail_counter_emit_text(const athena_semantic_image_t* image,
+    const athena_css3_counter_style_t* style, uint16_t text_id,
+    athena_detail_counter_writer_t* writer, uint8_t prepend) ATHENA_NOEXCEPT
+{
+    athena_text_view_t text = athena_detail_counter_text(image, style, text_id);
+    if (text.data == 0) writer->too_long = 1u;
+    else athena_detail_counter_append(writer, text, prepend);
+}
+
+static void athena_detail_counter_decimal(int16_t value,
+    athena_detail_counter_writer_t* writer) ATHENA_NOEXCEPT
+{
+    char digits[7];
+    uint16_t count = 0u;
+    uint16_t magnitude = value < 0 ? (uint16_t)-value : (uint16_t)value;
+    do
+    {
+        digits[count++] = (char)('0' + magnitude % 10u);
+        magnitude = (uint16_t)(magnitude / 10u);
+    } while (magnitude != 0u && count < 6u);
+    if (value < 0) athena_detail_counter_append(writer,
+        athena_text_view_make("-", 1u), 1u);
+    while (count != 0u)
+    {
+        const char digit = digits[--count];
+        athena_detail_counter_append(writer, athena_text_view_make(&digit, 1u), 0u);
+    }
+}
+
+static athena_status_t athena_detail_counter_resolve(const athena_semantic_image_t* image,
+    const athena_css3_counter_style_t* style, uint16_t id, athena_css3_counter_style_t* record,
+    const athena_css3_counter_symbol_t** symbols, uint16_t* symbol_count) ATHENA_NOEXCEPT
+{
+    if ((style->flags & ATHENA_CSS3_COUNTER_STYLE_STATIC) != 0u)
+        return athena_detail_counter_predefined_index(id, record, symbols, symbol_count);
+    athena_text_view_t name;
+    if (image == 0 || !athena_semantic_string(image, id, &name)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    return athena_css3_counter_style(image, name, 0, record, symbols, symbol_count);
+}
+
+athena_status_t athena_css3_counter_affix(const athena_semantic_image_t* image,
+    const athena_css3_counter_style_t* style, uint8_t kind,
+    athena_text_view_t* text) ATHENA_NOEXCEPT
+{
+    if (style == 0 || text == 0 || kind > ATHENA_CSS3_COUNTER_AFFIX_SUFFIX)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    text->data = 0;
+    text->size = 0u;
+    athena_css3_counter_style_t current = *style;
+    for (uint8_t depth = 0u; depth < 16u; ++depth)
+    {
+        const uint8_t flag = (uint8_t)(kind == ATHENA_CSS3_COUNTER_AFFIX_PREFIX ?
+            ATHENA_CSS3_COUNTER_STYLE_PREFIX : ATHENA_CSS3_COUNTER_STYLE_SUFFIX);
+        if (current.system != ATHENA_CSS3_COUNTER_EXTENDS ||
+            (current.flags & flag) != 0u || depth == 15u)
+        {
+            *text = athena_detail_counter_text(image, &current,
+                kind == ATHENA_CSS3_COUNTER_AFFIX_PREFIX ? current.prefix_id : current.suffix_id);
+            return text->data != 0 ? (athena_status_t)ATHENA_STATUS_SUCCESS :
+                (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+        athena_css3_counter_style_t parent;
+        const athena_css3_counter_symbol_t* parent_symbols = 0;
+        uint16_t parent_count = 0u;
+        if (athena_detail_counter_resolve(image, &current, current.extends_id, &parent,
+            &parent_symbols, &parent_count) != ATHENA_STATUS_SUCCESS)
+            return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        current = parent;
+    }
+    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+}
+
+static void athena_detail_counter_chinese(const athena_semantic_image_t* image,
+    const athena_css3_counter_style_t* style, int16_t value,
+    athena_detail_counter_writer_t* writer) ATHENA_NOEXCEPT
+{
+    const uint8_t variant = (uint8_t)(style->system - ATHENA_CSS3_COUNTER_COMPLEX_SIMPLIFIED);
+    if (variant >= 4u)
+    {
+        writer->too_long = 1u;
+        return;
+    }
+    const uint16_t magnitude = value < 0 ? (uint16_t)-value : (uint16_t)value;
+    if (magnitude == 0u)
+    {
+        athena_detail_counter_emit_text(image, style,
+            athena_detail_counter_chinese_digits[variant][0], writer, 0u);
+        return;
+    }
+    uint8_t emitted = 0u;
+    uint8_t zero_pending = 0u;
+    for (uint8_t place = 0u; place < 4u; ++place)
+    {
+        static const uint16_t units[4] = {1000u, 100u, 10u, 1u};
+        const uint16_t unit = units[place];
+        const uint16_t digit = (uint16_t)(magnitude / unit % 10u);
+        if (digit != 0u)
+        {
+            if (zero_pending != 0u && emitted != 0u)
+                athena_detail_counter_emit_text(image, style,
+                    athena_detail_counter_chinese_digits[variant][0], writer, 0u);
+            zero_pending = 0u;
+            emitted = 1u;
+            athena_detail_counter_emit_text(image, style,
+                athena_detail_counter_chinese_digits[variant][digit], writer, 0u);
+            athena_detail_counter_emit_text(image, style,
+                athena_detail_counter_chinese_markers[variant][place], writer, 0u);
+        }
+        else if (emitted != 0u && magnitude % unit != 0u) zero_pending = 1u;
+    }
+    if ((style->system == ATHENA_CSS3_COUNTER_COMPLEX_SIMPLIFIED ||
+        style->system == ATHENA_CSS3_COUNTER_COMPLEX_TRADITIONAL) &&
+        magnitude >= 10u && magnitude <= 19u && writer->used >= 3u)
+    {
+        memmove(writer->output, writer->output + 3u, writer->used - 3u);
+        writer->used = (uint16_t)(writer->used - 3u);
+        writer->codepoints = (uint16_t)(writer->codepoints - 1u);
+        writer->output[writer->used] = '\0';
+    }
+    if (value < 0)
+        athena_detail_counter_emit_text(image, style, style->negative_prefix_id, writer, 1u);
+}
+
+athena_status_t athena_css3_counter_format(const athena_semantic_image_t* image,
+    const athena_css3_counter_style_t* style, const athena_css3_counter_symbol_t* symbols,
+    uint16_t symbol_count, int16_t value, char* output, uint16_t capacity,
+    uint16_t* byte_size) ATHENA_NOEXCEPT
+{
+#if ATHENA_LISTS3_ENABLED
+    if (style == 0 || output == 0 || capacity == 0u || byte_size == 0)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_css3_counter_style_t current = *style;
+    athena_css3_counter_style_t pad_style = current;
+    athena_css3_counter_style_t negative_style = current;
+    uint8_t pad_override = 0u;
+    uint8_t negative_override = 0u;
+    const athena_css3_counter_symbol_t* current_symbols = symbols;
+    uint16_t current_count = symbol_count;
+    for (uint8_t depth = 0u; depth < 16u; ++depth)
+    {
+        if ((current.flags & ATHENA_CSS3_COUNTER_STYLE_RANGE) != 0u &&
+            (value < current.range_min || value > current.range_max))
+        {
+            athena_css3_counter_style_t fallback;
+            const athena_css3_counter_symbol_t* fallback_symbols = 0;
+            uint16_t fallback_count = 0u;
+            if ((current.flags & ATHENA_CSS3_COUNTER_STYLE_FALLBACK) == 0u ||
+                athena_detail_counter_resolve(image, &current, current.fallback_id, &fallback,
+                    &fallback_symbols, &fallback_count) != ATHENA_STATUS_SUCCESS)
+            {
+                athena_text_view_t decimal = athena_text_view_make("decimal", 7u);
+                if (athena_css3_counter_predefined(decimal, &fallback,
+                    &fallback_symbols, &fallback_count) != ATHENA_STATUS_SUCCESS)
+                    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            }
+            current = fallback;
+            current_symbols = fallback_symbols;
+            current_count = fallback_count;
+            continue;
+        }
+        if (current.system != ATHENA_CSS3_COUNTER_EXTENDS) break;
+        athena_css3_counter_style_t parent;
+        const athena_css3_counter_symbol_t* parent_symbols = 0;
+        uint16_t parent_count = 0u;
+        if (athena_detail_counter_resolve(image, &current, current.extends_id, &parent,
+            &parent_symbols, &parent_count) != ATHENA_STATUS_SUCCESS)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        if ((current.flags & ATHENA_CSS3_COUNTER_STYLE_RANGE) != 0u)
+        {
+            parent.range_min = current.range_min;
+            parent.range_max = current.range_max;
+            parent.flags |= ATHENA_CSS3_COUNTER_STYLE_RANGE;
+        }
+        if ((current.flags & ATHENA_CSS3_COUNTER_STYLE_PAD) != 0u)
+        {
+            if (pad_override == 0u) pad_style = current;
+            pad_override = 1u;
+            parent.pad_minimum = current.pad_minimum;
+            parent.pad_symbol_id = current.pad_symbol_id;
+            parent.flags |= ATHENA_CSS3_COUNTER_STYLE_PAD;
+        }
+        if ((current.flags & ATHENA_CSS3_COUNTER_STYLE_NEGATIVE) != 0u)
+        {
+            if (negative_override == 0u) negative_style = current;
+            negative_override = 1u;
+            parent.negative_prefix_id = current.negative_prefix_id;
+            parent.negative_suffix_id = current.negative_suffix_id;
+            parent.flags |= ATHENA_CSS3_COUNTER_STYLE_NEGATIVE;
+        }
+        if ((current.flags & ATHENA_CSS3_COUNTER_STYLE_FALLBACK) != 0u)
+        {
+            parent.fallback_id = current.fallback_id;
+            parent.flags |= ATHENA_CSS3_COUNTER_STYLE_FALLBACK;
+        }
+        current = parent;
+        current_symbols = parent_symbols;
+        current_count = parent_count;
+    }
+    if (current.system == 0u || current.system > ATHENA_CSS3_COUNTER_COMPLEX_TRADITIONAL_FORMAL)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    if (current.system == ATHENA_CSS3_COUNTER_COMPLEX) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    athena_detail_counter_writer_t writer;
+    writer.output = output;
+    writer.capacity = capacity;
+    writer.used = 0u;
+    writer.codepoints = 0u;
+    writer.too_long = 0u;
+    writer.overflow = 0u;
+    output[0] = '\0';
+    const uint16_t magnitude = value < 0 ? (uint16_t)-value : (uint16_t)value;
+    const uint8_t complex = (uint8_t)(current.system >= ATHENA_CSS3_COUNTER_COMPLEX_SIMPLIFIED);
+    if (complex != 0u) athena_detail_counter_chinese(image, &current, value, &writer);
+    else if (current.system == ATHENA_CSS3_COUNTER_NUMERIC)
+    {
+        if (current_count == 0u) writer.too_long = 1u;
+        else if (magnitude == 0u) athena_detail_counter_emit(image, &current,
+            current_symbols, current_count, 0u, &writer, 0u);
+        else
+        {
+            uint16_t remaining = magnitude;
+            uint16_t positions[6];
+            uint16_t count = 0u;
+            while (remaining != 0u && count < 6u)
+            {
+                positions[count++] = (uint16_t)(remaining % current_count);
+                remaining = (uint16_t)(remaining / current_count);
+            }
+            if (remaining != 0u) writer.too_long = 1u;
+            while (count != 0u && writer.too_long == 0u)
+                athena_detail_counter_emit(image, &current, current_symbols,
+                    current_count, positions[--count], &writer, 0u);
+        }
+    }
+    else if (current.system == ATHENA_CSS3_COUNTER_ALPHABETIC)
+    {
+        if (magnitude == 0u || current_count == 0u) writer.too_long = 1u;
+        else
+        {
+            uint16_t remaining = magnitude;
+            uint16_t positions[6];
+            uint16_t count = 0u;
+            while (remaining != 0u && count < 6u)
+            {
+                --remaining;
+                positions[count++] = (uint16_t)(remaining % current_count);
+                remaining = (uint16_t)(remaining / current_count);
+            }
+            if (remaining != 0u) writer.too_long = 1u;
+            while (count != 0u && writer.too_long == 0u)
+                athena_detail_counter_emit(image, &current, current_symbols,
+                    current_count, positions[--count], &writer, 0u);
+        }
+    }
+    else if (current.system == ATHENA_CSS3_COUNTER_SYMBOLIC)
+    {
+        if (magnitude == 0u || current_count == 0u) writer.too_long = 1u;
+        else
+        {
+            const uint16_t index = (uint16_t)((magnitude - 1u) % current_count);
+            uint16_t repetitions = (uint16_t)((magnitude - 1u) / current_count + 1u);
+            while (repetitions-- != 0u && writer.too_long == 0u)
+                athena_detail_counter_emit(image, &current, current_symbols,
+                    current_count, index, &writer, 0u);
+        }
+    }
+    else if (current.system == ATHENA_CSS3_COUNTER_ADDITIVE)
+    {
+        if (current_count == 0u) writer.too_long = 1u;
+        else if (magnitude == 0u)
+        {
+            uint16_t index = 0u;
+            while (index < current_count)
+            {
+                athena_css3_counter_symbol_t symbol;
+                if (athena_css3_counter_symbol_at(image, &current, current_symbols,
+                    current_count, index, &symbol) == ATHENA_STATUS_SUCCESS && symbol.weight == 0u)
+                {
+                    athena_detail_counter_emit(image, &current, current_symbols,
+                        current_count, index, &writer, 0u);
+                    break;
+                }
+                ++index;
+            }
+            if (index == current_count) writer.too_long = 1u;
+        }
+        else
+        {
+            uint16_t remaining = magnitude;
+            for (uint16_t index = 0u; index < current_count && remaining != 0u; ++index)
+            {
+                athena_css3_counter_symbol_t symbol;
+                if (athena_css3_counter_symbol_at(image, &current, current_symbols,
+                    current_count, index, &symbol) != ATHENA_STATUS_SUCCESS ||
+                    symbol.weight == 0u || symbol.weight > remaining) continue;
+                while (symbol.weight <= remaining && writer.too_long == 0u)
+                {
+                    athena_detail_counter_emit(image, &current, current_symbols,
+                        current_count, index, &writer, 0u);
+                    remaining = (uint16_t)(remaining - symbol.weight);
+                }
+            }
+            if (remaining != 0u) writer.too_long = 1u;
+        }
+    }
+    else if (current.system == ATHENA_CSS3_COUNTER_CYCLIC)
+    {
+        if (current_count == 0u) writer.too_long = 1u;
+        else
+        {
+            int index = value % (int)current_count;
+            if (index > 0) --index;
+            else index += (int)current_count - 1;
+            athena_detail_counter_emit(image, &current, current_symbols,
+                current_count, (uint16_t)index, &writer, 0u);
+        }
+    }
+    else if (current.system == ATHENA_CSS3_COUNTER_FIXED)
+    {
+        if (value <= 0 || (uint16_t)value > current_count) writer.too_long = 1u;
+        else athena_detail_counter_emit(image, &current, current_symbols,
+            current_count, (uint16_t)(value - 1), &writer, 0u);
+    }
+    if (complex == 0u && (current.flags & ATHENA_CSS3_COUNTER_STYLE_PAD) != 0u &&
+        current.pad_minimum > writer.codepoints && writer.too_long == 0u)
+    {
+        uint16_t count = (uint16_t)(current.pad_minimum - writer.codepoints);
+        while (count-- != 0u && writer.too_long == 0u)
+            athena_detail_counter_emit_text(image, pad_override != 0u ? &pad_style : &current,
+                pad_override != 0u ? pad_style.pad_symbol_id : current.pad_symbol_id, &writer, 1u);
+    }
+    if (complex == 0u && value < 0 && current.system != ATHENA_CSS3_COUNTER_CYCLIC &&
+        current.system != ATHENA_CSS3_COUNTER_FIXED && writer.too_long == 0u)
+    {
+        const athena_css3_counter_style_t* sign_style = negative_override != 0u ?
+            &negative_style : &current;
+        athena_detail_counter_emit_text(image, sign_style, sign_style->negative_prefix_id,
+            &writer, 1u);
+        athena_detail_counter_emit_text(image, sign_style, sign_style->negative_suffix_id,
+            &writer, 0u);
+    }
+    if (writer.too_long != 0u)
+    {
+        writer.used = 0u;
+        writer.codepoints = 0u;
+        writer.too_long = 0u;
+        writer.overflow = 0u;
+        output[0] = '\0';
+        athena_detail_counter_decimal(value, &writer);
+    }
+    if (writer.overflow != 0u)
+    {
+        output[0] = '\0';
+        *byte_size = 0u;
+        return ATHENA_STATUS_OUT_OF_MEMORY;
+    }
+    output[writer.used] = '\0';
+    *byte_size = writer.used;
+    return ATHENA_STATUS_SUCCESS;
+#else
+    (void)image; (void)style; (void)symbols; (void)symbol_count; (void)value;
+    (void)output; (void)capacity; (void)byte_size;
+    return ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+#else
+athena_status_t athena_css3_counter_affix(const athena_semantic_image_t* image,
+    const athena_css3_counter_style_t* style, uint8_t kind,
+    athena_text_view_t* text) ATHENA_NOEXCEPT
+{
+    (void)image; (void)style; (void)kind; (void)text;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_css3_counter_predefined(athena_text_view_t name,
+    athena_css3_counter_style_t* record, const athena_css3_counter_symbol_t** symbols,
+    uint16_t* symbol_count) ATHENA_NOEXCEPT
+{
+    (void)name; (void)record; (void)symbols; (void)symbol_count;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_css3_counter_style_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_counter_style_t* record, const athena_css3_counter_symbol_t** symbols,
+    uint16_t* symbol_count) ATHENA_NOEXCEPT
+{
+    (void)image; (void)record_index; (void)extension; (void)record; (void)symbols; (void)symbol_count;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_css3_counter_style(const athena_semantic_image_t* image,
+    athena_text_view_t name, const athena_feature_extension_t* extension,
+    athena_css3_counter_style_t* record, const athena_css3_counter_symbol_t** symbols,
+    uint16_t* symbol_count) ATHENA_NOEXCEPT
+{
+    (void)image; (void)name; (void)extension; (void)record; (void)symbols; (void)symbol_count;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_css3_counter_symbol_at(const athena_semantic_image_t* image,
+    const athena_css3_counter_style_t* style, const athena_css3_counter_symbol_t* symbols,
+    uint16_t symbol_count, uint16_t symbol_index, athena_css3_counter_symbol_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)style; (void)symbols; (void)symbol_count; (void)symbol_index; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_css3_counter_format(const athena_semantic_image_t* image,
+    const athena_css3_counter_style_t* style, const athena_css3_counter_symbol_t* symbols,
+    uint16_t symbol_count, int16_t value, char* output, uint16_t capacity,
+    uint16_t* byte_size) ATHENA_NOEXCEPT
+{
+    (void)image; (void)style; (void)symbols; (void)symbol_count; (void)value;
+    (void)output; (void)capacity; (void)byte_size;
     return ATHENA_STATUS_NOT_COMPILED;
 }
 #endif
@@ -36247,6 +37712,16 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
 #else
     const uint8_t css1_align = 0u;
 #endif
+#if ATHENA_LISTS3_ENABLED
+    athena_package_feature_extensions_t lists3_features;
+    const uint16_t lists3_relative = ATHENA_FEATURE_LISTS_3 - ATHENA_FEATURE_EXTENSION_BASE;
+    const uint8_t lists3 = (uint8_t)(athena_package_feature_extensions(package, &lists3_features) ==
+        ATHENA_STATUS_SUCCESS && (lists3_features.optional_features[
+            lists3_relative / ATHENA_FEATURE_BITS_PER_WORD] & (uint16_t)((uint16_t)1u <<
+            (lists3_relative % ATHENA_FEATURE_BITS_PER_WORD))) != 0u);
+#else
+    const uint8_t lists3 = 0u;
+#endif
     uint16_t previous_node = 0u;
     for (uint16_t index = 0u; index < image->boxes.count; ++index)
     {
@@ -36345,6 +37820,19 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
                 ATHENA_STATUS_SUCCESS && (delta.flags & ATHENA_CSS21_LIST_ITEM) != 0u);
         }
 #endif
+#if ATHENA_LISTS3_ENABLED && ATHENA_CSS1_LIST_STYLE_ENABLED
+        if (marker != 0u && marker_owner == 0u && text.text_id == ATHENA_INVALID_ID16)
+        {
+            athena_package_feature_extensions_t features;
+            athena_css1_list_style_t list_style;
+            const uint16_t relative = ATHENA_FEATURE_LISTS_3 - ATHENA_FEATURE_EXTENSION_BASE;
+            marker_owner = (uint8_t)(athena_package_feature_extensions(package, &features) ==
+                ATHENA_STATUS_SUCCESS &&
+                (features.optional_features[relative / ATHENA_FEATURE_BITS_PER_WORD] &
+                    (uint16_t)((uint16_t)1u << (relative % ATHENA_FEATURE_BITS_PER_WORD))) != 0u &&
+                athena_css1_list_style(&semantic, text.node_index, &list_style) == ATHENA_STATUS_SUCCESS);
+        }
+#endif
         athena_text_view_t control_name;
         const uint8_t control_input_base = athena_dom_node(&semantic, text.node_index, &node) &&
             ((node.flags & ATHENA_DOM_NODE_KIND_MASK) == ATHENA_DOM_NODE_ELEMENT) &&
@@ -36395,7 +37883,7 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
             ((uint32_t)text.first_glyph + text.glyph_count > image->glyphs.count) ||
             ((text.font_size == 0u) && (css1_font_size_zero == 0u)) || (text.font_size > 256u) ||
             ((text.flags & (uint16_t)~ATHENA_LAYOUT_TEXT_FLAGS_MASK) != 0u) ||
-            (text.reserved != 0u && css1_spacing == 0u && css1_align == 0u) ||
+            (text.reserved != 0u && css1_spacing == 0u && css1_align == 0u && lists3 == 0u) ||
             !athena_detail_layout_number(text.x) || !athena_detail_layout_number(text.y))
         {
             memset(image, 0, sizeof(*image));
@@ -37712,6 +39200,17 @@ static athena_status_t athena_detail_paint_open(const athena_package_t* package,
                     ATHENA_PACKAGE_SECTION_CSS_1_TEXT_ALIGN, &align_section) != 0u)
                     width = (float)text.reserved / 16.0f;
 #endif
+#if ATHENA_LISTS3_ENABLED
+                if (text.reserved != 0u)
+                {
+                    athena_package_feature_extensions_t features;
+                    const uint16_t relative = ATHENA_FEATURE_LISTS_3 - ATHENA_FEATURE_EXTENSION_BASE;
+                    if (athena_package_feature_extensions(package, &features) == ATHENA_STATUS_SUCCESS &&
+                        (features.optional_features[relative / ATHENA_FEATURE_BITS_PER_WORD] &
+                            (uint16_t)((uint16_t)1u << (relative % ATHENA_FEATURE_BITS_PER_WORD))) != 0u)
+                        width = (float)text.reserved / 16.0f;
+                }
+#endif
                 const uint8_t marker = (text.flags & ATHENA_LAYOUT_TEXT_LIST_MARKER) != 0u;
                 const uint8_t generated = (text.flags & ATHENA_LAYOUT_TEXT_GENERATED) != 0u;
                 uint8_t generated_owner = 0u;
@@ -37736,6 +39235,20 @@ static athena_status_t athena_detail_paint_open(const athena_package_t* package,
                     athena_css21_delta_t delta;
                     marker_owner = (uint8_t)(athena_css21_delta(&semantic, box.node_index, &delta) ==
                         ATHENA_STATUS_SUCCESS && (delta.flags & ATHENA_CSS21_LIST_ITEM) != 0u);
+                }
+#endif
+#if ATHENA_LISTS3_ENABLED
+                if (marker != 0u && marker_owner == 0u &&
+                    (box.flags & ATHENA_LAYOUT_DISPLAY_LIST_ITEM) != 0u)
+                {
+                    athena_package_feature_extensions_t features;
+                    if (athena_package_feature_extensions(package, &features) == ATHENA_STATUS_SUCCESS)
+                    {
+                        const uint16_t relative = ATHENA_FEATURE_LISTS_3 - ATHENA_FEATURE_EXTENSION_BASE;
+                        marker_owner = (features.optional_features[relative / ATHENA_FEATURE_BITS_PER_WORD] &
+                            (uint16_t)((uint16_t)1u << (relative % ATHENA_FEATURE_BITS_PER_WORD))) != 0u ?
+                            1u : 0u;
+                    }
                 }
 #endif
                 uint8_t shadow_command = 0u;

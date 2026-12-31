@@ -4,7 +4,7 @@
 
 Parse, cascade, compute, lay out and paint the property across the linked profile revisions.
 
-Registry key: `000558_css_counter_reset`. Profiles: **CSS_2_0, CSS_2_1, CSS_LISTS_3**. Status: **IMPLEMENTING**.
+Registry key: `000558_css_counter_reset`. Profiles: **CSS_2_0, CSS_2_1, CSS_LISTS_3**. Status: **PASS**.
 
 The numbered case covers the complete feature behavior across its linked revisions. Existing focused cases cover individual evidence slices and are not duplicated here.
 
@@ -29,7 +29,7 @@ A conformance `PASS` requires executable coverage of the linked behavior and app
 
 CSS2.0 has profile-specific `PASS` [executable and spec-derived evidence](../001220_css2_content/golden/content-v1.json). Other CSS2.0 properties and behaviors remain independent.
 CSS2.1 has profile-specific `PASS` [executable and spec-derived evidence](../001220_css2_content/golden/content-v1.json). Revision deltas and documented limits remain explicit in the focused evidence.
-The overall case remains `IMPLEMENTING` because its other linked profiles still require behavioral evidence.
+CSS3 has profile-specific `PASS` [executable and spec-derived evidence](../001251_css3_lists/golden/lists-v1.json). The documented value and raster profile limits remain explicit in the focused evidence.
 
 `case.txt` binds the stable case ID, status, profile list and input hashes. Changing the inputs requires regenerating the registry and adding real behavioral evidence before changing the status to `PASS`.
 

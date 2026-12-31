@@ -347,11 +347,28 @@ CSS3_PROPERTY_EVIDENCE = {
     ("CSS_BREAK_3", "break-before"): ("001250_css3_fragmentation", "golden/fragmentation-v1.json"),
     ("CSS_BREAK_3", "break-after"): ("001250_css3_fragmentation", "golden/fragmentation-v1.json"),
     ("CSS_BREAK_3", "break-inside"): ("001250_css3_fragmentation", "golden/fragmentation-v1.json"),
+    ("CSS_COUNTER_STYLES_3", "at-counter-style"): ("001251_css3_lists", "golden/lists-v1.json"),
+    ("CSS_COUNTER_STYLES_3", "counter-representation"): ("001251_css3_lists", "golden/lists-v1.json"),
+    ("CSS_COUNTER_STYLES_3", "descriptor-system"): ("001251_css3_lists", "golden/lists-v1.json"),
+    ("CSS_COUNTER_STYLES_3", "descriptor-symbols"): ("001251_css3_lists", "golden/lists-v1.json"),
+    ("CSS_COUNTER_STYLES_3", "descriptor-additive-symbols"): ("001251_css3_lists", "golden/lists-v1.json"),
+    ("CSS_COUNTER_STYLES_3", "descriptor-negative"): ("001251_css3_lists", "golden/lists-v1.json"),
+    ("CSS_COUNTER_STYLES_3", "descriptor-prefix"): ("001251_css3_lists", "golden/lists-v1.json"),
+    ("CSS_COUNTER_STYLES_3", "descriptor-suffix"): ("001251_css3_lists", "golden/lists-v1.json"),
+    ("CSS_COUNTER_STYLES_3", "descriptor-range"): ("001251_css3_lists", "golden/lists-v1.json"),
+    ("CSS_COUNTER_STYLES_3", "descriptor-pad"): ("001251_css3_lists", "golden/lists-v1.json"),
+    ("CSS_COUNTER_STYLES_3", "descriptor-fallback"): ("001251_css3_lists", "golden/lists-v1.json"),
+    ("CSS_LISTS_3", "counter-reset"): ("001251_css3_lists", "golden/lists-v1.json"),
+    ("CSS_LISTS_3", "counter-increment"): ("001251_css3_lists", "golden/lists-v1.json"),
+    ("CSS_LISTS_3", "counter-set"): ("001251_css3_lists", "golden/lists-v1.json"),
+    ("CSS_LISTS_3", "list-style-type"): ("001251_css3_lists", "golden/lists-v1.json"),
 }
 
 
 def css3_record_evidence(module, record):
     feature = record.get("name", record.get("feature", ""))
+    if module["id"] == "CSS_COUNTER_STYLES_3" and feature.startswith("predefined-"):
+        return "001251_css3_lists", "golden/lists-v1.json"
     return CSS3_PROPERTY_EVIDENCE.get((module["id"], feature))
 
 

@@ -495,9 +495,9 @@ CSS_PROPERTY:column-width|000553|000553_css_column_width|CSS|column-width|IMPLEM
 CSS_PROPERTY:columns|000554|000554_css_columns|CSS|columns|IMPLEMENTING
 CSS_PROPERTY:contain|000555|000555_css_contain|CSS|contain|IMPLEMENTING
 CSS_PROPERTY:content|000556|000556_css_content|CSS|content|IMPLEMENTING
-CSS_PROPERTY:counter-increment|000557|000557_css_counter_increment|CSS|counter-increment|IMPLEMENTING
-CSS_PROPERTY:counter-reset|000558|000558_css_counter_reset|CSS|counter-reset|IMPLEMENTING
-CSS_PROPERTY:counter-set|000559|000559_css_counter_set|CSS|counter-set|IMPLEMENTING
+CSS_PROPERTY:counter-increment|000557|000557_css_counter_increment|CSS|counter-increment|PASS
+CSS_PROPERTY:counter-reset|000558|000558_css_counter_reset|CSS|counter-reset|PASS
+CSS_PROPERTY:counter-set|000559|000559_css_counter_set|CSS|counter-set|PASS
 CSS_PROPERTY:cue|000560|000560_css_cue|CSS|cue|IMPLEMENTING
 CSS_PROPERTY:cue-after|000561|000561_css_cue_after|CSS|cue-after|IMPLEMENTING
 CSS_PROPERTY:cue-before|000562|000562_css_cue_before|CSS|cue-before|IMPLEMENTING
@@ -599,7 +599,7 @@ CSS_PROPERTY:line-height|000657|000657_css_line_height|CSS|line-height|PASS
 CSS_PROPERTY:list-style|000658|000658_css_list_style|CSS|list-style|IMPLEMENTING
 CSS_PROPERTY:list-style-image|000659|000659_css_list_style_image|CSS|list-style-image|IMPLEMENTING
 CSS_PROPERTY:list-style-position|000660|000660_css_list_style_position|CSS|list-style-position|IMPLEMENTING
-CSS_PROPERTY:list-style-type|000661|000661_css_list_style_type|CSS|list-style-type|IMPLEMENTING
+CSS_PROPERTY:list-style-type|000661|000661_css_list_style_type|CSS|list-style-type|PASS
 CSS_PROPERTY:margin|000662|000662_css_margin|CSS|margin|PASS
 CSS_PROPERTY:margin-block|000663|000663_css_margin_block|CSS|margin-block|IMPLEMENTING
 CSS_PROPERTY:margin-block-end|000664|000664_css_margin_block_end|CSS|margin-block-end|IMPLEMENTING

@@ -1,8 +1,8 @@
 behavior=Generate the predefined cambodian counter style across its range and fallback
 css=input/site.css
 css_fnv1a=0x669A512E
-evidence=
-evidence_case=
+evidence=golden/lists-v1.json
+evidence_case=001251_css3_lists
 family=CSS3
 feature=predefined-cambodian
 html=input/index.html

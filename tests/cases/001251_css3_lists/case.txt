@@ -1,0 +1,1 @@
+CSS Lists and Counter Styles Level 3: 59 predefined algorithms, custom descriptors, counter-set, reversed/signed starts, list-item markers, sections 105/106 and independent switches.

@@ -1,0 +1,71 @@
+{
+  "bounded_profile": {
+    "complete_lists3": false,
+    "counter_value_bits": 16,
+    "image_counter_symbols": false,
+    "maximum_representation_codepoints": 60,
+    "multi_segment_suffix_prefix": false,
+    "multiple_range_intervals": false,
+    "one_range_interval": true,
+    "speak_as": false
+  },
+  "browser": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "exact": 3,
+    "pixel": {
+      "channel_deltas": 0,
+      "differing_pixels": 0,
+      "max_channel_delta": 0,
+      "ratio": 0.0,
+      "threshold": 0.001,
+      "threshold_pass": true,
+      "total_pixels": 307200
+    }
+  },
+  "browser_pixel_threshold": 0.001,
+  "browser_pixel_threshold_pass": true,
+  "complete_css_lists3": false,
+  "counter_style_section": 105,
+  "counter_symbol_section": 106,
+  "custom_package": {
+    "bytes": 3392,
+    "fnv1a": "0x7AED861C",
+    "generated_glyphs": 22,
+    "sections": 30
+  },
+  "custom_styles": 4,
+  "custom_symbols": 9,
+  "d3d_non_windows_rejection": false,
+  "d3d_reference_parity": true,
+  "deterministic_crlf_sources": true,
+  "deterministic_repeated_bake": true,
+  "deterministic_reversed_source_order": true,
+  "feature_id": 105,
+  "font_raster_parity_claimed": false,
+  "full_w3c_suite": false,
+  "glyph_scope": "exact codepoint sequences for generated content and markers",
+  "list_package": {
+    "bytes": 7552,
+    "fnv1a": "0x18DE8015",
+    "glyphs": 50,
+    "markers": 10,
+    "sections": 30
+  },
+  "negative_manifests": 2,
+  "pixel_package": {
+    "bytes": 6208,
+    "fnv1a": "0x4C502EDA",
+    "glyphs": 21,
+    "markers": 5,
+    "rgba_fnv1a": "0x87AC05C5",
+    "sections": 33
+  },
+  "pixel_scope": "list-item geometry with transparent text",
+  "predefined_oracle_cases": 206,
+  "predefined_styles": 59,
+  "profile": "CSS_LISTS_3",
+  "record_bytes": 32,
+  "schema": 1,
+  "status": "PASS",
+  "symbol_bytes": 8
+}

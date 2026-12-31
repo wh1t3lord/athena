@@ -47,6 +47,8 @@ The overall case remains `IMPLEMENTING` because its other linked CSS profiles st
 CSS2.0 has a separate profile-specific `PASS` [executable and spec-derived evidence](../001219_css2_tables/golden/tables-v1.json). The primary manifest retains the CSS1 evidence link; coverage.txt stores both profile links.
 CSS2.1 has profile-specific `PASS` [executable and spec-derived evidence](../001225_css21_delta/golden/delta-v1.json). Revision deltas and documented limits remain explicit in the focused evidence.
 The overall case remains `IMPLEMENTING` because its other linked profiles still require behavioral evidence.
+CSS3 has profile-specific `PASS` [executable and spec-derived evidence](../001246_css3_display/golden/display-v1.json). The documented value and raster profile limits remain explicit in the focused evidence.
+The overall case remains `IMPLEMENTING` because its other linked profiles still require behavioral evidence.
 
 `case.txt` binds the stable case ID, status, profile list and input hashes. Changing the inputs requires regenerating the registry and adding real behavioral evidence before changing the status to `PASS`.
 

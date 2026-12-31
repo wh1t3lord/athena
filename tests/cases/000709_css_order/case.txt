@@ -1,8 +1,8 @@
 behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
 css=input/site.css
 css_fnv1a=0x21094067
-evidence=
-evidence_case=
+evidence=golden/display-v1.json
+evidence_case=001246_css3_display
 family=CSS
 feature=order
 html=input/index.html
@@ -13,4 +13,4 @@ profiles=CSS_DISPLAY_3
 reason=
 reference=https://www.w3.org/TR/css-display-3/#order-property
 schema=1
-status=IMPLEMENTING
+status=PASS

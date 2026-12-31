@@ -1303,6 +1303,7 @@ namespace
         bool textdecor3_seen = false;
         bool box3_seen = false;
         bool sizing3_seen = false;
+        bool display3_seen = false;
         uint8_t source_origin = ATHENA_CSS2_ORIGIN_AUTHOR_NORMAL;
         char line[1024];
         while ((status == ATHENA_STATUS_SUCCESS) && (fgets(line, sizeof(line), file) != 0))
@@ -2419,6 +2420,24 @@ namespace
                 feature_extensions.words[(ATHENA_FEATURE_SIZING_3 -
                     ATHENA_FEATURE_EXTENSION_BASE) / ATHENA_FEATURE_BITS_PER_WORD] |=
                     (uint16_t)((uint16_t)1u << ((ATHENA_FEATURE_SIZING_3 -
+                    ATHENA_FEATURE_EXTENSION_BASE) % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+            }
+            else if (strcmp(command, "display3") == 0)
+            {
+                if (display3_seen || (*arguments != '\0') ||
+                    (config.css_profile != ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST))
+                {
+                    status = ATHENA_STATUS_INVALID_ARGUMENT;
+                    break;
+                }
+                display3_seen = true;
+#if !ATHENA_DISPLAY3_ENABLED
+                status = ATHENA_STATUS_NOT_COMPILED;
+#else
+                feature_extensions.words[(ATHENA_FEATURE_DISPLAY_3 -
+                    ATHENA_FEATURE_EXTENSION_BASE) / ATHENA_FEATURE_BITS_PER_WORD] |=
+                    (uint16_t)((uint16_t)1u << ((ATHENA_FEATURE_DISPLAY_3 -
                     ATHENA_FEATURE_EXTENSION_BASE) % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
             }
@@ -14736,6 +14755,9 @@ namespace
             uint8_t textdecor3_profile;
             uint8_t box3_profile;
             uint8_t box3_specified;
+            uint8_t display3_profile;
+            athena_css3_display_t display3;
+            athena_css3_display_t parent_display3;
             athena_css21_delta_t css21_delta;
             athena_css2_aural_t aural;
             athena_css2_aural_t parent_aural;
@@ -14805,6 +14827,7 @@ namespace
             uint8_t vertical_box;
             uint16_t line_first_glyph;
             uint16_t first_glyph;
+            uint16_t node_index;
             float first_line_y;
         };
 
@@ -14910,6 +14933,7 @@ namespace
         athena::vector<athena_css3_text_emphasis_t> emphasis3_records_;
         athena::vector<athena_css3_box_edges_t> box3_records_;
         athena::vector<athena_css3_sizing_t> sizing3_records_;
+        athena::vector<athena_css3_display_t> display3_records_;
         uint8_t text3_soft_wrap_;
         athena::vector<athena_css2_counter_t> active_counters_;
         athena::vector<athena_css1_pseudo_t> pseudos_;
@@ -14929,6 +14953,7 @@ namespace
         uint8_t textdecor3_;
         uint8_t box3_;
         uint8_t sizing3_;
+        uint8_t display3_;
         uint8_t html50_controls_;
         uint8_t css1_font_;
         uint8_t css1_color_;
@@ -15107,6 +15132,14 @@ namespace
             computed_style& style, priority* priorities) ATHENA_NOEXCEPT;
         static float sizing3_measure(const computed_style& style, uint8_t part,
             float containing_width, float containing_size, float auto_value) ATHENA_NOEXCEPT;
+        static bool display3_parse(const semantic_builder& semantic, uint16_t string_id,
+            athena_css3_display_t& record) ATHENA_NOEXCEPT;
+        static void display3_from_legacy(computed_style& style) ATHENA_NOEXCEPT;
+        static void display3_apply_layout(computed_style& style) ATHENA_NOEXCEPT;
+        static athena_status_t apply_display3_declaration(const semantic_builder& semantic,
+            const athena_css_declaration_t& declaration, uint16_t property,
+            computed_style& style, priority* priorities) ATHENA_NOEXCEPT;
+        athena_status_t append_display3(uint16_t node_index, const computed_style& style) ATHENA_NOEXCEPT;
         static bool box3_skip(const uint8_t* data, uint32_t size, uint32_t& cursor) ATHENA_NOEXCEPT;
         static bool box3_atom(const uint8_t* data, uint32_t size, const computed_style& style,
             uint8_t kind, int16_t& length_q4, int16_t& percentage_q4,
@@ -15348,10 +15381,10 @@ namespace
               cascade3_records_(memory), color3_records_(memory), background3_layers_(memory),
               border3_radii_(memory), border3_shadows_(memory), font3_records_(memory), font3_features_(memory),
               text3_records_(memory), text3_breaks_(memory), decor3_records_(memory), emphasis3_records_(memory),
-              box3_records_(memory), sizing3_records_(memory), text3_soft_wrap_(0u), active_counters_(memory), pseudos_(memory), list_image_requests_(memory),
+              box3_records_(memory), sizing3_records_(memory), display3_records_(memory), text3_soft_wrap_(0u), active_counters_(memory), pseudos_(memory), list_image_requests_(memory),
               vertical_glyphs_(memory), box_map_(memory), candidates_(memory), word_(memory), depth_(0u),
               color3_(0u), background3_(0u), border3_(0u), font3_(0u), text3_(0u), textdecor3_(0u),
-              box3_(0u), sizing3_(0u), html50_controls_(0u), css1_font_(0u), css1_color_(0u),
+              box3_(0u), sizing3_(0u), display3_(0u), html50_controls_(0u), css1_font_(0u), css1_color_(0u),
               css1_background_(0u), css1_spacing_(0u), css1_decoration_(0u), css1_transform_(0u),
               css1_align_(0u), css1_indent_(0u), css1_vertical_align_(0u), css1_margin_(0u),
               css1_padding_(0u), css1_border_(0u), css1_border_color_(0u),
@@ -15424,6 +15457,7 @@ namespace
                 emphasis3_records_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 box3_records_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 sizing3_records_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                display3_records_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 active_counters_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 pseudos_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 list_image_requests_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -15467,6 +15501,7 @@ namespace
                 emphasis3_records_.reserve(32u) == ATHENA_STATUS_SUCCESS &&
                 box3_records_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
                 sizing3_records_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
+                display3_records_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
                 active_counters_.reserve(32u) == ATHENA_STATUS_SUCCESS;
         }
 
@@ -15700,6 +15735,11 @@ namespace
             sizing3_ = enabled;
         }
 
+        void set_display3(uint8_t enabled) ATHENA_NOEXCEPT
+        {
+            display3_ = enabled;
+        }
+
         bool ready() const ATHENA_NOEXCEPT
         {
             return ready_;
@@ -15767,6 +15807,7 @@ namespace
             emphasis3_records_.clear();
             box3_records_.clear();
             sizing3_records_.clear();
+            display3_records_.clear();
             text3_soft_wrap_ = 0u;
             active_counters_.clear();
             quote_depth_ = 0u;
@@ -17597,6 +17638,10 @@ namespace
         style.box3_viewport_height = (float)profile_.viewport_height;
         style.box3_root_font_size = (float)profile_.font_size;
         style.display = ATHENA_LAYOUT_DISPLAY_INLINE;
+        style.display3.declaration_index = ATHENA_INVALID_ID16;
+        style.parent_display3 = parent_style != 0 ? parent_style->display3 : style.display3;
+        style.parent_display3.visibility = parent_style != 0 ? parent_style->visibility_mode :
+            (uint8_t)ATHENA_CSS3_VISIBILITY_VISIBLE;
         style.color = 0xFF000000u;
         style.color_format = parent_style != 0 ? parent_style->color_format :
             (uint16_t)ATHENA_CSS3_COLOR_FORMAT_DEFAULT;
@@ -17712,7 +17757,8 @@ namespace
         style.overflow_mode = ATHENA_CSS2_OVERFLOW_VISIBLE;
         style.parent_overflow_mode = parent_style != 0 ? parent_style->overflow_mode :
             (uint8_t)ATHENA_CSS2_OVERFLOW_VISIBLE;
-        style.visibility_mode = ATHENA_CSS2_VISIBILITY_VISIBLE;
+        style.visibility_mode = display3_ != 0u && parent_style != 0 ? parent_style->visibility_mode :
+            (uint8_t)ATHENA_CSS2_VISIBILITY_VISIBLE;
         style.parent_visibility_mode = parent_style != 0 ? parent_style->visibility_mode :
             (uint8_t)ATHENA_CSS2_VISIBILITY_VISIBLE;
         style.position_z_auto = 1u;
@@ -21887,6 +21933,8 @@ namespace
             string_equal(semantic, declaration.property_name_id, "background")) property = 2u;
         else if (style.sizing3_profile != 0u &&
             string_equal(semantic, declaration.property_name_id, "box-sizing")) property = 148u;
+        else if (style.display3_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "order")) property = 149u;
         else if (string_equal(semantic, declaration.property_name_id, "width"))
             property = style.css1_box_size_profile != 0u ? 64u : 3u;
         else if (string_equal(semantic, declaration.property_name_id, "height"))
@@ -22107,6 +22155,9 @@ namespace
         }
         const athena_css_rule_t& rule = semantic.rules_[declaration.rule_index];
         const priority next = rule_priority(semantic, rule, declaration);
+        if (style.display3_profile != 0u &&
+            (property == 0u || property == 82u || property == 149u))
+            return apply_display3_declaration(semantic, declaration, property, style, priorities);
         if (style.box3_profile != 0u && (property == 5u || property == 6u ||
             (property >= 30u && property <= 37u)))
             return apply_box3_declaration(semantic, declaration, property, style, priorities);
@@ -24174,6 +24225,7 @@ namespace
         style.parent_position_mode = context.parent_position_mode;
         style.parent_overflow_mode = context.parent_overflow_mode;
         style.parent_visibility_mode = context.parent_visibility_mode;
+        style.parent_display3 = context.parent_display3;
         style.parent_position_z_auto = context.parent_position_z_auto;
         memcpy(style.parent_sizing_values_q4, context.parent_sizing_values_q4,
             sizeof(style.parent_sizing_values_q4));
@@ -24230,6 +24282,7 @@ namespace
         style.textdecor3_profile = previous.textdecor3_profile;
         style.box3_profile = previous.box3_profile;
         style.sizing3_profile = previous.sizing3_profile;
+        style.display3_profile = previous.display3_profile;
         style.css1_profile = previous.css1_profile;
         style.css1_color_profile = previous.css1_color_profile;
         style.css1_background_profile = previous.css1_background_profile;
@@ -24302,8 +24355,26 @@ namespace
             if (reset.color == 0xFF000000u) reset.color = 0x000000FFu;
             if (reset.parent_color == 0xFF000000u) reset.parent_color = 0x000000FFu;
         }
+        if (reset.display3_profile != 0u)
+        {
+            if ((css3_flags & ATHENA_CSS3_CASCADE_INHERIT) != 0u && parent_style != 0)
+            {
+                reset.display3 = parent_style->display3;
+                reset.visibility_mode = parent_style->visibility_mode;
+            }
+            else
+            {
+                memset(&reset.display3, 0, sizeof(reset.display3));
+                reset.visibility_mode = (css3_flags & ATHENA_CSS3_CASCADE_UNSET) != 0u &&
+                    parent_style != 0 ? parent_style->visibility_mode :
+                    (uint8_t)ATHENA_CSS3_VISIBILITY_VISIBLE;
+            }
+            reset.display3.declaration_index = ATHENA_INVALID_ID16;
+            reset.display3.visibility = reset.visibility_mode;
+            display3_apply_layout(reset);
+        }
         style = reset;
-        for (uint16_t property = 1u; property < 149u; ++property)
+        for (uint16_t property = 1u; property < 150u; ++property)
         {
             if (property == 10u || property == 72u || property == 73u) continue;
             priorities[property] = all_priority;
@@ -24540,6 +24611,280 @@ namespace
         return sizing3_records_.push_back(record);
     }
 
+    bool layout_builder::display3_parse(const semantic_builder& semantic,
+        uint16_t string_id, athena_css3_display_t& record) ATHENA_NOEXCEPT
+    {
+        struct keyword
+        {
+            const char* name;
+            uint8_t size;
+            uint8_t kind;
+            uint8_t value;
+        };
+        static const keyword keywords[] = {
+            {"block", 5u, 1u, ATHENA_CSS3_OUTER_BLOCK},
+            {"inline", 6u, 1u, ATHENA_CSS3_OUTER_INLINE},
+            {"run-in", 6u, 1u, ATHENA_CSS3_OUTER_RUN_IN},
+            {"flow", 4u, 2u, ATHENA_CSS3_INNER_FLOW},
+            {"flow-root", 9u, 2u, ATHENA_CSS3_INNER_FLOW_ROOT},
+            {"table", 5u, 2u, ATHENA_CSS3_INNER_TABLE},
+            {"flex", 4u, 2u, ATHENA_CSS3_INNER_FLEX},
+            {"grid", 4u, 2u, ATHENA_CSS3_INNER_GRID},
+            {"ruby", 4u, 2u, ATHENA_CSS3_INNER_RUBY},
+            {"list-item", 9u, 3u, ATHENA_CSS3_DISPLAY_LIST_ITEM},
+            {"none", 4u, 4u, ATHENA_CSS3_DISPLAY_NONE},
+            {"contents", 8u, 4u, ATHENA_CSS3_DISPLAY_CONTENTS},
+            {"table-row-group", 15u, 5u, ATHENA_CSS3_INTERNAL_ROW_GROUP},
+            {"table-header-group", 18u, 5u, ATHENA_CSS3_INTERNAL_HEADER_GROUP},
+            {"table-footer-group", 18u, 5u, ATHENA_CSS3_INTERNAL_FOOTER_GROUP},
+            {"table-row", 9u, 5u, ATHENA_CSS3_INTERNAL_ROW},
+            {"table-column-group", 18u, 5u, ATHENA_CSS3_INTERNAL_COLUMN_GROUP},
+            {"table-column", 12u, 5u, ATHENA_CSS3_INTERNAL_COLUMN},
+            {"table-cell", 10u, 5u, ATHENA_CSS3_INTERNAL_CELL},
+            {"table-caption", 13u, 5u, ATHENA_CSS3_INTERNAL_CAPTION},
+            {"ruby-base", 9u, 5u, ATHENA_CSS3_INTERNAL_RUBY_BASE},
+            {"ruby-text", 9u, 5u, ATHENA_CSS3_INTERNAL_RUBY_TEXT},
+            {"ruby-base-container", 19u, 5u, ATHENA_CSS3_INTERNAL_RUBY_BASE_CONTAINER},
+            {"ruby-text-container", 19u, 5u, ATHENA_CSS3_INTERNAL_RUBY_TEXT_CONTAINER},
+            {"inline-block", 12u, 6u, 1u},
+            {"inline-table", 12u, 6u, 2u},
+            {"inline-flex", 11u, 6u, 3u},
+            {"inline-grid", 11u, 6u, 4u}
+        };
+        const athena_interned_string_t& text = semantic.strings_[string_id];
+        const uint8_t* data = semantic.bytes(text);
+        memset(&record, 0, sizeof(record));
+        uint32_t cursor = 0u;
+        uint8_t tokens = 0u;
+        uint8_t outer_seen = 0u;
+        uint8_t inner_seen = 0u;
+        while (cursor < text.size)
+        {
+            while (cursor < text.size && space(data[cursor])) ++cursor;
+            if (cursor == text.size) break;
+            const uint32_t begin = cursor;
+            while (cursor < text.size && !space(data[cursor])) ++cursor;
+            const uint32_t size = cursor - begin;
+            const keyword* match = 0;
+            for (uint8_t index = 0u; index < sizeof(keywords) / sizeof(keywords[0]); ++index)
+                if (semantic_builder::equal_literal(data + begin, size, keywords[index].name,
+                    keywords[index].size, true))
+                {
+                    match = &keywords[index];
+                    break;
+                }
+            if (match == 0 || tokens == 8u) return false;
+            if (match->kind == 1u)
+            {
+                if (outer_seen != 0u) return false;
+                outer_seen = 1u;
+                record.outer = match->value;
+            }
+            else if (match->kind == 2u)
+            {
+                if (inner_seen != 0u) return false;
+                inner_seen = 1u;
+                record.inner = match->value;
+            }
+            else if (match->kind == 3u)
+            {
+                if ((record.flags & ATHENA_CSS3_DISPLAY_LIST_ITEM) != 0u) return false;
+                record.flags |= ATHENA_CSS3_DISPLAY_LIST_ITEM;
+            }
+            else if (match->kind == 4u)
+            {
+                if (tokens != 0u) return false;
+                record.flags = match->value;
+            }
+            else if (match->kind == 5u)
+            {
+                if (tokens != 0u) return false;
+                record.flags = ATHENA_CSS3_DISPLAY_INTERNAL;
+                record.internal = match->value;
+            }
+            else
+            {
+                if (tokens != 0u) return false;
+                record.outer = ATHENA_CSS3_OUTER_INLINE;
+                record.inner = match->value == 1u ? (uint8_t)ATHENA_CSS3_INNER_FLOW_ROOT :
+                    match->value == 2u ? (uint8_t)ATHENA_CSS3_INNER_TABLE :
+                    match->value == 3u ? (uint8_t)ATHENA_CSS3_INNER_FLEX :
+                    (uint8_t)ATHENA_CSS3_INNER_GRID;
+            }
+            ++tokens;
+        }
+        if (tokens == 0u || tokens > 3u) return false;
+        if ((record.flags & (ATHENA_CSS3_DISPLAY_NONE | ATHENA_CSS3_DISPLAY_CONTENTS |
+            ATHENA_CSS3_DISPLAY_INTERNAL)) != 0u && tokens != 1u) return false;
+        if ((record.flags & ATHENA_CSS3_DISPLAY_LIST_ITEM) != 0u &&
+            record.inner > ATHENA_CSS3_INNER_FLOW_ROOT) return false;
+        return true;
+    }
+
+    void layout_builder::display3_from_legacy(computed_style& style) ATHENA_NOEXCEPT
+    {
+        const uint16_t declaration = style.display3.declaration_index;
+        const int16_t order = style.display3.order;
+        memset(&style.display3, 0, sizeof(style.display3));
+        style.display3.declaration_index = declaration;
+        style.display3.order = order;
+        style.display3.visibility = style.visibility_mode;
+        if (style.display == 0u)
+        {
+            style.display3.flags = ATHENA_CSS3_DISPLAY_NONE;
+            return;
+        }
+        if (style.table_display >= ATHENA_CSS2_TABLE_ROW_GROUP)
+        {
+            style.display3.flags = ATHENA_CSS3_DISPLAY_INTERNAL;
+            style.display3.internal = (uint8_t)(style.table_display - 2u);
+            return;
+        }
+        if (style.table_display == ATHENA_CSS2_TABLE_BLOCK ||
+            style.table_display == ATHENA_CSS2_TABLE_INLINE)
+        {
+            style.display3.outer = style.table_display == ATHENA_CSS2_TABLE_INLINE ?
+                (uint8_t)ATHENA_CSS3_OUTER_INLINE : (uint8_t)ATHENA_CSS3_OUTER_BLOCK;
+            style.display3.inner = ATHENA_CSS3_INNER_TABLE;
+            return;
+        }
+        if (style.display == ATHENA_LAYOUT_DISPLAY_INLINE ||
+            style.display == ATHENA_LAYOUT_DISPLAY_INLINE_BLOCK)
+        {
+            style.display3.outer = ATHENA_CSS3_OUTER_INLINE;
+            style.display3.inner = style.display == ATHENA_LAYOUT_DISPLAY_INLINE_BLOCK ?
+                (uint8_t)ATHENA_CSS3_INNER_FLOW_ROOT : (uint8_t)ATHENA_CSS3_INNER_FLOW;
+            return;
+        }
+        style.display3.outer = ATHENA_CSS3_OUTER_BLOCK;
+        style.display3.inner = ATHENA_CSS3_INNER_FLOW;
+        if (style.display == ATHENA_LAYOUT_DISPLAY_LIST_ITEM)
+            style.display3.flags = ATHENA_CSS3_DISPLAY_LIST_ITEM;
+    }
+
+    void layout_builder::display3_apply_layout(computed_style& style) ATHENA_NOEXCEPT
+    {
+        style.table_display = 0u;
+        if ((style.display3.flags & ATHENA_CSS3_DISPLAY_NONE) != 0u)
+        {
+            style.display = 0u;
+            return;
+        }
+        if ((style.display3.flags & ATHENA_CSS3_DISPLAY_CONTENTS) != 0u)
+        {
+            style.display = ATHENA_LAYOUT_DISPLAY_INLINE;
+            return;
+        }
+        if ((style.display3.flags & ATHENA_CSS3_DISPLAY_INTERNAL) != 0u)
+        {
+            if (style.display3.internal <= ATHENA_CSS3_INTERNAL_CAPTION)
+                style.table_display = (uint8_t)(style.display3.internal + 2u);
+            style.display = style.display3.internal == ATHENA_CSS3_INTERNAL_COLUMN_GROUP ||
+                style.display3.internal == ATHENA_CSS3_INTERNAL_COLUMN ? 0u :
+                (uint8_t)ATHENA_LAYOUT_DISPLAY_BLOCK;
+            return;
+        }
+        if (style.display3.inner == ATHENA_CSS3_INNER_TABLE)
+            style.table_display = style.display3.outer == ATHENA_CSS3_OUTER_INLINE ?
+                (uint8_t)ATHENA_CSS2_TABLE_INLINE : (uint8_t)ATHENA_CSS2_TABLE_BLOCK;
+        if ((style.display3.flags & ATHENA_CSS3_DISPLAY_LIST_ITEM) != 0u &&
+            style.display3.outer == ATHENA_CSS3_OUTER_BLOCK)
+            style.display = ATHENA_LAYOUT_DISPLAY_LIST_ITEM;
+        else if (style.display3.outer == ATHENA_CSS3_OUTER_BLOCK)
+            style.display = ATHENA_LAYOUT_DISPLAY_BLOCK;
+        else
+            style.display = style.display3.inner == ATHENA_CSS3_INNER_FLOW_ROOT ?
+                (uint8_t)ATHENA_LAYOUT_DISPLAY_INLINE_BLOCK : (uint8_t)ATHENA_LAYOUT_DISPLAY_INLINE;
+    }
+
+    athena_status_t layout_builder::apply_display3_declaration(
+        const semantic_builder& semantic, const athena_css_declaration_t& declaration,
+        uint16_t property, computed_style& style, priority* priorities) ATHENA_NOEXCEPT
+    {
+        const athena_css_rule_t& rule = semantic.rules_[declaration.rule_index];
+        const priority next = rule_priority(semantic, rule, declaration);
+        if (!better(next, priorities[property])) return ATHENA_STATUS_SUCCESS;
+        if (property == 82u)
+        {
+            uint8_t visibility = ATHENA_CSS3_VISIBILITY_VISIBLE;
+            if (string_equal(semantic, declaration.value_id, "inherit") ||
+                string_equal(semantic, declaration.value_id, "unset"))
+                visibility = style.parent_display3.visibility;
+            else if (string_equal(semantic, declaration.value_id, "hidden"))
+                visibility = ATHENA_CSS3_VISIBILITY_HIDDEN;
+            else if (string_equal(semantic, declaration.value_id, "collapse"))
+                visibility = ATHENA_CSS3_VISIBILITY_COLLAPSE;
+            else if (!string_equal(semantic, declaration.value_id, "visible") &&
+                !string_equal(semantic, declaration.value_id, "initial"))
+                return ATHENA_STATUS_SUCCESS;
+            style.visibility_mode = visibility;
+            style.display3.visibility = visibility;
+            priorities[property] = next;
+            return ATHENA_STATUS_SUCCESS;
+        }
+        if (property == 149u)
+        {
+            int16_t order = 0;
+            if (string_equal(semantic, declaration.value_id, "inherit"))
+                order = style.parent_display3.order;
+            else if (!string_equal(semantic, declaration.value_id, "initial") &&
+                !string_equal(semantic, declaration.value_id, "unset"))
+            {
+                const athena_interned_string_t& text = semantic.strings_[declaration.value_id];
+                const uint8_t* data = semantic.bytes(text);
+                uint32_t size = text.size;
+                bool negative = false;
+                if (size != 0u && (data[0] == (uint8_t)'-' || data[0] == (uint8_t)'+'))
+                {
+                    negative = data[0] == (uint8_t)'-';
+                    ++data;
+                    --size;
+                }
+                float number = 0.0f;
+                if (!layout_number(data, size, number) || number > 32768.0f ||
+                    (!negative && number > 32767.0f)) return ATHENA_STATUS_SUCCESS;
+                const uint16_t integer = (uint16_t)number;
+                if ((float)integer != number) return ATHENA_STATUS_SUCCESS;
+                order = negative ? (integer == 32768u ? (int16_t)-32768 :
+                    (int16_t)-(int16_t)integer) : (int16_t)integer;
+            }
+            style.display3.order = order;
+            priorities[property] = next;
+            return ATHENA_STATUS_SUCCESS;
+        }
+
+        athena_css3_display_t value;
+        if (string_equal(semantic, declaration.value_id, "inherit"))
+        {
+            value = style.parent_display3;
+        }
+        else if (string_equal(semantic, declaration.value_id, "initial") ||
+            string_equal(semantic, declaration.value_id, "unset"))
+        {
+            memset(&value, 0, sizeof(value));
+            value.outer = ATHENA_CSS3_OUTER_INLINE;
+        }
+        else if (!display3_parse(semantic, declaration.value_id, value))
+            return ATHENA_STATUS_SUCCESS;
+        value.declaration_index = (uint16_t)(&declaration - semantic.declarations_.data());
+        value.visibility = style.visibility_mode;
+        value.order = style.display3.order;
+        style.display3 = value;
+        display3_apply_layout(style);
+        priorities[property] = next;
+        return ATHENA_STATUS_SUCCESS;
+    }
+
+    athena_status_t layout_builder::append_display3(uint16_t node_index,
+        const computed_style& style) ATHENA_NOEXCEPT
+    {
+        athena_css3_display_t record = style.display3;
+        record.node_index = node_index;
+        record.visibility = style.visibility_mode;
+        record.reserved = 0u;
+        return display3_records_.push_back(record);
+    }
+
     float layout_builder::width_of(const computed_style& style, float parent_width)
         ATHENA_NOEXCEPT
     {
@@ -24736,6 +25081,16 @@ namespace
             return ATHENA_STATUS_OUT_OF_MEMORY;
         }
         frame& parent = frames_[depth_ - 1u];
+        if (style.display3_profile != 0u &&
+            (style.display3.flags & ATHENA_CSS3_DISPLAY_CONTENTS) != 0u)
+        {
+            frame next = parent;
+            next.style = style;
+            next.node_index = node_index;
+            box_map_[node_index] = parent.box_index;
+            frames_[depth_++] = next;
+            return ATHENA_STATUS_SUCCESS;
+        }
         const bool css2_out_of_flow = style.css2_position_profile != 0u &&
             style.position_mode >= ATHENA_CSS2_POSITION_ABSOLUTE;
         if (!css2_out_of_flow && (style.clear_mode & 1u) != 0u && parent.float_left > parent.flow_left)
@@ -24921,6 +25276,7 @@ namespace
         box.font_size = style.font_size;
         frame next;
         next.style = style;
+        next.node_index = node_index;
         if (style.css2_position_profile != 0u)
             next.style.containing_node = css2_containing_node(semantic, style);
         memcpy(next.style.padding, padding, sizeof(next.style.padding));
@@ -25094,6 +25450,20 @@ namespace
             return ATHENA_STATUS_INVALID_STATE;
         }
         frame& current = frames_[depth_ - 1u];
+        if (current.style.display3_profile != 0u &&
+            (current.style.display3.flags & ATHENA_CSS3_DISPLAY_CONTENTS) != 0u)
+        {
+            --depth_;
+            frame& parent = frames_[depth_ - 1u];
+            const computed_style parent_style = parent.style;
+            const uint16_t parent_box = parent.box_index;
+            const uint16_t parent_node = parent.node_index;
+            parent = current;
+            parent.style = parent_style;
+            parent.box_index = parent_box;
+            parent.node_index = parent_node;
+            return ATHENA_STATUS_SUCCESS;
+        }
         const athena_status_t align_status = align_line(current, 0u);
         if (align_status != ATHENA_STATUS_SUCCESS) return align_status;
         const computed_style& current_style = current.style;
@@ -26940,6 +27310,7 @@ namespace
         depth_ = 1u;
         hidden_subtree_end_ = 0u;
         frames_[0].box_index = ATHENA_INVALID_ID16;
+        frames_[0].node_index = ATHENA_INVALID_ID16;
         frames_[0].left = 0.0f;
         frames_[0].right = (float)viewport_width;
         frames_[0].flow_left = 0.0f;
@@ -26983,9 +27354,9 @@ namespace
         for (uint16_t index = 0u; index < semantic.nodes_.size(); ++index)
         {
             while ((depth_ > 1u) &&
-                (index >= semantic.nodes_[boxes_[frames_[depth_ - 1u].box_index].node_index].subtree_end))
+                (index >= semantic.nodes_[frames_[depth_ - 1u].node_index].subtree_end))
             {
-                const uint16_t closing = boxes_[frames_[depth_ - 1u].box_index].node_index;
+                const uint16_t closing = frames_[depth_ - 1u].node_index;
                 if (css2_content_ != 0u)
                 {
                     status = css2_counters(semantic, closing, ATHENA_CSS2_CONTENT_AFTER);
@@ -27066,7 +27437,7 @@ namespace
                 style.css1_white_space_profile = (uint8_t)(css1_white_space_ != 0u || css21_ != 0u || text3_ != 0u);
                 style.css1_pseudo_profile = css1_pseudo_;
                 style.css2_text_profile = (uint8_t)(css2_text_ || css3_cascade_ || textdecor3_);
-                style.css2_position_profile = css2_position_;
+                style.css2_position_profile = (uint8_t)(css2_position_ != 0u || display3_ != 0u);
                 style.css2_sizing_profile = (uint8_t)(css2_sizing_ != 0u || sizing3_ != 0u);
                 style.css2_table_profile = css2_table_;
                 style.css2_content_profile = css2_content_;
@@ -27084,6 +27455,7 @@ namespace
                 style.textdecor3_profile = textdecor3_;
                 style.box3_profile = box3_;
                 style.sizing3_profile = sizing3_;
+                style.display3_profile = display3_;
                 if (style.css1_display_profile != 0u || style.css1_list_style_profile != 0u)
                 {
                     if (is_tag(semantic, node, "ul") || is_tag(semantic, node, "ol"))
@@ -27112,7 +27484,8 @@ namespace
                     style.font_size_exact = (float)style.font_size;
                     css1_line_height_refresh(style);
                 }
-                priority priorities[149];
+                if (display3_ != 0u) display3_from_legacy(style);
+                priority priorities[150];
                 memset(priorities, 0, sizeof(priorities));
                 status = gather_rules(semantic, index, candidates_);
                 if (status == ATHENA_STATUS_SUCCESS)
@@ -27679,6 +28052,11 @@ namespace
                     status = append_sizing3(index, style);
                     if (status != ATHENA_STATUS_SUCCESS) return status;
                 }
+                if (display3_ != 0u)
+                {
+                    status = append_display3(index, style);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                }
                 if (css1_pseudo_ != 0u && semantic.css1_pseudo_document())
                 {
                     athena_css1_pseudo_t value;
@@ -27699,7 +28077,8 @@ namespace
                         (style.table_display == ATHENA_CSS2_TABLE_COLUMN_GROUP ||
                             style.table_display == ATHENA_CSS2_TABLE_COLUMN)) continue;
                     hidden_subtree_end_ = node.subtree_end;
-                    if (css1_display_ == 0u) index = (uint16_t)(node.subtree_end - 1u);
+                    if (css1_display_ == 0u && display3_ == 0u)
+                        index = (uint16_t)(node.subtree_end - 1u);
                     continue;
                 }
                 uint16_t image_resource = ATHENA_INVALID_ID16;
@@ -27780,8 +28159,8 @@ namespace
                 const athena_layout_box_t& parent = boxes_[box_map_[node.parent]];
                 computed_style style;
                 memset(&style, 0, sizeof(style));
-                style.color = parent.color;
-                style.font_size = parent.font_size;
+                style.color = display3_ != 0u ? frames_[depth_ - 1u].style.color : parent.color;
+                style.font_size = display3_ != 0u ? frames_[depth_ - 1u].style.font_size : parent.font_size;
                 style.css1_spacing_profile = css1_spacing_;
                 style.word_spacing_q4 = frames_[depth_ - 1u].style.word_spacing_q4;
                 style.letter_spacing_q4 = frames_[depth_ - 1u].style.letter_spacing_q4;
@@ -28239,6 +28618,12 @@ namespace
                 sizing3_records_.data(), (uint16_t)sizeof(athena_css3_sizing_t),
                 sizing3_records_.size(), 2u);
         }
+        if (status == ATHENA_STATUS_SUCCESS && display3_ != 0u)
+        {
+            status = add_records(sections, ATHENA_PACKAGE_SECTION_DISPLAY_3,
+                display3_records_.data(), (uint16_t)sizeof(athena_css3_display_t),
+                display3_records_.size(), 2u);
+        }
         if (status == ATHENA_STATUS_SUCCESS && css2_origins_ != 0u && origin_cascades_.size() != 0u)
         {
             status = add_records(sections, ATHENA_PACKAGE_SECTION_CSS_2_CASCADE_ORIGINS,
@@ -28282,6 +28667,20 @@ namespace
 
         static bool visible_box(const layout_builder& layout, uint16_t node_index) ATHENA_NOEXCEPT
         {
+            if (layout.display3_ != 0u)
+            {
+                uint16_t left = 0u, right = layout.display3_records_.size();
+                while (left < right)
+                {
+                    const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+                    if (layout.display3_records_[middle].node_index < node_index)
+                        left = (uint16_t)(middle + 1u);
+                    else right = middle;
+                }
+                if (left < layout.display3_records_.size() &&
+                    layout.display3_records_[left].node_index == node_index)
+                    return layout.display3_records_[left].visibility == ATHENA_CSS3_VISIBILITY_VISIBLE;
+            }
             const athena_css2_position_t* position = find_position(layout, node_index);
             return position == 0 ||
                 (position->modes & ATHENA_CSS2_VISIBILITY_MASK) == ATHENA_CSS2_VISIBILITY_VISIBLE;
@@ -28358,6 +28757,7 @@ namespace
             uint16_t box_index) ATHENA_NOEXCEPT
         {
             const athena_layout_box_t& box = layout.boxes_[box_index];
+            if (!visible_box(layout, box.node_index)) return ATHENA_STATUS_SUCCESS;
             uint16_t gradient_clip = ATHENA_INVALID_ID16;
             for (uint8_t pass = 0u; pass < 2u; ++pass)
             for (uint16_t cursor = 0u; cursor < layout.background3_layers_.size(); ++cursor)
@@ -28485,6 +28885,7 @@ namespace
             uint16_t box_index) ATHENA_NOEXCEPT
         {
             const athena_layout_box_t& box = layout.boxes_[box_index];
+            if (!visible_box(layout, box.node_index)) return ATHENA_STATUS_SUCCESS;
             uint16_t radius_index = 0u;
             const athena_css3_border_radius_t* radius = find_radius(layout, box.node_index, &radius_index);
             if (radius == 0 || radius->border_solid_flags == 0u) return ATHENA_STATUS_SUCCESS;
@@ -29103,7 +29504,7 @@ namespace
                 {
                     const layout_builder::list_image_request& request =
                         layout.list_image_requests_[index];
-                    if (request.box_index != box_index) continue;
+                    if (request.box_index != box_index || !visible_box(layout, box.node_index)) continue;
                     if (request.resource_index >= sources.items.size() ||
                         sources.items[request.resource_index].kind != ATHENA_SOURCE_KIND_RESOURCE)
                         return ATHENA_STATUS_UNSUPPORTED_FORMAT;
@@ -30316,6 +30717,9 @@ namespace
             layout.set_sizing3((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST &&
                 athena_feature_set_contains_extension(&feature_extensions,
                     ATHENA_FEATURE_SIZING_3) != 0u));
+            layout.set_display3((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST &&
+                athena_feature_set_contains_extension(&feature_extensions,
+                    ATHENA_FEATURE_DISPLAY_3) != 0u));
             layout.set_html50_controls((uint8_t)((config.optional_features[
                 ATHENA_FEATURE_HTML_5_0_CONTROLS / ATHENA_FEATURE_BITS_PER_WORD] &
                 (uint16_t)(1u << (ATHENA_FEATURE_HTML_5_0_CONTROLS % ATHENA_FEATURE_BITS_PER_WORD))) != 0u));

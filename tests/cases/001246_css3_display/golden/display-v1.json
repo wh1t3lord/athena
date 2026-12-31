@@ -1,0 +1,135 @@
+{
+  "browser_comparisons": {
+    "browser_pixel_identity_claimed": false,
+    "browser_png_sha256": "0c14aff590afd63fe01bf9d032437e250553cc40af82dcb56bfc99942fe884dc",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "comparison": "Computed display/visibility/order match; Chromium blockifies run-in and three out-of-context ruby internal values; two out-of-int16 order values are reviewed range deltas; font raster and layout fallbacks differ separately",
+    "display_context_deltas": 4,
+    "display_exact": 50,
+    "dpr": 1,
+    "from_surface": true,
+    "metadata_fnv1a": "0xC997E509",
+    "order_exact": 52,
+    "order_range_deltas": 2,
+    "raster_pixel_deltas": 133251,
+    "reference_rgba_fnv1a": "0xC72996A5",
+    "viewport": "640x1600",
+    "visibility_exact": 54,
+    "zero_box_geometry_exact": 2
+  },
+  "inputs": {
+    "display.athbake": {
+      "fnv1a": "0x7B8210FC",
+      "path": "tests/cases/001246_css3_display/input/display.athbake"
+    },
+    "display.css": {
+      "fnv1a": "0x752350C1",
+      "path": "tests/cases/001246_css3_display/input/display.css"
+    },
+    "display.html": {
+      "fnv1a": "0x8B2E25DC",
+      "path": "tests/cases/001246_css3_display/input/display.html"
+    },
+    "duplicate.athbake": {
+      "fnv1a": "0x5A94A92F",
+      "path": "tests/cases/001246_css3_display/input/duplicate.athbake"
+    },
+    "invalid-profile.athbake": {
+      "fnv1a": "0xCE211C2E",
+      "path": "tests/cases/001246_css3_display/input/invalid-profile.athbake"
+    },
+    "wpt-inventory.txt": {
+      "fnv1a": "0xEE20F81A",
+      "path": "tests/cases/001246_css3_display/input/wpt-inventory.txt"
+    },
+    "wpt/display-contents-block-001.html": {
+      "fnv1a": "0x0D31F06F",
+      "path": "tests/cases/001246_css3_display/input/wpt/display-contents-block-001.html"
+    },
+    "wpt/display-contents-pass-no-red-ref.html": {
+      "fnv1a": "0x0CF4E906",
+      "path": "tests/cases/001246_css3_display/input/wpt/display-contents-pass-no-red-ref.html"
+    }
+  },
+  "profile": "CSS_DISPLAY_3",
+  "reference": {
+    "browser_comparison_applicable": true,
+    "kind": "SPEC_GOLDEN",
+    "module": "CSS Display Level 3",
+    "revision": "fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a",
+    "source": "https://raw.githubusercontent.com/w3c/csswg-drafts/fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a/css-display-3/Overview.bs"
+  },
+  "schema": 1,
+  "scope": {
+    "browser_identical_claimed": false,
+    "complete_css_display3_claimed": false,
+    "contents_principal_box_suppression": true,
+    "contextual_internal_blockification": false,
+    "flex_grid_layout": false,
+    "full_w3c_suite_claimed": false,
+    "inherited_visibility": true,
+    "internal_display_records": true,
+    "legacy_keywords": true,
+    "none_subtree_suppression": true,
+    "order_layout": false,
+    "outer_inner_list_item": true,
+    "ruby_layout": false,
+    "run_in_layout": false,
+    "signed_order_computed": true,
+    "unexecuted_wpt_inputs_are_pending": true
+  },
+  "status": "PASS",
+  "supported": {
+    "batches": 80,
+    "commands": 82,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "draw_calls": 80,
+    "feature_id": 100,
+    "negative_manifests": 2,
+    "package_bytes": 23744,
+    "package_fnv1a": "0x6FB2B23F",
+    "physical_preorder_validated": true,
+    "record_bytes": 12,
+    "records": 61,
+    "rgba_fnv1a": "0xC72996A5",
+    "section": 99,
+    "sections": 27,
+    "wpt": {
+      "excluded": 299,
+      "executed": [
+        {
+          "batches": 1,
+          "commands": 23,
+          "package_fnv1a": "0xECAD2386",
+          "records": 15,
+          "reference_package_fnv1a": "0xE3152391",
+          "rgba_deltas": 0,
+          "sections": 27,
+          "status": "PASS"
+        }
+      ],
+      "full_suite_pass_claimed": false,
+      "inventory_fnv1a": "0xEE20F81A",
+      "inventory_path": "tests/cases/001246_css3_display/input/wpt-inventory.txt",
+      "pending": 144,
+      "revision": "4ad746aa56904f76f7ae069c404c66de1e30564d",
+      "supported": 1,
+      "total_files": 444,
+      "tree": "b3cab4e234da2228154a3c8ae3b0c124f4547d11"
+    }
+  },
+  "validation": {
+    "actual_pixels_checked": true,
+    "c99_two_sequential_reads": true,
+    "compile_disabled_smoke": true,
+    "deterministic_repeated_bake": true,
+    "invalid_manifest_rejected": true,
+    "malformed_record_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "runtime_disabled_smoke": true,
+    "upstream_reference_rgba_zero_diff": true,
+    "upstream_static_html_executed": true,
+    "wpt_inventory_complete": true
+  }
+}

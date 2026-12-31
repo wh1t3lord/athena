@@ -318,6 +318,9 @@ CSS3_PROPERTY_EVIDENCE = {
     ("CSS_SIZING_3", "max-width"): ("001245_css3_sizing", "golden/sizing-v1.json"),
     ("CSS_SIZING_3", "min-height"): ("001245_css3_sizing", "golden/sizing-v1.json"),
     ("CSS_SIZING_3", "max-height"): ("001245_css3_sizing", "golden/sizing-v1.json"),
+    ("CSS_DISPLAY_3", "display"): ("001246_css3_display", "golden/display-v1.json"),
+    ("CSS_DISPLAY_3", "order"): ("001246_css3_display", "golden/display-v1.json"),
+    ("CSS_DISPLAY_3", "visibility"): ("001246_css3_display", "golden/display-v1.json"),
 }
 
 

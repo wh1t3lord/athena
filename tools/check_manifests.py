@@ -134,6 +134,7 @@ from text3_evidence import outputs as generate_text3_evidence
 from decor3_evidence import outputs as generate_decor3_evidence
 from box3_evidence import outputs as generate_box3_evidence
 from sizing3_evidence import outputs as generate_sizing3_evidence
+from display3_evidence import outputs as generate_display3_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -308,11 +309,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 280),
-        "vs17": ("v141", 280),
-        "vs19": ("v142", 347),
-        "vs22": ("v143", 347),
-        "vs26": ("v145", 347),
+        "vs13": ("v120", 284),
+        "vs17": ("v141", 284),
+        "vs19": ("v142", 351),
+        "vs22": ("v143", 351),
+        "vs26": ("v145", 351),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -6191,6 +6192,93 @@ def validate_sizing3():
             fail("CSS3 sizing CTest registration is incomplete: " + target)
 
 
+def validate_display3():
+    directory = ROOT / "tests/cases/001246_css3_display/golden"
+    fields = golden_fields(directory, "display-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 100), ("section", 99), ("record_bytes", 12),
+            ("records", 61), ("sections", 27), ("commands", 82), ("batches", 80), ("draw_calls", 80),
+            ("negative_manifests", 2), ("wpt_total", 444), ("wpt_supported", 1),
+            ("wpt_pending", 144), ("wpt_excluded", 299), ("wpt_executed", 1),
+            ("display_exact", 50), ("display_context_deltas", 4), ("visibility_exact", 54),
+            ("order_exact", 52), ("order_range_deltas", 2), ("raster_pixel_deltas", 133251),
+            ("differences", 0), ("package_bytes", 23744), ("reference_rgba_deltas", 0),
+            ("complete_css_display3", 0), ("full_w3c_suite", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS3 display manifest mismatch: " + key)
+    identities = {"package_fnv1a": "0x6FB2B23F", "rgba_fnv1a": "0xC72996A5",
+        "upstream_package_fnv1a": "0xECAD2386", "reference_package_fnv1a": "0xE3152391",
+        "wpt_inventory_fnv1a": "0xEE20F81A"}
+    if fields["profile"] != "CSS_DISPLAY_3" or fields["status"] != "PASS" or \
+            fields["wpt_tree"] != "b3cab4e234da2228154a3c8ae3b0c124f4547d11":
+        fail("CSS3 display profile/status/WPT identity mismatch")
+    for key, expected in identities.items():
+        if fields[key] != expected:
+            fail("CSS3 display identity mismatch: " + key)
+    for path, content in generate_display3_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS3 display reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "display-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or supported["feature_id"] != 100 or \
+            supported["section"] != 99 or supported["record_bytes"] != 12 or supported["records"] != 61 or \
+            supported["commands"] != 82 or supported["batches"] != 80 or supported["draw_calls"] != 80 or \
+            supported["negative_manifests"] != 2 or supported["differences"] != 0 or \
+            not supported["deterministic_repeated_bake"] or not supported["physical_preorder_validated"]:
+        fail("CSS3 display comparison inventory mismatch")
+    binary = (directory / "display-v1.athb").read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+        fail("CSS3 display package identity mismatch")
+    wpt = supported["wpt"]
+    if wpt["revision"] != "4ad746aa56904f76f7ae069c404c66de1e30564d" or \
+            wpt["tree"] != "b3cab4e234da2228154a3c8ae3b0c124f4547d11" or \
+            wpt["total_files"] != 444 or wpt["supported"] != 1 or wpt["pending"] != 144 or \
+            wpt["excluded"] != 299 or wpt["inventory_fnv1a"] != "0xEE20F81A" or \
+            wpt["full_suite_pass_claimed"] or len(wpt["executed"]) != 1:
+        fail("CSS3 display WPT execution or inventory mismatch")
+    inventory = (ROOT / wpt["inventory_path"]).read_bytes()
+    if "0x{:08X}".format(fnv1a(inventory)) != wpt["inventory_fnv1a"] or \
+            len(inventory.splitlines()) != 449:
+        fail("CSS3 display WPT inventory identity mismatch")
+    actual = wpt["executed"][0]
+    if actual["sections"] != 27 or actual["commands"] != 23 or actual["batches"] != 1 or \
+            actual["records"] != 15 or actual["package_fnv1a"] != "0xECAD2386" or \
+            actual["reference_package_fnv1a"] != "0xE3152391" or actual["rgba_deltas"] != 0 or \
+            actual["status"] != "PASS":
+        fail("CSS3 display upstream/reference evidence mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["display_exact"] != 50 or browser["display_context_deltas"] != 4 or \
+            browser["visibility_exact"] != 54 or browser["order_exact"] != 52 or \
+            browser["order_range_deltas"] != 2 or browser["zero_box_geometry_exact"] != 2 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x1600" or browser["dpr"] != 1 or \
+            browser["raster_pixel_deltas"] != 133251 or not browser["from_surface"] or \
+            browser["browser_pixel_identity_claimed"]:
+        fail("CSS3 display Brave comparison mismatch")
+    scope = evidence["scope"]
+    for key in ("outer_inner_list_item", "legacy_keywords", "internal_display_records",
+                "none_subtree_suppression", "contents_principal_box_suppression",
+                "inherited_visibility", "signed_order_computed", "unexecuted_wpt_inputs_are_pending"):
+        if not scope[key]:
+            fail("CSS3 display implemented-scope mismatch: " + key)
+    for key in ("order_layout", "flex_grid_layout", "run_in_layout", "ruby_layout",
+                "contextual_internal_blockification", "complete_css_display3_claimed",
+                "full_w3c_suite_claimed", "browser_identical_claimed"):
+        if scope[key]:
+            fail("CSS3 display scope exceeds implemented behavior: " + key)
+    if not evidence["validation"]["upstream_reference_rgba_zero_diff"]:
+        fail("CSS3 display upstream reference raster is not zero-diff")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS3 display input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_display_smoke", "athena_css3_display_disabled_smoke",
+                   "athena_css3_display_upstream_smoke", "athena_css3_display_corpus",
+                   "athena_implementation_display3_disabled_cpp11"):
+        if target not in cmake:
+            fail("CSS3 display CTest registration is incomplete: " + target)
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -6706,8 +6794,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 222:
-        fail("VS2013 runner must invoke 222 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 225:
+        fail("VS2013 runner must invoke 225 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -6992,6 +7080,7 @@ def main():
         validate_decor3()
         validate_box3()
         validate_sizing3()
+        validate_display3()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

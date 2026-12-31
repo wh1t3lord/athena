@@ -249,6 +249,9 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_sizing_smoke.exe" "%ATHENA_ROOT%\tests\cases\001245_css3_sizing\golden\sizing-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_sizing_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001245_css3_sizing\golden\sizing-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_sizing_upstream_smoke.exe" "%ATHENA_ROOT%\tests\cases\001245_css3_sizing\golden\upstream-border-v1.athb" "%ATHENA_ROOT%\tests\cases\001245_css3_sizing\golden\upstream-content-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_display_smoke.exe" "%ATHENA_ROOT%\tests\cases\001246_css3_display\golden\display-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_display_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001246_css3_display\golden\display-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_display_upstream_smoke.exe" "%ATHENA_ROOT%\tests\cases\001246_css3_display\golden\upstream-contents-v1.athb" "%ATHENA_ROOT%\tests\cases\001246_css3_display\golden\upstream-contents-ref-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

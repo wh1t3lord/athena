@@ -1,0 +1,1 @@
+CSS Display Level 3: outer/inner/list-item and internal display, legacy keywords, none/contents suppression, inherited visibility, signed order, feature 100, section 99 and independent switches.

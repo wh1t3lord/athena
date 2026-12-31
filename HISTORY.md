@@ -1,5 +1,43 @@
 # Athena — история выполненной работы
 
+## 2026-12-31 — Этап 5.8.3: CSS Display Level 3
+
+1. **Feature 100 и append-only Display3 model.**
+   - Добавлены default-on `ATHENA_DISPLAY3_ENABLED`, extended feature 100, section 99 и independent runtime switch. Compile-off lookup возвращает `NOT_COMPILED`, runtime-off — `UNSUPPORTED_FEATURE`; compile-disabled layout loader отклоняет section 99.
+   - Section 99 содержит **12-byte records**: node/declaration indices, outer/inner display, list-item/none/contents/internal bit flags, visibility, signed 16-bit order, internal kind и zeroed reserved byte. Records строго отсортированы по node; C99 `athena_css3_display_at` и `athena_css3_display` проверяют complete section, owners, ordering и flag combinations перед binary lookup.
+   - Static keyword table покрывает block/inline/run-in, flow/flow-root/table/flex/grid/ruby, list-item, legacy inline-block/table/flex/grid, все table/ruby internal values. Duplicate/incompatible components и out-of-range/fractional order отклоняются без частичного изменения computed style. `display-or-not` не реализован и не получает PASS.
+
+2. **Cascade, suppression и visibility.**
+   - Display использует существующий priority slot 0, visibility — 82, append-only order — 149. Поддержаны `initial`, `inherit`, `unset`, priority и `!important`; priorities array и CSS3 `all` range расширены без изменения старых property IDs.
+   - `none` сохраняет computed records всего поддерева, но подавляет boxes и paint. Старый fast-skip исключал `none-child` и три head descendants из records; он отключён только для Display3, поэтому section содержит полные **61 element record**.
+   - `contents` использует transparent iterative frame с `node_index` вместо собственного box: children остаются в flow, наследуют style, а principal background/border/geometry отсутствуют. Рекурсии и новых heap containers нет.
+   - Visibility по умолчанию наследуется; `visible` переопределяет hidden ancestor. Paint-time binary lookup отключает hidden box/text/background/border/images отдельно для каждого node. `collapse` сохраняется в computed record и bounded non-table paint path обрабатывается как hidden.
+   - Общий numeric helper не принимал знак; Display3 order parser добавил explicit `+`/`-`, integral validation и полный диапазон **-32768…32767** без overflow. Chromium out-of-int16 values не клэмпятся, поэтому два fallback cases являются documented representation deltas.
+
+3. **Main и upstream executable evidence.**
+   - Case `001246_css3_display` содержит **54 identified elements / 61 records**, **82 commands / 80 batches / 80 draw calls**. Package — **23 744 bytes / 27 sections**, FNV-1a `0x6FB2B23F`; RGBA FNV-1a `0xC72996A5`.
+   - Default C99 smoke проверяет 51 detailed target expectation, every record/lookup, ordering, malformed suppression/internal/reserved records, runtime-off, box/text visibility, actual pixels и два sequential reads. Compile-disabled feature 100 отклоняет lookup/package; duplicate и invalid-profile manifests отклоняются без output.
+   - Неизменённые WPT `display-contents-block-001.html` и `display-contents-pass-no-red-ref.html` исполняются через style extraction и HTML-only reference manifest. Packages — `0xECAD2386` и `0xE3152391`; **actual/reference RGBA имеет 0 differing bytes**, upstream record count — 15, commands — 23, batches — 1.
+
+4. **Brave и полный recursive inventory.**
+   - Brave **159.1.101.68**, 640×1600, DPR 1: **50 exact display + 4 context deltas**, **54/54 visibility**, **52 exact order + 2 range deltas**, два exact zero-box geometry. Raster difference — **133 251 channel bytes**. Chromium blockifies run-in и три out-of-context ruby internal values; browser-identical layout/font rasterization не объявляются.
+   - Полный recursive `css/css-display` inventory — **444 files = 1 supported / 144 pending / 299 excluded**, tree `b3cab4e234da2228154a3c8ae3b0c124f4547d11`, FNV-1a `0xEE20F81A`. `tools/display3_evidence.py` воспроизводит inputs/goldens с **0 changed**.
+   - Flex/Grid/order-dependent layout, run-in/ruby layout, contextual internal blockification, `display-or-not`, full WPT и browser-identical PASS не объявляются.
+
+5. **Registry и интеграция.**
+   - `order` и `visibility` получили Display3 evidence links; `display` остаётся IMPLEMENTING из-за Flex/Grid profiles, `display-or-not` не получил evidence. Registry — **1 094 cases / 123 PASS**, generated changes — 8 files. Ordered manifest — **1 246 cases**.
+   - Добавлены C99 default/disabled/upstream runners, CMake corpus, English module/case docs, root/IDE README и `validate_display3`. Offline projects — **284/284/351/351/351**, native tests — **225**, append-only GUIDs `...020D–0210`.
+   - Добавлены C99 default/disabled/upstream runners, CMake corpus, English module/case docs, root/IDE README и `validate_display3`.
+
+6. **Полный VS2026 и cross-compiler verification.**
+   - Полный VS2026 Debug build и CTest — **1 468/1 468**, **152.38 s**, включая Display3 default/disabled/upstream/corpus и **1 094 registry tests**. Длительный `html50_tree_corpus` также завершился успешно; failures нет.
+   - GCC и Clang Release собирают baker/default/disabled/upstream targets; evidence — **0 changed**, compile-disabled feature 100 отклоняет lookup/package. `tools/display3_evidence.py` повторно воспроизводит все goldens с **0 changed**.
+
+7. **Focused native verification и acceptance.**
+   - VS2013 Win32/x64 × Debug/Release и **225 tests** завершены за **10:39**; все Display3 runners успешны в каждой конфигурации. Committed VS2026 solution, native tests и applications завершены за **4:59**.
+   - WSL manifest/license validation — **375 s**: **1 246 cases**, **5/5 solutions**, **225 native tests**, registry **123 PASS**, source/sanitizer guards успешны. Offline projects — **284/284/351/351/351**, GUIDs `...020D–0210`.
+   - **Этап 5.8.3 завершён в подтверждённом scope.** Следующий пункт — **5.8.4 CSS Inline Level 3**: baseline alignment, line-height/inline-sizing inputs и bounded initial-letter/text-box profile с font-metric evidence.
+
 ## 2026-12-31 — Этап 5.8.2: CSS Sizing Level 3
 
 1. **Feature 99 и append-only physical sizing model.**

@@ -1,0 +1,56 @@
+html, body { margin: 0; }
+body { color: #000; font-family: monospace; font-size: 16px; line-height: 20px; }
+.target { width: 100px; min-height: 20px; background-color: #c0c0c0; }
+.controlled { display: block; }
+#outer-block { display: block flow; }
+#outer-inline { display: inline flow; }
+#run-in { display: run-in flow; }
+#flow-root { display: flow-root; }
+#inline-root { display: inline flow-root; }
+#legacy-inline-block { display: inline-block; }
+#table { display: table; }
+#inline-table { display: inline-table; }
+#flex { display: flex; }
+#inline-flex { display: inline-flex; }
+#grid { display: block grid; }
+#inline-grid { display: inline-grid; }
+#ruby { display: ruby; }
+#list-item { display: list-item; }
+#list-full { display: inline flow-root list-item; }
+#contents { display: contents; width: 90px; background-color: #ff0000; border: 4px solid #ff0000; color: #008000; }
+#contents-child { color: #008000; }
+#none { display: none; background-color: #ff0000; }
+#hidden-parent { visibility: hidden; background-color: #ff0000; }
+#visible-child { visibility: visible; color: #008000; }
+#collapse { visibility: collapse; }
+#visibility-initial { visibility: hidden; visibility: initial; }
+#visibility-unset-parent { visibility: hidden; }
+#visibility-unset { visibility: unset; }
+#order-min { order: -32768; }
+#order-max { order: +32767; }
+#order-parent { order: -17; }
+#order-inherit { order: inherit; }
+#initial-display { display: initial; }
+#unset-display { display: unset; }
+#inherit-display-parent { display: block flow-root; }
+#inherit-display { display: inherit; }
+#priority { display: block; display: inline; }
+#important { display: inline; display: block !important; }
+#invalid { display: block; display: block flex list-item; display: block inline; order: 7; order: 1.5; visibility: visible; visibility: invalid; }
+#invalid-low { order: 5; order: -32769; }
+#invalid-high { order: -5; order: 32768; }
+#invalid-list { display: inline; display: list-item list-item; }
+#invalid-suppression { display: inline; display: block contents; }
+#invalid-internal { display: inline; display: table-row block; }
+#table-row-group { display: table-row-group; }
+#table-header-group { display: table-header-group; }
+#table-footer-group { display: table-footer-group; }
+#table-row { display: table-row; }
+#table-column-group { display: table-column-group; }
+#table-column { display: table-column; }
+#table-cell { display: table-cell; }
+#table-caption { display: table-caption; }
+#ruby-base { display: ruby-base; }
+#ruby-text { display: ruby-text; }
+#ruby-base-container { display: ruby-base-container; }
+#ruby-text-container { display: ruby-text-container; }

@@ -138,6 +138,7 @@ from display3_evidence import outputs as generate_display3_evidence
 from inline3_evidence import outputs as generate_inline3_evidence
 from position3_evidence import outputs as generate_position3_evidence
 from overflow3_evidence import outputs as generate_overflow3_evidence
+from fragmentation3_evidence import outputs as generate_fragmentation3_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -312,11 +313,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 301),
-        "vs17": ("v141", 301),
-        "vs19": ("v142", 368),
-        "vs22": ("v143", 368),
-        "vs26": ("v145", 368),
+        "vs13": ("v120", 308),
+        "vs17": ("v141", 308),
+        "vs19": ("v142", 375),
+        "vs22": ("v143", 375),
+        "vs26": ("v145", 375),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -6605,6 +6606,128 @@ def validate_overflow3():
             fail("CSS3 overflow CTest registration is incomplete: " + target)
 
 
+def validate_fragmentation3():
+    directory = ROOT / "tests/cases/001250_css3_fragmentation/golden"
+    fields = golden_fields(directory, "fragmentation-manifest.txt")
+    expected_fields = (("schema", 1), ("feature_id", 104), ("section", 103),
+        ("inline_section", 104), ("record_bytes", 12), ("inline_record_bytes", 16),
+        ("records", 18), ("inline_fragments", 4), ("sections", 36), ("commands", 34),
+        ("batches", 5), ("draw_calls", 5), ("negative_manifests", 2),
+        ("pixel_package_bytes", 27200), ("pixel_sections", 36), ("pixel_records", 9),
+        ("pixel_commands", 9), ("pixel_batches", 4), ("paged_package_bytes", 5952),
+        ("paged_ranges", 6), ("blank_parity_pages", 2), ("wpt_total", 1661),
+        ("wpt_supported", 1), ("wpt_pending", 1413), ("wpt_excluded", 247),
+        ("wpt_executed", 1), ("computed_exact", 15), ("raster_differing_pixels", 0),
+        ("raster_total_pixels", 307200), ("raster_threshold_per_mille", 1),
+        ("raster_threshold_pass", 1), ("package_bytes", 12096), ("reference_rgba_deltas", 0),
+        ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+        ("d3d_non_windows_rejection", 0 if sys.platform == "win32" else 1),
+        ("complete_css_fragmentation3", 0), ("full_w3c_suite", 0))
+    for key, value in expected_fields:
+        if int(fields[key], 0) != value:
+            fail("CSS3 fragmentation manifest mismatch: " + key)
+    if float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("CSS3 fragmentation pixel ratio mismatch")
+    identities = {"package_fnv1a": "0x0EA34A29", "pixel_package_fnv1a": "0x0CDE3CBA",
+        "pixel_rgba_fnv1a": "0x1208AB45", "paged_package_fnv1a": "0x0FB95281",
+        "upstream_package_fnv1a": "0xE6991B07", "reference_package_fnv1a": "0xF18A99A9",
+        "wpt_inventory_fnv1a": "0xA26620F3"}
+    if fields["profile"] != "CSS_FRAGMENTATION_3" or fields["status"] != "PASS" or \
+            fields["wpt_tree"] != "f664359f55adc12ae8eabf82146735ada78e68b0":
+        fail("CSS3 fragmentation profile/status/WPT identity mismatch")
+    for key, expected in identities.items():
+        if fields[key] != expected:
+            fail("CSS3 fragmentation identity mismatch: " + key)
+    for path, content in generate_fragmentation3_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS3 fragmentation reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "fragmentation-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or supported["feature_id"] != 104 or \
+            supported["sections"] != [103, 104] or supported["record_bytes"] != [12, 16] or \
+            supported["records"] != 18 or supported["inline_fragments"] != 4 or \
+            supported["commands"] != 34 or supported["batches"] != 5 or supported["draw_calls"] != 5 or \
+            supported["negative_manifests"] != 2 or supported["differences"] != 0 or \
+            not supported["deterministic_repeated_bake"] or not supported["physical_preorder_validated"]:
+        fail("CSS3 fragmentation comparison inventory mismatch")
+    for name, package_key in (("fragmentation-v1.athb", "package_fnv1a"),
+            ("pixel-v1.athb", "pixel_package_fnv1a"), ("paged-v1.athb", "paged_package_fnv1a")):
+        binary = (directory / name).read_bytes()
+        if name == "fragmentation-v1.athb" and (len(binary) != supported["package_bytes"] or
+                supported[package_key] != "0x{:08X}".format(fnv1a(binary))):
+            fail("CSS3 fragmentation main package identity mismatch")
+        if name == "pixel-v1.athb" and (len(binary) != supported["pixel"]["package_bytes"] or
+                supported["pixel"]["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary))):
+            fail("CSS3 fragmentation pixel package identity mismatch")
+        if name == "paged-v1.athb" and (len(binary) != supported["paged"]["package_bytes"] or
+                supported["paged"]["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary))):
+            fail("CSS3 fragmentation paged package identity mismatch")
+    pixel_rgba = (directory / "pixel-v1.rgba").read_bytes()
+    if len(pixel_rgba) != 640 * 480 * 4 or supported["pixel"]["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(pixel_rgba)):
+        fail("CSS3 fragmentation pixel RGBA identity mismatch")
+    wpt = supported["wpt"]
+    if wpt["revision"] != "4ad746aa56904f76f7ae069c404c66de1e30564d" or \
+            wpt["tree"] != "f664359f55adc12ae8eabf82146735ada78e68b0" or \
+            wpt["total_files"] != 1661 or wpt["supported"] != 1 or wpt["pending"] != 1413 or \
+            wpt["excluded"] != 247 or wpt["inventory_fnv1a"] != "0xA26620F3" or \
+            wpt["full_suite_pass_claimed"] or len(wpt["executed"]) != 1:
+        fail("CSS3 fragmentation WPT execution or inventory mismatch")
+    inventory = (ROOT / wpt["inventory_path"]).read_bytes()
+    if "0x{:08X}".format(fnv1a(inventory)) != wpt["inventory_fnv1a"] or len(inventory.splitlines()) != 1666:
+        fail("CSS3 fragmentation WPT inventory identity mismatch")
+    actual = wpt["executed"][0]
+    if actual["input"] != "box-decoration-break-clone-inline-001.html" or \
+            actual["reference"] != "box-decoration-break-clone-inline-001-ref.html" or \
+            actual["actual_fragments"] != [5, 3] or actual["reference_fragments"] != [5, 3] or \
+            actual["actual_package_fnv1a"] != "0xE6991B07" or \
+            actual["reference_package_fnv1a"] != "0xF18A99A9":
+        fail("CSS3 fragmentation upstream/reference evidence mismatch")
+    computed = evidence["browser_comparisons"]["computed"]
+    if computed["exact"] != 15 or computed["bounded_line_count_suppressions"] != 1 or \
+            computed["browser_version"] != "Brave Browser 159.1.101.68":
+        fail("CSS3 fragmentation computed Brave comparison mismatch")
+    review = evidence["browser_comparisons"]["upstream_reference_review"]
+    if review["differing_pixels"] != 800 or review["threshold_pass"]:
+        fail("CSS3 fragmentation upstream Brave review mismatch")
+    browser = evidence["browser_comparisons"]["pixel"]
+    if browser["differing_pixels"] != 0 or browser["total_pixels"] != 307200 or \
+            browser["max_channel_delta"] != 0 or browser["channel_deltas"] != 0 or \
+            browser["threshold"] != 0.001 or not browser["threshold_pass"] or \
+            browser["differing_pixels"] * 1000 > browser["total_pixels"] or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or browser["viewport"] != "640x480" or \
+            browser["dpr"] != 1 or not browser["from_surface"]:
+        fail("CSS3 fragmentation per-pixel gate mismatch")
+    browser_png = (directory / "browser-fragmentation-pixel.png").read_bytes()
+    if browser["browser_png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("CSS3 fragmentation Brave PNG identity mismatch")
+    scope = evidence["scope"]
+    for key in ("computed_break_values", "legacy_page_break_aliases", "bounded_inline_fragments",
+                "bounded_page_ranges", "solid_slice_clone_decorations", "shared_multi_module_profile",
+                "css1_spacing_and_css2_page_opt_in", "unexecuted_wpt_inputs_are_pending"):
+        if not scope[key]:
+            fail("CSS3 fragmentation implemented-scope mismatch: " + key)
+    for key in ("multicol_flex_grid_region_layout", "full_line_or_page_splitting",
+                "rounded_fragment_decorations", "full_bidi_shaping", "complete_css_fragmentation3_claimed",
+                "full_w3c_suite_claimed", "browser_identical_claimed"):
+        if scope[key]:
+            fail("CSS3 fragmentation scope exceeds implemented behavior: " + key)
+    if not evidence["validation"]["upstream_reference_rgba_zero_diff"] or \
+            not evidence["validation"]["browser_pixel_threshold_pass"] or \
+            (sys.platform == "win32" and not evidence["validation"]["d3d11_reference_parity"]) or \
+            (sys.platform != "win32" and not evidence["validation"]["d3d11_non_windows_rejection"]):
+        fail("CSS3 fragmentation upstream, pixel or backend acceptance is not satisfied")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS3 fragmentation input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_fragmentation_smoke", "athena_css3_fragmentation_disabled_smoke",
+                   "athena_css3_fragmentation_package_smoke", "athena_css3_fragmentation_upstream_smoke",
+                   "athena_css3_fragmentation_pixel_smoke", "athena_css3_fragmentation_d3d11_smoke",
+                   "athena_css3_fragmentation_corpus", "athena_implementation_fragmentation3_disabled_cpp11"):
+        if target not in cmake:
+            fail("CSS3 fragmentation CTest registration is incomplete: " + target)
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -7120,8 +7243,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 239:
-        fail("VS2013 runner must invoke 239 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 245:
+        fail("VS2013 runner must invoke 245 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -7410,6 +7533,7 @@ def main():
         validate_inline3()
         validate_position3()
         validate_overflow3()
+        validate_fragmentation3()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

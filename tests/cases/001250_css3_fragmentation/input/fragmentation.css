@@ -1,0 +1,17 @@
+* { margin: 0; padding: 0; }
+body { font-family: "Courier New", monospace; font-size: 20px; line-height: 20px; letter-spacing: 2px; }
+div { height: 20px; }
+#before { break-before: page; }
+#after { break-after: right; }
+#avoid { break-inside: avoid-page; }
+#column { break-before: column; break-after: avoid-column; break-inside: avoid-column; }
+#region { break-before: region; break-after: avoid-region; break-inside: avoid-region; }
+#legacy { page-break-before: always; page-break-after: avoid; page-break-inside: avoid; }
+#recto { break-before: recto; }
+#verso { break-after: verso; }
+#decor { break-before: avoid-page; break-inside: avoid; box-decoration-break: clone; orphans: 3; widows: 4; }
+#inherit { break-before: inherit; break-inside: unset; box-decoration-break: inherit; orphans: inherit; widows: inherit; }
+#invalid { break-before: left; break-before: invalid; break-inside: page; orphans: 0; widows: 256; }
+.wrap { display: block; width: 96px; height: 40px; background: #d3d3d3; }
+#clone { box-decoration-break: clone; border-right: 24px solid #0000ff; }
+#slice { box-decoration-break: slice; border-right: 24px solid #ff00ff; }

@@ -463,6 +463,9 @@
 #ifndef ATHENA_OVERFLOW3_ENABLED
     #define ATHENA_OVERFLOW3_ENABLED 1
 #endif
+#ifndef ATHENA_FRAGMENTATION3_ENABLED
+    #define ATHENA_FRAGMENTATION3_ENABLED 1
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 1
 #endif
@@ -782,6 +785,9 @@
 #ifndef ATHENA_OVERFLOW3_ENABLED
     #define ATHENA_OVERFLOW3_ENABLED 0
 #endif
+#ifndef ATHENA_FRAGMENTATION3_ENABLED
+    #define ATHENA_FRAGMENTATION3_ENABLED 0
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 0
 #endif
@@ -993,7 +999,8 @@ enum
     ATHENA_FEATURE_DISPLAY_3 = 100,
     ATHENA_FEATURE_INLINE_3 = 101,
     ATHENA_FEATURE_POSITION_3 = 102,
-    ATHENA_FEATURE_OVERFLOW_3 = 103
+    ATHENA_FEATURE_OVERFLOW_3 = 103,
+    ATHENA_FEATURE_FRAGMENTATION_3 = 104
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -1369,6 +1376,8 @@ enum
     ATHENA_PACKAGE_SECTION_INLINE_3 = 100,
     ATHENA_PACKAGE_SECTION_POSITION_3 = 101,
     ATHENA_PACKAGE_SECTION_OVERFLOW_3 = 102,
+    ATHENA_PACKAGE_SECTION_FRAGMENTATION_3 = 103,
+    ATHENA_PACKAGE_SECTION_INLINE_FRAGMENTS_3 = 104,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -3589,6 +3598,76 @@ enum
     ATHENA_CSS3_TEXT_OVERFLOW_ELLIPSIS = 1
 };
 
+typedef struct athena_css3_fragmentation_t
+{
+    uint16_t node_index;
+    uint16_t declaration_index;
+    uint8_t break_before;
+    uint8_t break_after;
+    uint8_t break_inside;
+    uint8_t decoration_break;
+    uint8_t orphans;
+    uint8_t widows;
+    uint16_t reserved;
+} athena_css3_fragmentation_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css3_fragmentation_t) == 12u,
+    "athena_css3_fragmentation_t must remain exactly 12 bytes");
+
+typedef struct athena_css3_inline_fragment_t
+{
+    uint16_t node_index;
+    uint16_t first_glyph;
+    uint16_t glyph_count;
+    uint16_t line_index;
+    uint16_t fragment_index;
+    uint16_t page_index;
+    uint16_t flags;
+    uint16_t line_height_q4;
+} athena_css3_inline_fragment_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css3_inline_fragment_t) == 16u,
+    "athena_css3_inline_fragment_t must remain exactly 16 bytes");
+
+enum
+{
+    ATHENA_CSS3_BREAK_AUTO = 0,
+    ATHENA_CSS3_BREAK_AVOID = 1,
+    ATHENA_CSS3_BREAK_AVOID_PAGE = 2,
+    ATHENA_CSS3_BREAK_PAGE = 3,
+    ATHENA_CSS3_BREAK_LEFT = 4,
+    ATHENA_CSS3_BREAK_RIGHT = 5,
+    ATHENA_CSS3_BREAK_RECTO = 6,
+    ATHENA_CSS3_BREAK_VERSO = 7,
+    ATHENA_CSS3_BREAK_AVOID_COLUMN = 8,
+    ATHENA_CSS3_BREAK_COLUMN = 9,
+    ATHENA_CSS3_BREAK_AVOID_REGION = 10,
+    ATHENA_CSS3_BREAK_REGION = 11,
+    ATHENA_CSS3_BREAK_MAX = ATHENA_CSS3_BREAK_REGION
+};
+
+enum
+{
+    ATHENA_CSS3_DECORATION_SLICE = 0,
+    ATHENA_CSS3_DECORATION_CLONE = 1,
+    ATHENA_CSS3_FRAGMENT_FIRST = 0x01,
+    ATHENA_CSS3_FRAGMENT_LAST = 0x02,
+    ATHENA_CSS3_FRAGMENT_FULL_EM_ADVANCE = 0x04,
+    ATHENA_CSS3_FRAGMENT_FLAGS_MASK = 0x07,
+    ATHENA_CSS3_FRAGMENT_EDGE_TOP = 0x01,
+    ATHENA_CSS3_FRAGMENT_EDGE_RIGHT = 0x02,
+    ATHENA_CSS3_FRAGMENT_EDGE_BOTTOM = 0x04,
+    ATHENA_CSS3_FRAGMENT_EDGE_LEFT = 0x08,
+    ATHENA_CSS3_FRAGMENT_EDGES_ALL = 0x0F
+};
+
+enum
+{
+    ATHENA_CSS3_FRAGMENT_CONTEXT_PAGE = 1,
+    ATHENA_CSS3_FRAGMENT_CONTEXT_COLUMN = 2,
+    ATHENA_CSS3_FRAGMENT_CONTEXT_REGION = 3
+};
+
 #define ATHENA_FONT_TAG(a, b, c, d) \
     (((uint32_t)(a) << 24u) | ((uint32_t)(b) << 16u) | ((uint32_t)(c) << 8u) | (uint32_t)(d))
 #define ATHENA_FONT_TAG_KERN ATHENA_FONT_TAG('k', 'e', 'r', 'n')
@@ -5061,6 +5140,34 @@ athena_status_t athena_css3_overflow_clip(const athena_css3_overflow_t* record,
 athena_status_t athena_css3_overflow_scroll(const athena_css3_overflow_t* record,
     float content_width, float content_height, float viewport_width, float viewport_height,
     float requested_x, float requested_y, float* scroll_x, float* scroll_y) ATHENA_NOEXCEPT;
+
+/** Returns one computed CSS Fragmentation Level 3 record from section 103. */
+athena_status_t athena_css3_fragmentation_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_fragmentation_t* record) ATHENA_NOEXCEPT;
+/** Looks up break values, decoration mode and inherited line constraints by element. */
+athena_status_t athena_css3_fragmentation(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_css3_fragmentation_t* record) ATHENA_NOEXCEPT;
+/** Returns one linear inline-box fragment from section 104. */
+athena_status_t athena_css3_inline_fragment_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_inline_fragment_t* record) ATHENA_NOEXCEPT;
+/** Looks up one zero-based fragment of an inline element. */
+athena_status_t athena_css3_inline_fragment(const athena_semantic_image_t* image,
+    uint16_t node_index, uint16_t fragment_index,
+    const athena_feature_extension_t* extension, athena_css3_inline_fragment_t* record) ATHENA_NOEXCEPT;
+/** Resolves a forced fragmentainer advance, including page parity blank pages. */
+athena_status_t athena_css3_fragmentation_break(const athena_css3_fragmentation_t* record,
+    uint8_t previous_after, uint8_t context, uint16_t current_index,
+    uint8_t* advance) ATHENA_NOEXCEPT;
+/** Resolves LTR inline decoration edges for slice/clone without allocation. */
+athena_status_t athena_css3_fragmentation_edges(const athena_css3_inline_fragment_t* fragment,
+    uint8_t decoration, uint8_t* edge_mask) ATHENA_NOEXCEPT;
+/** Resolves one LTR fragment border box from its first glyph and total advance. */
+athena_status_t athena_css3_fragmentation_rect(const athena_css3_inline_fragment_t* fragment,
+    const float padding[4], const uint16_t border_width_q4[4], uint8_t decoration,
+    float first_x, float first_y, float advance, float rect[4]) ATHENA_NOEXCEPT;
 
 /** Produces one deterministic rect fragment for a styled border side. Increasing
  * rect_index until zero enumerates the side without allocation or style caches. */
@@ -6607,6 +6714,12 @@ athena_feature_set_t athena_get_compiled_feature_extensions(void) ATHENA_NOEXCEP
     set.words[(ATHENA_FEATURE_OVERFLOW_3 - ATHENA_FEATURE_EXTENSION_BASE) /
         ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
         ((ATHENA_FEATURE_OVERFLOW_3 - ATHENA_FEATURE_EXTENSION_BASE) %
+            ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_FRAGMENTATION3_ENABLED
+    set.words[(ATHENA_FEATURE_FRAGMENTATION_3 - ATHENA_FEATURE_EXTENSION_BASE) /
+        ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
+        ((ATHENA_FEATURE_FRAGMENTATION_3 - ATHENA_FEATURE_EXTENSION_BASE) %
             ATHENA_FEATURE_BITS_PER_WORD));
 #endif
     return set;
@@ -27174,6 +27287,370 @@ athena_status_t athena_css3_overflow(const athena_semantic_image_t* image,
 }
 #endif
 
+#if ATHENA_FRAGMENTATION3_ENABLED
+static uint8_t athena_detail_fragmentation_fields(
+    const athena_css3_fragmentation_t* record) ATHENA_NOEXCEPT
+{
+    return record != 0 && record->break_before <= ATHENA_CSS3_BREAK_MAX &&
+        record->break_after <= ATHENA_CSS3_BREAK_MAX &&
+        (record->break_inside == ATHENA_CSS3_BREAK_AUTO ||
+            record->break_inside == ATHENA_CSS3_BREAK_AVOID ||
+            record->break_inside == ATHENA_CSS3_BREAK_AVOID_PAGE ||
+            record->break_inside == ATHENA_CSS3_BREAK_AVOID_COLUMN ||
+            record->break_inside == ATHENA_CSS3_BREAK_AVOID_REGION) &&
+        record->decoration_break <= ATHENA_CSS3_DECORATION_CLONE &&
+        record->orphans != 0u && record->widows != 0u && record->reserved == 0u ? 1u : 0u;
+}
+
+static uint8_t athena_detail_fragmentation_finite(float value) ATHENA_NOEXCEPT
+{
+    uint32_t bits;
+    memcpy(&bits, &value, sizeof(bits));
+    return (uint8_t)((bits & 0x7F800000u) != 0x7F800000u);
+}
+
+static uint8_t athena_detail_fragmentation_forced(uint8_t value, uint8_t context) ATHENA_NOEXCEPT
+{
+    if (context == ATHENA_CSS3_FRAGMENT_CONTEXT_PAGE)
+        return value >= ATHENA_CSS3_BREAK_PAGE && value <= ATHENA_CSS3_BREAK_VERSO ? value :
+            (uint8_t)ATHENA_CSS3_BREAK_AUTO;
+    if (context == ATHENA_CSS3_FRAGMENT_CONTEXT_COLUMN)
+        return value == ATHENA_CSS3_BREAK_COLUMN ? value : (uint8_t)ATHENA_CSS3_BREAK_AUTO;
+    if (context == ATHENA_CSS3_FRAGMENT_CONTEXT_REGION)
+        return value == ATHENA_CSS3_BREAK_REGION ? value : (uint8_t)ATHENA_CSS3_BREAK_AUTO;
+    return (uint8_t)ATHENA_CSS3_BREAK_AUTO;
+}
+
+athena_status_t athena_css3_fragmentation_break(const athena_css3_fragmentation_t* record,
+    uint8_t previous_after, uint8_t context, uint16_t current_index,
+    uint8_t* advance) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_fragmentation_fields(record) || previous_after > ATHENA_CSS3_BREAK_MAX ||
+        context < ATHENA_CSS3_FRAGMENT_CONTEXT_PAGE ||
+        context > ATHENA_CSS3_FRAGMENT_CONTEXT_REGION || advance == 0)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    const uint8_t before = athena_detail_fragmentation_forced(record->break_before, context);
+    const uint8_t after = athena_detail_fragmentation_forced(previous_after, context);
+    const uint8_t selected = before == ATHENA_CSS3_BREAK_AUTO ? after :
+        after == ATHENA_CSS3_BREAK_AUTO || before >= after ? before : after;
+    *advance = 0u;
+    if (selected == ATHENA_CSS3_BREAK_AUTO) return ATHENA_STATUS_SUCCESS;
+    if (context != ATHENA_CSS3_FRAGMENT_CONTEXT_PAGE)
+    {
+        *advance = 1u;
+        return ATHENA_STATUS_SUCCESS;
+    }
+    if (selected == ATHENA_CSS3_BREAK_PAGE)
+    {
+        *advance = 1u;
+        return ATHENA_STATUS_SUCCESS;
+    }
+    const uint8_t parity = selected == ATHENA_CSS3_BREAK_LEFT ||
+        selected == ATHENA_CSS3_BREAK_VERSO ? (uint8_t)1u : (uint8_t)0u;
+    *advance = (uint8_t)((current_index & 1u) == parity ? 2u : 1u);
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_fragmentation_edges(const athena_css3_inline_fragment_t* fragment,
+    uint8_t decoration, uint8_t* edge_mask) ATHENA_NOEXCEPT
+{
+    if (fragment == 0 || edge_mask == 0 || decoration > ATHENA_CSS3_DECORATION_CLONE ||
+        fragment->glyph_count == 0u || fragment->line_height_q4 == 0u ||
+        (fragment->flags & (uint16_t)~ATHENA_CSS3_FRAGMENT_FLAGS_MASK) != 0u ||
+        (fragment->flags & ATHENA_CSS3_FRAGMENT_FLAGS_MASK) == 0u)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    if (decoration == ATHENA_CSS3_DECORATION_CLONE)
+    {
+        *edge_mask = (uint8_t)ATHENA_CSS3_FRAGMENT_EDGES_ALL;
+        return ATHENA_STATUS_SUCCESS;
+    }
+    *edge_mask = (uint8_t)(ATHENA_CSS3_FRAGMENT_EDGE_TOP | ATHENA_CSS3_FRAGMENT_EDGE_BOTTOM);
+    if ((fragment->flags & ATHENA_CSS3_FRAGMENT_FIRST) != 0u)
+        *edge_mask |= (uint8_t)ATHENA_CSS3_FRAGMENT_EDGE_LEFT;
+    if ((fragment->flags & ATHENA_CSS3_FRAGMENT_LAST) != 0u)
+        *edge_mask |= (uint8_t)ATHENA_CSS3_FRAGMENT_EDGE_RIGHT;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_fragmentation_rect(const athena_css3_inline_fragment_t* fragment,
+    const float padding[4], const uint16_t border_width_q4[4], uint8_t decoration,
+    float first_x, float first_y, float advance, float rect[4]) ATHENA_NOEXCEPT
+{
+    if (fragment == 0 || padding == 0 || border_width_q4 == 0 || rect == 0 ||
+        fragment->glyph_count == 0u || fragment->line_height_q4 == 0u ||
+        (fragment->flags & (uint16_t)~ATHENA_CSS3_FRAGMENT_FLAGS_MASK) != 0u ||
+        ((fragment->flags & ATHENA_CSS3_FRAGMENT_FIRST) == 0u &&
+            (fragment->flags & ATHENA_CSS3_FRAGMENT_LAST) == 0u) ||
+        decoration > ATHENA_CSS3_DECORATION_CLONE || advance < 0.0f ||
+        !athena_detail_fragmentation_finite(first_x) || !athena_detail_fragmentation_finite(first_y) ||
+        !athena_detail_fragmentation_finite(advance)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    for (uint8_t side = 0u; side < 4u; ++side)
+        if (!athena_detail_fragmentation_finite(padding[side]) || padding[side] < 0.0f)
+            return ATHENA_STATUS_INVALID_ARGUMENT;
+    uint16_t widths[4];
+    memcpy(widths, border_width_q4, sizeof(widths));
+    uint8_t edges = 0u;
+    const athena_status_t status = athena_css3_fragmentation_edges(fragment, decoration, &edges);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    for (uint8_t side = 0u; side < 4u; ++side)
+        if ((edges & (uint8_t)(1u << side)) == 0u) widths[side] = 0u;
+    rect[0] = first_x - padding[3] - (float)widths[3] / 16.0f;
+    rect[1] = first_y - padding[0] - (float)widths[0] / 16.0f;
+    rect[2] = advance + padding[3] + padding[1] + (float)(widths[3] + widths[1]) / 16.0f;
+    rect[3] = (float)fragment->line_height_q4 / 16.0f + padding[0] + padding[2] +
+        (float)(widths[0] + widths[2]) / 16.0f;
+    return ATHENA_STATUS_SUCCESS;
+}
+#else
+athena_status_t athena_css3_fragmentation_break(const athena_css3_fragmentation_t* record,
+    uint8_t previous_after, uint8_t context, uint16_t current_index,
+    uint8_t* advance) ATHENA_NOEXCEPT
+{
+    (void)record; (void)previous_after; (void)context; (void)current_index; (void)advance;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_css3_fragmentation_edges(const athena_css3_inline_fragment_t* fragment,
+    uint8_t decoration, uint8_t* edge_mask) ATHENA_NOEXCEPT
+{
+    (void)fragment; (void)decoration; (void)edge_mask;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_css3_fragmentation_rect(const athena_css3_inline_fragment_t* fragment,
+    const float padding[4], const uint16_t border_width_q4[4], uint8_t decoration,
+    float first_x, float first_y, float advance, float rect[4]) ATHENA_NOEXCEPT
+{
+    (void)fragment; (void)padding; (void)border_width_q4; (void)decoration;
+    (void)first_x; (void)first_y; (void)advance; (void)rect;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+#endif
+
+#if ATHENA_FRAGMENTATION3_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+static athena_status_t athena_detail_fragmentation_extension(
+    const athena_feature_extension_t* extension) ATHENA_NOEXCEPT
+{
+    if (extension == 0) return ATHENA_STATUS_SUCCESS;
+    const athena_status_t status = athena_feature_extension_validate(extension);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    const uint16_t relative = ATHENA_FEATURE_FRAGMENTATION_3 - ATHENA_FEATURE_EXTENSION_BASE;
+    return (extension->enabled_features[relative / ATHENA_FEATURE_BITS_PER_WORD] &
+        (uint16_t)((uint16_t)1u << (relative % ATHENA_FEATURE_BITS_PER_WORD))) != 0u ?
+        (athena_status_t)ATHENA_STATUS_SUCCESS : (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+}
+
+static athena_status_t athena_detail_fragmentation_view(const athena_semantic_image_t* image,
+    athena_package_section_view_t* view) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_semantic_valid(image)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (!athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_FRAGMENTATION_3, &section)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    const athena_status_t status = athena_package_section_view(
+        &image->package->header, image->package->payload, &section, view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view->version != ATHENA_PACKAGE_SECTION_VERSION ||
+        view->stride != sizeof(athena_css3_fragmentation_t) || view->flags != 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    uint16_t previous_node = 0u;
+    for (uint16_t index = 0u; index < view->count; ++index)
+    {
+        athena_css3_fragmentation_t record;
+        memcpy(&record, view->data + (size_t)index * sizeof(record), sizeof(record));
+        athena_dom_node_t node;
+        if (!athena_detail_fragmentation_fields(&record) || record.node_index >= image->nodes.count ||
+            (record.declaration_index != ATHENA_INVALID_ID16 &&
+                record.declaration_index >= image->declarations.count) ||
+            (index != 0u && record.node_index <= previous_node) ||
+            !athena_dom_node(image, record.node_index, &node) ||
+            (node.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        previous_node = record.node_index;
+    }
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_fragmentation_get(const athena_semantic_image_t* image,
+    uint16_t key, const athena_feature_extension_t* extension,
+    athena_css3_fragmentation_t* output, uint8_t by_node) ATHENA_NOEXCEPT
+{
+    if (output == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(output, 0, sizeof(*output));
+    const athena_status_t enabled = athena_detail_fragmentation_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_fragmentation_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    uint16_t found = key;
+    if (by_node != 0u)
+    {
+        uint16_t left = 0u, right = view.count;
+        while (left < right)
+        {
+            const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+            uint16_t node_index;
+            memcpy(&node_index, view.data + (size_t)middle * sizeof(athena_css3_fragmentation_t),
+                sizeof(node_index));
+            if (node_index < key) left = (uint16_t)(middle + 1u);
+            else right = middle;
+        }
+        if (left >= view.count) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        found = left;
+        uint16_t node_index;
+        memcpy(&node_index, view.data + (size_t)found * sizeof(athena_css3_fragmentation_t),
+            sizeof(node_index));
+        if (node_index != key) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    }
+    if (found >= view.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memcpy(output, view.data + (size_t)found * sizeof(*output), sizeof(*output));
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_fragmentation_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_fragmentation_t* record) ATHENA_NOEXCEPT
+{
+    return athena_detail_fragmentation_get(image, record_index, extension, record, 0u);
+}
+
+athena_status_t athena_css3_fragmentation(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_css3_fragmentation_t* record) ATHENA_NOEXCEPT
+{
+    return athena_detail_fragmentation_get(image, node_index, extension, record, 1u);
+}
+
+static athena_status_t athena_detail_inline_fragment_view(const athena_semantic_image_t* image,
+    athena_package_section_view_t* view) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_semantic_valid(image)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (!athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_INLINE_FRAGMENTS_3, &section)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    const athena_status_t status = athena_package_section_view(
+        &image->package->header, image->package->payload, &section, view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view->version != ATHENA_PACKAGE_SECTION_VERSION ||
+        view->stride != sizeof(athena_css3_inline_fragment_t) || view->flags != 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    athena_package_section_view_t glyphs;
+    if (!athena_detail_document_section(image->package, ATHENA_PACKAGE_SECTION_LAYOUT_GLYPHS,
+        (uint16_t)sizeof(athena_layout_glyph_t), &glyphs)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    athena_css3_inline_fragment_t previous;
+    memset(&previous, 0, sizeof(previous));
+    for (uint16_t index = 0u; index < view->count; ++index)
+    {
+        athena_css3_inline_fragment_t record;
+        memcpy(&record, view->data + (size_t)index * sizeof(record), sizeof(record));
+        athena_dom_node_t node;
+        const uint8_t first = (record.flags & ATHENA_CSS3_FRAGMENT_FIRST) != 0u ? 1u : 0u;
+        const uint8_t last = (record.flags & ATHENA_CSS3_FRAGMENT_LAST) != 0u ? 1u : 0u;
+        const uint8_t new_node = index == 0u || record.node_index != previous.node_index ? 1u : 0u;
+        if (record.node_index >= image->nodes.count || record.glyph_count == 0u ||
+            record.first_glyph >= glyphs.count ||
+            (uint32_t)record.first_glyph + record.glyph_count > glyphs.count ||
+            record.page_index >= 16u || record.line_height_q4 == 0u ||
+            (record.flags & (uint16_t)~ATHENA_CSS3_FRAGMENT_FLAGS_MASK) != 0u ||
+            (new_node != 0u && (record.node_index <= previous.node_index && index != 0u)) ||
+            (new_node != 0u && (record.fragment_index != 0u || first == 0u)) ||
+            (new_node == 0u && (record.fragment_index != previous.fragment_index + 1u ||
+                record.line_index < previous.line_index || first != 0u ||
+                (previous.flags & ATHENA_CSS3_FRAGMENT_LAST) != 0u)) ||
+            (new_node != 0u && index != 0u &&
+                (previous.flags & ATHENA_CSS3_FRAGMENT_LAST) == 0u) ||
+            (index + 1u == view->count && last == 0u) ||
+            !athena_dom_node(image, record.node_index, &node) ||
+            (node.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        previous = record;
+    }
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_inline_fragment_get(const athena_semantic_image_t* image,
+    uint16_t key, uint16_t fragment_index, const athena_feature_extension_t* extension,
+    athena_css3_inline_fragment_t* output, uint8_t by_node) ATHENA_NOEXCEPT
+{
+    if (output == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(output, 0, sizeof(*output));
+    const athena_status_t enabled = athena_detail_fragmentation_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_inline_fragment_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    uint16_t found = key;
+    if (by_node != 0u)
+    {
+        uint16_t left = 0u, right = view.count;
+        while (left < right)
+        {
+            const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+            uint16_t node_index;
+            memcpy(&node_index, view.data + (size_t)middle * sizeof(athena_css3_inline_fragment_t),
+                sizeof(node_index));
+            if (node_index < key) left = (uint16_t)(middle + 1u);
+            else right = middle;
+        }
+        if (left >= view.count || fragment_index >= view.count - left)
+            return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        found = (uint16_t)(left + fragment_index);
+    }
+    if (found >= view.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memcpy(output, view.data + (size_t)found * sizeof(*output), sizeof(*output));
+    if (by_node != 0u && (output->node_index != key || output->fragment_index != fragment_index))
+        return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_inline_fragment_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_inline_fragment_t* record) ATHENA_NOEXCEPT
+{
+    return athena_detail_inline_fragment_get(image, record_index, 0u, extension, record, 0u);
+}
+
+athena_status_t athena_css3_inline_fragment(const athena_semantic_image_t* image,
+    uint16_t node_index, uint16_t fragment_index,
+    const athena_feature_extension_t* extension, athena_css3_inline_fragment_t* record) ATHENA_NOEXCEPT
+{
+    return athena_detail_inline_fragment_get(image, node_index, fragment_index,
+        extension, record, 1u);
+}
+#else
+athena_status_t athena_css3_fragmentation_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_fragmentation_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)record_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_css3_fragmentation(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_css3_fragmentation_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)node_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_css3_inline_fragment_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_inline_fragment_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)record_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_css3_inline_fragment(const athena_semantic_image_t* image,
+    uint16_t node_index, uint16_t fragment_index,
+    const athena_feature_extension_t* extension, athena_css3_inline_fragment_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)node_index; (void)fragment_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+#endif
+
 #if ATHENA_TEXT_DECOR3_ENABLED && ATHENA_PAINT_ENABLED
 uint8_t athena_css3_decoration_fragment(const athena_css3_text_decoration_t* record,
     uint8_t part, uint16_t fragment_index, float font_size, float x, float y,
@@ -35646,6 +36123,17 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
         return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
     }
 #endif
+#if !ATHENA_FRAGMENTATION3_ENABLED
+    athena_package_section_t fragmentation3_section;
+    if (athena_package_section_find(&package->header, package->payload,
+        ATHENA_PACKAGE_SECTION_FRAGMENTATION_3, &fragmentation3_section) != 0u ||
+        athena_package_section_find(&package->header, package->payload,
+        ATHENA_PACKAGE_SECTION_INLINE_FRAGMENTS_3, &fragmentation3_section) != 0u)
+    {
+        memset(image, 0, sizeof(*image));
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    }
+#endif
     athena_package_section_view_t profile_view;
 #if ATHENA_ZOOM_ENABLED
     const athena_status_t profile_status = athena_detail_zoom_section(package,
@@ -36674,6 +37162,101 @@ static uint8_t athena_detail_outline_command(const athena_semantic_image_t* sema
 }
 #endif
 
+#if ATHENA_FRAGMENTATION3_ENABLED && ATHENA_PAINT_ENABLED && ATHENA_LAYOUT_ENABLED && \
+    ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+static uint8_t athena_detail_fragment3_command(const athena_package_t* package,
+    const athena_paint_frame_t* frame, const athena_semantic_image_t* semantic,
+    const athena_paint_command_t* command, const athena_layout_box_t* box) ATHENA_NOEXCEPT
+{
+    (void)package;
+    athena_css3_inline_fragment_t fragment;
+    if (command->reserved > 4u || athena_css3_inline_fragment_at(semantic,
+        command->source_index, 0, &fragment) != ATHENA_STATUS_SUCCESS ||
+        fragment.node_index != box->node_index || fragment.glyph_count == 0u ||
+        (uint32_t)fragment.first_glyph + fragment.glyph_count > frame->layout.glyphs.count)
+        return 0u;
+    athena_css3_fragmentation_t style;
+    if (athena_css3_fragmentation(semantic, fragment.node_index, 0, &style) !=
+        ATHENA_STATUS_SUCCESS) return 0u;
+    uint16_t widths[4] = {0u, 0u, 0u, 0u};
+    uint32_t colors[4] = {box->color, box->color, box->color, box->color};
+    uint16_t solid = 0u;
+#if ATHENA_BORDER3_ENABLED
+    athena_css3_border_radius_t radius;
+    if (athena_css3_border_radius(semantic, box->node_index, 0, &radius) == ATHENA_STATUS_SUCCESS)
+    {
+        memcpy(widths, radius.border_width_q4, sizeof(widths));
+        memcpy(colors, radius.border_colors, sizeof(colors));
+        solid = radius.border_solid_flags;
+    }
+    else
+#endif
+    {
+#if ATHENA_CSS1_BORDER_ENABLED
+        athena_css1_border_width_t border;
+        if (athena_css1_border_width(semantic, box->node_index, &border) == ATHENA_STATUS_SUCCESS)
+        {
+            memcpy(widths, border.values_q4, sizeof(widths));
+            solid = border.solid_flags;
+        }
+#if ATHENA_CSS1_BORDER_COLOR_ENABLED
+        athena_css1_border_color_t border_color;
+        if (athena_css1_border_color(semantic, box->node_index, &border_color) == ATHENA_STATUS_SUCCESS)
+            memcpy(colors, border_color.colors, sizeof(colors));
+#endif
+#endif
+    }
+    athena_layout_glyph_t first_glyph;
+    memcpy(&first_glyph, frame->layout.glyphs.data +
+        (size_t)fragment.first_glyph * sizeof(first_glyph), sizeof(first_glyph));
+    float advance = 0.0f;
+    for (uint16_t index = 0u; index < fragment.glyph_count; ++index)
+    {
+        athena_layout_glyph_t glyph;
+        memcpy(&glyph, frame->layout.glyphs.data +
+            (size_t)(fragment.first_glyph + index) * sizeof(glyph), sizeof(glyph));
+        athena_layout_text_t text;
+        if (!athena_layout_text(&frame->layout, glyph.text_index, &text)) return 0u;
+        float value = (float)text.font_size *
+            ((fragment.flags & ATHENA_CSS3_FRAGMENT_FULL_EM_ADVANCE) != 0u ? 1.0f : 0.5f);
+#if ATHENA_CSS1_SPACING_ENABLED
+        athena_css1_text_spacing_t spacing;
+        if (athena_css1_text_spacing(semantic, fragment.node_index, &spacing) == ATHENA_STATUS_SUCCESS)
+        {
+            value += (float)spacing.letter_q4 / 16.0f;
+            if (glyph.codepoint == 0x20u || glyph.codepoint == 0x09u)
+                value += (float)spacing.word_q4 / 16.0f;
+        }
+#endif
+        advance += value;
+    }
+    float rect[4];
+    if (athena_css3_fragmentation_rect(&fragment, box->padding, widths,
+        style.decoration_break, first_glyph.x, first_glyph.y, advance, rect) != ATHENA_STATUS_SUCCESS)
+        return 0u;
+    if (command->reserved == 0u)
+        return command->color == box->background && (box->background & 0xFFu) != 0u &&
+            command->x == rect[0] && command->y == rect[1] &&
+            command->width == rect[2] && command->height == rect[3] ? 1u : 0u;
+    uint8_t edges = 0u;
+    if (athena_css3_fragmentation_edges(&fragment, style.decoration_break, &edges) !=
+        ATHENA_STATUS_SUCCESS) return 0u;
+    for (uint8_t side = 0u; side < 4u; ++side)
+        if ((edges & (uint8_t)(1u << side)) == 0u) widths[side] = 0u;
+    const uint8_t side = (uint8_t)(command->reserved - 1u);
+    const float thickness = (float)widths[side] / 16.0f;
+    if (thickness == 0.0f || (solid & (uint16_t)(1u << side)) == 0u) return 0u;
+    const float x = side == 1u ? rect[0] + rect[2] - thickness : rect[0];
+    const float y = side == 2u ? rect[1] + rect[3] - thickness :
+        side == 0u ? rect[1] : rect[1] + (float)widths[0] / 16.0f;
+    const float width = (side & 1u) != 0u ? thickness : rect[2];
+    const float height = (side & 1u) != 0u ?
+        rect[3] - (float)(widths[0] + widths[2]) / 16.0f : thickness;
+    return command->color == colors[side] && command->x == x && command->y == y &&
+        command->width == width && command->height == height ? 1u : 0u;
+}
+#endif
+
 static athena_status_t athena_detail_paint_open(const athena_package_t* package,
     const athena_layout_profile_t* expected, athena_paint_frame_t* frame,
     uint16_t zoom_percent) ATHENA_NOEXCEPT
@@ -36976,6 +37559,11 @@ static athena_status_t athena_detail_paint_open(const athena_package_t* package,
                     command.clip_index == background_clip.parent)
                     expected_clip = command.clip_index;
             }
+            uint8_t fragment = 0u;
+#if ATHENA_FRAGMENTATION3_ENABLED
+            if (command.kind == ATHENA_PAINT_RECT && command.source_index != ATHENA_INVALID_ID16)
+                fragment = athena_detail_fragment3_command(package, frame, &semantic, &command, &box);
+#endif
             if ((command.kind != batch.pipeline) ||
                 (command.clip_index != batch.clip_index) ||
                 (command.kind != ATHENA_PAINT_TEXT && command.flags != 0u) ||
@@ -36983,7 +37571,7 @@ static athena_status_t athena_detail_paint_open(const athena_package_t* package,
                     ((command.flags & (uint8_t)~ATHENA_PAINT_COMMAND_TEXT_ELLIPSIS) != 0u ||
                         (command.flags == 0u && command.reserved != 0u))) ||
                 (command.kind <= ATHENA_PAINT_LINEAR_GRADIENT && command.kind != ATHENA_PAINT_TEXT &&
-                    command.reserved != 0u) ||
+                    command.reserved != 0u && fragment == 0u) ||
                 (command.kind >= ATHENA_PAINT_ROUNDED_RECT && command.reserved > ATHENA_INVALID_ID16) ||
                 !athena_detail_layout_number(command.x) ||
                 !athena_detail_layout_number(command.y) ||
@@ -37027,12 +37615,12 @@ static athena_status_t athena_detail_paint_open(const athena_package_t* package,
                         box.node_index, command.color);
 #endif
                 if ((batch.atlas_page != ATHENA_INVALID_ID16) ||
-                    (command.source_index == ATHENA_INVALID_ID16 &&
+                    (command.source_index == ATHENA_INVALID_ID16 && fragment == 0u &&
                         ((command.x != box.x) || (command.y != box.y) ||
                         (command.width != box.width) || (command.height != box.height) ||
                         (command.color != box.background))) ||
                     (command.source_index != ATHENA_INVALID_ID16 && decoration == 0u && decor3 == 0u &&
-                        border == 0u && table_border == 0u && outline == 0u && solid == 0u))
+                        border == 0u && table_border == 0u && outline == 0u && solid == 0u && fragment == 0u))
                 {
                     return athena_detail_paint_fail(frame,
                         (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT);

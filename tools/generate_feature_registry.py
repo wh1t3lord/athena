@@ -343,6 +343,10 @@ CSS3_PROPERTY_EVIDENCE = {
     ("CSS_OVERFLOW_3", "overflow-y"): ("001249_css3_overflow", "golden/overflow-v1.json"),
     ("CSS_OVERFLOW_3", "overflow-clip-margin"): ("001249_css3_overflow", "golden/overflow-v1.json"),
     ("CSS_OVERFLOW_3", "text-overflow"): ("001249_css3_overflow", "golden/overflow-v1.json"),
+    ("CSS_BREAK_3", "box-decoration-break"): ("001250_css3_fragmentation", "golden/fragmentation-v1.json"),
+    ("CSS_BREAK_3", "break-before"): ("001250_css3_fragmentation", "golden/fragmentation-v1.json"),
+    ("CSS_BREAK_3", "break-after"): ("001250_css3_fragmentation", "golden/fragmentation-v1.json"),
+    ("CSS_BREAK_3", "break-inside"): ("001250_css3_fragmentation", "golden/fragmentation-v1.json"),
 }
 
 

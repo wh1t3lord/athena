@@ -1,0 +1,1 @@
+CSS Fragmentation Level 3: break values and legacy aliases, inline slice/clone decoration, bounded line/page fragments, feature 104, sections 103/104 and independent switches.

@@ -470,7 +470,7 @@ CSS_PROPERTY:border-top-style|000528|000528_css_border_top_style|CSS|border-top-
 CSS_PROPERTY:border-top-width|000529|000529_css_border_top_width|CSS|border-top-width|IMPLEMENTING
 CSS_PROPERTY:border-width|000530|000530_css_border_width|CSS|border-width|IMPLEMENTING
 CSS_PROPERTY:bottom|000531|000531_css_bottom|CSS|bottom|PASS
-CSS_PROPERTY:box-decoration-break|000532|000532_css_box_decoration_break|CSS|box-decoration-break|IMPLEMENTING
+CSS_PROPERTY:box-decoration-break|000532|000532_css_box_decoration_break|CSS|box-decoration-break|PASS
 CSS_PROPERTY:box-shadow|000533|000533_css_box_shadow|CSS|box-shadow|PASS
 CSS_PROPERTY:box-sizing|000534|000534_css_box_sizing|CSS|box-sizing|PASS
 CSS_PROPERTY:break-after|000535|000535_css_break_after|CSS|break-after|IMPLEMENTING

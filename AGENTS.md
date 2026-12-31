@@ -3,7 +3,7 @@
 ## 1. Порядок и публикация
 
 - Работа идёт последовательно по `TASKS.md`; `HISTORY.md` пополняется фактическими результатами после каждого проверенного пункта. Поддержка объявляется только после тестов.
-- Обычный gate: focused **VS2013 и VS2026**, applications и manifests. Полная матрица с sanitizers и hosted CI обязательна после **10 завершённых пунктов** с прошлой полной проверки и перед release по опубликованному SHA. Другие compilers не запускаются на каждом промежуточном пункте.
+- Обычный gate: focused **VS2013 и VS2026**, applications и manifests. Полная матрица с sanitizers и hosted CI — после **100 завершённых пунктов** с прошлой полной проверки и перед release по опубликованному SHA. Между ними только VS2013/VS2026; после этапов сообщать остаток до полной матрицы. Новый отсчёт — после 5.8.6.
 - Фоновые compiler jobs запускаются с `disable_timeout` на стабильном snapshot. Исходники и тесты до их завершения не редактируются; документацию можно обновлять. Parallel evidence writers используют platform/PID work dirs, не общий `case.athb`.
 - Не публиковать не компилирующиеся, падающие или непроверенные изменения. После исправления повторить затронутые тесты и приложения.
 - Перед `git acp`: `git diff --check`, manifests, изменённые targets/applications, отсутствие artifacts, обновлённые `TASKS.md`/`HISTORY.md` и документация.
@@ -72,7 +72,7 @@
 - HTML5 42/profile 7: bounded parser/tokenizer, canonical Brave DOM; `--html5-tokenize --stdin` использует `html5_next`. Comments/document nodes — 49/50. Полный parser PASS не заявлять.
 - HTML5 forms/constraints (`001170–001175`): owner lookup, caller output/no network, initial/snapshot/override, CRLF, GET/POST. Temporal 45 — Windows-1252/NCR, NFA <=64. HTML5.1–5.3 — features 45–47 (`001181–001183`); полные profiles PASS не объявлять.
 - Corpora: `001189`=DOCTYPE, `001190–001212`=CSS1, `001213`=acceptance. CSS2 `001214–001224`: features 73–83/sections 63–77, **104 properties/11 behaviors**, UA<user<author<author!important<user!important<UA!important. CSS2.1 `001225–001228`: **98/11**, WPT 3/9302/3700. Полные suites не заявлять.
-- CSS3 `001229–001249`: features 85–103/sections 79–102; acceptance `001240`. Не заявлять complete UAX#14 (Text96), vertical/string shaping (Decor97), collapsing/fragmentation/ex (Box98), intrinsic/logical sizing (99), Flex/Grid/run-in/ruby/display-or-not (Display100), full float/multi-line baseline (Inline101), dynamic scroll/full sticky/fragmentation (Position102), smooth animation/auto gutter/rounded clips/full BiDi (Overflow103). Полный CSS3/W3C PASS не заявлять.
+- CSS3 `001229–001250`: features 85–104/sections 79–104; acceptance `001240`. Не заявлять complete UAX#14 (Text96), vertical/string shaping (Decor97), collapsing/fragmentation/ex (Box98), intrinsic/logical sizing (99), Flex/Grid/run-in/ruby/display-or-not (Display100), full float/multi-line baseline (Inline101), dynamic scroll/full sticky/fragmentation (Position102), smooth animation/auto gutter/rounded clips/full BiDi (Overflow103), multicol/Flex/Grid/region/full split (Fragmentation104). Полный CSS3/W3C PASS не заявлять. CSS1-spacing/css2-page в CSS3 — явные additive opt-ins.
 - DOM mutations 48: caller arena, linear preorder/subtrees, generations, no recursion; reentrant mutation `BUSY`, dynamic CSS/layout PASS не заявлять. Controls/media 43/44 — linear controls/glyphs/batches, 16-byte sessions, bounded I/O; full UA/playback PASS не заявлять (`001176/001177`).
 
 ## 7. Rendering и GAPI integration

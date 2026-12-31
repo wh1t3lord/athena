@@ -1,0 +1,4 @@
+* { margin: 0; padding: 0; }
+.wrap { display: block; width: 96px; height: 40px; background: #d3d3d3; font-family: Ahem; font-size: 20px; line-height: 20px; color: transparent; }
+#clone { box-decoration-break: clone; border-right: 24px solid #0000ff; }
+#slice { box-decoration-break: slice; border-right: 24px solid #ff00ff; }

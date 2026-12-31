@@ -1,5 +1,53 @@
 # Athena — история выполненной работы
 
+## 2026-12-31 — Cadence полной матрицы: 100 пунктов
+
+- По новому правилу пользователя обычный gate включает только VS2013 и VS2026, applications и manifests. Полная compiler/sanitizer/hosted matrix выполняется после **100 завершённых пунктов `TASKS.md`** и обязательно перед release.
+- Отсчёт нового интервала зафиксирован после опубликованного этапа **5.8.6** (`6ad33d12`): сейчас до полной матрицы **100 пунктов**; после публикации **5.8.7** останется **99**. После последующих этапов остаток сообщается явно.
+
+## 2026-12-31 — Этап 5.8.7: CSS Fragmentation Level 3 и acceptance
+
+1. **Feature 104 и compact binary model.**
+   - Добавлены default-on `ATHENA_FRAGMENTATION3_ENABLED`, extended feature 104 и independent runtime switch. Compile-off lookup/resolvers возвращают `NOT_COMPILED`, runtime-off lookup — `UNSUPPORTED_FEATURE`; compile-disabled layout loader отклоняет секции 103 и 104.
+   - Section 103 содержит **12-byte** records с node/declaration indices, before/after/inside, decoration и inherited orphans/widows. Section 104 содержит **16-byte** inline fragments с 16-bit glyph/line/fragment/page indices, first/last/full-em flags и Q4 line height. Структуры строго сортированы и валидируются перед lookup.
+   - C99 APIs предоставляют indexed/node lookup, forced fragmentainer advance, LTR decoration edges и общий fragment border-box resolver. Page parity: page 0 — right/recto, page 1 — left/verso. Ошибки parity, выявленные executable fixtures, исправлены до acceptance.
+
+2. **Cascade и legacy aliases.**
+   - Реализованы `break-before`, `break-after`, `break-inside`, `box-decoration-break`, `orphans`, `widows` и `page-break-*` aliases. Aliases используют те же longhand priority slots, сохраняя source order. Поддержаны inherit/initial/unset и invalid-component suppression; orphans/widows ограничены 1–255.
+   - Два stack priority lookup расширены со 170 до **174 entries**, что устранило выход за границы для новых property IDs. Вложенный inherit fixture подтверждает ненулевые parent values и reset не наследуемых properties.
+
+3. **Linear inline fragments и line-fit.**
+   - Automatic wraps и forced `<br>` переводятся в line-break markers без повторного DOM traversal или рекурсии. Trailing collapsed whitespace исключается из fragment ranges. Main clone/slice ranges — **5/3** и **7/1** glyph records.
+   - Cloned trailing decoration участвует в line-fit; continuation получает cloned leading decoration. Это позволило выполнить upstream `box-decoration-break-clone-inline-001` с actual/reference ranges **5/3**.
+   - Standard Ahem full-em advance сохраняется как flag в fragment record. Его действие ограничено Fragmentation3 profile, поэтому старые Positioned3 packages и RGBA не изменились.
+
+4. **Paint, validation и bounded pages.**
+   - `slice` опускает broken inline-end edge, `clone` повторяет его. Solid background/borders используют существующие RECT pipeline и batching. `source_index` указывает на fragment record, `reserved` различает background и четыре border sides.
+   - Общий C99 rect resolver используется и baker, и package validator. Это устранило рассинхронизацию geometry и добавило malformed group rejection, включая повторный LAST внутри группы.
+   - Явные additive opt-ins `css1-spacing` и `css2-page` разрешены в CSS3 manifest без изменения старых CSS1/CSS2/CSS2.1 profiles. Paged fixture содержит **6 ranges**, включая **2 blank parity pages**, с limit 16.
+   - Добавлены CSS3 `lightgray/lightgrey` для unchanged upstream input. Main — **34 commands / 5 draw calls**, pixel — **9 commands / 4 draw calls**; D3D11 WARP/reference RGBA совпадает побайтово.
+
+5. **Packages и executable evidence.**
+   - Main package — **12 096 bytes / 36 sections / 18 computed records / 4 inline fragments**, FNV-1a `0x0EA34A29`. Pixel package — **27 200 bytes / 36 sections / 9 commands / 4 draw calls**, FNV-1a `0x0CDE3CBA`, RGBA `0x1208AB45`.
+   - Paged package — **5 952 bytes**, FNV-1a `0x0FB95281`. C99 tests проверяют exact ranges, blank pages, two sequential reads, malformed inputs, runtime/compile switches и rect/edge resolvers.
+   - Upstream actual/reference packages — `0xE6991B07` и `0xF18A99A9`, **0 RGBA differences**. Генератор сохраняет WPT HTML byte-identical, извлекает style и разворачивает эквивалентный Ahem shorthand в существующие longhands.
+
+6. **Brave и WPT review.**
+   - Brave **159.1.101.68**, 640×480, DPR 1: **0 differing pixels / 307 200**, channel delta 0, **15 computed exact**. Допуск `differing_pixels * 1000 <= total_pixels` соблюдён; bounded widows 255 против Chromium 256 задокументирован отдельно.
+   - Сам pinned Brave даёт **800 differing pixels** для upstream actual/reference pair. Это зафиксировано в evidence; upstream pair не используется как browser oracle, а forced-break Ahem fixture даёт независимый zero-diff.
+   - Полный inventory — **1 661 files = 1 supported / 1 413 pending / 247 excluded**, tree `f664359f55adc12ae8eabf82146735ada78e68b0`, inventory FNV-1a `0xA26620F3`. Multicol/Flex/Grid/region, full line/page splitting, rounded fragment decorations, full BiDi и complete Fragmentation3 не объявляются.
+
+7. **Registry, solutions и focused acceptance.**
+   - Ordered manifest — **1 250 cases**, registry — **140 PASS**. `box-decoration-break` получил PASS; `break-before/after/inside` остаются `IMPLEMENTING` из-за незакрытого historical Regions profile. Generated changes — **11 files**, последующий `--check` — **0 changed**.
+   - Добавлены English module/case docs, root/IDE README, capture fields для break/decor values, validator с package/input/PNG identities и per-pixel acceptance. Manifest/license check успешен: **2 364 partial mappings**, **5/5 solutions**, **245 native tests**, source/sanitizer guards.
+   - Добавлены projects GUIDs `...0222–0228`: **308/308/375/375/375 projects**. Native runners — **245**; `AGENTS.md` — **32 574 bytes**, ниже 32 KiB.
+   - Focused Fragmentation3 CTest — **7/7**, включая default/disabled/package/pixel/upstream/D3D11 и corpus. Positioned3 evidence после Ahem gating — **0 changed**. Полный VS2026 CTest — **1 492/1 492**, **180.52 s**, включая conformance, stress и profiler.
+
+8. **Финальный native acceptance.**
+   - VS2013 Win32/x64 × Debug/Release завершил все четыре configurations: **245 tests** каждая, `VS2013 four-configuration verification passed` подтверждено логом. Committed VS2026 solution и application runner также успешны: `Native solution verification passed: vs26`.
+   - Общий финальный VS2026/manifests/VS2013/VS2026 gate — **18:21**. Manifests — **1 250 cases**, **140 PASS**, **2 364 mappings**, **5/5 solutions**, **245 native tests**. Evidence и registry `--check` — **0 changed**.
+   - `git diff --check` успешен, root `.obj`/executables/PDB/log artifacts и `athena.cpp` отсутствуют. По правилу 100 пунктов полная matrix/hosted CI на этом этапе не запускается; после публикации **5.8.7** до неё остаётся **99 пунктов**. Следующий пункт — **5.9 Tables/Lists/Counters/Content**.
+
 ## 2026-12-31 — Этап 5.8.6: CSS Overflow Level 3
 
 1. **Feature 103 и append-only Overflow3 model.**

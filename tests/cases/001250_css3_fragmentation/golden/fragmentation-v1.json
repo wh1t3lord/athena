@@ -1,0 +1,220 @@
+{
+  "browser_comparisons": {
+    "computed": {
+      "bounded_line_count_suppressions": 1,
+      "browser_version": "Brave Browser 159.1.101.68",
+      "exact": 15,
+      "metadata_fnv1a": "0x702615DF"
+    },
+    "pixel": {
+      "browser_png_sha256": "aec51d8c6b3845b3d8c3c033980d9d17fc863839d17931430d38620eb553b6b1",
+      "browser_version": "Brave Browser 159.1.101.68",
+      "channel_deltas": 0,
+      "comparison": "Ahem forced line breaks isolate clone/slice solid decoration geometry",
+      "differing_pixels": 0,
+      "dpr": 1,
+      "from_surface": true,
+      "max_channel_delta": 0,
+      "metadata_fnv1a": "0xCD6445FF",
+      "ratio": 0.0,
+      "reference_rgba_fnv1a": "0x1208AB45",
+      "threshold": 0.001,
+      "threshold_pass": true,
+      "total_pixels": 307200,
+      "viewport": "640x480"
+    },
+    "upstream_reference_review": {
+      "action": "The pinned Brave actual/reference pair is not used as the pixel oracle; the forced-break fixture is used instead",
+      "differing_pixels": 800,
+      "threshold_pass": false,
+      "total_pixels": 307200
+    }
+  },
+  "inputs": {
+    "Ahem.ttf": {
+      "fnv1a": "0x429B6588",
+      "path": "tests/cases/001250_css3_fragmentation/input/Ahem.ttf"
+    },
+    "ahem.css": {
+      "fnv1a": "0xF0C4A28A",
+      "path": "tests/cases/001250_css3_fragmentation/input/ahem.css"
+    },
+    "duplicate.athbake": {
+      "fnv1a": "0xF2BF80CD",
+      "path": "tests/cases/001250_css3_fragmentation/input/duplicate.athbake"
+    },
+    "fragmentation.athbake": {
+      "fnv1a": "0x99C16554",
+      "path": "tests/cases/001250_css3_fragmentation/input/fragmentation.athbake"
+    },
+    "fragmentation.css": {
+      "fnv1a": "0x10AB8266",
+      "path": "tests/cases/001250_css3_fragmentation/input/fragmentation.css"
+    },
+    "fragmentation.html": {
+      "fnv1a": "0x3BB2EDC3",
+      "path": "tests/cases/001250_css3_fragmentation/input/fragmentation.html"
+    },
+    "invalid-profile.athbake": {
+      "fnv1a": "0x4FFDBBBC",
+      "path": "tests/cases/001250_css3_fragmentation/input/invalid-profile.athbake"
+    },
+    "paged.athbake": {
+      "fnv1a": "0x44FC83DD",
+      "path": "tests/cases/001250_css3_fragmentation/input/paged.athbake"
+    },
+    "paged.css": {
+      "fnv1a": "0x5BA45CF4",
+      "path": "tests/cases/001250_css3_fragmentation/input/paged.css"
+    },
+    "paged.html": {
+      "fnv1a": "0xE2231052",
+      "path": "tests/cases/001250_css3_fragmentation/input/paged.html"
+    },
+    "pixel.athbake": {
+      "fnv1a": "0x5E837CB7",
+      "path": "tests/cases/001250_css3_fragmentation/input/pixel.athbake"
+    },
+    "pixel.css": {
+      "fnv1a": "0x40512B68",
+      "path": "tests/cases/001250_css3_fragmentation/input/pixel.css"
+    },
+    "pixel.html": {
+      "fnv1a": "0x684E40A3",
+      "path": "tests/cases/001250_css3_fragmentation/input/pixel.html"
+    },
+    "wpt-LICENSE.md": {
+      "fnv1a": "0x9CF2D7DC",
+      "path": "tests/cases/001250_css3_fragmentation/input/wpt-LICENSE.md"
+    },
+    "wpt-inventory.txt": {
+      "fnv1a": "0xA26620F3",
+      "path": "tests/cases/001250_css3_fragmentation/input/wpt-inventory.txt"
+    },
+    "wpt/Ahem.ttf": {
+      "fnv1a": "0x429B6588",
+      "path": "tests/cases/001250_css3_fragmentation/input/wpt/Ahem.ttf"
+    },
+    "wpt/ahem.css": {
+      "fnv1a": "0x710A3352",
+      "path": "tests/cases/001250_css3_fragmentation/input/wpt/ahem.css"
+    },
+    "wpt/box-decoration-break-clone-inline-001-ref.html": {
+      "fnv1a": "0xB2253C72",
+      "path": "tests/cases/001250_css3_fragmentation/input/wpt/box-decoration-break-clone-inline-001-ref.html"
+    },
+    "wpt/box-decoration-break-clone-inline-001.html": {
+      "fnv1a": "0x37F4CC1F",
+      "path": "tests/cases/001250_css3_fragmentation/input/wpt/box-decoration-break-clone-inline-001.html"
+    }
+  },
+  "profile": "CSS_FRAGMENTATION_3",
+  "reference": {
+    "browser_comparison_applicable": true,
+    "kind": "SPEC_GOLDEN",
+    "module": "CSS Fragmentation Level 3",
+    "revision": "fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a",
+    "source": "https://raw.githubusercontent.com/w3c/csswg-drafts/fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a/css-break-3/Overview.bs"
+  },
+  "schema": 1,
+  "scope": {
+    "bounded_inline_fragments": true,
+    "bounded_page_ranges": true,
+    "browser_identical_claimed": false,
+    "complete_css_fragmentation3_claimed": false,
+    "computed_break_values": true,
+    "css1_spacing_and_css2_page_opt_in": true,
+    "full_bidi_shaping": false,
+    "full_line_or_page_splitting": false,
+    "full_w3c_suite_claimed": false,
+    "legacy_page_break_aliases": true,
+    "multicol_flex_grid_region_layout": false,
+    "rounded_fragment_decorations": false,
+    "shared_multi_module_profile": true,
+    "solid_slice_clone_decorations": true,
+    "unexecuted_wpt_inputs_are_pending": true
+  },
+  "status": "PASS",
+  "supported": {
+    "batches": 5,
+    "commands": 34,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "draw_calls": 5,
+    "feature_id": 104,
+    "inline_fragments": 4,
+    "negative_manifests": 2,
+    "package_bytes": 12096,
+    "package_fnv1a": "0x0EA34A29",
+    "package_sections": 36,
+    "paged": {
+      "blank_parity_pages": 2,
+      "maximum_pages": 16,
+      "package_bytes": 5952,
+      "package_fnv1a": "0x0FB95281",
+      "pages": 6
+    },
+    "physical_preorder_validated": true,
+    "pixel": {
+      "batches": 4,
+      "commands": 9,
+      "package_bytes": 27200,
+      "package_fnv1a": "0x0CDE3CBA",
+      "rgba_fnv1a": "0x1208AB45",
+      "sections": 36
+    },
+    "record_bytes": [
+      12,
+      16
+    ],
+    "records": 18,
+    "sections": [
+      103,
+      104
+    ],
+    "wpt": {
+      "excluded": 247,
+      "executed": [
+        {
+          "actual_fragments": [
+            5,
+            3
+          ],
+          "actual_package_fnv1a": "0xE6991B07",
+          "input": "box-decoration-break-clone-inline-001.html",
+          "reference": "box-decoration-break-clone-inline-001-ref.html",
+          "reference_fragments": [
+            5,
+            3
+          ],
+          "reference_package_fnv1a": "0xF18A99A9"
+        }
+      ],
+      "full_suite_pass_claimed": false,
+      "inventory_fnv1a": "0xA26620F3",
+      "inventory_path": "tests/cases/001250_css3_fragmentation/input/wpt-inventory.txt",
+      "pending": 1413,
+      "revision": "4ad746aa56904f76f7ae069c404c66de1e30564d",
+      "supported": 1,
+      "total_files": 1661,
+      "tree": "f664359f55adc12ae8eabf82146735ada78e68b0"
+    }
+  },
+  "validation": {
+    "actual_pixels_checked": true,
+    "browser_pixel_threshold": 0.001,
+    "browser_pixel_threshold_pass": true,
+    "c99_two_sequential_reads": true,
+    "compile_disabled_smoke": true,
+    "d3d11_non_windows_rejection": false,
+    "d3d11_reference_parity": true,
+    "deterministic_repeated_bake": true,
+    "invalid_manifest_rejected": true,
+    "malformed_record_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "runtime_disabled_smoke": true,
+    "upstream_reference_rgba_zero_diff": true,
+    "upstream_static_html_executed": true,
+    "wpt_inventory_complete": true
+  }
+}

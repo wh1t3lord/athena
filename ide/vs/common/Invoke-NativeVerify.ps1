@@ -702,6 +702,25 @@ $tests = @(
     ) },
     @{ Name = 'athena_css3_overflow_d3d11_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001249_css3_overflow\golden\d3d-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_fragmentation_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_css3_fragmentation_disabled_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001250_css3_fragmentation\golden\fragmentation-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_fragmentation_package_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001250_css3_fragmentation\golden\fragmentation-v1.athb'),
+        (Join-Path $root 'tests\cases\001250_css3_fragmentation\golden\paged-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_fragmentation_upstream_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001250_css3_fragmentation\golden\upstream-inline-v1.athb'),
+        (Join-Path $root 'tests\cases\001250_css3_fragmentation\golden\upstream-inline-ref-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_fragmentation_pixel_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001250_css3_fragmentation\golden\pixel-v1.athb'),
+        (Join-Path $root "build\ide\$Version\fragmentation3-pixel.rgba")
+    ) },
+    @{ Name = 'athena_css3_fragmentation_d3d11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001250_css3_fragmentation\golden\pixel-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

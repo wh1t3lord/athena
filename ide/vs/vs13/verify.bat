@@ -266,6 +266,12 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_overflow_upstream_smoke.exe" "%ATHENA_ROOT%\tests\cases\001249_css3_overflow\golden\upstream-clip-margin-v1.athb" "%ATHENA_ROOT%\tests\cases\001249_css3_overflow\golden\upstream-clip-margin-ref-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_overflow_pixel_smoke.exe" "%ATHENA_ROOT%\tests\cases\001249_css3_overflow\golden\pixel-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\overflow3-pixel.rgba" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_overflow_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001249_css3_overflow\golden\d3d-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_fragmentation_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_fragmentation_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001250_css3_fragmentation\golden\fragmentation-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_fragmentation_package_smoke.exe" "%ATHENA_ROOT%\tests\cases\001250_css3_fragmentation\golden\fragmentation-v1.athb" "%ATHENA_ROOT%\tests\cases\001250_css3_fragmentation\golden\paged-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_fragmentation_upstream_smoke.exe" "%ATHENA_ROOT%\tests\cases\001250_css3_fragmentation\golden\upstream-inline-v1.athb" "%ATHENA_ROOT%\tests\cases\001250_css3_fragmentation\golden\upstream-inline-ref-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_fragmentation_pixel_smoke.exe" "%ATHENA_ROOT%\tests\cases\001250_css3_fragmentation\golden\pixel-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\fragmentation3-pixel.rgba" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_fragmentation_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001250_css3_fragmentation\golden\pixel-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

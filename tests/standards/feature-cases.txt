@@ -593,7 +593,7 @@ CSS_PROPERTY:justify-self|000651|000651_css_justify_self|CSS|justify-self|IMPLEM
 CSS_PROPERTY:left|000652|000652_css_left|CSS|left|IMPLEMENTING
 CSS_PROPERTY:letter-spacing|000653|000653_css_letter_spacing|CSS|letter-spacing|IMPLEMENTING
 CSS_PROPERTY:lighting-color|000654|000654_css_lighting_color|CSS|lighting-color|IMPLEMENTING
-CSS_PROPERTY:line-break|000655|000655_css_line_break|CSS|line-break|IMPLEMENTING
+CSS_PROPERTY:line-break|000655|000655_css_line_break|CSS|line-break|PASS
 CSS_PROPERTY:line-fit-edge|000656|000656_css_line_fit_edge|CSS|line-fit-edge|IMPLEMENTING
 CSS_PROPERTY:line-height|000657|000657_css_line_height|CSS|line-height|IMPLEMENTING
 CSS_PROPERTY:list-style|000658|000658_css_list_style|CSS|list-style|IMPLEMENTING
@@ -659,7 +659,7 @@ CSS_PROPERTY:overflow-block|000717|000717_css_overflow_block|CSS|overflow-block|
 CSS_PROPERTY:overflow-clip-margin|000718|000718_css_overflow_clip_margin|CSS|overflow-clip-margin|IMPLEMENTING
 CSS_PROPERTY:overflow-inline|000719|000719_css_overflow_inline|CSS|overflow-inline|IMPLEMENTING
 CSS_PROPERTY:overflow-style|000720|000720_css_overflow_style|CSS|overflow-style|IMPLEMENTING
-CSS_PROPERTY:overflow-wrap|000721|000721_css_overflow_wrap|CSS|overflow-wrap|IMPLEMENTING
+CSS_PROPERTY:overflow-wrap|000721|000721_css_overflow_wrap|CSS|overflow-wrap|PASS
 CSS_PROPERTY:overflow-x|000722|000722_css_overflow_x|CSS|overflow-x|IMPLEMENTING
 CSS_PROPERTY:overflow-y|000723|000723_css_overflow_y|CSS|overflow-y|IMPLEMENTING
 CSS_PROPERTY:padding|000724|000724_css_padding|CSS|padding|IMPLEMENTING
@@ -760,7 +760,7 @@ CSS_PROPERTY:stroke-position|000818|000818_css_stroke_position|CSS|stroke-positi
 CSS_PROPERTY:stroke-repeat|000819|000819_css_stroke_repeat|CSS|stroke-repeat|IMPLEMENTING
 CSS_PROPERTY:stroke-size|000820|000820_css_stroke_size|CSS|stroke-size|IMPLEMENTING
 CSS_PROPERTY:stroke-width|000821|000821_css_stroke_width|CSS|stroke-width|IMPLEMENTING
-CSS_PROPERTY:tab-size|000822|000822_css_tab_size|CSS|tab-size|IMPLEMENTING
+CSS_PROPERTY:tab-size|000822|000822_css_tab_size|CSS|tab-size|PASS
 CSS_PROPERTY:table-layout|000823|000823_css_table_layout|CSS|table-layout|IMPLEMENTING
 CSS_PROPERTY:text-align|000824|000824_css_text_align|CSS|text-align|IMPLEMENTING
 CSS_PROPERTY:text-align-all|000825|000825_css_text_align_all|CSS|text-align-all|IMPLEMENTING
@@ -811,7 +811,7 @@ CSS_PROPERTY:white-space|000869|000869_css_white_space|CSS|white-space|IMPLEMENT
 CSS_PROPERTY:widows|000870|000870_css_widows|CSS|widows|IMPLEMENTING
 CSS_PROPERTY:width|000871|000871_css_width|CSS|width|IMPLEMENTING
 CSS_PROPERTY:will-change|000872|000872_css_will_change|CSS|will-change|IMPLEMENTING
-CSS_PROPERTY:word-break|000873|000873_css_word_break|CSS|word-break|IMPLEMENTING
+CSS_PROPERTY:word-break|000873|000873_css_word_break|CSS|word-break|PASS
 CSS_PROPERTY:word-spacing|000874|000874_css_word_spacing|CSS|word-spacing|IMPLEMENTING
 CSS_PROPERTY:writing-mode|000875|000875_css_writing_mode|CSS|writing-mode|IMPLEMENTING
 CSS_PROPERTY:z-index|000876|000876_css_z_index|CSS|z-index|PASS

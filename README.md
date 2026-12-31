@@ -68,7 +68,7 @@ Athena is designed as a data-oriented UI library: linear DOM, layout, and paint 
 | Browser comparison | Actual Brave DevTools capture, decoded RGB/RGBA comparison, versioned metadata, and zero-difference rect/clip golden |
 | Visual Studio | Ready-to-open solutions for VS2013–VS2026 and offline regeneration |
 | Applications | `athena_conformance`, `athena_stress`, `athena_profiler` |
-| Tests | 1,226 numbered cases with dedicated README files and 1,404 tests in the local VS2026 CTest run |
+| Tests | 1,242 numbered cases with dedicated README files and 1,452 tests in the local VS2026 CTest run |
 | Feature registry | 1,094 feature cases with 2,205 baseline mappings, input hashes, explicit per-profile statuses, shared evidence, and a bounded C99 runner |
 | Standards inventory | HTML/XHTML, 66 CSS records, 36/36 Level 3 modules, RML/RCSS |
 | CI | Windows, Linux, macOS; Debug/Release; hosted and legacy workflows |
@@ -398,6 +398,8 @@ Cases `001239_css3_borders` and `001240_css3_visual_acceptance` add default-on f
 
 Case `001241_css3_fonts` adds default-on feature 95 and sections 91/92 for CSS Fonts Level 3. Nine computed records and ten packed features cover kerning modes, weight/style synthesis, duplicate tags, low-level `kern` precedence, and CSS-wide defaults. Twenty-seven pair runs validate actual 7px/8px advances, while synthetic bold/oblique pixels are checked separately. An upstream `@supports` fixture verifies an exact green square. Brave confirms all nine computed profiles and geometry records; one modern `small-caps` initial-value delta is explicit. The 8,640-byte package has FNV-1a `0xF66DB2B3`; complete Fonts 3, arbitrary font shaping, full WPT, and browser-identical rasterization are not claimed. See [`docs/css-fonts-3.md`](docs/css-fonts-3.md).
 
+Case `001242_css3_text` adds default-on feature 96 and sections 93/94 for CSS Text Level 3. Seventeen computed records and nine soft-break links cover `overflow-wrap`, `word-break`, `line-break`, `tab-size`, the `word-wrap` alias, nowrap, inline constraints, and numeric/absolute/zero tab stops. Three upstream WPT inputs validate four-space tabs, nowrap overflow, and inline 6+4 wrapping with distinct forced breaks. Brave confirms all 17 computed profiles; font-advance and auto-height deltas are explicit. The 12,160-byte package has FNV-1a `0x909ABA78`; complete UAX#14, grapheme shaping, min-content sizing, full WPT, and browser-identical rasterization are not claimed. See [`docs/css-text-3.md`](docs/css-text-3.md).
+
 Default-on `ATHENA_HTML51_ENABLED` adds optional feature 45 for `html-profile html5.1`. Month, week, and datetime-local inputs receive bounded sanitization and exact scalar min/max/step constraints through the existing C99 form APIs. Case `001181_html51_temporal` matches 38 Brave values, validity records, and GET fields with zero unexpected differences; compile and runtime switches are independent. See [`docs/html-5.1-temporal.md`](docs/html-5.1-temporal.md).
 
 Default-on `ATHENA_HTML52_ENABLED` adds optional feature 46 for `html-profile html5.2`. Open dialogs become block boxes, closed dialogs produce no layout text, and removed keygen controls are omitted from form validation/encoding. Case `001182_html52_delta` matches canonical DOM, Brave dialog display/rectangles, and one exact GET field. See [`docs/html-5.2-delta.md`](docs/html-5.2-delta.md).
@@ -440,11 +442,11 @@ Open the required `athena.sln` directly. No CMake configuration is needed.
 
 | IDE | Toolset | Solution | Projects |
 | --- | --- | --- | --- |
-| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 188 core |
-| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 188 core |
-| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 255 core + tools/apps |
-| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 255 core + tools/apps |
-| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 255 core + tools/apps |
+| VS2013 | v120 | [`ide/vs/vs13/athena.sln`](ide/vs/vs13/athena.sln) | 268 core |
+| VS2017 | v141 | [`ide/vs/vs17/athena.sln`](ide/vs/vs17/athena.sln) | 268 core |
+| VS2019 | v142 | [`ide/vs/vs19/athena.sln`](ide/vs/vs19/athena.sln) | 335 core + tools/apps |
+| VS2022 | v143 | [`ide/vs/vs22/athena.sln`](ide/vs/vs22/athena.sln) | 335 core + tools/apps |
+| VS2026 | v145 | [`ide/vs/vs26/athena.sln`](ide/vs/vs26/athena.sln) | 335 core + tools/apps |
 
 All projects use relative paths. Build output is written only to `build/ide/<version>`.
 

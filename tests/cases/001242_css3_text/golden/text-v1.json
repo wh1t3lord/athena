@@ -1,0 +1,157 @@
+{
+  "browser_comparisons": {
+    "browser_pixel_identity_claimed": false,
+    "browser_png_sha256": "ca48c752afd10921003c0d5b443906eabc89a1e274d634085df8e3b8561cf4f4",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "comparison": "All computed profiles match; font advances and auto-height geometry are separate deltas",
+    "computed_exact": 17,
+    "documents": 1,
+    "dpr": 1,
+    "from_surface": true,
+    "geometry_deltas": 14,
+    "geometry_exact": 3,
+    "metadata_fnv1a": "0x4D62B387",
+    "raster_pixel_deltas": 32973,
+    "reference_rgba_fnv1a": "0xD025DBE5",
+    "tab_stop_deltas": 4,
+    "tab_stop_exact": 2,
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "duplicate.athbake": {
+      "fnv1a": "0xA833CD91",
+      "path": "tests/cases/001242_css3_text/input/duplicate.athbake"
+    },
+    "invalid-profile.athbake": {
+      "fnv1a": "0x916F59E1",
+      "path": "tests/cases/001242_css3_text/input/invalid-profile.athbake"
+    },
+    "text.athbake": {
+      "fnv1a": "0xAF4181FF",
+      "path": "tests/cases/001242_css3_text/input/text.athbake"
+    },
+    "text.css": {
+      "fnv1a": "0x520BB177",
+      "path": "tests/cases/001242_css3_text/input/text.css"
+    },
+    "text.html": {
+      "fnv1a": "0x379D3331",
+      "path": "tests/cases/001242_css3_text/input/text.html"
+    },
+    "wpt-inventory.txt": {
+      "fnv1a": "0xEA56EBF0",
+      "path": "tests/cases/001242_css3_text/input/wpt-inventory.txt"
+    },
+    "wpt/overflow-wrap-002.html": {
+      "fnv1a": "0xDC960F73",
+      "path": "tests/cases/001242_css3_text/input/wpt/overflow-wrap-002.html"
+    },
+    "wpt/tab-size-integer-001.html": {
+      "fnv1a": "0xC38ADECF",
+      "path": "tests/cases/001242_css3_text/input/wpt/tab-size-integer-001.html"
+    },
+    "wpt/word-break-break-all-inline-001.html": {
+      "fnv1a": "0x55004DBC",
+      "path": "tests/cases/001242_css3_text/input/wpt/word-break-break-all-inline-001.html"
+    }
+  },
+  "profile": "CSS_TEXT_3",
+  "reference": {
+    "browser_comparison_applicable": true,
+    "kind": "SPEC_GOLDEN",
+    "module": "CSS Text Level 3",
+    "revision": "fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a",
+    "source": "https://raw.githubusercontent.com/w3c/csswg-drafts/fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a/css-text-3/Overview.html"
+  },
+  "schema": 1,
+  "scope": {
+    "bounded_latin_words": true,
+    "browser_identical_claimed": false,
+    "complete_css_text3_claimed": false,
+    "complete_uax14": false,
+    "css_wide_inheritance": true,
+    "emergency_glyph_wrap": true,
+    "forced_and_soft_breaks_distinct": true,
+    "full_grapheme_cluster_shaping": false,
+    "full_w3c_suite_claimed": false,
+    "min_content_intrinsic_sizing": false,
+    "nearest_block_inline_wrap": true,
+    "numeric_absolute_zero_tabs": true,
+    "unexecuted_wpt_inputs_are_pending": true,
+    "word_wrap_alias": true
+  },
+  "status": "PASS",
+  "supported": {
+    "batches": 1,
+    "break_record_bytes": 8,
+    "break_records": 9,
+    "break_section": 94,
+    "commands": 46,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "draw_calls": 1,
+    "feature_id": 96,
+    "negative_manifests": 2,
+    "package_bytes": 12160,
+    "package_fnv1a": "0x909ABA78",
+    "physical_preorder_validated": true,
+    "rgba_fnv1a": "0xD025DBE5",
+    "sections": 26,
+    "text_record_bytes": 16,
+    "text_records": 17,
+    "text_section": 93,
+    "wpt": {
+      "excluded": 1194,
+      "executed": [
+        {
+          "batches": 5,
+          "commands": 76,
+          "comparison": "computed-and-glyph-behavior",
+          "package_fnv1a": "0x9ACAC6FC",
+          "path": "tab-size/tab-size-integer-001.html",
+          "sections": 28,
+          "status": "PASS"
+        },
+        {
+          "batches": 1,
+          "commands": 37,
+          "comparison": "computed-and-glyph-behavior",
+          "package_fnv1a": "0xB77E5256",
+          "path": "overflow-wrap/overflow-wrap-002.html",
+          "sections": 26,
+          "status": "PASS"
+        },
+        {
+          "batches": 1,
+          "commands": 20,
+          "comparison": "computed-and-glyph-behavior",
+          "package_fnv1a": "0x6BE681CB",
+          "path": "word-break/word-break-break-all-inline-001.html",
+          "sections": 26,
+          "status": "PASS"
+        }
+      ],
+      "full_suite_pass_claimed": false,
+      "inventory_fnv1a": "0xEA56EBF0",
+      "inventory_path": "tests/cases/001242_css3_text/input/wpt-inventory.txt",
+      "pending": 2039,
+      "revision": "4ad746aa56904f76f7ae069c404c66de1e30564d",
+      "supported": 3,
+      "total_files": 3236,
+      "tree": "098812c1928522272ee644e30dbcb3a2684c8544"
+    }
+  },
+  "validation": {
+    "actual_wrap_geometry_checked": true,
+    "c99_two_sequential_reads": true,
+    "compile_disabled_smoke": true,
+    "deterministic_repeated_bake": true,
+    "invalid_manifest_rejected": true,
+    "malformed_record_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "runtime_disabled_smoke": true,
+    "tab_advances_checked": true,
+    "upstream_wpt_executed": true,
+    "wpt_inventory_complete": true
+  }
+}

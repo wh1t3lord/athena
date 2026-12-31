@@ -288,6 +288,10 @@ CSS3_PROPERTY_EVIDENCE = {
     ("CSS_FONTS_3", "font-kerning"): ("001241_css3_fonts", "golden/fonts-v1.json"),
     ("CSS_FONTS_3", "font-synthesis"): ("001241_css3_fonts", "golden/fonts-v1.json"),
     ("CSS_FONTS_3", "font-feature-settings"): ("001241_css3_fonts", "golden/fonts-v1.json"),
+    ("CSS_TEXT_3", "overflow-wrap"): ("001242_css3_text", "golden/text-v1.json"),
+    ("CSS_TEXT_3", "word-break"): ("001242_css3_text", "golden/text-v1.json"),
+    ("CSS_TEXT_3", "line-break"): ("001242_css3_text", "golden/text-v1.json"),
+    ("CSS_TEXT_3", "tab-size"): ("001242_css3_text", "golden/text-v1.json"),
 }
 
 

@@ -130,6 +130,7 @@ from css3_color_evidence import outputs as generate_css3_color_evidence
 from background3_evidence import outputs as generate_background3_evidence
 from border3_evidence import outputs as generate_border3_evidence
 from font3_evidence import outputs as generate_font3_evidence
+from text3_evidence import outputs as generate_text3_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -304,11 +305,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 264),
-        "vs17": ("v141", 264),
-        "vs19": ("v142", 331),
-        "vs22": ("v143", 331),
-        "vs26": ("v145", 331),
+        "vs13": ("v120", 268),
+        "vs17": ("v141", 268),
+        "vs19": ("v142", 335),
+        "vs22": ("v143", 335),
+        "vs26": ("v145", 335),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -5825,6 +5826,97 @@ def validate_font3():
             fail("CSS3 fonts CTest registration is incomplete: " + target)
 
 
+def validate_text3():
+    case = "001242_css3_text"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "text-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 96), ("text_section", 93),
+            ("break_section", 94), ("text_record_bytes", 16), ("break_record_bytes", 8),
+            ("text_records", 17), ("break_records", 9), ("sections", 26),
+            ("commands", 46), ("batches", 1), ("draw_calls", 1), ("negative_manifests", 2),
+            ("wpt_total", 3236), ("wpt_supported", 3), ("wpt_pending", 2039),
+            ("wpt_excluded", 1194), ("wpt_executed", 3), ("computed_exact", 17),
+            ("geometry_exact", 3), ("geometry_deltas", 14), ("tab_stop_exact", 2),
+            ("tab_stop_deltas", 4), ("raster_pixel_deltas", 32973), ("differences", 0),
+            ("package_bytes", 12160), ("complete_css_text3", 0), ("full_w3c_suite", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS3 text manifest mismatch: " + key)
+    identities = {
+        "package_fnv1a": "0x909ABA78", "rgba_fnv1a": "0xD025DBE5",
+        "upstream_tab_package_fnv1a": "0x9ACAC6FC",
+        "upstream_nowrap_package_fnv1a": "0xB77E5256",
+        "upstream_inline_package_fnv1a": "0x6BE681CB",
+        "wpt_inventory_fnv1a": "0xEA56EBF0"}
+    if fields["profile"] != "CSS_TEXT_3" or fields["status"] != "PASS" or \
+            fields["wpt_tree"] != "098812c1928522272ee644e30dbcb3a2684c8544":
+        fail("CSS3 text profile/status/WPT identity mismatch")
+    for key, expected in identities.items():
+        if fields[key] != expected:
+            fail("CSS3 text identity mismatch: " + key)
+    for path, content in generate_text3_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS3 text reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "text-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or supported["feature_id"] != 96 or \
+            supported["text_section"] != 93 or supported["break_section"] != 94 or \
+            supported["text_records"] != 17 or supported["break_records"] != 9 or \
+            supported["commands"] != 46 or supported["batches"] != 1 or supported["draw_calls"] != 1 or \
+            supported["negative_manifests"] != 2 or supported["differences"] != 0 or \
+            not supported["deterministic_repeated_bake"] or not supported["physical_preorder_validated"]:
+        fail("CSS3 text comparison inventory mismatch")
+    binary = (directory / "text-v1.athb").read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+        fail("CSS3 text package identity mismatch")
+    wpt = supported["wpt"]
+    if wpt["revision"] != "4ad746aa56904f76f7ae069c404c66de1e30564d" or \
+            wpt["tree"] != "098812c1928522272ee644e30dbcb3a2684c8544" or \
+            wpt["total_files"] != 3236 or wpt["supported"] != 3 or wpt["pending"] != 2039 or \
+            wpt["excluded"] != 1194 or wpt["inventory_fnv1a"] != "0xEA56EBF0" or \
+            wpt["full_suite_pass_claimed"] or len(wpt["executed"]) != 3:
+        fail("CSS3 text WPT execution or inventory mismatch")
+    inventory = (ROOT / wpt["inventory_path"]).read_bytes()
+    if "0x{:08X}".format(fnv1a(inventory)) != wpt["inventory_fnv1a"] or \
+            len(inventory.splitlines()) != 3241:
+        fail("CSS3 text WPT inventory identity mismatch")
+    expected_upstream = (
+        ("tab-size/tab-size-integer-001.html", 28, 76, 5, "0x9ACAC6FC"),
+        ("overflow-wrap/overflow-wrap-002.html", 26, 37, 1, "0xB77E5256"),
+        ("word-break/word-break-break-all-inline-001.html", 26, 20, 1, "0x6BE681CB"))
+    for actual, expected in zip(wpt["executed"], expected_upstream):
+        if (actual["path"], actual["sections"], actual["commands"], actual["batches"],
+                actual["package_fnv1a"], actual["status"]) != expected + ("PASS",):
+            fail("CSS3 text upstream evidence mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["documents"] != 1 or browser["computed_exact"] != 17 or browser["geometry_exact"] != 3 or \
+            browser["geometry_deltas"] != 14 or browser["tab_stop_exact"] != 2 or \
+            browser["tab_stop_deltas"] != 4 or browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x480" or browser["dpr"] != 1 or \
+            browser["raster_pixel_deltas"] != 32973 or not browser["from_surface"] or \
+            browser["browser_pixel_identity_claimed"]:
+        fail("CSS3 text Brave comparison mismatch")
+    scope = evidence["scope"]
+    for key in ("word_wrap_alias", "css_wide_inheritance", "bounded_latin_words",
+                "emergency_glyph_wrap", "nearest_block_inline_wrap", "numeric_absolute_zero_tabs",
+                "forced_and_soft_breaks_distinct", "unexecuted_wpt_inputs_are_pending"):
+        if not scope[key]:
+            fail("CSS3 text implemented-scope mismatch: " + key)
+    for key in ("complete_uax14", "full_grapheme_cluster_shaping", "min_content_intrinsic_sizing",
+                "complete_css_text3_claimed", "full_w3c_suite_claimed", "browser_identical_claimed"):
+        if scope[key]:
+            fail("CSS3 text scope exceeds implemented behavior: " + key)
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS3 text input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_text_smoke", "athena_css3_text_disabled_smoke",
+                   "athena_css3_text_upstream_smoke", "athena_css3_text_corpus",
+                   "athena_implementation_text3_disabled_cpp11"):
+        if target not in cmake:
+            fail("CSS3 text CTest registration is incomplete: " + target)
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -6340,8 +6432,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 210:
-        fail("VS2013 runner must invoke 210 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 213:
+        fail("VS2013 runner must invoke 213 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -6622,6 +6714,7 @@ def main():
         validate_background3()
         validate_border3()
         validate_font3()
+        validate_text3()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

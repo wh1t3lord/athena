@@ -237,6 +237,9 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_fonts_smoke.exe" "%ATHENA_ROOT%\tests\cases\001241_css3_fonts\golden\fonts-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_fonts_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001241_css3_fonts\golden\fonts-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_fonts_upstream_smoke.exe" "%ATHENA_ROOT%\tests\cases\001241_css3_fonts\golden\upstream-kerning-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_text_smoke.exe" "%ATHENA_ROOT%\tests\cases\001242_css3_text\golden\text-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_text_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001242_css3_text\golden\text-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_text_upstream_smoke.exe" "%ATHENA_ROOT%\tests\cases\001242_css3_text\golden\upstream-tab-v1.athb" "%ATHENA_ROOT%\tests\cases\001242_css3_text\golden\upstream-nowrap-v1.athb" "%ATHENA_ROOT%\tests\cases\001242_css3_text\golden\upstream-inline-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

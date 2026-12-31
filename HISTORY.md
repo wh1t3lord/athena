@@ -1,5 +1,45 @@
 # Athena — история выполненной работы
 
+## 2026-12-31 — Этап 5.7.2: CSS Text Level 3
+
+1. **Feature 96 и append-only binary model.**
+   - Добавлены default-on `ATHENA_TEXT3_ENABLED`, extended feature 96 и independent runtime switch. Compile-off C99 lookup возвращает `NOT_COMPILED`, compile-off layout loader отклоняет package, runtime-off — `UNSUPPORTED_FEATURE`.
+   - Section 93 содержит 16-byte computed records: node/declaration, overflow-wrap, word-break, line-break, tab kind/value и zeroed flags. Section 94 содержит 8-byte soft-break records с element/global-glyph indices и zeroed kind/reserved. Старые IDs, strides и two-read ABI не изменены.
+   - C99 binary lookup проверяет sorted computed records, ranges и finite tab values. Break validation один раз открывает validated layout view на секцию и проверяет line-break flag, glyph range и element owner без allocation, CSS parsing или shaping cache.
+
+2. **Cascade и wrapping implementation.**
+   - Baker получил manifest directive `text3` и property IDs 135–138 для `overflow-wrap`/`word-wrap`, `word-break`, `line-break`, `tab-size`. Реализованы inherit/initial/unset, invalid suppression и duplicate/profile rejection.
+   - Для bounded Latin-word profile `normal/keep-all` используют whole-word wrapping. `break-all`, `overflow-wrap:break-word/anywhere`, `word-break:break-word` и `line-break:anywhere` разрешают emergency glyph wrapping только если `white-space` допускает перенос.
+   - `nowrap` подавляет emergency wrapping. Inline content ограничивается nearest block container; исправлены double-subtracted padding, shrink-to-fit bounds и восстановление X после пустого inline `<br>`.
+   - Preserved U+0009 остаётся отдельным glyph. Advance вычисляется до следующего tab stop от block-content origin: number умножается на block-space advance, absolute length используется напрямую, zero даёт нулевой advance. Поддержан scoped `ch` для monospace fixture; прежние профили без `text3` сохраняют byte-identical layout.
+   - Явный HTML5 `<br>` переведён на forced `new_line(0)` и отделён от soft-wrap records. Полный UAX#14, grapheme-cluster shaping, intrinsic min-content и browser-identical system-font metrics не объявляются.
+
+3. **Executable main и upstream evidence.**
+   - Case `001242_css3_text` содержит **17 computed records**, **9 soft breaks**, **165 glyphs**, **46 commands / 1 batch / 1 draw call**. Package — **12 160 bytes / 26 sections**, FNV-1a `0x909ABA78`; RGBA FNV-1a `0xD025DBE5`.
+   - Main проверяет normal/keep-all overflow, break-all/break-word/anywhere, nowrap, initial/unset/inherit, alias, legacy word-break, number/length/zero/inherit/invalid/em tab stops, malformed records и оба switches. Два invalid manifests отклоняются без output.
+   - Upstream `tab-size-integer-001.html` подтверждает один U+0009 и четыре равных space advance: package `0x9ACAC6FC`, 28 sections.
+   - Upstream `overflow-wrap-002.html` подтверждает wrapping reference и nowrap без breaks: package `0xB77E5256`, 26 sections.
+   - Upstream `word-break-break-all-inline-001.html` подтверждает **6+4 glyphs**, forced `<br>` вне soft-break section: package `0x6BE681CB`, 26 sections и одна soft-break record.
+   - Полный `css/css-text` inventory — **3 236 files = 3 supported / 2 039 pending / 1 194 excluded**, tree `098812c1928522272ee644e30dbcb3a2684c8544`, FNV-1a `0xEA56EBF0`. Unexecuted inputs остаются машинно pending; full suite PASS не объявляется.
+
+4. **Brave comparison и интеграция.**
+   - Brave **159.1.101.68**, 640×480, DPR 1: **17/17 computed profiles exact**. Geometry — **3 exact / 14 documented deltas**, tab-stop X — **2 exact / 4 reference-font deltas**. Full raster difference — **32 973 channel bytes**, browser-identical text не объявляется.
+   - Registry получил четыре новых evidence links и **96 PASS**. Ordered manifest — **1 242 cases**, offline projects — **268/268/335/335/335**, native tests — **213**, offline GUIDs `...0197–0200`.
+   - Добавлены C99 default/disabled/upstream runners, CMake corpus, English case/module docs, root/IDE README и `validate_text3`. `tools/text3_evidence.py --check` — **0 changed**; feature registry — **4 380 generated files**, **11 changed** при добавлении links.
+
+5. **Полный VS2026 и регрессионные проверки.**
+   - Полный VS2026 Debug build и CTest — **1 452/1 452**, **53.84 s**, включая Text3 default/disabled/upstream/corpus и **1 094 registry tests**. Прежние package/RGBA goldens не изменились.
+   - GCC и Clang Release собирают baker/default/disabled/upstream targets; evidence — **0 changed**, compile-disabled smoke успешен. GCC warning о partial aggregate initialization исправлен явным `memset`, затронутый VS2026 target пересобран.
+   - Manifest gate — **1 242 cases**, **2 364 mappings**, **5/5 solutions**, **213 native tests**, source/sanitizer guards и reproducible Text3 evidence успешны. `AGENTS.md` — **32 310 bytes**, ниже 32 KiB.
+
+6. **Focused native verification.**
+   - VS2013 четыре конфигурации и **213 tests** завершены за **7:56.555**; VS2026 committed solution, native tests и applications — за **3:04.463**. Text3 default/disabled/upstream успешны во всех native configurations.
+   - WSL manifest/license — **2:48.900**, whitespace — **0.206 s**. Полный focused gate — **13:50.138**: manifests **1 242 cases**, **5/5 solutions**, registry **96 PASS**, source/sanitizer guards и whitespace успешны.
+
+7. **Завершение этапа и следующий пункт.**
+   - Финальный VS2026 build и CTest на дереве публикации — **1 452/1 452**, **53.84 s**. `git diff --check` проходит, root `.obj`/executables/PDB отсутствуют, новые files находятся только в исходниках, документации и committed goldens.
+   - **Этап 5.7.2 завершён в подтверждённом scope.** Следующий пункт — **5.7.3 CSS Text Decoration Level 3**: line/style/color, emphasis, underline position и shadows с versioned records и render evidence. Уже закреплены WPT revision `4ad746aa…`, tree `0f12b2aa…`, **747 files** и normative `css-text-decor-3/Overview.bs`.
+
 ## 2026-12-31 — Этап 5.7.1: CSS Fonts Level 3
 
 1. **Feature 95 и binary font model.**

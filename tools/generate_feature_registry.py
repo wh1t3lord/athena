@@ -329,6 +329,15 @@ CSS3_PROPERTY_EVIDENCE = {
     ("CSS_INLINE_3", "inline-sizing"): ("001247_css3_inline", "golden/inline-v1.json"),
     ("CSS_INLINE_3", "initial-letter"): ("001247_css3_inline", "golden/inline-v1.json"),
     ("CSS_INLINE_3", "vertical-align"): ("001247_css3_inline", "golden/inline-v1.json"),
+    ("CSS_POSITION_3", "position"): ("001248_css3_position", "golden/position-v1.json"),
+    ("CSS_POSITION_3", "inset"): ("001248_css3_position", "golden/position-v1.json"),
+    ("CSS_POSITION_3", "inset-block"): ("001248_css3_position", "golden/position-v1.json"),
+    ("CSS_POSITION_3", "inset-inline"): ("001248_css3_position", "golden/position-v1.json"),
+    ("CSS_POSITION_3", "top"): ("001248_css3_position", "golden/position-v1.json"),
+    ("CSS_POSITION_3", "right"): ("001248_css3_position", "golden/position-v1.json"),
+    ("CSS_POSITION_3", "bottom"): ("001248_css3_position", "golden/position-v1.json"),
+    ("CSS_POSITION_3", "left"): ("001248_css3_position", "golden/position-v1.json"),
+    ("CSS_POSITION_3", "z-index"): ("001248_css3_position", "golden/position-v1.json"),
 }
 
 

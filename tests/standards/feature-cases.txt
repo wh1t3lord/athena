@@ -469,7 +469,7 @@ CSS_PROPERTY:border-top-right-radius|000527|000527_css_border_top_right_radius|C
 CSS_PROPERTY:border-top-style|000528|000528_css_border_top_style|CSS|border-top-style|IMPLEMENTING
 CSS_PROPERTY:border-top-width|000529|000529_css_border_top_width|CSS|border-top-width|IMPLEMENTING
 CSS_PROPERTY:border-width|000530|000530_css_border_width|CSS|border-width|IMPLEMENTING
-CSS_PROPERTY:bottom|000531|000531_css_bottom|CSS|bottom|IMPLEMENTING
+CSS_PROPERTY:bottom|000531|000531_css_bottom|CSS|bottom|PASS
 CSS_PROPERTY:box-decoration-break|000532|000532_css_box_decoration_break|CSS|box-decoration-break|IMPLEMENTING
 CSS_PROPERTY:box-shadow|000533|000533_css_box_shadow|CSS|box-shadow|PASS
 CSS_PROPERTY:box-sizing|000534|000534_css_box_sizing|CSS|box-sizing|PASS
@@ -590,7 +590,7 @@ CSS_PROPERTY:isolation|000648|000648_css_isolation|CSS|isolation|IMPLEMENTING
 CSS_PROPERTY:justify-content|000649|000649_css_justify_content|CSS|justify-content|IMPLEMENTING
 CSS_PROPERTY:justify-items|000650|000650_css_justify_items|CSS|justify-items|IMPLEMENTING
 CSS_PROPERTY:justify-self|000651|000651_css_justify_self|CSS|justify-self|IMPLEMENTING
-CSS_PROPERTY:left|000652|000652_css_left|CSS|left|IMPLEMENTING
+CSS_PROPERTY:left|000652|000652_css_left|CSS|left|PASS
 CSS_PROPERTY:letter-spacing|000653|000653_css_letter_spacing|CSS|letter-spacing|IMPLEMENTING
 CSS_PROPERTY:lighting-color|000654|000654_css_lighting_color|CSS|lighting-color|IMPLEMENTING
 CSS_PROPERTY:line-break|000655|000655_css_line_break|CSS|line-break|PASS
@@ -696,7 +696,7 @@ CSS_PROPERTY:rest|000754|000754_css_rest|CSS|rest|IMPLEMENTING
 CSS_PROPERTY:rest-after|000755|000755_css_rest_after|CSS|rest-after|IMPLEMENTING
 CSS_PROPERTY:rest-before|000756|000756_css_rest_before|CSS|rest-before|IMPLEMENTING
 CSS_PROPERTY:richness|000757|000757_css_richness|CSS|richness|PASS
-CSS_PROPERTY:right|000758|000758_css_right|CSS|right|IMPLEMENTING
+CSS_PROPERTY:right|000758|000758_css_right|CSS|right|PASS
 CSS_PROPERTY:rotate|000759|000759_css_rotate|CSS|rotate|IMPLEMENTING
 CSS_PROPERTY:running|000760|000760_css_running|CSS|running|IMPLEMENTING
 CSS_PROPERTY:scale|000761|000761_css_scale|CSS|scale|IMPLEMENTING
@@ -784,7 +784,7 @@ CSS_PROPERTY:text-overflow|000842|000842_css_text_overflow|CSS|text-overflow|IMP
 CSS_PROPERTY:text-shadow|000843|000843_css_text_shadow|CSS|text-shadow|PASS
 CSS_PROPERTY:text-transform|000844|000844_css_text_transform|CSS|text-transform|IMPLEMENTING
 CSS_PROPERTY:text-underline-position|000845|000845_css_text_underline_position|CSS|text-underline-position|PASS
-CSS_PROPERTY:top|000846|000846_css_top|CSS|top|IMPLEMENTING
+CSS_PROPERTY:top|000846|000846_css_top|CSS|top|PASS
 CSS_PROPERTY:transform|000847|000847_css_transform|CSS|transform|IMPLEMENTING
 CSS_PROPERTY:transform-box|000848|000848_css_transform_box|CSS|transform-box|IMPLEMENTING
 CSS_PROPERTY:transform-origin|000849|000849_css_transform_origin|CSS|transform-origin|IMPLEMENTING

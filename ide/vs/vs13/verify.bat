@@ -256,6 +256,10 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_inline_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001247_css3_inline\golden\inline-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_inline_upstream_smoke.exe" "%ATHENA_ROOT%\tests\cases\001247_css3_inline\golden\upstream-baseline-v1.athb" "%ATHENA_ROOT%\tests\cases\001247_css3_inline\golden\upstream-baseline-ref-v1.athb" "%ATHENA_ROOT%\tests\cases\001247_css3_inline\golden\upstream-br-v1.athb" "%ATHENA_ROOT%\tests\cases\001247_css3_inline\golden\upstream-br-ref-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_inline_pixel_smoke.exe" "%ATHENA_ROOT%\tests\cases\001247_css3_inline\golden\pixel-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\inline3-pixel.rgba" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_position_smoke.exe" "%ATHENA_ROOT%\tests\cases\001248_css3_position\golden\position-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_position_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001248_css3_position\golden\position-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_position_upstream_smoke.exe" "%ATHENA_ROOT%\tests\cases\001248_css3_position\golden\upstream-relative-v1.athb" "%ATHENA_ROOT%\tests\cases\001248_css3_position\golden\upstream-relative-ref-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_position_pixel_smoke.exe" "%ATHENA_ROOT%\tests\cases\001248_css3_position\golden\pixel-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\position3-pixel.rgba" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

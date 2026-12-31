@@ -1,0 +1,17 @@
+html, body { margin: 0; }
+body { color: #000; font-family: monospace; font-size: 16px; line-height: 20px; }
+.target { background-color: #c0c0c0; width: 50px; height: 20px; color: transparent; }
+#parent { position: relative; inset: 5px 10%; z-index: 3; }
+#absolute { position: absolute; top: 10px; left: 25%; }
+#inherit { position: inherit; inset: inherit; z-index: inherit; }
+#fixed { position: fixed; inset: 5px 10px 15px 20px; z-index: 9; }
+#sticky { position: sticky; top: 10px; left: 5px; z-index: 7; }
+#sticky-bottom { position: sticky; bottom: 20px; right: 10px; z-index: auto; }
+#inset-all { position: relative; inset: 1px 2px 3px 4px; }
+#inset-block { position: relative; inset-block: 5px 6px; }
+#inset-inline { position: relative; inset-inline: 7px 8px; }
+#mixed { position: relative; inset: calc(10% + 5px) calc(20% - 2px); }
+#initial { position: initial; inset: initial; z-index: initial; }
+#unset { position: unset; inset: unset; z-index: unset; }
+#invalid { position: relative; top: 4px; z-index: 2; position: invalid; inset: 1px 2px 3px 4px 5px; z-index: 40000; }
+#static { position: static; inset: auto; z-index: auto; }

@@ -1,5 +1,36 @@
 # Athena — история выполненной работы
 
+## 2026-12-31 — Этап 5.8.5: CSS Positioned Layout Level 3
+
+1. **Feature 102 и append-only Positioned3 model.**
+   - Добавлены default-on `ATHENA_POSITION3_ENABLED`, extended feature 102, section 101 и independent runtime switch. Compile-off lookup/resolvers возвращают `NOT_COMPILED`, runtime-off lookup — `UNSUPPORTED_FEATURE`; compile-disabled layout loader отклоняет section 101.
+   - Section 101 содержит **28-byte records**: node/declaration/containing indices, position mode, auto/z-index flags, signed 16-bit z-index, четыре signed Q4 lengths, четыре signed Q4 percentages и zeroed reserved field. Records строго отсортированы по node и проверяются перед binary lookup.
+   - C99 `athena_css3_position_at`, `athena_css3_position`, `athena_css3_position_inset` и `athena_css3_position_sticky` используют linear records и caller-provided dimensions. Dynamic scroll manager, скрытые caches и allocations не добавляются.
+
+2. **Cascade, containing blocks и layout.**
+   - Реализованы static/relative/absolute/fixed/sticky, physical `top/right/bottom/left`, `inset`, `inset-block`, `inset-inline`, mixed length+percentage calc, auto/global keywords и signed z-index. Priorities, inherit/unset и invalid-component suppression сохраняют предыдущее значение атомарно.
+   - Absolute records сохраняют containing node, fixed используют viewport; relative vertical percentages при automatic containing height дают 0. Initial sticky layout применяет resolver от normal-flow position и scroll `(0,0)`. Sticky с auto z-index создаёт stacking context через existing linear stacking path.
+   - Исправлены logical shorthand expansion и relative percentage handling. `lightblue` добавлен в CSS3 named-color lookup для неизменённого upstream reftest. Out-of-int16 z-index подавляется с сохранением previous value и отдельно учитывается в evidence.
+
+3. **Main executable evidence.**
+   - Case `001248_css3_position`: **17 records / 26 commands / 26 batches**, package **8 704 bytes / 27 sections**, FNV-1a `0xEC4C8825`, RGBA `0x9A04F29D`. C99 default/disabled/upstream/pixel runners проверяют records, containing nodes, resolvers, geometry, malformed data, switches, actual pixels и два sequential reads.
+   - Pixel package — **8 768 bytes / 27 sections**, FNV-1a `0x7F3CEA7A`, RGBA `0x752F1D9D`. Duplicate и invalid-profile manifests отклоняются без output; deterministic repeated bake и physical preorder подтверждены.
+
+4. **Upstream WPT и Brave per-pixel gate.**
+   - Неизменённые `position-relative-inline-multiple-lines-001.html` и reference исполняются с embedded Ahem resources. Packages — `0x89C4F7DA` и `0x5EBD1C1D`, actual/reference RGBA имеет **0 differing bytes**; actual содержит **31 sections / 31 commands / 7 batches / 13 records**.
+   - Полный recursive `css/css-position` inventory — **548 files = 1 supported / 305 pending / 242 excluded**, tree `ff2aa42ba44743473ecbb991fc353ccb0f34aadd`, FNV-1a `0x3FB36351`. `tools/position3_evidence.py --check` — **0 changed**.
+   - Brave **159.1.101.68**, 640×480, DPR 1: **0 differing pixels / 307 200**, max channel delta 0. Подтверждены **10 position**, **6 exact z-index**, **11 used-inset**, **14 geometry**; out-of-range z-index учтён отдельно. Chromium used-value форма pixel-resolved auto/percentage insets учитывается корректно, без подмены browser pixels.
+   - Полный dynamic scroll manager, full sticky containment, full inline fragmentation, complete Position3, full WPT и browser-identical rendering не объявляются.
+
+5. **Registry и интеграция.**
+   - Добавлены Position3 evidence links для девяти properties; общий PASS count вырос до **135** с учётом ранее закрытых profiles. `position`, `inset`, `inset-block` и `inset-inline` остаются `IMPLEMENTING` до закрытия остальных linked profiles. Generated changes — **18 files**, `generate_feature_registry.py --check` — **0 changed**.
+   - Ordered manifest — **1 248 cases**. Добавлены C99 default/disabled/upstream/pixel runners, CMake corpus, English module/case docs, root/IDE README и `validate_position3` с input/package/PNG identity и per-pixel acceptance.
+   - Offline projects — **294/294/361/361/361**, native tests — **233**, append-only GUIDs `...0216–021A`. Пять committed solutions перегенерированы через общий generator.
+
+6. **Полный VS2026 и manifests.**
+   - Focused Positioned3 CTest — **5/5**. Полный VS2026 Debug build и CTest — **1 478/1 478**, **174.61 s**, включая **1 094 registry tests**, conformance, stress и profiler.
+   - Manifest/license validation — **1 248 cases**, **5/5 solutions**, **233 native tests**, registry **135 PASS**, source/sanitizer guards успешны. `git diff --check` и artifact audit успешны; `AGENTS.md` — **32 329 bytes**, ниже 32 KiB.
+
 ## 2026-12-31 — Этап 5.8.4: CSS Inline Level 3
 
 1. **Feature 101 и append-only Inline3 model.**
@@ -40,6 +71,16 @@
    - VS2013 Win32/x64 × Debug/Release и **229 tests** завершены за **9:47**; все Inline3 runners успешны в каждой конфигурации. Committed VS2026 solution, native tests и applications завершены за **4:21**.
    - WSL manifest/license validation — **313 s**: **1 247 cases**, **5/5 solutions**, **229 native tests**, registry **131 PASS**, source/sanitizer guards успешны.
    - **Этап 5.8.4 завершён в подтверждённом scope.** Следующий пункт — **5.8.5 CSS Positioned Layout Level 3**: physical inset/shorthands, containing blocks, relative/absolute/fixed/sticky behavior и stacking interactions.
+
+7. **VS2013 compiler/runtime verification.**
+   - Committed v120 solution собран и исполнен в **Win32/x64 × Debug/Release** за **8:17**. Каждая конфигурация выполнила **233 tests**, включая Positioned3 default/disabled/upstream/pixel; все четыре успешны.
+   - C99 records, signed Q4 calculations и resolvers не используют C++20 features или unsupported intrinsics. Build warnings — **0**, errors — **0**.
+   - Committed VS2026 solution и полный native runner завершены за **3:34**. Все core/tool/application executables, bake integrations, Positioned3 runners и applications успешны; `git acp` ожидает только WSL gate и финальную синхронизацию документации.
+
+8. **WSL Release и финальный acceptance.**
+   - GCC **13.3.0** и Clang **20.1.8** собрали baker и все четыре Positioned3 runners в явных `build/wsl-{gcc,clang}-release` directories. Каждый compiler прошёл **5/5 focused tests**, evidence — **0 changed**, compile-disabled feature 102 отклоняет records, resolvers и package.
+   - WSL manifest/license validation успешна: **1 248 cases**, **5/5 solutions**, **233 native tests**, registry **135 PASS**, source/sanitizer guards успешны. Явный WSL gate — **3:45**. Первый manual loop с потерянной Windows-expansion переменной не засчитан как compiler matrix; проверка повторена с явными paths/compilers, созданные общие root-build files удалены.
+   - **Этап 5.8.5 завершён в подтверждённом scope.** Полный CSS Positioned 3, browser-identical guarantee и неисполненные WPT inputs не объявляются. Следующий пункт — **5.8.6 CSS Overflow Level 3**: physical/flow overflow, clip margin, text overflow, scrolling inputs и efficient clip/batch generation.
 
 ## 2026-12-31 — Уточнение acceptance 11.2 и PMR vector
 

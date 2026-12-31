@@ -1,0 +1,175 @@
+{
+  "browser_comparisons": {
+    "computed": {
+      "bounded_z_index_suppressions": 1,
+      "browser_version": "Brave Browser 159.1.101.68",
+      "dpr": 1,
+      "geometry_exact": 14,
+      "inset_exact": 11,
+      "metadata_fnv1a": "0x5AE2CC30",
+      "position_exact": 10,
+      "viewport": "640x480",
+      "z_index_exact": 6
+    },
+    "pixel": {
+      "browser_png_sha256": "d351d3cf7c2c12e1fdda93fa28f9868550b83613e89c85a8d8a4711dd1bfb9d8",
+      "browser_version": "Brave Browser 159.1.101.68",
+      "channel_deltas": 0,
+      "comparison": "Transparent text and solid backgrounds match exactly for position, insets and initial sticky offsets",
+      "differing_pixels": 0,
+      "dpr": 1,
+      "from_surface": true,
+      "max_channel_delta": 0,
+      "metadata_fnv1a": "0x58E8576E",
+      "ratio": 0.0,
+      "reference_rgba_fnv1a": "0x752F1D9D",
+      "threshold": 0.001,
+      "threshold_pass": true,
+      "total_pixels": 307200,
+      "viewport": "640x480"
+    }
+  },
+  "inputs": {
+    "duplicate.athbake": {
+      "fnv1a": "0x3E519819",
+      "path": "tests/cases/001248_css3_position/input/duplicate.athbake"
+    },
+    "invalid-profile.athbake": {
+      "fnv1a": "0xE2E92395",
+      "path": "tests/cases/001248_css3_position/input/invalid-profile.athbake"
+    },
+    "pixel.athbake": {
+      "fnv1a": "0x28FAEB88",
+      "path": "tests/cases/001248_css3_position/input/pixel.athbake"
+    },
+    "pixel.css": {
+      "fnv1a": "0x4C1931C3",
+      "path": "tests/cases/001248_css3_position/input/pixel.css"
+    },
+    "pixel.html": {
+      "fnv1a": "0xE34B2EB7",
+      "path": "tests/cases/001248_css3_position/input/pixel.html"
+    },
+    "position.athbake": {
+      "fnv1a": "0x19D55D94",
+      "path": "tests/cases/001248_css3_position/input/position.athbake"
+    },
+    "position.css": {
+      "fnv1a": "0x58E67D21",
+      "path": "tests/cases/001248_css3_position/input/position.css"
+    },
+    "position.html": {
+      "fnv1a": "0xED7A07A7",
+      "path": "tests/cases/001248_css3_position/input/position.html"
+    },
+    "wpt-inventory.txt": {
+      "fnv1a": "0x3FB36351",
+      "path": "tests/cases/001248_css3_position/input/wpt-inventory.txt"
+    },
+    "wpt/Ahem.ttf": {
+      "fnv1a": "0x429B6588",
+      "path": "tests/cases/001248_css3_position/input/wpt/Ahem.ttf"
+    },
+    "wpt/ahem.css": {
+      "fnv1a": "0x4B0ED388",
+      "path": "tests/cases/001248_css3_position/input/wpt/ahem.css"
+    },
+    "wpt/position-relative-inline-multiple-lines-001-ref.html": {
+      "fnv1a": "0xD4448AEC",
+      "path": "tests/cases/001248_css3_position/input/wpt/position-relative-inline-multiple-lines-001-ref.html"
+    },
+    "wpt/position-relative-inline-multiple-lines-001.html": {
+      "fnv1a": "0xA81E6C7B",
+      "path": "tests/cases/001248_css3_position/input/wpt/position-relative-inline-multiple-lines-001.html"
+    }
+  },
+  "profile": "CSS_POSITION_3",
+  "reference": {
+    "browser_comparison_applicable": true,
+    "kind": "SPEC_GOLDEN",
+    "module": "CSS Positioned Layout Level 3",
+    "revision": "fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a",
+    "source": "https://raw.githubusercontent.com/w3c/csswg-drafts/fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a/css-position-3/Overview.bs"
+  },
+  "schema": 1,
+  "scope": {
+    "browser_identical_claimed": false,
+    "complete_css_position3_claimed": false,
+    "containing_nodes": true,
+    "dynamic_scroll_manager": false,
+    "full_inline_fragmentation": false,
+    "full_sticky_containment": false,
+    "full_w3c_suite_claimed": false,
+    "mixed_length_percentage": true,
+    "physical_inset_shorthands": true,
+    "position_modes": true,
+    "sticky_static_and_scroll_clamps": true,
+    "unexecuted_wpt_inputs_are_pending": true,
+    "z_index_stacking": true
+  },
+  "status": "PASS",
+  "supported": {
+    "batches": 26,
+    "commands": 26,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "draw_calls": 26,
+    "feature_id": 102,
+    "negative_manifests": 2,
+    "package_bytes": 8704,
+    "package_fnv1a": "0xEC4C8825",
+    "physical_preorder_validated": true,
+    "pixel": {
+      "batches": 26,
+      "commands": 26,
+      "package_bytes": 8768,
+      "package_fnv1a": "0x7F3CEA7A",
+      "rgba_fnv1a": "0x752F1D9D",
+      "sections": 27
+    },
+    "record_bytes": 28,
+    "records": 17,
+    "rgba_fnv1a": "0x9A04F29D",
+    "section": 101,
+    "sections": 27,
+    "wpt": {
+      "excluded": 242,
+      "executed": [
+        {
+          "batches": 7,
+          "commands": 31,
+          "package_fnv1a": "0x89C4F7DA",
+          "path": "position-relative-inline-multiple-lines-001.html",
+          "records": 13,
+          "reference_package_fnv1a": "0x5EBD1C1D",
+          "rgba_deltas": 0,
+          "sections": 31,
+          "status": "PASS"
+        }
+      ],
+      "full_suite_pass_claimed": false,
+      "inventory_fnv1a": "0x3FB36351",
+      "inventory_path": "tests/cases/001248_css3_position/input/wpt-inventory.txt",
+      "pending": 305,
+      "revision": "4ad746aa56904f76f7ae069c404c66de1e30564d",
+      "supported": 1,
+      "total_files": 548,
+      "tree": "ff2aa42ba44743473ecbb991fc353ccb0f34aadd"
+    }
+  },
+  "validation": {
+    "actual_pixels_checked": true,
+    "browser_pixel_threshold": 0.001,
+    "browser_pixel_threshold_pass": true,
+    "c99_two_sequential_reads": true,
+    "compile_disabled_smoke": true,
+    "deterministic_repeated_bake": true,
+    "invalid_manifest_rejected": true,
+    "malformed_record_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "runtime_disabled_smoke": true,
+    "upstream_reference_rgba_zero_diff": true,
+    "upstream_static_html_executed": true,
+    "wpt_inventory_complete": true
+  }
+}

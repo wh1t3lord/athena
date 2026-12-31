@@ -670,6 +670,20 @@ $tests = @(
     @{ Name = 'athena_css3_inline_pixel_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001247_css3_inline\golden\pixel-v1.athb'),
         (Join-Path $root "build\ide\$Version\inline3-pixel.rgba")
+    ) },
+    @{ Name = 'athena_css3_position_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001248_css3_position\golden\position-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_position_disabled_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001248_css3_position\golden\position-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_position_upstream_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001248_css3_position\golden\upstream-relative-v1.athb'),
+        (Join-Path $root 'tests\cases\001248_css3_position\golden\upstream-relative-ref-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_position_pixel_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001248_css3_position\golden\pixel-v1.athb'),
+        (Join-Path $root "build\ide\$Version\position3-pixel.rgba")
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

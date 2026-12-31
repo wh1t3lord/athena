@@ -136,6 +136,7 @@ from box3_evidence import outputs as generate_box3_evidence
 from sizing3_evidence import outputs as generate_sizing3_evidence
 from display3_evidence import outputs as generate_display3_evidence
 from inline3_evidence import outputs as generate_inline3_evidence
+from position3_evidence import outputs as generate_position3_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -310,11 +311,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 289),
-        "vs17": ("v141", 289),
-        "vs19": ("v142", 356),
-        "vs22": ("v143", 356),
-        "vs26": ("v145", 356),
+        "vs13": ("v120", 294),
+        "vs17": ("v141", 294),
+        "vs19": ("v142", 361),
+        "vs22": ("v143", 361),
+        "vs26": ("v145", 361),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -6387,6 +6388,110 @@ def validate_inline3():
             fail("CSS3 inline CTest registration is incomplete: " + target)
 
 
+def validate_position3():
+    directory = ROOT / "tests/cases/001248_css3_position/golden"
+    fields = golden_fields(directory, "position-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 102), ("section", 101), ("record_bytes", 28),
+            ("records", 17), ("sections", 27), ("commands", 26), ("batches", 26), ("draw_calls", 26),
+            ("negative_manifests", 2), ("pixel_package_bytes", 8768), ("pixel_sections", 27),
+            ("pixel_records", 17), ("pixel_commands", 26), ("pixel_batches", 26),
+            ("wpt_total", 548), ("wpt_supported", 1), ("wpt_pending", 305), ("wpt_excluded", 242),
+            ("wpt_executed", 1), ("position_exact", 10), ("z_index_exact", 6), ("inset_exact", 11),
+            ("geometry_exact", 14), ("raster_differing_pixels", 0), ("raster_total_pixels", 307200),
+            ("raster_threshold_per_mille", 1),
+            ("raster_threshold_pass", 1), ("package_bytes", 8704), ("reference_rgba_deltas", 0),
+            ("complete_css_position3", 0), ("full_w3c_suite", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS3 position manifest mismatch: " + key)
+    if float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("CSS3 position pixel ratio mismatch")
+    identities = {"package_fnv1a": "0xEC4C8825", "rgba_fnv1a": "0x9A04F29D",
+        "pixel_package_fnv1a": "0x7F3CEA7A", "pixel_rgba_fnv1a": "0x752F1D9D",
+        "upstream_package_fnv1a": "0x89C4F7DA", "reference_package_fnv1a": "0x5EBD1C1D",
+        "wpt_inventory_fnv1a": "0x3FB36351"}
+    if fields["profile"] != "CSS_POSITION_3" or fields["status"] != "PASS" or \
+            fields["wpt_tree"] != "ff2aa42ba44743473ecbb991fc353ccb0f34aadd":
+        fail("CSS3 position profile/status/WPT identity mismatch")
+    for key, expected in identities.items():
+        if fields[key] != expected:
+            fail("CSS3 position identity mismatch: " + key)
+    for path, content in generate_position3_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS3 position reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "position-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or supported["feature_id"] != 102 or \
+            supported["section"] != 101 or supported["record_bytes"] != 28 or supported["records"] != 17 or \
+            supported["commands"] != 26 or supported["batches"] != 26 or supported["draw_calls"] != 26 or \
+            supported["negative_manifests"] != 2 or supported["differences"] != 0 or \
+            not supported["deterministic_repeated_bake"] or not supported["physical_preorder_validated"]:
+        fail("CSS3 position comparison inventory mismatch")
+    binary = (directory / "position-v1.athb").read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+        fail("CSS3 position package identity mismatch")
+    pixel = supported["pixel"]
+    if pixel["package_bytes"] != 8768 or pixel["sections"] != 27 or pixel["commands"] != 26 or \
+            pixel["batches"] != 26 or pixel["package_fnv1a"] != "0x7F3CEA7A" or \
+            pixel["rgba_fnv1a"] != "0x752F1D9D":
+        fail("CSS3 position pixel package mismatch")
+    wpt = supported["wpt"]
+    if wpt["revision"] != "4ad746aa56904f76f7ae069c404c66de1e30564d" or \
+            wpt["tree"] != "ff2aa42ba44743473ecbb991fc353ccb0f34aadd" or \
+            wpt["total_files"] != 548 or wpt["supported"] != 1 or wpt["pending"] != 305 or \
+            wpt["excluded"] != 242 or wpt["inventory_fnv1a"] != "0x3FB36351" or \
+            wpt["full_suite_pass_claimed"] or len(wpt["executed"]) != 1:
+        fail("CSS3 position WPT execution or inventory mismatch")
+    inventory = (ROOT / wpt["inventory_path"]).read_bytes()
+    if "0x{:08X}".format(fnv1a(inventory)) != wpt["inventory_fnv1a"] or len(inventory.splitlines()) != 553:
+        fail("CSS3 position WPT inventory identity mismatch")
+    actual = wpt["executed"][0]
+    if actual["path"] != "position-relative-inline-multiple-lines-001.html" or \
+            (actual["sections"], actual["commands"], actual["batches"], actual["records"]) != (31, 31, 7, 13) or \
+            actual["package_fnv1a"] != "0x89C4F7DA" or actual["reference_package_fnv1a"] != "0x5EBD1C1D" or \
+            actual["rgba_deltas"] != 0 or actual["status"] != "PASS":
+        fail("CSS3 position upstream/reference evidence mismatch")
+    computed = evidence["browser_comparisons"]["computed"]
+    if computed["position_exact"] != 10 or computed["z_index_exact"] != 6 or \
+            computed["bounded_z_index_suppressions"] != 1 or computed["inset_exact"] != 11 or \
+            computed["geometry_exact"] != 14 or computed["browser_version"] != "Brave Browser 159.1.101.68" or \
+            computed["viewport"] != "640x480" or computed["dpr"] != 1:
+        fail("CSS3 position computed Brave comparison mismatch")
+    browser = evidence["browser_comparisons"]["pixel"]
+    if browser["differing_pixels"] != 0 or browser["total_pixels"] != 307200 or \
+            browser["max_channel_delta"] != 0 or browser["channel_deltas"] != 0 or \
+            browser["threshold"] != 0.001 or not browser["threshold_pass"] or \
+            browser["differing_pixels"] * 1000 > browser["total_pixels"] or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or browser["viewport"] != "640x480" or \
+            browser["dpr"] != 1 or not browser["from_surface"]:
+        fail("CSS3 position per-pixel gate mismatch")
+    browser_png = (directory / "browser-position-pixel.png").read_bytes()
+    if browser["browser_png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("CSS3 position Brave PNG identity mismatch")
+    scope = evidence["scope"]
+    for key in ("position_modes", "physical_inset_shorthands", "mixed_length_percentage",
+                "containing_nodes", "sticky_static_and_scroll_clamps", "z_index_stacking",
+                "unexecuted_wpt_inputs_are_pending"):
+        if not scope[key]:
+            fail("CSS3 position implemented-scope mismatch: " + key)
+    for key in ("dynamic_scroll_manager", "full_sticky_containment", "full_inline_fragmentation",
+                "complete_css_position3_claimed", "full_w3c_suite_claimed", "browser_identical_claimed"):
+        if scope[key]:
+            fail("CSS3 position scope exceeds implemented behavior: " + key)
+    if not evidence["validation"]["upstream_reference_rgba_zero_diff"] or \
+            not evidence["validation"]["browser_pixel_threshold_pass"]:
+        fail("CSS3 position upstream or browser pixel acceptance is not satisfied")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS3 position input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_position_smoke", "athena_css3_position_disabled_smoke",
+                   "athena_css3_position_upstream_smoke", "athena_css3_position_pixel_smoke",
+                   "athena_css3_position_corpus", "athena_implementation_position3_disabled_cpp11"):
+        if target not in cmake:
+            fail("CSS3 position CTest registration is incomplete: " + target)
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -6902,8 +7007,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 229:
-        fail("VS2013 runner must invoke 229 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 233:
+        fail("VS2013 runner must invoke 233 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -7190,6 +7295,7 @@ def main():
         validate_sizing3()
         validate_display3()
         validate_inline3()
+        validate_position3()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

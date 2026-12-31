@@ -457,6 +457,9 @@
 #ifndef ATHENA_INLINE3_ENABLED
     #define ATHENA_INLINE3_ENABLED 1
 #endif
+#ifndef ATHENA_POSITION3_ENABLED
+    #define ATHENA_POSITION3_ENABLED 1
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 1
 #endif
@@ -770,6 +773,9 @@
 #ifndef ATHENA_INLINE3_ENABLED
     #define ATHENA_INLINE3_ENABLED 0
 #endif
+#ifndef ATHENA_POSITION3_ENABLED
+    #define ATHENA_POSITION3_ENABLED 0
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 0
 #endif
@@ -979,7 +985,8 @@ enum
     ATHENA_FEATURE_BOX_3 = 98,
     ATHENA_FEATURE_SIZING_3 = 99,
     ATHENA_FEATURE_DISPLAY_3 = 100,
-    ATHENA_FEATURE_INLINE_3 = 101
+    ATHENA_FEATURE_INLINE_3 = 101,
+    ATHENA_FEATURE_POSITION_3 = 102
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -1353,6 +1360,7 @@ enum
     ATHENA_PACKAGE_SECTION_SIZING_3 = 98,
     ATHENA_PACKAGE_SECTION_DISPLAY_3 = 99,
     ATHENA_PACKAGE_SECTION_INLINE_3 = 100,
+    ATHENA_PACKAGE_SECTION_POSITION_3 = 101,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -3485,6 +3493,43 @@ enum
     ATHENA_CSS3_INITIAL_LETTER_ALIGNMENT_MASK = 0x07
 };
 
+typedef struct athena_css3_position_t
+{
+    uint16_t node_index;
+    uint16_t declaration_index;
+    uint16_t containing_node;
+    uint8_t mode;
+    uint8_t flags;
+    int16_t z_index;
+    int16_t length_q4[4];
+    int16_t percentage_q4[4];
+    uint16_t reserved;
+} athena_css3_position_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css3_position_t) == 28u,
+    "athena_css3_position_t must remain exactly 28 bytes");
+
+enum
+{
+    ATHENA_CSS3_POSITION_STATIC = 0,
+    ATHENA_CSS3_POSITION_RELATIVE = 1,
+    ATHENA_CSS3_POSITION_ABSOLUTE = 2,
+    ATHENA_CSS3_POSITION_FIXED = 3,
+    ATHENA_CSS3_POSITION_STICKY = 4,
+    ATHENA_CSS3_POSITION_MODE_MAX = ATHENA_CSS3_POSITION_STICKY
+};
+
+enum
+{
+    ATHENA_CSS3_POSITION_AUTO_TOP = 0x01,
+    ATHENA_CSS3_POSITION_AUTO_RIGHT = 0x02,
+    ATHENA_CSS3_POSITION_AUTO_BOTTOM = 0x04,
+    ATHENA_CSS3_POSITION_AUTO_LEFT = 0x08,
+    ATHENA_CSS3_POSITION_AUTO_SIDES = 0x0F,
+    ATHENA_CSS3_POSITION_Z_AUTO = 0x10,
+    ATHENA_CSS3_POSITION_FLAGS_MASK = 0x1F
+};
+
 #define ATHENA_FONT_TAG(a, b, c, d) \
     (((uint32_t)(a) << 24u) | ((uint32_t)(b) << 16u) | ((uint32_t)(c) << 8u) | (uint32_t)(d))
 #define ATHENA_FONT_TAG_KERN ATHENA_FONT_TAG('k', 'e', 'r', 'n')
@@ -4922,6 +4967,23 @@ athena_status_t athena_css3_inline(const athena_semantic_image_t* image,
 athena_status_t athena_css3_inline_metrics(const athena_css3_inline_t* record,
     float font_size, float ascent, float descent, float cap_height, float x_height,
     float* line_height, float* over, float* under) ATHENA_NOEXCEPT;
+
+/** Returns one computed CSS Positioned Layout Level 3 record from section 101. */
+athena_status_t athena_css3_position_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_position_t* record) ATHENA_NOEXCEPT;
+/** Looks up position mode, containing node, physical insets and z-index. */
+athena_status_t athena_css3_position(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_css3_position_t* record) ATHENA_NOEXCEPT;
+/** Resolves one top/right/bottom/left inset against its containing size. */
+athena_status_t athena_css3_position_inset(const athena_css3_position_t* record,
+    uint8_t side, float containing_size, float auto_value, float* used_pixels) ATHENA_NOEXCEPT;
+/** Resolves a sticky border box from static position, scroll offsets and viewport. */
+athena_status_t athena_css3_position_sticky(const athena_css3_position_t* record,
+    float scroll_x, float scroll_y, float static_x, float static_y,
+    float box_width, float box_height, float viewport_width, float viewport_height,
+    float* x, float* y) ATHENA_NOEXCEPT;
 
 /** Produces one deterministic rect fragment for a styled border side. Increasing
  * rect_index until zero enumerates the side without allocation or style caches. */
@@ -6456,6 +6518,12 @@ athena_feature_set_t athena_get_compiled_feature_extensions(void) ATHENA_NOEXCEP
     set.words[(ATHENA_FEATURE_INLINE_3 - ATHENA_FEATURE_EXTENSION_BASE) /
         ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
         ((ATHENA_FEATURE_INLINE_3 - ATHENA_FEATURE_EXTENSION_BASE) %
+            ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_POSITION3_ENABLED
+    set.words[(ATHENA_FEATURE_POSITION_3 - ATHENA_FEATURE_EXTENSION_BASE) /
+        ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
+        ((ATHENA_FEATURE_POSITION_3 - ATHENA_FEATURE_EXTENSION_BASE) %
             ATHENA_FEATURE_BITS_PER_WORD));
 #endif
     return set;
@@ -26572,6 +26640,228 @@ athena_status_t athena_css3_inline(const athena_semantic_image_t* image,
 }
 #endif
 
+#if ATHENA_POSITION3_ENABLED
+static uint8_t athena_detail_position3_fields(const athena_css3_position_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0 || record->mode > ATHENA_CSS3_POSITION_MODE_MAX || record->reserved != 0u ||
+        (record->flags & (uint8_t)~ATHENA_CSS3_POSITION_FLAGS_MASK) != 0u ||
+        ((record->flags & ATHENA_CSS3_POSITION_Z_AUTO) != 0u && record->z_index != 0))
+        return 0u;
+    for (uint8_t side = 0u; side < 4u; ++side)
+        if ((record->flags & (uint8_t)(1u << side)) != 0u &&
+            (record->length_q4[side] != 0 || record->percentage_q4[side] != 0)) return 0u;
+    return 1u;
+}
+
+static uint8_t athena_detail_position3_finite(float value) ATHENA_NOEXCEPT
+{
+    uint32_t bits;
+    memcpy(&bits, &value, sizeof(bits));
+    return (uint8_t)((bits & 0x7F800000u) != 0x7F800000u);
+}
+
+static float athena_detail_position3_side(const athena_css3_position_t* record,
+    uint8_t side, float containing_size) ATHENA_NOEXCEPT
+{
+    return (float)record->length_q4[side] / 16.0f + containing_size *
+        ((float)record->percentage_q4[side] / 1600.0f);
+}
+
+athena_status_t athena_css3_position_inset(const athena_css3_position_t* record,
+    uint8_t side, float containing_size, float auto_value, float* used_pixels) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_position3_fields(record) || used_pixels == 0 || side > 3u ||
+        !athena_detail_position3_finite(containing_size) || containing_size < 0.0f ||
+        !athena_detail_position3_finite(auto_value)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    if ((record->flags & (uint8_t)(1u << side)) != 0u)
+    {
+        *used_pixels = auto_value;
+        return ATHENA_STATUS_SUCCESS;
+    }
+    const float value = athena_detail_position3_side(record, side, containing_size);
+    if (!athena_detail_position3_finite(value)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    *used_pixels = value;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_position_sticky(const athena_css3_position_t* record,
+    float scroll_x, float scroll_y, float static_x, float static_y,
+    float box_width, float box_height, float viewport_width, float viewport_height,
+    float* x, float* y) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_position3_fields(record) || record->mode != ATHENA_CSS3_POSITION_STICKY ||
+        x == 0 || y == 0 || !athena_detail_position3_finite(scroll_x) ||
+        !athena_detail_position3_finite(scroll_y) || !athena_detail_position3_finite(static_x) ||
+        !athena_detail_position3_finite(static_y) || !athena_detail_position3_finite(box_width) ||
+        !athena_detail_position3_finite(box_height) || !athena_detail_position3_finite(viewport_width) ||
+        !athena_detail_position3_finite(viewport_height) || box_width < 0.0f || box_height < 0.0f ||
+        viewport_width < 0.0f || viewport_height < 0.0f) return ATHENA_STATUS_INVALID_ARGUMENT;
+    float natural_x = static_x - scroll_x;
+    float natural_y = static_y - scroll_y;
+    float left = 0.0f, right = 0.0f, top = 0.0f, bottom = 0.0f;
+    if ((record->flags & ATHENA_CSS3_POSITION_AUTO_LEFT) == 0u)
+        left = athena_detail_position3_side(record, 3u, viewport_width);
+    if ((record->flags & ATHENA_CSS3_POSITION_AUTO_RIGHT) == 0u)
+        right = viewport_width - box_width - athena_detail_position3_side(record, 1u, viewport_width);
+    if ((record->flags & ATHENA_CSS3_POSITION_AUTO_TOP) == 0u)
+        top = athena_detail_position3_side(record, 0u, viewport_height);
+    if ((record->flags & ATHENA_CSS3_POSITION_AUTO_BOTTOM) == 0u)
+        bottom = viewport_height - box_height - athena_detail_position3_side(record, 2u, viewport_height);
+    const uint8_t has_left = (uint8_t)((record->flags & ATHENA_CSS3_POSITION_AUTO_LEFT) == 0u);
+    const uint8_t has_right = (uint8_t)((record->flags & ATHENA_CSS3_POSITION_AUTO_RIGHT) == 0u);
+    const uint8_t has_top = (uint8_t)((record->flags & ATHENA_CSS3_POSITION_AUTO_TOP) == 0u);
+    const uint8_t has_bottom = (uint8_t)((record->flags & ATHENA_CSS3_POSITION_AUTO_BOTTOM) == 0u);
+    if (has_left != 0u && natural_x < left) natural_x = left;
+    if (has_right != 0u && natural_x > right) natural_x = right;
+    if (has_left != 0u && has_right != 0u && left > right && natural_x < right) natural_x = right;
+    if (has_top != 0u && natural_y < top) natural_y = top;
+    if (has_bottom != 0u && natural_y > bottom) natural_y = bottom;
+    if (has_top != 0u && has_bottom != 0u && top > bottom && natural_y < bottom) natural_y = bottom;
+    if (!athena_detail_position3_finite(natural_x) || !athena_detail_position3_finite(natural_y))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    *x = natural_x;
+    *y = natural_y;
+    return ATHENA_STATUS_SUCCESS;
+}
+#else
+athena_status_t athena_css3_position_inset(const athena_css3_position_t* record,
+    uint8_t side, float containing_size, float auto_value, float* used_pixels) ATHENA_NOEXCEPT
+{
+    (void)record; (void)side; (void)containing_size; (void)auto_value; (void)used_pixels;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_css3_position_sticky(const athena_css3_position_t* record,
+    float scroll_x, float scroll_y, float static_x, float static_y,
+    float box_width, float box_height, float viewport_width, float viewport_height,
+    float* x, float* y) ATHENA_NOEXCEPT
+{
+    (void)record; (void)scroll_x; (void)scroll_y; (void)static_x; (void)static_y;
+    (void)box_width; (void)box_height; (void)viewport_width; (void)viewport_height; (void)x; (void)y;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+#endif
+
+#if ATHENA_POSITION3_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+static athena_status_t athena_detail_position3_extension(
+    const athena_feature_extension_t* extension) ATHENA_NOEXCEPT
+{
+    if (extension == 0) return ATHENA_STATUS_SUCCESS;
+    const athena_status_t status = athena_feature_extension_validate(extension);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    const uint16_t relative = ATHENA_FEATURE_POSITION_3 - ATHENA_FEATURE_EXTENSION_BASE;
+    return (extension->enabled_features[relative / ATHENA_FEATURE_BITS_PER_WORD] &
+        (uint16_t)((uint16_t)1u << (relative % ATHENA_FEATURE_BITS_PER_WORD))) != 0u ?
+        (athena_status_t)ATHENA_STATUS_SUCCESS : (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+}
+
+static athena_status_t athena_detail_position3_view(const athena_semantic_image_t* image,
+    athena_package_section_view_t* view) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_semantic_valid(image)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (!athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_POSITION_3, &section)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    const athena_status_t status = athena_package_section_view(
+        &image->package->header, image->package->payload, &section, view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view->version != ATHENA_PACKAGE_SECTION_VERSION ||
+        view->stride != sizeof(athena_css3_position_t) || view->flags != 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    uint16_t previous_node = 0u;
+    for (uint16_t index = 0u; index < view->count; ++index)
+    {
+        athena_css3_position_t record;
+        memcpy(&record, view->data + (size_t)index * sizeof(record), sizeof(record));
+        athena_dom_node_t node;
+        if (!athena_detail_position3_fields(&record) || record.node_index >= image->nodes.count ||
+            (record.declaration_index != ATHENA_INVALID_ID16 &&
+                record.declaration_index >= image->declarations.count) ||
+            (record.containing_node != ATHENA_INVALID_ID16 &&
+                record.containing_node >= image->nodes.count) ||
+            (index != 0u && record.node_index <= previous_node) ||
+            !athena_dom_node(image, record.node_index, &node) ||
+            (node.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        if (record.containing_node != ATHENA_INVALID_ID16)
+        {
+            athena_dom_node_t containing;
+            if (!athena_dom_node(image, record.containing_node, &containing) ||
+                (containing.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT)
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+        previous_node = record.node_index;
+    }
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_position3_get(const athena_semantic_image_t* image,
+    uint16_t key, const athena_feature_extension_t* extension,
+    athena_css3_position_t* output, uint8_t by_node) ATHENA_NOEXCEPT
+{
+    if (output == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(output, 0, sizeof(*output));
+    const athena_status_t enabled = athena_detail_position3_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_position3_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    uint16_t found = key;
+    if (by_node != 0u)
+    {
+        uint16_t left = 0u, right = view.count;
+        while (left < right)
+        {
+            const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+            uint16_t node_index;
+            memcpy(&node_index, view.data + (size_t)middle * sizeof(athena_css3_position_t),
+                sizeof(node_index));
+            if (node_index < key) left = (uint16_t)(middle + 1u);
+            else right = middle;
+        }
+        if (left >= view.count) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        found = left;
+        uint16_t node_index;
+        memcpy(&node_index, view.data + (size_t)found * sizeof(athena_css3_position_t),
+            sizeof(node_index));
+        if (node_index != key) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    }
+    if (found >= view.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memcpy(output, view.data + (size_t)found * sizeof(*output), sizeof(*output));
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_position_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_position_t* record) ATHENA_NOEXCEPT
+{
+    return athena_detail_position3_get(image, record_index, extension, record, 0u);
+}
+
+athena_status_t athena_css3_position(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_css3_position_t* record) ATHENA_NOEXCEPT
+{
+    return athena_detail_position3_get(image, node_index, extension, record, 1u);
+}
+#else
+athena_status_t athena_css3_position_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_position_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)record_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_css3_position(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_css3_position_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)node_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+#endif
+
 #if ATHENA_TEXT_DECOR3_ENABLED && ATHENA_PAINT_ENABLED
 uint8_t athena_css3_decoration_fragment(const athena_css3_text_decoration_t* record,
     uint8_t part, uint16_t fragment_index, float font_size, float x, float y,
@@ -35021,6 +35311,15 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
     athena_package_section_t inline3_section;
     if (athena_package_section_find(&package->header, package->payload,
         ATHENA_PACKAGE_SECTION_INLINE_3, &inline3_section) != 0u)
+    {
+        memset(image, 0, sizeof(*image));
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    }
+#endif
+#if !ATHENA_POSITION3_ENABLED
+    athena_package_section_t position3_section;
+    if (athena_package_section_find(&package->header, package->payload,
+        ATHENA_PACKAGE_SECTION_POSITION_3, &position3_section) != 0u)
     {
         memset(image, 0, sizeof(*image));
         return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;

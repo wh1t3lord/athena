@@ -498,6 +498,13 @@ if(ATHENA_BUILD_TESTS)
         ATHENA_INLINE3_ENABLED=0)
     athena_configure_cxx(athena_implementation_inline3_disabled_cpp11 11)
 
+    add_library(athena_implementation_position3_disabled_cpp11 STATIC
+        tests/support/implementation_cpp11.cpp)
+    target_link_libraries(athena_implementation_position3_disabled_cpp11 PUBLIC athena)
+    target_compile_definitions(athena_implementation_position3_disabled_cpp11 PRIVATE
+        ATHENA_POSITION3_ENABLED=0)
+    athena_configure_cxx(athena_implementation_position3_disabled_cpp11 11)
+
     enable_testing()
     find_package(Threads REQUIRED)
 
@@ -2168,6 +2175,41 @@ if(ATHENA_BUILD_TESTS)
     set_target_properties(athena_css3_inline_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
     add_test(NAME athena_css3_inline_disabled_smoke COMMAND athena_css3_inline_disabled_smoke
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001247_css3_inline/golden/inline-v1.athb")
+
+    add_executable(athena_css3_position_smoke
+        tests/cases/001248_css3_position/css3_position_smoke.c)
+    target_link_libraries(athena_css3_position_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_css3_position_smoke)
+    set_target_properties(athena_css3_position_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_css3_position_smoke COMMAND athena_css3_position_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001248_css3_position/golden/position-v1.athb")
+    add_executable(athena_css3_position_disabled_smoke
+        tests/cases/001248_css3_position/css3_position_disabled_smoke.c)
+    target_link_libraries(athena_css3_position_disabled_smoke PRIVATE
+        athena_implementation_position3_disabled_cpp11)
+    target_compile_definitions(athena_css3_position_disabled_smoke PRIVATE ATHENA_POSITION3_ENABLED=0)
+    athena_configure_c(athena_css3_position_disabled_smoke)
+    set_target_properties(athena_css3_position_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_css3_position_disabled_smoke COMMAND athena_css3_position_disabled_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001248_css3_position/golden/position-v1.athb")
+    add_executable(athena_css3_position_pixel_smoke
+        tests/cases/001248_css3_position/css3_position_pixel_smoke.c)
+    target_link_libraries(athena_css3_position_pixel_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_css3_position_pixel_smoke)
+    set_target_properties(athena_css3_position_pixel_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_css3_position_pixel_smoke COMMAND athena_css3_position_pixel_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001248_css3_position/golden/pixel-v1.athb"
+        "${CMAKE_CURRENT_BINARY_DIR}/position3-pixel.rgba")
+
+    add_executable(athena_css3_position_upstream_smoke
+        tests/cases/001248_css3_position/css3_position_upstream_smoke.c)
+    target_link_libraries(athena_css3_position_upstream_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_css3_position_upstream_smoke)
+    set_target_properties(athena_css3_position_upstream_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_css3_position_upstream_smoke COMMAND athena_css3_position_upstream_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001248_css3_position/golden/upstream-relative-v1.athb"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001248_css3_position/golden/upstream-relative-ref-v1.athb")
+
     add_executable(athena_css3_inline_upstream_smoke
         tests/cases/001247_css3_inline/css3_inline_upstream_smoke.c)
     target_link_libraries(athena_css3_inline_upstream_smoke PRIVATE athena_implementation_cpp11)
@@ -2837,6 +2879,11 @@ if(ATHENA_BUILD_TESTS)
             --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_css3_inline_smoke>
             --pixel-smoke $<TARGET_FILE:athena_css3_inline_pixel_smoke>
             --upstream-smoke $<TARGET_FILE:athena_css3_inline_upstream_smoke> --check)
+        add_test(NAME athena_css3_position_corpus COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/position3_evidence.py"
+            --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_css3_position_smoke>
+            --pixel-smoke $<TARGET_FILE:athena_css3_position_pixel_smoke>
+            --upstream-smoke $<TARGET_FILE:athena_css3_position_upstream_smoke> --check)
         add_test(NAME athena_html51_temporal_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/html51_temporal_evidence.py" --check)
         add_test(NAME athena_html52_delta_corpus COMMAND "${Python3_EXECUTABLE}"

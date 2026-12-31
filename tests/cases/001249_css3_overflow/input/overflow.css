@@ -1,0 +1,18 @@
+html, body { margin: 0; }
+body { color: #000; font-family: monospace; font-size: 16px; line-height: 20px; }
+.box { width: 50px; height: 20px; background: #c0c0c0; }
+.framed { width: 50px; height: 20px; background: #c0c0c0; padding: 10px; border: 10px solid #000; margin: 5px; }
+.child { width: 70px; height: 30px; position: relative; left: -5px; top: -5px; background: #0000ff; }
+.target { width: 64px; height: 20px; color: transparent; background: #c0c0c0; white-space: nowrap; }
+#clip-basic { overflow: clip; }
+#clip-border { overflow: clip; overflow-clip-margin: border-box 5px; }
+#clip-content { overflow: clip; overflow-clip-margin: content-box -2px; }
+#axes { overflow-x: clip; overflow-y: visible; }
+#logical { overflow-block: clip; overflow-inline: visible; }
+#scroll { overflow: overlay; overflow-clip-margin: border-box 20px; scroll-behavior: smooth; scrollbar-gutter: stable both-edges; }
+#parent { overflow: hidden; overflow-clip-margin: content-box 3px; text-overflow: ellipsis; scroll-behavior: smooth; scrollbar-gutter: stable; }
+#inherit { overflow: inherit; overflow-clip-margin: inherit; text-overflow: inherit; scroll-behavior: inherit; scrollbar-gutter: inherit; }
+#text { overflow: hidden; text-overflow: ellipsis; }
+#initial { overflow: initial; overflow-clip-margin: initial; text-overflow: initial; scroll-behavior: initial; scrollbar-gutter: initial; }
+#unset { overflow: unset; overflow-clip-margin: unset; text-overflow: unset; scroll-behavior: unset; scrollbar-gutter: unset; }
+#invalid { overflow: hidden; overflow-clip-margin: border-box; text-overflow: clip; scroll-behavior: auto; scrollbar-gutter: stable; overflow: invalid; overflow-clip-margin: padding-box 1px 2px; text-overflow: ellipsis ellipsis; scroll-behavior: invalid; scrollbar-gutter: both-edges; }

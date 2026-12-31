@@ -338,6 +338,11 @@ CSS3_PROPERTY_EVIDENCE = {
     ("CSS_POSITION_3", "bottom"): ("001248_css3_position", "golden/position-v1.json"),
     ("CSS_POSITION_3", "left"): ("001248_css3_position", "golden/position-v1.json"),
     ("CSS_POSITION_3", "z-index"): ("001248_css3_position", "golden/position-v1.json"),
+    ("CSS_OVERFLOW_3", "overflow"): ("001249_css3_overflow", "golden/overflow-v1.json"),
+    ("CSS_OVERFLOW_3", "overflow-x"): ("001249_css3_overflow", "golden/overflow-v1.json"),
+    ("CSS_OVERFLOW_3", "overflow-y"): ("001249_css3_overflow", "golden/overflow-v1.json"),
+    ("CSS_OVERFLOW_3", "overflow-clip-margin"): ("001249_css3_overflow", "golden/overflow-v1.json"),
+    ("CSS_OVERFLOW_3", "text-overflow"): ("001249_css3_overflow", "golden/overflow-v1.json"),
 }
 
 

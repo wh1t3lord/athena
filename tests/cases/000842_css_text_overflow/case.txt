@@ -1,8 +1,8 @@
 behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
 css=input/site.css
 css_fnv1a=0x94FCA227
-evidence=
-evidence_case=
+evidence=golden/overflow-v1.json
+evidence_case=001249_css3_overflow
 family=CSS
 feature=text-overflow
 html=input/index.html

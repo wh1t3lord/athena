@@ -1,8 +1,8 @@
 behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
 css=input/site.css
 css_fnv1a=0x8C86B58F
-evidence=
-evidence_case=
+evidence=golden/overflow-v1.json
+evidence_case=001249_css3_overflow
 family=CSS
 feature=overflow-clip-margin
 html=input/index.html
@@ -13,4 +13,4 @@ profiles=CSS_OVERFLOW_3
 reason=
 reference=https://www.w3.org/TR/css-overflow-3/#overflow-clip-margin
 schema=1
-status=IMPLEMENTING
+status=PASS

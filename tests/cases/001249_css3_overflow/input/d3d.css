@@ -1,0 +1,7 @@
+html, body { margin: 0; }
+body { color: transparent; font-family: monospace; font-size: 16px; line-height: 20px; }
+.box { width: 50px; height: 20px; background: #c0c0c0; }
+.child { width: 70px; height: 30px; position: relative; left: -5px; top: -5px; background: #0000ff; }
+.target { width: 64px; height: 20px; color: transparent; background: #c0c0c0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#axes { overflow-x: clip; overflow-y: visible; }
+#logical { overflow-block: clip; overflow-inline: visible; }

@@ -684,6 +684,24 @@ $tests = @(
     @{ Name = 'athena_css3_position_pixel_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001248_css3_position\golden\pixel-v1.athb'),
         (Join-Path $root "build\ide\$Version\position3-pixel.rgba")
+    ) },
+    @{ Name = 'athena_css3_overflow_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_css3_overflow_disabled_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001249_css3_overflow\golden\overflow-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_overflow_package_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001249_css3_overflow\golden\overflow-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_overflow_upstream_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001249_css3_overflow\golden\upstream-clip-margin-v1.athb'),
+        (Join-Path $root 'tests\cases\001249_css3_overflow\golden\upstream-clip-margin-ref-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_overflow_pixel_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001249_css3_overflow\golden\pixel-v1.athb'),
+        (Join-Path $root "build\ide\$Version\overflow3-pixel.rgba")
+    ) },
+    @{ Name = 'athena_css3_overflow_d3d11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001249_css3_overflow\golden\d3d-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

@@ -137,6 +137,7 @@ from sizing3_evidence import outputs as generate_sizing3_evidence
 from display3_evidence import outputs as generate_display3_evidence
 from inline3_evidence import outputs as generate_inline3_evidence
 from position3_evidence import outputs as generate_position3_evidence
+from overflow3_evidence import outputs as generate_overflow3_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -311,11 +312,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 294),
-        "vs17": ("v141", 294),
-        "vs19": ("v142", 361),
-        "vs22": ("v143", 361),
-        "vs26": ("v145", 361),
+        "vs13": ("v120", 301),
+        "vs17": ("v141", 301),
+        "vs19": ("v142", 368),
+        "vs22": ("v143", 368),
+        "vs26": ("v145", 368),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -6492,6 +6493,118 @@ def validate_position3():
             fail("CSS3 position CTest registration is incomplete: " + target)
 
 
+def validate_overflow3():
+    directory = ROOT / "tests/cases/001249_css3_overflow/golden"
+    fields = golden_fields(directory, "overflow-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 103), ("section", 102), ("record_bytes", 14),
+            ("records", 21), ("sections", 32), ("commands", 25), ("batches", 25), ("draw_calls", 25),
+            ("negative_manifests", 2), ("pixel_package_bytes", 6976), ("pixel_sections", 32),
+            ("pixel_records", 15), ("pixel_commands", 14), ("pixel_batches", 14),
+            ("d3d_package_bytes", 4736), ("d3d_sections", 28), ("d3d_commands", 6),
+            ("d3d_batches", 6), ("d3d_reference_parity", 1),
+            ("wpt_total", 1616), ("wpt_supported", 1), ("wpt_pending", 1100), ("wpt_excluded", 515),
+            ("wpt_executed", 1), ("computed_exact", 12), ("geometry_exact", 18),
+            ("raster_differing_pixels", 0), ("raster_total_pixels", 307200),
+            ("raster_threshold_per_mille", 1), ("raster_threshold_pass", 1), ("package_bytes", 11008),
+            ("reference_rgba_deltas", 0), ("complete_css_overflow3", 0), ("full_w3c_suite", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS3 overflow manifest mismatch: " + key)
+    if float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("CSS3 overflow pixel ratio mismatch")
+    identities = {"package_fnv1a": "0x89A12EB8", "rgba_fnv1a": "0x4A598359",
+        "pixel_package_fnv1a": "0xE271B2F8", "pixel_rgba_fnv1a": "0x9D8BC0F9",
+        "d3d_package_fnv1a": "0xBAEDA5F3",
+        "upstream_package_fnv1a": "0x259BB3EA", "reference_package_fnv1a": "0xB0627A63",
+        "wpt_inventory_fnv1a": "0x6890C619"}
+    if fields["profile"] != "CSS_OVERFLOW_3" or fields["status"] != "PASS" or \
+            fields["wpt_tree"] != "df0779d4f242ea404832d3b85ade20b81831801b":
+        fail("CSS3 overflow profile/status/WPT identity mismatch")
+    for key, expected in identities.items():
+        if fields[key] != expected:
+            fail("CSS3 overflow identity mismatch: " + key)
+    for path, content in generate_overflow3_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS3 overflow reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "overflow-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or supported["feature_id"] != 103 or \
+            supported["section"] != 102 or supported["record_bytes"] != 14 or supported["records"] != 21 or \
+            supported["commands"] != 25 or supported["batches"] != 25 or supported["draw_calls"] != 25 or \
+            supported["negative_manifests"] != 2 or supported["differences"] != 0 or \
+            not supported["deterministic_repeated_bake"] or not supported["physical_preorder_validated"]:
+        fail("CSS3 overflow comparison inventory mismatch")
+    binary = (directory / "overflow-v1.athb").read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+        fail("CSS3 overflow package identity mismatch")
+    pixel = supported["pixel"]
+    if pixel["package_bytes"] != 6976 or pixel["sections"] != 32 or pixel["commands"] != 14 or \
+            pixel["batches"] != 14 or pixel["package_fnv1a"] != "0xE271B2F8" or \
+            pixel["rgba_fnv1a"] != "0x9D8BC0F9":
+        fail("CSS3 overflow pixel package mismatch")
+    d3d = supported["d3d"]
+    if d3d["package_bytes"] != 4736 or d3d["sections"] != 28 or d3d["commands"] != 6 or \
+            d3d["batches"] != 6 or d3d["package_fnv1a"] != "0xBAEDA5F3" or not d3d["reference_parity"]:
+        fail("CSS3 overflow D3D package or parity mismatch")
+    wpt = supported["wpt"]
+    if wpt["revision"] != "4ad746aa56904f76f7ae069c404c66de1e30564d" or \
+            wpt["tree"] != "df0779d4f242ea404832d3b85ade20b81831801b" or \
+            wpt["total_files"] != 1616 or wpt["supported"] != 1 or wpt["pending"] != 1100 or \
+            wpt["excluded"] != 515 or wpt["inventory_fnv1a"] != "0x6890C619" or \
+            wpt["full_suite_pass_claimed"] or len(wpt["executed"]) != 1:
+        fail("CSS3 overflow WPT execution or inventory mismatch")
+    inventory = (ROOT / wpt["inventory_path"]).read_bytes()
+    if "0x{:08X}".format(fnv1a(inventory)) != wpt["inventory_fnv1a"] or len(inventory.splitlines()) != 1621:
+        fail("CSS3 overflow WPT inventory identity mismatch")
+    actual = wpt["executed"][0]
+    if actual["path"] != "overflow-clip-margin-visual-box-and-value.html" or \
+            (actual["sections"], actual["commands"], actual["batches"], actual["records"]) != (30, 9, 9, 9) or \
+            actual["package_fnv1a"] != "0x259BB3EA" or actual["reference_package_fnv1a"] != "0xB0627A63" or \
+            actual["rgba_deltas"] != 0 or actual["status"] != "PASS":
+        fail("CSS3 overflow upstream/reference evidence mismatch")
+    computed = evidence["browser_comparisons"]["computed"]
+    if computed["computed_exact"] != 12 or computed["geometry_exact"] != 18 or \
+            computed["browser_version"] != "Brave Browser 159.1.101.68" or \
+            computed["viewport"] != "640x480" or computed["dpr"] != 1:
+        fail("CSS3 overflow computed Brave comparison mismatch")
+    browser = evidence["browser_comparisons"]["pixel"]
+    if browser["differing_pixels"] != 0 or browser["total_pixels"] != 307200 or \
+            browser["max_channel_delta"] != 0 or browser["channel_deltas"] != 0 or \
+            browser["threshold"] != 0.001 or not browser["threshold_pass"] or \
+            browser["differing_pixels"] * 1000 > browser["total_pixels"] or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or browser["viewport"] != "640x480" or \
+            browser["dpr"] != 1 or not browser["from_surface"]:
+        fail("CSS3 overflow per-pixel gate mismatch")
+    browser_png = (directory / "browser-overflow-pixel.png").read_bytes()
+    if browser["browser_png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("CSS3 overflow Brave PNG identity mismatch")
+    scope = evidence["scope"]
+    for key in ("physical_and_flow_overflow", "clip_margin_origins", "axis_aware_clips",
+                "text_ellipsis", "scroll_behavior_records", "classic_gutter_reservation",
+                "bounded_programmatic_scroll", "d3d11_reference_parity", "unexecuted_wpt_inputs_are_pending"):
+        if not scope[key]:
+            fail("CSS3 overflow implemented-scope mismatch: " + key)
+    for key in ("dynamic_scroll_manager", "smooth_scroll_animation", "overflow_dependent_auto_gutter",
+                "full_scrollable_overflow_area", "rounded_clip_corners", "full_bidi_text_shaping",
+                "complete_css_overflow3_claimed", "full_w3c_suite_claimed", "browser_identical_claimed"):
+        if scope[key]:
+            fail("CSS3 overflow scope exceeds implemented behavior: " + key)
+    if not evidence["validation"]["upstream_reference_rgba_zero_diff"] or \
+            not evidence["validation"]["browser_pixel_threshold_pass"] or \
+            not evidence["validation"]["d3d11_reference_parity"]:
+        fail("CSS3 overflow upstream or browser pixel acceptance is not satisfied")
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS3 overflow input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_overflow_smoke", "athena_css3_overflow_disabled_smoke",
+                   "athena_css3_overflow_package_smoke", "athena_css3_overflow_upstream_smoke",
+                   "athena_css3_overflow_pixel_smoke", "athena_css3_overflow_d3d11_smoke",
+                   "athena_css3_overflow_corpus", "athena_implementation_overflow3_disabled_cpp11"):
+        if target not in cmake:
+            fail("CSS3 overflow CTest registration is incomplete: " + target)
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -7007,8 +7120,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 233:
-        fail("VS2013 runner must invoke 233 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 239:
+        fail("VS2013 runner must invoke 239 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -7296,6 +7409,7 @@ def main():
         validate_display3()
         validate_inline3()
         validate_position3()
+        validate_overflow3()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

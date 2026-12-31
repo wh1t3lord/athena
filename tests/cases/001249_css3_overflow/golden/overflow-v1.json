@@ -1,0 +1,194 @@
+{
+  "browser_comparisons": {
+    "computed": {
+      "browser_version": "Brave Browser 159.1.101.68",
+      "computed_exact": 12,
+      "dpr": 1,
+      "geometry_exact": 18,
+      "metadata_fnv1a": "0xE51CF5C5",
+      "viewport": "640x480"
+    },
+    "pixel": {
+      "browser_png_sha256": "275a2931127959ba9f45640a25edb08463f08710eb214bfdc06e10ef2e6cfbe6",
+      "browser_version": "Brave Browser 159.1.101.68",
+      "channel_deltas": 0,
+      "comparison": "Axis clips, clip origins, negative margins and classic gutter match exactly",
+      "differing_pixels": 0,
+      "dpr": 1,
+      "from_surface": true,
+      "max_channel_delta": 0,
+      "metadata_fnv1a": "0x1009AEC8",
+      "ratio": 0.0,
+      "reference_rgba_fnv1a": "0x9D8BC0F9",
+      "threshold": 0.001,
+      "threshold_pass": true,
+      "total_pixels": 307200,
+      "viewport": "640x480"
+    }
+  },
+  "inputs": {
+    "d3d.athbake": {
+      "fnv1a": "0xAF0026A6",
+      "path": "tests/cases/001249_css3_overflow/input/d3d.athbake"
+    },
+    "d3d.css": {
+      "fnv1a": "0xA2DAE5A1",
+      "path": "tests/cases/001249_css3_overflow/input/d3d.css"
+    },
+    "d3d.html": {
+      "fnv1a": "0x2DFFDCF2",
+      "path": "tests/cases/001249_css3_overflow/input/d3d.html"
+    },
+    "duplicate.athbake": {
+      "fnv1a": "0xAE6D6D03",
+      "path": "tests/cases/001249_css3_overflow/input/duplicate.athbake"
+    },
+    "invalid-profile.athbake": {
+      "fnv1a": "0xD025437A",
+      "path": "tests/cases/001249_css3_overflow/input/invalid-profile.athbake"
+    },
+    "overflow.athbake": {
+      "fnv1a": "0xDFA83C34",
+      "path": "tests/cases/001249_css3_overflow/input/overflow.athbake"
+    },
+    "overflow.css": {
+      "fnv1a": "0x92340B33",
+      "path": "tests/cases/001249_css3_overflow/input/overflow.css"
+    },
+    "overflow.html": {
+      "fnv1a": "0x4E717D34",
+      "path": "tests/cases/001249_css3_overflow/input/overflow.html"
+    },
+    "pixel.athbake": {
+      "fnv1a": "0x3AF45986",
+      "path": "tests/cases/001249_css3_overflow/input/pixel.athbake"
+    },
+    "pixel.css": {
+      "fnv1a": "0xA601A720",
+      "path": "tests/cases/001249_css3_overflow/input/pixel.css"
+    },
+    "pixel.html": {
+      "fnv1a": "0x5C0A2D05",
+      "path": "tests/cases/001249_css3_overflow/input/pixel.html"
+    },
+    "wpt-LICENSE.md": {
+      "fnv1a": "0x9CF2D7DC",
+      "path": "tests/cases/001249_css3_overflow/input/wpt-LICENSE.md"
+    },
+    "wpt-inventory.txt": {
+      "fnv1a": "0x6890C619",
+      "path": "tests/cases/001249_css3_overflow/input/wpt-inventory.txt"
+    },
+    "wpt/overflow-clip-margin-visual-box-and-value-ref.html": {
+      "fnv1a": "0x07DBA783",
+      "path": "tests/cases/001249_css3_overflow/input/wpt/overflow-clip-margin-visual-box-and-value-ref.html"
+    },
+    "wpt/overflow-clip-margin-visual-box-and-value.html": {
+      "fnv1a": "0x01FCA087",
+      "path": "tests/cases/001249_css3_overflow/input/wpt/overflow-clip-margin-visual-box-and-value.html"
+    }
+  },
+  "profile": "CSS_OVERFLOW_3",
+  "reference": {
+    "browser_comparison_applicable": true,
+    "kind": "SPEC_GOLDEN",
+    "module": "CSS Overflow Level 3",
+    "revision": "fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a",
+    "source": "https://raw.githubusercontent.com/w3c/csswg-drafts/fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a/css-overflow-3/Overview.bs"
+  },
+  "schema": 1,
+  "scope": {
+    "axis_aware_clips": true,
+    "bounded_programmatic_scroll": true,
+    "browser_identical_claimed": false,
+    "classic_gutter_reservation": true,
+    "clip_margin_origins": true,
+    "complete_css_overflow3_claimed": false,
+    "d3d11_reference_parity": true,
+    "dynamic_scroll_manager": false,
+    "full_bidi_text_shaping": false,
+    "full_scrollable_overflow_area": false,
+    "full_w3c_suite_claimed": false,
+    "overflow_dependent_auto_gutter": false,
+    "physical_and_flow_overflow": true,
+    "rounded_clip_corners": false,
+    "scroll_behavior_records": true,
+    "smooth_scroll_animation": false,
+    "text_ellipsis": true,
+    "unexecuted_wpt_inputs_are_pending": true
+  },
+  "status": "PASS",
+  "supported": {
+    "batches": 25,
+    "commands": 25,
+    "d3d": {
+      "batches": 6,
+      "commands": 6,
+      "package_bytes": 4736,
+      "package_fnv1a": "0xBAEDA5F3",
+      "reference_parity": true,
+      "sections": 28
+    },
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "draw_calls": 25,
+    "feature_id": 103,
+    "negative_manifests": 2,
+    "package_bytes": 11008,
+    "package_fnv1a": "0x89A12EB8",
+    "physical_preorder_validated": true,
+    "pixel": {
+      "batches": 14,
+      "commands": 14,
+      "package_bytes": 6976,
+      "package_fnv1a": "0xE271B2F8",
+      "rgba_fnv1a": "0x9D8BC0F9",
+      "sections": 32
+    },
+    "record_bytes": 14,
+    "records": 21,
+    "rgba_fnv1a": "0x4A598359",
+    "section": 102,
+    "sections": 32,
+    "wpt": {
+      "excluded": 515,
+      "executed": [
+        {
+          "batches": 9,
+          "commands": 9,
+          "package_fnv1a": "0x259BB3EA",
+          "path": "overflow-clip-margin-visual-box-and-value.html",
+          "records": 9,
+          "reference_package_fnv1a": "0xB0627A63",
+          "rgba_deltas": 0,
+          "sections": 30,
+          "status": "PASS"
+        }
+      ],
+      "full_suite_pass_claimed": false,
+      "inventory_fnv1a": "0x6890C619",
+      "inventory_path": "tests/cases/001249_css3_overflow/input/wpt-inventory.txt",
+      "pending": 1100,
+      "revision": "4ad746aa56904f76f7ae069c404c66de1e30564d",
+      "supported": 1,
+      "total_files": 1616,
+      "tree": "df0779d4f242ea404832d3b85ade20b81831801b"
+    }
+  },
+  "validation": {
+    "actual_pixels_checked": true,
+    "browser_pixel_threshold": 0.001,
+    "browser_pixel_threshold_pass": true,
+    "c99_two_sequential_reads": true,
+    "compile_disabled_smoke": true,
+    "d3d11_reference_parity": true,
+    "deterministic_repeated_bake": true,
+    "invalid_manifest_rejected": true,
+    "malformed_record_rejected": true,
+    "per_package_timeout_seconds": 15,
+    "runtime_disabled_smoke": true,
+    "upstream_reference_rgba_zero_diff": true,
+    "upstream_static_html_executed": true,
+    "wpt_inventory_complete": true
+  }
+}

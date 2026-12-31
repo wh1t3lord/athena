@@ -260,6 +260,12 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_position_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001248_css3_position\golden\position-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_position_upstream_smoke.exe" "%ATHENA_ROOT%\tests\cases\001248_css3_position\golden\upstream-relative-v1.athb" "%ATHENA_ROOT%\tests\cases\001248_css3_position\golden\upstream-relative-ref-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_position_pixel_smoke.exe" "%ATHENA_ROOT%\tests\cases\001248_css3_position\golden\pixel-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\position3-pixel.rgba" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_overflow_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_overflow_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001249_css3_overflow\golden\overflow-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_overflow_package_smoke.exe" "%ATHENA_ROOT%\tests\cases\001249_css3_overflow\golden\overflow-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_overflow_upstream_smoke.exe" "%ATHENA_ROOT%\tests\cases\001249_css3_overflow\golden\upstream-clip-margin-v1.athb" "%ATHENA_ROOT%\tests\cases\001249_css3_overflow\golden\upstream-clip-margin-ref-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_overflow_pixel_smoke.exe" "%ATHENA_ROOT%\tests\cases\001249_css3_overflow\golden\pixel-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\overflow3-pixel.rgba" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_overflow_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001249_css3_overflow\golden\d3d-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

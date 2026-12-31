@@ -1,0 +1,11 @@
+html, body { margin: 0; }
+body { color: transparent; font-family: monospace; font-size: 16px; line-height: 20px; }
+.box { width: 50px; height: 20px; background: #c0c0c0; }
+.framed { width: 50px; height: 20px; background: #c0c0c0; padding: 10px; border: 10px solid #000; margin: 5px; }
+.child { width: 70px; height: 30px; position: relative; left: -5px; top: -5px; background: #0000ff; }
+#clip-basic { overflow: clip; }
+#clip-border { overflow: clip; overflow-clip-margin: border-box 5px; }
+#clip-content { overflow: clip; overflow-clip-margin: content-box -2px; }
+#axes { overflow-x: clip; overflow-y: visible; }
+#logical { overflow-block: clip; overflow-inline: visible; }
+#scroll { overflow: overlay; overflow-clip-margin: border-box 20px; scroll-behavior: smooth; scrollbar-gutter: stable both-edges; }

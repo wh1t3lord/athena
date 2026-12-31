@@ -6,11 +6,11 @@ This directory contains **ready-to-open `.sln` and `.vcxproj` files**, plus gene
 
 | Directory | IDE/toolchain | Solution | Projects |
 | --- | --- | --- | --- |
-| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 294 core |
-| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 294 core |
-| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 361 core + tools/applications |
-| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 361 core + tools/applications |
-| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 361 core + tools/applications |
+| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 301 core |
+| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 301 core |
+| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 368 core + tools/applications |
+| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 368 core + tools/applications |
+| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 368 core + tools/applications |
 
 All projects use relative source and include paths. Object files, libraries, executables, and logs are written only to `build/ide/<version>`, never next to the sources.
 
@@ -119,6 +119,7 @@ VS2013 and VS2017 include:
 - `athena_css3_display_smoke` — Display3 outer/inner/list-item records, contents/none suppression, inherited visibility, signed order, static upstream RGBA, and Brave comparisons; upstream and disabled variants cover behavior and physical feature removal.
 - `athena_css3_inline_smoke`, `athena_css3_inline_pixel_smoke` — Inline3 line-height/metric records, trim/stretch geometry, baseline shifts, initial-letter runs, upstream RGBA pairs, and the Brave per-pixel gate; upstream and disabled variants cover behavior and physical feature removal.
 - `athena_css3_position_smoke`, `athena_css3_position_pixel_smoke` — Positioned3 modes, inset shorthands, containing nodes, sticky clamps, z-index, exact upstream RGBA and zero-diff Brave pixels; upstream and disabled variants cover behavior and physical feature removal.
+- `athena_css3_overflow_smoke`, `athena_css3_overflow_package_smoke`, `athena_css3_overflow_pixel_smoke`, `athena_css3_overflow_d3d11_smoke` — Overflow3 physical/flow records, clip origins, axis masks, classic gutters, bounded scroll resolvers and U+2026 ellipsis, with D3D11/reference parity; upstream and disabled variants cover behavior and physical feature removal.
 - `athena_pmr_string_smoke` — C++11 PMR string SSO, contiguous resource growth, aliases, mutations, lookup, and bounded errors.
 - `athena_pmr_string_disabled_smoke` — physical PMR string feature removal.
 
@@ -244,8 +245,8 @@ To verify a committed solution without regenerating it, call `Invoke-NativeVerif
 
 Coverage:
 
-- VS2013: `Debug/Release × Win32/x64`, 233 unique test executables per configuration.
-- VS2017: x64 Debug, 233 unique core test executables.
+- VS2013: `Debug/Release × Win32/x64`, 239 unique test executables per configuration.
+- VS2017: x64 Debug, 239 unique core test executables.
 - VS2019/2022/2026: x64 Debug Rebuild and all registered core/tool/application test executables. The `athena_bake` tool is also built and exercised by its integration tests.
 
 ## Requirements

@@ -460,6 +460,9 @@
 #ifndef ATHENA_POSITION3_ENABLED
     #define ATHENA_POSITION3_ENABLED 1
 #endif
+#ifndef ATHENA_OVERFLOW3_ENABLED
+    #define ATHENA_OVERFLOW3_ENABLED 1
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 1
 #endif
@@ -776,6 +779,9 @@
 #ifndef ATHENA_POSITION3_ENABLED
     #define ATHENA_POSITION3_ENABLED 0
 #endif
+#ifndef ATHENA_OVERFLOW3_ENABLED
+    #define ATHENA_OVERFLOW3_ENABLED 0
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 0
 #endif
@@ -986,7 +992,8 @@ enum
     ATHENA_FEATURE_SIZING_3 = 99,
     ATHENA_FEATURE_DISPLAY_3 = 100,
     ATHENA_FEATURE_INLINE_3 = 101,
-    ATHENA_FEATURE_POSITION_3 = 102
+    ATHENA_FEATURE_POSITION_3 = 102,
+    ATHENA_FEATURE_OVERFLOW_3 = 103
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -1361,6 +1368,7 @@ enum
     ATHENA_PACKAGE_SECTION_DISPLAY_3 = 99,
     ATHENA_PACKAGE_SECTION_INLINE_3 = 100,
     ATHENA_PACKAGE_SECTION_POSITION_3 = 101,
+    ATHENA_PACKAGE_SECTION_OVERFLOW_3 = 102,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -3530,6 +3538,57 @@ enum
     ATHENA_CSS3_POSITION_FLAGS_MASK = 0x1F
 };
 
+typedef struct athena_css3_overflow_t
+{
+    uint16_t node_index;
+    uint16_t declaration_index;
+    uint8_t overflow_x;
+    uint8_t overflow_y;
+    uint8_t clip_origin;
+    uint8_t flags;
+    int16_t clip_margin_q4;
+    uint8_t text_overflow_start;
+    uint8_t text_overflow_end;
+    uint16_t reserved;
+} athena_css3_overflow_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css3_overflow_t) == 14u,
+    "athena_css3_overflow_t must remain exactly 14 bytes");
+
+enum
+{
+    ATHENA_CSS3_OVERFLOW_VISIBLE = 0,
+    ATHENA_CSS3_OVERFLOW_HIDDEN = 1,
+    ATHENA_CSS3_OVERFLOW_SCROLL = 2,
+    ATHENA_CSS3_OVERFLOW_AUTO = 3,
+    ATHENA_CSS3_OVERFLOW_CLIP = 4,
+    ATHENA_CSS3_OVERFLOW_MODE_MAX = ATHENA_CSS3_OVERFLOW_CLIP
+};
+
+enum
+{
+    ATHENA_CSS3_OVERFLOW_ORIGIN_PADDING_BOX = 0,
+    ATHENA_CSS3_OVERFLOW_ORIGIN_BORDER_BOX = 1,
+    ATHENA_CSS3_OVERFLOW_ORIGIN_CONTENT_BOX = 2
+};
+
+enum
+{
+    ATHENA_CSS3_OVERFLOW_SCROLL_SMOOTH = 0x01,
+    ATHENA_CSS3_OVERFLOW_GUTTER_STABLE = 0x02,
+    ATHENA_CSS3_OVERFLOW_GUTTER_BOTH_EDGES = 0x04,
+    ATHENA_CSS3_OVERFLOW_FLAGS_MASK = 0x07,
+    ATHENA_CSS3_OVERFLOW_CLIP_HORIZONTAL = 0x01,
+    ATHENA_CSS3_OVERFLOW_CLIP_VERTICAL = 0x02,
+    ATHENA_CSS3_OVERFLOW_CLIP_BOTH = 0x03
+};
+
+enum
+{
+    ATHENA_CSS3_TEXT_OVERFLOW_CLIP = 0,
+    ATHENA_CSS3_TEXT_OVERFLOW_ELLIPSIS = 1
+};
+
 #define ATHENA_FONT_TAG(a, b, c, d) \
     (((uint32_t)(a) << 24u) | ((uint32_t)(b) << 16u) | ((uint32_t)(c) << 8u) | (uint32_t)(d))
 #define ATHENA_FONT_TAG_KERN ATHENA_FONT_TAG('k', 'e', 'r', 'n')
@@ -4139,7 +4198,8 @@ enum
 
 enum
 {
-    ATHENA_PAINT_BLEND_ALPHA = 0x01
+    ATHENA_PAINT_BLEND_ALPHA = 0x01,
+    ATHENA_PAINT_COMMAND_TEXT_ELLIPSIS = 0x01
 };
 
 typedef struct athena_paint_command_t
@@ -4984,6 +5044,23 @@ athena_status_t athena_css3_position_sticky(const athena_css3_position_t* record
     float scroll_x, float scroll_y, float static_x, float static_y,
     float box_width, float box_height, float viewport_width, float viewport_height,
     float* x, float* y) ATHENA_NOEXCEPT;
+
+/** Returns one computed CSS Overflow Level 3 record from section 102. */
+athena_status_t athena_css3_overflow_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_overflow_t* record) ATHENA_NOEXCEPT;
+/** Looks up physical overflow, clip margin, text-overflow and scrolling flags. */
+athena_status_t athena_css3_overflow(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_css3_overflow_t* record) ATHENA_NOEXCEPT;
+/** Resolves a clip rectangle and axis mask from three caller-owned border boxes. */
+athena_status_t athena_css3_overflow_clip(const athena_css3_overflow_t* record,
+    const float border_box[4], const float padding_box[4], const float content_box[4],
+    uint8_t* axis_mask, float clip_rect[4]) ATHENA_NOEXCEPT;
+/** Clamps requested programmatic scroll offsets to each scrollable axis. */
+athena_status_t athena_css3_overflow_scroll(const athena_css3_overflow_t* record,
+    float content_width, float content_height, float viewport_width, float viewport_height,
+    float requested_x, float requested_y, float* scroll_x, float* scroll_y) ATHENA_NOEXCEPT;
 
 /** Produces one deterministic rect fragment for a styled border side. Increasing
  * rect_index until zero enumerates the side without allocation or style caches. */
@@ -6524,6 +6601,12 @@ athena_feature_set_t athena_get_compiled_feature_extensions(void) ATHENA_NOEXCEP
     set.words[(ATHENA_FEATURE_POSITION_3 - ATHENA_FEATURE_EXTENSION_BASE) /
         ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
         ((ATHENA_FEATURE_POSITION_3 - ATHENA_FEATURE_EXTENSION_BASE) %
+            ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_OVERFLOW3_ENABLED
+    set.words[(ATHENA_FEATURE_OVERFLOW_3 - ATHENA_FEATURE_EXTENSION_BASE) /
+        ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
+        ((ATHENA_FEATURE_OVERFLOW_3 - ATHENA_FEATURE_EXTENSION_BASE) %
             ATHENA_FEATURE_BITS_PER_WORD));
 #endif
     return set;
@@ -26862,6 +26945,235 @@ athena_status_t athena_css3_position(const athena_semantic_image_t* image,
 }
 #endif
 
+#if ATHENA_OVERFLOW3_ENABLED
+static uint8_t athena_detail_overflow3_fields(const athena_css3_overflow_t* record) ATHENA_NOEXCEPT
+{
+    return record != 0 && record->overflow_x <= ATHENA_CSS3_OVERFLOW_MODE_MAX &&
+        record->overflow_y <= ATHENA_CSS3_OVERFLOW_MODE_MAX &&
+        record->clip_origin <= ATHENA_CSS3_OVERFLOW_ORIGIN_CONTENT_BOX &&
+        (record->flags & (uint8_t)~ATHENA_CSS3_OVERFLOW_FLAGS_MASK) == 0u &&
+        ((record->flags & ATHENA_CSS3_OVERFLOW_GUTTER_BOTH_EDGES) == 0u ||
+            (record->flags & ATHENA_CSS3_OVERFLOW_GUTTER_STABLE) != 0u) &&
+        record->text_overflow_start <= ATHENA_CSS3_TEXT_OVERFLOW_ELLIPSIS &&
+        record->text_overflow_end <= ATHENA_CSS3_TEXT_OVERFLOW_ELLIPSIS &&
+        record->reserved == 0u ? 1u : 0u;
+}
+
+static uint8_t athena_detail_overflow3_finite(float value) ATHENA_NOEXCEPT
+{
+    uint32_t bits;
+    memcpy(&bits, &value, sizeof(bits));
+    return (uint8_t)((bits & 0x7F800000u) != 0x7F800000u);
+}
+
+static uint8_t athena_detail_overflow3_box(const float box[4]) ATHENA_NOEXCEPT
+{
+    if (box == 0) return 0u;
+    for (uint8_t index = 0u; index < 4u; ++index)
+        if (!athena_detail_overflow3_finite(box[index]) ||
+            (index >= 2u && box[index] < 0.0f)) return 0u;
+    return 1u;
+}
+
+athena_status_t athena_css3_overflow_clip(const athena_css3_overflow_t* record,
+    const float border_box[4], const float padding_box[4], const float content_box[4],
+    uint8_t* axis_mask, float clip_rect[4]) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_overflow3_fields(record) || axis_mask == 0 || clip_rect == 0 ||
+        !athena_detail_overflow3_box(border_box) || !athena_detail_overflow3_box(padding_box) ||
+        !athena_detail_overflow3_box(content_box)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    const float* origin = record->clip_origin == ATHENA_CSS3_OVERFLOW_ORIGIN_BORDER_BOX ? border_box :
+        record->clip_origin == ATHENA_CSS3_OVERFLOW_ORIGIN_CONTENT_BOX ? content_box : padding_box;
+    const float margin = (float)record->clip_margin_q4 / 16.0f;
+    float left = origin[0] - margin;
+    float top = origin[1] - margin;
+    float right = origin[0] + origin[2] + margin;
+    float bottom = origin[1] + origin[3] + margin;
+    const uint8_t scrollable = (uint8_t)(
+        (record->overflow_x >= ATHENA_CSS3_OVERFLOW_HIDDEN &&
+            record->overflow_x <= ATHENA_CSS3_OVERFLOW_AUTO) ||
+        (record->overflow_y >= ATHENA_CSS3_OVERFLOW_HIDDEN &&
+            record->overflow_y <= ATHENA_CSS3_OVERFLOW_AUTO));
+    if (scrollable != 0u)
+    {
+        const float padding_right = padding_box[0] + padding_box[2];
+        const float padding_bottom = padding_box[1] + padding_box[3];
+        left = left > padding_box[0] ? left : padding_box[0];
+        top = top > padding_box[1] ? top : padding_box[1];
+        right = right < padding_right ? right : padding_right;
+        bottom = bottom < padding_bottom ? bottom : padding_bottom;
+    }
+    if (right < left) right = left;
+    if (bottom < top) bottom = top;
+    clip_rect[0] = left;
+    clip_rect[1] = top;
+    clip_rect[2] = right - left;
+    clip_rect[3] = bottom - top;
+    *axis_mask = (uint8_t)((record->overflow_x != ATHENA_CSS3_OVERFLOW_VISIBLE ?
+        (uint8_t)ATHENA_CSS3_OVERFLOW_CLIP_HORIZONTAL : (uint8_t)0u) |
+        (record->overflow_y != ATHENA_CSS3_OVERFLOW_VISIBLE ?
+            (uint8_t)ATHENA_CSS3_OVERFLOW_CLIP_VERTICAL : (uint8_t)0u));
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static float athena_detail_overflow3_scroll_axis(uint8_t mode, float content,
+    float viewport, float requested) ATHENA_NOEXCEPT
+{
+    if (mode == ATHENA_CSS3_OVERFLOW_VISIBLE || mode == ATHENA_CSS3_OVERFLOW_CLIP ||
+        content <= viewport || requested <= 0.0f) return 0.0f;
+    const float limit = content - viewport;
+    return requested < limit ? requested : limit;
+}
+
+athena_status_t athena_css3_overflow_scroll(const athena_css3_overflow_t* record,
+    float content_width, float content_height, float viewport_width, float viewport_height,
+    float requested_x, float requested_y, float* scroll_x, float* scroll_y) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_overflow3_fields(record) || scroll_x == 0 || scroll_y == 0 ||
+        !athena_detail_overflow3_finite(content_width) ||
+        !athena_detail_overflow3_finite(content_height) ||
+        !athena_detail_overflow3_finite(viewport_width) ||
+        !athena_detail_overflow3_finite(viewport_height) ||
+        !athena_detail_overflow3_finite(requested_x) || !athena_detail_overflow3_finite(requested_y) ||
+        content_width < 0.0f || content_height < 0.0f || viewport_width < 0.0f ||
+        viewport_height < 0.0f) return ATHENA_STATUS_INVALID_ARGUMENT;
+    *scroll_x = athena_detail_overflow3_scroll_axis(record->overflow_x, content_width,
+        viewport_width, requested_x);
+    *scroll_y = athena_detail_overflow3_scroll_axis(record->overflow_y, content_height,
+        viewport_height, requested_y);
+    return ATHENA_STATUS_SUCCESS;
+}
+#else
+athena_status_t athena_css3_overflow_clip(const athena_css3_overflow_t* record,
+    const float border_box[4], const float padding_box[4], const float content_box[4],
+    uint8_t* axis_mask, float clip_rect[4]) ATHENA_NOEXCEPT
+{
+    (void)record; (void)border_box; (void)padding_box; (void)content_box;
+    (void)axis_mask; (void)clip_rect;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_css3_overflow_scroll(const athena_css3_overflow_t* record,
+    float content_width, float content_height, float viewport_width, float viewport_height,
+    float requested_x, float requested_y, float* scroll_x, float* scroll_y) ATHENA_NOEXCEPT
+{
+    (void)record; (void)content_width; (void)content_height; (void)viewport_width;
+    (void)viewport_height; (void)requested_x; (void)requested_y; (void)scroll_x; (void)scroll_y;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+#endif
+
+#if ATHENA_OVERFLOW3_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+static athena_status_t athena_detail_overflow3_extension(
+    const athena_feature_extension_t* extension) ATHENA_NOEXCEPT
+{
+    if (extension == 0) return ATHENA_STATUS_SUCCESS;
+    const athena_status_t status = athena_feature_extension_validate(extension);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    const uint16_t relative = ATHENA_FEATURE_OVERFLOW_3 - ATHENA_FEATURE_EXTENSION_BASE;
+    return (extension->enabled_features[relative / ATHENA_FEATURE_BITS_PER_WORD] &
+        (uint16_t)((uint16_t)1u << (relative % ATHENA_FEATURE_BITS_PER_WORD))) != 0u ?
+        (athena_status_t)ATHENA_STATUS_SUCCESS : (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+}
+
+static athena_status_t athena_detail_overflow3_view(const athena_semantic_image_t* image,
+    athena_package_section_view_t* view) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_semantic_valid(image)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (!athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_OVERFLOW_3, &section)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    const athena_status_t status = athena_package_section_view(
+        &image->package->header, image->package->payload, &section, view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view->version != ATHENA_PACKAGE_SECTION_VERSION ||
+        view->stride != sizeof(athena_css3_overflow_t) || view->flags != 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    uint16_t previous_node = 0u;
+    for (uint16_t index = 0u; index < view->count; ++index)
+    {
+        athena_css3_overflow_t record;
+        memcpy(&record, view->data + (size_t)index * sizeof(record), sizeof(record));
+        athena_dom_node_t node;
+        if (!athena_detail_overflow3_fields(&record) || record.node_index >= image->nodes.count ||
+            (record.declaration_index != ATHENA_INVALID_ID16 &&
+                record.declaration_index >= image->declarations.count) ||
+            (index != 0u && record.node_index <= previous_node) ||
+            !athena_dom_node(image, record.node_index, &node) ||
+            (node.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        previous_node = record.node_index;
+    }
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_overflow3_get(const athena_semantic_image_t* image,
+    uint16_t key, const athena_feature_extension_t* extension,
+    athena_css3_overflow_t* output, uint8_t by_node) ATHENA_NOEXCEPT
+{
+    if (output == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(output, 0, sizeof(*output));
+    const athena_status_t enabled = athena_detail_overflow3_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_overflow3_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    uint16_t found = key;
+    if (by_node != 0u)
+    {
+        uint16_t left = 0u, right = view.count;
+        while (left < right)
+        {
+            const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+            uint16_t node_index;
+            memcpy(&node_index, view.data + (size_t)middle * sizeof(athena_css3_overflow_t),
+                sizeof(node_index));
+            if (node_index < key) left = (uint16_t)(middle + 1u);
+            else right = middle;
+        }
+        if (left >= view.count) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+        found = left;
+        uint16_t node_index;
+        memcpy(&node_index, view.data + (size_t)found * sizeof(athena_css3_overflow_t),
+            sizeof(node_index));
+        if (node_index != key) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    }
+    if (found >= view.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memcpy(output, view.data + (size_t)found * sizeof(*output), sizeof(*output));
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_overflow_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_overflow_t* record) ATHENA_NOEXCEPT
+{
+    return athena_detail_overflow3_get(image, record_index, extension, record, 0u);
+}
+
+athena_status_t athena_css3_overflow(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_css3_overflow_t* record) ATHENA_NOEXCEPT
+{
+    return athena_detail_overflow3_get(image, node_index, extension, record, 1u);
+}
+#else
+athena_status_t athena_css3_overflow_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_overflow_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)record_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_css3_overflow(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_css3_overflow_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)node_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+#endif
+
 #if ATHENA_TEXT_DECOR3_ENABLED && ATHENA_PAINT_ENABLED
 uint8_t athena_css3_decoration_fragment(const athena_css3_text_decoration_t* record,
     uint8_t part, uint16_t fragment_index, float font_size, float x, float y,
@@ -35325,6 +35637,15 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
         return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
     }
 #endif
+#if !ATHENA_OVERFLOW3_ENABLED
+    athena_package_section_t overflow3_section;
+    if (athena_package_section_find(&package->header, package->payload,
+        ATHENA_PACKAGE_SECTION_OVERFLOW_3, &overflow3_section) != 0u)
+    {
+        memset(image, 0, sizeof(*image));
+        return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    }
+#endif
     athena_package_section_view_t profile_view;
 #if ATHENA_ZOOM_ENABLED
     const athena_status_t profile_status = athena_detail_zoom_section(package,
@@ -36441,7 +36762,8 @@ static athena_status_t athena_detail_paint_open(const athena_package_t* package,
         athena_layout_box_t box;
         if (!athena_layout_box(&frame->layout, clip.box_index, &box) ||
             ((index != 0u) && (clip.box_index <= previous_clip_box)) ||
-            (clip.reserved != 0u) || ((clip.parent != ATHENA_INVALID_ID16) &&
+            (clip.reserved & (uint16_t)~ATHENA_CSS3_OVERFLOW_CLIP_BOTH) != 0u ||
+            ((clip.parent != ATHENA_INVALID_ID16) &&
                 (clip.parent >= index)))
         {
             return athena_detail_paint_fail(frame,
@@ -36497,6 +36819,54 @@ static athena_status_t athena_detail_paint_open(const athena_package_t* package,
             }
         }
 #endif
+#if ATHENA_OVERFLOW3_ENABLED
+        athena_css3_overflow_t overflow;
+        const athena_status_t overflow_status = athena_css3_overflow(&semantic,
+            box.node_index, 0, &overflow);
+        if (overflow_status == ATHENA_STATUS_SUCCESS)
+        {
+            float border[4] = {box.x, box.y, box.width, box.height};
+            float padding[4] = {box.x, box.y, box.width, box.height};
+            float content[4] = {box.x, box.y, box.width, box.height};
+#if ATHENA_BORDER3_ENABLED
+            athena_css3_border_radius_t border_radius;
+            if (athena_css3_border_radius(&semantic, box.node_index, 0, &border_radius) ==
+                ATHENA_STATUS_SUCCESS)
+            {
+                padding[0] += (float)border_radius.border_width_q4[3] / 16.0f;
+                padding[1] += (float)border_radius.border_width_q4[0] / 16.0f;
+                padding[2] -= (float)(border_radius.border_width_q4[1] +
+                    border_radius.border_width_q4[3]) / 16.0f;
+                padding[3] -= (float)(border_radius.border_width_q4[0] +
+                    border_radius.border_width_q4[2]) / 16.0f;
+            }
+#endif
+            content[0] = padding[0] + box.padding[3];
+            content[1] = padding[1] + box.padding[0];
+            content[2] = padding[2] - box.padding[1] - box.padding[3];
+            content[3] = padding[3] - box.padding[0] - box.padding[2];
+            float resolved[4];
+            uint8_t axes = 0u;
+            if (athena_css3_overflow_clip(&overflow, border, padding, content, &axes, resolved) !=
+                ATHENA_STATUS_SUCCESS)
+                return athena_detail_paint_fail(frame,
+                    (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT);
+            x = resolved[0];
+            y = resolved[1];
+            right = resolved[0] + resolved[2];
+            bottom = resolved[1] + resolved[3];
+            clip.reserved = axes;
+        }
+        else if (overflow_status != ATHENA_STATUS_UNSUPPORTED_FEATURE || clip.reserved != 0u)
+        {
+            return athena_detail_paint_fail(frame,
+                (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT);
+        }
+#else
+        if (clip.reserved != 0u)
+            return athena_detail_paint_fail(frame,
+                (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT);
+#endif
 #if ATHENA_CSS2_POSITION_ENABLED
         athena_css2_position_t position;
         if (athena_css2_position(&semantic, box.node_index, &position) == ATHENA_STATUS_SUCCESS &&
@@ -36516,12 +36886,24 @@ static athena_status_t athena_detail_paint_open(const athena_package_t* package,
             athena_paint_clip_t parent;
             memcpy(&parent, frame->clips.data + (size_t)clip.parent * sizeof(parent),
                 sizeof(parent));
-            const float parent_right = parent.x + parent.width;
-            const float parent_bottom = parent.y + parent.height;
-            x = x > parent.x ? x : parent.x;
-            y = y > parent.y ? y : parent.y;
-            right = right < parent_right ? right : parent_right;
-            bottom = bottom < parent_bottom ? bottom : parent_bottom;
+            const uint8_t child_axes = clip.reserved == 0u ?
+                (uint8_t)ATHENA_CSS3_OVERFLOW_CLIP_BOTH : (uint8_t)clip.reserved;
+            const uint8_t parent_axes = parent.reserved == 0u ?
+                (uint8_t)ATHENA_CSS3_OVERFLOW_CLIP_BOTH : (uint8_t)parent.reserved;
+            if ((parent_axes & ATHENA_CSS3_OVERFLOW_CLIP_HORIZONTAL) != 0u)
+            {
+                const float parent_right = parent.x + parent.width;
+                x = x > parent.x ? x : parent.x;
+                right = right < parent_right ? right : parent_right;
+            }
+            if ((parent_axes & ATHENA_CSS3_OVERFLOW_CLIP_VERTICAL) != 0u)
+            {
+                const float parent_bottom = parent.y + parent.height;
+                y = y > parent.y ? y : parent.y;
+                bottom = bottom < parent_bottom ? bottom : parent_bottom;
+            }
+            clip.reserved = clip.reserved == 0u && parent.reserved == 0u ? 0u :
+                (uint16_t)(child_axes | parent_axes);
             depth = (uint16_t)(parent.depth + 1u);
         }
         const float width = right > x ? right - x : 0.0f;
@@ -36571,21 +36953,38 @@ static athena_status_t athena_detail_paint_open(const athena_package_t* package,
             athena_paint_command_t command;
             memcpy(&command, frame->commands.data +
                 (size_t)command_index * sizeof(command), sizeof(command));
+            athena_layout_box_t box;
+            if (!athena_layout_box(&frame->layout, command.box_index, &box))
+                return athena_detail_paint_fail(frame,
+                    (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT);
             uint16_t expected_clip = athena_detail_paint_nearest_clip(frame, command.box_index);
-            if ((command.kind == ATHENA_PAINT_BOX_SHADOW || command.kind == ATHENA_PAINT_ROUNDED_BORDER) &&
-                expected_clip != ATHENA_INVALID_ID16)
+            const uint8_t parent_clip_allowed = (uint8_t)(command.kind == ATHENA_PAINT_BOX_SHADOW ||
+                command.kind == ATHENA_PAINT_ROUNDED_BORDER ||
+                ((command.kind == ATHENA_PAINT_RECT || command.kind == ATHENA_PAINT_ROUNDED_RECT) &&
+                    command.source_index == ATHENA_INVALID_ID16 && command.x == box.x && command.y == box.y &&
+                    command.width == box.width && command.height == box.height &&
+                    command.color == box.background));
+            if (parent_clip_allowed != 0u && expected_clip != ATHENA_INVALID_ID16)
             {
                 athena_paint_clip_t background_clip;
+                athena_package_section_t overflow_section;
                 if (athena_paint_clip(frame, expected_clip, &background_clip) &&
+                    ((command.kind == ATHENA_PAINT_BOX_SHADOW || command.kind == ATHENA_PAINT_ROUNDED_BORDER) ||
+                        (background_clip.box_index == command.box_index &&
+                            athena_package_section_find(&package->header, package->payload,
+                                ATHENA_PACKAGE_SECTION_OVERFLOW_3, &overflow_section))) &&
                     command.clip_index == background_clip.parent)
                     expected_clip = command.clip_index;
             }
-            athena_layout_box_t box;
             if ((command.kind != batch.pipeline) ||
-                (command.clip_index != batch.clip_index) || (command.flags != 0u) ||
-                (command.kind <= ATHENA_PAINT_LINEAR_GRADIENT && command.reserved != 0u) ||
+                (command.clip_index != batch.clip_index) ||
+                (command.kind != ATHENA_PAINT_TEXT && command.flags != 0u) ||
+                (command.kind == ATHENA_PAINT_TEXT &&
+                    ((command.flags & (uint8_t)~ATHENA_PAINT_COMMAND_TEXT_ELLIPSIS) != 0u ||
+                        (command.flags == 0u && command.reserved != 0u))) ||
+                (command.kind <= ATHENA_PAINT_LINEAR_GRADIENT && command.kind != ATHENA_PAINT_TEXT &&
+                    command.reserved != 0u) ||
                 (command.kind >= ATHENA_PAINT_ROUNDED_RECT && command.reserved > ATHENA_INVALID_ID16) ||
-                !athena_layout_box(&frame->layout, command.box_index, &box) ||
                 !athena_detail_layout_number(command.x) ||
                 !athena_detail_layout_number(command.y) ||
                 !athena_detail_layout_number(command.width) ||
@@ -36595,6 +36994,15 @@ static athena_status_t athena_detail_paint_open(const athena_package_t* package,
             {
                 return athena_detail_paint_fail(frame,
                     (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT);
+            }
+            if (command.kind == ATHENA_PAINT_TEXT &&
+                (command.flags & ATHENA_PAINT_COMMAND_TEXT_ELLIPSIS) != 0u)
+            {
+                athena_layout_text_t text;
+                if (!athena_layout_text(&frame->layout, command.source_index, &text) ||
+                    text.glyph_count == 0u || command.reserved >= text.glyph_count)
+                    return athena_detail_paint_fail(frame,
+                        (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT);
             }
             if (command.kind == ATHENA_PAINT_RECT)
             {
@@ -37076,10 +37484,13 @@ static const uint8_t athena_detail_font5x7[53][7] = {
 
 static const uint8_t athena_detail_font_fallback[7] =
     {0x1F,0x11,0x11,0x11,0x11,0x11,0x1F};
+static const uint8_t athena_detail_font_ellipsis[7] =
+    {0x00,0x00,0x00,0x00,0x00,0x15,0x00};
 
 static const uint8_t* athena_detail_render_glyph(uint32_t codepoint)
     ATHENA_NOEXCEPT
 {
+    if (codepoint == 0x2026u) return athena_detail_font_ellipsis;
     if (codepoint == 46u) return athena_detail_font5x7[0];
     if ((codepoint >= 65u) && (codepoint <= 90u))
     {
@@ -37090,6 +37501,20 @@ static const uint8_t* athena_detail_render_glyph(uint32_t codepoint)
         return athena_detail_font5x7[codepoint - 70u];
     }
     return athena_detail_font_fallback;
+}
+
+static uint8_t athena_detail_render_overflow_glyph(const athena_paint_command_t* command,
+    const athena_package_section_view_t* glyphs, uint16_t index,
+    athena_layout_glyph_t* glyph) ATHENA_NOEXCEPT
+{
+    memcpy(glyph, glyphs->data + (size_t)index * sizeof(*glyph), sizeof(*glyph));
+    if ((command->flags & ATHENA_PAINT_COMMAND_TEXT_ELLIPSIS) != 0u && index >= command->reserved)
+    {
+        if (index > command->reserved) return 0u;
+        glyph->codepoint = 0x2026u;
+        glyph->flags = ATHENA_LAYOUT_GLYPH_FALLBACK;
+    }
+    return 1u;
 }
 #endif
 
@@ -37333,10 +37758,18 @@ static void athena_detail_render_fill(athena_render_target_t* target,
     float bottom = y + height;
     if (clip != 0)
     {
-        left = left > clip->x ? left : clip->x;
-        top = top > clip->y ? top : clip->y;
-        right = right < clip->x + clip->width ? right : clip->x + clip->width;
-        bottom = bottom < clip->y + clip->height ? bottom : clip->y + clip->height;
+        const uint8_t axes = clip->reserved == 0u ?
+            (uint8_t)ATHENA_CSS3_OVERFLOW_CLIP_BOTH : (uint8_t)clip->reserved;
+        if ((axes & ATHENA_CSS3_OVERFLOW_CLIP_HORIZONTAL) != 0u)
+        {
+            left = left > clip->x ? left : clip->x;
+            right = right < clip->x + clip->width ? right : clip->x + clip->width;
+        }
+        if ((axes & ATHENA_CSS3_OVERFLOW_CLIP_VERTICAL) != 0u)
+        {
+            top = top > clip->y ? top : clip->y;
+            bottom = bottom < clip->y + clip->height ? bottom : clip->y + clip->height;
+        }
     }
     const uint16_t x0 = athena_detail_raster_floor(left, target->width);
     const uint16_t y0 = athena_detail_raster_floor(top, target->height);
@@ -37419,10 +37852,18 @@ static void athena_detail_render_gradient(athena_render_target_t* target,
     float right = command->x + command->width, bottom = command->y + command->height;
     if (clip != 0)
     {
-        left = left > clip->x ? left : clip->x;
-        top = top > clip->y ? top : clip->y;
-        right = right < clip->x + clip->width ? right : clip->x + clip->width;
-        bottom = bottom < clip->y + clip->height ? bottom : clip->y + clip->height;
+        const uint8_t axes = clip->reserved == 0u ?
+            (uint8_t)ATHENA_CSS3_OVERFLOW_CLIP_BOTH : (uint8_t)clip->reserved;
+        if ((axes & ATHENA_CSS3_OVERFLOW_CLIP_HORIZONTAL) != 0u)
+        {
+            left = left > clip->x ? left : clip->x;
+            right = right < clip->x + clip->width ? right : clip->x + clip->width;
+        }
+        if ((axes & ATHENA_CSS3_OVERFLOW_CLIP_VERTICAL) != 0u)
+        {
+            top = top > clip->y ? top : clip->y;
+            bottom = bottom < clip->y + clip->height ? bottom : clip->y + clip->height;
+        }
     }
     const uint16_t x0 = athena_detail_raster_floor(left, target->width);
     const uint16_t y0 = athena_detail_raster_floor(top, target->height);
@@ -37591,10 +38032,18 @@ static void athena_detail_render_rounded(athena_render_target_t* target,
     float right = command->x + command->width, bottom = command->y + command->height;
     if (clip != 0)
     {
-        left = left > clip->x ? left : clip->x;
-        top = top > clip->y ? top : clip->y;
-        right = right < clip->x + clip->width ? right : clip->x + clip->width;
-        bottom = bottom < clip->y + clip->height ? bottom : clip->y + clip->height;
+        const uint8_t axes = clip->reserved == 0u ?
+            (uint8_t)ATHENA_CSS3_OVERFLOW_CLIP_BOTH : (uint8_t)clip->reserved;
+        if ((axes & ATHENA_CSS3_OVERFLOW_CLIP_HORIZONTAL) != 0u)
+        {
+            left = left > clip->x ? left : clip->x;
+            right = right < clip->x + clip->width ? right : clip->x + clip->width;
+        }
+        if ((axes & ATHENA_CSS3_OVERFLOW_CLIP_VERTICAL) != 0u)
+        {
+            top = top > clip->y ? top : clip->y;
+            bottom = bottom < clip->y + clip->height ? bottom : clip->y + clip->height;
+        }
     }
     const uint16_t x0 = athena_detail_raster_floor(left, target->width);
     const uint16_t y0 = athena_detail_raster_floor(top, target->height);
@@ -37663,10 +38112,18 @@ static void athena_detail_render_shadow(athena_render_target_t* target,
     float right = command->x + command->width, bottom = command->y + command->height;
     if (clip != 0)
     {
-        left = left > clip->x ? left : clip->x;
-        top = top > clip->y ? top : clip->y;
-        right = right < clip->x + clip->width ? right : clip->x + clip->width;
-        bottom = bottom < clip->y + clip->height ? bottom : clip->y + clip->height;
+        const uint8_t axes = clip->reserved == 0u ?
+            (uint8_t)ATHENA_CSS3_OVERFLOW_CLIP_BOTH : (uint8_t)clip->reserved;
+        if ((axes & ATHENA_CSS3_OVERFLOW_CLIP_HORIZONTAL) != 0u)
+        {
+            left = left > clip->x ? left : clip->x;
+            right = right < clip->x + clip->width ? right : clip->x + clip->width;
+        }
+        if ((axes & ATHENA_CSS3_OVERFLOW_CLIP_VERTICAL) != 0u)
+        {
+            top = top > clip->y ? top : clip->y;
+            bottom = bottom < clip->y + clip->height ? bottom : clip->y + clip->height;
+        }
     }
     const uint16_t x0 = athena_detail_raster_floor(left, target->width);
     const uint16_t y0 = athena_detail_raster_floor(top, target->height);
@@ -37812,11 +38269,8 @@ static athena_status_t athena_detail_render_text(athena_render_context_t* contex
     for (uint16_t index = 0u; index < glyphs.count; ++index)
     {
         athena_layout_glyph_t glyph;
-        memcpy(&glyph, glyphs.data + (size_t)index * sizeof(glyph), sizeof(glyph));
-        if (glyph.codepoint <= 32u)
-        {
-            continue;
-        }
+        if (!athena_detail_render_overflow_glyph(command, &glyphs, index, &glyph) ||
+            glyph.codepoint <= 32u) continue;
         *has_geometry = 1u;
         const uint8_t* rows = athena_detail_render_glyph(glyph.codepoint);
         for (uint16_t row = 0u; row < 7u; ++row)
@@ -38463,8 +38917,9 @@ static athena_status_t athena_detail_d3d_init(athena_render_context_t* context,
         memset(atlas, 0, sizeof(atlas));
         for (uint16_t codepoint = 0u; codepoint < 128u; ++codepoint)
         {
-            if (codepoint <= 32u) continue;
+            if (codepoint < 32u) continue;
             const uint8_t* rows = codepoint == 127u ? athena_detail_font_fallback :
+                codepoint == 32u ? athena_detail_font_ellipsis :
                 athena_detail_render_glyph(codepoint);
             for (uint16_t row = 0u; row < 7u; ++row)
             {
@@ -38770,11 +39225,10 @@ static athena_status_t athena_detail_d3d_draw(athena_render_context_t* context,
                          ++glyph_index)
                     {
                         athena_layout_glyph_t glyph;
-                        memcpy(&glyph, glyphs.data + (size_t)glyph_index *
-                            sizeof(glyph), sizeof(glyph));
-                        if (glyph.codepoint <= 32u) continue;
-                        const uint16_t codepoint = glyph.codepoint < 128u ?
-                            (uint16_t)glyph.codepoint : 127u;
+                        if (!athena_detail_render_overflow_glyph(&command, &glyphs, glyph_index,
+                            &glyph) || glyph.codepoint <= 32u) continue;
+                        const uint16_t codepoint = glyph.codepoint == 0x2026u ? 32u :
+                            glyph.codepoint < 128u ? (uint16_t)glyph.codepoint : 127u;
                         const float u0 = (float)(codepoint % 16u) / 16.0f;
                         const float v0 = (float)(codepoint / 16u) / 8.0f;
                         float x = glyph.x;
@@ -38837,10 +39291,16 @@ static athena_status_t athena_detail_d3d_draw(athena_render_context_t* context,
             }
             athena_detail_render_zoom_rect(frame, &clip.x, &clip.y,
                 &clip.width, &clip.height);
-            scissor.left = athena_detail_d3d_floor(clip.x, target->width);
-            scissor.top = athena_detail_d3d_floor(clip.y, target->height);
-            scissor.right = athena_detail_d3d_ceil(clip.x + clip.width, target->width);
-            scissor.bottom = athena_detail_d3d_ceil(clip.y + clip.height, target->height);
+            const uint8_t axes = clip.reserved == 0u ?
+                (uint8_t)ATHENA_CSS3_OVERFLOW_CLIP_BOTH : (uint8_t)clip.reserved;
+            scissor.left = (axes & ATHENA_CSS3_OVERFLOW_CLIP_HORIZONTAL) != 0u ?
+                athena_detail_d3d_floor(clip.x, target->width) : 0;
+            scissor.top = (axes & ATHENA_CSS3_OVERFLOW_CLIP_VERTICAL) != 0u ?
+                athena_detail_d3d_floor(clip.y, target->height) : 0;
+            scissor.right = (axes & ATHENA_CSS3_OVERFLOW_CLIP_HORIZONTAL) != 0u ?
+                athena_detail_d3d_ceil(clip.x + clip.width, target->width) : (LONG)target->width;
+            scissor.bottom = (axes & ATHENA_CSS3_OVERFLOW_CLIP_VERTICAL) != 0u ?
+                athena_detail_d3d_ceil(clip.y + clip.height, target->height) : (LONG)target->height;
         }
         if ((scissor.right <= scissor.left) || (scissor.bottom <= scissor.top))
         {
@@ -39157,9 +39617,13 @@ athena_status_t athena_render_draw(athena_render_context_t* context,
             {
                 return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
             }
-            if ((athena_detail_raster_floor(clip.x, target->width) >=
+            const uint8_t axes = clip.reserved == 0u ?
+                (uint8_t)ATHENA_CSS3_OVERFLOW_CLIP_BOTH : (uint8_t)clip.reserved;
+            if (((axes & ATHENA_CSS3_OVERFLOW_CLIP_HORIZONTAL) != 0u &&
+                    athena_detail_raster_floor(clip.x, target->width) >=
                     athena_detail_raster_ceil(clip.x + clip.width, target->width)) ||
-                (athena_detail_raster_floor(clip.y, target->height) >=
+                ((axes & ATHENA_CSS3_OVERFLOW_CLIP_VERTICAL) != 0u &&
+                    athena_detail_raster_floor(clip.y, target->height) >=
                     athena_detail_raster_ceil(clip.y + clip.height, target->height)))
             {
                 continue;

@@ -1,5 +1,64 @@
 # Athena — история выполненной работы
 
+## 2026-12-31 — Этап 5.8.6: CSS Overflow Level 3
+
+1. **Feature 103 и append-only Overflow3 model.**
+   - Добавлены default-on `ATHENA_OVERFLOW3_ENABLED`, extended feature 103, section 102 и independent runtime switch. Compile-off lookup/resolvers возвращают `NOT_COMPILED`, runtime-off lookup — `UNSUPPORTED_FEATURE`; compile-disabled layout loader отклоняет section 102.
+   - Section 102 содержит **14-byte records**: node/declaration indices, physical x/y modes, clip origin, scroll/gutter flags, signed Q4 clip margin, text-overflow start/end и zeroed reserved field. Records строго отсортированы по node и проверяются перед binary lookup.
+   - C99 `athena_css3_overflow_at`, `athena_css3_overflow`, `athena_css3_overflow_clip` и `athena_css3_overflow_scroll` решают clip rectangles, axis masks и bounded programmatic offsets через caller-owned inputs. Dynamic scroll manager и скрытые caches не добавляются.
+
+2. **Cascade, axis computation и paint clips.**
+   - Реализованы `overflow`, x/y longhands, flow longhands, visible/hidden/clip/scroll/auto/overlay, clip-margin origins и signed lengths, `text-overflow: clip | ellipsis`, scroll-behavior и scrollbar-gutter. Specified visible axis становится auto при scrollable other axis; inherit/initial/unset и invalid suppression атомарны.
+   - Clip-only boxes используют visual-box origin и expansion; scrollable boxes clamp clip-margin к padding edge, включая negative margins. Axis bits используют reserved field существующего `athena_paint_clip_t`, поэтому record size/ABI старых packages сохранены. Reference и D3D11 применяют одинаковые masks.
+   - Background элемента, создавшего overflow clip, использует parent clip, а descendants — clip контейнера. Это устранило исчезновение background в content-box reftest и сохранило clipping дочерних backgrounds. Validator разрешает parent clip только для точно идентифицированного own-background и существующих shadow/rounded-border commands.
+   - Добавлен `grey` alias в named-color lookups. CSS Cascade 3 включён в Overflow3 manifests, поэтому unchanged upstream inline `style=` declarations исполняются полностью.
+   - Own-background parent rule активируется только при наличии section 102. Два legacy `reserved=0` при nested clips остаются нулём, а не превращаются в `3`; это сохранило byte identity старых packages. Пять обнаруженных полным CTest regressions исправлены и повторно пройдены без изменения старых goldens.
+
+3. **Classic gutters и bounded text-overflow.**
+   - `stable` и `stable both-edges` резервируют classic 15px gutters в inline flow без изменения border box/padding clip edge. Содержимое получает уменьшенную flow width; overflow-dependent auto gutter selection не заявляется.
+   - Для 50px container с two gutters content width — 20px, child geometry — **(10,190,70,30)**. Исправленный 200-pixel mismatch стал **0 / 307 200**.
+   - Append-only `ATHENA_PAINT_COMMAND_TEXT_ELLIPSIS` и 16-bit kept-glyph count сохраняют исходный layout. Reference/D3D11 заменяют следующий glyph на U+2026 с built-in fallback; `keep < glyph_count` обязателен. Для 64px/8px advance — **7 retained glyphs + ellipsis**. Полный BiDi/general shaping не объявляется.
+   - C99 scroll resolver ограничивает requested offsets на каждой scrollable axis; visible/clip всегда возвращают 0. `scroll-behavior` остаётся computed flag, smooth animation не заявляется.
+   - Отдельный RECT/TEXT-only D3D fixture имеет **4 736 bytes / 28 sections / 6 commands / 6 draw calls**, FNV-1a `0xBAEDA5F3`. Реальный D3D11 WARP и reference совпадают полным RGBA `memcmp` для crossed-axis clips и U+2026; rounded-border limitation текущего backend обойдена отдельным input, а не пропуском теста.
+
+4. **Executable main/upstream evidence.**
+   - Main package — **11 008 bytes / 32 sections / 25 commands / 25 batches**, FNV-1a `0x89A12EB8`, RGBA `0x4A598359`, **21 record**. Pixel package — **6 976 bytes / 32 sections / 14 commands / 14 batches**, FNV-1a `0xE271B2F8`, RGBA `0x9D8BC0F9`, **15 records**.
+   - C99 unit/package/pixel/disabled/upstream runners проверяют records, ordering, clip resolvers, nested/axis masks, gutter geometry, ellipsis, runtime/compile switches, actual pixels и два sequential reads. Compile-disabled feature 103 отклоняет records, resolvers и готовый package.
+   - Неизменённые `overflow-clip-margin-visual-box-and-value.html` и reference исполняются через style extraction и CSS Cascade 3. Packages — `0x259BB3EA` и `0xB0627A63`, **actual/reference RGBA имеет 0 differing bytes**; actual — **30 sections / 9 commands / 9 batches / 9 records**.
+   - Полный recursive `css/css-overflow` inventory — **1 616 files = 1 supported / 1 100 pending / 515 excluded**, tree `df0779d4f242ea404832d3b85ade20b81831801b`, FNV-1a `0x6890C619`. `tools/overflow3_evidence.py --check` — **0 changed**.
+
+5. **Brave computed и per-pixel gate.**
+   - Brave **159.1.101.68**, 640×480, DPR 1: **0 differing pixels / 307 200**, max channel delta 0. Подтверждены **12 target computed profiles** и **18 exact geometry records**.
+   - Промежуточные 200 pixels у scroll/gutter boundary проанализированы и устранены реализацией classic gutter reservation; waiver не использовался. Pixel fixture покрывает clip origins, negative margins, crossed axes и classic gutters.
+   - Dynamic scroll manager, smooth animation, overflow-dependent auto gutter, rounded clip corners, full scrollable overflow area, full BiDi shaping, complete Overflow3, full WPT и browser-identical rendering не объявляются.
+
+6. **Registry и интеграция.**
+   - Добавлены Overflow3 evidence links для `overflow`, `overflow-x`, `overflow-y`, `overflow-clip-margin` и `text-overflow`; общий registry — **139 PASS** после закрытия четырёх profile records. `scroll-behavior` и `scrollbar-gutter` не получают полный property PASS из-за animation/auto-gutter scope.
+   - Ordered manifest — **1 249 cases**. Добавлены C99 unit/package/pixel/disabled/upstream runners, CMake corpus, English module/case docs, root/IDE README и `validate_overflow3` с input/package/PNG identity и per-pixel acceptance.
+   - Offline projects — **301/301/368/368/368**, native tests — **239**, append-only GUIDs `...021B–0221`. Пять committed solutions перегенерированы; generated registry changes — **13 files**, `--check` — **0 changed**.
+   - Focused Overflow3 CTest — **6/6**. Manifest/license validation — **1 249 cases**, **5/5 solutions**, **238 native tests**, source/sanitizer guards успешны. `AGENTS.md` — **32 397 bytes**, ниже 32 KiB.
+
+7. **Полный VS2026 и D3D11 acceptance.**
+   - Полный VS2026 Debug build и CTest — **1 485/1 485**, **174.54 s** на финальном portability-fixed tree, включая **1 094 registry tests**, conformance, stress, profiler и все Overflow3 runners. Пять ранних regressions исправлены; итоговый rerun полностью зелёный.
+   - `athena_css3_overflow_d3d11_smoke` подтверждает реальный WARP/reference RGBA parity для axis clips и U+2026. Пакет имеет **4 736 bytes / 28 sections / 6 commands / 6 draw calls**, FNV-1a `0xBAEDA5F3`.
+   - Focused Overflow3 CTest — **7/7**. Manifest/license validation — **1 249 cases**, **5/5 solutions**, **239 native tests**, registry **139 PASS**, source/sanitizer guards успешны. `git diff --check` и artifact audit успешны.
+
+8. **VS2013 compiler/runtime verification.**
+   - Committed v120 solution собран и исполнен в **Win32/x64 × Debug/Release** за **7:43**. Каждая конфигурация выполнила **239 tests**, включая Overflow3 default/disabled/package/pixel/upstream и D3D11/reference parity. Все четыре успешны; `VS2013 four-configuration verification passed` подтверждено отдельным log check.
+   - Исходный runtime `sizeof(record)==14` вызвал C4127 при `/WX`; проверка переведена в `ATHENA_STATIC_ASSERT`, после чего повторная матрица полностью успешна. Финальный log содержит **0 warnings / 0 errors** во всех сборках.
+
+   - Committed VS2026 solution и полный native runner завершены за **3:03**. Все core/tool/application executables, bake integrations и Overflow3 runners успешны; `Native solution verification passed: vs26` подтверждено отдельным log check.
+
+9. **WSL GCC/Clang Release и portability acceptance.**
+   - GCC `-Wconversion` выявил неявное окончательное float-to-int16 conversion в Box3 Q4 rounding. Промежуточные rounded float values теперь именованы и приводятся явно, поэтому сериализованное поведение и goldens не изменились. Смешение enum/unsigned в Overflow3 axis-mask исправлено явными `uint8_t` casts.
+   - GCC **13.3.0** и Clang **20.1.8** независимо собрали baker/default/disabled/package/pixel/upstream/D3D11 targets и прошли по **7/7 focused tests**. Каждый evidence `--check` сообщил **0 changed**; WSL manifests подтвердили **1 249 cases**, **2 364 partial mappings**, **5/5 solutions**, **239 native tests**, registry **139 PASS** и все source/sanitizer guards. Общий WSL gate — **4:02**.
+   - Первая failed GCC сборка не засчитана как test evidence: build/test/evidence этапы повторного gate соединены обязательными `&&`, CTest использует `--no-tests=error`. Исправления применены к source перед успешным повторным прогоном.
+
+10. **Финальный native gate.**
+   - На portability-fixed tree повторены VS2013 Win32/x64 × Debug/Release: все четыре конфигурации выполнили **239 tests**, `VS2013 four-configuration verification passed` подтверждено логом.
+   - Committed VS2026 solution и полный native runner завершились успешно, включая applications, bake integrations, D3D11 и Overflow3 runners; `Native solution verification passed: vs26` подтверждено логом. Единый финальный VS2026/manifests/VS2013/VS2026 gate — **17:18**.
+   - Windows evidence и registry `--check` — **0 changed**; manifests — **1 249 cases**, **139 PASS**. `git diff --check` успешен, `AGENTS.md` — **32 397 bytes**, root build artifacts и `athena.cpp` отсутствуют. Этап готов к публикации; следующий пункт — **5.8.7 Fragmentation и acceptance**.
+
 ## 2026-12-31 — Этап 5.8.5: CSS Positioned Layout Level 3
 
 1. **Feature 102 и append-only Positioned3 model.**

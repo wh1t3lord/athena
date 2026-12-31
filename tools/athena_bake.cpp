@@ -1306,6 +1306,7 @@ namespace
         bool display3_seen = false;
         bool inline3_seen = false;
         bool position3_seen = false;
+        bool overflow3_seen = false;
         uint8_t source_origin = ATHENA_CSS2_ORIGIN_AUTHOR_NORMAL;
         char line[1024];
         while ((status == ATHENA_STATUS_SUCCESS) && (fgets(line, sizeof(line), file) != 0))
@@ -2476,6 +2477,21 @@ namespace
                 feature_extensions.words[(ATHENA_FEATURE_POSITION_3 -
                     ATHENA_FEATURE_EXTENSION_BASE) / ATHENA_FEATURE_BITS_PER_WORD] |=
                     (uint16_t)((uint16_t)1u << ((ATHENA_FEATURE_POSITION_3 -
+                    ATHENA_FEATURE_EXTENSION_BASE) % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+            }
+            else if (strcmp(command, "overflow3") == 0)
+            {
+                if (overflow3_seen || (*arguments != '\0') ||
+                    (config.css_profile != ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST))
+                    status = ATHENA_STATUS_INVALID_ARGUMENT;
+                overflow3_seen = true;
+#if !ATHENA_OVERFLOW3_ENABLED || !ATHENA_CSS_VALUES3_ENABLED || !ATHENA_CSS_SYNTAX3_ENABLED
+                status = ATHENA_STATUS_NOT_COMPILED;
+#else
+                feature_extensions.words[(ATHENA_FEATURE_OVERFLOW_3 -
+                    ATHENA_FEATURE_EXTENSION_BASE) / ATHENA_FEATURE_BITS_PER_WORD] |=
+                    (uint16_t)((uint16_t)1u << ((ATHENA_FEATURE_OVERFLOW_3 -
                     ATHENA_FEATURE_EXTENSION_BASE) % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
             }
@@ -4823,7 +4839,8 @@ namespace
             struct named_color { const char* name; uint32_t rgba; };
             static const named_color colors[] = {
                 {"aqua", 0x00FFFFFFu}, {"black", 0x000000FFu}, {"blue", 0x0000FFFFu},
-                {"fuchsia", 0xFF00FFFFu}, {"gray", 0x808080FFu}, {"green", 0x008000FFu},
+                {"fuchsia", 0xFF00FFFFu}, {"gray", 0x808080FFu}, {"grey", 0x808080FFu},
+            {"green", 0x008000FFu},
                 {"lime", 0x00FF00FFu}, {"maroon", 0x800000FFu}, {"navy", 0x000080FFu},
                 {"olive", 0x808000FFu}, {"purple", 0x800080FFu}, {"red", 0xFF0000FFu},
                 {"silver", 0xC0C0C0FFu}, {"teal", 0x008080FFu}, {"white", 0xFFFFFFFFu},
@@ -14802,6 +14819,9 @@ namespace
             uint8_t position3_profile;
             athena_css3_position_t position3;
             athena_css3_position_t parent_position3;
+            uint8_t overflow3_profile;
+            athena_css3_overflow_t overflow3;
+            athena_css3_overflow_t parent_overflow3;
             athena_css21_delta_t css21_delta;
             athena_css2_aural_t aural;
             athena_css2_aural_t parent_aural;
@@ -14980,6 +15000,7 @@ namespace
         athena::vector<athena_css3_display_t> display3_records_;
         athena::vector<athena_css3_inline_t> inline3_records_;
         athena::vector<athena_css3_position_t> position3_records_;
+        athena::vector<athena_css3_overflow_t> overflow3_records_;
         uint8_t text3_soft_wrap_;
         athena::vector<athena_css2_counter_t> active_counters_;
         athena::vector<athena_css1_pseudo_t> pseudos_;
@@ -15002,6 +15023,7 @@ namespace
         uint8_t display3_;
         uint8_t inline3_;
         uint8_t position3_;
+        uint8_t overflow3_;
         uint8_t html50_controls_;
         uint8_t css1_font_;
         uint8_t css1_color_;
@@ -15206,6 +15228,12 @@ namespace
             computed_style& style, priority* priorities) ATHENA_NOEXCEPT;
         athena_css3_position_t position3_record(const computed_style& style) const ATHENA_NOEXCEPT;
         athena_status_t append_position3(uint16_t node_index, const computed_style& style) ATHENA_NOEXCEPT;
+        static uint8_t overflow3_mode(const uint8_t* data, uint32_t size, uint8_t& mode) ATHENA_NOEXCEPT;
+        static void overflow3_apply_layout(computed_style& style) ATHENA_NOEXCEPT;
+        static athena_status_t apply_overflow3_declaration(const semantic_builder& semantic,
+            const athena_css_declaration_t& declaration, uint16_t property,
+            computed_style& style, priority* priorities) ATHENA_NOEXCEPT;
+        athena_status_t append_overflow3(uint16_t node_index, const computed_style& style) ATHENA_NOEXCEPT;
         static bool box3_skip(const uint8_t* data, uint32_t size, uint32_t& cursor) ATHENA_NOEXCEPT;
         static bool box3_atom(const uint8_t* data, uint32_t size, const computed_style& style,
             uint8_t kind, int16_t& length_q4, int16_t& percentage_q4,
@@ -15447,10 +15475,10 @@ namespace
               cascade3_records_(memory), color3_records_(memory), background3_layers_(memory),
               border3_radii_(memory), border3_shadows_(memory), font3_records_(memory), font3_features_(memory),
               text3_records_(memory), text3_breaks_(memory), decor3_records_(memory), emphasis3_records_(memory),
-              box3_records_(memory), sizing3_records_(memory), display3_records_(memory), inline3_records_(memory), position3_records_(memory), text3_soft_wrap_(0u), active_counters_(memory), pseudos_(memory), list_image_requests_(memory),
+              box3_records_(memory), sizing3_records_(memory), display3_records_(memory), inline3_records_(memory), position3_records_(memory), overflow3_records_(memory), text3_soft_wrap_(0u), active_counters_(memory), pseudos_(memory), list_image_requests_(memory),
               vertical_glyphs_(memory), box_map_(memory), candidates_(memory), word_(memory), depth_(0u),
               color3_(0u), background3_(0u), border3_(0u), font3_(0u), text3_(0u), textdecor3_(0u),
-              box3_(0u), sizing3_(0u), display3_(0u), inline3_(0u), position3_(0u), html50_controls_(0u), css1_font_(0u), css1_color_(0u),
+              box3_(0u), sizing3_(0u), display3_(0u), inline3_(0u), position3_(0u), overflow3_(0u), html50_controls_(0u), css1_font_(0u), css1_color_(0u),
               css1_background_(0u), css1_spacing_(0u), css1_decoration_(0u), css1_transform_(0u),
               css1_align_(0u), css1_indent_(0u), css1_vertical_align_(0u), css1_margin_(0u),
               css1_padding_(0u), css1_border_(0u), css1_border_color_(0u),
@@ -15526,6 +15554,7 @@ namespace
                 display3_records_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 inline3_records_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 position3_records_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                overflow3_records_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 active_counters_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 pseudos_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 list_image_requests_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -15572,6 +15601,7 @@ namespace
                 display3_records_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
                 inline3_records_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
                 position3_records_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
+                overflow3_records_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
                 active_counters_.reserve(32u) == ATHENA_STATUS_SUCCESS;
         }
 
@@ -15820,6 +15850,11 @@ namespace
             position3_ = enabled;
         }
 
+        void set_overflow3(uint8_t enabled) ATHENA_NOEXCEPT
+        {
+            overflow3_ = enabled;
+        }
+
         bool ready() const ATHENA_NOEXCEPT
         {
             return ready_;
@@ -15890,6 +15925,7 @@ namespace
             display3_records_.clear();
             inline3_records_.clear();
             position3_records_.clear();
+            overflow3_records_.clear();
             text3_soft_wrap_ = 0u;
             active_counters_.clear();
             quote_depth_ = 0u;
@@ -16972,7 +17008,7 @@ namespace
                     caption_style.font3_profile = font3_;
                     caption_style.text3_profile = text3_;
                     caption_style.textdecor3_profile = textdecor3_;
-                    priority caption_priorities[161];
+                    priority caption_priorities[170];
                     memset(caption_priorities, 0, sizeof(caption_priorities));
                     status = gather_rules(semantic, child, candidates_);
                     if (status == ATHENA_STATUS_SUCCESS)
@@ -17732,6 +17768,7 @@ namespace
         style.position3.containing_node = ATHENA_INVALID_ID16;
         style.position3.flags = ATHENA_CSS3_POSITION_AUTO_SIDES | ATHENA_CSS3_POSITION_Z_AUTO;
         style.parent_position3 = parent_style != 0 ? parent_style->position3 : style.position3;
+        style.parent_overflow3 = parent_style != 0 ? parent_style->overflow3 : style.overflow3;
         if (parent_style != 0 && inline3_ != 0u)
         {
             style.inline3.line_fit_edges = parent_style->inline3.line_fit_edges;
@@ -19561,7 +19598,8 @@ namespace
         else if (string_equal(semantic, string_id, "red")) output = 0xFF0000FFu;
         else if (string_equal(semantic, string_id, "green")) output = 0x008000FFu;
         else if (string_equal(semantic, string_id, "blue")) output = 0x0000FFFFu;
-        else if (string_equal(semantic, string_id, "gray")) output = 0x808080FFu;
+        else if (string_equal(semantic, string_id, "gray") ||
+            string_equal(semantic, string_id, "grey")) output = 0x808080FFu;
         else if (string_equal(semantic, string_id, "yellow")) output = 0xFFFF00FFu;
         else
         {
@@ -19614,7 +19652,8 @@ namespace
         struct named_color { const char* name; uint32_t rgba; };
         static const named_color names[] = {
             {"aqua", 0x00FFFFFFu}, {"black", 0x000000FFu}, {"blue", 0x0000FFFFu},
-            {"fuchsia", 0xFF00FFFFu}, {"gray", 0x808080FFu}, {"green", 0x008000FFu},
+            {"fuchsia", 0xFF00FFFFu}, {"gray", 0x808080FFu}, {"grey", 0x808080FFu},
+            {"green", 0x008000FFu},
             {"lime", 0x00FF00FFu}, {"maroon", 0x800000FFu}, {"navy", 0x000080FFu},
             {"olive", 0x808000FFu}, {"purple", 0x800080FFu}, {"red", 0xFF0000FFu},
             {"silver", 0xC0C0C0FFu}, {"teal", 0x008080FFu}, {"white", 0xFFFFFFFFu},
@@ -20614,8 +20653,7 @@ namespace
         length_q4 = 0;
         percentage_q4 = 0;
         automatic = 0u;
-        if (size == 0u || (kind != ATHENA_CSS3_BOX_MARGIN && kind != ATHENA_CSS3_BOX_PADDING))
-            return false;
+        if (size == 0u || kind > 3u) return false;
         if (semantic_builder::equal_literal(data, size, "auto", 4u, true))
         {
             if (kind != ATHENA_CSS3_BOX_MARGIN) return false;
@@ -20731,8 +20769,10 @@ namespace
         if (length != length || percentage != percentage ||
             length < -32768.0f || length > 32767.0f ||
             percentage < -32768.0f || percentage > 32767.0f) return false;
-        length_q4 = (int16_t)(length >= 0.0f ? length + 0.5f : length - 0.5f);
-        percentage_q4 = (int16_t)(percentage >= 0.0f ? percentage + 0.5f : percentage - 0.5f);
+        const float rounded_length = length >= 0.0f ? length + 0.5f : length - 0.5f;
+        const float rounded_percentage = percentage >= 0.0f ? percentage + 0.5f : percentage - 0.5f;
+        length_q4 = (int16_t)rounded_length;
+        percentage_q4 = (int16_t)rounded_percentage;
         return true;
     }
 
@@ -21117,7 +21157,8 @@ namespace
         struct named_color { const char* name; uint32_t rgba; };
         static const named_color names[] = {
             {"aqua", 0x00FFFFFFu}, {"black", 0x000000FFu}, {"blue", 0x0000FFFFu},
-            {"fuchsia", 0xFF00FFFFu}, {"gray", 0x808080FFu}, {"green", 0x008000FFu},
+            {"fuchsia", 0xFF00FFFFu}, {"gray", 0x808080FFu}, {"grey", 0x808080FFu},
+            {"green", 0x008000FFu},
             {"lime", 0x00FF00FFu}, {"maroon", 0x800000FFu}, {"navy", 0x000080FFu},
             {"olive", 0x808000FFu}, {"purple", 0x800080FFu}, {"red", 0xFF0000FFu},
             {"silver", 0xC0C0C0FFu}, {"teal", 0x008080FFu}, {"white", 0xFFFFFFFFu},
@@ -22060,6 +22101,22 @@ namespace
             string_equal(semantic, declaration.property_name_id, "inset-block")) property = 159u;
         else if (style.position3_profile != 0u &&
             string_equal(semantic, declaration.property_name_id, "inset-inline")) property = 160u;
+        else if (style.overflow3_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "overflow-x")) property = 162u;
+        else if (style.overflow3_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "overflow-y")) property = 163u;
+        else if (style.overflow3_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "overflow-block")) property = 164u;
+        else if (style.overflow3_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "overflow-inline")) property = 165u;
+        else if (style.overflow3_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "overflow-clip-margin")) property = 166u;
+        else if (style.overflow3_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "text-overflow")) property = 167u;
+        else if (style.overflow3_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "scroll-behavior")) property = 168u;
+        else if (style.overflow3_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "scrollbar-gutter")) property = 169u;
         else if (string_equal(semantic, declaration.property_name_id, "width"))
             property = style.css1_box_size_profile != 0u ? 64u : 3u;
         else if (string_equal(semantic, declaration.property_name_id, "height"))
@@ -22128,7 +22185,8 @@ namespace
             if (string_equal(semantic, declaration.property_name_id, "text-emphasis-position")) property = 145u;
         }
         else if (string_equal(semantic, declaration.property_name_id, "overflow"))
-            property = style.css2_position_profile != 0u ? 81u : 9u;
+            property = style.overflow3_profile != 0u ? 161u :
+                style.css2_position_profile != 0u ? 81u : 9u;
         else if (string_equal(semantic, declaration.property_name_id, "position")) property = 11u;
         else if (string_equal(semantic, declaration.property_name_id, "font-family")) property = 14u;
         else if (string_equal(semantic, declaration.property_name_id, "font-weight")) property = 15u;
@@ -22280,6 +22338,8 @@ namespace
         }
         const athena_css_rule_t& rule = semantic.rules_[declaration.rule_index];
         const priority next = rule_priority(semantic, rule, declaration);
+        if (style.overflow3_profile != 0u && property >= 161u && property <= 169u)
+            return apply_overflow3_declaration(semantic, declaration, property, style, priorities);
         if (style.position3_profile != 0u && (property == 11u ||
             (property >= 75u && property <= 79u) || (property >= 158u && property <= 160u)))
             return apply_position3_declaration(semantic, declaration, property, style, priorities);
@@ -24359,6 +24419,7 @@ namespace
         style.parent_display3 = context.parent_display3;
         style.parent_inline3 = context.parent_inline3;
         style.parent_position3 = context.parent_position3;
+        style.parent_overflow3 = context.parent_overflow3;
         style.parent_position_z_auto = context.parent_position_z_auto;
         memcpy(style.parent_sizing_values_q4, context.parent_sizing_values_q4,
             sizeof(style.parent_sizing_values_q4));
@@ -24418,6 +24479,7 @@ namespace
         style.display3_profile = previous.display3_profile;
         style.inline3_profile = previous.inline3_profile;
         style.position3_profile = previous.position3_profile;
+        style.overflow3_profile = previous.overflow3_profile;
         style.css1_profile = previous.css1_profile;
         style.css1_color_profile = previous.css1_color_profile;
         style.css1_background_profile = previous.css1_background_profile;
@@ -24536,8 +24598,15 @@ namespace
                 reset.position3 = parent_style->position3;
             reset.position3.declaration_index = ATHENA_INVALID_ID16;
         }
+        if (reset.overflow3_profile != 0u)
+        {
+            memset(&reset.overflow3, 0, sizeof(reset.overflow3));
+            reset.overflow3.declaration_index = ATHENA_INVALID_ID16;
+            if ((css3_flags & ATHENA_CSS3_CASCADE_INHERIT) != 0u && parent_style != 0)
+                reset.overflow3 = parent_style->overflow3;
+        }
         style = reset;
-        for (uint16_t property = 1u; property < 161u; ++property)
+        for (uint16_t property = 1u; property < 170u; ++property)
         {
             if (property == 10u || property == 72u || property == 73u) continue;
             priorities[property] = all_priority;
@@ -25718,6 +25787,237 @@ namespace
         return position3_records_.push_back(record);
     }
 
+    static uint8_t overflow3_scrollable(uint8_t mode) ATHENA_NOEXCEPT
+    {
+        return (uint8_t)(mode >= ATHENA_CSS3_OVERFLOW_HIDDEN && mode <= ATHENA_CSS3_OVERFLOW_AUTO);
+    }
+
+    uint8_t layout_builder::overflow3_mode(const uint8_t* data, uint32_t size, uint8_t& mode) ATHENA_NOEXCEPT
+    {
+        if (semantic_builder::equal_literal(data, size, "visible", 7u, true))
+            mode = ATHENA_CSS3_OVERFLOW_VISIBLE;
+        else if (semantic_builder::equal_literal(data, size, "hidden", 6u, true))
+            mode = ATHENA_CSS3_OVERFLOW_HIDDEN;
+        else if (semantic_builder::equal_literal(data, size, "scroll", 6u, true))
+            mode = ATHENA_CSS3_OVERFLOW_SCROLL;
+        else if (semantic_builder::equal_literal(data, size, "clip", 4u, true))
+            mode = ATHENA_CSS3_OVERFLOW_CLIP;
+        else if (semantic_builder::equal_literal(data, size, "auto", 4u, true) ||
+            semantic_builder::equal_literal(data, size, "overlay", 7u, true))
+            mode = ATHENA_CSS3_OVERFLOW_AUTO;
+        else return 0u;
+        return 1u;
+    }
+
+    void layout_builder::overflow3_apply_layout(computed_style& style) ATHENA_NOEXCEPT
+    {
+        if (style.overflow3.overflow_x == ATHENA_CSS3_OVERFLOW_VISIBLE &&
+            overflow3_scrollable(style.overflow3.overflow_y) != 0u)
+            style.overflow3.overflow_x = ATHENA_CSS3_OVERFLOW_AUTO;
+        if (style.overflow3.overflow_y == ATHENA_CSS3_OVERFLOW_VISIBLE &&
+            overflow3_scrollable(style.overflow3.overflow_x) != 0u)
+            style.overflow3.overflow_y = ATHENA_CSS3_OVERFLOW_AUTO;
+        style.overflow_mode = style.overflow3.overflow_y;
+        style.overflow_hidden = (uint8_t)(style.overflow3.overflow_x != ATHENA_CSS3_OVERFLOW_VISIBLE ||
+            style.overflow3.overflow_y != ATHENA_CSS3_OVERFLOW_VISIBLE);
+    }
+
+    athena_status_t layout_builder::apply_overflow3_declaration(const semantic_builder& semantic,
+        const athena_css_declaration_t& declaration, uint16_t property,
+        computed_style& style, priority* priorities) ATHENA_NOEXCEPT
+    {
+        const athena_css_rule_t& rule = semantic.rules_[declaration.rule_index];
+        const priority next = rule_priority(semantic, rule, declaration);
+        const uint8_t inherit = (uint8_t)string_equal(semantic, declaration.value_id, "inherit");
+        const uint8_t initial = (uint8_t)string_equal(semantic, declaration.value_id, "initial");
+        const uint8_t unset = (uint8_t)string_equal(semantic, declaration.value_id, "unset");
+        const athena_interned_string_t& text = semantic.strings_[declaration.value_id];
+        const uint8_t* data = semantic.bytes(text);
+        if (property >= 161u && property <= 165u)
+        {
+            uint8_t values[2] = {ATHENA_CSS3_OVERFLOW_VISIBLE, ATHENA_CSS3_OVERFLOW_VISIBLE};
+            if (inherit != 0u)
+            {
+                values[0] = style.parent_overflow3.overflow_x;
+                values[1] = style.parent_overflow3.overflow_y;
+            }
+            else if (!initial && !unset)
+            {
+                if (property != 161u)
+                {
+                    if (!overflow3_mode(data, text.size, values[property == 162u || property == 165u ? 0u : 1u]))
+                        return ATHENA_STATUS_SUCCESS;
+                }
+                else
+                {
+                    uint32_t cursor = 0u;
+                    uint8_t count = 0u;
+                    for (;;)
+                    {
+                        if (!box3_skip(data, text.size, cursor)) return ATHENA_STATUS_SUCCESS;
+                        if (cursor == text.size) break;
+                        if (count == 2u) return ATHENA_STATUS_SUCCESS;
+                        const uint32_t begin = cursor;
+                        while (cursor < text.size && !layout_space(data[cursor]) &&
+                            data[cursor] != (uint8_t)'/' ) ++cursor;
+                        if (!overflow3_mode(data + begin, cursor - begin, values[count]))
+                            return ATHENA_STATUS_SUCCESS;
+                        ++count;
+                    }
+                    if (count == 0u) return ATHENA_STATUS_SUCCESS;
+                    if (count == 1u) values[1] = values[0];
+                }
+            }
+            const uint8_t first = property == 161u ? 162u :
+                (property == 162u || property == 165u ? 162u : 163u);
+            const uint8_t last = property == 161u ? 163u : first;
+            uint8_t changed = 0u;
+            for (uint8_t axis = first; axis <= last; ++axis)
+            {
+                if (!better(next, priorities[axis])) continue;
+                if (axis == 162u) style.overflow3.overflow_x = values[0];
+                else style.overflow3.overflow_y = values[1];
+                priorities[axis] = next;
+                changed = 1u;
+            }
+            if (changed == 0u) return ATHENA_STATUS_SUCCESS;
+        }
+        else
+        {
+            if (!better(next, priorities[property])) return ATHENA_STATUS_SUCCESS;
+            if (property == 166u)
+            {
+                uint8_t origin = ATHENA_CSS3_OVERFLOW_ORIGIN_PADDING_BOX;
+                int16_t margin = 0;
+                if (inherit != 0u)
+                {
+                    origin = style.parent_overflow3.clip_origin;
+                    margin = style.parent_overflow3.clip_margin_q4;
+                }
+                else if (!initial && !unset)
+                {
+                    uint32_t cursor = 0u;
+                    uint8_t origin_seen = 0u, length_seen = 0u, count = 0u;
+                    for (;;)
+                    {
+                        if (!box3_skip(data, text.size, cursor)) return ATHENA_STATUS_SUCCESS;
+                        if (cursor == text.size) break;
+                        if (++count > 2u) return ATHENA_STATUS_SUCCESS;
+                        const uint32_t begin = cursor;
+                        uint8_t depth = 0u;
+                        while (cursor < text.size)
+                        {
+                            const uint8_t value = data[cursor];
+                            if (depth == 0u && layout_space(value)) break;
+                            if (value == (uint8_t)'(') ++depth;
+                            else if (value == (uint8_t)')')
+                            {
+                                if (depth == 0u) return ATHENA_STATUS_SUCCESS;
+                                --depth;
+                            }
+                            ++cursor;
+                        }
+                        if (depth != 0u) return ATHENA_STATUS_SUCCESS;
+                        const uint32_t size = cursor - begin;
+                        if (semantic_builder::equal_literal(data + begin, size, "border-box", 10u, true))
+                        {
+                            if (origin_seen != 0u) return ATHENA_STATUS_SUCCESS;
+                            origin = ATHENA_CSS3_OVERFLOW_ORIGIN_BORDER_BOX;
+                            origin_seen = 1u;
+                        }
+                        else if (semantic_builder::equal_literal(data + begin, size, "padding-box", 11u, true))
+                        {
+                            if (origin_seen != 0u) return ATHENA_STATUS_SUCCESS;
+                            origin = ATHENA_CSS3_OVERFLOW_ORIGIN_PADDING_BOX;
+                            origin_seen = 1u;
+                        }
+                        else if (semantic_builder::equal_literal(data + begin, size, "content-box", 11u, true))
+                        {
+                            if (origin_seen != 0u) return ATHENA_STATUS_SUCCESS;
+                            origin = ATHENA_CSS3_OVERFLOW_ORIGIN_CONTENT_BOX;
+                            origin_seen = 1u;
+                        }
+                        else
+                        {
+                            int16_t percentage = 0;
+                            uint8_t automatic = 0u;
+                            const uint8_t parsed = box3_atom(data + begin, size, style, 3u,
+                                margin, percentage, automatic);
+                            if (length_seen != 0u || parsed == 0u || percentage != 0 || automatic != 0u)
+                                return ATHENA_STATUS_SUCCESS;
+                            length_seen = 1u;
+                        }
+                    }
+                    if (count == 0u) return ATHENA_STATUS_SUCCESS;
+                }
+                style.overflow3.clip_origin = origin;
+                style.overflow3.clip_margin_q4 = margin;
+            }
+            else if (property == 167u)
+            {
+                uint8_t mode = ATHENA_CSS3_TEXT_OVERFLOW_CLIP;
+                if (inherit != 0u) mode = style.parent_overflow3.text_overflow_end;
+                else if (!initial && !unset)
+                {
+                    if (string_equal(semantic, declaration.value_id, "ellipsis"))
+                        mode = ATHENA_CSS3_TEXT_OVERFLOW_ELLIPSIS;
+                    else if (!string_equal(semantic, declaration.value_id, "clip"))
+                        return ATHENA_STATUS_SUCCESS;
+                }
+                style.overflow3.text_overflow_start = mode;
+                style.overflow3.text_overflow_end = mode;
+            }
+            else if (property == 168u)
+            {
+                uint8_t flags = style.overflow3.flags & (uint8_t)~ATHENA_CSS3_OVERFLOW_SCROLL_SMOOTH;
+                if (inherit != 0u)
+                    flags |= style.parent_overflow3.flags & ATHENA_CSS3_OVERFLOW_SCROLL_SMOOTH;
+                else if (!initial && !unset)
+                {
+                    if (string_equal(semantic, declaration.value_id, "smooth"))
+                        flags |= ATHENA_CSS3_OVERFLOW_SCROLL_SMOOTH;
+                    else if (!string_equal(semantic, declaration.value_id, "auto"))
+                        return ATHENA_STATUS_SUCCESS;
+                }
+                style.overflow3.flags = flags;
+            }
+            else if (property == 169u)
+            {
+                uint8_t flags = style.overflow3.flags &
+                    (uint8_t)~(ATHENA_CSS3_OVERFLOW_GUTTER_STABLE | ATHENA_CSS3_OVERFLOW_GUTTER_BOTH_EDGES);
+                if (inherit != 0u)
+                    flags |= style.parent_overflow3.flags &
+                        (ATHENA_CSS3_OVERFLOW_GUTTER_STABLE | ATHENA_CSS3_OVERFLOW_GUTTER_BOTH_EDGES);
+                else if (!initial && !unset)
+                {
+                    if (string_equal(semantic, declaration.value_id, "stable"))
+                        flags |= ATHENA_CSS3_OVERFLOW_GUTTER_STABLE;
+                    else if (string_equal(semantic, declaration.value_id, "stable both-edges"))
+                        flags |= ATHENA_CSS3_OVERFLOW_GUTTER_STABLE | ATHENA_CSS3_OVERFLOW_GUTTER_BOTH_EDGES;
+                    else if (string_equal(semantic, declaration.value_id, "both-edges stable"))
+                        flags |= ATHENA_CSS3_OVERFLOW_GUTTER_STABLE | ATHENA_CSS3_OVERFLOW_GUTTER_BOTH_EDGES;
+                    else if (!string_equal(semantic, declaration.value_id, "auto"))
+                        return ATHENA_STATUS_SUCCESS;
+                }
+                style.overflow3.flags = flags;
+            }
+            else return ATHENA_STATUS_SUCCESS;
+            priorities[property] = next;
+        }
+        style.overflow3.declaration_index = (uint16_t)(&declaration - semantic.declarations_.data());
+        overflow3_apply_layout(style);
+        return ATHENA_STATUS_SUCCESS;
+    }
+
+    athena_status_t layout_builder::append_overflow3(uint16_t node_index,
+        const computed_style& style) ATHENA_NOEXCEPT
+    {
+        athena_css3_overflow_t record = style.overflow3;
+        record.node_index = node_index;
+        record.reserved = 0u;
+        return overflow3_records_.push_back(record);
+    }
+
     float layout_builder::width_of(const computed_style& style, float parent_width)
         ATHENA_NOEXCEPT
     {
@@ -26171,6 +26471,25 @@ namespace
         {
             next.flow_right = next.left + box.width - border[1] - border[3];
             next.right = next.flow_right;
+        }
+        if (style.overflow3_profile != 0u &&
+            overflow3_scrollable(style.overflow3.overflow_y) != 0u)
+        {
+            float gutter_start = 0.0f, gutter_end = 0.0f;
+            if ((style.overflow3.flags & ATHENA_CSS3_OVERFLOW_GUTTER_STABLE) != 0u ||
+                style.overflow3.overflow_y == ATHENA_CSS3_OVERFLOW_SCROLL)
+            {
+                gutter_end = 15.0f;
+                if ((style.overflow3.flags & ATHENA_CSS3_OVERFLOW_GUTTER_BOTH_EDGES) != 0u)
+                    gutter_start = 15.0f;
+            }
+            if (gutter_start != 0.0f || gutter_end != 0.0f)
+            {
+                next.flow_left += gutter_start;
+                next.flow_right -= gutter_end;
+                next.left = next.flow_left;
+                next.right = next.flow_right < next.left ? next.left : next.flow_right;
+            }
         }
         if ((style.css1_float_profile != 0u || style.css2_position_profile != 0u) &&
             style.float_mode == 0u)
@@ -28364,7 +28683,7 @@ namespace
                 style.css1_pseudo_profile = css1_pseudo_;
                 style.css2_text_profile = (uint8_t)(css2_text_ || css3_cascade_ || textdecor3_);
                 style.css2_position_profile = (uint8_t)(css2_position_ != 0u || display3_ != 0u ||
-                    position3_ != 0u);
+                    position3_ != 0u || overflow3_ != 0u);
                 style.css2_sizing_profile = (uint8_t)(css2_sizing_ != 0u || sizing3_ != 0u);
                 style.css2_table_profile = css2_table_;
                 style.css2_content_profile = css2_content_;
@@ -28385,6 +28704,7 @@ namespace
                 style.display3_profile = display3_;
                 style.inline3_profile = inline3_;
                 style.position3_profile = position3_;
+                style.overflow3_profile = overflow3_;
                 if (style.css1_display_profile != 0u || style.css1_list_style_profile != 0u)
                 {
                     if (is_tag(semantic, node, "ul") || is_tag(semantic, node, "ol"))
@@ -28414,7 +28734,7 @@ namespace
                     css1_line_height_refresh(style);
                 }
                 if (display3_ != 0u) display3_from_legacy(style);
-                priority priorities[161];
+                priority priorities[170];
                 memset(priorities, 0, sizeof(priorities));
                 status = gather_rules(semantic, index, candidates_);
                 if (status == ATHENA_STATUS_SUCCESS)
@@ -29003,6 +29323,12 @@ namespace
                     status = append_position3(index, style);
                     if (status != ATHENA_STATUS_SUCCESS) return status;
                 }
+                if (overflow3_ != 0u)
+                {
+                    overflow3_apply_layout(style);
+                    status = append_overflow3(index, style);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                }
                 if (css1_pseudo_ != 0u && semantic.css1_pseudo_document())
                 {
                     athena_css1_pseudo_t value;
@@ -29586,6 +29912,12 @@ namespace
                 position3_records_.data(), (uint16_t)sizeof(athena_css3_position_t),
                 position3_records_.size(), 2u);
         }
+        if (status == ATHENA_STATUS_SUCCESS && overflow3_ != 0u)
+        {
+            status = add_records(sections, ATHENA_PACKAGE_SECTION_OVERFLOW_3,
+                overflow3_records_.data(), (uint16_t)sizeof(athena_css3_overflow_t),
+                overflow3_records_.size(), 2u);
+        }
         if (status == ATHENA_STATUS_SUCCESS && css2_origins_ != 0u && origin_cascades_.size() != 0u)
         {
             status = add_records(sections, ATHENA_PACKAGE_SECTION_CSS_2_CASCADE_ORIGINS,
@@ -29627,6 +29959,23 @@ namespace
             return 0;
         }
 
+        static const athena_css3_overflow_t* find_overflow3(const layout_builder& layout,
+            uint16_t node_index) ATHENA_NOEXCEPT
+        {
+            if (layout.overflow3_ == 0u) return 0;
+            uint16_t left = 0u, right = layout.overflow3_records_.size();
+            while (left < right)
+            {
+                const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+                if (layout.overflow3_records_[middle].node_index < node_index)
+                    left = (uint16_t)(middle + 1u);
+                else right = middle;
+            }
+            return left < layout.overflow3_records_.size() &&
+                layout.overflow3_records_[left].node_index == node_index ?
+                &layout.overflow3_records_[left] : 0;
+        }
+
         static bool visible_box(const layout_builder& layout, uint16_t node_index) ATHENA_NOEXCEPT
         {
             if (layout.display3_ != 0u)
@@ -29664,6 +30013,49 @@ namespace
                 layout.border3_radii_[left].node_index != node_index) return 0;
             if (record_index != 0) *record_index = left;
             return &layout.border3_radii_[left];
+        }
+
+        static athena_status_t overflow3_clip(const layout_builder& layout,
+            const athena_layout_box_t& box, uint8_t& axes, float rect[4]) ATHENA_NOEXCEPT
+        {
+            const athena_css3_overflow_t* record = find_overflow3(layout, box.node_index);
+            if (record == 0) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+            float border[4] = {box.x, box.y, box.width, box.height};
+            float padding[4] = {box.x, box.y, box.width, box.height};
+            float content[4] = {box.x, box.y, box.width, box.height};
+            const athena_css3_border_radius_t* radius = find_radius(layout, box.node_index);
+            if (radius != 0)
+            {
+                padding[0] += (float)radius->border_width_q4[3] / 16.0f;
+                padding[1] += (float)radius->border_width_q4[0] / 16.0f;
+                padding[2] -= (float)(radius->border_width_q4[1] + radius->border_width_q4[3]) / 16.0f;
+                padding[3] -= (float)(radius->border_width_q4[0] + radius->border_width_q4[2]) / 16.0f;
+            }
+            content[0] = padding[0] + box.padding[3];
+            content[1] = padding[1] + box.padding[0];
+            content[2] = padding[2] - box.padding[1] - box.padding[3];
+            content[3] = padding[3] - box.padding[0] - box.padding[2];
+            return athena_css3_overflow_clip(record, border, padding, content, &axes, rect);
+        }
+
+        static uint16_t overflow3_text_keep(const layout_builder& layout,
+            const athena_layout_box_t& box, const athena_layout_text_t& text,
+            float width) ATHENA_NOEXCEPT
+        {
+            const athena_css3_overflow_t* record = find_overflow3(layout, box.node_index);
+            if (record == 0 || record->text_overflow_end != ATHENA_CSS3_TEXT_OVERFLOW_ELLIPSIS ||
+                text.glyph_count == 0u || text.font_size == 0u) return text.glyph_count;
+            uint8_t axes = 0u;
+            float rect[4];
+            if (overflow3_clip(layout, box, axes, rect) != ATHENA_STATUS_SUCCESS ||
+                (axes & ATHENA_CSS3_OVERFLOW_CLIP_HORIZONTAL) == 0u ||
+                text.x + width <= rect[0] + rect[2]) return text.glyph_count;
+            const float advance = (float)text.font_size * 0.5f;
+            float available = rect[0] + rect[2] - text.x;
+            if (available < 0.0f) available = 0.0f;
+            uint32_t keep = (uint32_t)(available / advance);
+            if (keep >= text.glyph_count) return text.glyph_count;
+            return keep == 0u ? 0u : (uint16_t)(keep - 1u);
         }
 
         static void background_insets(const layout_builder& layout, const athena_layout_box_t& box,
@@ -29994,6 +30386,13 @@ namespace
                 text.color, text.x, text.y, width, (float)text.font_size,
                 ATHENA_PAINT_TEXT);
             if (status != ATHENA_STATUS_SUCCESS) return status;
+            const uint16_t ellipsis_keep = overflow3_text_keep(layout,
+                layout.boxes_[box_index], text, width);
+            if (ellipsis_keep < text.glyph_count)
+            {
+                commands_[commands_.size() - 1u].flags = ATHENA_PAINT_COMMAND_TEXT_ELLIPSIS;
+                commands_[commands_.size() - 1u].reserved = ellipsis_keep;
+            }
             if (layout.textdecor3_ != 0u)
             {
                 status = append_emphasis3(layout, layout.boxes_[box_index], text, text_index);
@@ -30300,6 +30699,16 @@ namespace
                 clip.height = box.height;
                 clip.box_index = box_index;
                 clip.parent = parent;
+                uint8_t overflow_axes = 0u;
+                float overflow_rect[4];
+                if (overflow3_clip(layout, box, overflow_axes, overflow_rect) == ATHENA_STATUS_SUCCESS)
+                {
+                    clip.x = overflow_rect[0];
+                    clip.y = overflow_rect[1];
+                    clip.width = overflow_rect[2];
+                    clip.height = overflow_rect[3];
+                    clip.reserved = overflow_axes;
+                }
                 const athena_css2_position_t* position = find_position(layout, box.node_index);
                 if (position != 0 && (position->flags & ATHENA_CSS2_CLIP_ENABLED) != 0u)
                 {
@@ -30315,16 +30724,28 @@ namespace
                 if (parent != ATHENA_INVALID_ID16)
                 {
                     const athena_paint_clip_t& parent_clip = clips_[parent];
-                    const float right = clip.x + clip.width < parent_clip.x +
-                        parent_clip.width ? clip.x + clip.width : parent_clip.x +
-                        parent_clip.width;
-                    const float bottom = clip.y + clip.height < parent_clip.y +
-                        parent_clip.height ? clip.y + clip.height : parent_clip.y +
-                        parent_clip.height;
-                    clip.x = clip.x > parent_clip.x ? clip.x : parent_clip.x;
-                    clip.y = clip.y > parent_clip.y ? clip.y : parent_clip.y;
+                    const uint8_t child_axes = clip.reserved == 0u ?
+                        (uint8_t)ATHENA_CSS3_OVERFLOW_CLIP_BOTH : (uint8_t)clip.reserved;
+                    const uint8_t parent_axes = parent_clip.reserved == 0u ?
+                        (uint8_t)ATHENA_CSS3_OVERFLOW_CLIP_BOTH : (uint8_t)parent_clip.reserved;
+                    float right = clip.x + clip.width;
+                    float bottom = clip.y + clip.height;
+                    if ((parent_axes & ATHENA_CSS3_OVERFLOW_CLIP_HORIZONTAL) != 0u)
+                    {
+                        right = right < parent_clip.x + parent_clip.width ? right :
+                            parent_clip.x + parent_clip.width;
+                        clip.x = clip.x > parent_clip.x ? clip.x : parent_clip.x;
+                    }
+                    if ((parent_axes & ATHENA_CSS3_OVERFLOW_CLIP_VERTICAL) != 0u)
+                    {
+                        bottom = bottom < parent_clip.y + parent_clip.height ? bottom :
+                            parent_clip.y + parent_clip.height;
+                        clip.y = clip.y > parent_clip.y ? clip.y : parent_clip.y;
+                    }
                     clip.width = right > clip.x ? right - clip.x : 0.0f;
                     clip.height = bottom > clip.y ? bottom - clip.y : 0.0f;
+                    clip.reserved = clip.reserved == 0u && parent_clip.reserved == 0u ? 0u :
+                        (uint16_t)(child_axes | parent_axes);
                     clip.depth = (uint16_t)(parent_clip.depth + 1u);
                 }
                 if (clips_.size() == 65535u)
@@ -30369,6 +30790,10 @@ namespace
                             (uint8_t)(rounded != 0u ? ATHENA_PAINT_ROUNDED_RECT : ATHENA_PAINT_RECT));
                         if (status != ATHENA_STATUS_SUCCESS) return status;
                         if (rounded != 0u) commands_[commands_.size() - 1u].reserved = radius_index;
+                        const uint16_t own_clip = clip_for_box_[box_index];
+                        if (layout.overflow3_ != 0u && own_clip != ATHENA_INVALID_ID16 &&
+                            clips_[own_clip].box_index == box_index)
+                            commands_[commands_.size() - 1u].clip_index = clips_[own_clip].parent;
                     }
                 }
                 const uint8_t rounded_border = (uint8_t)(find_radius(layout, box.node_index) != 0);
@@ -31688,6 +32113,9 @@ namespace
             layout.set_position3((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST &&
                 athena_feature_set_contains_extension(&feature_extensions,
                     ATHENA_FEATURE_POSITION_3) != 0u));
+            layout.set_overflow3((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST &&
+                athena_feature_set_contains_extension(&feature_extensions,
+                    ATHENA_FEATURE_OVERFLOW_3) != 0u));
             layout.set_html50_controls((uint8_t)((config.optional_features[
                 ATHENA_FEATURE_HTML_5_0_CONTROLS / ATHENA_FEATURE_BITS_PER_WORD] &
                 (uint16_t)(1u << (ATHENA_FEATURE_HTML_5_0_CONTROLS % ATHENA_FEATURE_BITS_PER_WORD))) != 0u));

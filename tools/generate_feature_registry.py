@@ -285,6 +285,9 @@ CSS3_PROPERTY_EVIDENCE = {
     ("CSS_BACKGROUNDS_3", "border-bottom-right-radius"): ("001239_css3_borders", "golden/borders-v1.json"),
     ("CSS_BACKGROUNDS_3", "border-bottom-left-radius"): ("001239_css3_borders", "golden/borders-v1.json"),
     ("CSS_BACKGROUNDS_3", "box-shadow"): ("001239_css3_borders", "golden/borders-v1.json"),
+    ("CSS_FONTS_3", "font-kerning"): ("001241_css3_fonts", "golden/fonts-v1.json"),
+    ("CSS_FONTS_3", "font-synthesis"): ("001241_css3_fonts", "golden/fonts-v1.json"),
+    ("CSS_FONTS_3", "font-feature-settings"): ("001241_css3_fonts", "golden/fonts-v1.json"),
 }
 
 
@@ -441,7 +444,7 @@ def profile_status(group, module):
         return "PASS"
     if css21_evidence(group) is not None and module["id"] == "CSS_2_1":
         return "PASS"
-    if css3_evidence(group) is not None and module["id"] in ("CSS_COLOR_3", "CSS_BACKGROUNDS_3"):
+    if css3_evidence(group) is not None and module["id"] in ("CSS_COLOR_3", "CSS_BACKGROUNDS_3", "CSS_FONTS_3"):
         return "PASS"
     if html10_record(module) and group["kind"] in ("html", "behavior"):
         return "PASS"

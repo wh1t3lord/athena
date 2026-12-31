@@ -592,6 +592,15 @@ $tests = @(
     ) },
     @{ Name = 'athena_css3_visual_acceptance_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001240_css3_visual_acceptance\golden\acceptance-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_fonts_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001241_css3_fonts\golden\fonts-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_fonts_disabled_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001241_css3_fonts\golden\fonts-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_fonts_upstream_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001241_css3_fonts\golden\upstream-kerning-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

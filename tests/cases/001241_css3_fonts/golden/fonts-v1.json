@@ -1,0 +1,136 @@
+{
+  "browser_comparisons": {
+    "author_exact": 9,
+    "browser_pixel_identity_claimed": false,
+    "browser_png_sha256": "e639619f49081a8d9ece6e7bbc1112ef2f5a358791869bbda87f4677acf2cc47",
+    "browser_version": "Brave Browser 159.1.101.68",
+    "comparison": "All nine computed profiles match; initial small-caps revision delta is explicit",
+    "documented_deltas": [
+      "initial-synthesis-small-caps"
+    ],
+    "documents": 1,
+    "dpr": 1,
+    "from_surface": true,
+    "geometry_exact": 9,
+    "metadata_fnv1a": "0xB1A48525",
+    "raster_pixel_deltas": 13185,
+    "reference_rgba_fnv1a": "0xCEB9E8C5",
+    "viewport": "640x480"
+  },
+  "inputs": {
+    "fonts.athbake": {
+      "fnv1a": "0xF67BDA01",
+      "path": "tests/cases/001241_css3_fonts/input/fonts.athbake"
+    },
+    "fonts.css": {
+      "fnv1a": "0x9C7935BA",
+      "path": "tests/cases/001241_css3_fonts/input/fonts.css"
+    },
+    "fonts.html": {
+      "fnv1a": "0x1E499B56",
+      "path": "tests/cases/001241_css3_fonts/input/fonts.html"
+    },
+    "invalid-comma.athbake": {
+      "fnv1a": "0xE6FCDD7C",
+      "path": "tests/cases/001241_css3_fonts/input/invalid-comma.athbake"
+    },
+    "invalid-comma.css": {
+      "fnv1a": "0x4D1869DF",
+      "path": "tests/cases/001241_css3_fonts/input/invalid-comma.css"
+    },
+    "invalid-feature.athbake": {
+      "fnv1a": "0x0D5AF823",
+      "path": "tests/cases/001241_css3_fonts/input/invalid-feature.athbake"
+    },
+    "invalid-feature.css": {
+      "fnv1a": "0xF5BAC9A7",
+      "path": "tests/cases/001241_css3_fonts/input/invalid-feature.css"
+    },
+    "wpt-inventory.txt": {
+      "fnv1a": "0x76C84B3C",
+      "path": "tests/cases/001241_css3_fonts/input/wpt-inventory.txt"
+    },
+    "wpt/font-kerning-01.html": {
+      "fnv1a": "0x063AE411",
+      "path": "tests/cases/001241_css3_fonts/input/wpt/font-kerning-01.html"
+    }
+  },
+  "profile": "CSS_FONTS_3",
+  "reference": {
+    "browser_comparison_applicable": true,
+    "kind": "SPEC_GOLDEN",
+    "module": "CSS Fonts Level 3",
+    "revision": "fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a",
+    "source": "https://raw.githubusercontent.com/w3c/csswg-drafts/fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a/css-fonts-3/Overview.html"
+  },
+  "schema": 1,
+  "scope": {
+    "arbitrary_font_formats": false,
+    "browser_identical_claimed": false,
+    "complete_css_fonts3_claimed": false,
+    "conditional_supports": true,
+    "deterministic_pair_kerning": true,
+    "full_w3c_suite_claimed": false,
+    "last_duplicate_wins": true,
+    "packed_feature_map": true,
+    "synthetic_bold_oblique": true,
+    "unexecuted_wpt_inputs_are_pending": true
+  },
+  "status": "PASS",
+  "supported": {
+    "batches": 1,
+    "commands": 45,
+    "deterministic_repeated_bake": true,
+    "differences": 0,
+    "draw_calls": 1,
+    "feature_id": 95,
+    "feature_record_bytes": 12,
+    "feature_records": 10,
+    "feature_section": 92,
+    "font_record_bytes": 16,
+    "font_records": 9,
+    "font_section": 91,
+    "negative_manifests": 2,
+    "package_bytes": 8640,
+    "package_fnv1a": "0xF66DB2B3",
+    "pair_runs": 27,
+    "physical_preorder_validated": true,
+    "rgba_fnv1a": "0xCEB9E8C5",
+    "sections": 26,
+    "wpt": {
+      "excluded": 1901,
+      "executed": [
+        {
+          "batches": 2,
+          "commands": 22,
+          "package_fnv1a": "0x2E06F6D9",
+          "path": "font-kerning-01.html",
+          "rgba_fnv1a": "0x82729985",
+          "sections": 27,
+          "status": "PASS"
+        }
+      ],
+      "full_suite_pass_claimed": false,
+      "inventory_fnv1a": "0x76C84B3C",
+      "inventory_path": "tests/cases/001241_css3_fonts/input/wpt-inventory.txt",
+      "pending": 637,
+      "revision": "4ad746aa56904f76f7ae069c404c66de1e30564d",
+      "supported": 1,
+      "total_files": 2539,
+      "tree": "e2af7218fa8d475c9aad6dcc7f7f95175eff7a06"
+    }
+  },
+  "validation": {
+    "c99_two_sequential_reads": true,
+    "compile_disabled_smoke": true,
+    "deterministic_repeated_bake": true,
+    "invalid_feature_rejected": true,
+    "malformed_record_rejected": true,
+    "pair_advances_checked": true,
+    "per_package_timeout_seconds": 15,
+    "runtime_disabled_smoke": true,
+    "synthetic_pixels_checked": true,
+    "upstream_wpt_executed": true,
+    "wpt_inventory_complete": true
+  }
+}

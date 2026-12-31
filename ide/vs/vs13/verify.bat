@@ -234,6 +234,9 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_borders_upstream_smoke.exe" "%ATHENA_ROOT%\tests\cases\001239_css3_borders\golden\upstream-shadow-v1.athb" shadow || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_borders_upstream_smoke.exe" "%ATHENA_ROOT%\tests\cases\001239_css3_borders\golden\upstream-clip-v1.athb" clip || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_visual_acceptance_smoke.exe" "%ATHENA_ROOT%\tests\cases\001240_css3_visual_acceptance\golden\acceptance-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_fonts_smoke.exe" "%ATHENA_ROOT%\tests\cases\001241_css3_fonts\golden\fonts-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_fonts_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001241_css3_fonts\golden\fonts-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_fonts_upstream_smoke.exe" "%ATHENA_ROOT%\tests\cases\001241_css3_fonts\golden\upstream-kerning-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

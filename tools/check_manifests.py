@@ -129,6 +129,7 @@ from css3_acceptance_evidence import outputs as generate_css3_acceptance_evidenc
 from css3_color_evidence import outputs as generate_css3_color_evidence
 from background3_evidence import outputs as generate_background3_evidence
 from border3_evidence import outputs as generate_border3_evidence
+from font3_evidence import outputs as generate_font3_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -303,11 +304,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 260),
-        "vs17": ("v141", 260),
-        "vs19": ("v142", 327),
-        "vs22": ("v143", 327),
-        "vs26": ("v145", 327),
+        "vs13": ("v120", 264),
+        "vs17": ("v141", 264),
+        "vs19": ("v142", 331),
+        "vs22": ("v143", 331),
+        "vs26": ("v145", 331),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -5739,6 +5740,91 @@ def validate_border3():
             fail("CSS3 borders CTest registration is incomplete: " + target)
 
 
+def validate_font3():
+    case = "001241_css3_fonts"
+    directory = ROOT / "tests/cases" / case / "golden"
+    fields = golden_fields(directory, "fonts-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 95), ("font_section", 91),
+            ("feature_section", 92), ("font_record_bytes", 16), ("feature_record_bytes", 12),
+            ("font_records", 9), ("feature_records", 10), ("pair_runs", 27), ("sections", 26),
+            ("commands", 45), ("batches", 1), ("draw_calls", 1), ("negative_manifests", 2),
+            ("wpt_total", 2539), ("wpt_supported", 1), ("wpt_pending", 637),
+            ("wpt_excluded", 1901), ("wpt_executed", 1), ("author_exact", 9),
+            ("geometry_exact", 9), ("documented_deltas", 1), ("raster_pixel_deltas", 13185),
+            ("differences", 0), ("package_bytes", 8640), ("upstream_package_bytes", 5248),
+            ("complete_css_fonts3", 0), ("full_w3c_suite", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS3 fonts manifest mismatch: " + key)
+    identities = {
+        "package_fnv1a": "0xF66DB2B3", "rgba_fnv1a": "0xCEB9E8C5",
+        "upstream_package_fnv1a": "0x2E06F6D9", "upstream_rgba_fnv1a": "0x82729985",
+        "wpt_inventory_fnv1a": "0x76C84B3C"}
+    if fields["profile"] != "CSS_FONTS_3" or fields["status"] != "PASS" or \
+            fields["wpt_tree"] != "e2af7218fa8d475c9aad6dcc7f7f95175eff7a06":
+        fail("CSS3 fonts profile/status/WPT identity mismatch")
+    for key, expected in identities.items():
+        if fields[key] != expected:
+            fail("CSS3 fonts identity mismatch: " + key)
+    for path, content in generate_font3_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS3 fonts reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "fonts-v1.json").read_text(encoding="utf-8"))
+    supported = evidence["supported"]
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or supported["feature_id"] != 95 or \
+            supported["font_section"] != 91 or supported["feature_section"] != 92 or \
+            supported["font_records"] != 9 or supported["feature_records"] != 10 or \
+            supported["pair_runs"] != 27 or supported["commands"] != 45 or \
+            supported["batches"] != 1 or supported["draw_calls"] != 1 or \
+            supported["negative_manifests"] != 2 or supported["differences"] != 0 or \
+            not supported["deterministic_repeated_bake"] or not supported["physical_preorder_validated"]:
+        fail("CSS3 fonts comparison inventory mismatch")
+    binary = (directory / "fonts-v1.athb").read_bytes()
+    if len(binary) != supported["package_bytes"] or \
+            supported["package_fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+        fail("CSS3 fonts package identity mismatch")
+    wpt = supported["wpt"]
+    if wpt["revision"] != "4ad746aa56904f76f7ae069c404c66de1e30564d" or \
+            wpt["tree"] != "e2af7218fa8d475c9aad6dcc7f7f95175eff7a06" or \
+            wpt["total_files"] != 2539 or wpt["supported"] != 1 or wpt["pending"] != 637 or \
+            wpt["excluded"] != 1901 or wpt["inventory_fnv1a"] != "0x76C84B3C" or \
+            wpt["full_suite_pass_claimed"] or len(wpt["executed"]) != 1:
+        fail("CSS3 fonts WPT execution or inventory mismatch")
+    inventory = (ROOT / wpt["inventory_path"]).read_bytes()
+    if "0x{:08X}".format(fnv1a(inventory)) != wpt["inventory_fnv1a"] or len(inventory.splitlines()) != 2544:
+        fail("CSS3 fonts WPT inventory identity mismatch")
+    upstream = wpt["executed"][0]
+    if upstream["path"] != "font-kerning-01.html" or upstream["sections"] != 27 or \
+            upstream["commands"] != 22 or upstream["batches"] != 2 or \
+            upstream["package_fnv1a"] != "0x2E06F6D9" or upstream["rgba_fnv1a"] != "0x82729985":
+        fail("CSS3 fonts upstream evidence mismatch")
+    browser = evidence["browser_comparisons"]
+    if browser["documents"] != 1 or browser["author_exact"] != 9 or browser["geometry_exact"] != 9 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            browser["viewport"] != "640x480" or browser["dpr"] != 1 or \
+            browser["raster_pixel_deltas"] != 13185 or not browser["from_surface"] or \
+            browser["browser_pixel_identity_claimed"] or browser["documented_deltas"] != [
+                "initial-synthesis-small-caps"]:
+        fail("CSS3 fonts Brave comparison mismatch")
+    scope = evidence["scope"]
+    for key in ("packed_feature_map", "last_duplicate_wins", "deterministic_pair_kerning",
+                "synthetic_bold_oblique", "conditional_supports", "unexecuted_wpt_inputs_are_pending"):
+        if not scope[key]:
+            fail("CSS3 fonts implemented-scope mismatch: " + key)
+    for key in ("arbitrary_font_formats", "complete_css_fonts3_claimed",
+                "full_w3c_suite_claimed", "browser_identical_claimed"):
+        if scope[key]:
+            fail("CSS3 fonts scope exceeds implemented behavior: " + key)
+    for item in evidence["inputs"].values():
+        if item["fnv1a"] != "0x{:08X}".format(fnv1a((ROOT / item["path"]).read_bytes())):
+            fail("CSS3 fonts input hash mismatch")
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_fonts_smoke", "athena_css3_fonts_disabled_smoke",
+                   "athena_css3_fonts_upstream_smoke", "athena_css3_fonts_corpus",
+                   "athena_implementation_font3_disabled_cpp11"):
+        if target not in cmake:
+            fail("CSS3 fonts CTest registration is incomplete: " + target)
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -6254,8 +6340,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 207:
-        fail("VS2013 runner must invoke 207 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 210:
+        fail("VS2013 runner must invoke 210 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -6535,6 +6621,7 @@ def main():
         validate_css3_color()
         validate_background3()
         validate_border3()
+        validate_font3()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

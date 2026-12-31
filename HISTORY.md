@@ -1,5 +1,38 @@
 # Athena — история выполненной работы
 
+## 2026-12-31 — Этап 5.7.1: CSS Fonts Level 3
+
+1. **Feature 95 и binary font model.**
+   - Добавлены default-on `ATHENA_FONT3_ENABLED`, extended feature 95 и independent runtime switch. Compile-off lookup/package возвращает `NOT_COMPILED`, runtime-off — `UNSUPPORTED_FEATURE`.
+   - Section 91 содержит 16-byte computed records: node/declaration IDs, kerning mode, synthesis bits, requested weight/style, contiguous feature range и zeroed flags. Section 92 содержит 12-byte records: packed big-endian tag, node, value, declaration и zeroed reserved field.
+   - Public C99 API выполняет indexed/by-node font и per-tag lookup с binary search и проверкой linked ranges. Existing section IDs/strides и two-read package layout не изменены.
+
+2. **Bounded feature map и CSS-wide behavior.**
+   - `font-kerning` поддерживает auto/normal/none, `font-synthesis` — none/weight/style/weight style, `font-feature-settings` — normal и до восьми four-ASCII tags на node с omitted/on/off/integer values.
+   - Duplicate tags заменяются последним значением; records сортируются по node/tag. `inherit`, `initial`, `unset` работают для всех трёх properties, low-level `kern` имеет приоритет над `font-kerning`.
+   - `font-kerning` добавлен в Conditional Rules lookup, поэтому upstream `@supports` исполняется через общий binary evaluator. Invalid long tag и missing comma отклоняются без output package.
+
+3. **Real advances и synthetic raster.**
+   - Reference font содержит bounded `AV`, `To`, `Wa` kerning pairs и one normal face. Enabled pairs получают −1px advance, disabled остаются 8px. **27 pair runs** проверяют все inheritance/override paths.
+   - Bold synthesis добавляет 1px pass при разрешённом weight; italic/oblique получает bounded shear при разрешённом style. `synthesis:none` возвращает normal face. Другие tags сохраняются как computed data, но reference font их не выполняет.
+   - Исправлены DOM parent ownership для text runs и packed pair representation. Main package — **8 640 bytes / 26 sections**, **45 commands / 1 draw call**, FNV-1a `0xF66DB2B3`, RGBA `0xCEB9E8C5`. D3D11 profile возвращает `UNSUPPORTED_FEATURE`.
+
+4. **WPT, Brave и registry evidence.**
+   - Upstream `font-kerning-01.html` исполняет exact green square: **22 commands / 2 draw calls**, package **5 248 bytes**, FNV-1a `0x2E06F6D9`, RGBA `0x82729985`.
+   - Полный `css/css-fonts` inventory — **2 539 files = 1 supported / 637 pending / 1 901 excluded**, tree `e2af7218…`, FNV-1a `0x76C84B3C`. Unexecuted inputs остаются pending.
+   - Brave **159.1.101.68**, 640×480, DPR 1: **9 computed profiles + 9 geometry exact**. Современный Chromium добавляет `small-caps` в initial `font-synthesis`; это отдельный documented revision delta. Raster delta — **13 185** channel bytes, browser-identical glyph raster не объявляется.
+   - Registry получил **3 новых evidence links** и **92 PASS**. Manifest — **1 241 case**, offline solutions — **264/264/331/331/331**, native tests — **210**, evidence generator и registry — **0 changed**.
+
+5. **Полный VS2026 и Release verification.**
+   - Финальный VS2026 Debug build и CTest — **1 448/1 448**, **58.78 s**, включая Font3 default/disabled/upstream/corpus и **1 094 registry tests**.
+   - GCC Release и Clang Release воспроизводят packages/advances/upstream RGBA с **0 changed** и подтверждают compile-off rejection feature 95.
+
+6. **Focused gate и переход к CSS Text Level 3.**
+   - Focused gate — **12:42.615**: VS2013 **6:26.217**, VS2026 **3:14.162**, WSL manifest/license **3:02.046**, whitespace **0.175 s**. Все четыре VS2013 configurations, VS2026 native solution, applications и **210 native tests** успешны.
+   - VS2013 mixed-declaration error исправлен переносом C declarations в начало loop body. Основной smoke, compile-disabled и upstream smoke проходят во всех native configurations.
+   - Финальный manifest подтвердил **1 241 case**, **5/5 committed solutions**, source/sanitizer guards и reproducible Font3 evidence. Feature registry — **4 380 generated files / 0 changed**, **92 PASS**; root `.obj`/executables/PDB отсутствуют, `git diff --check` проходит.
+   - **Этап 5.7.1 завершён в подтверждённом scope.** Следующий пункт — **5.7.2 CSS Text Level 3**: line breaking, overflow-wrap, word-break, tab-size и shaping behavior.
+
 ## 2026-12-31 — Этап 5.6.3: CSS Borders Level 3 и visual acceptance
 
 1. **Feature 94 и компактные binary records.**

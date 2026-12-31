@@ -1,8 +1,8 @@
 behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
 css=input/site.css
 css_fnv1a=0x979824B5
-evidence=
-evidence_case=
+evidence=golden/fonts-v1.json
+evidence_case=001241_css3_fonts
 family=CSS
 feature=font-synthesis
 html=input/index.html
@@ -13,4 +13,4 @@ profiles=CSS_FONTS_3
 reason=
 reference=https://www.w3.org/TR/css-fonts-3/#propdef-font-synthesis
 schema=1
-status=IMPLEMENTING
+status=PASS

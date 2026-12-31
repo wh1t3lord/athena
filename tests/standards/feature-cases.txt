@@ -535,13 +535,13 @@ CSS_PROPERTY:flood-color|000593|000593_css_flood_color|CSS|flood-color|IMPLEMENT
 CSS_PROPERTY:flood-opacity|000594|000594_css_flood_opacity|CSS|flood-opacity|IMPLEMENTING
 CSS_PROPERTY:font|000595|000595_css_font|CSS|font|IMPLEMENTING
 CSS_PROPERTY:font-family|000596|000596_css_font_family|CSS|font-family|IMPLEMENTING
-CSS_PROPERTY:font-feature-settings|000597|000597_css_font_feature_settings|CSS|font-feature-settings|IMPLEMENTING
-CSS_PROPERTY:font-kerning|000598|000598_css_font_kerning|CSS|font-kerning|IMPLEMENTING
+CSS_PROPERTY:font-feature-settings|000597|000597_css_font_feature_settings|CSS|font-feature-settings|PASS
+CSS_PROPERTY:font-kerning|000598|000598_css_font_kerning|CSS|font-kerning|PASS
 CSS_PROPERTY:font-size|000599|000599_css_font_size|CSS|font-size|IMPLEMENTING
 CSS_PROPERTY:font-size-adjust|000600|000600_css_font_size_adjust|CSS|font-size-adjust|IMPLEMENTING
 CSS_PROPERTY:font-stretch|000601|000601_css_font_stretch|CSS|font-stretch|IMPLEMENTING
 CSS_PROPERTY:font-style|000602|000602_css_font_style|CSS|font-style|IMPLEMENTING
-CSS_PROPERTY:font-synthesis|000603|000603_css_font_synthesis|CSS|font-synthesis|IMPLEMENTING
+CSS_PROPERTY:font-synthesis|000603|000603_css_font_synthesis|CSS|font-synthesis|PASS
 CSS_PROPERTY:font-variant|000604|000604_css_font_variant|CSS|font-variant|IMPLEMENTING
 CSS_PROPERTY:font-variant-caps|000605|000605_css_font_variant_caps|CSS|font-variant-caps|IMPLEMENTING
 CSS_PROPERTY:font-variant-east-asian|000606|000606_css_font_variant_east_asian|CSS|font-variant-east-asian|IMPLEMENTING

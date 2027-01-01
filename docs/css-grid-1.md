@@ -98,4 +98,18 @@ Run:
 py -3 tools/grid1_fraction_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_fraction_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_fraction_d3d11_smoke.exe --check
 ```
 
-`repeat`, `minmax`, intrinsic `auto` tracks, alignment, and complete CSS Grid Level 1/WPT are subsequent work.
+## Repeat and minmax
+
+Stage 5.12.3.2 expands fixed-count `repeat(...)` during baking without an AST or recursive tree walk. Expanded records use `ATHENA_CSS3_GRID_TRACK_REPEAT` (`0x20`). `minmax(...)` stores a parallel bounded minimum track in scratch, marks the main record with `ATHENA_CSS3_GRID_TRACK_MINMAX` (`0x10`), and serializes the resolved main size. Combined flags are `0x30`.
+
+Non-flex minimum contributions clamp their tracks before free-space distribution. Flex tracks receive the remaining space and then apply their minimum, preserving the expected `fr` distribution while honoring fixed minima. Expanded source lengths are used after repeat substitution so no token is truncated.
+
+Case `001290_css3_grid_repeat_minmax` has a **9,216-byte** package with 34 sections, three containers, fifteen tracks, thirteen items, thirteen commands/batches/draw calls, and FNV-1a `0x58CD0595`. Reference RGBA is `0x378D67D3`. Brave confirms **16 named DOMRects** and **0 differing pixels / 307,200**. D3D11/reference parity is byte-exact. Repeated/reversed/CRLF determinism and two negative manifests are covered. Preceding packages remain byte-exact.
+
+Run:
+
+```bat
+py -3 tools/grid1_repeat_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_repeat_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_repeat_d3d11_smoke.exe --check
+```
+
+Intrinsic `auto` tracks, alignment, and complete CSS Grid Level 1/WPT are subsequent work.

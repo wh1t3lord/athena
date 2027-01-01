@@ -1016,6 +1016,13 @@ $tests = @(
     ) },
     @{ Name = 'athena_css3_grid_fraction_d3d11_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001289_css3_grid_fraction\golden\fraction-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_grid_repeat_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001290_css3_grid_repeat_minmax\golden\repeat-v1.athb'),
+        (Join-Path $root "build\ide\$Version\grid1-repeat-pixel.rgba")
+    ) },
+    @{ Name = 'athena_css3_grid_repeat_d3d11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001290_css3_grid_repeat_minmax\golden\repeat-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

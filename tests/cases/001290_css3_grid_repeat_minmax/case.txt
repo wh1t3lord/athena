@@ -1,0 +1,13 @@
+html-profile html5.0
+css-profile css3
+feature grid1
+behavior repeat-and-minmax
+reference https://www.w3.org/TR/css-grid-1/#repeat-notation
+reference https://www.w3.org/TR/css-grid-1/#minmax
+input input/repeat.html
+input input/repeat.css
+input input/repeat.athbake
+golden golden/repeat-v1.athb
+golden golden/repeat-v1.rgba
+golden golden/repeat-v1.json
+golden golden/repeat-manifest.txt

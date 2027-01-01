@@ -173,6 +173,7 @@ from grid1_named_evidence import outputs as generate_grid1_named_evidence
 from grid1_implicit_evidence import outputs as generate_grid1_implicit_evidence
 from grid1_order_evidence import outputs as generate_grid1_order_evidence
 from grid1_fraction_evidence import outputs as generate_grid1_fraction_evidence
+from grid1_repeat_evidence import outputs as generate_grid1_repeat_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -347,11 +348,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 407),
-        "vs17": ("v141", 407),
-        "vs19": ("v142", 474),
-        "vs22": ("v143", 474),
-        "vs26": ("v145", 474),
+        "vs13": ("v120", 409),
+        "vs17": ("v141", 409),
+        "vs19": ("v142", 476),
+        "vs22": ("v143", 476),
+        "vs26": ("v145", 476),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -9464,6 +9465,83 @@ def validate_grid1_fraction():
         fail("Grid fraction implementation is missing")
 
 
+def validate_grid1_repeat():
+    directory = ROOT / "tests/cases/001290_css3_grid_repeat_minmax/golden"
+    fields = golden_fields(directory, "repeat-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 111), ("container_records", 3),
+            ("track_records", 15), ("item_records", 13), ("clip_records", 13),
+            ("named_rectangles", 16), ("commands", 13), ("batches", 13), ("draw_calls", 13),
+            ("negative_manifests", 2), ("out_of_range_span_rejection", 1),
+            ("package_bytes", 9216), ("package_sections", 34), ("rgba_fnv1a", 0x378D67D3),
+            ("sequential_reads", 2), ("browser_rectangles_exact", 16), ("raster_differing_pixels", 0),
+            ("raster_total_pixels", 307200), ("raster_threshold_pass", 1), ("raster_exact", 1),
+            ("deterministic_repeated", 1), ("deterministic_reversed_crlf", 1),
+            ("fixed_repeat", 1), ("repeat_expansion", 1), ("repeat_flags", 1),
+            ("minmax_minimum_clamp", 1), ("minmax_flags", 1), ("minmax_fractional_tracks", 1),
+            ("repeat_minmax_combined", 1), ("nonflex_min_free_space", 1), ("resolved_q4_sizes", 1),
+            ("intrinsic_auto_tracks", 0), ("complete_css_grid1", 0), ("full_w3c_suite", 0),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Grid repeat manifest mismatch: " + key)
+    if fields["profile"] != "CSS_GRID_1_REPEAT_MINMAX" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0x58CD0595" or \
+            fields["pixel_scope"] != "repeat-minmax-grid-rectangles" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Grid repeat profile/status/identity mismatch")
+    for path, content in generate_grid1_repeat_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Grid repeat reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "repeat-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_GRID_1_REPEAT_MINMAX" or \
+            evidence["status"] != "PASS" or evidence["feature_id"] != 111 or \
+            evidence["container_records"] != 3 or evidence["track_records"] != 15 or \
+            evidence["item_records"] != 13 or evidence["named_rectangles"] != 16 or \
+            evidence["commands"] != 13 or evidence["batches"] != 13 or evidence["draw_calls"] != 13 or \
+            not evidence["browser_pixel_exact"] or not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or not evidence["deterministic_crlf_sources"]:
+        fail("Grid repeat evidence inventory mismatch")
+    binary = (directory / "repeat-v1.athb").read_bytes()
+    expected = evidence["package"]
+    if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["sections"] != 34 or expected["sequential_reads"] != 2:
+        fail("Grid repeat package identity mismatch")
+    rgba = (directory / "repeat-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("Grid repeat RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["rectangles_exact"] != 16 or browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or not pixel["threshold_pass"]:
+        fail("Grid repeat Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-repeat.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-repeat.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("Grid repeat Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("fixed_repeat", "repeat_expansion", "repeat_flags", "minmax_minimum_clamp",
+                "minmax_flags", "minmax_fractional_tracks", "repeat_minmax_combined",
+                "nonflex_min_free_space", "resolved_q4_sizes"):
+        if not scope[key]:
+            fail("Grid repeat implemented-scope mismatch: " + key)
+    for key in ("intrinsic_auto_tracks", "complete_css_grid1", "full_w3c_suite",
+                "browser_identical_claimed"):
+        if scope[key]:
+            fail("Grid repeat scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_grid_repeat_smoke", "athena_css3_grid_repeat_d3d11_smoke",
+                   "athena_css3_grid_repeat_corpus"):
+        if target not in cmake:
+            fail("Grid repeat CTest registration is incomplete: " + target)
+    source = (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8")
+    header = (ROOT / "athena.h").read_text(encoding="utf-8")
+    if "grid1_repeat_source" not in source or "grid1_minmax_data" not in source or \
+            "ATHENA_CSS3_GRID_TRACK_REPEAT" not in header or "ATHENA_CSS3_GRID_TRACK_MINMAX" not in header:
+        fail("Grid repeat implementation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -9982,8 +10060,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 337:
-        fail("VS2013 runner must invoke 337 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 339:
+        fail("VS2013 runner must invoke 339 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -10341,6 +10419,7 @@ def main():
         validate_grid1_implicit()
         validate_grid1_order()
         validate_grid1_fraction()
+        validate_grid1_repeat()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

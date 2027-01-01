@@ -6782,3 +6782,25 @@
 3. **Финальная верификация и следующий этап.**
    - Полный VS2026 CTest: **1 573/1 573 за 289.47 s**, включая applications и все Flexbox suites. Manifest gate: **1 272 cases**, **2 370 mappings**, solutions **5/5**, native registration **302** — PASS. Registry: **1 099 / 215 PASS**, generator — zero changed files. Solutions: **371/371/438/438/438**. Committed VS2026 native verifier завершился `Native solution verification passed: vs26`, exit code 0.
    - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **82 пункта**. Следующий этап — **5.11.3.3.2.2.2**: anonymous text flex items без serialized DOM nodes, baseline sets, static positioned children и remaining min/max-content contributions.
+
+
+## 2027-01-01 — Этап 5.11.3.3.2.2.2: Anonymous direct-text flex items
+
+1. **Bounded anonymous scratch representation.**
+   - Добавлен `flexbox1_anonymous_`: reusable vector `athena_layout_box_t` с reserve/growth/reset и binary node lookup. Каждый nonempty direct text node становится scratch flex item; whitespace-only nodes пропускаются. Anonymous items получают default flex properties через существующий `flexbox1_item` fallback.
+   - Serialized DOM nodes, layout boxes и section 118 не содержат anonymous records: fixture хранит только четыре element records. Новые ABI IDs и runtime caches не используются.
+   - Unified `flexbox1_box` выбирает serialized element box или sorted scratch record. Intrinsic basis, automatic minimum, line formation, baseline и final placement используют один lookup.
+
+2. **Placement и text reflow.**
+   - Final target записывается в anonymous scratch перед linear text reflow. Это устранило сохранение исходных block-flow координат: second inline run теперь начинается на **X=72**, baseline run — на **Y=108**.
+   - Initial anonymous cross size использует одну max-content line; wrap с `align-content:stretch` даёт браузерную line cross size **18px**. Text advances и soft-break flags обновляются по фактическому final size.
+   - Binary ownership остаётся ясным: text metrics фильтруются по owner node, descendants не учитываются повторно.
+
+3. **Numbered case и Brave evidence.**
+   - Создан `tests/cases/001273_css3_flex_anonymous`: **4 containers / 4 element records / 6 anonymous items / 7 text runs / 15 glyphs / 11 commands / 10 batches/draw calls**. Package — **29 120 bytes / 34 sections**, FNV-1a `0x57B08503`; RGBA — `0xB65008C5`; два sequential reads.
+   - Проверены direct text до/после элемента, 64px anonymous word и wrap, 10px/20px baseline и column. Brave **159.1.101.68** подтверждает **8/8 DOMRects**, **15/15 glyph positions** и **0 / 307 200 pixels**. D3D11/reference RGBA и statistics побайтово совпадают.
+   - Repeated/reversed/CRLF bakes детерминированы, два invalid manifests отклоняются. `tools/flexbox1_anonymous_evidence.py` и отдельный manifest validator проверяют geometry, advances, glyph metrics, browser PNG и exact pixels. CMake/CTest и committed solutions обновлены.
+
+4. **Финальная верификация и следующий этап.**
+   - Полный VS2026 CTest: **1 576/1 576 за 189.88 s**, включая applications и все Flexbox suites. Manifest gate: **1 273 cases**, **2 370 mappings**, solutions **5/5**, native registration **304** — PASS. Registry: **1 099 / 215 PASS**, generator — zero changed files. Solutions: **373/373/440/440/440**. Committed VS2026 native verifier завершился `Native solution verification passed: vs26`, exit code 0.
+   - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **81 пункт**. General inline-sequence wrapping, baseline sets, static positioned children и complete Flexbox не объявляются. Следующий этап — **5.11.3.3.3**.

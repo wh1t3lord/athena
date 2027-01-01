@@ -1,0 +1,9 @@
+* { margin: 0; padding: 0; font-family: Ahem; font-size: 16px; line-height: 16px; color: transparent; }
+html, body { width: 640px; height: 480px; }
+.container { display: flex; position: absolute; width: 200px; height: 40px; }
+.container > div { background: #ff0000; width: 40px; height: 20px; }
+#anonymous-inline { left: 0; top: 0; }
+#anonymous-wrap { left: 240px; top: 0; width: 60px; flex-wrap: wrap; }
+#anonymous-baseline { left: 240px; top: 100px; align-items: baseline; font-size: 10px; line-height: 10px; }
+#baseline-block { font-size: 20px; line-height: 20px; }
+#anonymous-column { left: 0; top: 200px; width: 100px; height: 60px; flex-direction: column; }

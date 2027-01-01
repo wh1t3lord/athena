@@ -156,6 +156,7 @@ from flexbox1_writing_evidence import outputs as generate_flexbox1_writing_evide
 from flexbox1_min_size_evidence import outputs as generate_flexbox1_min_size_evidence
 from flexbox1_margins_evidence import outputs as generate_flexbox1_margins_evidence
 from flexbox1_vertical_margins_evidence import outputs as generate_flexbox1_vertical_margins_evidence
+from flexbox1_anonymous_evidence import outputs as generate_flexbox1_anonymous_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -330,11 +331,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 371),
-        "vs17": ("v141", 371),
-        "vs19": ("v142", 438),
-        "vs22": ("v143", 438),
-        "vs26": ("v145", 438),
+        "vs13": ("v120", 373),
+        "vs17": ("v141", 373),
+        "vs19": ("v142", 440),
+        "vs22": ("v143", 440),
+        "vs26": ("v145", 440),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -8143,6 +8144,81 @@ def validate_flexbox1_vertical_margins():
         fail("Vertical auto-margin implementation is missing")
 
 
+def validate_flexbox1_anonymous():
+    directory = ROOT / "tests/cases/001273_css3_flex_anonymous/golden"
+    fields = golden_fields(directory, "anonymous-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 110), ("container_records", 4),
+            ("element_item_records", 4), ("anonymous_items", 6), ("named_rectangles", 8),
+            ("text_runs", 7), ("glyphs", 15), ("commands", 11), ("batches", 10),
+            ("draw_calls", 10), ("negative_manifests", 2), ("package_bytes", 29120),
+            ("package_sections", 34), ("rgba_fnv1a", 0xB65008C5), ("sequential_reads", 2),
+            ("browser_rectangles_exact", 8), ("browser_glyphs_exact", 15),
+            ("raster_differing_pixels", 0), ("raster_total_pixels", 307200),
+            ("raster_threshold_pass", 1), ("raster_exact", 1), ("deterministic_repeated", 1),
+            ("deterministic_reversed_crlf", 1), ("direct_text_before_after_elements", 1),
+            ("anonymous_wrap_cross_size", 1), ("anonymous_baseline", 1), ("anonymous_column", 1),
+            ("scratch_only_anonymous_boxes", 1), ("general_inline_sequence_wrapping", 0),
+            ("complete_css_flexbox1", 0), ("full_w3c_suite", 0),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Anonymous manifest mismatch: " + key)
+    if fields["profile"] != "CSS_FLEXBOX_1_ANONYMOUS_ITEMS" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0x57B08503" or \
+            fields["pixel_scope"] != "anonymous-text-geometry-transparent-glyphs" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Anonymous profile/status/identity mismatch")
+    for path, content in generate_flexbox1_anonymous_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Anonymous reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "anonymous-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_FLEXBOX_1_ANONYMOUS_ITEMS" or \
+            evidence["status"] != "PASS" or evidence["container_records"] != 4 or \
+            evidence["element_item_records"] != 4 or evidence["anonymous_items"] != 6 or \
+            evidence["named_rectangles"] != 8 or evidence["text_runs"] != 7 or \
+            evidence["glyphs"] != 15 or evidence["commands"] != 11 or evidence["batches"] != 10 or \
+            evidence["draw_calls"] != 10 or not evidence["browser_pixel_exact"] or \
+            not evidence["deterministic_repeated_bake"] or not evidence["deterministic_reversed_source_order"] or \
+            not evidence["deterministic_crlf_sources"]:
+        fail("Anonymous evidence inventory mismatch")
+    binary = (directory / "anonymous-v1.athb").read_bytes()
+    expected = evidence["package"]
+    if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["sections"] != 34 or expected["sequential_reads"] != 2:
+        fail("Anonymous package identity mismatch")
+    rgba = (directory / "anonymous-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("Anonymous RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["rectangles_exact"] != 8 or browser["glyphs_exact"] != 15 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or not pixel["threshold_pass"]:
+        fail("Anonymous Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-anonymous.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-anonymous.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest() or not metadata["text_metrics"]:
+        fail("Anonymous Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("direct_text_before_after_elements", "anonymous_wrap_cross_size", "anonymous_baseline",
+                "anonymous_column", "scratch_only_anonymous_boxes"):
+        if not scope[key]:
+            fail("Anonymous implemented-scope mismatch: " + key)
+    for key in ("general_inline_sequence_wrapping", "complete_css_flexbox1", "full_w3c_suite",
+                "browser_identical_claimed"):
+        if scope[key]:
+            fail("Anonymous scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_flex_anonymous_smoke", "athena_css3_flex_anonymous_d3d11_smoke",
+                   "athena_css3_flex_anonymous_corpus"):
+        if target not in cmake:
+            fail("Anonymous CTest registration is incomplete: " + target)
+    if "flexbox1_anonymous_box" not in (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8"):
+        fail("Anonymous item implementation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -8661,8 +8737,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 302:
-        fail("VS2013 runner must invoke 302 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 304:
+        fail("VS2013 runner must invoke 304 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -9003,6 +9079,7 @@ def main():
         validate_flexbox1_min_size()
         validate_flexbox1_margins()
         validate_flexbox1_vertical_margins()
+        validate_flexbox1_anonymous()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

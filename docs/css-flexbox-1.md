@@ -176,4 +176,19 @@ Run:
 py -3 tools/flexbox1_vertical_margins_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_vertical_margins_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_vertical_margins_d3d11_smoke.exe --check
 ```
 
-Anonymous items, baseline sets, scroll-container automatic minima, general shaping, and complete Flexbox remain subsequent work.
+Anonymous direct-text items are covered below; baseline sets, scroll-container automatic minima, general inline-sequence wrapping, shaping, and complete Flexbox remain subsequent work.
+
+
+## Anonymous text flex items
+
+Stage 5.11.3.3.2.2.2 creates bake-time scratch boxes for nonempty direct text nodes. The bounded vector has 16-bit indices and binary lookup; anonymous boxes participate in intrinsic basis, min/max clamps, line formation, baseline, and final placement. They do not become DOM nodes, serialized layout boxes, or section 118 records. Final target coordinates are written to scratch before the existing linear text reflow.
+
+Case `001273_css3_flex_anonymous` has a **29,120-byte** package with 34 sections, four containers, four element records, six anonymous items, seven text runs, 15 glyphs, 11 commands, 10 batches/draw calls, and FNV-1a `0x57B08503`. Reference RGBA is `0xB65008C5`. Brave confirms **8 named DOMRects**, **15/15 glyph positions**, and **0 differing pixels / 307,200**. D3D11/reference parity is byte-exact. Repeated/reversed/CRLF bakes are deterministic and both invalid manifests are rejected.
+
+Run:
+
+```bat
+py -3 tools/flexbox1_anonymous_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_anonymous_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_anonymous_d3d11_smoke.exe --check
+```
+
+General inline-sequence wrapping, baseline sets, scroll-container automatic minima, shaping, and complete Flexbox remain subsequent work.

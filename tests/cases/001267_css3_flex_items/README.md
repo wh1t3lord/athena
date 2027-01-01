@@ -17,7 +17,7 @@ Feature 110 remains independently switchable at compile time and runtime. Sectio
 
 ## Expected behavior
 
-The core package has **17,728 bytes**, 33 sections, 37 item records, and FNV-1a `0x3452A549`. The pixel package has **25,728 bytes**, 33 sections, 40 item records, 39 visible commands/batches/draw calls, and FNV-1a `0x76C16717`. One shrink-weighted item has zero width and therefore no paint command. Reference RGBA FNV-1a is `0xA39F41A5`. Both packages load with two sequential reads.
+The core package has **17,728 bytes**, 33 sections, 37 item records, and FNV-1a `0x599D0AFA`. The pixel package has **25,728 bytes**, 33 sections, 40 item records, 39 visible commands/batches/draw calls, and FNV-1a `0x76C16717`. One shrink-weighted item has zero width and therefore no paint command. Reference RGBA FNV-1a is `0xA39F41A5`. Both packages load with two sequential reads.
 
 The stable order vector is reused per container. Line formation uses clamped hypothetical sizes. Flexible resolution starts from flex base sizes, chooses grow or shrink once from the initial hypothetical sum, calculates remaining free space from base sizes for unfrozen items, and freezes min or max violations according to the sign of the total violation. The freeze fixture resolves to **60/120/120**, and the max fixture to **80/220**. Numeric flex shorthands use a canonical `0%` basis; an explicitly supplied unitless zero basis remains `0px`.
 

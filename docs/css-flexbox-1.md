@@ -47,7 +47,7 @@ Serialized boxes and paint commands preserve CSS floating-point geometry. Refere
 
 Case `001266_css3_flexbox` contains four C99 tests: core records/API, compile-disabled behavior, reference geometry/RGBA, and D3D11 parity.
 
-The core package has **37,056 bytes**, 33 sections, 34 records, and FNV-1a `0x1C103B55`. The pixel package has **25,024 bytes**, 33 sections, 15 records, 45 commands/batches/draw calls, and FNV-1a `0x9B0D346C`. Reference RGBA FNV-1a is `0x272DD595`. Both load in two sequential reads.
+The core package has **37,056 bytes**, 33 sections, 34 records, and FNV-1a `0x95BEBB32`. The pixel package has **25,024 bytes**, 33 sections, 15 records, 45 commands/batches/draw calls, and FNV-1a `0x9B0D346C`. Reference RGBA FNV-1a is `0x272DD595`. Both load in two sequential reads.
 
 Brave 159.1.101.68 confirms **34 core computed profiles**, **15 pixel computed profiles**, and **0 differing pixels / 307,200**. D3D11 WARP/reference RGBA and statistics match exactly. The accepted global ceiling remains 0.1%, while this fixture requires zero differences.
 
@@ -81,7 +81,7 @@ Flexible layout follows the pinned specification algorithm:
 
 The executable freeze fixture resolves to **60/120/120**, and the max fixture to **80/220**. Weighted shrink produces `66.6667/33.3333/0`, while equal shrink produces one third per item.
 
-Case `001267_css3_flex_items` has a **17,728-byte** core package with 33 sections, 37 item records, and FNV-1a `0x3452A549`. Its **25,728-byte** pixel package has 33 sections, 40 item records, 39 visible commands/batches/draw calls, and FNV-1a `0x76C16717`. Reference RGBA FNV-1a is `0xA39F41A5`. Brave 159.1.101.68 confirms **37 item computed profiles**, **5 flex-flow profiles**, and all three freeze rectangles, with **0 differing pixels / 307,200**. D3D11/reference RGBA and statistics are byte-identical.
+Case `001267_css3_flex_items` has a **17,728-byte** core package with 33 sections, 37 item records, and FNV-1a `0x599D0AFA`. Its **25,728-byte** pixel package has 33 sections, 40 item records, 39 visible commands/batches/draw calls, and FNV-1a `0x76C16717`. Reference RGBA FNV-1a is `0xA39F41A5`. Brave 159.1.101.68 confirms **37 item computed profiles**, **5 flex-flow profiles**, and all three freeze rectangles, with **0 differing pixels / 307,200**. D3D11/reference RGBA and statistics are byte-identical.
 
 Clip validation accepts both the stored `right - x` extent and an exact matching right/bottom edge, avoiding false rejection of either floating-point representation at fractional positions. Arbitrary malformed extents remain rejected.
 
@@ -92,3 +92,22 @@ py -3 tools/flexbox1_items_evidence.py --bake build/vs26/Debug/athena_bake.exe -
 ```
 
 Intrinsic automatic container sizing, general margin/border/padding interactions, and general writing-mode/RTL flex layout remain stage 5.11.3 work. Complete Flexbox Level 1 and full WPT are not claimed.
+
+
+## Text-free intrinsic sizing and box model
+
+Stage 5.11.3.1 adds intrinsic auto sizing without changing the binary schema. Empty and nested auto items derive content sizes from existing linear child boxes. Whitespace-only text records with no glyphs do not force the text-layout fallback; text-containing subtrees retain the existing fallback.
+
+Inline and absolutely positioned shrink-to-fit uses the main-axis sum. Auto cross size is computed from actual flex-line cross sizes. Column auto height uses line main sizes. Row wrapping uses the sum of line cross sizes, while an unconstrained column wrap remains one line when its auto height permits all items.
+
+Content-box basis adds padding and border exactly once; border-box basis keeps the specified outer size. Container content origin uses one border side, while inner/outer dimensions include both sides. Min/max clamps continue to use the existing Sizing3 records and total-violation freezing.
+
+Case `001268_css3_flex_intrinsic` has a **22,400-byte** package with 34 sections, 11 containers, 24 items, and FNV-1a `0x1DE087FE`. Reference RGBA FNV-1a is `0x9139CE75`. Brave confirms all **23 named DOMRects**, including nested auto height **45px**, and **0 differing pixels / 307,200**. D3D11/reference RGBA and statistics match exactly. Repeated/reversed/CRLF bakes are deterministic, and two negative manifests are rejected.
+
+Run:
+
+```bat
+py -3 tools/flexbox1_intrinsic_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_intrinsic_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_intrinsic_d3d11_smoke.exe --check
+```
+
+Intrinsic text shaping, general writing-mode/RTL layout, and complete Flexbox Level 1 remain subsequent work.

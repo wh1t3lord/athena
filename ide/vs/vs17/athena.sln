@@ -1642,6 +1642,16 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "athena_css3_flex_items_d3d1
             {0D7A950B-C582-4B8C-9301-000000000001} = {0D7A950B-C582-4B8C-9301-000000000001}
         EndProjectSection
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "athena_css3_flex_intrinsic_smoke", "athena_css3_flex_intrinsic_smoke.vcxproj", "{0D7A950B-C582-4B8C-9301-00000000025E}"
+        ProjectSection(ProjectDependencies) = postProject
+            {0D7A950B-C582-4B8C-9301-000000000001} = {0D7A950B-C582-4B8C-9301-000000000001}
+        EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "athena_css3_flex_intrinsic_d3d11_smoke", "athena_css3_flex_intrinsic_d3d11_smoke.vcxproj", "{0D7A950B-C582-4B8C-9301-00000000025F}"
+        ProjectSection(ProjectDependencies) = postProject
+            {0D7A950B-C582-4B8C-9301-000000000001} = {0D7A950B-C582-4B8C-9301-000000000001}
+        EndProjectSection
+EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "athena_reference_image_cpp11_smoke", "athena_reference_image_cpp11_smoke.vcxproj", "{0D7A950B-C582-4B8C-9301-000000000059}"
         ProjectSection(ProjectDependencies) = postProject
             {0D7A950B-C582-4B8C-9301-000000000001} = {0D7A950B-C582-4B8C-9301-000000000001}
@@ -4523,6 +4533,22 @@ Global
         {0D7A950B-C582-4B8C-9301-00000000025D}.Debug|x64.Build.0 = Debug|x64
         {0D7A950B-C582-4B8C-9301-00000000025D}.Release|x64.ActiveCfg = Release|x64
         {0D7A950B-C582-4B8C-9301-00000000025D}.Release|x64.Build.0 = Release|x64
+        {0D7A950B-C582-4B8C-9301-00000000025E}.Debug|Win32.ActiveCfg = Debug|Win32
+        {0D7A950B-C582-4B8C-9301-00000000025E}.Debug|Win32.Build.0 = Debug|Win32
+        {0D7A950B-C582-4B8C-9301-00000000025E}.Release|Win32.ActiveCfg = Release|Win32
+        {0D7A950B-C582-4B8C-9301-00000000025E}.Release|Win32.Build.0 = Release|Win32
+        {0D7A950B-C582-4B8C-9301-00000000025E}.Debug|x64.ActiveCfg = Debug|x64
+        {0D7A950B-C582-4B8C-9301-00000000025E}.Debug|x64.Build.0 = Debug|x64
+        {0D7A950B-C582-4B8C-9301-00000000025E}.Release|x64.ActiveCfg = Release|x64
+        {0D7A950B-C582-4B8C-9301-00000000025E}.Release|x64.Build.0 = Release|x64
+        {0D7A950B-C582-4B8C-9301-00000000025F}.Debug|Win32.ActiveCfg = Debug|Win32
+        {0D7A950B-C582-4B8C-9301-00000000025F}.Debug|Win32.Build.0 = Debug|Win32
+        {0D7A950B-C582-4B8C-9301-00000000025F}.Release|Win32.ActiveCfg = Release|Win32
+        {0D7A950B-C582-4B8C-9301-00000000025F}.Release|Win32.Build.0 = Release|Win32
+        {0D7A950B-C582-4B8C-9301-00000000025F}.Debug|x64.ActiveCfg = Debug|x64
+        {0D7A950B-C582-4B8C-9301-00000000025F}.Debug|x64.Build.0 = Debug|x64
+        {0D7A950B-C582-4B8C-9301-00000000025F}.Release|x64.ActiveCfg = Release|x64
+        {0D7A950B-C582-4B8C-9301-00000000025F}.Release|x64.Build.0 = Release|x64
         {0D7A950B-C582-4B8C-9301-000000000059}.Debug|Win32.ActiveCfg = Debug|Win32
         {0D7A950B-C582-4B8C-9301-000000000059}.Debug|Win32.Build.0 = Debug|Win32
         {0D7A950B-C582-4B8C-9301-000000000059}.Release|Win32.ActiveCfg = Release|Win32

@@ -19,7 +19,7 @@
   "browser_pixel_threshold_pass": true,
   "core_package": {
     "bytes": 37056,
-    "fnv1a": "0x1C103B55",
+    "fnv1a": "0x95BEBB32",
     "sections": 33,
     "sequential_reads": 2
   },

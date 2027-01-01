@@ -6659,3 +6659,26 @@
    - Manifest gate: **1 267 cases**, **2 370 partial mappings**, solutions **5/5**, native registration **292** — все PASS; registry generator `--check` возвращает zero changed files. Flexbox item/container и все Logical evidence `--check` воспроизводимы.
    - Полный VS2026 CTest: **1 558/1 558 за 59.61 s**, включая disabled variants, applications и обе Flexbox corpus suites. Committed VS2026 native verifier завершился `Native solution verification passed: vs26` с exit code 0.
    - Intrinsic automatic container sizing, общие margin/border/padding interactions, general writing-mode/RTL flex layout, complete Flexbox Level 1, full WPT и общий browser-identical raster PASS не объявляются. Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась. До неё — **87 пунктов**. Следующий пункт — **5.11.3 Intrinsic sizing и полный Flexbox1 profile**.
+
+
+## 2027-01-01 — Этап 5.11.3.1: Text-free intrinsic Flexbox sizing
+
+1. **Intrinsic container/item dimensions без нового ABI.**
+   - Реализованы empty и nested auto dimensions, inline/absolute shrink-to-fit, row/column auto containers, wrapping и content-based cross sizes. Используются существующие feature 110 и sections 117/118 со стабильными 12/18-byte records; новый ID, stride или parallel layout engine не потребовался.
+   - `bases_` хранит content basis, `sizes_` — outer target. Line formation использует clamped hypothetical sizes. Grow/shrink выбирается один раз; remaining free space считается от frozen target и unfrozen flex base sizes с outer adjustment. Min/max freezing выполняется по знаку total violation.
+   - Content-box добавляет padding/border один раз; border-box сохраняет specified outer size. Container content origin использует одну border-сторону, inner/outer dimensions — обе. Whitespace-only records без фактических glyphs не вызывают text fallback; существующий fallback сохраняется при glyphs.
+
+2. **Numbered executable case и Brave.**
+   - Создан `tests/cases/001268_css3_flex_intrinsic` с C99 API/geometry smoke, compile-disabled smoke, reference RGBA writer и D3D11 parity smoke. Fixture содержит **11 flex containers**, **24 item records** и **23 named DOMRects**, включая nested auto height **45px**, min/max, basis и margin/border cases.
+   - Package: **22 400 bytes / 34 sections**, FNV-1a `0x1DE087FE`; reference RGBA `0x9139CE75`. Brave **159.1.101.68** подтверждает все DOMRects и **0 / 307 200 pixels**. D3D11 WARP/reference RGBA и статистика совпадают побайтово.
+   - `tools/flexbox1_intrinsic_evidence.py` проверяет inventory/geometry, real browser metadata/PNG, repeated/reversed/CRLF determinism, exact raster comparison и два negative manifests. `tools/check_manifests.py` содержит отдельный intrinsic validator; CMake/CTest и committed VS projects зарегистрированы.
+   - Clip validation принимает stored `right - x` и exact right/bottom edge, сохраняя обе float representations без ослабления malformed-input проверок.
+
+3. **Совместимость предыдущих goldens и offline solutions.**
+   - `001266`: core **37 056 bytes / 33 sections**, `0x95BEBB32`; pixel **25 024 bytes**, `0x9B0D346C`, RGBA `0x272DD595`. `001267`: core **17 728 bytes / 33 sections**, `0x599D0AFA`; pixel **25 728 bytes**, `0x76C16717`, RGBA `0xA39F41A5`. Freeze остаётся **60/120/120**, max — **80/220**; browser/raster/backend assertions проходят.
+   - Logical packages содержат пустую section 118: dimensions `0x68413255`; edges `0x101E08E0`/`0x7E63C9A5`; borders `0xBB365DE0`/`0xFAC592C3`; radius `0x78547988`/`0x54870349`; keywords `0xBA895A96`/`0x5C716418`. Все прежние behavior/RGBA assertions сохранены.
+   - Итог: **1 268 numbered cases**, **2 370 partial mappings**, registry **1 099 cases / 215 PASS**, generator `--check` — zero changed files. Solutions — **363/363/430/430/430**, native registration — **294** плюс два shared disabled invocations. Обновлены `AGENTS.md`, root/IDE/case docs, `docs/css-flexbox-1.md` и `TASKS.md`.
+
+4. **Финальная верификация и следующий подэтап.**
+   - Manifest gate — **1 268 cases**, solutions **5/5**, native registration **294** — PASS. Полный VS2026 CTest: **1 561/1 561 за 51.86 s**, включая applications и disabled variants. Committed VS2026 native verifier завершился `Native solution verification passed: vs26`, exit code 0. Flexbox/Logical evidence checks воспроизводимы.
+   - Общий **5.11.3** остаётся открытым: intrinsic text shaping, general writing-mode/RTL flex layout, baseline details, complete Flexbox Level 1 и full WPT не объявляются. Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **86 пунктов**. Следующий подэтап — **5.11.3.2 Writing-mode/RTL и intrinsic text sizing**.

@@ -16236,8 +16236,15 @@ namespace
         athena_status_t append_flexbox1_item(uint16_t node_index, const computed_style& style)
             ATHENA_NOEXCEPT;
         const athena_css3_flex_item_t* flexbox1_item(uint16_t node_index) const ATHENA_NOEXCEPT;
-        static float flexbox1_basis(const athena_css3_flex_item_t& record, float automatic,
-            float containing_main) ATHENA_NOEXCEPT;
+        float flexbox1_border(uint16_t node_index, uint8_t part) const ATHENA_NOEXCEPT;
+        float flexbox1_outer_adjust(uint16_t node_index, uint8_t part) const ATHENA_NOEXCEPT;
+        uint8_t flexbox1_text_present(const athena_layout_box_t& box) const ATHENA_NOEXCEPT;
+        float flexbox1_intrinsic_main(const semantic_builder& semantic, uint16_t node_index,
+            uint8_t part, float automatic, uint8_t sum) const ATHENA_NOEXCEPT;
+        uint8_t flexbox1_auto_dimension(const semantic_builder& semantic, uint16_t node_index,
+            uint8_t part) ATHENA_NOEXCEPT;
+        float flexbox1_basis(uint16_t node_index, uint8_t part, const athena_css3_flex_item_t& record,
+            float automatic, float containing_main) const ATHENA_NOEXCEPT;
         float flexbox1_clamp(uint16_t node_index, uint8_t part, float value,
             float containing_main) const ATHENA_NOEXCEPT;
         athena_status_t flexbox1_apply(const semantic_builder& semantic) ATHENA_NOEXCEPT;
@@ -27317,11 +27324,88 @@ namespace
             &flexbox1_item_records_[left] : 0;
     }
 
-    float layout_builder::flexbox1_basis(const athena_css3_flex_item_t& record,
-        float automatic, float containing_main) ATHENA_NOEXCEPT
+    float layout_builder::flexbox1_border(uint16_t node_index, uint8_t part) const ATHENA_NOEXCEPT
+    {
+        if (part > 1u) return 0.0f;
+        for (uint16_t index = 0u; index < border3_radii_.size(); ++index)
+        {
+            const athena_css3_border_radius_t& record = border3_radii_[index];
+            if (record.node_index != node_index) continue;
+            return part == 0u ? (float)(record.border_width_q4[3] + record.border_width_q4[1]) / 16.0f :
+                (float)(record.border_width_q4[0] + record.border_width_q4[2]) / 16.0f;
+        }
+        return 0.0f;
+    }
+
+    float layout_builder::flexbox1_outer_adjust(uint16_t node_index, uint8_t part) const ATHENA_NOEXCEPT
+    {
+        if (part > 1u || node_index >= box_map_.size() || box_map_[node_index] == ATHENA_INVALID_ID16)
+            return 0.0f;
+        const athena_layout_box_t& box = boxes_[box_map_[node_index]];
+        uint16_t left = 0u, right = (uint16_t)sizing3_records_.size();
+        while (left < right)
+        {
+            const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+            if (sizing3_records_[middle].node_index < node_index) left = (uint16_t)(middle + 1u);
+            else right = middle;
+        }
+        if (left < sizing3_records_.size() && sizing3_records_[left].node_index == node_index &&
+            sizing3_records_[left].box_sizing == ATHENA_CSS3_BOX_SIZING_BORDER_BOX) return 0.0f;
+        return (part == 0u ? box.padding[3] + box.padding[1] : box.padding[0] + box.padding[2]) +
+            flexbox1_border(node_index, part);
+    }
+
+    uint8_t layout_builder::flexbox1_text_present(const athena_layout_box_t& box) const ATHENA_NOEXCEPT
+    {
+        const uint32_t end = (uint32_t)box.first_text + box.text_count;
+        for (uint32_t index = box.first_text; index < end && index < texts_.size(); ++index)
+            if (texts_[(uint16_t)index].glyph_count != 0u) return 1u;
+        return 0u;
+    }
+
+    float layout_builder::flexbox1_intrinsic_main(const semantic_builder& semantic,
+        uint16_t node_index, uint8_t part, float automatic, uint8_t sum) const ATHENA_NOEXCEPT
+    {
+        if (part > 1u || node_index >= box_map_.size() || box_map_[node_index] == ATHENA_INVALID_ID16)
+            return automatic;
+        const athena_layout_box_t& owner = boxes_[box_map_[node_index]];
+        if (flexbox1_text_present(owner) != 0u) return automatic;
+        const athena_dom_node_t& node = semantic.nodes_[node_index];
+        float content = 0.0f;
+        for (uint16_t child = (uint16_t)(node_index + 1u); child < node.subtree_end; ++child)
+        {
+            if (semantic.nodes_[child].parent != node_index || box_map_[child] == ATHENA_INVALID_ID16)
+                continue;
+            const athena_layout_box_t& box = boxes_[box_map_[child]];
+            if (box.node_index != child) continue;
+            if (flexbox1_text_present(box) != 0u) return automatic;
+            const float outer = part == 0u ? box.width + box.margin[3] + box.margin[1] :
+                box.height + box.margin[0] + box.margin[2];
+            if (sum != 0u) content += outer;
+            else if (outer > content) content = outer;
+        }
+        return content + flexbox1_outer_adjust(node_index, part);
+    }
+
+    uint8_t layout_builder::flexbox1_auto_dimension(const semantic_builder& semantic,
+        uint16_t node_index, uint8_t part) ATHENA_NOEXCEPT
+    {
+        const athena_css_declaration_t* declaration = css2_find(semantic, node_index, 0u,
+            part == 0u ? "width" : "height", 0);
+        return (uint8_t)(declaration == 0 || string_equal(semantic, declaration->value_id, "auto") ||
+            string_equal(semantic, declaration->value_id, "initial") ||
+            string_equal(semantic, declaration->value_id, "unset"));
+    }
+
+    float layout_builder::flexbox1_basis(uint16_t node_index, uint8_t part,
+        const athena_css3_flex_item_t& record, float automatic, float containing_main) const ATHENA_NOEXCEPT
     {
         if (record.basis_kind == ATHENA_CSS3_FLEX_BASIS_AUTO ||
-            record.basis_kind == ATHENA_CSS3_FLEX_BASIS_CONTENT) return automatic;
+            record.basis_kind == ATHENA_CSS3_FLEX_BASIS_CONTENT)
+        {
+            const float value = automatic - flexbox1_outer_adjust(node_index, part);
+            return value > 0.0f ? value : 0.0f;
+        }
         float value = record.basis_kind == ATHENA_CSS3_FLEX_BASIS_PERCENTAGE ? 0.0f :
             (float)record.basis_length_q4 / 16.0f;
         if (record.basis_kind == ATHENA_CSS3_FLEX_BASIS_PERCENTAGE ||
@@ -27341,15 +27425,15 @@ namespace
             else right = middle;
         }
         if (left == sizing3_records_.size() || sizing3_records_[left].node_index != node_index || part > 1u)
-            return value;
+            return value + flexbox1_outer_adjust(node_index, part);
         athena_css3_sizing_t record = sizing3_records_[left];
         record.length_q4[part] = 0;
         record.percentage_q4[part] = 0;
         record.flags |= (uint8_t)(part == 0u ? ATHENA_CSS3_SIZING_WIDTH_AUTO : ATHENA_CSS3_SIZING_HEIGHT_AUTO);
         float resolved = value;
         if (athena_css3_sizing_resolve(&record, part, containing_main, value, &resolved) != ATHENA_STATUS_SUCCESS)
-            return value;
-        return resolved;
+            return value + flexbox1_outer_adjust(node_index, part);
+        return resolved + flexbox1_outer_adjust(node_index, part);
     }
 
     athena_status_t layout_builder::flexbox1_apply(const semantic_builder& semantic) ATHENA_NOEXCEPT
@@ -27365,12 +27449,35 @@ namespace
             const uint8_t column = (uint8_t)(record.direction >= ATHENA_CSS3_FLEX_DIRECTION_COLUMN);
             const uint8_t reverse = (uint8_t)((record.direction & 1u) != 0u);
             const uint8_t cross_reverse = (uint8_t)(record.wrap == ATHENA_CSS3_FLEX_WRAP_REVERSE);
-            const float content_main = column != 0u ? container.y + container.padding[0] : container.x + container.padding[3];
-            const float content_cross = column != 0u ? container.x + container.padding[3] : container.y + container.padding[0];
-            float inner_main = column != 0u ? container.height - container.padding[0] - container.padding[2] :
-                container.width - container.padding[3] - container.padding[1];
-            float inner_cross = column != 0u ? container.width - container.padding[3] - container.padding[1] :
-                container.height - container.padding[0] - container.padding[2];
+            const uint8_t width_auto = flexbox1_auto_dimension(semantic, record.node_index, 0u);
+            const uint8_t height_auto = flexbox1_auto_dimension(semantic, record.node_index, 1u);
+            const athena_css_declaration_t* position_declaration = css2_find(semantic,
+                record.node_index, 0u, "position", 0);
+            uint8_t shrink_main = width_auto;
+            if (shrink_main != 0u && record.display != ATHENA_CSS3_FLEX_DISPLAY_INLINE)
+            {
+                const uint8_t absolute = (uint8_t)(position_declaration != 0 &&
+                    string_equal(semantic, position_declaration->value_id, "absolute"));
+                const uint8_t fixed = (uint8_t)(position_declaration != 0 &&
+                    string_equal(semantic, position_declaration->value_id, "fixed"));
+                shrink_main = (uint8_t)(absolute | fixed);
+            }
+            if (height_auto != 0u)
+                container.height = flexbox1_intrinsic_main(semantic, record.node_index, 1u,
+                    container.height, (uint8_t)(column == 0u ? 0u : 1u));
+            if (shrink_main != 0u)
+                container.width = flexbox1_intrinsic_main(semantic, record.node_index, 0u,
+                    container.width, 1u);
+            const float border_main = flexbox1_border(record.node_index, column);
+            const float border_cross = flexbox1_border(record.node_index, (uint8_t)(column == 0u ? 1u : 0u));
+            const float content_main = column != 0u ? container.y + container.padding[0] + border_main * 0.5f :
+                container.x + container.padding[3] + border_main * 0.5f;
+            const float content_cross = column != 0u ? container.x + container.padding[3] + border_cross * 0.5f :
+                container.y + container.padding[0] + border_cross * 0.5f;
+            float inner_main = column != 0u ? container.height - container.padding[0] - container.padding[2] - border_main :
+                container.width - container.padding[3] - container.padding[1] - border_main;
+            float inner_cross = column != 0u ? container.width - container.padding[3] - container.padding[1] - border_cross :
+                container.height - container.padding[0] - container.padding[2] - border_cross;
             if (inner_main < 0.0f) inner_main = 0.0f;
             if (inner_cross < 0.0f) inner_cross = 0.0f;
             flexbox1_order_.clear();
@@ -27413,13 +27520,19 @@ namespace
                 default_item.basis_kind = ATHENA_CSS3_FLEX_BASIS_AUTO;
                 const athena_css3_flex_item_t* found = flexbox1_item(node_index);
                 const athena_css3_flex_item_t& item_record = found != 0 ? *found : default_item;
-                const float automatic = column != 0u ? item.height : item.width;
-                const float base = flexbox1_basis(item_record, automatic, inner_main);
+                float automatic = column != 0u ? item.height : item.width;
+                if (item_record.basis_kind == ATHENA_CSS3_FLEX_BASIS_CONTENT ||
+                    (item_record.basis_kind == ATHENA_CSS3_FLEX_BASIS_AUTO &&
+                        flexbox1_auto_dimension(semantic, node_index, column) != 0u))
+                    automatic = flexbox1_intrinsic_main(semantic, node_index, column, automatic,
+                        (uint8_t)(column != 0u ? 1u : 0u));
+                const float base = flexbox1_basis(node_index, column, item_record, automatic, inner_main);
                 flexbox1_sizes_[index] = base;
                 flexbox1_bases_[index] = base;
                 flexbox1_frozen_[index] = 0u;
             }
             uint16_t line_count = 0u;
+            float intrinsic_main = 0.0f;
             float total_cross = 0.0f;
             float line_used = 0.0f;
             float line_cross = 0.0f;
@@ -27436,6 +27549,7 @@ namespace
                 {
                     total_cross += line_cross;
                     ++line_count;
+                    if (line_used > intrinsic_main) intrinsic_main = line_used;
                     line_used = 0.0f;
                     line_cross = 0.0f;
                     line_items = 0u;
@@ -27446,10 +27560,15 @@ namespace
             }
             if (line_items != 0u)
             {
+                if (line_used > intrinsic_main) intrinsic_main = line_used;
                 total_cross += line_cross;
                 ++line_count;
             }
             if (line_count == 0u) continue;
+            if (shrink_main != 0u && column == 0u) inner_main = intrinsic_main;
+            if ((height_auto != 0u && column == 0u) || (shrink_main != 0u && column != 0u))
+                inner_cross = total_cross;
+            if (height_auto != 0u && column != 0u) inner_main = intrinsic_main;
             float content_free = inner_cross - total_cross;
             const float content_spacing_free = content_free > 0.0f ? content_free : 0.0f;
             float content_lead = 0.0f;
@@ -27550,7 +27669,7 @@ namespace
                     {
                         const athena_layout_box_t& item = boxes_[box_map_[flexbox1_order_[index]]];
                         outer += (flexbox1_frozen_[index] != 0u ? flexbox1_sizes_[index] :
-                            flexbox1_bases_[index]) +
+                            flexbox1_bases_[index] + flexbox1_outer_adjust(flexbox1_order_[index], column)) +
                             (column != 0u ? item.margin[0] + item.margin[2] : item.margin[3] + item.margin[1]);
                     }
                     const float free = inner_main - outer;
@@ -27705,6 +27824,12 @@ namespace
                 line_content_cursor += line_cross + content_gap;
                 line_begin = line_after;
             }
+            if (shrink_main != 0u)
+                container.width = (column == 0u ? intrinsic_main : total_cross) +
+                    flexbox1_outer_adjust(record.node_index, 0u);
+            if (height_auto != 0u)
+                container.height = (column == 0u ? total_cross : intrinsic_main) +
+                    flexbox1_outer_adjust(record.node_index, 1u);
         }
         return ATHENA_STATUS_SUCCESS;
     }

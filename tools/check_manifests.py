@@ -151,6 +151,7 @@ from logical1_radius_evidence import outputs as generate_logical1_radius_evidenc
 from logical1_keywords_evidence import outputs as generate_logical1_keywords_evidence
 from flexbox1_evidence import outputs as generate_flexbox1_evidence
 from flexbox1_items_evidence import outputs as generate_flexbox1_items_evidence
+from flexbox1_intrinsic_evidence import outputs as generate_flexbox1_intrinsic_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -325,11 +326,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 361),
-        "vs17": ("v141", 361),
-        "vs19": ("v142", 428),
-        "vs22": ("v143", 428),
-        "vs26": ("v145", 428),
+        "vs13": ("v120", 363),
+        "vs17": ("v141", 363),
+        "vs19": ("v142", 430),
+        "vs22": ("v143", 430),
+        "vs26": ("v145", 430),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -7603,7 +7604,7 @@ def validate_flexbox1():
         if int(fields[key], 0) != value:
             fail("Flexbox manifest mismatch: " + key)
     if fields["profile"] != "CSS_FLEXBOX_1_CONTAINERS" or fields["status"] != "PASS" or \
-            fields["core_package_fnv1a"] != "0x1C103B55" or \
+            fields["core_package_fnv1a"] != "0x95BEBB32" or \
             fields["pixel_package_fnv1a"] != "0x9B0D346C" or \
             fields["pixel_scope"] != "definite-containers-existing-item-sizes" or \
             float(fields["raster_ratio_per_mille"]) != 0.0:
@@ -7694,7 +7695,7 @@ def validate_flexbox1_items():
         if int(fields[key], 0) != value:
             fail("Flex items manifest mismatch: " + key)
     if fields["profile"] != "CSS_FLEXBOX_1_ITEMS" or fields["status"] != "PASS" or \
-            fields["core_package_fnv1a"] != "0x3452A549" or \
+            fields["core_package_fnv1a"] != "0x599D0AFA" or \
             fields["pixel_package_fnv1a"] != "0x76C16717" or \
             fields["pixel_scope"] != "grow-shrink-basis-freezing-order-align-self" or \
             float(fields["raster_ratio_per_mille"]) != 0.0:
@@ -7759,6 +7760,82 @@ def validate_flexbox1_items():
     if "ATHENA_PACKAGE_SECTION_FLEX_ITEM_1 = 118" not in header or \
             "ATHENA_FLEXBOX1_ENABLED=0" not in cmake:
         fail("Flex items section/compile-disabled contract is missing")
+
+
+def validate_flexbox1_intrinsic():
+    directory = ROOT / "tests/cases/001268_css3_flex_intrinsic/golden"
+    fields = golden_fields(directory, "intrinsic-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 110), ("container_records", 11),
+            ("item_records", 24), ("negative_manifests", 2), ("package_bytes", 22400),
+            ("package_sections", 34), ("rgba_fnv1a", 0x9139CE75), ("sequential_reads", 2),
+            ("browser_rectangles_exact", 23), ("raster_differing_pixels", 0),
+            ("raster_total_pixels", 307200), ("raster_threshold_per_mille", 1),
+            ("raster_threshold_pass", 1), ("raster_exact", 1),
+            ("deterministic_repeated", 1), ("deterministic_reversed_crlf", 1),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0),
+            ("empty_and_nested_auto_items", 1), ("inline_absolute_shrink_to_fit", 1),
+            ("row_column_auto_containers", 1), ("wrap_auto_cross_sizes", 1),
+            ("content_and_border_box_basis", 1), ("border_padding_margins", 1),
+            ("min_max_clamps", 1), ("intrinsic_text_shaping", 0), ("general_writing_mode_rtl", 0),
+            ("complete_css_flexbox1", 0), ("full_w3c_suite", 0),
+            ("font_raster_parity_claimed", 0), ("browser_identical_claimed", 0)):
+        if int(fields[key], 0) != value:
+            fail("Intrinsic manifest mismatch: " + key)
+    if fields["profile"] != "CSS_FLEXBOX_1_INTRINSIC" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0x1DE087FE" or \
+            fields["pixel_scope"] != "text-free-intrinsic-box-model" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Intrinsic profile/status/identity mismatch")
+    for path, content in generate_flexbox1_intrinsic_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Intrinsic reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "intrinsic-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_FLEXBOX_1_INTRINSIC" or \
+            evidence["status"] != "PASS" or evidence["feature_id"] != 110 or \
+            evidence["container_records"] != 11 or evidence["item_records"] != 24 or \
+            evidence["negative_manifests"] != 2 or not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or \
+            not evidence["deterministic_crlf_sources"] or not evidence["browser_pixel_exact"] or \
+            (sys.platform == "win32" and not evidence["d3d_reference_parity"]) or \
+            (sys.platform != "win32" and not evidence["d3d_non_windows_rejection"]):
+        fail("Intrinsic evidence inventory mismatch")
+    binary = (directory / "intrinsic-v1.athb").read_bytes()
+    expected = evidence["package"]
+    if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["sections"] != 34 or expected["sequential_reads"] != 2:
+        fail("Intrinsic package identity mismatch")
+    rgba = (directory / "intrinsic-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("Intrinsic RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["rectangles_exact"] != 23 or browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or pixel["channel_deltas"] != 0 or not pixel["threshold_pass"]:
+        fail("Intrinsic Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-intrinsic.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-intrinsic.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("Intrinsic Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("empty_and_nested_auto_items", "inline_absolute_shrink_to_fit",
+                "row_column_auto_containers", "wrap_auto_cross_sizes", "content_and_border_box_basis",
+                "border_padding_margins", "min_max_clamps", "two_read_precomputed_layout"):
+        if not scope[key]:
+            fail("Intrinsic implemented-scope mismatch: " + key)
+    for key in ("intrinsic_text_shaping", "general_writing_mode_rtl", "complete_css_flexbox1",
+                "full_w3c_suite", "font_raster_parity_claimed", "browser_identical_claimed"):
+        if scope[key]:
+            fail("Intrinsic scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_flex_intrinsic_smoke", "athena_css3_flex_intrinsic_d3d11_smoke",
+                   "athena_css3_flex_intrinsic_corpus"):
+        if target not in cmake:
+            fail("Intrinsic CTest registration is incomplete: " + target)
+    if "ATHENA_PACKAGE_SECTION_FLEX_ITEM_1 = 118" not in (ROOT / "athena.h").read_text(encoding="utf-8"):
+        fail("Intrinsic item section contract is missing")
 
 
 def validate_document_nodes():
@@ -8279,8 +8356,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 292:
-        fail("VS2013 runner must invoke 292 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 294:
+        fail("VS2013 runner must invoke 294 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -8379,6 +8456,8 @@ def validate_native_runners():
         "athena_css3_flex_items_disabled_smoke.exe",
         "athena_css3_flex_items_pixel_smoke.exe",
         "athena_css3_flex_items_d3d11_smoke.exe",
+        "athena_css3_flex_intrinsic_smoke.exe",
+        "athena_css3_flex_intrinsic_d3d11_smoke.exe",
     )
     for name in legacy_render:
         if name not in legacy_tests:
@@ -8614,6 +8693,7 @@ def main():
         validate_logical1_keywords()
         validate_flexbox1()
         validate_flexbox1_items()
+        validate_flexbox1_intrinsic()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

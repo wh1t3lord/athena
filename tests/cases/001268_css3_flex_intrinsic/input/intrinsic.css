@@ -1,0 +1,49 @@
+* { margin: 0; padding: 0; font-size: 16px; line-height: 16px; }
+html, body { width: 640px; height: 480px; }
+.container { display: flex; position: absolute; }
+.container > div { background: #ff0000; }
+.container > div:nth-child(2) { background: #00ff00; }
+.container > div:nth-child(3) { background: #0000ff; }
+#auto-items { left: 0; top: 0; width: 200px; height: 50px; }
+#empty-auto { width: auto; height: auto; }
+#nested-auto, #nested-content { width: auto; height: auto; }
+#nested-content { flex-basis: content; }
+#nested-auto-a, #nested-content-a { width: 20px; height: 10px; }
+#nested-auto-b, #nested-content-b { width: 30px; height: 20px; }
+#explicit-width { width: 40px; height: auto; }
+#explicit-a { width: 30px; height: 10px; }
+#explicit-b { width: 50px; height: 20px; }
+#auto-row { left: 0; top: 80px; display: inline-flex; width: auto; height: auto; }
+#auto-row > div:nth-child(1) { width: 20px; height: 10px; }
+#auto-row > div:nth-child(2) { width: 30px; height: 20px; }
+#auto-row > div:nth-child(3) { width: 40px; height: 30px; }
+#auto-row-wrap { left: 150px; top: 80px; width: 100px; height: auto; flex-wrap: wrap; }
+#auto-row-wrap > div { width: 40px; }
+#auto-row-wrap > div:nth-child(1) { height: 10px; }
+#auto-row-wrap > div:nth-child(2) { height: 20px; }
+#auto-row-wrap > div:nth-child(3) { height: 30px; }
+#auto-column { left: 350px; top: 80px; display: inline-flex; width: auto; height: auto; flex-direction: column; }
+#auto-column > div:nth-child(1) { width: 20px; height: 10px; }
+#auto-column > div:nth-child(2) { width: 30px; height: 20px; }
+#auto-column > div:nth-child(3) { width: 40px; height: 30px; }
+#auto-column-wrap { left: 500px; top: 80px; width: auto; height: auto; flex-direction: column; flex-wrap: wrap; }
+#auto-column-wrap > div { height: 40px; }
+#auto-column-wrap > div:nth-child(1) { width: 10px; }
+#auto-column-wrap > div:nth-child(2) { width: 20px; }
+#auto-column-wrap > div:nth-child(3) { width: 30px; }
+#basis-content { left: 250px; top: 80px; width: 200px; height: 60px; padding: 10px; border: 5px solid #000000; }
+#basis-content-child { flex-basis: 30px; height: auto; padding: 5px; border: 2px solid #000000; }
+#basis-border { left: 500px; top: 200px; width: 140px; height: 60px; padding: 10px; border: 5px solid #000000; }
+#basis-border-child { box-sizing: border-box; flex-basis: 30px; height: auto; padding: 5px; border: 2px solid #000000; }
+#minmax-auto { left: 0; top: 200px; width: 200px; height: 50px; }
+#minmax-first { flex: 1 1 auto; width: auto; height: auto; min-width: 40px; max-width: 60px; }
+#minmax-nested { width: 30px; height: 10px; }
+#minmax-second { width: 50px; height: auto; }
+#empty-inline { left: 250px; top: 200px; display: inline-flex; width: auto; height: auto; }
+#nested-column { left: 400px; top: 300px; width: 80px; height: auto; flex-direction: column; }
+#nested-column-first, #nested-column-second { width: auto; height: auto; }
+#nested-column-a { width: 20px; height: 10px; }
+#nested-column-b { width: 20px; height: 20px; }
+#nested-column-c { width: 30px; height: 15px; }
+#margin-border { left: 0; top: 300px; width: 200px; height: 60px; padding: 10px; border: 5px solid #000000; }
+#margin-border > div { width: 40px; height: 20px; margin: 5px; }

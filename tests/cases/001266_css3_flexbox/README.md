@@ -19,7 +19,7 @@ Feature 110 and `ATHENA_FLEXBOX1_ENABLED` default to enabled. Runtime selection 
 
 ## Expected behavior
 
-The core package has **37,056 bytes**, 33 sections, 34 records, and FNV-1a `0x1C103B55`. The pixel package has **25,024 bytes**, 33 sections, 15 records, 45 commands/batches/draw calls, and FNV-1a `0x9B0D346C`. Reference RGBA FNV-1a is `0x272DD595`. Both packages load with two sequential reads.
+The core package has **37,056 bytes**, 33 sections, 34 records, and FNV-1a `0x95BEBB32`. The pixel package has **25,024 bytes**, 33 sections, 15 records, 45 commands/batches/draw calls, and FNV-1a `0x9B0D346C`. Reference RGBA FNV-1a is `0x272DD595`. Both packages load with two sequential reads.
 
 The bounded layout profile uses definite container dimensions and existing item main sizes. It forms flex lines iteratively, handles row/column reverse directions, distributes free main/cross space, applies cross alignment, and stretches only automatic cross sizes. Empty-block baseline fallback and first-run baseline inputs are supported by the bounded algorithm; the pixel fixture verifies empty-block baselines. Nested containers are processed in reverse preorder and subtree boxes/text/glyphs move through existing linear ranges.
 

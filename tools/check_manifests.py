@@ -166,6 +166,7 @@ from flexbox1_nested_content_evidence import outputs as generate_flexbox1_nested
 from flexbox1_inline_sequence_evidence import outputs as generate_flexbox1_inline_sequence_evidence
 from flexbox1_vertical_intrinsic_evidence import outputs as generate_flexbox1_vertical_intrinsic_evidence
 from flexbox1_vertical_static_evidence import outputs as generate_flexbox1_vertical_static_evidence
+from flexbox1_deep_inline_evidence import outputs as generate_flexbox1_deep_inline_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -340,11 +341,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 391),
-        "vs17": ("v141", 391),
-        "vs19": ("v142", 458),
-        "vs22": ("v143", 458),
-        "vs26": ("v145", 458),
+        "vs13": ("v120", 393),
+        "vs17": ("v141", 393),
+        "vs19": ("v142", 460),
+        "vs22": ("v143", 460),
+        "vs26": ("v145", 460),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -8916,6 +8917,87 @@ def validate_flexbox1_vertical_static():
         fail("Vertical static implementation is missing")
 
 
+def validate_flexbox1_deep_inline():
+    directory = ROOT / "tests/cases/001283_css3_flex_deep_inline/golden"
+    fields = golden_fields(directory, "deep-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 110), ("container_records", 4),
+            ("item_records", 4), ("clip_records", 8), ("named_rectangles", 16),
+            ("text_runs", 16), ("glyphs", 28), ("commands", 32), ("batches", 26),
+            ("draw_calls", 26), ("negative_manifests", 2), ("package_bytes", 34176),
+            ("package_sections", 39), ("rgba_fnv1a", 0xB06B3545), ("sequential_reads", 2),
+            ("browser_rectangles_exact", 16), ("browser_non_whitespace_glyphs_exact", 20),
+            ("whitespace_records", 8), ("collapsed_whitespace_records", 1),
+            ("raster_differing_pixels", 0), ("raster_total_pixels", 307200),
+            ("raster_threshold_pass", 1), ("raster_exact", 1), ("deterministic_repeated", 1),
+            ("deterministic_reversed_crlf", 1), ("deep_nested_inline_sequences", 1),
+            ("nested_inline_box_model", 1), ("inline_min_max_contributions", 1),
+            ("inline_trailing_space_once", 1), ("iterative_bottom_up_measurement", 1),
+            ("iterative_preorder_relayout", 1), ("nested_vertical_intrinsic", 1),
+            ("general_vertical_writing", 0), ("complete_css_flexbox1", 0), ("full_w3c_suite", 0),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Deep inline manifest mismatch: " + key)
+    if fields["profile"] != "CSS_FLEXBOX_1_DEEP_INLINE" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0x13DCA029" or \
+            fields["pixel_scope"] != "deep-inline-and-nested-vertical-transparent-glyphs" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Deep inline profile/status/identity mismatch")
+    for path, content in generate_flexbox1_deep_inline_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Deep inline reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "deep-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_FLEXBOX_1_DEEP_INLINE" or \
+            evidence["status"] != "PASS" or evidence["container_records"] != 4 or \
+            evidence["item_records"] != 4 or evidence["named_rectangles"] != 16 or \
+            evidence["text_runs"] != 16 or evidence["glyphs"] != 28 or \
+            evidence["commands"] != 32 or evidence["batches"] != 26 or \
+            evidence["draw_calls"] != 26 or not evidence["browser_pixel_exact"] or \
+            not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or not evidence["deterministic_crlf_sources"]:
+        fail("Deep inline evidence inventory mismatch")
+    binary = (directory / "deep-v1.athb").read_bytes()
+    expected = evidence["package"]
+    if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["sections"] != 39 or expected["sequential_reads"] != 2:
+        fail("Deep inline package identity mismatch")
+    rgba = (directory / "deep-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("Deep inline RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["rectangles_exact"] != 16 or browser["non_whitespace_glyphs_exact"] != 20 or \
+            browser["whitespace_records"] != 8 or browser["collapsed_whitespace_records"] != 1 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or not pixel["threshold_pass"]:
+        fail("Deep inline Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-deep.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-deep.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("Deep inline Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("deep_nested_inline_sequences", "nested_inline_box_model",
+                "inline_min_max_contributions", "inline_trailing_space_once",
+                "iterative_bottom_up_measurement", "iterative_preorder_relayout",
+                "nested_vertical_intrinsic"):
+        if not scope[key]:
+            fail("Deep inline implemented-scope mismatch: " + key)
+    for key in ("general_vertical_writing", "complete_css_flexbox1", "full_w3c_suite",
+                "browser_identical_claimed"):
+        if scope[key]:
+            fail("Deep inline scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_flex_deep_inline_smoke", "athena_css3_flex_deep_inline_d3d11_smoke",
+                   "athena_css3_flex_deep_inline_corpus"):
+        if target not in cmake:
+            fail("Deep inline CTest registration is incomplete: " + target)
+    source = (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8")
+    if "flexbox1_inline_measure" not in source or "flexbox1_deep_inline_layout" not in source:
+        fail("Deep inline implementation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -9434,8 +9516,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 322:
-        fail("VS2013 runner must invoke 322 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 324:
+        fail("VS2013 runner must invoke 324 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -9786,6 +9868,7 @@ def main():
         validate_flexbox1_inline_sequence()
         validate_flexbox1_vertical_intrinsic()
         validate_flexbox1_vertical_static()
+        validate_flexbox1_deep_inline()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

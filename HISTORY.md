@@ -7032,3 +7032,35 @@
 5. **Committed verifier и следующий этап.**
    - Committed VS2026 PowerShell verifier завершил **322 native tests** и `Native solution verification passed: vs26` с exit code 0.
    - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **72 пункта**. Следующий этап — **5.11.3.12**: deep inline interactions и acceptance оставшегося bounded Flexbox profile.
+
+
+
+## 2027-01-01 — Этап 5.11.3.12: Deep inline interactions и bounded Flexbox acceptance
+
+1. **Исследование nested inline и vertical profiles.**
+   - Создан `tests/cases/001283_css3_flex_deep_inline`: два horizontal flex items с direct text, nested inline-block, padding/border и siblings, а также два vertical-lr items с nested block text и min/max-content basis.
+   - Real Brave **159.1.101.68** capture зафиксировал **16 DOMRects**, computed basis и per-character metrics при **640×480 / DPR 1**.
+   - Исходный baker уже давал точные nested vertical heights **86/38px** и physical glyph positions. Горизонтальный max-content был **118px вместо 150px**: direct-text measurement не учитывал вклад текста вложенного inline-block.
+
+2. **Iterative measurement и layout.**
+   - Добавлены `flexbox1_inline_measure`, `flexbox1_inline_size`, `flexbox1_inline_flow_height`, `flexbox1_inline_prepare` и `flexbox1_deep_inline_layout` в `tools/athena_bake.cpp`.
+   - Bottom-up reverse-preorder проход вычисляет nested intrinsic widths; последующий preorder проход разрешает shrink-to-fit по доступному пространству с min-content floor. Reverse-preorder height pass учитывает wrapped text и уже вычисленные child boxes.
+   - Preorder placement использует существующие linear boxes/text runs, курсоры и baselines. Рекурсия, второй layout tree, новые heap containers, persistent cache и binary record extensions не потребовались.
+   - Диагностический прогон выявил trailing whitespace, связанный text builder с предыдущим inline-block. Terminal direct-text run теперь trim'ится для intrinsic contribution, а существующий `flexbox1_inline_trailing` учитывает межэлементный пробел один раз. Повторное добавление padding/border к auto height устранено вычитанием outer adjustment перед sizing clamp.
+
+3. **Numbered executable evidence и браузерная точность.**
+   - Max item — **150px**, outer — **70×22px**, inner — **32×16px**, last — **118,3**. Min item — **38px**, outer — **38×38px**, last — **260,54**. Nested vertical max/min — **86/38px**.
+   - Все **16/16 DOMRects** и **20/20 non-whitespace glyph positions** совпали с Brave; восемь whitespace records, включая один collapsed zero-area record, проверены отдельно. Pixel diff — **0 / 307 200**, D3D11/reference RGBA и statistics совпадают побайтово.
+   - Package — **34 176 bytes / 39 sections / 4 containers/items / 8 ordered clips / 16 text runs / 28 glyphs / 32 commands / 26 batches/draw calls**, FNV-1a `0x13DCA029`; RGBA — `0xB06B3545`; matched load — два sequential reads.
+   - `tools/flexbox1_deep_inline_evidence.py` проверяет repeated/reversed/CRLF determinism, два negative manifests, exact geometry/glyphs/records/clips, real browser metadata/PNG и RGBA identity. C99 smoke проверяет все deterministic glyph positions и render stats; D3D11 smoke проверяет parity.
+   - Прежний `001280` mixed-inline golden сначала выявил ошибочные 96px вместо 80px из-за двойного trailing-space contribution. После scoped fix прежние package/RGBA evidence и `001281` vertical golden проходят без изменений.
+
+4. **Регистрация и полный VS2026 gate.**
+   - Добавлены GUID `27C/27D` во все committed solutions, C99/D3D11 smoke и CTest corpus. Focused CTest — **3/3 за 1.14 s**.
+   - Полный VS2026 CTest — **1 606/1 606 за 53.26 s**, включая applications и все существующие suites.
+   - Manifest gate: **1 283 cases**, **2 370 mappings**, solutions **5/5**, native registration **324**, registry **1 099 / 215 PASS**, solutions **393/393/460/460/460**. Feature generator — zero changed files.
+   - Committed VS2026 PowerShell verifier собрал solution и завершил **324 native tests**, `Native solution verification passed: vs26`, exit code 0.
+
+5. **Границы и следующий этап.**
+   - Этап является acceptance evidence для bounded deep-inline/nested-vertical profile. General writing-mode inline layout, shaping, complete Flexbox Level 1 и full WPT не объявляются.
+   - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **71 пункт**. Следующий этап — **5.12 Grid**: tracks, placement, spanning, alignment и intrinsic sizing.

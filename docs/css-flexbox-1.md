@@ -223,7 +223,7 @@ Run:
 py -3 tools/flexbox1_static_position_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_static_position_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_static_position_d3d11_smoke.exe --check
 ```
 
-Vertical static positioning, general inline-sequence wrapping, shaping, and complete Flexbox remain subsequent work.
+Vertical static positioning is covered below; general inline-sequence wrapping, shaping, and complete Flexbox remain subsequent work.
 
 
 ## Scroll-container automatic minimum
@@ -274,7 +274,7 @@ Run:
 py -3 tools/flexbox1_column_content_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_column_content_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_column_content_d3d11_smoke.exe --check
 ```
 
-Deep inline sequences, general vertical writing modes, general inline-sequence wrapping, shaping, full Flexbox Level 1, and full WPT remain subsequent work.
+Deep inline sequences are covered below; general vertical writing modes, general inline-sequence wrapping, shaping, full Flexbox Level 1, and full WPT remain subsequent work.
 
 
 ## Nested intrinsic contributions
@@ -291,7 +291,7 @@ Run:
 py -3 tools/flexbox1_nested_content_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_nested_content_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_nested_content_d3d11_smoke.exe --check
 ```
 
-Deep inline sequences, general vertical writing modes, general inline-sequence wrapping, shaping, full Flexbox Level 1, and full WPT remain subsequent work.
+Deep inline sequences are covered below; general vertical writing modes, general inline-sequence wrapping, shaping, full Flexbox Level 1, and full WPT remain subsequent work.
 
 
 ## Mixed inline sequences
@@ -310,7 +310,7 @@ Run:
 py -3 tools/flexbox1_inline_sequence_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_inline_sequence_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_inline_sequence_d3d11_smoke.exe --check
 ```
 
-Deep nested inline sequences, general vertical writing modes, shaping, full Flexbox Level 1, and full WPT remain subsequent work.
+Deep nested inline sequences are covered below; general vertical writing modes, shaping, full Flexbox Level 1, and full WPT remain subsequent work.
 
 
 ## Vertical intrinsic sizing
@@ -327,7 +327,7 @@ Run:
 py -3 tools/flexbox1_vertical_intrinsic_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_vertical_intrinsic_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_vertical_intrinsic_d3d11_smoke.exe --check
 ```
 
-Nested vertical intrinsic contributions, vertical static positioning, deep inline sequences, shaping, full Flexbox Level 1, and full WPT remain subsequent work.
+Nested vertical intrinsic contributions and deep inline sequences are covered below; vertical static positioning is covered above. Shaping, full Flexbox Level 1, and full WPT remain subsequent work.
 
 
 ## Vertical static-position children
@@ -342,4 +342,20 @@ Run:
 py -3 tools/flexbox1_vertical_static_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_vertical_static_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_vertical_static_d3d11_smoke.exe --check
 ```
 
-Nested vertical intrinsic contributions, deep inline sequences, shaping, full Flexbox Level 1, and full WPT remain subsequent work.
+Nested vertical intrinsic contributions and deep inline sequences are covered below; shaping, full Flexbox Level 1, and full WPT remain subsequent work.
+
+## Deep inline interactions and bounded acceptance
+
+Stage 5.11.3.12 measures nested inline sequences bottom-up over the existing preorder DOM range. Shrink-to-fit widths and auto heights include nested text, padding, border, and inter-element whitespace exactly once. Preorder placement then resolves nested cursors and baselines without recursion, a second layout tree, persistent caches, or new binary records.
+
+The max-content item is 150px wide with a 70×22px padded outer inline-block. The min-content item is 38px wide, its outer box wraps to 38×38px, and the following sibling begins at Y=54. Nested vertical max/min-content items have 86px and 38px block sizes. Existing `001280` mixed-inline and `001281` vertical-intrinsic goldens remain byte-exact regression gates.
+
+Case `001283_css3_flex_deep_inline` has a **34,176-byte** package with 39 sections, four containers/items, eight ordered clips, 16 text runs, 28 glyphs, 32 commands, 26 batches/draw calls, and FNV-1a `0x13DCA029`. Reference RGBA is `0xB06B3545`. Brave confirms **16 named DOMRects**, **20/20 non-whitespace glyph positions**, and **0 differing pixels / 307,200**. Eight whitespace records, including one collapsed record, are reviewed separately. D3D11/reference parity is byte-exact. Repeated/reversed/CRLF bakes are deterministic and both invalid manifests are rejected.
+
+Run:
+
+```bat
+py -3 tools/flexbox1_deep_inline_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_deep_inline_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_deep_inline_d3d11_smoke.exe --check
+```
+
+This is acceptance evidence for the bounded deep-inline and nested-vertical profile. General writing-mode inline layout, shaping, full Flexbox Level 1, and full WPT remain subsequent work.

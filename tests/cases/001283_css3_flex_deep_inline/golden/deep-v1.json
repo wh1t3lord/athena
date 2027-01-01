@@ -1,0 +1,61 @@
+{
+  "batches": 26,
+  "browser": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "collapsed_whitespace_records": 1,
+    "non_whitespace_glyphs_exact": 20,
+    "pixel": {
+      "channel_deltas": 0,
+      "differing_pixels": 0,
+      "max_channel_delta": 0,
+      "ratio": 0.0,
+      "threshold": 0.001,
+      "threshold_pass": true,
+      "total_pixels": 307200
+    },
+    "rectangles_exact": 16,
+    "whitespace_records": 8
+  },
+  "browser_pixel_exact": true,
+  "browser_pixel_threshold": 0.001,
+  "browser_pixel_threshold_pass": true,
+  "clip_records": 8,
+  "commands": 32,
+  "container_records": 4,
+  "d3d_non_windows_rejection": false,
+  "d3d_reference_parity": true,
+  "deterministic_crlf_sources": true,
+  "deterministic_repeated_bake": true,
+  "deterministic_reversed_source_order": true,
+  "draw_calls": 26,
+  "feature_id": 110,
+  "glyphs": 28,
+  "item_records": 4,
+  "named_rectangles": 16,
+  "negative_manifests": 2,
+  "package": {
+    "bytes": 34176,
+    "fnv1a": "0x13DCA029",
+    "rgba_fnv1a": "0xB06B3545",
+    "sections": 39,
+    "sequential_reads": 2
+  },
+  "pixel_scope": "deep-inline-and-nested-vertical-transparent-glyphs",
+  "profile": "CSS_FLEXBOX_1_DEEP_INLINE",
+  "schema": 1,
+  "scope": {
+    "browser_identical_claimed": false,
+    "complete_css_flexbox1": false,
+    "deep_nested_inline_sequences": true,
+    "full_w3c_suite": false,
+    "general_vertical_writing": false,
+    "inline_min_max_contributions": true,
+    "inline_trailing_space_once": true,
+    "iterative_bottom_up_measurement": true,
+    "iterative_preorder_relayout": true,
+    "nested_inline_box_model": true,
+    "nested_vertical_intrinsic": true
+  },
+  "status": "PASS",
+  "text_runs": 16
+}

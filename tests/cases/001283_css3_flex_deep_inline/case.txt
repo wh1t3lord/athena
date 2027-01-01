@@ -1,0 +1,13 @@
+html-profile html5.0
+css-profile css3
+feature flexbox1
+behavior deep-inline-and-nested-vertical-intrinsic-sizing
+reference https://www.w3.org/TR/css-flexbox-1/#intrinsic-sizes
+reference https://www.w3.org/TR/css-writing-modes-3/
+input input/deep.html
+input input/deep.css
+input input/deep.athbake
+golden golden/deep-v1.athb
+golden golden/deep-v1.rgba
+golden golden/deep-v1.json
+golden golden/deep-manifest.txt

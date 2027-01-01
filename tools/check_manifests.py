@@ -161,6 +161,7 @@ from flexbox1_baselines_evidence import outputs as generate_flexbox1_baselines_e
 from flexbox1_static_position_evidence import outputs as generate_flexbox1_static_position_evidence
 from flexbox1_scroll_evidence import outputs as generate_flexbox1_scroll_evidence
 from flexbox1_content_basis_evidence import outputs as generate_flexbox1_content_basis_evidence
+from flexbox1_column_content_evidence import outputs as generate_flexbox1_column_content_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -335,11 +336,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 381),
-        "vs17": ("v141", 381),
-        "vs19": ("v142", 448),
-        "vs22": ("v143", 448),
-        "vs26": ("v145", 448),
+        "vs13": ("v120", 383),
+        "vs17": ("v141", 383),
+        "vs19": ("v142", 450),
+        "vs22": ("v143", 450),
+        "vs26": ("v145", 450),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -8530,6 +8531,83 @@ def validate_flexbox1_content_basis():
         fail("Content basis implementation is missing")
 
 
+def validate_flexbox1_column_content():
+    directory = ROOT / "tests/cases/001278_css3_flex_column_content/golden"
+    fields = golden_fields(directory, "column-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 110), ("container_records", 6),
+            ("item_records", 6), ("clip_records", 6), ("named_rectangles", 12),
+            ("text_runs", 18), ("glyphs", 30), ("min_content_records", 3),
+            ("max_content_records", 3), ("specified_override_checks", 2), ("clamp_checks", 2),
+            ("commands", 24), ("batches", 12), ("draw_calls", 12), ("negative_manifests", 2),
+            ("package_bytes", 32064), ("package_sections", 37), ("rgba_fnv1a", 0xA1156A85),
+            ("sequential_reads", 2), ("browser_rectangles_exact", 12), ("browser_glyphs_exact", 30),
+            ("raster_differing_pixels", 0), ("raster_total_pixels", 307200),
+            ("raster_threshold_pass", 1), ("raster_exact", 1), ("deterministic_repeated", 1),
+            ("deterministic_reversed_crlf", 1), ("column_min_content_basis", 1),
+            ("column_max_content_basis", 1), ("specified_height_ignored", 1), ("min_max_clamps", 1),
+            ("soft_run_block_extent", 1), ("final_glyph_reflow", 1),
+            ("nested_intrinsic_contributions", 0), ("general_vertical_writing", 0),
+            ("complete_css_flexbox1", 0), ("full_w3c_suite", 0),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Column content manifest mismatch: " + key)
+    if fields["profile"] != "CSS_FLEXBOX_1_COLUMN_CONTENT" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0x26349C5B" or \
+            fields["pixel_scope"] != "column-min-max-content-block-extent-transparent-glyphs" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Column content profile/status/identity mismatch")
+    for path, content in generate_flexbox1_column_content_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Column content reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "column-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_FLEXBOX_1_COLUMN_CONTENT" or \
+            evidence["status"] != "PASS" or evidence["container_records"] != 6 or \
+            evidence["item_records"] != 6 or evidence["clip_records"] != 6 or \
+            evidence["named_rectangles"] != 12 or evidence["text_runs"] != 18 or \
+            evidence["glyphs"] != 30 or evidence["commands"] != 24 or evidence["batches"] != 12 or \
+            evidence["draw_calls"] != 12 or not evidence["browser_pixel_exact"] or \
+            not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or not evidence["deterministic_crlf_sources"]:
+        fail("Column content evidence inventory mismatch")
+    binary = (directory / "column-v1.athb").read_bytes()
+    expected = evidence["package"]
+    if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["sections"] != 37 or expected["sequential_reads"] != 2:
+        fail("Column content package identity mismatch")
+    rgba = (directory / "column-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("Column content RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["rectangles_exact"] != 12 or browser["glyphs_exact"] != 30 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or not pixel["threshold_pass"]:
+        fail("Column content Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-column.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-column.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("Column content Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("column_min_content_basis", "column_max_content_basis", "specified_height_ignored",
+                "min_max_clamps", "soft_run_block_extent", "final_glyph_reflow"):
+        if not scope[key]:
+            fail("Column content implemented-scope mismatch: " + key)
+    for key in ("nested_intrinsic_contributions", "general_vertical_writing", "complete_css_flexbox1",
+                "full_w3c_suite", "browser_identical_claimed"):
+        if scope[key]:
+            fail("Column content scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_flex_column_content_smoke", "athena_css3_flex_column_content_d3d11_smoke",
+                   "athena_css3_flex_column_content_corpus"):
+        if target not in cmake:
+            fail("Column content CTest registration is incomplete: " + target)
+    if "flexbox1_text_block_extent" not in (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8"):
+        fail("Column content implementation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -9048,8 +9126,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 312:
-        fail("VS2013 runner must invoke 312 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 314:
+        fail("VS2013 runner must invoke 314 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -9395,6 +9473,7 @@ def main():
         validate_flexbox1_static_position()
         validate_flexbox1_scroll()
         validate_flexbox1_content_basis()
+        validate_flexbox1_column_content()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

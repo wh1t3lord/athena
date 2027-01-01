@@ -257,4 +257,21 @@ Run:
 py -3 tools/flexbox1_content_basis_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_content_basis_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_content_basis_d3d11_smoke.exe --check
 ```
 
-Column intrinsic basis, nested intrinsic contributions, general inline-sequence wrapping, shaping, full Flexbox Level 1, and full WPT remain subsequent work.
+Nested intrinsic contributions, general inline-sequence wrapping, shaping, full Flexbox Level 1, and full WPT remain subsequent work.
+
+
+## Column intrinsic block size
+
+Stage 5.11.3.7 covers min/max-content in column flex containers. With a stretched 40px inline size, `AB CD` occupies two 16px lines, so both intrinsic block sizes are 32px. Specified height does not replace either basis, and existing Sizing3 records still supply explicit min/max clamps.
+
+The intrinsic text helpers now measure block extent from the first run top to the last run bottom. Runs sharing a line, including a standalone whitespace run, no longer add independent line heights. This fixes the previous 48px result while leaving the general cross-size and baseline helpers unchanged.
+
+Case `001278_css3_flex_column_content` has a **32,064-byte** package with 37 sections, six containers/items, six ordered clips, 18 text runs, 30 glyphs, 24 commands, 12 batches/draw calls, and FNV-1a `0x26349C5B`. Reference RGBA is `0xA1156A85`. Brave confirms **12 named DOMRects**, **30/30 glyph positions**, computed basis keywords, and **0 differing pixels / 307,200**. D3D11/reference parity is byte-exact. Repeated/reversed/CRLF bakes are deterministic and both invalid manifests are rejected.
+
+Run:
+
+```bat
+py -3 tools/flexbox1_column_content_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_column_content_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_column_content_d3d11_smoke.exe --check
+```
+
+Nested intrinsic contributions, general vertical writing modes, general inline-sequence wrapping, shaping, full Flexbox Level 1, and full WPT remain subsequent work.

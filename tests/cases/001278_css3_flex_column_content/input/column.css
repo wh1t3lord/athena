@@ -1,0 +1,16 @@
+* { margin: 0; padding: 0; font-family: Ahem; font-size: 16px; line-height: 16px; color: transparent; }
+html, body { width: 640px; height: 480px; }
+.container { display: flex; flex-direction: column; position: absolute; top: 0; width: 40px; height: 40px; }
+.container > div { background: #ff0000; }
+#min { left: 0; }
+#min > div { flex: 0 0 min-content; }
+#max { left: 100px; }
+#max > div { flex: 0 0 max-content; }
+#min-specified { left: 200px; }
+#min-specified > div { height: 10px; flex: 0 0 min-content; }
+#max-specified { left: 300px; }
+#max-specified > div { height: 10px; flex: 0 0 max-content; }
+#min-floor { left: 0; top: 100px; }
+#min-floor > div { min-height: 48px; flex: 0 0 min-content; }
+#max-ceiling { left: 100px; top: 100px; }
+#max-ceiling > div { max-height: 12px; flex: 0 0 max-content; }

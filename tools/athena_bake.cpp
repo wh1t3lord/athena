@@ -16243,6 +16243,8 @@ namespace
         uint8_t flexbox1_text_present(const athena_layout_box_t& box) const ATHENA_NOEXCEPT;
         float flexbox1_text_extent(const semantic_builder& semantic, const athena_layout_box_t& box,
             uint8_t part) const ATHENA_NOEXCEPT;
+        float flexbox1_text_block_extent(const semantic_builder& semantic,
+            const athena_layout_box_t& box) const ATHENA_NOEXCEPT;
         float flexbox1_text_maximum(const semantic_builder& semantic, const athena_layout_box_t& box,
             uint8_t part) const ATHENA_NOEXCEPT;
         float flexbox1_text_minimum(const semantic_builder& semantic, const athena_layout_box_t& box,
@@ -27489,10 +27491,32 @@ namespace
         return line_width > extent ? line_width : extent;
     }
 
+    float layout_builder::flexbox1_text_block_extent(const semantic_builder& semantic,
+        const athena_layout_box_t& box) const ATHENA_NOEXCEPT
+    {
+        const uint32_t end = (uint32_t)box.first_text + box.text_count;
+        float top = 0.0f;
+        float bottom = 0.0f;
+        uint8_t started = 0u;
+        for (uint32_t index = box.first_text; index < end && index < texts_.size(); ++index)
+        {
+            const athena_layout_text_t& text = texts_[(uint16_t)index];
+            if (text.node_index >= semantic.nodes_.size() ||
+                (text.node_index != box.node_index &&
+                semantic.nodes_[text.node_index].parent != box.node_index) || text.glyph_count == 0u)
+                continue;
+            if (started == 0u || text.y < top) top = text.y;
+            const float run_bottom = text.y + (float)text.font_size;
+            if (started == 0u || run_bottom > bottom) bottom = run_bottom;
+            started = 1u;
+        }
+        return started != 0u ? bottom - top : 0.0f;
+    }
+
     float layout_builder::flexbox1_text_maximum(const semantic_builder& semantic,
         const athena_layout_box_t& box, uint8_t part) const ATHENA_NOEXCEPT
     {
-        if (part != 0u) return flexbox1_text_extent(semantic, box, part);
+        if (part != 0u) return flexbox1_text_block_extent(semantic, box);
         const uint32_t end = (uint32_t)box.first_text + box.text_count;
         uint8_t full_em = 0u;
         for (uint32_t index = box.first_text; index < end && index < texts_.size(); ++index)
@@ -27534,7 +27558,7 @@ namespace
     float layout_builder::flexbox1_text_minimum(const semantic_builder& semantic,
         const athena_layout_box_t& box, uint8_t part) const ATHENA_NOEXCEPT
     {
-        if (part != 0u) return flexbox1_text_extent(semantic, box, part);
+        if (part != 0u) return flexbox1_text_block_extent(semantic, box);
         const uint32_t end = (uint32_t)box.first_text + box.text_count;
         uint8_t full_em = 0u;
         for (uint32_t index = box.first_text; index < end && index < texts_.size(); ++index)

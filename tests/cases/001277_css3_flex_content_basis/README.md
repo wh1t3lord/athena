@@ -37,4 +37,4 @@ py -3 tools/flexbox1_content_basis_evidence.py --bake build/vs26/Debug/athena_ba
 ctest --test-dir build/vs26 -C Debug -R "^athena_css3_flex_content_basis" --output-on-failure
 ```
 
-Column intrinsic basis, nested intrinsic contributions, general inline-sequence wrapping, full Flexbox Level 1, and full WPT remain subsequent work. See [`docs/css-flexbox-1.md`](../../../docs/css-flexbox-1.md).
+Nested intrinsic contributions, general inline-sequence wrapping, full Flexbox Level 1, and full WPT remain subsequent work. See [`docs/css-flexbox-1.md`](../../../docs/css-flexbox-1.md).

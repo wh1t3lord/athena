@@ -6897,3 +6897,29 @@
 5. **Committed native verifier и следующий этап.**
    - Committed VS2026 solution собран с **0 warnings / 0 errors**; PowerShell verifier завершил **312 native tests** и вывел `Native solution verification passed: vs26` с exit code 0.
    - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **77 пунктов**. Column/nested intrinsic contributions, general inline-sequence wrapping и complete Flexbox не объявляются. Следующий этап — **5.11.3.7**.
+
+
+
+## 2027-01-01 — Этап 5.11.3.7: Column intrinsic block size
+
+1. **Column min/max-content profile.**
+   - Создан `tests/cases/001278_css3_flex_column_content`: шесть column containers/items с `AB CD`, stretched inline size **40px** и embedded Ahem. Проверяются kinds 5/6, specified-height independence и explicit min/max clamps без изменения binary schema.
+   - Brave **159.1.101.68** подтверждает **32px** block size для обоих basic intrinsic режимов и **48px/12px** для min/max clamps. `height:10px` не заменяет intrinsic basis; cross-axis width остаётся **40px**.
+
+2. **Исправление block extent между soft-wrapped runs.**
+   - Первый bake давал **48px** вместо **32px**: `flexbox1_text_extent` считал standalone whitespace run дополнительной строкой, хотя run находился на той же линии, что и предшествующее слово.
+   - Добавлен `flexbox1_text_block_extent`: linear lookup вычисляет расстояние от top первого glyph run до bottom последнего run. Общие cross-size и baseline helpers сохранены; intrinsic min/max helpers используют фактический Y range без recursion или cache.
+   - После исправления все **12/12 DOMRects** и **30/30 glyph positions** совпали с Brave. Trailing space на first line имеет browser-compatible zero width.
+
+3. **Executable evidence и регистрация.**
+   - Package — **32 064 bytes / 37 sections / 6 containers / 6 items / 6 ordered clips / 18 text runs / 30 glyphs / 24 commands / 12 batches/draw calls**, FNV-1a `0x26349C5B`; RGBA — `0xA1156A85`; два sequential reads.
+   - Brave pixels — **0 / 307 200**; D3D11/reference RGBA и statistics совпадают. `tools/flexbox1_column_content_evidence.py` проверяет repeated/reversed/CRLF determinism, embedded resources, два negative manifests, geometry/glyphs/records/clips и exact PNG comparison.
+   - Добавлены C99/D3D11 smoke, CTest corpus, отдельный manifest validator и GUID `272/273` во все committed solutions. Focused CTest — **3/3**. Manifest gate: **1 278 cases**, **2 370 mappings**, solutions **5/5**, native registration **314** — PASS. Registry: **1 099 / 215 PASS**, solutions **383/383/450/450/450**.
+
+4. **Полный VS2026 gate.**
+   - Полный CTest — **1 591/1 591 за 65.54 s**, включая applications и все существующие suites; другие golden packages не изменились.
+   - Финальная документация обновлена: horizontal min/max-content сохраняет свой профиль, column block extent выделен в отдельный case; nested/general vertical intrinsic не объявляются.
+
+5. **Committed verifier и следующий этап.**
+   - Committed VS2026 PowerShell verifier завершил **314 native tests** и `Native solution verification passed: vs26` с exit code 0.
+   - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **76 пунктов**. Следующий этап — **5.11.3.8**: nested intrinsic contributions и box model вложенных children.

@@ -144,4 +144,21 @@ Run:
 py -3 tools/flexbox1_min_size_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_min_size_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_min_size_d3d11_smoke.exe --check
 ```
 
-Scroll-container automatic minima, anonymous items, auto margins, indefinite percentages, general shaping, and complete Flexbox remain subsequent work.
+Scroll-container automatic minima, anonymous items, vertical auto margins, general shaping, and complete Flexbox remain subsequent work.
+
+
+## Auto margins and intrinsic percentage/calc basis
+
+Stage 5.11.3.3.2 adds auto-margin lookup from the existing section 97 side masks. Normal-flow resolved auto margins are treated as zero throughout flex base, line formation, free-space, and clamp calculations. Each main-axis auto slot receives an equal share of positive remaining free space before justification. Cross-axis auto margins use the available line cross space instead of normal item alignment. Negative free space produces zero auto margins, and reverse placement uses the corresponding physical start/end sides.
+
+The inline intrinsic container retains its max-content main size while percentage and calc basis resolve against that size. This produces a 10px `25%` item and a 30px `calc(20px + 25%)` item in 40px containers.
+
+Case `001271_css3_flex_margins` has a **12,544-byte** package with 33 sections, 11 containers, 12 items, 12 commands/batches/draw calls, and FNV-1a `0x441AFCDF`. Reference RGBA FNV-1a is `0x2A7F77C5`. Brave confirms **23 named DOMRects** and **0 differing pixels / 307,200**. D3D11/reference parity is byte-exact. Repeated/reversed/CRLF bakes are deterministic and both negative manifests are rejected.
+
+Run:
+
+```bat
+py -3 tools/flexbox1_margins_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_margins_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_margins_d3d11_smoke.exe --check
+```
+
+Vertical auto margins, anonymous items, baseline sets, scroll-container automatic minima, general shaping, and complete Flexbox remain subsequent work.

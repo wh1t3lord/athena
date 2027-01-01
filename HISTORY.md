@@ -6740,3 +6740,27 @@
    - После обновления core golden полный VS2026 CTest: **1 567/1 567 за 163.34 s**, включая applications и все Flexbox corpora. Manifest gate: **1 270 cases**, solutions **5/5**, native registration **298** — PASS; registry generator — zero changed files.
    - Committed VS2026 native verifier завершился `Native solution verification passed: vs26` с exit code 0. Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **84 пункта**.
    - Общий **5.11.3.3** остаётся открытым. Следующий подэтап — **5.11.3.3.2**: indefinite percentage basis, anonymous text items, auto margins, baseline sets, static positioned children, scroll-container automatic minimum и remaining min/max-content contributions.
+
+
+## 2027-01-01 — Этап 5.11.3.3.2.1: Auto margins и intrinsic percentage/calc basis
+
+1. **Auto margins через существующие compact records.**
+   - Добавлены `flexbox1_auto_sides` и `flexbox1_margin`: binary lookup section 97 возвращает auto mask, fixed margin берётся из linear box, auto side даёт ноль до free-space distribution. Новые serialized types, IDs и runtime caches не потребовались.
+   - Исправлено повторное использование resolved normal-flow margins: раньше auto margin участвовал как fixed в flex base и снова при placement, из-за чего два items получали нулевую ширину. Теперь base, line formation, clamp и remaining free space используют нулевые auto sides.
+   - Main-axis auto slots считаются независимо по битам left/right/top/bottom. Каждый получает равную долю positive free space до `justify-content`; negative free space даёт ноль. Cross-axis auto margins используют line cross space вместо обычного alignment. Reverse учитывает physical start/end.
+
+2. **Intrinsic percentage/calc basis и text ownership.**
+   - Inline intrinsic container сохраняет max-content main size до flex resolution. Percentage item **25%** получает **10px**, `calc(20px + 25%)` — **30px** при container **40px**, что подтверждено Brave.
+   - `flexbox1_text_extent` и `flexbox1_text_minimum` получили semantic parent lookup: text records учитываются только когда их parent совпадает с owner node. Это устранило двойной подсчёт descendants и regression `text-row` **160px** вместо **80px**.
+   - Default auto margin lookup и `shrink_main_size` работают на существующих vectors/linear boxes; binary ABI и двухпроходная загрузка сохранены.
+
+3. **Numbered case и Brave evidence.**
+   - Создан `tests/cases/001271_css3_flex_margins`: **11 containers / 12 items / 23 named DOMRects / 12 commands/batches/draw calls**. Package — **12 544 bytes / 33 sections**, FNV-1a `0x441AFCDF`; RGBA — `0x2A7F77C5`; два sequential reads.
+   - Проверены both/start/end margins **80/160/0**, три auto slots по **40px** для двух items **40/120**, cross **40/80/0**, negative free space, row-reverse **280**, percentage **10** и calc **30** при container **40**.
+   - Brave **159.1.101.68** подтверждает **23/23 DOMRects** и **0 / 307 200 pixels**. D3D11/reference RGBA и statistics побайтово совпадают. Repeated/reversed/CRLF bakes детерминированы, два invalid manifests отклоняются.
+   - `tools/flexbox1_margins_evidence.py` проверяет geometry, auto masks, basis records, real browser metadata/PNG и exact pixels. `tools/check_manifests.py` содержит отдельный validator; CMake/CTest и committed solutions обновлены.
+
+4. **Финальная верификация и границы этапа.**
+   - Полный VS2026 CTest: **1 570/1 570 за 261.78 s**, включая applications и все Flexbox suites. Manifest gate: **1 271 cases**, **2 370 mappings**, solutions **5/5**, native registration **300** — PASS. Registry: **1 099 / 215 PASS**, generator — zero changed files. Solutions: **369/369/436/436/436**. Committed VS2026 native verifier завершился `Native solution verification passed: vs26`, exit code 0.
+   - Во время разработки исправлены auto-slot masks, повторное сложение resolved margins, intrinsic container size и descendant text ownership. Temporary trace удалён до финального gate.
+   - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **83 пункта**. Vertical auto margins, anonymous items, baseline sets, static positioned children, scroll-container automatic minimum и complete Flexbox не объявляются.

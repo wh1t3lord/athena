@@ -1,0 +1,30 @@
+* { margin: 0; padding: 0; }
+html, body { width: 640px; height: 480px; }
+.container { display: flex; position: absolute; top: 0; width: 200px; height: 40px; }
+.container > div { width: 40px; height: 20px; background: #ff0000; }
+.container > div:nth-child(2) { background: #00ff00; }
+#main-both { left: 0; }
+#main-both-item { margin-left: auto; margin-right: auto; }
+#main-start { left: 220px; }
+#main-start-item { margin-left: auto; }
+#main-end { left: 440px; }
+#main-end-item { margin-right: auto; }
+#main-two { left: 0; top: 80px; }
+#main-two-first { margin-left: auto; }
+#main-two-second { margin-left: auto; margin-right: auto; }
+.cross { top: 80px; width: 80px; height: 100px; }
+#cross-both { left: 240px; }
+#cross-both-item { margin-top: auto; margin-bottom: auto; }
+#cross-start { left: 360px; }
+#cross-start-item { margin-top: auto; }
+#cross-end { left: 480px; }
+#cross-end-item { margin-bottom: auto; }
+#negative-free { left: 0; top: 200px; width: 40px; }
+#negative-free-item { width: 80px; margin-left: auto; margin-right: auto; }
+#reverse-auto { left: 120px; top: 200px; flex-direction: row-reverse; }
+#reverse-auto-item { margin-left: auto; }
+.indefinite { display: inline-flex; width: auto; top: 200px; height: 40px; }
+#percentage-indefinite { left: 360px; }
+#percentage-item { flex-basis: 25%; }
+#calc-indefinite { left: 500px; }
+#calc-item { flex-basis: calc(20px + 25%); }

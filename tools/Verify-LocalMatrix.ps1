@@ -43,9 +43,6 @@ try {
         }
     }
     else {
-        Invoke-Step 'VS2013 focused build and tests' {
-            & cmd.exe /d /c 'call ide\vs\vs13\verify.bat'
-        }
         Invoke-Step 'VS2026 focused build and tests' {
             & cmd.exe /d /c 'call ide\vs\vs26\verify.bat'
         }

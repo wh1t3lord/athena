@@ -3,7 +3,7 @@
 ## 1. Порядок и публикация
 
 - Работа идёт последовательно по `TASKS.md`; `HISTORY.md` пополняется фактическими результатами после каждого проверенного пункта. Поддержка объявляется только после тестов.
-- Обычный gate: focused **VS2013 и VS2026**, applications и manifests. Полная матрица с sanitizers и hosted CI — после **100 завершённых пунктов** с прошлой полной проверки и перед release по опубликованному SHA. Между ними только VS2013/VS2026; после этапов сообщать остаток до полной матрицы. Новый отсчёт — после 5.8.6.
+- Обычный gate: только **VS2026**, applications и manifests. Полная матрица с **VS2013**, sanitizers и hosted CI — после **100 завершённых пунктов** с прошлой полной проверки и перед release по опубликованному SHA. Между ними только VS2026; после этапов сообщать остаток. Новый отсчёт — после 5.8.6.
 - Фоновые compiler jobs запускаются с `disable_timeout` на стабильном snapshot. Исходники и тесты до их завершения не редактируются; документацию можно обновлять. Parallel evidence writers используют platform/PID work dirs, не общий `case.athb`.
 - Не публиковать не компилирующиеся, падающие или непроверенные изменения. После исправления повторить затронутые тесты и приложения.
 - Перед `git acp`: `git diff --check`, manifests, изменённые targets/applications, отсутствие artifacts, обновлённые `TASKS.md`/`HISTORY.md` и документация.
@@ -51,8 +51,8 @@
 
 ## 5. Глобальное состояние и потоки
 
-- Mutable namespace-scope variables, function-local `static`, singleton contexts, global pools/caches/callbacks запрещены. `static` функции внутренней компоновки разрешены; mutable data — только в caller-owned context/session/render/profiler/task state.
-- Read-only `constexpr` lookup/version/shader arrays разрешены; нельзя изменять их через `const_cast`. Несколько Athena contexts независимы.
+- Static/global variables полностью запрещены: namespace globals, function-local `static`, static data members и даже read-only `static const` arrays. Разрешены automatic/stack arrays, caller-owned state и enum/literals без static storage. Static functions разрешены; global pools/caches/callbacks/singletons запрещены.
+- Каждый Athena context независим; shared mutable state только по явному caller-owned protocol. Полный audit и удаление существующих static/global variables выполняется задачей 1.11; новые static/global variables не добавлять.
 - Simulation публикует immutable frame snapshots. Modern backends используют per-frame/per-thread recording state, generation-safe resource ownership и fences; shared mutable state защищается явным protocol, а не глобальным lock.
 
 ## 6. Binary package и baker
@@ -72,7 +72,7 @@
 - HTML5 42/profile 7: bounded parser/tokenizer, canonical Brave DOM; `--html5-tokenize --stdin` использует `html5_next`. Comments/document nodes — 49/50. Полный parser PASS не заявлять.
 - HTML5 forms/constraints (`001170–001175`): owner lookup, caller output/no network, initial/snapshot/override, CRLF, GET/POST. Temporal 45 — Windows-1252/NCR, NFA <=64. HTML5.1–5.3 — features 45–47 (`001181–001183`); полные profiles PASS не объявлять.
 - Corpora: `001189`=DOCTYPE, `001190–001212`=CSS1, `001213`=acceptance. CSS2 `001214–001224`: features 73–83/sections 63–77, **104 properties/11 behaviors**, UA<user<author<author!important<user!important<UA!important. CSS2.1 `001225–001228`: **98/11**, WPT 3/9302/3700. Полные suites не заявлять.
-- CSS3 `001229–001253`: features 85–106/sections 79–109; acceptance `001240`. Полные CSS3/W3C, shaping/BiDi, intrinsic/logical sizing, full layout/fragmentation/Flex/Grid/run-in/ruby, smooth animation/sticky/scroll, multicol/region, multiple counter ranges/image symbols/`speak-as`, page-aware named strings, `content(marker)` и bookmarks не заявлять. CSS1-spacing/css2-page/css2-table в CSS3 — явные additive opt-ins.
+- CSS3 `001229–001254`: features 85–107/sections 79–110; acceptance `001240`. Полные CSS3/W3C, shaping/BiDi/UAX#50, intrinsic/logical sizing, full layout/fragmentation/Flex/Grid/run-in/ruby, smooth animation/sticky/scroll, multicol/region, multiple counter ranges/image symbols/`speak-as`, page-aware named strings, `content(marker)` и bookmarks не заявлять. CSS1-spacing/css2-page/css2-table в CSS3 — явные additive opt-ins.
 - DOM mutations 48: caller arena, linear preorder/subtrees, generations, no recursion; reentrant mutation `BUSY`, dynamic CSS/layout PASS не заявлять. Controls/media 43/44 — linear controls/glyphs/batches, 16-byte sessions, bounded I/O; full UA/playback PASS не заявлять (`001176/001177`).
 
 ## 7. Rendering и GAPI integration
@@ -112,11 +112,11 @@
 
 ## 10. Compiler matrix
 
-- Core: VS2013 v120 (`D:\Program Files (x86)\Microsoft Visual Studio 12.0`), VS2017/2019/2022/2026; WSL GCC/Clang, C99/C++11/C++20. Applications C++20 — VS2019+ и современные GCC/Clang. При отсутствии VS2026 в `vswhere` использовать проверенный `18\Community`/`18\BuildTools` MSBuild fallback и выводить путь.
+- Focused core: только VS2026. Полная matrix: VS2013 v120 (`D:\Program Files (x86)\Microsoft Visual Studio 12.0`), VS2017/2019/2022/2026; WSL GCC/Clang, C99/C++11/C++20. Applications C++20 — VS2019+ и современные GCC/Clang. При отсутствии VS2026 в `vswhere` использовать проверенный `18\Community`/`18\BuildTools` MSBuild fallback и выводить путь.
 - `/W4 /WX` и `-Wall -Wextra -Wpedantic -Werror`; core собирается с disabled exceptions/RTTI где поддерживается. Каждый изменённый target проверяется на всех применимых compilers.
 - GCC/Clang `ATHENA_ENABLE_SANITIZERS=ON`, ASan/UBSan, `-fno-sanitize-recover=all`, `ASAN_OPTIONS=detect_leaks=1`, `UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1`. Stress включает TSan там, где доступен.
 - Недоступные toolchain/dependency/hardware фиксируются в verification notes и не выдаются за PASS. GitHub Actions покрывает Windows/Linux/macOS; старые MSVC и hardware performance требуют self-hosted runners.
-- Gates: `tools/Verify-LocalMatrix.ps1`, полный `-Full`, hosted `-HostedCI` после публикации. Native/WSL/Release/manifest не запускать параллельно на `/mnt/d` (9p). Default-on — одна full library, variants отдельны. WSL `-j8` через `tools/verify_wsl.sh` (`ATHENA_WSL_JOBS`), native `/m:4`; `ATHENA_NATIVE_REBUILD=1` только для full rebuild. PCH на 9p не добавлять без измеренного выигрыша.
+- Gates: default `tools/Verify-LocalMatrix.ps1` — только VS2026; `-Full` включает VS2013, hosted `-HostedCI` — после публикации. Native/WSL/Release/manifest не запускать параллельно на `/mnt/d` (9p). Default-on — одна full library, variants отдельны. WSL `-j8` через `tools/verify_wsl.sh` (`ATHENA_WSL_JOBS`), native `/m:4`; `ATHENA_NATIVE_REBUILD=1` только для full rebuild. PCH на 9p не добавлять без измеренного выигрыша.
 
 ## 11. Зависимости и лицензии
 

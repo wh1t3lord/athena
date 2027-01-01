@@ -285,6 +285,10 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_table_display_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001253_css3_table_display\golden\pixel-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_display_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001253_css3_table_display\golden\shared-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css2_tables_disabled_smoke.exe" "%ATHENA_ROOT%\tests\cases\001253_css3_table_display\golden\shared-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_writing_smoke.exe" "%ATHENA_ROOT%\tests\cases\001254_css3_writing\golden\writing-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_writing_disabled_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_writing_pixel_smoke.exe" "%ATHENA_ROOT%\tests\cases\001254_css3_writing\golden\writing-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\writing3-pixel.rgba" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_writing_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001254_css3_writing\golden\writing-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

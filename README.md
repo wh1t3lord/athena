@@ -422,6 +422,8 @@ Case `001252_css3_content` adds default-on feature 106 and sections 107–109 fo
 
 Case `001253_css3_table_display` validates the additive Display3/CSS2-table profile without new feature IDs or record ABI changes. Forty-nine Display3 and 42 table records preserve all internal mappings, including column/column-group suppression, while 16 semantic/layout/paint sections match the CSS2 package byte-for-byte. A fixed caption/header/body/footer fixture confirms 14 Brave display values, eight rectangles, and **0 differing pixels / 307,200**, with D3D11/reference parity. The shared package is 17,600 bytes with FNV-1a `0x5647CC21`. Generic CSS table generation, contextual internal blockification, full intrinsic sizing, complete Display 3, and full WPT are not claimed. See [`docs/css-table-display.md`](docs/css-table-display.md).
 
+Case `001254_css3_writing` adds default-on feature 107 and section 110 for CSS Writing Modes Level 3. Thirteen 16-byte records cover inherited writing modes, orientation, combination, glyph orientation, and extended bidi values. A linear preorder transform implements bounded `vertical-lr`/`vertical-rl` block flow, combined text, and exact glyph positions with compile/runtime switches. Brave confirms eight geometry results and **0 differing pixels / 307,200** for six colored columns; D3D11 matches reference RGBA. The 6,336-byte package has FNV-1a `0xA3A95824`. Full UAX#50, complex shaping, rotated contours, Level 4 `digits`/sideways modes, vertical table/Flex/Ruby layout, and full WPT are not claimed. See [`docs/css-writing-3.md`](docs/css-writing-3.md).
+
 Default-on `ATHENA_HTML51_ENABLED` adds optional feature 45 for `html-profile html5.1`. Month, week, and datetime-local inputs receive bounded sanitization and exact scalar min/max/step constraints through the existing C99 form APIs. Case `001181_html51_temporal` matches 38 Brave values, validity records, and GET fields with zero unexpected differences; compile and runtime switches are independent. See [`docs/html-5.1-temporal.md`](docs/html-5.1-temporal.md).
 
 Default-on `ATHENA_HTML52_ENABLED` adds optional feature 46 for `html-profile html5.2`. Open dialogs become block boxes, closed dialogs produce no layout text, and removed keygen controls are omitted from form validation/encoding. Case `001182_html52_delta` matches canonical DOM, Brave dialog display/rectangles, and one exact GET field. See [`docs/html-5.2-delta.md`](docs/html-5.2-delta.md).
@@ -446,7 +448,7 @@ Run focused verification through the sequential runner:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\Verify-LocalMatrix.ps1
 ```
 
-It builds and tests **VS2013 and VS2026**, then validates manifests. After **100 completed `TASKS.md` items**, run the complete matrix and hosted CI:
+It builds and tests **VS2026**, then validates manifests. After **100 completed `TASKS.md` items**, run the complete matrix with VS2013, sanitizers, and hosted CI:
 
 ```bat
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\Verify-LocalMatrix.ps1 -Full -HostedCI

@@ -13,4 +13,4 @@ profiles=CSS_2_0,CSS_2_1,CSS_WRITING_MODES_3
 reason=
 reference=https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-unicode-bidi
 schema=1
-status=IMPLEMENTING
+status=PASS

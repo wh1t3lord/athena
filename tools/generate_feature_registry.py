@@ -364,6 +364,12 @@ CSS3_PROPERTY_EVIDENCE = {
     ("CSS_LISTS_3", "list-style-type"): ("001251_css3_lists", "golden/lists-v1.json"),
     ("CSS_CONTENT_3", "content"): ("001252_css3_content", "golden/content-v1.json"),
     ("CSS_CONTENT_3", "string-set"): ("001252_css3_content", "golden/content-v1.json"),
+    ("CSS_WRITING_MODES_3", "direction"): ("001254_css3_writing", "golden/writing-v1.json"),
+    ("CSS_WRITING_MODES_3", "glyph-orientation-vertical"): ("001254_css3_writing", "golden/writing-v1.json"),
+    ("CSS_WRITING_MODES_3", "text-combine-upright"): ("001254_css3_writing", "golden/writing-v1.json"),
+    ("CSS_WRITING_MODES_3", "text-orientation"): ("001254_css3_writing", "golden/writing-v1.json"),
+    ("CSS_WRITING_MODES_3", "unicode-bidi"): ("001254_css3_writing", "golden/writing-v1.json"),
+    ("CSS_WRITING_MODES_3", "writing-mode"): ("001254_css3_writing", "golden/writing-v1.json"),
 }
 
 

@@ -762,6 +762,17 @@ $tests = @(
     ) },
     @{ Name = 'athena_css2_tables_disabled_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001253_css3_table_display\golden\shared-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_writing_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001254_css3_writing\golden\writing-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_writing_disabled_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_css3_writing_pixel_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001254_css3_writing\golden\writing-v1.athb'),
+        (Join-Path $root "build\ide\$Version\writing3-pixel.rgba")
+    ) },
+    @{ Name = 'athena_css3_writing_d3d11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001254_css3_writing\golden\writing-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

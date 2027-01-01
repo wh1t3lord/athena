@@ -142,6 +142,7 @@ from fragmentation3_evidence import outputs as generate_fragmentation3_evidence
 from lists3_evidence import outputs as generate_lists3_evidence
 from content3_evidence import outputs as generate_content3_evidence
 from table_display_evidence import outputs as generate_table_display_evidence
+from writing3_evidence import outputs as generate_writing3_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -316,11 +317,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 321),
-        "vs17": ("v141", 321),
-        "vs19": ("v142", 388),
-        "vs22": ("v143", 388),
-        "vs26": ("v145", 388),
+        "vs13": ("v120", 326),
+        "vs17": ("v141", 326),
+        "vs19": ("v142", 393),
+        "vs22": ("v143", 393),
+        "vs26": ("v145", 393),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -6957,6 +6958,76 @@ def validate_table_display():
             fail("CSS3 table display CTest registration is incomplete: " + target)
 
 
+def validate_writing3():
+    directory = ROOT / "tests/cases/001254_css3_writing/golden"
+    fields = golden_fields(directory, "writing-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 107), ("section", 110),
+            ("record_bytes", 16), ("records", 13), ("text_runs", 6), ("glyphs", 12),
+            ("vertical_boxes", 8), ("package_bytes", 6336), ("package_sections", 27),
+            ("rgba_fnv1a", 0xB494C5C5), ("commands", 12), ("sequential_reads", 2),
+            ("negative_manifests", 2), ("computed_exact", 8), ("raster_differing_pixels", 0),
+            ("raster_total_pixels", 307200), ("raster_threshold_per_mille", 1),
+            ("raster_threshold_pass", 1), ("deterministic_repeated", 1),
+            ("deterministic_reversed_crlf", 1),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0),
+            ("font_raster_parity_claimed", 0), ("full_uax50", 0),
+            ("level4_digits_or_sideways_modes", 0), ("vertical_table_flex_ruby_layout", 0),
+            ("complete_css_writing3", 0), ("full_w3c_suite", 0), ("browser_identical_claimed", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS3 writing manifest mismatch: " + key)
+    if fields["profile"] != "CSS_WRITING_MODES_3" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0xA3A95824" or \
+            fields["pixel_scope"] != "vertical-geometry-transparent-text" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("CSS3 writing profile/status/identity mismatch")
+    for path, content in generate_writing3_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS3 writing reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "writing-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_WRITING_MODES_3" or \
+            evidence["status"] != "PASS" or evidence["feature_id"] != 107 or \
+            evidence["records"] != 13 or evidence["text_runs"] != 6 or evidence["glyphs"] != 12 or \
+            evidence["vertical_boxes"] != 8 or evidence["negative_manifests"] != 2 or \
+            not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or \
+            not evidence["deterministic_crlf_sources"] or \
+            (sys.platform == "win32" and not evidence["d3d_reference_parity"]) or \
+            (sys.platform != "win32" and not evidence["d3d_non_windows_rejection"]):
+        fail("CSS3 writing evidence inventory mismatch")
+    package = evidence["package"]
+    binary = (directory / "writing-v1.athb").read_bytes()
+    if len(binary) != package["bytes"] or package["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            package["sections"] != 27 or package["commands"] != 12 or package["sequential_reads"] != 2:
+        fail("CSS3 writing package identity mismatch")
+    rgba = (directory / "writing-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or package["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("CSS3 writing RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["computed_exact"] != 8 or browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or pixel["channel_deltas"] != 0 or \
+            pixel["differing_pixels"] * 1000 > pixel["total_pixels"] or not pixel["threshold_pass"]:
+        fail("CSS3 writing Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-writing.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-writing.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("CSS3 writing Brave capture identity mismatch")
+    for key in ("full_uax50", "font_shaping_or_rotated_contours", "level4_digits_or_sideways_modes",
+                "vertical_table_flex_ruby_layout", "complete_css_writing3", "full_w3c_suite",
+                "font_raster_parity_claimed", "browser_identical_claimed"):
+        if evidence["scope"][key]:
+            fail("CSS3 writing scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_writing_smoke", "athena_css3_writing_disabled_smoke",
+                   "athena_css3_writing_pixel_smoke", "athena_css3_writing_d3d11_smoke",
+                   "athena_css3_writing_corpus", "athena_implementation_writing3_disabled_cpp11"):
+        if target not in cmake:
+            fail("CSS3 writing CTest registration is incomplete: " + target)
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -7472,8 +7543,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 256:
-        fail("VS2013 runner must invoke 256 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 260:
+        fail("VS2013 runner must invoke 260 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -7766,6 +7837,7 @@ def main():
         validate_lists3()
         validate_content3()
         validate_table_display()
+        validate_writing3()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

@@ -1,0 +1,11 @@
+* { margin: 0; padding: 0; font-size: 16px; line-height: 16px; color: transparent; }
+.root { display: inline-block; width: 48px; height: 96px; }
+.column { display: block; width: 16px; height: 32px; }
+#lr { writing-mode: vertical-lr; text-orientation: mixed; direction: ltr; unicode-bidi: isolate; }
+#rl { writing-mode: vertical-rl; text-orientation: upright; text-combine-upright: all; direction: ltr; unicode-bidi: bidi-override; }
+#lr0 { background: #ff0000; }
+#lr1 { writing-mode: inherit; text-orientation: unset; text-combine-upright: initial; glyph-orientation-vertical: initial; text-orientation: sideways; unicode-bidi: embed; background: #00ff00; }
+#lr2 { writing-mode: vertical-lr; text-orientation: upright; text-combine-upright: none; glyph-orientation-vertical: auto; writing-mode: invalid; text-orientation: invalid; text-combine-upright: digits; glyph-orientation-vertical: 45deg; background: #0000ff; }
+#rl0 { text-orientation: initial; glyph-orientation-vertical: 0deg; background: #ffff00; }
+#rl1 { text-orientation: sideways; text-combine-upright: none; direction: rtl; unicode-bidi: isolate-override; background: #ff00ff; }
+#rl2 { text-orientation: unset; text-combine-upright: none; glyph-orientation-vertical: 90deg; unicode-bidi: plaintext; background: #00ffff; }

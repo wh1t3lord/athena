@@ -1,5 +1,39 @@
 # Athena — история выполненной работы
 
+## 2027-01-01 — Этап 5.10.1: CSS Writing Modes Level 3
+
+1. **Feature 107 и compact versioned ABI.**
+   - Добавлены default-on `ATHENA_WRITING3_ENABLED`, extended feature 107 и independent runtime switch. Compile-off APIs возвращают `NOT_COMPILED`, runtime-off lookup — `UNSUPPORTED_FEATURE`.
+   - Section 110 содержит 16-byte `athena_css3_writing_mode_t`: preorder node, четыре optional declaration indices, writing mode, text orientation, combination, glyph orientation, direction и bidi state. Records строго отсортированы и валидируются перед indexed/binary node lookup без allocations.
+   - `ATHENA_LAYOUT_TEXT_VERTICAL` и vertical/upright/sideways/combined glyph flags добавлены через append-only bit masks; размеры layout records и старые section IDs не изменились.
+
+2. **Grammar, inheritance и bidi compatibility.**
+   - Реализованы `horizontal-tb`, `vertical-rl`, `vertical-lr`, `mixed`, `upright`, `sideways`, `none/all`, SVG legacy `auto/0deg/90deg/0/90`, inherit/initial/unset/priority и invalid-declaration preservation.
+   - `direction` и `unicode-bidi` подключены к Writing3; добавлены `bidi-override`, `isolate`, `isolate-override`, `plaintext`. Старый CSS2 binary validator сохраняет прежний `override` limit, а Writing3 принимает расширенный диапазон.
+   - Исправлено наследование всех writing fields через parent computed style и их reset в CSS `all`; declaration indices остаются 16-bit.
+
+3. **Linear vertical layout.**
+   - Выполняются bounded physical-size swap и один post-layout pass по preorder boxes/texts/glyphs. `vertical-lr` двигает blocks слева направо, `vertical-rl` — справа налево; inline-block origins получают line-flow correction без второго layout engine или скрытого cache.
+   - `direction` меняет inline glyph order, но не смещает block backgrounds. Upright получает full-em advance, sideways — horizontal advance, mixed использует bounded ASCII/other rule, combined text занимает одну character-unit position. Font kerning выбирает vertical axis.
+   - Regression tests сначала выявили неправильное наследование, pre-swap origin второго vertical root и ошибочное RTL-смещение block background. Все три причины устранены; browser oracle не редактировался.
+
+4. **Package и exact executable evidence.**
+   - Case `001254_css3_writing`: **6 336 bytes / 27 sections**, FNV-1a `0xA3A95824`, 13 records, 10 boxes, 6 text runs, 12 glyphs и 12 commands. RGBA — `0xB494C5C5`; два sequential reads.
+   - `tools/writing3_evidence.py` проверяет repeated/reversed/CRLF determinism, два negative manifests, sorted records, malformed writing/bidi values, exact codepoints/positions/flags и block geometry.
+   - Left root занимает x=0/16/32, right root — x=80/64/48 с 16×32 columns. Combined glyphs совпадают по позиции, RTL glyphs идут bottom-to-top при неподвижном block background.
+
+5. **Brave и D3D11 comparison.**
+   - Brave **159.1.101.68** подтверждает 8 display/rectangle/direction results и **0 / 307 200 differing pixels** для шести цветных columns. D3D11 WARP/reference RGBA совпадает байт-в-байт. Threshold — `differing_pixels * 1000 <= total_pixels` (0.1%).
+   - Text сделан transparent в pixel fixture: exact glyph positions/flags проверяются отдельно в C99. Full UAX#50, complex font shaping, rotated contours, Level 4 `digits`/sideways writing modes, vertical table/Flex/Ruby layout и browser-identical text rasterization не заявляются.
+
+6. **Solutions, registry и текущие gates.**
+   - Добавлены disabled library, C99 binary/glyph, compile-off, pixel и D3D11 targets плюс corpus; offline GUID `0236–023A`, **326/326/393/393/393 projects**, **260 native tests**.
+   - Добавлены English case README, `docs/css-writing-3.md`, root README и IDE documentation. `AGENTS.md` — **32 663 bytes** и содержит feature/section диапазон 85–107/79–110, focused-only-VS2026 gate и полный запрет static/global variables; последовательный audit вынесен в pending **1.11**.
+   - Все шесть Writing Modes properties получили registry evidence; registry — **150 PASS**, manifests — **1 254 cases**, solutions **5/5**, feature generator/evidence — zero changed files.
+   - Полный VS2026 CTest на финальном дереве — **1 513/1 513**, **97.54 s**, включая старый CSS2 suite, Writing3 C99/compile-off/pixel/D3D11 и corpus tests. Последний inline-root guard ограничивает flow correction только inline-level vertical roots; обычные vertical block siblings не получают horizontal correction.
+   - Committed VS2026 native verifier на финальном дереве завершился `Native solution verification passed: vs26`, включая все Writing3 executables и applications.
+   - Финальный VS2013 `Debug/Release × Win32/x64` gate — **260 unique tests** плюс два shared disabled calls в каждой конфигурации, все успешны. Дальнейшие обычные gates используют только VS2026; VS2013 переходит исключительно в полную matrix после 100 пунктов и перед release. До полной матрицы остаётся **95 пунктов**. Следующий пункт — **5.10.2 CSS Ruby Level 1**.
+
 ## 2027-01-01 — Этап 5.9.3: Table display acceptance
 
 1. **Additive Display3/CSS2-table profile.**

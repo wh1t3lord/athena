@@ -1,0 +1,1 @@
+CSS Writing Modes Level 3: feature 107/section 110, inherited writing/orientation/combine grammar, vertical-lr/rl block flow, bidi state and bounded glyph geometry.

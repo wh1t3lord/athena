@@ -1,8 +1,8 @@
 behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
 css=input/site.css
 css_fnv1a=0x53A3DFBE
-evidence=
-evidence_case=
+evidence=golden/writing-v1.json
+evidence_case=001254_css3_writing
 family=CSS
 feature=text-combine-upright
 html=input/index.html
@@ -13,4 +13,4 @@ profiles=CSS_WRITING_MODES_3
 reason=
 reference=https://www.w3.org/TR/css-writing-modes-3/#text-combine-upright
 schema=1
-status=IMPLEMENTING
+status=PASS

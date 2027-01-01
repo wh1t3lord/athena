@@ -6711,3 +6711,32 @@
    - Manifest gate: **1 269 cases**, **2 370 mappings**, solutions **5/5**, native registration **296** — PASS. Committed VS2026 native verifier завершился `Native solution verification passed: vs26`, включая финальную форму C99 assertions.
    - Во время разработки исправлены const-correctness helpers, optional-feature bitmap validation и проверка per-line vertical advance; временный validation trace удалён до gate. Full compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **85 пунктов**.
    - Общий **5.11.3** остаётся открытым. Следующий подэтап — **5.11.3.3**: automatic minimum size, indefinite percentage basis, anonymous text items, auto margins, baseline sets, static positioned children, remaining min/max-content contributions и executable Brave inventory.
+
+
+## 2027-01-01 — Этап 5.11.3.3.1: Automatic minimum main size и word reflow
+
+1. **Automatic minimum без новых serialized records.**
+   - Добавлены `flexbox1_minimums_` и `flexbox1_minimum_clamp`: reusable bounded vector на **256 float slots** с теми же memory resource, growth/reset/reserve правилами и 16-bit item indices, что у существующих Flexbox scratch vectors. Binary ABI/section IDs и двухпроходная загрузка сохранены.
+   - Default `min-width:auto`/`min-height:auto` работает даже при отсутствии Sizing3 record. Explicit min length отключает automatic mode. Content-based minimum учитывает specified size suggestion, padding/border adjustment и существующий max clamp.
+   - Все пять точек line formation/hypothetical/flexible resolution используют общий minimum clamp. Grow/shrink freezing по знаку total violation сохранён; min не может превысить соответствующий max.
+
+2. **Ahem min/max-content и final-size reflow.**
+   - Text extent учитывает full-em advances всех runs одного item, включая run после whitespace. Min-content собирает самое длинное непрерывное слово по glyph whitespace flags; soft line breaks больше не разрывают unbreakable word.
+   - Добавлен линейный `flexbox1_reflow_text` без выделения памяти и рекурсии. После окончательного main/cross sizing и baseline placement текст заново располагается в фактическом content box: unbreakable word остаётся на одной строке, breakable `AB CD` переносится перед `CD`.
+   - Vertical `AB` в `001269` теперь остаётся одним inline word: glyphs `(540,80)` и `(540,96)` совпадают с Brave, soft break отсутствует. Q4 run advances обновляются по фактической последней строке.
+
+3. **Executable case и Brave evidence.**
+   - Создан `tests/cases/001270_css3_flex_min_size`: **9 containers / 10 items / 19 named DOMRects / 10 text runs / 40 glyphs / 20 commands / 18 batches/draw calls**. Package — **34 880 bytes / 34 sections**, FNV-1a `0xB91D61CD`; reference RGBA — `0xE0B16FB5`; два sequential reads.
+   - Проверены unbreakable **80px**, specified **20px**, max **48px**, breakable **40px**, zero-basis **80px**, explicit 0/10/70px minima и два nested column items по **20px** в container 30px.
+   - Brave **159.1.101.68** подтверждает **19/19 DOMRects**, **40/40 per-character glyph positions** и **0 / 307 200 pixels**. D3D11 WARP/reference RGBA и statistics побайтово совпадают. Repeated/reversed/CRLF bakes детерминированы, два invalid manifests отклоняются.
+   - `tools/flexbox1_min_size_evidence.py` проверяет records, advances, glyphs, browser metadata/PNG и pixel identity; `tools/check_manifests.py` содержит отдельный validator. CMake/CTest и committed VS solutions зарегистрированы.
+
+4. **Regression предыдущих fixtures и integration.**
+   - Первый полный прогон дал **1 566/1 567**: изменился `001267` core из-за корректного automatic minimum у nested 10px items. Новый core FNV-1a — `0x241554B2`; `order-inherit-parent/child` теперь имеют 10px вместо чрезмерного shrink. Browser-backed pixel package `0x76C16717` и RGBA `0xA39F41A5` сохранены, freeze 60/120/120 и D3D parity проходят.
+   - `001269` получил package FNV-1a `0x406FE355` после исправления unbroken-word reflow; RGBA `0x6C285765`, все **46 DOMRects**, exact Brave pixels и D3D parity сохранены.
+   - Обновлены CMake/CTest, `tests/manifest.txt`, `tools/check_manifests.py`, committed solutions и документация. Итог: **1 270 numbered cases**, **2 370 mappings**, registry **1 099 / 215 PASS**, solutions **367/367/434/434/434**, native registration **298**.
+
+5. **Финальная верификация и следующий подэтап.**
+   - После обновления core golden полный VS2026 CTest: **1 567/1 567 за 163.34 s**, включая applications и все Flexbox corpora. Manifest gate: **1 270 cases**, solutions **5/5**, native registration **298** — PASS; registry generator — zero changed files.
+   - Committed VS2026 native verifier завершился `Native solution verification passed: vs26` с exit code 0. Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **84 пункта**.
+   - Общий **5.11.3.3** остаётся открытым. Следующий подэтап — **5.11.3.3.2**: indefinite percentage basis, anonymous text items, auto margins, baseline sets, static positioned children, scroll-container automatic minimum и remaining min/max-content contributions.

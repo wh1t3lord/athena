@@ -102,15 +102,20 @@ def validate_package(data):
         record = writing[data["names"][element_id]]
         if (record[5], record[9]) != (mode, direction):
             raise ValueError("Flex writing computed record mismatch: " + element_id)
-    vertical_node = data["names"]["vertical-text-a"]
     for text in records(data, 24, "<2fI7H2x"):
-        owner = data["nodes"][text[3]][2]
-        expected_advance = 256 if owner == vertical_node else text[6] * text[7] * 16
-        if text[9] != expected_advance:
+        if text[9] != text[6] * text[7] * 16:
             raise ValueError("Flex writing text advance mismatch")
     glyphs = records(data, 25, "<2fI2H")
-    if glyphs[13][4] != 40 or glyphs[14][4] != 42:
+    if glyphs[13][4] != 40 or glyphs[14][4] != 40:
         raise ValueError("Flex writing vertical glyph flags mismatch")
+    vertical_metrics = None
+    metadata = json.loads((GOLDEN / "browser-writing.json").read_text(encoding="utf-8"))
+    for item in metadata.get("text_metrics", []):
+        if item["id"] == "vertical-text-a":
+            vertical_metrics = item["chars"]
+    if vertical_metrics != [{"text": "A", "x": 540, "y": 80, "width": 16, "height": 16},
+                            {"text": "B", "x": 540, "y": 96, "width": 16, "height": 16}]:
+        raise ValueError("Flex writing vertical unwrapped text mismatch")
 
 
 def validate_browser(rgba):
@@ -177,7 +182,7 @@ def outputs(args=None):
         "pixel_scope": "writing-mode/RTL/Ahem-layout with transparent glyphs",
         "scope": {"horizontal_rtl_and_reverse": True, "vertical_lr_rl_row_column": True,
             "logical_physical_auto_dimensions": True, "ahem_intrinsic_row_column": True,
-            "baseline_alignment": True, "vertical_soft_wrap_and_sideways_glyphs": True,
+            "baseline_alignment": True, "vertical_unwrapped_word_and_sideways_glyphs": True,
             "feature_bitmap_metrics_validation": True, "two_read_precomputed_layout": True,
             "general_text_shaping": False, "complete_css_flexbox1": False,
             "full_w3c_suite": False, "font_raster_parity_claimed": False,
@@ -197,7 +202,7 @@ def outputs(args=None):
         "d3d_non_windows_rejection={}".format(1 if sys.platform != "win32" else 0),
         "deterministic_repeated=1", "deterministic_reversed_crlf=1",
         "horizontal_rtl_and_reverse=1", "vertical_lr_rl_row_column=1",
-        "ahem_intrinsic_row_column=1", "baseline_alignment=1", "vertical_soft_wrap=1",
+        "ahem_intrinsic_row_column=1", "baseline_alignment=1", "vertical_unwrapped_word=1",
         "feature_bitmap_metrics_validation=1", "general_text_shaping=0", "complete_css_flexbox1=0",
         "full_w3c_suite=0", "font_raster_parity_claimed=0", "browser_identical_claimed=0",
         "pixel_scope=writing-rtl-ahem-geometry-transparent-text", "evidence=golden/writing-v1.json",

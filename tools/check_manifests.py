@@ -153,6 +153,7 @@ from flexbox1_evidence import outputs as generate_flexbox1_evidence
 from flexbox1_items_evidence import outputs as generate_flexbox1_items_evidence
 from flexbox1_intrinsic_evidence import outputs as generate_flexbox1_intrinsic_evidence
 from flexbox1_writing_evidence import outputs as generate_flexbox1_writing_evidence
+from flexbox1_min_size_evidence import outputs as generate_flexbox1_min_size_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -327,11 +328,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 365),
-        "vs17": ("v141", 365),
-        "vs19": ("v142", 432),
-        "vs22": ("v143", 432),
-        "vs26": ("v145", 432),
+        "vs13": ("v120", 367),
+        "vs17": ("v141", 367),
+        "vs19": ("v142", 434),
+        "vs22": ("v143", 434),
+        "vs26": ("v145", 434),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -7696,7 +7697,7 @@ def validate_flexbox1_items():
         if int(fields[key], 0) != value:
             fail("Flex items manifest mismatch: " + key)
     if fields["profile"] != "CSS_FLEXBOX_1_ITEMS" or fields["status"] != "PASS" or \
-            fields["core_package_fnv1a"] != "0x599D0AFA" or \
+            fields["core_package_fnv1a"] != "0x241554B2" or \
             fields["pixel_package_fnv1a"] != "0x76C16717" or \
             fields["pixel_scope"] != "grow-shrink-basis-freezing-order-align-self" or \
             float(fields["raster_ratio_per_mille"]) != 0.0:
@@ -7851,7 +7852,7 @@ def validate_flexbox1_writing():
             ("raster_threshold_pass", 1), ("raster_exact", 1), ("deterministic_repeated", 1),
             ("deterministic_reversed_crlf", 1), ("horizontal_rtl_and_reverse", 1),
             ("vertical_lr_rl_row_column", 1), ("ahem_intrinsic_row_column", 1),
-            ("baseline_alignment", 1), ("vertical_soft_wrap", 1),
+            ("baseline_alignment", 1), ("vertical_unwrapped_word", 1),
             ("feature_bitmap_metrics_validation", 1), ("general_text_shaping", 0),
             ("complete_css_flexbox1", 0), ("full_w3c_suite", 0),
             ("font_raster_parity_claimed", 0), ("browser_identical_claimed", 0),
@@ -7860,7 +7861,7 @@ def validate_flexbox1_writing():
         if int(fields[key], 0) != value:
             fail("Flex writing manifest mismatch: " + key)
     if fields["profile"] != "CSS_FLEXBOX_1_WRITING_TEXT" or fields["status"] != "PASS" or \
-            fields["package_fnv1a"] != "0xC7CD2B8A" or \
+            fields["package_fnv1a"] != "0x406FE355" or \
             fields["pixel_scope"] != "writing-rtl-ahem-geometry-transparent-text" or \
             float(fields["raster_ratio_per_mille"]) != 0.0:
         fail("Flex writing profile/status/identity mismatch")
@@ -7901,7 +7902,7 @@ def validate_flexbox1_writing():
     scope = evidence["scope"]
     for key in ("horizontal_rtl_and_reverse", "vertical_lr_rl_row_column",
                 "logical_physical_auto_dimensions", "ahem_intrinsic_row_column", "baseline_alignment",
-                "vertical_soft_wrap_and_sideways_glyphs", "feature_bitmap_metrics_validation",
+                "vertical_unwrapped_word_and_sideways_glyphs", "feature_bitmap_metrics_validation",
                 "two_read_precomputed_layout"):
         if not scope[key]:
             fail("Flex writing implemented-scope mismatch: " + key)
@@ -7916,6 +7917,84 @@ def validate_flexbox1_writing():
             fail("Flex writing CTest registration is incomplete: " + target)
     if "flexbox1_metrics" not in (ROOT / "athena.h").read_text(encoding="utf-8"):
         fail("Flex writing text-metric validation is missing")
+
+
+def validate_flexbox1_min_size():
+    directory = ROOT / "tests/cases/001270_css3_flex_min_size/golden"
+    fields = golden_fields(directory, "min-size-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 110), ("container_records", 9),
+            ("item_records", 10), ("named_rectangles", 19), ("text_runs", 10), ("glyphs", 40),
+            ("commands", 20), ("batches", 18), ("draw_calls", 18), ("negative_manifests", 2),
+            ("package_bytes", 34880), ("package_sections", 34), ("rgba_fnv1a", 0xE0B16FB5),
+            ("sequential_reads", 2), ("browser_rectangles_exact", 19), ("browser_glyphs_exact", 40),
+            ("raster_differing_pixels", 0), ("raster_total_pixels", 307200),
+            ("raster_threshold_pass", 1), ("raster_exact", 1), ("deterministic_repeated", 1),
+            ("deterministic_reversed_crlf", 1), ("default_auto_record_absence", 1),
+            ("text_min_content", 1), ("specified_size_suggestion", 1), ("max_clamp", 1),
+            ("zero_basis_automatic_min", 1), ("explicit_min_zero_and_length", 1),
+            ("nested_column_min_height", 1), ("ahem_word_reflow", 1),
+            ("scroll_container_automatic_min", 0), ("general_text_shaping", 0),
+            ("complete_css_flexbox1", 0), ("full_w3c_suite", 0),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Flex min-size manifest mismatch: " + key)
+    if fields["profile"] != "CSS_FLEXBOX_1_AUTOMATIC_MIN_SIZE" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0xB91D61CD" or \
+            fields["pixel_scope"] != "automatic-min-size-ahem-geometry-transparent-text" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Flex min-size profile/status/identity mismatch")
+    for path, content in generate_flexbox1_min_size_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Flex min-size reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "min-size-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_FLEXBOX_1_AUTOMATIC_MIN_SIZE" or \
+            evidence["status"] != "PASS" or evidence["container_records"] != 9 or \
+            evidence["item_records"] != 10 or evidence["named_rectangles"] != 19 or \
+            evidence["text_runs"] != 10 or evidence["glyphs"] != 40 or evidence["commands"] != 20 or \
+            evidence["batches"] != 18 or evidence["draw_calls"] != 18 or \
+            not evidence["browser_pixel_exact"] or not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or \
+            not evidence["deterministic_crlf_sources"]:
+        fail("Flex min-size evidence inventory mismatch")
+    binary = (directory / "min-size-v1.athb").read_bytes()
+    expected = evidence["package"]
+    if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["sections"] != 34 or expected["sequential_reads"] != 2:
+        fail("Flex min-size package identity mismatch")
+    rgba = (directory / "min-size-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("Flex min-size RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["rectangles_exact"] != 19 or browser["glyphs_exact"] != 40 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or not pixel["threshold_pass"]:
+        fail("Flex min-size Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-min-size.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-min-size.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest() or \
+            len(metadata["text_metrics"]) == 0:
+        fail("Flex min-size Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("default_auto_record_absence", "text_min_content", "specified_size_suggestion",
+                "max_clamp", "zero_basis_automatic_min", "explicit_min_zero_and_length",
+                "nested_column_min_height", "ahem_word_reflow"):
+        if not scope[key]:
+            fail("Flex min-size implemented-scope mismatch: " + key)
+    for key in ("scroll_container_automatic_min", "general_text_shaping", "complete_css_flexbox1",
+                "full_w3c_suite", "browser_identical_claimed"):
+        if scope[key]:
+            fail("Flex min-size scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_flex_min_size_smoke", "athena_css3_flex_min_size_d3d11_smoke",
+                   "athena_css3_flex_min_size_corpus"):
+        if target not in cmake:
+            fail("Flex min-size CTest registration is incomplete: " + target)
+    if "flexbox1_minimum_clamp" not in (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8"):
+        fail("Flex automatic minimum implementation is missing")
 
 
 def validate_document_nodes():
@@ -8436,8 +8515,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 296:
-        fail("VS2013 runner must invoke 296 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 298:
+        fail("VS2013 runner must invoke 298 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -8775,6 +8854,7 @@ def main():
         validate_flexbox1_items()
         validate_flexbox1_intrinsic()
         validate_flexbox1_writing()
+        validate_flexbox1_min_size()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

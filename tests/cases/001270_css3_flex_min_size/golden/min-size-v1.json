@@ -1,0 +1,60 @@
+{
+  "batches": 18,
+  "browser": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "glyphs_exact": 40,
+    "pixel": {
+      "channel_deltas": 0,
+      "differing_pixels": 0,
+      "max_channel_delta": 0,
+      "ratio": 0.0,
+      "threshold": 0.001,
+      "threshold_pass": true,
+      "total_pixels": 307200
+    },
+    "rectangles_exact": 19
+  },
+  "browser_pixel_exact": true,
+  "browser_pixel_threshold": 0.001,
+  "browser_pixel_threshold_pass": true,
+  "commands": 20,
+  "container_records": 9,
+  "d3d_non_windows_rejection": false,
+  "d3d_reference_parity": true,
+  "deterministic_crlf_sources": true,
+  "deterministic_repeated_bake": true,
+  "deterministic_reversed_source_order": true,
+  "draw_calls": 18,
+  "feature_id": 110,
+  "glyphs": 40,
+  "item_records": 10,
+  "named_rectangles": 19,
+  "negative_manifests": 2,
+  "package": {
+    "bytes": 34880,
+    "fnv1a": "0xB91D61CD",
+    "rgba_fnv1a": "0xE0B16FB5",
+    "sections": 34,
+    "sequential_reads": 2
+  },
+  "pixel_scope": "automatic-min-size-ahem-geometry-transparent-text",
+  "profile": "CSS_FLEXBOX_1_AUTOMATIC_MIN_SIZE",
+  "schema": 1,
+  "scope": {
+    "ahem_word_reflow": true,
+    "browser_identical_claimed": false,
+    "complete_css_flexbox1": false,
+    "default_auto_record_absence": true,
+    "explicit_min_zero_and_length": true,
+    "full_w3c_suite": false,
+    "general_text_shaping": false,
+    "max_clamp": true,
+    "nested_column_min_height": true,
+    "scroll_container_automatic_min": false,
+    "specified_size_suggestion": true,
+    "text_min_content": true,
+    "zero_basis_automatic_min": true
+  },
+  "status": "PASS",
+  "text_runs": 10
+}

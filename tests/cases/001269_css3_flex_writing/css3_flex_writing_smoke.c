@@ -121,14 +121,7 @@ int main(int argc, char** argv)
         uint16_t glyph;
         FLEX_CHECK(athena_layout_text(&frame.layout, index, &text) != 0u);
         FLEX_CHECK(athena_dom_node(&semantic, text.node_index, &text_node) != 0u);
-        if (text_node.parent == flex_node(&semantic, "vertical-text-a"))
-        {
-            FLEX_CHECK(text.reserved == (uint16_t)(text.font_size * 16u));
-        }
-        else
-        {
-            FLEX_CHECK(text.reserved == (uint16_t)(text.glyph_count * text.font_size * 16u));
-        }
+        FLEX_CHECK(text.reserved == (uint16_t)(text.glyph_count * text.font_size * 16u));
         for (glyph = 0u; glyph < text.glyph_count; ++glyph)
         {
             athena_package_section_view_t glyphs;
@@ -139,10 +132,7 @@ int main(int argc, char** argv)
             {
                 FLEX_CHECK((current->flags & (ATHENA_LAYOUT_GLYPH_VERTICAL | ATHENA_LAYOUT_GLYPH_SIDEWAYS)) ==
                     (ATHENA_LAYOUT_GLYPH_VERTICAL | ATHENA_LAYOUT_GLYPH_SIDEWAYS));
-                if (glyph == 1u)
-                {
-                    FLEX_CHECK((current->flags & ATHENA_LAYOUT_GLYPH_LINE_BREAK) != 0u);
-                }
+                FLEX_CHECK((current->flags & ATHENA_LAYOUT_GLYPH_LINE_BREAK) == 0u);
             }
         }
     }

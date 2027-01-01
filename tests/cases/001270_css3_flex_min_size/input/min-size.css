@@ -1,0 +1,22 @@
+* { margin: 0; padding: 0; font-family: Ahem; font-size: 16px; line-height: 16px; color: transparent; }
+html, body { width: 640px; height: 480px; }
+.container { display: flex; position: absolute; top: 0; width: 40px; height: 60px; }
+.container > div { background: #ff0000; }
+.container > div:nth-child(2) { background: #00ff00; }
+#min-text { left: 0; }
+#min-specified { left: 100px; }
+#min-specified > div { width: 20px; }
+#min-max { left: 200px; }
+#min-max > div { max-width: 48px; }
+#min-word { left: 300px; }
+#min-basis-zero { left: 400px; }
+#min-basis-zero > div { flex: 0 1 0px; }
+#min-explicit { left: 500px; }
+#min-explicit > div { min-width: 10px; }
+#min-column { left: 0; top: 120px; width: 80px; height: 30px; flex-direction: column; }
+#min-column > div { height: auto; }
+#min-column span { display: block; width: 20px; height: 20px; }
+#min-zero-explicit { left: 100px; top: 80px; }
+#min-zero-explicit > div { min-width: 0; }
+#min-seventy { left: 200px; top: 80px; }
+#min-seventy > div { min-width: 70px; }

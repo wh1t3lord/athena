@@ -81,7 +81,7 @@ Flexible layout follows the pinned specification algorithm:
 
 The executable freeze fixture resolves to **60/120/120**, and the max fixture to **80/220**. Weighted shrink produces `66.6667/33.3333/0`, while equal shrink produces one third per item.
 
-Case `001267_css3_flex_items` has a **17,728-byte** core package with 33 sections, 37 item records, and FNV-1a `0x599D0AFA`. Its **25,728-byte** pixel package has 33 sections, 40 item records, 39 visible commands/batches/draw calls, and FNV-1a `0x76C16717`. Reference RGBA FNV-1a is `0xA39F41A5`. Brave 159.1.101.68 confirms **37 item computed profiles**, **5 flex-flow profiles**, and all three freeze rectangles, with **0 differing pixels / 307,200**. D3D11/reference RGBA and statistics are byte-identical.
+Case `001267_css3_flex_items` has a **17,728-byte** core package with 33 sections, 37 item records, and FNV-1a `0x241554B2`. Its **25,728-byte** pixel package has 33 sections, 40 item records, 39 visible commands/batches/draw calls, and FNV-1a `0x76C16717`. Reference RGBA FNV-1a is `0xA39F41A5`. Brave 159.1.101.68 confirms **37 item computed profiles**, **5 flex-flow profiles**, and all three freeze rectangles, with **0 differing pixels / 307,200**. D3D11/reference RGBA and statistics are byte-identical.
 
 Clip validation accepts both the stored `right - x` extent and an exact matching right/bottom edge, avoiding false rejection of either floating-point representation at fractional positions. Arbitrary malformed extents remain rejected.
 
@@ -117,9 +117,9 @@ General shaping and complete intrinsic min/max sizing remain subsequent work; wr
 
 Stage 5.11.3.2 composes Flexbox with the existing linear Writing Modes transform. Horizontal RTL reverses row main-start; vertical-lr and vertical-rl use the corresponding inline/block axes, with column-reverse following the block axis. Automatic dimensions and cross-axis stretching resolve the physical CSS declarations after the logical-axis transform, so a vertical item with definite inline size and automatic block size stretches in the physical cross axis.
 
-The bounded Ahem profile uses full-em advances for item/container sizing and preserves Q4 run advances in the existing layout records. The layout loader accepts these advances only when feature 110 appears in either the required or optional versioned feature bitmap. Baseline alignment uses the baked glyph runs; the 10px/20px fixture places its items at Y=8/0. A vertical two-glyph fixture wraps into two 16px inline lines and records vertical/sideways flags and the second-glyph soft break.
+The bounded Ahem profile uses full-em advances for item/container sizing and preserves Q4 run advances in the existing layout records. The layout loader accepts these advances only when feature 110 appears in either the required or optional versioned feature bitmap. Baseline alignment uses the baked glyph runs; the 10px/20px fixture places its items at Y=8/0. A vertical two-glyph fixture keeps its unbroken word on one inline line and records vertical/sideways flags without a soft break.
 
-Case `001269_css3_flex_writing` has a **45,696-byte** package with 35 sections, 13 containers, 33 items, nine text runs, 20 glyphs, 42 commands/batches/draw calls, and FNV-1a `0xC7CD2B8A`. Reference RGBA FNV-1a is `0x6C285765`. Brave 159.1.101.68 confirms all **46 named DOMRects** and **0 differing pixels / 307,200**. D3D11/reference RGBA and statistics match exactly. Repeated/reversed/CRLF bakes are deterministic, two negative manifests are rejected, and a feature-bitmap negative check rejects unowned text advances.
+Case `001269_css3_flex_writing` has a **45,696-byte** package with 35 sections, 13 containers, 33 items, nine text runs, 20 glyphs, 42 commands/batches/draw calls, and FNV-1a `0x406FE355`. Reference RGBA FNV-1a is `0x6C285765`. Brave 159.1.101.68 confirms all **46 named DOMRects** and **0 differing pixels / 307,200**. D3D11/reference RGBA and statistics match exactly. Repeated/reversed/CRLF bakes are deterministic, two negative manifests are rejected, and a feature-bitmap negative check rejects unowned text advances.
 
 Run:
 
@@ -128,3 +128,20 @@ py -3 tools/flexbox1_writing_evidence.py --bake build/vs26/Debug/athena_bake.exe
 ```
 
 General shaping, complete intrinsic min/max-content sizing, full Flexbox Level 1, and full WPT are not claimed.
+
+
+## Automatic minimum size and word reflow
+
+Stage 5.11.3.3.1 adds a bounded scratch vector of automatic minimum content targets. Missing Sizing3 records retain the default `min-width:auto`/`min-height:auto` behavior; explicit lengths disable the automatic mode. The content minimum respects specified size suggestions and existing maximum clamps, and participates in every hypothetical-size and flexible-resolution clamp.
+
+Ahem max/min-content uses full-em advances across all runs of an item. Whole words are treated as unbreakable even when the initial block layout wrapped individual glyphs. After the final flex size and position are known, the bounded linear reflow places unbroken words on one line and wraps breakable text at whitespace. `AB CD` therefore occupies two lines at 40px, while `ABCDE` stays on one line at its automatic 80px minimum.
+
+Case `001270_css3_flex_min_size` has a **34,880-byte** package with 34 sections, nine containers, ten items, ten text runs, 40 glyphs, 20 commands, and 18 batches/draw calls. Package FNV-1a is `0xB91D61CD`, RGBA FNV-1a is `0xE0B16FB5`. Brave confirms **19 named DOMRects**, **40/40 glyph positions**, and **0 differing pixels / 307,200**. D3D11/reference parity is byte-exact. The writing fixture retains the same RGBA and receives package identity `0x406FE355` after correcting its vertical unbroken-word reflow.
+
+Run:
+
+```bat
+py -3 tools/flexbox1_min_size_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_min_size_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_min_size_d3d11_smoke.exe --check
+```
+
+Scroll-container automatic minima, anonymous items, auto margins, indefinite percentages, general shaping, and complete Flexbox remain subsequent work.

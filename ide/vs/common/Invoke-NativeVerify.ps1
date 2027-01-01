@@ -875,6 +875,13 @@ $tests = @(
     ) },
     @{ Name = 'athena_css3_flex_writing_d3d11_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001269_css3_flex_writing\golden\writing-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_flex_min_size_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001270_css3_flex_min_size\golden\min-size-v1.athb'),
+        (Join-Path $root "build\ide\$Version\flexbox1-min-size-pixel.rgba")
+    ) },
+    @{ Name = 'athena_css3_flex_min_size_d3d11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001270_css3_flex_min_size\golden\min-size-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

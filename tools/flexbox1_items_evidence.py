@@ -101,6 +101,10 @@ def validate_core(data):
         record = containers[data["names"][element_id]]
         if record[3] != direction or record[4] != wrap:
             raise ValueError("Flex-flow record mismatch: " + element_id)
+    for element_id in ("order-inherit-parent", "order-inherit-child"):
+        box = data["boxes"][data["names"][element_id]]
+        if box[2] != 10.0:
+            raise ValueError("Flex item automatic minimum regression: " + element_id)
 
 
 def validate_pixel(data):

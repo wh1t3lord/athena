@@ -15660,6 +15660,7 @@ namespace
         athena::vector<uint16_t> flexbox1_order_;
         athena::vector<float> flexbox1_sizes_;
         athena::vector<float> flexbox1_bases_;
+        athena::vector<float> flexbox1_minimums_;
         athena::vector<uint8_t> flexbox1_frozen_;
         uint8_t content_buffer_mode_;
         uint8_t content_depth_;
@@ -16240,6 +16241,9 @@ namespace
         float flexbox1_outer_adjust(uint16_t node_index, uint8_t part) const ATHENA_NOEXCEPT;
         uint8_t flexbox1_text_present(const athena_layout_box_t& box) const ATHENA_NOEXCEPT;
         float flexbox1_text_extent(const athena_layout_box_t& box, uint8_t part) const ATHENA_NOEXCEPT;
+        float flexbox1_text_minimum(const athena_layout_box_t& box, uint8_t part) const ATHENA_NOEXCEPT;
+        float flexbox1_automatic_minimum(const semantic_builder& semantic, uint16_t node_index,
+            uint8_t part) ATHENA_NOEXCEPT;
         uint8_t flexbox1_rtl(const semantic_builder& semantic, uint16_t node_index) ATHENA_NOEXCEPT;
         float flexbox1_intrinsic_main(const semantic_builder& semantic, uint16_t node_index,
             uint8_t part, float automatic, uint8_t sum) ATHENA_NOEXCEPT;
@@ -16249,6 +16253,9 @@ namespace
             float automatic, float containing_main) const ATHENA_NOEXCEPT;
         float flexbox1_clamp(uint16_t node_index, uint8_t part, float value,
             float containing_main) const ATHENA_NOEXCEPT;
+        float flexbox1_minimum_clamp(uint16_t index, uint8_t part, float value,
+            float containing_main) const ATHENA_NOEXCEPT;
+        void flexbox1_reflow_text(uint16_t box_index) ATHENA_NOEXCEPT;
         athena_status_t flexbox1_apply(const semantic_builder& semantic) ATHENA_NOEXCEPT;
 
     public:
@@ -16272,7 +16279,7 @@ namespace
               cascade3_records_(memory), color3_records_(memory), background3_layers_(memory),
               border3_radii_(memory), border3_shadows_(memory), font3_records_(memory), font3_features_(memory),
               text3_records_(memory), text3_breaks_(memory), decor3_records_(memory), emphasis3_records_(memory),
-              box3_records_(memory), sizing3_records_(memory), display3_records_(memory), inline3_records_(memory), position3_records_(memory), overflow3_records_(memory), fragmentation3_records_(memory), inline_fragments_(memory), named_strings_(memory), content3_records_(memory), content_strings_(memory), writing3_records_(memory), ruby1_records_(memory), logical1_records_(memory), logical1_edge_records_(memory), logical1_border_records_(memory), logical1_radius_records_(memory), logical1_keyword_records_(memory), flexbox1_records_(memory), flexbox1_item_records_(memory), flexbox1_order_(memory), flexbox1_sizes_(memory), flexbox1_bases_(memory), flexbox1_frozen_(memory), content_buffer_mode_(0u), content_depth_(0u), current_content_declaration_(ATHENA_INVALID_ID16), text3_soft_wrap_(0u), fragmentation3_line_break_(0u), active_counters_(memory), pseudos_(memory), list_image_requests_(memory),
+              box3_records_(memory), sizing3_records_(memory), display3_records_(memory), inline3_records_(memory), position3_records_(memory), overflow3_records_(memory), fragmentation3_records_(memory), inline_fragments_(memory), named_strings_(memory), content3_records_(memory), content_strings_(memory), writing3_records_(memory), ruby1_records_(memory), logical1_records_(memory), logical1_edge_records_(memory), logical1_border_records_(memory), logical1_radius_records_(memory), logical1_keyword_records_(memory), flexbox1_records_(memory), flexbox1_item_records_(memory), flexbox1_order_(memory), flexbox1_sizes_(memory), flexbox1_bases_(memory), flexbox1_minimums_(memory), flexbox1_frozen_(memory), content_buffer_mode_(0u), content_depth_(0u), current_content_declaration_(ATHENA_INVALID_ID16), text3_soft_wrap_(0u), fragmentation3_line_break_(0u), active_counters_(memory), pseudos_(memory), list_image_requests_(memory),
               vertical_glyphs_(memory), box_map_(memory), candidates_(memory), word_(memory), bitmap_font_id_(ATHENA_INVALID_ID16), depth_(0u),
               color3_(0u), background3_(0u), border3_(0u), font3_(0u), text3_(0u), textdecor3_(0u),
               box3_(0u), sizing3_(0u), display3_(0u), inline3_(0u), position3_(0u), overflow3_(0u), fragmentation3_(0u), lists3_(0u), content3_(0u), writing3_(0u), ruby1_(0u), logical1_(0u), flexbox1_(0u), counter_image_(0), html50_controls_(0u), css1_font_(0u), css1_color_(0u),
@@ -16369,6 +16376,7 @@ namespace
                 flexbox1_order_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 flexbox1_sizes_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 flexbox1_bases_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                flexbox1_minimums_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 flexbox1_frozen_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 named_strings_.reserve(16u) == ATHENA_STATUS_SUCCESS &&
                 content3_records_.reserve(16u) == ATHENA_STATUS_SUCCESS &&
@@ -16385,6 +16393,7 @@ namespace
                 flexbox1_order_.reserve(256u) == ATHENA_STATUS_SUCCESS &&
                 flexbox1_sizes_.reserve(256u) == ATHENA_STATUS_SUCCESS &&
                 flexbox1_bases_.reserve(256u) == ATHENA_STATUS_SUCCESS &&
+                flexbox1_minimums_.reserve(256u) == ATHENA_STATUS_SUCCESS &&
                 flexbox1_frozen_.reserve(256u) == ATHENA_STATUS_SUCCESS &&
                 active_counters_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 pseudos_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -16812,6 +16821,7 @@ namespace
             flexbox1_order_.clear();
             flexbox1_sizes_.clear();
             flexbox1_bases_.clear();
+            flexbox1_minimums_.clear();
             flexbox1_frozen_.clear();
             content_buffer_mode_ = 0u;
             content_depth_ = 0u;
@@ -27368,6 +27378,10 @@ namespace
     float layout_builder::flexbox1_text_extent(const athena_layout_box_t& box, uint8_t part) const ATHENA_NOEXCEPT
     {
         const uint32_t end = (uint32_t)box.first_text + box.text_count;
+        uint8_t full_em = 0u;
+        for (uint32_t index = box.first_text; index < end && index < texts_.size(); ++index)
+            if (texts_[(uint16_t)index].glyph_count != 0u && texts_[(uint16_t)index].reserved != 0u)
+                full_em = 1u;
         float extent = 0.0f;
         for (uint32_t index = box.first_text; index < end && index < texts_.size(); ++index)
         {
@@ -27382,7 +27396,8 @@ namespace
                 extent += lines * (float)text.font_size;
                 continue;
             }
-            float width = text.reserved != 0u ? (float)text.reserved / 16.0f : 0.0f;
+            float width = full_em != 0u ? (float)(text.glyph_count * text.font_size) :
+                text.reserved != 0u ? (float)text.reserved / 16.0f : 0.0f;
             if (width == 0.0f)
             {
                 const uint16_t glyph_end = text.first_glyph + text.glyph_count < glyphs_.size() ?
@@ -27393,6 +27408,85 @@ namespace
             extent += width;
         }
         return extent;
+    }
+
+    float layout_builder::flexbox1_text_minimum(const athena_layout_box_t& box,
+        uint8_t part) const ATHENA_NOEXCEPT
+    {
+        if (part != 0u) return flexbox1_text_extent(box, part);
+        const uint32_t end = (uint32_t)box.first_text + box.text_count;
+        uint8_t full_em = 0u;
+        for (uint32_t index = box.first_text; index < end && index < texts_.size(); ++index)
+            if (texts_[(uint16_t)index].glyph_count != 0u && texts_[(uint16_t)index].reserved != 0u)
+                full_em = 1u;
+        float word = 0.0f;
+        float minimum = 0.0f;
+        for (uint32_t index = box.first_text; index < end && index < texts_.size(); ++index)
+        {
+            const athena_layout_text_t& text = texts_[(uint16_t)index];
+            const float advance = (full_em != 0u || text.reserved != 0u ? 1.0f : 0.5f) *
+                (float)text.font_size;
+            const uint16_t glyph_end = text.first_glyph + text.glyph_count < glyphs_.size() ?
+                (uint16_t)(text.first_glyph + text.glyph_count) : (uint16_t)glyphs_.size();
+            for (uint16_t glyph = text.first_glyph; glyph < glyph_end; ++glyph)
+            {
+                if ((glyphs_[glyph].flags & ATHENA_LAYOUT_GLYPH_WHITESPACE) != 0u)
+                {
+                    if (word > minimum) minimum = word;
+                    word = 0.0f;
+                }
+                else word += advance;
+            }
+            if (word > minimum) minimum = word;
+            word = 0.0f;
+        }
+        return minimum;
+    }
+
+    float layout_builder::flexbox1_automatic_minimum(const semantic_builder& semantic,
+        uint16_t node_index, uint8_t part) ATHENA_NOEXCEPT
+    {
+        if (part > 1u || node_index >= box_map_.size() || box_map_[node_index] == ATHENA_INVALID_ID16)
+            return 0.0f;
+        uint16_t left = 0u, right = (uint16_t)sizing3_records_.size();
+        while (left < right)
+        {
+            const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+            if (sizing3_records_[middle].node_index < node_index) left = (uint16_t)(middle + 1u);
+            else right = middle;
+        }
+        if (left < sizing3_records_.size() && sizing3_records_[left].node_index == node_index)
+        {
+            const uint8_t flag = (uint8_t)(part == 0u ? ATHENA_CSS3_SIZING_MIN_WIDTH_AUTO :
+                ATHENA_CSS3_SIZING_MIN_HEIGHT_AUTO);
+            if ((sizing3_records_[left].flags & flag) == 0u) return 0.0f;
+        }
+        const athena_layout_box_t& owner = boxes_[box_map_[node_index]];
+        float minimum = flexbox1_text_minimum(owner, part);
+        const athena_dom_node_t& node = semantic.nodes_[node_index];
+        for (uint16_t child = (uint16_t)(node_index + 1u); child < node.subtree_end; ++child)
+        {
+            if (semantic.nodes_[child].parent != node_index || box_map_[child] == ATHENA_INVALID_ID16)
+                continue;
+            const athena_layout_box_t& box = boxes_[box_map_[child]];
+            if (box.node_index != child) continue;
+            float outer = part == 0u ? box.width + box.margin[3] + box.margin[1] :
+                box.height + box.margin[0] + box.margin[2];
+            if (flexbox1_text_present(box) != 0u && flexbox1_auto_dimension(semantic, child, part) != 0u)
+                outer = flexbox1_text_minimum(box, part) +
+                    (part == 0u ? box.margin[3] + box.margin[1] : box.margin[0] + box.margin[2]);
+            if (part != 0u) minimum += outer;
+            else if (outer > minimum) minimum = outer;
+        }
+        const float adjustment = flexbox1_outer_adjust(node_index, part);
+        minimum -= adjustment;
+        if (minimum < 0.0f) minimum = 0.0f;
+        if (flexbox1_auto_dimension(semantic, node_index, part) == 0u)
+        {
+            const float specified = (part == 0u ? owner.width : owner.height) - adjustment;
+            if (specified < minimum) minimum = specified > 0.0f ? specified : 0.0f;
+        }
+        return minimum;
     }
 
     uint8_t layout_builder::flexbox1_rtl(const semantic_builder& semantic,
@@ -27499,6 +27593,93 @@ namespace
         return resolved + flexbox1_outer_adjust(node_index, part);
     }
 
+    float layout_builder::flexbox1_minimum_clamp(uint16_t index, uint8_t part, float value,
+        float containing_main) const ATHENA_NOEXCEPT
+    {
+        const uint16_t node_index = flexbox1_order_[index];
+        const float resolved = flexbox1_clamp(node_index, part, value, containing_main);
+        const float minimum = flexbox1_minimums_[index];
+        return resolved < minimum + flexbox1_outer_adjust(node_index, part) ?
+            flexbox1_clamp(node_index, part, minimum, containing_main) : resolved;
+    }
+
+    void layout_builder::flexbox1_reflow_text(uint16_t box_index) ATHENA_NOEXCEPT
+    {
+        if (text3_ != 0u || box_index >= boxes_.size()) return;
+        const athena_layout_box_t& owner = boxes_[box_index];
+        uint8_t full_em = 0u;
+        for (uint16_t run = owner.first_text; run < owner.first_text + owner.text_count &&
+            run < texts_.size(); ++run)
+            if (texts_[run].reserved != 0u) full_em = 1u;
+        float x = owner.x + owner.padding[3] + flexbox1_border(owner.node_index, 0u) * 0.5f;
+        float y = owner.y + owner.padding[0] + flexbox1_border(owner.node_index, 1u) * 0.5f;
+        const float left = x;
+        const float right = left + owner.width - owner.padding[3] - owner.padding[1] -
+            flexbox1_border(owner.node_index, 0u);
+        uint8_t wrapped = 0u;
+        for (uint16_t index = owner.first_text; index < owner.first_text + owner.text_count &&
+            index < texts_.size(); ++index)
+        {
+            athena_layout_text_t& text = texts_[index];
+            if (text.glyph_count != 0u)
+            {
+                const uint16_t first = text.first_glyph;
+                const uint16_t end = (uint16_t)(first + text.glyph_count);
+                text.x = x;
+                text.y = y;
+                float advance = 0.0f;
+                for (uint16_t glyph = first; glyph < end && glyph < glyphs_.size();)
+                {
+                    const float step = (full_em != 0u ? 1.0f : 0.5f) * (float)text.font_size;
+                    if ((glyphs_[glyph].flags & ATHENA_LAYOUT_GLYPH_WHITESPACE) != 0u)
+                    {
+                        glyphs_[glyph].flags = (uint16_t)(glyphs_[glyph].flags &
+                            (uint16_t)~ATHENA_LAYOUT_GLYPH_LINE_BREAK);
+                        glyphs_[glyph].x = x;
+                        glyphs_[glyph].y = y;
+                        if (x > left && x + step <= right) advance += step;
+                        x += step;
+                        ++glyph;
+                        continue;
+                    }
+                    uint16_t after = glyph;
+                    float word = 0.0f;
+                    while (after < end && (glyphs_[after].flags & ATHENA_LAYOUT_GLYPH_WHITESPACE) == 0u)
+                    {
+                        word += step;
+                        ++after;
+                    }
+                    if (x > left && x + word > right)
+                    {
+                        x = left;
+                        y += (float)text.font_size;
+                        advance = 0.0f;
+                        wrapped = 1u;
+                        if (glyph == first)
+                        {
+                            text.x = x;
+                            text.y = y;
+                        }
+                    }
+                    for (; glyph < after; ++glyph)
+                    {
+                        glyphs_[glyph].flags = (uint16_t)((glyphs_[glyph].flags &
+                            (uint16_t)~ATHENA_LAYOUT_GLYPH_LINE_BREAK) |
+                            (glyph == first && wrapped != 0u ? ATHENA_LAYOUT_GLYPH_LINE_BREAK : 0u));
+                        glyphs_[glyph].x = x;
+                        glyphs_[glyph].y = y;
+                        x += step;
+                        advance += step;
+                    }
+                    wrapped = 0u;
+                }
+                const float scaled = advance * 16.0f;
+                text.reserved = scaled <= 0.0f ? 0u : scaled >= 65535.0f ? 65535u :
+                    (uint16_t)(scaled + 0.5f);
+            }
+        }
+    }
+
     athena_status_t layout_builder::flexbox1_apply(const semantic_builder& semantic) ATHENA_NOEXCEPT
     {
         for (uint16_t record_index = (uint16_t)flexbox1_records_.size(); record_index != 0u; --record_index)
@@ -27571,6 +27752,7 @@ namespace
             }
             athena_status_t status = flexbox1_sizes_.resize(flexbox1_order_.size());
             if (status == ATHENA_STATUS_SUCCESS) status = flexbox1_bases_.resize(flexbox1_order_.size());
+            if (status == ATHENA_STATUS_SUCCESS) status = flexbox1_minimums_.resize(flexbox1_order_.size());
             if (status == ATHENA_STATUS_SUCCESS) status = flexbox1_frozen_.resize(flexbox1_order_.size());
             if (status != ATHENA_STATUS_SUCCESS) return status;
             for (uint16_t index = 0u; index < flexbox1_order_.size(); ++index)
@@ -27593,6 +27775,7 @@ namespace
                 const float base = flexbox1_basis(node_index, column, item_record, automatic, inner_main);
                 flexbox1_sizes_[index] = base;
                 flexbox1_bases_[index] = base;
+                flexbox1_minimums_[index] = flexbox1_automatic_minimum(semantic, node_index, column);
                 flexbox1_frozen_[index] = 0u;
             }
             uint16_t line_count = 0u;
@@ -27604,7 +27787,7 @@ namespace
             for (uint16_t index = 0u; index < flexbox1_order_.size(); ++index)
             {
                 const athena_layout_box_t& item = boxes_[box_map_[flexbox1_order_[index]]];
-                const float main = flexbox1_clamp(flexbox1_order_[index], column,
+                const float main = flexbox1_minimum_clamp(index, column,
                     flexbox1_bases_[index], inner_main) +
                     (column != 0u ? item.margin[0] + item.margin[2] : item.margin[3] + item.margin[1]);
                 const float cross = (column != 0u ? item.width : item.height) +
@@ -27670,7 +27853,7 @@ namespace
                 {
                     const uint16_t node_index = flexbox1_order_[index];
                     const athena_layout_box_t& item = boxes_[box_map_[node_index]];
-                    const float main = flexbox1_clamp(flexbox1_order_[index], column,
+                    const float main = flexbox1_minimum_clamp(index, column,
                     flexbox1_bases_[index], inner_main) +
                         (column != 0u ? item.margin[0] + item.margin[2] : item.margin[3] + item.margin[1]);
                     if (record.wrap != ATHENA_CSS3_FLEX_WRAP_NOWRAP && index != line_begin && line_used + main > inner_main)
@@ -27699,7 +27882,7 @@ namespace
                     for (uint16_t index = line_begin; index < line_after; ++index)
                     {
                         const athena_layout_box_t& item = boxes_[box_map_[flexbox1_order_[index]]];
-                        hypothetical_sum += flexbox1_clamp(flexbox1_order_[index], column,
+                        hypothetical_sum += flexbox1_minimum_clamp(index, column,
                             flexbox1_bases_[index], inner_main) +
                             (column != 0u ? item.margin[0] + item.margin[2] : item.margin[3] + item.margin[1]);
                     }
@@ -27711,7 +27894,7 @@ namespace
                             (item != 0 ? (float)item->grow_q8 / 256.0f : 0.0f) :
                             (item != 0 ? (float)item->shrink_q8 / 256.0f : 1.0f);
                         const float base = flexbox1_bases_[index];
-                        const float hypothetical = flexbox1_clamp(flexbox1_order_[index], column,
+                        const float hypothetical = flexbox1_minimum_clamp(index, column,
                             base, inner_main);
                         if (!(factor > 0.0f) || (grow != 0u && base > hypothetical) ||
                             (grow == 0u && base < hypothetical))
@@ -27762,7 +27945,7 @@ namespace
                         const float factor = grow != 0u ? (item != 0 ? (float)item->grow_q8 / 256.0f : 0.0f) :
                             (item != 0 ? flexbox1_bases_[index] * (float)item->shrink_q8 / 256.0f : flexbox1_bases_[index]);
                         const float hypothetical = flexbox1_bases_[index] + free * factor / factors;
-                        float clamped = flexbox1_clamp(flexbox1_order_[index], column, hypothetical, inner_main);
+                        float clamped = flexbox1_minimum_clamp(index, column, hypothetical, inner_main);
                         if (clamped < 0.0f) clamped = 0.0f;
                         flexbox1_sizes_[index] = clamped;
                         total_violation += clamped - hypothetical;
@@ -27880,6 +28063,7 @@ namespace
                     const float target_x = column != 0u ? target_cross : target_main;
                     const float target_y = column != 0u ? target_main : target_cross;
                     css2_page_shift(semantic, item_index, item.subtree_end, target_x - old_x, target_y - old_y, 0.0f);
+                    flexbox1_reflow_text(item_index);
                 }
                 line_content_cursor += line_cross + content_gap;
                 line_begin = line_after;

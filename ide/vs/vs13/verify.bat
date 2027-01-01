@@ -325,6 +325,8 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_flex_intrinsic_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001268_css3_flex_intrinsic\golden\intrinsic-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_flex_writing_smoke.exe" "%ATHENA_ROOT%\tests\cases\001269_css3_flex_writing\golden\writing-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\flexbox1-writing-pixel.rgba" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_flex_writing_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001269_css3_flex_writing\golden\writing-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_flex_min_size_smoke.exe" "%ATHENA_ROOT%\tests\cases\001270_css3_flex_min_size\golden\min-size-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\flexbox1-min-size-pixel.rgba" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_flex_min_size_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001270_css3_flex_min_size\golden\min-size-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

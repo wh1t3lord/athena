@@ -31,7 +31,7 @@
   "negative_manifests": 2,
   "package": {
     "bytes": 45696,
-    "fnv1a": "0xC7CD2B8A",
+    "fnv1a": "0x406FE355",
     "rgba_fnv1a": "0x6C285765",
     "sections": 35,
     "sequential_reads": 2
@@ -52,7 +52,7 @@
     "logical_physical_auto_dimensions": true,
     "two_read_precomputed_layout": true,
     "vertical_lr_rl_row_column": true,
-    "vertical_soft_wrap_and_sideways_glyphs": true
+    "vertical_unwrapped_word_and_sideways_glyphs": true
   },
   "status": "PASS",
   "text_runs": 9

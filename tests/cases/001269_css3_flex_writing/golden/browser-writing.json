@@ -8252,6 +8252,387 @@
   },
   "png_bytes": 2230,
   "png_sha256": "02d21d7259de7062c4b492a506baa1308667e091453d7332d5699768aee8a46a",
+  "text_metrics": [
+    {
+      "chars": [],
+      "id": "rtl-row",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "rtl-a",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "rtl-b",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "rtl-c",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "rtl-row-reverse",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "rtl-reverse-a",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "rtl-reverse-b",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "rtl-reverse-c",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "vertical-lr",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "vlr-a",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "vlr-b",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "vlr-c",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "vertical-rl",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "vrl-a",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "vrl-b",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "vrl-c",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "vertical-rtl-row",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "vrtl-a",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "vrtl-b",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "vrtl-c",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "vertical-rtl-row-reverse",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "vrtl-reverse-a",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "vrtl-reverse-b",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "vrtl-reverse-c",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "vertical-column",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "vcol-a",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "vcol-b",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "vcol-c",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "vertical-column-reverse",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "vcol-reverse-a",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "vcol-reverse-b",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "vcol-reverse-c",
+      "renderedText": ""
+    },
+    {
+      "chars": [],
+      "id": "baseline",
+      "renderedText": "AB\nC"
+    },
+    {
+      "chars": [
+        {
+          "height": 10,
+          "text": "A",
+          "width": 10,
+          "x": 440,
+          "y": 8
+        },
+        {
+          "height": 10,
+          "text": "B",
+          "width": 10,
+          "x": 450,
+          "y": 8
+        }
+      ],
+      "id": "baseline-small",
+      "renderedText": "AB"
+    },
+    {
+      "chars": [
+        {
+          "height": 20,
+          "text": "C",
+          "width": 20,
+          "x": 460,
+          "y": 0
+        }
+      ],
+      "id": "baseline-large",
+      "renderedText": "C"
+    },
+    {
+      "chars": [],
+      "id": "text-row",
+      "renderedText": "AB\nXYZ"
+    },
+    {
+      "chars": [
+        {
+          "height": 16,
+          "text": "A",
+          "width": 16,
+          "x": 240,
+          "y": 50
+        },
+        {
+          "height": 16,
+          "text": "B",
+          "width": 16,
+          "x": 256,
+          "y": 50
+        }
+      ],
+      "id": "text-row-a",
+      "renderedText": "AB"
+    },
+    {
+      "chars": [
+        {
+          "height": 16,
+          "text": "X",
+          "width": 16,
+          "x": 272,
+          "y": 50
+        },
+        {
+          "height": 16,
+          "text": "Y",
+          "width": 16,
+          "x": 288,
+          "y": 50
+        },
+        {
+          "height": 16,
+          "text": "Z",
+          "width": 16,
+          "x": 304,
+          "y": 50
+        }
+      ],
+      "id": "text-row-b",
+      "renderedText": "XYZ"
+    },
+    {
+      "chars": [],
+      "id": "text-column",
+      "renderedText": "AB\nXYZ"
+    },
+    {
+      "chars": [
+        {
+          "height": 16,
+          "text": "A",
+          "width": 16,
+          "x": 420,
+          "y": 50
+        },
+        {
+          "height": 16,
+          "text": "B",
+          "width": 16,
+          "x": 436,
+          "y": 50
+        }
+      ],
+      "id": "text-column-a",
+      "renderedText": "AB"
+    },
+    {
+      "chars": [
+        {
+          "height": 16,
+          "text": "X",
+          "width": 16,
+          "x": 420,
+          "y": 66
+        },
+        {
+          "height": 16,
+          "text": "Y",
+          "width": 16,
+          "x": 436,
+          "y": 66
+        },
+        {
+          "height": 16,
+          "text": "Z",
+          "width": 16,
+          "x": 452,
+          "y": 66
+        }
+      ],
+      "id": "text-column-b",
+      "renderedText": "XYZ"
+    },
+    {
+      "chars": [],
+      "id": "vertical-text",
+      "renderedText": "AB"
+    },
+    {
+      "chars": [
+        {
+          "height": 16,
+          "text": "A",
+          "width": 16,
+          "x": 540,
+          "y": 80
+        },
+        {
+          "height": 16,
+          "text": "B",
+          "width": 16,
+          "x": 540,
+          "y": 96
+        }
+      ],
+      "id": "vertical-text-a",
+      "renderedText": "AB"
+    },
+    {
+      "chars": [],
+      "id": "intrinsic-container",
+      "renderedText": "AB\nXYZ"
+    },
+    {
+      "chars": [
+        {
+          "height": 16,
+          "text": "A",
+          "width": 16,
+          "x": 300,
+          "y": 320
+        },
+        {
+          "height": 16,
+          "text": "B",
+          "width": 16,
+          "x": 316,
+          "y": 320
+        }
+      ],
+      "id": "intrinsic-a",
+      "renderedText": "AB"
+    },
+    {
+      "chars": [
+        {
+          "height": 16,
+          "text": "X",
+          "width": 16,
+          "x": 332,
+          "y": 320
+        },
+        {
+          "height": 16,
+          "text": "Y",
+          "width": 16,
+          "x": 348,
+          "y": 320
+        },
+        {
+          "height": 16,
+          "text": "Z",
+          "width": 16,
+          "x": 364,
+          "y": 320
+        }
+      ],
+      "id": "intrinsic-b",
+      "renderedText": "XYZ"
+    }
+  ],
   "text_rects": null,
   "viewport": "640x480",
   "width": 640,

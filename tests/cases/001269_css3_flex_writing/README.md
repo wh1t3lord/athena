@@ -2,7 +2,7 @@
 
 ## What is tested
 
-This case covers horizontal `direction: rtl` with row and row-reverse, vertical-lr and vertical-rl row/column placement, column-reverse, logical/physical `auto` resolution, Ahem intrinsic item/container dimensions, baseline alignment, and a vertical soft-wrapped text run. The normative references are [CSS Flexible Box Layout Level 1](https://www.w3.org/TR/css-flexbox-1/) and [CSS Writing Modes Level 3](https://www.w3.org/TR/css-writing-modes-3/).
+This case covers horizontal `direction: rtl` with row and row-reverse, vertical-lr and vertical-rl row/column placement, column-reverse, logical/physical `auto` resolution, Ahem intrinsic item/container dimensions, baseline alignment, and a vertical unwrapped text run. The normative references are [CSS Flexible Box Layout Level 1](https://www.w3.org/TR/css-flexbox-1/) and [CSS Writing Modes Level 3](https://www.w3.org/TR/css-writing-modes-3/).
 
 Feature 110 and sections 117/118 retain their established layouts and independent compile/runtime switches. No new feature ID, property ID, or binary record type is introduced. Writing Modes records remain in section 110; text advances use the existing Q4 `athena_layout_text_t::reserved` field.
 
@@ -17,11 +17,11 @@ Feature 110 and sections 117/118 retain their established layouts and independen
 
 ## Expected behavior
 
-The package has **45,696 bytes**, 35 sections, 13 container records, 33 item records, nine text runs, 20 glyphs, and FNV-1a `0xC7CD2B8A`. Reference RGBA FNV-1a is `0x6C285765`; loading performs two sequential reads. Paint has 42 commands/batches/draw calls.
+The package has **45,696 bytes**, 35 sections, 13 container records, 33 item records, nine text runs, 20 glyphs, and FNV-1a `0x406FE355`. Reference RGBA FNV-1a is `0x6C285765`; loading performs two sequential reads. Paint has 42 commands/batches/draw calls.
 
 Horizontal RTL places the 20/30/40px items at X=180/150/110, while row-reverse places them at X=0/20/50 relative to its container. Vertical-lr advances rows downward and vertical-rl places cross-start at the physical right. Column follows the block axis; RTL affects row main-start, not column main-start. Physical CSS root dimensions remain unchanged by the logical-axis transform.
 
-Ahem produces 32px and 48px text items and an 80×16px intrinsic container. The 10px/20px baseline items start at Y=8/0. The vertical text item stretches to 100×16px; its two glyphs wrap into two 16px inline lines and carry vertical/sideways flags, with a soft line-break flag on the second glyph. Text and background geometry is tested without claiming font raster parity.
+Ahem produces 32px and 48px text items and an 80×16px intrinsic container. The 10px/20px baseline items start at Y=8/0. The vertical text item stretches to 100×16px; its two glyphs remain on one inline line with vertical/sideways flags and no soft line break. Text and background geometry is tested without claiming font raster parity.
 
 Brave confirms all **46 named DOMRects** and **0 differing pixels / 307,200**. D3D11 WARP/reference RGBA and statistics are byte-identical. Repeated bakes, reversed source order, and CRLF sources are deterministic; two invalid manifests are rejected. A loader negative check rejects stored text advances when the Flexbox feature bitmap is absent.
 

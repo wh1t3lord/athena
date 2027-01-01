@@ -4818,7 +4818,7 @@ typedef struct athena_layout_text_t
     uint16_t glyph_count;
     uint16_t font_size;
     uint16_t flags;
-    /** Run advance in Q4 for CSS1 spacing/alignment or Lists3 full-em metrics; zero otherwise. */
+    /** Run advance in Q4 for CSS1, Lists3 or Flexbox1 text metrics; zero otherwise. */
     uint16_t reserved;
 } athena_layout_text_t;
 
@@ -39520,6 +39520,17 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
 #else
     const uint8_t lists3 = 0u;
 #endif
+#if ATHENA_FLEXBOX1_ENABLED
+    athena_package_feature_extensions_t flexbox1_features;
+    const uint16_t flexbox1_relative = ATHENA_FEATURE_FLEXBOX_1 - ATHENA_FEATURE_EXTENSION_BASE;
+    const uint8_t flexbox1_metrics = (uint8_t)(athena_package_feature_extensions(package,
+        &flexbox1_features) == ATHENA_STATUS_SUCCESS && ((flexbox1_features.required_features[
+            flexbox1_relative / ATHENA_FEATURE_BITS_PER_WORD] | flexbox1_features.optional_features[
+            flexbox1_relative / ATHENA_FEATURE_BITS_PER_WORD]) & (uint16_t)((uint16_t)1u <<
+            (flexbox1_relative % ATHENA_FEATURE_BITS_PER_WORD))) != 0u);
+#else
+    const uint8_t flexbox1_metrics = 0u;
+#endif
     uint16_t previous_node = 0u;
     for (uint16_t index = 0u; index < image->boxes.count; ++index)
     {
@@ -39681,7 +39692,8 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
             ((uint32_t)text.first_glyph + text.glyph_count > image->glyphs.count) ||
             ((text.font_size == 0u) && (css1_font_size_zero == 0u)) || (text.font_size > 256u) ||
             ((text.flags & (uint16_t)~ATHENA_LAYOUT_TEXT_FLAGS_MASK) != 0u) ||
-            (text.reserved != 0u && css1_spacing == 0u && css1_align == 0u && lists3 == 0u) ||
+            (text.reserved != 0u && css1_spacing == 0u && css1_align == 0u && lists3 == 0u &&
+                flexbox1_metrics == 0u) ||
             !athena_detail_layout_number(text.x) || !athena_detail_layout_number(text.y))
         {
             memset(image, 0, sizeof(*image));

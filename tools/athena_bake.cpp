@@ -16174,8 +16174,8 @@ namespace
         athena_status_t writing3_apply(const semantic_builder& semantic) ATHENA_NOEXCEPT;
         const athena_css3_writing_mode_t* writing3_record(const semantic_builder& semantic,
             uint16_t node_index) const ATHENA_NOEXCEPT;
-        static float writing3_advance(const computed_style& style, uint32_t codepoint,
-            float font_size) ATHENA_NOEXCEPT;
+        float writing3_advance(const computed_style& style, uint32_t codepoint,
+            float font_size) const ATHENA_NOEXCEPT;
         static athena_status_t apply_ruby1_declaration(const semantic_builder& semantic,
             const athena_css_declaration_t& declaration, uint16_t property,
             computed_style& style, priority* priorities) ATHENA_NOEXCEPT;
@@ -16239,8 +16239,10 @@ namespace
         float flexbox1_border(uint16_t node_index, uint8_t part) const ATHENA_NOEXCEPT;
         float flexbox1_outer_adjust(uint16_t node_index, uint8_t part) const ATHENA_NOEXCEPT;
         uint8_t flexbox1_text_present(const athena_layout_box_t& box) const ATHENA_NOEXCEPT;
+        float flexbox1_text_extent(const athena_layout_box_t& box, uint8_t part) const ATHENA_NOEXCEPT;
+        uint8_t flexbox1_rtl(const semantic_builder& semantic, uint16_t node_index) ATHENA_NOEXCEPT;
         float flexbox1_intrinsic_main(const semantic_builder& semantic, uint16_t node_index,
-            uint8_t part, float automatic, uint8_t sum) const ATHENA_NOEXCEPT;
+            uint8_t part, float automatic, uint8_t sum) ATHENA_NOEXCEPT;
         uint8_t flexbox1_auto_dimension(const semantic_builder& semantic, uint16_t node_index,
             uint8_t part) ATHENA_NOEXCEPT;
         float flexbox1_basis(uint16_t node_index, uint8_t part, const athena_css3_flex_item_t& record,
@@ -27363,24 +27365,78 @@ namespace
         return 0u;
     }
 
+    float layout_builder::flexbox1_text_extent(const athena_layout_box_t& box, uint8_t part) const ATHENA_NOEXCEPT
+    {
+        const uint32_t end = (uint32_t)box.first_text + box.text_count;
+        float extent = 0.0f;
+        for (uint32_t index = box.first_text; index < end && index < texts_.size(); ++index)
+        {
+            const athena_layout_text_t& text = texts_[(uint16_t)index];
+            if (text.glyph_count == 0u) continue;
+            if (part != 0u)
+            {
+                float lines = 1.0f;
+                for (uint16_t glyph = text.first_glyph + 1u;
+                    glyph < text.first_glyph + text.glyph_count && glyph < glyphs_.size(); ++glyph)
+                    if ((glyphs_[glyph].flags & ATHENA_LAYOUT_GLYPH_LINE_BREAK) != 0u) lines += 1.0f;
+                extent += lines * (float)text.font_size;
+                continue;
+            }
+            float width = text.reserved != 0u ? (float)text.reserved / 16.0f : 0.0f;
+            if (width == 0.0f)
+            {
+                const uint16_t glyph_end = text.first_glyph + text.glyph_count < glyphs_.size() ?
+                    (uint16_t)(text.first_glyph + text.glyph_count) : (uint16_t)glyphs_.size();
+                for (uint16_t glyph = text.first_glyph; glyph < glyph_end; ++glyph)
+                    width += (float)text.font_size * 0.5f;
+            }
+            extent += width;
+        }
+        return extent;
+    }
+
+    uint8_t layout_builder::flexbox1_rtl(const semantic_builder& semantic,
+        uint16_t node_index) ATHENA_NOEXCEPT
+    {
+        if (writing3_ != 0u)
+        {
+            const athena_css3_writing_mode_t* writing = writing3_record(semantic, node_index);
+            if (writing != 0) return (uint8_t)(writing->direction == ATHENA_CSS2_DIRECTION_RTL);
+        }
+        for (uint16_t depth = 0u; depth < 256u && node_index != ATHENA_INVALID_ID16; ++depth)
+        {
+            const athena_css_declaration_t* declaration = css2_find(semantic, node_index,
+                0u, "direction", 0);
+            if (declaration != 0)
+            {
+                if (string_equal(semantic, declaration->value_id, "rtl")) return 1u;
+                if (!string_equal(semantic, declaration->value_id, "inherit")) return 0u;
+            }
+            node_index = semantic.nodes_[node_index].parent;
+        }
+        return 0u;
+    }
+
     float layout_builder::flexbox1_intrinsic_main(const semantic_builder& semantic,
-        uint16_t node_index, uint8_t part, float automatic, uint8_t sum) const ATHENA_NOEXCEPT
+        uint16_t node_index, uint8_t part, float automatic, uint8_t sum) ATHENA_NOEXCEPT
     {
         if (part > 1u || node_index >= box_map_.size() || box_map_[node_index] == ATHENA_INVALID_ID16)
             return automatic;
         const athena_layout_box_t& owner = boxes_[box_map_[node_index]];
-        if (flexbox1_text_present(owner) != 0u) return automatic;
         const athena_dom_node_t& node = semantic.nodes_[node_index];
-        float content = 0.0f;
+        float content = flexbox1_text_extent(owner, part);
         for (uint16_t child = (uint16_t)(node_index + 1u); child < node.subtree_end; ++child)
         {
             if (semantic.nodes_[child].parent != node_index || box_map_[child] == ATHENA_INVALID_ID16)
                 continue;
             const athena_layout_box_t& box = boxes_[box_map_[child]];
             if (box.node_index != child) continue;
-            if (flexbox1_text_present(box) != 0u) return automatic;
-            const float outer = part == 0u ? box.width + box.margin[3] + box.margin[1] :
+            float outer = part == 0u ? box.width + box.margin[3] + box.margin[1] :
                 box.height + box.margin[0] + box.margin[2];
+            if (flexbox1_text_present(box) != 0u &&
+                flexbox1_auto_dimension(semantic, child, part) != 0u)
+                outer = flexbox1_text_extent(box, part) +
+                    (part == 0u ? box.margin[3] + box.margin[1] : box.margin[0] + box.margin[2]);
             if (sum != 0u) content += outer;
             else if (outer > content) content = outer;
         }
@@ -27390,6 +27446,13 @@ namespace
     uint8_t layout_builder::flexbox1_auto_dimension(const semantic_builder& semantic,
         uint16_t node_index, uint8_t part) ATHENA_NOEXCEPT
     {
+        if (part > 1u) return 0u;
+        if (writing3_ != 0u)
+        {
+            const athena_css3_writing_mode_t* writing = writing3_record(semantic, node_index);
+            if (writing != 0 && writing->writing_mode != ATHENA_CSS3_WRITING_HORIZONTAL_TB)
+                part = (uint8_t)(part ^ 1u);
+        }
         const athena_css_declaration_t* declaration = css2_find(semantic, node_index, 0u,
             part == 0u ? "width" : "height", 0);
         return (uint8_t)(declaration == 0 || string_equal(semantic, declaration->value_id, "auto") ||
@@ -27447,7 +27510,8 @@ namespace
             athena_layout_box_t& container = boxes_[container_index];
             const athena_dom_node_t& container_node = semantic.nodes_[record.node_index];
             const uint8_t column = (uint8_t)(record.direction >= ATHENA_CSS3_FLEX_DIRECTION_COLUMN);
-            const uint8_t reverse = (uint8_t)((record.direction & 1u) != 0u);
+            const uint8_t reverse = (uint8_t)(((record.direction & 1u) != 0u) !=
+                (column == 0u && flexbox1_rtl(semantic, record.node_index) != 0u));
             const uint8_t cross_reverse = (uint8_t)(record.wrap == ATHENA_CSS3_FLEX_WRAP_REVERSE);
             const uint8_t width_auto = flexbox1_auto_dimension(semantic, record.node_index, 0u);
             const uint8_t height_auto = flexbox1_auto_dimension(semantic, record.node_index, 1u);
@@ -27769,12 +27833,8 @@ namespace
                     else item.width = main_size;
                     const float cross_margin_start = column != 0u ? item.margin[3] : item.margin[0];
                     const float cross_margin_end = column != 0u ? item.margin[1] : item.margin[2];
-                    const athena_css_declaration_t* cross_declaration = css2_find(semantic, node_index,
-                        0u, column != 0u ? "width" : "height", 0);
-                    const uint8_t automatic_cross = (uint8_t)(cross_declaration == 0 ||
-                        string_equal(semantic, cross_declaration->value_id, "auto") ||
-                        string_equal(semantic, cross_declaration->value_id, "initial") ||
-                        string_equal(semantic, cross_declaration->value_id, "unset"));
+                    const uint8_t automatic_cross = flexbox1_auto_dimension(semantic,
+                        node_index, (uint8_t)(column == 0u ? 1u : 0u));
                     const athena_css3_flex_item_t* item_record = flexbox1_item(node_index);
                     uint8_t align = record.align_items;
                     if (item_record != 0 && item_record->align_self != ATHENA_CSS3_FLEX_SELF_AUTO)
@@ -30541,8 +30601,11 @@ namespace
     }
 
     float layout_builder::writing3_advance(const computed_style& style, uint32_t codepoint,
-        float font_size) ATHENA_NOEXCEPT
+        float font_size) const ATHENA_NOEXCEPT
     {
+        if (style.writing.combine_upright != ATHENA_CSS3_COMBINE_ALL &&
+            style.font_family_id == bitmap_font_id_ && bitmap_font_id_ != ATHENA_INVALID_ID16)
+            return font_size;
         if (style.writing3_profile == 0u ||
             style.writing.writing_mode == ATHENA_CSS3_WRITING_HORIZONTAL_TB) return font_size * 0.5f;
         if (style.writing.combine_upright == ATHENA_CSS3_COMBINE_ALL) return 0.0f;
@@ -30570,7 +30633,8 @@ namespace
         text3_soft_wrap_ = 0u;
         const uint16_t vertical_line = current.style.css1_vertical_align_profile != 0u ?
             line_depth() : 0u;
-        const uint8_t bitmap_advance = (uint8_t)((fragmentation3_ != 0u || lists3_ != 0u || ruby1_ != 0u) &&
+        const uint8_t bitmap_advance = (uint8_t)((fragmentation3_ != 0u || lists3_ != 0u || ruby1_ != 0u ||
+            flexbox1_ != 0u) &&
             current.style.font_family_id == bitmap_font_id_ && bitmap_font_id_ != ATHENA_INVALID_ID16);
         float advance = bitmap_advance != 0u ? (float)font_size :
             writing3_advance(current.style, codepoint, (float)font_size);
@@ -30645,7 +30709,7 @@ namespace
             ++text.glyph_count;
             current.cursor_x += advance;
             if (css1_spacing_ != 0u || css1_align_ != 0u ||
-                (lists3_ != 0u && current.style.font_family_id == bitmap_font_id_ &&
+                ((lists3_ != 0u || flexbox1_ != 0u) && current.style.font_family_id == bitmap_font_id_ &&
                     bitmap_font_id_ != ATHENA_INVALID_ID16))
             {
                 const float width = current.cursor_x - text.x;
@@ -30977,7 +31041,7 @@ namespace
             return ATHENA_STATUS_SUCCESS;
         }
         frame& current = frames_[depth_ - 1u];
-        const float glyph_advance = ((fragmentation3_ != 0u || lists3_ != 0u || ruby1_ != 0u) && style.font_family_id == bitmap_font_id_ &&
+        const float glyph_advance = ((fragmentation3_ != 0u || lists3_ != 0u || ruby1_ != 0u || flexbox1_ != 0u) && style.font_family_id == bitmap_font_id_ &&
             bitmap_font_id_ != ATHENA_INVALID_ID16 ? (float)style.font_size :
             (float)style.font_size * 0.5f) +
             (style.css1_spacing_profile != 0u ? (float)style.letter_spacing_q4 / 16.0f : 0.0f);
@@ -30986,7 +31050,8 @@ namespace
         const float initial_scale = initial != 0u ? (float)style.inline3.initial_letter_size_q4 / 16.0f : 1.0f;
         const uint16_t initial_font_size = initial != 0u ?
             (uint16_t)((float)style.font_size * initial_scale + 0.5f) : style.font_size;
-        const float initial_advance = (fragmentation3_ != 0u || lists3_ != 0u) && style.font_family_id == bitmap_font_id_ &&
+        const float initial_advance = (fragmentation3_ != 0u || lists3_ != 0u || flexbox1_ != 0u) &&
+            style.font_family_id == bitmap_font_id_ &&
             bitmap_font_id_ != ATHENA_INVALID_ID16 ? (float)initial_font_size :
             (float)initial_font_size * 0.5f;
         float word_width = (float)word_.size() * glyph_advance +

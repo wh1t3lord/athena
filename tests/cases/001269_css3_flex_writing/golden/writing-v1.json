@@ -1,0 +1,59 @@
+{
+  "batches": 42,
+  "browser": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "pixel": {
+      "channel_deltas": 0,
+      "differing_pixels": 0,
+      "max_channel_delta": 0,
+      "ratio": 0.0,
+      "threshold": 0.001,
+      "threshold_pass": true,
+      "total_pixels": 307200
+    },
+    "rectangles_exact": 46
+  },
+  "browser_pixel_exact": true,
+  "browser_pixel_threshold": 0.001,
+  "browser_pixel_threshold_pass": true,
+  "commands": 42,
+  "container_records": 13,
+  "d3d_non_windows_rejection": false,
+  "d3d_reference_parity": true,
+  "deterministic_crlf_sources": true,
+  "deterministic_repeated_bake": true,
+  "deterministic_reversed_source_order": true,
+  "draw_calls": 42,
+  "feature_id": 110,
+  "glyphs": 20,
+  "item_records": 33,
+  "named_rectangles": 46,
+  "negative_manifests": 2,
+  "package": {
+    "bytes": 45696,
+    "fnv1a": "0xC7CD2B8A",
+    "rgba_fnv1a": "0x6C285765",
+    "sections": 35,
+    "sequential_reads": 2
+  },
+  "pixel_scope": "writing-mode/RTL/Ahem-layout with transparent glyphs",
+  "profile": "CSS_FLEXBOX_1_WRITING_TEXT",
+  "schema": 1,
+  "scope": {
+    "ahem_intrinsic_row_column": true,
+    "baseline_alignment": true,
+    "browser_identical_claimed": false,
+    "complete_css_flexbox1": false,
+    "feature_bitmap_metrics_validation": true,
+    "font_raster_parity_claimed": false,
+    "full_w3c_suite": false,
+    "general_text_shaping": false,
+    "horizontal_rtl_and_reverse": true,
+    "logical_physical_auto_dimensions": true,
+    "two_read_precomputed_layout": true,
+    "vertical_lr_rl_row_column": true,
+    "vertical_soft_wrap_and_sideways_glyphs": true
+  },
+  "status": "PASS",
+  "text_runs": 9
+}

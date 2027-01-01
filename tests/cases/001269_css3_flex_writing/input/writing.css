@@ -1,0 +1,32 @@
+* { margin: 0; padding: 0; font-family: Ahem; font-size: 16px; line-height: 16px; color: transparent; }
+html, body { width: 640px; height: 480px; }
+.container { display: flex; position: absolute; }
+.container > div { background: #ff0000; }
+.container > div:nth-child(2) { background: #00ff00; }
+.container > div:nth-child(3) { background: #0000ff; }
+.rtl { direction: rtl; }
+.vertical { writing-mode: vertical-lr; width: 180px; height: 100px; }
+#rtl-row, #rtl-row-reverse { top: 0; width: 200px; height: 50px; direction: rtl; }
+#rtl-row { left: 0; }
+#rtl-row-reverse { left: 220px; flex-direction: row-reverse; }
+#rtl-row > div, #rtl-row-reverse > div { width: 20px; height: 20px; }
+#rtl-row > div:nth-child(2), #rtl-row-reverse > div:nth-child(2) { width: 30px; }
+#rtl-row > div:nth-child(3), #rtl-row-reverse > div:nth-child(3) { width: 40px; }
+#vertical-lr { left: 0; top: 80px; }
+#vertical-rl { left: 140px; top: 80px; writing-mode: vertical-rl; }
+#vertical-rtl-row { left: 280px; top: 80px; }
+#vertical-rtl-row-reverse { left: 420px; top: 80px; flex-direction: row-reverse; }
+.vertical > div { width: 20px; height: 10px; }
+.vertical > div:nth-child(2) { width: 30px; height: 20px; }
+.vertical > div:nth-child(3) { width: 40px; height: 30px; }
+.column { flex-direction: column; width: 100px; height: 80px; }
+#vertical-column { left: 0; top: 320px; }
+#vertical-column-reverse { left: 120px; top: 320px; flex-direction: column-reverse; }
+#baseline { left: 440px; top: 0; width: 180px; height: 50px; align-items: baseline; }
+#baseline-small { font-size: 10px; line-height: 10px; }
+#baseline-large { font-size: 20px; line-height: 20px; }
+#text-row { left: 240px; top: 50px; display: inline-flex; width: auto; height: auto; }
+#text-column { left: 420px; top: 50px; width: 64px; height: auto; flex-direction: column; }
+#vertical-text { left: 540px; top: 80px; width: 100px; height: 50px; }
+#vertical-text > div { width: auto; height: 16px; }
+#intrinsic-container { left: 300px; top: 320px; display: inline-flex; width: auto; height: auto; }

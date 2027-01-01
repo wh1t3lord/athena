@@ -96,7 +96,7 @@ Intrinsic automatic container sizing, general margin/border/padding interactions
 
 ## Text-free intrinsic sizing and box model
 
-Stage 5.11.3.1 adds intrinsic auto sizing without changing the binary schema. Empty and nested auto items derive content sizes from existing linear child boxes. Whitespace-only text records with no glyphs do not force the text-layout fallback; text-containing subtrees retain the existing fallback.
+Stage 5.11.3.1 adds intrinsic auto sizing without changing the binary schema. Empty and nested auto items derive content sizes from existing linear child boxes. Whitespace-only text records with no glyphs do not force a text-layout fallback; stage 5.11.3.2 adds bounded Ahem text advances.
 
 Inline and absolutely positioned shrink-to-fit uses the main-axis sum. Auto cross size is computed from actual flex-line cross sizes. Column auto height uses line main sizes. Row wrapping uses the sum of line cross sizes, while an unconstrained column wrap remains one line when its auto height permits all items.
 
@@ -110,4 +110,21 @@ Run:
 py -3 tools/flexbox1_intrinsic_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_intrinsic_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_intrinsic_d3d11_smoke.exe --check
 ```
 
-Intrinsic text shaping, general writing-mode/RTL layout, and complete Flexbox Level 1 remain subsequent work.
+General shaping and complete intrinsic min/max sizing remain subsequent work; writing-mode/RTL coverage is added by case `001269` below.
+
+
+## Writing modes, RTL, and Ahem intrinsic text
+
+Stage 5.11.3.2 composes Flexbox with the existing linear Writing Modes transform. Horizontal RTL reverses row main-start; vertical-lr and vertical-rl use the corresponding inline/block axes, with column-reverse following the block axis. Automatic dimensions and cross-axis stretching resolve the physical CSS declarations after the logical-axis transform, so a vertical item with definite inline size and automatic block size stretches in the physical cross axis.
+
+The bounded Ahem profile uses full-em advances for item/container sizing and preserves Q4 run advances in the existing layout records. The layout loader accepts these advances only when feature 110 appears in either the required or optional versioned feature bitmap. Baseline alignment uses the baked glyph runs; the 10px/20px fixture places its items at Y=8/0. A vertical two-glyph fixture wraps into two 16px inline lines and records vertical/sideways flags and the second-glyph soft break.
+
+Case `001269_css3_flex_writing` has a **45,696-byte** package with 35 sections, 13 containers, 33 items, nine text runs, 20 glyphs, 42 commands/batches/draw calls, and FNV-1a `0xC7CD2B8A`. Reference RGBA FNV-1a is `0x6C285765`. Brave 159.1.101.68 confirms all **46 named DOMRects** and **0 differing pixels / 307,200**. D3D11/reference RGBA and statistics match exactly. Repeated/reversed/CRLF bakes are deterministic, two negative manifests are rejected, and a feature-bitmap negative check rejects unowned text advances.
+
+Run:
+
+```bat
+py -3 tools/flexbox1_writing_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_writing_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_writing_d3d11_smoke.exe --check
+```
+
+General shaping, complete intrinsic min/max-content sizing, full Flexbox Level 1, and full WPT are not claimed.

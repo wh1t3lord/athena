@@ -6682,3 +6682,32 @@
 4. **Финальная верификация и следующий подэтап.**
    - Manifest gate — **1 268 cases**, solutions **5/5**, native registration **294** — PASS. Полный VS2026 CTest: **1 561/1 561 за 51.86 s**, включая applications и disabled variants. Committed VS2026 native verifier завершился `Native solution verification passed: vs26`, exit code 0. Flexbox/Logical evidence checks воспроизводимы.
    - Общий **5.11.3** остаётся открытым: intrinsic text shaping, general writing-mode/RTL flex layout, baseline details, complete Flexbox Level 1 и full WPT не объявляются. Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **86 пунктов**. Следующий подэтап — **5.11.3.2 Writing-mode/RTL и intrinsic text sizing**.
+
+
+## 2027-01-01 — Этап 5.11.3.2: Flexbox writing modes, RTL и intrinsic Ahem text
+
+1. **Writing-mode/RTL layout и auto dimensions.**
+   - Flexbox main-start теперь учитывает `direction: rtl`: row меняет физическое направление, row-reverse сохраняет обратный порядок, column следует block axis. `flexbox1_rtl` использует существующие writing3 records либо bounded inherited CSS direction lookup без новых runtime tables.
+   - Horizontal/vertical geometry проходит существующий линейный Writing Modes transform. Проверены vertical-lr/vertical-rl, row/column reverse и физические root dimensions.
+   - `flexbox1_auto_dimension` отображает logical main/cross part на физическое CSS `width`/`height` после writing-mode transform. Cross stretch использует тот же helper, поэтому vertical item с definite inline size и auto block size получает корректный physical cross size.
+
+2. **Intrinsic text advances и baseline.**
+   - Убран прежний text fallback в intrinsic measurement: text extent вычисляется из линейных text/glyph records и Q4 run advances. Ahem full-em advance применяется при Flexbox1 к word shaping, glyph placement и vertical writing advance, включая existing bitmap-font lookup.
+   - `athena_layout_text_t::reserved` сохраняет bounded Q4 text advance; vertical two-glyph fixture имеет две inline lines по **16px**, vertical/sideways flags и soft-break на втором glyph. Ahem row items — **32/48px**, intrinsic container — **80×16px**, baseline items 10px/20px располагаются на **Y=8/0**.
+   - Loader разрешает stored advances только при feature 110 в required или optional versioned bitmap. C99 negative test временно очищает оба feature bits и получает `UNSUPPORTED_FORMAT`; восстановление bit возвращает корректный layout. ABI и strides не менялись.
+
+3. **Numbered executable evidence и Brave.**
+   - Создан `tests/cases/001269_css3_flex_writing` с C99 geometry/API smoke, reference RGBA writer и D3D11 parity smoke. Compile-off покрывается существующим feature-110 test; runtime-off и sorted item lookup проверяются новым case.
+   - Package: **45 696 bytes / 35 sections / 13 containers / 33 items / 9 text runs / 20 glyphs / 42 commands/batches/draw calls**, FNV-1a `0xC7CD2B8A`; reference RGBA — `0x6C285765`. Package загружается двумя sequential reads.
+   - Brave **159.1.101.68** подтверждает **46/46 named DOMRects** и **0 / 307 200 pixels** при 640×480, DPR 1, `Page.captureScreenshot(fromSurface=true)`. Transparent glyphs отделяют font rasterization от geometry evidence; general shaping/font raster parity не объявляются. D3D11 WARP/reference RGBA и statistics совпадают побайтово.
+   - `tools/flexbox1_writing_evidence.py` проверяет inventory, geometry, writing records, Ahem advances, glyph flags, real browser metadata/PNG, repeated/reversed/CRLF determinism и два negative manifests. Embedded `ahem.css` сохраняет byte-identical resource при CRLF variation остальных sources. `tools/capture_brave.py` добавлены computed `writingMode`/`textOrientation` fields.
+
+4. **Integration и предыдущие suites.**
+   - `tools/check_manifests.py` содержит `validate_flexbox1_writing`: identities, **46 rectangles**, exact pixels, D3D/non-Windows status, feature scope, package/raster hashes и CMake registration. `tests/manifest.txt`, CMake/CTest и committed VS projects содержат новые targets.
+   - Прежние binary goldens не изменились. Focused Flexbox/Writing/Logical run — **45/45**; после CMake registration полный VS2026 CTest — **1 564/1 564 за 203.45 s**, включая applications и новый corpus.
+   - Registry generator: **1 099 cases / 215 PASS / 2 370 partial mappings**, zero changed files. Solutions — **365/365/432/432/432**, native registration — **296** плюс два shared disabled invocations. Обновлены `AGENTS.md`, root/IDE/case docs и `docs/css-flexbox-1.md`.
+
+5. **Финальная верификация и границы этапа.**
+   - Manifest gate: **1 269 cases**, **2 370 mappings**, solutions **5/5**, native registration **296** — PASS. Committed VS2026 native verifier завершился `Native solution verification passed: vs26`, включая финальную форму C99 assertions.
+   - Во время разработки исправлены const-correctness helpers, optional-feature bitmap validation и проверка per-line vertical advance; временный validation trace удалён до gate. Full compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **85 пунктов**.
+   - Общий **5.11.3** остаётся открытым. Следующий подэтап — **5.11.3.3**: automatic minimum size, indefinite percentage basis, anonymous text items, auto margins, baseline sets, static positioned children, remaining min/max-content contributions и executable Brave inventory.

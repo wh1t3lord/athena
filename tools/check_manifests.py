@@ -152,6 +152,7 @@ from logical1_keywords_evidence import outputs as generate_logical1_keywords_evi
 from flexbox1_evidence import outputs as generate_flexbox1_evidence
 from flexbox1_items_evidence import outputs as generate_flexbox1_items_evidence
 from flexbox1_intrinsic_evidence import outputs as generate_flexbox1_intrinsic_evidence
+from flexbox1_writing_evidence import outputs as generate_flexbox1_writing_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -326,11 +327,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 363),
-        "vs17": ("v141", 363),
-        "vs19": ("v142", 430),
-        "vs22": ("v143", 430),
-        "vs26": ("v145", 430),
+        "vs13": ("v120", 365),
+        "vs17": ("v141", 365),
+        "vs19": ("v142", 432),
+        "vs22": ("v143", 432),
+        "vs26": ("v145", 432),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -7838,6 +7839,85 @@ def validate_flexbox1_intrinsic():
         fail("Intrinsic item section contract is missing")
 
 
+def validate_flexbox1_writing():
+    directory = ROOT / "tests/cases/001269_css3_flex_writing/golden"
+    fields = golden_fields(directory, "writing-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 110), ("container_records", 13),
+            ("item_records", 33), ("named_rectangles", 46), ("text_runs", 9), ("glyphs", 20),
+            ("commands", 42), ("batches", 42), ("draw_calls", 42), ("negative_manifests", 2),
+            ("package_bytes", 45696), ("package_sections", 35), ("rgba_fnv1a", 0x6C285765),
+            ("sequential_reads", 2), ("browser_rectangles_exact", 46), ("raster_differing_pixels", 0),
+            ("raster_total_pixels", 307200), ("raster_threshold_per_mille", 1),
+            ("raster_threshold_pass", 1), ("raster_exact", 1), ("deterministic_repeated", 1),
+            ("deterministic_reversed_crlf", 1), ("horizontal_rtl_and_reverse", 1),
+            ("vertical_lr_rl_row_column", 1), ("ahem_intrinsic_row_column", 1),
+            ("baseline_alignment", 1), ("vertical_soft_wrap", 1),
+            ("feature_bitmap_metrics_validation", 1), ("general_text_shaping", 0),
+            ("complete_css_flexbox1", 0), ("full_w3c_suite", 0),
+            ("font_raster_parity_claimed", 0), ("browser_identical_claimed", 0),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Flex writing manifest mismatch: " + key)
+    if fields["profile"] != "CSS_FLEXBOX_1_WRITING_TEXT" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0xC7CD2B8A" or \
+            fields["pixel_scope"] != "writing-rtl-ahem-geometry-transparent-text" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Flex writing profile/status/identity mismatch")
+    for path, content in generate_flexbox1_writing_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Flex writing reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "writing-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_FLEXBOX_1_WRITING_TEXT" or \
+            evidence["status"] != "PASS" or evidence["feature_id"] != 110 or \
+            evidence["container_records"] != 13 or evidence["item_records"] != 33 or \
+            evidence["named_rectangles"] != 46 or evidence["text_runs"] != 9 or \
+            evidence["glyphs"] != 20 or evidence["commands"] != 42 or evidence["batches"] != 42 or \
+            evidence["draw_calls"] != 42 or not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or \
+            not evidence["deterministic_crlf_sources"] or not evidence["browser_pixel_exact"] or \
+            (sys.platform == "win32" and not evidence["d3d_reference_parity"]) or \
+            (sys.platform != "win32" and not evidence["d3d_non_windows_rejection"]):
+        fail("Flex writing evidence inventory mismatch")
+    binary = (directory / "writing-v1.athb").read_bytes()
+    expected = evidence["package"]
+    if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["sections"] != 35 or expected["sequential_reads"] != 2:
+        fail("Flex writing package identity mismatch")
+    rgba = (directory / "writing-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("Flex writing RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["rectangles_exact"] != 46 or browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or pixel["channel_deltas"] != 0 or not pixel["threshold_pass"]:
+        fail("Flex writing Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-writing.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-writing.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("Flex writing Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("horizontal_rtl_and_reverse", "vertical_lr_rl_row_column",
+                "logical_physical_auto_dimensions", "ahem_intrinsic_row_column", "baseline_alignment",
+                "vertical_soft_wrap_and_sideways_glyphs", "feature_bitmap_metrics_validation",
+                "two_read_precomputed_layout"):
+        if not scope[key]:
+            fail("Flex writing implemented-scope mismatch: " + key)
+    for key in ("general_text_shaping", "complete_css_flexbox1", "full_w3c_suite",
+                "font_raster_parity_claimed", "browser_identical_claimed"):
+        if scope[key]:
+            fail("Flex writing scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_flex_writing_smoke", "athena_css3_flex_writing_d3d11_smoke",
+                   "athena_css3_flex_writing_corpus"):
+        if target not in cmake:
+            fail("Flex writing CTest registration is incomplete: " + target)
+    if "flexbox1_metrics" not in (ROOT / "athena.h").read_text(encoding="utf-8"):
+        fail("Flex writing text-metric validation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -8356,8 +8436,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 294:
-        fail("VS2013 runner must invoke 294 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 296:
+        fail("VS2013 runner must invoke 296 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -8694,6 +8774,7 @@ def main():
         validate_flexbox1()
         validate_flexbox1_items()
         validate_flexbox1_intrinsic()
+        validate_flexbox1_writing()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

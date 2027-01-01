@@ -18,7 +18,7 @@ The normative references are [CSS Logical Properties Level 1](https://www.w3.org
 
 ## Expected behavior
 
-The package has **6,080 bytes**, 31 sections, and FNV-1a `0x6588FACD`. Section 112 contains 26 sorted records. The document has twelve boxes, four background commands, no text runs, and no glyphs. Package loading performs two sequential reads. Reference RGBA FNV-1a is `0xBF9617C5`.
+The package has **6,080 bytes**, 32 sections, and FNV-1a `0xC6D97825`. Section 112 contains 26 sorted records. The document has twelve boxes, four background commands, no text runs, and no glyphs. Package loading performs two sequential reads. Reference RGBA FNV-1a is `0xBF9617C5`.
 
 The horizontal box is 64×32 at `(0, 0)`. Min/max clamps produce 96×32 at `(0, 32)`. A logical `!important` declaration wins over physical `width: 96px` and produces 32×16 at `(0, 64)`. The vertical container has physical `block-size: 24px` and `inline-size: 48px`, producing 24×48 at `(0, 116)`. Parent and inherited child boxes are 72×20 at `(0, 80)`. A later physical `width: 80px` wins over the earlier logical `inline-size: 48px`, producing 80×16 at `(0, 100)`.
 

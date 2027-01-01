@@ -105,7 +105,7 @@ def expect_pair(mapping, data, element_id, block, inline, block_style, inline_st
 
 def validate_core(data):
     sections = data["sections"]
-    if len(sections) != 32 or sections[114]["count"] != 101 or sections[114]["stride"] != 16 or \
+    if len(sections) != 33 or sections[114]["count"] != 101 or sections[114]["stride"] != 16 or \
             sections[5]["count"] != 17 or sections[6]["count"] != 10 or \
             sections[24]["count"] != 0 or sections[25]["count"] != 0:
         raise ValueError("Logical1 border core inventory mismatch")
@@ -155,7 +155,7 @@ def validate_core(data):
 
 def validate_pixel(data):
     sections = data["sections"]
-    if len(sections) != 32 or sections[114]["count"] != 36 or sections[114]["stride"] != 16 or \
+    if len(sections) != 33 or sections[114]["count"] != 36 or sections[114]["stride"] != 16 or \
             sections[6]["count"] != 3 or sections[24]["count"] != 0 or sections[25]["count"] != 0:
         raise ValueError("Logical1 border pixel inventory mismatch")
     for element_id, x, y, width, height in PIXEL_BOXES:
@@ -238,9 +238,9 @@ def outputs(args=None):
         "schema": 1, "profile": "CSS_LOGICAL_1_BORDERS", "status": "PASS", "feature_id": 109,
         "section": 114, "record_bytes": 16, "records": 101, "pixel_records": 36,
         "negative_manifests": 2,
-        "spec_package": {"bytes": len(packages["borders"]["binary"]), "sections": 32,
+        "spec_package": {"bytes": len(packages["borders"]["binary"]), "sections": 33,
             "fnv1a": content_id(packages["borders"]["binary"]), "commands": 10, "sequential_reads": 2},
-        "pixel_package": {"bytes": len(packages["pixel"]["binary"]), "sections": 32,
+        "pixel_package": {"bytes": len(packages["pixel"]["binary"]), "sections": 33,
             "fnv1a": content_id(packages["pixel"]["binary"]),
             "rgba_fnv1a": content_id(pixel_rgba), "commands": 3, "sequential_reads": 2},
         "deterministic_repeated_bake": True, "deterministic_reversed_source_order": True,
@@ -262,9 +262,9 @@ def outputs(args=None):
         "# CSS Logical Level 1 borders executable evidence", "schema=1", "profile=CSS_LOGICAL_1_BORDERS",
         "status=PASS", "feature_id=109", "section=114", "record_bytes=16", "records=101",
         "pixel_records=36", "negative_manifests=2",
-        "spec_package_bytes={}".format(summary["spec_package"]["bytes"]), "spec_package_sections=32",
+        "spec_package_bytes={}".format(summary["spec_package"]["bytes"]), "spec_package_sections=33",
         "spec_package_fnv1a={}".format(summary["spec_package"]["fnv1a"]), "spec_commands=10",
-        "pixel_package_bytes={}".format(summary["pixel_package"]["bytes"]), "pixel_package_sections=32",
+        "pixel_package_bytes={}".format(summary["pixel_package"]["bytes"]), "pixel_package_sections=33",
         "pixel_package_fnv1a={}".format(summary["pixel_package"]["fnv1a"]),
         "rgba_fnv1a={}".format(summary["pixel_package"]["rgba_fnv1a"]), "pixel_commands=3",
         "sequential_reads=2", "core_computed_exact=120", "core_geometry_exact=15",

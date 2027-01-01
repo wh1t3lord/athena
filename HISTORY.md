@@ -6535,3 +6535,36 @@
    - Сначала полный build выявил отсутствие Border3 guard и последующий `/WX` unreferenced-helper error; оба исправлены, после чего сборка повторена целиком. Финальный VS2026 CTest: **1 538/1 538 успешно за 52.05 s**, включая disabled variants, applications и все три Logical corpus suites.
    - Committed VS2026 native verifier завершился `Native solution verification passed: vs26`; applications и native runners успешны. `tools/check_manifests.py`, feature generator, три Logical evidence `--check` и `git diff --check` проходят.
    - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась. После этого завершённого пункта до полной матрицы — **91 пункт**. Следующий этап — **5.10.3.3.2: logical radius, float/clear, text-align и caption-side**.
+
+
+## 2027-01-01 — Этап 5.10.3.3.2.1: CSS Logical corner radii
+
+1. **Versioned binary records и C99 API.**
+   - Добавлена append-only optional section 115 `ATHENA_PACKAGE_SECTION_LOGICAL_RADII_1` для feature 109. `athena_css3_logical_radius_t` имеет стабильные 16 bytes: preorder node, declaration index, nonnegative Q4 horizontal/vertical lengths и percentages, property, percentage/elliptical flags, writing mode и direction. Shorthand source не хранится, поскольку у четырёх properties его нет.
+   - Реализованы `athena_css3_logical_radius_at` и `athena_css3_logical_radius`: indexed и sorted node/property lookup, compile-off `NOT_COMPILED`, runtime-off `UNSUPPORTED_FEATURE`, malformed records `UNSUPPORTED_FORMAT`. Проверяются flags, axes, directions, declaration ranges, nonnegative values и sorted order.
+   - Baker получил bounded vector с reserve/reset/enable-growth и per-corner records. Physical declaration indices хранятся отдельно для каждого угла, чтобы cascade одного угла не менял остальные.
+
+2. **Logical properties и physical mapping.**
+   - В общий Logical lookup добавлены property IDs 232–235 для `border-start-start-radius`, `border-start-end-radius`, `border-end-start-radius`, `border-end-end-radius`; priority arrays увеличены до 236.
+   - Реализованы lengths, percentages, circular/elliptical values, pure-length `calc()`, inheritance, initial/unset и invalid value rejection. Mixed length+percentage `calc()` в одной компоненте явно остаётся за пределами bounded physical Border3 profile и не выдаётся за supported behavior.
+   - Mapping использует block side для первого start/end и inline side для второго. Исправлена первоначальная ошибка, когда vertical block side ошибочно интерпретировался как top/bottom: теперь vertical top выбирается по inline side, vertical left — по block side. Все четыре physical corners проверены для horizontal, vertical-lr и vertical-rl RTL.
+   - Percentage values вычисляются по фактическим physical width/height после Writing Modes transform. Например, 10%×20% в physical box 36×52 даёт 3.6×10.4px. Матched package loading не выполняет remapping.
+   - Cascade использует normal origin/importance/specificity/source order и per-corner declaration indices. Brave JSON подтверждает physical-after **4px**, logical-after **12px**, logical `!important` **4px**. Промежуточные ошибочные интерпретации physical tie priority были отклонены фактическим browser evidence.
+
+3. **Executable case и renderer behavior.**
+   - Создан `tests/cases/001264_css3_logical_radius`: C99 smoke, compile-disabled smoke, reference RGBA writer и D3D11 rejection smoke. Core содержит **16 sorted records**, pixel — **12 records**; invalid profile и duplicate manifest отклоняются.
+   - Core package: **6 208 bytes / 33 sections / 8 commands**, FNV-1a `0x046E209B`. Pixel package: **3 904 bytes / 33 sections / 3 commands**, FNV-1a `0x378B3B0D`; reference RGBA — `0xA8C753DD`. Оба загружаются двумя sequential reads.
+   - Brave **159.1.101.68** подтверждает все **7 core rectangles**, **3 pixel rectangles** и **12 corner values**. Pixel fixture содержит четыре nonzero corners на каждом элементе: 2px, 4×2px, 6px и 12.5%×25%.
+   - Первоначальный hard-edge diff для больших radii был 340/307 200; линейный signed-distance coverage увеличил diff до 388 и был откачен. Компактный nonzero fixture сохранил все углы и modes и дал **141 / 307 200 = 0.045898%**, проходящий обязательный 0.1% gate. Различия относятся к browser antialias contours; общий browser-identical/antialias PASS не заявляется.
+   - Nonzero-radius D3D явно возвращает `UNSUPPORTED_FEATURE`. Failed draw освобождает native target; smoke проверяет нулевой native handle и ожидаемый `INVALID_STATE` при повторном target release, после чего context корректно освобождается.
+
+4. **Evidence, registry и совместимость.**
+   - `tools/logical1_radius_evidence.py` проверяет repeated/reversed/CRLF determinism, record/physical values, cascade, browser metadata/PNG identity и per-pixel threshold. `tools/check_manifests.py` содержит отдельный radius validator.
+   - Четыре properties связаны с executable golden в append-only registry. Итог: **1 264 numbered cases**, **1 099 registry cases / 208 PASS**, **2 370 partial mappings**; generator `--check` возвращает zero changed files.
+   - Предыдущие Logical packages получили пустую optional section 115 и новые directory identities: dimensions **6 080 bytes / 32 sections**, `0xC6D97825`; edges **34 sections**, core `0x46015686`, pixel **4 352 bytes**, `0x981DC058`; borders **33 sections**, core `0x74153216`, pixel `0x8ABC2943`. Их RGBA и behavior assertions проходят.
+   - Committed solutions перегенерированы: **348 projects VS2013/2017**, **415 projects VS2019/2022/2026**. Batch/PowerShell native runners вызывают четыре новых executables; native registration — **280 unique tests** плюс два shared disabled invocations. Обновлены `AGENTS.md`, root/IDE/case docs и `TASKS.md`.
+
+5. **Финальная верификация и следующий этап.**
+   - Manifest gate: **1 264 cases**, **2 370 partial mappings**, solutions **5/5**, native registration **280** — все PASS.
+   - Полный VS2026 CTest: **1 543/1 543 за 50.15 s**, включая disabled variants, applications и четыре Logical corpus suites. Committed VS2026 native verifier завершился `Native solution verification passed: vs26`.
+   - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась. До неё — **90 пунктов**. Следующий этап — **5.10.3.3.2.2: logical float/clear, text-align и caption-side**.

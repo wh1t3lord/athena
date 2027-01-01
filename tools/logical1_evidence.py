@@ -74,7 +74,7 @@ def bake_all(baker, work):
 
 def validate_package(data):
     sections = data["sections"]
-    if len(sections) != 31 or sections[112]["count"] != 26 or sections[112]["stride"] != 12 or \
+    if len(sections) != 32 or sections[112]["count"] != 26 or sections[112]["stride"] != 12 or \
             sections[5]["count"] != 12 or sections[6]["count"] != 4 or sections[27]["count"] != 4 or \
             sections[28]["count"] != 4 or sections[24]["count"] != 0 or sections[25]["count"] != 0:
         raise ValueError("Logical1 package inventory mismatch")
@@ -156,7 +156,7 @@ def outputs(args=None):
         "schema": 1, "profile": "CSS_LOGICAL_1_DIMENSIONS", "status": "PASS",
         "feature_id": 109, "section": 112, "record_bytes": 12, "records": 26,
         "boxes": 12, "commands": 4, "negative_manifests": 2,
-        "package": {"bytes": len(data["binary"]), "sections": 31,
+        "package": {"bytes": len(data["binary"]), "sections": 32,
             "fnv1a": content_id(data["binary"]), "rgba_fnv1a": content_id(pixel_rgba),
             "sequential_reads": 2},
         "deterministic_repeated_bake": True, "deterministic_reversed_source_order": True,
@@ -176,7 +176,7 @@ def outputs(args=None):
         "# CSS Logical Level 1 dimensions executable evidence", "schema=1",
         "profile=CSS_LOGICAL_1_DIMENSIONS", "status=PASS", "feature_id=109", "section=112",
         "record_bytes=12", "records=26", "boxes=12", "commands=4", "negative_manifests=2",
-        "package_bytes={}".format(summary["package"]["bytes"]), "package_sections=31",
+        "package_bytes={}".format(summary["package"]["bytes"]), "package_sections=32",
         "package_fnv1a={}".format(summary["package"]["fnv1a"]),
         "rgba_fnv1a={}".format(summary["package"]["rgba_fnv1a"]), "sequential_reads=2",
         "computed_exact=5", "geometry_exact=5",

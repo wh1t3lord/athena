@@ -1,0 +1,5 @@
+* { margin: 0; padding: 0; color: transparent; font-size: 16px; line-height: 16px; }
+div { display: block; inline-size: 48px; block-size: 32px; border: 2px solid #000000; }
+#horizontal { border-start-start-radius: 2px; border-start-end-radius: 4px 2px; border-end-start-radius: 6px; border-end-end-radius: 12.5% 25%; }
+#vertical { writing-mode: vertical-lr; border-start-start-radius: 2px; border-start-end-radius: 4px 2px; border-end-start-radius: 6px; border-end-end-radius: 12.5% 25%; }
+#rtl { writing-mode: vertical-rl; direction: rtl; border-start-start-radius: 2px; border-start-end-radius: 4px 2px; border-end-start-radius: 6px; border-end-end-radius: 12.5% 25%; }

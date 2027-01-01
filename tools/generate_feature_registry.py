@@ -435,6 +435,10 @@ CSS3_PROPERTY_EVIDENCE = {
     ("CSS_LOGICAL_1", "border-inline-end"): ("001263_css3_logical_borders", "golden/borders-v1.json"),
     ("CSS_LOGICAL_1", "border-block"): ("001263_css3_logical_borders", "golden/borders-v1.json"),
     ("CSS_LOGICAL_1", "border-inline"): ("001263_css3_logical_borders", "golden/borders-v1.json"),
+    ("CSS_LOGICAL_1", "border-start-start-radius"): ("001264_css3_logical_radius", "golden/radius-v1.json"),
+    ("CSS_LOGICAL_1", "border-start-end-radius"): ("001264_css3_logical_radius", "golden/radius-v1.json"),
+    ("CSS_LOGICAL_1", "border-end-start-radius"): ("001264_css3_logical_radius", "golden/radius-v1.json"),
+    ("CSS_LOGICAL_1", "border-end-end-radius"): ("001264_css3_logical_radius", "golden/radius-v1.json"),
 }
 
 

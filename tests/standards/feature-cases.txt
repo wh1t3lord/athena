@@ -429,8 +429,8 @@ CSS_PROPERTY:border-bottom-style|000487|000487_css_border_bottom_style|CSS|borde
 CSS_PROPERTY:border-bottom-width|000488|000488_css_border_bottom_width|CSS|border-bottom-width|IMPLEMENTING
 CSS_PROPERTY:border-collapse|000489|000489_css_border_collapse|CSS|border-collapse|IMPLEMENTING
 CSS_PROPERTY:border-color|000490|000490_css_border_color|CSS|border-color|IMPLEMENTING
-CSS_PROPERTY:border-end-end-radius|000491|000491_css_border_end_end_radius|CSS|border-end-end-radius|IMPLEMENTING
-CSS_PROPERTY:border-end-start-radius|000492|000492_css_border_end_start_radius|CSS|border-end-start-radius|IMPLEMENTING
+CSS_PROPERTY:border-end-end-radius|000491|000491_css_border_end_end_radius|CSS|border-end-end-radius|PASS
+CSS_PROPERTY:border-end-start-radius|000492|000492_css_border_end_start_radius|CSS|border-end-start-radius|PASS
 CSS_PROPERTY:border-image|000493|000493_css_border_image|CSS|border-image|IMPLEMENTING
 CSS_PROPERTY:border-image-outset|000494|000494_css_border_image_outset|CSS|border-image-outset|IMPLEMENTING
 CSS_PROPERTY:border-image-repeat|000495|000495_css_border_image_repeat|CSS|border-image-repeat|IMPLEMENTING
@@ -459,8 +459,8 @@ CSS_PROPERTY:border-right-color|000517|000517_css_border_right_color|CSS|border-
 CSS_PROPERTY:border-right-style|000518|000518_css_border_right_style|CSS|border-right-style|IMPLEMENTING
 CSS_PROPERTY:border-right-width|000519|000519_css_border_right_width|CSS|border-right-width|IMPLEMENTING
 CSS_PROPERTY:border-spacing|000520|000520_css_border_spacing|CSS|border-spacing|IMPLEMENTING
-CSS_PROPERTY:border-start-end-radius|000521|000521_css_border_start_end_radius|CSS|border-start-end-radius|IMPLEMENTING
-CSS_PROPERTY:border-start-start-radius|000522|000522_css_border_start_start_radius|CSS|border-start-start-radius|IMPLEMENTING
+CSS_PROPERTY:border-start-end-radius|000521|000521_css_border_start_end_radius|CSS|border-start-end-radius|PASS
+CSS_PROPERTY:border-start-start-radius|000522|000522_css_border_start_start_radius|CSS|border-start-start-radius|PASS
 CSS_PROPERTY:border-style|000523|000523_css_border_style|CSS|border-style|IMPLEMENTING
 CSS_PROPERTY:border-top|000524|000524_css_border_top|CSS|border-top|IMPLEMENTING
 CSS_PROPERTY:border-top-color|000525|000525_css_border_top_color|CSS|border-top-color|IMPLEMENTING

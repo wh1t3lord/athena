@@ -1,0 +1,69 @@
+{
+  "browser": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "core_computed_exact": 24,
+    "core_geometry_exact": 7,
+    "hard_edge_vs_browser_antialias": true,
+    "pixel": {
+      "channel_deltas": 423,
+      "differing_pixels": 141,
+      "max_channel_delta": 155,
+      "ratio": 0.000458984375,
+      "threshold": 0.001,
+      "threshold_pass": true,
+      "total_pixels": 307200
+    },
+    "pixel_geometry_exact": 3,
+    "pixel_radius_exact": 12
+  },
+  "browser_pixel_threshold": 0.001,
+  "browser_pixel_threshold_pass": true,
+  "d3d_non_windows_rejection": false,
+  "d3d_nonzero_radius_rejection": true,
+  "deterministic_crlf_sources": true,
+  "deterministic_repeated_bake": true,
+  "deterministic_reversed_source_order": true,
+  "feature_id": 109,
+  "negative_manifests": 2,
+  "pixel_package": {
+    "bytes": 3904,
+    "commands": 3,
+    "fnv1a": "0x378B3B0D",
+    "rgba_fnv1a": "0xA8C753DD",
+    "sections": 33,
+    "sequential_reads": 2
+  },
+  "pixel_records": 12,
+  "pixel_scope": "four nonzero corners with hard-edge reference and bounded browser antialias delta",
+  "profile": "CSS_LOGICAL_1_RADII",
+  "record_bytes": 16,
+  "records": 16,
+  "schema": 1,
+  "scope": {
+    "all_four_radius_properties": true,
+    "browser_identical_claimed": false,
+    "complete_css_logical1": false,
+    "d3d_nonzero_radius": false,
+    "elliptical_and_circular": true,
+    "font_raster_parity_claimed": false,
+    "full_w3c_suite": false,
+    "general_browser_antialias_parity": false,
+    "horizontal_vertical_ltr_rtl": true,
+    "inherit_initial_unset": true,
+    "length_percentage_calc": true,
+    "logical_float_clear_text_align_caption": false,
+    "mixed_length_percentage_calc": false,
+    "physical_logical_cascade": true,
+    "two_read_precomputed_layout": true,
+    "vertical_percentage_axes": true
+  },
+  "section": 115,
+  "spec_package": {
+    "bytes": 6208,
+    "commands": 8,
+    "fnv1a": "0x046E209B",
+    "sections": 33,
+    "sequential_reads": 2
+  },
+  "status": "PASS"
+}

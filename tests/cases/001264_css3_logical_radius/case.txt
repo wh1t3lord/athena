@@ -1,0 +1,1 @@
+CSS Logical Level 1 corner radii: section 115, 16-byte records, four logical corners, elliptical/percentage/calc values, cascade and exact reference pixels.

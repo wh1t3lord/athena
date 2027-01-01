@@ -1,0 +1,10 @@
+* { margin: 0; padding: 0; color: transparent; font-size: 16px; line-height: 16px; }
+div { display: block; inline-size: 48px; block-size: 32px; border: 2px solid #000000; }
+#horizontal { border-start-start-radius: 4px; border-start-end-radius: 6px 8px; border-end-start-radius: 10%; border-end-end-radius: calc(3px + 1px) 5px; }
+#vertical { writing-mode: vertical-lr; direction: rtl; border-start-start-radius: 4px 6px; border-start-end-radius: 8px; border-end-start-radius: 10% 20%; border-end-end-radius: 5px; }
+#parent { border-start-start-radius: 8px 12px; }
+#child { border-start-start-radius: inherit; border-start-end-radius: initial; border-end-start-radius: unset; border-end-end-radius: 5px; }
+#physical-after { border-top-left-radius: 12px; border-start-start-radius: 4px; }
+#logical-after { border-start-start-radius: 4px; border-top-left-radius: 12px; }
+#important { border-start-start-radius: 4px !important; border-top-left-radius: 12px; }
+#invalid { border-start-start-radius: -1px; border-start-end-radius: 1px 2px 3px; border-end-start-radius: calc(2px + 5%); }

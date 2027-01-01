@@ -26,9 +26,9 @@
   "negative_manifests": 2,
   "package": {
     "bytes": 6016,
-    "fnv1a": "0xFEC49FE7",
+    "fnv1a": "0xB14F1067",
     "rgba_fnv1a": "0xBF9617C5",
-    "sections": 29,
+    "sections": 30,
     "sequential_reads": 2
   },
   "pixel_scope": "block-based horizontal/vertical dimensions with transparent text",

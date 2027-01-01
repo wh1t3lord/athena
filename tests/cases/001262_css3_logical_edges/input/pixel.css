@@ -1,0 +1,5 @@
+* { margin: 0; padding: 0; color: transparent; font-size: 16px; line-height: 16px; }
+div { display: block; }
+#horizontal { inline-size: 64px; block-size: 32px; padding-block: 2px 4px; padding-inline: 3px 5px; background-color: #ff0000; }
+#vertical { writing-mode: vertical-lr; inline-size: 48px; block-size: 24px; padding-block: 3px 5px; padding-inline: 1px 7px; background-color: #00ff00; }
+#rtl { direction: rtl; writing-mode: vertical-rl; inline-size: 40px; block-size: 16px; padding-block: 4px 6px; padding-inline: 2px 5px; background-color: #0000ff; }

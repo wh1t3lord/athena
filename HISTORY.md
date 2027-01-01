@@ -1,5 +1,39 @@
 # Athena — история выполненной работы
 
+## 2027-01-01 — Этап 5.10.3.2: CSS Logical Level 1 margins, padding and insets
+
+1. **Section 113 и 14-byte longhand records.**
+   - `athena_css3_logical_edge_t` содержит preorder node, winning declaration index, signed Q4 length/percentage components, logical property, kind, writing mode, direction, shorthand source и reserved byte. Records отсортированы по node/property и валидируются перед indexed/binary lookup без allocations.
+   - Реализованы все **19 properties**: margin longhands и `margin-block`/`margin-inline`, padding longhands и `padding-block`/`padding-inline`, inset longhands и `inset-block`/`inset-inline`/`inset`. Compile/runtime switches feature 109 остаются независимыми; compile-off возвращает `NOT_COMPILED`, runtime-off — `UNSUPPORTED_FEATURE`.
+   - Source shorthand сохраняется в каждом longhand record, поэтому logical shorthand, physical shorthand и longhands участвуют в одном cascade без потери origin/importance/order. Physical `margin-left:20px` побеждает logical declaration, а logical `!important` сохраняет 12px.
+
+2. **LTR/RTL и Writing Modes.**
+   - Horizontal LTR/RTL, vertical-lr и vertical-rl преобразуют logical edges в physical top/right/bottom/left после всех declarations. `direction` валидируется по public enum `LTR=1`, `RTL=2`; первоначальный validator ошибочно отклонял RTL и был исправлен вместе с test expectations.
+   - Shorthands раскрываются во время bake, включая physical four-value `inset`. Auto, percentages, mixed calc, initial/unset, inheritance и invalid suppression используют общий bounded parser.
+   - Q4 lengths, percentages, auto flags и float padding/margin arrays участвуют в синхронном axis swap. Это устранило перепутанные width/height и padding insets: vertical case — **32×56**, vertical-rl RTL — **26×47**.
+   - Добавлена Logical1-only flow Y-correction: следующий sibling начинается после фактического transformed block-size, а не horizontal proxy. Прежний Writing Modes X-correction и его packages не меняются; отдельный regression `Writing3 rl` исправлен и снова проходит.
+
+3. **Core package и exact records.**
+   - Case `001262_css3_logical_edges`: **9 600 bytes / 32 sections**, FNV-1a `0x3FC28ED1`, **66 records**, zero text runs/glyphs. Horizontal margin/padding geometry — `(4,8,72,38)` с margins `(8,6,12,4)`. Два sequential reads.
+   - Все 66 records проверены по значениям, kinds, writing modes, directions и shorthand sources. Auto, percentage, parent/child inheritance и physical/logical cascade проверяются C99 executable, а malformed records возвращают `UNSUPPORTED_FORMAT`.
+   - Общий MSVC dispatcher получил отдельную bounded lookup для 19 logical names, устранив compiler nesting limit без static/global variables.
+
+4. **Pixel package, Brave и D3D11.**
+   - Отдельный zero-margin block-flow fixture содержит **4 288 bytes / 32 sections**, FNV-1a `0x987CA7E5`, **12 padding records**, 3 commands и zero glyphs. Geometry: horizontal `(0,0,72,38)`, vertical `(0,38,32,56)`, RTL `(0,94,26,47)`. RGBA FNV-1a — `0xD6599D61`.
+   - Brave **159.1.101.68**, 640×480/DPR 1, surface capture подтверждает три display/computed/rectangle results и **0 / 307 200 differing pixels**. D3D11 WARP/reference RGBA совпадает байт-в-байт. Threshold — `differing_pixels * 1000 <= total_pixels` (0.1%).
+   - Repeated/reversed/CRLF bakes побайтово одинаковы; два negative manifests отклоняются. `tools/logical1_edges_evidence.py` проверяет все records, geometry, deterministic builds и renderer parity.
+
+5. **Previous-stage compatibility и registry.**
+   - `001261_css3_logical_size` получил новую пустую optional section 113: теперь **30 sections**, FNV-1a `0xB14F1067`. Dimensions geometry и RGBA `0xBF9617C5` сохранены; evidence/docs обновлены вместе с validator.
+   - Все 19 edge properties связаны с executable evidence для `CSS_LOGICAL_1`; четыре inset longhands также связаны с `CSS_POSITION_3`. Registry — **1 099 cases / 180 PASS** без дубликатов, общий manifest — **1 262 cases**, coverage — **2 370 mappings**.
+   - Полный VS2026 CTest на итоговом дереве — **1 533/1 533**, **49.00 s**. Manifest validator, feature generator и оба logical evidence checks успешны; `git diff --check` и root artifact check проходят.
+
+6. **Solutions, documentation и следующий этап.**
+   - Добавлены C99 binary/layout, compile-disabled, pixel, D3D11 и corpus targets. Offline solutions получили append-only GUID `0245–0248`, **340/340/407/407/407 projects** и **272 native tests**.
+   - Добавлены English case README, `docs/css-logical-1.md`, root README и IDE documentation. `AGENTS.md` — **32 652 bytes**, диапазон features/sections 85–109/79–113.
+   - Committed VS2026 native verifier завершился `Native solution verification passed: vs26`: solution собран без warnings/errors, все logical-edge executables, conformance **1 262 cases**, stress и profiler успешны.
+   - Logical borders, radii, float/clear, text-align, caption-side, complete Logical 1/full WPT и general browser-identical rendering не объявляются. До полной матрицы остаётся **92 пункта**. Следующий этап — **5.10.3.3 Logical borders и remaining properties**.
+
 ## 2027-01-01 — Этап 5.10.3.1: CSS Logical Level 1 dimensions
 
 1. **Feature 109 и compact versioned records.**
@@ -14,7 +48,7 @@
    - Регрессия выявила фактический constraint order `[min-width,max-width,min-height,max-height]`: первый mapping ошибочно помещал `max-inline-size:112px` в `min-height`, давая height=112 вместо 32. Axis/category formula и declaration slots исправлены; vertical transform не требует дополнительного поворота logical dimensions.
 
 3. **Binary package и executable evidence.**
-   - Case `001261_css3_logical_size`: **6 016 bytes / 29 sections**, FNV-1a `0xFEC49FE7`, **26 records / 12 boxes / 4 commands**, zero text runs/glyphs. Reference RGBA FNV-1a — `0xBF9617C5`.
+   - Case `001261_css3_logical_size`: **6 016 bytes / 30 sections**, FNV-1a `0xB14F1067`, **26 records / 12 boxes / 4 commands**, zero text runs/glyphs. Reference RGBA FNV-1a — `0xBF9617C5`.
    - Horizontal box — 64×32 at `(0,0)`, min/max — 96×32 at `(0,32)`, logical important — 32×16 at `(0,64)`, inherited parent/child — 72×20 at `(0,80)`, physical cascade — 80×16 at `(0,100)`, vertical — 24×48 at `(0,116)`.
    - `tools/logical1_evidence.py` проверяет все 26 records, declaration links, Q4 kinds, Writing Modes, six exact rectangles, repeated/reversed/CRLF determinism и два negative manifests. Resource input состоит только из HTML/CSS, без font dependencies.
 
@@ -1549,7 +1583,7 @@
 1. **Feature 72 и versioned pseudo records.**
    - Добавлены default-on `ATHENA_CSS1_PSEUDO_ENABLED`, independent extended runtime switch и optional section 62 v1 с 16-byte `{first_line_color, first_letter_color, node_index, first_line_rule, first_letter_rule, reserved}` records. Section 54 содержит optional word `0x0180` для features 71/72.
    - C99 `athena_css1_pseudo` валидирует element ownership, pseudo-rule flags, диапазоны и duplicates. Compile-off lookup возвращает `NOT_COMPILED`; compile-disabled layout отклоняет section 62. Legacy config/header ABI и прежние section IDs/strides сохранены.
-   - Три package variants имеют по **29 sections**, **9 pseudo records** и **9 cascade records**; каждый пакет занимает **5 568 bytes**.
+   - Три package variants имеют по **30 sections**, **9 pseudo records** и **9 cascade records**; каждый пакет занимает **5 568 bytes**.
 
 2. **Selectors, specificity и pseudo restrictions.**
    - Selector flags пополнены `FIRST_LINE`, `FIRST_LETTER`, `LINK`, `VISITED`, `ACTIVE` и общей `PSEUDO_MASK`. Pseudo classes добавляют один class-level specificity component; omitted anchor type имеет zero tag specificity, а явный `a` — один.

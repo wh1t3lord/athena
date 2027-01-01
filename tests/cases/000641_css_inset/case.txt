@@ -13,4 +13,4 @@ profiles=CSS_POSITION_3,CSS_LOGICAL_1
 reason=
 reference=https://www.w3.org/TR/css-position-3/#inset-shorthands
 schema=1
-status=IMPLEMENTING
+status=PASS

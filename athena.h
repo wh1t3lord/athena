@@ -1421,6 +1421,7 @@ enum
     ATHENA_PACKAGE_SECTION_WRITING_3 = 110,
     ATHENA_PACKAGE_SECTION_RUBY_1 = 111,
     ATHENA_PACKAGE_SECTION_LOGICAL_SIZES_1 = 112,
+    ATHENA_PACKAGE_SECTION_LOGICAL_EDGES_1 = 113,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -3991,6 +3992,53 @@ enum
     ATHENA_CSS3_LOGICAL_SIZE_KIND_MAX = ATHENA_CSS3_LOGICAL_SIZE_NONE
 };
 
+typedef struct athena_css3_logical_edge_t
+{
+    uint16_t node_index;
+    uint16_t declaration_index;
+    int16_t value_q4;
+    int16_t percentage_q4;
+    uint8_t property;
+    uint8_t kind;
+    uint8_t writing_mode;
+    uint8_t direction;
+    uint8_t source;
+    uint8_t reserved;
+} athena_css3_logical_edge_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css3_logical_edge_t) == 14u,
+    "athena_css3_logical_edge_t must remain exactly 14 bytes");
+
+enum
+{
+    ATHENA_CSS3_LOGICAL_MARGIN_BLOCK_START = 0,
+    ATHENA_CSS3_LOGICAL_MARGIN_BLOCK_END = 1,
+    ATHENA_CSS3_LOGICAL_MARGIN_INLINE_START = 2,
+    ATHENA_CSS3_LOGICAL_MARGIN_INLINE_END = 3,
+    ATHENA_CSS3_LOGICAL_PADDING_BLOCK_START = 4,
+    ATHENA_CSS3_LOGICAL_PADDING_BLOCK_END = 5,
+    ATHENA_CSS3_LOGICAL_PADDING_INLINE_START = 6,
+    ATHENA_CSS3_LOGICAL_PADDING_INLINE_END = 7,
+    ATHENA_CSS3_LOGICAL_INSET_BLOCK_START = 8,
+    ATHENA_CSS3_LOGICAL_INSET_BLOCK_END = 9,
+    ATHENA_CSS3_LOGICAL_INSET_INLINE_START = 10,
+    ATHENA_CSS3_LOGICAL_INSET_INLINE_END = 11,
+    ATHENA_CSS3_LOGICAL_EDGE_PROPERTY_MAX = ATHENA_CSS3_LOGICAL_INSET_INLINE_END
+};
+
+enum
+{
+    ATHENA_CSS3_LOGICAL_EDGE_MARGIN_BLOCK = 0,
+    ATHENA_CSS3_LOGICAL_EDGE_MARGIN_INLINE = 1,
+    ATHENA_CSS3_LOGICAL_EDGE_PADDING_BLOCK = 2,
+    ATHENA_CSS3_LOGICAL_EDGE_PADDING_INLINE = 3,
+    ATHENA_CSS3_LOGICAL_EDGE_INSET_BLOCK = 4,
+    ATHENA_CSS3_LOGICAL_EDGE_INSET_INLINE = 5,
+    ATHENA_CSS3_LOGICAL_EDGE_INSET_ALL = 6,
+    ATHENA_CSS3_LOGICAL_EDGE_SOURCE_MAX = ATHENA_CSS3_LOGICAL_EDGE_INSET_ALL,
+    ATHENA_CSS3_LOGICAL_EDGE_LONGHAND = 0xFF
+};
+
 #define ATHENA_FONT_TAG(a, b, c, d) \
     (((uint32_t)(a) << 24u) | ((uint32_t)(b) << 16u) | ((uint32_t)(c) << 8u) | (uint32_t)(d))
 #define ATHENA_FONT_TAG_KERN ATHENA_FONT_TAG('k', 'e', 'r', 'n')
@@ -5564,6 +5612,14 @@ athena_status_t athena_css3_logical_size_at(const athena_semantic_image_t* image
 athena_status_t athena_css3_logical_size(const athena_semantic_image_t* image,
     uint16_t node_index, uint8_t property, const athena_feature_extension_t* extension,
     athena_css3_logical_size_t* record) ATHENA_NOEXCEPT;
+/** Returns one logical margin, padding or inset record from versioned section 113. */
+athena_status_t athena_css3_logical_edge_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_logical_edge_t* record) ATHENA_NOEXCEPT;
+/** Looks up one logical margin, padding or inset longhand by preorder node and property. */
+athena_status_t athena_css3_logical_edge(const athena_semantic_image_t* image,
+    uint16_t node_index, uint8_t property, const athena_feature_extension_t* extension,
+    athena_css3_logical_edge_t* record) ATHENA_NOEXCEPT;
 
 /** Produces one deterministic rect fragment for a styled border side. Increasing
  * rect_index until zero enumerates the side without allocation or style caches. */
@@ -29949,6 +30005,112 @@ athena_status_t athena_css3_logical_size_at(const athena_semantic_image_t* image
 athena_status_t athena_css3_logical_size(const athena_semantic_image_t* image,
     uint16_t node_index, uint8_t property, const athena_feature_extension_t* extension,
     athena_css3_logical_size_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)node_index; (void)property; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+#endif
+
+#if ATHENA_LOGICAL1_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+static athena_status_t athena_detail_logical1_edge_view(const athena_semantic_image_t* image,
+    athena_package_section_view_t* view) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_semantic_valid(image)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (!athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_LOGICAL_EDGES_1, &section)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    const athena_status_t status = athena_package_section_view(&image->package->header,
+        image->package->payload, &section, view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view->version != ATHENA_PACKAGE_SECTION_VERSION || view->flags != 0u ||
+        view->stride != sizeof(athena_css3_logical_edge_t)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    uint16_t previous_node = 0u;
+    uint8_t previous_property = 0u;
+    for (uint16_t index = 0u; index < view->count; ++index)
+    {
+        athena_css3_logical_edge_t record;
+        memcpy(&record, view->data + (size_t)index * sizeof(record), sizeof(record));
+        if (record.node_index >= image->nodes.count ||
+            record.property > ATHENA_CSS3_LOGICAL_EDGE_PROPERTY_MAX ||
+            record.kind > ATHENA_CSS3_LOGICAL_SIZE_CALC ||
+            record.writing_mode > ATHENA_CSS3_WRITING_VERTICAL_LR ||
+            (record.direction != ATHENA_CSS2_DIRECTION_LTR && record.direction != ATHENA_CSS2_DIRECTION_RTL) ||
+            (record.source > ATHENA_CSS3_LOGICAL_EDGE_SOURCE_MAX &&
+                record.source != ATHENA_CSS3_LOGICAL_EDGE_LONGHAND) || record.reserved != 0u ||
+            (record.declaration_index != ATHENA_INVALID_ID16 &&
+                record.declaration_index >= image->declarations.count) ||
+            (record.kind == ATHENA_CSS3_LOGICAL_SIZE_AUTO && record.property >= 4u &&
+                record.property <= 7u) ||
+            (record.kind == ATHENA_CSS3_LOGICAL_SIZE_AUTO &&
+                (record.value_q4 != 0 || record.percentage_q4 != 0)) ||
+            (record.kind == ATHENA_CSS3_LOGICAL_SIZE_LENGTH && record.percentage_q4 != 0) ||
+            (record.kind == ATHENA_CSS3_LOGICAL_SIZE_PERCENTAGE && record.value_q4 != 0) ||
+            (index != 0u && (record.node_index < previous_node ||
+                (record.node_index == previous_node && record.property <= previous_property))))
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        previous_node = record.node_index;
+        previous_property = record.property;
+    }
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_logical_edge_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_logical_edge_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_logical1_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_logical1_edge_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (record_index >= view.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memcpy(record, view.data + (size_t)record_index * sizeof(*record), sizeof(*record));
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_logical_edge(const athena_semantic_image_t* image,
+    uint16_t node_index, uint8_t property, const athena_feature_extension_t* extension,
+    athena_css3_logical_edge_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_logical1_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    if (!athena_detail_semantic_valid(image) || node_index >= image->nodes.count ||
+        property > ATHENA_CSS3_LOGICAL_EDGE_PROPERTY_MAX) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_logical1_edge_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    uint16_t left = 0u, right = view.count;
+    while (left < right)
+    {
+        const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+        athena_css3_logical_edge_t candidate;
+        memcpy(&candidate, view.data + (size_t)middle * sizeof(candidate), sizeof(candidate));
+        if (candidate.node_index < node_index ||
+            (candidate.node_index == node_index && candidate.property < property))
+            left = (uint16_t)(middle + 1u);
+        else right = middle;
+    }
+    if (left == view.count) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    memcpy(record, view.data + (size_t)left * sizeof(*record), sizeof(*record));
+    return record->node_index == node_index && record->property == property ?
+        (athena_status_t)ATHENA_STATUS_SUCCESS : (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+}
+#else
+athena_status_t athena_css3_logical_edge_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_logical_edge_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)record_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_css3_logical_edge(const athena_semantic_image_t* image,
+    uint16_t node_index, uint8_t property, const athena_feature_extension_t* extension,
+    athena_css3_logical_edge_t* record) ATHENA_NOEXCEPT
 {
     (void)image; (void)node_index; (void)property; (void)extension; (void)record;
     return ATHENA_STATUS_NOT_COMPILED;

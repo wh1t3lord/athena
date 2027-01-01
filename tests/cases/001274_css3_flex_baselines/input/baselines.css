@@ -1,0 +1,14 @@
+* { margin: 0; padding: 0; font-family: Ahem; font-size: 20px; line-height: 20px; color: transparent; }
+html, body { width: 640px; height: 480px; }
+.container { display: flex; position: absolute; width: 220px; height: 60px; }
+.container > div { background: #ff0000; }
+.container > div:nth-child(2) { background: #00ff00; }
+#first-set { left: 0; top: 0; align-items: first baseline; }
+#last-set { left: 240px; top: 0; align-items: last baseline; }
+#override-set { left: 240px; top: 100px; align-items: last baseline; }
+#inherited-set { left: 0; top: 200px; align-items: last baseline; }
+#empty-set { left: 240px; top: 300px; align-items: last baseline; }
+#first-lines, #last-lines, #override-lines, #inherited-lines { font-size: 10px; line-height: 10px; }
+#override-lines { align-self: first baseline; }
+#inherited-lines { align-self: inherit; }
+#empty-box { height: 10px; }

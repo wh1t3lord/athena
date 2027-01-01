@@ -6804,3 +6804,25 @@
 4. **Финальная верификация и следующий этап.**
    - Полный VS2026 CTest: **1 576/1 576 за 189.88 s**, включая applications и все Flexbox suites. Manifest gate: **1 273 cases**, **2 370 mappings**, solutions **5/5**, native registration **304** — PASS. Registry: **1 099 / 215 PASS**, generator — zero changed files. Solutions: **373/373/440/440/440**. Committed VS2026 native verifier завершился `Native solution verification passed: vs26`, exit code 0.
    - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **81 пункт**. General inline-sequence wrapping, baseline sets, static positioned children и complete Flexbox не объявляются. Следующий этап — **5.11.3.3.3**.
+
+
+## 2027-01-01 — Этап 5.11.3.3.3: First/last baseline sets
+
+1. **Baseline flags и independent groups.**
+   - Добавлены `ATHENA_CSS3_FLEX_CONTAINER_LAST_BASELINE` и `ATHENA_CSS3_FLEX_ITEM_LAST_BASELINE` со значением `0x10` и masks `31`. Существующие 12/18-byte strides и значения `baseline` сохранены, поэтому новые serialized records не потребовались.
+   - `first baseline` использует первый text run; `last baseline` — последний nonempty run, нижний край line и максимальный descent. Independent groups поддерживают `align-self:first baseline` при container last baseline и inherited automatic alignment.
+   - Auto cross height вычисляется из line records: две строки по 10px занимают 20px. Unbreakable soft-wrapped glyphs не увеличивают height искусственно.
+
+2. **Correct relocation после trailing empty elements.**
+   - Исправлен `css2_page_shift`: trailing `<br>` с нулевым `text_count` больше не обрывает последующий text run. Диапазон расширяется только для direct text children того же DOM parent, поэтому pagination не затрагивает следующие документы/страницы.
+   - Исправлено различие `layout_box.parent` (box index) и DOM parent node index через `boxes_[parent].node_index`. CSS2 pages, Fragmentation и прежний anonymous suite подтверждены отдельным четырёхкратным targeted run.
+
+3. **Numbered case и Brave evidence.**
+   - Создан `tests/cases/001274_css3_flex_baselines`: **5 containers / 10 items / 15 named DOMRects / 13 glyphs / 22 commands / 18 batches/draw calls**. Package — **32 896 bytes / 36 sections**, FNV-1a `0xA0178CC7`; reference RGBA — `0x470D24C5`; два sequential reads.
+   - First baseline — **8/0**, last baseline — **38/40**, independent override — **100/140**, inherited group — **238/240**, empty fallback — **346/340**. Brave **159.1.101.68** подтверждает **15/15 DOMRects**, **13/13 glyph positions** и **0 / 307 200 pixels**. D3D11/reference RGBA и statistics побайтово совпадают.
+   - Repeated/reversed/CRLF bakes детерминированы, два invalid manifests отклоняются. `tools/flexbox1_baselines_evidence.py` и отдельный validator проверяют flags, geometry, advances, browser metadata/PNG и exact pixels. CMake/CTest и committed solutions обновлены.
+
+4. **Финальная верификация и следующий этап.**
+   - Первый полный прогон выявил три regressions: CSS2 pages, Fragmentation и anonymous wrap. После ограничения text range и line-height calculation targeted corpus **4/4** проходит. Повторный полный VS2026 CTest: **1 579/1 579 за 181.43 s**, включая applications и все Flexbox suites.
+   - Manifest gate: **1 274 cases**, **2 370 mappings**, solutions **5/5**, native registration **306** — PASS. Registry: **1 099 / 215 PASS**, generator — zero changed files. Solutions: **375/375/442/442/442**. Committed VS2026 native verifier завершился `Native solution verification passed: vs26`, exit code 0.
+   - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **80 пунктов**. General inline-sequence wrapping и complete Flexbox не объявляются. Следующий этап — **5.11.3.4**: static positioned children, scroll-container automatic minimum и remaining min/max-content contributions.

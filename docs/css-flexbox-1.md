@@ -191,4 +191,21 @@ Run:
 py -3 tools/flexbox1_anonymous_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_anonymous_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_anonymous_d3d11_smoke.exe --check
 ```
 
-General inline-sequence wrapping, baseline sets, scroll-container automatic minima, shaping, and complete Flexbox remain subsequent work.
+General inline-sequence wrapping, scroll-container automatic minima, shaping, and complete Flexbox remain subsequent work.
+
+
+## First and last baseline sets
+
+Stage 5.11.3.3.3 adds `first baseline` and `last baseline` using bit `0x10` in existing container/item records. The alignment value remains `baseline`; old packages retain their meaning. First-baseline groups use the first text run. Last-baseline groups use the last nonempty run, the line bottom, and maximum descent. Independent groups support `align-self` overrides and inherited automatic alignment.
+
+Auto cross height is computed from text line records, so two 10px lines occupy 20px. Relocation now follows DOM subtree ranges: a trailing empty `<br>` no longer excludes the following text run from translation.
+
+Case `001274_css3_flex_baselines` has a **32,896-byte** package with 36 sections, five containers, ten items, 13 glyphs, 22 commands, 18 batches/draw calls, and FNV-1a `0xA0178CC7`. Reference RGBA is `0x470D24C5`. Brave confirms **15 named DOMRects**, **13/13 glyph positions**, and **0 differing pixels / 307,200**. D3D11/reference parity is byte-exact. Repeated/reversed/CRLF bakes are deterministic and both invalid manifests are rejected.
+
+Run:
+
+```bat
+py -3 tools/flexbox1_baselines_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_baselines_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_baselines_d3d11_smoke.exe --check
+```
+
+General inline-sequence wrapping, scroll-container automatic minima, shaping, and complete Flexbox remain subsequent work.

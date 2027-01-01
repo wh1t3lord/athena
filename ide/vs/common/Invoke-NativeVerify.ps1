@@ -952,6 +952,13 @@ $tests = @(
     ) },
     @{ Name = 'athena_css3_flex_inline_sequence_d3d11_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001280_css3_flex_inline_sequence\golden\inline-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_flex_vertical_intrinsic_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001281_css3_flex_vertical_intrinsic\golden\vertical-v1.athb'),
+        (Join-Path $root "build\ide\$Version\flexbox1-vertical-intrinsic-pixel.rgba")
+    ) },
+    @{ Name = 'athena_css3_flex_vertical_intrinsic_d3d11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001281_css3_flex_vertical_intrinsic\golden\vertical-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

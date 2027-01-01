@@ -1,0 +1,19 @@
+* { margin: 0; padding: 0; font-family: Ahem; font-size: 16px; line-height: 16px; color: transparent; }
+html, body { width: 640px; height: 480px; }
+.container { display: flex; position: absolute; top: 0; width: 40px; height: 60px; }
+.container > div { background: #ff0000; }
+.lr { writing-mode: vertical-lr; }
+.rl { writing-mode: vertical-rl; }
+.column { flex-direction: column; top: 150px; }
+#lr-min { left: 0; }
+#lr-min > div { flex: 0 0 min-content; }
+#lr-max { left: 100px; }
+#lr-max > div { flex: 0 0 max-content; }
+#rl-min { left: 200px; }
+#rl-min > div { flex: 0 0 min-content; }
+#rl-max { left: 300px; }
+#rl-max > div { flex: 0 0 max-content; }
+#column-min { left: 0; }
+#column-min > div { flex: 0 0 min-content; }
+#column-max { left: 100px; }
+#column-max > div { flex: 0 0 max-content; }

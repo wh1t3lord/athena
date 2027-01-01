@@ -6981,3 +6981,28 @@
 6. **Дополнение roadmap по памяти и PMR.**
    - В `TASKS.md` добавлены **1.2.2/1.2.3** и **1.7.4/1.7.5**: versioned per-manager limits, zero-reallocation configuration, graceful deterministic streaming с incomplete status и bounded diagnostics через caller callback/in-document debug-view. Strict OOM/debug assert — opt-in.
    - По уточнению требования целевой container — **только один `athena::vector`** с полным C++20-compatible `std::pmr::vector` API и функциональностью. Inline/contiguous/chunked являются внутренними storage policies, а не отдельными vector types или adapters. Эти пункты только запланированы и не объявляются реализованными.
+
+
+
+## 2027-01-01 — Этап 5.11.3.10: Vertical intrinsic sizing
+
+1. **Vertical-lr/rl row and column profiles.**
+   - Создан `tests/cases/001281_css3_flex_vertical_intrinsic`: шесть containers/items с `AB CD`, vertical-lr/rl row и vertical-lr column, embedded Ahem. Все **12 DOMRects** совпали с Brave уже при первом bake: vertical row min/max height — **32/80px**, column width — **32px** при height **60px**.
+   - `flexbox1_vertical_reflow_text` использует существующий bounded reflow; дополнительные сложные line splitting и pre-transform X correction были отклонены после сравнения с browser.
+
+2. **Post-transform glyph correction.**
+   - Первый bake показал, что vertical-rl X coordinates отличаются на один em. Pre-transform сдвиг X действительно менял итоговый Y, поэтому был удалён.
+   - Scoped correction теперь применяется в конце `writing3_apply`, когда physical positions уже вычислены: для vertical-rl min/max basis X уменьшается на font size. Vertical-lr positions не меняются. Все **30/30 glyph positions** и **0 / 307 200 pixels** подтверждены Brave **159.1.101.68**, D3D11/reference parity побайтовый.
+
+3. **Executable evidence и регистрация.**
+   - Package — **32 512 bytes / 38 sections / 6 containers / 6 items / 6 ordered clips / 18 text runs / 30 glyphs / 24 commands / 12 batches/draw calls**, FNV-1a `0x27857940`; RGBA — `0x1D57BDC5`; два sequential reads.
+   - `tools/flexbox1_vertical_intrinsic_evidence.py` проверяет repeated/reversed/CRLF determinism, embedded resources, два negative manifests, rects/glyphs/records/clips, real browser metadata и exact PNG. Добавлены C99/D3D11 smoke, CTest corpus и отдельный manifest validator.
+   - Focused CTest — **3/3**. Manifest gate: **1 281 cases**, **2 370 mappings**, solutions **5/5**, native registration **320**, registry **1 099 / 215 PASS**, solutions **389/389/456/456/456**. Deep nested inline/general vertical intrinsic и complete Flexbox не объявляются.
+
+4. **Полный VS2026 gate.**
+   - Полный CTest — **1 600/1 600 за 61.27 s**, включая applications и все существующие suites. Прежние goldens не потребовали изменений.
+   - Deep nested inline/general vertical intrinsic и complete Flexbox не объявляются. Следующий этап — vertical static positioning и оставшиеся intrinsic interactions.
+
+5. **Committed verifier и следующий этап.**
+   - Committed VS2026 PowerShell verifier завершил **320 native tests** и `Native solution verification passed: vs26` с exit code 0.
+   - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **73 пункта**. Следующий этап — **5.11.3.11**: vertical static-position children и deep inline interactions.

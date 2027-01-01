@@ -311,3 +311,20 @@ py -3 tools/flexbox1_inline_sequence_evidence.py --bake build/vs26/Debug/athena_
 ```
 
 Deep nested inline sequences, general vertical writing modes, shaping, full Flexbox Level 1, and full WPT remain subsequent work.
+
+
+## Vertical intrinsic sizing
+
+Stage 5.11.3.10 covers min/max-content in vertical-lr and vertical-rl writing modes for row and column flex containers. Vertical rows produce 32px min-content and 80px max-content heights, while vertical columns stretch to 32px width. Existing item records and two-read loading are unchanged.
+
+Vertical text is reflowed before the Writing Modes transform. The scoped vertical-rl correction is applied after that transform, because changing pre-transform X would alter final Y. This preserves exact physical glyph coordinates without a second layout tree.
+
+Case `001281_css3_flex_vertical_intrinsic` has a **32,512-byte** package with 38 sections, six containers/items, six ordered clips, 18 text runs, 30 glyphs, 24 commands, 12 batches/draw calls, and FNV-1a `0x27857940`. Reference RGBA is `0x1D57BDC5`. Brave confirms **12 named DOMRects**, **30/30 glyph positions**, computed basis keywords, and **0 differing pixels / 307,200**. D3D11/reference parity is byte-exact. Repeated/reversed/CRLF bakes are deterministic and both invalid manifests are rejected.
+
+Run:
+
+```bat
+py -3 tools/flexbox1_vertical_intrinsic_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_vertical_intrinsic_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_vertical_intrinsic_d3d11_smoke.exe --check
+```
+
+Nested vertical intrinsic contributions, vertical static positioning, deep inline sequences, shaping, full Flexbox Level 1, and full WPT remain subsequent work.

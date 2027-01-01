@@ -16285,6 +16285,8 @@ namespace
             float inline_right = 0.0f, float* inline_height = 0) ATHENA_NOEXCEPT;
         uint8_t flexbox1_inline_layout(const semantic_builder& semantic, athena_layout_box_t& owner)
             ATHENA_NOEXCEPT;
+        void flexbox1_vertical_reflow_text(const semantic_builder& semantic, athena_layout_box_t& owner,
+            uint8_t column, uint8_t vertical_rl) ATHENA_NOEXCEPT;
         uint8_t flexbox1_nested_layout(const semantic_builder& semantic, athena_layout_box_t& owner)
             ATHENA_NOEXCEPT;
         uint8_t flexbox1_out_of_flow(const semantic_builder& semantic, uint16_t node_index) ATHENA_NOEXCEPT;
@@ -28148,6 +28150,15 @@ namespace
         if (inline_y != 0) *inline_y = y;
     }
 
+    void layout_builder::flexbox1_vertical_reflow_text(const semantic_builder& semantic,
+        athena_layout_box_t& owner, uint8_t column, uint8_t vertical_rl) ATHENA_NOEXCEPT
+    {
+        (void)semantic;
+        (void)column;
+        flexbox1_reflow_text(owner);
+        (void)vertical_rl;
+    }
+
     uint8_t layout_builder::flexbox1_inline_layout(const semantic_builder& semantic,
         athena_layout_box_t& owner) ATHENA_NOEXCEPT
     {
@@ -28858,7 +28869,14 @@ namespace
                         (item_record->basis_kind == ATHENA_CSS3_FLEX_BASIS_MIN_CONTENT ||
                         item_record->basis_kind == ATHENA_CSS3_FLEX_BASIS_MAX_CONTENT))
                         nested_layout = flexbox1_nested_layout(semantic, item);
-                    if (nested_layout == 0u) flexbox1_reflow_text(item);
+                    if (nested_layout == 0u && vertical != 0u && item_record != 0 &&
+                        (item_record->basis_kind == ATHENA_CSS3_FLEX_BASIS_MIN_CONTENT ||
+                        item_record->basis_kind == ATHENA_CSS3_FLEX_BASIS_MAX_CONTENT))
+                        flexbox1_vertical_reflow_text(semantic, item, column, vertical_rl);
+                    else if (nested_layout == 0u && (vertical == 0u || item_record == 0 ||
+                        (item_record->basis_kind != ATHENA_CSS3_FLEX_BASIS_MIN_CONTENT &&
+                        item_record->basis_kind != ATHENA_CSS3_FLEX_BASIS_MAX_CONTENT)))
+                        flexbox1_reflow_text(item);
                 }
                 line_content_cursor += line_cross + content_gap;
                 line_begin = line_after;
@@ -34228,6 +34246,19 @@ namespace
                     else
                         flags = (uint16_t)(flags | ATHENA_LAYOUT_GLYPH_UPRIGHT);
                     glyph.flags = flags;
+                }
+                if (root.writing_mode == ATHENA_CSS3_WRITING_VERTICAL_RL)
+                {
+                    const athena_css3_flex_item_t* item = flexbox1_item(
+                        semantic.nodes_[text.node_index].parent);
+                    if (item != 0 &&
+                        (item->basis_kind == ATHENA_CSS3_FLEX_BASIS_MIN_CONTENT ||
+                        item->basis_kind == ATHENA_CSS3_FLEX_BASIS_MAX_CONTENT))
+                    {
+                        text.x -= (float)text.font_size;
+                        for (uint16_t glyph_index = first; glyph_index < end; ++glyph_index)
+                            glyphs_[glyph_index].x -= (float)text.font_size;
+                    }
                 }
             }
             for (uint16_t index = 0u; index < list_image_requests_.size(); ++index)

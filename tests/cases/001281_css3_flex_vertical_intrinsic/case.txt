@@ -1,0 +1,1 @@
+CSS Flexible Box Level 1 vertical writing mode intrinsic min/max sizing in row and column directions.

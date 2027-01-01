@@ -164,6 +164,7 @@ from flexbox1_content_basis_evidence import outputs as generate_flexbox1_content
 from flexbox1_column_content_evidence import outputs as generate_flexbox1_column_content_evidence
 from flexbox1_nested_content_evidence import outputs as generate_flexbox1_nested_content_evidence
 from flexbox1_inline_sequence_evidence import outputs as generate_flexbox1_inline_sequence_evidence
+from flexbox1_vertical_intrinsic_evidence import outputs as generate_flexbox1_vertical_intrinsic_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -338,11 +339,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 387),
-        "vs17": ("v141", 387),
-        "vs19": ("v142", 454),
-        "vs22": ("v143", 454),
-        "vs26": ("v145", 454),
+        "vs13": ("v120", 389),
+        "vs17": ("v141", 389),
+        "vs19": ("v142", 456),
+        "vs22": ("v143", 456),
+        "vs26": ("v145", 456),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -8766,6 +8767,82 @@ def validate_flexbox1_inline_sequence():
         fail("Inline sequence implementation is missing")
 
 
+def validate_flexbox1_vertical_intrinsic():
+    directory = ROOT / "tests/cases/001281_css3_flex_vertical_intrinsic/golden"
+    fields = golden_fields(directory, "vertical-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 110), ("container_records", 6),
+            ("item_records", 6), ("clip_records", 6), ("named_rectangles", 12),
+            ("text_runs", 18), ("glyphs", 30), ("commands", 24), ("batches", 12),
+            ("draw_calls", 12), ("negative_manifests", 2), ("package_bytes", 32512),
+            ("package_sections", 38), ("rgba_fnv1a", 0x1D57BDC5), ("sequential_reads", 2),
+            ("browser_rectangles_exact", 12), ("browser_glyphs_exact", 30),
+            ("raster_differing_pixels", 0), ("raster_total_pixels", 307200),
+            ("raster_threshold_pass", 1), ("raster_exact", 1), ("deterministic_repeated", 1),
+            ("deterministic_reversed_crlf", 1), ("vertical_lr_intrinsic", 1),
+            ("vertical_rl_intrinsic", 1), ("row_and_column_main_sizes", 1),
+            ("post_transform_glyph_correction", 1), ("deterministic_vertical_reflow", 1),
+            ("nested_vertical_intrinsic", 0), ("vertical_static_position", 0),
+            ("complete_css_flexbox1", 0), ("full_w3c_suite", 0),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Vertical intrinsic manifest mismatch: " + key)
+    if fields["profile"] != "CSS_FLEXBOX_1_VERTICAL_INTRINSIC" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0x27857940" or \
+            fields["pixel_scope"] != "vertical-lr-rl-row-column-intrinsic-transparent-glyphs" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Vertical intrinsic profile/status/identity mismatch")
+    for path, content in generate_flexbox1_vertical_intrinsic_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Vertical intrinsic reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "vertical-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_FLEXBOX_1_VERTICAL_INTRINSIC" or \
+            evidence["status"] != "PASS" or evidence["container_records"] != 6 or \
+            evidence["item_records"] != 6 or evidence["clip_records"] != 6 or \
+            evidence["named_rectangles"] != 12 or evidence["text_runs"] != 18 or \
+            evidence["glyphs"] != 30 or evidence["commands"] != 24 or evidence["batches"] != 12 or \
+            evidence["draw_calls"] != 12 or not evidence["browser_pixel_exact"] or \
+            not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or not evidence["deterministic_crlf_sources"]:
+        fail("Vertical intrinsic evidence inventory mismatch")
+    binary = (directory / "vertical-v1.athb").read_bytes()
+    expected = evidence["package"]
+    if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["sections"] != 38 or expected["sequential_reads"] != 2:
+        fail("Vertical intrinsic package identity mismatch")
+    rgba = (directory / "vertical-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("Vertical intrinsic RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["rectangles_exact"] != 12 or browser["glyphs_exact"] != 30 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or not pixel["threshold_pass"]:
+        fail("Vertical intrinsic Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-vertical.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-vertical.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("Vertical intrinsic Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("vertical_lr_intrinsic", "vertical_rl_intrinsic", "row_and_column_main_sizes",
+                "post_transform_glyph_correction", "deterministic_vertical_reflow"):
+        if not scope[key]:
+            fail("Vertical intrinsic implemented-scope mismatch: " + key)
+    for key in ("nested_vertical_intrinsic", "vertical_static_position", "complete_css_flexbox1",
+                "full_w3c_suite", "browser_identical_claimed"):
+        if scope[key]:
+            fail("Vertical intrinsic scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_flex_vertical_intrinsic_smoke", "athena_css3_flex_vertical_intrinsic_d3d11_smoke",
+                   "athena_css3_flex_vertical_intrinsic_corpus"):
+        if target not in cmake:
+            fail("Vertical intrinsic CTest registration is incomplete: " + target)
+    if "flexbox1_vertical_reflow_text" not in (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8"):
+        fail("Vertical intrinsic implementation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -9284,8 +9361,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 318:
-        fail("VS2013 runner must invoke 318 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 320:
+        fail("VS2013 runner must invoke 320 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -9634,6 +9711,7 @@ def main():
         validate_flexbox1_column_content()
         validate_flexbox1_nested_content()
         validate_flexbox1_inline_sequence()
+        validate_flexbox1_vertical_intrinsic()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

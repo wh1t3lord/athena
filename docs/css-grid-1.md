@@ -112,4 +112,18 @@ Run:
 py -3 tools/grid1_repeat_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_repeat_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_repeat_d3d11_smoke.exe --check
 ```
 
-Intrinsic `auto` tracks, alignment, and complete CSS Grid Level 1/WPT are subsequent work.
+## Intrinsic tracks and content contributions
+
+Stage 5.12.3.3 resolves `auto`, `min-content`, and `max-content` during baking. Append-only `ATHENA_CSS3_GRID_TRACK_MIN_CONTENT` (6) and `ATHENA_CSS3_GRID_TRACK_MAX_CONTENT` (7) extend the existing kind byte without changing record strides or section IDs. AUTO, FLEX, and intrinsic kinds retain their source behavior while storing resolved nonnegative Q4 sizes. Matched loading performs no intrinsic text measurement.
+
+The bounded profile measures single-span direct-text contributions through the existing linear text helpers. It resolves columns first, applies automatic item widths, reflows glyphs at those widths, and then measures row contributions. Fractional tracks with no explicit `minmax` minimum retain the min-content contribution of their text-bearing items. Implicit `grid-auto-columns` and `grid-auto-rows` use the same sizing path and retain the `IMPLICIT` flag. The full-em layout validator accepts the existing compact text metrics when feature 111 is present.
+
+Case `001291_css3_grid_intrinsic` has a **30,848-byte** package with 37 sections, three containers, fourteen tracks, seven items, seven clips, eleven text runs, nineteen glyphs, eighteen commands, and twelve batches/draw calls. Package FNV-1a is `0x153E87A7`; reference RGBA is `0x9417FFC5`. Brave confirms **10 named DOMRects**, **19/19 glyph positions**, and **0 differing pixels / 307,200**. D3D11/reference parity is byte-exact. Repeated/reversed/CRLF determinism and two negative manifests are covered. Preceding packages remain byte-exact.
+
+Run:
+
+```bat
+py -3 tools/grid1_intrinsic_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_intrinsic_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_intrinsic_d3d11_smoke.exe --check
+```
+
+Spanned/nested intrinsic distribution, automatic-track free-space alignment, and complete CSS Grid Level 1/WPT are subsequent work.

@@ -174,6 +174,7 @@ from grid1_implicit_evidence import outputs as generate_grid1_implicit_evidence
 from grid1_order_evidence import outputs as generate_grid1_order_evidence
 from grid1_fraction_evidence import outputs as generate_grid1_fraction_evidence
 from grid1_repeat_evidence import outputs as generate_grid1_repeat_evidence
+from grid1_intrinsic_evidence import outputs as generate_grid1_intrinsic_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -348,11 +349,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 409),
-        "vs17": ("v141", 409),
-        "vs19": ("v142", 476),
-        "vs22": ("v143", 476),
-        "vs26": ("v145", 476),
+        "vs13": ("v120", 411),
+        "vs17": ("v141", 411),
+        "vs19": ("v142", 478),
+        "vs22": ("v143", 478),
+        "vs26": ("v145", 478),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -9542,6 +9543,88 @@ def validate_grid1_repeat():
         fail("Grid repeat implementation is missing")
 
 
+def validate_grid1_intrinsic():
+    directory = ROOT / "tests/cases/001291_css3_grid_intrinsic/golden"
+    fields = golden_fields(directory, "intrinsic-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 111), ("container_records", 3),
+            ("track_records", 14), ("item_records", 7), ("clip_records", 7),
+            ("text_runs", 11), ("glyphs", 19), ("named_rectangles", 10),
+            ("commands", 18), ("batches", 12), ("draw_calls", 12), ("negative_manifests", 2),
+            ("package_bytes", 30848), ("package_sections", 37), ("rgba_fnv1a", 0x9417FFC5),
+            ("sequential_reads", 2), ("browser_rectangles_exact", 10), ("browser_glyphs_exact", 19),
+            ("raster_differing_pixels", 0), ("raster_total_pixels", 307200),
+            ("raster_threshold_pass", 1), ("raster_exact", 1), ("deterministic_repeated", 1),
+            ("deterministic_reversed_crlf", 1), ("auto_tracks", 1), ("min_content_tracks", 1),
+            ("max_content_tracks", 1), ("implicit_intrinsic_tracks", 1),
+            ("single_span_text_contributions", 1), ("resolved_column_text_reflow", 1),
+            ("flex_automatic_minimum", 1), ("resolved_q4_sizes", 1),
+            ("spanned_intrinsic_contributions", 0), ("nested_intrinsic_contributions", 0),
+            ("auto_track_free_space_distribution", 0), ("complete_css_grid1", 0),
+            ("full_w3c_suite", 0), ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Grid intrinsic manifest mismatch: " + key)
+    if fields["profile"] != "CSS_GRID_1_INTRINSIC" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0x153E87A7" or \
+            fields["pixel_scope"] != "intrinsic-grid-single-span-text-transparent-glyphs" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Grid intrinsic profile/status/identity mismatch")
+    for path, content in generate_grid1_intrinsic_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Grid intrinsic reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "intrinsic-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_GRID_1_INTRINSIC" or \
+            evidence["status"] != "PASS" or evidence["feature_id"] != 111 or \
+            evidence["container_records"] != 3 or evidence["track_records"] != 14 or \
+            evidence["item_records"] != 7 or evidence["named_rectangles"] != 10 or \
+            evidence["commands"] != 18 or evidence["batches"] != 12 or evidence["draw_calls"] != 12 or \
+            not evidence["browser_pixel_exact"] or not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or not evidence["deterministic_crlf_sources"]:
+        fail("Grid intrinsic evidence inventory mismatch")
+    binary = (directory / "intrinsic-v1.athb").read_bytes()
+    expected = evidence["package"]
+    if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["sections"] != 37 or expected["sequential_reads"] != 2:
+        fail("Grid intrinsic package identity mismatch")
+    rgba = (directory / "intrinsic-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("Grid intrinsic RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["rectangles_exact"] != 10 or browser["glyphs_exact"] != 19 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or not pixel["threshold_pass"]:
+        fail("Grid intrinsic Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-intrinsic.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-intrinsic.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("Grid intrinsic Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("auto_tracks", "min_content_tracks", "max_content_tracks",
+                "implicit_intrinsic_tracks", "single_span_text_contributions",
+                "resolved_column_text_reflow", "flex_automatic_minimum", "resolved_q4_sizes"):
+        if not scope[key]:
+            fail("Grid intrinsic implemented-scope mismatch: " + key)
+    for key in ("spanned_intrinsic_contributions", "nested_intrinsic_contributions",
+                "auto_track_free_space_distribution", "complete_css_grid1", "full_w3c_suite",
+                "browser_identical_claimed"):
+        if scope[key]:
+            fail("Grid intrinsic scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_grid_intrinsic_smoke", "athena_css3_grid_intrinsic_d3d11_smoke",
+                   "athena_css3_grid_intrinsic_corpus"):
+        if target not in cmake:
+            fail("Grid intrinsic CTest registration is incomplete: " + target)
+    source = (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8")
+    header = (ROOT / "athena.h").read_text(encoding="utf-8")
+    if "grid1_content_size" not in source or "grid1_track_data" not in source or \
+            "ATHENA_CSS3_GRID_TRACK_MIN_CONTENT" not in header or \
+            "ATHENA_CSS3_GRID_TRACK_MAX_CONTENT" not in header or "grid1_metrics" not in header:
+        fail("Grid intrinsic implementation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -10060,8 +10143,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 339:
-        fail("VS2013 runner must invoke 339 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 341:
+        fail("VS2013 runner must invoke 341 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -10420,6 +10503,7 @@ def main():
         validate_grid1_order()
         validate_grid1_fraction()
         validate_grid1_repeat()
+        validate_grid1_intrinsic()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

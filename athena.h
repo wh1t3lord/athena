@@ -4322,6 +4322,8 @@ enum
     ATHENA_CSS3_GRID_TRACK_CALC = 3,
     ATHENA_CSS3_GRID_TRACK_AUTO = 4,
     ATHENA_CSS3_GRID_TRACK_FLEX = 5,
+    ATHENA_CSS3_GRID_TRACK_MIN_CONTENT = 6,
+    ATHENA_CSS3_GRID_TRACK_MAX_CONTENT = 7,
     ATHENA_CSS3_GRID_TRACK_INHERIT = 1,
     ATHENA_CSS3_GRID_TRACK_INITIAL = 2,
     ATHENA_CSS3_GRID_TRACK_UNSET = 4,
@@ -5988,7 +5990,7 @@ athena_status_t athena_css3_grid_container_at(const athena_semantic_image_t* ima
 athena_status_t athena_css3_grid_container(const athena_semantic_image_t* image,
     uint16_t node_index, const athena_feature_extension_t* extension,
     athena_css3_grid_container_t* record) ATHENA_NOEXCEPT;
-/** Returns one fixed/percentage explicit track from versioned section 120. */
+/** Returns one explicit or implicit track with its resolved Q4 size from section 120. */
 athena_status_t athena_css3_grid_track_at(const athena_semantic_image_t* image,
     uint16_t record_index, const athena_feature_extension_t* extension,
     athena_css3_grid_track_t* record) ATHENA_NOEXCEPT;
@@ -31115,14 +31117,16 @@ static athena_status_t athena_detail_grid_track_view(const athena_semantic_image
         athena_css3_grid_track_t record;
         memcpy(&record, view->data + (size_t)index * sizeof(record), sizeof(record));
         if (record.node_index >= image->nodes.count || record.axis > ATHENA_CSS3_GRID_AXIS_ROW ||
-            record.kind < ATHENA_CSS3_GRID_TRACK_LENGTH || record.kind > ATHENA_CSS3_GRID_TRACK_FLEX ||
+            record.kind < ATHENA_CSS3_GRID_TRACK_LENGTH ||
+            record.kind > ATHENA_CSS3_GRID_TRACK_MAX_CONTENT ||
             record.length_q4 < 0 || record.percentage_q4 < 0 || record.reserved != 0u ||
             (record.kind == ATHENA_CSS3_GRID_TRACK_LENGTH && record.percentage_q4 != 0) ||
             (record.kind == ATHENA_CSS3_GRID_TRACK_PERCENTAGE && record.length_q4 != 0) ||
             (record.kind == ATHENA_CSS3_GRID_TRACK_CALC &&
                 (record.length_q4 == 0 || record.percentage_q4 == 0)) ||
-            (record.kind == ATHENA_CSS3_GRID_TRACK_AUTO &&
-                (record.length_q4 != 0 || record.percentage_q4 != 0)) ||
+            ((record.kind == ATHENA_CSS3_GRID_TRACK_AUTO ||
+                record.kind == ATHENA_CSS3_GRID_TRACK_MIN_CONTENT ||
+                record.kind == ATHENA_CSS3_GRID_TRACK_MAX_CONTENT) && record.percentage_q4 != 0) ||
             (record.kind == ATHENA_CSS3_GRID_TRACK_FLEX && record.percentage_q4 != 0) ||
             (record.flags & (uint8_t)~ATHENA_CSS3_GRID_TRACK_FLAGS_MASK) != 0u ||
             ((record.flags & ATHENA_CSS3_GRID_TRACK_INHERIT) != 0u &&
@@ -39986,6 +39990,17 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
 #else
     const uint8_t flexbox1_metrics = 0u;
 #endif
+#if ATHENA_GRID1_ENABLED
+    athena_package_feature_extensions_t grid1_features;
+    const uint16_t grid1_relative = ATHENA_FEATURE_GRID_1 - ATHENA_FEATURE_EXTENSION_BASE;
+    const uint8_t grid1_metrics = (uint8_t)(athena_package_feature_extensions(package,
+        &grid1_features) == ATHENA_STATUS_SUCCESS && ((grid1_features.required_features[
+            grid1_relative / ATHENA_FEATURE_BITS_PER_WORD] | grid1_features.optional_features[
+            grid1_relative / ATHENA_FEATURE_BITS_PER_WORD]) & (uint16_t)((uint16_t)1u <<
+            (grid1_relative % ATHENA_FEATURE_BITS_PER_WORD))) != 0u);
+#else
+    const uint8_t grid1_metrics = 0u;
+#endif
     uint16_t previous_node = 0u;
     for (uint16_t index = 0u; index < image->boxes.count; ++index)
     {
@@ -40148,7 +40163,7 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
             ((text.font_size == 0u) && (css1_font_size_zero == 0u)) || (text.font_size > 256u) ||
             ((text.flags & (uint16_t)~ATHENA_LAYOUT_TEXT_FLAGS_MASK) != 0u) ||
             (text.reserved != 0u && css1_spacing == 0u && css1_align == 0u && lists3 == 0u &&
-                flexbox1_metrics == 0u) ||
+                flexbox1_metrics == 0u && grid1_metrics == 0u) ||
             !athena_detail_layout_number(text.x) || !athena_detail_layout_number(text.y))
         {
             memset(image, 0, sizeof(*image));

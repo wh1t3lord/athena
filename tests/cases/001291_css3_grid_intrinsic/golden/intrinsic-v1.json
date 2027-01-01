@@ -1,0 +1,63 @@
+{
+  "batches": 12,
+  "browser": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "glyphs_exact": 19,
+    "pixel": {
+      "channel_deltas": 0,
+      "differing_pixels": 0,
+      "max_channel_delta": 0,
+      "ratio": 0.0,
+      "threshold": 0.001,
+      "threshold_pass": true,
+      "total_pixels": 307200
+    },
+    "rectangles_exact": 10
+  },
+  "browser_pixel_exact": true,
+  "browser_pixel_threshold": 0.001,
+  "browser_pixel_threshold_pass": true,
+  "clip_records": 7,
+  "commands": 18,
+  "container_records": 3,
+  "d3d_non_windows_rejection": false,
+  "d3d_reference_parity": true,
+  "deterministic_crlf_sources": true,
+  "deterministic_repeated_bake": true,
+  "deterministic_reversed_source_order": true,
+  "draw_calls": 12,
+  "feature_id": 111,
+  "glyphs": 19,
+  "item_records": 7,
+  "named_rectangles": 10,
+  "negative_manifests": 2,
+  "package": {
+    "bytes": 30848,
+    "fnv1a": "0x153E87A7",
+    "rgba_fnv1a": "0x9417FFC5",
+    "sections": 37,
+    "sequential_reads": 2
+  },
+  "pixel_scope": "intrinsic-grid-single-span-text-transparent-glyphs",
+  "profile": "CSS_GRID_1_INTRINSIC",
+  "schema": 1,
+  "scope": {
+    "auto_track_free_space_distribution": false,
+    "auto_tracks": true,
+    "browser_identical_claimed": false,
+    "complete_css_grid1": false,
+    "flex_automatic_minimum": true,
+    "full_w3c_suite": false,
+    "implicit_intrinsic_tracks": true,
+    "max_content_tracks": true,
+    "min_content_tracks": true,
+    "nested_intrinsic_contributions": false,
+    "resolved_column_text_reflow": true,
+    "resolved_q4_sizes": true,
+    "single_span_text_contributions": true,
+    "spanned_intrinsic_contributions": false
+  },
+  "status": "PASS",
+  "text_runs": 11,
+  "track_records": 14
+}

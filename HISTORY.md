@@ -7272,3 +7272,37 @@
 5. **Committed verifier и следующий этап.**
    - Добавлены GUID `28C/28D` во все committed solutions. Committed verifier завершил **339 native tests**, `Native solution verification passed: vs26`, exit code 0.
    - Intrinsic `auto` tracks и complete Grid/WPT не объявляются. Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **64 пункта**. Следующий этап — **5.12.3.3 Intrinsic tracks**.
+
+
+
+
+## 2027-01-02 — Этап 5.12.3.3: Intrinsic Grid tracks и content contributions
+
+1. **Fixture и Brave oracle.**
+   - Создан `tests/cases/001291_css3_grid_intrinsic`: `auto 1fr` с implicit min-content column/max-content row, `min-content 1fr` и `max-content 1fr`; embedded Ahem 16px, transparent glyphs.
+   - Brave **159.1.101.68** подтвердил **10 DOMRects** и **19/19 glyph positions** при 640×480/DPR 1. Automatic columns=32/56/32, rows=16/16/32; min-content column=32 с двумя строками по 16px и second row=28; max-content column=80 с second column=40 и second row=44.
+   - Зафиксировано, что implicit intrinsic row потребляет пространство до `fr`, а text-bearing `1fr` сохраняет automatic min-content minimum 16px. Первоначальная модель без implicit contribution и automatic minimum была скорректирована по реальному Brave capture.
+
+2. **Append-only track parsing и binary representation.**
+   - Добавлены `ATHENA_CSS3_GRID_TRACK_MIN_CONTENT=6` и `ATHENA_CSS3_GRID_TRACK_MAX_CONTENT=7`; AUTO=4 и FLEX=5 сохраняют source kind и resolved nonnegative Q4 size в прежнем 12-byte record.
+   - `grid1_track_data` объединяет bounded parsing lengths/percentages/calc/fr/auto/min/max; `grid1_minmax_data` использует тот же helper для minimum и maximum. Implicit intrinsic expansion больше не отклоняется как `UNSUPPORTED_FEATURE`.
+   - `athena_detail_grid_track_view` допускает resolved Q4 sizes для intrinsic kinds, сохраняя проверки stride/count/order/flags/ownership. Section IDs 119–121 и старые packages не изменены; matched load по-прежнему выполняет два sequential reads без parsing/text measurement.
+
+3. **Linear intrinsic measurement и text reflow.**
+   - `grid1_content_size` вычисляет single-span direct-text contributions через существующие linear helpers без нового дерева, рекурсии, persistent cache или allocations.
+   - Columns разрешаются первыми; automatic item widths применяются, glyphs переносятся по resolved width, затем вычисляются row contributions. `1fr` без explicit minmax minimum использует min-content contribution text-bearing item.
+   - Grid подключён к существующему full-em Ahem path и compact `text.reserved`; `athena_layout_open` принимает эти baked metrics при feature 111 через `grid1_metrics`. Новых static/global variables не добавлено.
+
+4. **Executable evidence и rendering parity.**
+   - Package — **30 848 bytes / 37 sections / 3 containers / 14 tracks / 7 items / 7 clips / 11 text runs / 19 glyphs / 18 commands / 12 batches/draw calls**, FNV-1a `0x153E87A7`; RGBA — `0x9417FFC5`.
+   - C99 smoke проверяет все 10 rectangles, 19 glyphs, track kinds/sizes/flags, C99 indexed/lookup APIs, malformed intrinsic record rejection, две sequential reads и render statistics. D3D11/reference RGBA и statistics совпадают побайтово.
+   - Brave comparison — **0 / 307 200 pixels**, threshold 0.1%, фактический результат 0. Repeated/reversed/CRLF bakes и два negative manifests проходят. Focused intrinsic CTest — **3/3 за 1.05 s**, все 25 Grid tests — **2.49 s**, полный VS2026 CTest — **1 631/1 631 за 72.60 s**.
+
+5. **Регистрация и границы поддержки.**
+   - Добавлены case `001291`, CMake/CTest targets, evidence validator, README/docs и GUID `28E/28F` во все committed solutions. Manifest gate: **1 291 cases / 2 370 mappings**, solutions **5/5**, native registration **341**, registry **1 099 / 215 PASS**, projects **411/411/478/478/478**; feature generator — zero changed files.
+   - Scope ограничен single-span direct-text contributions. Spanned/nested intrinsic distribution, automatic-track free-space alignment и complete Grid/WPT не объявляются. Следующий этап — **5.12.4 Alignment**.
+
+6. **Compatibility review и финальный committed gate.**
+   - При review общего parser сохранён прежний `PERCENTAGE` kind для `0%`: нулевой Q4 больше не переводит explicit track в LENGTH. Все 25 Grid tests, intrinsic evidence, полный VS2026 CTest и committed verifier повторены после этого исправления.
+   - Committed VS2026 verifier завершил **341 native test**, `Native solution verification passed: vs26`, exit code 0. Build artifacts находятся только под `build/`; `git diff --check` проходит.
+   - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **63 пункта**.

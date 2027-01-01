@@ -165,6 +165,7 @@ from flexbox1_column_content_evidence import outputs as generate_flexbox1_column
 from flexbox1_nested_content_evidence import outputs as generate_flexbox1_nested_content_evidence
 from flexbox1_inline_sequence_evidence import outputs as generate_flexbox1_inline_sequence_evidence
 from flexbox1_vertical_intrinsic_evidence import outputs as generate_flexbox1_vertical_intrinsic_evidence
+from flexbox1_vertical_static_evidence import outputs as generate_flexbox1_vertical_static_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -339,11 +340,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 389),
-        "vs17": ("v141", 389),
-        "vs19": ("v142", 456),
-        "vs22": ("v143", 456),
-        "vs26": ("v145", 456),
+        "vs13": ("v120", 391),
+        "vs17": ("v141", 391),
+        "vs19": ("v142", 458),
+        "vs22": ("v143", 458),
+        "vs26": ("v145", 458),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -8843,6 +8844,78 @@ def validate_flexbox1_vertical_intrinsic():
         fail("Vertical intrinsic implementation is missing")
 
 
+def validate_flexbox1_vertical_static():
+    directory = ROOT / "tests/cases/001282_css3_flex_vertical_static/golden"
+    fields = golden_fields(directory, "static-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 110), ("container_records", 5),
+            ("flex_item_records", 1), ("out_of_flow_items", 5), ("named_rectangles", 11),
+            ("commands", 6), ("batches", 6), ("draw_calls", 6), ("negative_manifests", 2),
+            ("package_bytes", 7808), ("package_sections", 35), ("rgba_fnv1a", 0xB564B3A5),
+            ("sequential_reads", 2), ("browser_rectangles_exact", 11), ("raster_differing_pixels", 0),
+            ("raster_total_pixels", 307200), ("raster_threshold_pass", 1), ("raster_exact", 1),
+            ("deterministic_repeated", 1), ("deterministic_reversed_crlf", 1),
+            ("vertical_lr_static_position", 1), ("vertical_rl_static_position", 1),
+            ("center_and_end_alignment", 1), ("physical_insets", 1), ("fixed_excluded_and_sibling", 1),
+            ("post_transform_resolution", 1), ("nested_vertical_intrinsic", 0),
+            ("complete_css_flexbox1", 0), ("full_w3c_suite", 0),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Vertical static manifest mismatch: " + key)
+    if fields["profile"] != "CSS_FLEXBOX_1_VERTICAL_STATIC" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0xD0156817" or \
+            fields["pixel_scope"] != "vertical-lr-rl-static-position-rectangles" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Vertical static profile/status/identity mismatch")
+    for path, content in generate_flexbox1_vertical_static_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Vertical static reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "static-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_FLEXBOX_1_VERTICAL_STATIC" or \
+            evidence["status"] != "PASS" or evidence["container_records"] != 5 or \
+            evidence["flex_item_records"] != 1 or evidence["out_of_flow_items"] != 5 or \
+            evidence["named_rectangles"] != 11 or evidence["commands"] != 6 or \
+            evidence["batches"] != 6 or evidence["draw_calls"] != 6 or \
+            not evidence["browser_pixel_exact"] or not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or not evidence["deterministic_crlf_sources"]:
+        fail("Vertical static evidence inventory mismatch")
+    binary = (directory / "static-v1.athb").read_bytes()
+    expected = evidence["package"]
+    if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["sections"] != 35 or expected["sequential_reads"] != 2:
+        fail("Vertical static package identity mismatch")
+    rgba = (directory / "static-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("Vertical static RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["rectangles_exact"] != 11 or browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or not pixel["threshold_pass"]:
+        fail("Vertical static Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-static.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-static.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("Vertical static Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("vertical_lr_static_position", "vertical_rl_static_position", "center_and_end_alignment",
+                "physical_insets", "fixed_excluded_and_sibling", "post_transform_resolution"):
+        if not scope[key]:
+            fail("Vertical static implemented-scope mismatch: " + key)
+    for key in ("nested_vertical_intrinsic", "complete_css_flexbox1", "full_w3c_suite",
+                "browser_identical_claimed"):
+        if scope[key]:
+            fail("Vertical static scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_flex_vertical_static_smoke", "athena_css3_flex_vertical_static_d3d11_smoke",
+                   "athena_css3_flex_vertical_static_corpus"):
+        if target not in cmake:
+            fail("Vertical static CTest registration is incomplete: " + target)
+    if "flexbox1_vertical_static_position" not in (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8"):
+        fail("Vertical static implementation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -9361,8 +9434,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 320:
-        fail("VS2013 runner must invoke 320 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 322:
+        fail("VS2013 runner must invoke 322 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -9712,6 +9785,7 @@ def main():
         validate_flexbox1_nested_content()
         validate_flexbox1_inline_sequence()
         validate_flexbox1_vertical_intrinsic()
+        validate_flexbox1_vertical_static()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

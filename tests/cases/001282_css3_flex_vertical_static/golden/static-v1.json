@@ -1,0 +1,55 @@
+{
+  "batches": 6,
+  "browser": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "pixel": {
+      "channel_deltas": 0,
+      "differing_pixels": 0,
+      "max_channel_delta": 0,
+      "ratio": 0.0,
+      "threshold": 0.001,
+      "threshold_pass": true,
+      "total_pixels": 307200
+    },
+    "rectangles_exact": 11
+  },
+  "browser_pixel_exact": true,
+  "browser_pixel_threshold": 0.001,
+  "browser_pixel_threshold_pass": true,
+  "commands": 6,
+  "container_records": 5,
+  "d3d_non_windows_rejection": false,
+  "d3d_reference_parity": true,
+  "deterministic_crlf_sources": true,
+  "deterministic_repeated_bake": true,
+  "deterministic_reversed_source_order": true,
+  "draw_calls": 6,
+  "feature_id": 110,
+  "flex_item_records": 1,
+  "named_rectangles": 11,
+  "negative_manifests": 2,
+  "out_of_flow_items": 5,
+  "package": {
+    "bytes": 7808,
+    "fnv1a": "0xD0156817",
+    "rgba_fnv1a": "0xB564B3A5",
+    "sections": 35,
+    "sequential_reads": 2
+  },
+  "pixel_scope": "vertical-lr-rl-static-position-rectangles",
+  "profile": "CSS_FLEXBOX_1_VERTICAL_STATIC",
+  "schema": 1,
+  "scope": {
+    "browser_identical_claimed": false,
+    "center_and_end_alignment": true,
+    "complete_css_flexbox1": false,
+    "fixed_excluded_and_sibling": true,
+    "full_w3c_suite": false,
+    "nested_vertical_intrinsic": false,
+    "physical_insets": true,
+    "post_transform_resolution": true,
+    "vertical_lr_static_position": true,
+    "vertical_rl_static_position": true
+  },
+  "status": "PASS"
+}

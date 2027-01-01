@@ -2962,6 +2962,22 @@ if(ATHENA_BUILD_TESTS)
     add_test(NAME athena_css3_flex_vertical_intrinsic_d3d11_smoke COMMAND athena_css3_flex_vertical_intrinsic_d3d11_smoke
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001281_css3_flex_vertical_intrinsic/golden/vertical-v1.athb")
 
+    add_executable(athena_css3_flex_vertical_static_smoke
+        tests/cases/001282_css3_flex_vertical_static/css3_flex_vertical_static_smoke.c)
+    target_link_libraries(athena_css3_flex_vertical_static_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_css3_flex_vertical_static_smoke)
+    set_target_properties(athena_css3_flex_vertical_static_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_css3_flex_vertical_static_smoke COMMAND athena_css3_flex_vertical_static_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001282_css3_flex_vertical_static/golden/static-v1.athb"
+        "${CMAKE_CURRENT_BINARY_DIR}/css3-flex-vertical-static-pixel.rgba")
+    add_executable(athena_css3_flex_vertical_static_d3d11_smoke
+        tests/cases/001282_css3_flex_vertical_static/css3_flex_vertical_static_d3d11_smoke.c)
+    target_link_libraries(athena_css3_flex_vertical_static_d3d11_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_css3_flex_vertical_static_d3d11_smoke)
+    set_target_properties(athena_css3_flex_vertical_static_d3d11_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_css3_flex_vertical_static_d3d11_smoke COMMAND athena_css3_flex_vertical_static_d3d11_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001282_css3_flex_vertical_static/golden/static-v1.athb")
+
     add_executable(athena_css3_inline_upstream_smoke
         tests/cases/001247_css3_inline/css3_inline_upstream_smoke.c)
     target_link_libraries(athena_css3_inline_upstream_smoke PRIVATE athena_implementation_cpp11)
@@ -3775,6 +3791,10 @@ if(ATHENA_BUILD_TESTS)
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/flexbox1_vertical_intrinsic_evidence.py"
             --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_css3_flex_vertical_intrinsic_smoke>
             --d3d-smoke $<TARGET_FILE:athena_css3_flex_vertical_intrinsic_d3d11_smoke> --check)
+        add_test(NAME athena_css3_flex_vertical_static_corpus COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/flexbox1_vertical_static_evidence.py"
+            --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_css3_flex_vertical_static_smoke>
+            --d3d-smoke $<TARGET_FILE:athena_css3_flex_vertical_static_d3d11_smoke> --check)
         add_test(NAME athena_html51_temporal_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/html51_temporal_evidence.py" --check)
         add_test(NAME athena_html52_delta_corpus COMMAND "${Python3_EXECUTABLE}"

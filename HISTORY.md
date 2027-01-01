@@ -7006,3 +7006,29 @@
 5. **Committed verifier и следующий этап.**
    - Committed VS2026 PowerShell verifier завершил **320 native tests** и `Native solution verification passed: vs26` с exit code 0.
    - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **73 пункта**. Следующий этап — **5.11.3.11**: vertical static-position children и deep inline interactions.
+
+
+
+## 2027-01-01 — Этап 5.11.3.11: Vertical static-position children
+
+1. **Post-transform static-position resolution.**
+   - Создан `tests/cases/001282_css3_flex_vertical_static`: пять containers с vertical-lr/rl, center/end, physical insets и fixed child с normal sibling.
+   - Добавлен `flexbox1_vertical_static_position` после `writing3_apply`: auto main offsets используют `justify-content`, cross offsets — `align-items`, а `top/left/right/bottom` сохраняют физический CSS смысл. Absolute/fixed children не входят в flex line formation и section 118.
+   - Initial X/Y main-cross assignment был проверен отдельно: row main идёт в Y, cross — в X; column main идёт в X, cross — в Y.
+
+2. **Numbered case и Brave evidence.**
+   - Vertical-lr center — **10,40**, vertical-rl center — **210,40**, end — **420,80**, inset — **7,205**, fixed — **0,0**, normal sibling — **200,200**. Все **11/11 DOMRects** совпали с Brave **159.1.101.68**, **0 / 307 200 pixels**, D3D11/reference parity побайтовый.
+   - Package — **7 808 bytes / 35 sections / 5 containers / 1 actual flex item / 5 out-of-flow children / 6 commands/batches/draw calls**, FNV-1a `0xD0156817`; RGBA — `0xB564B3A5`; два sequential reads.
+   - `tools/flexbox1_vertical_static_evidence.py` проверяет repeated/reversed/CRLF determinism, два negative manifests, rects/records, browser metadata/PNG и exact pixels. Добавлены C99/D3D11 smoke, CTest corpus и отдельный manifest validator.
+
+3. **Регистрация и focused gate.**
+   - Добавлены GUID `27A/27B` во все committed solutions, C99/D3D11 smoke и CTest corpus. Focused CTest — **3/3**.
+   - Manifest gate: **1 282 cases**, **2 370 mappings**, solutions **5/5**, native registration **322**, registry **1 099 / 215 PASS**, solutions **391/391/458/458/458**. Nested vertical/deep inline intrinsic и complete Flexbox не объявляются.
+
+4. **Полный VS2026 gate.**
+   - Полный CTest — **1 603/1 603 за 60.51 s**, включая applications и все существующие suites. Прежние goldens не потребовали изменений.
+   - Nested vertical/deep inline intrinsic и complete Flexbox не объявляются.
+
+5. **Committed verifier и следующий этап.**
+   - Committed VS2026 PowerShell verifier завершил **322 native tests** и `Native solution verification passed: vs26` с exit code 0.
+   - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **72 пункта**. Следующий этап — **5.11.3.12**: deep inline interactions и acceptance оставшегося bounded Flexbox profile.

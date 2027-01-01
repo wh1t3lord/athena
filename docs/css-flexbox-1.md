@@ -328,3 +328,18 @@ py -3 tools/flexbox1_vertical_intrinsic_evidence.py --bake build/vs26/Debug/athe
 ```
 
 Nested vertical intrinsic contributions, vertical static positioning, deep inline sequences, shaping, full Flexbox Level 1, and full WPT remain subsequent work.
+
+
+## Vertical static-position children
+
+Stage 5.11.3.11 resolves absolute static positions after the Writing Modes transform. Main-axis auto offsets use `justify-content`, cross-axis auto offsets use `align-items`, and physical insets retain their CSS meaning. Fixed children and specified insets remain outside flex line formation.
+
+Case `001282_css3_flex_vertical_static` has a **7,808-byte** package with 35 sections, five containers, one actual flex item, six commands/batches/draw calls, and FNV-1a `0xD0156817`. Reference RGBA is `0xB564B3A5`. Brave confirms **11 named DOMRects** and **0 differing pixels / 307,200**. D3D11/reference parity is byte-exact. Repeated/reversed/CRLF bakes are deterministic and both invalid manifests are rejected.
+
+Run:
+
+```bat
+py -3 tools/flexbox1_vertical_static_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_vertical_static_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_vertical_static_d3d11_smoke.exe --check
+```
+
+Nested vertical intrinsic contributions, deep inline sequences, shaping, full Flexbox Level 1, and full WPT remain subsequent work.

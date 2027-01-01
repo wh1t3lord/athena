@@ -18,9 +18,9 @@
   "browser_pixel_threshold": 0.001,
   "browser_pixel_threshold_pass": true,
   "core_package": {
-    "bytes": 35520,
-    "fnv1a": "0xF34689DD",
-    "sections": 32,
+    "bytes": 37056,
+    "fnv1a": "0x1C103B55",
+    "sections": 33,
     "sequential_reads": 2
   },
   "d3d_non_windows_rejection": false,
@@ -32,12 +32,12 @@
   "negative_manifests": 2,
   "pixel_package": {
     "batches": 45,
-    "bytes": 24192,
+    "bytes": 25024,
     "commands": 45,
     "draw_calls": 45,
-    "fnv1a": "0xBAB95CAA",
+    "fnv1a": "0x9B0D346C",
     "rgba_fnv1a": "0x272DD595",
-    "sections": 32,
+    "sections": 33,
     "sequential_reads": 2
   },
   "pixel_records": 15,

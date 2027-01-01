@@ -317,6 +317,10 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_flexbox_disabled_smoke.exe" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_flexbox_pixel_smoke.exe" "%ATHENA_ROOT%\tests\cases\001266_css3_flexbox\golden\pixel-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\flexbox1-pixel.rgba" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_flexbox_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001266_css3_flexbox\golden\pixel-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_flex_items_smoke.exe" "%ATHENA_ROOT%\tests\cases\001267_css3_flex_items\golden\core-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_flex_items_disabled_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_flex_items_pixel_smoke.exe" "%ATHENA_ROOT%\tests\cases\001267_css3_flex_items\golden\pixel-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\flexbox1-items-pixel.rgba" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_flex_items_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001267_css3_flex_items\golden\pixel-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

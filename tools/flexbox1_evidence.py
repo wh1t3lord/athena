@@ -96,7 +96,7 @@ def record_map(data):
 
 def validate_core(data):
     sections = data["sections"]
-    if len(sections) != 32 or sections[117]["count"] != 34 or sections[117]["stride"] != 12:
+    if len(sections) != 33 or sections[117]["count"] != 34 or sections[117]["stride"] != 12:
         raise ValueError("Flexbox core inventory mismatch")
     mapping = record_map(data)
     if len(mapping) != 34:
@@ -112,7 +112,7 @@ def validate_core(data):
 
 def validate_pixel(data):
     sections = data["sections"]
-    if len(sections) != 32 or sections[117]["count"] != 15 or sections[117]["stride"] != 12 or \
+    if len(sections) != 33 or sections[117]["count"] != 15 or sections[117]["stride"] != 12 or \
             sections[6]["count"] != 45 or sections[27]["count"] != 45 or \
             sections[24]["count"] != 0 or sections[25]["count"] != 0:
         raise ValueError("Flexbox pixel inventory mismatch")
@@ -207,9 +207,9 @@ def outputs(args=None):
         "schema": 1, "profile": "CSS_FLEXBOX_1_CONTAINERS", "status": "PASS", "feature_id": 110,
         "section": 117, "record_bytes": 12, "records": 34, "pixel_records": 15,
         "negative_manifests": 2,
-        "core_package": {"bytes": len(packages["core"]["binary"]), "sections": 32,
+        "core_package": {"bytes": len(packages["core"]["binary"]), "sections": 33,
             "fnv1a": content_id(packages["core"]["binary"]), "sequential_reads": 2},
-        "pixel_package": {"bytes": len(packages["pixel"]["binary"]), "sections": 32,
+        "pixel_package": {"bytes": len(packages["pixel"]["binary"]), "sections": 33,
             "fnv1a": content_id(packages["pixel"]["binary"]), "commands": 45,
             "batches": 45, "draw_calls": 45, "rgba_fnv1a": content_id(pixel_rgba), "sequential_reads": 2},
         "deterministic_repeated_bake": True, "deterministic_reversed_source_order": True,
@@ -231,9 +231,9 @@ def outputs(args=None):
         "# CSS Flexible Box Level 1 containers executable evidence", "schema=1",
         "profile=CSS_FLEXBOX_1_CONTAINERS", "status=PASS", "feature_id=110", "section=117",
         "record_bytes=12", "records=34", "pixel_records=15", "negative_manifests=2",
-        "core_package_bytes={}".format(summary["core_package"]["bytes"]), "core_package_sections=32",
+        "core_package_bytes={}".format(summary["core_package"]["bytes"]), "core_package_sections=33",
         "core_package_fnv1a={}".format(summary["core_package"]["fnv1a"]),
-        "pixel_package_bytes={}".format(summary["pixel_package"]["bytes"]), "pixel_package_sections=32",
+        "pixel_package_bytes={}".format(summary["pixel_package"]["bytes"]), "pixel_package_sections=33",
         "pixel_package_fnv1a={}".format(summary["pixel_package"]["fnv1a"]),
         "rgba_fnv1a={}".format(summary["pixel_package"]["rgba_fnv1a"]), "pixel_commands=45",
         "pixel_batches=45", "pixel_draw_calls=45", "sequential_reads=2",

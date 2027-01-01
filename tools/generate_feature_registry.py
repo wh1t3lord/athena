@@ -449,6 +449,12 @@ CSS3_PROPERTY_EVIDENCE = {
     ("CSS_FLEXBOX_1", "justify-content"): ("001266_css3_flexbox", "golden/core-v1.json"),
     ("CSS_FLEXBOX_1", "align-items"): ("001266_css3_flexbox", "golden/core-v1.json"),
     ("CSS_FLEXBOX_1", "align-content"): ("001266_css3_flexbox", "golden/core-v1.json"),
+    ("CSS_FLEXBOX_1", "flex"): ("001267_css3_flex_items", "golden/core-v1.json"),
+    ("CSS_FLEXBOX_1", "flex-flow"): ("001267_css3_flex_items", "golden/core-v1.json"),
+    ("CSS_FLEXBOX_1", "flex-grow"): ("001267_css3_flex_items", "golden/core-v1.json"),
+    ("CSS_FLEXBOX_1", "flex-shrink"): ("001267_css3_flex_items", "golden/core-v1.json"),
+    ("CSS_FLEXBOX_1", "flex-basis"): ("001267_css3_flex_items", "golden/core-v1.json"),
+    ("CSS_FLEXBOX_1", "align-self"): ("001267_css3_flex_items", "golden/core-v1.json"),
 }
 
 

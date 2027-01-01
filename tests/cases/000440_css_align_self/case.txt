@@ -1,8 +1,8 @@
 behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
 css=input/site.css
 css_fnv1a=0xDD192271
-evidence=
-evidence_case=
+evidence=golden/core-v1.json
+evidence_case=001267_css3_flex_items
 family=CSS
 feature=align-self
 html=input/index.html

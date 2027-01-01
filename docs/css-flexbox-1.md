@@ -47,7 +47,7 @@ Serialized boxes and paint commands preserve CSS floating-point geometry. Refere
 
 Case `001266_css3_flexbox` contains four C99 tests: core records/API, compile-disabled behavior, reference geometry/RGBA, and D3D11 parity.
 
-The core package has **35,520 bytes**, 32 sections, 34 records, and FNV-1a `0xF34689DD`. The pixel package has **24,192 bytes**, 32 sections, 15 records, 45 commands/batches/draw calls, and FNV-1a `0xBAB95CAA`. Reference RGBA FNV-1a is `0x272DD595`. Both load in two sequential reads.
+The core package has **37,056 bytes**, 33 sections, 34 records, and FNV-1a `0x1C103B55`. The pixel package has **25,024 bytes**, 33 sections, 15 records, 45 commands/batches/draw calls, and FNV-1a `0x9B0D346C`. Reference RGBA FNV-1a is `0x272DD595`. Both load in two sequential reads.
 
 Brave 159.1.101.68 confirms **34 core computed profiles**, **15 pixel computed profiles**, and **0 differing pixels / 307,200**. D3D11 WARP/reference RGBA and statistics match exactly. The accepted global ceiling remains 0.1%, while this fixture requires zero differences.
 
@@ -60,3 +60,35 @@ py -3 tools/flexbox1_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke
 ```
 
 The registry links only `display`, `flex-direction`, `flex-wrap`, `justify-content`, `align-items`, and `align-content` for CSS Flexbox Level 1 to this evidence. Broader CSS Align cases remain `IMPLEMENTING` until their own profiles are covered.
+
+
+## Flex items and main-axis sizing
+
+Stage 5.11.2 adds optional section 118 with sorted 18-byte `athena_css3_flex_item_t` records. Each record stores preorder node and declaration indices, signed order, Q8 grow/shrink factors, Q4 basis length and percentage, align-self, basis kind, and shorthand/CSS-wide flags. `athena_css3_flex_item_at` and `athena_css3_flex_item` provide allocation-free indexed and binary lookup. Feature 110 controls both item and container APIs.
+
+The item profile covers `order`, `align-self`, `flex-grow`, `flex-shrink`, `flex-basis`, `flex`, and `flex-flow`. Numeric-only flex shorthands use a canonical `0%` basis; an explicitly supplied unitless zero basis remains `0px`. Basis supports automatic/content, length, percentage, and mixed calc components. Existing Display3 order and Sizing3 min/max records are reused without changing their IDs or layouts.
+
+A reusable bounded vector holds order-modified item indices. Stable sorting preserves preorder for equal order values. The paint builder uses the same item order in its existing stable command sort, with positioned z-index declarations taking their existing priority.
+
+Flexible layout follows the pinned specification algorithm:
+
+1. Form lines using clamped hypothetical main sizes.
+2. Select grow or shrink once from the initial hypothetical sum.
+3. Initialize target sizes to flex base sizes and freeze inflexible items at their clamped hypothetical sizes.
+4. Calculate remaining free space from frozen target sizes and unfrozen flex base sizes.
+5. Distribute free space by grow factors or scaled shrink factors.
+6. Clamp targets, sum signed violations, and freeze only min violations for a positive total or max violations for a negative total. Zero total freezes all items.
+
+The executable freeze fixture resolves to **60/120/120**, and the max fixture to **80/220**. Weighted shrink produces `66.6667/33.3333/0`, while equal shrink produces one third per item.
+
+Case `001267_css3_flex_items` has a **17,728-byte** core package with 33 sections, 37 item records, and FNV-1a `0x3452A549`. Its **25,728-byte** pixel package has 33 sections, 40 item records, 39 visible commands/batches/draw calls, and FNV-1a `0x76C16717`. Reference RGBA FNV-1a is `0xA39F41A5`. Brave 159.1.101.68 confirms **37 item computed profiles**, **5 flex-flow profiles**, and all three freeze rectangles, with **0 differing pixels / 307,200**. D3D11/reference RGBA and statistics are byte-identical.
+
+Clip validation accepts both the stored `right - x` extent and an exact matching right/bottom edge, avoiding false rejection of either floating-point representation at fractional positions. Arbitrary malformed extents remain rejected.
+
+Run:
+
+```bat
+py -3 tools/flexbox1_items_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_items_smoke.exe --disabled-smoke build/vs26/Debug/athena_css3_flex_items_disabled_smoke.exe --pixel-smoke build/vs26/Debug/athena_css3_flex_items_pixel_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_items_d3d11_smoke.exe --check
+```
+
+Intrinsic automatic container sizing, general margin/border/padding interactions, and general writing-mode/RTL flex layout remain stage 5.11.3 work. Complete Flexbox Level 1 and full WPT are not claimed.

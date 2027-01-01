@@ -78,7 +78,7 @@ def record_map(data):
 
 def validate_core(data):
     sections = data["sections"]
-    if len(sections) != 37 or sections[116]["count"] != 28 or sections[116]["stride"] != 12 or \
+    if len(sections) != 38 or sections[116]["count"] != 28 or sections[116]["stride"] != 12 or \
             sections[5]["count"] != 30 or sections[6]["count"] != 64 or sections[70]["count"] != 20:
         raise ValueError("Logical1 keyword core inventory mismatch")
     mapping = record_map(data)
@@ -98,7 +98,7 @@ def validate_core(data):
 
 def validate_pixel(data):
     sections = data["sections"]
-    if len(sections) != 36 or sections[116]["count"] != 8 or sections[116]["stride"] != 12 or \
+    if len(sections) != 37 or sections[116]["count"] != 8 or sections[116]["stride"] != 12 or \
             sections[6]["count"] != 8 or sections[24]["count"] != 0 or sections[25]["count"] != 0:
         raise ValueError("Logical1 keyword pixel inventory mismatch")
     for element_id, x, y, width, height in PIXEL_BOXES:
@@ -188,9 +188,9 @@ def outputs(args=None):
         "schema": 1, "profile": "CSS_LOGICAL_1_KEYWORDS", "status": "PASS", "feature_id": 109,
         "section": 116, "record_bytes": 12, "records": 28, "pixel_records": 8,
         "negative_manifests": 2,
-        "spec_package": {"bytes": len(packages["keywords"]["binary"]), "sections": 37,
+        "spec_package": {"bytes": len(packages["keywords"]["binary"]), "sections": 38,
             "fnv1a": content_id(packages["keywords"]["binary"]), "commands": 64, "sequential_reads": 2},
-        "pixel_package": {"bytes": len(packages["pixel"]["binary"]), "sections": 36,
+        "pixel_package": {"bytes": len(packages["pixel"]["binary"]), "sections": 37,
             "fnv1a": content_id(packages["pixel"]["binary"]),
             "rgba_fnv1a": content_id(pixel_rgba), "commands": 8, "sequential_reads": 2},
         "deterministic_repeated_bake": True, "deterministic_reversed_source_order": True,
@@ -210,9 +210,9 @@ def outputs(args=None):
         "# CSS Logical Level 1 keywords executable evidence", "schema=1", "profile=CSS_LOGICAL_1_KEYWORDS",
         "status=PASS", "feature_id=109", "section=116", "record_bytes=12", "records=28",
         "pixel_records=8", "negative_manifests=2",
-        "spec_package_bytes={}".format(summary["spec_package"]["bytes"]), "spec_package_sections=37",
+        "spec_package_bytes={}".format(summary["spec_package"]["bytes"]), "spec_package_sections=38",
         "spec_package_fnv1a={}".format(summary["spec_package"]["fnv1a"]), "spec_commands=64",
-        "pixel_package_bytes={}".format(summary["pixel_package"]["bytes"]), "pixel_package_sections=36",
+        "pixel_package_bytes={}".format(summary["pixel_package"]["bytes"]), "pixel_package_sections=37",
         "pixel_package_fnv1a={}".format(summary["pixel_package"]["fnv1a"]),
         "rgba_fnv1a={}".format(summary["pixel_package"]["rgba_fnv1a"]), "pixel_commands=8",
         "sequential_reads=2", "computed_exact=24", "caption_chromium_delta=4",

@@ -520,12 +520,12 @@ CSS_PROPERTY:fill-rule|000578|000578_css_fill_rule|CSS|fill-rule|IMPLEMENTING
 CSS_PROPERTY:fill-size|000579|000579_css_fill_size|CSS|fill-size|IMPLEMENTING
 CSS_PROPERTY:filter|000580|000580_css_filter|CSS|filter|IMPLEMENTING
 CSS_PROPERTY:fit-tolerance|000581|000581_css_fit_tolerance|CSS|fit-tolerance|IMPLEMENTING
-CSS_PROPERTY:flex|000582|000582_css_flex|CSS|flex|IMPLEMENTING
-CSS_PROPERTY:flex-basis|000583|000583_css_flex_basis|CSS|flex-basis|IMPLEMENTING
+CSS_PROPERTY:flex|000582|000582_css_flex|CSS|flex|PASS
+CSS_PROPERTY:flex-basis|000583|000583_css_flex_basis|CSS|flex-basis|PASS
 CSS_PROPERTY:flex-direction|000584|000584_css_flex_direction|CSS|flex-direction|PASS
-CSS_PROPERTY:flex-flow|000585|000585_css_flex_flow|CSS|flex-flow|IMPLEMENTING
-CSS_PROPERTY:flex-grow|000586|000586_css_flex_grow|CSS|flex-grow|IMPLEMENTING
-CSS_PROPERTY:flex-shrink|000587|000587_css_flex_shrink|CSS|flex-shrink|IMPLEMENTING
+CSS_PROPERTY:flex-flow|000585|000585_css_flex_flow|CSS|flex-flow|PASS
+CSS_PROPERTY:flex-grow|000586|000586_css_flex_grow|CSS|flex-grow|PASS
+CSS_PROPERTY:flex-shrink|000587|000587_css_flex_shrink|CSS|flex-shrink|PASS
 CSS_PROPERTY:flex-wrap|000588|000588_css_flex_wrap|CSS|flex-wrap|PASS
 CSS_PROPERTY:float|000589|000589_css_float|CSS|float|IMPLEMENTING
 CSS_PROPERTY:float-defer|000590|000590_css_float_defer|CSS|float-defer|IMPLEMENTING

@@ -1,0 +1,70 @@
+{
+  "browser": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "core_computed_exact": 37,
+    "flow_computed_exact": 5,
+    "freeze_rectangles_exact": 3,
+    "pixel": {
+      "channel_deltas": 0,
+      "differing_pixels": 0,
+      "max_channel_delta": 0,
+      "ratio": 0.0,
+      "threshold": 0.001,
+      "threshold_pass": true,
+      "total_pixels": 307200
+    }
+  },
+  "browser_pixel_exact": true,
+  "browser_pixel_threshold": 0.001,
+  "browser_pixel_threshold_pass": true,
+  "core_package": {
+    "bytes": 17728,
+    "fnv1a": "0x3452A549",
+    "sections": 33,
+    "sequential_reads": 2
+  },
+  "d3d_non_windows_rejection": false,
+  "d3d_reference_parity": true,
+  "deterministic_crlf_sources": true,
+  "deterministic_repeated_bake": true,
+  "deterministic_reversed_source_order": true,
+  "feature_id": 110,
+  "flow_records": 9,
+  "negative_manifests": 2,
+  "pixel_package": {
+    "batches": 39,
+    "bytes": 25728,
+    "commands": 39,
+    "draw_calls": 39,
+    "fnv1a": "0x76C16717",
+    "rgba_fnv1a": "0xA39F41A5",
+    "sections": 33,
+    "sequential_reads": 2
+  },
+  "pixel_records": 40,
+  "pixel_scope": "grow/shrink/basis, min/max freezing, order, align-self and order-modified paint",
+  "profile": "CSS_FLEXBOX_1_ITEMS",
+  "record_bytes": 18,
+  "records": 37,
+  "schema": 1,
+  "scope": {
+    "align_self": true,
+    "all_item_longhands": true,
+    "browser_identical_claimed": false,
+    "complete_css_flexbox1": false,
+    "flex_and_flow_shorthands": true,
+    "font_raster_parity_claimed": false,
+    "full_w3c_suite": false,
+    "general_margin_border_padding": false,
+    "general_writing_mode_rtl": false,
+    "intrinsic_auto_container_sizing": false,
+    "min_max_clamps": true,
+    "q4_length_percentage_calc_basis": true,
+    "q8_grow_shrink": true,
+    "stable_order_layout_and_paint": true,
+    "total_violation_freezing": true,
+    "two_read_precomputed_layout": true
+  },
+  "section": 118,
+  "status": "PASS"
+}

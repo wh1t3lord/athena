@@ -1,0 +1,54 @@
+* { margin: 0; padding: 0; font-size: 16px; line-height: 16px; }
+html, body { width: 640px; height: 480px; }
+.container { display: flex; position: absolute; width: 300px; height: 50px; }
+.container > div { width: 50px; height: 10px; flex: 0 1 auto; background: #ff0000; }
+.container > div:nth-child(2) { background: #00ff00; }
+.container > div:nth-child(3) { background: #0000ff; }
+#p-grow { left: 0; top: 0; }
+#p-grow > div { flex: 1 1 0; }
+#p-weighted { left: 320px; top: 0; }
+#p-weighted > div:nth-child(1) { flex: 1 1 0; }
+#p-weighted > div:nth-child(2) { flex: 2 1 0; }
+#p-weighted > div:nth-child(3) { flex: 3 1 0; }
+#p-shrink { left: 0; top: 60px; width: 100px; }
+#p-shrink > div { width: 100px; flex-shrink: 1; }
+#p-shrink-weighted { left: 320px; top: 60px; width: 100px; }
+#p-shrink-weighted > div { width: 100px; }
+#p-shrink-weighted > div:nth-child(1) { flex-shrink: 1; }
+#p-shrink-weighted > div:nth-child(2) { flex-shrink: 2; }
+#p-shrink-weighted > div:nth-child(3) { flex-shrink: 3; }
+#p-no-shrink { left: 0; top: 120px; }
+#p-no-shrink > div { width: 100px; flex-shrink: 0; }
+#p-basis-mix { left: 320px; top: 120px; }
+#p-basis-mix > div:nth-child(1) { flex: 0 1 50px; }
+#p-basis-mix > div:nth-child(2) { flex: 0 1 25%; }
+#p-basis-mix > div:nth-child(3) { flex: 1 1 auto; }
+#p-basis-grow { left: 0; top: 180px; }
+#p-basis-grow > div:nth-child(1) { flex: 1 1 50px; }
+#p-basis-grow > div:nth-child(2) { flex: 2 1 50px; }
+#p-basis-grow > div:nth-child(3) { flex: 0 1 50px; }
+#p-min { left: 320px; top: 180px; }
+#p-min > div { flex: 1 1 0; }
+#p-min > div:nth-child(1) { min-width: 120px; }
+#p-max { left: 0; top: 240px; }
+#p-max > div { flex: 1 1 0; }
+#p-max > div:nth-child(1) { max-width: 80px; }
+#p-freeze { left: 320px; top: 240px; }
+#p-freeze > div:nth-child(1) { flex: 2 1 50px; max-width: 60px; }
+#p-freeze > div:nth-child(2) { flex: 1 1 50px; min-width: 100px; }
+#p-freeze > div:nth-child(3) { flex: 1 1 50px; }
+#p-order { left: 0; top: 300px; }
+#p-order > div:nth-child(1) { order: 3; }
+#p-order > div:nth-child(2) { order: 1; }
+#p-order > div:nth-child(3) { order: 2; }
+#p-align { left: 320px; top: 300px; align-items: flex-start; }
+#p-align > div:nth-child(1) { align-self: flex-end; }
+#p-align > div:nth-child(2) { height: 20px; align-self: center; }
+#p-align > div:nth-child(3) { height: auto; align-self: stretch; }
+#p-flow { left: 0; top: 360px; width: 100px; height: 100px; flex-flow: wrap-reverse column; }
+#p-flow > div { width: 20px; height: 30px; }
+#p-order-paint { left: 320px; top: 360px; width: 50px; height: 50px; }
+#p-order-paint > div { width: 50px; height: 50px; margin-left: -50px; flex-shrink: 0; }
+#p-order-paint > div:nth-child(1) { order: 3; }
+#p-order-paint > div:nth-child(2) { order: 1; }
+#p-order-paint > div:nth-child(3) { order: 2; }

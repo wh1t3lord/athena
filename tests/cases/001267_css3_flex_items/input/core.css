@@ -1,0 +1,39 @@
+* { margin: 0; padding: 0; }
+.container { display: flex; }
+.item { width: 10px; height: 10px; }
+#grow { flex-grow: 2.5; }
+#shrink { flex-shrink: 0.5; }
+#basis-length { flex-basis: 40px; }
+#basis-percent { flex-basis: 25%; }
+#basis-calc { flex-basis: calc(20px + 10%); }
+#basis-content { flex-basis: content; }
+#align-start { align-self: flex-start; }
+#align-end { align-self: flex-end; }
+#align-center { align-self: center; }
+#align-baseline { align-self: baseline; }
+#align-stretch { align-self: stretch; }
+#order-value { order: -2; }
+#flex-single { flex: 2; }
+#flex-pair { flex: 2 0.5; }
+#flex-full { flex: 2 0.5 30px; }
+#flex-basis-first { flex: 40px 2; }
+#flex-none { flex: none; }
+#flex-auto { flex: auto; }
+#flex-content { flex: content; }
+#flex-zeroes { flex: 0 0 0; }
+#flex-inherit-parent { flex: 2 0.5 25%; }
+#flex-inherit-child { flex: inherit; }
+#longhand-inherit-parent { flex-grow: 3; flex-shrink: 0.25; flex-basis: 30px; align-self: flex-end; }
+#longhand-inherit-child { flex-grow: inherit; flex-shrink: inherit; flex-basis: inherit; align-self: inherit; }
+#longhand-initial { flex-grow: 2; flex-grow: initial; flex-shrink: 0.5; flex-shrink: initial; flex-basis: 40px; flex-basis: initial; align-self: flex-end; align-self: initial; }
+#longhand-unset { flex-grow: 2; flex-grow: unset; flex-shrink: 0.5; flex-shrink: unset; flex-basis: 40px; flex-basis: unset; align-self: flex-end; align-self: unset; }
+#invalid-values { flex-grow: 1.5; flex-grow: -1; flex-shrink: 0.5; flex-shrink: invalid; flex-basis: 20px; flex-basis: invalid; align-self: center; align-self: invalid; }
+#order-inherit-parent { order: 3; }
+#order-inherit-child { order: inherit; }
+#order-initial { order: 3; order: initial; }
+#cascade { flex: 1; flex-grow: 3 !important; align-self: flex-start; align-self: center; }
+#flow-parent { flex-flow: wrap column; }
+#flow-inherit { flex-flow: inherit; }
+#flow-initial { flex-flow: column wrap; flex-flow: initial; }
+#flow-unset { flex-flow: column wrap; flex-flow: unset; }
+#flow-cascade { flex-flow: row wrap; flex-direction: column !important; }

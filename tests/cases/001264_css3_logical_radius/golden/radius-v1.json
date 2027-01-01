@@ -28,9 +28,9 @@
   "pixel_package": {
     "bytes": 3968,
     "commands": 3,
-    "fnv1a": "0x5D7F502E",
+    "fnv1a": "0x54870349",
     "rgba_fnv1a": "0xA8C753DD",
-    "sections": 35,
+    "sections": 36,
     "sequential_reads": 2
   },
   "pixel_records": 12,
@@ -61,8 +61,8 @@
   "spec_package": {
     "bytes": 6272,
     "commands": 8,
-    "fnv1a": "0xD0BFFC82",
-    "sections": 35,
+    "fnv1a": "0x78547988",
+    "sections": 36,
     "sequential_reads": 2
   },
   "status": "PASS"

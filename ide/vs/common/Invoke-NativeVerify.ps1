@@ -850,6 +850,17 @@ $tests = @(
     ) },
     @{ Name = 'athena_css3_flexbox_d3d11_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001266_css3_flexbox\golden\pixel-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_flex_items_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001267_css3_flex_items\golden\core-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_flex_items_disabled_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_css3_flex_items_pixel_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001267_css3_flex_items\golden\pixel-v1.athb'),
+        (Join-Path $root "build\ide\$Version\flexbox1-items-pixel.rgba")
+    ) },
+    @{ Name = 'athena_css3_flex_items_d3d11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001267_css3_flex_items\golden\pixel-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

@@ -21,9 +21,9 @@ The normative reference is [CSS Logical Properties Level 1 — Flow-Relative Cor
 
 ## Expected behavior
 
-The core package has **6,272 bytes**, 35 sections, eight paint commands, and FNV-1a `0xD0BFFC82`. Section 115 contains 16 records. Brave confirms all seven rectangles. Physical/logical cascade follows declaration order: physical-after produces 4px, logical-after produces 12px, and logical `!important` produces 4px. Vertical percentages use the actual physical axes: a 10%×20% corner becomes 3.6×10.4px in the 36×52 box.
+The core package has **6,272 bytes**, 36 sections, eight paint commands, and FNV-1a `0x78547988`. Section 115 contains 16 records. Brave confirms all seven rectangles. Physical/logical cascade follows declaration order: physical-after produces 4px, logical-after produces 12px, and logical `!important` produces 4px. Vertical percentages use the actual physical axes: a 10%×20% corner becomes 3.6×10.4px in the 36×52 box.
 
-The pixel package has **3,968 bytes**, 35 sections, FNV-1a `0x5D7F502E`, and twelve records. Its three commands have no text runs or glyphs. Geometry is `(0,0,52,36)`, `(0,36,36,52)`, and `(0,88,36,52)`. Reference RGBA FNV-1a is `0xA8C753DD`; both packages load with two sequential reads.
+The pixel package has **3,968 bytes**, 36 sections, FNV-1a `0x54870349`, and twelve records. Its three commands have no text runs or glyphs. Geometry is `(0,0,52,36)`, `(0,36,36,52)`, and `(0,88,36,52)`. Reference RGBA FNV-1a is `0xA8C753DD`; both packages load with two sequential reads.
 
 Brave **159.1.101.68** confirms all three rectangles and twelve corner values. The comparison has **141 differing pixels / 307,200 = 0.045898%**, within the required 0.1% ceiling. Differences are browser antialias coverage around the curved contours; the reference profile uses hard-edge contours. D3D11 explicitly returns `UNSUPPORTED_FEATURE` for these nonzero radii. The failed draw frees the native target, and the test verifies the subsequent release state instead of leaking it.
 

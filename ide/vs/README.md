@@ -6,11 +6,11 @@ This directory contains **ready-to-open `.sln` and `.vcxproj` files**, plus gene
 
 | Directory | IDE/toolchain | Solution | Projects |
 | --- | --- | --- | --- |
-| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 318 core |
-| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 318 core |
-| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 385 core + tools/applications |
-| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 385 core + tools/applications |
-| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 385 core + tools/applications |
+| `vs13` | Visual Studio 2013, v120 | [athena.sln](vs13/athena.sln) | 321 core |
+| `vs17` | Visual Studio 2017, v141 | [athena.sln](vs17/athena.sln) | 321 core |
+| `vs19` | Visual Studio 2019, v142 | [athena.sln](vs19/athena.sln) | 388 core + tools/applications |
+| `vs22` | Visual Studio 2022, v143 | [athena.sln](vs22/athena.sln) | 388 core + tools/applications |
+| `vs26` | Visual Studio 2026, v145 | [athena.sln](vs26/athena.sln) | 388 core + tools/applications |
 
 All projects use relative source and include paths. Object files, libraries, executables, and logs are written only to `build/ide/<version>`, never next to the sources.
 
@@ -123,6 +123,7 @@ VS2013 and VS2017 include:
 - `athena_css3_fragmentation_smoke`, `athena_css3_fragmentation_package_smoke`, `athena_css3_fragmentation_pixel_smoke`, `athena_css3_fragmentation_d3d11_smoke` — Fragmentation3 break records, legacy aliases, linear inline fragments, LTR slice/clone solid decorations and six bounded page ranges with two blank parity pages. Shared CSS1-spacing/CSS2-page opt-ins, upstream and compile-disabled variants are covered; D3D11 matches reference RGBA.
 - `athena_css3_lists_smoke`, `athena_css3_lists_disabled_smoke`, `athena_css3_lists_pixel_smoke`, `athena_css3_lists_d3d11_smoke` — 59 predefined counter styles, 206 oracle cases, custom descriptors, `counter-set`, reversed/signed list starts, string/custom markers and transparent-text geometry. The compile-disabled target returns `NOT_COMPILED`; browser pixel evidence covers geometry, exact glyph sequences are checked in binary tests, and D3D11 matches reference RGBA.
 - `athena_css3_content_smoke`, `athena_css3_content_disabled_smoke`, `athena_css3_content_pixel_smoke`, `athena_css3_content_d3d11_smoke` — named strings, `content()`/`string()`, exact generated ownership and glyph ranges, preorder sibling lookup, transparent-text block geometry, independent switches and D3D11/reference parity.
+- `athena_css3_table_display_smoke`, `athena_css3_table_display_pixel_smoke`, `athena_css3_table_display_d3d11_smoke` — shared Display3/CSS2-table records, all internal mappings, cross-profile layout/paint equality, fixed row-group/caption geometry and Brave pixels. Existing Display3 and CSS2-table disabled executables also reject the shared package.
 - `athena_pmr_string_smoke` — C++11 PMR string SSO, contiguous resource growth, aliases, mutations, lookup, and bounded errors.
 - `athena_pmr_string_disabled_smoke` — physical PMR string feature removal.
 
@@ -248,8 +249,8 @@ To verify a committed solution without regenerating it, call `Invoke-NativeVerif
 
 Coverage:
 
-- VS2013: `Debug/Release × Win32/x64`, 253 unique test executables per configuration.
-- VS2017: x64 Debug, 253 unique core test executables.
+- VS2013: `Debug/Release × Win32/x64`, 256 unique test executables per configuration, plus two shared-package disabled invocations.
+- VS2017: x64 Debug, 256 unique core test executables, plus two shared-package disabled invocations.
 - VS2019/2022/2026: x64 Debug Rebuild and all registered core/tool/application test executables. The `athena_bake` tool is also built and exercised by its integration tests.
 
 ## Requirements

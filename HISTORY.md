@@ -1,5 +1,34 @@
 # Athena — история выполненной работы
 
+## 2027-01-01 — Этап 5.9.3: Table display acceptance
+
+1. **Additive Display3/CSS2-table profile.**
+   - `css2-table` теперь принимается в CSS3 manifest наряду с CSS2/CSS2.1. Builder активирует тот же bounded table engine по independent feature bit 78; Display3 сохраняет feature 100. Новых feature IDs, record ABI changes или section IDs нет.
+   - Shared package загружается двумя sequential reads и использует существующие compile/runtime switches. Оба существующих compile-disabled executables отклоняют его корректно.
+
+2. **Исправление internal column records.**
+   - Regression выявил, что legacy conversion сначала проверял zero display и превращал `table-column-group`/`table-column` в `DISPLAY_NONE`, теряя internal kinds 5/6.
+   - Table internal kind теперь определяется до generic box suppression. Layout по-прежнему не создаёт column boxes, а Display3 records сохраняют `ATHENA_CSS3_DISPLAY_INTERNAL` и правильные kinds.
+   - Все 42 table mappings проверены: table/inline-table используют outer/inner values, а row/header/footer/column groups, rows, cells и captions — internal values.
+
+3. **Cross-profile layout и binary evidence.**
+   - `001253_css3_table_display` содержит **49 Display3 records**, **42 CSS2-table records**, 43 boxes, 20 text runs/glyphs, 132 commands и 40 draw calls. Package — **17 600 bytes / 26 sections**, FNV-1a `0x5647CC21`.
+   - Шестнадцать sections побайтово совпадают с CSS2 golden: DOM nodes, strings/table, attributes, selector lookup, boxes, text runs, glyphs, profile, commands, batches, clips и table records. Это доказывает shared layout/paint behavior без повторного record-only PASS.
+   - `tools/table_display_evidence.py` проверяет repeated/reversed/CRLF determinism, physical preorder, two negative manifests и все mappings.
+
+4. **Fixed-table pixel acceptance.**
+   - Отдельный fixture содержит fixed 320px table, caption и header/body/footer groups по две 160px cells. Footer расположен в source перед body, но визуальные rows идут в порядке header/body/footer.
+   - Pixel package — **7 360 bytes / 27 sections**, FNV-1a `0xF3FFC525`, 16 boxes, 7 glyphs, 14 commands/draw calls, RGBA `0x7C05B5C5`.
+   - Brave **159.1.101.68** подтверждает 14 display values и 8 rectangles; caption/header/body/footer начинаются на y=0/16/32/48. Результат — **0 / 307 200 differing pixels**, D3D11 WARP/reference RGBA совпадает байт-в-байт. Threshold остаётся 0.1%; font raster/browser-identical rendering не заявляются.
+
+5. **Tests, solutions и documentation.**
+   - Добавлены cross-profile C99, pixel и D3D11 targets, corpus и два shared compile-disabled test invocations. Offline solutions получили GUID `0233–0235`, **321/321/388/388/388 projects** и **256 unique native tests** плюс два disabled shared calls.
+   - Добавлены English case README, `docs/css-table-display.md`, root README, IDE documentation и обновлённый CSS2 table profile contract. `AGENTS.md` — **32 399 bytes**, включает additive `css2-table` и case `001253`.
+   - Focused Display3/Table CTest — **10/10**. Полный VS2026 CTest — **1 508/1 508**, **66.30 s**.
+   - VS2013 `Debug/Release × Win32/x64` — **256 unique tests** плюс два shared disabled calls в каждой конфигурации; все успешны. Committed VS2026 native verifier завершился `Native solution verification passed: vs26`.
+   - Manifest validator — **1 253 cases**, registry **144 PASS**, **2 364 focused mappings**, **2 205 baseline mappings**, solutions **5/5**, native registration **256**. Feature registry и table evidence возвращают zero changed files.
+   - Generic table generation for arbitrary elements, contextual internal blockification, full intrinsic column sizing, complete Display3/full WPT/browser-identical rendering не объявляются. По правилу 100 пунктов полная matrix/hosted CI не запускается; после публикации 5.9.3 остаётся **96 пунктов**. Следующий пункт — **5.10 Writing Modes/Ruby/Logical properties**.
+
 ## 2027-01-01 — Этап 5.9.2: CSS Content Level 3
 
 1. **Feature 106 и линейное binary representation.**

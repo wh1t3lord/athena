@@ -1,0 +1,1 @@
+CSS Display Level 3 table acceptance: shared Display3/CSS2-table profile, all internal display mappings, cross-profile layout equality, row groups and fixed-table Brave pixels.

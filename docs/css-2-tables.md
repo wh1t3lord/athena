@@ -2,7 +2,7 @@
 
 ## Feature and binary model
 
-Stable feature 78, `ATHENA_FEATURE_CSS_2_TABLE`, is controlled by default-on `ATHENA_CSS2_TABLE_ENABLED` and an independent extended runtime switch. The `css2-table` manifest directive requires `css-profile css2`; section 54 advertises optional word `0x4000`.
+Stable feature 78, `ATHENA_FEATURE_CSS_2_TABLE`, is controlled by default-on `ATHENA_CSS2_TABLE_ENABLED` and an independent extended runtime switch. The `css2-table` manifest directive accepts CSS2/CSS2.1 and the additive CSS3 manifest profile; section 54 advertises optional word `0x4000`. The shared Display3/CSS2-table acceptance is documented in [`css-table-display.md`](css-table-display.md).
 
 Section 70 version 1 stores 32-byte records: node/parent indices, source row/column, rowspan/colspan, signed-Q4 horizontal/vertical spacing, display/border/caption/empty-cell/layout bytes, flags, RGBA border color, Q4 border width, and reserved data. C99 `athena_css2_table` validates every record, indices, enum ranges, spans, non-negative spacing, reserved fields, and duplicates before returning a lookup. Compile-disabled lookup returns `NOT_COMPILED`; compile-disabled semantic/layout opening rejects the section. Existing header/config ABI and section IDs are unchanged.
 

@@ -141,6 +141,7 @@ from overflow3_evidence import outputs as generate_overflow3_evidence
 from fragmentation3_evidence import outputs as generate_fragmentation3_evidence
 from lists3_evidence import outputs as generate_lists3_evidence
 from content3_evidence import outputs as generate_content3_evidence
+from table_display_evidence import outputs as generate_table_display_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -315,11 +316,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 318),
-        "vs17": ("v141", 318),
-        "vs19": ("v142", 385),
-        "vs22": ("v143", 385),
-        "vs26": ("v145", 385),
+        "vs13": ("v120", 321),
+        "vs17": ("v141", 321),
+        "vs19": ("v142", 388),
+        "vs22": ("v143", 388),
+        "vs26": ("v145", 388),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -6874,6 +6875,88 @@ def validate_content3():
             fail("CSS3 content CTest registration is incomplete: " + target)
 
 
+def validate_table_display():
+    directory = ROOT / "tests/cases/001253_css3_table_display/golden"
+    fields = golden_fields(directory, "table-display-manifest.txt")
+    for key, value in (("schema", 1), ("display_feature_id", 100), ("table_feature_id", 78),
+            ("display_section", 99), ("table_section", 70), ("display_record_bytes", 12),
+            ("table_record_bytes", 32), ("display_records", 49), ("table_records", 42),
+            ("cross_profile_equal_sections", 16), ("column_internal_records_fixed", 2),
+            ("shared_package_bytes", 17600), ("shared_package_sections", 26),
+            ("shared_commands", 132), ("shared_draw_calls", 40), ("pixel_package_bytes", 7360),
+            ("pixel_package_sections", 27), ("pixel_commands", 14), ("pixel_draw_calls", 14),
+            ("pixel_glyphs", 7), ("sequential_reads", 2), ("negative_manifests", 2),
+            ("computed_exact", 14), ("geometry_exact", 8), ("raster_differing_pixels", 0),
+            ("raster_total_pixels", 307200), ("raster_threshold_per_mille", 1),
+            ("raster_threshold_pass", 1), ("compile_disabled_display_rejected", 1),
+            ("compile_disabled_table_rejected", 1), ("deterministic_repeated", 1),
+            ("deterministic_reversed_crlf", 1),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0),
+            ("font_raster_parity_claimed", 0), ("generic_css_table_generation", 0),
+            ("full_intrinsic_column_sizing", 0), ("contextual_internal_blockification", 0),
+            ("complete_css_display3", 0), ("full_w3c_suite", 0), ("browser_identical_claimed", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS3 table display manifest mismatch: " + key)
+    if fields["profile"] != "CSS_DISPLAY_3_TABLE_ACCEPTANCE" or fields["status"] != "PASS" or \
+            fields["pixel_scope"] != "fixed-table-geometry-transparent-text" or \
+            fields["shared_package_fnv1a"] != "0x5647CC21" or \
+            fields["pixel_package_fnv1a"] != "0xF3FFC525" or \
+            fields["rgba_fnv1a"] != "0x7C05B5C5" or float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("CSS3 table display profile/status/identity mismatch")
+    for path, content in generate_table_display_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS3 table display reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "table-display-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_DISPLAY_3_TABLE_ACCEPTANCE" or \
+            evidence["status"] != "PASS" or evidence["display_feature_id"] != 100 or \
+            evidence["table_feature_id"] != 78 or evidence["display_records"] != 49 or \
+            evidence["table_records"] != 42 or evidence["cross_profile_equal_sections"] != 16 or \
+            evidence["column_internal_records_fixed"] != 2 or evidence["negative_manifests"] != 2 or \
+            not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or \
+            not evidence["deterministic_crlf_sources"] or \
+            not evidence["compile_disabled_display_rejected"] or \
+            not evidence["compile_disabled_table_rejected"] or \
+            (sys.platform == "win32" and not evidence["d3d_reference_parity"]) or \
+            (sys.platform != "win32" and not evidence["d3d_non_windows_rejection"]):
+        fail("CSS3 table display evidence inventory mismatch")
+    for name, key in (("shared", "shared_package"), ("pixel", "pixel_package")):
+        binary = (directory / (name + "-v1.athb")).read_bytes()
+        expected = evidence[key]
+        if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+            fail("CSS3 table display package identity mismatch: " + name)
+    rgba = (directory / "pixel-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or \
+            evidence["pixel_package"]["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("CSS3 table display RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["computed_exact"] != 14 or browser["geometry_exact"] != 8 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or pixel["channel_deltas"] != 0 or \
+            pixel["differing_pixels"] * 1000 > pixel["total_pixels"] or not pixel["threshold_pass"]:
+        fail("CSS3 table display Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-pixel.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-pixel.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("CSS3 table display Brave capture identity mismatch")
+    for key in ("generic_css_table_generation", "full_intrinsic_column_sizing",
+                "contextual_internal_blockification", "complete_css_display3", "full_w3c_suite",
+                "font_raster_parity_claimed", "browser_identical_claimed"):
+        if evidence["scope"][key]:
+            fail("CSS3 table display scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_table_display_smoke", "athena_css3_table_display_pixel_smoke",
+                   "athena_css3_table_display_d3d11_smoke", "athena_css3_table_display_corpus",
+                   "athena_css3_table_display_disabled_display3",
+                   "athena_css3_table_display_disabled_table"):
+        if target not in cmake:
+            fail("CSS3 table display CTest registration is incomplete: " + target)
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -7389,8 +7472,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 253:
-        fail("VS2013 runner must invoke 253 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 256:
+        fail("VS2013 runner must invoke 256 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -7682,6 +7765,7 @@ def main():
         validate_fragmentation3()
         validate_lists3()
         validate_content3()
+        validate_table_display()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

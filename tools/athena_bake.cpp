@@ -2026,7 +2026,8 @@ namespace
             {
                 if (css2_table_seen || (*arguments != '\0') ||
                     (config.css_profile != ATHENA_CSS_PROFILE_LEVEL_2 &&
-                        config.css_profile != ATHENA_CSS_PROFILE_LEVEL_2_1))
+                        config.css_profile != ATHENA_CSS_PROFILE_LEVEL_2_1 &&
+                        config.css_profile != ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST))
                 {
                     status = ATHENA_STATUS_INVALID_ARGUMENT;
                     break;
@@ -25675,11 +25676,6 @@ namespace
         style.display3.declaration_index = declaration;
         style.display3.order = order;
         style.display3.visibility = style.visibility_mode;
-        if (style.display == 0u)
-        {
-            style.display3.flags = ATHENA_CSS3_DISPLAY_NONE;
-            return;
-        }
         if (style.table_display >= ATHENA_CSS2_TABLE_ROW_GROUP)
         {
             style.display3.flags = ATHENA_CSS3_DISPLAY_INTERNAL;
@@ -25692,6 +25688,11 @@ namespace
             style.display3.outer = style.table_display == ATHENA_CSS2_TABLE_INLINE ?
                 (uint8_t)ATHENA_CSS3_OUTER_INLINE : (uint8_t)ATHENA_CSS3_OUTER_BLOCK;
             style.display3.inner = ATHENA_CSS3_INNER_TABLE;
+            return;
+        }
+        if (style.display == 0u)
+        {
+            style.display3.flags = ATHENA_CSS3_DISPLAY_NONE;
             return;
         }
         if (style.display == ATHENA_LAYOUT_DISPLAY_INLINE ||
@@ -33879,7 +33880,8 @@ namespace
                 athena_feature_set_contains_extension(&feature_extensions,
                     ATHENA_FEATURE_CSS_2_SIZING) != 0u && semantic.css2_sizing_document()));
             layout.set_css2_table((uint8_t)((config.css_profile == ATHENA_CSS_PROFILE_LEVEL_2 ||
-                config.css_profile == ATHENA_CSS_PROFILE_LEVEL_2_1) &&
+                config.css_profile == ATHENA_CSS_PROFILE_LEVEL_2_1 ||
+                config.css_profile == ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST) &&
                 athena_feature_set_contains_extension(&feature_extensions,
                     ATHENA_FEATURE_CSS_2_TABLE) != 0u && semantic.css2_table_document()));
             layout.set_css2_content((uint8_t)(((config.css_profile == ATHENA_CSS_PROFILE_LEVEL_2 ||

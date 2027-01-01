@@ -1,0 +1,14 @@
+* { margin: 0; padding: 0; font-size: 16px; line-height: 16px; color: transparent; }
+#grid { display: table; table-layout: fixed; width: 320px; border: 0; border-spacing: 0; border-collapse: separate; }
+#caption { display: table-caption; caption-side: top; background: #808080; }
+#head { display: table-header-group; }
+#body { display: table-row-group; }
+#foot { display: table-footer-group; }
+#head-row, #body-row, #foot-row { display: table-row; }
+#h0, #h1, #b0, #b1, #f0, #f1 { display: table-cell; }
+#h0 { background: #ff0000; }
+#h1 { background: #00ff00; }
+#b0 { background: #0000ff; }
+#b1 { background: #ffff00; }
+#f0 { background: #ff00ff; }
+#f1 { background: #00ffff; }

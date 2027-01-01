@@ -1,0 +1,69 @@
+{
+  "browser": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "computed_exact": 14,
+    "geometry_exact": 8,
+    "pixel": {
+      "channel_deltas": 0,
+      "differing_pixels": 0,
+      "max_channel_delta": 0,
+      "ratio": 0.0,
+      "threshold": 0.001,
+      "threshold_pass": true,
+      "total_pixels": 307200
+    }
+  },
+  "browser_pixel_threshold": 0.001,
+  "browser_pixel_threshold_pass": true,
+  "column_internal_records_fixed": 2,
+  "compile_disabled_display_rejected": true,
+  "compile_disabled_table_rejected": true,
+  "cross_profile_equal_sections": 16,
+  "d3d_non_windows_rejection": false,
+  "d3d_reference_parity": true,
+  "deterministic_crlf_sources": true,
+  "deterministic_repeated_bake": true,
+  "deterministic_reversed_source_order": true,
+  "display_feature_id": 100,
+  "display_record_bytes": 12,
+  "display_records": 49,
+  "display_section": 99,
+  "negative_manifests": 2,
+  "pixel_package": {
+    "bytes": 7360,
+    "commands": 14,
+    "draw_calls": 14,
+    "fnv1a": "0xF3FFC525",
+    "glyphs": 7,
+    "rgba_fnv1a": "0x7C05B5C5",
+    "sections": 27,
+    "sequential_reads": 2
+  },
+  "pixel_scope": "fixed table caption, header/body/footer groups and cells with transparent text",
+  "profile": "CSS_DISPLAY_3_TABLE_ACCEPTANCE",
+  "schema": 1,
+  "scope": {
+    "all_internal_display_mappings": true,
+    "browser_identical_claimed": false,
+    "complete_css_display3": false,
+    "contextual_internal_blockification": false,
+    "cross_profile_layout_paint_equality": true,
+    "font_raster_parity_claimed": false,
+    "full_intrinsic_column_sizing": false,
+    "full_w3c_suite": false,
+    "generic_css_table_generation": false,
+    "shared_display3_css2_table_opt_in": true
+  },
+  "shared_package": {
+    "bytes": 17600,
+    "commands": 132,
+    "draw_calls": 40,
+    "fnv1a": "0x5647CC21",
+    "sections": 26
+  },
+  "status": "PASS",
+  "table_feature_id": 78,
+  "table_record_bytes": 32,
+  "table_records": 42,
+  "table_section": 70
+}

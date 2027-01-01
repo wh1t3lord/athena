@@ -34,6 +34,8 @@ A conformance `PASS` requires executable coverage of the linked behavior and app
 CSS2.0 has profile-specific `PASS` [executable and spec-derived evidence](../001219_css2_tables/golden/tables-v1.json). Other CSS2.0 properties and behaviors remain independent.
 CSS2.1 has profile-specific `PASS` [executable and spec-derived evidence](../001227_css21_table_content/golden/table-content-v1.json). Revision deltas and documented limits remain explicit in the focused evidence.
 The overall case remains `IMPLEMENTING` because its other linked profiles still require behavioral evidence.
+CSS3 has profile-specific `PASS` [executable and spec-derived evidence](../001265_css3_logical_keywords/golden/keywords-v1.json). The documented value and raster profile limits remain explicit in the focused evidence.
+The overall case remains `IMPLEMENTING` because its other linked profiles still require behavioral evidence.
 
 `case.txt` binds the stable case ID, status, profile list and input hashes. Changing the inputs requires regenerating the registry and adding real behavioral evidence before changing the status to `PASS`.
 

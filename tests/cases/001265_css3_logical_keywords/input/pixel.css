@@ -1,0 +1,12 @@
+* { margin: 0; padding: 0; color: transparent; font-size: 16px; line-height: 16px; }
+.box { display: block; inline-size: 40px; block-size: 16px; }
+#float-start { float: inline-start; background: #ff0000; }
+#float-end { float: inline-end; background: #00ff00; }
+#clear { clear: inline-start; background: #0000ff; }
+#rtl { direction: rtl; float: inline-start; background: #ffff00; }
+#vertical { writing-mode: vertical-lr; float: inline-start; background: #00ffff; }
+.align { display: block; inline-size: 64px; block-size: 16px; }
+.align span { display: inline-block; inline-size: 8px; block-size: 8px; background: #000000; }
+#align-start { clear: both; text-align: start; }
+#align-end { text-align: end; }
+#align-rtl { direction: rtl; text-align: start; }

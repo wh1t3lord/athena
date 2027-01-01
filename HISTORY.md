@@ -6568,3 +6568,34 @@
    - Manifest gate: **1 264 cases**, **2 370 partial mappings**, solutions **5/5**, native registration **280** — все PASS.
    - Полный VS2026 CTest: **1 543/1 543 за 50.15 s**, включая disabled variants, applications и четыре Logical corpus suites. Committed VS2026 native verifier завершился `Native solution verification passed: vs26`.
    - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась. До неё — **90 пунктов**. Следующий этап — **5.10.3.3.2.2: logical float/clear, text-align и caption-side**.
+
+
+## 2027-01-01 — Этап 5.10.3.3.2.2: Logical keywords и завершение Logical Level 1
+
+1. **Binary records и C99 API.**
+   - Добавлена append-only optional section 116 `ATHENA_PACKAGE_SECTION_LOGICAL_KEYWORDS_1` для feature 109. `athena_css3_logical_keyword_t` имеет стабильные 12 bytes: preorder node, declaration index, property, kind, specified value, containing-block writing mode/direction, physical value, CSS-wide flags и reserved byte.
+   - Реализованы `athena_css3_logical_keyword_at` и `athena_css3_logical_keyword`: indexed и sorted node/property lookup, compile-off `NOT_COMPILED`, runtime-off `UNSUPPORTED_FEATURE`, malformed records `UNSUPPORTED_FORMAT`. Проверяются property/kind/specified value, physical range, direction, flags и declaration ranges.
+   - Baker получил bounded vector с reserve/reset/enable-growth и records для восьми logical values. Старые section IDs и strides не менялись; предыдущие packages получили новую пустую optional section.
+
+2. **Float, clear, text-align и caption-side.**
+   - Реализованы `float: inline-start/end`, `clear: inline-start/end`, `text-align: start/end` и `caption-side: inline-start/end`. Property IDs 236–243 используют bounded lookup, priority arrays увеличены до 244.
+   - Float/clear/caption mapping использует containing block; text-align — writing mode самого элемента. Alias priorities синхронизированы с physical `float`, `clear`, `text-align` и `caption-side`, поэтому source order, specificity и `!important` работают при смешивании logical и physical declarations.
+   - Для vertical floats normal-flow advance отключён. `close_box` использует фактические physical width/height после Writing Modes transform, а не proxy-размеры. Horizontal siblings после floating root не получают лишний flow correction; clear получает правильный transformed bottom.
+   - Empty inline-block boxes получают font-derived baseline и участвуют в start/end alignment даже при отсутствии glyphs. Реализовано bounded box alignment без выделения памяти и без нового parallel layout engine.
+
+3. **Executable evidence и Brave.**
+   - Создан `tests/cases/001265_css3_logical_keywords`: C99 smoke, compile-disabled smoke, reference RGBA writer и D3D11 parity smoke. Core содержит **28 sorted records**, pixel — **8 records**; invalid profile и duplicate manifest отклоняются.
+   - Core package: **14 912 bytes / 36 sections / 64 commands**, FNV-1a `0x0649151C`. Pixel package: **7 552 bytes / 35 sections / 8 commands**, FNV-1a `0xDA604033`; reference RGBA — `0x253474C5`. Оба загружаются двумя sequential reads.
+   - Brave **159.1.101.68** подтверждает **24 computed values** и **5 float positions**. Logical floats, clear и три empty inline-block cases дают **0 / 307 200 pixels**. D3D11 WARP/reference RGBA совпадает побайтово.
+   - Четыре caption values имеют отдельный documented Chromium delta: Brave возвращает `top` для `caption-side:inline-start/end` и physical `left/right`. Спецификация разрешает logical values при поддержке left/right; Athena поддерживает их и выполняет mapping. Delta не выдаётся за browser equality.
+   - `tools/logical1_keywords_evidence.py` проверяет repeated/reversed/CRLF determinism, records, caption values, inline-block baseline, browser metadata/PNG identity и per-pixel threshold. `tools/check_manifests.py` включает отдельный keyword validator и duplicate-key guard.
+
+4. **Registry, previous packages и offline integration.**
+   - `float`, `clear`, `text-align` и `caption-side` связаны с новым executable golden. Итог: **1 265 numbered cases**, **2 370 partial mappings**, **1 099 registry cases / 208 PASS**. Эти четыре свойства уже имели PASS evidence, поэтому общий PASS count не изменился.
+   - Предыдущие Logical packages обновлены с пустой section 116: dimensions **6 080 bytes / 33 sections**, `0xFC49A385`; edges **9 664 bytes / 35 sections**, `0x449DD33F`, pixel `0xFBC3F551`; borders **11 008 bytes / 34 sections**, `0x0674F88A`, pixel **4 544 bytes**, `0x36F7C145`; radius **34 sections**, core `0xA812AE3E`, pixel `0xF0576B31`. Их behavior/RGBA assertions проходят.
+   - Committed solutions перегенерированы: **352 projects VS2013/2017**, **419 projects VS2019/2022/2026**. Batch/PowerShell native runners вызывают четыре новых executables; native registration — **284 unique tests** плюс два shared disabled invocations. Обновлены `AGENTS.md`, root/IDE/case docs, `TASKS.md` и `HISTORY.md`.
+
+5. **Финальная верификация и завершение этапа 5.10.**
+   - Manifest gate: **1 265 cases**, **2 370 partial mappings**, solutions **5/5**, native registration **284** — все PASS; generator `--check` возвращает zero changed files.
+   - Полный VS2026 CTest: **1 548/1 548 за 66.80 s**, включая disabled variants, applications и пять Logical corpus suites. Committed VS2026 native verifier завершился `Native solution verification passed: vs26`.
+   - Общий этап **5.10 Writing Modes/Ruby/Logical properties** завершён: dimensions, margins/padding/insets, borders, radii, float/clear, text-align и caption-side имеют executable evidence. Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась. До неё — **89 пунктов**. Следующий этап — **5.11 Flexbox**.

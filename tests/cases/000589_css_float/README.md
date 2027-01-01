@@ -41,6 +41,8 @@ CSS1 has profile-specific `PASS` [executable and spec-derived evidence](../00120
 The overall case remains `IMPLEMENTING` because its other linked CSS profiles still require behavioral evidence.
 CSS2.1 has profile-specific `PASS` [executable and spec-derived evidence](../001208_css1_float_clear/golden/float-v1.json). Revision deltas and documented limits remain explicit in the focused evidence.
 The overall case remains `IMPLEMENTING` because its other linked profiles still require behavioral evidence.
+CSS3 has profile-specific `PASS` [executable and spec-derived evidence](../001265_css3_logical_keywords/golden/keywords-v1.json). The documented value and raster profile limits remain explicit in the focused evidence.
+The overall case remains `IMPLEMENTING` because its other linked profiles still require behavioral evidence.
 
 `case.txt` binds the stable case ID, status, profile list and input hashes. Changing the inputs requires regenerating the registry and adding real behavioral evidence before changing the status to `PASS`.
 

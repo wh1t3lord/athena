@@ -828,6 +828,17 @@ $tests = @(
     ) },
     @{ Name = 'athena_css3_logical_radius_d3d11_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001264_css3_logical_radius\golden\pixel-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_logical_keywords_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001265_css3_logical_keywords\golden\keywords-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_logical_keywords_disabled_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_css3_logical_keywords_pixel_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001265_css3_logical_keywords\golden\pixel-v1.athb'),
+        (Join-Path $root "build\ide\$Version\logical1-keywords-pixel.rgba")
+    ) },
+    @{ Name = 'athena_css3_logical_keywords_d3d11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001265_css3_logical_keywords\golden\pixel-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

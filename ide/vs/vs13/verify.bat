@@ -309,6 +309,10 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_logical_radius_disabled_smoke.exe" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_logical_radius_pixel_smoke.exe" "%ATHENA_ROOT%\tests\cases\001264_css3_logical_radius\golden\pixel-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\logical1-radius-pixel.rgba" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_logical_radius_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001264_css3_logical_radius\golden\pixel-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_logical_keywords_smoke.exe" "%ATHENA_ROOT%\tests\cases\001265_css3_logical_keywords\golden\keywords-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_logical_keywords_disabled_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_logical_keywords_pixel_smoke.exe" "%ATHENA_ROOT%\tests\cases\001265_css3_logical_keywords\golden\pixel-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\logical1-keywords-pixel.rgba" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_logical_keywords_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001265_css3_logical_keywords\golden\pixel-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

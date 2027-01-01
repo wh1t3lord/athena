@@ -439,6 +439,10 @@ CSS3_PROPERTY_EVIDENCE = {
     ("CSS_LOGICAL_1", "border-start-end-radius"): ("001264_css3_logical_radius", "golden/radius-v1.json"),
     ("CSS_LOGICAL_1", "border-end-start-radius"): ("001264_css3_logical_radius", "golden/radius-v1.json"),
     ("CSS_LOGICAL_1", "border-end-end-radius"): ("001264_css3_logical_radius", "golden/radius-v1.json"),
+    ("CSS_LOGICAL_1", "float"): ("001265_css3_logical_keywords", "golden/keywords-v1.json"),
+    ("CSS_LOGICAL_1", "clear"): ("001265_css3_logical_keywords", "golden/keywords-v1.json"),
+    ("CSS_LOGICAL_1", "text-align"): ("001265_css3_logical_keywords", "golden/keywords-v1.json"),
+    ("CSS_LOGICAL_1", "caption-side"): ("001265_css3_logical_keywords", "golden/keywords-v1.json"),
 }
 
 

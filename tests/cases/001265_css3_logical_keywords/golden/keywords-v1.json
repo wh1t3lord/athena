@@ -1,0 +1,65 @@
+{
+  "browser": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "caption_delta_count": 4,
+    "computed_exact": 24,
+    "float_geometry_exact": 5,
+    "inline_block_geometry_exact": 3,
+    "pixel": {
+      "channel_deltas": 0,
+      "differing_pixels": 0,
+      "max_channel_delta": 0,
+      "ratio": 0.0,
+      "threshold": 0.001,
+      "threshold_pass": true,
+      "total_pixels": 307200
+    }
+  },
+  "browser_pixel_threshold": 0.001,
+  "browser_pixel_threshold_pass": true,
+  "d3d_non_windows_rejection": false,
+  "d3d_reference_parity": true,
+  "deterministic_crlf_sources": true,
+  "deterministic_repeated_bake": true,
+  "deterministic_reversed_source_order": true,
+  "feature_id": 109,
+  "negative_manifests": 2,
+  "pixel_package": {
+    "bytes": 7552,
+    "commands": 8,
+    "fnv1a": "0xDA604033",
+    "rgba_fnv1a": "0x253474C5",
+    "sections": 35,
+    "sequential_reads": 2
+  },
+  "pixel_records": 8,
+  "pixel_scope": "logical floats, clear and empty inline-block baseline/alignment without visible text",
+  "profile": "CSS_LOGICAL_1_KEYWORDS",
+  "record_bytes": 12,
+  "records": 28,
+  "schema": 1,
+  "scope": {
+    "all_eight_logical_keywords": true,
+    "browser_identical_claimed": false,
+    "caption_chromium_delta_documented": true,
+    "clear_and_inline_block_baseline": true,
+    "complete_css_logical1": false,
+    "containing_block_mapping": true,
+    "font_raster_parity_claimed": false,
+    "full_w3c_suite": false,
+    "general_multiline_inline_block": false,
+    "physical_logical_cascade": true,
+    "two_read_precomputed_layout": true,
+    "vertical_float_bounds": true,
+    "vertical_table_layout": false
+  },
+  "section": 116,
+  "spec_package": {
+    "bytes": 14912,
+    "commands": 64,
+    "fnv1a": "0x0649151C",
+    "sections": 36,
+    "sequential_reads": 2
+  },
+  "status": "PASS"
+}

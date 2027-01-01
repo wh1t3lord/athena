@@ -1,0 +1,14 @@
+* { margin: 0; padding: 0; font-size: 16px; line-height: 16px; }
+div { inline-size: 40px; block-size: 16px; }
+#float-start { float: inline-start; clear: inline-start; text-align: start; }
+#float-end { float: inline-end; clear: inline-end; text-align: end; }
+#rtl { direction: rtl; float: inline-start; clear: inline-end; text-align: start; }
+#vertical { writing-mode: vertical-lr; float: inline-start; clear: inline-end; text-align: end; }
+#vertical-rtl { writing-mode: vertical-rl; direction: rtl; float: inline-end; clear: inline-start; text-align: end; }
+#physical-after { float: inline-start; float: right; clear: inline-start; clear: right; text-align: start; text-align: right; }
+#logical-after { float: right; float: inline-start; clear: right; clear: inline-start; text-align: right; text-align: start; }
+#important { float: inline-start !important; float: right; clear: inline-start !important; clear: right; text-align: start !important; text-align: right; }
+#caption-start caption { caption-side: inline-start; }
+#caption-end caption { caption-side: inline-end; }
+#caption-vertical caption { writing-mode: vertical-lr; caption-side: inline-start; }
+#caption-vertical-rtl caption { writing-mode: vertical-rl; direction: rtl; caption-side: inline-end; }

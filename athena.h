@@ -484,6 +484,9 @@
 #ifndef ATHENA_FLEXBOX1_ENABLED
     #define ATHENA_FLEXBOX1_ENABLED 1
 #endif
+#ifndef ATHENA_GRID1_ENABLED
+    #define ATHENA_GRID1_ENABLED 1
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 1
 #endif
@@ -824,6 +827,9 @@
 #ifndef ATHENA_FLEXBOX1_ENABLED
     #define ATHENA_FLEXBOX1_ENABLED 0
 #endif
+#ifndef ATHENA_GRID1_ENABLED
+    #define ATHENA_GRID1_ENABLED 0
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 0
 #endif
@@ -1042,7 +1048,8 @@ enum
     ATHENA_FEATURE_WRITING_3 = 107,
     ATHENA_FEATURE_RUBY_1 = 108,
     ATHENA_FEATURE_LOGICAL_1 = 109,
-    ATHENA_FEATURE_FLEXBOX_1 = 110
+    ATHENA_FEATURE_FLEXBOX_1 = 110,
+    ATHENA_FEATURE_GRID_1 = 111
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -1434,6 +1441,9 @@ enum
     ATHENA_PACKAGE_SECTION_LOGICAL_KEYWORDS_1 = 116,
     ATHENA_PACKAGE_SECTION_FLEX_CONTAINER_1 = 117,
     ATHENA_PACKAGE_SECTION_FLEX_ITEM_1 = 118,
+    ATHENA_PACKAGE_SECTION_GRID_CONTAINER_1 = 119,
+    ATHENA_PACKAGE_SECTION_GRID_TRACK_1 = 120,
+    ATHENA_PACKAGE_SECTION_GRID_ITEM_1 = 121,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -4263,6 +4273,84 @@ enum
     ATHENA_CSS3_FLEX_ITEM_FLAGS_MASK = 31
 };
 
+typedef struct athena_css3_grid_container_t
+{
+    uint16_t node_index;
+    uint16_t first_track;
+    uint16_t column_count;
+    uint16_t row_count;
+    uint16_t declaration_index;
+    uint8_t display;
+    uint8_t flags;
+} athena_css3_grid_container_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css3_grid_container_t) == 12u,
+    "athena_css3_grid_container_t must remain exactly 12 bytes");
+
+enum
+{
+    ATHENA_CSS3_GRID_DISPLAY_BLOCK = 1,
+    ATHENA_CSS3_GRID_DISPLAY_INLINE = 2,
+    ATHENA_CSS3_GRID_CONTAINER_INLINE = 1,
+    ATHENA_CSS3_GRID_CONTAINER_INHERIT = 2,
+    ATHENA_CSS3_GRID_CONTAINER_INITIAL = 4,
+    ATHENA_CSS3_GRID_CONTAINER_UNSET = 8,
+    ATHENA_CSS3_GRID_CONTAINER_FLAGS_MASK = 15
+};
+
+typedef struct athena_css3_grid_track_t
+{
+    uint16_t node_index;
+    uint16_t declaration_index;
+    int16_t length_q4;
+    int16_t percentage_q4;
+    uint8_t axis;
+    uint8_t kind;
+    uint8_t flags;
+    uint8_t reserved;
+} athena_css3_grid_track_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css3_grid_track_t) == 12u,
+    "athena_css3_grid_track_t must remain exactly 12 bytes");
+
+enum
+{
+    ATHENA_CSS3_GRID_AXIS_COLUMN = 0,
+    ATHENA_CSS3_GRID_AXIS_ROW = 1,
+    ATHENA_CSS3_GRID_TRACK_LENGTH = 1,
+    ATHENA_CSS3_GRID_TRACK_PERCENTAGE = 2,
+    ATHENA_CSS3_GRID_TRACK_CALC = 3,
+    ATHENA_CSS3_GRID_TRACK_INHERIT = 1,
+    ATHENA_CSS3_GRID_TRACK_INITIAL = 2,
+    ATHENA_CSS3_GRID_TRACK_UNSET = 4,
+    ATHENA_CSS3_GRID_TRACK_FLAGS_MASK = 7
+};
+
+typedef struct athena_css3_grid_item_t
+{
+    uint16_t node_index;
+    uint16_t declaration_index;
+    uint16_t column_line;
+    uint16_t row_line;
+    uint8_t column_span;
+    uint8_t row_span;
+    uint8_t flags;
+    uint8_t reserved;
+} athena_css3_grid_item_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css3_grid_item_t) == 12u,
+    "athena_css3_grid_item_t must remain exactly 12 bytes");
+
+enum
+{
+    ATHENA_CSS3_GRID_ITEM_COLUMN_EXPLICIT = 1,
+    ATHENA_CSS3_GRID_ITEM_ROW_EXPLICIT = 2,
+    ATHENA_CSS3_GRID_ITEM_INHERIT = 4,
+    ATHENA_CSS3_GRID_ITEM_INITIAL = 8,
+    ATHENA_CSS3_GRID_ITEM_UNSET = 16,
+    ATHENA_CSS3_GRID_ITEM_FLAGS_MASK = 31
+};
+
 #define ATHENA_FONT_TAG(a, b, c, d) \
     (((uint32_t)(a) << 24u) | ((uint32_t)(b) << 16u) | ((uint32_t)(c) << 8u) | (uint32_t)(d))
 #define ATHENA_FONT_TAG_KERN ATHENA_FONT_TAG('k', 'e', 'r', 'n')
@@ -5887,6 +5975,31 @@ athena_status_t athena_css3_flex_item(const athena_semantic_image_t* image,
     uint16_t node_index, const athena_feature_extension_t* extension,
     athena_css3_flex_item_t* record) ATHENA_NOEXCEPT;
 
+/** Returns one explicit grid container record from versioned section 119. */
+athena_status_t athena_css3_grid_container_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_grid_container_t* record) ATHENA_NOEXCEPT;
+/** Looks up grid tracks and display by preorder node. */
+athena_status_t athena_css3_grid_container(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_css3_grid_container_t* record) ATHENA_NOEXCEPT;
+/** Returns one fixed/percentage explicit track from versioned section 120. */
+athena_status_t athena_css3_grid_track_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_grid_track_t* record) ATHENA_NOEXCEPT;
+/** Looks up one zero-based track within a grid container and axis. */
+athena_status_t athena_css3_grid_track(const athena_semantic_image_t* image,
+    uint16_t node_index, uint8_t axis, uint16_t track_index,
+    const athena_feature_extension_t* extension, athena_css3_grid_track_t* record) ATHENA_NOEXCEPT;
+/** Returns one placed grid item record from versioned section 121. */
+athena_status_t athena_css3_grid_item_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_grid_item_t* record) ATHENA_NOEXCEPT;
+/** Looks up one-based grid lines, spans and explicit-placement flags by preorder node. */
+athena_status_t athena_css3_grid_item(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_css3_grid_item_t* record) ATHENA_NOEXCEPT;
+
 /** Produces one deterministic rect fragment for a styled border side. Increasing
  * rect_index until zero enumerates the side without allocation or style caches. */
 uint8_t athena_css1_border_style_rect(const athena_layout_box_t* box,
@@ -7474,6 +7587,12 @@ athena_feature_set_t athena_get_compiled_feature_extensions(void) ATHENA_NOEXCEP
     set.words[(ATHENA_FEATURE_FLEXBOX_1 - ATHENA_FEATURE_EXTENSION_BASE) /
         ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
         ((ATHENA_FEATURE_FLEXBOX_1 - ATHENA_FEATURE_EXTENSION_BASE) %
+            ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_GRID1_ENABLED
+    set.words[(ATHENA_FEATURE_GRID_1 - ATHENA_FEATURE_EXTENSION_BASE) /
+        ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
+        ((ATHENA_FEATURE_GRID_1 - ATHENA_FEATURE_EXTENSION_BASE) %
             ATHENA_FEATURE_BITS_PER_WORD));
 #endif
     return set;
@@ -30916,6 +31035,319 @@ athena_status_t athena_css3_flex_item_at(const athena_semantic_image_t* image,
 athena_status_t athena_css3_flex_item(const athena_semantic_image_t* image,
     uint16_t node_index, const athena_feature_extension_t* extension,
     athena_css3_flex_item_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)node_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+#endif
+
+#if ATHENA_GRID1_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+static athena_status_t athena_detail_grid1_extension(
+    const athena_feature_extension_t* extension) ATHENA_NOEXCEPT
+{
+    if (extension == 0) return ATHENA_STATUS_SUCCESS;
+    const athena_status_t status = athena_feature_extension_validate(extension);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    const uint16_t relative = ATHENA_FEATURE_GRID_1 - ATHENA_FEATURE_EXTENSION_BASE;
+    return (extension->enabled_features[relative / ATHENA_FEATURE_BITS_PER_WORD] &
+        (uint16_t)((uint16_t)1u << (relative % ATHENA_FEATURE_BITS_PER_WORD))) != 0u ?
+        (athena_status_t)ATHENA_STATUS_SUCCESS : (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+}
+
+static athena_status_t athena_detail_grid_container_view(const athena_semantic_image_t* image,
+    athena_package_section_view_t* view) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_semantic_valid(image)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (!athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_GRID_CONTAINER_1, &section)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    const athena_status_t status = athena_package_section_view(&image->package->header,
+        image->package->payload, &section, view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view->version != ATHENA_PACKAGE_SECTION_VERSION || view->flags != 0u ||
+        view->stride != sizeof(athena_css3_grid_container_t)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    uint16_t previous_node = 0u;
+    for (uint16_t index = 0u; index < view->count; ++index)
+    {
+        athena_css3_grid_container_t record;
+        memcpy(&record, view->data + (size_t)index * sizeof(record), sizeof(record));
+        if (record.node_index >= image->nodes.count || record.column_count == 0u ||
+            record.row_count == 0u ||
+            (record.display != ATHENA_CSS3_GRID_DISPLAY_BLOCK &&
+                record.display != ATHENA_CSS3_GRID_DISPLAY_INLINE) ||
+            ((record.display == ATHENA_CSS3_GRID_DISPLAY_INLINE) !=
+                ((record.flags & ATHENA_CSS3_GRID_CONTAINER_INLINE) != 0u)) ||
+            (record.flags & (uint8_t)~ATHENA_CSS3_GRID_CONTAINER_FLAGS_MASK) != 0u ||
+            ((record.flags & ATHENA_CSS3_GRID_CONTAINER_INHERIT) != 0u &&
+                (record.flags & (ATHENA_CSS3_GRID_CONTAINER_INITIAL |
+                    ATHENA_CSS3_GRID_CONTAINER_UNSET)) != 0u) ||
+            ((record.flags & ATHENA_CSS3_GRID_CONTAINER_INITIAL) != 0u &&
+                (record.flags & ATHENA_CSS3_GRID_CONTAINER_UNSET) != 0u) ||
+            record.declaration_index == ATHENA_INVALID_ID16 ||
+            record.declaration_index >= image->declarations.count ||
+            (index != 0u && record.node_index <= previous_node)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        previous_node = record.node_index;
+    }
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_grid_track_view(const athena_semantic_image_t* image,
+    athena_package_section_view_t* view) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_semantic_valid(image)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (!athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_GRID_TRACK_1, &section)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    const athena_status_t status = athena_package_section_view(&image->package->header,
+        image->package->payload, &section, view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view->version != ATHENA_PACKAGE_SECTION_VERSION || view->flags != 0u ||
+        view->stride != sizeof(athena_css3_grid_track_t)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    uint16_t previous_node = 0u;
+    uint8_t previous_axis = 0u;
+    for (uint16_t index = 0u; index < view->count; ++index)
+    {
+        athena_css3_grid_track_t record;
+        memcpy(&record, view->data + (size_t)index * sizeof(record), sizeof(record));
+        if (record.node_index >= image->nodes.count || record.axis > ATHENA_CSS3_GRID_AXIS_ROW ||
+            record.kind < ATHENA_CSS3_GRID_TRACK_LENGTH || record.kind > ATHENA_CSS3_GRID_TRACK_CALC ||
+            record.length_q4 < 0 || record.percentage_q4 < 0 || record.reserved != 0u ||
+            (record.kind == ATHENA_CSS3_GRID_TRACK_LENGTH && record.percentage_q4 != 0) ||
+            (record.kind == ATHENA_CSS3_GRID_TRACK_PERCENTAGE && record.length_q4 != 0) ||
+            (record.kind == ATHENA_CSS3_GRID_TRACK_CALC &&
+                (record.length_q4 == 0 || record.percentage_q4 == 0)) ||
+            (record.flags & (uint8_t)~ATHENA_CSS3_GRID_TRACK_FLAGS_MASK) != 0u ||
+            ((record.flags & ATHENA_CSS3_GRID_TRACK_INHERIT) != 0u &&
+                (record.flags & (ATHENA_CSS3_GRID_TRACK_INITIAL |
+                    ATHENA_CSS3_GRID_TRACK_UNSET)) != 0u) ||
+            ((record.flags & ATHENA_CSS3_GRID_TRACK_INITIAL) != 0u &&
+                (record.flags & ATHENA_CSS3_GRID_TRACK_UNSET) != 0u) ||
+            record.declaration_index == ATHENA_INVALID_ID16 ||
+            record.declaration_index >= image->declarations.count ||
+            (index != 0u && (record.node_index < previous_node ||
+                (record.node_index == previous_node && record.axis < previous_axis))))
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        previous_node = record.node_index;
+        previous_axis = record.axis;
+    }
+    athena_package_section_view_t containers;
+    const athena_status_t container_status = athena_detail_grid_container_view(image, &containers);
+    if (container_status != ATHENA_STATUS_SUCCESS) return container_status;
+    uint32_t expected = 0u;
+    for (uint16_t index = 0u; index < containers.count; ++index)
+    {
+        athena_css3_grid_container_t record;
+        memcpy(&record, containers.data + (size_t)index * sizeof(record), sizeof(record));
+        if (record.first_track != expected) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        expected += (uint32_t)record.column_count + record.row_count;
+        for (uint16_t track = 0u; track < record.column_count + record.row_count; ++track)
+        {
+            athena_css3_grid_track_t value;
+            if (record.first_track + track >= view->count) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            memcpy(&value, view->data + (size_t)(record.first_track + track) * sizeof(value), sizeof(value));
+            if (value.node_index != record.node_index ||
+                value.axis != (track < record.column_count ? ATHENA_CSS3_GRID_AXIS_COLUMN :
+                    ATHENA_CSS3_GRID_AXIS_ROW)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+    }
+    return expected == view->count ? (athena_status_t)ATHENA_STATUS_SUCCESS :
+        (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+}
+
+static athena_status_t athena_detail_grid_item_view(const athena_semantic_image_t* image,
+    athena_package_section_view_t* view) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_semantic_valid(image)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (!athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_GRID_ITEM_1, &section)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    const athena_status_t status = athena_package_section_view(&image->package->header,
+        image->package->payload, &section, view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view->version != ATHENA_PACKAGE_SECTION_VERSION || view->flags != 0u ||
+        view->stride != sizeof(athena_css3_grid_item_t)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    uint16_t previous_node = 0u;
+    for (uint16_t index = 0u; index < view->count; ++index)
+    {
+        athena_css3_grid_item_t record;
+        memcpy(&record, view->data + (size_t)index * sizeof(record), sizeof(record));
+        if (record.node_index >= image->nodes.count || record.column_line == 0u ||
+            record.row_line == 0u || record.column_span == 0u || record.row_span == 0u ||
+            record.reserved != 0u ||
+            (record.flags & (uint8_t)~ATHENA_CSS3_GRID_ITEM_FLAGS_MASK) != 0u ||
+            ((record.flags & ATHENA_CSS3_GRID_ITEM_INHERIT) != 0u &&
+                (record.flags & (ATHENA_CSS3_GRID_ITEM_INITIAL |
+                    ATHENA_CSS3_GRID_ITEM_UNSET)) != 0u) ||
+            ((record.flags & ATHENA_CSS3_GRID_ITEM_INITIAL) != 0u &&
+                (record.flags & ATHENA_CSS3_GRID_ITEM_UNSET) != 0u) ||
+            (record.declaration_index != ATHENA_INVALID_ID16 &&
+                record.declaration_index >= image->declarations.count) ||
+            (record.declaration_index == ATHENA_INVALID_ID16 &&
+                (record.flags & (ATHENA_CSS3_GRID_ITEM_INHERIT | ATHENA_CSS3_GRID_ITEM_INITIAL |
+                    ATHENA_CSS3_GRID_ITEM_UNSET)) != 0u) ||
+            (index != 0u && record.node_index <= previous_node)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        previous_node = record.node_index;
+    }
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_grid_container_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_grid_container_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_grid1_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_grid_container_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (record_index >= view.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memcpy(record, view.data + (size_t)record_index * sizeof(*record), sizeof(*record));
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_grid_container(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_css3_grid_container_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_grid1_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    if (!athena_detail_semantic_valid(image) || node_index >= image->nodes.count)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_grid_container_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    uint16_t left = 0u, right = view.count;
+    while (left < right)
+    {
+        const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+        athena_css3_grid_container_t candidate;
+        memcpy(&candidate, view.data + (size_t)middle * sizeof(candidate), sizeof(candidate));
+        if (candidate.node_index < node_index) left = (uint16_t)(middle + 1u);
+        else right = middle;
+    }
+    if (left == view.count) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    memcpy(record, view.data + (size_t)left * sizeof(*record), sizeof(*record));
+    return record->node_index == node_index ? (athena_status_t)ATHENA_STATUS_SUCCESS :
+        (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+}
+
+athena_status_t athena_css3_grid_track_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_grid_track_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_grid1_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_grid_track_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (record_index >= view.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memcpy(record, view.data + (size_t)record_index * sizeof(*record), sizeof(*record));
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_grid_track(const athena_semantic_image_t* image,
+    uint16_t node_index, uint8_t axis, uint16_t track_index,
+    const athena_feature_extension_t* extension, athena_css3_grid_track_t* record) ATHENA_NOEXCEPT
+{
+    athena_css3_grid_container_t container;
+    const athena_status_t status = athena_css3_grid_container(image, node_index, extension, &container);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (axis > ATHENA_CSS3_GRID_AXIS_ROW || (axis == ATHENA_CSS3_GRID_AXIS_COLUMN &&
+        track_index >= container.column_count) || (axis == ATHENA_CSS3_GRID_AXIS_ROW &&
+        track_index >= container.row_count)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    const uint16_t index = (uint16_t)(container.first_track + track_index +
+        (axis == ATHENA_CSS3_GRID_AXIS_ROW ? container.column_count : 0u));
+    return athena_css3_grid_track_at(image, index, extension, record);
+}
+
+athena_status_t athena_css3_grid_item_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_grid_item_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_grid1_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_grid_item_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (record_index >= view.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memcpy(record, view.data + (size_t)record_index * sizeof(*record), sizeof(*record));
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_grid_item(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_css3_grid_item_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_grid1_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    if (!athena_detail_semantic_valid(image) || node_index >= image->nodes.count)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_grid_item_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    uint16_t left = 0u, right = view.count;
+    while (left < right)
+    {
+        const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+        athena_css3_grid_item_t candidate;
+        memcpy(&candidate, view.data + (size_t)middle * sizeof(candidate), sizeof(candidate));
+        if (candidate.node_index < node_index) left = (uint16_t)(middle + 1u);
+        else right = middle;
+    }
+    if (left == view.count) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    memcpy(record, view.data + (size_t)left * sizeof(*record), sizeof(*record));
+    return record->node_index == node_index ? (athena_status_t)ATHENA_STATUS_SUCCESS :
+        (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+}
+#else
+athena_status_t athena_css3_grid_container_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_grid_container_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)record_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_css3_grid_container(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_css3_grid_container_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)node_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_css3_grid_track_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_grid_track_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)record_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_css3_grid_track(const athena_semantic_image_t* image,
+    uint16_t node_index, uint8_t axis, uint16_t track_index,
+    const athena_feature_extension_t* extension, athena_css3_grid_track_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)node_index; (void)axis; (void)track_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_css3_grid_item_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_grid_item_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)record_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_css3_grid_item(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_css3_grid_item_t* record) ATHENA_NOEXCEPT
 {
     (void)image; (void)node_index; (void)extension; (void)record;
     return ATHENA_STATUS_NOT_COMPILED;

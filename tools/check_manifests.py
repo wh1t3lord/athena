@@ -167,6 +167,7 @@ from flexbox1_inline_sequence_evidence import outputs as generate_flexbox1_inlin
 from flexbox1_vertical_intrinsic_evidence import outputs as generate_flexbox1_vertical_intrinsic_evidence
 from flexbox1_vertical_static_evidence import outputs as generate_flexbox1_vertical_static_evidence
 from flexbox1_deep_inline_evidence import outputs as generate_flexbox1_deep_inline_evidence
+from grid1_explicit_evidence import outputs as generate_grid1_explicit_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -341,11 +342,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 393),
-        "vs17": ("v141", 393),
-        "vs19": ("v142", 460),
-        "vs22": ("v143", 460),
-        "vs26": ("v145", 460),
+        "vs13": ("v120", 397),
+        "vs17": ("v141", 397),
+        "vs19": ("v142", 464),
+        "vs22": ("v143", 464),
+        "vs26": ("v145", 464),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -8998,6 +8999,87 @@ def validate_flexbox1_deep_inline():
         fail("Deep inline implementation is missing")
 
 
+def validate_grid1_explicit():
+    directory = ROOT / "tests/cases/001284_css3_grid_explicit/golden"
+    fields = golden_fields(directory, "explicit-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 111), ("container_records", 3),
+            ("track_records", 12), ("item_records", 8), ("clip_records", 8),
+            ("named_rectangles", 11), ("commands", 8), ("batches", 8), ("draw_calls", 8),
+            ("negative_manifests", 2), ("compile_time_disabled_smoke", 1),
+            ("runtime_disabled_smoke", 1), ("malformed_record_rejection", 1),
+            ("package_bytes", 7104), ("package_sections", 34), ("rgba_fnv1a", 0xC53E191D),
+            ("sequential_reads", 2), ("browser_rectangles_exact", 11), ("raster_differing_pixels", 0),
+            ("raster_total_pixels", 307200), ("raster_threshold_pass", 1), ("raster_exact", 1),
+            ("deterministic_repeated", 1), ("deterministic_reversed_crlf", 1),
+            ("explicit_fixed_lengths", 1), ("explicit_percentages", 1),
+            ("automatic_row_placement", 1), ("definite_line_placement", 1),
+            ("occupied_cell_avoidance", 1), ("default_stretch", 1), ("linear_binary_records", 1),
+            ("spanning", 0), ("flexible_tracks", 0), ("intrinsic_tracks", 0),
+            ("implicit_tracks", 0), ("alignment", 0), ("complete_css_grid1", 0), ("full_w3c_suite", 0),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Grid explicit manifest mismatch: " + key)
+    if fields["profile"] != "CSS_GRID_1_EXPLICIT" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0xA136812A" or \
+            fields["pixel_scope"] != "explicit-fixed-percentage-grid-rectangles" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Grid explicit profile/status/identity mismatch")
+    for path, content in generate_grid1_explicit_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Grid explicit reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "explicit-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_GRID_1_EXPLICIT" or \
+            evidence["status"] != "PASS" or evidence["feature_id"] != 111 or \
+            evidence["container_records"] != 3 or evidence["track_records"] != 12 or \
+            evidence["item_records"] != 8 or evidence["named_rectangles"] != 11 or \
+            evidence["commands"] != 8 or evidence["batches"] != 8 or evidence["draw_calls"] != 8 or \
+            not evidence["compile_time_disabled_smoke"] or not evidence["runtime_disabled_smoke"] or \
+            not evidence["malformed_record_rejection"] or not evidence["browser_pixel_exact"] or \
+            not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or not evidence["deterministic_crlf_sources"]:
+        fail("Grid explicit evidence inventory mismatch")
+    binary = (directory / "explicit-v1.athb").read_bytes()
+    expected = evidence["package"]
+    if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["sections"] != 34 or expected["sequential_reads"] != 2:
+        fail("Grid explicit package identity mismatch")
+    rgba = (directory / "explicit-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("Grid explicit RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["rectangles_exact"] != 11 or browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or not pixel["threshold_pass"]:
+        fail("Grid explicit Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-explicit.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-explicit.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("Grid explicit Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("explicit_fixed_lengths", "explicit_percentages", "automatic_row_placement",
+                "definite_line_placement", "occupied_cell_avoidance", "default_stretch",
+                "linear_binary_records"):
+        if not scope[key]:
+            fail("Grid explicit implemented-scope mismatch: " + key)
+    for key in ("spanning", "flexible_tracks", "intrinsic_tracks", "implicit_tracks", "alignment",
+                "complete_css_grid1", "full_w3c_suite", "browser_identical_claimed"):
+        if scope[key]:
+            fail("Grid explicit scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_grid_explicit_smoke", "athena_css3_grid_disabled_smoke",
+                   "athena_css3_grid_explicit_d3d11_smoke", "athena_css3_grid_explicit_corpus"):
+        if target not in cmake:
+            fail("Grid explicit CTest registration is incomplete: " + target)
+    header = (ROOT / "athena.h").read_text(encoding="utf-8")
+    source = (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8")
+    if "ATHENA_FEATURE_GRID_1 = 111" not in header or "ATHENA_GRID1_ENABLED" not in header or \
+            "grid1_apply" not in source or "grid1_append_tracks" not in source:
+        fail("Grid explicit implementation or feature switch is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -9516,8 +9598,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 324:
-        fail("VS2013 runner must invoke 324 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 327:
+        fail("VS2013 runner must invoke 327 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -9869,6 +9951,7 @@ def main():
         validate_flexbox1_vertical_intrinsic()
         validate_flexbox1_vertical_static()
         validate_flexbox1_deep_inline()
+        validate_grid1_explicit()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

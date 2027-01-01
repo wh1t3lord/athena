@@ -7064,3 +7064,37 @@
 5. **Границы и следующий этап.**
    - Этап является acceptance evidence для bounded deep-inline/nested-vertical profile. General writing-mode inline layout, shaping, complete Flexbox Level 1 и full WPT не объявляются.
    - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **71 пункт**. Следующий этап — **5.12 Grid**: tracks, placement, spanning, alignment и intrinsic sizing.
+
+
+
+## 2027-01-01 — Этап 5.12.1: Explicit Grid tracks и placement
+
+1. **Подготовка профиля и Brave oracle.**
+   - Начат этап **5.12 Grid** после публикации Flexbox `a4b4beaa`. Общий этап разбит на explicit placement, spanning, track sizing, alignment и acceptance.
+   - Создан `tests/cases/001284_css3_grid_explicit`: три 100×50px containers с двумя columns и 20/30px rows. Fixed tracks — **40/60px**, percentage — **25%/75%**, definite item — `grid-column: 2; grid-row: 2`.
+   - Real Brave **159.1.101.68** при **640×480 / DPR 1** подтвердил 11 DOMRects: percentage widths **25/75px**, definite item **440,20,60,30**, auto sibling **440,0,60,20**. Нормативные ссылки — CSS Grid 1 explicit grids, track sizing и auto-placement algorithm.
+
+2. **Append-only binary/C99 расширение.**
+   - Добавлены `ATHENA_GRID1_ENABLED` с default-on поведением, feature **111** и sections **119–121**. Старые IDs, strides и packages не изменены.
+   - `athena_css3_grid_container_t`, `athena_css3_grid_track_t` и `athena_css3_grid_item_t` занимают ровно **12 bytes**. Используются 16-bit node/track/line indices, 8-bit axis/kind/span/flags и signed Q4 length/percentage.
+   - Добавлены indexed и lookup C99 APIs для containers/tracks/items. Validation проверяет section version/stride, sorted nodes, track ownership/axis/order/counts, declaration ranges, one-based lines/spans, cascade flags и reserved bytes.
+   - Compile-time disabled variant возвращает `NOT_COMPILED` для всех шести lookups; runtime-disabled extension возвращает `UNSUPPORTED_FEATURE`. Smoke изменяет reserved byte в payload и подтверждает `UNSUPPORTED_FORMAT` с последующим восстановлением.
+
+3. **Bounded baker layout и диагностика.**
+   - `grid1_append_tracks` выполняет два прохода по declaration tokens: validation/count и append. Fixed length/percentage/calc components используют существующий `box3_atom`; unsupported track functions не попадают в explicit-only records.
+   - `grid1_append_container` связывает contiguous column/row tracks по 16-bit `first_track`; `grid1_append_item` сохраняет positive numeric `grid-column`/`grid-row` и default span=1.
+   - `grid1_apply` сначала резервирует definite items, затем выполняет row-flow auto placement через lookup по уже размещённым item records. Occupancy matrix и второй layout tree не создаются. Track sizes/origins и final boxes записываются в существующие linear vectors.
+   - Первый `OUT_OF_MEMORY` был вызван отсутствием новых vectors в `ready_` growth/reserve chain, а не placement algorithm. Vectors подключены к той же bounded memory policy с reserves 64/256. Последующий `INVALID_STATE` был вызван обработкой items чужого container вместо `continue`; фильтр parent исправлен.
+   - C99 validator сначала ошибочно отклонял несколько tracks одной axis как duplicate. Порядок исправлен: запрещён decreasing axis, repeated tracks внутри axis разрешены и проверяются container count/ownership.
+
+4. **Numbered executable evidence.**
+   - Package — **7 104 bytes / 34 sections / 3 containers / 12 tracks / 8 items / 8 clips / 8 commands/batches/draw calls**, FNV-1a `0xA136812A`; RGBA — `0xC53E191D`; matched load — два sequential reads.
+   - Все **11/11 DOMRects** совпали с Brave, pixel diff — **0 / 307 200**. D3D11/reference RGBA и statistics совпадают побайтово.
+   - `tools/grid1_explicit_evidence.py` проверяет repeated/reversed/CRLF determinism, два negative manifests, exact binary records/DOMRects, real browser metadata/PNG и RGBA identity.
+   - Focused CTest — **4/4 за 1.15 s**: C99/layout/RGBA, compile-disabled API, D3D11 parity и deterministic corpus. Полный VS2026 CTest — **1 610/1 610 за 51.97 s**. Manifest checker обнаружил unbraced CHECK macro body в test source; после исправления focused gate повторён успешно.
+
+5. **Регистрация, verifier и следующий этап.**
+   - Добавлены GUID `27E/27F/280/281` для main/D3D11/disabled implementation/disabled smoke во все committed solutions.
+   - Manifest gate: **1 284 cases**, **2 370 mappings**, solutions **5/5**, native registration **327**, registry **1 099 / 215 PASS**, solutions **397/397/464/464/464**. Feature generator — zero changed files.
+   - Committed VS2026 PowerShell verifier собрал solution и завершил **327 native tests**, `Native solution verification passed: vs26`, exit code 0.
+   - Spanning, `fr`, intrinsic/implicit tracks, alignment и complete Grid/WPT не объявляются. Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **70 пунктов**. Следующий этап — **5.12.2**: longhands/shorthands, spans, negative/named lines, areas, implicit placement и `order`.

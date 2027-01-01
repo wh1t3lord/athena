@@ -1,0 +1,10 @@
+* { margin: 0; padding: 0; }
+html, body { width: 640px; height: 480px; }
+.grid { display: grid; position: absolute; width: 100px; height: 50px; grid-template-rows: 20px 30px; }
+.grid > div:nth-child(1) { background: #ff0000; }
+.grid > div:nth-child(2) { background: #00ff00; }
+.grid > div:nth-child(3) { background: #0000ff; }
+.fixed { left: 0; top: 0; grid-template-columns: 40px 60px; }
+.percentage { left: 200px; top: 0; grid-template-columns: 25% 75%; }
+.placed { left: 400px; top: 0; grid-template-columns: 40px 60px; }
+#placed-b { grid-column: 2; grid-row: 2; }

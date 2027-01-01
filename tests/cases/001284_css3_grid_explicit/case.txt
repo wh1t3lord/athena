@@ -1,0 +1,13 @@
+html-profile html5.0
+css-profile css3
+feature grid1
+behavior explicit-tracks-and-placement
+reference https://www.w3.org/TR/css-grid-1/#track-sizing
+reference https://www.w3.org/TR/css-grid-1/#auto-placement-algo
+input input/explicit.html
+input input/explicit.css
+input input/explicit.athbake
+golden golden/explicit-v1.athb
+golden golden/explicit-v1.rgba
+golden golden/explicit-v1.json
+golden golden/explicit-manifest.txt

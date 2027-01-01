@@ -1,0 +1,18 @@
+* { margin: 0; padding: 0; font-family: Ahem; font-size: 16px; line-height: 16px; color: transparent; }
+html, body { width: 640px; height: 480px; }
+.container { display: flex; position: absolute; top: 0; width: 80px; height: 40px; }
+.container > div { background: #ff0000; }
+span { display: inline-block; background: #00ff00; }
+.padded { padding: 2px; border: 1px solid #0000ff; }
+#min { left: 0; }
+#min > div { flex: 0 0 min-content; }
+#max { left: 160px; }
+#max > div { flex: 0 0 max-content; }
+#min-padded { left: 320px; }
+#min-padded > div { flex: 0 0 min-content; }
+#max-padded { left: 0; top: 100px; }
+#max-padded > div { flex: 0 0 max-content; }
+#min-blocks { left: 160px; top: 100px; }
+#min-blocks > div { flex: 0 0 min-content; }
+#max-blocks { left: 320px; top: 100px; }
+#max-blocks > div { flex: 0 0 max-content; }

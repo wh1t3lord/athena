@@ -292,3 +292,22 @@ py -3 tools/flexbox1_nested_content_evidence.py --bake build/vs26/Debug/athena_b
 ```
 
 Deep inline sequences, general vertical writing modes, general inline-sequence wrapping, shaping, full Flexbox Level 1, and full WPT remain subsequent work.
+
+
+## Mixed inline sequences
+
+Stage 5.11.3.9 adds inline max-content summation for direct text and inline-block children, shrink-to-fit child widths, trailing-space contribution, baseline alignment, and bounded inline wrapping. The existing text reflow accepts an optional cursor and line height, so no second layout tree or persistent cache is created.
+
+Trailing collapsed whitespace is excluded from the inline-block's own width but retained as inter-element spacing. Baseline adjustment applies only while the inline-block remains on the current line and is rolled back when a following sibling wraps.
+
+`ATHENA_LAYOUT_INLINE_SEQUENCE` is an append-only `0x0100` layout flag. Background-only clips are suppressed for marked sequences when both overflow modes are visible, allowing a child to paint beyond the parent's bottom edge. Real overflow and position clips still apply.
+
+Case `001280_css3_flex_inline_sequence` has a **35,904-byte** package with 38 sections, six containers/items, eight ordered clips, 24 text runs, 52 glyphs, 40 commands, 32 batches/draw calls, and FNV-1a `0xF9C11252`. Reference RGBA is `0xBD79BF85`. Brave confirms **20 named DOMRects**, **40/40 non-whitespace glyph positions**, and **0 differing pixels / 307,200**. Twelve whitespace records, including one zero-area collapsed record, are reviewed separately. D3D11/reference parity is byte-exact. Repeated/reversed/CRLF bakes are deterministic and both invalid manifests are rejected.
+
+Run:
+
+```bat
+py -3 tools/flexbox1_inline_sequence_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_inline_sequence_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_inline_sequence_d3d11_smoke.exe --check
+```
+
+Deep nested inline sequences, general vertical writing modes, shaping, full Flexbox Level 1, and full WPT remain subsequent work.

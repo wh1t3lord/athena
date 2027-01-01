@@ -163,6 +163,7 @@ from flexbox1_scroll_evidence import outputs as generate_flexbox1_scroll_evidenc
 from flexbox1_content_basis_evidence import outputs as generate_flexbox1_content_basis_evidence
 from flexbox1_column_content_evidence import outputs as generate_flexbox1_column_content_evidence
 from flexbox1_nested_content_evidence import outputs as generate_flexbox1_nested_content_evidence
+from flexbox1_inline_sequence_evidence import outputs as generate_flexbox1_inline_sequence_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -337,11 +338,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 385),
-        "vs17": ("v141", 385),
-        "vs19": ("v142", 452),
-        "vs22": ("v143", 452),
-        "vs26": ("v145", 452),
+        "vs13": ("v120", 387),
+        "vs17": ("v141", 387),
+        "vs19": ("v142", 454),
+        "vs22": ("v143", 454),
+        "vs26": ("v145", 454),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -8685,6 +8686,86 @@ def validate_flexbox1_nested_content():
         fail("Nested content implementation is missing")
 
 
+def validate_flexbox1_inline_sequence():
+    directory = ROOT / "tests/cases/001280_css3_flex_inline_sequence/golden"
+    fields = golden_fields(directory, "inline-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 110), ("container_records", 6),
+            ("item_records", 6), ("clip_records", 8), ("named_rectangles", 20),
+            ("text_runs", 24), ("glyphs", 52), ("commands", 40), ("batches", 32),
+            ("draw_calls", 32), ("negative_manifests", 2), ("package_bytes", 35904),
+            ("package_sections", 38), ("rgba_fnv1a", 0xBD79BF85), ("sequential_reads", 2),
+            ("browser_rectangles_exact", 20), ("browser_non_whitespace_glyphs_exact", 40),
+            ("collapsed_whitespace_records", 12), ("raster_differing_pixels", 0),
+            ("raster_total_pixels", 307200), ("raster_threshold_pass", 1), ("raster_exact", 1),
+            ("deterministic_repeated", 1), ("deterministic_reversed_crlf", 1),
+            ("inline_max_content_sum", 1), ("inline_block_box_model", 1),
+            ("trailing_space_contribution", 1), ("inline_baseline_alignment", 1),
+            ("inline_wrap_reflow", 1), ("visible_overflow_without_background_clip", 1),
+            ("collapsed_whitespace_reviewed", 1), ("deep_nested_inline_sequences", 0),
+            ("general_vertical_writing", 0), ("complete_css_flexbox1", 0), ("full_w3c_suite", 0),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Inline sequence manifest mismatch: " + key)
+    if fields["profile"] != "CSS_FLEXBOX_1_INLINE_SEQUENCE" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0xF9C11252" or \
+            fields["pixel_scope"] != "mixed-inline-sequence-transparent-glyphs" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Inline sequence profile/status/identity mismatch")
+    for path, content in generate_flexbox1_inline_sequence_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Inline sequence reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "inline-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_FLEXBOX_1_INLINE_SEQUENCE" or \
+            evidence["status"] != "PASS" or evidence["container_records"] != 6 or \
+            evidence["item_records"] != 6 or evidence["clip_records"] != 8 or \
+            evidence["named_rectangles"] != 20 or evidence["text_runs"] != 24 or \
+            evidence["glyphs"] != 52 or evidence["commands"] != 40 or evidence["batches"] != 32 or \
+            evidence["draw_calls"] != 32 or not evidence["browser_pixel_exact"] or \
+            not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or not evidence["deterministic_crlf_sources"]:
+        fail("Inline sequence evidence inventory mismatch")
+    binary = (directory / "inline-v1.athb").read_bytes()
+    expected = evidence["package"]
+    if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["sections"] != 38 or expected["sequential_reads"] != 2:
+        fail("Inline sequence package identity mismatch")
+    rgba = (directory / "inline-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("Inline sequence RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["rectangles_exact"] != 20 or browser["non_whitespace_glyphs_exact"] != 40 or \
+            browser["collapsed_whitespace_records"] != 12 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or not pixel["threshold_pass"]:
+        fail("Inline sequence Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-inline.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-inline.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("Inline sequence Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("inline_max_content_sum", "inline_block_box_model", "trailing_space_contribution",
+                "inline_baseline_alignment", "inline_wrap_reflow", "visible_overflow_without_background_clip",
+                "collapsed_whitespace_reviewed"):
+        if not scope[key]:
+            fail("Inline sequence implemented-scope mismatch: " + key)
+    for key in ("deep_nested_inline_sequences", "general_vertical_writing", "complete_css_flexbox1",
+                "full_w3c_suite", "browser_identical_claimed"):
+        if scope[key]:
+            fail("Inline sequence scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_flex_inline_sequence_smoke", "athena_css3_flex_inline_sequence_d3d11_smoke",
+                   "athena_css3_flex_inline_sequence_corpus"):
+        if target not in cmake:
+            fail("Inline sequence CTest registration is incomplete: " + target)
+    if "flexbox1_inline_layout" not in (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8") or \
+            "ATHENA_LAYOUT_INLINE_SEQUENCE = 0x0100" not in (ROOT / "athena.h").read_text(encoding="utf-8"):
+        fail("Inline sequence implementation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -9203,8 +9284,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 316:
-        fail("VS2013 runner must invoke 316 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 318:
+        fail("VS2013 runner must invoke 318 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -9552,6 +9633,7 @@ def main():
         validate_flexbox1_content_basis()
         validate_flexbox1_column_content()
         validate_flexbox1_nested_content()
+        validate_flexbox1_inline_sequence()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

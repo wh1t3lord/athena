@@ -6950,3 +6950,34 @@
 5. **Committed verifier и следующий этап.**
    - Committed VS2026 PowerShell verifier завершил **316 native tests** и `Native solution verification passed: vs26` с exit code 0.
    - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **75 пунктов**. Следующий этап — **5.11.3.9**: deep inline sequences и general vertical intrinsic contributions.
+
+
+
+## 2027-01-01 — Этап 5.11.3.9: Mixed inline sequences
+
+1. **Intrinsic measurement и inline flow.**
+   - Создан `tests/cases/001280_css3_flex_inline_sequence`: direct text + inline-block + direct text, padded inline-block и два inline-block siblings. Проверяются min/max widths **32/128**, **38/134**, **64/160** с embedded Ahem.
+   - `flexbox1_inline_maximum` суммирует max-content по inline sequence; `flexbox1_inline_layout` выполняет shrink-to-fit, bounded wrap и sibling placement через существующий reflow с cursor/line-height параметрами. Anonymous nested text использует scratch records и не попадает в serialized DOM.
+   - Trailing collapsed space исключается из shrink-to-fit inline-block, но сохраняется как отдельный inter-element contribution. Baseline offset padded child составляет **3px** и откатывается при переносе следующего sibling.
+
+2. **Background-only clip и pixel gate.**
+   - Добавлен append-only `ATHENA_LAYOUT_INLINE_SEQUENCE=0x0100` без изменения binary strides. Background-only clip не создаётся для marked sequence при `overflow:visible` на обеих axes; настоящие overflow/position clips сохраняются.
+   - Первый raster gate выявил **512 pixels / 0.1667%** в области 64×8: второй min-blocks inline-block заканчивался на `Y=148`, parent item — на `Y=140`. После отделения background-only clip вся область совпала с Brave. Следующая проверка учла, что visible modes сериализуются как records, поэтому проверяются сами modes.
+   - Финал: **0 / 307 200 pixels**, D3D11/reference RGBA и statistics совпадают. Package — **35 904 bytes / 38 sections / 8 ordered clips / 24 text runs / 52 glyphs / 40 commands / 32 batches/draw calls**, FNV-1a `0xF9C11252`; RGBA — `0xBD79BF85`; два sequential reads.
+
+3. **Ownership evidence и регистрация.**
+   - Brave подтверждает **20/20 DOMRects** и **40/40 non-whitespace glyph positions** по `(owner, codepoint)`. Глобальный DOM order не подменяется visual run order; **12 whitespace records** разобраны отдельно, включая один zero-area collapsed record.
+   - `tools/flexbox1_inline_sequence_evidence.py` проверяет repeated/reversed/CRLF determinism, embedded resources, два negative manifests, rects/glyphs/records/layout flags/clips, real browser metadata и exact PNG. Добавлены C99/D3D11 smoke, CTest corpus и отдельный manifest validator.
+   - Manifest gate сначала обнаружил неверный счётчик 18 вместо **20 named rectangles**; счётчик исправлен без изменения fixture. Focused CTest — **3/3**. Итоговый manifest: **1 280 cases**, **2 370 mappings**, solutions **5/5**, native registration **318**, registry **1 099 / 215 PASS**, solutions **387/387/454/454/454**.
+
+4. **Regression guard для прежних packages.**
+   - Первый полный прогон дал **1 595/1 597**: `001277` и `001278` изменили clip inventory, потому что inline flag сначала помечал и plain text items. `ATHENA_LAYOUT_INLINE_SEQUENCE` теперь устанавливается только при наличии inline-block, поэтому plain text сохраняет прежний layout и binary identity.
+   - Повторный targeted прогон `content_basis + column_content + inline_sequence` — **3/3 PASS**, включая восстановленные прежние hashes и новый inline case.
+
+5. **Committed verifier и следующий этап.**
+   - Полный VS2026 CTest после сужения inline flag — **1 597/1 597 за 57.98 s**. Committed PowerShell verifier завершил **318 native tests** и `Native solution verification passed: vs26` с exit code 0.
+   - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **74 пункта**. Следующий этап — **5.11.3.10**: general vertical intrinsic и static positioning.
+
+6. **Дополнение roadmap по памяти и PMR.**
+   - В `TASKS.md` добавлены **1.2.2/1.2.3** и **1.7.4/1.7.5**: versioned per-manager limits, zero-reallocation configuration, graceful deterministic streaming с incomplete status и bounded diagnostics через caller callback/in-document debug-view. Strict OOM/debug assert — opt-in.
+   - По уточнению требования целевой container — **только один `athena::vector`** с полным C++20-compatible `std::pmr::vector` API и функциональностью. Inline/contiguous/chunked являются внутренними storage policies, а не отдельными vector types или adapters. Эти пункты только запланированы и не объявляются реализованными.

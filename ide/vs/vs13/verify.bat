@@ -345,6 +345,8 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_flex_column_content_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001278_css3_flex_column_content\golden\column-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_flex_nested_content_smoke.exe" "%ATHENA_ROOT%\tests\cases\001279_css3_flex_nested_content\golden\nested-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\flexbox1-nested-content-pixel.rgba" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_flex_nested_content_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001279_css3_flex_nested_content\golden\nested-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_flex_inline_sequence_smoke.exe" "%ATHENA_ROOT%\tests\cases\001280_css3_flex_inline_sequence\golden\inline-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\flexbox1-inline-sequence-pixel.rgba" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_flex_inline_sequence_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001280_css3_flex_inline_sequence\golden\inline-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

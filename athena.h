@@ -4744,7 +4744,9 @@ enum
     ATHENA_LAYOUT_CLEAR_LEFT = 0x0020,
     ATHENA_LAYOUT_CLEAR_RIGHT = 0x0040,
     ATHENA_LAYOUT_CLEAR_BOTH = 0x0060,
-    ATHENA_LAYOUT_DISPLAY_MASK = 0x00FF
+    ATHENA_LAYOUT_DISPLAY_MASK = 0x00FF,
+    ATHENA_LAYOUT_INLINE_SEQUENCE = 0x0100,
+    ATHENA_LAYOUT_FLAGS_MASK = 0x01FF
 };
 
 /* Whitespace marks retained collapsed spacing. LINE_BREAK marks the first
@@ -39549,7 +39551,7 @@ static athena_status_t athena_detail_layout_open(const athena_package_t* package
             ((index != 0u) && (box.node_index <= previous_node)) ||
             (box.subtree_end <= index) || (box.subtree_end > image->boxes.count) ||
             (text_end > image->texts.count) ||
-            ((box.flags & (uint16_t)~ATHENA_LAYOUT_DISPLAY_MASK) != 0u) ||
+            ((box.flags & (uint16_t)~ATHENA_LAYOUT_FLAGS_MASK) != 0u) ||
             ((box.flags & ATHENA_LAYOUT_DISPLAY_MASK) == 0u) ||
             ((box.font_size == 0u) && (css1_font_size_zero == 0u)) ||
             (box.font_size > 256u) || (box.reserved != 0u) ||

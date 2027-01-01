@@ -126,4 +126,20 @@ Run:
 py -3 tools/grid1_intrinsic_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_intrinsic_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_intrinsic_d3d11_smoke.exe --check
 ```
 
-Spanned/nested intrinsic distribution, automatic-track free-space alignment, and complete CSS Grid Level 1/WPT are subsequent work.
+Spanned/nested intrinsic distribution and complete CSS Grid Level 1/WPT are subsequent work. Content/item/self alignment and automatic-track stretch are covered by `001292`.
+
+## Content, item, and self alignment
+
+Stage 5.12.4.1 adds computed `justify-content`, `align-content`, `justify-items`, `align-items`, `justify-self`, and `align-self`. Optional section 122 stores 10-byte container records and section 123 stores 8-byte item records. C99 indexed and lookup APIs validate modes, ownership, declaration IDs, strides, counts, and disabled builds. Sections are emitted only when an alignment declaration is present, preserving every earlier package byte-for-byte.
+
+The baker resolves content distribution after track sizing. Normal/stretch distributes positive remaining space equally over AUTO tracks and serializes their stretched Q4 sizes. Start/end/center, flex aliases, and `space-between`/`space-around`/`space-evenly` adjust group origins and gutters. Item/self alignment then resolves automatic self values through the container, stretches automatic dimensions by default, and positions start/end/center within each grid area. No parsing or alignment calculation is required during matched loading.
+
+Case `001292_css3_grid_alignment` has a **33,216-byte** package with 39 sections, five containers, 21 tracks, eleven items, eleven clips, two text runs, three glyphs, thirteen commands, and thirteen batches/draw calls. Package FNV-1a is `0x7B32B1BB`; reference RGBA is `0x52710745`. Brave confirms **16 named DOMRects**, **3/3 glyph positions**, and **0 differing pixels / 307,200**. D3D11/reference parity is byte-exact. Repeated/reversed/CRLF determinism, malformed records, compile-disabled lookups, and two negative manifests are covered. Automatic columns resolve to 72px and 88px, and both automatic rows resolve to 40px.
+
+Run:
+
+```bat
+py -3 tools/grid1_alignment_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_alignment_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_alignment_d3d11_smoke.exe --check
+```
+
+Automatic margins, baseline alignment, writing-mode-aware logical alignment, and complete CSS Grid Level 1/WPT are subsequent work.

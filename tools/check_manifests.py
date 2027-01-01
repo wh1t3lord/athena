@@ -175,6 +175,7 @@ from grid1_order_evidence import outputs as generate_grid1_order_evidence
 from grid1_fraction_evidence import outputs as generate_grid1_fraction_evidence
 from grid1_repeat_evidence import outputs as generate_grid1_repeat_evidence
 from grid1_intrinsic_evidence import outputs as generate_grid1_intrinsic_evidence
+from grid1_alignment_evidence import outputs as generate_grid1_alignment_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -349,11 +350,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 411),
-        "vs17": ("v141", 411),
-        "vs19": ("v142", 478),
-        "vs22": ("v143", 478),
-        "vs26": ("v145", 478),
+        "vs13": ("v120", 413),
+        "vs17": ("v141", 413),
+        "vs19": ("v142", 480),
+        "vs22": ("v143", 480),
+        "vs26": ("v145", 480),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -9625,6 +9626,89 @@ def validate_grid1_intrinsic():
         fail("Grid intrinsic implementation is missing")
 
 
+def validate_grid1_alignment():
+    directory = ROOT / "tests/cases/001292_css3_grid_alignment/golden"
+    fields = golden_fields(directory, "alignment-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 111), ("container_records", 5),
+            ("track_records", 21), ("item_records", 11), ("clip_records", 11),
+            ("container_alignment_records", 5), ("item_alignment_records", 11),
+            ("text_runs", 2), ("glyphs", 3), ("named_rectangles", 16),
+            ("commands", 13), ("batches", 13), ("draw_calls", 13), ("negative_manifests", 2),
+            ("package_bytes", 33216), ("package_sections", 39), ("rgba_fnv1a", 0x52710745),
+            ("sequential_reads", 2), ("browser_rectangles_exact", 16), ("browser_glyphs_exact", 3),
+            ("raster_differing_pixels", 0), ("raster_total_pixels", 307200),
+            ("raster_threshold_pass", 1), ("raster_exact", 1), ("deterministic_repeated", 1),
+            ("deterministic_reversed_crlf", 1), ("justify_content", 1), ("align_content", 1),
+            ("justify_items", 1), ("align_items", 1), ("justify_self", 1), ("align_self", 1),
+            ("content_space_distribution", 1), ("auto_track_stretch", 1), ("item_stretch", 1),
+            ("flex_alignment_aliases", 1), ("resolved_q4_sizes", 1), ("auto_margins", 0),
+            ("baseline_alignment", 0), ("writing_mode_alignment", 0), ("complete_css_grid1", 0),
+            ("full_w3c_suite", 0), ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Grid alignment manifest mismatch: " + key)
+    if fields["profile"] != "CSS_GRID_1_ALIGNMENT" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0x7B32B1BB" or \
+            fields["pixel_scope"] != "grid-content-item-self-alignment-transparent-glyphs" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Grid alignment profile/status/identity mismatch")
+    for path, content in generate_grid1_alignment_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Grid alignment reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "alignment-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_GRID_1_ALIGNMENT" or \
+            evidence["status"] != "PASS" or evidence["feature_id"] != 111 or \
+            evidence["container_records"] != 5 or evidence["track_records"] != 21 or \
+            evidence["item_records"] != 11 or evidence["container_alignment_records"] != 5 or \
+            evidence["item_alignment_records"] != 11 or evidence["named_rectangles"] != 16 or \
+            evidence["commands"] != 13 or evidence["batches"] != 13 or evidence["draw_calls"] != 13 or \
+            not evidence["browser_pixel_exact"] or not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or not evidence["deterministic_crlf_sources"]:
+        fail("Grid alignment evidence inventory mismatch")
+    binary = (directory / "alignment-v1.athb").read_bytes()
+    expected = evidence["package"]
+    if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["sections"] != 39 or expected["sequential_reads"] != 2:
+        fail("Grid alignment package identity mismatch")
+    rgba = (directory / "alignment-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("Grid alignment RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["rectangles_exact"] != 16 or browser["glyphs_exact"] != 3 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or not pixel["threshold_pass"]:
+        fail("Grid alignment Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-alignment.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-alignment.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("Grid alignment Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("justify_content", "align_content", "justify_items", "align_items",
+                "justify_self", "align_self", "content_space_distribution", "auto_track_stretch",
+                "item_stretch", "flex_alignment_aliases", "resolved_q4_sizes"):
+        if not scope[key]:
+            fail("Grid alignment implemented-scope mismatch: " + key)
+    for key in ("auto_margins", "baseline_alignment", "writing_mode_alignment",
+                "complete_css_grid1", "full_w3c_suite", "browser_identical_claimed"):
+        if scope[key]:
+            fail("Grid alignment scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_grid_alignment_smoke", "athena_css3_grid_alignment_d3d11_smoke",
+                   "athena_css3_grid_alignment_corpus"):
+        if target not in cmake:
+            fail("Grid alignment CTest registration is incomplete: " + target)
+    source = (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8")
+    header = (ROOT / "athena.h").read_text(encoding="utf-8")
+    if "grid1_align_tracks" not in source or "grid1_item_offset" not in source or \
+            "ATHENA_PACKAGE_SECTION_GRID_ALIGNMENT_1" not in header or \
+            "ATHENA_PACKAGE_SECTION_GRID_ITEM_ALIGNMENT_1" not in header or \
+            "athena_detail_grid_alignment_view" not in header:
+        fail("Grid alignment implementation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -10143,8 +10227,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 341:
-        fail("VS2013 runner must invoke 341 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 343:
+        fail("VS2013 runner must invoke 343 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -10504,6 +10588,7 @@ def main():
         validate_grid1_fraction()
         validate_grid1_repeat()
         validate_grid1_intrinsic()
+        validate_grid1_alignment()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

@@ -40,4 +40,4 @@ py -3 tools/grid1_intrinsic_evidence.py --bake build/vs26/Debug/athena_bake.exe 
 ctest --test-dir build/vs26 -C Debug -R "^athena_css3_grid_intrinsic" --output-on-failure
 ```
 
-This profile covers single-span direct-text contributions. Spanned/nested intrinsic distribution, automatic-track free-space alignment, and complete CSS Grid/WPT are not claimed. See [`docs/css-grid-1.md`](../../../docs/css-grid-1.md).
+This profile covers single-span direct-text contributions. Spanned/nested intrinsic distribution, automatic margins, baseline/writing-mode-aware alignment, and complete CSS Grid/WPT are not claimed. See [`docs/css-grid-1.md`](../../../docs/css-grid-1.md).

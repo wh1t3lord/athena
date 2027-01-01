@@ -370,6 +370,8 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_grid_repeat_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001290_css3_grid_repeat_minmax\golden\repeat-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_grid_intrinsic_smoke.exe" "%ATHENA_ROOT%\tests\cases\001291_css3_grid_intrinsic\golden\intrinsic-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\grid1-intrinsic-pixel.rgba" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_grid_intrinsic_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001291_css3_grid_intrinsic\golden\intrinsic-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_grid_alignment_smoke.exe" "%ATHENA_ROOT%\tests\cases\001292_css3_grid_alignment\golden\alignment-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\grid1-alignment-pixel.rgba" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_grid_alignment_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001292_css3_grid_alignment\golden\alignment-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

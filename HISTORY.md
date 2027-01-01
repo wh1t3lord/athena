@@ -7306,3 +7306,37 @@
    - При review общего parser сохранён прежний `PERCENTAGE` kind для `0%`: нулевой Q4 больше не переводит explicit track в LENGTH. Все 25 Grid tests, intrinsic evidence, полный VS2026 CTest и committed verifier повторены после этого исправления.
    - Committed VS2026 verifier завершил **341 native test**, `Native solution verification passed: vs26`, exit code 0. Build artifacts находятся только под `build/`; `git diff --check` проходит.
    - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **63 пункта**.
+
+
+
+
+## 2027-01-02 — Этап 5.12.4.1: Grid content/item/self alignment
+
+1. **Fixture и Brave oracle.**
+   - Создан `tests/cases/001292_css3_grid_alignment`: пять containers для center/space-between, space-around/space-evenly, item/self overrides, flex aliases и AUTO tracks с positive free-space growth.
+   - Brave **159.1.101.68** подтвердил **16 DOMRects** и **3/3 glyph positions** при 640×480/DPR 1. Center tracks начинаются с X=75/95, second row с space-between имеет Y=100; spacing positions=(260,40)/(380,100); item/self positions=(510,11)/(520,52)/(495,30); flex aliases — X=60/80 при Y=160/170.
+   - AUTO columns вырастают из intrinsic 16/32px в **72/88px**, обе AUTO rows — из 16px в **40px**. Это закрывает free-space distribution, оставшийся после intrinsic stage.
+
+2. **Append-only binary records и C99 API.**
+   - Добавлены optional sections **122/123**: `athena_css3_grid_alignment_t` — **10 bytes**, `athena_css3_grid_item_alignment_t` — **8 bytes**. Records содержат resolved content/items/self modes и representative declaration ID; старые section IDs и strides не изменены.
+   - Добавлены indexed/lookup APIs `athena_css3_grid_alignment[_at]` и `athena_css3_grid_item_alignment[_at]` с проверками modes/ownership/declaration/count/order/stride. Compile-disabled calls возвращают `NOT_COMPILED`; malformed modes/flags отклоняются.
+   - Sections записываются только при наличии alignment declarations. Default computed values остаются в baker, поэтому прежние packages сохраняются byte-identical. Matched load использует готовые координаты и не выполняет alignment parsing/calculation.
+
+3. **Linear content distribution и item placement.**
+   - `grid1_alignment_value` разрешает keywords/default/inherit через bounded parent traversal; vectors `grid1_alignments_` и `grid1_item_alignments_` имеют fixed reserve и не создают secondary tree или persistent cache.
+   - `grid1_align_tracks` распределяет positive remaining space по AUTO tracks, обновляет serialized Q4 sizes, затем вычисляет group offsets/gutters для start/end/center, flex aliases и трёх space-distribution modes.
+   - `grid1_item_extent` и `grid1_item_offset` реализуют default stretch и start/end/center item/self placement с учётом area size и margins. Column reflow использует resolved alignment width до измерения rows. Новых static/global variables нет.
+
+4. **Executable evidence и rendering parity.**
+   - Package — **33 216 bytes / 39 sections / 5 containers / 21 tracks / 11 items / 11 clips / 2 text runs / 3 glyphs / 13 commands / 13 batches/draw calls**, FNV-1a `0x7B32B1BB`; RGBA — `0x52710745`; matched load — два sequential reads.
+   - C99 smoke проверяет 16 rectangles, три glyphs, 21 resolved tracks, все container/item records, indexed/lookup calls, malformed records и render statistics. D3D11/reference RGBA и statistics совпадают побайтово; Brave comparison — **0 / 307 200 pixels**.
+   - Repeated/reversed/CRLF bakes и два negative manifests проходят. Все 28 Grid tests — **4.78 s**, focused alignment CTest — **3/3 за 1.60 s**, полный VS2026 CTest — **1 634/1 634 за 106.16 s**.
+
+5. **Регистрация и границы поддержки.**
+   - Добавлены case `001292`, CMake/CTest targets, evidence validator, README/docs и GUID `290/291` во все committed solutions. Manifest gate: **1 292 cases / 2 370 mappings**, solutions **5/5**, native registration **343**, registry **1 099 / 215 PASS**, projects **413/413/480/480/480**; feature generator — zero changed files.
+   - Automatic margins, baseline alignment и writing-mode-aware logical alignment выделены в следующие подэтапы; complete Grid/WPT не объявляется.
+
+6. **Committed verifier и publication gate.**
+   - Committed VS2026 verifier завершил **343 native tests**, включая новые C99 alignment и D3D11/reference checks; `Native solution verification passed: vs26`, exit code 0.
+   - Повторный manifest gate и feature registry check прошли; `git diff --check` и evidence `--check` успешны. Build artifacts находятся только под `build/`.
+   - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **62 пункта**. Следующий этап — **5.12.4.2 Automatic margins**.

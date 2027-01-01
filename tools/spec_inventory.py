@@ -436,7 +436,7 @@ def build_inventory(offline=False):
         module["id"] for module in css if not module["properties"] and not module.get("reference_only")
     ]
     expected_counts = {
-        "css_property_records": 745, "css_unique_properties": 440,
+        "css_property_records": 751, "css_unique_properties": 445,
         "html_element_records": 950, "html_unique_elements": 144,
         "rcss_properties": 112, "rml_elements": 23,
     }

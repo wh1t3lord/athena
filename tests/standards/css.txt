@@ -37,6 +37,7 @@ CSS_TEXT_DECOR_3|CSS Text Decoration|3|https://www.w3.org/TR/css-text-decor-3/|c
 CSS_UI_3|CSS Basic User Interface|3|https://www.w3.org/TR/css-ui-3/|css-ui-3|PLANNED
 CSS_VALUES_3|CSS Values and Units|3|https://www.w3.org/TR/css-values-3/|css-values-3|PLANNED
 CSS_WRITING_MODES_3|CSS Writing Modes|3|https://www.w3.org/TR/css-writing-modes-3/|css-writing-modes-3|PLANNED
+CSS_RUBY_1|CSS Ruby Layout|1|https://www.w3.org/TR/css-ruby-1/|css-ruby-1|PLANNED
 CSS_FILL_STROKE_3|CSS Fill and Stroke|3|https://www.w3.org/TR/fill-stroke-3/|fill-stroke-3|PLANNED
 MEDIAQUERIES_3|Media Queries|3|https://www.w3.org/TR/mediaqueries-3/|mediaqueries-3|PLANNED
 SELECTORS_3|Selectors|3|https://www.w3.org/TR/selectors-3/|selectors-3|PLANNED

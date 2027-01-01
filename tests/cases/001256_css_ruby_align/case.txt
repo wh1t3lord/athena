@@ -1,0 +1,16 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x85370B73
+evidence=golden/ruby-v1.json
+evidence_case=001255_css3_ruby
+family=CSS
+feature=ruby-align
+html=input/index.html
+html_fnv1a=0x10B2472C
+id=001256
+key=001256_css_ruby_align
+profiles=CSS_RUBY_1
+reason=
+reference=https://www.w3.org/TR/css-ruby-1/#ruby-align-property
+schema=1
+status=PASS

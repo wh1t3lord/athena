@@ -1,0 +1,78 @@
+{
+  "boxes": 45,
+  "browser": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "computed_exact": 4,
+    "geometry_exact": 4,
+    "pixel": {
+      "channel_deltas": 0,
+      "differing_pixels": 0,
+      "max_channel_delta": 0,
+      "ratio": 0.0,
+      "threshold": 0.001,
+      "threshold_pass": true,
+      "total_pixels": 307200
+    }
+  },
+  "browser_pixel_threshold": 0.001,
+  "browser_pixel_threshold_pass": true,
+  "chromium_deltas": {
+    "core_pixel_comparison": "NOT_APPLICABLE",
+    "explicit_ruby_base_display": "inline",
+    "ruby_merge_computed": "",
+    "under_computed": "under",
+    "under_physical_y": 0
+  },
+  "d3d_non_windows_rejection": false,
+  "d3d_reference_parity": true,
+  "deterministic_crlf_sources": true,
+  "deterministic_repeated_bake": true,
+  "deterministic_reversed_source_order": true,
+  "feature_id": 108,
+  "glyphs": 51,
+  "negative_manifests": 2,
+  "pixel_package": {
+    "bytes": 25856,
+    "commands": 8,
+    "fnv1a": "0xEA5C7113",
+    "glyphs": 12,
+    "rgba_fnv1a": "0xF0825BC5",
+    "sections": 28,
+    "sequential_reads": 2
+  },
+  "pixel_scope": "implicit bases with over annotations and transparent text",
+  "profile": "CSS_RUBY_1",
+  "record_bytes": 20,
+  "records": 43,
+  "schema": 1,
+  "scope": {
+    "bounded_pairing_32_parts_16_groups": true,
+    "browser_identical_claimed": false,
+    "complete_css_ruby1": false,
+    "explicit_and_implicit_roles": true,
+    "font_raster_parity_claimed": false,
+    "full_w3c_suite": false,
+    "inter_character_horizontal_position": true,
+    "inter_character_vertical_rl_glyphs": false,
+    "line_breaking_and_general_inline_reflow": false,
+    "nested_ruby_pairing": false,
+    "over_under_alternate": true,
+    "overhang_adjacent_text_shaping": false,
+    "overhang_computed_records": true,
+    "ruby_align_content_distribution": true,
+    "ruby_span_attr_and_rbspan": true,
+    "separate_merge_auto": true,
+    "solid_backgrounds_do_not_clip_annotations": true
+  },
+  "section": 111,
+  "spec_package": {
+    "batches": 62,
+    "bytes": 39552,
+    "commands": 62,
+    "fnv1a": "0x2BF7606A",
+    "sections": 28,
+    "sequential_reads": 2
+  },
+  "status": "PASS",
+  "text_runs": 31
+}

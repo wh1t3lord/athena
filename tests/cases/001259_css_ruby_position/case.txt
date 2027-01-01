@@ -1,0 +1,16 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x3EDE7887
+evidence=golden/ruby-v1.json
+evidence_case=001255_css3_ruby
+family=CSS
+feature=ruby-position
+html=input/index.html
+html_fnv1a=0xC04DFD01
+id=001259
+key=001259_css_ruby_position
+profiles=CSS_RUBY_1
+reason=
+reference=https://www.w3.org/TR/css-ruby-1/#rubypos
+schema=1
+status=PASS

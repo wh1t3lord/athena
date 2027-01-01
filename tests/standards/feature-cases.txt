@@ -1094,3 +1094,8 @@ RML_ELEMENT:tab|001152|001152_rml_tab|RML|tab|IMPLEMENTING
 RML_ELEMENT:tabset|001153|001153_rml_tabset|RML|tabset|IMPLEMENTING
 RML_ELEMENT:textarea|001154|001154_rml_textarea|RML|textarea|IMPLEMENTING
 RML_ELEMENT:title|001155|001155_rml_title|RML|title|IMPLEMENTING
+CSS_PROPERTY:ruby-align|001256|001256_css_ruby_align|CSS|ruby-align|PASS
+CSS_PROPERTY:ruby-merge|001257|001257_css_ruby_merge|CSS|ruby-merge|PASS
+CSS_PROPERTY:ruby-overhang|001258|001258_css_ruby_overhang|CSS|ruby-overhang|PASS
+CSS_PROPERTY:ruby-position|001259|001259_css_ruby_position|CSS|ruby-position|PASS
+CSS_PROPERTY:ruby-span|001260|001260_css_ruby_span|CSS|ruby-span|PASS

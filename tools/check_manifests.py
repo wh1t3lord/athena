@@ -143,6 +143,7 @@ from lists3_evidence import outputs as generate_lists3_evidence
 from content3_evidence import outputs as generate_content3_evidence
 from table_display_evidence import outputs as generate_table_display_evidence
 from writing3_evidence import outputs as generate_writing3_evidence
+from ruby1_evidence import outputs as generate_ruby1_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -317,11 +318,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 326),
-        "vs17": ("v141", 326),
-        "vs19": ("v142", 393),
-        "vs22": ("v143", 393),
-        "vs26": ("v145", 393),
+        "vs13": ("v120", 331),
+        "vs17": ("v141", 331),
+        "vs19": ("v142", 398),
+        "vs22": ("v143", 398),
+        "vs26": ("v145", 398),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -7028,6 +7029,100 @@ def validate_writing3():
             fail("CSS3 writing CTest registration is incomplete: " + target)
 
 
+def validate_ruby1():
+    directory = ROOT / "tests/cases/001255_css3_ruby/golden"
+    fields = golden_fields(directory, "ruby-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 108), ("section", 111),
+            ("record_bytes", 20), ("records", 43), ("boxes", 45), ("text_runs", 31),
+            ("glyphs", 51), ("negative_manifests", 2), ("spec_package_bytes", 39552),
+            ("spec_package_sections", 28), ("spec_commands", 62), ("spec_batches", 62),
+            ("pixel_package_bytes", 25856), ("pixel_package_sections", 28),
+            ("pixel_rgba_fnv1a", 0xF0825BC5), ("pixel_commands", 8), ("pixel_glyphs", 12),
+            ("sequential_reads", 2), ("computed_exact", 4), ("geometry_exact", 4),
+            ("raster_differing_pixels", 0), ("raster_total_pixels", 307200),
+            ("raster_threshold_per_mille", 1), ("raster_threshold_pass", 1),
+            ("deterministic_repeated", 1), ("deterministic_reversed_crlf", 1),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0),
+            ("explicit_and_implicit_roles", 1), ("ruby_span_attr_and_rbspan", 1),
+            ("overhang_computed_records", 1), ("nested_ruby_pairing", 0),
+            ("line_breaking_and_general_inline_reflow", 0), ("inter_character_vertical_rl_glyphs", 0),
+            ("overhang_adjacent_text_shaping", 0), ("complete_css_ruby1", 0),
+            ("full_w3c_suite", 0), ("font_raster_parity_claimed", 0), ("browser_identical_claimed", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS3 ruby manifest mismatch: " + key)
+    if fields["profile"] != "CSS_RUBY_1" or fields["status"] != "PASS" or \
+            fields["spec_package_fnv1a"] != "0x2BF7606A" or \
+            fields["pixel_package_fnv1a"] != "0xEA5C7113" or \
+            fields["bounded_pairing"] != "32-parts-16-groups" or \
+            fields["pixel_scope"] != "implicit-bases-over-annotations-transparent-text" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("CSS3 ruby profile/status/identity mismatch")
+    for path, content in generate_ruby1_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS3 ruby reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "ruby-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_RUBY_1" or \
+            evidence["status"] != "PASS" or evidence["feature_id"] != 108 or \
+            evidence["section"] != 111 or evidence["record_bytes"] != 20 or \
+            evidence["records"] != 43 or evidence["boxes"] != 45 or evidence["glyphs"] != 51 or \
+            evidence["negative_manifests"] != 2 or not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or \
+            not evidence["deterministic_crlf_sources"] or \
+            (sys.platform == "win32" and not evidence["d3d_reference_parity"]) or \
+            (sys.platform != "win32" and not evidence["d3d_non_windows_rejection"]):
+        fail("CSS3 ruby evidence inventory mismatch")
+    for name, key in (("ruby", "spec_package"), ("pixel", "pixel_package")):
+        binary = (directory / (name + "-v1.athb")).read_bytes()
+        expected = evidence[key]
+        if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)):
+            fail("CSS3 ruby package identity mismatch: " + name)
+    rgba = (directory / "pixel-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or \
+            evidence["pixel_package"]["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("CSS3 ruby RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["computed_exact"] != 4 or browser["geometry_exact"] != 4 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or pixel["channel_deltas"] != 0 or \
+            pixel["differing_pixels"] * 1000 > pixel["total_pixels"] or not pixel["threshold_pass"]:
+        fail("CSS3 ruby Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-pixel.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-pixel.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("CSS3 ruby Brave capture identity mismatch")
+    deltas = evidence["chromium_deltas"]
+    if deltas["explicit_ruby_base_display"] != "inline" or deltas["under_computed"] != "under" or \
+            deltas["under_physical_y"] != 0 or deltas["ruby_merge_computed"] != "" or \
+            deltas["core_pixel_comparison"] != "NOT_APPLICABLE":
+        fail("CSS3 ruby Chromium capability delta mismatch")
+    scope = evidence["scope"]
+    for key in ("explicit_and_implicit_roles", "bounded_pairing_32_parts_16_groups",
+                "separate_merge_auto", "over_under_alternate", "inter_character_horizontal_position",
+                "ruby_span_attr_and_rbspan", "overhang_computed_records",
+                "ruby_align_content_distribution", "solid_backgrounds_do_not_clip_annotations"):
+        if not scope[key]:
+            fail("CSS3 ruby implemented-scope mismatch: " + key)
+    for key in ("nested_ruby_pairing", "line_breaking_and_general_inline_reflow",
+                "inter_character_vertical_rl_glyphs", "overhang_adjacent_text_shaping",
+                "complete_css_ruby1", "full_w3c_suite", "font_raster_parity_claimed",
+                "browser_identical_claimed"):
+        if scope[key]:
+            fail("CSS3 ruby scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_ruby_smoke", "athena_css3_ruby_disabled_smoke",
+                   "athena_css3_ruby_pixel_smoke", "athena_css3_ruby_d3d11_smoke",
+                   "athena_css3_ruby_corpus", "athena_implementation_ruby1_disabled_cpp11"):
+        if target not in cmake:
+            fail("CSS3 ruby CTest registration is incomplete: " + target)
+    header = (ROOT / "athena.h").read_text(encoding="utf-8")
+    if "ATHENA_FEATURE_RUBY_1 = 108" not in header or "ATHENA_RUBY1_ENABLED=0" not in cmake:
+        fail("CSS3 ruby feature/compile-disabled contract is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -7389,7 +7484,7 @@ def validate_from_memory():
 def validate_feature_registry(case_entries, coverage_entries):
     inventory = json.loads((ROOT / "tests/standards/inventory.json").read_text(encoding="utf-8"))
     expected_counts = {
-        "css_property_records": 745, "css_unique_properties": 440,
+        "css_property_records": 751, "css_unique_properties": 445,
         "html_element_records": 950, "html_unique_elements": 144,
         "rcss_properties": 112, "rml_elements": 23,
     }
@@ -7398,11 +7493,13 @@ def validate_feature_registry(case_entries, coverage_entries):
     inventory["rml_module_records"] = rows(ROOT / "tests/standards/rml.txt", 6)
     groups = group_inventory(inventory)
     entries = rows(ROOT / "tests/standards/feature-cases.txt", 6)
-    if len(entries) != 1094 or len(groups) != len(entries):
-        fail("feature registry must contain 1094 unique cases")
+    if len(entries) != 1099 or len(groups) != len(entries):
+        fail("feature registry must contain 1099 unique cases")
     registry = {}
     numeric_ids = []
     case_directories = {entry[0]: entry[2] for entry in case_entries}
+    if len(case_directories) != len(case_entries):
+        fail("focused and generated feature case IDs must be unique")
     for key, case_id, directory, family, feature, status in entries:
         if key in registry or key not in groups:
             fail("duplicate or unknown feature registry key: " + key)
@@ -7486,8 +7583,9 @@ def validate_feature_registry(case_entries, coverage_entries):
                 fail("missing feature case input: " + str(input_path))
             if fields[hash_name] != "0x{:08X}".format(fnv1a(input_path.read_bytes())):
                 fail("feature case input hash mismatch: " + str(input_path))
-    if sorted(numeric_ids) != list(range(62, 62 + len(entries))):
-        fail("feature case IDs must be contiguous and append-only from 000062")
+    ordered_ids = sorted(numeric_ids)
+    if ordered_ids[0] != 62 or any(left >= right for left, right in zip(ordered_ids, ordered_ids[1:])):
+        fail("feature case IDs must be unique and append-only from 000062")
 
     baseline = [entry for entry in coverage_entries if entry[5] in {
         case_id for case_id, _ in registry.values()}]
@@ -7543,8 +7641,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 260:
-        fail("VS2013 runner must invoke 260 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 264:
+        fail("VS2013 runner must invoke 264 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -7611,6 +7709,10 @@ def validate_native_runners():
         "athena_json_serialize_smoke.exe",
         "athena_json_external_default_smoke.exe",
         "athena_feature_registry_smoke.exe",
+        "athena_css3_ruby_smoke.exe",
+        "athena_css3_ruby_disabled_smoke.exe",
+        "athena_css3_ruby_pixel_smoke.exe",
+        "athena_css3_ruby_d3d11_smoke.exe",
     )
     for name in legacy_render:
         if name not in legacy_tests:
@@ -7838,6 +7940,7 @@ def main():
         validate_content3()
         validate_table_display()
         validate_writing3()
+        validate_ruby1()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

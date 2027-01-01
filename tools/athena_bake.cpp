@@ -1311,6 +1311,7 @@ namespace
         bool lists3_seen = false;
         bool content3_seen = false;
         bool writing3_seen = false;
+        bool ruby1_seen = false;
         uint8_t source_origin = ATHENA_CSS2_ORIGIN_AUTHOR_NORMAL;
         char line[1024];
         while ((status == ATHENA_STATUS_SUCCESS) && (fgets(line, sizeof(line), file) != 0))
@@ -2568,6 +2569,24 @@ namespace
                 feature_extensions.words[(ATHENA_FEATURE_WRITING_3 -
                     ATHENA_FEATURE_EXTENSION_BASE) / ATHENA_FEATURE_BITS_PER_WORD] |=
                     (uint16_t)((uint16_t)1u << ((ATHENA_FEATURE_WRITING_3 -
+                    ATHENA_FEATURE_EXTENSION_BASE) % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+            }
+            else if (strcmp(command, "ruby1") == 0)
+            {
+                if (ruby1_seen || (*arguments != '\0') ||
+                    (config.css_profile != ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST))
+                {
+                    status = ATHENA_STATUS_INVALID_ARGUMENT;
+                    break;
+                }
+                ruby1_seen = true;
+#if !ATHENA_RUBY1_ENABLED
+                status = ATHENA_STATUS_NOT_COMPILED;
+#else
+                feature_extensions.words[(ATHENA_FEATURE_RUBY_1 -
+                    ATHENA_FEATURE_EXTENSION_BASE) / ATHENA_FEATURE_BITS_PER_WORD] |=
+                    (uint16_t)((uint16_t)1u << ((ATHENA_FEATURE_RUBY_1 -
                     ATHENA_FEATURE_EXTENSION_BASE) % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
             }
@@ -15384,6 +15403,9 @@ namespace
             athena_css3_writing_mode_t writing;
             athena_css3_writing_mode_t parent_writing;
             uint8_t writing3_profile;
+            athena_css3_ruby_t ruby;
+            athena_css3_ruby_t parent_ruby;
+            uint8_t ruby1_profile;
             athena_css21_delta_t css21_delta;
             athena_css2_aural_t aural;
             athena_css2_aural_t parent_aural;
@@ -15569,6 +15591,7 @@ namespace
         athena::vector<athena_css3_content_t> content3_records_;
         athena::vector<uint8_t> content_strings_;
         athena::vector<athena_css3_writing_mode_t> writing3_records_;
+        athena::vector<athena_css3_ruby_t> ruby1_records_;
         uint8_t content_buffer_mode_;
         uint8_t content_depth_;
         uint16_t current_content_declaration_;
@@ -15601,6 +15624,7 @@ namespace
         uint8_t lists3_;
         uint8_t content3_;
         uint8_t writing3_;
+        uint8_t ruby1_;
         const athena_semantic_image_t* counter_image_;
         uint8_t html50_controls_;
         uint8_t css1_font_;
@@ -16075,6 +16099,14 @@ namespace
             uint16_t node_index) const ATHENA_NOEXCEPT;
         static float writing3_advance(const computed_style& style, uint32_t codepoint,
             float font_size) ATHENA_NOEXCEPT;
+        static athena_status_t apply_ruby1_declaration(const semantic_builder& semantic,
+            const athena_css_declaration_t& declaration, uint16_t property,
+            computed_style& style, priority* priorities) ATHENA_NOEXCEPT;
+        athena_status_t append_ruby1(const semantic_builder& semantic, uint16_t node_index,
+            const computed_style& style) ATHENA_NOEXCEPT;
+        athena_status_t ruby1_apply(const semantic_builder& semantic) ATHENA_NOEXCEPT;
+        const athena_css3_ruby_t* ruby1_record(const semantic_builder& semantic,
+            uint16_t node_index) const ATHENA_NOEXCEPT;
 
     public:
         static uint16_t css1_image_resource(const source_collection& sources,
@@ -16097,10 +16129,10 @@ namespace
               cascade3_records_(memory), color3_records_(memory), background3_layers_(memory),
               border3_radii_(memory), border3_shadows_(memory), font3_records_(memory), font3_features_(memory),
               text3_records_(memory), text3_breaks_(memory), decor3_records_(memory), emphasis3_records_(memory),
-              box3_records_(memory), sizing3_records_(memory), display3_records_(memory), inline3_records_(memory), position3_records_(memory), overflow3_records_(memory), fragmentation3_records_(memory), inline_fragments_(memory), named_strings_(memory), content3_records_(memory), content_strings_(memory), writing3_records_(memory), content_buffer_mode_(0u), content_depth_(0u), current_content_declaration_(ATHENA_INVALID_ID16), text3_soft_wrap_(0u), fragmentation3_line_break_(0u), active_counters_(memory), pseudos_(memory), list_image_requests_(memory),
+              box3_records_(memory), sizing3_records_(memory), display3_records_(memory), inline3_records_(memory), position3_records_(memory), overflow3_records_(memory), fragmentation3_records_(memory), inline_fragments_(memory), named_strings_(memory), content3_records_(memory), content_strings_(memory), writing3_records_(memory), ruby1_records_(memory), content_buffer_mode_(0u), content_depth_(0u), current_content_declaration_(ATHENA_INVALID_ID16), text3_soft_wrap_(0u), fragmentation3_line_break_(0u), active_counters_(memory), pseudos_(memory), list_image_requests_(memory),
               vertical_glyphs_(memory), box_map_(memory), candidates_(memory), word_(memory), bitmap_font_id_(ATHENA_INVALID_ID16), depth_(0u),
               color3_(0u), background3_(0u), border3_(0u), font3_(0u), text3_(0u), textdecor3_(0u),
-              box3_(0u), sizing3_(0u), display3_(0u), inline3_(0u), position3_(0u), overflow3_(0u), fragmentation3_(0u), lists3_(0u), content3_(0u), writing3_(0u), counter_image_(0), html50_controls_(0u), css1_font_(0u), css1_color_(0u),
+              box3_(0u), sizing3_(0u), display3_(0u), inline3_(0u), position3_(0u), overflow3_(0u), fragmentation3_(0u), lists3_(0u), content3_(0u), writing3_(0u), ruby1_(0u), counter_image_(0), html50_controls_(0u), css1_font_(0u), css1_color_(0u),
               css1_background_(0u), css1_spacing_(0u), css1_decoration_(0u), css1_transform_(0u),
               css1_align_(0u), css1_indent_(0u), css1_vertical_align_(0u), css1_margin_(0u),
               css1_padding_(0u), css1_border_(0u), css1_border_color_(0u),
@@ -16183,10 +16215,12 @@ namespace
                 content3_records_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 content_strings_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 writing3_records_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                ruby1_records_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 named_strings_.reserve(16u) == ATHENA_STATUS_SUCCESS &&
                 content3_records_.reserve(16u) == ATHENA_STATUS_SUCCESS &&
                 content_strings_.reserve(256u) == ATHENA_STATUS_SUCCESS &&
                 writing3_records_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
+                ruby1_records_.reserve(32u) == ATHENA_STATUS_SUCCESS &&
                 active_counters_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 pseudos_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 list_image_requests_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -16510,6 +16544,11 @@ namespace
             writing3_ = enabled;
         }
 
+        void set_ruby1(uint8_t enabled) ATHENA_NOEXCEPT
+        {
+            ruby1_ = enabled;
+        }
+
         bool ready() const ATHENA_NOEXCEPT
         {
             return ready_;
@@ -16587,6 +16626,7 @@ namespace
             content3_records_.clear();
             content_strings_.clear();
             writing3_records_.clear();
+            ruby1_records_.clear();
             content_buffer_mode_ = 0u;
             content_depth_ = 0u;
             current_content_declaration_ = ATHENA_INVALID_ID16;
@@ -17697,7 +17737,7 @@ namespace
                     caption_style.font3_profile = font3_;
                     caption_style.text3_profile = text3_;
                     caption_style.textdecor3_profile = textdecor3_;
-                    priority caption_priorities[178];
+                    priority caption_priorities[183];
                     memset(caption_priorities, 0, sizeof(caption_priorities));
                     status = gather_rules(semantic, child, candidates_);
                     if (status == ATHENA_STATUS_SUCCESS)
@@ -18475,6 +18515,30 @@ namespace
             style.writing.combine_upright = parent_style->writing.combine_upright;
             style.writing.glyph_orientation = parent_style->writing.glyph_orientation;
         }
+        style.ruby.position_declaration = ATHENA_INVALID_ID16;
+        style.ruby.merge_declaration = ATHENA_INVALID_ID16;
+        style.ruby.align_declaration = ATHENA_INVALID_ID16;
+        style.ruby.display_declaration = ATHENA_INVALID_ID16;
+        style.ruby.overhang_declaration = ATHENA_INVALID_ID16;
+        style.ruby.span_declaration = ATHENA_INVALID_ID16;
+        style.ruby.position = ATHENA_CSS3_RUBY_OVER | ATHENA_CSS3_RUBY_ALTERNATE;
+        style.ruby.merge = ATHENA_CSS3_RUBY_SEPARATE;
+        style.ruby.align = ATHENA_CSS3_RUBY_ALIGN_SPACE_AROUND;
+        style.ruby.span = 1u;
+        style.ruby.overhang = ATHENA_CSS3_RUBY_OVERHANG_AUTO;
+        style.parent_ruby = parent_style != 0 ? parent_style->ruby : style.ruby;
+        if (parent_style != 0)
+        {
+            style.ruby.position = parent_style->ruby.position;
+            style.ruby.merge = parent_style->ruby.merge;
+            style.ruby.align = parent_style->ruby.align;
+            style.ruby.overhang = parent_style->ruby.overhang;
+        }
+        if (is_tag(semantic, node, "ruby")) style.ruby.role = ATHENA_CSS3_RUBY_CONTAINER;
+        else if (is_tag(semantic, node, "rbc")) style.ruby.role = ATHENA_CSS3_RUBY_BASE_CONTAINER;
+        else if (is_tag(semantic, node, "rtc")) style.ruby.role = ATHENA_CSS3_RUBY_TEXT_CONTAINER;
+        else if (is_tag(semantic, node, "rb")) style.ruby.role = ATHENA_CSS3_RUBY_BASE;
+        else if (is_tag(semantic, node, "rt")) style.ruby.role = ATHENA_CSS3_RUBY_TEXT;
         if (parent_style != 0 && inline3_ != 0u)
         {
             style.inline3.line_fit_edges = parent_style->inline3.line_fit_edges;
@@ -22821,6 +22885,16 @@ namespace
             string_equal(semantic, declaration.property_name_id, "text-combine-upright")) property = 176u;
         else if (style.writing3_profile != 0u &&
             string_equal(semantic, declaration.property_name_id, "glyph-orientation-vertical")) property = 177u;
+        else if (style.ruby1_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "ruby-position")) property = 178u;
+        else if (style.ruby1_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "ruby-merge")) property = 179u;
+        else if (style.ruby1_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "ruby-align")) property = 180u;
+        else if (style.ruby1_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "ruby-overhang")) property = 181u;
+        else if (style.ruby1_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "ruby-span")) property = 182u;
         else if (string_equal(semantic, declaration.property_name_id, "display")) property = 0u;
         else if (string_equal(semantic, declaration.property_name_id, "color")) property = 1u;
         else if (string_equal(semantic, declaration.property_name_id, "background-color") ||
@@ -23098,6 +23172,8 @@ namespace
         const priority next = rule_priority(semantic, rule, declaration);
         if (style.writing3_profile != 0u && property >= 174u && property <= 177u)
             return apply_writing3_declaration(semantic, declaration, property, style, priorities);
+        if (style.ruby1_profile != 0u && property >= 178u && property <= 182u)
+            return apply_ruby1_declaration(semantic, declaration, property, style, priorities);
         if (style.fragmentation3_profile != 0u &&
             ((property >= 170u && property <= 173u) || property == 101u || property == 102u))
             return apply_fragmentation3_declaration(semantic, declaration, property, style, priorities);
@@ -25204,6 +25280,7 @@ namespace
         style.parent_overflow3 = context.parent_overflow3;
         style.parent_fragmentation3 = context.parent_fragmentation3;
         style.parent_writing = context.parent_writing;
+        style.parent_ruby = context.parent_ruby;
         style.parent_position_z_auto = context.parent_position_z_auto;
         memcpy(style.parent_sizing_values_q4, context.parent_sizing_values_q4,
             sizeof(style.parent_sizing_values_q4));
@@ -25266,6 +25343,7 @@ namespace
         style.overflow3_profile = previous.overflow3_profile;
         style.fragmentation3_profile = previous.fragmentation3_profile;
         style.writing3_profile = previous.writing3_profile;
+        style.ruby1_profile = previous.ruby1_profile;
         style.css1_profile = previous.css1_profile;
         style.css1_color_profile = previous.css1_color_profile;
         style.css1_background_profile = previous.css1_background_profile;
@@ -25409,7 +25487,7 @@ namespace
             fragmentation3_apply_layout(reset);
         }
         style = reset;
-        for (uint16_t property = 1u; property < 178u; ++property)
+        for (uint16_t property = 1u; property < 183u; ++property)
         {
             if (property == 10u || property == 72u || property == 73u) continue;
             priorities[property] = all_priority;
@@ -25565,6 +25643,122 @@ namespace
             }
             style.writing.glyph_orientation = value;
             style.writing.glyph_declaration = declaration_index;
+        }
+        priorities[property] = next;
+        return ATHENA_STATUS_SUCCESS;
+    }
+
+    athena_status_t layout_builder::apply_ruby1_declaration(const semantic_builder& semantic,
+        const athena_css_declaration_t& declaration, uint16_t property,
+        computed_style& style, priority* priorities) ATHENA_NOEXCEPT
+    {
+        const athena_css_rule_t& rule = semantic.rules_[declaration.rule_index];
+        const priority next = rule_priority(semantic, rule, declaration);
+        if (!better(next, priorities[property])) return ATHENA_STATUS_SUCCESS;
+        const uint16_t declaration_index = (uint16_t)(&declaration - semantic.declarations_.data());
+        const uint8_t inherit = (uint8_t)(string_equal(semantic, declaration.value_id, "inherit") ||
+            string_equal(semantic, declaration.value_id, "unset"));
+        const uint8_t initial = (uint8_t)string_equal(semantic, declaration.value_id, "initial");
+        if (property == 178u)
+        {
+            uint8_t value = style.parent_ruby.position;
+            if (initial != 0u) value = ATHENA_CSS3_RUBY_OVER | ATHENA_CSS3_RUBY_ALTERNATE;
+            else if (inherit == 0u)
+            {
+                if (string_equal(semantic, declaration.value_id, "alternate") ||
+                    string_equal(semantic, declaration.value_id, "alternate over") ||
+                    string_equal(semantic, declaration.value_id, "over alternate"))
+                    value = ATHENA_CSS3_RUBY_OVER | ATHENA_CSS3_RUBY_ALTERNATE;
+                else if (string_equal(semantic, declaration.value_id, "over")) value = ATHENA_CSS3_RUBY_OVER;
+                else if (string_equal(semantic, declaration.value_id, "under")) value = ATHENA_CSS3_RUBY_UNDER;
+                else if (string_equal(semantic, declaration.value_id, "alternate under") ||
+                    string_equal(semantic, declaration.value_id, "under alternate"))
+                    value = ATHENA_CSS3_RUBY_UNDER | ATHENA_CSS3_RUBY_ALTERNATE;
+                else if (string_equal(semantic, declaration.value_id, "inter-character"))
+                    value = ATHENA_CSS3_RUBY_INTER_CHARACTER;
+                else return ATHENA_STATUS_SUCCESS;
+            }
+            style.ruby.position = value;
+            style.ruby.position_declaration = declaration_index;
+        }
+        else if (property == 179u)
+        {
+            uint8_t value = style.parent_ruby.merge;
+            if (initial != 0u) value = ATHENA_CSS3_RUBY_SEPARATE;
+            else if (inherit == 0u)
+            {
+                if (string_equal(semantic, declaration.value_id, "separate")) value = ATHENA_CSS3_RUBY_SEPARATE;
+                else if (string_equal(semantic, declaration.value_id, "merge")) value = ATHENA_CSS3_RUBY_MERGE;
+                else if (string_equal(semantic, declaration.value_id, "auto")) value = ATHENA_CSS3_RUBY_AUTO;
+                else return ATHENA_STATUS_SUCCESS;
+            }
+            style.ruby.merge = value;
+            style.ruby.merge_declaration = declaration_index;
+        }
+        else if (property == 180u)
+        {
+            uint8_t value = style.parent_ruby.align;
+            if (initial != 0u) value = ATHENA_CSS3_RUBY_ALIGN_SPACE_AROUND;
+            else if (inherit == 0u)
+            {
+                if (string_equal(semantic, declaration.value_id, "start")) value = ATHENA_CSS3_RUBY_ALIGN_START;
+                else if (string_equal(semantic, declaration.value_id, "center")) value = ATHENA_CSS3_RUBY_ALIGN_CENTER;
+                else if (string_equal(semantic, declaration.value_id, "space-between"))
+                    value = ATHENA_CSS3_RUBY_ALIGN_SPACE_BETWEEN;
+                else if (string_equal(semantic, declaration.value_id, "space-around"))
+                    value = ATHENA_CSS3_RUBY_ALIGN_SPACE_AROUND;
+                else return ATHENA_STATUS_SUCCESS;
+            }
+            style.ruby.align = value;
+            style.ruby.align_declaration = declaration_index;
+        }
+        else if (property == 181u)
+        {
+            uint8_t value = style.parent_ruby.overhang;
+            if (initial != 0u) value = ATHENA_CSS3_RUBY_OVERHANG_AUTO;
+            else if (inherit == 0u)
+            {
+                if (string_equal(semantic, declaration.value_id, "auto"))
+                    value = ATHENA_CSS3_RUBY_OVERHANG_AUTO;
+                else if (string_equal(semantic, declaration.value_id, "spaces"))
+                    value = ATHENA_CSS3_RUBY_OVERHANG_SPACES;
+                else return ATHENA_STATUS_SUCCESS;
+            }
+            style.ruby.overhang = value;
+            style.ruby.overhang_declaration = declaration_index;
+        }
+        else
+        {
+            uint8_t value = inherit != 0u ? style.parent_ruby.span : 1u;
+            if (initial == 0u && inherit == 0u)
+            {
+                if (string_equal(semantic, declaration.value_id, "none")) value = 1u;
+                else
+                {
+                    const athena_interned_string_t& text = semantic.strings_[declaration.value_id];
+                    const uint8_t* data = semantic.bytes(text);
+                    if (text.size < 7u || memcmp(data, "attr(", 5u) != 0 ||
+                        data[text.size - 1u] != (uint8_t)')') return ATHENA_STATUS_SUCCESS;
+                    uint32_t begin = 5u, end = text.size - 1u;
+                    while (begin < end && (data[begin] == (uint8_t)' ' || data[begin] == (uint8_t)'\t')) ++begin;
+                    while (end > begin && (data[end - 1u] == (uint8_t)' ' ||
+                        data[end - 1u] == (uint8_t)'\t')) --end;
+                    if (begin == end) return ATHENA_STATUS_SUCCESS;
+                    const uint16_t name = find_bytes(semantic, data + begin, end - begin, false);
+                    const uint16_t attribute_id = name != ATHENA_INVALID_ID16 ? attribute_value_id(semantic,
+                        semantic.nodes_[style.node_index], name) : ATHENA_INVALID_ID16;
+                    if (attribute_id != ATHENA_INVALID_ID16)
+                    {
+                        const athena_interned_string_t& number = semantic.strings_[attribute_id];
+                        float parsed = 0.0f;
+                        if (layout_number(semantic.bytes(number), number.size, parsed) && parsed >= 0.0f &&
+                            parsed <= 255.0f && parsed == (float)(uint16_t)parsed)
+                            value = parsed < 1.0f ? 1u : parsed >= 255.0f ? 255u : (uint8_t)parsed;
+                    }
+                }
+            }
+            style.ruby.span = value;
+            style.ruby.span_declaration = declaration_index;
         }
         priorities[property] = next;
         return ATHENA_STATUS_SUCCESS;
@@ -25897,7 +26091,8 @@ namespace
                 style.table_display = (uint8_t)(style.display3.internal + 2u);
             style.display = style.display3.internal == ATHENA_CSS3_INTERNAL_COLUMN_GROUP ||
                 style.display3.internal == ATHENA_CSS3_INTERNAL_COLUMN ? 0u :
-                (uint8_t)ATHENA_LAYOUT_DISPLAY_BLOCK;
+                style.ruby1_profile != 0u && style.display3.internal >= ATHENA_CSS3_INTERNAL_RUBY_BASE ?
+                (uint8_t)ATHENA_LAYOUT_DISPLAY_INLINE : (uint8_t)ATHENA_LAYOUT_DISPLAY_BLOCK;
             return;
         }
         if (style.display3.inner == ATHENA_CSS3_INNER_TABLE)
@@ -26009,6 +26204,37 @@ namespace
         record.direction = style.direction;
         record.unicode_bidi = style.unicode_bidi;
         return writing3_records_.push_back(record);
+    }
+
+    athena_status_t layout_builder::append_ruby1(const semantic_builder& semantic,
+        uint16_t node_index, const computed_style& style) ATHENA_NOEXCEPT
+    {
+        athena_css3_ruby_t record = style.ruby;
+        record.node_index = node_index;
+        record.display_declaration = style.display3.declaration_index;
+        if (record.display_declaration != ATHENA_INVALID_ID16)
+        {
+            record.role = 0u;
+            if ((style.display3.flags & ATHENA_CSS3_DISPLAY_INTERNAL) != 0u)
+            {
+                if (style.display3.internal == ATHENA_CSS3_INTERNAL_RUBY_BASE)
+                    record.role = ATHENA_CSS3_RUBY_BASE;
+                else if (style.display3.internal == ATHENA_CSS3_INTERNAL_RUBY_TEXT)
+                    record.role = ATHENA_CSS3_RUBY_TEXT;
+                else if (style.display3.internal == ATHENA_CSS3_INTERNAL_RUBY_BASE_CONTAINER)
+                    record.role = ATHENA_CSS3_RUBY_BASE_CONTAINER;
+                else if (style.display3.internal == ATHENA_CSS3_INTERNAL_RUBY_TEXT_CONTAINER)
+                    record.role = ATHENA_CSS3_RUBY_TEXT_CONTAINER;
+            }
+            else if (style.display3.inner == ATHENA_CSS3_INNER_RUBY)
+                record.role = ATHENA_CSS3_RUBY_CONTAINER;
+        }
+        if (record.role == ATHENA_CSS3_RUBY_TEXT && record.span_declaration == ATHENA_INVALID_ID16)
+        {
+            const float span = html20_number(semantic, semantic.nodes_[node_index], "rbspan", 1.0f);
+            record.span = span < 1.0f ? 1u : span >= 255.0f ? 255u : (uint8_t)span;
+        }
+        return record.role != 0u ? ruby1_records_.push_back(record) : ATHENA_STATUS_SUCCESS;
     }
 
     bool layout_builder::inline3_edge_data(const uint8_t* data, uint32_t size,
@@ -28206,7 +28432,7 @@ namespace
         text3_soft_wrap_ = 0u;
         const uint16_t vertical_line = current.style.css1_vertical_align_profile != 0u ?
             line_depth() : 0u;
-        const uint8_t bitmap_advance = (uint8_t)((fragmentation3_ != 0u || lists3_ != 0u) &&
+        const uint8_t bitmap_advance = (uint8_t)((fragmentation3_ != 0u || lists3_ != 0u || ruby1_ != 0u) &&
             current.style.font_family_id == bitmap_font_id_ && bitmap_font_id_ != ATHENA_INVALID_ID16);
         float advance = bitmap_advance != 0u ? (float)font_size :
             writing3_advance(current.style, codepoint, (float)font_size);
@@ -28613,7 +28839,7 @@ namespace
             return ATHENA_STATUS_SUCCESS;
         }
         frame& current = frames_[depth_ - 1u];
-        const float glyph_advance = ((fragmentation3_ != 0u || lists3_ != 0u) && style.font_family_id == bitmap_font_id_ &&
+        const float glyph_advance = ((fragmentation3_ != 0u || lists3_ != 0u || ruby1_ != 0u) && style.font_family_id == bitmap_font_id_ &&
             bitmap_font_id_ != ATHENA_INVALID_ID16 ? (float)style.font_size :
             (float)style.font_size * 0.5f) +
             (style.css1_spacing_profile != 0u ? (float)style.letter_spacing_q4 / 16.0f : 0.0f);
@@ -30165,6 +30391,455 @@ namespace
         return ATHENA_STATUS_SUCCESS;
     }
 
+    const athena_css3_ruby_t* layout_builder::ruby1_record(
+        const semantic_builder& semantic, uint16_t node_index) const ATHENA_NOEXCEPT
+    {
+        (void)semantic;
+        uint16_t left = 0u, right = ruby1_records_.size();
+        while (left < right)
+        {
+            const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+            const uint16_t candidate = ruby1_records_[middle].node_index;
+            if (candidate < node_index) left = (uint16_t)(middle + 1u);
+            else right = middle;
+        }
+        return left < ruby1_records_.size() && ruby1_records_[left].node_index == node_index ?
+            &ruby1_records_[left] : 0;
+    }
+
+    static float ruby1_text_measure(const athena_layout_text_t& text,
+        const athena_layout_glyph_t* glyphs) ATHENA_NOEXCEPT
+    {
+        if (text.reserved != 0u) return (float)text.reserved / 16.0f;
+        if (text.glyph_count == 0u) return 0.0f;
+        const athena_layout_glyph_t& first = glyphs[text.first_glyph];
+        const athena_layout_glyph_t& last = glyphs[text.first_glyph + text.glyph_count - 1u];
+        return last.x - first.x + (float)text.font_size;
+    }
+
+    static void ruby1_place_text(athena_layout_text_t& text, athena_layout_glyph_t* glyphs,
+        float x, float y, float width, uint8_t align) ATHENA_NOEXCEPT
+    {
+        const float content_width = ruby1_text_measure(text, glyphs);
+        float extra = width - content_width;
+        if (extra < 0.0f) extra = 0.0f;
+        float leading = extra * 0.5f;
+        float step = text.glyph_count != 0u ? content_width / (float)text.glyph_count : 0.0f;
+        if (align == ATHENA_CSS3_RUBY_ALIGN_START) leading = 0.0f;
+        else if (align == ATHENA_CSS3_RUBY_ALIGN_SPACE_BETWEEN && text.glyph_count > 1u)
+        {
+            leading = 0.0f;
+            step += extra / (float)(text.glyph_count - 1u);
+        }
+        else if (align == ATHENA_CSS3_RUBY_ALIGN_SPACE_AROUND && text.glyph_count != 0u)
+        {
+            leading = extra / (float)(text.glyph_count * 2u);
+            step += extra / (float)text.glyph_count;
+        }
+        const float delta_y = y - text.y;
+        text.x = x + leading;
+        text.y = y;
+        for (uint16_t index = 0u; index < text.glyph_count; ++index)
+        {
+            athena_layout_glyph_t& glyph = glyphs[text.first_glyph + index];
+            glyph.x = text.x + step * (float)index;
+            glyph.y += delta_y;
+        }
+    }
+
+    athena_status_t layout_builder::ruby1_apply(const semantic_builder& semantic) ATHENA_NOEXCEPT
+    {
+        struct part
+        {
+            uint16_t node;
+            uint16_t box;
+            uint16_t text;
+            uint16_t group;
+            float width, height, placed_width, placed_height;
+            uint8_t role;
+            uint8_t span;
+        };
+        struct group
+        {
+            float base_width, base_height, annotation_width, annotation_height;
+            uint16_t base_count;
+            uint16_t annotation_count;
+            uint8_t position, span, covered;
+        };
+        part parts[32];
+        group groups[16];
+        uint16_t flow_parent = ATHENA_INVALID_ID16;
+        float base_y = 0.0f;
+        float flow_x = 0.0f;
+        for (uint16_t root_index = 0u; root_index < ruby1_records_.size(); ++root_index)
+        {
+            const athena_css3_ruby_t& root = ruby1_records_[root_index];
+            if (root.role != ATHENA_CSS3_RUBY_CONTAINER) continue;
+            const athena_dom_node_t& root_node = semantic.nodes_[root.node_index];
+            const uint16_t root_box_index = box_map_[root.node_index];
+            if (root_box_index == ATHENA_INVALID_ID16 || root_box_index >= boxes_.size()) continue;
+            athena_layout_box_t& container = boxes_[root_box_index];
+            if (flow_parent != root_node.parent)
+            {
+                float over_height = 0.0f;
+                for (uint16_t scan = root_index; scan < ruby1_records_.size(); ++scan)
+                {
+                    const athena_css3_ruby_t& other_root = ruby1_records_[scan];
+                    if (other_root.role != ATHENA_CSS3_RUBY_CONTAINER ||
+                        semantic.nodes_[other_root.node_index].parent != root_node.parent) continue;
+                    const athena_dom_node_t& other_node = semantic.nodes_[other_root.node_index];
+                    for (uint16_t node = (uint16_t)(other_root.node_index + 1u);
+                        node < other_node.subtree_end; ++node)
+                    {
+                        const athena_css3_ruby_t* annotation = ruby1_record(semantic, node);
+                        const uint16_t box = box_map_[node];
+                        if (annotation == 0 || annotation->role != ATHENA_CSS3_RUBY_TEXT ||
+                            (annotation->position & (ATHENA_CSS3_RUBY_UNDER |
+                                ATHENA_CSS3_RUBY_INTER_CHARACTER)) != 0u ||
+                            box == ATHENA_INVALID_ID16 || box >= boxes_.size()) continue;
+                        if (over_height < boxes_[box].height) over_height = boxes_[box].height;
+                    }
+                }
+                flow_parent = root_node.parent;
+                flow_x = container.x;
+                base_y = container.y + over_height;
+            }
+            uint16_t part_count = 0u;
+            for (uint16_t node_index = (uint16_t)(root.node_index + 1u);
+                node_index < root_node.subtree_end; ++node_index)
+            {
+                const athena_css3_ruby_t* record = ruby1_record(semantic, node_index);
+                uint8_t role = record != 0 ? record->role : 0u;
+                uint16_t text_index = ATHENA_INVALID_ID16;
+                if (role != ATHENA_CSS3_RUBY_BASE && role != ATHENA_CSS3_RUBY_TEXT)
+                {
+                    role = ATHENA_CSS3_RUBY_BASE;
+                    for (uint16_t index = 0u; index < texts_.size(); ++index)
+                        if (texts_[index].node_index == node_index) { text_index = index; break; }
+                    if (text_index == ATHENA_INVALID_ID16 || texts_[text_index].glyph_count == 0u) continue;
+                    uint16_t ancestor_index = semantic.nodes_[node_index].parent;
+                    uint8_t skip = 0u;
+                    for (uint16_t depth = 0u; depth < 256u && ancestor_index != root.node_index &&
+                        ancestor_index != ATHENA_INVALID_ID16; ++depth)
+                    {
+                        const athena_css3_ruby_t* ancestor = ruby1_record(semantic, ancestor_index);
+                        if (ancestor != 0 && (ancestor->role == ATHENA_CSS3_RUBY_BASE ||
+                            ancestor->role == ATHENA_CSS3_RUBY_TEXT)) { skip = 1u; break; }
+                        if (ancestor != 0 && ancestor->role == ATHENA_CSS3_RUBY_TEXT_CONTAINER)
+                            role = ATHENA_CSS3_RUBY_TEXT;
+                        ancestor_index = semantic.nodes_[ancestor_index].parent;
+                    }
+                    if (skip != 0u) continue;
+                }
+                else
+                {
+                    uint16_t ancestor_index = semantic.nodes_[node_index].parent;
+                    uint8_t nested = 0u;
+                    for (uint16_t depth = 0u; depth < 256u && ancestor_index != ATHENA_INVALID_ID16; ++depth)
+                    {
+                        const athena_css3_ruby_t* ancestor = ruby1_record(semantic, ancestor_index);
+                        if (ancestor != 0 && ancestor->role == ATHENA_CSS3_RUBY_CONTAINER)
+                        {
+                            nested = (uint8_t)(ancestor_index != root.node_index);
+                            break;
+                        }
+                        ancestor_index = semantic.nodes_[ancestor_index].parent;
+                    }
+                    if (nested != 0u || box_map_[node_index] == ATHENA_INVALID_ID16) continue;
+                }
+                if (part_count == 32u) return ATHENA_STATUS_OUT_OF_MEMORY;
+                part& item = parts[part_count++];
+                item.node = node_index;
+                item.box = role == ATHENA_CSS3_RUBY_BASE || role == ATHENA_CSS3_RUBY_TEXT ?
+                    box_map_[node_index] : ATHENA_INVALID_ID16;
+                item.text = text_index;
+                item.group = 0u;
+                item.role = role;
+                item.span = record != 0 && role == ATHENA_CSS3_RUBY_TEXT ? record->span : 1u;
+                if (text_index != ATHENA_INVALID_ID16)
+                {
+                    const athena_layout_text_t& text = texts_[text_index];
+                    item.width = ruby1_text_measure(text, glyphs_.data());
+                    item.height = (float)text.font_size;
+                }
+                else
+                {
+                    item.width = boxes_[item.box].width;
+                    item.height = boxes_[item.box].height;
+                }
+                item.placed_width = item.width;
+                item.placed_height = item.height;
+            }
+            if (part_count == 0u) continue;
+            uint16_t group_count = 0u;
+            uint16_t base_run_start = 0u;
+            int16_t current = -1;
+            for (uint16_t index = 0u; index < part_count; ++index)
+            {
+                part& item = parts[index];
+                if (item.role == ATHENA_CSS3_RUBY_BASE)
+                {
+                    if (group_count == 16u) return ATHENA_STATUS_OUT_OF_MEMORY;
+                    if (index == 0u || parts[index - 1u].role != ATHENA_CSS3_RUBY_BASE)
+                        base_run_start = group_count;
+                    current = (int16_t)group_count++;
+                    memset(&groups[current], 0, sizeof(groups[current]));
+                    groups[current].span = 1u;
+                    groups[current].base_width = item.width;
+                    groups[current].base_height = item.height;
+                    groups[current].base_count = 1u;
+                }
+                else
+                {
+                    if (current < 0)
+                    {
+                        if (group_count == 16u) return ATHENA_STATUS_OUT_OF_MEMORY;
+                        current = (int16_t)group_count++;
+                        memset(&groups[current], 0, sizeof(groups[current]));
+                        groups[current].span = 1u;
+                        base_run_start = 0u;
+                    }
+                    else if (index != 0u && parts[index - 1u].role == ATHENA_CSS3_RUBY_BASE)
+                        current = (int16_t)base_run_start;
+                    else if (index != 0u)
+                    {
+                        uint16_t previous_container = semantic.nodes_[parts[index - 1u].node].parent;
+                        uint16_t item_container = semantic.nodes_[item.node].parent;
+                        while (previous_container != root.node_index && previous_container != ATHENA_INVALID_ID16 &&
+                            !is_tag(semantic, semantic.nodes_[previous_container], "rtc"))
+                            previous_container = semantic.nodes_[previous_container].parent;
+                        while (item_container != root.node_index && item_container != ATHENA_INVALID_ID16 &&
+                            !is_tag(semantic, semantic.nodes_[item_container], "rtc"))
+                            item_container = semantic.nodes_[item_container].parent;
+                        if (previous_container == item_container && previous_container != root.node_index &&
+                            previous_container != ATHENA_INVALID_ID16)
+                            current = (int16_t)(current + parts[index - 1u].span);
+                        if (current >= (int16_t)group_count) current = (int16_t)(group_count - 1u);
+                    }
+                    groups[current].annotation_width = groups[current].annotation_width > item.width ?
+                        groups[current].annotation_width : item.width;
+                    groups[current].annotation_height = groups[current].annotation_height > item.height ?
+                        groups[current].annotation_height : item.height;
+                    const athena_css3_ruby_t* annotation = ruby1_record(semantic, item.node);
+                    if (groups[current].annotation_count == 0u)
+                        groups[current].position = annotation != 0 ? annotation->position : root.position;
+                    ++groups[current].annotation_count;
+                    if (groups[current].span < item.span) groups[current].span = item.span;
+                }
+                item.group = (uint16_t)current;
+            }
+            for (uint16_t index = 0u; index < group_count; ++index)
+            {
+                const uint16_t remaining = (uint16_t)(group_count - index);
+                if (groups[index].span > remaining) groups[index].span = (uint8_t)remaining;
+                for (uint16_t next = 1u; next < groups[index].span; ++next)
+                {
+                    group& other = groups[index + next];
+                    groups[index].base_width += other.base_width;
+                    groups[index].base_count = (uint16_t)(groups[index].base_count + other.base_count);
+                    if (groups[index].base_height < other.base_height)
+                        groups[index].base_height = other.base_height;
+                    if (groups[index].annotation_width < other.annotation_width)
+                        groups[index].annotation_width = other.annotation_width;
+                    if (groups[index].annotation_height < other.annotation_height)
+                        groups[index].annotation_height = other.annotation_height;
+                    if (groups[index].annotation_count == 0u) groups[index].position = other.position;
+                    groups[index].annotation_count = (uint16_t)(groups[index].annotation_count +
+                        other.annotation_count);
+                    other.covered = 1u;
+                    for (uint16_t part_index = 0u; part_index < part_count; ++part_index)
+                        if (parts[part_index].group == index + next) parts[part_index].group = index;
+                }
+            }
+            uint8_t merge = root.merge;
+            if (merge == ATHENA_CSS3_RUBY_AUTO)
+            {
+                merge = ATHENA_CSS3_RUBY_SEPARATE;
+                for (uint16_t index = 0u; index < group_count; ++index)
+                    if (groups[index].covered == 0u && groups[index].annotation_width > groups[index].base_width)
+                    { merge = ATHENA_CSS3_RUBY_MERGE; break; }
+            }
+            if (merge == ATHENA_CSS3_RUBY_MERGE && group_count > 1u)
+            {
+                for (uint16_t index = 1u; index < group_count; ++index)
+                {
+                    if (groups[index].covered != 0u) continue;
+                    groups[0].base_width += groups[index].base_width;
+                    groups[0].base_count = (uint16_t)(groups[0].base_count + groups[index].base_count);
+                    if (groups[0].base_height < groups[index].base_height)
+                        groups[0].base_height = groups[index].base_height;
+                    groups[0].annotation_width += groups[index].annotation_width;
+                    if (groups[0].annotation_height < groups[index].annotation_height)
+                        groups[0].annotation_height = groups[index].annotation_height;
+                    groups[0].annotation_count = (uint16_t)(groups[0].annotation_count +
+                        groups[index].annotation_count);
+                    groups[index].covered = 1u;
+                    for (uint16_t part_index = 0u; part_index < part_count; ++part_index)
+                        if (parts[part_index].group == index) parts[part_index].group = 0u;
+                }
+            }
+            float natural_width = 0.0f, natural_height = 0.0f;
+            for (uint16_t index = 0u; index < group_count; ++index)
+            {
+                if (groups[index].covered != 0u) continue;
+                const uint8_t inter = (uint8_t)((groups[index].position &
+                    ATHENA_CSS3_RUBY_INTER_CHARACTER) != 0u);
+                natural_width += inter != 0u ? groups[index].base_width + groups[index].annotation_width :
+                    groups[index].base_width > groups[index].annotation_width ?
+                    groups[index].base_width : groups[index].annotation_width;
+                if (natural_height < groups[index].base_height) natural_height = groups[index].base_height;
+            }
+            container.x = flow_x;
+            container.y = base_y;
+            container.width = natural_width;
+            container.height = natural_height;
+            float cursor_x = container.x;
+            for (uint16_t group_index = 0u; group_index < group_count; ++group_index)
+            {
+                group& value = groups[group_index];
+                if (value.covered != 0u) continue;
+                const uint8_t inter = (uint8_t)((value.position & ATHENA_CSS3_RUBY_INTER_CHARACTER) != 0u);
+                const float group_width = inter != 0u ? value.base_width + value.annotation_width :
+                    value.base_width > value.annotation_width ? value.base_width : value.annotation_width;
+                const float base_extra = inter == 0u && value.base_count != 0u &&
+                    group_width > value.base_width ?
+                    (group_width - value.base_width) / (float)value.base_count : 0.0f;
+                float base_cursor = cursor_x;
+                float merged_extra = merge == ATHENA_CSS3_RUBY_MERGE ?
+                    group_width - value.annotation_width : 0.0f;
+                if (merged_extra < 0.0f) merged_extra = 0.0f;
+                float merged_leading = root.align == ATHENA_CSS3_RUBY_ALIGN_START ||
+                    (root.align == ATHENA_CSS3_RUBY_ALIGN_SPACE_BETWEEN && value.annotation_count > 1u) ?
+                    0.0f : merged_extra * 0.5f;
+                const float merged_gap = merge == ATHENA_CSS3_RUBY_MERGE &&
+                    root.align == ATHENA_CSS3_RUBY_ALIGN_SPACE_BETWEEN && value.annotation_count > 1u ?
+                    merged_extra / (float)(value.annotation_count - 1u) : 0.0f;
+                float annotation_cursor = cursor_x + merged_leading;
+                float over_stack = 0.0f, under_stack = 0.0f;
+                uint16_t annotation_ordinal = 0u;
+                for (uint16_t part_index = 0u; part_index < part_count; ++part_index)
+                {
+                    part& item = parts[part_index];
+                    if (item.group != group_index) continue;
+                    const athena_css3_ruby_t* record = ruby1_record(semantic, item.node);
+                    if (record == 0)
+                    {
+                        uint16_t ancestor_index = semantic.nodes_[item.node].parent;
+                        for (uint16_t depth = 0u; depth < 256u && ancestor_index != root.node_index &&
+                            ancestor_index != ATHENA_INVALID_ID16; ++depth)
+                        {
+                            record = ruby1_record(semantic, ancestor_index);
+                            if (record != 0) break;
+                            ancestor_index = semantic.nodes_[ancestor_index].parent;
+                        }
+                    }
+                    if (record == 0) record = &root;
+                    float x = cursor_x, y = base_y, width = item.width, height = item.height;
+                    if (item.role == ATHENA_CSS3_RUBY_BASE)
+                    {
+                        width = item.width + base_extra;
+                        x = base_cursor;
+                        base_cursor += width;
+                    }
+                    else if (inter != 0u)
+                    {
+                        x = cursor_x + value.base_width;
+                        height = height < value.base_height ? value.base_height : height;
+                    }
+                    else
+                    {
+                        if (merge == ATHENA_CSS3_RUBY_MERGE)
+                        {
+                            x = annotation_cursor;
+                            annotation_cursor += item.width + merged_gap;
+                        }
+                        else width = group_width;
+                        const uint8_t under = merge == ATHENA_CSS3_RUBY_MERGE ?
+                            (uint8_t)((value.position & ATHENA_CSS3_RUBY_UNDER) != 0u) :
+                            (uint8_t)((record->position & ATHENA_CSS3_RUBY_ALTERNATE) != 0u ?
+                            (annotation_ordinal & 1u) != 0u : (record->position & ATHENA_CSS3_RUBY_UNDER) != 0u);
+                        if (merge == ATHENA_CSS3_RUBY_MERGE)
+                            y = under != 0u ? base_y + value.base_height : base_y - value.annotation_height;
+                        else if (under != 0u)
+                        {
+                            y = base_y + value.base_height + under_stack;
+                            under_stack += height;
+                        }
+                        else
+                        {
+                            over_stack += height;
+                            y = base_y - over_stack;
+                        }
+                        ++annotation_ordinal;
+                    }
+                    item.placed_width = width;
+                    item.placed_height = height;
+                    if (item.box != ATHENA_INVALID_ID16)
+                    {
+                        athena_layout_box_t& box = boxes_[item.box];
+                        box.x = x;
+                        box.y = y;
+                        box.width = width;
+                        box.height = height;
+                    }
+                    for (uint16_t text_index = 0u; text_index < texts_.size(); ++text_index)
+                    {
+                        athena_layout_text_t& text = texts_[text_index];
+                        if (item.text != ATHENA_INVALID_ID16)
+                        {
+                            if (text_index != item.text) continue;
+                        }
+                        else if (text.node_index < item.node ||
+                            text.node_index >= semantic.nodes_[item.node].subtree_end) continue;
+                        ruby1_place_text(text, glyphs_.data(), x, y, width, record->align);
+                    }
+                }
+                cursor_x += group_width;
+            }
+            for (uint16_t node_index = (uint16_t)(root.node_index + 1u);
+                node_index < root_node.subtree_end; ++node_index)
+            {
+                const athena_css3_ruby_t* record = ruby1_record(semantic, node_index);
+                const uint16_t box_index = box_map_[node_index];
+                if (record == 0 || (record->role != ATHENA_CSS3_RUBY_BASE_CONTAINER &&
+                    record->role != ATHENA_CSS3_RUBY_TEXT_CONTAINER) ||
+                    box_index == ATHENA_INVALID_ID16 || box_index >= boxes_.size()) continue;
+                float left = 0.0f, top = 0.0f, right = 0.0f, bottom = 0.0f;
+                uint8_t first = 1u;
+                for (uint16_t index = 0u; index < part_count; ++index)
+                {
+                    const part& item = parts[index];
+                    if (item.node < node_index || item.node >= semantic.nodes_[node_index].subtree_end) continue;
+                    float x = 0.0f, y = base_y;
+                    if (item.box != ATHENA_INVALID_ID16)
+                    {
+                        x = boxes_[item.box].x;
+                        y = boxes_[item.box].y;
+                    }
+                    else if (item.text != ATHENA_INVALID_ID16)
+                    {
+                        x = texts_[item.text].x;
+                        y = texts_[item.text].y;
+                    }
+                    if (first != 0u || left > x) left = x;
+                    if (first != 0u || top > y) top = y;
+                    if (first != 0u || right < x + item.placed_width) right = x + item.placed_width;
+                    if (first != 0u || bottom < y + item.placed_height) bottom = y + item.placed_height;
+                    first = 0u;
+                }
+                if (first == 0u)
+                {
+                    boxes_[box_index].x = left;
+                    boxes_[box_index].y = top;
+                    boxes_[box_index].width = right - left;
+                    boxes_[box_index].height = bottom - top;
+                }
+            }
+            flow_x = container.x + container.width;
+        }
+        return ATHENA_STATUS_SUCCESS;
+    }
+
     const athena_css3_writing_mode_t* layout_builder::writing3_record(
         const semantic_builder& semantic, uint16_t node_index) const ATHENA_NOEXCEPT
     {
@@ -30563,6 +31238,7 @@ namespace
                 style.fragmentation3_profile = fragmentation3_;
                 style.lists3_profile = lists3_;
                 style.writing3_profile = writing3_;
+                style.ruby1_profile = ruby1_;
                 if (style.css1_display_profile != 0u || style.css1_list_style_profile != 0u)
                 {
                     if (is_tag(semantic, node, "ul") || is_tag(semantic, node, "ol"))
@@ -30592,7 +31268,7 @@ namespace
                     css1_line_height_refresh(style);
                 }
                 if (display3_ != 0u) display3_from_legacy(style);
-                priority priorities[178];
+                priority priorities[183];
                 memset(priorities, 0, sizeof(priorities));
                 status = gather_rules(semantic, index, candidates_);
                 if (status == ATHENA_STATUS_SUCCESS)
@@ -31203,6 +31879,11 @@ namespace
                     status = append_writing3(index, style);
                     if (status != ATHENA_STATUS_SUCCESS) return status;
                 }
+                if (ruby1_ != 0u)
+                {
+                    status = append_ruby1(semantic, index, style);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                }
                 if (css1_pseudo_ != 0u && semantic.css1_pseudo_document())
                 {
                     athena_css1_pseudo_t value;
@@ -31483,6 +32164,11 @@ namespace
         if (status != ATHENA_STATUS_SUCCESS) return status;
         status = fragmentation3_finish();
         if (status != ATHENA_STATUS_SUCCESS) return status;
+        if (ruby1_ != 0u)
+        {
+            status = ruby1_apply(semantic);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+        }
         if (writing3_ != 0u)
         {
             status = writing3_apply(semantic);
@@ -31916,6 +32602,12 @@ namespace
                 writing3_records_.data(), (uint16_t)sizeof(athena_css3_writing_mode_t),
                 writing3_records_.size(), 2u);
         }
+        if (status == ATHENA_STATUS_SUCCESS && ruby1_ != 0u)
+        {
+            status = add_records(sections, ATHENA_PACKAGE_SECTION_RUBY_1,
+                ruby1_records_.data(), (uint16_t)sizeof(athena_css3_ruby_t),
+                ruby1_records_.size(), 2u);
+        }
         if (status == ATHENA_STATUS_SUCCESS && css2_origins_ != 0u && origin_cascades_.size() != 0u)
         {
             status = add_records(sections, ATHENA_PACKAGE_SECTION_CSS_2_CASCADE_ORIGINS,
@@ -32133,7 +32825,7 @@ namespace
                     height = layer.size_height;
                 }
                 if (!(width > 0.0f) || !(height > 0.0f)) continue;
-                if (gradient_clip == ATHENA_INVALID_ID16)
+                if (gradient_clip == ATHENA_INVALID_ID16 && (solid == 0u || layout.ruby1_ == 0u))
                 {
                     if (clips_.size() == 65535u) return ATHENA_STATUS_OUT_OF_MEMORY;
                     athena_paint_clip_t clip;
@@ -34349,6 +35041,8 @@ namespace
                 athena_feature_set_contains_extension(&feature_extensions, ATHENA_FEATURE_CONTENT_3) != 0u));
             layout.set_writing3((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST &&
                 athena_feature_set_contains_extension(&feature_extensions, ATHENA_FEATURE_WRITING_3) != 0u));
+            layout.set_ruby1((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST &&
+                athena_feature_set_contains_extension(&feature_extensions, ATHENA_FEATURE_RUBY_1) != 0u));
             layout.set_html50_controls((uint8_t)((config.optional_features[
                 ATHENA_FEATURE_HTML_5_0_CONTROLS / ATHENA_FEATURE_BITS_PER_WORD] &
                 (uint16_t)(1u << (ATHENA_FEATURE_HTML_5_0_CONTROLS % ATHENA_FEATURE_BITS_PER_WORD))) != 0u));

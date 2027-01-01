@@ -4,7 +4,7 @@
 
 Parse, cascade, compute, lay out and paint the property across the linked profile revisions.
 
-Registry key: `000565_css_display`. Profiles: **CSS_1, CSS_2_0, CSS_2_1, CSS_DISPLAY_3, CSS_GRID_3, CSS_FLEXBOX_1, CSS_GRID_1, CSS_GRID_2**. Status: **IMPLEMENTING**.
+Registry key: `000565_css_display`. Profiles: **CSS_1, CSS_2_0, CSS_2_1, CSS_DISPLAY_3, CSS_GRID_3, CSS_RUBY_1, CSS_FLEXBOX_1, CSS_GRID_1, CSS_GRID_2**. Status: **IMPLEMENTING**.
 
 The numbered case covers the complete feature behavior across its linked revisions. Existing focused cases cover individual evidence slices and are not duplicated here.
 
@@ -24,6 +24,9 @@ The numbered case covers the complete feature behavior across its linked revisio
   - Initial: `inline`; inherited: `no`.
   - Computed value: `a pair of keywords representing the [=inner display type|inner=] and [=outer display type|outer=] display types plus optional ''list-item'' flag, or a > or > keyword; see prose in a variety of specs for computation rules`.
 - **CSS_GRID_3 (3)** — [normative definition](https://www.w3.org/TR/css-grid-3/#grid-lanes-containers).
+  - Value: `see linked definition`.
+  - Initial: `see linked definition`; inherited: `see linked definition`.
+- **CSS_RUBY_1 (1)** — [normative definition](https://www.w3.org/TR/css-ruby-1/#ruby-display).
   - Value: `see linked definition`.
   - Initial: `see linked definition`; inherited: `see linked definition`.
 - **CSS_FLEXBOX_1 (1)** — [normative definition](https://www.w3.org/TR/css-flexbox-1/#flex-containers).

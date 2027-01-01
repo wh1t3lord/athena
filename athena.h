@@ -475,6 +475,9 @@
 #ifndef ATHENA_WRITING3_ENABLED
     #define ATHENA_WRITING3_ENABLED 1
 #endif
+#ifndef ATHENA_RUBY1_ENABLED
+    #define ATHENA_RUBY1_ENABLED 1
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 1
 #endif
@@ -806,6 +809,9 @@
 #ifndef ATHENA_WRITING3_ENABLED
     #define ATHENA_WRITING3_ENABLED 0
 #endif
+#ifndef ATHENA_RUBY1_ENABLED
+    #define ATHENA_RUBY1_ENABLED 0
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 0
 #endif
@@ -1021,7 +1027,8 @@ enum
     ATHENA_FEATURE_FRAGMENTATION_3 = 104,
     ATHENA_FEATURE_LISTS_3 = 105,
     ATHENA_FEATURE_CONTENT_3 = 106,
-    ATHENA_FEATURE_WRITING_3 = 107
+    ATHENA_FEATURE_WRITING_3 = 107,
+    ATHENA_FEATURE_RUBY_1 = 108
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -1405,6 +1412,7 @@ enum
     ATHENA_PACKAGE_SECTION_CONTENT_3 = 108,
     ATHENA_PACKAGE_SECTION_CONTENT_STRINGS_3 = 109,
     ATHENA_PACKAGE_SECTION_WRITING_3 = 110,
+    ATHENA_PACKAGE_SECTION_RUBY_1 = 111,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -3876,6 +3884,69 @@ enum
     ATHENA_CSS3_GLYPH_MAX = ATHENA_CSS3_GLYPH_90
 };
 
+typedef struct athena_css3_ruby_t
+{
+    uint16_t node_index;
+    uint16_t position_declaration;
+    uint16_t merge_declaration;
+    uint16_t align_declaration;
+    uint16_t display_declaration;
+    uint16_t overhang_declaration;
+    uint16_t span_declaration;
+    uint8_t position;
+    uint8_t merge;
+    uint8_t align;
+    uint8_t role;
+    uint8_t span;
+    uint8_t overhang;
+} athena_css3_ruby_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css3_ruby_t) == 20u,
+    "athena_css3_ruby_t must remain exactly 20 bytes");
+
+enum
+{
+    ATHENA_CSS3_RUBY_CONTAINER = 1,
+    ATHENA_CSS3_RUBY_BASE_CONTAINER = 2,
+    ATHENA_CSS3_RUBY_TEXT_CONTAINER = 3,
+    ATHENA_CSS3_RUBY_BASE = 4,
+    ATHENA_CSS3_RUBY_TEXT = 5,
+    ATHENA_CSS3_RUBY_ROLE_MAX = ATHENA_CSS3_RUBY_TEXT
+};
+
+enum
+{
+    ATHENA_CSS3_RUBY_OVER = 0x01,
+    ATHENA_CSS3_RUBY_UNDER = 0x02,
+    ATHENA_CSS3_RUBY_ALTERNATE = 0x04,
+    ATHENA_CSS3_RUBY_INTER_CHARACTER = 0x08,
+    ATHENA_CSS3_RUBY_POSITION_MASK = 0x0F
+};
+
+enum
+{
+    ATHENA_CSS3_RUBY_SEPARATE = 0,
+    ATHENA_CSS3_RUBY_MERGE = 1,
+    ATHENA_CSS3_RUBY_AUTO = 2,
+    ATHENA_CSS3_RUBY_MERGE_MAX = ATHENA_CSS3_RUBY_AUTO
+};
+
+enum
+{
+    ATHENA_CSS3_RUBY_ALIGN_START = 0,
+    ATHENA_CSS3_RUBY_ALIGN_CENTER = 1,
+    ATHENA_CSS3_RUBY_ALIGN_SPACE_BETWEEN = 2,
+    ATHENA_CSS3_RUBY_ALIGN_SPACE_AROUND = 3,
+    ATHENA_CSS3_RUBY_ALIGN_MAX = ATHENA_CSS3_RUBY_ALIGN_SPACE_AROUND
+};
+
+enum
+{
+    ATHENA_CSS3_RUBY_OVERHANG_AUTO = 0,
+    ATHENA_CSS3_RUBY_OVERHANG_SPACES = 1,
+    ATHENA_CSS3_RUBY_OVERHANG_MAX = ATHENA_CSS3_RUBY_OVERHANG_SPACES
+};
+
 #define ATHENA_FONT_TAG(a, b, c, d) \
     (((uint32_t)(a) << 24u) | ((uint32_t)(b) << 16u) | ((uint32_t)(c) << 8u) | (uint32_t)(d))
 #define ATHENA_FONT_TAG_KERN ATHENA_FONT_TAG('k', 'e', 'r', 'n')
@@ -5433,6 +5504,14 @@ athena_status_t athena_css3_writing_mode_at(const athena_semantic_image_t* image
 athena_status_t athena_css3_writing_mode(const athena_semantic_image_t* image,
     uint16_t node_index, const athena_feature_extension_t* extension,
     athena_css3_writing_mode_t* record) ATHENA_NOEXCEPT;
+/** Returns one Ruby layout record from versioned section 111. */
+athena_status_t athena_css3_ruby_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_ruby_t* record) ATHENA_NOEXCEPT;
+/** Looks up Ruby position, merge, alignment, spanning, overhang and role by preorder node. */
+athena_status_t athena_css3_ruby(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_css3_ruby_t* record) ATHENA_NOEXCEPT;
 
 /** Produces one deterministic rect fragment for a styled border side. Increasing
  * rect_index until zero enumerates the side without allocation or style caches. */
@@ -7003,6 +7082,12 @@ athena_feature_set_t athena_get_compiled_feature_extensions(void) ATHENA_NOEXCEP
     set.words[(ATHENA_FEATURE_WRITING_3 - ATHENA_FEATURE_EXTENSION_BASE) /
         ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
         ((ATHENA_FEATURE_WRITING_3 - ATHENA_FEATURE_EXTENSION_BASE) %
+            ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_RUBY1_ENABLED
+    set.words[(ATHENA_FEATURE_RUBY_1 - ATHENA_FEATURE_EXTENSION_BASE) /
+        ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
+        ((ATHENA_FEATURE_RUBY_1 - ATHENA_FEATURE_EXTENSION_BASE) %
             ATHENA_FEATURE_BITS_PER_WORD));
 #endif
     return set;
@@ -29574,6 +29659,121 @@ athena_status_t athena_css3_writing_mode_at(const athena_semantic_image_t* image
 athena_status_t athena_css3_writing_mode(const athena_semantic_image_t* image,
     uint16_t node_index, const athena_feature_extension_t* extension,
     athena_css3_writing_mode_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)node_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+#endif
+
+#if ATHENA_RUBY1_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+static athena_status_t athena_detail_ruby1_extension(
+    const athena_feature_extension_t* extension) ATHENA_NOEXCEPT
+{
+    if (extension == 0) return ATHENA_STATUS_SUCCESS;
+    const athena_status_t status = athena_feature_extension_validate(extension);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    const uint16_t relative = ATHENA_FEATURE_RUBY_1 - ATHENA_FEATURE_EXTENSION_BASE;
+    return (extension->enabled_features[relative / ATHENA_FEATURE_BITS_PER_WORD] &
+        (uint16_t)((uint16_t)1u << (relative % ATHENA_FEATURE_BITS_PER_WORD))) != 0u ?
+        (athena_status_t)ATHENA_STATUS_SUCCESS : (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+}
+
+static athena_status_t athena_detail_ruby1_view(const athena_semantic_image_t* image,
+    athena_package_section_view_t* view) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_semantic_valid(image)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (!athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_RUBY_1, &section)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    const athena_status_t status = athena_package_section_view(&image->package->header,
+        image->package->payload, &section, view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view->version != ATHENA_PACKAGE_SECTION_VERSION || view->flags != 0u ||
+        view->stride != sizeof(athena_css3_ruby_t)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    uint16_t previous_node = 0u;
+    for (uint16_t index = 0u; index < view->count; ++index)
+    {
+        athena_css3_ruby_t record;
+        memcpy(&record, view->data + (size_t)index * sizeof(record), sizeof(record));
+        if (record.node_index >= image->nodes.count || record.role == 0u ||
+            record.role > ATHENA_CSS3_RUBY_ROLE_MAX ||
+            (record.position & (uint8_t)~ATHENA_CSS3_RUBY_POSITION_MASK) != 0u ||
+            record.merge > ATHENA_CSS3_RUBY_MERGE_MAX || record.align > ATHENA_CSS3_RUBY_ALIGN_MAX ||
+            record.span == 0u || record.overhang > ATHENA_CSS3_RUBY_OVERHANG_MAX ||
+            (index != 0u && record.node_index <= previous_node) ||
+            (record.position_declaration != ATHENA_INVALID_ID16 &&
+                record.position_declaration >= image->declarations.count) ||
+            (record.merge_declaration != ATHENA_INVALID_ID16 &&
+                record.merge_declaration >= image->declarations.count) ||
+            (record.align_declaration != ATHENA_INVALID_ID16 &&
+                record.align_declaration >= image->declarations.count) ||
+            (record.display_declaration != ATHENA_INVALID_ID16 &&
+                record.display_declaration >= image->declarations.count) ||
+            (record.overhang_declaration != ATHENA_INVALID_ID16 &&
+                record.overhang_declaration >= image->declarations.count) ||
+            (record.span_declaration != ATHENA_INVALID_ID16 &&
+                record.span_declaration >= image->declarations.count))
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        previous_node = record.node_index;
+    }
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_ruby_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_ruby_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_ruby1_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_ruby1_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (record_index >= view.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memcpy(record, view.data + (size_t)record_index * sizeof(*record), sizeof(*record));
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_ruby(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_css3_ruby_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_ruby1_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    if (!athena_detail_semantic_valid(image) || node_index >= image->nodes.count)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_ruby1_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    uint16_t left = 0u, right = view.count;
+    while (left < right)
+    {
+        const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+        athena_css3_ruby_t candidate;
+        memcpy(&candidate, view.data + (size_t)middle * sizeof(candidate), sizeof(candidate));
+        if (candidate.node_index < node_index) left = (uint16_t)(middle + 1u);
+        else right = middle;
+    }
+    if (left == view.count) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    memcpy(record, view.data + (size_t)left * sizeof(*record), sizeof(*record));
+    return record->node_index == node_index ? (athena_status_t)ATHENA_STATUS_SUCCESS :
+        (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+}
+#else
+athena_status_t athena_css3_ruby_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_ruby_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)record_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_css3_ruby(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_css3_ruby_t* record) ATHENA_NOEXCEPT
 {
     (void)image; (void)node_index; (void)extension; (void)record;
     return ATHENA_STATUS_NOT_COMPILED;

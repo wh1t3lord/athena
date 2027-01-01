@@ -1,0 +1,16 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x50041C50
+evidence=golden/ruby-v1.json
+evidence_case=001255_css3_ruby
+family=CSS
+feature=ruby-merge
+html=input/index.html
+html_fnv1a=0x896718A7
+id=001257
+key=001257_css_ruby_merge
+profiles=CSS_RUBY_1
+reason=
+reference=https://www.w3.org/TR/css-ruby-1/#collapsed-ruby
+schema=1
+status=PASS

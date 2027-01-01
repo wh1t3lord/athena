@@ -1,7 +1,7 @@
 {
   "counts": {
-    "css_property_records": 745,
-    "css_unique_properties": 440,
+    "css_property_records": 751,
+    "css_unique_properties": 445,
     "html_element_records": 950,
     "html_unique_elements": 144,
     "rcss_properties": 112,
@@ -5042,6 +5042,75 @@
       "reference_only": false,
       "revision": "3",
       "source": "https://raw.githubusercontent.com/w3c/csswg-drafts/fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a/css-writing-modes-3/Overview.bs"
+    },
+    {
+      "id": "CSS_RUBY_1",
+      "properties": [
+        {
+          "applies_to": "",
+          "computed": "",
+          "href": "https://www.w3.org/TR/css-ruby-1/#ruby-display",
+          "inherited": "",
+          "initial": "",
+          "name": "display",
+          "shorthand": false,
+          "value": ""
+        },
+        {
+          "applies_to": "ruby bases, ruby annotations, ruby base containers, ruby annotation containers",
+          "computed": "specified keyword",
+          "href": "https://www.w3.org/TR/css-ruby-1/#ruby-align-property",
+          "inherited": "yes",
+          "initial": "space-around",
+          "name": "ruby-align",
+          "shorthand": false,
+          "value": "start | center | space-between | space-around"
+        },
+        {
+          "applies_to": "[=interlinear=] ruby annotation containers",
+          "computed": "specified keyword",
+          "href": "https://www.w3.org/TR/css-ruby-1/#collapsed-ruby",
+          "inherited": "yes",
+          "initial": "separate",
+          "name": "ruby-merge",
+          "shorthand": false,
+          "value": "separate | merge | auto"
+        },
+        {
+          "applies_to": "ruby annotation containers",
+          "computed": "specified keyword",
+          "href": "https://www.w3.org/TR/css-ruby-1/#ruby-overhang",
+          "inherited": "yes",
+          "initial": "auto",
+          "name": "ruby-overhang",
+          "shorthand": false,
+          "value": "auto | spaces"
+        },
+        {
+          "applies_to": "ruby annotation containers",
+          "computed": "specified keyword",
+          "href": "https://www.w3.org/TR/css-ruby-1/#rubypos",
+          "inherited": "yes",
+          "initial": "alternate",
+          "name": "ruby-position",
+          "shorthand": false,
+          "value": "[ alternate || [ over | under ] ] | inter-character"
+        },
+        {
+          "applies_to": "elements with display: ruby-text",
+          "computed": "> (see prose)",
+          "href": "https://www.w3.org/TR/css-ruby-1/#rubyspan",
+          "inherited": "no",
+          "initial": "none",
+          "name": "ruby-span",
+          "shorthand": false,
+          "value": "attr(x) | none"
+        }
+      ],
+      "publication": "https://www.w3.org/TR/css-ruby-1/",
+      "reference_only": false,
+      "revision": "1",
+      "source": "https://raw.githubusercontent.com/w3c/csswg-drafts/fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a/css-ruby-1/Overview.bs"
     },
     {
       "id": "CSS_FILL_STROKE_3",

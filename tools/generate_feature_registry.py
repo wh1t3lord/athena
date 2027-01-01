@@ -370,6 +370,12 @@ CSS3_PROPERTY_EVIDENCE = {
     ("CSS_WRITING_MODES_3", "text-orientation"): ("001254_css3_writing", "golden/writing-v1.json"),
     ("CSS_WRITING_MODES_3", "unicode-bidi"): ("001254_css3_writing", "golden/writing-v1.json"),
     ("CSS_WRITING_MODES_3", "writing-mode"): ("001254_css3_writing", "golden/writing-v1.json"),
+    ("CSS_RUBY_1", "display"): ("001255_css3_ruby", "golden/ruby-v1.json"),
+    ("CSS_RUBY_1", "ruby-position"): ("001255_css3_ruby", "golden/ruby-v1.json"),
+    ("CSS_RUBY_1", "ruby-merge"): ("001255_css3_ruby", "golden/ruby-v1.json"),
+    ("CSS_RUBY_1", "ruby-align"): ("001255_css3_ruby", "golden/ruby-v1.json"),
+    ("CSS_RUBY_1", "ruby-overhang"): ("001255_css3_ruby", "golden/ruby-v1.json"),
+    ("CSS_RUBY_1", "ruby-span"): ("001255_css3_ruby", "golden/ruby-v1.json"),
 }
 
 
@@ -801,6 +807,14 @@ def assign_cases(groups):
     existing = {}
     maximum = 61
     used_directories = set()
+    case_root = ROOT / "tests/cases"
+    if case_root.is_dir():
+        for path in case_root.iterdir():
+            if not path.is_dir():
+                continue
+            used_directories.add(path.name)
+            if len(path.name) >= 6 and path.name[:6].isdigit():
+                maximum = max(maximum, int(path.name[:6]))
     if registry_path.is_file():
         for key, case_id, directory, _, _, _ in rows(registry_path, 6):
             if key in existing:

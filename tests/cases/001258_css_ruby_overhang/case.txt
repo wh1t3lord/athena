@@ -1,0 +1,16 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x854C4444
+evidence=golden/ruby-v1.json
+evidence_case=001255_css3_ruby
+family=CSS
+feature=ruby-overhang
+html=input/index.html
+html_fnv1a=0x22E6CCE6
+id=001258
+key=001258_css_ruby_overhang
+profiles=CSS_RUBY_1
+reason=
+reference=https://www.w3.org/TR/css-ruby-1/#ruby-overhang
+schema=1
+status=PASS

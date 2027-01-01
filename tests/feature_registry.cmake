@@ -1094,6 +1094,11 @@ set(ATHENA_FEATURE_CASE_DIRECTORIES
     001153_rml_tabset
     001154_rml_textarea
     001155_rml_title
+    001256_css_ruby_align
+    001257_css_ruby_merge
+    001258_css_ruby_overhang
+    001259_css_ruby_position
+    001260_css_ruby_span
 )
 foreach(directory IN LISTS ATHENA_FEATURE_CASE_DIRECTORIES)
     string(SUBSTRING "${directory}" 0 6 case_id)

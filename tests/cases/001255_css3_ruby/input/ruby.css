@@ -1,0 +1,30 @@
+* { margin: 0; padding: 0; font-family: Ahem; font-size: 16px; line-height: 16px; color: transparent; }
+ruby { display: ruby; }
+rbc { display: ruby-base-container; }
+rtc { display: ruby-text-container; }
+rb { display: ruby-base; }
+rt { display: ruby-text; }
+#over-t { ruby-position: over; }
+#under-t { ruby-position: under; }
+#under { ruby-align: center; }
+#start { ruby-align: start; }
+#center { ruby-align: center; }
+#between { ruby-align: space-between; }
+#around { ruby-align: space-around; }
+#inter-t { ruby-position: inter-character; }
+#merge { ruby-merge: merge; }
+#auto { ruby-merge: auto; }
+#span-t { ruby-span: attr(rbspan); }
+#auto-t { ruby-overhang: spaces; }
+#over-b { background-color: #ff0000; }
+#over-t { background-color: #00ff00; }
+#under-b { background-color: #0000ff; }
+#under-t { background-color: #ffff00; }
+#start-b0, #center-b0, #between-b0, #around-b0, #merge-b0, #span-b0 { background-color: #ff0000; }
+#start-b1, #center-b1, #between-b1, #around-b1, #merge-b1, #span-b1 { background-color: #00ff00; }
+#start-t0, #center-t0, #between-t0, #around-t0, #merge-t0, #span-t { background-color: #0000ff; }
+#start-t1, #center-t1, #between-t1, #around-t1, #merge-t1 { background-color: #ffff00; }
+#inter-b { background-color: #ff00ff; }
+#inter-t { background-color: #00ffff; }
+#auto-b { background-color: #ff0000; }
+#auto-t { background-color: #0000ff; }

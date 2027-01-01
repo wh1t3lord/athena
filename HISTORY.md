@@ -1,5 +1,44 @@
 # Athena — история выполненной работы
 
+## 2027-01-01 — Этап 5.10.2: CSS Ruby Level 1
+
+1. **Feature 108 и versioned 20-byte records.**
+   - Добавлены default-on `ATHENA_RUBY1_ENABLED`, extended feature 108 и independent runtime switch. Compile-off APIs возвращают `NOT_COMPILED`, runtime-off lookup — `UNSUPPORTED_FEATURE`.
+   - Section 111 содержит 20-byte `athena_css3_ruby_t`: preorder node, шесть optional declaration indices для display/position/merge/align/overhang/span, compact position/merge/align/role/span/overhang fields. Records строго отсортированы; indexed и binary node lookup валидируют stride/version, roles, flags, spans и declaration ranges без allocations.
+   - Реализованы `over`, `under`, `alternate`, `inter-character`, `separate`, `merge`, `auto`, четыре `ruby-align` значения, `ruby-overhang: auto/spaces`, `ruby-span: none/attr(name)` и bounded XHTML-compatible `rbspan` fallback.
+
+2. **Нормативный inventory и append-only registry.**
+   - В `tests/standards/css.txt` добавлен `CSS_RUBY_1` с pinned `css-ruby-1/Overview.bs` revision `fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a`. Inventory теперь содержит **751 CSS property records / 445 unique properties**; модуль включает display и пять Ruby-specific properties.
+   - `tools/generate_feature_registry.py` связывает все шесть properties с `001255_css3_ruby/golden/ruby-v1.json`. Добавлены generated cases `001256–001260`; registry содержит **1 099 cases / 155 PASS**, общий manifest — **1 260 cases**, coverage — **2 370 mappings**.
+   - Первая генерация выявила latent collision: registry maximum не учитывал focused IDs. Теперь `assign_cases` сканирует общий `tests/cases` namespace, а validator отклоняет duplicate IDs между focused/generated cases и требует строгое append-only увеличение. Ошибочные неопубликованные directories удалены, существующие IDs и inputs не переиспользованы.
+
+3. **Bounded pairing и layout без рекурсии/heap cache.**
+   - Post-layout pass использует stack arrays максимум на **32 parts и 16 columns** на container и linear preorder lookup. Explicit `rb/rt` и implicit raw-text bases обрабатываются одним pipeline; nested-container descendants исключаются из outer pairing.
+   - Separate columns получают max(base, annotation) measure; spanning annotation распределяет дополнительную ширину между bases без совмещения их координат. Merged annotations сохраняют source order и один block-axis level; `auto` выбирает separate при достаточной ширине и merge при переполнении.
+   - `over/under/alternate` образуют outward stacks без отрицательного Y у первой строки; horizontal inter-character annotations идут после bases и получают минимум base height. Base/annotation boxes покрывают computed columns, а `start/center/space-between/space-around` распределяют content/glyphs внутри них.
+   - Исправлены исходные ошибки: контейнеры больше не выстраиваются по одному на строку, merge/span bases не совпадают, merged annotations не получают разные alternate levels, over-аннотации не уходят выше viewport.
+
+4. **Binary packages и deterministic evidence.**
+   - Specification package `001255_css3_ruby/golden/ruby-v1.athb`: **39 552 bytes / 28 sections**, FNV-1a `0x2BF7606A`, **43 records / 45 boxes / 31 runs / 51 glyphs / 62 commands / 62 batches**. Loading использует два sequential reads.
+   - Implicit-base package `pixel-v1.athb`: **25 856 bytes / 28 sections**, FNV-1a `0xEA5C7113`, 6 boxes, 4 runs, 12 glyphs и 8 commands; RGBA FNV-1a — `0xF0825BC5`.
+   - `tools/ruby1_evidence.py` проверяет repeated/reversed/CRLF determinism обоих packages, два negative manifests, roles/declarations, 40 explicit box rectangles, все 51 spec glyph positions и 12 implicit glyph positions. Resource stylesheet `ahem.css` остаётся binary unchanged, а HTML/primary CSS нормализуются к LF.
+
+5. **Brave, rendering и binary compatibility.**
+   - Brave **159.1.101.68**, 640×480/DPR 1, surface capture подтверждает четыре computed styles, четыре rectangles и **0 / 307 200 differing pixels** для двух implicit-base containers с over annotations. D3D11 WARP/reference RGBA совпадает байт-в-байт. Threshold — `differing_pixels * 1000 <= total_pixels` (0.1%).
+   - Отдельный capability capture документирует Chromium deltas: explicit `rb` вычисляется как `inline`, `under` присутствует в computed style, но физическая аннотация в fixture остаётся сверху, computed `ruby-merge` отсутствует. Эти paths проверяются specification-oriented binary/layout assertions и не выдаются за browser-identical.
+   - Найденный zero-height annotation clip устранён только в Ruby profile: solid layers не создают родительский clip, скрывающий аннотацию. Первая общая правка изменила clip IDs в шести прежних corpus suites; она была сужена до Ruby, поэтому Background3/Borders3/Lists3/Content3/TableDisplay/Writing3 packages и goldens сохранены. Все семь соответствующих corpus tests успешны.
+
+6. **Tests, solutions и documentation.**
+   - Добавлены C99 binary/layout, compile-disabled, pixel, D3D11 и corpus targets. Offline solutions получили append-only GUID `023B–023F`, **331/331/398/398/398 projects** и **264 native tests**; `ide/vs/vs13/verify.bat` и общий native verifier содержат все четыре Ruby executable tests.
+   - Добавлены English case README, `docs/css-ruby-1.md`, root README, IDE docs и `tools/ruby1_evidence.py`. `AGENTS.md` имеет размер **32 652 bytes** и обновлённый диапазон features/sections 85–108/79–111.
+   - Полный VS2026 CTest на финальном дереве — **1 523/1 523**, **48.45 s**, включая прежние suites, пять новых registry invocations и Ruby C99/compile-off/pixel/D3D11/corpus.
+   - Committed VS2026 native verifier завершился `Native solution verification passed: vs26`: solution собран без warnings/errors, все Ruby executables, conformance **1 260 cases**, stress и profiler успешны.
+   - Manifest validator — **1 260 cases**, **2 370 mappings**, registry **1 099 / 155 PASS**, solutions **5/5**, native registration **264**. `git diff --check`, feature generator `--check` и Ruby evidence `--check` успешны; root `.obj` отсутствуют.
+
+7. **Scope и следующий пункт.**
+   - Nested Ruby pairing, general line breaking/reflow, vertical-rl inter-character glyph shaping, adjacent-text overhang shaping, complete Ruby 1/full WPT и general browser-identical text rasterization не объявляются.
+   - По правилу 100 пунктов полная compiler/sanitizer/hosted matrix не запускалась. До неё остаётся **94 пункта**. Следующий этап — **5.10.3 CSS Logical Properties Level 1**.
+
 ## 2027-01-01 — Этап 5.10.1: CSS Writing Modes Level 3
 
 1. **Feature 107 и compact versioned ABI.**

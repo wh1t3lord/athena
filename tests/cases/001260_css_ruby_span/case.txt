@@ -1,0 +1,16 @@
+behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
+css=input/site.css
+css_fnv1a=0x7410239A
+evidence=golden/ruby-v1.json
+evidence_case=001255_css3_ruby
+family=CSS
+feature=ruby-span
+html=input/index.html
+html_fnv1a=0x89230CC1
+id=001260
+key=001260_css_ruby_span
+profiles=CSS_RUBY_1
+reason=
+reference=https://www.w3.org/TR/css-ruby-1/#rubyspan
+schema=1
+status=PASS

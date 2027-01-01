@@ -37,4 +37,4 @@ py -3 tools/flexbox1_column_content_evidence.py --bake build/vs26/Debug/athena_b
 ctest --test-dir build/vs26 -C Debug -R "^athena_css3_flex_column_content" --output-on-failure
 ```
 
-Nested intrinsic contributions, general vertical writing modes, full Flexbox Level 1, and full WPT remain subsequent work. See [`docs/css-flexbox-1.md`](../../../docs/css-flexbox-1.md).
+Deep inline sequences, general vertical writing modes, full Flexbox Level 1, and full WPT remain subsequent work. See [`docs/css-flexbox-1.md`](../../../docs/css-flexbox-1.md).

@@ -1,0 +1,19 @@
+* { margin: 0; padding: 0; font-family: Ahem; font-size: 16px; line-height: 16px; color: transparent; }
+html, body { width: 640px; height: 480px; }
+.container { display: flex; position: absolute; top: 0; width: 120px; height: 60px; }
+.container > div { background: #ff0000; }
+.child { padding: 4px; border: 2px solid #00ff00; }
+.fixed { width: 70px; height: 10px; background: #0000ff; }
+#min { left: 0; }
+#min > div { flex: 0 0 min-content; }
+#max { left: 150px; }
+#max > div { flex: 0 0 max-content; }
+#min-multi { left: 300px; }
+#min-multi > div { flex: 0 0 min-content; }
+#max-multi { left: 450px; }
+#max-multi > div { flex: 0 0 max-content; }
+#clamped { left: 0; top: 150px; }
+#clamped > div { flex: 0 0 max-content; }
+.clamp { max-width: 40px; }
+.column { left: 200px; top: 150px; width: 40px; height: 100px; flex-direction: column; }
+#column > div { flex: 0 0 max-content; }

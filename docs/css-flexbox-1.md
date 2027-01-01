@@ -274,4 +274,21 @@ Run:
 py -3 tools/flexbox1_column_content_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_column_content_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_column_content_d3d11_smoke.exe --check
 ```
 
-Nested intrinsic contributions, general vertical writing modes, general inline-sequence wrapping, shaping, full Flexbox Level 1, and full WPT remain subsequent work.
+Deep inline sequences, general vertical writing modes, general inline-sequence wrapping, shaping, full Flexbox Level 1, and full WPT remain subsequent work.
+
+
+## Nested intrinsic contributions
+
+Stage 5.11.3.8 measures direct text children through the existing sizing clamp, so padding and border contribute once and a nested maximum size limits the parent's contribution. Specified siblings retain their definite sizes. Column contributions sum the resulting child block sizes.
+
+After flex placement, a bounded direct-child pass resizes auto boxes, reflows text, computes block extent, and positions following siblings. Parent direct-text reflow yields to this nested pass instead of overwriting child coordinates. Text commands also use a bounded ancestor lookup when their own clip is absent, keeping command and batch clip keys consistent with the loader.
+
+Case `001279_css3_flex_nested_content` has a **35,520-byte** package with 38 sections, six containers/items, eight ordered clips, 19 text runs, 31 glyphs, 34 commands, 22 batches/draw calls, and FNV-1a `0x307A431A`. Reference RGBA is `0x3DB29285`. Brave confirms **21 named DOMRects**, **31/31 glyph positions**, computed basis keywords, and **0 differing pixels / 307,200**. D3D11/reference parity is byte-exact. Repeated/reversed/CRLF bakes are deterministic and both invalid manifests are rejected.
+
+Run:
+
+```bat
+py -3 tools/flexbox1_nested_content_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_nested_content_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_nested_content_d3d11_smoke.exe --check
+```
+
+Deep inline sequences, general vertical writing modes, general inline-sequence wrapping, shaping, full Flexbox Level 1, and full WPT remain subsequent work.

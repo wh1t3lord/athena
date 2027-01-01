@@ -162,6 +162,7 @@ from flexbox1_static_position_evidence import outputs as generate_flexbox1_stati
 from flexbox1_scroll_evidence import outputs as generate_flexbox1_scroll_evidence
 from flexbox1_content_basis_evidence import outputs as generate_flexbox1_content_basis_evidence
 from flexbox1_column_content_evidence import outputs as generate_flexbox1_column_content_evidence
+from flexbox1_nested_content_evidence import outputs as generate_flexbox1_nested_content_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -336,11 +337,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 383),
-        "vs17": ("v141", 383),
-        "vs19": ("v142", 450),
-        "vs22": ("v143", 450),
-        "vs26": ("v145", 450),
+        "vs13": ("v120", 385),
+        "vs17": ("v141", 385),
+        "vs19": ("v142", 452),
+        "vs22": ("v143", 452),
+        "vs26": ("v145", 452),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -8608,6 +8609,82 @@ def validate_flexbox1_column_content():
         fail("Column content implementation is missing")
 
 
+def validate_flexbox1_nested_content():
+    directory = ROOT / "tests/cases/001279_css3_flex_nested_content/golden"
+    fields = golden_fields(directory, "nested-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 110), ("container_records", 6),
+            ("item_records", 6), ("clip_records", 8), ("named_rectangles", 21),
+            ("text_runs", 19), ("glyphs", 31), ("commands", 34), ("batches", 22),
+            ("draw_calls", 22), ("negative_manifests", 2), ("package_bytes", 35520),
+            ("package_sections", 38), ("rgba_fnv1a", 0x3DB29285), ("sequential_reads", 2),
+            ("browser_rectangles_exact", 21), ("browser_glyphs_exact", 31),
+            ("raster_differing_pixels", 0), ("raster_total_pixels", 307200),
+            ("raster_threshold_pass", 1), ("raster_exact", 1), ("deterministic_repeated", 1),
+            ("deterministic_reversed_crlf", 1), ("nested_box_model_contributions", 1),
+            ("specified_sibling_contributions", 1), ("nested_max_clamp", 1),
+            ("column_contribution_sum", 1), ("nested_relayout_and_reflow", 1),
+            ("inherited_text_clips", 1), ("deep_inline_sequences", 0),
+            ("general_vertical_writing", 0), ("complete_css_flexbox1", 0), ("full_w3c_suite", 0),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Nested content manifest mismatch: " + key)
+    if fields["profile"] != "CSS_FLEXBOX_1_NESTED_CONTENT" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0x307A431A" or \
+            fields["pixel_scope"] != "nested-intrinsic-box-model-transparent-glyphs" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Nested content profile/status/identity mismatch")
+    for path, content in generate_flexbox1_nested_content_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Nested content reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "nested-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_FLEXBOX_1_NESTED_CONTENT" or \
+            evidence["status"] != "PASS" or evidence["container_records"] != 6 or \
+            evidence["item_records"] != 6 or evidence["clip_records"] != 8 or \
+            evidence["named_rectangles"] != 21 or evidence["text_runs"] != 19 or \
+            evidence["glyphs"] != 31 or evidence["commands"] != 34 or evidence["batches"] != 22 or \
+            evidence["draw_calls"] != 22 or not evidence["browser_pixel_exact"] or \
+            not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or not evidence["deterministic_crlf_sources"]:
+        fail("Nested content evidence inventory mismatch")
+    binary = (directory / "nested-v1.athb").read_bytes()
+    expected = evidence["package"]
+    if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["sections"] != 38 or expected["sequential_reads"] != 2:
+        fail("Nested content package identity mismatch")
+    rgba = (directory / "nested-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("Nested content RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["rectangles_exact"] != 21 or browser["glyphs_exact"] != 31 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or not pixel["threshold_pass"]:
+        fail("Nested content Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-nested.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-nested.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("Nested content Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("nested_box_model_contributions", "specified_sibling_contributions", "nested_max_clamp",
+                "column_contribution_sum", "nested_relayout_and_reflow", "inherited_text_clips"):
+        if not scope[key]:
+            fail("Nested content implemented-scope mismatch: " + key)
+    for key in ("deep_inline_sequences", "general_vertical_writing", "complete_css_flexbox1",
+                "full_w3c_suite", "browser_identical_claimed"):
+        if scope[key]:
+            fail("Nested content scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_flex_nested_content_smoke", "athena_css3_flex_nested_content_d3d11_smoke",
+                   "athena_css3_flex_nested_content_corpus"):
+        if target not in cmake:
+            fail("Nested content CTest registration is incomplete: " + target)
+    if "flexbox1_nested_layout" not in (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8"):
+        fail("Nested content implementation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -9126,8 +9203,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 314:
-        fail("VS2013 runner must invoke 314 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 316:
+        fail("VS2013 runner must invoke 316 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -9474,6 +9551,7 @@ def main():
         validate_flexbox1_scroll()
         validate_flexbox1_content_basis()
         validate_flexbox1_column_content()
+        validate_flexbox1_nested_content()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

@@ -6923,3 +6923,30 @@
 5. **Committed verifier и следующий этап.**
    - Committed VS2026 PowerShell verifier завершил **314 native tests** и `Native solution verification passed: vs26` с exit code 0.
    - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **76 пунктов**. Следующий этап — **5.11.3.8**: nested intrinsic contributions и box model вложенных children.
+
+
+
+## 2027-01-01 — Этап 5.11.3.8: Nested intrinsic contributions
+
+1. **Box-model contributions вложенных children.**
+   - Создан `tests/cases/001279_css3_flex_nested_content`: шесть containers/items, text children с **4px padding + 2px border**, definite **70px** sibling, nested `max-width:40px` и два column children. Embedded Ahem используется для min/max-content измерений.
+   - Text contribution теперь передаётся в существующий `flexbox1_clamp` как content size: clamp сам добавляет padding/border и применяет nested maximum. Это устранило потерю **12px** и последующее двойное добавление **12px** при relayout.
+   - Min/max single child — **44/92px**, definite sibling поднимает min-multi до **70px**, nested max clamp формирует **52px**. Column contributions суммируются до **72px**.
+
+2. **Nested relayout и ownership текстового reflow.**
+   - Добавлен bounded `flexbox1_nested_layout`: direct children получают auto width через sizing clamp, text reflow, block extent и последовательные Y positions. Следующий definite sibling размещается после фактической height, column second — на `Y=178`.
+   - Parent direct-text reflow больше не затирает уже обработанные child glyph coordinates. Все **21/21 DOMRects** и **31/31 glyph positions** совпали с Brave, включая **6px** content origin от padding/border.
+   - Loader сначала отклонил package из-за text commands без inherited clip. `append_text` теперь выполняет максимум 256 шагов parent lookup и наследует ближайший clip; batch keys формируются после этого и совпадают с loader expectations. Diagnostic trace удалён, temporary patched binary не используется в evidence.
+
+3. **Executable evidence и регистрация.**
+   - Package — **35 520 bytes / 38 sections / 6 containers / 6 items / 8 ordered clips / 19 text runs / 31 glyphs / 34 commands / 22 batches/draw calls**, FNV-1a `0x307A431A`; RGBA — `0x3DB29285`; два sequential reads.
+   - Brave **159.1.101.68**, 640×480, DPR 1: **0 / 307 200 pixels**; D3D11/reference RGBA и statistics совпадают. `tools/flexbox1_nested_content_evidence.py` проверяет repeated/reversed/CRLF determinism, embedded resources, два negative manifests, все rects/glyphs/records/clips, text clip inheritance и exact PNG comparison.
+   - Добавлены C99/D3D11 smoke, CTest corpus, отдельный manifest validator и GUID `274/275`. Focused CTest — **3/3**. Manifest gate: **1 279 cases**, **2 370 mappings**, solutions **5/5**, native registration **316** — PASS. Registry: **1 099 / 215 PASS**, solutions **385/385/452/452/452**.
+
+4. **Полный VS2026 gate.**
+   - Полный CTest — **1 594/1 594 за 51.44 s**, включая applications и все существующие suites. Прежние packages и goldens не потребовали изменений.
+   - Документация обновлена: direct nested box-model contributions и inherited text clips подтверждены; deep inline sequences и general vertical writing не объявляются.
+
+5. **Committed verifier и следующий этап.**
+   - Committed VS2026 PowerShell verifier завершил **316 native tests** и `Native solution verification passed: vs26` с exit code 0.
+   - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **75 пунктов**. Следующий этап — **5.11.3.9**: deep inline sequences и general vertical intrinsic contributions.

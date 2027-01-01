@@ -84,4 +84,18 @@ Run:
 py -3 tools/grid1_order_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_order_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_order_d3d11_smoke.exe --check
 ```
 
-`fr` tracks, intrinsic `auto` tracks, alignment, and complete CSS Grid Level 1/WPT are subsequent work.
+## Fractional tracks and gutters
+
+Stage 5.12.3.1 resolves `fr` tracks during baking. Fixed lengths and percentages consume space first, followed by gutters. Remaining space is distributed by positive Q8 flex factors. FLEX records retain kind 5 and receive their resolved Q4 sizes, so matched loading performs no CSS parsing or fraction calculation.
+
+`gap` uses `row-gap column-gap` order. Row/column longhands use the same bounded dimension parser. Origins include a gap after each non-final track, and item area sizes include gaps inside a span. Fully automatic cursor behavior from the placement stages is unchanged.
+
+Case `001289_css3_grid_fraction` has a **7,808-byte** package with 34 sections, three containers, fourteen tracks, ten items, ten commands/batches/draw calls, and FNV-1a `0x09F80566`. Reference RGBA is `0xA649C67D`. Brave confirms **13 named DOMRects** and **0 differing pixels / 307,200**. D3D11/reference parity is byte-exact. Repeated/reversed/CRLF determinism and two negative manifests are covered. Preceding packages remain byte-exact.
+
+Run:
+
+```bat
+py -3 tools/grid1_fraction_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_fraction_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_fraction_d3d11_smoke.exe --check
+```
+
+`repeat`, `minmax`, intrinsic `auto` tracks, alignment, and complete CSS Grid Level 1/WPT are subsequent work.

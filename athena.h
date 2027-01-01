@@ -4321,6 +4321,7 @@ enum
     ATHENA_CSS3_GRID_TRACK_PERCENTAGE = 2,
     ATHENA_CSS3_GRID_TRACK_CALC = 3,
     ATHENA_CSS3_GRID_TRACK_AUTO = 4,
+    ATHENA_CSS3_GRID_TRACK_FLEX = 5,
     ATHENA_CSS3_GRID_TRACK_INHERIT = 1,
     ATHENA_CSS3_GRID_TRACK_INITIAL = 2,
     ATHENA_CSS3_GRID_TRACK_UNSET = 4,
@@ -31112,7 +31113,7 @@ static athena_status_t athena_detail_grid_track_view(const athena_semantic_image
         athena_css3_grid_track_t record;
         memcpy(&record, view->data + (size_t)index * sizeof(record), sizeof(record));
         if (record.node_index >= image->nodes.count || record.axis > ATHENA_CSS3_GRID_AXIS_ROW ||
-            record.kind < ATHENA_CSS3_GRID_TRACK_LENGTH || record.kind > ATHENA_CSS3_GRID_TRACK_AUTO ||
+            record.kind < ATHENA_CSS3_GRID_TRACK_LENGTH || record.kind > ATHENA_CSS3_GRID_TRACK_FLEX ||
             record.length_q4 < 0 || record.percentage_q4 < 0 || record.reserved != 0u ||
             (record.kind == ATHENA_CSS3_GRID_TRACK_LENGTH && record.percentage_q4 != 0) ||
             (record.kind == ATHENA_CSS3_GRID_TRACK_PERCENTAGE && record.length_q4 != 0) ||
@@ -31120,6 +31121,7 @@ static athena_status_t athena_detail_grid_track_view(const athena_semantic_image
                 (record.length_q4 == 0 || record.percentage_q4 == 0)) ||
             (record.kind == ATHENA_CSS3_GRID_TRACK_AUTO &&
                 (record.length_q4 != 0 || record.percentage_q4 != 0)) ||
+            (record.kind == ATHENA_CSS3_GRID_TRACK_FLEX && record.percentage_q4 != 0) ||
             (record.flags & (uint8_t)~ATHENA_CSS3_GRID_TRACK_FLAGS_MASK) != 0u ||
             ((record.flags & ATHENA_CSS3_GRID_TRACK_INHERIT) != 0u &&
                 (record.flags & (ATHENA_CSS3_GRID_TRACK_INITIAL |

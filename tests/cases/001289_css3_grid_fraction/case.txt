@@ -1,0 +1,13 @@
+html-profile html5.0
+css-profile css3
+feature grid1
+behavior fractional-tracks-and-gaps
+reference https://www.w3.org/TR/css-grid-1/#fr-unit
+reference https://www.w3.org/TR/css-grid-1/#gutters
+input input/fraction.html
+input input/fraction.css
+input input/fraction.athbake
+golden golden/fraction-v1.athb
+golden golden/fraction-v1.rgba
+golden golden/fraction-v1.json
+golden golden/fraction-manifest.txt

@@ -7216,3 +7216,31 @@
 5. **Committed verifier и следующий этап.**
    - Добавлены GUID `288/289` во все committed solutions. Committed verifier завершил **335 native tests**, `Native solution verification passed: vs26`, exit code 0.
    - `fr` tracks, intrinsic `auto` tracks и complete Grid/WPT не объявляются. Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **66 пунктов**. Следующий этап — **5.12.3 Track sizing**.
+
+
+
+## 2027-01-02 — Этап 5.12.3.1: Fractional Grid tracks и gaps
+
+1. **Fixture и точная модель.**
+   - Создан `tests/cases/001289_css3_grid_fraction`: `1fr 2fr`, fixed+flex tracks с `gap: 6px 4px`, и `25% 1fr 2fr`.
+   - Brave **159.1.101.68** подтвердил **13 DOMRects**: flex columns **40/80px**, rows **20/40px**, gap tracks **34/68px** с X=264/302, second row Y=16, percentage columns **30/30/60px**.
+
+2. **Q8 flex factors и weighted sizing.**
+   - Добавлены `grid1_flex_factors_` и `grid1_expanded_flex_` с bounded growth/reserve и expansion параллельно track records.
+   - `grid1_flex_data` принимает positive `fr` и сохраняет factor Q8. Fixed lengths/percentages и gutters вычитаются первыми, оставшееся пространство распределяется по factors.
+   - `ATHENA_CSS3_GRID_TRACK_FLEX = 5` добавлен append-only. FLEX records получают resolved Q4 sizes; matched load не выполняет CSS parsing или fraction calculation.
+
+3. **Gutters и области.**
+   - `grid1_gap_value` использует существующий bounded dimension parser для `gap`, `row-gap` и `column-gap`.
+   - Shorthand mapping исправлен: первое значение — row-gap, второе — column-gap. Начальный reversed mapping дал 32.67/65.33px вместо 34/68px и был исправлен до byte-exact Brave geometry.
+   - Origins включают gap после каждого non-final track, а area sizes включают gaps внутри span. Fully automatic cursor behavior прежних stages сохранён.
+
+4. **Executable evidence и полный gate.**
+   - Package — **7 808 bytes / 34 sections / 3 containers / 14 tracks / 10 items / 10 clips / 10 commands/batches/draw calls**, FNV-1a `0x09F80566`; RGBA — `0xA649C67D`; matched load — два sequential reads.
+   - Brave подтвердил **13/13 DOMRects** и **0 / 307 200 pixels**. D3D11/reference parity побайтовый. Preceding packages остаются byte-exact.
+   - C99/D3D11 smoke проверяет FLEX kinds, resolved sizes, placement и render stats. Deterministic evidence проверяет repeated/reversed/CRLF и два negative manifests. Focused CTest — **3/3 за 0.97 s**, полный VS2026 CTest — **1 625/1 625 за 62.94 s**.
+   - Manifest gate: **1 289 cases**, **2 370 mappings**, solutions **5/5**, native registration **337**, registry **1 099 / 215 PASS**, solutions **407/407/474/474/474**. Feature generator — zero changed files.
+
+5. **Committed verifier и следующий этап.**
+   - Добавлены GUID `28A/28B` во все committed solutions. Committed verifier завершил **337 native tests**, `Native solution verification passed: vs26`, exit code 0.
+   - `repeat`, `minmax`, intrinsic `auto` tracks и complete Grid/WPT не объявляются. Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **65 пунктов**. Следующий этап — **5.12.3.2 Repeat и minmax**.

@@ -1,0 +1,60 @@
+{
+  "batches": 10,
+  "browser": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "pixel": {
+      "channel_deltas": 0,
+      "differing_pixels": 0,
+      "max_channel_delta": 0,
+      "ratio": 0.0,
+      "threshold": 0.001,
+      "threshold_pass": true,
+      "total_pixels": 307200
+    },
+    "rectangles_exact": 13
+  },
+  "browser_pixel_exact": true,
+  "browser_pixel_threshold": 0.001,
+  "browser_pixel_threshold_pass": true,
+  "clip_records": 10,
+  "commands": 10,
+  "container_records": 3,
+  "d3d_non_windows_rejection": false,
+  "d3d_reference_parity": true,
+  "deterministic_crlf_sources": true,
+  "deterministic_repeated_bake": true,
+  "deterministic_reversed_source_order": true,
+  "draw_calls": 10,
+  "feature_id": 111,
+  "item_records": 10,
+  "named_rectangles": 13,
+  "negative_manifests": 2,
+  "out_of_range_span_rejection": true,
+  "package": {
+    "bytes": 7808,
+    "fnv1a": "0x09F80566",
+    "rgba_fnv1a": "0xA649C67D",
+    "sections": 34,
+    "sequential_reads": 2
+  },
+  "pixel_scope": "fractional-tracks-and-gaps-grid-rectangles",
+  "profile": "CSS_GRID_1_FRACTION",
+  "schema": 1,
+  "scope": {
+    "browser_identical_claimed": false,
+    "complete_css_grid1": false,
+    "fractional_tracks": true,
+    "full_w3c_suite": false,
+    "gap_track_origins": true,
+    "intrinsic_auto_tracks": false,
+    "minmax": false,
+    "percentage_and_fixed_tracks": true,
+    "repeat": false,
+    "resolved_q4_sizes": true,
+    "row_column_gap_shorthand": true,
+    "span_gap_contribution": true,
+    "weighted_free_space": true
+  },
+  "status": "PASS",
+  "track_records": 14
+}

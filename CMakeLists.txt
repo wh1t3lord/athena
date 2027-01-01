@@ -547,6 +547,13 @@ if(ATHENA_BUILD_TESTS)
         ATHENA_RUBY1_ENABLED=0)
     athena_configure_cxx(athena_implementation_ruby1_disabled_cpp11 11)
 
+    add_library(athena_implementation_logical1_disabled_cpp11 STATIC
+        tests/support/implementation_cpp11.cpp)
+    target_link_libraries(athena_implementation_logical1_disabled_cpp11 PUBLIC athena)
+    target_compile_definitions(athena_implementation_logical1_disabled_cpp11 PRIVATE
+        ATHENA_LOGICAL1_ENABLED=0)
+    athena_configure_cxx(athena_implementation_logical1_disabled_cpp11 11)
+
     enable_testing()
     find_package(Threads REQUIRED)
 
@@ -2507,6 +2514,37 @@ if(ATHENA_BUILD_TESTS)
     add_test(NAME athena_css3_ruby_d3d11_smoke COMMAND athena_css3_ruby_d3d11_smoke
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001255_css3_ruby/golden/pixel-v1.athb")
 
+    add_executable(athena_css3_logical_smoke
+        tests/cases/001261_css3_logical_size/css3_logical_smoke.c)
+    target_link_libraries(athena_css3_logical_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_css3_logical_smoke)
+    set_target_properties(athena_css3_logical_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_css3_logical_smoke COMMAND athena_css3_logical_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001261_css3_logical_size/golden/logical-v1.athb")
+    add_executable(athena_css3_logical_disabled_smoke
+        tests/cases/001261_css3_logical_size/css3_logical_disabled_smoke.c)
+    target_link_libraries(athena_css3_logical_disabled_smoke PRIVATE
+        athena_implementation_logical1_disabled_cpp11)
+    target_compile_definitions(athena_css3_logical_disabled_smoke PRIVATE ATHENA_LOGICAL1_ENABLED=0)
+    athena_configure_c(athena_css3_logical_disabled_smoke)
+    set_target_properties(athena_css3_logical_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_css3_logical_disabled_smoke COMMAND athena_css3_logical_disabled_smoke)
+    add_executable(athena_css3_logical_pixel_smoke
+        tests/cases/001261_css3_logical_size/css3_logical_pixel_smoke.c)
+    target_link_libraries(athena_css3_logical_pixel_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_css3_logical_pixel_smoke)
+    set_target_properties(athena_css3_logical_pixel_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_css3_logical_pixel_smoke COMMAND athena_css3_logical_pixel_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001261_css3_logical_size/golden/logical-v1.athb"
+        "${CMAKE_CURRENT_BINARY_DIR}/css3-logical-pixel.rgba")
+    add_executable(athena_css3_logical_d3d11_smoke
+        tests/cases/001261_css3_logical_size/css3_logical_d3d11_smoke.c)
+    target_link_libraries(athena_css3_logical_d3d11_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_css3_logical_d3d11_smoke)
+    set_target_properties(athena_css3_logical_d3d11_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_css3_logical_d3d11_smoke COMMAND athena_css3_logical_d3d11_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001261_css3_logical_size/golden/logical-v1.athb")
+
     add_executable(athena_css3_inline_upstream_smoke
         tests/cases/001247_css3_inline/css3_inline_upstream_smoke.c)
     target_link_libraries(athena_css3_inline_upstream_smoke PRIVATE athena_implementation_cpp11)
@@ -3222,6 +3260,12 @@ if(ATHENA_BUILD_TESTS)
             --disabled-smoke $<TARGET_FILE:athena_css3_ruby_disabled_smoke>
             --pixel-smoke $<TARGET_FILE:athena_css3_ruby_pixel_smoke>
             --d3d-smoke $<TARGET_FILE:athena_css3_ruby_d3d11_smoke> --check)
+        add_test(NAME athena_css3_logical_corpus COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/logical1_evidence.py"
+            --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_css3_logical_smoke>
+            --disabled-smoke $<TARGET_FILE:athena_css3_logical_disabled_smoke>
+            --pixel-smoke $<TARGET_FILE:athena_css3_logical_pixel_smoke>
+            --d3d-smoke $<TARGET_FILE:athena_css3_logical_d3d11_smoke> --check)
         add_test(NAME athena_html51_temporal_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/html51_temporal_evidence.py" --check)
         add_test(NAME athena_html52_delta_corpus COMMAND "${Python3_EXECUTABLE}"

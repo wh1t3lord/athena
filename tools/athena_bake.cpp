@@ -1312,6 +1312,7 @@ namespace
         bool content3_seen = false;
         bool writing3_seen = false;
         bool ruby1_seen = false;
+        bool logical1_seen = false;
         uint8_t source_origin = ATHENA_CSS2_ORIGIN_AUTHOR_NORMAL;
         char line[1024];
         while ((status == ATHENA_STATUS_SUCCESS) && (fgets(line, sizeof(line), file) != 0))
@@ -2587,6 +2588,24 @@ namespace
                 feature_extensions.words[(ATHENA_FEATURE_RUBY_1 -
                     ATHENA_FEATURE_EXTENSION_BASE) / ATHENA_FEATURE_BITS_PER_WORD] |=
                     (uint16_t)((uint16_t)1u << ((ATHENA_FEATURE_RUBY_1 -
+                    ATHENA_FEATURE_EXTENSION_BASE) % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+            }
+            else if (strcmp(command, "logical1") == 0)
+            {
+                if (logical1_seen || (*arguments != '\0') ||
+                    (config.css_profile != ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST))
+                {
+                    status = ATHENA_STATUS_INVALID_ARGUMENT;
+                    break;
+                }
+                logical1_seen = true;
+#if !ATHENA_LOGICAL1_ENABLED
+                status = ATHENA_STATUS_NOT_COMPILED;
+#else
+                feature_extensions.words[(ATHENA_FEATURE_LOGICAL_1 -
+                    ATHENA_FEATURE_EXTENSION_BASE) / ATHENA_FEATURE_BITS_PER_WORD] |=
+                    (uint16_t)((uint16_t)1u << ((ATHENA_FEATURE_LOGICAL_1 -
                     ATHENA_FEATURE_EXTENSION_BASE) % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
             }
@@ -15406,6 +15425,10 @@ namespace
             athena_css3_ruby_t ruby;
             athena_css3_ruby_t parent_ruby;
             uint8_t ruby1_profile;
+            uint16_t sizing_declaration_indices[6];
+            athena_css3_logical_size_t logical_sizes[6];
+            athena_css3_logical_size_t parent_logical_sizes[6];
+            uint8_t logical1_profile;
             athena_css21_delta_t css21_delta;
             athena_css2_aural_t aural;
             athena_css2_aural_t parent_aural;
@@ -15592,6 +15615,7 @@ namespace
         athena::vector<uint8_t> content_strings_;
         athena::vector<athena_css3_writing_mode_t> writing3_records_;
         athena::vector<athena_css3_ruby_t> ruby1_records_;
+        athena::vector<athena_css3_logical_size_t> logical1_records_;
         uint8_t content_buffer_mode_;
         uint8_t content_depth_;
         uint16_t current_content_declaration_;
@@ -15625,6 +15649,7 @@ namespace
         uint8_t content3_;
         uint8_t writing3_;
         uint8_t ruby1_;
+        uint8_t logical1_;
         const athena_semantic_image_t* counter_image_;
         uint8_t html50_controls_;
         uint8_t css1_font_;
@@ -16107,6 +16132,13 @@ namespace
         athena_status_t ruby1_apply(const semantic_builder& semantic) ATHENA_NOEXCEPT;
         const athena_css3_ruby_t* ruby1_record(const semantic_builder& semantic,
             uint16_t node_index) const ATHENA_NOEXCEPT;
+        static athena_status_t apply_logical1_declaration(const semantic_builder& semantic,
+            const athena_css_declaration_t& declaration, uint16_t property,
+            computed_style& style, priority* priorities) ATHENA_NOEXCEPT;
+        static void logical1_apply_layout(computed_style& style, const priority* priorities)
+            ATHENA_NOEXCEPT;
+        athena_status_t append_logical1(uint16_t node_index, const computed_style& style)
+            ATHENA_NOEXCEPT;
 
     public:
         static uint16_t css1_image_resource(const source_collection& sources,
@@ -16129,10 +16161,10 @@ namespace
               cascade3_records_(memory), color3_records_(memory), background3_layers_(memory),
               border3_radii_(memory), border3_shadows_(memory), font3_records_(memory), font3_features_(memory),
               text3_records_(memory), text3_breaks_(memory), decor3_records_(memory), emphasis3_records_(memory),
-              box3_records_(memory), sizing3_records_(memory), display3_records_(memory), inline3_records_(memory), position3_records_(memory), overflow3_records_(memory), fragmentation3_records_(memory), inline_fragments_(memory), named_strings_(memory), content3_records_(memory), content_strings_(memory), writing3_records_(memory), ruby1_records_(memory), content_buffer_mode_(0u), content_depth_(0u), current_content_declaration_(ATHENA_INVALID_ID16), text3_soft_wrap_(0u), fragmentation3_line_break_(0u), active_counters_(memory), pseudos_(memory), list_image_requests_(memory),
+              box3_records_(memory), sizing3_records_(memory), display3_records_(memory), inline3_records_(memory), position3_records_(memory), overflow3_records_(memory), fragmentation3_records_(memory), inline_fragments_(memory), named_strings_(memory), content3_records_(memory), content_strings_(memory), writing3_records_(memory), ruby1_records_(memory), logical1_records_(memory), content_buffer_mode_(0u), content_depth_(0u), current_content_declaration_(ATHENA_INVALID_ID16), text3_soft_wrap_(0u), fragmentation3_line_break_(0u), active_counters_(memory), pseudos_(memory), list_image_requests_(memory),
               vertical_glyphs_(memory), box_map_(memory), candidates_(memory), word_(memory), bitmap_font_id_(ATHENA_INVALID_ID16), depth_(0u),
               color3_(0u), background3_(0u), border3_(0u), font3_(0u), text3_(0u), textdecor3_(0u),
-              box3_(0u), sizing3_(0u), display3_(0u), inline3_(0u), position3_(0u), overflow3_(0u), fragmentation3_(0u), lists3_(0u), content3_(0u), writing3_(0u), ruby1_(0u), counter_image_(0), html50_controls_(0u), css1_font_(0u), css1_color_(0u),
+              box3_(0u), sizing3_(0u), display3_(0u), inline3_(0u), position3_(0u), overflow3_(0u), fragmentation3_(0u), lists3_(0u), content3_(0u), writing3_(0u), ruby1_(0u), logical1_(0u), counter_image_(0), html50_controls_(0u), css1_font_(0u), css1_color_(0u),
               css1_background_(0u), css1_spacing_(0u), css1_decoration_(0u), css1_transform_(0u),
               css1_align_(0u), css1_indent_(0u), css1_vertical_align_(0u), css1_margin_(0u),
               css1_padding_(0u), css1_border_(0u), css1_border_color_(0u),
@@ -16216,11 +16248,13 @@ namespace
                 content_strings_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 writing3_records_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 ruby1_records_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                logical1_records_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 named_strings_.reserve(16u) == ATHENA_STATUS_SUCCESS &&
                 content3_records_.reserve(16u) == ATHENA_STATUS_SUCCESS &&
                 content_strings_.reserve(256u) == ATHENA_STATUS_SUCCESS &&
                 writing3_records_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
                 ruby1_records_.reserve(32u) == ATHENA_STATUS_SUCCESS &&
+                logical1_records_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
                 active_counters_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 pseudos_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 list_image_requests_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -16549,6 +16583,11 @@ namespace
             ruby1_ = enabled;
         }
 
+        void set_logical1(uint8_t enabled) ATHENA_NOEXCEPT
+        {
+            logical1_ = enabled;
+        }
+
         bool ready() const ATHENA_NOEXCEPT
         {
             return ready_;
@@ -16627,6 +16666,7 @@ namespace
             content_strings_.clear();
             writing3_records_.clear();
             ruby1_records_.clear();
+            logical1_records_.clear();
             content_buffer_mode_ = 0u;
             content_depth_ = 0u;
             current_content_declaration_ = ATHENA_INVALID_ID16;
@@ -17737,7 +17777,7 @@ namespace
                     caption_style.font3_profile = font3_;
                     caption_style.text3_profile = text3_;
                     caption_style.textdecor3_profile = textdecor3_;
-                    priority caption_priorities[183];
+                    priority caption_priorities[189];
                     memset(caption_priorities, 0, sizeof(caption_priorities));
                     status = gather_rules(semantic, child, candidates_);
                     if (status == ATHENA_STATUS_SUCCESS)
@@ -18533,6 +18573,22 @@ namespace
             style.ruby.merge = parent_style->ruby.merge;
             style.ruby.align = parent_style->ruby.align;
             style.ruby.overhang = parent_style->ruby.overhang;
+        }
+        for (uint8_t slot = 0u; slot < 6u; ++slot)
+        {
+            style.sizing_declaration_indices[slot] = ATHENA_INVALID_ID16;
+            athena_css3_logical_size_t record;
+            memset(&record, 0, sizeof(record));
+            record.node_index = ATHENA_INVALID_ID16;
+            record.declaration_index = ATHENA_INVALID_ID16;
+            record.property = slot;
+            record.kind = slot < 2u ? (uint8_t)ATHENA_CSS3_LOGICAL_SIZE_AUTO :
+                slot < 4u ? (uint8_t)ATHENA_CSS3_LOGICAL_SIZE_LENGTH :
+                (uint8_t)ATHENA_CSS3_LOGICAL_SIZE_NONE;
+            record.writing_mode = style.writing.writing_mode;
+            style.logical_sizes[slot] = record;
+            style.parent_logical_sizes[slot] = parent_style != 0 ?
+                parent_style->logical_sizes[slot] : record;
         }
         if (is_tag(semantic, node, "ruby")) style.ruby.role = ATHENA_CSS3_RUBY_CONTAINER;
         else if (is_tag(semantic, node, "rbc")) style.ruby.role = ATHENA_CSS3_RUBY_BASE_CONTAINER;
@@ -22895,6 +22951,18 @@ namespace
             string_equal(semantic, declaration.property_name_id, "ruby-overhang")) property = 181u;
         else if (style.ruby1_profile != 0u &&
             string_equal(semantic, declaration.property_name_id, "ruby-span")) property = 182u;
+        else if (style.logical1_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "block-size")) property = 183u;
+        else if (style.logical1_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "inline-size")) property = 184u;
+        else if (style.logical1_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "min-block-size")) property = 185u;
+        else if (style.logical1_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "min-inline-size")) property = 186u;
+        else if (style.logical1_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "max-block-size")) property = 187u;
+        else if (style.logical1_profile != 0u &&
+            string_equal(semantic, declaration.property_name_id, "max-inline-size")) property = 188u;
         else if (string_equal(semantic, declaration.property_name_id, "display")) property = 0u;
         else if (string_equal(semantic, declaration.property_name_id, "color")) property = 1u;
         else if (string_equal(semantic, declaration.property_name_id, "background-color") ||
@@ -23174,6 +23242,8 @@ namespace
             return apply_writing3_declaration(semantic, declaration, property, style, priorities);
         if (style.ruby1_profile != 0u && property >= 178u && property <= 182u)
             return apply_ruby1_declaration(semantic, declaration, property, style, priorities);
+        if (style.logical1_profile != 0u && property >= 183u && property <= 188u)
+            return apply_logical1_declaration(semantic, declaration, property, style, priorities);
         if (style.fragmentation3_profile != 0u &&
             ((property >= 170u && property <= 173u) || property == 101u || property == 102u))
             return apply_fragmentation3_declaration(semantic, declaration, property, style, priorities);
@@ -25281,6 +25351,8 @@ namespace
         style.parent_fragmentation3 = context.parent_fragmentation3;
         style.parent_writing = context.parent_writing;
         style.parent_ruby = context.parent_ruby;
+        memcpy(style.parent_logical_sizes, context.parent_logical_sizes,
+            sizeof(style.parent_logical_sizes));
         style.parent_position_z_auto = context.parent_position_z_auto;
         memcpy(style.parent_sizing_values_q4, context.parent_sizing_values_q4,
             sizeof(style.parent_sizing_values_q4));
@@ -25344,6 +25416,7 @@ namespace
         style.fragmentation3_profile = previous.fragmentation3_profile;
         style.writing3_profile = previous.writing3_profile;
         style.ruby1_profile = previous.ruby1_profile;
+        style.logical1_profile = previous.logical1_profile;
         style.css1_profile = previous.css1_profile;
         style.css1_color_profile = previous.css1_color_profile;
         style.css1_background_profile = previous.css1_background_profile;
@@ -25487,7 +25560,7 @@ namespace
             fragmentation3_apply_layout(reset);
         }
         style = reset;
-        for (uint16_t property = 1u; property < 183u; ++property)
+        for (uint16_t property = 1u; property < 189u; ++property)
         {
             if (property == 10u || property == 72u || property == 73u) continue;
             priorities[property] = all_priority;
@@ -25564,6 +25637,7 @@ namespace
                 }
             }
         }
+        if (style.logical1_profile != 0u) logical1_apply_layout(style, priorities);
         return ATHENA_STATUS_SUCCESS;
     }
 
@@ -25764,6 +25838,122 @@ namespace
         return ATHENA_STATUS_SUCCESS;
     }
 
+    athena_status_t layout_builder::apply_logical1_declaration(const semantic_builder& semantic,
+        const athena_css_declaration_t& declaration, uint16_t property,
+        computed_style& style, priority* priorities) ATHENA_NOEXCEPT
+    {
+        const athena_css_rule_t& rule = semantic.rules_[declaration.rule_index];
+        const priority next = rule_priority(semantic, rule, declaration);
+        if (!better(next, priorities[property])) return ATHENA_STATUS_SUCCESS;
+        const uint8_t slot = (uint8_t)(property - 183u);
+        athena_css3_logical_size_t record = style.logical_sizes[slot];
+        if (string_equal(semantic, declaration.value_id, "inherit"))
+            record = style.parent_logical_sizes[slot];
+        else if (string_equal(semantic, declaration.value_id, "initial") ||
+            string_equal(semantic, declaration.value_id, "unset"))
+        {
+            record.value_q4 = 0;
+            record.percentage_q4 = 0;
+            record.kind = slot < 2u ? (uint8_t)ATHENA_CSS3_LOGICAL_SIZE_AUTO :
+                slot < 4u ? (uint8_t)ATHENA_CSS3_LOGICAL_SIZE_LENGTH :
+                (uint8_t)ATHENA_CSS3_LOGICAL_SIZE_NONE;
+        }
+        else if (slot >= 4u && string_equal(semantic, declaration.value_id, "none"))
+        {
+            record.value_q4 = 0;
+            record.percentage_q4 = 0;
+            record.kind = ATHENA_CSS3_LOGICAL_SIZE_NONE;
+        }
+        else if (slot < 4u && string_equal(semantic, declaration.value_id, "auto"))
+        {
+            record.value_q4 = 0;
+            record.percentage_q4 = 0;
+            record.kind = ATHENA_CSS3_LOGICAL_SIZE_AUTO;
+        }
+        else
+        {
+            const athena_interned_string_t& text = semantic.strings_[declaration.value_id];
+            uint8_t automatic = 0u;
+            int16_t value = 0, percentage = 0;
+            if (!box3_atom(semantic.bytes(text), text.size, style, ATHENA_CSS3_BOX_PADDING,
+                value, percentage, automatic)) return ATHENA_STATUS_SUCCESS;
+            record.value_q4 = value;
+            record.percentage_q4 = percentage;
+            uint8_t has_percentage = 0u;
+            for (uint16_t index = 0u; index < text.size; ++index)
+                if (semantic.bytes(text)[index] == (uint8_t)'%') { has_percentage = 1u; break; }
+            record.kind = has_percentage == 0u ? (uint8_t)ATHENA_CSS3_LOGICAL_SIZE_LENGTH :
+                value != 0 ? (uint8_t)ATHENA_CSS3_LOGICAL_SIZE_CALC :
+                (uint8_t)ATHENA_CSS3_LOGICAL_SIZE_PERCENTAGE;
+        }
+        record.node_index = style.node_index;
+        record.declaration_index = (uint16_t)(&declaration - semantic.declarations_.data());
+        record.writing_mode = style.writing.writing_mode;
+        record.reserved = 0u;
+        style.logical_sizes[slot] = record;
+        priorities[property] = next;
+        return ATHENA_STATUS_SUCCESS;
+    }
+
+    void layout_builder::logical1_apply_layout(computed_style& style,
+        const priority* priorities) ATHENA_NOEXCEPT
+    {
+        const uint8_t vertical = (uint8_t)(style.writing.writing_mode != ATHENA_CSS3_WRITING_HORIZONTAL_TB);
+        for (uint8_t slot = 0u; slot < 6u; ++slot)
+        {
+            athena_css3_logical_size_t& record = style.logical_sizes[slot];
+            if (record.declaration_index == ATHENA_INVALID_ID16) continue;
+            const uint8_t axis = (uint8_t)(slot & 1u);
+            const uint8_t physical_axis = vertical != 0u ? axis : (uint8_t)(1u - axis);
+            const uint8_t category = (uint8_t)(slot >> 1u);
+            const uint8_t physical_part = category == 0u ? physical_axis :
+                (uint8_t)(physical_axis * 2u + category - 1u);
+            const uint8_t declaration_slot = category == 0u ? physical_axis : physical_part;
+            const uint16_t physical_property = category == 0u ?
+                (uint16_t)(64u + physical_axis) : (uint16_t)(83u + physical_part);
+            const uint16_t physical_declaration = style.sizing_declaration_indices[declaration_slot];
+            if (physical_declaration != ATHENA_INVALID_ID16 &&
+                better(priorities[physical_property], priorities[slot + 183u]) &&
+                (physical_declaration > record.declaration_index ||
+                    !better(priorities[slot + 183u], priorities[physical_property]))) continue;
+            record.writing_mode = style.writing.writing_mode;
+            if (category == 0u)
+            {
+                dimension value;
+                value.kind = record.kind == ATHENA_CSS3_LOGICAL_SIZE_AUTO ? 0u : 1u;
+                value.value = (float)record.value_q4 / 16.0f;
+                if (physical_axis == 0u) style.width = value;
+                else style.height = value;
+                style.sizing3_preferred_percentage_q4[physical_axis] = record.percentage_q4;
+            }
+            else
+            {
+                style.sizing_values_q4[physical_part] = record.value_q4;
+                style.sizing3_constraint_percentage_q4[physical_part] = record.percentage_q4;
+                style.sizing_kinds[physical_part] = record.kind == ATHENA_CSS3_LOGICAL_SIZE_AUTO ?
+                    (uint8_t)ATHENA_CSS2_SIZE_AUTO : record.kind == ATHENA_CSS3_LOGICAL_SIZE_NONE ?
+                    (uint8_t)ATHENA_CSS2_SIZE_NONE : (uint8_t)ATHENA_CSS2_SIZE_LENGTH;
+            }
+            style.sizing3_specified = 1u;
+        }
+    }
+
+    athena_status_t layout_builder::append_logical1(uint16_t node_index,
+        const computed_style& style) ATHENA_NOEXCEPT
+    {
+        for (uint8_t slot = 0u; slot < 6u; ++slot)
+        {
+            athena_css3_logical_size_t record = style.logical_sizes[slot];
+            if (record.declaration_index == ATHENA_INVALID_ID16) continue;
+            record.node_index = node_index;
+            record.writing_mode = style.writing.writing_mode;
+            record.reserved = 0u;
+            const athena_status_t status = logical1_records_.push_back(record);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+        }
+        return ATHENA_STATUS_SUCCESS;
+    }
+
     athena_status_t layout_builder::apply_sizing3_declaration(const semantic_builder& semantic,
         const athena_css_declaration_t& declaration, uint16_t property,
         computed_style& style, priority* priorities) ATHENA_NOEXCEPT
@@ -25857,6 +26047,8 @@ namespace
             style.sizing_kinds[part] = constraint_kind;
         }
         style.sizing3_specified = 1u;
+        style.sizing_declaration_indices[preferred != 0u ? part : (uint8_t)(part + 2u)] =
+            (uint16_t)(&declaration - semantic.declarations_.data());
         priorities[property] = next;
         return ATHENA_STATUS_SUCCESS;
     }
@@ -31239,6 +31431,7 @@ namespace
                 style.lists3_profile = lists3_;
                 style.writing3_profile = writing3_;
                 style.ruby1_profile = ruby1_;
+                style.logical1_profile = logical1_;
                 if (style.css1_display_profile != 0u || style.css1_list_style_profile != 0u)
                 {
                     if (is_tag(semantic, node, "ul") || is_tag(semantic, node, "ol"))
@@ -31268,7 +31461,7 @@ namespace
                     css1_line_height_refresh(style);
                 }
                 if (display3_ != 0u) display3_from_legacy(style);
-                priority priorities[183];
+                priority priorities[189];
                 memset(priorities, 0, sizeof(priorities));
                 status = gather_rules(semantic, index, candidates_);
                 if (status == ATHENA_STATUS_SUCCESS)
@@ -31882,6 +32075,11 @@ namespace
                 if (ruby1_ != 0u)
                 {
                     status = append_ruby1(semantic, index, style);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                }
+                if (logical1_ != 0u)
+                {
+                    status = append_logical1(index, style);
                     if (status != ATHENA_STATUS_SUCCESS) return status;
                 }
                 if (css1_pseudo_ != 0u && semantic.css1_pseudo_document())
@@ -32607,6 +32805,12 @@ namespace
             status = add_records(sections, ATHENA_PACKAGE_SECTION_RUBY_1,
                 ruby1_records_.data(), (uint16_t)sizeof(athena_css3_ruby_t),
                 ruby1_records_.size(), 2u);
+        }
+        if (status == ATHENA_STATUS_SUCCESS && logical1_ != 0u)
+        {
+            status = add_records(sections, ATHENA_PACKAGE_SECTION_LOGICAL_SIZES_1,
+                logical1_records_.data(), (uint16_t)sizeof(athena_css3_logical_size_t),
+                logical1_records_.size(), 2u);
         }
         if (status == ATHENA_STATUS_SUCCESS && css2_origins_ != 0u && origin_cascades_.size() != 0u)
         {
@@ -35043,6 +35247,8 @@ namespace
                 athena_feature_set_contains_extension(&feature_extensions, ATHENA_FEATURE_WRITING_3) != 0u));
             layout.set_ruby1((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST &&
                 athena_feature_set_contains_extension(&feature_extensions, ATHENA_FEATURE_RUBY_1) != 0u));
+            layout.set_logical1((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST &&
+                athena_feature_set_contains_extension(&feature_extensions, ATHENA_FEATURE_LOGICAL_1) != 0u));
             layout.set_html50_controls((uint8_t)((config.optional_features[
                 ATHENA_FEATURE_HTML_5_0_CONTROLS / ATHENA_FEATURE_BITS_PER_WORD] &
                 (uint16_t)(1u << (ATHENA_FEATURE_HTML_5_0_CONTROLS % ATHENA_FEATURE_BITS_PER_WORD))) != 0u));

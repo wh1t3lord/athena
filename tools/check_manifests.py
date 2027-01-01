@@ -144,6 +144,7 @@ from content3_evidence import outputs as generate_content3_evidence
 from table_display_evidence import outputs as generate_table_display_evidence
 from writing3_evidence import outputs as generate_writing3_evidence
 from ruby1_evidence import outputs as generate_ruby1_evidence
+from logical1_evidence import outputs as generate_logical1_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -318,11 +319,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 331),
-        "vs17": ("v141", 331),
-        "vs19": ("v142", 398),
-        "vs22": ("v143", 398),
-        "vs26": ("v145", 398),
+        "vs13": ("v120", 336),
+        "vs17": ("v141", 336),
+        "vs19": ("v142", 403),
+        "vs22": ("v143", 403),
+        "vs26": ("v145", 403),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -7123,6 +7124,88 @@ def validate_ruby1():
         fail("CSS3 ruby feature/compile-disabled contract is missing")
 
 
+def validate_logical1():
+    directory = ROOT / "tests/cases/001261_css3_logical_size/golden"
+    fields = golden_fields(directory, "logical-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 109), ("section", 112),
+            ("record_bytes", 12), ("records", 26), ("boxes", 12), ("commands", 4),
+            ("negative_manifests", 2), ("package_bytes", 6016), ("package_sections", 29),
+            ("rgba_fnv1a", 0xBF9617C5), ("sequential_reads", 2), ("computed_exact", 5),
+            ("geometry_exact", 5), ("raster_differing_pixels", 0), ("raster_total_pixels", 307200),
+            ("raster_threshold_per_mille", 1), ("raster_threshold_pass", 1),
+            ("deterministic_repeated", 1), ("deterministic_reversed_crlf", 1),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0),
+            ("all_six_dimension_properties", 1), ("horizontal_and_vertical_mapping", 1),
+            ("length_percentage_calc_q4", 1), ("physical_logical_cascade", 1),
+            ("min_max_constraints", 1), ("logical_margin_padding_insets", 0),
+            ("logical_borders_radius", 0), ("logical_float_clear_text_align_caption", 0),
+            ("complete_css_logical1", 0), ("full_w3c_suite", 0),
+            ("font_raster_parity_claimed", 0), ("browser_identical_claimed", 0)):
+        if int(fields[key], 0) != value:
+            fail("CSS3 logical manifest mismatch: " + key)
+    if fields["profile"] != "CSS_LOGICAL_1_DIMENSIONS" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0xFEC49FE7" or \
+            fields["pixel_scope"] != "block-horizontal-vertical-transparent-text" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("CSS3 logical profile/status/identity mismatch")
+    for path, content in generate_logical1_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("CSS3 logical reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "logical-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_LOGICAL_1_DIMENSIONS" or \
+            evidence["status"] != "PASS" or evidence["feature_id"] != 109 or \
+            evidence["section"] != 112 or evidence["record_bytes"] != 12 or \
+            evidence["records"] != 26 or evidence["boxes"] != 12 or evidence["commands"] != 4 or \
+            evidence["negative_manifests"] != 2 or not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or \
+            not evidence["deterministic_crlf_sources"] or \
+            (sys.platform == "win32" and not evidence["d3d_reference_parity"]) or \
+            (sys.platform != "win32" and not evidence["d3d_non_windows_rejection"]):
+        fail("CSS3 logical evidence inventory mismatch")
+    package = evidence["package"]
+    binary = (directory / "logical-v1.athb").read_bytes()
+    if len(binary) != package["bytes"] or package["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            package["sections"] != 29 or package["sequential_reads"] != 2:
+        fail("CSS3 logical package identity mismatch")
+    rgba = (directory / "logical-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or package["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("CSS3 logical RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["computed_exact"] != 5 or browser["geometry_exact"] != 5 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or pixel["channel_deltas"] != 0 or \
+            pixel["differing_pixels"] * 1000 > pixel["total_pixels"] or not pixel["threshold_pass"]:
+        fail("CSS3 logical Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-logical.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-logical.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("CSS3 logical Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("all_six_dimension_properties", "horizontal_and_vertical_mapping",
+                "length_percentage_calc_q4", "inherit_initial_unset", "physical_logical_cascade",
+                "min_max_constraints", "two_read_precomputed_layout"):
+        if not scope[key]:
+            fail("CSS3 logical implemented-scope mismatch: " + key)
+    for key in ("logical_margin_padding_insets", "logical_borders_radius",
+                "logical_float_clear_text_align_caption", "complete_css_logical1", "full_w3c_suite",
+                "font_raster_parity_claimed", "browser_identical_claimed"):
+        if scope[key]:
+            fail("CSS3 logical scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_logical_smoke", "athena_css3_logical_disabled_smoke",
+                   "athena_css3_logical_pixel_smoke", "athena_css3_logical_d3d11_smoke",
+                   "athena_css3_logical_corpus", "athena_implementation_logical1_disabled_cpp11"):
+        if target not in cmake:
+            fail("CSS3 logical CTest registration is incomplete: " + target)
+    header = (ROOT / "athena.h").read_text(encoding="utf-8")
+    if "ATHENA_FEATURE_LOGICAL_1 = 109" not in header or "ATHENA_LOGICAL1_ENABLED=0" not in cmake:
+        fail("CSS3 logical feature/compile-disabled contract is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -7641,8 +7724,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 264:
-        fail("VS2013 runner must invoke 264 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 268:
+        fail("VS2013 runner must invoke 268 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -7713,6 +7796,10 @@ def validate_native_runners():
         "athena_css3_ruby_disabled_smoke.exe",
         "athena_css3_ruby_pixel_smoke.exe",
         "athena_css3_ruby_d3d11_smoke.exe",
+        "athena_css3_logical_smoke.exe",
+        "athena_css3_logical_disabled_smoke.exe",
+        "athena_css3_logical_pixel_smoke.exe",
+        "athena_css3_logical_d3d11_smoke.exe",
     )
     for name in legacy_render:
         if name not in legacy_tests:
@@ -7941,6 +8028,7 @@ def main():
         validate_table_display()
         validate_writing3()
         validate_ruby1()
+        validate_logical1()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

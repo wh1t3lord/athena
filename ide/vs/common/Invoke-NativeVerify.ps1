@@ -784,6 +784,17 @@ $tests = @(
     ) },
     @{ Name = 'athena_css3_ruby_d3d11_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001255_css3_ruby\golden\pixel-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_logical_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001261_css3_logical_size\golden\logical-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_logical_disabled_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_css3_logical_pixel_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001261_css3_logical_size\golden\logical-v1.athb'),
+        (Join-Path $root "build\ide\$Version\logical1-pixel.rgba")
+    ) },
+    @{ Name = 'athena_css3_logical_d3d11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001261_css3_logical_size\golden\logical-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

@@ -376,6 +376,18 @@ CSS3_PROPERTY_EVIDENCE = {
     ("CSS_RUBY_1", "ruby-align"): ("001255_css3_ruby", "golden/ruby-v1.json"),
     ("CSS_RUBY_1", "ruby-overhang"): ("001255_css3_ruby", "golden/ruby-v1.json"),
     ("CSS_RUBY_1", "ruby-span"): ("001255_css3_ruby", "golden/ruby-v1.json"),
+    ("CSS_LOGICAL_1", "block-size"): ("001261_css3_logical_size", "golden/logical-v1.json"),
+    ("CSS_LOGICAL_1", "inline-size"): ("001261_css3_logical_size", "golden/logical-v1.json"),
+    ("CSS_LOGICAL_1", "min-block-size"): ("001261_css3_logical_size", "golden/logical-v1.json"),
+    ("CSS_LOGICAL_1", "min-inline-size"): ("001261_css3_logical_size", "golden/logical-v1.json"),
+    ("CSS_LOGICAL_1", "max-block-size"): ("001261_css3_logical_size", "golden/logical-v1.json"),
+    ("CSS_LOGICAL_1", "max-inline-size"): ("001261_css3_logical_size", "golden/logical-v1.json"),
+    ("CSS_SIZING_3", "block-size"): ("001261_css3_logical_size", "golden/logical-v1.json"),
+    ("CSS_SIZING_3", "inline-size"): ("001261_css3_logical_size", "golden/logical-v1.json"),
+    ("CSS_SIZING_3", "min-block-size"): ("001261_css3_logical_size", "golden/logical-v1.json"),
+    ("CSS_SIZING_3", "min-inline-size"): ("001261_css3_logical_size", "golden/logical-v1.json"),
+    ("CSS_SIZING_3", "max-block-size"): ("001261_css3_logical_size", "golden/logical-v1.json"),
+    ("CSS_SIZING_3", "max-inline-size"): ("001261_css3_logical_size", "golden/logical-v1.json"),
 }
 
 

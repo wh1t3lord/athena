@@ -1,0 +1,1 @@
+CSS Logical Properties Level 1 dimensions: feature 109/section 112, six logical size properties, Writing Modes, compact Q4 values, cascade and exact geometry.

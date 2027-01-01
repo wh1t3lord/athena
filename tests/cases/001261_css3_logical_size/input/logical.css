@@ -1,0 +1,13 @@
+* { margin: 0; padding: 0; color: transparent; font-size: 16px; line-height: 16px; }
+div { display: inline-block; }
+#horizontal, #minmax, #important, #parent, #cascade { display: block; }
+#horizontal { inline-size: 64px; block-size: 32px; background-color: #ff0000; }
+#vertical { writing-mode: vertical-lr; inline-size: 48px; block-size: 24px; background-color: #00ff00; }
+#minmax { inline-size: 80px; block-size: 40px; min-inline-size: 96px; max-inline-size: 112px; min-block-size: 24px; max-block-size: 32px; background-color: #0000ff; }
+#important { inline-size: 32px !important; width: 96px; block-size: 16px; background-color: #ffff00; }
+#percentage { inline-size: 25%; block-size: calc(16px + 0%); }
+#zero { inline-size: 0%; block-size: 1px; }
+#parent { inline-size: 72px; block-size: 20px; min-inline-size: 60px; max-block-size: 28px; }
+#child { inline-size: inherit; block-size: inherit; min-inline-size: inherit; max-block-size: inherit; }
+#cascade { inline-size: 48px; width: 80px; block-size: 16px; }
+#invalid { inline-size: -1px; block-size: bogus; min-block-size: none; }

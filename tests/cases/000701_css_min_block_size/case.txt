@@ -1,8 +1,8 @@
 behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
 css=input/site.css
 css_fnv1a=0xB67B971D
-evidence=
-evidence_case=
+evidence=golden/logical-v1.json
+evidence_case=001261_css3_logical_size
 family=CSS
 feature=min-block-size
 html=input/index.html
@@ -13,4 +13,4 @@ profiles=CSS_SIZING_3,CSS_LOGICAL_1
 reason=
 reference=https://www.w3.org/TR/css-sizing-3/#min-size-properties
 schema=1
-status=IMPLEMENTING
+status=PASS

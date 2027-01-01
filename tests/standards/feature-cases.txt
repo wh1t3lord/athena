@@ -404,7 +404,7 @@ CSS_PROPERTY:background-repeat|000462|000462_css_background_repeat|CSS|backgroun
 CSS_PROPERTY:background-size|000463|000463_css_background_size|CSS|background-size|PASS
 CSS_PROPERTY:baseline-shift|000464|000464_css_baseline_shift|CSS|baseline-shift|IMPLEMENTING
 CSS_PROPERTY:baseline-source|000465|000465_css_baseline_source|CSS|baseline-source|IMPLEMENTING
-CSS_PROPERTY:block-size|000466|000466_css_block_size|CSS|block-size|IMPLEMENTING
+CSS_PROPERTY:block-size|000466|000466_css_block_size|CSS|block-size|PASS
 CSS_PROPERTY:bookmark-label|000467|000467_css_bookmark_label|CSS|bookmark-label|IMPLEMENTING
 CSS_PROPERTY:bookmark-level|000468|000468_css_bookmark_level|CSS|bookmark-level|IMPLEMENTING
 CSS_PROPERTY:bookmark-state|000469|000469_css_bookmark_state|CSS|bookmark-state|IMPLEMENTING
@@ -577,7 +577,7 @@ CSS_PROPERTY:image-rendering|000635|000635_css_image_rendering|CSS|image-renderi
 CSS_PROPERTY:initial-letter|000636|000636_css_initial_letter|CSS|initial-letter|PASS
 CSS_PROPERTY:initial-letter-align|000637|000637_css_initial_letter_align|CSS|initial-letter-align|IMPLEMENTING
 CSS_PROPERTY:initial-letter-wrap|000638|000638_css_initial_letter_wrap|CSS|initial-letter-wrap|IMPLEMENTING
-CSS_PROPERTY:inline-size|000639|000639_css_inline_size|CSS|inline-size|IMPLEMENTING
+CSS_PROPERTY:inline-size|000639|000639_css_inline_size|CSS|inline-size|PASS
 CSS_PROPERTY:inline-sizing|000640|000640_css_inline_sizing|CSS|inline-sizing|PASS
 CSS_PROPERTY:inset|000641|000641_css_inset|CSS|inset|IMPLEMENTING
 CSS_PROPERTY:inset-block|000642|000642_css_inset_block|CSS|inset-block|IMPLEMENTING
@@ -635,13 +635,13 @@ CSS_PROPERTY:mask-position|000693|000693_css_mask_position|CSS|mask-position|IMP
 CSS_PROPERTY:mask-repeat|000694|000694_css_mask_repeat|CSS|mask-repeat|IMPLEMENTING
 CSS_PROPERTY:mask-size|000695|000695_css_mask_size|CSS|mask-size|IMPLEMENTING
 CSS_PROPERTY:mask-type|000696|000696_css_mask_type|CSS|mask-type|IMPLEMENTING
-CSS_PROPERTY:max-block-size|000697|000697_css_max_block_size|CSS|max-block-size|IMPLEMENTING
+CSS_PROPERTY:max-block-size|000697|000697_css_max_block_size|CSS|max-block-size|PASS
 CSS_PROPERTY:max-height|000698|000698_css_max_height|CSS|max-height|PASS
-CSS_PROPERTY:max-inline-size|000699|000699_css_max_inline_size|CSS|max-inline-size|IMPLEMENTING
+CSS_PROPERTY:max-inline-size|000699|000699_css_max_inline_size|CSS|max-inline-size|PASS
 CSS_PROPERTY:max-width|000700|000700_css_max_width|CSS|max-width|PASS
-CSS_PROPERTY:min-block-size|000701|000701_css_min_block_size|CSS|min-block-size|IMPLEMENTING
+CSS_PROPERTY:min-block-size|000701|000701_css_min_block_size|CSS|min-block-size|PASS
 CSS_PROPERTY:min-height|000702|000702_css_min_height|CSS|min-height|PASS
-CSS_PROPERTY:min-inline-size|000703|000703_css_min_inline_size|CSS|min-inline-size|IMPLEMENTING
+CSS_PROPERTY:min-inline-size|000703|000703_css_min_inline_size|CSS|min-inline-size|PASS
 CSS_PROPERTY:min-width|000704|000704_css_min_width|CSS|min-width|PASS
 CSS_PROPERTY:mix-blend-mode|000705|000705_css_mix_blend_mode|CSS|mix-blend-mode|IMPLEMENTING
 CSS_PROPERTY:object-fit|000706|000706_css_object_fit|CSS|object-fit|IMPLEMENTING

@@ -293,6 +293,10 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_ruby_disabled_smoke.exe" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_ruby_pixel_smoke.exe" "%ATHENA_ROOT%\tests\cases\001255_css3_ruby\golden\pixel-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\ruby1-pixel.rgba" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_ruby_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001255_css3_ruby\golden\pixel-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_logical_smoke.exe" "%ATHENA_ROOT%\tests\cases\001261_css3_logical_size\golden\logical-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_logical_disabled_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_logical_pixel_smoke.exe" "%ATHENA_ROOT%\tests\cases\001261_css3_logical_size\golden\logical-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\logical1-pixel.rgba" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_logical_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001261_css3_logical_size\golden\logical-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

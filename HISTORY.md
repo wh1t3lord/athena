@@ -1,5 +1,38 @@
 # Athena — история выполненной работы
 
+## 2027-01-01 — Этап 5.10.3.1: CSS Logical Level 1 dimensions
+
+1. **Feature 109 и compact versioned records.**
+   - Добавлены default-on `ATHENA_LOGICAL1_ENABLED`, extended feature 109 и independent runtime switch. Compile-off APIs возвращают `NOT_COMPILED`, runtime-off lookup — `UNSUPPORTED_FEATURE`.
+   - Section 112 содержит 12-byte `athena_css3_logical_size_t`: preorder node, declaration index, signed Q4 length/percentage components, property, kind, writing mode и reserved byte. Records сортируются по node/property и валидируются перед indexed/binary lookup без allocations.
+   - Реализованы `block-size`, `inline-size`, `min-block-size`, `min-inline-size`, `max-block-size`, `max-inline-size`: lengths, percentages, mixed `calc()`, zero percentages, auto/none, inheritance, initial/unset, invalid suppression и min/max clamps. Q4 overflow отклоняется общим checked parser.
+
+2. **Writing Modes и physical cascade.**
+   - Horizontal mapping назначает inline size в width, block size — в height. Vertical mapping назначает inline size в physical height, block size — в physical width. Существующие Writing Modes pre/post transforms сохраняют корректные итоговые dimensions и flow positions.
+   - Logical declarations заполняют существующие Sizing3 preferred/constraint fields во время bake. Matched binary load выполняет два sequential reads и не делает remapping/layout или hidden cache.
+   - Physical/logical priorities сравниваются после всех declarations через origin/importance/specificity/order и declaration indices. Поздний physical `width:80px` побеждает logical `inline-size:48px`, а logical `!important` побеждает поздний normal `width:96px`.
+   - Регрессия выявила фактический constraint order `[min-width,max-width,min-height,max-height]`: первый mapping ошибочно помещал `max-inline-size:112px` в `min-height`, давая height=112 вместо 32. Axis/category formula и declaration slots исправлены; vertical transform не требует дополнительного поворота logical dimensions.
+
+3. **Binary package и executable evidence.**
+   - Case `001261_css3_logical_size`: **6 016 bytes / 29 sections**, FNV-1a `0xFEC49FE7`, **26 records / 12 boxes / 4 commands**, zero text runs/glyphs. Reference RGBA FNV-1a — `0xBF9617C5`.
+   - Horizontal box — 64×32 at `(0,0)`, min/max — 96×32 at `(0,32)`, logical important — 32×16 at `(0,64)`, inherited parent/child — 72×20 at `(0,80)`, physical cascade — 80×16 at `(0,100)`, vertical — 24×48 at `(0,116)`.
+   - `tools/logical1_evidence.py` проверяет все 26 records, declaration links, Q4 kinds, Writing Modes, six exact rectangles, repeated/reversed/CRLF determinism и два negative manifests. Resource input состоит только из HTML/CSS, без font dependencies.
+
+4. **Brave и D3D11 comparison.**
+   - Brave **159.1.101.68**, 640×480/DPR 1, surface capture подтверждает пять display/computed/rectangle results и **0 / 307 200 differing pixels** для четырёх цветных dimension boxes. D3D11 WARP/reference RGBA совпадает байт-в-байт. Threshold — `differing_pixels * 1000 <= total_pixels` (0.1%).
+   - Fixture сначала содержал inline-baseline различия. Block-based ordering устранил зависимость от descent без изменения browser pixels или скрытия geometry mismatch. Итоговые Athena/Brave coordinates совпадают полностью.
+
+5. **Registry, solutions и documentation.**
+   - Все six dimension properties связаны с executable evidence одновременно для `CSS_SIZING_3` и `CSS_LOGICAL_1`. Registry сохраняет **1 099 cases** без дубликатов и теперь содержит **161 PASS**; общий manifest — **1 261 case**, coverage — **2 370 mappings**.
+   - Добавлены C99 binary/layout, compile-disabled, pixel, D3D11 и corpus targets. Offline solutions получили append-only GUID `0240–0244`, **336/336/403/403/403 projects** и **268 native tests**. Все five solutions и native runners обновлены.
+   - Добавлены English case README, `docs/css-logical-1.md`, root README и IDE documentation. `AGENTS.md` содержит обновлённый диапазон features/sections 85–109/79–112 и имеет размер **32 652 bytes**.
+   - Полный VS2026 CTest на итоговом дереве — **1 528/1 528**, **56.40 s**. Manifest validator, feature generator `--check`, logical evidence `--check` и `git diff --check` успешны; root `.obj` отсутствуют.
+   - Committed VS2026 native verifier завершился `Native solution verification passed: vs26`: solution собран без warnings/errors, все logical executables, conformance **1 261 case**, stress и profiler успешны.
+
+6. **Scope и следующий пункт.**
+   - Этот этап покрывает только six dimension properties. Logical margins, padding, insets, borders/radii, float/clear, text-align, caption-side, complete Logical 1/full WPT и general browser-identical rendering не объявляются.
+   - По правилу 100 пунктов полная compiler/sanitizer/hosted matrix не запускалась. До неё остаётся **93 пункта**. Следующий этап — **5.10.3.2 Logical margins, padding и insets**.
+
 ## 2027-01-01 — Этап 5.10.2: CSS Ruby Level 1
 
 1. **Feature 108 и versioned 20-byte records.**

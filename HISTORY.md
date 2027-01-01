@@ -6869,3 +6869,31 @@
    - Focused CTest — **3/3**. Полный VS2026 CTest — **1 585/1 585 за 76.18 s**, включая applications и все существующие suites. Manifest gate: **1 276 cases**, **2 370 mappings**, solutions **5/5**, native registration **310** — PASS; registry generator — **1 099 cases / 215 PASS**, zero changed files. Solutions: **379/379/446/446/446**.
    - Committed VS2026 PowerShell verifier завершился `Native solution verification passed: vs26` с exit code 0 после сборки solution и **310 native tests**. Первый `.bat` launch через Git Bash не выполнил verifier и не засчитан; прямой committed verifier дал фактический PASS.
    - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **78 пунктов**. Complete intrinsic min/max-content contributions, general inline-sequence wrapping и complete Flexbox не объявляются. Следующий этап — **5.11.3.6**.
+
+
+
+## 2027-01-01 — Этап 5.11.3.6: Min/max-content flex basis
+
+1. **Append-only intrinsic basis records.**
+   - В существующий 18-byte `athena_css3_flex_item_t` добавлены `ATHENA_CSS3_FLEX_BASIS_MIN_CONTENT=5` и `ATHENA_CSS3_FLEX_BASIS_MAX_CONTENT=6`; strides, section IDs и старые numeric values не изменены.
+   - `flexbox1_basis_data` распознаёт оба keyword в longhand и flex shorthand. C99 validation принимает kinds 5/6 только с нулевыми Q4 length/percentage, отклоняя numeric payload и values выше 6.
+   - `flexbox1_min_content` вычисляет longest unbreakable word через существующие glyph/whitespace records и linear child contributions. `flexbox1_basis` использует общий intrinsic path без нового runtime cache или allocations при matched load.
+
+2. **Unwrapped max-content и final reflow.**
+   - Первый bake выявил ошибку: прежний `flexbox1_text_extent` выбирал самую широкую уже soft-wrapped строку **48px** вместо max-content **80px**.
+   - Добавлен `flexbox1_text_maximum`: runs одного DOM text node суммируются до неперенесённой max-content ширины, text-node границы сохраняются, vertical/cross-size paths не изменяются. `flexbox1_intrinsic_main` использует это измерение для max-content contributions.
+   - CSS Text3 early guard теперь пропускает bounded final reflow только для min/max-content basis. Остальные basis сохраняют прежний Text3 path. Все **40/40 glyph positions** после исправления совпали с Brave, включая trailing space width 0 на first line и полную однострочную последовательность max-content.
+
+3. **Numbered case и Brave evidence.**
+   - Создан `tests/cases/001277_css3_flex_content_basis`: **8 containers / 8 items / 8 ordered clips / 16 named DOMRects / 24 text runs / 40 glyphs / 32 commands / 16 batches/draw calls**. Package — **34 304 bytes / 37 sections**, FNV-1a `0xC69B9368`; RGBA — `0xFDB0AAC5`; два sequential reads.
+   - Min-content — **32px**, max-content — **80px**; `width:10px` не заменяет intrinsic basis. Min+shrink остаётся **32px**, max+shrink даёт **40px**, explicit min повышает до **48px**, explicit max ограничивает **24px**.
+   - Brave **159.1.101.68**, 640×480, DPR 1, `fromSurface=true`: **16/16 DOMRects**, **40/40 glyph positions**, exact computed keywords и **0 / 307 200 pixels**. D3D11/reference RGBA и statistics совпадают.
+   - `tools/flexbox1_content_basis_evidence.py` проверяет repeated/reversed/CRLF determinism, неизменные embedded Ahem resources, два negative manifests, geometry/glyphs/records/clips, browser metadata/PNG и exact pixels. Добавлены C99/D3D11 smoke, CTest corpus и отдельный manifest validator.
+
+4. **Проверенные gates.**
+   - Focused CTest — **3/3**. Полный VS2026 CTest — **1 588/1 588 за 67.10 s**, включая applications и все прежние suites; regressions и golden changes в других cases не потребовались.
+   - Manifest gate: **1 277 cases**, **2 370 mappings**, solutions **5/5**, native registration **312** — PASS. Registry: **1 099 / 215 PASS**, generator — zero changed files. Solutions: **381/381/448/448/448**.
+
+5. **Committed native verifier и следующий этап.**
+   - Committed VS2026 solution собран с **0 warnings / 0 errors**; PowerShell verifier завершил **312 native tests** и вывел `Native solution verification passed: vs26` с exit code 0.
+   - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **77 пунктов**. Column/nested intrinsic contributions, general inline-sequence wrapping и complete Flexbox не объявляются. Следующий этап — **5.11.3.7**.

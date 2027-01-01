@@ -4253,6 +4253,8 @@ enum
     ATHENA_CSS3_FLEX_BASIS_PERCENTAGE = 2,
     ATHENA_CSS3_FLEX_BASIS_CONTENT = 3,
     ATHENA_CSS3_FLEX_BASIS_CALC = 4,
+    ATHENA_CSS3_FLEX_BASIS_MIN_CONTENT = 5,
+    ATHENA_CSS3_FLEX_BASIS_MAX_CONTENT = 6,
     ATHENA_CSS3_FLEX_ITEM_SHORTHAND = 1,
     ATHENA_CSS3_FLEX_ITEM_INHERIT = 2,
     ATHENA_CSS3_FLEX_ITEM_INITIAL = 4,
@@ -30833,12 +30835,14 @@ static athena_status_t athena_detail_flex_item_view(const athena_semantic_image_
         athena_css3_flex_item_t record;
         memcpy(&record, view->data + (size_t)index * sizeof(record), sizeof(record));
         if (record.node_index >= image->nodes.count || record.align_self > ATHENA_CSS3_FLEX_SELF_STRETCH ||
-            record.basis_kind > ATHENA_CSS3_FLEX_BASIS_CALC || record.basis_length_q4 < 0 ||
+            record.basis_kind > ATHENA_CSS3_FLEX_BASIS_MAX_CONTENT || record.basis_length_q4 < 0 ||
             record.basis_percentage_q4 < 0 ||
             (record.basis_kind == ATHENA_CSS3_FLEX_BASIS_LENGTH && record.basis_percentage_q4 != 0) ||
             (record.basis_kind == ATHENA_CSS3_FLEX_BASIS_PERCENTAGE && record.basis_length_q4 != 0) ||
             ((record.basis_kind == ATHENA_CSS3_FLEX_BASIS_AUTO ||
-                record.basis_kind == ATHENA_CSS3_FLEX_BASIS_CONTENT) &&
+                record.basis_kind == ATHENA_CSS3_FLEX_BASIS_CONTENT ||
+                record.basis_kind == ATHENA_CSS3_FLEX_BASIS_MIN_CONTENT ||
+                record.basis_kind == ATHENA_CSS3_FLEX_BASIS_MAX_CONTENT) &&
                 (record.basis_length_q4 != 0 || record.basis_percentage_q4 != 0)) ||
             (record.flags & (uint8_t)~ATHENA_CSS3_FLEX_ITEM_FLAGS_MASK) != 0u ||
             ((record.flags & ATHENA_CSS3_FLEX_ITEM_INHERIT) != 0u &&

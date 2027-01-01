@@ -16243,6 +16243,8 @@ namespace
         uint8_t flexbox1_text_present(const athena_layout_box_t& box) const ATHENA_NOEXCEPT;
         float flexbox1_text_extent(const semantic_builder& semantic, const athena_layout_box_t& box,
             uint8_t part) const ATHENA_NOEXCEPT;
+        float flexbox1_text_maximum(const semantic_builder& semantic, const athena_layout_box_t& box,
+            uint8_t part) const ATHENA_NOEXCEPT;
         float flexbox1_text_minimum(const semantic_builder& semantic, const athena_layout_box_t& box,
             uint8_t part) const ATHENA_NOEXCEPT;
         float flexbox1_baseline(uint16_t node_index, const athena_layout_box_t& box,
@@ -16253,6 +16255,8 @@ namespace
             uint8_t part) ATHENA_NOEXCEPT;
         uint8_t flexbox1_rtl(const semantic_builder& semantic, uint16_t node_index) ATHENA_NOEXCEPT;
         float flexbox1_intrinsic_main(const semantic_builder& semantic, uint16_t node_index,
+            uint8_t part, float automatic, uint8_t sum) ATHENA_NOEXCEPT;
+        float flexbox1_min_content(const semantic_builder& semantic, uint16_t node_index,
             uint8_t part, float automatic, uint8_t sum) ATHENA_NOEXCEPT;
         uint8_t flexbox1_auto_dimension(const semantic_builder& semantic, uint16_t node_index,
             uint8_t part) ATHENA_NOEXCEPT;
@@ -27191,6 +27195,16 @@ namespace
     {
         length_q4 = 0;
         percentage_q4 = 0;
+        if (semantic_builder::equal_literal(data, size, "min-content", 11u, true))
+        {
+            kind = ATHENA_CSS3_FLEX_BASIS_MIN_CONTENT;
+            return 1u;
+        }
+        if (semantic_builder::equal_literal(data, size, "max-content", 11u, true))
+        {
+            kind = ATHENA_CSS3_FLEX_BASIS_MAX_CONTENT;
+            return 1u;
+        }
         if (semantic_builder::equal_literal(data, size, "auto", 4u, true))
         {
             kind = ATHENA_CSS3_FLEX_BASIS_AUTO;
@@ -27475,6 +27489,48 @@ namespace
         return line_width > extent ? line_width : extent;
     }
 
+    float layout_builder::flexbox1_text_maximum(const semantic_builder& semantic,
+        const athena_layout_box_t& box, uint8_t part) const ATHENA_NOEXCEPT
+    {
+        if (part != 0u) return flexbox1_text_extent(semantic, box, part);
+        const uint32_t end = (uint32_t)box.first_text + box.text_count;
+        uint8_t full_em = 0u;
+        for (uint32_t index = box.first_text; index < end && index < texts_.size(); ++index)
+            if (texts_[(uint16_t)index].node_index < semantic.nodes_.size() &&
+                (texts_[(uint16_t)index].node_index == box.node_index ||
+                semantic.nodes_[texts_[(uint16_t)index].node_index].parent == box.node_index) &&
+                texts_[(uint16_t)index].glyph_count != 0u && texts_[(uint16_t)index].reserved != 0u)
+                full_em = 1u;
+        float maximum = 0.0f;
+        float line_width = 0.0f;
+        uint16_t line_node = ATHENA_INVALID_ID16;
+        for (uint32_t index = box.first_text; index < end && index < texts_.size(); ++index)
+        {
+            const athena_layout_text_t& text = texts_[(uint16_t)index];
+            if (text.node_index >= semantic.nodes_.size() ||
+                (text.node_index != box.node_index &&
+                semantic.nodes_[text.node_index].parent != box.node_index) || text.glyph_count == 0u)
+                continue;
+            float width = full_em != 0u ? (float)(text.glyph_count * text.font_size) :
+                text.reserved != 0u ? (float)text.reserved / 16.0f : 0.0f;
+            if (width == 0.0f)
+            {
+                const uint16_t glyph_end = text.first_glyph + text.glyph_count < glyphs_.size() ?
+                    (uint16_t)(text.first_glyph + text.glyph_count) : (uint16_t)glyphs_.size();
+                for (uint16_t glyph = text.first_glyph; glyph < glyph_end; ++glyph)
+                    width += (float)text.font_size * 0.5f;
+            }
+            if (line_node != ATHENA_INVALID_ID16 && text.node_index != line_node)
+            {
+                if (line_width > maximum) maximum = line_width;
+                line_width = 0.0f;
+            }
+            line_node = text.node_index;
+            line_width += width;
+        }
+        return line_width > maximum ? line_width : maximum;
+    }
+
     float layout_builder::flexbox1_text_minimum(const semantic_builder& semantic,
         const athena_layout_box_t& box, uint8_t part) const ATHENA_NOEXCEPT
     {
@@ -27643,13 +27699,13 @@ namespace
             (semantic.nodes_[node_index].flags & ATHENA_DOM_NODE_KIND_MASK) == ATHENA_DOM_NODE_TEXT)
         {
             const athena_layout_box_t& box = flexbox1_box(semantic, node_index);
-            return part != 0u ? box.height : flexbox1_text_extent(semantic, box, part);
+            return part != 0u ? box.height : flexbox1_text_maximum(semantic, box, part);
         }
         if (part > 1u || node_index >= box_map_.size() || box_map_[node_index] == ATHENA_INVALID_ID16)
             return automatic;
         const athena_layout_box_t& owner = boxes_[box_map_[node_index]];
         const athena_dom_node_t& node = semantic.nodes_[node_index];
-        float content = flexbox1_text_extent(semantic, owner, part);
+        float content = flexbox1_text_maximum(semantic, owner, part);
         for (uint16_t child = (uint16_t)(node_index + 1u); child < node.subtree_end; ++child)
         {
             if (semantic.nodes_[child].parent != node_index || box_map_[child] == ATHENA_INVALID_ID16)
@@ -27660,7 +27716,40 @@ namespace
                 box.height + flexbox1_margin(child, 0u) + flexbox1_margin(child, 2u);
             if (flexbox1_text_present(box) != 0u &&
                 flexbox1_auto_dimension(semantic, child, part) != 0u)
-                outer = flexbox1_text_extent(semantic, box, part) +
+                outer = flexbox1_text_maximum(semantic, box, part) +
+                    (part == 0u ? flexbox1_margin(child, 3u) + flexbox1_margin(child, 1u) :
+                    flexbox1_margin(child, 0u) + flexbox1_margin(child, 2u));
+            if (sum != 0u) content += outer;
+            else if (outer > content) content = outer;
+        }
+        return content + flexbox1_outer_adjust(node_index, part);
+    }
+
+    float layout_builder::flexbox1_min_content(const semantic_builder& semantic,
+        uint16_t node_index, uint8_t part, float automatic, uint8_t sum) ATHENA_NOEXCEPT
+    {
+        if (node_index < semantic.nodes_.size() &&
+            (semantic.nodes_[node_index].flags & ATHENA_DOM_NODE_KIND_MASK) == ATHENA_DOM_NODE_TEXT)
+        {
+            const athena_layout_box_t& box = flexbox1_box(semantic, node_index);
+            return part != 0u ? box.height : flexbox1_text_minimum(semantic, box, part);
+        }
+        if (part > 1u || node_index >= box_map_.size() || box_map_[node_index] == ATHENA_INVALID_ID16)
+            return automatic;
+        const athena_layout_box_t& owner = boxes_[box_map_[node_index]];
+        const athena_dom_node_t& node = semantic.nodes_[node_index];
+        float content = flexbox1_text_minimum(semantic, owner, part);
+        for (uint16_t child = (uint16_t)(node_index + 1u); child < node.subtree_end; ++child)
+        {
+            if (semantic.nodes_[child].parent != node_index || box_map_[child] == ATHENA_INVALID_ID16)
+                continue;
+            const athena_layout_box_t& box = boxes_[box_map_[child]];
+            if (box.node_index != child) continue;
+            float outer = part == 0u ? box.width + flexbox1_margin(child, 3u) + flexbox1_margin(child, 1u) :
+                box.height + flexbox1_margin(child, 0u) + flexbox1_margin(child, 2u);
+            if (flexbox1_text_present(box) != 0u &&
+                flexbox1_auto_dimension(semantic, child, part) != 0u)
+                outer = flexbox1_text_minimum(semantic, box, part) +
                     (part == 0u ? flexbox1_margin(child, 3u) + flexbox1_margin(child, 1u) :
                     flexbox1_margin(child, 0u) + flexbox1_margin(child, 2u));
             if (sum != 0u) content += outer;
@@ -27693,7 +27782,9 @@ namespace
         const athena_css3_flex_item_t& record, float automatic, float containing_main) const ATHENA_NOEXCEPT
     {
         if (record.basis_kind == ATHENA_CSS3_FLEX_BASIS_AUTO ||
-            record.basis_kind == ATHENA_CSS3_FLEX_BASIS_CONTENT)
+            record.basis_kind == ATHENA_CSS3_FLEX_BASIS_CONTENT ||
+            record.basis_kind == ATHENA_CSS3_FLEX_BASIS_MIN_CONTENT ||
+            record.basis_kind == ATHENA_CSS3_FLEX_BASIS_MAX_CONTENT)
         {
             const float value = automatic - flexbox1_outer_adjust(node_index, part);
             return value > 0.0f ? value : 0.0f;
@@ -27808,7 +27899,11 @@ namespace
 
     void layout_builder::flexbox1_reflow_text(const athena_layout_box_t& owner) ATHENA_NOEXCEPT
     {
-        if (text3_ != 0u) return;
+        const athena_css3_flex_item_t* item = flexbox1_item(owner.node_index);
+        const uint8_t intrinsic_basis = (uint8_t)(item != 0 &&
+            (item->basis_kind == ATHENA_CSS3_FLEX_BASIS_MIN_CONTENT ||
+            item->basis_kind == ATHENA_CSS3_FLEX_BASIS_MAX_CONTENT));
+        if (text3_ != 0u && intrinsic_basis == 0u) return;
         uint8_t full_em = 0u;
         for (uint16_t run = owner.first_text; run < owner.first_text + owner.text_count &&
             run < texts_.size(); ++run)
@@ -28081,7 +28176,11 @@ namespace
                 const athena_css3_flex_item_t* found = flexbox1_item(node_index);
                 const athena_css3_flex_item_t& item_record = found != 0 ? *found : default_item;
                 float automatic = column != 0u ? item.height : item.width;
+                if (item_record.basis_kind == ATHENA_CSS3_FLEX_BASIS_MIN_CONTENT)
+                    automatic = flexbox1_min_content(semantic, node_index, column, automatic,
+                        (uint8_t)(column != 0u ? 1u : 0u));
                 if (item_record.basis_kind == ATHENA_CSS3_FLEX_BASIS_CONTENT ||
+                    item_record.basis_kind == ATHENA_CSS3_FLEX_BASIS_MAX_CONTENT ||
                     (item_record.basis_kind == ATHENA_CSS3_FLEX_BASIS_AUTO &&
                         flexbox1_auto_dimension(semantic, node_index, column) != 0u))
                     automatic = flexbox1_intrinsic_main(semantic, node_index, column, automatic,

@@ -66,7 +66,7 @@ The registry links only `display`, `flex-direction`, `flex-wrap`, `justify-conte
 
 Stage 5.11.2 adds optional section 118 with sorted 18-byte `athena_css3_flex_item_t` records. Each record stores preorder node and declaration indices, signed order, Q8 grow/shrink factors, Q4 basis length and percentage, align-self, basis kind, and shorthand/CSS-wide flags. `athena_css3_flex_item_at` and `athena_css3_flex_item` provide allocation-free indexed and binary lookup. Feature 110 controls both item and container APIs.
 
-The item profile covers `order`, `align-self`, `flex-grow`, `flex-shrink`, `flex-basis`, `flex`, and `flex-flow`. Numeric-only flex shorthands use a canonical `0%` basis; an explicitly supplied unitless zero basis remains `0px`. Basis supports automatic/content, length, percentage, and mixed calc components. Existing Display3 order and Sizing3 min/max records are reused without changing their IDs or layouts.
+The item profile covers `order`, `align-self`, `flex-grow`, `flex-shrink`, `flex-basis`, `flex`, and `flex-flow`. Numeric-only flex shorthands use a canonical `0%` basis; an explicitly supplied unitless zero basis remains `0px`. Basis supports automatic/content, min-content/max-content, length, percentage, and mixed calc components. Existing Display3 order and Sizing3 min/max records are reused without changing their IDs or layouts.
 
 A reusable bounded vector holds order-modified item indices. Stable sorting preserves preorder for equal order values. The paint builder uses the same item order in its existing stable command sort, with positioned z-index declarations taking their existing priority.
 
@@ -241,3 +241,20 @@ py -3 tools/flexbox1_scroll_evidence.py --bake build/vs26/Debug/athena_bake.exe 
 ```
 
 Complete intrinsic min/max-content contributions, general inline-sequence wrapping, shaping, full Flexbox Level 1, and full WPT remain subsequent work.
+
+
+## Min/max-content flex basis
+
+Stage 5.11.3.6 adds `min-content` and `max-content` as append-only basis kinds 5 and 6 in the existing 18-byte item record. Numeric Q4 fields remain zero and old package records retain their meaning. C99 validation accepts the new kinds and rejects nonzero numeric fields for them.
+
+Min-content uses the longest unbreakable word. Max-content measures the unwrapped DOM text node instead of selecting the widest already soft-wrapped run. A scoped reflow for these two basis kinds updates final glyph positions after flex sizing while preserving the existing CSS Text3 paths for other bases. Specified width does not replace either intrinsic basis; the usual shrink and explicit min/max clamps still apply.
+
+Case `001277_css3_flex_content_basis` has a **34,304-byte** package with 37 sections, eight containers/items, eight ordered clips, 24 text runs, 40 glyphs, 32 commands, 16 batches/draw calls, and FNV-1a `0xC69B9368`. Reference RGBA is `0xFDB0AAC5`. Brave confirms **16 named DOMRects**, **40/40 glyph positions**, computed basis keywords, and **0 differing pixels / 307,200**. D3D11/reference parity is byte-exact. Repeated/reversed/CRLF bakes are deterministic and both invalid manifests are rejected.
+
+Run:
+
+```bat
+py -3 tools/flexbox1_content_basis_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_content_basis_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_content_basis_d3d11_smoke.exe --check
+```
+
+Column intrinsic basis, nested intrinsic contributions, general inline-sequence wrapping, shaping, full Flexbox Level 1, and full WPT remain subsequent work.

@@ -1,0 +1,53 @@
+{
+  "batches": 8,
+  "browser": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "pixel": {
+      "channel_deltas": 0,
+      "differing_pixels": 0,
+      "max_channel_delta": 0,
+      "ratio": 0.0,
+      "threshold": 0.001,
+      "threshold_pass": true,
+      "total_pixels": 307200
+    },
+    "rectangles_exact": 16
+  },
+  "browser_pixel_exact": true,
+  "browser_pixel_threshold": 0.001,
+  "browser_pixel_threshold_pass": true,
+  "commands": 8,
+  "container_records": 8,
+  "d3d_non_windows_rejection": false,
+  "d3d_reference_parity": true,
+  "deterministic_crlf_sources": true,
+  "deterministic_repeated_bake": true,
+  "deterministic_reversed_source_order": true,
+  "draw_calls": 8,
+  "feature_id": 110,
+  "item_records": 8,
+  "named_rectangles": 16,
+  "negative_manifests": 2,
+  "package": {
+    "bytes": 10112,
+    "fnv1a": "0xEB3C9D7F",
+    "rgba_fnv1a": "0xD41B8BC5",
+    "sections": 34,
+    "sequential_reads": 2
+  },
+  "pixel_scope": "vertical-main-cross-auto-margins",
+  "profile": "CSS_FLEXBOX_1_VERTICAL_AUTO_MARGINS",
+  "schema": 1,
+  "scope": {
+    "anonymous_items": false,
+    "browser_identical_claimed": false,
+    "complete_css_flexbox1": false,
+    "full_w3c_suite": false,
+    "vertical_column_auto": true,
+    "vertical_cross_auto": true,
+    "vertical_lr_rl_main_auto": true,
+    "vertical_row_reverse_auto_start": true,
+    "vertical_rtl_auto_start": true
+  },
+  "status": "PASS"
+}

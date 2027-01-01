@@ -161,4 +161,19 @@ Run:
 py -3 tools/flexbox1_margins_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_margins_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_margins_d3d11_smoke.exe --check
 ```
 
-Vertical auto margins, anonymous items, baseline sets, scroll-container automatic minima, general shaping, and complete Flexbox remain subsequent work.
+Vertical auto margins are covered below; anonymous items, baseline sets, scroll-container automatic minima, general shaping, and complete Flexbox remain subsequent work.
+
+
+## Vertical auto margins
+
+Stage 5.11.3.3.2.2 maps physical margin bits to logical axes before auto-slot distribution. Vertical-lr/vertical-rl select the block start; `direction` selects the inline start; flex reverse and wrap-reverse select the corresponding main/cross end. The existing section 97 records and Writing Modes transform produce the final physical boxes without another layout tree.
+
+Case `001272_css3_flex_vertical_margins` has a **10,112-byte** package with 34 sections, eight containers/items, eight commands/batches/draw calls, and FNV-1a `0xEB3C9D7F`. Reference RGBA is `0xD41B8BC5`. Brave confirms **16 named DOMRects** and **0 differing pixels / 307,200**. D3D11/reference parity is byte-exact. Repeated/reversed/CRLF bakes are deterministic and both invalid manifests are rejected.
+
+Run:
+
+```bat
+py -3 tools/flexbox1_vertical_margins_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_vertical_margins_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_vertical_margins_d3d11_smoke.exe --check
+```
+
+Anonymous items, baseline sets, scroll-container automatic minima, general shaping, and complete Flexbox remain subsequent work.

@@ -27729,8 +27729,15 @@ namespace
             athena_layout_box_t& container = boxes_[container_index];
             const athena_dom_node_t& container_node = semantic.nodes_[record.node_index];
             const uint8_t column = (uint8_t)(record.direction >= ATHENA_CSS3_FLEX_DIRECTION_COLUMN);
+            const uint8_t inline_rtl = flexbox1_rtl(semantic, record.node_index);
+            const athena_css3_writing_mode_t* writing = writing3_ != 0u ?
+                writing3_record(semantic, record.node_index) : 0;
+            const uint8_t vertical = (uint8_t)(writing != 0 &&
+                writing->writing_mode != ATHENA_CSS3_WRITING_HORIZONTAL_TB);
+            const uint8_t vertical_rl = (uint8_t)(writing != 0 &&
+                writing->writing_mode == ATHENA_CSS3_WRITING_VERTICAL_RL);
             const uint8_t reverse = (uint8_t)(((record.direction & 1u) != 0u) !=
-                (column == 0u && flexbox1_rtl(semantic, record.node_index) != 0u));
+                (column == 0u && inline_rtl != 0u));
             const uint8_t cross_reverse = (uint8_t)(record.wrap == ATHENA_CSS3_FLEX_WRAP_REVERSE);
             const uint8_t width_auto = flexbox1_auto_dimension(semantic, record.node_index, 0u);
             const uint8_t height_auto = flexbox1_auto_dimension(semantic, record.node_index, 1u);
@@ -28018,9 +28025,10 @@ namespace
                 for (uint16_t index = line_begin; index < line_after; ++index)
                 {
                     const uint8_t automatic = flexbox1_auto_sides(flexbox1_order_[index]);
+                    const uint8_t main_vertical = (uint8_t)(vertical != 0u ? column == 0u : column != 0u);
                     automatic_main_margins = (uint16_t)(automatic_main_margins +
-                        ((automatic & (column != 0u ? 0x01u : 0x08u)) != 0u ? 1u : 0u) +
-                        ((automatic & (column != 0u ? 0x04u : 0x02u)) != 0u ? 1u : 0u));
+                        ((automatic & (main_vertical != 0u ? 0x01u : 0x08u)) != 0u ? 1u : 0u) +
+                        ((automatic & (main_vertical != 0u ? 0x04u : 0x02u)) != 0u ? 1u : 0u));
                 }
                 const float automatic_main_share = main_free > 0.0f && automatic_main_margins != 0u ?
                     main_free / (float)automatic_main_margins : 0.0f;
@@ -28053,10 +28061,13 @@ namespace
                     const float old_x = item.x;
                     const float old_y = item.y;
                     const uint8_t automatic_sides = flexbox1_auto_sides(node_index);
-                    const uint8_t automatic_before = column != 0u ?
-                        (reverse != 0u ? 0x04u : 0x01u) : (reverse != 0u ? 0x02u : 0x08u);
-                    const uint8_t automatic_after = column != 0u ?
-                        (reverse != 0u ? 0x01u : 0x04u) : (reverse != 0u ? 0x08u : 0x02u);
+                    const uint8_t main_block_reverse = (uint8_t)((reverse != 0u) != (vertical_rl != 0u));
+                    const uint8_t automatic_before = vertical != 0u ? (column != 0u ?
+                        (main_block_reverse != 0u ? 0x02u : 0x08u) : (reverse != 0u ? 0x04u : 0x01u)) :
+                        (column != 0u ? (reverse != 0u ? 0x04u : 0x01u) : (reverse != 0u ? 0x02u : 0x08u));
+                    const uint8_t automatic_after = vertical != 0u ? (column != 0u ?
+                        (main_block_reverse != 0u ? 0x08u : 0x02u) : (reverse != 0u ? 0x01u : 0x04u)) :
+                        (column != 0u ? (reverse != 0u ? 0x01u : 0x04u) : (reverse != 0u ? 0x08u : 0x02u));
                     float main_margin_before = column != 0u ?
                         (reverse != 0u ? flexbox1_margin(flexbox1_order_[index], 2u) : flexbox1_margin(flexbox1_order_[index], 0u)) :
                         (reverse != 0u ? flexbox1_margin(flexbox1_order_[index], 1u) : flexbox1_margin(flexbox1_order_[index], 3u));
@@ -28116,10 +28127,18 @@ namespace
                                 (float)texts_[item.first_text].font_size * 0.8f;
                         target_cross = line_origin + max_baseline - baseline;
                     }
-                    const uint8_t automatic_cross_before = column != 0u ?
-                        (cross_reverse != 0u ? 0x02u : 0x08u) : (cross_reverse != 0u ? 0x04u : 0x01u);
-                    const uint8_t automatic_cross_after = column != 0u ?
-                        (cross_reverse != 0u ? 0x08u : 0x02u) : (cross_reverse != 0u ? 0x01u : 0x04u);
+                    const uint8_t cross_block_reverse = (uint8_t)((cross_reverse != 0u) != (vertical_rl != 0u));
+                    const uint8_t cross_inline_reverse = (uint8_t)((cross_reverse != 0u) != (inline_rtl != 0u));
+                    const uint8_t automatic_cross_before = vertical != 0u ? (column != 0u ?
+                        (cross_inline_reverse != 0u ? 0x04u : 0x01u) :
+                        (cross_block_reverse != 0u ? 0x02u : 0x08u)) :
+                        (column != 0u ? (cross_reverse != 0u ? 0x02u : 0x08u) :
+                        (cross_reverse != 0u ? 0x04u : 0x01u));
+                    const uint8_t automatic_cross_after = vertical != 0u ? (column != 0u ?
+                        (cross_inline_reverse != 0u ? 0x01u : 0x04u) :
+                        (cross_block_reverse != 0u ? 0x08u : 0x02u)) :
+                        (column != 0u ? (cross_reverse != 0u ? 0x08u : 0x02u) :
+                        (cross_reverse != 0u ? 0x01u : 0x04u));
                     if ((automatic_sides & (automatic_cross_before | automatic_cross_after)) != 0u)
                     {
                         float available = line_cross - cross_size - cross_margin_start - cross_margin_end;

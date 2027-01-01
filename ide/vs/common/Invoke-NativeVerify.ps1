@@ -889,6 +889,13 @@ $tests = @(
     ) },
     @{ Name = 'athena_css3_flex_margins_d3d11_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001271_css3_flex_margins\golden\margins-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_flex_vertical_margins_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001272_css3_flex_vertical_margins\golden\vertical-v1.athb'),
+        (Join-Path $root "build\ide\$Version\flexbox1-vertical-margins-pixel.rgba")
+    ) },
+    @{ Name = 'athena_css3_flex_vertical_margins_d3d11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001272_css3_flex_vertical_margins\golden\vertical-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

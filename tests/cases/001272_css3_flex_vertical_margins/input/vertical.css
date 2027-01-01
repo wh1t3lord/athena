@@ -1,0 +1,19 @@
+* { margin: 0; padding: 0; }
+html, body { width: 640px; height: 480px; }
+.container { display: flex; position: absolute; width: 100px; height: 200px; writing-mode: vertical-lr; }
+.container > div { width: 40px; height: 20px; background: #ff0000; }
+#vlr-row { left: 0; top: 0; }
+#vlr-row > div, #vrl-row > div { margin-top: auto; margin-bottom: auto; }
+#vrl-row { left: 140px; top: 0; writing-mode: vertical-rl; }
+.column { flex-direction: column; width: 200px; height: 100px; }
+#vlr-column { left: 280px; top: 0; }
+#vlr-column > div, #vrl-column > div { margin-left: auto; margin-right: auto; }
+#vrl-column { left: 0; top: 240px; writing-mode: vertical-rl; }
+#vlr-cross-row { left: 240px; top: 240px; }
+#vlr-cross-row > div { margin-left: auto; margin-right: auto; }
+#vlr-cross-column { left: 400px; top: 240px; }
+#vlr-cross-column > div { margin-top: auto; margin-bottom: auto; }
+#vlr-rtl-row, #vlr-row-reverse { top: 400px; height: 60px; }
+#vlr-rtl-row { left: 0; direction: rtl; }
+#vlr-row-reverse { left: 160px; flex-direction: row-reverse; }
+#vlr-rtl-row > div, #vlr-row-reverse > div { margin-top: auto; }

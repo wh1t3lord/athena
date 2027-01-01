@@ -6764,3 +6764,21 @@
    - Полный VS2026 CTest: **1 570/1 570 за 261.78 s**, включая applications и все Flexbox suites. Manifest gate: **1 271 cases**, **2 370 mappings**, solutions **5/5**, native registration **300** — PASS. Registry: **1 099 / 215 PASS**, generator — zero changed files. Solutions: **369/369/436/436/436**. Committed VS2026 native verifier завершился `Native solution verification passed: vs26`, exit code 0.
    - Во время разработки исправлены auto-slot masks, повторное сложение resolved margins, intrinsic container size и descendant text ownership. Temporary trace удалён до финального gate.
    - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **83 пункта**. Vertical auto margins, anonymous items, baseline sets, static positioned children, scroll-container automatic minimum и complete Flexbox не объявляются.
+
+
+## 2027-01-01 — Этап 5.11.3.3.2.2.1: Vertical auto margins
+
+1. **Logical mapping auto sides.**
+   - Physical CSS margin bits отображаются в logical main/cross axes перед free-space distribution. Vertical-lr/vertical-rl выбирают block start, `direction` — inline start, flex reverse и wrap-reverse — соответствующий end.
+   - Main slots по-прежнему используют section 97 masks и равные доли positive free space; cross auto margins используют line cross space. Существующий Writing Modes transform выдаёт финальные physical boxes без нового layout tree или serialized records.
+   - Horizontal auto-margin algorithm и binary ABI сохранены; vertical slot count отделяет inline axis от block axis.
+
+2. **Numbered case и Brave evidence.**
+   - Создан `tests/cases/001272_css3_flex_vertical_margins`: **8 containers / 8 items / 16 named DOMRects / 8 commands/batches/draw calls**. Package — **10 112 bytes / 34 sections**, FNV-1a `0xEB3C9D7F`; reference RGBA — `0xD41B8BC5`; два sequential reads.
+   - Vertical rows с двумя auto main margins размещают item **20px** на **Y=90** в container 200px. Vertical columns размещают item **40px** на **X=80**. Cross auto margins центрируют на **X=30/Y=40**. RTL и row-reverse с `margin-top:auto` размещают item на **Y=440** в container Y=400.
+   - Brave **159.1.101.68** подтверждает **16/16 DOMRects** и **0 / 307 200 pixels**, включая vertical-rl cross-start **X=200**. D3D11/reference RGBA и statistics побайтово совпадают. Repeated/reversed/CRLF bakes детерминированы, два invalid manifests отклоняются.
+   - `tools/flexbox1_vertical_margins_evidence.py` проверяет geometry, masks, writing/direction records, real browser metadata/PNG и exact pixels. `tools/check_manifests.py` содержит отдельный validator; CMake/CTest и committed solutions обновлены.
+
+3. **Финальная верификация и следующий этап.**
+   - Полный VS2026 CTest: **1 573/1 573 за 289.47 s**, включая applications и все Flexbox suites. Manifest gate: **1 272 cases**, **2 370 mappings**, solutions **5/5**, native registration **302** — PASS. Registry: **1 099 / 215 PASS**, generator — zero changed files. Solutions: **371/371/438/438/438**. Committed VS2026 native verifier завершился `Native solution verification passed: vs26`, exit code 0.
+   - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **82 пункта**. Следующий этап — **5.11.3.3.2.2.2**: anonymous text flex items без serialized DOM nodes, baseline sets, static positioned children и remaining min/max-content contributions.

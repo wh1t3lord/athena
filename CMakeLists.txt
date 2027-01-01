@@ -2802,6 +2802,22 @@ if(ATHENA_BUILD_TESTS)
     add_test(NAME athena_css3_flex_margins_d3d11_smoke COMMAND athena_css3_flex_margins_d3d11_smoke
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001271_css3_flex_margins/golden/margins-v1.athb")
 
+    add_executable(athena_css3_flex_vertical_margins_smoke
+        tests/cases/001272_css3_flex_vertical_margins/css3_flex_vertical_margins_smoke.c)
+    target_link_libraries(athena_css3_flex_vertical_margins_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_css3_flex_vertical_margins_smoke)
+    set_target_properties(athena_css3_flex_vertical_margins_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_css3_flex_vertical_margins_smoke COMMAND athena_css3_flex_vertical_margins_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001272_css3_flex_vertical_margins/golden/vertical-v1.athb"
+        "${CMAKE_CURRENT_BINARY_DIR}/css3-flex-vertical-margins-pixel.rgba")
+    add_executable(athena_css3_flex_vertical_margins_d3d11_smoke
+        tests/cases/001272_css3_flex_vertical_margins/css3_flex_vertical_margins_d3d11_smoke.c)
+    target_link_libraries(athena_css3_flex_vertical_margins_d3d11_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_css3_flex_vertical_margins_d3d11_smoke)
+    set_target_properties(athena_css3_flex_vertical_margins_d3d11_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_css3_flex_vertical_margins_d3d11_smoke COMMAND athena_css3_flex_vertical_margins_d3d11_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001272_css3_flex_vertical_margins/golden/vertical-v1.athb")
+
     add_executable(athena_css3_inline_upstream_smoke
         tests/cases/001247_css3_inline/css3_inline_upstream_smoke.c)
     target_link_libraries(athena_css3_inline_upstream_smoke PRIVATE athena_implementation_cpp11)
@@ -3575,6 +3591,10 @@ if(ATHENA_BUILD_TESTS)
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/flexbox1_margins_evidence.py"
             --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_css3_flex_margins_smoke>
             --d3d-smoke $<TARGET_FILE:athena_css3_flex_margins_d3d11_smoke> --check)
+        add_test(NAME athena_css3_flex_vertical_margins_corpus COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/flexbox1_vertical_margins_evidence.py"
+            --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_css3_flex_vertical_margins_smoke>
+            --d3d-smoke $<TARGET_FILE:athena_css3_flex_vertical_margins_d3d11_smoke> --check)
         add_test(NAME athena_html51_temporal_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/html51_temporal_evidence.py" --check)
         add_test(NAME athena_html52_delta_corpus COMMAND "${Python3_EXECUTABLE}"

@@ -155,6 +155,7 @@ from flexbox1_intrinsic_evidence import outputs as generate_flexbox1_intrinsic_e
 from flexbox1_writing_evidence import outputs as generate_flexbox1_writing_evidence
 from flexbox1_min_size_evidence import outputs as generate_flexbox1_min_size_evidence
 from flexbox1_margins_evidence import outputs as generate_flexbox1_margins_evidence
+from flexbox1_vertical_margins_evidence import outputs as generate_flexbox1_vertical_margins_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -329,11 +330,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 369),
-        "vs17": ("v141", 369),
-        "vs19": ("v142", 436),
-        "vs22": ("v143", 436),
-        "vs26": ("v145", 436),
+        "vs13": ("v120", 371),
+        "vs17": ("v141", 371),
+        "vs19": ("v142", 438),
+        "vs22": ("v143", 438),
+        "vs26": ("v145", 438),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -8071,6 +8072,77 @@ def validate_flexbox1_margins():
         fail("Flex auto-margin implementation is missing")
 
 
+def validate_flexbox1_vertical_margins():
+    directory = ROOT / "tests/cases/001272_css3_flex_vertical_margins/golden"
+    fields = golden_fields(directory, "vertical-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 110), ("container_records", 8),
+            ("item_records", 8), ("named_rectangles", 16), ("commands", 8), ("batches", 8),
+            ("draw_calls", 8), ("negative_manifests", 2), ("package_bytes", 10112),
+            ("package_sections", 34), ("rgba_fnv1a", 0xD41B8BC5), ("sequential_reads", 2),
+            ("browser_rectangles_exact", 16), ("raster_differing_pixels", 0),
+            ("raster_total_pixels", 307200), ("raster_threshold_pass", 1), ("raster_exact", 1),
+            ("deterministic_repeated", 1), ("deterministic_reversed_crlf", 1),
+            ("vertical_lr_rl_main_auto", 1), ("vertical_cross_auto", 1),
+            ("vertical_column_auto", 1), ("vertical_rtl_auto_start", 1),
+            ("vertical_row_reverse_auto_start", 1), ("anonymous_items", 0),
+            ("complete_css_flexbox1", 0), ("full_w3c_suite", 0),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Vertical margins manifest mismatch: " + key)
+    if fields["profile"] != "CSS_FLEXBOX_1_VERTICAL_AUTO_MARGINS" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0xEB3C9D7F" or \
+            fields["pixel_scope"] != "vertical-main-cross-auto-margins" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Vertical margins profile/status/identity mismatch")
+    for path, content in generate_flexbox1_vertical_margins_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Vertical margins reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "vertical-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_FLEXBOX_1_VERTICAL_AUTO_MARGINS" or \
+            evidence["status"] != "PASS" or evidence["container_records"] != 8 or \
+            evidence["item_records"] != 8 or evidence["named_rectangles"] != 16 or \
+            evidence["commands"] != 8 or evidence["batches"] != 8 or evidence["draw_calls"] != 8 or \
+            not evidence["browser_pixel_exact"] or not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or not evidence["deterministic_crlf_sources"]:
+        fail("Vertical margins evidence inventory mismatch")
+    binary = (directory / "vertical-v1.athb").read_bytes()
+    expected = evidence["package"]
+    if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["sections"] != 34 or expected["sequential_reads"] != 2:
+        fail("Vertical margins package identity mismatch")
+    rgba = (directory / "vertical-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("Vertical margins RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["rectangles_exact"] != 16 or browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or not pixel["threshold_pass"]:
+        fail("Vertical margins Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-vertical.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-vertical.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("Vertical margins Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("vertical_lr_rl_main_auto", "vertical_cross_auto", "vertical_column_auto",
+                "vertical_rtl_auto_start", "vertical_row_reverse_auto_start"):
+        if not scope[key]:
+            fail("Vertical margins implemented-scope mismatch: " + key)
+    for key in ("anonymous_items", "complete_css_flexbox1", "full_w3c_suite",
+                "browser_identical_claimed"):
+        if scope[key]:
+            fail("Vertical margins scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_flex_vertical_margins_smoke", "athena_css3_flex_vertical_margins_d3d11_smoke",
+                   "athena_css3_flex_vertical_margins_corpus"):
+        if target not in cmake:
+            fail("Vertical margins CTest registration is incomplete: " + target)
+    if "main_block_reverse" not in (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8"):
+        fail("Vertical auto-margin implementation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -8589,8 +8661,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 300:
-        fail("VS2013 runner must invoke 300 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 302:
+        fail("VS2013 runner must invoke 302 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -8930,6 +9002,7 @@ def main():
         validate_flexbox1_writing()
         validate_flexbox1_min_size()
         validate_flexbox1_margins()
+        validate_flexbox1_vertical_margins()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

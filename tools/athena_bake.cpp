@@ -16339,9 +16339,11 @@ namespace
             ATHENA_NOEXCEPT;
         athena_status_t grid1_append_item(const semantic_builder& semantic, uint16_t node_index,
             const computed_style& style) ATHENA_NOEXCEPT;
-        uint8_t grid1_line(const semantic_builder& semantic, uint16_t node_index,
-            const char* property, uint16_t& declaration_index, uint16_t& line, uint8_t& flags)
-            ATHENA_NOEXCEPT;
+        static uint8_t grid1_line_value(const uint8_t* data, uint32_t size,
+            int32_t& line, uint16_t& span) ATHENA_NOEXCEPT;
+        uint8_t grid1_axis(const semantic_builder& semantic, uint16_t node_index,
+            uint8_t axis, uint16_t track_count, uint16_t& declaration_index,
+            uint16_t& line, uint8_t& span, uint8_t& flags) ATHENA_NOEXCEPT;
         athena_status_t grid1_apply(const semantic_builder& semantic) ATHENA_NOEXCEPT;
 
     public:
@@ -29360,49 +29362,145 @@ namespace
         return grid1_containers_.push_back(record);
     }
 
-    uint8_t layout_builder::grid1_line(const semantic_builder& semantic, uint16_t node_index,
-        const char* property, uint16_t& declaration_index, uint16_t& line, uint8_t& flags)
-        ATHENA_NOEXCEPT
+    uint8_t layout_builder::grid1_line_value(const uint8_t* data, uint32_t size,
+        int32_t& line, uint16_t& span) ATHENA_NOEXCEPT
+    {
+        line = 0;
+        span = 0u;
+        uint32_t begin = 0u, end = size;
+        while (begin < end && space(data[begin])) ++begin;
+        while (end > begin && space(data[end - 1u])) --end;
+        if (begin == end || (end - begin == 4u && memcmp(data + begin, "auto", 4u) == 0)) return 1u;
+        uint8_t span_keyword = 0u;
+        if (end - begin >= 5u && memcmp(data + begin, "span", 4u) == 0 && space(data[begin + 4u]))
+        {
+            span_keyword = 1u;
+            begin += 4u;
+            while (begin < end && space(data[begin])) ++begin;
+        }
+        int32_t sign = 1;
+        if (begin < end && (data[begin] == (uint8_t)'-' || data[begin] == (uint8_t)'+'))
+        {
+            if (data[begin] == (uint8_t)'-') sign = -1;
+            ++begin;
+        }
+        uint32_t value = 0u;
+        uint8_t digits = 0u;
+        while (begin < end && data[begin] >= (uint8_t)'0' && data[begin] <= (uint8_t)'9')
+        {
+            digits = 1u;
+            value = value * 10u + (uint32_t)(data[begin] - (uint8_t)'0');
+            if (value > 65535u) return 0u;
+            ++begin;
+        }
+        if (digits == 0u || value == 0u || begin != end || (span_keyword != 0u && sign < 0) ||
+            (span_keyword != 0u && value > 255u)) return 0u;
+        if (span_keyword != 0u) span = (uint16_t)value;
+        else line = sign < 0 ? -(int32_t)value : (int32_t)value;
+        return 1u;
+    }
+
+    uint8_t layout_builder::grid1_axis(const semantic_builder& semantic, uint16_t node_index,
+        uint8_t axis, uint16_t track_count, uint16_t& declaration_index,
+        uint16_t& line, uint8_t& span, uint8_t& flags) ATHENA_NOEXCEPT
     {
         declaration_index = ATHENA_INVALID_ID16;
         line = 0u;
-        const athena_css_declaration_t* declaration = css2_find(semantic, node_index, 0u,
-            property, &declaration_index);
-        if (declaration == 0) return 1u;
-        if (string_equal(semantic, declaration->value_id, "inherit"))
+        span = 1u;
+        int32_t lines[2] = {0, 0};
+        uint16_t spans[2] = {0u, 0u};
+        uint8_t assigned[2] = {0u, 0u};
+        priority priorities[2];
+        memset(priorities, 0, sizeof(priorities));
+        const char* properties[3];
+        properties[0] = axis == ATHENA_CSS3_GRID_AXIS_COLUMN ? "grid-column" : "grid-row";
+        properties[1] = axis == ATHENA_CSS3_GRID_AXIS_COLUMN ? "grid-column-start" : "grid-row-start";
+        properties[2] = axis == ATHENA_CSS3_GRID_AXIS_COLUMN ? "grid-column-end" : "grid-row-end";
+        for (uint8_t source = 0u; source < 3u; ++source)
         {
-            flags |= ATHENA_CSS3_GRID_ITEM_INHERIT;
-            const uint16_t parent = semantic.nodes_[node_index].parent;
-            if (parent != ATHENA_INVALID_ID16)
+            uint16_t source_declaration = ATHENA_INVALID_ID16;
+            const athena_css_declaration_t* declaration = css2_find(semantic, node_index, 0u,
+                properties[source], &source_declaration);
+            if (declaration == 0) continue;
+            const athena_css_rule_t& rule = semantic.rules_[declaration->rule_index];
+            const priority next = rule_priority(semantic, rule, *declaration);
+            if (string_equal(semantic, declaration->value_id, "inherit"))
             {
-                const athena_css_declaration_t* inherited = css2_find(semantic, parent, 0u, property, 0);
-                if (inherited != 0) declaration = inherited;
+                flags |= ATHENA_CSS3_GRID_ITEM_INHERIT;
+                const uint16_t parent = semantic.nodes_[node_index].parent;
+                if (parent != ATHENA_INVALID_ID16)
+                {
+                    const athena_css_declaration_t* inherited = css2_find(semantic, parent, 0u,
+                        properties[source], 0);
+                    if (inherited != 0) declaration = inherited;
+                }
+            }
+            else if (string_equal(semantic, declaration->value_id, "initial"))
+                flags |= ATHENA_CSS3_GRID_ITEM_INITIAL;
+            else if (string_equal(semantic, declaration->value_id, "unset"))
+                flags |= ATHENA_CSS3_GRID_ITEM_UNSET;
+            const uint8_t automatic = (uint8_t)(string_equal(semantic, declaration->value_id, "initial") ||
+                string_equal(semantic, declaration->value_id, "unset") ||
+                string_equal(semantic, declaration->value_id, "auto"));
+            const athena_interned_string_t& text = semantic.strings_[declaration->value_id];
+            const uint8_t* data = semantic.bytes(text);
+            uint32_t slash = text.size;
+            if (source == 0u)
+                for (uint32_t index = 0u; index < text.size; ++index)
+                    if (data[index] == (uint8_t)'/')
+                    {
+                        slash = index;
+                        break;
+                    }
+            const uint8_t parts = (uint8_t)(source == 0u ? 2u : 1u);
+            for (uint8_t part = 0u; part < parts; ++part)
+            {
+                const uint8_t target = (uint8_t)(source == 0u ? part : source - 1u);
+                int32_t parsed_line = 0;
+                uint16_t parsed_span = 0u;
+                if (automatic == 0u)
+                {
+                    const uint32_t begin = source == 0u && target == 1u ?
+                        (slash == text.size ? text.size : slash + 1u) : 0u;
+                    const uint32_t end = source == 0u && target == 0u ? slash : text.size;
+                    if (begin > end || grid1_line_value(data + begin, end - begin,
+                        parsed_line, parsed_span) == 0u) return 0u;
+                }
+                if (assigned[target] != 0u && !better(next, priorities[target])) continue;
+                assigned[target] = 1u;
+                priorities[target] = next;
+                lines[target] = parsed_line;
+                spans[target] = parsed_span;
+                if (target == 0u || declaration_index == ATHENA_INVALID_ID16)
+                    declaration_index = source_declaration;
             }
         }
-        else if (string_equal(semantic, declaration->value_id, "initial"))
-            flags |= ATHENA_CSS3_GRID_ITEM_INITIAL;
-        else if (string_equal(semantic, declaration->value_id, "unset"))
-            flags |= ATHENA_CSS3_GRID_ITEM_UNSET;
-        if (string_equal(semantic, declaration->value_id, "initial") ||
-            string_equal(semantic, declaration->value_id, "unset") ||
-            string_equal(semantic, declaration->value_id, "auto")) return 1u;
-        const athena_interned_string_t& text = semantic.strings_[declaration->value_id];
-        const uint8_t* data = semantic.bytes(text);
-        uint32_t cursor = 0u;
-        while (cursor < text.size && space(data[cursor])) ++cursor;
-        if (cursor < text.size && data[cursor] == (uint8_t)'+') ++cursor;
-        uint32_t value = 0u;
-        uint8_t digits = 0u;
-        while (cursor < text.size && data[cursor] >= (uint8_t)'0' && data[cursor] <= (uint8_t)'9')
+        for (uint8_t part = 0u; part < 2u; ++part)
+            if (lines[part] < 0) lines[part] = (int32_t)track_count + lines[part] + 2;
+        int32_t resolved = 0;
+        uint16_t resolved_span = 1u;
+        if (lines[0] > 0 && lines[1] > 0)
         {
-            digits = 1u;
-            value = value * 10u + (uint32_t)(data[cursor] - (uint8_t)'0');
-            if (value > 65535u) return 0u;
-            ++cursor;
+            if (lines[1] <= lines[0]) return 0u;
+            resolved = lines[0];
+            resolved_span = (uint16_t)(lines[1] - lines[0]);
         }
-        while (cursor < text.size && space(data[cursor])) ++cursor;
-        if (digits == 0u || value == 0u || cursor != text.size) return 0u;
-        line = (uint16_t)value;
+        else if (lines[0] > 0)
+        {
+            resolved = lines[0];
+            if (spans[1] != 0u) resolved_span = spans[1];
+        }
+        else if (lines[1] > 0)
+        {
+            resolved_span = spans[0] != 0u ? spans[0] : 1u;
+            resolved = lines[1] - resolved_span;
+        }
+        else if (spans[0] != 0u) resolved_span = spans[0];
+        else if (spans[1] != 0u) resolved_span = spans[1];
+        if (resolved < 0 || resolved > 65535 || resolved_span == 0u || resolved_span > 255u) return 0u;
+        if (resolved == 0 && (lines[0] != 0 || lines[1] != 0)) return 0u;
+        line = (uint16_t)resolved;
+        span = (uint8_t)resolved_span;
         return 1u;
     }
 
@@ -29413,14 +29511,14 @@ namespace
             flexbox1_out_of_flow(semantic, node_index) != ATHENA_CSS3_POSITION_STATIC)
             return ATHENA_STATUS_SUCCESS;
         const uint16_t parent = semantic.nodes_[node_index].parent;
-        uint8_t found = 0u;
+        uint16_t container_index = ATHENA_INVALID_ID16;
         for (uint16_t index = 0u; index < grid1_containers_.size(); ++index)
             if (grid1_containers_[index].node_index == parent)
             {
-                found = 1u;
+                container_index = index;
                 break;
             }
-        if (found == 0u) return ATHENA_STATUS_SUCCESS;
+        if (container_index == ATHENA_INVALID_ID16) return ATHENA_STATUS_SUCCESS;
         athena_css3_grid_item_t record;
         memset(&record, 0, sizeof(record));
         record.node_index = node_index;
@@ -29428,10 +29526,21 @@ namespace
         record.row_span = 1u;
         uint16_t column_declaration = ATHENA_INVALID_ID16;
         uint16_t row_declaration = ATHENA_INVALID_ID16;
-        if (grid1_line(semantic, node_index, "grid-column", column_declaration,
-            record.column_line, record.flags) == 0u) record.column_line = 0u;
-        if (grid1_line(semantic, node_index, "grid-row", row_declaration,
-            record.row_line, record.flags) == 0u) record.row_line = 0u;
+        const athena_css3_grid_container_t& container = grid1_containers_[container_index];
+        if (grid1_axis(semantic, node_index, ATHENA_CSS3_GRID_AXIS_COLUMN,
+            container.column_count, column_declaration, record.column_line,
+            record.column_span, record.flags) == 0u)
+        {
+            record.column_line = 0u;
+            record.column_span = 1u;
+        }
+        if (grid1_axis(semantic, node_index, ATHENA_CSS3_GRID_AXIS_ROW,
+            container.row_count, row_declaration, record.row_line,
+            record.row_span, record.flags) == 0u)
+        {
+            record.row_line = 0u;
+            record.row_span = 1u;
+        }
         if (record.column_line != 0u) record.flags |= ATHENA_CSS3_GRID_ITEM_COLUMN_EXPLICIT;
         if (record.row_line != 0u) record.flags |= ATHENA_CSS3_GRID_ITEM_ROW_EXPLICIT;
         record.declaration_index = column_declaration != ATHENA_INVALID_ID16 ? column_declaration : row_declaration;
@@ -29464,6 +29573,8 @@ namespace
                             (uint16_t)(candidate % container.column_count + 1u);
                         const uint16_t row = item.row_line != 0u ? item.row_line :
                             (uint16_t)(candidate / container.column_count + 1u);
+                        if ((uint32_t)column + item.column_span > (uint32_t)container.column_count + 1u ||
+                            (uint32_t)row + item.row_span > (uint32_t)container.row_count + 1u) continue;
                         uint8_t occupied = 0u;
                         for (uint16_t other_index = 0u; other_index < grid1_items_.size(); ++other_index)
                         {
@@ -29524,7 +29635,8 @@ namespace
             {
                 athena_css3_grid_item_t& item = grid1_items_[item_index];
                 if (semantic.nodes_[item.node_index].parent != container.node_index) continue;
-                if (item.column_line > container.column_count || item.row_line > container.row_count)
+                if ((uint32_t)item.column_line + item.column_span > (uint32_t)container.column_count + 1u ||
+                    (uint32_t)item.row_line + item.row_span > (uint32_t)container.row_count + 1u)
                     return ATHENA_STATUS_INVALID_STATE;
                 if (item.node_index >= box_map_.size() || box_map_[item.node_index] == ATHENA_INVALID_ID16)
                     return ATHENA_STATUS_INVALID_STATE;

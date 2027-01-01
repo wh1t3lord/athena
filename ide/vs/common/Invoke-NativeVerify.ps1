@@ -981,7 +981,14 @@ $tests = @(
     @{ Name = 'athena_css3_grid_explicit_d3d11_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001284_css3_grid_explicit\golden\explicit-v1.athb')
     ) },
-    @{ Name = 'athena_css3_grid_disabled_smoke.exe'; Arguments = @() }
+    @{ Name = 'athena_css3_grid_disabled_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_css3_grid_spanning_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001285_css3_grid_spanning\golden\spanning-v1.athb'),
+        (Join-Path $root "build\ide\$Version\grid1-spanning-pixel.rgba")
+    ) },
+    @{ Name = 'athena_css3_grid_spanning_d3d11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001285_css3_grid_spanning\golden\spanning-v1.athb')
+    ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {
     $tests += @{ Name = 'athena_zoom_smoke.exe'; Arguments = @(

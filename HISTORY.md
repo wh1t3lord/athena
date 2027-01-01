@@ -7098,3 +7098,33 @@
    - Manifest gate: **1 284 cases**, **2 370 mappings**, solutions **5/5**, native registration **327**, registry **1 099 / 215 PASS**, solutions **397/397/464/464/464**. Feature generator — zero changed files.
    - Committed VS2026 PowerShell verifier собрал solution и завершил **327 native tests**, `Native solution verification passed: vs26`, exit code 0.
    - Spanning, `fr`, intrinsic/implicit tracks, alignment и complete Grid/WPT не объявляются. Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **70 пунктов**. Следующий этап — **5.12.2**: longhands/shorthands, spans, negative/named lines, areas, implicit placement и `order`.
+
+
+
+## 2027-01-01 — Этап 5.12.2.1: Numeric Grid placement и spanning
+
+1. **Brave fixture и область подэтапа.**
+   - Создан `tests/cases/001285_css3_grid_spanning`: два 120×75px containers с 30/40/50px columns и 20/25/30px rows.
+   - Fixture покрывает `grid-column`/`grid-row`, start/end longhands, `span N`, negative lines, shorthand/longhand cascade, definite и automatic ranges. Named lines/areas, implicit tracks и `order` вынесены в 5.12.2.2.
+   - Brave **159.1.101.68** подтвердил **8 DOMRects** при **640×480 / DPR 1**: `mixed-a` **70×20**, `mixed-b` **50×30**, `mixed-c` **70×25**, `negative-a` **90×45**, `negative-b` **30×45**, `negative-c` **30×30**.
+
+2. **Numeric parsing и cascade.**
+   - `grid1_line_value` разбирает `auto`, signed integer и `span N` в stack locals. Spans ограничены 255 tracks, lines — существующим 16-bit диапазоном.
+   - `grid1_axis` обрабатывает shorthand и start/end longhands независимо для каждой стороны через `rule_priority`. Longhand может переопределить только start или end после shorthand.
+   - Negative line `-1` выбирает последнюю explicit line; resolved positive lines и 8-bit spans сохраняются в существующий 12-byte `athena_css3_grid_item_t`, ABI не изменился.
+   - Поддержаны комбинации start/end lines, start+end span, start span+end line и automatic span. Declaration indices и explicit/cascade bit flags сохраняются.
+
+3. **Occupied ranges и binary validation.**
+   - Auto placement проверяет, что весь requested span помещается в explicit row/column, прежде чем сканировать занятость. При одной definite axis другая axis ищет свободный range; final width/height суммирует все tracks span.
+   - `athena_detail_grid_item_view` теперь связывает item с parent container через DOM preorder и отклоняет `line + span` за границей explicit grid. Smoke изменяет `column_span` на 4 для 3-column container, получает `UNSUPPORTED_FORMAT` и восстанавливает валидное значение.
+   - Первый новый bake сразу совпал со всеми 8 Brave DOMRects. Прежний `001284` explicit package и RGBA остаются byte-exact.
+
+4. **Executable evidence и полный gate.**
+   - Package — **6 464 bytes / 34 sections / 2 containers / 12 tracks / 6 items / 6 clips / 6 commands/batches/draw calls**, FNV-1a `0xAFB22D4B`; RGBA — `0x5E8AD4B5`; matched load — два sequential reads.
+   - Brave pixel diff — **0 / 307 200**; D3D11/reference RGBA и statistics совпадают побайтово. Repeated/reversed/CRLF determinism и два negative manifests подтверждены.
+   - `tools/grid1_spanning_evidence.py`, C99/D3D11 smoke и CTest corpus зарегистрированы. Focused CTest — **3/3 за 1.02 s**, полный VS2026 CTest — **1 613/1 613 за 61.12 s**.
+   - Manifest gate: **1 285 cases**, **2 370 mappings**, solutions **5/5**, native registration **329**, registry **1 099 / 215 PASS**, solutions **399/399/466/466/466**. Feature generator — zero changed files.
+
+5. **Committed verifier и следующий этап.**
+   - Добавлены GUID `282/283` во все committed solutions. Committed VS2026 verifier завершил **329 native tests**, `Native solution verification passed: vs26`, exit code 0.
+   - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **69 пунктов**. Следующий этап — **5.12.2.2**: named lines/areas, implicit tracks и order-modified placement/painting.

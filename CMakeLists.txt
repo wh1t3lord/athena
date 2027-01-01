@@ -3022,6 +3022,22 @@ if(ATHENA_BUILD_TESTS)
     add_test(NAME athena_css3_grid_explicit_d3d11_smoke COMMAND athena_css3_grid_explicit_d3d11_smoke
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001284_css3_grid_explicit/golden/explicit-v1.athb")
 
+    add_executable(athena_css3_grid_spanning_smoke
+        tests/cases/001285_css3_grid_spanning/css3_grid_spanning_smoke.c)
+    target_link_libraries(athena_css3_grid_spanning_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_css3_grid_spanning_smoke)
+    set_target_properties(athena_css3_grid_spanning_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_css3_grid_spanning_smoke COMMAND athena_css3_grid_spanning_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001285_css3_grid_spanning/golden/spanning-v1.athb"
+        "${CMAKE_CURRENT_BINARY_DIR}/css3-grid-spanning-pixel.rgba")
+    add_executable(athena_css3_grid_spanning_d3d11_smoke
+        tests/cases/001285_css3_grid_spanning/css3_grid_spanning_d3d11_smoke.c)
+    target_link_libraries(athena_css3_grid_spanning_d3d11_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_css3_grid_spanning_d3d11_smoke)
+    set_target_properties(athena_css3_grid_spanning_d3d11_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_css3_grid_spanning_d3d11_smoke COMMAND athena_css3_grid_spanning_d3d11_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001285_css3_grid_spanning/golden/spanning-v1.athb")
+
     add_executable(athena_css3_inline_upstream_smoke
         tests/cases/001247_css3_inline/css3_inline_upstream_smoke.c)
     target_link_libraries(athena_css3_inline_upstream_smoke PRIVATE athena_implementation_cpp11)
@@ -3847,6 +3863,10 @@ if(ATHENA_BUILD_TESTS)
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/grid1_explicit_evidence.py"
             --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_css3_grid_explicit_smoke>
             --d3d-smoke $<TARGET_FILE:athena_css3_grid_explicit_d3d11_smoke> --check)
+        add_test(NAME athena_css3_grid_spanning_corpus COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/grid1_spanning_evidence.py"
+            --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_css3_grid_spanning_smoke>
+            --d3d-smoke $<TARGET_FILE:athena_css3_grid_spanning_d3d11_smoke> --check)
         add_test(NAME athena_html51_temporal_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/html51_temporal_evidence.py" --check)
         add_test(NAME athena_html52_delta_corpus COMMAND "${Python3_EXECUTABLE}"

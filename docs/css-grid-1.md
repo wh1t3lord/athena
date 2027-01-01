@@ -30,4 +30,18 @@ Run:
 py -3 tools/grid1_explicit_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_explicit_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_explicit_d3d11_smoke.exe --check
 ```
 
-Spanning, `fr` tracks, intrinsic/implicit tracks, alignment, and complete CSS Grid Level 1/WPT are subsequent work.
+## Numeric placement and spanning
+
+Stage 5.12.2.1 resolves `grid-column`/`grid-row`, start/end longhands, `span N`, and positive/negative numeric lines. Shorthand and longhand declarations participate independently in start/end cascade resolution through existing rule priorities. Negative lines are resolved against the explicit track count and serialized as positive one-based lines. The existing item stride is unchanged.
+
+Automatic placement checks the full requested span before testing occupancy. Items with one definite axis retain it while the other axis scans for a free range. Width and height sum all tracks in the resolved area. Item lookup additionally rejects `line + span` beyond the container's explicit grid.
+
+Case `001285_css3_grid_spanning` has a **6,464-byte** package with 34 sections, two containers, twelve tracks, six items, six commands/batches/draw calls, and FNV-1a `0xAFB22D4B`. Reference RGBA is `0x5E8AD4B5`. Brave confirms **8 named DOMRects** and **0 differing pixels / 307,200**. D3D11/reference parity is byte-exact. Out-of-range span rejection, repeated/reversed/CRLF determinism, and two negative manifests are covered. The preceding explicit-grid package remains byte-exact.
+
+Run:
+
+```bat
+py -3 tools/grid1_spanning_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_spanning_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_spanning_d3d11_smoke.exe --check
+```
+
+Named lines/areas, order-modified placement, `fr` tracks, intrinsic/implicit tracks, alignment, and complete CSS Grid Level 1/WPT are subsequent work.

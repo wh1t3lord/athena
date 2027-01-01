@@ -1,0 +1,61 @@
+{
+  "batches": 6,
+  "browser": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "pixel": {
+      "channel_deltas": 0,
+      "differing_pixels": 0,
+      "max_channel_delta": 0,
+      "ratio": 0.0,
+      "threshold": 0.001,
+      "threshold_pass": true,
+      "total_pixels": 307200
+    },
+    "rectangles_exact": 8
+  },
+  "browser_pixel_exact": true,
+  "browser_pixel_threshold": 0.001,
+  "browser_pixel_threshold_pass": true,
+  "clip_records": 6,
+  "commands": 6,
+  "container_records": 2,
+  "d3d_non_windows_rejection": false,
+  "d3d_reference_parity": true,
+  "deterministic_crlf_sources": true,
+  "deterministic_repeated_bake": true,
+  "deterministic_reversed_source_order": true,
+  "draw_calls": 6,
+  "feature_id": 111,
+  "item_records": 6,
+  "named_rectangles": 8,
+  "negative_manifests": 2,
+  "out_of_range_span_rejection": true,
+  "package": {
+    "bytes": 6464,
+    "fnv1a": "0xAFB22D4B",
+    "rgba_fnv1a": "0x5E8AD4B5",
+    "sections": 34,
+    "sequential_reads": 2
+  },
+  "pixel_scope": "numeric-longhand-negative-span-grid-rectangles",
+  "profile": "CSS_GRID_1_NUMERIC_SPANNING",
+  "schema": 1,
+  "scope": {
+    "axis_shorthands": true,
+    "browser_identical_claimed": false,
+    "complete_css_grid1": false,
+    "full_w3c_suite": false,
+    "implicit_tracks": false,
+    "named_areas": false,
+    "named_lines": false,
+    "negative_lines": true,
+    "occupied_range_avoidance": true,
+    "order_modified_placement": false,
+    "shorthand_longhand_cascade": true,
+    "span_area_sizing": true,
+    "span_keyword": true,
+    "start_end_longhands": true
+  },
+  "status": "PASS",
+  "track_records": 12
+}

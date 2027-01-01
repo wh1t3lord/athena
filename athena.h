@@ -31186,6 +31186,13 @@ static athena_status_t athena_detail_grid_item_view(const athena_semantic_image_
                 (record.flags & (ATHENA_CSS3_GRID_ITEM_INHERIT | ATHENA_CSS3_GRID_ITEM_INITIAL |
                     ATHENA_CSS3_GRID_ITEM_UNSET)) != 0u) ||
             (index != 0u && record.node_index <= previous_node)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        athena_dom_node_t node;
+        athena_css3_grid_container_t container;
+        if (!athena_dom_node(image, record.node_index, &node) ||
+            athena_css3_grid_container(image, node.parent, 0, &container) != ATHENA_STATUS_SUCCESS ||
+            (uint32_t)record.column_line + record.column_span > (uint32_t)container.column_count + 1u ||
+            (uint32_t)record.row_line + record.row_span > (uint32_t)container.row_count + 1u)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
         previous_node = record.node_index;
     }
     return ATHENA_STATUS_SUCCESS;

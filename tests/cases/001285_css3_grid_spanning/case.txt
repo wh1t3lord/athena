@@ -1,0 +1,12 @@
+html-profile html5.0
+css-profile css3
+feature grid1
+behavior numeric-placement-and-spanning
+reference https://www.w3.org/TR/css-grid-1/#placement
+input input/spanning.html
+input input/spanning.css
+input input/spanning.athbake
+golden golden/spanning-v1.athb
+golden golden/spanning-v1.rgba
+golden golden/spanning-v1.json
+golden golden/spanning-manifest.txt

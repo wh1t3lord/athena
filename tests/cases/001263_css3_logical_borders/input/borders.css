@@ -1,0 +1,17 @@
+* { margin: 0; padding: 0; color: transparent; font-size: 16px; line-height: 16px; }
+div { display: block; inline-size: 40px; block-size: 16px; }
+#longhands { border-block-start-width: 1px; border-block-end-width: 2px; border-inline-start-width: 3px; border-inline-end-width: 4px; border-block-start-style: dotted; border-block-end-style: dashed; border-inline-start-style: solid; border-inline-end-style: double; border-block-start-color: #ff0000; border-block-end-color: #00ff00; border-inline-start-color: #0000ff; border-inline-end-color: #ffff00; }
+#groups { border-block-width: 5px 6px; border-inline-width: 7px 8px; border-block-style: groove ridge; border-inline-style: inset outset; border-block-color: #111111 #222222; border-inline-color: #333333 #444444; }
+#full { border-block-start: 6px solid #aa0000; border-block-end: 7px dashed #00aa00; border-inline-start: 8px double #0000aa; border-inline-end: 9px dotted #aaaa00; }
+#full-groups { border-block: 2px solid #123456; border-inline: 4px dashed #654321; }
+#vertical { writing-mode: vertical-lr; direction: rtl; border-block: 3px solid #ff0000; border-inline: 5px double #00ff00; }
+#parent { border-block: 6px solid #102030; border-inline-start-width: 9px; border-inline-end-style: dashed; border-inline-end-color: #405060; }
+#child { border-block: inherit; border-inline-start-width: inherit; border-inline-end-style: inherit; border-inline-end-color: inherit; }
+#initial { border-block: initial; }
+#unset { border-inline-width: unset; border-inline-style: unset; border-inline-color: unset; }
+#physical-after { border-block-start: 4px solid #ff0000; border-top-width: 10px; }
+#logical-after { border-top: 10px dashed #00ff00; border-block-start: 4px solid #ff0000; }
+#important { border-block-start: 4px solid #ff0000 !important; border-top: 10px dashed #00ff00; }
+#current { color: #123456; border-block-start-color: currentColor; }
+#calc { border-block-start-width: calc(2px + 1px); }
+#invalid { border-block-start-width: 5%; border-inline-style: invalid; border-block-end-color: 12px; }

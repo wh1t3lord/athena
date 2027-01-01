@@ -6500,3 +6500,38 @@
 
 - Пользователь скорректировал cadence из-за GitHub capacity warning для macOS arm64 runners. Hosted CI теперь проверяется после **15 завершённых задач/этапов** и обязательно перед release по точному SHA.
 - Локальная матрица использует те же MSVC/GCC/Clang language modes, warnings-as-errors, applications, goldens и sanitizer hooks, что hosted matrix, и остаётся основным регулярным gate. Известные CI failures по-прежнему анализируются и исправляются, а infrastructure queue/cancellation не считается compiler/test failure.
+
+
+## 2027-01-01 — Этап 5.10.3.3.1: CSS Logical border width/style/color
+
+1. **Binary IR и C99 API.**
+   - Добавлена append-only optional section 114 `ATHENA_PACKAGE_SECTION_LOGICAL_BORDERS_1` для feature 109. `athena_css3_logical_border_t` занимает 16 bytes: RGBA, preorder node, declaration index, unsigned Q4 width/style ID, property, kind, writing mode, direction, source и current-color flag. Неприменимый к border-width percentage не хранится; естественное выравнивание проверено `ATHENA_STATIC_ASSERT`.
+   - Реализованы `athena_css3_logical_border_at` и `athena_css3_logical_border`: indexed и sorted node/property lookup, compile-off `NOT_COMPILED`, runtime-off `UNSUPPORTED_FEATURE`, malformed records `UNSUPPORTED_FORMAT`. Проверяются sorted order, property/kind/source/direction/flags, declaration ranges и инварианты width/style/color.
+   - Baker хранит records в bounded linear vector с reserve/reset/enable-growth. Матched binary load получает готовые records без parser/DOM/layout work и сохраняет two-read self-contained package model.
+
+2. **Все 24 properties и cascade.**
+   - Добавлены property IDs 208–231 для четырёх width longhands, block/inline width, четырёх style longhands, block/inline style, четырёх color longhands, block/inline color, четырёх full side shorthands и block/inline full shorthands. Один bounded lookup покрывает их вместе с прежними Logical declarations; priority arrays увеличены до 232.
+   - Width/style/color component shorthands принимают один или два значения. Full `border-block`/`border-inline` назначают одинаковый border обеим сторонам согласно спецификации; ошибочный первый fixture с двумя full values заменён на валидные longhands, а не принят как supported grammar.
+   - Поддержаны Q4 lengths и `calc()`, десять CSS border style IDs, RGBA/currentColor, inherit, initial/unset, invalid value rejection. Physical `border-*-width/style/color` и shorthands получили per-side declaration indices. Logical/physical resolution сравнивает origin/importance/specificity/order и declaration order, поэтому поздний physical longhand, поздний logical longhand и `!important` ведут себя корректно независимо от группировки shorthand.
+   - Vertical border widths/colors/styles/flags проходят тот же axis swap, что margins/padding. Border3 records получают финальные физические стороны перед paint. Последующие horizontal boxes/text после block vertical root сдвигаются на фактическую block-size, без двойной коррекции vertical siblings.
+
+3. **D3D11 zero-radius rendering.**
+   - Команды `ATHENA_PAINT_ROUNDED_RECT` и `ATHENA_PAINT_ROUNDED_BORDER` с нулевым radius получили native D3D11 path вместо прежнего `UNSUPPORTED_FEATURE`. Ненулевые radii явно остаются unsupported в этом backend profile.
+   - Border tessellation повторяет reference distance rules: clip внешнего rectangle по полуплоскостям сторон, bounded 8-vertex arrays, исключение inner rectangle через 3×3 grid, deterministic side tie-breaking и 1/64 coverage epsilon для native raster seams. Дополнительные triangles остаются в существующих batches; отдельный cache/heap не создаётся.
+   - Border3-specific helpers закрыты `#if ATHENA_BORDER3_ENABLED`; disabled variants возвращают `NOT_COMPILED` из guarded entry point и собираются с `/W4 /WX` без unreferenced-function warnings.
+
+4. **Executable case и Brave evidence.**
+   - Создан `tests/cases/001263_css3_logical_borders` с core и отдельным solid pixel fixture, C99 smoke, compile-disabled smoke, reference RGBA writer и D3D11 parity test. Core содержит **101 sorted record**, pixel — **36 records**; invalid profile и duplicate manifest отклоняются.
+   - Core package: **10 944 bytes / 32 sections / 10 paint commands**, FNV-1a `0x5D3B7648`. Pixel package: **4 480 bytes / 32 sections / 3 commands**, FNV-1a `0x7077619C`; reference RGBA — `0x07661D2B`. Оба загружаются двумя sequential reads.
+   - Brave **159.1.101.68** подтверждает все **15 core rectangles** и **120 physical width/style values**, три pixel rectangles, все solid styles и side colors. Pixel comparison: **90 / 307 200 = 0.029297%**, допуск 0.1% соблюдён. Все 90 differences относятся к antialias coverage диагональных joins разноцветных сторон; filled regions и geometry совпадают. D3D11 WARP/reference RGBA совпадает побайтово. Общий browser-identical и general border-pattern raster PASS не заявляются.
+   - `tools/logical1_borders_evidence.py` проверяет repeated/reversed/CRLF determinism, malformed manifests, C99/runtime switches, browser metadata/PNG identity и фактический per-pixel threshold. `tools/check_manifests.py` включает отдельный полный border validator.
+
+5. **Предыдущие Logical packages и registry.**
+   - Пустая optional section 114 добавлена в прежние Logical packages и их evidence обновлён по факту: dimensions — **6 080 bytes / 31 sections**, FNV-1a `0x6588FACD`, RGBA `0xBF9617C5`; edges — **33 sections**, core `0xE68D468D`, pixel `0x4735DBBD`, RGBA `0xD6599D61`. Прежние geometry/RGBA assertions проходят; edges browser capture обновлён через реальный Brave.
+   - Все 24 properties связаны с `golden/borders-v1.json` в append-only feature registry. Итог: **1 263 numbered cases**, **2 370 partial coverage mappings**, **1 099 registry cases / 204 PASS**. Generator `--check` возвращает zero changed files.
+   - Committed solutions перегенерированы: **344 projects VS2013/2017** и **411 projects VS2019/2022/2026**. VS2013 batch runner и общий PowerShell runner вызывают четыре новых executables; native registration — **276 unique tests** плюс два shared-package disabled invocations. Обновлены `AGENTS.md`, root README, IDE README, `docs/css-logical-1.md`, case README и `TASKS.md`.
+
+6. **Финальная верификация и публикация.**
+   - Сначала полный build выявил отсутствие Border3 guard и последующий `/WX` unreferenced-helper error; оба исправлены, после чего сборка повторена целиком. Финальный VS2026 CTest: **1 538/1 538 успешно за 52.05 s**, включая disabled variants, applications и все три Logical corpus suites.
+   - Committed VS2026 native verifier завершился `Native solution verification passed: vs26`; applications и native runners успешны. `tools/check_manifests.py`, feature generator, три Logical evidence `--check` и `git diff --check` проходят.
+   - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась. После этого завершённого пункта до полной матрицы — **91 пункт**. Следующий этап — **5.10.3.3.2: logical radius, float/clear, text-align и caption-side**.

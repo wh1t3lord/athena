@@ -15427,8 +15427,11 @@ namespace
             uint8_t ruby1_profile;
             uint16_t sizing_declaration_indices[6];
             uint16_t edge_declaration_indices[12];
+            uint16_t border_declaration_indices[12];
             athena_css3_logical_edge_t logical_edges[12];
             athena_css3_logical_edge_t parent_logical_edges[12];
+            athena_css3_logical_border_t logical_borders[12];
+            athena_css3_logical_border_t parent_logical_borders[12];
             athena_css3_logical_size_t logical_sizes[6];
             athena_css3_logical_size_t parent_logical_sizes[6];
             uint8_t logical1_profile;
@@ -15620,6 +15623,7 @@ namespace
         athena::vector<athena_css3_ruby_t> ruby1_records_;
         athena::vector<athena_css3_logical_size_t> logical1_records_;
         athena::vector<athena_css3_logical_edge_t> logical1_edge_records_;
+        athena::vector<athena_css3_logical_border_t> logical1_border_records_;
         uint8_t content_buffer_mode_;
         uint8_t content_depth_;
         uint16_t current_content_declaration_;
@@ -16154,6 +16158,13 @@ namespace
             ATHENA_NOEXCEPT;
         athena_status_t append_logical1_edges(uint16_t node_index, const computed_style& style)
             ATHENA_NOEXCEPT;
+        static athena_status_t apply_logical1_border_declaration(const semantic_builder& semantic,
+            const athena_css_declaration_t& declaration, uint16_t property,
+            computed_style& style, priority* priorities) ATHENA_NOEXCEPT;
+        static void logical1_border_apply_layout(computed_style& style, const priority* priorities)
+            ATHENA_NOEXCEPT;
+        athena_status_t append_logical1_borders(uint16_t node_index, const computed_style& style)
+            ATHENA_NOEXCEPT;
 
     public:
         static uint16_t css1_image_resource(const source_collection& sources,
@@ -16176,7 +16187,7 @@ namespace
               cascade3_records_(memory), color3_records_(memory), background3_layers_(memory),
               border3_radii_(memory), border3_shadows_(memory), font3_records_(memory), font3_features_(memory),
               text3_records_(memory), text3_breaks_(memory), decor3_records_(memory), emphasis3_records_(memory),
-              box3_records_(memory), sizing3_records_(memory), display3_records_(memory), inline3_records_(memory), position3_records_(memory), overflow3_records_(memory), fragmentation3_records_(memory), inline_fragments_(memory), named_strings_(memory), content3_records_(memory), content_strings_(memory), writing3_records_(memory), ruby1_records_(memory), logical1_records_(memory), logical1_edge_records_(memory), content_buffer_mode_(0u), content_depth_(0u), current_content_declaration_(ATHENA_INVALID_ID16), text3_soft_wrap_(0u), fragmentation3_line_break_(0u), active_counters_(memory), pseudos_(memory), list_image_requests_(memory),
+              box3_records_(memory), sizing3_records_(memory), display3_records_(memory), inline3_records_(memory), position3_records_(memory), overflow3_records_(memory), fragmentation3_records_(memory), inline_fragments_(memory), named_strings_(memory), content3_records_(memory), content_strings_(memory), writing3_records_(memory), ruby1_records_(memory), logical1_records_(memory), logical1_edge_records_(memory), logical1_border_records_(memory), content_buffer_mode_(0u), content_depth_(0u), current_content_declaration_(ATHENA_INVALID_ID16), text3_soft_wrap_(0u), fragmentation3_line_break_(0u), active_counters_(memory), pseudos_(memory), list_image_requests_(memory),
               vertical_glyphs_(memory), box_map_(memory), candidates_(memory), word_(memory), bitmap_font_id_(ATHENA_INVALID_ID16), depth_(0u),
               color3_(0u), background3_(0u), border3_(0u), font3_(0u), text3_(0u), textdecor3_(0u),
               box3_(0u), sizing3_(0u), display3_(0u), inline3_(0u), position3_(0u), overflow3_(0u), fragmentation3_(0u), lists3_(0u), content3_(0u), writing3_(0u), ruby1_(0u), logical1_(0u), counter_image_(0), html50_controls_(0u), css1_font_(0u), css1_color_(0u),
@@ -16265,6 +16276,7 @@ namespace
                 ruby1_records_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 logical1_records_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 logical1_edge_records_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                logical1_border_records_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 named_strings_.reserve(16u) == ATHENA_STATUS_SUCCESS &&
                 content3_records_.reserve(16u) == ATHENA_STATUS_SUCCESS &&
                 content_strings_.reserve(256u) == ATHENA_STATUS_SUCCESS &&
@@ -16272,6 +16284,7 @@ namespace
                 ruby1_records_.reserve(32u) == ATHENA_STATUS_SUCCESS &&
                 logical1_records_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
                 logical1_edge_records_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
+                logical1_border_records_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
                 active_counters_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 pseudos_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 list_image_requests_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -16685,6 +16698,7 @@ namespace
             ruby1_records_.clear();
             logical1_records_.clear();
             logical1_edge_records_.clear();
+            logical1_border_records_.clear();
             content_buffer_mode_ = 0u;
             content_depth_ = 0u;
             current_content_declaration_ = ATHENA_INVALID_ID16;
@@ -17795,7 +17809,7 @@ namespace
                     caption_style.font3_profile = font3_;
                     caption_style.text3_profile = text3_;
                     caption_style.textdecor3_profile = textdecor3_;
-                    priority caption_priorities[208];
+                    priority caption_priorities[232];
                     memset(caption_priorities, 0, sizeof(caption_priorities));
                     status = gather_rules(semantic, child, candidates_);
                     if (status == ATHENA_STATUS_SUCCESS)
@@ -18595,6 +18609,22 @@ namespace
         for (uint8_t slot = 0u; slot < 12u; ++slot)
         {
             style.edge_declaration_indices[slot] = ATHENA_INVALID_ID16;
+            style.border_declaration_indices[slot] = ATHENA_INVALID_ID16;
+            athena_css3_logical_border_t border;
+            memset(&border, 0, sizeof(border));
+            border.node_index = ATHENA_INVALID_ID16;
+            border.declaration_index = ATHENA_INVALID_ID16;
+            border.property = slot;
+            border.value_q4 = slot < 4u ? 48u : 0u;
+            border.kind = slot < 4u ? (uint8_t)ATHENA_CSS3_LOGICAL_SIZE_LENGTH :
+                (uint8_t)ATHENA_CSS3_LOGICAL_BORDER_KEYWORD;
+            border.writing_mode = style.writing.writing_mode;
+            border.direction = style.direction;
+            border.source = ATHENA_CSS3_LOGICAL_EDGE_LONGHAND;
+            border.flags = slot >= 8u ? (uint8_t)ATHENA_CSS3_LOGICAL_BORDER_CURRENT_COLOR : 0u;
+            style.logical_borders[slot] = border;
+            style.parent_logical_borders[slot] = parent_style != 0 ?
+                parent_style->logical_borders[slot] : border;
             athena_css3_logical_edge_t record;
             memset(&record, 0, sizeof(record));
             record.node_index = ATHENA_INVALID_ID16;
@@ -22966,7 +22996,19 @@ namespace
             {"padding-block", 199u}, {"padding-inline", 200u},
             {"inset-block-start", 201u}, {"inset-block-end", 202u},
             {"inset-inline-start", 203u}, {"inset-inline-end", 204u},
-            {"inset-block", 205u}, {"inset-inline", 206u}, {"inset", 207u}
+            {"inset-block", 205u}, {"inset-inline", 206u}, {"inset", 207u},
+            {"border-block-start-width", 208u}, {"border-block-end-width", 209u},
+            {"border-inline-start-width", 210u}, {"border-inline-end-width", 211u},
+            {"border-block-width", 212u}, {"border-inline-width", 213u},
+            {"border-block-start-style", 214u}, {"border-block-end-style", 215u},
+            {"border-inline-start-style", 216u}, {"border-inline-end-style", 217u},
+            {"border-block-style", 218u}, {"border-inline-style", 219u},
+            {"border-block-start-color", 220u}, {"border-block-end-color", 221u},
+            {"border-inline-start-color", 222u}, {"border-inline-end-color", 223u},
+            {"border-block-color", 224u}, {"border-inline-color", 225u},
+            {"border-block-start", 226u}, {"border-block-end", 227u},
+            {"border-inline-start", 228u}, {"border-inline-end", 229u},
+            {"border-block", 230u}, {"border-inline", 231u}
         };
         for (uint8_t index = 0u; index < sizeof(entries) / sizeof(entries[0]); ++index)
             if (layout_builder::string_equal(semantic, declaration.property_name_id, entries[index].name))
@@ -23306,6 +23348,8 @@ namespace
             return apply_logical1_declaration(semantic, declaration, property, style, priorities);
         if (style.logical1_profile != 0u && property >= 189u && property <= 207u)
             return apply_logical1_edge_declaration(semantic, declaration, property, style, priorities);
+        if (style.logical1_profile != 0u && property >= 208u && property <= 231u)
+            return apply_logical1_border_declaration(semantic, declaration, property, style, priorities);
         if (style.fragmentation3_profile != 0u &&
             ((property >= 170u && property <= 173u) || property == 101u || property == 102u))
             return apply_fragmentation3_declaration(semantic, declaration, property, style, priorities);
@@ -24625,6 +24669,8 @@ namespace
                 style.border_colors[side] = colors[side];
                 style.border_color_flags |= (uint8_t)(1u << side);
                 priorities[45u + side] = next;
+                style.border_declaration_indices[4u + side] =
+                    (uint16_t)(&declaration - semantic.declarations_.data());
             }
             return ATHENA_STATUS_SUCCESS;
         }
@@ -24657,6 +24703,8 @@ namespace
                 if (!better(next, priorities[49u + side])) continue;
                 style.border_styles[side] = styles[side];
                 priorities[49u + side] = next;
+                style.border_declaration_indices[8u + side] =
+                    (uint16_t)(&declaration - semantic.declarations_.data());
             }
             return ATHENA_STATUS_SUCCESS;
         }
@@ -24683,6 +24731,8 @@ namespace
                 {
                     style.border_width_q4[side] = widths[side];
                     priorities[40u + side] = next;
+                    style.border_declaration_indices[side] =
+                        (uint16_t)(&declaration - semantic.declarations_.data());
                 }
                 if (better(next, priorities[45u + side]))
                 {
@@ -24691,11 +24741,15 @@ namespace
                     style.border_color_flags = (uint8_t)((style.border_color_flags &
                         (uint8_t)~mask) | (color_flags & mask));
                     priorities[45u + side] = next;
+                    style.border_declaration_indices[4u + side] =
+                        (uint16_t)(&declaration - semantic.declarations_.data());
                 }
                 if (better(next, priorities[49u + side]))
                 {
                     style.border_styles[side] = styles[side];
                     priorities[49u + side] = next;
+                    style.border_declaration_indices[8u + side] =
+                        (uint16_t)(&declaration - semantic.declarations_.data());
                 }
             }
             return ATHENA_STATUS_SUCCESS;
@@ -24797,6 +24851,8 @@ namespace
                 if (!better(next, priorities[40u + side])) continue;
                 style.border_width_q4[side] = values[side];
                 priorities[40u + side] = next;
+                style.border_declaration_indices[side] =
+                    (uint16_t)(&declaration - semantic.declarations_.data());
             }
             return ATHENA_STATUS_SUCCESS;
         }
@@ -25313,6 +25369,15 @@ namespace
         if (status == ATHENA_STATUS_SUCCESS)
         {
             priorities[property] = next;
+            if (property >= 40u && property <= 43u)
+                style.border_declaration_indices[property - 40u] =
+                    (uint16_t)(&declaration - semantic.declarations_.data());
+            else if (property >= 45u && property <= 48u)
+                style.border_declaration_indices[property - 41u] =
+                    (uint16_t)(&declaration - semantic.declarations_.data());
+            else if (property >= 49u && property <= 52u)
+                style.border_declaration_indices[property - 41u] =
+                    (uint16_t)(&declaration - semantic.declarations_.data());
         }
         return status;
     }
@@ -25417,6 +25482,8 @@ namespace
             sizeof(style.parent_logical_sizes));
         memcpy(style.parent_logical_edges, context.parent_logical_edges,
             sizeof(style.parent_logical_edges));
+        memcpy(style.parent_logical_borders, context.parent_logical_borders,
+            sizeof(style.parent_logical_borders));
         style.parent_position_z_auto = context.parent_position_z_auto;
         memcpy(style.parent_sizing_values_q4, context.parent_sizing_values_q4,
             sizeof(style.parent_sizing_values_q4));
@@ -25624,7 +25691,7 @@ namespace
             fragmentation3_apply_layout(reset);
         }
         style = reset;
-        for (uint16_t property = 1u; property < 208u; ++property)
+        for (uint16_t property = 1u; property < 232u; ++property)
         {
             if (property == 10u || property == 72u || property == 73u) continue;
             priorities[property] = all_priority;
@@ -25705,6 +25772,7 @@ namespace
         {
             logical1_apply_layout(style, priorities);
             logical1_edge_apply_layout(style, priorities);
+            logical1_border_apply_layout(style, priorities);
         }
         return ATHENA_STATUS_SUCCESS;
     }
@@ -26192,6 +26260,254 @@ namespace
             record.direction = style.direction;
             record.reserved = 0u;
             const athena_status_t status = logical1_edge_records_.push_back(record);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+        }
+        return ATHENA_STATUS_SUCCESS;
+    }
+
+    athena_status_t layout_builder::apply_logical1_border_declaration(
+        const semantic_builder& semantic, const athena_css_declaration_t& declaration,
+        uint16_t property, computed_style& style, priority* priorities) ATHENA_NOEXCEPT
+    {
+        const athena_css_rule_t& rule = semantic.rules_[declaration.rule_index];
+        const priority next = rule_priority(semantic, rule, declaration);
+        if (!better(next, priorities[property])) return ATHENA_STATUS_SUCCESS;
+        uint8_t first = 0u, last = 0u, step = 1u;
+        uint8_t source = ATHENA_CSS3_LOGICAL_EDGE_LONGHAND;
+        if (property >= 208u && property <= 211u) first = last = (uint8_t)(property - 208u);
+        else if (property == 212u || property == 213u)
+        {
+            first = (uint8_t)((property - 212u) * 2u);
+            last = (uint8_t)(first + 1u);
+            source = (uint8_t)(ATHENA_CSS3_LOGICAL_BORDER_BLOCK_WIDTH + property - 212u);
+        }
+        else if (property >= 214u && property <= 217u) first = last = (uint8_t)(property - 210u);
+        else if (property == 218u || property == 219u)
+        {
+            first = (uint8_t)(4u + (property - 218u) * 2u);
+            last = (uint8_t)(first + 1u);
+            source = (uint8_t)(ATHENA_CSS3_LOGICAL_BORDER_BLOCK_STYLE + property - 218u);
+        }
+        else if (property >= 220u && property <= 223u) first = last = (uint8_t)(property - 212u);
+        else if (property == 224u || property == 225u)
+        {
+            first = (uint8_t)(8u + (property - 224u) * 2u);
+            last = (uint8_t)(first + 1u);
+            source = (uint8_t)(ATHENA_CSS3_LOGICAL_BORDER_BLOCK_COLOR + property - 224u);
+        }
+        else if (property <= 229u)
+        {
+            first = (uint8_t)(property - 226u);
+            last = (uint8_t)(first + 8u);
+            step = 4u;
+            source = (uint8_t)(ATHENA_CSS3_LOGICAL_BORDER_BLOCK_START + property - 226u);
+        }
+        else
+        {
+            first = 0u;
+            last = 11u;
+            source = property == 230u ? (uint8_t)ATHENA_CSS3_LOGICAL_BORDER_BLOCK :
+                (uint8_t)ATHENA_CSS3_LOGICAL_BORDER_INLINE;
+        }
+        const uint8_t initial = (uint8_t)(string_equal(semantic, declaration.value_id, "initial") ||
+            string_equal(semantic, declaration.value_id, "unset"));
+        const uint8_t inherit = (uint8_t)string_equal(semantic, declaration.value_id, "inherit");
+        const athena_interned_string_t& text = semantic.strings_[declaration.value_id];
+        const uint8_t* data = semantic.bytes(text);
+        uint16_t widths[4] = {48u, 48u, 48u, 48u};
+        uint8_t styles[4] = {0u, 0u, 0u, 0u};
+        uint32_t colors[4] = {style.color, style.color, style.color, style.color};
+        uint8_t color_flags = 0u;
+        if (initial == 0u && inherit == 0u && property >= 212u && property <= 225u)
+        {
+            uint8_t count = 0u;
+            uint32_t cursor = 0u;
+            while (cursor < text.size)
+            {
+                while (cursor < text.size && layout_space(data[cursor])) ++cursor;
+                if (cursor == text.size) break;
+                if (count == 2u) return ATHENA_STATUS_SUCCESS;
+                const uint32_t begin = cursor;
+                uint8_t depth = 0u;
+                while (cursor < text.size)
+                {
+                    if (data[cursor] == (uint8_t)'(') ++depth;
+                    else if (data[cursor] == (uint8_t)')')
+                    {
+                        if (depth == 0u) return ATHENA_STATUS_SUCCESS;
+                        --depth;
+                    }
+                    else if (depth == 0u && layout_space(data[cursor])) break;
+                    ++cursor;
+                }
+                if (depth != 0u) return ATHENA_STATUS_SUCCESS;
+                const uint8_t* atom = data + begin;
+                const uint32_t size = cursor - begin;
+                if (property <= 213u)
+                {
+                    int16_t length = 0, percentage = 0;
+                    uint8_t automatic = 0u;
+                    if (css1_border_width_atom(atom, size, style, widths[count]))
+                    {
+                    }
+                    else
+                    {
+                        if (!box3_atom(atom, size, style, ATHENA_CSS3_BOX_PADDING,
+                            length, percentage, automatic) || percentage != 0 || length < 0)
+                            return ATHENA_STATUS_SUCCESS;
+                        widths[count] = (uint16_t)length;
+                    }
+                }
+                else if (property <= 219u)
+                {
+                    if (!css1_border_style_atom(atom, size, styles[count]))
+                        return ATHENA_STATUS_SUCCESS;
+                }
+                else
+                {
+                    if (!css1_border_color_atom(atom, size, style, colors[count]))
+                        return ATHENA_STATUS_SUCCESS;
+                    if (!semantic_builder::equal_literal(atom, size, "currentcolor", 12u, true))
+                        color_flags |= (uint8_t)(1u << count);
+                }
+                ++count;
+            }
+            if (count == 0u) return ATHENA_STATUS_SUCCESS;
+            if (count == 1u)
+            {
+                widths[1] = widths[0];
+                styles[1] = styles[0];
+                colors[1] = colors[0];
+                color_flags = (uint8_t)((color_flags & 1u) * 3u);
+            }
+        }
+        else if (initial == 0u && inherit == 0u && property >= 226u &&
+            !css1_border_shorthand_data(semantic, declaration.value_id, style,
+                widths, styles, colors, color_flags)) return ATHENA_STATUS_SUCCESS;
+        for (uint8_t slot = first; slot <= last; slot = (uint8_t)(slot + step))
+        {
+            if ((property == 230u && (slot & 3u) >= 2u) ||
+                (property == 231u && (slot & 3u) < 2u)) continue;
+            athena_css3_logical_border_t record = inherit != 0u ?
+                style.parent_logical_borders[slot] : style.logical_borders[slot];
+            if (initial != 0u)
+            {
+                record.value_q4 = slot < 4u ? 48u : 0u;
+                record.rgba = style.color;
+                record.flags = slot >= 8u ? (uint8_t)ATHENA_CSS3_LOGICAL_BORDER_CURRENT_COLOR : 0u;
+            }
+            else if (inherit == 0u && property < 212u)
+            {
+                if (slot < 4u)
+                {
+                    uint16_t width = 0u;
+                    int16_t length = 0, percentage = 0;
+                    uint8_t automatic = 0u;
+                    if (css1_border_width_atom(data, text.size, style, width)) record.value_q4 = width;
+                    else if (box3_atom(data, text.size, style, ATHENA_CSS3_BOX_PADDING,
+                        length, percentage, automatic) && percentage == 0 && length >= 0)
+                        record.value_q4 = (uint16_t)length;
+                    else return ATHENA_STATUS_SUCCESS;
+                }
+                else if (slot < 8u)
+                {
+                    uint8_t parsed = 0u;
+                    if (!css1_border_style_atom(data, text.size, parsed)) return ATHENA_STATUS_SUCCESS;
+                    record.value_q4 = parsed;
+                }
+                else
+                {
+                    if (!css1_border_color_atom(data, text.size, style, record.rgba))
+                        return ATHENA_STATUS_SUCCESS;
+                    record.flags = (uint8_t)(string_equal(semantic, declaration.value_id,
+                        "currentcolor") ? ATHENA_CSS3_LOGICAL_BORDER_CURRENT_COLOR : 0u);
+                }
+            }
+            else if (inherit == 0u)
+            {
+                const uint8_t component = property < 226u ? (uint8_t)(slot & 1u) :
+                    (uint8_t)(slot & 3u);
+                if (slot < 4u) record.value_q4 = widths[component];
+                else if (slot < 8u) record.value_q4 = styles[component];
+                else
+                {
+                    record.rgba = colors[component];
+                    record.flags = (color_flags & (uint8_t)(1u << component)) == 0u ?
+                        (uint8_t)ATHENA_CSS3_LOGICAL_BORDER_CURRENT_COLOR : 0u;
+                }
+            }
+            record.node_index = style.node_index;
+            record.declaration_index = (uint16_t)(&declaration - semantic.declarations_.data());
+            record.kind = slot < 4u ? (uint8_t)ATHENA_CSS3_LOGICAL_SIZE_LENGTH :
+                (uint8_t)ATHENA_CSS3_LOGICAL_BORDER_KEYWORD;
+            record.writing_mode = style.writing.writing_mode;
+            record.direction = style.direction;
+            record.source = source;
+            style.logical_borders[slot] = record;
+        }
+        priorities[property] = next;
+        return ATHENA_STATUS_SUCCESS;
+    }
+
+    void layout_builder::logical1_border_apply_layout(computed_style& style,
+        const priority* priorities) ATHENA_NOEXCEPT
+    {
+        const uint16_t source_properties[12] = {212u, 213u, 218u, 219u, 224u, 225u,
+            226u, 227u, 228u, 229u, 230u, 231u};
+        for (uint8_t slot = 0u; slot < 12u; ++slot)
+        {
+            athena_css3_logical_border_t& record = style.logical_borders[slot];
+            if (record.declaration_index == ATHENA_INVALID_ID16) continue;
+            record.writing_mode = style.writing.writing_mode;
+            record.direction = style.direction;
+            if (slot >= 8u && (record.flags & ATHENA_CSS3_LOGICAL_BORDER_CURRENT_COLOR) != 0u)
+                record.rgba = style.color;
+            const uint8_t side = logical1_edge_side(record.writing_mode, record.direction, slot);
+            const uint8_t group = (uint8_t)(slot >> 2u);
+            const uint16_t physical_property = group == 0u ? (uint16_t)(40u + side) :
+                group == 1u ? (uint16_t)(49u + side) : (uint16_t)(45u + side);
+            const uint16_t logical_property = record.source == ATHENA_CSS3_LOGICAL_EDGE_LONGHAND ?
+                (uint16_t)(208u + group * 6u + (slot & 3u)) : source_properties[record.source - 7u];
+            priority physical_priority = priorities[physical_property];
+            if (better(priorities[53u], physical_priority)) physical_priority = priorities[53u];
+            if (better(priorities[54u + side], physical_priority))
+                physical_priority = priorities[54u + side];
+            const uint16_t physical_declaration = style.border_declaration_indices[slot];
+            if (physical_declaration != ATHENA_INVALID_ID16 &&
+                better(physical_priority, priorities[logical_property]) &&
+                (physical_declaration > record.declaration_index ||
+                    !better(priorities[logical_property], physical_priority))) continue;
+            if (group == 0u) style.border_width_q4[side] = record.value_q4;
+            else if (group == 1u)
+            {
+                style.border_styles[side] = (uint8_t)record.value_q4;
+                const uint8_t mask = (uint8_t)(1u << side);
+                style.border_solid_flags = record.value_q4 > ATHENA_CSS1_BORDER_STYLE_HIDDEN ?
+                    (uint8_t)(style.border_solid_flags | mask) :
+                    (uint8_t)(style.border_solid_flags & (uint8_t)~mask);
+            }
+            else
+            {
+                style.border_colors[side] = record.rgba;
+                const uint8_t mask = (uint8_t)(1u << side);
+                style.border_color_flags = (record.flags & ATHENA_CSS3_LOGICAL_BORDER_CURRENT_COLOR) != 0u ?
+                    (uint8_t)(style.border_color_flags & (uint8_t)~mask) :
+                    (uint8_t)(style.border_color_flags | mask);
+            }
+        }
+    }
+
+    athena_status_t layout_builder::append_logical1_borders(uint16_t node_index,
+        const computed_style& style) ATHENA_NOEXCEPT
+    {
+        for (uint8_t slot = 0u; slot < 12u; ++slot)
+        {
+            athena_css3_logical_border_t record = style.logical_borders[slot];
+            if (record.declaration_index == ATHENA_INVALID_ID16) continue;
+            record.node_index = node_index;
+            record.writing_mode = style.writing.writing_mode;
+            record.direction = style.direction;
+            const athena_status_t status = logical1_border_records_.push_back(record);
             if (status != ATHENA_STATUS_SUCCESS) return status;
         }
         return ATHENA_STATUS_SUCCESS;
@@ -31288,16 +31604,26 @@ namespace
         float padding[4], margin[4];
         int16_t padding_q4[4], margin_q4[4];
         int16_t padding_percentage[4], margin_percentage[4];
+        uint16_t border_width_q4[4];
+        uint32_t border_colors[4];
+        uint8_t border_styles[4];
         memcpy(padding, style.padding, sizeof(padding));
         memcpy(margin, style.margin, sizeof(margin));
         memcpy(padding_q4, style.padding_q4, sizeof(padding_q4));
         memcpy(margin_q4, style.margin_q4, sizeof(margin_q4));
         memcpy(padding_percentage, style.box3_padding_percentage_q4, sizeof(padding_percentage));
         memcpy(margin_percentage, style.box3_margin_percentage_q4, sizeof(margin_percentage));
+        memcpy(border_width_q4, style.border_width_q4, sizeof(border_width_q4));
+        memcpy(border_colors, style.border_colors, sizeof(border_colors));
+        memcpy(border_styles, style.border_styles, sizeof(border_styles));
         const uint8_t padding_flags = style.padding_flags;
         const uint8_t margin_flags = style.margin_flags;
+        const uint8_t border_solid_flags = style.border_solid_flags;
+        const uint8_t border_color_flags = style.border_color_flags;
         style.padding_flags = 0u;
         style.margin_flags = 0u;
+        style.border_solid_flags = 0u;
+        style.border_color_flags = 0u;
         for (uint8_t side = 0u; side < 4u; ++side)
         {
             const uint8_t source = writing_mode == ATHENA_CSS3_WRITING_VERTICAL_LR ?
@@ -31308,6 +31634,13 @@ namespace
             style.margin_q4[side] = margin_q4[source];
             style.box3_padding_percentage_q4[side] = padding_percentage[source];
             style.box3_margin_percentage_q4[side] = margin_percentage[source];
+            style.border_width_q4[side] = border_width_q4[source];
+            style.border_colors[side] = border_colors[source];
+            style.border_styles[side] = border_styles[source];
+            style.border_solid_flags |= (uint8_t)(border_solid_flags & (1u << source) ?
+                (1u << side) : 0u);
+            style.border_color_flags |= (uint8_t)(border_color_flags & (1u << source) ?
+                (1u << side) : 0u);
             style.padding_flags |= (uint8_t)(padding_flags & (1u << source) ? (1u << side) : 0u);
             style.margin_flags |= (uint8_t)(margin_flags & (1u << source) ? (1u << side) : 0u);
             style.margin_flags |= (uint8_t)(margin_flags & (1u << (source + 4u)) ?
@@ -31396,6 +31729,27 @@ namespace
                 box.height = width;
                 if (logical1_ != 0u) logical1_vertical_box(box, root.writing_mode);
             }
+            for (uint16_t index = 0u; index < border3_radii_.size(); ++index)
+            {
+                athena_css3_border_radius_t& border = border3_radii_[index];
+                if (border.node_index < root.node_index || border.node_index >= root_node.subtree_end)
+                    continue;
+                uint16_t widths[4];
+                uint32_t colors[4];
+                memcpy(widths, border.border_width_q4, sizeof(widths));
+                memcpy(colors, border.border_colors, sizeof(colors));
+                const uint16_t solid = border.border_solid_flags;
+                border.border_solid_flags = 0u;
+                for (uint8_t side = 0u; side < 4u; ++side)
+                {
+                    const uint8_t source = left_to_right_block != 0u ?
+                        (uint8_t)(side ^ 1u) : (uint8_t)(3u - side);
+                    border.border_width_q4[side] = widths[source];
+                    border.border_colors[side] = colors[source];
+                    border.border_solid_flags |= (uint16_t)((solid & (1u << source)) != 0u ?
+                        (1u << side) : 0u);
+                }
+            }
             for (uint16_t index = 0u; index < texts_.size(); ++index)
             {
                 athena_layout_text_t& text = texts_[index];
@@ -31447,6 +31801,41 @@ namespace
                 request.x = left_to_right_block != 0u ? origin_x + y - root_y :
                     origin_x + root_height - (y - root_y);
                 request.y = origin_y + x - root_x;
+            }
+            if (logical1_ != 0u && inline_root == 0u)
+            {
+                const float flow_delta = root_width - root_height;
+                const uint16_t flow_end = root_node.parent != ATHENA_INVALID_ID16 ?
+                    semantic.nodes_[root_node.parent].subtree_end : semantic.nodes_.size();
+                for (uint16_t index = 0u; index < boxes_.size(); ++index)
+                {
+                    athena_layout_box_t& box = boxes_[index];
+                    if (box.node_index < root_node.subtree_end || box.node_index >= flow_end) continue;
+                    const athena_css3_writing_mode_t* writing = writing3_record(semantic, box.node_index);
+                    if (writing != 0 && writing->writing_mode == ATHENA_CSS3_WRITING_HORIZONTAL_TB)
+                        box.y += flow_delta;
+                }
+                for (uint16_t index = 0u; index < texts_.size(); ++index)
+                {
+                    athena_layout_text_t& text = texts_[index];
+                    if (text.node_index < root_node.subtree_end || text.node_index >= flow_end) continue;
+                    const athena_css3_writing_mode_t* writing = writing3_record(semantic, text.node_index);
+                    if (writing == 0 || writing->writing_mode != ATHENA_CSS3_WRITING_HORIZONTAL_TB) continue;
+                    text.y += flow_delta;
+                    for (uint16_t glyph = text.first_glyph;
+                        glyph < text.first_glyph + text.glyph_count; ++glyph)
+                        glyphs_[glyph].y += flow_delta;
+                }
+                for (uint16_t index = 0u; index < list_image_requests_.size(); ++index)
+                {
+                    list_image_request& request = list_image_requests_[index];
+                    if (request.box_index >= boxes_.size()) continue;
+                    const athena_layout_box_t& owner = boxes_[request.box_index];
+                    if (owner.node_index < root_node.subtree_end || owner.node_index >= flow_end) continue;
+                    const athena_css3_writing_mode_t* writing = writing3_record(semantic, owner.node_index);
+                    if (writing != 0 && writing->writing_mode == ATHENA_CSS3_WRITING_HORIZONTAL_TB)
+                        request.y += flow_delta;
+                }
             }
             if (inline_root != 0u) flow_correction += root_height - root_width;
             else flow_correction = 0.0f;
@@ -31765,7 +32154,7 @@ namespace
                     css1_line_height_refresh(style);
                 }
                 if (display3_ != 0u) display3_from_legacy(style);
-                priority priorities[208];
+                priority priorities[232];
                 memset(priorities, 0, sizeof(priorities));
                 status = gather_rules(semantic, index, candidates_);
                 if (status == ATHENA_STATUS_SUCCESS)
@@ -32385,6 +32774,7 @@ namespace
                 {
                     status = append_logical1(index, style);
                     if (status == ATHENA_STATUS_SUCCESS) status = append_logical1_edges(index, style);
+                    if (status == ATHENA_STATUS_SUCCESS) status = append_logical1_borders(index, style);
                     if (status != ATHENA_STATUS_SUCCESS) return status;
                 }
                 if (css1_pseudo_ != 0u && semantic.css1_pseudo_document())
@@ -33122,6 +33512,10 @@ namespace
                 status = add_records(sections, ATHENA_PACKAGE_SECTION_LOGICAL_EDGES_1,
                     logical1_edge_records_.data(), (uint16_t)sizeof(athena_css3_logical_edge_t),
                     logical1_edge_records_.size(), 2u);
+            if (status == ATHENA_STATUS_SUCCESS)
+                status = add_records(sections, ATHENA_PACKAGE_SECTION_LOGICAL_BORDERS_1,
+                    logical1_border_records_.data(), (uint16_t)sizeof(athena_css3_logical_border_t),
+                    logical1_border_records_.size(), 2u);
         }
         if (status == ATHENA_STATUS_SUCCESS && css2_origins_ != 0u && origin_cascades_.size() != 0u)
         {

@@ -301,6 +301,10 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_logical_edges_disabled_smoke.exe" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_logical_edges_pixel_smoke.exe" "%ATHENA_ROOT%\tests\cases\001262_css3_logical_edges\golden\pixel-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\logical1-edges-pixel.rgba" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_logical_edges_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001262_css3_logical_edges\golden\pixel-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_logical_borders_smoke.exe" "%ATHENA_ROOT%\tests\cases\001263_css3_logical_borders\golden\borders-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_logical_borders_disabled_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_logical_borders_pixel_smoke.exe" "%ATHENA_ROOT%\tests\cases\001263_css3_logical_borders\golden\pixel-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\logical1-borders-pixel.rgba" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_logical_borders_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001263_css3_logical_borders\golden\pixel-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

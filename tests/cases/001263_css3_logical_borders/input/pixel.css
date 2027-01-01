@@ -1,0 +1,5 @@
+* { margin: 0; padding: 0; color: transparent; font-size: 16px; line-height: 16px; }
+div { display: block; }
+#horizontal { inline-size: 32px; block-size: 16px; border-block-start: 2px solid #ff0000; border-block-end: 4px solid #ff0000; border-inline-start: 3px solid #00ff00; border-inline-end: 5px solid #00ff00; }
+#vertical { writing-mode: vertical-lr; inline-size: 32px; block-size: 16px; border-block: 2px solid #0000ff; border-block-end: 4px solid #0000ff; border-inline: 3px solid #ffff00; border-inline-end: 5px solid #ffff00; }
+#rtl { writing-mode: vertical-rl; direction: rtl; inline-size: 24px; block-size: 16px; border-block-start: 2px solid #0000ff; border-block-end: 4px solid #00ffff; border-inline-start: 3px solid #ff00ff; border-inline-end: 5px solid #ffff00; }

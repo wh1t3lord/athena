@@ -1,6 +1,6 @@
 # CSS Logical Properties Level 1
 
-The current stage implements the six dimension properties from [CSS Logical Properties Level 1](https://www.w3.org/TR/css-logical-1/#dimension-properties), together with their corresponding definitions in [CSS Sizing Level 3](https://www.w3.org/TR/css-sizing-3/). Pinned source revision: `fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a`.
+The current stages implement dimension, margin, padding, inset, and border properties from [CSS Logical Properties Level 1](https://www.w3.org/TR/css-logical-1/), together with corresponding definitions in [CSS Sizing Level 3](https://www.w3.org/TR/css-sizing-3/). Pinned source revision: `fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a`.
 
 ## Feature and binary model
 
@@ -20,7 +20,7 @@ Physical and logical declarations are compared after all rules using the normal 
 
 ## Executable evidence
 
-Case `001261_css3_logical_size` has **6,016 bytes**, 30 sections, and FNV-1a `0xB14F1067`. It contains 26 dimension records, twelve boxes, four commands, and no text runs or glyphs. Reference RGBA FNV-1a is `0xBF9617C5`; loading performs two sequential reads.
+Case `001261_css3_logical_size` has **6,080 bytes**, 31 sections, and FNV-1a `0x6588FACD`. It contains 26 dimension records, twelve boxes, four commands, and no text runs or glyphs. Reference RGBA FNV-1a is `0xBF9617C5`; loading performs two sequential reads.
 
 Brave 159.1.101.68 confirms five display/computed/rectangle results and **0 differing pixels / 307,200** for the four colored boxes. D3D11 WARP/reference RGBA is byte-identical. The accepted ceiling is `differing_pixels * 1000 <= total_pixels` (0.1%). The fixture has no visible text; exact records and geometry are asserted separately.
 
@@ -32,7 +32,7 @@ Section 113 adds 14-byte `athena_css3_logical_edge_t` records for all 19 margin/
 
 Horizontal LTR/RTL and vertical-lr/rl mappings use the final computed writing mode and direction. Physical and logical declarations use normal priorities plus declaration indices, including physical and logical shorthands. Vertical transforms swap Q4 values, percentages, auto flags, and float arrays together. A flow correction places the next sibling after the transformed vertical block size.
 
-Case `001262_css3_logical_edges` contains 66 records in a **9,600-byte** package with FNV-1a `0x3FC28ED1`. Its separate **4,288-byte** pixel package has FNV-1a `0x987CA7E5` and twelve padding records. Brave confirms three display/computed/rectangle results and **0 differing pixels / 307,200**; D3D11 matches reference RGBA, which has FNV-1a `0xD6599D61`. Repeated/reversed/CRLF builds are deterministic, and two invalid manifests are rejected. Compile/runtime switches are independent.
+Case `001262_css3_logical_edges` contains 66 records in a **9,600-byte** package with 33 sections and FNV-1a `0xE68D468D`. Its separate **4,288-byte** pixel package has 33 sections, FNV-1a `0x4735DBBD`, and twelve padding records. Brave confirms three display/computed/rectangle results and **0 differing pixels / 307,200**; D3D11 matches reference RGBA, which has FNV-1a `0xD6599D61`. Repeated/reversed/CRLF builds are deterministic, and two invalid manifests are rejected. Compile/runtime switches are independent.
 
 Run the edge evidence with:
 
@@ -40,7 +40,21 @@ Run the edge evidence with:
 py -3 tools/logical1_edges_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_logical_edges_smoke.exe --disabled-smoke build/vs26/Debug/athena_css3_logical_edges_disabled_smoke.exe --pixel-smoke build/vs26/Debug/athena_css3_logical_edges_pixel_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_logical_edges_d3d11_smoke.exe --check
 ```
 
-Logical borders, radii, float/clear, text-align, and caption-side remain subsequent work.
+## Border width, style and color
+
+Section 114 stores 16-byte `athena_css3_logical_border_t` records for all 24 border width/style/color properties and their shorthands. Records contain RGBA, preorder node, declaration index, unsigned Q4 width or style ID, property, kind, writing mode, direction, shorthand source, and a current-color flag. Width records omit percentage storage because border widths do not accept percentages. Queries use sorted node/property lookup without allocation.
+
+Component shorthands accept one or two values. `border-block` and `border-inline` assign the same full border to both sides. Logical records survive physical cascade conflicts so the specified logical value remains inspectable, while the physical border used for layout follows normal priorities and declaration order. Current colors are resolved after all declarations. Vertical border widths, colors, styles, and solid flags use the same axis mapping as the transformed boxes. A block vertical writing root also advances subsequent horizontal siblings by its actual transformed block size.
+
+Case `001263_css3_logical_borders` contains 101 records in a **10,944-byte** package with 32 sections, ten commands, and FNV-1a `0x5D3B7648`. Brave confirms all fifteen rectangles and 120 physical width/style values. Its **4,480-byte** pixel package has FNV-1a `0x7077619C`, 36 records, and reference RGBA `0x07661D2B`. The three solid border-ring fixtures match all rectangles, styles, and side colors. There are **90 antialiased diagonal-join differences / 307,200** (0.029297%), within the 0.1% gate. D3D11 zero-radius tessellation matches reference RGBA exactly; nonzero-radius D3D remains unsupported in this profile.
+
+Run the border evidence with:
+
+```bat
+py -3 tools/logical1_borders_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_logical_borders_smoke.exe --disabled-smoke build/vs26/Debug/athena_css3_logical_borders_disabled_smoke.exe --pixel-smoke build/vs26/Debug/athena_css3_logical_borders_pixel_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_logical_borders_d3d11_smoke.exe --check
+```
+
+Logical radii, float/clear, text-align, and caption-side remain subsequent work.
 
 ## Validation
 
@@ -49,4 +63,4 @@ py -3 tools/logical1_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke
 ctest --test-dir build/vs26 -C Debug -R "^athena_css3_logical" --output-on-failure
 ```
 
-Logical margins, padding, insets, borders, radii, float/clear, text-align, and caption-side remain subsequent stages. Complete Logical 1, full WPT, and general browser-identical rendering are not claimed.
+Logical radii, float/clear, text-align, and caption-side remain subsequent stages. Complete Logical 1, full WPT, general border-pattern raster parity, and general browser-identical rendering are not claimed.

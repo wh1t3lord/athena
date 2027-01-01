@@ -1422,6 +1422,7 @@ enum
     ATHENA_PACKAGE_SECTION_RUBY_1 = 111,
     ATHENA_PACKAGE_SECTION_LOGICAL_SIZES_1 = 112,
     ATHENA_PACKAGE_SECTION_LOGICAL_EDGES_1 = 113,
+    ATHENA_PACKAGE_SECTION_LOGICAL_BORDERS_1 = 114,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -4039,6 +4040,59 @@ enum
     ATHENA_CSS3_LOGICAL_EDGE_LONGHAND = 0xFF
 };
 
+typedef struct athena_css3_logical_border_t
+{
+    uint32_t rgba;
+    uint16_t node_index;
+    uint16_t declaration_index;
+    uint16_t value_q4;
+    uint8_t property;
+    uint8_t kind;
+    uint8_t writing_mode;
+    uint8_t direction;
+    uint8_t source;
+    uint8_t flags;
+} athena_css3_logical_border_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css3_logical_border_t) == 16u,
+    "athena_css3_logical_border_t must remain exactly 16 bytes");
+
+enum
+{
+    ATHENA_CSS3_LOGICAL_BORDER_BLOCK_START_WIDTH = 0,
+    ATHENA_CSS3_LOGICAL_BORDER_BLOCK_END_WIDTH = 1,
+    ATHENA_CSS3_LOGICAL_BORDER_INLINE_START_WIDTH = 2,
+    ATHENA_CSS3_LOGICAL_BORDER_INLINE_END_WIDTH = 3,
+    ATHENA_CSS3_LOGICAL_BORDER_BLOCK_START_STYLE = 4,
+    ATHENA_CSS3_LOGICAL_BORDER_BLOCK_END_STYLE = 5,
+    ATHENA_CSS3_LOGICAL_BORDER_INLINE_START_STYLE = 6,
+    ATHENA_CSS3_LOGICAL_BORDER_INLINE_END_STYLE = 7,
+    ATHENA_CSS3_LOGICAL_BORDER_BLOCK_START_COLOR = 8,
+    ATHENA_CSS3_LOGICAL_BORDER_BLOCK_END_COLOR = 9,
+    ATHENA_CSS3_LOGICAL_BORDER_INLINE_START_COLOR = 10,
+    ATHENA_CSS3_LOGICAL_BORDER_INLINE_END_COLOR = 11,
+    ATHENA_CSS3_LOGICAL_BORDER_PROPERTY_MAX = ATHENA_CSS3_LOGICAL_BORDER_INLINE_END_COLOR
+};
+
+enum
+{
+    ATHENA_CSS3_LOGICAL_BORDER_BLOCK_WIDTH = 7,
+    ATHENA_CSS3_LOGICAL_BORDER_INLINE_WIDTH = 8,
+    ATHENA_CSS3_LOGICAL_BORDER_BLOCK_STYLE = 9,
+    ATHENA_CSS3_LOGICAL_BORDER_INLINE_STYLE = 10,
+    ATHENA_CSS3_LOGICAL_BORDER_BLOCK_COLOR = 11,
+    ATHENA_CSS3_LOGICAL_BORDER_INLINE_COLOR = 12,
+    ATHENA_CSS3_LOGICAL_BORDER_BLOCK_START = 13,
+    ATHENA_CSS3_LOGICAL_BORDER_BLOCK_END = 14,
+    ATHENA_CSS3_LOGICAL_BORDER_INLINE_START = 15,
+    ATHENA_CSS3_LOGICAL_BORDER_INLINE_END = 16,
+    ATHENA_CSS3_LOGICAL_BORDER_BLOCK = 17,
+    ATHENA_CSS3_LOGICAL_BORDER_INLINE = 18,
+    ATHENA_CSS3_LOGICAL_BORDER_SOURCE_MAX = ATHENA_CSS3_LOGICAL_BORDER_INLINE,
+    ATHENA_CSS3_LOGICAL_BORDER_KEYWORD = 4,
+    ATHENA_CSS3_LOGICAL_BORDER_CURRENT_COLOR = 1
+};
+
 #define ATHENA_FONT_TAG(a, b, c, d) \
     (((uint32_t)(a) << 24u) | ((uint32_t)(b) << 16u) | ((uint32_t)(c) << 8u) | (uint32_t)(d))
 #define ATHENA_FONT_TAG_KERN ATHENA_FONT_TAG('k', 'e', 'r', 'n')
@@ -5620,6 +5674,14 @@ athena_status_t athena_css3_logical_edge_at(const athena_semantic_image_t* image
 athena_status_t athena_css3_logical_edge(const athena_semantic_image_t* image,
     uint16_t node_index, uint8_t property, const athena_feature_extension_t* extension,
     athena_css3_logical_edge_t* record) ATHENA_NOEXCEPT;
+/** Returns one logical border width, style or color record from versioned section 114. */
+athena_status_t athena_css3_logical_border_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_logical_border_t* record) ATHENA_NOEXCEPT;
+/** Looks up one logical border width, style or color longhand by preorder node and property. */
+athena_status_t athena_css3_logical_border(const athena_semantic_image_t* image,
+    uint16_t node_index, uint8_t property, const athena_feature_extension_t* extension,
+    athena_css3_logical_border_t* record) ATHENA_NOEXCEPT;
 
 /** Produces one deterministic rect fragment for a styled border side. Increasing
  * rect_index until zero enumerates the side without allocation or style caches. */
@@ -30117,6 +30179,114 @@ athena_status_t athena_css3_logical_edge(const athena_semantic_image_t* image,
 }
 #endif
 
+#if ATHENA_LOGICAL1_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+static athena_status_t athena_detail_logical1_border_view(const athena_semantic_image_t* image,
+    athena_package_section_view_t* view) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_semantic_valid(image)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (!athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_LOGICAL_BORDERS_1, &section)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    const athena_status_t status = athena_package_section_view(&image->package->header,
+        image->package->payload, &section, view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view->version != ATHENA_PACKAGE_SECTION_VERSION || view->flags != 0u ||
+        view->stride != sizeof(athena_css3_logical_border_t)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    uint16_t previous_node = 0u;
+    uint8_t previous_property = 0u;
+    for (uint16_t index = 0u; index < view->count; ++index)
+    {
+        athena_css3_logical_border_t record;
+        memcpy(&record, view->data + (size_t)index * sizeof(record), sizeof(record));
+        if (record.node_index >= image->nodes.count ||
+            record.property > ATHENA_CSS3_LOGICAL_BORDER_PROPERTY_MAX || record.kind == 0u ||
+            record.kind > ATHENA_CSS3_LOGICAL_BORDER_KEYWORD ||
+            record.writing_mode > ATHENA_CSS3_WRITING_VERTICAL_LR ||
+            (record.direction != ATHENA_CSS2_DIRECTION_LTR && record.direction != ATHENA_CSS2_DIRECTION_RTL) ||
+            (record.source != ATHENA_CSS3_LOGICAL_EDGE_LONGHAND &&
+                (record.source < ATHENA_CSS3_LOGICAL_BORDER_BLOCK_WIDTH ||
+                    record.source > ATHENA_CSS3_LOGICAL_BORDER_SOURCE_MAX)) ||
+            record.flags > ATHENA_CSS3_LOGICAL_BORDER_CURRENT_COLOR ||
+            (record.property < 8u && record.flags != 0u) ||
+            record.declaration_index == ATHENA_INVALID_ID16 ||
+            record.declaration_index >= image->declarations.count ||
+            (record.property < 4u && record.kind != ATHENA_CSS3_LOGICAL_SIZE_LENGTH) ||
+            (record.property >= 4u && record.kind != ATHENA_CSS3_LOGICAL_BORDER_KEYWORD) ||
+            (record.property >= 4u && record.property < 8u && record.value_q4 > ATHENA_CSS1_BORDER_STYLE_MAX) ||
+            (record.property >= 8u && record.value_q4 != 0) ||
+            (record.property < 8u && record.rgba != 0u) ||
+            (index != 0u && (record.node_index < previous_node ||
+                (record.node_index == previous_node && record.property <= previous_property))))
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        previous_node = record.node_index;
+        previous_property = record.property;
+    }
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_logical_border_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_logical_border_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_logical1_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_logical1_border_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (record_index >= view.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memcpy(record, view.data + (size_t)record_index * sizeof(*record), sizeof(*record));
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_logical_border(const athena_semantic_image_t* image,
+    uint16_t node_index, uint8_t property, const athena_feature_extension_t* extension,
+    athena_css3_logical_border_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_logical1_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    if (!athena_detail_semantic_valid(image) || node_index >= image->nodes.count ||
+        property > ATHENA_CSS3_LOGICAL_BORDER_PROPERTY_MAX) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_logical1_border_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    uint16_t left = 0u, right = view.count;
+    while (left < right)
+    {
+        const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+        athena_css3_logical_border_t candidate;
+        memcpy(&candidate, view.data + (size_t)middle * sizeof(candidate), sizeof(candidate));
+        if (candidate.node_index < node_index ||
+            (candidate.node_index == node_index && candidate.property < property))
+            left = (uint16_t)(middle + 1u);
+        else right = middle;
+    }
+    if (left == view.count) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    memcpy(record, view.data + (size_t)left * sizeof(*record), sizeof(*record));
+    return record->node_index == node_index && record->property == property ?
+        (athena_status_t)ATHENA_STATUS_SUCCESS : (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+}
+#else
+athena_status_t athena_css3_logical_border_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_logical_border_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)record_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_css3_logical_border(const athena_semantic_image_t* image,
+    uint16_t node_index, uint8_t property, const athena_feature_extension_t* extension,
+    athena_css3_logical_border_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)node_index; (void)property; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+#endif
+
 #if ATHENA_TEXT_DECOR3_ENABLED && ATHENA_PAINT_ENABLED
 uint8_t athena_css3_decoration_fragment(const athena_css3_text_decoration_t* record,
     uint8_t part, uint16_t fragment_index, float font_size, float x, float y,
@@ -42138,6 +42308,202 @@ static athena_status_t athena_detail_d3d_quad(athena_detail_d3d_state* state,
     return (athena_status_t)ATHENA_STATUS_SUCCESS;
 }
 
+#if ATHENA_BORDER3_ENABLED
+static uint8_t athena_detail_d3d_clip(const float input[][2], uint8_t input_count,
+    const float planes[][3], uint8_t plane_count, float output[8][2]) ATHENA_NOEXCEPT
+{
+    float points[8][2];
+    memcpy(points, input, sizeof(float) * input_count * 2u);
+    uint8_t point_count = input_count;
+    for (uint8_t plane = 0u; plane < plane_count; ++plane)
+    {
+        float clipped[8][2];
+        uint8_t clipped_count = 0u;
+        uint8_t previous = (uint8_t)(point_count - 1u);
+        for (uint8_t current = 0u; current < point_count; ++current)
+        {
+            const float previous_distance = planes[plane][0] * points[previous][0] +
+                planes[plane][1] * points[previous][1] - planes[plane][2] - 0.015625f;
+            const float current_distance = planes[plane][0] * points[current][0] +
+                planes[plane][1] * points[current][1] - planes[plane][2] - 0.015625f;
+            const uint8_t previous_inside = (uint8_t)(previous_distance <= 0.0f);
+            const uint8_t current_inside = (uint8_t)(current_distance <= 0.0f);
+            if (previous_inside != current_inside)
+            {
+                const float divisor = previous_distance - current_distance;
+                if (divisor == 0.0f || clipped_count >= 8u) return 0u;
+                const float amount = previous_distance / divisor;
+                clipped[clipped_count][0] = points[previous][0] +
+                    (points[current][0] - points[previous][0]) * amount;
+                clipped[clipped_count][1] = points[previous][1] +
+                    (points[current][1] - points[previous][1]) * amount;
+                ++clipped_count;
+            }
+            if (current_inside != 0u)
+            {
+                if (clipped_count >= 8u) return 0u;
+                clipped[clipped_count][0] = points[current][0];
+                clipped[clipped_count][1] = points[current][1];
+                ++clipped_count;
+            }
+            previous = current;
+        }
+        if (clipped_count < 3u) return 0u;
+        memcpy(points, clipped, sizeof(float) * clipped_count * 2u);
+        point_count = clipped_count;
+    }
+    memcpy(output, points, sizeof(float) * point_count * 2u);
+    return point_count;
+}
+
+static athena_status_t athena_detail_d3d_emit(athena_detail_d3d_state* state,
+    uint16_t* count, const float points[][2], uint8_t point_count, uint32_t color,
+    float origin_x, float origin_y) ATHENA_NOEXCEPT
+{
+    const uint16_t needed = (uint16_t)((point_count - 2u) * 3u);
+    if ((uint32_t)*count + needed > state->config.max_vertices)
+        return (athena_status_t)ATHENA_STATUS_OUT_OF_MEMORY;
+    athena_detail_d3d_vertex* vertices = (athena_detail_d3d_vertex*)state->scratch;
+    for (uint8_t triangle = 1u; triangle + 1u < point_count; ++triangle)
+    {
+        const uint8_t indices[3] = {0u, triangle, (uint8_t)(triangle + 1u)};
+        for (uint8_t index = 0u; index < 3u; ++index)
+        {
+            athena_detail_d3d_vertex& vertex = vertices[*count];
+            vertex.x = points[indices[index]][0] + origin_x;
+            vertex.y = points[indices[index]][1] + origin_y;
+            vertex.u = 0.0f;
+            vertex.v = 0.0f;
+            vertex.color = color;
+            vertex.reserved = 0u;
+            ++*count;
+        }
+    }
+    return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_d3d_side(athena_detail_d3d_state* state,
+    uint16_t* count, const float input[4][2], const float planes[3][3], uint32_t color,
+    float origin_x, float origin_y, float inner_left, float inner_top,
+    float inner_right, float inner_bottom) ATHENA_NOEXCEPT
+{
+    float outer[4][2];
+    memcpy(outer, input, sizeof(outer));
+    for (uint8_t point = 0u; point < 4u; ++point)
+    {
+        outer[point][0] -= origin_x;
+        outer[point][1] -= origin_y;
+    }
+    float region[8][2];
+    const uint8_t region_count = athena_detail_d3d_clip(outer, 4u, planes, 3u, region);
+    if (region_count < 3u) return (athena_status_t)ATHENA_STATUS_SUCCESS;
+    if (!(inner_right > inner_left && inner_bottom > inner_top))
+        return athena_detail_d3d_emit(state, count, region, region_count, color,
+            origin_x, origin_y);
+    const float x[4] = {0.0f, inner_left - origin_x, inner_right - origin_x,
+        input[2][0] - input[0][0]};
+    const float y[4] = {0.0f, inner_top - origin_y, inner_bottom - origin_y,
+        input[2][1] - input[0][1]};
+    for (uint8_t row = 0u; row < 3u; ++row)
+        for (uint8_t column = 0u; column < 3u; ++column)
+        {
+            if (row == 1u && column == 1u) continue;
+            const float cell_planes[4][3] = {{-1.0f, 0.0f, -x[column]},
+                {1.0f, 0.0f, x[column + 1u]}, {0.0f, -1.0f, -y[row]},
+                {0.0f, 1.0f, y[row + 1u]}};
+            float clipped[8][2];
+            const uint8_t clipped_count = athena_detail_d3d_clip(region, region_count,
+                cell_planes, 4u, clipped);
+            if (clipped_count < 3u) continue;
+            const athena_status_t status = athena_detail_d3d_emit(state, count,
+                clipped, clipped_count, color, origin_x, origin_y);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+        }
+    return (athena_status_t)ATHENA_STATUS_SUCCESS;
+}
+#endif
+
+static athena_status_t athena_detail_d3d_square_radius(athena_detail_d3d_state* state,
+    uint16_t* count, const athena_paint_frame_t* frame, const athena_paint_command_t& command)
+    ATHENA_NOEXCEPT
+{
+#if ATHENA_BORDER3_ENABLED
+    athena_layout_box_t box;
+    athena_css3_border_radius_t radius;
+    if (!athena_layout_box(&frame->layout, command.box_index, &box))
+        return (athena_status_t)ATHENA_STATUS_INVALID_ARGUMENT;
+    const athena_status_t status = athena_detail_border3_radius(frame, box.node_index, &radius);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    for (uint8_t corner = 0u; corner < 4u; ++corner)
+        if (radius.horizontal[corner] != 0.0f || radius.vertical[corner] != 0.0f)
+            return (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    if (command.kind == ATHENA_PAINT_ROUNDED_RECT)
+        return athena_detail_d3d_quad(state, count, command.x, command.y,
+            command.width, command.height, 0.0f, 0.0f, 1.0f, 1.0f, command.color);
+    const float scale = (frame->flags & ATHENA_PAINT_FRAME_ZOOMED) != 0u ?
+        (float)frame->reserved / 100.0f : 1.0f;
+    const float widths[4] = {
+        (float)(radius.border_width_q4[0] / 16u) * scale,
+        (float)(radius.border_width_q4[1] / 16u) * scale,
+        (float)(radius.border_width_q4[2] / 16u) * scale,
+        (float)(radius.border_width_q4[3] / 16u) * scale};
+    const float x0 = command.x, y0 = command.y;
+    const float x1 = command.x + command.width, y1 = command.y + command.height;
+    const float inner_left = x0 + widths[3], inner_right = x1 - widths[1];
+    const float inner_top = y0 + widths[0], inner_bottom = y1 - widths[2];
+    for (int8_t side = 3; side >= 0; --side)
+    {
+        if (widths[side] == 0.0f) continue;
+        float points[4][2];
+        float planes[3][3];
+        if (side == 0)
+        {
+            const float vertices[4][2] = {{x0, y0}, {x1, y0}, {x1, y1}, {x0, y1}};
+            const float edges[3][3] = {{1.0f, 1.0f, x1 - x0}, {0.0f, 1.0f, (y1 - y0) * 0.5f},
+                {-1.0f, 1.0f, 0.0f}};
+            memcpy(points, vertices, sizeof(points));
+            memcpy(planes, edges, sizeof(planes));
+        }
+        else if (side == 1)
+        {
+            const float vertices[4][2] = {{x0, y0}, {x1, y0}, {x1, y1}, {x0, y1}};
+            const float edges[3][3] = {{-1.0f, -1.0f, -(x1 - x0)},
+                {-1.0f, 1.0f, (y1 - y0) - (x1 - x0)}, {-1.0f, 0.0f, -(x1 - x0) * 0.5f}};
+            memcpy(points, vertices, sizeof(points));
+            memcpy(planes, edges, sizeof(planes));
+        }
+        else if (side == 2)
+        {
+            const float vertices[4][2] = {{x0, y0}, {x1, y0}, {x1, y1}, {x0, y1}};
+            const float edges[3][3] = {{0.0f, -1.0f, -(y1 - y0) * 0.5f},
+                {1.0f, -1.0f, (x1 - x0) - (y1 - y0)},
+                {-1.0f, -1.0f, -(y1 - y0)}};
+            memcpy(points, vertices, sizeof(points));
+            memcpy(planes, edges, sizeof(planes));
+        }
+        else
+        {
+            const float vertices[4][2] = {{x0, y0}, {x1, y0}, {x1, y1}, {x0, y1}};
+            const float edges[3][3] = {{1.0f, -1.0f, 0.0f}, {1.0f, 1.0f, y1 - y0},
+                {1.0f, 0.0f, (x1 - x0) * 0.5f}};
+            memcpy(points, vertices, sizeof(points));
+            memcpy(planes, edges, sizeof(planes));
+        }
+        const athena_status_t polygon_status = athena_detail_d3d_side(state, count,
+            points, planes, radius.border_colors[side], x0, y0,
+            inner_left, inner_top, inner_right, inner_bottom);
+        if (polygon_status != ATHENA_STATUS_SUCCESS) return polygon_status;
+    }
+    return (athena_status_t)ATHENA_STATUS_SUCCESS;
+#else
+    (void)state;
+    (void)count;
+    (void)frame;
+    (void)command;
+    return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
 static athena_status_t athena_detail_d3d_draw(athena_render_context_t* context,
     const athena_paint_frame_t* frame, athena_render_target_t* target,
     athena_render_stats_t* stats) ATHENA_NOEXCEPT
@@ -42205,8 +42571,8 @@ static athena_status_t athena_detail_d3d_draw(athena_render_context_t* context,
                 return status;
             }
         }
-        else if (command.kind >= ATHENA_PAINT_LINEAR_GRADIENT &&
-            command.kind <= ATHENA_PAINT_BOX_SHADOW)
+        else if (command.kind == ATHENA_PAINT_LINEAR_GRADIENT ||
+            command.kind == ATHENA_PAINT_BOX_SHADOW)
         {
             return ATHENA_STATUS_UNSUPPORTED_FEATURE;
         }
@@ -42313,6 +42679,12 @@ static athena_status_t athena_detail_d3d_draw(athena_render_context_t* context,
                 status = athena_detail_d3d_quad(state, &count, command.x,
                     command.y, command.width, command.height,
                     0.0f, 0.0f, 1.0f, 1.0f, command.color);
+            }
+            else if (command.kind == ATHENA_PAINT_ROUNDED_RECT ||
+                command.kind == ATHENA_PAINT_ROUNDED_BORDER)
+            {
+                resource_view = state->white_view;
+                status = athena_detail_d3d_square_radius(state, &count, frame, command);
             }
             else
             {

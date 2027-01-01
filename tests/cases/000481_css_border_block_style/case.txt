@@ -1,8 +1,8 @@
 behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
 css=input/site.css
 css_fnv1a=0x37EB5F45
-evidence=
-evidence_case=
+evidence=golden/borders-v1.json
+evidence_case=001263_css3_logical_borders
 family=CSS
 feature=border-block-style
 html=input/index.html
@@ -13,4 +13,4 @@ profiles=CSS_LOGICAL_1
 reason=
 reference=https://www.w3.org/TR/css-logical-1/#border-style
 schema=1
-status=IMPLEMENTING
+status=PASS

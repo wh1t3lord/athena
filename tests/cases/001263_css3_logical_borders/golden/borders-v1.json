@@ -1,0 +1,71 @@
+{
+  "browser": {
+    "antialias_diagonal_scope": true,
+    "browser_version": "Brave Browser 159.1.101.68",
+    "core_computed_exact": 120,
+    "core_geometry_exact": 15,
+    "pixel": {
+      "channel_deltas": 213,
+      "differing_pixels": 90,
+      "max_channel_delta": 255,
+      "ratio": 0.00029296875,
+      "threshold": 0.001,
+      "threshold_pass": true,
+      "total_pixels": 307200
+    },
+    "pixel_geometry_exact": 3,
+    "pixel_style_exact": 36
+  },
+  "browser_pixel_threshold": 0.001,
+  "browser_pixel_threshold_pass": true,
+  "d3d_non_windows_rejection": false,
+  "d3d_reference_parity": true,
+  "deterministic_crlf_sources": true,
+  "deterministic_repeated_bake": true,
+  "deterministic_reversed_source_order": true,
+  "feature_id": 109,
+  "negative_manifests": 2,
+  "pixel_package": {
+    "bytes": 4480,
+    "commands": 3,
+    "fnv1a": "0x7077619C",
+    "rgba_fnv1a": "0x07661D2B",
+    "sections": 32,
+    "sequential_reads": 2
+  },
+  "pixel_records": 36,
+  "pixel_scope": "solid horizontal/vertical/RTL border rings with diagonal antialias coverage",
+  "profile": "CSS_LOGICAL_1_BORDERS",
+  "record_bytes": 16,
+  "records": 101,
+  "schema": 1,
+  "scope": {
+    "all_24_border_properties": true,
+    "browser_identical_claimed": false,
+    "complete_css_logical1": false,
+    "current_color_and_calc": true,
+    "font_raster_parity_claimed": false,
+    "full_w3c_suite": false,
+    "general_border_pattern_raster_parity": false,
+    "horizontal_sibling_flow_correction": true,
+    "horizontal_vertical_ltr_rtl": true,
+    "inherit_initial_unset": true,
+    "logical_float_clear_text_align_caption": false,
+    "logical_radius": false,
+    "longhands_and_shorthands": true,
+    "nonzero_radius_d3d": false,
+    "one_two_value_component_shorthands": true,
+    "physical_logical_cascade": true,
+    "two_read_precomputed_layout": true,
+    "zero_radius_d3d_tessellation": true
+  },
+  "section": 114,
+  "spec_package": {
+    "bytes": 10944,
+    "commands": 10,
+    "fnv1a": "0x5D3B7648",
+    "sections": 32,
+    "sequential_reads": 2
+  },
+  "status": "PASS"
+}

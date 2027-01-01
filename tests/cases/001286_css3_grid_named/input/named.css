@@ -1,0 +1,16 @@
+* { margin: 0; padding: 0; }
+html, body { width: 640px; height: 480px; }
+.grid { display: grid; position: absolute; top: 0; width: 120px; height: 75px; grid-template-columns: [left] 30px [middle] 40px [right] 50px [edge]; grid-template-rows: [top] 20px [middle] 25px [bottom] 30px [end]; }
+.grid > div:nth-child(1) { background: #ff0000; }
+.grid > div:nth-child(2) { background: #00ff00; }
+.grid > div:nth-child(3) { background: #0000ff; }
+.grid > div:nth-child(4) { background: #ffff00; }
+.grid > div:nth-child(5) { background: #ff00ff; }
+#lines { left: 0; }
+#lines-a { grid-column: left / middle; grid-row: top / middle; }
+#lines-b { grid-column-start: middle; grid-column-end: edge; grid-row-start: middle; grid-row-end: bottom; }
+#areas { left: 240px; grid-template-areas: "head head ." "main . rail" "foot . rail"; }
+#areas-a { grid-area: head; }
+#areas-b { grid-area: rail; }
+#areas-c { grid-area: main; }
+#areas-d { grid-area: foot; }

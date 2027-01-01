@@ -7128,3 +7128,32 @@
 5. **Committed verifier и следующий этап.**
    - Добавлены GUID `282/283` во все committed solutions. Committed VS2026 verifier завершил **329 native tests**, `Native solution verification passed: vs26`, exit code 0.
    - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **69 пунктов**. Следующий этап — **5.12.2.2**: named lines/areas, implicit tracks и order-modified placement/painting.
+
+
+
+## 2027-01-01 — Этап 5.12.2.2: Named Grid lines и areas
+
+1. **Fixture и проверка браузерной модели.**
+   - Создан `tests/cases/001286_css3_grid_named`: два 120×75px containers с 30/40/50px columns и 20/25/30px rows.
+   - Первый container использует `[left]`, `[middle]`, `[right]`, `[edge]` в track lists и named axis shorthands/longhands. Второй использует `"head head ."`, `"main . rail"`, `"foot . rail"` и single-name `grid-area`.
+   - Первоначальный template имел две cells на строку при трёх tracks; Brave корректно размещал rail во второй колонке. Template исправлен на три cells, после чего capture подтвердил ожидаемые 10 DOMRects. Временный debug HTML удалён и не попал в репозиторий.
+
+2. **Named lookup без изменения binary ABI.**
+   - Track parser пропускает bracket groups при подсчёте fixed tracks. Single-token `[name]` больше не поглощает следующий размер: поиск закрывающей `]` выполняется только для группы с пробелами/несколькими именами.
+   - `grid1_named_line` проходит raw template declaration, связывает имена с line перед следующим track и возвращает 16-bit line для shorthand/longhand resolution.
+   - `grid1_named_area` проходит quoted rows, пропускает `.` cells и вычисляет rectangular min/max row/column и 8-bit spans. Single-name `grid-area` использует эти resolved values.
+   - Binary item records остаются 12-byte. Matched loading получает positive lines/spans и не выполняет name lookup или CSS parsing.
+
+3. **Geometry и executable evidence.**
+   - `lines-a` — **30×20**, `lines-b` — **90×25**, `lines-c` — **40×20**; `areas-a` — **70×20**, `areas-b` — **50×55**, `areas-c` — **30×25**, `areas-d` — **30×30**, `areas-e` — **50×20**.
+   - Package — **7 552 bytes / 34 sections / 2 containers / 12 tracks / 8 items / 8 clips / 8 commands/batches/draw calls**, FNV-1a `0x94DBC5BD`; RGBA — `0x72447361`; matched load — два sequential reads.
+   - Brave **159.1.101.68** подтвердил **10/10 DOMRects** и **0 / 307 200 pixels**. D3D11/reference parity побайтовый. Repeated/reversed/CRLF determinism и два negative manifests подтверждены; `001284/001285` остаются byte-exact.
+   - Добавлены C99/D3D11 smoke, deterministic `tools/grid1_named_evidence.py`, CTest corpus и validator. Focused CTest — **3/3 за 0.98 s**.
+
+4. **Полный VS2026 gate и регистрация.**
+   - Полный CTest — **1 616/1 616 за 53.61 s**, включая applications и прежние suites.
+   - Manifest gate: **1 286 cases**, **2 370 mappings**, solutions **5/5**, native registration **331**, registry **1 099 / 215 PASS**, solutions **401/401/468/468/468**. Feature generator — zero changed files.
+   - Добавлены GUID `284/285` во все committed solutions. Committed verifier завершил **331 native test**, `Native solution verification passed: vs26`, exit code 0.
+
+5. **Следующий этап.**
+   - Implicit tracks, order-modified placement/painting и complete Grid/WPT не объявляются. Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **68 пунктов**. Следующий этап — **5.12.2.3**.

@@ -44,4 +44,16 @@ Run:
 py -3 tools/grid1_spanning_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_spanning_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_spanning_d3d11_smoke.exe --check
 ```
 
-Named lines/areas, order-modified placement, `fr` tracks, intrinsic/implicit tracks, alignment, and complete CSS Grid Level 1/WPT are subsequent work.
+## Named lines and areas
+
+Stage 5.12.2.2 resolves bracket line names in `grid-template-columns`/`grid-template-rows` and named rectangles in `grid-template-areas`. Bracket groups do not create tracks; each name maps to the line before the following track. Area parsing handles quoted rows, empty `.` cells, row/column spans, and single-name `grid-area`. Resolved positions use the existing item record, so matched loading performs no name lookup or CSS parsing.
+
+Case `001286_css3_grid_named` has a **7,552-byte** package with 34 sections, two containers, twelve tracks, eight items, eight commands/batches/draw calls, and FNV-1a `0x94DBC5BD`. Reference RGBA is `0x72447361`. Brave confirms **10 named DOMRects** and **0 differing pixels / 307,200**. D3D11/reference parity is byte-exact. Repeated/reversed/CRLF determinism and two negative manifests are covered. The numeric and explicit packages remain byte-exact.
+
+Run:
+
+```bat
+py -3 tools/grid1_named_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_named_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_named_d3d11_smoke.exe --check
+```
+
+Implicit tracks, order-modified placement, `fr` tracks, intrinsic tracks, alignment, and complete CSS Grid Level 1/WPT are subsequent work.

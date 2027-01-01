@@ -1,0 +1,59 @@
+{
+  "batches": 8,
+  "browser": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "pixel": {
+      "channel_deltas": 0,
+      "differing_pixels": 0,
+      "max_channel_delta": 0,
+      "ratio": 0.0,
+      "threshold": 0.001,
+      "threshold_pass": true,
+      "total_pixels": 307200
+    },
+    "rectangles_exact": 10
+  },
+  "browser_pixel_exact": true,
+  "browser_pixel_threshold": 0.001,
+  "browser_pixel_threshold_pass": true,
+  "clip_records": 8,
+  "commands": 8,
+  "container_records": 2,
+  "d3d_non_windows_rejection": false,
+  "d3d_reference_parity": true,
+  "deterministic_crlf_sources": true,
+  "deterministic_repeated_bake": true,
+  "deterministic_reversed_source_order": true,
+  "draw_calls": 8,
+  "feature_id": 111,
+  "item_records": 8,
+  "named_rectangles": 10,
+  "negative_manifests": 2,
+  "out_of_range_span_rejection": true,
+  "package": {
+    "bytes": 7552,
+    "fnv1a": "0x94DBC5BD",
+    "rgba_fnv1a": "0x72447361",
+    "sections": 34,
+    "sequential_reads": 2
+  },
+  "pixel_scope": "named-lines-areas-grid-rectangles",
+  "profile": "CSS_GRID_1_NAMED",
+  "schema": 1,
+  "scope": {
+    "automatic_after_named_items": true,
+    "bracket_named_lines": true,
+    "browser_identical_claimed": false,
+    "complete_css_grid1": false,
+    "empty_area_cells": true,
+    "full_w3c_suite": false,
+    "implicit_tracks": false,
+    "named_area_spans": true,
+    "named_grid_area": true,
+    "named_line_longhands": true,
+    "order_modified_placement": false,
+    "template_areas": true
+  },
+  "status": "PASS",
+  "track_records": 12
+}

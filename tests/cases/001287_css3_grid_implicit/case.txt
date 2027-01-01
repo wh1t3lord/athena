@@ -1,0 +1,12 @@
+html-profile html5.0
+css-profile css3
+feature grid1
+behavior fixed-implicit-tracks
+reference https://www.w3.org/TR/css-grid-1/#implicit-grids
+input input/implicit.html
+input input/implicit.css
+input input/implicit.athbake
+golden golden/implicit-v1.athb
+golden golden/implicit-v1.rgba
+golden golden/implicit-v1.json
+golden golden/implicit-manifest.txt

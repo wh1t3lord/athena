@@ -995,6 +995,13 @@ $tests = @(
     ) },
     @{ Name = 'athena_css3_grid_named_d3d11_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001286_css3_grid_named\golden\named-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_grid_implicit_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001287_css3_grid_implicit\golden\implicit-v1.athb'),
+        (Join-Path $root "build\ide\$Version\grid1-implicit-pixel.rgba")
+    ) },
+    @{ Name = 'athena_css3_grid_implicit_d3d11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001287_css3_grid_implicit\golden\implicit-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

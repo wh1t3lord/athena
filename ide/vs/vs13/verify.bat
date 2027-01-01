@@ -360,6 +360,8 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_grid_spanning_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001285_css3_grid_spanning\golden\spanning-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_grid_named_smoke.exe" "%ATHENA_ROOT%\tests\cases\001286_css3_grid_named\golden\named-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\grid1-named-pixel.rgba" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_grid_named_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001286_css3_grid_named\golden\named-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_grid_implicit_smoke.exe" "%ATHENA_ROOT%\tests\cases\001287_css3_grid_implicit\golden\implicit-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\grid1-implicit-pixel.rgba" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_grid_implicit_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001287_css3_grid_implicit\golden\implicit-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

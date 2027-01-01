@@ -170,6 +170,7 @@ from flexbox1_deep_inline_evidence import outputs as generate_flexbox1_deep_inli
 from grid1_explicit_evidence import outputs as generate_grid1_explicit_evidence
 from grid1_spanning_evidence import outputs as generate_grid1_spanning_evidence
 from grid1_named_evidence import outputs as generate_grid1_named_evidence
+from grid1_implicit_evidence import outputs as generate_grid1_implicit_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -344,11 +345,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 401),
-        "vs17": ("v141", 401),
-        "vs19": ("v142", 468),
-        "vs22": ("v143", 468),
-        "vs26": ("v145", 468),
+        "vs13": ("v120", 403),
+        "vs17": ("v141", 403),
+        "vs19": ("v142", 470),
+        "vs22": ("v143", 470),
+        "vs26": ("v145", 470),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -9232,6 +9233,82 @@ def validate_grid1_named():
         fail("Grid named implementation is missing")
 
 
+def validate_grid1_implicit():
+    directory = ROOT / "tests/cases/001287_css3_grid_implicit/golden"
+    fields = golden_fields(directory, "implicit-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 111), ("container_records", 3),
+            ("track_records", 22), ("item_records", 12), ("clip_records", 12),
+            ("named_rectangles", 15), ("commands", 12), ("batches", 12), ("draw_calls", 12),
+            ("negative_manifests", 2), ("out_of_range_span_rejection", 1),
+            ("package_bytes", 9472), ("package_sections", 35), ("rgba_fnv1a", 0x5E931AFD),
+            ("sequential_reads", 2), ("browser_rectangles_exact", 15), ("raster_differing_pixels", 0),
+            ("raster_total_pixels", 307200), ("raster_threshold_pass", 1), ("raster_exact", 1),
+            ("deterministic_repeated", 1), ("deterministic_reversed_crlf", 1),
+            ("out_of_range_rows", 1), ("out_of_range_columns", 1), ("fixed_auto_rows", 1),
+            ("fixed_auto_columns", 1), ("automatic_implicit_rows", 1),
+            ("contiguous_expanded_tracks", 1), ("implicit_track_flags", 1),
+            ("fully_auto_cursor_independence", 1), ("order_modified_placement", 0),
+            ("intrinsic_auto_tracks", 0), ("complete_css_grid1", 0), ("full_w3c_suite", 0),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Grid implicit manifest mismatch: " + key)
+    if fields["profile"] != "CSS_GRID_1_IMPLICIT" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0xE26DB7C5" or \
+            fields["pixel_scope"] != "fixed-implicit-tracks-auto-flow-grid-rectangles" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Grid implicit profile/status/identity mismatch")
+    for path, content in generate_grid1_implicit_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Grid implicit reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "implicit-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_GRID_1_IMPLICIT" or \
+            evidence["status"] != "PASS" or evidence["feature_id"] != 111 or \
+            evidence["container_records"] != 3 or evidence["track_records"] != 22 or \
+            evidence["item_records"] != 12 or evidence["named_rectangles"] != 15 or \
+            evidence["commands"] != 12 or evidence["batches"] != 12 or evidence["draw_calls"] != 12 or \
+            not evidence["browser_pixel_exact"] or not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or not evidence["deterministic_crlf_sources"]:
+        fail("Grid implicit evidence inventory mismatch")
+    binary = (directory / "implicit-v1.athb").read_bytes()
+    expected = evidence["package"]
+    if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["sections"] != 35 or expected["sequential_reads"] != 2:
+        fail("Grid implicit package identity mismatch")
+    rgba = (directory / "implicit-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("Grid implicit RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["rectangles_exact"] != 15 or browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or not pixel["threshold_pass"]:
+        fail("Grid implicit Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-implicit.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-implicit.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("Grid implicit Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("out_of_range_rows", "out_of_range_columns", "fixed_auto_rows", "fixed_auto_columns",
+                "automatic_implicit_rows", "contiguous_expanded_tracks", "implicit_track_flags",
+                "fully_auto_cursor_independence"):
+        if not scope[key]:
+            fail("Grid implicit implemented-scope mismatch: " + key)
+    for key in ("order_modified_placement", "intrinsic_auto_tracks", "complete_css_grid1",
+                "full_w3c_suite", "browser_identical_claimed"):
+        if scope[key]:
+            fail("Grid implicit scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_grid_implicit_smoke", "athena_css3_grid_implicit_d3d11_smoke",
+                   "athena_css3_grid_implicit_corpus"):
+        if target not in cmake:
+            fail("Grid implicit CTest registration is incomplete: " + target)
+    source = (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8")
+    if "grid1_expanded_tracks_" not in source or "grid1_auto_track" not in source:
+        fail("Grid implicit implementation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -9750,8 +9827,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 331:
-        fail("VS2013 runner must invoke 331 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 333:
+        fail("VS2013 runner must invoke 333 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -10106,6 +10183,7 @@ def main():
         validate_grid1_explicit()
         validate_grid1_spanning()
         validate_grid1_named()
+        validate_grid1_implicit()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

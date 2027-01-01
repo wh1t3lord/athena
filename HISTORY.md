@@ -7157,3 +7157,34 @@
 
 5. **Следующий этап.**
    - Implicit tracks, order-modified placement/painting и complete Grid/WPT не объявляются. Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **68 пунктов**. Следующий этап — **5.12.2.3**.
+
+
+
+## 2027-01-02 — Этап 5.12.2.3.1: Fixed implicit Grid tracks
+
+1. **Fixture и Brave oracle.**
+   - Создан `tests/cases/001287_css3_grid_implicit`: `overflow` с rows 4–5, mixed `implicit` с columns 4–5 и row 4, а также `flow` с пятью auto items в одной explicit row.
+   - Fixed `grid-auto-rows` — **15px**, `grid-auto-columns` — **35px**. Brave **159.1.101.68** подтвердил **15 DOMRects** при **640×480 / DPR 1**, включая boxes за пределами explicit grid.
+   - `order` вынесен в отдельный следующий этап, чтобы не смешивать implicit placement и paint-order acceptance.
+
+2. **Auto track templates и binary flags.**
+   - Добавлены `grid1_auto_tracks_`, `grid1_explicit_counts_` и `grid1_expanded_tracks_` с существующей bounded growth/reserve policy.
+   - `ATHENA_CSS3_GRID_TRACK_IMPLICIT = 0x08` добавлен к track flags, `ATHENA_CSS3_GRID_TRACK_AUTO = 4` зарезервирован для последующего intrinsic sizing. Структуры остаются 12-byte, старые package records валидны.
+   - C99 validation принимает implicit flags и проверяет AUTO numeric fields, contiguous `first_track`, axis ordering, counts и declaration indices.
+
+3. **Placement и contiguous expansion.**
+   - Positive explicit lines сначала увеличивают required row/column counts. Fully automatic items используют собственный cursor; items с одной automatic axis сканируют range независимо и не продвигают его.
+   - При отсутствии свободной explicit cell row-flow добавляет implicit rows. Intrinsic `auto` track sizing пока возвращает `UNSUPPORTED_FEATURE` и не выдаётся за реализованный.
+   - Expansion выполняется после placement: explicit+implicit columns записываются перед explicit+implicit rows. Первый вариант порядка explicit columns→rows→implicit columns→rows привёл к неверным origins mixed container и был исправлен до единого axis ordering.
+   - `grid1_tracks_.swap(grid1_expanded_tracks_)` сохраняет linear records и исключает runtime pointer fixups. C99 validation подтверждает итоговый порядок.
+
+4. **Executable evidence и регрессии.**
+   - Package — **9 472 bytes / 35 sections / 3 containers / 22 tracks / 12 items / 12 clips / 12 commands/batches/draw calls**, FNV-1a `0xE26DB7C5`; RGBA — `0x5E931AFD`; matched load — два sequential reads.
+   - Все **15/15 DOMRects** совпали с Brave, **0 / 307 200 pixels**. D3D11/reference parity побайтовый. `001284–001286` остаются byte-exact.
+   - C99/D3D11 smoke проверяет implicit flags, lengths, contiguous first tracks, resolved lines/spans и malformed span rejection. Deterministic evidence проверяет repeated/reversed/CRLF и два negative manifests. Focused CTest — **3/3 за 0.97 s**.
+
+5. **Полный gate и следующий этап.**
+   - Полный VS2026 CTest — **1 619/1 619 за 53.84 s**.
+   - Manifest gate: **1 287 cases**, **2 370 mappings**, solutions **5/5**, native registration **333**, registry **1 099 / 215 PASS**, solutions **403/403/470/470/470**. Feature generator — zero changed files.
+   - Добавлены GUID `286/287` во все committed solutions. Committed verifier завершил **333 native tests**, `Native solution verification passed: vs26`, exit code 0.
+   - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **67 пунктов**. Следующий этап — **5.12.2.3.2**: stable order-modified placement и painting.

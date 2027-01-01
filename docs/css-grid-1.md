@@ -56,4 +56,18 @@ Run:
 py -3 tools/grid1_named_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_named_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_named_d3d11_smoke.exe --check
 ```
 
-Implicit tracks, order-modified placement, `fr` tracks, intrinsic tracks, alignment, and complete CSS Grid Level 1/WPT are subsequent work.
+## Fixed implicit tracks
+
+Stage 5.12.2.3.1 supports positive out-of-range placement and row-flow implicit rows with fixed `grid-auto-columns`/`grid-auto-rows`. Placement first grows the required axis count, then emits all explicit and implicit columns followed by all explicit and implicit rows. New tracks use `ATHENA_CSS3_GRID_TRACK_IMPLICIT` (`0x08`) without changing existing record strides or explicit-track values.
+
+Fully automatic items use an independent cursor. An item with only one automatic axis starts its own range scan and does not advance the fully automatic cursor. If no free explicit cell exists, row flow appends bounded implicit rows instead of failing placement. Intrinsic `auto` track sizing remains a separate track-sizing stage.
+
+Case `001287_css3_grid_implicit` has a **9,472-byte** package with 35 sections, three containers, 22 tracks, twelve items, twelve commands/batches/draw calls, and FNV-1a `0xE26DB7C5`. Reference RGBA is `0x5E931AFD`. Brave confirms **15 named DOMRects** and **0 differing pixels / 307,200**. D3D11/reference parity is byte-exact. Repeated/reversed/CRLF determinism and two negative manifests are covered. Preceding explicit, numeric, and named packages remain byte-exact.
+
+Run:
+
+```bat
+py -3 tools/grid1_implicit_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_implicit_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_implicit_d3d11_smoke.exe --check
+```
+
+Order-modified placement, `fr` tracks, intrinsic `auto` tracks, alignment, and complete CSS Grid Level 1/WPT are subsequent work.

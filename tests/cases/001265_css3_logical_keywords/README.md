@@ -20,9 +20,9 @@ The normative references are CSS Logical Properties Level 1 sections [caption-si
 
 ## Expected behavior
 
-The core package has **14,912 bytes**, 36 sections, 64 paint commands, and FNV-1a `0x0649151C`. Section 116 contains 28 sorted records. Physical-after uses right floats/alignment, logical-after uses inline-start, and logical `!important` uses inline-start.
+The core package has **14,976 bytes**, 37 sections, 64 paint commands, and FNV-1a `0x5B328215`. Section 116 contains 28 sorted records. Physical-after uses right floats/alignment, logical-after uses inline-start, and logical `!important` uses inline-start.
 
-The pixel package has **7,552 bytes**, 35 sections, FNV-1a `0xDA604033`, and eight records. Its eight commands have no text runs or glyphs. Reference RGBA FNV-1a is `0x253474C5`; both packages load with two sequential reads.
+The pixel package has **7,552 bytes**, 36 sections, FNV-1a `0x8AE1AFBD`, and eight records. Its eight commands have no text runs or glyphs. Reference RGBA FNV-1a is `0x253474C5`; both packages load with two sequential reads.
 
 Brave **159.1.101.68** confirms all 24 float/clear/text-align computed values and five float positions. The float, clear, and three inline-block images have **0 differing pixels / 307,200**. D3D11 WARP/reference RGBA is byte-identical.
 

@@ -6599,3 +6599,33 @@
    - Manifest gate: **1 265 cases**, **2 370 partial mappings**, solutions **5/5**, native registration **284** — все PASS; generator `--check` возвращает zero changed files.
    - Полный VS2026 CTest: **1 548/1 548 за 66.80 s**, включая disabled variants, applications и пять Logical corpus suites. Committed VS2026 native verifier завершился `Native solution verification passed: vs26`.
    - Общий этап **5.10 Writing Modes/Ruby/Logical properties** завершён: dimensions, margins/padding/insets, borders, radii, float/clear, text-align и caption-side имеют executable evidence. Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась. До неё — **89 пунктов**. Следующий этап — **5.11 Flexbox**.
+
+
+## 2027-01-01 — Этап 5.11.1: Flexbox containers, direction/wrap и alignment
+
+1. **Feature, binary records и C99 API.**
+   - Добавлены default-on `ATHENA_FLEXBOX1_ENABLED`, feature 110 и append-only optional section 117. `athena_css3_flex_container_t` занимает стабильные 12 bytes: preorder node, display declaration, block/inline display, direction, wrap, justify-content, align-items, align-content, bit flags и reserved byte.
+   - Реализованы `athena_css3_flex_container_at` и `athena_css3_flex_container`: indexed и binary node lookup, validation диапазонов/inline agreement/взаимоисключающих CSS-wide flags/sorted unique nodes/declarations/stride/version. Compile-off возвращает `NOT_COMPILED`, runtime-off — `UNSUPPORTED_FEATURE`, malformed records — `UNSUPPORTED_FORMAT`.
+   - Добавлены internal property IDs 244–248 для `flex-direction`, `flex-wrap`, `justify-content`, `align-items` и `align-content`; priority arrays увеличены до 249 без изменения прежних IDs, section layouts или strides.
+
+2. **Cascade и итеративный layout.**
+   - Baker получил bounded vector с reserve/reset/enable-growth и independent `flexbox1` directive. Поддерживаются `display:flex/inline-flex`, четыре directions, три wrap values, шесть justify values, пять align-items, семь align-content, `normal`, `inherit`, `initial`, `unset`, source order, `!important` и invalid-value rejection.
+   - Layout выполняется двумя линейными проходами по direct children: line formation/free-space computation и placement. Поддержаны row/column reverse, wrapping/wrap-reverse, main/cross distribution, automatic cross stretch, empty-block/first-run baseline inputs и nested containers в reverse preorder.
+   - Перемещение использует существующие contiguous subtree ranges для boxes/texts/glyphs/list images без рекурсии, parallel DOM или hidden cache. Item counters используют `uint16_t`, поэтому 8-bit overflow при >255 children устранён. Пакет хранит готовую геометрию; matched loading не повторяет layout.
+   - Для direct flex-item solid rectangles reference и D3D11 после zoom округляют обе render edges к ближайшему device pixel через section-117 binary lookup. Serialized CSS float geometry и paint validation сохраняются; общий raster path других документов не меняется.
+
+3. **Executable case и Brave evidence.**
+   - Создан `tests/cases/001266_css3_flexbox` с C99 API/cascade smoke, compile-disabled smoke, reference geometry/RGBA writer и D3D11 parity smoke. Core содержит **34 records**, pixel — **15 records / 45 item rectangles**; invalid profile и duplicate manifest отклоняются.
+   - Core package: **35 520 bytes / 32 sections**, FNV-1a `0xF34689DD`. Pixel package: **24 192 bytes / 32 sections / 45 commands/batches/draw calls**, `0xBAB95CAA`; reference RGBA — `0x272DD595`. Оба загружаются двумя sequential reads.
+   - Brave **159.1.101.68** подтверждает **34 core computed profiles** и **15 pixel computed profiles**. Chromium `normal`, `flow-start` и `flow-end` нормализуются к эффективным Flexbox values только при сравнении. До snapping было 140 fractional-edge differences; после scoped исправления результат — **0 / 307 200 pixels**. D3D11 WARP/reference RGBA и render stats совпадают побайтово.
+   - `tools/flexbox1_evidence.py` проверяет repeated/reversed/CRLF determinism, records, browser metadata/PNG identity, точную нулевую pixel difference и backend parity. `tools/check_manifests.py` содержит отдельный Flexbox validator. `tools/capture_brave.py` дополнен Flexbox computed fields.
+
+4. **Logical compatibility и registry.**
+   - Logical packages получили пустую optional section 117 и новые directory identities: dimensions **6 144 bytes / 34 sections**, `0x89BE507D`; edges **9 664/36** `0x9FC98FA0`, pixel **4 416/36** `0x2A532905`; borders **11 008/35** `0x87AAFCF9`, pixel **4 544/35** `0x7BB921FD`; radius **6 272/35** `0xD0BFFC82`, pixel **3 968/35** `0x5D7F502E`; keywords **14 976/37** `0x5B328215`, pixel **7 552/36** `0x8AE1AFBD`. Все пять suites повторно прошли geometry/RGBA/Brave/D3D11 assertions.
+   - Registry связывает `display`, `flex-direction`, `flex-wrap`, `justify-content`, `align-items` и `align-content` с executable golden. Итог: **1 266 numbered cases**, **2 370 partial mappings**, **1 099 registry cases / 210 PASS**. Более широкие CSS Align cases остаются `IMPLEMENTING`.
+   - Committed solutions перегенерированы: **357 projects VS2013/2017**, **424 projects VS2019/2022/2026**. Native runners вызывают четыре новых executables; registration — **288 unique tests** плюс два shared disabled invocations. Обновлены `AGENTS.md`, root/IDE/case docs, `docs/css-flexbox-1.md`, `TASKS.md` и `HISTORY.md`.
+
+5. **Финальная верификация и границы этапа.**
+   - Manifest gate: **1 266 cases**, **2 370 partial mappings**, solutions **5/5**, native registration **288** — все PASS; registry generator `--check` возвращает zero changed files. Flexbox и все Logical evidence `--check` воспроизводимы.
+   - Полный VS2026 CTest на финальном дереве: **1 553/1 553 за 57.14 s**, включая disabled variants, applications и Flexbox corpus. Повторный committed VS2026 native verifier после counter/flag fixes завершился `Native solution verification passed: vs26` с exit code 0.
+   - Flex grow/shrink/basis, `order`, `align-self`, flex shorthands, intrinsic automatic sizing, min/max flex resolution, general writing-mode/RTL flex layout, complete Flexbox Level 1, full WPT и общий browser-identical raster PASS не объявляются. Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась. До неё — **88 пунктов**. Следующий пункт — **5.11.2 Flex items и main-axis sizing**.

@@ -1,8 +1,8 @@
 behavior=Parse, cascade, compute, lay out and paint the property across the linked profile revisions
 css=input/site.css
 css_fnv1a=0xC8A9E1A2
-evidence=
-evidence_case=
+evidence=golden/core-v1.json
+evidence_case=001266_css3_flexbox
 family=CSS
 feature=flex-direction
 html=input/index.html
@@ -13,4 +13,4 @@ profiles=CSS_FLEXBOX_1
 reason=
 reference=https://www.w3.org/TR/css-flexbox-1/#flex-direction-property
 schema=1
-status=IMPLEMENTING
+status=PASS

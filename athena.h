@@ -481,6 +481,9 @@
 #ifndef ATHENA_LOGICAL1_ENABLED
     #define ATHENA_LOGICAL1_ENABLED 1
 #endif
+#ifndef ATHENA_FLEXBOX1_ENABLED
+    #define ATHENA_FLEXBOX1_ENABLED 1
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 1
 #endif
@@ -818,6 +821,9 @@
 #ifndef ATHENA_LOGICAL1_ENABLED
     #define ATHENA_LOGICAL1_ENABLED 0
 #endif
+#ifndef ATHENA_FLEXBOX1_ENABLED
+    #define ATHENA_FLEXBOX1_ENABLED 0
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 0
 #endif
@@ -1035,7 +1041,8 @@ enum
     ATHENA_FEATURE_CONTENT_3 = 106,
     ATHENA_FEATURE_WRITING_3 = 107,
     ATHENA_FEATURE_RUBY_1 = 108,
-    ATHENA_FEATURE_LOGICAL_1 = 109
+    ATHENA_FEATURE_LOGICAL_1 = 109,
+    ATHENA_FEATURE_FLEXBOX_1 = 110
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -1425,6 +1432,7 @@ enum
     ATHENA_PACKAGE_SECTION_LOGICAL_BORDERS_1 = 114,
     ATHENA_PACKAGE_SECTION_LOGICAL_RADII_1 = 115,
     ATHENA_PACKAGE_SECTION_LOGICAL_KEYWORDS_1 = 116,
+    ATHENA_PACKAGE_SECTION_FLEX_CONTAINER_1 = 117,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -4160,6 +4168,58 @@ enum
     ATHENA_CSS3_LOGICAL_KEYWORD_FLAGS_MASK = 7
 };
 
+typedef struct athena_css3_flex_container_t
+{
+    uint16_t node_index;
+    uint16_t declaration_index;
+    uint8_t display;
+    uint8_t direction;
+    uint8_t wrap;
+    uint8_t justify_content;
+    uint8_t align_items;
+    uint8_t align_content;
+    uint8_t flags;
+    uint8_t reserved;
+} athena_css3_flex_container_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_css3_flex_container_t) == 12u,
+    "athena_css3_flex_container_t must remain exactly 12 bytes");
+
+enum
+{
+    ATHENA_CSS3_FLEX_DISPLAY_BLOCK = 1,
+    ATHENA_CSS3_FLEX_DISPLAY_INLINE = 2,
+    ATHENA_CSS3_FLEX_DIRECTION_ROW = 0,
+    ATHENA_CSS3_FLEX_DIRECTION_ROW_REVERSE = 1,
+    ATHENA_CSS3_FLEX_DIRECTION_COLUMN = 2,
+    ATHENA_CSS3_FLEX_DIRECTION_COLUMN_REVERSE = 3,
+    ATHENA_CSS3_FLEX_WRAP_NOWRAP = 0,
+    ATHENA_CSS3_FLEX_WRAP = 1,
+    ATHENA_CSS3_FLEX_WRAP_REVERSE = 2,
+    ATHENA_CSS3_FLEX_JUSTIFY_START = 0,
+    ATHENA_CSS3_FLEX_JUSTIFY_END = 1,
+    ATHENA_CSS3_FLEX_JUSTIFY_CENTER = 2,
+    ATHENA_CSS3_FLEX_JUSTIFY_BETWEEN = 3,
+    ATHENA_CSS3_FLEX_JUSTIFY_AROUND = 4,
+    ATHENA_CSS3_FLEX_JUSTIFY_EVENLY = 5,
+    ATHENA_CSS3_FLEX_ALIGN_STRETCH = 0,
+    ATHENA_CSS3_FLEX_ALIGN_START = 1,
+    ATHENA_CSS3_FLEX_ALIGN_END = 2,
+    ATHENA_CSS3_FLEX_ALIGN_CENTER = 3,
+    ATHENA_CSS3_FLEX_ALIGN_BASELINE = 4,
+    ATHENA_CSS3_FLEX_CONTENT_START = 1,
+    ATHENA_CSS3_FLEX_CONTENT_END = 2,
+    ATHENA_CSS3_FLEX_CONTENT_CENTER = 3,
+    ATHENA_CSS3_FLEX_CONTENT_BETWEEN = 4,
+    ATHENA_CSS3_FLEX_CONTENT_AROUND = 5,
+    ATHENA_CSS3_FLEX_CONTENT_EVENLY = 6,
+    ATHENA_CSS3_FLEX_CONTAINER_INLINE = 1,
+    ATHENA_CSS3_FLEX_CONTAINER_INHERIT = 2,
+    ATHENA_CSS3_FLEX_CONTAINER_INITIAL = 4,
+    ATHENA_CSS3_FLEX_CONTAINER_UNSET = 8,
+    ATHENA_CSS3_FLEX_CONTAINER_FLAGS_MASK = 15
+};
+
 #define ATHENA_FONT_TAG(a, b, c, d) \
     (((uint32_t)(a) << 24u) | ((uint32_t)(b) << 16u) | ((uint32_t)(c) << 8u) | (uint32_t)(d))
 #define ATHENA_FONT_TAG_KERN ATHENA_FONT_TAG('k', 'e', 'r', 'n')
@@ -5765,6 +5825,14 @@ athena_status_t athena_css3_logical_keyword_at(const athena_semantic_image_t* im
 athena_status_t athena_css3_logical_keyword(const athena_semantic_image_t* image,
     uint16_t node_index, uint8_t property, const athena_feature_extension_t* extension,
     athena_css3_logical_keyword_t* record) ATHENA_NOEXCEPT;
+/** Returns one flex container record from versioned section 117. */
+athena_status_t athena_css3_flex_container_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_flex_container_t* record) ATHENA_NOEXCEPT;
+/** Looks up flex direction, wrapping, justification and alignment by preorder node. */
+athena_status_t athena_css3_flex_container(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_css3_flex_container_t* record) ATHENA_NOEXCEPT;
 
 /** Produces one deterministic rect fragment for a styled border side. Increasing
  * rect_index until zero enumerates the side without allocation or style caches. */
@@ -7347,6 +7415,12 @@ athena_feature_set_t athena_get_compiled_feature_extensions(void) ATHENA_NOEXCEP
     set.words[(ATHENA_FEATURE_LOGICAL_1 - ATHENA_FEATURE_EXTENSION_BASE) /
         ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
         ((ATHENA_FEATURE_LOGICAL_1 - ATHENA_FEATURE_EXTENSION_BASE) %
+            ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_FLEXBOX1_ENABLED
+    set.words[(ATHENA_FEATURE_FLEXBOX_1 - ATHENA_FEATURE_EXTENSION_BASE) /
+        ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
+        ((ATHENA_FEATURE_FLEXBOX_1 - ATHENA_FEATURE_EXTENSION_BASE) %
             ATHENA_FEATURE_BITS_PER_WORD));
 #endif
     return set;
@@ -30576,6 +30650,121 @@ athena_status_t athena_css3_logical_keyword(const athena_semantic_image_t* image
 }
 #endif
 
+#if ATHENA_FLEXBOX1_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+static athena_status_t athena_detail_flexbox1_extension(
+    const athena_feature_extension_t* extension) ATHENA_NOEXCEPT
+{
+    if (extension == 0) return ATHENA_STATUS_SUCCESS;
+    const athena_status_t status = athena_feature_extension_validate(extension);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    const uint16_t relative = ATHENA_FEATURE_FLEXBOX_1 - ATHENA_FEATURE_EXTENSION_BASE;
+    return (extension->enabled_features[relative / ATHENA_FEATURE_BITS_PER_WORD] &
+        (uint16_t)((uint16_t)1u << (relative % ATHENA_FEATURE_BITS_PER_WORD))) != 0u ?
+        (athena_status_t)ATHENA_STATUS_SUCCESS : (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+}
+
+static athena_status_t athena_detail_flex_container_view(const athena_semantic_image_t* image,
+    athena_package_section_view_t* view) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_semantic_valid(image)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (!athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_FLEX_CONTAINER_1, &section)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    const athena_status_t status = athena_package_section_view(&image->package->header,
+        image->package->payload, &section, view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view->version != ATHENA_PACKAGE_SECTION_VERSION || view->flags != 0u ||
+        view->stride != sizeof(athena_css3_flex_container_t)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    uint16_t previous_node = 0u;
+    for (uint16_t index = 0u; index < view->count; ++index)
+    {
+        athena_css3_flex_container_t record;
+        memcpy(&record, view->data + (size_t)index * sizeof(record), sizeof(record));
+        if (record.node_index >= image->nodes.count ||
+            (record.display != ATHENA_CSS3_FLEX_DISPLAY_BLOCK &&
+                record.display != ATHENA_CSS3_FLEX_DISPLAY_INLINE) ||
+            record.direction > ATHENA_CSS3_FLEX_DIRECTION_COLUMN_REVERSE ||
+            record.wrap > ATHENA_CSS3_FLEX_WRAP_REVERSE ||
+            record.justify_content > ATHENA_CSS3_FLEX_JUSTIFY_EVENLY ||
+            record.align_items > ATHENA_CSS3_FLEX_ALIGN_BASELINE ||
+            record.align_content > ATHENA_CSS3_FLEX_CONTENT_EVENLY ||
+            (record.flags & (uint8_t)~ATHENA_CSS3_FLEX_CONTAINER_FLAGS_MASK) != 0u ||
+            ((record.flags & ATHENA_CSS3_FLEX_CONTAINER_INHERIT) != 0u &&
+                (record.flags & (ATHENA_CSS3_FLEX_CONTAINER_INITIAL |
+                    ATHENA_CSS3_FLEX_CONTAINER_UNSET)) != 0u) ||
+            ((record.flags & ATHENA_CSS3_FLEX_CONTAINER_INITIAL) != 0u &&
+                (record.flags & ATHENA_CSS3_FLEX_CONTAINER_UNSET) != 0u) ||
+            ((record.display == ATHENA_CSS3_FLEX_DISPLAY_INLINE) !=
+                ((record.flags & ATHENA_CSS3_FLEX_CONTAINER_INLINE) != 0u)) || record.reserved != 0u ||
+            record.declaration_index == ATHENA_INVALID_ID16 ||
+            record.declaration_index >= image->declarations.count ||
+            (index != 0u && record.node_index <= previous_node)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        previous_node = record.node_index;
+    }
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_flex_container_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_flex_container_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_flexbox1_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_flex_container_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (record_index >= view.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memcpy(record, view.data + (size_t)record_index * sizeof(*record), sizeof(*record));
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_css3_flex_container(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_css3_flex_container_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_flexbox1_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    if (!athena_detail_semantic_valid(image) || node_index >= image->nodes.count)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_flex_container_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    uint16_t left = 0u, right = view.count;
+    while (left < right)
+    {
+        const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+        athena_css3_flex_container_t candidate;
+        memcpy(&candidate, view.data + (size_t)middle * sizeof(candidate), sizeof(candidate));
+        if (candidate.node_index < node_index) left = (uint16_t)(middle + 1u);
+        else right = middle;
+    }
+    if (left == view.count) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    memcpy(record, view.data + (size_t)left * sizeof(*record), sizeof(*record));
+    return record->node_index == node_index ? (athena_status_t)ATHENA_STATUS_SUCCESS :
+        (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+}
+#else
+athena_status_t athena_css3_flex_container_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_css3_flex_container_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)record_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+
+athena_status_t athena_css3_flex_container(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_css3_flex_container_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)node_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+#endif
+
 #if ATHENA_TEXT_DECOR3_ENABLED && ATHENA_PAINT_ENABLED
 uint8_t athena_css3_decoration_fragment(const athena_css3_text_decoration_t* record,
     uint8_t part, uint16_t fragment_index, float font_size, float x, float y,
@@ -41256,6 +41445,57 @@ static uint16_t athena_detail_raster_ceil(float value, uint16_t limit)
         (uint16_t)(floor_value + 1u) : floor_value;
 }
 
+#if ATHENA_FLEXBOX1_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+static float athena_detail_flexbox1_pixel_edge(float value) ATHENA_NOEXCEPT
+{
+    return value >= 0.0f ? (float)athena_detail_raster_ceil(value - 0.5f, 65535u) :
+        -(float)athena_detail_raster_ceil(-value - 0.5f, 65535u);
+}
+#endif
+
+static void athena_detail_flexbox1_snap(const athena_paint_frame_t* frame, uint16_t box_index,
+    float* x, float* y, float* width, float* height) ATHENA_NOEXCEPT
+{
+#if ATHENA_FLEXBOX1_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    if (frame == 0 || x == 0 || y == 0 || width == 0 || height == 0) return;
+    athena_layout_box_t box;
+    if (!athena_layout_box(&frame->layout, box_index, &box) || box.parent == ATHENA_INVALID_ID16)
+        return;
+    athena_layout_box_t parent;
+    if (!athena_layout_box(&frame->layout, box.parent, &parent)) return;
+    athena_package_section_t section;
+    if (!athena_package_section_find(&frame->layout.package->header, frame->layout.package->payload,
+        ATHENA_PACKAGE_SECTION_FLEX_CONTAINER_1, &section)) return;
+    athena_package_section_view_t view;
+    if (athena_package_section_view(&frame->layout.package->header, frame->layout.package->payload,
+        &section, &view) != ATHENA_STATUS_SUCCESS || view.version != ATHENA_PACKAGE_SECTION_VERSION ||
+        view.flags != 0u || view.stride != sizeof(athena_css3_flex_container_t)) return;
+    uint16_t left = 0u, right = view.count;
+    while (left < right)
+    {
+        const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+        athena_css3_flex_container_t record;
+        memcpy(&record, view.data + (size_t)middle * sizeof(record), sizeof(record));
+        if (record.node_index < parent.node_index) left = (uint16_t)(middle + 1u);
+        else right = middle;
+    }
+    if (left == view.count) return;
+    athena_css3_flex_container_t record;
+    memcpy(&record, view.data + (size_t)left * sizeof(record), sizeof(record));
+    if (record.node_index != parent.node_index) return;
+    const float right_edge = athena_detail_flexbox1_pixel_edge(*x + *width);
+    const float bottom_edge = athena_detail_flexbox1_pixel_edge(*y + *height);
+    *x = athena_detail_flexbox1_pixel_edge(*x);
+    *y = athena_detail_flexbox1_pixel_edge(*y);
+    *width = right_edge - *x;
+    *height = bottom_edge - *y;
+    if (*width < 0.0f) *width = 0.0f;
+    if (*height < 0.0f) *height = 0.0f;
+#else
+    (void)frame; (void)box_index; (void)x; (void)y; (void)width; (void)height;
+#endif
+}
+
 static uint8_t athena_detail_render_channel(uint8_t source, uint8_t destination,
     uint8_t alpha) ATHENA_NOEXCEPT
 {
@@ -42950,6 +43190,9 @@ static athena_status_t athena_detail_d3d_draw(athena_render_context_t* context,
                 sizeof(command));
             athena_detail_render_zoom_rect(frame, &command.x, &command.y,
                 &command.width, &command.height);
+            if (command.kind == ATHENA_PAINT_RECT)
+                athena_detail_flexbox1_snap(frame, command.box_index, &command.x, &command.y,
+                    &command.width, &command.height);
             athena_status_t status = ATHENA_STATUS_SUCCESS;
             if (command.kind == ATHENA_PAINT_IMAGE)
             {
@@ -43401,6 +43644,9 @@ athena_status_t athena_render_draw(athena_render_context_t* context,
                 sizeof(command));
             athena_detail_render_zoom_rect(frame, &command.x, &command.y,
                 &command.width, &command.height);
+            if (command.kind == ATHENA_PAINT_RECT)
+                athena_detail_flexbox1_snap(frame, command.box_index, &command.x, &command.y,
+                    &command.width, &command.height);
             if (command.kind == ATHENA_PAINT_RECT)
             {
                 has_geometry = 1u;

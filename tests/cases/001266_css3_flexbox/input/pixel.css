@@ -1,0 +1,27 @@
+* { margin: 0; padding: 0; font-size: 16px; line-height: 16px; }
+html, body { width: 640px; height: 480px; }
+.container { display: flex; position: absolute; width: 160px; height: 50px; }
+.container > div { width: 20px; height: 10px; background: #ff0000; }
+.container > div:nth-child(2) { width: 30px; height: 20px; background: #00ff00; }
+.container > div:nth-child(3) { width: 40px; height: 30px; background: #0000ff; }
+#p-row { left: 0; top: 0; align-items: flex-start; }
+#p-row-reverse { left: 200px; top: 0; flex-direction: row-reverse; align-items: flex-end; }
+#p-column { left: 400px; top: 0; width: 50px; height: 160px; flex-direction: column; align-items: flex-start; }
+#p-column-reverse { left: 500px; top: 0; width: 50px; height: 160px; flex-direction: column-reverse; align-items: center; }
+.equal > div, .equal > div:nth-child(2), .equal > div:nth-child(3) { width: 20px; height: 10px; }
+#p-between, #p-around, #p-evenly { top: 100px; height: 40px; }
+#p-between { left: 0; justify-content: space-between; }
+#p-around { left: 200px; justify-content: space-around; }
+#p-evenly { left: 400px; justify-content: space-evenly; }
+.wrapped { width: 100px; height: 60px; flex-wrap: wrap; }
+.wrapped > div, .wrapped > div:nth-child(2), .wrapped > div:nth-child(3) { width: 40px; height: 10px; }
+#p-wrap { left: 0; top: 180px; align-content: flex-start; }
+#p-wrap-reverse { left: 150px; top: 180px; flex-wrap: wrap-reverse; align-content: flex-start; }
+#p-center { left: 300px; top: 180px; width: 120px; height: 60px; align-items: center; }
+#p-baseline { left: 450px; top: 180px; width: 120px; height: 60px; align-items: baseline; }
+#p-content-between { left: 0; top: 280px; align-content: space-between; }
+#p-content-around { left: 150px; top: 280px; align-content: space-around; }
+#p-content-evenly { left: 300px; top: 280px; align-content: space-evenly; }
+.stretch { width: 120px; height: 60px; align-items: stretch; }
+.stretch > div, .stretch > div:nth-child(2), .stretch > div:nth-child(3) { width: 20px; height: auto; }
+#p-stretch { left: 450px; top: 280px; }

@@ -443,6 +443,12 @@ CSS3_PROPERTY_EVIDENCE = {
     ("CSS_LOGICAL_1", "clear"): ("001265_css3_logical_keywords", "golden/keywords-v1.json"),
     ("CSS_LOGICAL_1", "text-align"): ("001265_css3_logical_keywords", "golden/keywords-v1.json"),
     ("CSS_LOGICAL_1", "caption-side"): ("001265_css3_logical_keywords", "golden/keywords-v1.json"),
+    ("CSS_FLEXBOX_1", "display"): ("001266_css3_flexbox", "golden/core-v1.json"),
+    ("CSS_FLEXBOX_1", "flex-direction"): ("001266_css3_flexbox", "golden/core-v1.json"),
+    ("CSS_FLEXBOX_1", "flex-wrap"): ("001266_css3_flexbox", "golden/core-v1.json"),
+    ("CSS_FLEXBOX_1", "justify-content"): ("001266_css3_flexbox", "golden/core-v1.json"),
+    ("CSS_FLEXBOX_1", "align-items"): ("001266_css3_flexbox", "golden/core-v1.json"),
+    ("CSS_FLEXBOX_1", "align-content"): ("001266_css3_flexbox", "golden/core-v1.json"),
 }
 
 

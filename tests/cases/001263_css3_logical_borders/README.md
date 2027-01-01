@@ -23,9 +23,9 @@ The normative references are CSS Logical Properties Level 1 sections [border wid
 
 ## Expected behavior
 
-The core package has **11,008 bytes**, 34 sections, ten paint commands, and FNV-1a `0x0674F88A`. Section 114 contains 101 records. Brave confirms all fifteen DOM rectangles and 120 physical width/style values. A later physical top width wins over a logical declaration; a later logical declaration and logical `!important` win in the other two cascade cases. A vertical block also advances subsequent horizontal siblings by the actual transformed block size.
+The core package has **11,008 bytes**, 35 sections, ten paint commands, and FNV-1a `0x87AAFCF9`. Section 114 contains 101 records. Brave confirms all fifteen DOM rectangles and 120 physical width/style values. A later physical top width wins over a logical declaration; a later logical declaration and logical `!important` win in the other two cascade cases. A vertical block also advances subsequent horizontal siblings by the actual transformed block size.
 
-The pixel package has **4,544 bytes**, 34 sections, FNV-1a `0x36F7C145`, and 36 records. Its three commands have no text runs or glyphs. Geometry is `(0,0,40,22)`, `(0,22,22,40)`, and `(0,62,22,32)`. Reference RGBA FNV-1a is `0x07661D2B`; both packages load with two sequential reads.
+The pixel package has **4,544 bytes**, 35 sections, FNV-1a `0x7BB921FD`, and 36 records. Its three commands have no text runs or glyphs. Geometry is `(0,0,40,22)`, `(0,22,22,40)`, and `(0,62,22,32)`. Reference RGBA FNV-1a is `0x07661D2B`; both packages load with two sequential reads.
 
 Brave **159.1.101.68** confirms the three rectangles, all solid styles, and all side colors. The comparison has **90 differing pixels / 307,200 = 0.029297%**, within the required 0.1% ceiling. Differences are antialias coverage on diagonal joins between different side colors; filled side regions and geometry match. D3D11 WARP/reference RGBA is byte-identical. The zero-radius D3D path clips bounded convex side polygons with the same distance rules and excludes the inner rectangle without a cache or additional draw calls.
 

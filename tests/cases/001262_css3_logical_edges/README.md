@@ -23,9 +23,9 @@ The normative references are CSS Logical Properties Level 1 sections [margins](h
 
 ## Expected behavior
 
-The core package has **9,664 bytes**, 35 sections, and FNV-1a `0x449DD33F`. Section 113 contains 66 sorted records. Horizontal margin/padding geometry is `(4, 8, 72, 38)` with margins `(8, 6, 12, 4)`. A later physical `margin-left: 20px` wins over a logical declaration, while logical `!important` preserves 12px.
+The core package has **9,664 bytes**, 36 sections, and FNV-1a `0x9FC98FA0`. Section 113 contains 66 sorted records. Horizontal margin/padding geometry is `(4, 8, 72, 38)` with margins `(8, 6, 12, 4)`. A later physical `margin-left: 20px` wins over a logical declaration, while logical `!important` preserves 12px.
 
-The pixel package has **4,352 bytes**, 35 sections, FNV-1a `0xFBC3F551`, and twelve records. Its commands have no text runs or glyphs. Horizontal padding geometry is `(0, 0, 72, 38)`, vertical is `(0, 38, 32, 56)`, and vertical-rl RTL is `(0, 94, 26, 47)`. Reference RGBA FNV-1a is `0xD6599D61`; both packages load with two sequential reads.
+The pixel package has **4,416 bytes**, 36 sections, FNV-1a `0x2A532905`, and twelve records. Its commands have no text runs or glyphs. Horizontal padding geometry is `(0, 0, 72, 38)`, vertical is `(0, 38, 32, 56)`, and vertical-rl RTL is `(0, 94, 26, 47)`. Reference RGBA FNV-1a is `0xD6599D61`; both packages load with two sequential reads.
 
 Writing-mode transforms swap Q4 lengths, percentages, auto flags, and float arrays together. Flow correction then accounts for the transformed block size, so the next sibling begins after the actual vertical box rather than the horizontal proxy box.
 

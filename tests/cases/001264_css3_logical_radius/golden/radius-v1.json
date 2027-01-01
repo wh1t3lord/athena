@@ -26,11 +26,11 @@
   "feature_id": 109,
   "negative_manifests": 2,
   "pixel_package": {
-    "bytes": 3904,
+    "bytes": 3968,
     "commands": 3,
-    "fnv1a": "0xF0576B31",
+    "fnv1a": "0x5D7F502E",
     "rgba_fnv1a": "0xA8C753DD",
-    "sections": 34,
+    "sections": 35,
     "sequential_reads": 2
   },
   "pixel_records": 12,
@@ -59,10 +59,10 @@
   },
   "section": 115,
   "spec_package": {
-    "bytes": 6208,
+    "bytes": 6272,
     "commands": 8,
-    "fnv1a": "0xA812AE3E",
-    "sections": 34,
+    "fnv1a": "0xD0BFFC82",
+    "sections": 35,
     "sequential_reads": 2
   },
   "status": "PASS"

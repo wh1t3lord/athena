@@ -538,9 +538,9 @@ XHTML|1.1 Second Edition|xml-namespaces|N/A:behavior-only|Resolve XHTML and fore
 XHTML|1.1 Second Edition|xml-well-formedness|N/A:behavior-only|Reject non-well-formed XML markup|000436|PASS|SPEC_GOLDEN tests/cases/001168_xhtml_profiles/golden/xhtml-v1.json; https://www.w3.org/TR/2010/REC-xhtml11-20101123#xml-well-formedness
 CSS_VARIABLES_1|1|--*|--*|Registry baseline for grammar, cascade, computed value, layout and paint|000437|IMPLEMENTING|https://www.w3.org/TR/css-variables-1/#defining-variables
 CSS_ALIGN_3|3|align-content|align-content|Registry baseline for grammar, cascade, computed value, layout and paint|000438|IMPLEMENTING|https://www.w3.org/TR/css-align-3/#align-justify-content
-CSS_FLEXBOX_1|1|align-content|align-content|Registry baseline for grammar, cascade, computed value, layout and paint|000438|IMPLEMENTING|https://www.w3.org/TR/css-flexbox-1/#align-content-property
+CSS_FLEXBOX_1|1|align-content|align-content|Registry baseline for grammar, cascade, computed value, layout and paint|000438|PASS|SPEC_GOLDEN tests/cases/001266_css3_flexbox/golden/core-v1.json; https://www.w3.org/TR/css-flexbox-1/#align-content-property
 CSS_ALIGN_3|3|align-items|align-items|Registry baseline for grammar, cascade, computed value, layout and paint|000439|IMPLEMENTING|https://www.w3.org/TR/css-align-3/#align-items-property
-CSS_FLEXBOX_1|1|align-items|align-items|Registry baseline for grammar, cascade, computed value, layout and paint|000439|IMPLEMENTING|https://www.w3.org/TR/css-flexbox-1/#align-items-property
+CSS_FLEXBOX_1|1|align-items|align-items|Registry baseline for grammar, cascade, computed value, layout and paint|000439|PASS|SPEC_GOLDEN tests/cases/001266_css3_flexbox/golden/core-v1.json; https://www.w3.org/TR/css-flexbox-1/#align-items-property
 CSS_ALIGN_3|3|align-self|align-self|Registry baseline for grammar, cascade, computed value, layout and paint|000440|IMPLEMENTING|https://www.w3.org/TR/css-align-3/#align-self-property
 CSS_FLEXBOX_1|1|align-self|align-self|Registry baseline for grammar, cascade, computed value, layout and paint|000440|IMPLEMENTING|https://www.w3.org/TR/css-flexbox-1/#align-items-property
 CSS_INLINE_3|3|alignment-baseline|alignment-baseline|Registry baseline for grammar, cascade, computed value, layout and paint|000441|IMPLEMENTING|https://www.w3.org/TR/css-inline-3/#alignment-baseline-property
@@ -764,7 +764,7 @@ CSS_2_1|2.1|display|display|Registry baseline for grammar, cascade, computed val
 CSS_DISPLAY_3|3|display|display|Registry baseline for grammar, cascade, computed value, layout and paint|000565|PASS|SPEC_GOLDEN tests/cases/001246_css3_display/golden/display-v1.json; https://www.w3.org/TR/css-display-3/#the-display-properties
 CSS_GRID_3|3|display|display|Registry baseline for grammar, cascade, computed value, layout and paint|000565|IMPLEMENTING|https://www.w3.org/TR/css-grid-3/#grid-lanes-containers
 CSS_RUBY_1|1|display|display|Registry baseline for grammar, cascade, computed value, layout and paint|000565|PASS|SPEC_GOLDEN tests/cases/001255_css3_ruby/golden/ruby-v1.json; https://www.w3.org/TR/css-ruby-1/#ruby-display
-CSS_FLEXBOX_1|1|display|display|Registry baseline for grammar, cascade, computed value, layout and paint|000565|IMPLEMENTING|https://www.w3.org/TR/css-flexbox-1/#flex-containers
+CSS_FLEXBOX_1|1|display|display|Registry baseline for grammar, cascade, computed value, layout and paint|000565|PASS|SPEC_GOLDEN tests/cases/001266_css3_flexbox/golden/core-v1.json; https://www.w3.org/TR/css-flexbox-1/#flex-containers
 CSS_GRID_1|1|display|display|Registry baseline for grammar, cascade, computed value, layout and paint|000565|IMPLEMENTING|https://www.w3.org/TR/css-grid-1/#grid-containers
 CSS_GRID_2|2|display|display|Registry baseline for grammar, cascade, computed value, layout and paint|000565|IMPLEMENTING|https://www.w3.org/TR/css-grid-2/#grid-containers
 CSS_DISPLAY_3|3|display-or-not|display-or-not|Registry baseline for grammar, cascade, computed value, layout and paint|000566|IMPLEMENTING|https://www.w3.org/TR/css-display-3/#box-suppress
@@ -788,11 +788,11 @@ FILTER_EFFECTS_1|1|filter|filter|Registry baseline for grammar, cascade, compute
 CSS_GRID_3|3|fit-tolerance|fit-tolerance|Registry baseline for grammar, cascade, computed value, layout and paint|000581|IMPLEMENTING|https://www.w3.org/TR/css-grid-3/#placement-tolerance
 CSS_FLEXBOX_1|1|flex|flex|Registry baseline for grammar, cascade, computed value, layout and paint|000582|IMPLEMENTING|https://www.w3.org/TR/css-flexbox-1/#flex-property
 CSS_FLEXBOX_1|1|flex-basis|flex-basis|Registry baseline for grammar, cascade, computed value, layout and paint|000583|IMPLEMENTING|https://www.w3.org/TR/css-flexbox-1/#flex-basis-property
-CSS_FLEXBOX_1|1|flex-direction|flex-direction|Registry baseline for grammar, cascade, computed value, layout and paint|000584|IMPLEMENTING|https://www.w3.org/TR/css-flexbox-1/#flex-direction-property
+CSS_FLEXBOX_1|1|flex-direction|flex-direction|Registry baseline for grammar, cascade, computed value, layout and paint|000584|PASS|SPEC_GOLDEN tests/cases/001266_css3_flexbox/golden/core-v1.json; https://www.w3.org/TR/css-flexbox-1/#flex-direction-property
 CSS_FLEXBOX_1|1|flex-flow|flex-flow|Registry baseline for grammar, cascade, computed value, layout and paint|000585|IMPLEMENTING|https://www.w3.org/TR/css-flexbox-1/#flex-flow-property
 CSS_FLEXBOX_1|1|flex-grow|flex-grow|Registry baseline for grammar, cascade, computed value, layout and paint|000586|IMPLEMENTING|https://www.w3.org/TR/css-flexbox-1/#flex-grow-property
 CSS_FLEXBOX_1|1|flex-shrink|flex-shrink|Registry baseline for grammar, cascade, computed value, layout and paint|000587|IMPLEMENTING|https://www.w3.org/TR/css-flexbox-1/#flex-shrink-property
-CSS_FLEXBOX_1|1|flex-wrap|flex-wrap|Registry baseline for grammar, cascade, computed value, layout and paint|000588|IMPLEMENTING|https://www.w3.org/TR/css-flexbox-1/#flex-wrap-property
+CSS_FLEXBOX_1|1|flex-wrap|flex-wrap|Registry baseline for grammar, cascade, computed value, layout and paint|000588|PASS|SPEC_GOLDEN tests/cases/001266_css3_flexbox/golden/core-v1.json; https://www.w3.org/TR/css-flexbox-1/#flex-wrap-property
 CSS_1|1 revised 11 Apr 2008|float|float|Registry baseline for grammar, cascade, computed value, layout and paint|000589|PASS|SPEC_GOLDEN tests/cases/001208_css1_float_clear/golden/float-v1.json; https://www.w3.org/TR/2008/REC-CSS1-20080411/#float
 CSS_2_0|2.0 original|float|float|Registry baseline for grammar, cascade, computed value, layout and paint|000589|PASS|SPEC_GOLDEN tests/cases/001208_css1_float_clear/golden/float-v1.json; https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-float
 CSS_2_1|2.1|float|float|Registry baseline for grammar, cascade, computed value, layout and paint|000589|PASS|SPEC_GOLDEN tests/cases/001208_css1_float_clear/golden/float-v1.json; https://www.w3.org/TR/2011/REC-CSS2-20110607/#propdef-float
@@ -905,7 +905,7 @@ CSS_POSITION_3|3|inset-inline-start|inset-inline-start|Registry baseline for gra
 CSS_LOGICAL_1|1|inset-inline-start|inset-inline-start|Registry baseline for grammar, cascade, computed value, layout and paint|000647|PASS|SPEC_GOLDEN tests/cases/001262_css3_logical_edges/golden/edges-v1.json; https://www.w3.org/TR/css-logical-1/#position-properties
 CSS_COMPOSITING_1|1|isolation|isolation|Registry baseline for grammar, cascade, computed value, layout and paint|000648|IMPLEMENTING|https://www.w3.org/TR/compositing-1/#isolation
 CSS_ALIGN_3|3|justify-content|justify-content|Registry baseline for grammar, cascade, computed value, layout and paint|000649|IMPLEMENTING|https://www.w3.org/TR/css-align-3/#align-justify-content
-CSS_FLEXBOX_1|1|justify-content|justify-content|Registry baseline for grammar, cascade, computed value, layout and paint|000649|IMPLEMENTING|https://www.w3.org/TR/css-flexbox-1/#justify-content-property
+CSS_FLEXBOX_1|1|justify-content|justify-content|Registry baseline for grammar, cascade, computed value, layout and paint|000649|PASS|SPEC_GOLDEN tests/cases/001266_css3_flexbox/golden/core-v1.json; https://www.w3.org/TR/css-flexbox-1/#justify-content-property
 CSS_ALIGN_3|3|justify-items|justify-items|Registry baseline for grammar, cascade, computed value, layout and paint|000650|IMPLEMENTING|https://www.w3.org/TR/css-align-3/#justify-items-property
 CSS_ALIGN_3|3|justify-self|justify-self|Registry baseline for grammar, cascade, computed value, layout and paint|000651|IMPLEMENTING|https://www.w3.org/TR/css-align-3/#justify-self-property
 CSS_2_0|2.0 original|left|left|Registry baseline for grammar, cascade, computed value, layout and paint|000652|PASS|SPEC_GOLDEN tests/cases/001217_css2_position/golden/position-v1.json; https://www.w3.org/TR/1998/REC-CSS2-19980512/#propdef-left

@@ -1,0 +1,71 @@
+{
+  "browser": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "chromium_normal_flow_keywords_normalized": true,
+    "core_computed_exact": 34,
+    "pixel": {
+      "channel_deltas": 0,
+      "differing_pixels": 0,
+      "max_channel_delta": 0,
+      "ratio": 0.0,
+      "threshold": 0.001,
+      "threshold_pass": true,
+      "total_pixels": 307200
+    },
+    "pixel_computed_exact": 15
+  },
+  "browser_pixel_exact": true,
+  "browser_pixel_threshold": 0.001,
+  "browser_pixel_threshold_pass": true,
+  "core_package": {
+    "bytes": 35520,
+    "fnv1a": "0xF34689DD",
+    "sections": 32,
+    "sequential_reads": 2
+  },
+  "d3d_non_windows_rejection": false,
+  "d3d_reference_parity": true,
+  "deterministic_crlf_sources": true,
+  "deterministic_repeated_bake": true,
+  "deterministic_reversed_source_order": true,
+  "feature_id": 110,
+  "negative_manifests": 2,
+  "pixel_package": {
+    "batches": 45,
+    "bytes": 24192,
+    "commands": 45,
+    "draw_calls": 45,
+    "fnv1a": "0xBAB95CAA",
+    "rgba_fnv1a": "0x272DD595",
+    "sections": 32,
+    "sequential_reads": 2
+  },
+  "pixel_records": 15,
+  "pixel_scope": "definite containers, existing item sizes, directions, wrapping, justification and cross-axis alignment",
+  "profile": "CSS_FLEXBOX_1_CONTAINERS",
+  "record_bytes": 12,
+  "records": 34,
+  "schema": 1,
+  "scope": {
+    "both_display_modes": true,
+    "browser_identical_claimed": false,
+    "cascade_and_invalid_value_rejection": true,
+    "complete_css_flexbox1": false,
+    "five_align_item_values": true,
+    "flex_grow_shrink_basis": false,
+    "font_raster_parity_claimed": false,
+    "four_directions": true,
+    "full_w3c_suite": false,
+    "intrinsic_auto_container_sizing": false,
+    "item_order_and_align_self": false,
+    "min_max_flex_resolution": false,
+    "normal_and_css_wide_keywords": true,
+    "pixel_snapped_solid_rectangles": true,
+    "seven_align_content_values": true,
+    "six_justify_values": true,
+    "three_wrap_modes": true,
+    "two_read_precomputed_layout": true
+  },
+  "section": 117,
+  "status": "PASS"
+}

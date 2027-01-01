@@ -149,6 +149,7 @@ from logical1_edges_evidence import outputs as generate_logical1_edges_evidence
 from logical1_borders_evidence import outputs as generate_logical1_borders_evidence
 from logical1_radius_evidence import outputs as generate_logical1_radius_evidence
 from logical1_keywords_evidence import outputs as generate_logical1_keywords_evidence
+from flexbox1_evidence import outputs as generate_flexbox1_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -323,11 +324,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 352),
-        "vs17": ("v141", 352),
-        "vs19": ("v142", 419),
-        "vs22": ("v143", 419),
-        "vs26": ("v145", 419),
+        "vs13": ("v120", 357),
+        "vs17": ("v141", 357),
+        "vs19": ("v142", 424),
+        "vs22": ("v143", 424),
+        "vs26": ("v145", 424),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -7133,7 +7134,7 @@ def validate_logical1():
     fields = golden_fields(directory, "logical-manifest.txt")
     for key, value in (("schema", 1), ("feature_id", 109), ("section", 112),
             ("record_bytes", 12), ("records", 26), ("boxes", 12), ("commands", 4),
-            ("negative_manifests", 2), ("package_bytes", 6080), ("package_sections", 33),
+            ("negative_manifests", 2), ("package_bytes", 6144), ("package_sections", 34),
             ("rgba_fnv1a", 0xBF9617C5), ("sequential_reads", 2), ("computed_exact", 5),
             ("geometry_exact", 5), ("raster_differing_pixels", 0), ("raster_total_pixels", 307200),
             ("raster_threshold_per_mille", 1), ("raster_threshold_pass", 1),
@@ -7149,7 +7150,7 @@ def validate_logical1():
         if int(fields[key], 0) != value:
             fail("CSS3 logical manifest mismatch: " + key)
     if fields["profile"] != "CSS_LOGICAL_1_DIMENSIONS" or fields["status"] != "PASS" or \
-            fields["package_fnv1a"] != "0xFC49A385" or \
+            fields["package_fnv1a"] != "0x89BE507D" or \
             fields["pixel_scope"] != "block-horizontal-vertical-transparent-text" or \
             float(fields["raster_ratio_per_mille"]) != 0.0:
         fail("CSS3 logical profile/status/identity mismatch")
@@ -7170,7 +7171,7 @@ def validate_logical1():
     package = evidence["package"]
     binary = (directory / "logical-v1.athb").read_bytes()
     if len(binary) != package["bytes"] or package["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
-            package["sections"] != 33 or package["sequential_reads"] != 2:
+            package["sections"] != 34 or package["sequential_reads"] != 2:
         fail("CSS3 logical package identity mismatch")
     rgba = (directory / "logical-v1.rgba").read_bytes()
     if len(rgba) != 640 * 480 * 4 or package["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
@@ -7215,8 +7216,8 @@ def validate_logical1_edges():
     fields = golden_fields(directory, "edges-manifest.txt")
     for key, value in (("schema", 1), ("feature_id", 109), ("section", 113),
             ("record_bytes", 14), ("records", 66), ("pixel_records", 12), ("negative_manifests", 2),
-            ("spec_package_bytes", 9664), ("spec_package_sections", 35), ("spec_commands", 3),
-            ("pixel_package_bytes", 4352), ("pixel_package_sections", 35),
+            ("spec_package_bytes", 9664), ("spec_package_sections", 36), ("spec_commands", 3),
+            ("pixel_package_bytes", 4416), ("pixel_package_sections", 36),
             ("rgba_fnv1a", 0xD6599D61), ("pixel_commands", 3), ("sequential_reads", 2),
             ("computed_exact", 3), ("geometry_exact", 3), ("raster_differing_pixels", 0),
             ("raster_total_pixels", 307200), ("raster_threshold_per_mille", 1),
@@ -7233,8 +7234,8 @@ def validate_logical1_edges():
         if int(fields[key], 0) != value:
             fail("CSS3 logical edges manifest mismatch: " + key)
     if fields["profile"] != "CSS_LOGICAL_1_EDGES" or fields["status"] != "PASS" or \
-            fields["spec_package_fnv1a"] != "0x449DD33F" or \
-            fields["pixel_package_fnv1a"] != "0xFBC3F551" or \
+            fields["spec_package_fnv1a"] != "0x9FC98FA0" or \
+            fields["pixel_package_fnv1a"] != "0x2A532905" or \
             fields["pixel_scope"] != "horizontal-vertical-padding-zero-margins" or \
             float(fields["raster_ratio_per_mille"]) != 0.0:
         fail("CSS3 logical edges profile/status/identity mismatch")
@@ -7256,7 +7257,7 @@ def validate_logical1_edges():
         binary = (directory / (name + "-v1.athb")).read_bytes()
         expected = evidence[key]
         if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
-                expected["sections"] != 35 or expected["sequential_reads"] != 2:
+                expected["sections"] != 36 or expected["sequential_reads"] != 2:
             fail("CSS3 logical edges package identity mismatch: " + name)
     rgba = (directory / "pixel-v1.rgba").read_bytes()
     if len(rgba) != 640 * 480 * 4 or \
@@ -7304,8 +7305,8 @@ def validate_logical1_borders():
     fields = golden_fields(directory, "borders-manifest.txt")
     for key, value in (("schema", 1), ("feature_id", 109), ("section", 114),
             ("record_bytes", 16), ("records", 101), ("pixel_records", 36), ("negative_manifests", 2),
-            ("spec_package_bytes", 11008), ("spec_package_sections", 34), ("spec_commands", 10),
-            ("pixel_package_bytes", 4544), ("pixel_package_sections", 34),
+            ("spec_package_bytes", 11008), ("spec_package_sections", 35), ("spec_commands", 10),
+            ("pixel_package_bytes", 4544), ("pixel_package_sections", 35),
             ("rgba_fnv1a", 0x07661D2B), ("pixel_commands", 3), ("sequential_reads", 2),
             ("core_computed_exact", 120), ("core_geometry_exact", 15),
             ("pixel_geometry_exact", 3), ("pixel_style_exact", 36),
@@ -7325,8 +7326,8 @@ def validate_logical1_borders():
         if int(fields[key], 0) != value:
             fail("CSS3 logical borders manifest mismatch: " + key)
     if fields["profile"] != "CSS_LOGICAL_1_BORDERS" or fields["status"] != "PASS" or \
-            fields["spec_package_fnv1a"] != "0x0674F88A" or \
-            fields["pixel_package_fnv1a"] != "0x36F7C145" or \
+            fields["spec_package_fnv1a"] != "0x87AAFCF9" or \
+            fields["pixel_package_fnv1a"] != "0x7BB921FD" or \
             fields["pixel_scope"] != "solid-border-rings-diagonal-antialias" or \
             float(fields["raster_ratio_per_mille"]) > 1.0:
         fail("CSS3 logical borders profile/status/identity mismatch")
@@ -7348,7 +7349,7 @@ def validate_logical1_borders():
         binary = (directory / (name + "-v1.athb")).read_bytes()
         expected = evidence[key]
         if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
-                expected["sections"] != 34 or expected["sequential_reads"] != 2:
+                expected["sections"] != 35 or expected["sequential_reads"] != 2:
             fail("CSS3 logical borders package identity mismatch: " + name)
     rgba = (directory / "pixel-v1.rgba").read_bytes()
     if len(rgba) != 640 * 480 * 4 or \
@@ -7400,8 +7401,8 @@ def validate_logical1_radius():
     fields = golden_fields(directory, "radius-manifest.txt")
     for key, value in (("schema", 1), ("feature_id", 109), ("section", 115),
             ("record_bytes", 16), ("records", 16), ("pixel_records", 12), ("negative_manifests", 2),
-            ("spec_package_bytes", 6208), ("spec_package_sections", 34), ("spec_commands", 8),
-            ("pixel_package_bytes", 3904), ("pixel_package_sections", 34),
+            ("spec_package_bytes", 6272), ("spec_package_sections", 35), ("spec_commands", 8),
+            ("pixel_package_bytes", 3968), ("pixel_package_sections", 35),
             ("rgba_fnv1a", 0xA8C753DD), ("pixel_commands", 3), ("sequential_reads", 2),
             ("core_computed_exact", 24), ("core_geometry_exact", 7),
             ("pixel_geometry_exact", 3), ("pixel_radius_exact", 12),
@@ -7420,8 +7421,8 @@ def validate_logical1_radius():
         if int(fields[key], 0) != value:
             fail("CSS3 logical radius manifest mismatch: " + key)
     if fields["profile"] != "CSS_LOGICAL_1_RADII" or fields["status"] != "PASS" or \
-            fields["spec_package_fnv1a"] != "0xA812AE3E" or \
-            fields["pixel_package_fnv1a"] != "0xF0576B31" or \
+            fields["spec_package_fnv1a"] != "0xD0BFFC82" or \
+            fields["pixel_package_fnv1a"] != "0x5D7F502E" or \
             fields["pixel_scope"] != "nonzero-corners-hard-edge-bounded-antialias" or \
             float(fields["raster_ratio_per_mille"]) > 1.0:
         fail("CSS3 logical radius profile/status/identity mismatch")
@@ -7443,7 +7444,7 @@ def validate_logical1_radius():
         binary = (directory / (name + "-v1.athb")).read_bytes()
         expected = evidence[key]
         if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
-                expected["sections"] != 34 or expected["sequential_reads"] != 2:
+                expected["sections"] != 35 or expected["sequential_reads"] != 2:
             fail("CSS3 logical radius package identity mismatch: " + name)
     rgba = (directory / "pixel-v1.rgba").read_bytes()
     if len(rgba) != 640 * 480 * 4 or \
@@ -7492,8 +7493,8 @@ def validate_logical1_keywords():
     fields = golden_fields(directory, "keywords-manifest.txt")
     for key, value in (("schema", 1), ("feature_id", 109), ("section", 116),
             ("record_bytes", 12), ("records", 28), ("pixel_records", 8), ("negative_manifests", 2),
-            ("spec_package_bytes", 14912), ("spec_package_sections", 36), ("spec_commands", 64),
-            ("pixel_package_bytes", 7552), ("pixel_package_sections", 35),
+            ("spec_package_bytes", 14976), ("spec_package_sections", 37), ("spec_commands", 64),
+            ("pixel_package_bytes", 7552), ("pixel_package_sections", 36),
             ("rgba_fnv1a", 0x253474C5), ("pixel_commands", 8), ("sequential_reads", 2),
             ("computed_exact", 24), ("caption_chromium_delta", 4),
             ("float_geometry_exact", 5), ("inline_block_geometry_exact", 3),
@@ -7511,8 +7512,8 @@ def validate_logical1_keywords():
         if int(fields[key], 0) != value:
             fail("CSS3 logical keywords manifest mismatch: " + key)
     if fields["profile"] != "CSS_LOGICAL_1_KEYWORDS" or fields["status"] != "PASS" or \
-            fields["spec_package_fnv1a"] != "0x0649151C" or \
-            fields["pixel_package_fnv1a"] != "0xDA604033" or \
+            fields["spec_package_fnv1a"] != "0x5B328215" or \
+            fields["pixel_package_fnv1a"] != "0x8AE1AFBD" or \
             fields["pixel_scope"] != "logical-floats-clear-empty-inline-block" or \
             float(fields["raster_ratio_per_mille"]) != 0.0:
         fail("CSS3 logical keywords profile/status/identity mismatch")
@@ -7534,7 +7535,7 @@ def validate_logical1_keywords():
         binary = (directory / (name + "-v1.athb")).read_bytes()
         expected = evidence[key]
         if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
-                expected["sections"] != (36 if name == "keywords" else 35) or expected["sequential_reads"] != 2:
+                expected["sections"] != (37 if name == "keywords" else 36) or expected["sequential_reads"] != 2:
             fail("CSS3 logical keywords package identity mismatch: " + name)
     rgba = (directory / "pixel-v1.rgba").read_bytes()
     if len(rgba) != 640 * 480 * 4 or \
@@ -7574,6 +7575,98 @@ def validate_logical1_keywords():
     if "ATHENA_PACKAGE_SECTION_LOGICAL_KEYWORDS_1 = 116" not in header or \
             "ATHENA_LOGICAL1_ENABLED=0" not in cmake:
         fail("CSS3 logical keywords section/compile-disabled contract is missing")
+
+
+def validate_flexbox1():
+    directory = ROOT / "tests/cases/001266_css3_flexbox/golden"
+    fields = golden_fields(directory, "core-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 110), ("section", 117),
+            ("record_bytes", 12), ("records", 34), ("pixel_records", 15), ("negative_manifests", 2),
+            ("core_package_bytes", 35520), ("core_package_sections", 32),
+            ("pixel_package_bytes", 24192), ("pixel_package_sections", 32),
+            ("rgba_fnv1a", 0x272DD595), ("pixel_commands", 45), ("pixel_batches", 45),
+            ("pixel_draw_calls", 45), ("sequential_reads", 2), ("core_computed_exact", 34),
+            ("pixel_computed_exact", 15), ("raster_differing_pixels", 0),
+            ("raster_total_pixels", 307200), ("raster_threshold_per_mille", 1),
+            ("raster_threshold_pass", 1), ("raster_exact", 1),
+            ("deterministic_repeated", 1), ("deterministic_reversed_crlf", 1),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0),
+            ("both_display_modes", 1), ("four_directions", 1), ("three_wrap_modes", 1),
+            ("six_justify_values", 1), ("five_align_item_values", 1),
+            ("seven_align_content_values", 1), ("normal_and_css_wide_keywords", 1),
+            ("pixel_snapped_solid_rectangles", 1), ("flex_grow_shrink_basis", 0),
+            ("item_order_and_align_self", 0), ("intrinsic_auto_container_sizing", 0),
+            ("min_max_flex_resolution", 0), ("complete_css_flexbox1", 0), ("full_w3c_suite", 0),
+            ("font_raster_parity_claimed", 0), ("browser_identical_claimed", 0)):
+        if int(fields[key], 0) != value:
+            fail("Flexbox manifest mismatch: " + key)
+    if fields["profile"] != "CSS_FLEXBOX_1_CONTAINERS" or fields["status"] != "PASS" or \
+            fields["core_package_fnv1a"] != "0xF34689DD" or \
+            fields["pixel_package_fnv1a"] != "0xBAB95CAA" or \
+            fields["pixel_scope"] != "definite-containers-existing-item-sizes" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Flexbox profile/status/identity mismatch")
+    for path, content in generate_flexbox1_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Flexbox reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "core-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_FLEXBOX_1_CONTAINERS" or \
+            evidence["status"] != "PASS" or evidence["feature_id"] != 110 or \
+            evidence["section"] != 117 or evidence["record_bytes"] != 12 or \
+            evidence["records"] != 34 or evidence["pixel_records"] != 15 or \
+            evidence["negative_manifests"] != 2 or not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or \
+            not evidence["deterministic_crlf_sources"] or not evidence["browser_pixel_exact"] or \
+            (sys.platform == "win32" and not evidence["d3d_reference_parity"]) or \
+            (sys.platform != "win32" and not evidence["d3d_non_windows_rejection"]):
+        fail("Flexbox evidence inventory mismatch")
+    for name, key in (("core", "core_package"), ("pixel", "pixel_package")):
+        binary = (directory / (name + "-v1.athb")).read_bytes()
+        expected = evidence[key]
+        if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+                expected["sections"] != 32 or expected["sequential_reads"] != 2:
+            fail("Flexbox package identity mismatch: " + name)
+    rgba = (directory / "pixel-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or \
+            evidence["pixel_package"]["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("Flexbox RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["core_computed_exact"] != 34 or browser["pixel_computed_exact"] != 15 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            not browser["chromium_normal_flow_keywords_normalized"] or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or pixel["channel_deltas"] != 0 or not pixel["threshold_pass"]:
+        fail("Flexbox Brave comparison mismatch")
+    for name in ("browser-core", "browser-pixel"):
+        metadata = json.loads((directory / (name + ".json")).read_text(encoding="utf-8"))
+        browser_png = (directory / (name + ".png")).read_bytes()
+        if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+                metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+            fail("Flexbox Brave capture identity mismatch: " + name)
+    scope = evidence["scope"]
+    for key in ("both_display_modes", "four_directions", "three_wrap_modes", "six_justify_values",
+                "five_align_item_values", "seven_align_content_values", "normal_and_css_wide_keywords",
+                "cascade_and_invalid_value_rejection", "pixel_snapped_solid_rectangles",
+                "two_read_precomputed_layout"):
+        if not scope[key]:
+            fail("Flexbox implemented-scope mismatch: " + key)
+    for key in ("flex_grow_shrink_basis", "item_order_and_align_self", "intrinsic_auto_container_sizing",
+                "min_max_flex_resolution", "complete_css_flexbox1", "full_w3c_suite",
+                "font_raster_parity_claimed", "browser_identical_claimed"):
+        if scope[key]:
+            fail("Flexbox scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_flexbox_smoke", "athena_css3_flexbox_disabled_smoke",
+                   "athena_css3_flexbox_pixel_smoke", "athena_css3_flexbox_d3d11_smoke",
+                   "athena_css3_flexbox_corpus", "athena_implementation_flexbox1_disabled_cpp11"):
+        if target not in cmake:
+            fail("Flexbox CTest registration is incomplete: " + target)
+    header = (ROOT / "athena.h").read_text(encoding="utf-8")
+    if "ATHENA_PACKAGE_SECTION_FLEX_CONTAINER_1 = 117" not in header or \
+            "ATHENA_FLEXBOX1_ENABLED=0" not in cmake:
+        fail("Flexbox section/compile-disabled contract is missing")
 
 
 def validate_document_nodes():
@@ -8094,8 +8187,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 284:
-        fail("VS2013 runner must invoke 284 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 288:
+        fail("VS2013 runner must invoke 288 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -8186,6 +8279,10 @@ def validate_native_runners():
         "athena_css3_logical_keywords_disabled_smoke.exe",
         "athena_css3_logical_keywords_pixel_smoke.exe",
         "athena_css3_logical_keywords_d3d11_smoke.exe",
+        "athena_css3_flexbox_smoke.exe",
+        "athena_css3_flexbox_disabled_smoke.exe",
+        "athena_css3_flexbox_pixel_smoke.exe",
+        "athena_css3_flexbox_d3d11_smoke.exe",
     )
     for name in legacy_render:
         if name not in legacy_tests:
@@ -8419,6 +8516,7 @@ def main():
         validate_logical1_borders()
         validate_logical1_radius()
         validate_logical1_keywords()
+        validate_flexbox1()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

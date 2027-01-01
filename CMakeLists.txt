@@ -3070,6 +3070,22 @@ if(ATHENA_BUILD_TESTS)
     add_test(NAME athena_css3_grid_implicit_d3d11_smoke COMMAND athena_css3_grid_implicit_d3d11_smoke
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001287_css3_grid_implicit/golden/implicit-v1.athb")
 
+    add_executable(athena_css3_grid_order_smoke
+        tests/cases/001288_css3_grid_order/css3_grid_order_smoke.c)
+    target_link_libraries(athena_css3_grid_order_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_css3_grid_order_smoke)
+    set_target_properties(athena_css3_grid_order_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_css3_grid_order_smoke COMMAND athena_css3_grid_order_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001288_css3_grid_order/golden/order-v1.athb"
+        "${CMAKE_CURRENT_BINARY_DIR}/css3-grid-order-pixel.rgba")
+    add_executable(athena_css3_grid_order_d3d11_smoke
+        tests/cases/001288_css3_grid_order/css3_grid_order_d3d11_smoke.c)
+    target_link_libraries(athena_css3_grid_order_d3d11_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_css3_grid_order_d3d11_smoke)
+    set_target_properties(athena_css3_grid_order_d3d11_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_css3_grid_order_d3d11_smoke COMMAND athena_css3_grid_order_d3d11_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001288_css3_grid_order/golden/order-v1.athb")
+
     add_executable(athena_css3_inline_upstream_smoke
         tests/cases/001247_css3_inline/css3_inline_upstream_smoke.c)
     target_link_libraries(athena_css3_inline_upstream_smoke PRIVATE athena_implementation_cpp11)
@@ -3907,6 +3923,10 @@ if(ATHENA_BUILD_TESTS)
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/grid1_implicit_evidence.py"
             --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_css3_grid_implicit_smoke>
             --d3d-smoke $<TARGET_FILE:athena_css3_grid_implicit_d3d11_smoke> --check)
+        add_test(NAME athena_css3_grid_order_corpus COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/grid1_order_evidence.py"
+            --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_css3_grid_order_smoke>
+            --d3d-smoke $<TARGET_FILE:athena_css3_grid_order_d3d11_smoke> --check)
         add_test(NAME athena_html51_temporal_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/html51_temporal_evidence.py" --check)
         add_test(NAME athena_html52_delta_corpus COMMAND "${Python3_EXECUTABLE}"

@@ -171,6 +171,7 @@ from grid1_explicit_evidence import outputs as generate_grid1_explicit_evidence
 from grid1_spanning_evidence import outputs as generate_grid1_spanning_evidence
 from grid1_named_evidence import outputs as generate_grid1_named_evidence
 from grid1_implicit_evidence import outputs as generate_grid1_implicit_evidence
+from grid1_order_evidence import outputs as generate_grid1_order_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -345,11 +346,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 403),
-        "vs17": ("v141", 403),
-        "vs19": ("v142", 470),
-        "vs22": ("v143", 470),
-        "vs26": ("v145", 470),
+        "vs13": ("v120", 405),
+        "vs17": ("v141", 405),
+        "vs19": ("v142", 472),
+        "vs22": ("v143", 472),
+        "vs26": ("v145", 472),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -9309,6 +9310,82 @@ def validate_grid1_implicit():
         fail("Grid implicit implementation is missing")
 
 
+def validate_grid1_order():
+    directory = ROOT / "tests/cases/001288_css3_grid_order/golden"
+    fields = golden_fields(directory, "order-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 111), ("container_records", 3),
+            ("track_records", 14), ("item_records", 10), ("clip_records", 10),
+            ("named_rectangles", 13), ("commands", 10), ("batches", 10), ("draw_calls", 10),
+            ("negative_manifests", 2), ("out_of_range_span_rejection", 1),
+            ("package_bytes", 8192), ("package_sections", 34), ("rgba_fnv1a", 0x91208305),
+            ("sequential_reads", 2), ("browser_rectangles_exact", 13), ("raster_differing_pixels", 0),
+            ("raster_total_pixels", 307200), ("raster_threshold_pass", 1), ("raster_exact", 1),
+            ("deterministic_repeated", 1), ("deterministic_reversed_crlf", 1),
+            ("stable_order_sort", 1), ("auto_order_placement", 1), ("definite_order_placement", 1),
+            ("order_modified_painting", 1), ("definite_overlap", 1), ("display_order_records", 1),
+            ("fully_auto_cursor_independence", 1), ("implicit_tracks", 0), ("intrinsic_auto_tracks", 0),
+            ("complete_css_grid1", 0), ("full_w3c_suite", 0),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Grid order manifest mismatch: " + key)
+    if fields["profile"] != "CSS_GRID_1_ORDER" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0x97C35A9A" or \
+            fields["pixel_scope"] != "order-modified-placement-painting-grid-rectangles" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Grid order profile/status/identity mismatch")
+    for path, content in generate_grid1_order_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Grid order reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "order-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_GRID_1_ORDER" or \
+            evidence["status"] != "PASS" or evidence["feature_id"] != 111 or \
+            evidence["container_records"] != 3 or evidence["track_records"] != 14 or \
+            evidence["item_records"] != 10 or evidence["named_rectangles"] != 13 or \
+            evidence["commands"] != 10 or evidence["batches"] != 10 or evidence["draw_calls"] != 10 or \
+            not evidence["browser_pixel_exact"] or not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or not evidence["deterministic_crlf_sources"]:
+        fail("Grid order evidence inventory mismatch")
+    binary = (directory / "order-v1.athb").read_bytes()
+    expected = evidence["package"]
+    if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["sections"] != 34 or expected["sequential_reads"] != 2:
+        fail("Grid order package identity mismatch")
+    rgba = (directory / "order-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("Grid order RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["rectangles_exact"] != 13 or browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or not pixel["threshold_pass"]:
+        fail("Grid order Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-order.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-order.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("Grid order Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("stable_order_sort", "auto_order_placement", "definite_order_placement",
+                "order_modified_painting", "definite_overlap", "display_order_records",
+                "fully_auto_cursor_independence"):
+        if not scope[key]:
+            fail("Grid order implemented-scope mismatch: " + key)
+    for key in ("implicit_tracks", "intrinsic_auto_tracks", "complete_css_grid1",
+                "full_w3c_suite", "browser_identical_claimed"):
+        if scope[key]:
+            fail("Grid order scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_grid_order_smoke", "athena_css3_grid_order_d3d11_smoke",
+                   "athena_css3_grid_order_corpus"):
+        if target not in cmake:
+            fail("Grid order CTest registration is incomplete: " + target)
+    source = (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8")
+    if "grid1_order_value" not in source or "grid1_order_" not in source or \
+            "layout.grid1_items_" not in source:
+        fail("Grid order implementation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -9827,8 +9904,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 333:
-        fail("VS2013 runner must invoke 333 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 335:
+        fail("VS2013 runner must invoke 335 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -10184,6 +10261,7 @@ def main():
         validate_grid1_spanning()
         validate_grid1_named()
         validate_grid1_implicit()
+        validate_grid1_order()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

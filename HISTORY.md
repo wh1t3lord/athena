@@ -7188,3 +7188,31 @@
    - Manifest gate: **1 287 cases**, **2 370 mappings**, solutions **5/5**, native registration **333**, registry **1 099 / 215 PASS**, solutions **403/403/470/470/470**. Feature generator — zero changed files.
    - Добавлены GUID `286/287` во все committed solutions. Committed verifier завершил **333 native tests**, `Native solution verification passed: vs26`, exit code 0.
    - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **67 пунктов**. Следующий этап — **5.12.2.3.2**: stable order-modified placement и painting.
+
+
+
+## 2027-01-02 — Этап 5.12.2.3.2: Order-modified Grid placement и painting
+
+1. **Overlap и placement oracle.**
+   - Создан `tests/cases/001288_css3_grid_order`: overlap container, три fully automatic items с DOM order 3/1/2 и definite container с дополнительным auto item.
+   - Brave **159.1.101.68** подтвердил **13 DOMRects** и order-dependent painting: full-size red закрывает green, blue bottom-right рисуется последним. Auto items занимают columns в порядке green/blue/red по `order=1/2/3`.
+
+2. **Stable order-modified placement.**
+   - Добавлен bounded `grid1_order_` со stable insertion sort по существующим Display 3 `order` records. Индексы items сортируются без изменения DOM preorder или accessibility order.
+   - Definite и automatic placement проходят item indices в order-modified document order. Fully automatic cursor не наследует cursor частично positioned item.
+   - Обнаружено, что исходный placement запрещал overlap для definite items. Теперь definite items сохраняют назначенные области напрямую, а occupancy проверяется только при automatic placement. Это соответствует разрешённым Grid overlaps.
+
+3. **Order-modified painting.**
+   - `paint_builder` получает `display3.order` через binary lookup по grid item node и записывает его в существующий `stack_z_` по layout box index.
+   - Stable command sorting используется тот же, что для Flexbox; positioned `z-index` records сохраняют установленный precedence. Новых binary fields или sections не потребовалось.
+   - Package — **8 192 bytes / 34 sections / 3 containers / 14 tracks / 10 items / 10 clips / 10 commands/batches/draw calls**, FNV-1a `0x97C35A9A`; RGBA — `0x91208305`; matched load — два sequential reads.
+
+4. **Executable evidence и полный gate.**
+   - Brave подтвердил **13/13 DOMRects** и **0 / 307 200 pixels**, включая overlap. D3D11/reference parity побайтовый.
+   - C99/D3D11 smoke проверяет Display 3 orders, resolved placement, tracks, malformed record rejection и render stats. Deterministic evidence проверяет repeated/reversed/CRLF и два negative manifests. Preceding packages остаются byte-exact.
+   - Focused CTest — **3/3 за 1.00 s**, полный VS2026 CTest — **1 622/1 622 за 57.13 s**.
+   - Manifest gate: **1 288 cases**, **2 370 mappings**, solutions **5/5**, native registration **335**, registry **1 099 / 215 PASS**, solutions **405/405/472/472/472**. Feature generator — zero changed files.
+
+5. **Committed verifier и следующий этап.**
+   - Добавлены GUID `288/289` во все committed solutions. Committed verifier завершил **335 native tests**, `Native solution verification passed: vs26`, exit code 0.
+   - `fr` tracks, intrinsic `auto` tracks и complete Grid/WPT не объявляются. Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **66 пунктов**. Следующий этап — **5.12.3 Track sizing**.

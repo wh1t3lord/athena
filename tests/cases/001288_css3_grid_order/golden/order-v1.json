@@ -1,0 +1,59 @@
+{
+  "batches": 10,
+  "browser": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "pixel": {
+      "channel_deltas": 0,
+      "differing_pixels": 0,
+      "max_channel_delta": 0,
+      "ratio": 0.0,
+      "threshold": 0.001,
+      "threshold_pass": true,
+      "total_pixels": 307200
+    },
+    "rectangles_exact": 13
+  },
+  "browser_pixel_exact": true,
+  "browser_pixel_threshold": 0.001,
+  "browser_pixel_threshold_pass": true,
+  "clip_records": 10,
+  "commands": 10,
+  "container_records": 3,
+  "d3d_non_windows_rejection": false,
+  "d3d_reference_parity": true,
+  "deterministic_crlf_sources": true,
+  "deterministic_repeated_bake": true,
+  "deterministic_reversed_source_order": true,
+  "draw_calls": 10,
+  "feature_id": 111,
+  "item_records": 10,
+  "named_rectangles": 13,
+  "negative_manifests": 2,
+  "out_of_range_span_rejection": true,
+  "package": {
+    "bytes": 8192,
+    "fnv1a": "0x97C35A9A",
+    "rgba_fnv1a": "0x91208305",
+    "sections": 34,
+    "sequential_reads": 2
+  },
+  "pixel_scope": "order-modified-placement-painting-grid-rectangles",
+  "profile": "CSS_GRID_1_ORDER",
+  "schema": 1,
+  "scope": {
+    "auto_order_placement": true,
+    "browser_identical_claimed": false,
+    "complete_css_grid1": false,
+    "definite_order_placement": true,
+    "definite_overlap": true,
+    "display_order_records": true,
+    "full_w3c_suite": false,
+    "fully_auto_cursor_independence": true,
+    "implicit_tracks": false,
+    "intrinsic_auto_tracks": false,
+    "order_modified_painting": true,
+    "stable_order_sort": true
+  },
+  "status": "PASS",
+  "track_records": 14
+}

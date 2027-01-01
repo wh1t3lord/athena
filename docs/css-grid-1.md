@@ -70,4 +70,18 @@ Run:
 py -3 tools/grid1_implicit_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_implicit_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_implicit_d3d11_smoke.exe --check
 ```
 
-Order-modified placement, `fr` tracks, intrinsic `auto` tracks, alignment, and complete CSS Grid Level 1/WPT are subsequent work.
+## Order-modified placement and painting
+
+Stage 5.12.2.3.2 uses a stable insertion sort over grid item indices and the existing Display 3 `order` values. Definite and automatic placement follow order-modified document order while preserving DOM preorder and accessibility order. Definite items may overlap; occupancy checks apply only to automatic placement.
+
+The paint builder maps grid items to `stack_z_` through the same Display 3 records used for placement and Flexbox. Stable command sorting therefore produces order-modified painting, with positioned `z-index` records retaining their established precedence.
+
+Case `001288_css3_grid_order` has an **8,192-byte** package with 34 sections, three containers, fourteen tracks, ten items, ten commands/batches/draw calls, and FNV-1a `0x97C35A9A`. Reference RGBA is `0x91208305`. Brave confirms **13 named DOMRects** and **0 differing pixels / 307,200**, including an overlap whose visible color depends on paint order. D3D11/reference parity is byte-exact. Repeated/reversed/CRLF determinism and two negative manifests are covered. Preceding packages remain byte-exact.
+
+Run:
+
+```bat
+py -3 tools/grid1_order_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_order_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_order_d3d11_smoke.exe --check
+```
+
+`fr` tracks, intrinsic `auto` tracks, alignment, and complete CSS Grid Level 1/WPT are subsequent work.

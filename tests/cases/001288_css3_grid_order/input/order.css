@@ -1,0 +1,16 @@
+* { margin: 0; padding: 0; }
+html, body { width: 640px; height: 480px; }
+.grid { display: grid; position: absolute; top: 0; }
+.overlap { left: 0; width: 120px; height: 80px; grid-template-columns: 60px 60px; grid-template-rows: 40px 40px; }
+#overlap-a { background: #ff0000; grid-column: 1 / 3; grid-row: 1 / 3; order: 2; }
+#overlap-b { background: #00ff00; grid-column: 1; grid-row: 1; order: 1; }
+#overlap-c { background: #0000ff; grid-column: 2; grid-row: 2; order: 3; }
+.flow { left: 240px; width: 120px; height: 60px; grid-template-columns: 40px 40px 40px; grid-template-rows: 30px 30px; }
+#flow-a { background: #ff0000; order: 3; }
+#flow-b { background: #00ff00; order: 1; }
+#flow-c { background: #0000ff; order: 2; }
+.definite { left: 480px; width: 120px; height: 60px; grid-template-columns: 40px 40px 40px; grid-template-rows: 30px 30px; }
+#definite-a { background: #ff0000; grid-column: 1; grid-row: 1; order: 3; }
+#definite-b { background: #00ff00; grid-column: 2; grid-row: 2; order: 1; }
+#definite-c { background: #0000ff; grid-column: 3; grid-row: 1; order: 2; }
+#definite-d { background: #ffff00; order: 0; }

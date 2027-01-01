@@ -910,6 +910,13 @@ $tests = @(
     ) },
     @{ Name = 'athena_css3_flex_baselines_d3d11_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001274_css3_flex_baselines\golden\baselines-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_flex_static_position_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001275_css3_flex_static_position\golden\static-v1.athb'),
+        (Join-Path $root "build\ide\$Version\flexbox1-static-position-pixel.rgba")
+    ) },
+    @{ Name = 'athena_css3_flex_static_position_d3d11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001275_css3_flex_static_position\golden\static-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

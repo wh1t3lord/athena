@@ -209,3 +209,18 @@ py -3 tools/flexbox1_baselines_evidence.py --bake build/vs26/Debug/athena_bake.e
 ```
 
 General inline-sequence wrapping, scroll-container automatic minima, shaping, and complete Flexbox remain subsequent work.
+
+
+## Static-position rectangles
+
+Stage 5.11.3.4 excludes absolute and fixed children from flex line formation and section 118. For an absolute child whose containing block is the flex container, automatic main-axis offsets use `justify-content`; automatic cross-axis offsets use `align-items`. Single-item space-around centers, reverse uses the corresponding main-start, and specified insets are preserved. Fixed children are not aligned by the flex container.
+
+Case `001275_css3_flex_static_position` has an **8,448-byte** package with 33 sections, seven containers, one actual flex item, 14 out-of-flow boxes, eight commands/batches/draw calls, and FNV-1a `0x58B0A501`. Reference RGBA is `0x586A24E5`. Brave confirms **15 named DOMRects** and **0 differing pixels / 307,200**. D3D11/reference parity is byte-exact. Repeated/reversed/CRLF bakes are deterministic and both invalid manifests are rejected.
+
+Run:
+
+```bat
+py -3 tools/flexbox1_static_position_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_static_position_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_static_position_d3d11_smoke.exe --check
+```
+
+Vertical static positioning, scroll-container automatic minima, general inline-sequence wrapping, shaping, and complete Flexbox remain subsequent work.

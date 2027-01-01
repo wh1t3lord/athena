@@ -6826,3 +6826,21 @@
    - Первый полный прогон выявил три regressions: CSS2 pages, Fragmentation и anonymous wrap. После ограничения text range и line-height calculation targeted corpus **4/4** проходит. Повторный полный VS2026 CTest: **1 579/1 579 за 181.43 s**, включая applications и все Flexbox suites.
    - Manifest gate: **1 274 cases**, **2 370 mappings**, solutions **5/5**, native registration **306** — PASS. Registry: **1 099 / 215 PASS**, generator — zero changed files. Solutions: **375/375/442/442/442**. Committed VS2026 native verifier завершился `Native solution verification passed: vs26`, exit code 0.
    - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **80 пунктов**. General inline-sequence wrapping и complete Flexbox не объявляются. Следующий этап — **5.11.3.4**: static positioned children, scroll-container automatic minimum и remaining min/max-content contributions.
+
+
+## 2027-01-01 — Этап 5.11.3.4: Static positioned flex children
+
+1. **Out-of-flow и static-position alignment.**
+   - Absolute/fixed children исключены из `flexbox1_order_` и section 118. `flexbox1_out_of_flow` использует существующий Position3 record либо CSS declaration fallback, без нового ABI.
+   - `flexbox1_static_position` вычисляет auto main offsets из `justify-content`, cross offsets из `align-items`. Single-item space-around центрирует, reverse использует main-start, specified insets сохраняются, fixed не выравнивается по flex container.
+   - Empty flex line тоже вызывает static-position pass, поэтому absolute-only containers обрабатываются. Vertical static positioning остаётся отдельным этапом.
+
+2. **Numbered case и Brave evidence.**
+   - Создан `tests/cases/001275_css3_flex_static_position`: **7 containers / 1 actual flex item / 14 out-of-flow boxes / 15 named DOMRects / 8 commands/batches/draw calls**. Package — **8 448 bytes / 33 sections**, FNV-1a `0x58B0A501`; RGBA — `0x586A24E5`; два sequential reads.
+   - Center — **80,40**, end — **160,80**, start — **0,0**, single-item around — **80,40**, insets — **10,15**, reverse — **160,0**, fixed — **0,0**, normal sibling — **240,450**.
+   - Brave **159.1.101.68** подтверждает **15/15 DOMRects** и **0 / 307 200 pixels**. D3D11/reference RGBA и statistics побайтово совпадают. Repeated/reversed/CRLF bakes детерминированы, два invalid manifests отклоняются.
+   - `tools/flexbox1_static_position_evidence.py` и отдельный manifest validator проверяют geometry, container values, out-of-flow inventory, browser metadata/PNG и exact pixels. CMake/CTest и committed solutions обновлены.
+
+3. **Финальная верификация и следующий этап.**
+   - Полный VS2026 CTest: **1 582/1 582 за 276.04 s**, включая applications и все Flexbox suites. Manifest gate: **1 275 cases**, **2 370 mappings**, solutions **5/5**, native registration **308** — PASS. Registry: **1 099 / 215 PASS**, generator — zero changed files. Solutions: **377/377/444/444/444**. Committed VS2026 native verifier завершился `Native solution verification passed: vs26`, exit code 0.
+   - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **79 пунктов**. Vertical static positioning и complete Flexbox не объявляются. Следующий этап — **5.11.3.5**: scroll-container automatic minimum и remaining min/max-content contributions.

@@ -6844,3 +6844,28 @@
 3. **Финальная верификация и следующий этап.**
    - Полный VS2026 CTest: **1 582/1 582 за 276.04 s**, включая applications и все Flexbox suites. Manifest gate: **1 275 cases**, **2 370 mappings**, solutions **5/5**, native registration **308** — PASS. Registry: **1 099 / 215 PASS**, generator — zero changed files. Solutions: **377/377/444/444/444**. Committed VS2026 native verifier завершился `Native solution verification passed: vs26`, exit code 0.
    - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **79 пунктов**. Vertical static positioning и complete Flexbox не объявляются. Следующий этап — **5.11.3.5**: scroll-container automatic minimum и remaining min/max-content contributions.
+
+
+
+## 2027-01-01 — Этап 5.11.3.5: Scroll-container automatic minimum
+
+1. **Automatic minimum по physical overflow axes.**
+   - Добавлен `layout_builder::flexbox1_scroll_container`: существующие Overflow3 records либо CSS declaration lookup определяют hidden/scroll/auto на любой из двух axes. При scroll container `flexbox1_automatic_minimum` возвращает ноль до specified/max clamps; visible и clip сохраняют content minimum.
+   - Single-axis hidden учитывает computed auto на другой axis. Row fixtures проверяют нулевую width для hidden/scroll/auto/x-hidden/y-hidden; column fixtures — нулевую height. Visible и clip сохраняют Ahem max-content **80px**.
+   - Реализация использует linear records и не добавляет serialized IDs, ABI changes, runtime caches или allocations при matched load.
+
+2. **Исправление ordered clip lookup.**
+   - Новый loader smoke первоначально отклонил package: solid background после precomputed overflow clips создавал duplicate clip для `overflow:clip` и out-of-order clip для visible item.
+   - `append_background_layers` теперь определяет закрытый порядок clips и повторно использует существующий `clip_for_box_` вместо duplicate/out-of-order append. Clip section строго отсортирована по `box_index`; package загружается за два sequential reads.
+   - Исправление проверено reference и D3D11 WARP: RGBA и command/batch/draw statistics совпадают побайтово.
+
+3. **Numbered case и Brave evidence.**
+   - Создан `tests/cases/001276_css3_flex_scroll_min`: **9 containers / 9 items / 26 overflow records / 8 ordered clips / 18 named DOMRects / 11 text runs / 39 glyphs / 13 commands / 11 batches / 4 draw calls**. Package — **34 432 bytes / 37 sections**, FNV-1a `0x3FB16F4D`; RGBA — `0xBB21DBC5`.
+   - Все items имеют `flex-basis:0px`, поэтому результат изолирует automatic minimum. Семь scroll-container items получают zero main size; visible и clip — **80px**.
+   - Brave **159.1.101.68**, 640×480, DPR 1, `fromSurface=true`: **18/18 DOMRects**, **39/39 per-character glyph positions**, **0 / 307 200 pixels**. Повторный real capture добавил text metrics; PNG SHA-256 проверяется manifest gate.
+   - `tools/flexbox1_scroll_evidence.py` выполняет real repeated bake, reversed/CRLF bake с неизменными embedded Ahem resources, два negative manifests, geometry/glyph/overflow/clip checks, exact Brave pixel comparison и D3D11 parity. Добавлены C99 smoke, D3D11 smoke, CTest corpus и отдельный `check_manifests.py` validator.
+
+4. **Финальная верификация и следующий этап.**
+   - Focused CTest — **3/3**. Полный VS2026 CTest — **1 585/1 585 за 76.18 s**, включая applications и все существующие suites. Manifest gate: **1 276 cases**, **2 370 mappings**, solutions **5/5**, native registration **310** — PASS; registry generator — **1 099 cases / 215 PASS**, zero changed files. Solutions: **379/379/446/446/446**.
+   - Committed VS2026 PowerShell verifier завершился `Native solution verification passed: vs26` с exit code 0 после сборки solution и **310 native tests**. Первый `.bat` launch через Git Bash не выполнил verifier и не засчитан; прямой committed verifier дал фактический PASS.
+   - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **78 пунктов**. Complete intrinsic min/max-content contributions, general inline-sequence wrapping и complete Flexbox не объявляются. Следующий этап — **5.11.3.6**.

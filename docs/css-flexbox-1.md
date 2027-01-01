@@ -223,4 +223,21 @@ Run:
 py -3 tools/flexbox1_static_position_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_static_position_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_static_position_d3d11_smoke.exe --check
 ```
 
-Vertical static positioning, scroll-container automatic minima, general inline-sequence wrapping, shaping, and complete Flexbox remain subsequent work.
+Vertical static positioning, general inline-sequence wrapping, shaping, and complete Flexbox remain subsequent work.
+
+
+## Scroll-container automatic minimum
+
+Stage 5.11.3.5 resolves the automatic minimum to zero when either physical overflow axis is hidden, scroll, or auto. A single hidden axis computes the other axis to auto, so axis-specific declarations are covered without relying on the shorthand. Visible and clip retain the content-based minimum. The same rule applies to the column main axis.
+
+The paint builder preserves strictly ordered clip lookup when a solid background follows precomputed overflow clips: an existing clip is reused instead of appending a duplicate or out-of-order record. The fixture exercises this path through the real package loader and both renderers.
+
+Case `001276_css3_flex_scroll_min` has a **34,432-byte** package with 37 sections, nine containers/items, 26 overflow records, eight ordered clips, 11 text runs, 39 glyphs, 13 commands, 11 batches, four draw calls, and FNV-1a `0x3FB16F4D`. Reference RGBA is `0xBB21DBC5`. Brave confirms **18 named DOMRects**, **39/39 glyph positions**, and **0 differing pixels / 307,200**. D3D11/reference parity is byte-exact. Repeated/reversed/CRLF bakes are deterministic and both invalid manifests are rejected.
+
+Run:
+
+```bat
+py -3 tools/flexbox1_scroll_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_flex_scroll_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_flex_scroll_d3d11_smoke.exe --check
+```
+
+Complete intrinsic min/max-content contributions, general inline-sequence wrapping, shaping, full Flexbox Level 1, and full WPT remain subsequent work.

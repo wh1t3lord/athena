@@ -159,6 +159,7 @@ from flexbox1_vertical_margins_evidence import outputs as generate_flexbox1_vert
 from flexbox1_anonymous_evidence import outputs as generate_flexbox1_anonymous_evidence
 from flexbox1_baselines_evidence import outputs as generate_flexbox1_baselines_evidence
 from flexbox1_static_position_evidence import outputs as generate_flexbox1_static_position_evidence
+from flexbox1_scroll_evidence import outputs as generate_flexbox1_scroll_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -333,11 +334,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 377),
-        "vs17": ("v141", 377),
-        "vs19": ("v142", 444),
-        "vs22": ("v143", 444),
-        "vs26": ("v145", 444),
+        "vs13": ("v120", 379),
+        "vs17": ("v141", 379),
+        "vs19": ("v142", 446),
+        "vs22": ("v143", 446),
+        "vs26": ("v145", 446),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -8368,6 +8369,84 @@ def validate_flexbox1_static_position():
         fail("Static position implementation is missing")
 
 
+def validate_flexbox1_scroll():
+    directory = ROOT / "tests/cases/001276_css3_flex_scroll_min/golden"
+    fields = golden_fields(directory, "scroll-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 110), ("container_records", 9),
+            ("item_records", 9), ("overflow_records", 26), ("clip_records", 8),
+            ("named_rectangles", 18), ("text_runs", 11), ("glyphs", 39),
+            ("zero_main_size_items", 7), ("content_minimum_items", 2), ("commands", 13),
+            ("batches", 11), ("draw_calls", 4), ("negative_manifests", 2),
+            ("package_bytes", 34432), ("package_sections", 37), ("rgba_fnv1a", 0xBB21DBC5),
+            ("sequential_reads", 2), ("browser_rectangles_exact", 18), ("browser_glyphs_exact", 39),
+            ("raster_differing_pixels", 0), ("raster_total_pixels", 307200),
+            ("raster_threshold_pass", 1), ("raster_exact", 1), ("deterministic_repeated", 1),
+            ("deterministic_reversed_crlf", 1), ("scroll_container_zero", 1),
+            ("axis_specific_overflow", 1), ("clip_retains_content_minimum", 1),
+            ("column_main_axis", 1), ("single_axis_hidden_computes_other_auto", 1),
+            ("background_clip_lookup_reuse", 1), ("complete_intrinsic_contributions", 0),
+            ("complete_css_flexbox1", 0), ("full_w3c_suite", 0),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Scroll minimum manifest mismatch: " + key)
+    if fields["profile"] != "CSS_FLEXBOX_1_SCROLL_MINIMUM" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0x3FB16F4D" or \
+            fields["pixel_scope"] != "scroll-container-automatic-minimum-transparent-glyphs" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Scroll minimum profile/status/identity mismatch")
+    for path, content in generate_flexbox1_scroll_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Scroll minimum reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "scroll-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_FLEXBOX_1_SCROLL_MINIMUM" or \
+            evidence["status"] != "PASS" or evidence["container_records"] != 9 or \
+            evidence["item_records"] != 9 or evidence["overflow_records"] != 26 or \
+            evidence["clip_records"] != 8 or evidence["named_rectangles"] != 18 or \
+            evidence["text_runs"] != 11 or evidence["glyphs"] != 39 or evidence["commands"] != 13 or \
+            evidence["batches"] != 11 or evidence["draw_calls"] != 4 or \
+            not evidence["browser_pixel_exact"] or not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or not evidence["deterministic_crlf_sources"]:
+        fail("Scroll minimum evidence inventory mismatch")
+    binary = (directory / "scroll-v1.athb").read_bytes()
+    expected = evidence["package"]
+    if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["sections"] != 37 or expected["sequential_reads"] != 2:
+        fail("Scroll minimum package identity mismatch")
+    rgba = (directory / "scroll-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("Scroll minimum RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["rectangles_exact"] != 18 or browser["glyphs_exact"] != 39 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or not pixel["threshold_pass"]:
+        fail("Scroll minimum Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-scroll.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-scroll.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("Scroll minimum Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("scroll_container_zero", "axis_specific_overflow", "clip_retains_content_minimum",
+                "column_main_axis", "single_axis_hidden_computes_other_auto", "background_clip_lookup_reuse"):
+        if not scope[key]:
+            fail("Scroll minimum implemented-scope mismatch: " + key)
+    for key in ("complete_intrinsic_contributions", "complete_css_flexbox1", "full_w3c_suite",
+                "browser_identical_claimed"):
+        if scope[key]:
+            fail("Scroll minimum scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_flex_scroll_smoke", "athena_css3_flex_scroll_d3d11_smoke",
+                   "athena_css3_flex_scroll_corpus"):
+        if target not in cmake:
+            fail("Scroll minimum CTest registration is incomplete: " + target)
+    baker = (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8")
+    if "flexbox1_scroll_container" not in baker or "clip_order_closed" not in baker:
+        fail("Scroll minimum implementation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -8886,8 +8965,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 308:
-        fail("VS2013 runner must invoke 308 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 310:
+        fail("VS2013 runner must invoke 310 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -9231,6 +9310,7 @@ def main():
         validate_flexbox1_anonymous()
         validate_flexbox1_baselines()
         validate_flexbox1_static_position()
+        validate_flexbox1_scroll()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

@@ -16247,6 +16247,8 @@ namespace
             uint8_t part) const ATHENA_NOEXCEPT;
         float flexbox1_baseline(uint16_t node_index, const athena_layout_box_t& box,
             uint8_t last) const ATHENA_NOEXCEPT;
+        uint8_t flexbox1_scroll_container(const semantic_builder& semantic, uint16_t node_index,
+            uint8_t part) ATHENA_NOEXCEPT;
         float flexbox1_automatic_minimum(const semantic_builder& semantic, uint16_t node_index,
             uint8_t part) ATHENA_NOEXCEPT;
         uint8_t flexbox1_rtl(const semantic_builder& semantic, uint16_t node_index) ATHENA_NOEXCEPT;
@@ -27534,6 +27536,30 @@ namespace
         return margin + box.height;
     }
 
+    uint8_t layout_builder::flexbox1_scroll_container(const semantic_builder& semantic,
+        uint16_t node_index, uint8_t part) ATHENA_NOEXCEPT
+    {
+        if (part > 1u) return 0u;
+        if (overflow3_ != 0u)
+        {
+            for (uint16_t index = 0u; index < overflow3_records_.size(); ++index)
+            {
+                const athena_css3_overflow_t& record = overflow3_records_[index];
+                if (record.node_index != node_index) continue;
+                return (uint8_t)((record.overflow_x >= ATHENA_CSS3_OVERFLOW_HIDDEN &&
+                    record.overflow_x <= ATHENA_CSS3_OVERFLOW_AUTO) ||
+                    (record.overflow_y >= ATHENA_CSS3_OVERFLOW_HIDDEN &&
+                    record.overflow_y <= ATHENA_CSS3_OVERFLOW_AUTO));
+            }
+        }
+        const athena_css_declaration_t* declaration = css2_find(semantic, node_index, 0u,
+            part == 0u ? "overflow-x" : "overflow-y", 0);
+        if (declaration == 0) declaration = css2_find(semantic, node_index, 0u, "overflow", 0);
+        return (uint8_t)(declaration != 0 && (string_equal(semantic, declaration->value_id, "hidden") ||
+            string_equal(semantic, declaration->value_id, "scroll") ||
+            string_equal(semantic, declaration->value_id, "auto")));
+    }
+
     float layout_builder::flexbox1_automatic_minimum(const semantic_builder& semantic,
         uint16_t node_index, uint8_t part) ATHENA_NOEXCEPT
     {
@@ -27543,6 +27569,7 @@ namespace
             const athena_layout_box_t& box = flexbox1_box(semantic, node_index);
             return part != 0u ? box.height : flexbox1_text_minimum(semantic, box, part);
         }
+        if (flexbox1_scroll_container(semantic, node_index, part) != 0u) return 0.0f;
         if (part > 1u || node_index >= box_map_.size() || box_map_[node_index] == ATHENA_INVALID_ID16)
             return 0.0f;
         uint16_t left = 0u, right = (uint16_t)sizing3_records_.size();
@@ -35762,7 +35789,10 @@ namespace
         {
             const athena_layout_box_t& box = layout.boxes_[box_index];
             if (!visible_box(layout, box.node_index)) return ATHENA_STATUS_SUCCESS;
-            uint16_t gradient_clip = ATHENA_INVALID_ID16;
+            const uint8_t clip_order_closed = (uint8_t)(clips_.size() != 0u &&
+                clips_[clips_.size() - 1u].box_index >= box_index);
+            uint16_t gradient_clip = clip_order_closed != 0u ?
+                clip_for_box_[box_index] : ATHENA_INVALID_ID16;
             for (uint8_t pass = 0u; pass < 2u; ++pass)
             for (uint16_t cursor = 0u; cursor < layout.background3_layers_.size(); ++cursor)
             {
@@ -35785,7 +35815,8 @@ namespace
                     height = layer.size_height;
                 }
                 if (!(width > 0.0f) || !(height > 0.0f)) continue;
-                if (gradient_clip == ATHENA_INVALID_ID16 && (solid == 0u || layout.ruby1_ == 0u))
+                if (gradient_clip == ATHENA_INVALID_ID16 && clip_order_closed == 0u &&
+                    (solid == 0u || layout.ruby1_ == 0u))
                 {
                     if (clips_.size() == 65535u) return ATHENA_STATUS_OUT_OF_MEMORY;
                     athena_paint_clip_t clip;

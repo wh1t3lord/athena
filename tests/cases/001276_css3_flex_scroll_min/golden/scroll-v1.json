@@ -1,0 +1,61 @@
+{
+  "batches": 11,
+  "browser": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "glyphs_exact": 39,
+    "pixel": {
+      "channel_deltas": 0,
+      "differing_pixels": 0,
+      "max_channel_delta": 0,
+      "ratio": 0.0,
+      "threshold": 0.001,
+      "threshold_pass": true,
+      "total_pixels": 307200
+    },
+    "rectangles_exact": 18
+  },
+  "browser_pixel_exact": true,
+  "browser_pixel_threshold": 0.001,
+  "browser_pixel_threshold_pass": true,
+  "clip_records": 8,
+  "commands": 13,
+  "container_records": 9,
+  "content_minimum_items": 2,
+  "d3d_non_windows_rejection": false,
+  "d3d_reference_parity": true,
+  "deterministic_crlf_sources": true,
+  "deterministic_repeated_bake": true,
+  "deterministic_reversed_source_order": true,
+  "draw_calls": 4,
+  "feature_id": 110,
+  "glyphs": 39,
+  "item_records": 9,
+  "named_rectangles": 18,
+  "negative_manifests": 2,
+  "overflow_records": 26,
+  "package": {
+    "bytes": 34432,
+    "fnv1a": "0x3FB16F4D",
+    "rgba_fnv1a": "0xBB21DBC5",
+    "sections": 37,
+    "sequential_reads": 2
+  },
+  "pixel_scope": "scroll-container-automatic-minimum-transparent-glyphs",
+  "profile": "CSS_FLEXBOX_1_SCROLL_MINIMUM",
+  "schema": 1,
+  "scope": {
+    "axis_specific_overflow": true,
+    "background_clip_lookup_reuse": true,
+    "browser_identical_claimed": false,
+    "clip_retains_content_minimum": true,
+    "column_main_axis": true,
+    "complete_css_flexbox1": false,
+    "complete_intrinsic_contributions": false,
+    "full_w3c_suite": false,
+    "scroll_container_zero": true,
+    "single_axis_hidden_computes_other_auto": true
+  },
+  "status": "PASS",
+  "text_runs": 11,
+  "zero_main_size_items": 7
+}

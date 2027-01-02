@@ -7786,3 +7786,36 @@
    - Focused CTest — **4/4 за 0.91 s**; полный VS2026 CTest — **1 686/1 686 за 85.39 s**. Committed native verifier завершил **381 test**, включая Variables main/disabled/D3D11: `Native solution verification passed: vs26`, exit code 0.
    - Manifest gate — **1 306 cases / 2 370 mappings**, solutions **5/5**, registry **1 099 / 215 PASS**, feature generator — zero changed files, `git diff --check` и final evidence `--check` прошли.
    - Поддерживается whole-value substitution для `color`, `background-color`, `width`, `height`; максимум 4 distinct custom properties на элемент и 8 followed references. Token-stream interpolation, arbitrary property substitution, custom-property animation и complete CSS Variables 1 не объявляются. До полной compiler/CI матрицы — **47 пунктов**. Следующий этап — **5.14.3.2 CSS Contain 1/3**.
+
+
+## 2027-01-02 — Этап 5.14.3.2: CSS Containment Levels 1/3
+
+1. **Feature, versioned records и C99 API.**
+   - Добавлены default-on `ATHENA_CONTAINMENT_ENABLED`, feature **118** и optional section **160**. Manifest directive `containment` доступен под `css-profile css3`; compile/runtime switches независимы.
+   - 16-byte `athena_containment_t` хранит node/declaration IDs, computed flags, effective flags и четыре Q4 border widths. Old section IDs/strides и package ABI не изменились.
+   - `athena_containment_at()` и binary `athena_containment()` проверяют versions/strides, unique sorted nodes, declaration/property consistency, element kind, flags и effective subset. Runtime disable возвращает `UNSUPPORTED_FEATURE`, compile-disabled API — `NOT_COMPILED`.
+
+2. **Parser и layout containment.**
+   - Поддержаны `none`, `strict`, `content`, `layout`, `style`, `paint`, `size`, `inline-size`, `initial`, `inherit`, `unset` и order-independent комбинации. Duplicate/unknown tokens и смешанные shorthand invalid declarations не создают record.
+   - Effective flags отделены от computed: layout/paint/size эффекты применяются к block/inline-block principal boxes, а не молча к любому display.
+   - Layout containment изолирует внутренний flow от внешних floats и не выпускает contained floats наружу, без подмены через `overflow:hidden`. Block-formatting root после внешнего float перемещается ниже float; контрольный sibling без containment сохраняет прежнее положение.
+   - Paint containment создаёт containing block для absolute/fixed descendants. Clip пересекается с исходным overflow/parent clips по padding box с учётом serialized Q4 borders.
+
+3. **Size containment и runtime validation.**
+   - Size containment убирает content contribution из automatic block height и intrinsic inline size, сохраняя layout самих детей и их overflow при отсутствии `paint`.
+   - Float intrinsic width также учитывает size/inline-size. Content-box sizing использует существующий Box3 path: fixture с `width:120px` и `padding:4px` корректно получает outer width 128px и auto height 8px.
+   - Runtime paint validator получил independent containment recomputation: padding box, overflow, parent intersection, axes и Q4 borders проверяются против serialized clip. Валидный zero-height strict clip допускается; повреждённые records/clips отклоняются.
+   - Matched load остаётся двумя sequential reads; runtime не выполняет CSS parsing, allocation, DOM rebuild или relayout.
+
+4. **Case, Brave и executable tests.**
+   - Добавлен `001307_css3_containment`: девять records для `none`, `strict`, `content`, `size`, `inline-size`, `paint`, `layout`, `style` и `initial`, включая контрольный layout-ref и external floats.
+   - Package — **12 352 bytes / 31 section / 9 records**, FNV-1a **`0x5083DE29`**, RGBA **`0x447C603D`**, два sequential reads. Emit — **20 commands / 16 batches / 14 clips / 15 draw calls**.
+   - Brave **159.1.101.68**, 640×480, DPR 1 подтвердил **9/9 computed values и 18/18 parent/child DOMRects**: size 128×8, inline-size 0×30, layout BFC y=360, absolute child x=490/y=210 с padding-box clipping.
+   - Reference и D3D11 совпали с Brave — **0 / 307 200 differing pixels** при допуске 0.1%. C99 smoke проверяет flags/rects/runtime disable/malformed flags, disabled smoke — extension, D3D11 — reference parity.
+   - Invalid profile и duplicate manifests отклоняются; duplicate/unknown CSS values безопасно игнорируются без records. Repeated/reversed-source-order/CRLF bakes побайтово детерминированы. Добавлены English README/case/docs, capture и evidence runner.
+
+5. **Registration, gate и границы поддержки.**
+   - CMake/CTest, test manifest, manifest validator, native verifier и committed solutions получили main/disabled/D3D11/corpus targets. GUID **2BE–2C1** добавлены во все версии; project counts — **460/460/528/528/528**, native registration — **383 VS2013 tests**.
+   - Полный VS2026 CTest — **1 690/1 690 за 92.88 s**. Committed native verifier завершил **384 tests**, включая containment main/disabled/D3D11: `Native solution verification passed: vs26`, exit code 0.
+   - Manifest gate — **1 307 cases / 2 370 mappings**, solutions **5/5**, registry **1 099 / 215 PASS**, feature generator — zero changed files, `git diff --check` и final evidence `--check` прошли.
+   - Counter/style scoping, general inline-element containment, все fragmentation/stacking effects и complete Contain 1/3 не объявляются. До полной compiler/CI матрицы — **46 пунктов**. Следующий этап — **5.14.3.3 CSS Will Change 1**.

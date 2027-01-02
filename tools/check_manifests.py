@@ -190,6 +190,7 @@ from transitions1_evidence import outputs as generate_transitions1_evidence
 from damage_evidence import outputs as generate_damage_evidence
 from media_queries_evidence import outputs as generate_media_queries_evidence
 from variables1_evidence import outputs as generate_variables1_evidence
+from containment_evidence import outputs as generate_containment_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -364,11 +365,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 456),
-        "vs17": ("v141", 456),
-        "vs19": ("v142", 524),
-        "vs22": ("v143", 524),
-        "vs26": ("v145", 524),
+        "vs13": ("v120", 460),
+        "vs17": ("v141", 460),
+        "vs19": ("v142", 528),
+        "vs22": ("v143", 528),
+        "vs26": ("v145", 528),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -10857,6 +10858,73 @@ def validate_variables1():
         fail("Variables implementation is missing")
 
 
+def validate_containment():
+    directory = ROOT / "tests/cases/001307_css3_containment/golden"
+    fields = golden_fields(directory, "containment-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 118), ("records", 9), ("browser_records", 9),
+            ("commands", 20), ("batches", 16), ("clips", 14), ("draw_calls", 15),
+            ("negative_manifests", 2), ("invalid_values_ignored", 1), ("runtime_disable_rejected", 1),
+            ("compile_disable_rejected", 1), ("malformed_record_rejected", 1),
+            ("package_bytes", 12352), ("package_sections", 31), ("rgba_fnv1a", 0x447C603D),
+            ("sequential_reads", 2), ("raster_differing_pixels", 0), ("raster_total_pixels", 307200),
+            ("raster_threshold_pass", 1), ("raster_exact", 1), ("deterministic_repeated", 1),
+            ("deterministic_reversed_crlf", 1), ("none_strict_content", 1), ("layout", 1),
+            ("paint", 1), ("size", 1), ("inline_size", 1), ("style_computed", 1),
+            ("padding_box_clips", 1), ("absolute_containing_block", 1), ("external_float_bfc", 1),
+            ("style_counter_scoping", 0), ("inline_elements", 0), ("complete_contain1", 0),
+            ("complete_contain3", 0), ("browser_identical_claimed", 0),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Containment manifest mismatch: " + key)
+    if fields["profile"] != "CSS_CONTAIN_1_3_BOUNDED" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0x5083DE29" or \
+            fields["pixel_scope"] != "contain-layout-paint-size-inline-size" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Containment profile/status/identity mismatch")
+    for path, content in generate_containment_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Containment reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "containment-v1.json").read_text(encoding="utf-8"))
+    expected = evidence["package"]
+    binary = (directory / "containment-v1.athb").read_bytes()
+    rgba = (directory / "containment-v1.rgba").read_bytes()
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or evidence["feature_id"] != 118 or \
+            evidence["records"] != 9 or evidence["draw_calls"] != 15 or len(binary) != 12352 or \
+            expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)) or \
+            expected["sequential_reads"] != 2 or not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or not evidence["deterministic_crlf_sources"]:
+        fail("Containment package/evidence identity mismatch")
+    metadata = json.loads((directory / "browser-containment.json").read_text(encoding="utf-8"))
+    if metadata["browser_version"] != evidence["browser"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256((directory / "browser-containment.png").read_bytes()).hexdigest() or \
+            len(metadata["records"]) != 9:
+        fail("Containment Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("none_strict_content", "layout", "paint", "size", "inline_size", "style_computed",
+                "padding_box_clips", "absolute_containing_block", "external_float_bfc"):
+        if not scope[key]:
+            fail("Containment implemented-scope mismatch: " + key)
+    for key in ("style_counter_scoping", "inline_elements", "complete_contain1", "complete_contain3",
+                "browser_identical_claimed"):
+        if scope[key]:
+            fail("Containment scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_containment_smoke", "athena_containment_disabled_smoke",
+                   "athena_containment_d3d11_smoke", "athena_containment_corpus",
+                   "athena_implementation_containment_disabled_cpp11"):
+        if target not in cmake:
+            fail("Containment CTest registration is incomplete: " + target)
+    source = (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8")
+    header = (ROOT / "athena.h").read_text(encoding="utf-8")
+    if "apply_containment_declaration" not in source or "containment_records_" not in source or \
+            "ATHENA_FEATURE_CONTAINMENT = 118" not in header or \
+            "ATHENA_PACKAGE_SECTION_CONTAINMENT = 160" not in header or \
+            "athena_containment_at" not in header:
+        fail("Containment implementation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -11375,8 +11443,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 380:
-        fail("VS2013 runner must invoke 380 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 383:
+        fail("VS2013 runner must invoke 383 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -11751,6 +11819,7 @@ def main():
         validate_damage()
         validate_media_queries()
         validate_variables1()
+        validate_containment()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()
@@ -11857,6 +11926,7 @@ def main():
         shared_size, shared_id))
     print("From-memory compiler: feature 33, six targets, exact 3,008-byte parity golden: PASS")
     print("CSS Variables 1: 29 custom records, 17 resolved uses, exact Brave pixels: PASS")
+    print("CSS Containment: 9 exact records/DOMRects, 15 draw calls, exact Brave pixels: PASS")
     print("CSS1 acceptance: 53 properties, 6 behaviors, 59 registry links, 23 focused cases: PASS")
     print("CSS2 selectors: 44 exact colors, 192 exact geometry, 44 exact glyph-Y, 22 commands: PASS")
     print("CSS2 origins: 5 author exact, 4 spec-golden ranks, 40 exact geometry, 9 normalized glyph-Y: PASS")

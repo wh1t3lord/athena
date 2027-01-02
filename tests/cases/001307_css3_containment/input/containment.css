@@ -1,0 +1,19 @@
+* { margin: 0; padding: 0; }
+html, body { width: 640px; height: 480px; }
+.container { position: absolute; width: 120px; background-color: #111111; }
+.wrapper { position: absolute; width: 120px; background-color: #111111; }
+.flow { width: 60px; height: 40px; background-color: #008000; }
+.inline-flow { display: inline-block; width: 80px; height: 30px; background-color: #0000ff; }
+.overflow { position: absolute; left: 110px; top: 50px; width: 60px; height: 40px; background-color: #ff0000; }
+.float { float: left; width: 40px; height: 40px; background-color: #800080; }
+#none { left: 20px; top: 20px; contain: none; }
+#strict { left: 200px; top: 20px; contain: strict; }
+#content { left: 380px; top: 20px; contain: content; }
+#size { left: 20px; top: 160px; contain: size; padding: 4px; }
+#inline-size { left: 200px; top: 160px; contain: inline-size; display: inline-block; width: auto; height: 30px; }
+#paint { left: 380px; top: 160px; contain: paint; height: 60px; }
+#layout-wrap { left: 20px; top: 320px; }
+#layout-ref-wrap { left: 200px; top: 320px; }
+#layout { position: relative; contain: layout; }
+#layout-ref { position: relative; contain: initial; }
+#style-only { left: 380px; top: 320px; contain: style; }

@@ -1,0 +1,3 @@
+#none { contain: strict layout; }
+#strict { contain: size size; }
+#content { contain: unknown; }

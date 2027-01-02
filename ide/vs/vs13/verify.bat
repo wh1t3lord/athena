@@ -409,6 +409,9 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_variables_smoke.exe" "%ATHENA_ROOT%\tests\cases\001306_css3_variables\golden\variables-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\athena-variables.json" "%ATHENA_ROOT%\build\ide\vs13\variables-v1.rgba" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_variables_disabled_smoke.exe" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_variables_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001306_css3_variables\golden\variables-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_containment_smoke.exe" "%ATHENA_ROOT%\tests\cases\001307_css3_containment\golden\containment-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\athena-containment.json" "%ATHENA_ROOT%\build\ide\vs13\containment-v1.rgba" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_containment_disabled_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_containment_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001307_css3_containment\golden\containment-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

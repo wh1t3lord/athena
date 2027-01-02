@@ -1,0 +1,165 @@
+{
+  "browser_version": "Brave Browser 159.1.101.68",
+  "device_scale_factor": 1.0,
+  "from_surface": true,
+  "png": "browser-containment.png",
+  "png_sha256": "3f960df05c19c42e13e15f561f7283c6a2d2c7ccacaad7c1e7422046f1e141fd",
+  "records": [
+    {
+      "background": "rgb(17, 17, 17)",
+      "child": {
+        "height": 40,
+        "width": 60,
+        "x": 20,
+        "y": 20
+      },
+      "contain": "none",
+      "id": "none",
+      "rect": {
+        "height": 40,
+        "width": 120,
+        "x": 20,
+        "y": 20
+      }
+    },
+    {
+      "background": "rgb(17, 17, 17)",
+      "child": {
+        "height": 40,
+        "width": 60,
+        "x": 200,
+        "y": 20
+      },
+      "contain": "strict",
+      "id": "strict",
+      "rect": {
+        "height": 0,
+        "width": 120,
+        "x": 200,
+        "y": 20
+      }
+    },
+    {
+      "background": "rgb(17, 17, 17)",
+      "child": {
+        "height": 40,
+        "width": 60,
+        "x": 380,
+        "y": 20
+      },
+      "contain": "content",
+      "id": "content",
+      "rect": {
+        "height": 40,
+        "width": 120,
+        "x": 380,
+        "y": 20
+      }
+    },
+    {
+      "background": "rgb(17, 17, 17)",
+      "child": {
+        "height": 40,
+        "width": 60,
+        "x": 24,
+        "y": 164
+      },
+      "contain": "size",
+      "id": "size",
+      "rect": {
+        "height": 8,
+        "width": 128,
+        "x": 20,
+        "y": 160
+      }
+    },
+    {
+      "background": "rgb(17, 17, 17)",
+      "child": {
+        "height": 30,
+        "width": 80,
+        "x": 200,
+        "y": 160
+      },
+      "contain": "inline-size",
+      "id": "inline-size",
+      "rect": {
+        "height": 30,
+        "width": 0,
+        "x": 200,
+        "y": 160
+      }
+    },
+    {
+      "background": "rgb(17, 17, 17)",
+      "child": {
+        "height": 40,
+        "width": 60,
+        "x": 490,
+        "y": 210
+      },
+      "contain": "paint",
+      "id": "paint",
+      "rect": {
+        "height": 60,
+        "width": 120,
+        "x": 380,
+        "y": 160
+      }
+    },
+    {
+      "background": "rgb(17, 17, 17)",
+      "child": {
+        "height": 40,
+        "width": 60,
+        "x": 20,
+        "y": 360
+      },
+      "contain": "layout",
+      "id": "layout",
+      "rect": {
+        "height": 40,
+        "width": 120,
+        "x": 20,
+        "y": 360
+      }
+    },
+    {
+      "background": "rgb(17, 17, 17)",
+      "child": {
+        "height": 40,
+        "width": 60,
+        "x": 200,
+        "y": 320
+      },
+      "contain": "none",
+      "id": "layout-ref",
+      "rect": {
+        "height": 40,
+        "width": 120,
+        "x": 200,
+        "y": 320
+      }
+    },
+    {
+      "background": "rgb(17, 17, 17)",
+      "child": {
+        "height": 40,
+        "width": 60,
+        "x": 380,
+        "y": 320
+      },
+      "contain": "style",
+      "id": "style-only",
+      "rect": {
+        "height": 40,
+        "width": 120,
+        "x": 380,
+        "y": 320
+      }
+    }
+  ],
+  "schema": 1,
+  "source": "tests/cases/001307_css3_containment/input/containment.html",
+  "viewport": "640x480"
+}

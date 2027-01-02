@@ -1175,6 +1175,15 @@ $tests = @(
     @{ Name = 'athena_variables_disabled_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_variables_d3d11_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001306_css3_variables\golden\variables-v1.athb')
+    ) },
+    @{ Name = 'athena_containment_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001307_css3_containment\golden\containment-v1.athb'),
+        (Join-Path $root "build\ide\$Version\athena-containment.json"),
+        (Join-Path $root "build\ide\$Version\containment-v1.rgba")
+    ) },
+    @{ Name = 'athena_containment_disabled_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_containment_d3d11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001307_css3_containment\golden\containment-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

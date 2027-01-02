@@ -7974,3 +7974,34 @@
 5. **Registration и границы поддержки.**
    - CMake/CTest, test manifest, manifest validator, native verifier и committed solutions получили main/disabled/D3D11/corpus targets. GUID **2D0–2D3** добавлены во все версии; project counts — **478/478/546/546/546**, native registration — **397 VS2013 tests**.
    - Region chains, content reflow и complete historical Regions 3 остаются pending. До полной compiler/CI матрицы — **41 пункт**. Следующий этап — **5.14.4.5 Shapes/Exclusions и pagination**.
+
+
+
+## 2027-01-02 — Этап 5.14.4.5: Bounded Shapes и atomic-inline exclusions
+
+1. **Feature, versioned records и C99 API.**
+   - Добавлены default-on `ATHENA_SHAPES1_ENABLED`, feature **123** и optional section **167**. Manifest directive `shapes1` требует `css-profile css3` и отклоняет duplicate/incompatible profiles.
+   - 22-byte `athena_shape_t` хранит node/declaration IDs, kind, bit flags, четыре Q4 inset components, Q4 margin, Q8 threshold и reserved field. Records сортируются по `(node, kind)`.
+   - `athena_shape_at()` и binary `athena_shape()` проверяют section version/stride/order, declaration/property consistency, element kind, flags, threshold range и reserved data. Runtime disable возвращает `UNSUPPORTED_FEATURE`, compile-disabled APIs — `NOT_COMPILED`.
+
+2. **Cascade и независимость historical shape.**
+   - Поддержаны `shape-outside: inset(...)`, `shape-margin`, `shape-image-threshold` и historical `shape` с `none/initial/inherit/unset` там, где это входит в текущий профиль.
+   - Historical inset хранится отдельно от active `shape-outside`. Исправлен исходный дефект этапа: обработка `shape` больше не сбрасывает exclusion flags и не перезаписывает современную геометрию.
+   - Explicit inherited outside state использует parent exclusion flag; invalid values и `revert` не создают partial records. Дополнительных runtime caches, layers или allocations нет.
+
+3. **Подтверждённая Brave atomic-inline геометрия.**
+   - Для horizontal left float + atomic inline-block реализован right-inset exclusion. `shape-margin` восстанавливает inset reduction максимум до ordinary float boundary, что подтверждено отдельными Brave experiments и окончательным capture.
+   - Обычный float даёт x=60, inset 10px + margin 10px — x=240 в своём wrapper, inset-only — x=390. Historical declaration не вызывает reflow.
+   - Text line shaping и расширение text exclusion за ordinary float boundary не включены в этот профиль; image-alpha threshold rasterization, circle/ellipse/polygon/url и exclusion positioning остаются следующими этапами.
+
+4. **Case, binary package и executable tests.**
+   - Добавлен `001313_css3_shapes` с тремя independent wrappers, пятью records и тремя measured DOMRects. Package — **5 952 bytes / 30 sections**, FNV-1a **`0x6C5FA134`**, RGBA **`0x67A995B5`**, два sequential reads. Emit — **6 commands/batches/draw calls**.
+   - C99 smoke проверяет все fields/flags/kinds, indexed/binary lookups, x=60/240/390, runtime disable и malformed reserved field. Compile-disabled test проверяет extension bitmap и `NOT_COMPILED`; D3D11 побайтово совпадает с reference.
+   - Два negative manifests отклоняются, invalid CSS values не создают records. Repeated/reversed-source-order/CRLF bakes побайтово детерминированы. Добавлены English case/docs, capture и evidence runner.
+
+5. **Brave, registration и итоговый gate.**
+   - Brave **159.1.101.68**, 640×480, DPR 1 подтвердил computed modern properties, unsupported historical `shape` и все три DOMRects. Reference/D3D11 PNG — **0 / 307 200 differing pixels** при допуске 0.1%.
+   - CMake/CTest, test manifest, manifest validator, native verifier и committed solutions получили main/disabled/D3D11/corpus targets. GUID **2D4–2D7** добавлены во все версии; project counts — **482/482/550/550/550**, VS2013 registration — **400 tests**.
+   - Полный VS2026 CTest — **1 713/1 713 за 117.90 s**. Committed native verifier выполнил **463 test invocations**: `Native solution verification passed: vs26`, exit code 0.
+   - Manifest gate — **1 313 cases / 2 370 mappings**, solutions **5/5**, registry **1 099 / 215 PASS**, feature generator — zero changed files, `git diff --check` и final evidence `--check` прошли.
+   - Complete Shapes 1/Exclusions и general browser-identical rendering не объявляются. До полной compiler/CI матрицы — **40 пунктов**. Следующий этап — **5.14.4.6 Historical pagination templates**.

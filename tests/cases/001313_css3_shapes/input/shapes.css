@@ -1,0 +1,10 @@
+* { margin: 0; padding: 0; }
+html, body { width: 640px; height: 480px; }
+.wrapper { position: absolute; }
+.float { float: left; width: 40px; height: 40px; background-color: #800080; }
+.after { display: inline-block; width: 40px; height: 30px; background-color: #008000; }
+#plain { left: 20px; top: 20px; }
+#shaped { left: 200px; top: 20px; }
+#inset { left: 360px; top: 20px; }
+#shaped .float { shape-outside: inset(0 10px 0 0); shape-margin: 10px; shape-image-threshold: 0.25; shape: inset(0); }
+#inset .float { shape-outside: inset(0 10px 0 0); }

@@ -426,6 +426,9 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_regions_smoke.exe" "%ATHENA_ROOT%\tests\cases\001312_css3_regions\golden\regions-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\athena-regions.json" "%ATHENA_ROOT%\build\ide\vs13\regions-v1.rgba" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_regions_disabled_smoke.exe" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_regions_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001312_css3_regions\golden\regions-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_shapes_smoke.exe" "%ATHENA_ROOT%\tests\cases\001313_css3_shapes\golden\shapes-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\athena-shapes.json" "%ATHENA_ROOT%\build\ide\vs13\shapes-v1.rgba" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_shapes_disabled_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_shapes_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001313_css3_shapes\golden\shapes-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

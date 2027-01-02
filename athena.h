@@ -520,6 +520,9 @@
 #ifndef ATHENA_REGIONS3_ENABLED
     #define ATHENA_REGIONS3_ENABLED 1
 #endif
+#ifndef ATHENA_SHAPES1_ENABLED
+    #define ATHENA_SHAPES1_ENABLED 1
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 1
 #endif
@@ -896,6 +899,9 @@
 #ifndef ATHENA_REGIONS3_ENABLED
     #define ATHENA_REGIONS3_ENABLED 0
 #endif
+#ifndef ATHENA_SHAPES1_ENABLED
+    #define ATHENA_SHAPES1_ENABLED 0
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 0
 #endif
@@ -1126,7 +1132,8 @@ enum
     ATHENA_FEATURE_WILL_CHANGE_1 = 119,
     ATHENA_FEATURE_MULTICOL_1 = 120,
     ATHENA_FEATURE_MULTICOL_RULES = 121,
-    ATHENA_FEATURE_REGIONS_3 = 122
+    ATHENA_FEATURE_REGIONS_3 = 122,
+    ATHENA_FEATURE_SHAPES_1 = 123
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -1566,6 +1573,7 @@ enum
     ATHENA_PACKAGE_SECTION_MULTICOL_ITEMS_1 = 164,
     ATHENA_PACKAGE_SECTION_MULTICOL_RULES_1 = 165,
     ATHENA_PACKAGE_SECTION_REGION_FLOW_3 = 166,
+    ATHENA_PACKAGE_SECTION_SHAPE_1 = 167,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -3412,6 +3420,32 @@ enum
     ATHENA_REGION_FLOW_FROM = 1,
     ATHENA_REGION_OVERFLOW = 2,
     ATHENA_REGION_FLOW_BREAK = 0x0001
+};
+
+typedef struct athena_shape_t
+{
+    uint16_t node_index;
+    uint16_t declaration_index;
+    uint16_t kind;
+    uint16_t flags;
+    uint16_t inset_q4[4];
+    uint16_t margin_q4;
+    uint16_t threshold_q8;
+    uint16_t reserved;
+} athena_shape_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_shape_t) == 22u,
+    "athena_shape_t must remain exactly 22 bytes");
+
+enum
+{
+    ATHENA_SHAPE_OUTSIDE = 0,
+    ATHENA_SHAPE_MARGIN = 1,
+    ATHENA_SHAPE_IMAGE_THRESHOLD = 2,
+    ATHENA_SHAPE_HISTORICAL = 3,
+    ATHENA_SHAPE_EXCLUSION_ACTIVE = 0x0001,
+    ATHENA_SHAPE_HISTORICAL_FLAG = 0x0002,
+    ATHENA_SHAPE_THRESHOLD_PRESENT = 0x0004
 };
 
 enum
@@ -6433,6 +6467,14 @@ athena_status_t athena_region_flow_at(const athena_semantic_image_t* image,
 athena_status_t athena_region_flow(const athena_semantic_image_t* image,
     uint16_t node_index, uint16_t kind, const athena_feature_extension_t* extension,
     athena_region_flow_t* record) ATHENA_NOEXCEPT;
+/** Returns one computed Shapes record from optional section 167. */
+athena_status_t athena_shape_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_shape_t* record) ATHENA_NOEXCEPT;
+/** Looks up shape-outside, shape-margin, threshold or historical shape. */
+athena_status_t athena_shape(const athena_semantic_image_t* image,
+    uint16_t node_index, uint16_t kind, const athena_feature_extension_t* extension,
+    athena_shape_t* record) ATHENA_NOEXCEPT;
 
 /** Returns one CSS Color Level 3 computed record from versioned section 87. */
 athena_status_t athena_css3_color_record_at(const athena_semantic_image_t* image,
@@ -8551,6 +8593,12 @@ athena_feature_set_t athena_get_compiled_feature_extensions(void) ATHENA_NOEXCEP
     set.words[(ATHENA_FEATURE_REGIONS_3 - ATHENA_FEATURE_EXTENSION_BASE) /
         ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
         ((ATHENA_FEATURE_REGIONS_3 - ATHENA_FEATURE_EXTENSION_BASE) %
+            ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_SHAPES1_ENABLED
+    set.words[(ATHENA_FEATURE_SHAPES_1 - ATHENA_FEATURE_EXTENSION_BASE) /
+        ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
+        ((ATHENA_FEATURE_SHAPES_1 - ATHENA_FEATURE_EXTENSION_BASE) %
             ATHENA_FEATURE_BITS_PER_WORD));
 #endif
     return set;
@@ -27617,6 +27665,134 @@ athena_status_t athena_region_flow_at(const athena_semantic_image_t* image,
 athena_status_t athena_region_flow(const athena_semantic_image_t* image,
     uint16_t node_index, uint16_t kind, const athena_feature_extension_t* extension,
     athena_region_flow_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)node_index; (void)kind; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+#endif
+
+#if ATHENA_SHAPES1_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+static athena_status_t athena_detail_shapes1_extension(
+    const athena_feature_extension_t* extension) ATHENA_NOEXCEPT
+{
+    if (extension == 0) return ATHENA_STATUS_SUCCESS;
+    const athena_status_t status = athena_feature_extension_validate(extension);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    const uint16_t relative = ATHENA_FEATURE_SHAPES_1 - ATHENA_FEATURE_EXTENSION_BASE;
+    return (extension->enabled_features[relative / ATHENA_FEATURE_BITS_PER_WORD] &
+        (uint16_t)((uint16_t)1u << (relative % ATHENA_FEATURE_BITS_PER_WORD))) != 0u ?
+        (athena_status_t)ATHENA_STATUS_SUCCESS : (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+}
+
+static athena_status_t athena_detail_shapes1_view(const athena_semantic_image_t* image,
+    athena_package_section_view_t* view) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_semantic_valid(image)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (!athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_SHAPE_1, &section)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    const athena_status_t status = athena_package_section_view(
+        &image->package->header, image->package->payload, &section, view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view->version != ATHENA_PACKAGE_SECTION_VERSION ||
+        view->stride != sizeof(athena_shape_t) || view->flags != 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    uint16_t previous_node = 0u, previous_kind = 0u;
+    for (uint16_t index = 0u; index < view->count; ++index)
+    {
+        athena_shape_t record;
+        memcpy(&record, view->data + (size_t)index * sizeof(record), sizeof(record));
+        athena_dom_node_t node;
+        athena_css_declaration_t declaration;
+        athena_interned_string_t string;
+        athena_text_view_t property;
+        if (record.node_index >= image->nodes.count || record.kind > ATHENA_SHAPE_HISTORICAL ||
+            record.reserved != 0u || record.threshold_q8 > 256u ||
+            (record.flags & (uint16_t)~(ATHENA_SHAPE_EXCLUSION_ACTIVE |
+                ATHENA_SHAPE_HISTORICAL_FLAG | ATHENA_SHAPE_THRESHOLD_PRESENT)) != 0u ||
+            (index != 0u && (record.node_index < previous_node ||
+             (record.node_index == previous_node && record.kind <= previous_kind))) ||
+            record.declaration_index >= image->declarations.count ||
+            !athena_dom_node(image, record.node_index, &node) ||
+            (node.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        memcpy(&declaration, image->declarations.data +
+            (size_t)record.declaration_index * sizeof(declaration), sizeof(declaration));
+        if (!athena_detail_semantic_string_at(image, declaration.property_name_id, &string, &property))
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        if ((record.kind == ATHENA_SHAPE_OUTSIDE && (property.size != 13u ||
+             memcmp(property.data, "shape-outside", 13u) != 0)) ||
+            (record.kind == ATHENA_SHAPE_MARGIN && (property.size != 12u ||
+             memcmp(property.data, "shape-margin", 12u) != 0)) ||
+            (record.kind == ATHENA_SHAPE_IMAGE_THRESHOLD && (property.size != 21u ||
+             memcmp(property.data, "shape-image-threshold", 21u) != 0)) ||
+            (record.kind == ATHENA_SHAPE_HISTORICAL && (property.size != 5u ||
+             memcmp(property.data, "shape", 5u) != 0)))
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        previous_node = record.node_index;
+        previous_kind = record.kind;
+    }
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_shape_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_shape_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_shapes1_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_shapes1_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (record_index >= view.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memcpy(record, view.data + (size_t)record_index * sizeof(*record), sizeof(*record));
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_shape(const athena_semantic_image_t* image,
+    uint16_t node_index, uint16_t kind, const athena_feature_extension_t* extension,
+    athena_shape_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_shapes1_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    if (kind > ATHENA_SHAPE_HISTORICAL) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_shapes1_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    uint16_t left = 0u, right = view.count;
+    while (left < right)
+    {
+        const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+        athena_shape_t candidate;
+        memcpy(&candidate, view.data + (size_t)middle * sizeof(candidate), sizeof(candidate));
+        if (candidate.node_index < node_index ||
+            (candidate.node_index == node_index && candidate.kind < kind))
+            left = (uint16_t)(middle + 1u);
+        else right = middle;
+    }
+    if (left >= view.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_shape_t candidate;
+    memcpy(&candidate, view.data + (size_t)left * sizeof(candidate), sizeof(candidate));
+    if (candidate.node_index != node_index || candidate.kind != kind)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    *record = candidate;
+    return ATHENA_STATUS_SUCCESS;
+}
+#else
+athena_status_t athena_shape_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_shape_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)record_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_shape(const athena_semantic_image_t* image,
+    uint16_t node_index, uint16_t kind, const athena_feature_extension_t* extension,
+    athena_shape_t* record) ATHENA_NOEXCEPT
 {
     (void)image; (void)node_index; (void)kind; (void)extension; (void)record;
     return ATHENA_STATUS_NOT_COMPILED;

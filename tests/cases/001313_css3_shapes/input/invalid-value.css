@@ -1,0 +1,2 @@
+#plain .float { shape-outside: revert; shape-margin: invalid; shape-image-threshold: -0.25; }
+#shaped .float { shape: invalid; }

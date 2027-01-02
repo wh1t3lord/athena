@@ -1,0 +1,56 @@
+{
+  "after": [
+    {
+      "id": "plain",
+      "x": 60,
+      "y": 20
+    },
+    {
+      "id": "shaped",
+      "x": 240,
+      "y": 20
+    },
+    {
+      "id": "inset",
+      "x": 390,
+      "y": 20
+    }
+  ],
+  "browser_version": "Brave Browser 159.1.101.68",
+  "device_scale_factor": 1.0,
+  "floats": [
+    {
+      "id": "plain",
+      "margin": "0px",
+      "outside": "none",
+      "shape": "undefined",
+      "threshold": "0"
+    },
+    {
+      "id": "shaped",
+      "margin": "10px",
+      "outside": "inset(0px 10px 0px 0px)",
+      "shape": "undefined",
+      "threshold": "0.25"
+    },
+    {
+      "id": "inset",
+      "margin": "0px",
+      "outside": "inset(0px 10px 0px 0px)",
+      "shape": "undefined",
+      "threshold": "0"
+    }
+  ],
+  "from_surface": true,
+  "png": "browser-shapes.png",
+  "png_sha256": "a97a9ddab3594144dbf938e3b8719803809972a6ee43d8d5e62da4d7087c7732",
+  "schema": 1,
+  "source": "tests/cases/001313_css3_shapes/input/shapes.html",
+  "supports": {
+    "margin": true,
+    "outside": true,
+    "shape": false,
+    "threshold": true
+  },
+  "viewport": "640x480"
+}

@@ -1228,6 +1228,15 @@ $tests = @(
     @{ Name = 'athena_regions_disabled_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_regions_d3d11_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001312_css3_regions\golden\regions-v1.athb')
+    ) },
+    @{ Name = 'athena_shapes_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001313_css3_shapes\golden\shapes-v1.athb'),
+        (Join-Path $root "build\ide\$Version\athena-shapes.json"),
+        (Join-Path $root "build\ide\$Version\shapes-v1.rgba")
+    ) },
+    @{ Name = 'athena_shapes_disabled_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_shapes_d3d11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001313_css3_shapes\golden\shapes-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

@@ -12,6 +12,13 @@ struct AthenaFragment
     nointerpolation uint color : COLOR0;
 };
 
+struct AthenaPixelInput
+{
+    float4 position : SV_POSITION;
+    float2 uv : TEXCOORD0;
+    nointerpolation uint color : COLOR0;
+};
+
 cbuffer AthenaViewport : register(b0)
 {
     float2 viewport_size : packoffset(c0.x);
@@ -25,6 +32,7 @@ cbuffer AthenaMode : register(b1)
 };
 
 Texture2D source_texture : register(t0);
+Texture2D destination_texture : register(t1);
 SamplerState source_sampler : register(s0);
 
 AthenaFragment athena_vs(AthenaVertex input)
@@ -40,7 +48,7 @@ AthenaFragment athena_vs(AthenaVertex input)
     return output;
 }
 
-float4 athena_ps(AthenaFragment input) : SV_Target
+float4 athena_ps(AthenaPixelInput input) : SV_Target
 {
     const float4 source = source_texture.Sample(source_sampler, input.uv);
     const uint packed_color = input.color;
@@ -52,6 +60,13 @@ float4 athena_ps(AthenaFragment input) : SV_Target
     if (mode == 2u)
     {
         return float4(1.0f, 1.0f, 1.0f, source.r) * tint;
+    }
+    if (mode == 7u)
+    {
+        if (input.uv.x < 0.0f || input.uv.y < 0.0f || input.uv.y >= 1.0f) discard;
+        const float4 destination = destination_texture.Load(int3((int2)input.position.xy, 0));
+        const float4 covered = source * float4(tint.rgb * tint.a, tint.a) + destination * (1.0f - tint.a);
+        return float4(floor(covered.rgb * 255.0f + 0.00001f) / 255.0f, 1.0f);
     }
     return source * tint;
 }

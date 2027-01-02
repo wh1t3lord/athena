@@ -7563,3 +7563,32 @@
    - Committed VS2026 verifier завершил **360 native tests**, включая scale C99 и D3D11/reference checks: `Native solution verification passed: vs26`, exit code 0.
    - Manifest gate — **1 300 cases / 2 370 mappings**, solutions **431/431/498/498/498**, solutions **5/5**, native registration **360**, registry **1 099 / 215 PASS**, zero changed files.
    - Visible scaled glyph rasterization, rotation, skew, general matrices, animations, transitions и complete CSS Transforms Level 1 не объявляются. До полной compiler/CI матрицы — **54 пункта**. Следующий этап — **5.13.2.2 Rotate/skew и general matrix**.
+
+
+## 2027-01-02 — Этап 5.13.2.2: General CSS matrices и baked world transforms
+
+1. **Matrix parser и linear binary representation.**
+   - В существующий 40-byte record добавлен `ATHENA_TRANSFORM_2D_GENERAL=128`; flags mask расширен до `0xFF` без изменения section 124 ABI. Реализованы `matrix()`, `rotate()`, `skewX()` и `skewY()` через bounded linear parsing и composition `M=M×F`.
+   - Добавлена optional `ATHENA_PACKAGE_SECTION_TRANSFORM_WORLD_2D_1=125`: 48-byte records хранят preorder node, world matrix `(a,b,c,d,e,f)`, source rectangle и нулевые reserved fields. Новые C99 `athena_transform_2d_world_at()`/`athena_transform_2d_world()` проверяют version/stride/order/finite values и independent compile/runtime switches.
+   - World section создаётся только при general matrix или transformed ancestor. Translation/scale packages сохраняют прежние bytes/section inventories; repeated evidence runners подтвердили отсутствие побочных golden changes.
+
+2. **Nested geometry и glyph rectangles.**
+   - Local matrices/origins вычисляются в preorder, transforms применяются в reverse preorder без рекурсии. World matrices компонуют ancestor transforms и разрешают nested origins. Full-em glyph rectangle преобразуется один раз через world matrix в `transform2d_world_owner()`/`transform2d_world_glyphs()`.
+   - Case `001301_css3_transform_matrix` покрывает `matrix`, quarter-turn rotate, skew X/Y, composition, nested world transforms и transparent Ahem glyph geometry. Восемь local matrices, origins, world matrices и DOMRects совпадают с Brave **159.1.101.68**; glyph range — `(68,355,32,32)`.
+   - Package — **29 888 bytes / 36 sections / 8 local records / 8 world records / 8 clips / 9 commands/batches/draw calls / 1 text run / 1 glyph**, FNV-1a `0x86DF48FA`, RGBA `0x940B4F6D`; matched load — два sequential reads без parsing/DOM rebuild.
+
+3. **Reference и D3D11 affine raster path.**
+   - Добавлен `ATHENA_PAINT_TRANSFORM_RECT=7`: reference и D3D11 используют prepared source rectangle/world matrix. D3D11 копирует текущий render target в `t1`, embedded shader читает destination через `Load`, вычисляет coverage и возвращает precomputed RGB с alpha 1, исключая повторный fixed-function blend.
+   - Offline `fxc` обновил embedded shaders: vertex shader **916 bytes**, pixel shader **1 924 bytes**. Shader clipping по границам source UV даёт byte-exact reference/D3D11/Brave parity для solid affine backgrounds и skew edge coverage.
+   - Pixel comparison — **0 / 307 200 pixels**, tolerance 0.1% не потребовался. Arbitrary-angle antialiasing и visible transformed glyph contours не входят в raster scope и не объявляются.
+
+4. **Case, negative paths и committed registration.**
+   - Добавлены English README/case.txt, HTML/CSS/Ahem inputs, real Brave capture, package/RGBA/JSON/manifest goldens, C99 smoke и D3D11 smoke. Проверены runtime/compile disable, malformed flags/records и два invalid manifests.
+   - `tools/transform2d_matrix_evidence.py` воспроизводит package/RGBA/evidence, проверяет local/world matrices, origins, DOMRects/glyph, repeated/reversed/CRLF determinism и Brave pixels. `tools/check_manifests.py` валидирует все identities, implemented/unclaimed scopes, capture hash и target registration.
+   - CMake/CTest, committed VS solutions и VS2013 runner обновлены; GUID **2A4/2A5** добавлены во все версии. Native registration увеличена до **362 tests**.
+
+5. **Gate и границы поддержки.**
+   - Combined transform CTest — **10/10 за 2.84 s**; полный VS2026 build и CTest — **1 662/1 662 за 77.37 s**.
+   - Committed VS2026 verifier завершил **362 native tests**, включая matrix C99 и D3D11/reference checks: `Native solution verification passed: vs26`, exit code 0.
+   - Manifest gate — **1 301 case / 2 370 mappings**, solutions **5/5**, registry **1 099 / 215 PASS**, solutions **433/433/500/500/500**, native registration **362**, feature generator — zero changed files. `git diff --check` прошёл.
+   - Arbitrary-angle antialiasing, visible transformed glyph rasterization, animations, transitions и complete CSS Transforms Level 1 не объявляются. До полной compiler/CI матрицы — **53 пункта**. Следующий этап — **5.13.3 Animations**.

@@ -389,6 +389,8 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_transform_translate_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001299_css3_transform_translate\golden\translate-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_transform_scale_smoke.exe" "%ATHENA_ROOT%\tests\cases\001300_css3_transform_scale\golden\scale-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\transform-scale-pixel.rgba" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_transform_scale_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001300_css3_transform_scale\golden\scale-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_transform_matrix_smoke.exe" "%ATHENA_ROOT%\tests\cases\001301_css3_transform_matrix\golden\matrix-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\transform-matrix-pixel.rgba" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_transform_matrix_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001301_css3_transform_matrix\golden\matrix-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

@@ -184,6 +184,7 @@ from grid1_upstream_evidence import outputs as generate_grid1_upstream_evidence
 from grid1_vertical_baseline_evidence import outputs as generate_grid1_vertical_baseline_evidence
 from transform2d_translate_evidence import outputs as generate_transform2d_translate_evidence
 from transform2d_scale_evidence import outputs as generate_transform2d_scale_evidence
+from transform2d_matrix_evidence import outputs as generate_transform2d_matrix_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -358,11 +359,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 431),
-        "vs17": ("v141", 431),
-        "vs19": ("v142", 498),
-        "vs22": ("v143", 498),
-        "vs26": ("v145", 498),
+        "vs13": ("v120", 433),
+        "vs17": ("v141", 433),
+        "vs19": ("v142", 500),
+        "vs22": ("v143", 500),
+        "vs26": ("v145", 500),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -10342,6 +10343,91 @@ def validate_transform2d_scale():
         fail("Transform scale implementation is missing")
 
 
+def validate_transform2d_matrix():
+    directory = ROOT / "tests/cases/001301_css3_transform_matrix/golden"
+    fields = golden_fields(directory, "matrix-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 112), ("transform_records", 8),
+            ("world_records", 8), ("local_record_bytes", 40), ("world_record_bytes", 48),
+            ("clip_records", 8), ("text_runs", 1), ("glyphs", 1), ("commands", 9),
+            ("batches", 9), ("draw_calls", 9), ("negative_manifests", 2),
+            ("runtime_disable_rejected", 1), ("compile_disable_rejected", 1),
+            ("malformed_record_rejected", 1), ("package_bytes", 29888), ("package_sections", 36),
+            ("rgba_fnv1a", 0x940B4F6D), ("sequential_reads", 2), ("browser_rectangles_exact", 8),
+            ("browser_matrices_exact", 8), ("browser_origins_exact", 8),
+            ("browser_world_matrices_exact", 8), ("browser_glyphs_exact", 1),
+            ("raster_differing_pixels", 0), ("raster_total_pixels", 307200),
+            ("raster_threshold_pass", 1), ("raster_exact", 1), ("deterministic_repeated", 1),
+            ("deterministic_reversed_crlf", 1), ("matrix", 1), ("rotate_90", 1),
+            ("skew_x_y", 1), ("matrix_composition", 1), ("nested_world_transform", 1),
+            ("glyph_rectangle_transform", 1), ("arbitrary_angle_antialiasing", 0),
+            ("visible_transformed_glyph_raster", 0), ("animations_transitions", 0),
+            ("complete_css_transforms1", 0), ("browser_identical_claimed", 0),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Transform matrix manifest mismatch: " + key)
+    if fields["profile"] != "CSS_TRANSFORMS_1_MATRIX" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0x86DF48FA" or \
+            fields["pixel_scope"] != "affine-backgrounds-transparent-glyph-geometry" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Transform matrix profile/status/identity mismatch")
+    for path, content in generate_transform2d_matrix_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Transform matrix reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "matrix-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_TRANSFORMS_1_MATRIX" or \
+            evidence["status"] != "PASS" or evidence["feature_id"] != 112 or \
+            evidence["transform_records"] != 8 or evidence["world_records"] != 8 or \
+            evidence["local_record_bytes"] != 40 or evidence["world_record_bytes"] != 48 or \
+            evidence["commands"] != 9 or evidence["batches"] != 9 or evidence["draw_calls"] != 9 or \
+            not evidence["browser_pixel_exact"] or not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or not evidence["deterministic_crlf_sources"] or \
+            not evidence["runtime_disable_rejected"] or not evidence["compile_disable_rejected"] or \
+            not evidence["malformed_record_rejected"]:
+        fail("Transform matrix evidence inventory mismatch")
+    binary = (directory / "matrix-v1.athb").read_bytes()
+    expected = evidence["package"]
+    if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["sections"] != 36 or expected["sequential_reads"] != 2:
+        fail("Transform matrix package identity mismatch")
+    rgba = (directory / "matrix-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("Transform matrix RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["rectangles_exact"] != 8 or browser["matrices_exact"] != 8 or \
+            browser["origins_exact"] != 8 or browser["world_matrices_exact"] != 8 or \
+            browser["glyphs_exact"] != 1 or browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or not pixel["threshold_pass"]:
+        fail("Transform matrix Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-matrix.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-matrix.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("Transform matrix Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("matrix", "rotate_90", "skew_x_y", "matrix_composition",
+                "nested_world_transform", "glyph_rectangle_transform"):
+        if not scope[key]:
+            fail("Transform matrix implemented-scope mismatch: " + key)
+    for key in ("arbitrary_angle_antialiasing", "visible_transformed_glyph_raster",
+                "animations_transitions", "complete_css_transforms1", "browser_identical_claimed"):
+        if scope[key]:
+            fail("Transform matrix scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_transform_matrix_smoke", "athena_transform_matrix_d3d11_smoke",
+                   "athena_transform_matrix_corpus"):
+        if target not in cmake:
+            fail("Transform matrix CTest registration is incomplete: " + target)
+    source = (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8")
+    header = (ROOT / "athena.h").read_text(encoding="utf-8")
+    if "transform2d_world_owner" not in source or "transform2d_world_glyphs" not in source or \
+            "ATHENA_PACKAGE_SECTION_TRANSFORM_WORLD_2D_1 = 125" not in header or \
+            "athena_transform_2d_world_at" not in header:
+        fail("Transform matrix implementation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -10860,8 +10946,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 360:
-        fail("VS2013 runner must invoke 360 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 362:
+        fail("VS2013 runner must invoke 362 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -11230,6 +11316,7 @@ def main():
         validate_grid1_vertical_baseline()
         validate_transform2d_translate()
         validate_transform2d_scale()
+        validate_transform2d_matrix()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

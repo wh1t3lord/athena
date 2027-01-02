@@ -129,6 +129,11 @@ if(ATHENA_BUILD_TESTS)
     target_link_libraries(athena_implementation_mediaqueries3_disabled_cpp11 PUBLIC athena)
     athena_configure_cxx(athena_implementation_mediaqueries3_disabled_cpp11 11)
 
+    add_library(athena_implementation_variables1_disabled_cpp11 STATIC
+        tests/support/implementation_variables1_disabled_cpp11.cpp)
+    target_link_libraries(athena_implementation_variables1_disabled_cpp11 PUBLIC athena)
+    athena_configure_cxx(athena_implementation_variables1_disabled_cpp11 11)
+
     add_library(athena_implementation_html51_disabled_cpp11 STATIC
         tests/support/implementation_cpp11.cpp)
     target_link_libraries(athena_implementation_html51_disabled_cpp11 PUBLIC athena)
@@ -3464,6 +3469,30 @@ if(ATHENA_BUILD_TESTS)
     add_test(NAME athena_media_variants_d3d11_smoke COMMAND athena_media_variants_d3d11_smoke
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001305_media_queries/golden/media-v1.athb")
 
+    add_executable(athena_variables_smoke
+        tests/cases/001306_css3_variables/variables_smoke.c)
+    target_link_libraries(athena_variables_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_variables_smoke)
+    set_target_properties(athena_variables_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_variables_smoke COMMAND athena_variables_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001306_css3_variables/golden/variables-v1.athb"
+        "${CMAKE_CURRENT_BINARY_DIR}/athena-variables.json"
+        "${CMAKE_CURRENT_BINARY_DIR}/variables-v1.rgba")
+    add_executable(athena_variables_disabled_smoke
+        tests/cases/001306_css3_variables/variables_disabled_smoke.c)
+    target_link_libraries(athena_variables_disabled_smoke PRIVATE athena_implementation_variables1_disabled_cpp11)
+    target_compile_definitions(athena_variables_disabled_smoke PRIVATE ATHENA_VARIABLES1_ENABLED=0)
+    athena_configure_c(athena_variables_disabled_smoke)
+    set_target_properties(athena_variables_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_variables_disabled_smoke COMMAND athena_variables_disabled_smoke)
+    add_executable(athena_variables_d3d11_smoke
+        tests/cases/001306_css3_variables/variables_d3d11_smoke.c)
+    target_link_libraries(athena_variables_d3d11_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_variables_d3d11_smoke)
+    set_target_properties(athena_variables_d3d11_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_variables_d3d11_smoke COMMAND athena_variables_d3d11_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001306_css3_variables/golden/variables-v1.athb")
+
     if (ATHENA_CPP20_AVAILABLE)
         add_executable(athena_damage_threads_smoke
             tests/cases/001304_dirty_paint/damage_threads_smoke.cpp)
@@ -4391,6 +4420,11 @@ if(ATHENA_BUILD_TESTS)
             --variants-smoke $<TARGET_FILE:athena_media_variants_smoke>
             --variants-d3d-smoke $<TARGET_FILE:athena_media_variants_d3d11_smoke>
             --d3d-smoke $<TARGET_FILE:athena_media_queries_d3d11_smoke> --check)
+        add_test(NAME athena_variables_corpus COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/variables1_evidence.py"
+            --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_variables_smoke>
+            --disabled-smoke $<TARGET_FILE:athena_variables_disabled_smoke>
+            --d3d-smoke $<TARGET_FILE:athena_variables_d3d11_smoke> --check)
         add_test(NAME athena_html51_temporal_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/html51_temporal_evidence.py" --check)
         add_test(NAME athena_html52_delta_corpus COMMAND "${Python3_EXECUTABLE}"

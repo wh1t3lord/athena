@@ -7753,3 +7753,36 @@
    - Committed VS2026 native verifier завершил **378 tests**, включая main/disabled/no-Conditional build/D3D11/responsive checks: `Native solution verification passed: vs26`, exit code 0.
    - Manifest gate — **1 305 cases / 2 370 mappings**, solutions **5/5**, registry **1 099 / 215 PASS**, feature generator — zero changed files, `git diff --check` и final evidence `--check` прошли.
    - Runtime выбирает только запечённые exact environments; arbitrary viewport selection, dynamic runtime relayout, all units и complete Media Queries Level 3 не объявляются. До полной compiler/CI матрицы — **48 пунктов**. Следующий этап — **5.14.3 Containment и custom properties**.
+
+
+## 2027-01-02 — Этап 5.14.3.1: Bounded CSS Variables 1 cascade
+
+1. **Feature, versioned records и C99 API.**
+   - Добавлены default-on `ATHENA_VARIABLES1_ENABLED`, feature **117** и append-only sections **158/159** для CSS Custom Properties Level 1. Старые package sections/strides и ABI не изменились.
+   - 12-byte `athena_variable_t` хранит node, winning declaration, case-sensitive name ID, computed value ID и inherited/invalid/cycle flags. Аналогичный `athena_variable_use_t` хранит original consumer declaration, property name, resolved value и resolution flags.
+   - Добавлены pure `athena_variable_parse()`, `athena_variable_at()`, `athena_variable()` и `athena_variable_use_at()`. Indexed lookup читает готовый record, node/name lookup использует binary search по canonical `(node_index,name_id)` order.
+   - Validation проверяет versions/strides/flags/reserved, node kind, ordering, declaration/custom flags, property/name consistency и string IDs. Runtime disable возвращает `UNSUPPORTED_FEATURE`, compile-disabled APIs — `NOT_COMPILED`.
+
+2. **Bounded parser и canonical string storage.**
+   - Whole-value `var()` parser обрабатывает whitespace, case-sensitive `--name`, balanced nested fallback, quoted parentheses, empty fallback и отклоняет trailing tokens/unbalanced input без allocations.
+   - `semantic_builder::prepare_variable_strings()` интернирует names/fallbacks до canonical remap; scratch копия исключает invalidated pool pointers. `unset` всегда доступен для invalid-at-computed-value-time.
+   - Разрешение заменяет целый `var()` на существующий canonical string ID, поэтому matched binary не требует дополнительных строк, substitution buffers или runtime parsing.
+
+3. **Cascade, inheritance и cycle handling.**
+   - На элементе хранится не более четырёх custom slots. Сначала вычисляются custom declarations всех matching rules с существующим origin/importance/specificity/order cascade, затем обычные declarations используют готовые значения независимо от порядка внутри rule.
+   - Поддержаны inherited/initial/inherit/unset, `!important`, inline custom properties и CSS-wide invalid behavior. `all` не назначает custom properties.
+   - Custom values вычисляются во временный четырёхrecord array и публикуются вместе: обе стороны dependency cycle получают invalid/cycle, не завися от порядка обхода. Nested fallback, missing names и external fallback при цикле обрабатываются итеративно максимум за восемь references.
+   - Original declaration index передаётся в existing color/sizing handlers отдельно от временной substituted declaration. Computed records и DevTools-compatible lookup не ссылаются на stack copy.
+
+4. **Case, Brave и executable tests.**
+   - Добавлен `001306_css3_variables`: 15 элементов и 17 consumers для direct/inherited/inline values, `!important`, case-sensitive names, nested/missing fallback, dependency cycle, transparent missing background, inherited invalid foreground и variable dimensions.
+   - Package — **12 160 bytes / 33 sections / 29 custom records / 17 resolved uses**, FNV-1a **`0xA88FFB12`**, два sequential reads. Испускаются **14 commands/batches/draw calls**; missing background transparent. RGBA FNV-1a — **`0x50A86A05`**.
+   - Brave **159.1.101.68**, 640×480, DPR 1 подтвердил все **15 computed color/geometry records** и пустые custom values для initial/cycle. Reference/D3D11 PNG parity — **0 / 307 200 differing pixels** при допуске 0.1%.
+   - C99 smoke проверяет parser, 29 custom records, 17 uses, colors/geometry, inherited/invalid/cycle flags, runtime disable и malformed reserved field. Compile-disabled test покрывает parser/lookups/extension. D3D11 test подтверждает reference parity.
+   - Repeated/reversed-source-order/CRLF bakes побайтово детерминированы. Invalid CSS profile, duplicate feature и per-node overflow manifests отклоняются. Добавлены English README/case/docs, real capture и reproducible evidence runner.
+
+5. **Registration, gate и границы поддержки.**
+   - CMake/CTest, test manifest, manifest validator, native verifier и committed VS2013/2017/2019/2022/2026 solutions получили main/disabled/D3D11 targets и corpus. GUID **2BA–2BD** добавлены во все версии; project counts — **456/456/524/524/524**, native registration — **380 VS2013 tests**.
+   - Focused CTest — **4/4 за 0.91 s**; полный VS2026 CTest — **1 686/1 686 за 85.39 s**. Committed native verifier завершил **381 test**, включая Variables main/disabled/D3D11: `Native solution verification passed: vs26`, exit code 0.
+   - Manifest gate — **1 306 cases / 2 370 mappings**, solutions **5/5**, registry **1 099 / 215 PASS**, feature generator — zero changed files, `git diff --check` и final evidence `--check` прошли.
+   - Поддерживается whole-value substitution для `color`, `background-color`, `width`, `height`; максимум 4 distinct custom properties на элемент и 8 followed references. Token-stream interpolation, arbitrary property substitution, custom-property animation и complete CSS Variables 1 не объявляются. До полной compiler/CI матрицы — **47 пунктов**. Следующий этап — **5.14.3.2 CSS Contain 1/3**.

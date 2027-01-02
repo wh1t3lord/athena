@@ -406,6 +406,9 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_media_queries_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001305_media_queries\golden\media-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_media_variants_smoke.exe" "%ATHENA_ROOT%\tests\cases\001305_media_queries\golden\media-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\media-320x568.rgba" "%ATHENA_ROOT%\build\ide\vs13\media-360x800.rgba" "%ATHENA_ROOT%\build\ide\vs13\media-375x812.rgba" "%ATHENA_ROOT%\build\ide\vs13\media-390x844.rgba" "%ATHENA_ROOT%\build\ide\vs13\media-414x896.rgba" "%ATHENA_ROOT%\build\ide\vs13\media-768x1024.rgba" "%ATHENA_ROOT%\build\ide\vs13\media-1024x768.rgba" "%ATHENA_ROOT%\build\ide\vs13\media-1280x720.rgba" "%ATHENA_ROOT%\build\ide\vs13\media-1366x768.rgba" "%ATHENA_ROOT%\build\ide\vs13\media-1440x900.rgba" "%ATHENA_ROOT%\build\ide\vs13\media-1920x1080.rgba" "%ATHENA_ROOT%\build\ide\vs13\media-2560x1440.rgba" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_media_variants_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001305_media_queries\golden\media-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_variables_smoke.exe" "%ATHENA_ROOT%\tests\cases\001306_css3_variables\golden\variables-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\athena-variables.json" "%ATHENA_ROOT%\build\ide\vs13\variables-v1.rgba" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_variables_disabled_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_variables_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001306_css3_variables\golden\variables-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

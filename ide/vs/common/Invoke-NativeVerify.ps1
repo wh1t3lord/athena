@@ -1166,6 +1166,15 @@ $tests = @(
     ) },
     @{ Name = 'athena_media_variants_d3d11_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001305_media_queries\golden\media-v1.athb')
+    ) },
+    @{ Name = 'athena_variables_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001306_css3_variables\golden\variables-v1.athb'),
+        (Join-Path $root "build\ide\$Version\athena-variables.json"),
+        (Join-Path $root "build\ide\$Version\variables-v1.rgba")
+    ) },
+    @{ Name = 'athena_variables_disabled_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_variables_d3d11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001306_css3_variables\golden\variables-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

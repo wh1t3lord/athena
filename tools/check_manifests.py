@@ -189,6 +189,7 @@ from animations1_evidence import outputs as generate_animations1_evidence
 from transitions1_evidence import outputs as generate_transitions1_evidence
 from damage_evidence import outputs as generate_damage_evidence
 from media_queries_evidence import outputs as generate_media_queries_evidence
+from variables1_evidence import outputs as generate_variables1_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -363,11 +364,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 452),
-        "vs17": ("v141", 452),
-        "vs19": ("v142", 520),
-        "vs22": ("v143", 520),
-        "vs26": ("v145", 520),
+        "vs13": ("v120", 456),
+        "vs17": ("v141", 456),
+        "vs19": ("v142", 524),
+        "vs22": ("v143", 524),
+        "vs26": ("v145", 524),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -10789,6 +10790,73 @@ def validate_media_queries():
         fail("Media implementation is missing")
 
 
+def validate_variables1():
+    directory = ROOT / "tests/cases/001306_css3_variables/golden"
+    fields = golden_fields(directory, "variables-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 117), ("custom_records", 29),
+            ("resolved_uses", 17), ("browser_records", 15), ("commands", 14), ("batches", 14),
+            ("draw_calls", 14), ("negative_manifests", 3), ("max_custom_per_node", 4),
+            ("max_references", 8), ("runtime_disable_rejected", 1), ("compile_disable_rejected", 1),
+            ("malformed_record_rejected", 1), ("package_bytes", 12160), ("package_sections", 33),
+            ("rgba_fnv1a", 0x50A86A05), ("sequential_reads", 2), ("raster_differing_pixels", 0),
+            ("raster_total_pixels", 307200), ("raster_threshold_pass", 1), ("raster_exact", 1),
+            ("deterministic_repeated", 1), ("deterministic_reversed_crlf", 1),
+            ("inheritance", 1), ("important", 1), ("inline", 1), ("nested_fallback", 1),
+            ("cycles", 1), ("invalid_at_computed_value_time", 1), ("whole_value_substitution", 1),
+            ("token_stream_interpolation", 0), ("arbitrary_property_substitution", 0),
+            ("custom_property_animation", 0), ("complete_variables1", 0), ("browser_identical_claimed", 0),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Variables manifest mismatch: " + key)
+    if fields["profile"] != "CSS_VARIABLES_1_BOUNDED_CASCADE" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0xA88FFB12" or \
+            fields["pixel_scope"] != "variables-whole-value-cascade" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Variables profile/status/identity mismatch")
+    for path, content in generate_variables1_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Variables reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "variables-v1.json").read_text(encoding="utf-8"))
+    expected = evidence["package"]
+    binary = (directory / "variables-v1.athb").read_bytes()
+    rgba = (directory / "variables-v1.rgba").read_bytes()
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or evidence["feature_id"] != 117 or \
+            evidence["custom_records"] != 29 or evidence["resolved_uses"] != 17 or \
+            len(binary) != 12160 or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)) or expected["sequential_reads"] != 2 or \
+            not evidence["deterministic_repeated_bake"] or not evidence["deterministic_reversed_source_order"] or \
+            not evidence["deterministic_crlf_sources"]:
+        fail("Variables package/evidence identity mismatch")
+    metadata = json.loads((directory / "browser-variables.json").read_text(encoding="utf-8"))
+    if metadata["browser_version"] != evidence["browser"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256((directory / "browser-variables.png").read_bytes()).hexdigest() or \
+            len(metadata["records"]) != 15:
+        fail("Variables Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("inheritance", "important", "inline", "nested_fallback", "cycles",
+                "invalid_at_computed_value_time", "whole_value_substitution"):
+        if not scope[key]:
+            fail("Variables implemented-scope mismatch: " + key)
+    for key in ("token_stream_interpolation", "arbitrary_property_substitution",
+                "custom_property_animation", "complete_variables1", "browser_identical_claimed"):
+        if scope[key]:
+            fail("Variables scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_variables_smoke", "athena_variables_disabled_smoke",
+                   "athena_variables_d3d11_smoke", "athena_variables_corpus",
+                   "athena_implementation_variables1_disabled_cpp11"):
+        if target not in cmake:
+            fail("Variables CTest registration is incomplete: " + target)
+    source = (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8")
+    header = (ROOT / "athena.h").read_text(encoding="utf-8")
+    if "prepare_variable_strings" not in source or "resolve_variable" not in source or \
+            "ATHENA_FEATURE_VARIABLES_1 = 117" not in header or \
+            "ATHENA_PACKAGE_SECTION_VARIABLES_1 = 158" not in header or \
+            "athena_variable_parse" not in header:
+        fail("Variables implementation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -11307,8 +11375,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 377:
-        fail("VS2013 runner must invoke 377 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 380:
+        fail("VS2013 runner must invoke 380 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -11682,6 +11750,7 @@ def main():
         validate_transitions1()
         validate_damage()
         validate_media_queries()
+        validate_variables1()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()
@@ -11787,6 +11856,7 @@ def main():
     print("Shared strings: collision 0x1B75C11C, {} bytes, FNV-1a 0x{:08X}: PASS".format(
         shared_size, shared_id))
     print("From-memory compiler: feature 33, six targets, exact 3,008-byte parity golden: PASS")
+    print("CSS Variables 1: 29 custom records, 17 resolved uses, exact Brave pixels: PASS")
     print("CSS1 acceptance: 53 properties, 6 behaviors, 59 registry links, 23 focused cases: PASS")
     print("CSS2 selectors: 44 exact colors, 192 exact geometry, 44 exact glyph-Y, 22 commands: PASS")
     print("CSS2 origins: 5 author exact, 4 spec-golden ranks, 40 exact geometry, 9 normalized glyph-Y: PASS")

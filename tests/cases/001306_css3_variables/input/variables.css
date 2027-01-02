@@ -1,0 +1,24 @@
+* { margin: 0; padding: 0; }
+html, body { width: 640px; height: 480px; }
+html { --paint: #008000; }
+.box { position: absolute; width: 40px; height: 30px; background-color: #111111; color: #000000; }
+.parent { width: 0; height: 0; }
+#direct { left: 10px; top: 10px; background-color: var(--paint); }
+#fallback { left: 80px; top: 10px; background-color: var(--missing, #0000ff); }
+#nested { left: 150px; top: 10px; --alias: var(--missing, #ff0000); background-color: var(--alias); }
+#cycle { left: 220px; top: 10px; --a: var(--b, #111111); --b: var(--a, #222222); background-color: var(--a, #ffff00); }
+#missing { left: 290px; top: 10px; background-color: var(--missing); }
+#length { left: 360px; top: 10px; --w: 48px; --h: 32px; width: var(--w); height: var(--h); }
+#important { left: 450px; top: 10px; --paint: #ff0000; background-color: var(--paint); }
+.important { --paint: #008000 !important; }
+#case { left: 10px; top: 90px; --Paint: #ff00ff; background-color: var(--Paint); }
+#parent-a { --paint: #abcdef; }
+#inherit { left: 80px; top: 90px; --paint: inherit; background-color: var(--paint); }
+#initial { left: 150px; top: 90px; --paint: initial; background-color: var(--paint, #00ffff); }
+#spaces { left: 220px; top: 90px; background-color: var( --paint , #0000ff ); }
+#parent-b { color: #ff0000; }
+#inherited-color { left: 290px; top: 90px; color: var(--missing); background-color: currentColor; }
+#parent-c { --paint: #0000ff; }
+#unset { left: 360px; top: 90px; --paint: unset; background-color: var(--paint); }
+#dimension-fallback { left: 450px; top: 90px; width: 20px; width: var(--bad, 64px); height: var(--bad, 24px); }
+#inline { left: 10px; top: 170px; }

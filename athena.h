@@ -25368,10 +25368,10 @@ static uint8_t athena_detail_conditional_color(athena_text_view_t value) ATHENA_
 {
     static const char* const names[] = {
         "aqua", "black", "blue", "currentcolor", "fuchsia", "gray", "green", "lime",
-        "maroon", "navy", "olive", "purple", "red", "silver", "teal", "transparent", "white", "yellow"
+        "maroon", "navy", "olive", "pink", "purple", "red", "silver", "teal", "transparent", "white", "yellow"
     };
     static const uint8_t sizes[] = {
-        4u, 5u, 4u, 12u, 7u, 4u, 5u, 4u, 6u, 4u, 5u, 6u, 3u, 6u, 4u, 11u, 5u, 6u
+        4u, 5u, 4u, 12u, 7u, 4u, 5u, 4u, 6u, 4u, 4u, 5u, 6u, 3u, 6u, 4u, 11u, 5u, 6u
     };
     for (uint8_t index = 0u; index < sizeof(names) / sizeof(names[0]); ++index)
         if (athena_detail_conditional_equal(value, names[index], sizes[index])) return 1u;

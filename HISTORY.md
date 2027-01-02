@@ -7437,3 +7437,30 @@
 5. **Committed verifier и publication gate.**
    - Committed VS2026 verifier завершил **351 native test**, включая integrated C99 и D3D11/reference checks; `Native solution verification passed: vs26`, exit code 0.
    - Повторный manifest gate и feature registry check прошли; `git diff --check` и evidence `--check` успешны. Build artifacts находятся только под `build/`.
+
+
+
+
+## 2027-01-02 — Этап 5.12.5.2: Upstream Grid inventory и auto-height flow
+
+1. **Pinned WPT inventory и localization.**
+   - Добавлен `tests/cases/001297_css3_grid_upstream`: revision `4ad746aa56904f76f7ae069c404c66de1e30564d`, **1 supported / 1 pending / 0 excluded**. Исходники и `.url` sidecars сохранены.
+   - Inline upstream style перенесён без изменений в общий source pipeline; IDs добавлены deterministic, исходный WPT file не изменяется. Все 11 containers и 27 items имеют machine-readable expected offsets/sizes.
+
+2. **Area-derived tracks и flow corrections.**
+   - `grid1_area_dimensions` определяет explicit grid из areas. Template counts, explicit area counts и implicit tracks разделены: area-derived tracks не получают IMPLICIT, default grid создаёт один implicit track на ось.
+   - Auto-height container вычисляет resolved block size из tracks и вызывает `css2_page_shift` для последующих flow siblings. Высоты совпадают с Brave: **10/50/10/100/20/50/10/100/20/60/100px**, zero-height overlap устранён.
+   - Upstream `pink` добавлен как `0xFFC0CBFF` в named-color/validation lookup.
+
+3. **Executable evidence и rendering parity.**
+   - Package — **48 128 bytes / 37 sections / 11 containers / 34 tracks / 27 items / 38 clips/commands/batches**, **36 visible draw calls**, FNV-1a `0x3C847B4A`; RGBA — `0x2D42C585`; matched load — два sequential reads.
+   - Все **27 upstream offset/size checks** и **11 computed track lists** совпадают. Brave comparison — **0 / 307 200 pixels**, D3D11/reference parity побайтовый. Repeated/reversed/CRLF и два negative manifests проходят.
+   - Все 43 Grid tests — **4.09 s**, focused CTest — **3/3 за 1.86 s**, полный VS2026 CTest — **1 649/1 649 за 90.63 s**.
+
+4. **Регистрация и границы поддержки.**
+   - Добавлены case `001297`, evidence validator, README/docs и GUID `29A/29B` во все committed solutions. Manifest gate: **1 297 cases / 2 370 mappings**, solutions **5/5**, native registration **353**, projects **423/423/490/490/490**, registry **1 099 / 215 PASS**.
+   - Vertical text intrinsic, inline-axis baseline и complete Grid/WPT не объявляются. До полной матрицы — **57 пунктов**.
+
+5. **Committed verifier и publication gate.**
+   - Committed VS2026 verifier завершил **353 native tests**, включая upstream C99 и D3D11/reference checks; `Native solution verification passed: vs26`, exit code 0.
+   - Повторный manifest gate, feature registry и evidence `--check` прошли; `git diff --check` успешен. Build artifacts находятся только под `build/`.

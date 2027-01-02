@@ -198,4 +198,20 @@ Run:
 py -3 tools/grid1_acceptance_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_acceptance_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_acceptance_d3d11_smoke.exe --check
 ```
 
-Upstream WPT inventory, vertical text intrinsic measurement, inline-axis baseline, and complete Grid are subsequent work.
+Upstream explicit-grid acceptance is covered by `001297`; vertical text intrinsic measurement, inline-axis baseline, and complete Grid are subsequent work.
+
+## Upstream inventory and auto-height flow
+
+Stage 5.12.5.2 executes pinned WPT `explicit-grid-size-001.html` at revision `4ad746aa56904f76f7ae069c404c66de1e30564d`. The inventory records one supported input, one pending vertical inline-axis baseline input, and zero exclusions, with `.url` provenance sidecars. The localized document moves the inline style unchanged into the shared source pipeline and assigns deterministic IDs without modifying the upstream source.
+
+Area dimensions define explicit grid tracks when template lists are absent. Default grids create one implicit track per axis; mixed template/area grids preserve declared tracks and derive the rest with AUTO sizing. Resolved auto heights shift subsequent flow siblings, eliminating zero-height overlap. The upstream `pink` keyword is supported as `0xFFC0CBFF`.
+
+Case `001297_css3_grid_upstream` has a **48,128-byte** package with 37 sections, eleven containers, 34 tracks, 27 items, 38 commands/batches, 36 visible draw calls, FNV-1a `0x3C847B4A`, and reference RGBA `0x2D42C585`. All **27 upstream offset/size checks** and all eleven track lists match. Brave confirms **0 differing pixels / 307,200**, and D3D11/reference parity is byte-exact. Repeated/reversed/CRLF determinism and two negative manifests are covered.
+
+Run:
+
+```bat
+py -3 tools/grid1_upstream_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_upstream_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_upstream_d3d11_smoke.exe --check
+```
+
+Vertical text intrinsic measurement, inline-axis baseline, and complete CSS Grid/WPT are subsequent work.

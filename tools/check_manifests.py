@@ -180,6 +180,7 @@ from grid1_auto_margins_evidence import outputs as generate_grid1_auto_margins_e
 from grid1_baselines_evidence import outputs as generate_grid1_baselines_evidence
 from grid1_writing_evidence import outputs as generate_grid1_writing_evidence
 from grid1_acceptance_evidence import outputs as generate_grid1_acceptance_evidence
+from grid1_upstream_evidence import outputs as generate_grid1_upstream_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -354,11 +355,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 421),
-        "vs17": ("v141", 421),
-        "vs19": ("v142", 488),
-        "vs22": ("v143", 488),
-        "vs26": ("v145", 488),
+        "vs13": ("v120", 423),
+        "vs17": ("v141", 423),
+        "vs19": ("v142", 490),
+        "vs22": ("v143", 490),
+        "vs26": ("v145", 490),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -10018,6 +10019,86 @@ def validate_grid1_acceptance():
         fail("Grid acceptance implementation or track oracle is missing")
 
 
+def validate_grid1_upstream():
+    directory = ROOT / "tests/cases/001297_css3_grid_upstream/golden"
+    fields = golden_fields(directory, "explicit-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 111), ("container_records", 11),
+            ("track_records", 34), ("item_records", 27), ("clip_records", 38),
+            ("container_alignment_records", 0), ("item_alignment_records", 0),
+            ("text_runs", 0), ("glyphs", 0), ("commands", 38), ("batches", 38),
+            ("draw_calls", 36), ("negative_manifests", 2), ("upstream_supported", 1),
+            ("upstream_pending", 1), ("upstream_excluded", 0), ("package_bytes", 48128),
+            ("package_sections", 37), ("rgba_fnv1a", 0x2D42C585), ("sequential_reads", 2),
+            ("browser_rectangles_exact", 27), ("browser_track_lists_exact", 11),
+            ("raster_differing_pixels", 0), ("raster_total_pixels", 307200),
+            ("raster_threshold_pass", 1), ("raster_exact", 1), ("deterministic_repeated", 1),
+            ("deterministic_reversed_crlf", 1), ("area_derived_explicit_tracks", 1),
+            ("default_implicit_tracks", 1), ("mixed_template_area_tracks", 1),
+            ("implicit_flag_serialization", 1), ("upstream_input_supported", 1),
+            ("vertical_inline_axis_baseline", 0), ("complete_css_grid1", 0), ("full_w3c_suite", 0),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Grid upstream manifest mismatch: " + key)
+    if fields["profile"] != "CSS_GRID_1_UPSTREAM" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0x3C847B4A" or \
+            fields["pixel_scope"] != "wpt-explicit-grid-size-and-area-derived-tracks" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Grid upstream profile/status/identity mismatch")
+    for path, content in generate_grid1_upstream_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Grid upstream reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "explicit-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_GRID_1_UPSTREAM" or \
+            evidence["status"] != "PASS" or evidence["feature_id"] != 111 or \
+            evidence["container_records"] != 11 or evidence["track_records"] != 34 or \
+            evidence["item_records"] != 27 or evidence["commands"] != 38 or \
+            evidence["batches"] != 38 or evidence["draw_calls"] != 36 or \
+            evidence["upstream"] != {"revision": "4ad746aa56904f76f7ae069c404c66de1e30564d",
+                "supported": 1, "pending": 1, "excluded": 0} or \
+            not evidence["browser_pixel_exact"] or not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or not evidence["deterministic_crlf_sources"]:
+        fail("Grid upstream evidence inventory mismatch")
+    binary = (directory / "explicit-v1.athb").read_bytes()
+    expected = evidence["package"]
+    if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["sections"] != 37 or expected["sequential_reads"] != 2:
+        fail("Grid upstream package identity mismatch")
+    rgba = (directory / "explicit-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("Grid upstream RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["rectangles_exact"] != 27 or browser["track_lists_exact"] != 11 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or not pixel["threshold_pass"]:
+        fail("Grid upstream Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-explicit.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-explicit.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("Grid upstream Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("area_derived_explicit_tracks", "default_implicit_tracks", "mixed_template_area_tracks",
+                "implicit_flag_serialization", "upstream_input_supported"):
+        if not scope[key]:
+            fail("Grid upstream implemented-scope mismatch: " + key)
+    for key in ("vertical_inline_axis_baseline", "complete_css_grid1", "full_w3c_suite",
+                "browser_identical_claimed"):
+        if scope[key]:
+            fail("Grid upstream scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_grid_upstream_smoke", "athena_css3_grid_upstream_d3d11_smoke",
+                   "athena_css3_grid_upstream_corpus"):
+        if target not in cmake:
+            fail("Grid upstream CTest registration is incomplete: " + target)
+    source = (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8")
+    if "grid1_area_dimensions" not in source or "resolved_height" not in source or \
+            "\"pink\", 0xFFC0CBFFu" not in source:
+        fail("Grid upstream implementation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -10536,8 +10617,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 351:
-        fail("VS2013 runner must invoke 351 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 353:
+        fail("VS2013 runner must invoke 353 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -10902,6 +10983,7 @@ def main():
         validate_grid1_baselines()
         validate_grid1_writing()
         validate_grid1_acceptance()
+        validate_grid1_upstream()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

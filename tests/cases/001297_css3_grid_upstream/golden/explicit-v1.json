@@ -1,0 +1,65 @@
+{
+  "batches": 38,
+  "browser": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "pixel": {
+      "channel_deltas": 0,
+      "differing_pixels": 0,
+      "max_channel_delta": 0,
+      "ratio": 0.0,
+      "threshold": 0.001,
+      "threshold_pass": true,
+      "total_pixels": 307200
+    },
+    "rectangles_exact": 27,
+    "track_lists_exact": 11
+  },
+  "browser_pixel_exact": true,
+  "browser_pixel_threshold": 0.001,
+  "browser_pixel_threshold_pass": true,
+  "clip_records": 38,
+  "commands": 38,
+  "container_alignment_records": 0,
+  "container_records": 11,
+  "d3d_non_windows_rejection": false,
+  "d3d_reference_parity": true,
+  "deterministic_crlf_sources": true,
+  "deterministic_repeated_bake": true,
+  "deterministic_reversed_source_order": true,
+  "draw_calls": 36,
+  "feature_id": 111,
+  "glyphs": 0,
+  "item_alignment_records": 0,
+  "item_records": 27,
+  "negative_manifests": 2,
+  "package": {
+    "bytes": 48128,
+    "fnv1a": "0x3C847B4A",
+    "rgba_fnv1a": "0x2D42C585",
+    "sections": 37,
+    "sequential_reads": 2
+  },
+  "pixel_scope": "wpt-explicit-grid-size-and-area-derived-tracks",
+  "profile": "CSS_GRID_1_UPSTREAM",
+  "schema": 1,
+  "scope": {
+    "area_derived_explicit_tracks": true,
+    "browser_identical_claimed": false,
+    "complete_css_grid1": false,
+    "default_implicit_tracks": true,
+    "full_w3c_suite": false,
+    "implicit_flag_serialization": true,
+    "mixed_template_area_tracks": true,
+    "upstream_input_supported": true,
+    "vertical_inline_axis_baseline": false
+  },
+  "status": "PASS",
+  "text_runs": 0,
+  "track_records": 34,
+  "upstream": {
+    "excluded": 0,
+    "pending": 1,
+    "revision": "4ad746aa56904f76f7ae069c404c66de1e30564d",
+    "supported": 1
+  }
+}

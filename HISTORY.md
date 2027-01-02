@@ -7387,3 +7387,27 @@
 4. **Committed verifier и publication gate.**
    - Committed VS2026 verifier завершил **347 native tests**, `Native solution verification passed: vs26`, exit code 0. Новые baseline C99 и D3D11/reference calls подтверждены и в committed solution.
    - Повторный manifest gate и feature registry check прошли; `git diff --check` и evidence `--check` успешны. Build artifacts находятся только под `build/`.
+
+
+
+
+## 2027-01-02 — Этап 5.12.4.3.2: Grid writing modes
+
+1. **Brave oracle и logical axes.**
+   - Создан `tests/cases/001295_css3_grid_writing_modes`: RTL inline direction, vertical-lr и vertical-rl с logical self start/end для explicit-size items.
+   - Brave **159.1.101.68** подтвердил **9 DOMRects**: RTL X=92/50, vertical-lr=(240,0)/(322,44), vertical-rl=(572,0)/(490,44). Все items сохраняют размер 8×6.
+
+2. **Linear physical axis mapping.**
+   - `grid1_align_tracks` поддерживает reversed inline/block origins. `grid1_item_mode` отражает logical start/end для RTL и vertical-rl. Track percentages и intrinsic measurement используют physical axis size, item margins и used extents сохраняют physical sides.
+   - Grid контейнер нормализует заранее преобразованные Writing Modes width/height. После собственного axis mapping generic transform для Grid subtree отключён, устраняя double transform; прежние non-Grid writing packages не изменены.
+   - Новых binary records или runtime layout calculation нет: все resolved origins, sizes и margins остаются в существующих linear records; static/global variables не добавлены.
+
+3. **Executable evidence и rendering parity.**
+   - Package — **7 424 bytes / 37 sections / 3 containers / 11 tracks / 6 items / 6 clips/commands/batches/draw calls**, FNV-1a `0xFEA7B2ED`; RGBA — `0x194525A5`; matched load — два sequential reads.
+   - C99 smoke проверяет все rectangles и self-alignment records. D3D11/reference parity побайтовый; Brave comparison — **0 / 307 200 pixels**. Repeated/reversed/CRLF и два negative manifests проходят.
+   - Все 37 Grid tests — **5.45 s**, focused CTest — **3/3 за 1.66 s**, полный VS2026 CTest — **1 643/1 643 за 110.65 s**.
+
+4. **Committed verifier и регистрация.**
+   - Добавлены case `001295`, evidence validator, README/docs и GUID `296/297` во все committed solutions. Manifest gate: **1 295 cases / 2 370 mappings**, solutions **5/5**, native registration **349**, projects **419/419/486/486/486**, registry **1 099 / 215 PASS**, zero changed files.
+   - Committed VS2026 verifier завершил **349 native tests**, `Native solution verification passed: vs26`, exit code 0.
+   - Vertical text intrinsic measurement, inline-axis baseline и complete Grid/WPT не объявляются и вынесены в **5.12.5 Grid acceptance**. Полная compiler matrix по cadence не запускалась; до неё — **59 пунктов**.

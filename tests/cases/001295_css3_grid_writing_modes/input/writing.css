@@ -1,0 +1,14 @@
+* { margin: 0; padding: 0; }
+html, body { width: 640px; height: 480px; }
+.grid { display: grid; position: absolute; top: 0; width: 100px; height: 120px; grid-template-columns: 20px 30px; grid-template-rows: 40px 50px; }
+.grid > div { width: 8px; height: 6px; background: #ff0000; }
+.grid > div:nth-child(2) { background: #00ff00; }
+.rtl { left: 0; direction: rtl; grid-template-rows: 10px; }
+#rtl-a { grid-column: 1; grid-row: 1; justify-self: start; }
+#rtl-b { grid-column: 2; grid-row: 1; justify-self: end; }
+.vertical-lr { left: 240px; writing-mode: vertical-lr; }
+#vertical-lr-a { grid-column: 1; grid-row: 1; justify-self: start; align-self: start; }
+#vertical-lr-b { grid-column: 2; grid-row: 2; justify-self: end; align-self: end; }
+.vertical-rl { left: 480px; writing-mode: vertical-rl; }
+#vertical-rl-a { grid-column: 1; grid-row: 1; justify-self: start; align-self: start; }
+#vertical-rl-b { grid-column: 2; grid-row: 2; justify-self: end; align-self: end; }

@@ -1051,6 +1051,13 @@ $tests = @(
     ) },
     @{ Name = 'athena_css3_grid_baselines_d3d11_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001294_css3_grid_baselines\golden\baselines-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_grid_writing_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001295_css3_grid_writing_modes\golden\writing-v1.athb'),
+        (Join-Path $root "build\ide\$Version\grid1-writing-pixel.rgba")
+    ) },
+    @{ Name = 'athena_css3_grid_writing_d3d11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001295_css3_grid_writing_modes\golden\writing-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

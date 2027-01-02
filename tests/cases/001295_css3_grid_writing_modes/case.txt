@@ -1,0 +1,13 @@
+html-profile html5.0
+css-profile css3
+feature grid1
+behavior rtl-vertical-lr-rl-logical-alignment
+reference https://www.w3.org/TR/css-writing-modes-3/
+reference https://www.w3.org/TR/css-grid-1/#item-align
+input input/writing.html
+input input/writing.css
+input input/writing.athbake
+golden golden/writing-v1.athb
+golden golden/writing-v1.rgba
+golden golden/writing-v1.json
+golden golden/writing-manifest.txt

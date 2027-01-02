@@ -170,4 +170,18 @@ Run:
 py -3 tools/grid1_baselines_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_baselines_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_baselines_d3d11_smoke.exe --check
 ```
 
-Inline-axis baseline and writing-mode-aware logical alignment are subsequent work.
+Writing-mode-aware logical alignment is covered by `001295`; inline-axis baseline and vertical text intrinsic measurement are subsequent work.
+
+## Writing modes
+
+Stage 5.12.4.3.2 adds RTL inline direction, vertical-lr, vertical-rl, and logical self start/end for explicit-size items. Track origins support reversed inline and block directions. Grid resolves vertical physical axes directly and suppresses the generic Writing Modes transform for its subtree, avoiding a second coordinate swap. Binary records retain their existing strides and loading remains two-read.
+
+Case `001295_css3_grid_writing_modes` has a **7,424-byte** package with 37 sections, three containers, eleven tracks, six items, six clips/commands/batches/draw calls, FNV-1a `0xFEA7B2ED`, and reference RGBA `0x194525A5`. Brave confirms **9 named DOMRects** and **0 differing pixels / 307,200**. RTL X positions are 92/50; vertical-lr positions are (240,0)/(322,44); vertical-rl positions are (572,0)/(490,44). D3D11/reference parity is byte-exact, and repeated/reversed/CRLF bakes are deterministic.
+
+Run:
+
+```bat
+py -3 tools/grid1_writing_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_writing_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_writing_d3d11_smoke.exe --check
+```
+
+Vertical text intrinsic measurement and inline-axis baseline are Grid acceptance work.

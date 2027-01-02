@@ -178,6 +178,7 @@ from grid1_intrinsic_evidence import outputs as generate_grid1_intrinsic_evidenc
 from grid1_alignment_evidence import outputs as generate_grid1_alignment_evidence
 from grid1_auto_margins_evidence import outputs as generate_grid1_auto_margins_evidence
 from grid1_baselines_evidence import outputs as generate_grid1_baselines_evidence
+from grid1_writing_evidence import outputs as generate_grid1_writing_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -352,11 +353,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 417),
-        "vs17": ("v141", 417),
-        "vs19": ("v142", 484),
-        "vs22": ("v143", 484),
-        "vs26": ("v145", 484),
+        "vs13": ("v120", 419),
+        "vs17": ("v141", 419),
+        "vs19": ("v142", 486),
+        "vs22": ("v143", 486),
+        "vs26": ("v145", 486),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -9864,6 +9865,80 @@ def validate_grid1_baselines():
         fail("Grid baselines implementation is missing")
 
 
+def validate_grid1_writing():
+    directory = ROOT / "tests/cases/001295_css3_grid_writing_modes/golden"
+    fields = golden_fields(directory, "writing-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 111), ("container_records", 3),
+            ("track_records", 11), ("item_records", 6), ("clip_records", 6),
+            ("container_alignment_records", 3), ("item_alignment_records", 6),
+            ("named_rectangles", 9), ("commands", 6), ("batches", 6), ("draw_calls", 6),
+            ("negative_manifests", 2), ("package_bytes", 7424), ("package_sections", 37),
+            ("rgba_fnv1a", 0x194525A5), ("sequential_reads", 2), ("browser_rectangles_exact", 9),
+            ("raster_differing_pixels", 0), ("raster_total_pixels", 307200),
+            ("raster_threshold_pass", 1), ("raster_exact", 1), ("deterministic_repeated", 1),
+            ("deterministic_reversed_crlf", 1), ("rtl_inline_direction", 1), ("vertical_lr", 1),
+            ("vertical_rl", 1), ("logical_start_end", 1), ("self_alignment_overrides", 1),
+            ("physical_axis_mapping", 1), ("explicit_size_items", 1), ("vertical_text_intrinsic", 0),
+            ("inline_axis_baseline", 0), ("complete_css_grid1", 0), ("full_w3c_suite", 0),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Grid writing manifest mismatch: " + key)
+    if fields["profile"] != "CSS_GRID_1_WRITING_MODES" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0xFEA7B2ED" or \
+            fields["pixel_scope"] != "grid-rtl-vertical-lr-rl-explicit-size-alignment" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Grid writing profile/status/identity mismatch")
+    for path, content in generate_grid1_writing_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Grid writing reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "writing-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_GRID_1_WRITING_MODES" or \
+            evidence["status"] != "PASS" or evidence["feature_id"] != 111 or \
+            evidence["container_records"] != 3 or evidence["track_records"] != 11 or \
+            evidence["item_records"] != 6 or evidence["named_rectangles"] != 9 or \
+            evidence["commands"] != 6 or evidence["batches"] != 6 or evidence["draw_calls"] != 6 or \
+            not evidence["browser_pixel_exact"] or not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or not evidence["deterministic_crlf_sources"]:
+        fail("Grid writing evidence inventory mismatch")
+    binary = (directory / "writing-v1.athb").read_bytes()
+    expected = evidence["package"]
+    if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["sections"] != 37 or expected["sequential_reads"] != 2:
+        fail("Grid writing package identity mismatch")
+    rgba = (directory / "writing-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("Grid writing RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["rectangles_exact"] != 9 or browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or not pixel["threshold_pass"]:
+        fail("Grid writing Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-writing.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-writing.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("Grid writing Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("rtl_inline_direction", "vertical_lr", "vertical_rl", "logical_start_end",
+                "self_alignment_overrides", "physical_axis_mapping", "explicit_size_items"):
+        if not scope[key]:
+            fail("Grid writing implemented-scope mismatch: " + key)
+    for key in ("vertical_text_intrinsic", "inline_axis_baseline", "complete_css_grid1",
+                "full_w3c_suite", "browser_identical_claimed"):
+        if scope[key]:
+            fail("Grid writing scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_grid_writing_smoke", "athena_css3_grid_writing_d3d11_smoke",
+                   "athena_css3_grid_writing_corpus"):
+        if target not in cmake:
+            fail("Grid writing CTest registration is incomplete: " + target)
+    source = (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8")
+    if "grid1_vertical_writing" not in source or "grid1_item_mode" not in source:
+        fail("Grid writing implementation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -10382,8 +10457,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 347:
-        fail("VS2013 runner must invoke 347 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 349:
+        fail("VS2013 runner must invoke 349 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -10746,6 +10821,7 @@ def main():
         validate_grid1_alignment()
         validate_grid1_auto_margins()
         validate_grid1_baselines()
+        validate_grid1_writing()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

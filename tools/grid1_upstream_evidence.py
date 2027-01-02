@@ -83,7 +83,7 @@ def inventory_bytes():
         "# WPT css-grid inventory v1", "# revision=" + REVISION,
         "# status|path|reason",
         "SUPPORTED|css/css-grid/grid-definition/explicit-grid-size-001.html|explicit-track-area-and-implicit-sizing-executable",
-        "PENDING|css/css-grid/alignment/grid-align-baseline-001.html|vertical-inline-axis-baseline-and-text-intrinsic-not-yet-implemented",
+        "SUPPORTED|css/css-grid/alignment/grid-align-baseline-001.html|vertical-inline-axis-baseline-and-text-intrinsic-executable-001298",
     ]
     return ("\n".join(rows) + "\n").encode("utf-8")
 
@@ -93,14 +93,14 @@ def validate_inventory(binary):
     if binary != expected:
         raise ValueError("WPT inventory is not canonical")
     lines = binary.decode("utf-8").splitlines()
-    if sum(line.startswith("SUPPORTED|") for line in lines) != 1 or \
-            sum(line.startswith("PENDING|") for line in lines) != 1 or \
+    if sum(line.startswith("SUPPORTED|") for line in lines) != 2 or \
+            sum(line.startswith("PENDING|") for line in lines) != 0 or \
             sum(line.startswith("EXCLUDED|") for line in lines) != 0:
         raise ValueError("WPT supported/pending/excluded inventory mismatch")
     for path in ("explicit-grid-size-001.html", "grid-align-baseline-001.html"):
         if not (WPT / path).is_file() or not (WPT / path.replace(".html", ".url")).is_file():
             raise ValueError("WPT source or provenance is missing: " + path)
-    return {"supported": 1, "pending": 1, "excluded": 0}
+    return {"supported": 2, "pending": 0, "excluded": 0}
 
 
 def bake_all(baker, work):
@@ -207,7 +207,7 @@ def outputs(args=None):
         "clip_records": data["sections"][28]["count"], "text_runs": data["sections"][24]["count"],
         "glyphs": data["sections"][25]["count"], "commands": data["sections"][6]["count"],
         "batches": data["sections"][27]["count"], "draw_calls": 36,
-        "negative_manifests": 2, "upstream": {"revision": REVISION, "supported": 1, "pending": 1, "excluded": 0},
+        "negative_manifests": 2, "upstream": {"revision": REVISION, "supported": 2, "pending": 0, "excluded": 0},
         "package": {"bytes": len(data["binary"]), "sections": len(data["sections"]),
             "fnv1a": content_id(data["binary"]), "rgba_fnv1a": content_id(rgba), "sequential_reads": 2},
         "deterministic_repeated_bake": True, "deterministic_reversed_source_order": True,
@@ -219,7 +219,7 @@ def outputs(args=None):
         "pixel_scope": "wpt-explicit-grid-size-and-area-derived-tracks",
         "scope": {"area_derived_explicit_tracks": True, "default_implicit_tracks": True,
             "mixed_template_area_tracks": True, "implicit_flag_serialization": True,
-            "upstream_input_supported": True, "vertical_inline_axis_baseline": False,
+            "upstream_input_supported": True, "vertical_inline_axis_baseline": True,
             "complete_css_grid1": False, "full_w3c_suite": False, "browser_identical_claimed": False},
     }
     lines = [
@@ -229,7 +229,7 @@ def outputs(args=None):
         "clip_records={}".format(summary["clip_records"]), "text_runs={}".format(summary["text_runs"]),
         "glyphs={}".format(summary["glyphs"]), "commands={}".format(summary["commands"]),
         "batches={}".format(summary["batches"]), "draw_calls=36",
-        "negative_manifests=2", "upstream_supported=1", "upstream_pending=1", "upstream_excluded=0",
+        "negative_manifests=2", "upstream_supported=2", "upstream_pending=0", "upstream_excluded=0",
         "package_bytes={}".format(summary["package"]["bytes"]),
         "package_sections={}".format(summary["package"]["sections"]),
         "package_fnv1a={}".format(summary["package"]["fnv1a"]),
@@ -241,7 +241,7 @@ def outputs(args=None):
         "d3d_non_windows_rejection={}".format(1 if sys.platform != "win32" else 0),
         "deterministic_repeated=1", "deterministic_reversed_crlf=1", "area_derived_explicit_tracks=1",
         "default_implicit_tracks=1", "mixed_template_area_tracks=1", "implicit_flag_serialization=1",
-        "upstream_input_supported=1", "vertical_inline_axis_baseline=0", "complete_css_grid1=0",
+        "upstream_input_supported=1", "vertical_inline_axis_baseline=1", "complete_css_grid1=0",
         "full_w3c_suite=0", "browser_identical_claimed=0",
         "pixel_scope=wpt-explicit-grid-size-and-area-derived-tracks", "evidence=golden/explicit-v1.json",
     ]

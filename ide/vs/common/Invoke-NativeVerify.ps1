@@ -1072,6 +1072,13 @@ $tests = @(
     ) },
     @{ Name = 'athena_css3_grid_upstream_d3d11_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001297_css3_grid_upstream\golden\explicit-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_grid_vertical_baseline_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001298_css3_grid_vertical_baseline\golden\baseline-v1.athb'),
+        (Join-Path $root "build\ide\$Version\grid1-vertical-baseline-pixel.rgba")
+    ) },
+    @{ Name = 'athena_css3_grid_vertical_baseline_d3d11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001298_css3_grid_vertical_baseline\golden\baseline-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

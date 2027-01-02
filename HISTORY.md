@@ -7464,3 +7464,37 @@
 5. **Committed verifier и publication gate.**
    - Committed VS2026 verifier завершил **353 native tests**, включая upstream C99 и D3D11/reference checks; `Native solution verification passed: vs26`, exit code 0.
    - Повторный manifest gate, feature registry и evidence `--check` прошли; `git diff --check` успешен. Build artifacts находятся только под `build/`.
+
+
+
+
+## 2027-01-02 — Этап 5.12.5.3: Vertical Grid intrinsic sizing и baseline groups
+
+1. **Pinned WPT input и Brave oracle.**
+   - Добавлен `tests/cases/001298_css3_grid_vertical_baseline` для `grid-align-baseline-001.html`, revision `4ad746aa56904f76f7ae069c404c66de1e30564d`. Исходный upstream в `001297` сохранён без изменений; localized CSS использует deterministic IDs, Ahem и эквивалентные hex colors.
+   - Brave **159.1.101.68**, 640×480, DPR 1 подтвердил target **206×666**, tracks **100/150/80/100/150/80px** и row **200px**, все **7 DOMRects** и **60/60 glyph positions**. Upstream offsets — **120/105/126/20/35/42**.
+   - Raster profile использует transparent glyph ink, как и существующие layout cases: pixel comparison проверяет фоны и рамку, а текстовая геометрия проверяется через DOM/Range records. Visible ClearType/font raster parity не объявляется и не подменяется константной эмуляцией coverage.
+
+2. **Column flow и writing-aware intrinsic measurement.**
+   - `grid-auto-flow: column` сериализуется новым `ATHENA_CSS3_GRID_CONTAINER_FLOW_COLUMN=0x10` в существующем 12-byte container record; FLAGS mask расширен append-only до `0x1F`. Старые IDs/strides не изменены.
+   - Automatic placement сканирует column-major cells и создаёт implicit columns. Для свободной оси implicit growth выбирается по definite constraints, поэтому row-flow behavior прежних cases сохранён.
+   - `grid1_item_intrinsic` переводит logical inline/block measurement в physical axis и переносит border/padding adjustment между осями. Это устранило неверные `101.67/121.67/93.67px` и дало точные **100/150/80px**.
+   - Vertical auto inline container extent вычисляется из последнего inline track; target получил высоту **666px**, последующий flow сдвигается на фактическую delta.
+
+3. **Baseline-sharing groups и vertical text layout.**
+   - По CSS Align реализована совместимость same-flow/same-preference и opposite-flow/opposite-preference. Items 0–2 образуют physical-end group, items 3–5 — physical-start group.
+   - Group near/far extents включают border sizes, baseline distance, margins и padding. Fallback размещает shared baseline на соответствующем physical edge; расчёт не содержит fixture-specific coordinates.
+   - `grid1_vertical_text` выполняет один post-layout transform для vertical Grid subtree с раздельными vertical-lr/rl line progression и sideways flags. Generic Writing Modes transform по-прежнему пропускает Grid subtree, поэтому double transform отсутствует.
+   - Реализация использует существующие linear vectors и stack records; новых static/global variables, runtime parsing, DOM rebuild или pointer fixups нет.
+
+4. **Binary/render evidence и регистрация.**
+   - Package — **31 936 bytes / 41 sections / 1 container / 7 tracks / 6 items / 6 clips / 12 text runs / 60 glyphs / 19 commands / 13 batches / 11 visible draw calls**, FNV-1a `0xC2506FA8`; RGBA — `0xEA490625`; matched load — два sequential reads.
+   - Brave comparison — **0 / 307 200 pixels** для transparent-glyph backgrounds/border; C99 и D3D11/reference parity успешны. Repeated/reversed/CRLF bakes и два negative manifests проходят.
+   - Upstream inventory `001297` обновлён до **2 supported / 0 pending / 0 excluded**; explicit package остался **48 128 bytes**, FNV-1a `0x3C847B4A`, RGBA `0x2D42C585`, byte-identical.
+   - Добавлены English README/case.txt, evidence runner, CMake/CTest entries, manifest validator, docs и GUID **29C/29D**. Solutions — **425/425/492/492/492**, native registration — **355**, manifests — **1 298 cases / 2 370 mappings**, registry — **1 099 / 215 PASS**, zero changed files.
+
+5. **Проверки и завершение Grid1 profile.**
+   - Все **46/46 Grid tests** — **4.46 s**; focused vertical CTest — **3/3 за 1.22 s**; полный VS2026 CTest — **1 652/1 652 за 66.45 s**.
+   - Committed VS2026 verifier собрал solution и завершил **355 native tests**, включая новые C99 и D3D11/reference calls: `Native solution verification passed: vs26`, exit code 0.
+   - Manifest gate, feature registry, evidence `--check` и `git diff --check` успешны. Build artifacts находятся только под `build/`.
+   - Этапы **5.12/5.12.2/5.12.5** отмечены завершёнными как documented bounded Grid1 profile. Complete CSS Grid/WPT и visible font raster parity не объявляются. До полной compiler/CI матрицы — **56 пунктов**. Следующий этап — **5.13 Transforms/Animations/Transitions**.

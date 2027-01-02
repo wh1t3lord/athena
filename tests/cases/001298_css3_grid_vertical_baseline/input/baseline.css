@@ -1,0 +1,53 @@
+* { font-family: Ahem; color: transparent; }
+html, body { margin: 0; padding: 0; }
+#target {
+  display: grid;
+  grid-auto-flow: column;
+  align-items: last baseline;
+  width: 200px;
+  border: solid 3px #000000;
+  position: relative;
+  writing-mode: vertical-lr;
+}
+#target > :nth-child(1) {
+  background: #00ff00;
+  margin-right: 20px;
+  padding-right: 20px;
+  font-size: 20px;
+  line-height: 20px;
+  align-self: first baseline;
+  writing-mode: vertical-rl;
+}
+#target > :nth-child(2) {
+  background: #ff69b4;
+  font-size: 30px;
+  line-height: 30px;
+  writing-mode: vertical-lr;
+}
+#target > :nth-child(3) {
+  background: #ffefd5;
+  font-size: 16px;
+  line-height: 16px;
+  writing-mode: vertical-lr;
+}
+#target > :nth-child(4) {
+  background: #ffa500;
+  margin-left: 20px;
+  padding-left: 20px;
+  font-size: 20px;
+  line-height: 20px;
+  align-self: first baseline;
+  writing-mode: vertical-lr;
+}
+#target > :nth-child(5) {
+  background: #00ffff;
+  font-size: 30px;
+  line-height: 30px;
+  writing-mode: vertical-rl;
+}
+#target > :nth-child(6) {
+  background: #ffefd5;
+  font-size: 16px;
+  line-height: 16px;
+  writing-mode: vertical-rl;
+}

@@ -20,7 +20,7 @@ Containers own contiguous columns followed by rows. C99 indexed and lookup APIs 
 
 Stage 5.12.1 supports fixed lengths and percentages. Lengths are stored in Q4 pixels; percentages resolve against the grid container's inner physical axis size. Grid items with automatic dimensions stretch to their assigned areas.
 
-Placement first reserves items with definite numeric row and column lines. Automatic items then scan cells in row-flow DOM order and skip occupied cells. Definite overlaps remain legal. The lookup-based implementation does not allocate an occupancy matrix or another layout tree. Track sizes, origins, and final coordinates are serialized into existing linear layout boxes during baking.
+Placement first reserves items with definite numeric row and column lines. Automatic items then scan cells in row- or column-flow DOM order and skip occupied cells. Definite overlaps remain legal. The lookup-based implementation does not allocate an occupancy matrix or another layout tree. Track sizes, origins, and final coordinates are serialized into existing linear layout boxes during baking.
 
 Case `001284_css3_grid_explicit` has a **7,104-byte** package with 34 sections, three containers, twelve tracks, eight items, eight commands/batches/draw calls, and FNV-1a `0xA136812A`. Reference RGBA is `0xC53E191D`. Brave confirms **11 named DOMRects** and **0 differing pixels / 307,200**. D3D11/reference parity is byte-exact. Compile-time and runtime disable paths, malformed-record rejection, repeated/reversed/CRLF determinism, and two negative manifests are covered.
 
@@ -170,7 +170,7 @@ Run:
 py -3 tools/grid1_baselines_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_baselines_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_baselines_d3d11_smoke.exe --check
 ```
 
-Writing-mode-aware logical alignment is covered by `001295`; inline-axis baseline and vertical text intrinsic measurement are subsequent work.
+Writing-mode-aware logical alignment is covered by `001295`; inline-axis baseline and vertical text intrinsic measurement are covered by `001298`.
 
 ## Writing modes
 
@@ -184,7 +184,7 @@ Run:
 py -3 tools/grid1_writing_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_writing_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_writing_d3d11_smoke.exe --check
 ```
 
-Vertical text intrinsic measurement and inline-axis baseline are Grid acceptance work. Nested acceptance is covered by `001296`.
+Vertical text intrinsic measurement and inline-axis baseline are covered by `001298`. Nested acceptance is covered by `001296`.
 
 ## Integrated acceptance
 
@@ -198,11 +198,11 @@ Run:
 py -3 tools/grid1_acceptance_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_acceptance_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_acceptance_d3d11_smoke.exe --check
 ```
 
-Upstream explicit-grid acceptance is covered by `001297`; vertical text intrinsic measurement, inline-axis baseline, and complete Grid are subsequent work.
+Upstream explicit-grid acceptance is covered by `001297`; vertical text intrinsic measurement and inline-axis baseline are covered by `001298`. Complete Grid is subsequent work.
 
 ## Upstream inventory and auto-height flow
 
-Stage 5.12.5.2 executes pinned WPT `explicit-grid-size-001.html` at revision `4ad746aa56904f76f7ae069c404c66de1e30564d`. The inventory records one supported input, one pending vertical inline-axis baseline input, and zero exclusions, with `.url` provenance sidecars. The localized document moves the inline style unchanged into the shared source pipeline and assigns deterministic IDs without modifying the upstream source.
+Stage 5.12.5.2 executes pinned WPT `explicit-grid-size-001.html` at revision `4ad746aa56904f76f7ae069c404c66de1e30564d`. The inventory records two supported inputs and zero pending or excluded inputs, with `.url` provenance sidecars. The localized document moves the inline style unchanged into the shared source pipeline and assigns deterministic IDs without modifying the upstream source.
 
 Area dimensions define explicit grid tracks when template lists are absent. Default grids create one implicit track per axis; mixed template/area grids preserve declared tracks and derive the rest with AUTO sizing. Resolved auto heights shift subsequent flow siblings, eliminating zero-height overlap. The upstream `pink` keyword is supported as `0xFFC0CBFF`.
 
@@ -214,4 +214,18 @@ Run:
 py -3 tools/grid1_upstream_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_upstream_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_upstream_d3d11_smoke.exe --check
 ```
 
-Vertical text intrinsic measurement, inline-axis baseline, and complete CSS Grid/WPT are subsequent work.
+Vertical text intrinsic measurement and inline-axis baseline are covered by `001298`; complete CSS Grid/WPT is subsequent work.
+
+## Vertical intrinsic sizing and baseline groups
+
+Stage 5.12.5.3 adds `grid-auto-flow: column` through container flag `ATHENA_CSS3_GRID_CONTAINER_FLOW_COLUMN` (`0x10`) without changing the 12-byte record. Automatic placement scans column-major cells and appends implicit columns. Writing-aware intrinsic measurement maps each item's logical inline/block contribution to physical axes and applies the corresponding border and padding adjustments.
+
+Vertical first/last baseline groups follow CSS Align compatibility rules: equal flow/preference or opposite flow/opposite preference can share a group. Group extents include border dimensions and physical margins; fallback alignment places the shared baseline at the corresponding physical start or end. The baker serializes final track sizes, item rectangles, and vertical glyph coordinates. A vertical Grid subtree receives one post-layout text transform and is excluded from the generic Writing Modes transform.
+
+Case `001298_css3_grid_vertical_baseline` has a **31,936-byte** package with 41 sections, one container, seven tracks, six items, twelve text runs, 60 glyphs, nineteen commands, thirteen batches, and eleven visible draw calls. Package FNV-1a is `0xC2506FA8`; reference RGBA is `0xEA490625`. Brave confirms **7 named DOMRects**, **60/60 glyph positions**, and **0 differing pixels / 307,200** for transparent-glyph backgrounds and the border. D3D11/reference parity is byte-exact. Repeated/reversed/CRLF bakes and two negative manifests pass. Visible font raster parity and complete CSS Grid/WPT remain subsequent work.
+
+Run:
+
+```bat
+py -3 tools/grid1_vertical_baseline_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_vertical_baseline_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_vertical_baseline_d3d11_smoke.exe --check
+```

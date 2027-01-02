@@ -16400,6 +16400,15 @@ namespace
         void grid1_align_tracks(const athena_css3_grid_container_t& container,
             const athena_css3_grid_alignment_t& alignment, uint8_t axis, float available,
             uint8_t reverse, float& gap, float& origin) ATHENA_NOEXCEPT;
+        float grid1_item_intrinsic(const semantic_builder& semantic, uint16_t node_index,
+            uint8_t axis, uint8_t minimum) ATHENA_NOEXCEPT;
+        uint8_t grid1_vertical_baseline_side(const semantic_builder& semantic, uint16_t node_index,
+            uint8_t last, float& distance) ATHENA_NOEXCEPT;
+        uint8_t grid1_vertical_baseline_group(const semantic_builder& semantic,
+            const athena_css3_grid_container_t& container, uint16_t item_index, float area,
+            float& offset, float& required) ATHENA_NOEXCEPT;
+        void grid1_vertical_text(const semantic_builder& semantic,
+            const athena_css3_grid_container_t& container) ATHENA_NOEXCEPT;
         float grid1_item_extent(const semantic_builder& semantic, uint16_t node_index,
             uint8_t axis) ATHENA_NOEXCEPT;
         uint8_t grid1_item_stretch(const semantic_builder& semantic, uint16_t node_index,
@@ -29775,6 +29784,20 @@ namespace
             ATHENA_CSS3_GRID_DISPLAY_INLINE : ATHENA_CSS3_GRID_DISPLAY_BLOCK);
         if (record.display == ATHENA_CSS3_GRID_DISPLAY_INLINE)
             record.flags |= ATHENA_CSS3_GRID_CONTAINER_INLINE;
+        for (uint16_t depth = 0u, flow_node = node_index;
+            depth < 256u && flow_node != ATHENA_INVALID_ID16; ++depth)
+        {
+            const athena_css_declaration_t* flow = css2_find(semantic, flow_node, 0u, "grid-auto-flow", 0);
+            if (flow == 0) break;
+            if (string_equal(semantic, flow->value_id, "inherit"))
+            {
+                flow_node = semantic.nodes_[flow_node].parent;
+                continue;
+            }
+            if (string_equal(semantic, flow->value_id, "column"))
+                record.flags |= ATHENA_CSS3_GRID_CONTAINER_FLOW_COLUMN;
+            break;
+        }
         if (record.declaration_index != ATHENA_INVALID_ID16 &&
             record.declaration_index < semantic.declarations_.size())
         {
@@ -30242,9 +30265,8 @@ namespace
             if (span != 1u || item_line != line) continue;
             const float contribution = flexbox1_auto_dimension(semantic, item.node_index, measure_axis) == 0u ?
                 grid1_item_extent(semantic, item.node_index, measure_axis) :
-                track.kind == ATHENA_CSS3_GRID_TRACK_MIN_CONTENT ?
-                flexbox1_min_content(semantic, item.node_index, measure_axis, 0.0f, 0u) :
-                flexbox1_intrinsic_main(semantic, item.node_index, measure_axis, 0.0f, 0u);
+                grid1_item_intrinsic(semantic, item.node_index, measure_axis,
+                    (uint8_t)(track.kind == ATHENA_CSS3_GRID_TRACK_MIN_CONTENT));
             if (contribution > extent) extent = contribution;
         }
         return extent;
@@ -30318,11 +30340,21 @@ namespace
             if (mode != ATHENA_CSS3_GRID_ALIGNMENT_BASELINE && mode != ATHENA_CSS3_GRID_ALIGNMENT_LAST_BASELINE)
                 continue;
             const uint8_t last = (uint8_t)(mode == ATHENA_CSS3_GRID_ALIGNMENT_LAST_BASELINE);
-            const float offset = grid1_baseline_offset(semantic, container, item_index, last);
-            const float extent = grid1_item_extent(semantic, item.node_index, 1u) +
-                flexbox1_margin(item.node_index, 0u) + flexbox1_margin(item.node_index, 2u);
             const uint16_t track = container.first_track + container.column_count + item.row_line - 1u;
-            const float required = offset + extent;
+            float required = 0.0f;
+            if (grid1_vertical_writing(semantic, container.node_index) != 0u)
+            {
+                float group_offset = 0.0f;
+                if (grid1_vertical_baseline_group(semantic, container, item_index,
+                    grid1_sizes_[track], group_offset, required) == 0u) continue;
+            }
+            else
+            {
+                const float offset = grid1_baseline_offset(semantic, container, item_index, last);
+                const float extent = grid1_item_extent(semantic, item.node_index, 1u) +
+                    flexbox1_margin(item.node_index, 0u) + flexbox1_margin(item.node_index, 2u);
+                required = offset + extent;
+            }
             if (required <= grid1_sizes_[track]) continue;
             grid1_sizes_[track] = required;
             const float scaled = required * 16.0f;
@@ -30427,13 +30459,149 @@ namespace
         }
     }
 
+    float layout_builder::grid1_item_intrinsic(const semantic_builder& semantic,
+        uint16_t node_index, uint8_t axis, uint8_t minimum) ATHENA_NOEXCEPT
+    {
+        const uint8_t logical_axis = grid1_vertical_writing(semantic, node_index) != 0u ?
+            (uint8_t)(axis ^ 1u) : axis;
+        const float content = minimum != 0u ?
+            flexbox1_min_content(semantic, node_index, logical_axis, 0.0f, 0u) :
+            flexbox1_intrinsic_main(semantic, node_index, logical_axis, 0.0f, 0u);
+        if (logical_axis == axis) return content;
+        return content - flexbox1_outer_adjust(node_index, logical_axis) +
+            flexbox1_outer_adjust(node_index, axis);
+    }
+
+    uint8_t layout_builder::grid1_vertical_baseline_side(const semantic_builder& semantic,
+        uint16_t node_index, uint8_t last, float& distance) ATHENA_NOEXCEPT
+    {
+        const athena_css3_writing_mode_t* writing = writing3_record(semantic, node_index);
+        if (writing == 0 || (writing->writing_mode != ATHENA_CSS3_WRITING_VERTICAL_LR &&
+            writing->writing_mode != ATHENA_CSS3_WRITING_VERTICAL_RL)) return 0u;
+        const athena_layout_box_t& box = boxes_[box_map_[node_index]];
+        const athena_layout_text_t* baseline = 0;
+        if (last != 0u)
+        {
+            for (uint16_t index = (uint16_t)(box.first_text + box.text_count);
+                index > box.first_text && index <= texts_.size(); --index)
+                if (texts_[index - 1u].glyph_count != 0u)
+                {
+                    baseline = &texts_[index - 1u];
+                    break;
+                }
+        }
+        else if (box.first_text < texts_.size() && box.text_count != 0u &&
+            texts_[box.first_text].glyph_count != 0u) baseline = &texts_[box.first_text];
+        if (baseline == 0) return 0u;
+        const uint8_t end = (uint8_t)((writing->writing_mode == ATHENA_CSS3_WRITING_VERTICAL_RL) ^ last);
+        distance = box.padding[end != 0u ? 1u : 3u] + (float)baseline->font_size * 0.5f;
+        return (uint8_t)(end + 1u);
+    }
+
+    uint8_t layout_builder::grid1_vertical_baseline_group(const semantic_builder& semantic,
+        const athena_css3_grid_container_t& container, uint16_t item_index, float area,
+        float& offset, float& required) ATHENA_NOEXCEPT
+    {
+        const athena_css3_grid_item_t& item = grid1_items_[item_index];
+        const uint16_t container_index = (uint16_t)(&container - grid1_containers_.data());
+        uint8_t item_mode = grid1_item_alignments_[item_index].align_self;
+        if (item_mode == ATHENA_CSS3_GRID_ALIGNMENT_AUTO)
+            item_mode = grid1_alignments_[container_index].align_items;
+        const uint8_t last = (uint8_t)(item_mode == ATHENA_CSS3_GRID_ALIGNMENT_LAST_BASELINE);
+        float own = 0.0f;
+        const uint8_t side = grid1_vertical_baseline_side(semantic, item.node_index, last, own);
+        if (side == 0u) return 0u;
+        float side_max = 0.0f, opposite_max = 0.0f;
+        for (uint16_t other_index = 0u; other_index < grid1_items_.size(); ++other_index)
+        {
+            const athena_css3_grid_item_t& other = grid1_items_[other_index];
+            if (other.row_line != item.row_line ||
+                semantic.nodes_[other.node_index].parent != container.node_index) continue;
+            uint8_t mode = grid1_item_alignments_[other_index].align_self;
+            if (mode == ATHENA_CSS3_GRID_ALIGNMENT_AUTO) mode = grid1_alignments_[container_index].align_items;
+            if (mode != ATHENA_CSS3_GRID_ALIGNMENT_BASELINE &&
+                mode != ATHENA_CSS3_GRID_ALIGNMENT_LAST_BASELINE) continue;
+            float baseline = 0.0f;
+            const uint8_t other_side = grid1_vertical_baseline_side(semantic, other.node_index,
+                (uint8_t)(mode == ATHENA_CSS3_GRID_ALIGNMENT_LAST_BASELINE), baseline);
+            if (other_side != side) continue;
+            const float extent = grid1_item_extent(semantic, other.node_index, ATHENA_CSS3_GRID_AXIS_COLUMN);
+            const uint8_t margin_side = side == 2u ? 1u : 3u;
+            const float near = flexbox1_margin(other.node_index, margin_side) + baseline;
+            const float far = flexbox1_margin(other.node_index, (uint8_t)(margin_side ^ 2u)) + extent - baseline;
+            if (near > side_max) side_max = near;
+            if (far > opposite_max) opposite_max = far;
+        }
+        required = side_max + opposite_max;
+        const float extent = grid1_item_extent(semantic, item.node_index, ATHENA_CSS3_GRID_AXIS_COLUMN);
+        offset = side == 2u ? area - side_max + own - extent : side_max - own;
+        return 1u;
+    }
+
     float layout_builder::grid1_item_extent(const semantic_builder& semantic,
         uint16_t node_index, uint8_t axis) ATHENA_NOEXCEPT
     {
         const athena_layout_box_t& box = boxes_[box_map_[node_index]];
         if (flexbox1_auto_dimension(semantic, node_index, axis) != 0u)
-            return flexbox1_intrinsic_main(semantic, node_index, axis, 0.0f, 0u);
+            return grid1_item_intrinsic(semantic, node_index, axis, 0u);
         return axis == ATHENA_CSS3_GRID_AXIS_COLUMN ? box.width : box.height;
+    }
+
+    void layout_builder::grid1_vertical_text(const semantic_builder& semantic,
+        const athena_css3_grid_container_t& container) ATHENA_NOEXCEPT
+    {
+        for (uint16_t item_index = 0u; item_index < grid1_items_.size(); ++item_index)
+        {
+            const athena_css3_grid_item_t& item = grid1_items_[item_index];
+            if (semantic.nodes_[item.node_index].parent != container.node_index) continue;
+            const athena_css3_writing_mode_t* writing = writing3_record(semantic, item.node_index);
+            if (writing == 0 || (writing->writing_mode != ATHENA_CSS3_WRITING_VERTICAL_LR &&
+                writing->writing_mode != ATHENA_CSS3_WRITING_VERTICAL_RL)) continue;
+            const athena_layout_box_t& root = boxes_[box_map_[item.node_index]];
+            const float border_x = flexbox1_border(item.node_index, 0u) * 0.5f;
+            const float border_y = flexbox1_border(item.node_index, 1u) * 0.5f;
+            const float flow_extent = root.width - root.padding[3] - root.padding[1] - border_x * 2.0f;
+            const uint8_t right_to_left_block =
+                (uint8_t)(writing->writing_mode == ATHENA_CSS3_WRITING_VERTICAL_RL);
+            const uint16_t subtree_end = semantic.nodes_[item.node_index].subtree_end;
+            for (uint16_t text_index = 0u; text_index < texts_.size(); ++text_index)
+            {
+                athena_layout_text_t& text = texts_[text_index];
+                if (text.node_index <= item.node_index || text.node_index >= subtree_end) continue;
+                const float old_x = text.x, old_y = text.y;
+                const float block = old_y - root.y - root.padding[0] - border_y;
+                const float inline_offset = old_x - root.x - root.padding[3] - border_x;
+                text.x = right_to_left_block != 0u ?
+                    root.x + border_x + root.padding[3] + flow_extent - block - (float)text.font_size :
+                    root.x + border_x + root.padding[3] + block;
+                text.y = root.y + border_y + root.padding[0] + inline_offset;
+                text.flags = (uint16_t)(text.flags | ATHENA_LAYOUT_TEXT_VERTICAL);
+                const uint16_t first = text.first_glyph;
+                const uint16_t end = (uint16_t)(first + text.glyph_count);
+                for (uint16_t glyph_index = first; glyph_index < end && glyph_index < glyphs_.size(); ++glyph_index)
+                {
+                    athena_layout_glyph_t& glyph = glyphs_[glyph_index];
+                    const float glyph_block = glyph.y - root.y - root.padding[0] - border_y;
+                    const float glyph_inline = glyph.x - root.x - root.padding[3] - border_x;
+                    glyph.x = right_to_left_block != 0u ?
+                        root.x + border_x + root.padding[3] + flow_extent - glyph_block - (float)text.font_size :
+                        root.x + border_x + root.padding[3] + glyph_block;
+                    glyph.y = root.y + border_y + root.padding[0] + glyph_inline;
+                    uint16_t flags = (uint16_t)(glyph.flags | ATHENA_LAYOUT_GLYPH_VERTICAL);
+                    if (writing->combine_upright == ATHENA_CSS3_COMBINE_ALL)
+                        flags = (uint16_t)(flags | ATHENA_LAYOUT_GLYPH_COMBINED | ATHENA_LAYOUT_GLYPH_UPRIGHT);
+                    else if (writing->glyph_orientation == ATHENA_CSS3_GLYPH_90 ||
+                        (writing->glyph_orientation == ATHENA_CSS3_GLYPH_AUTO &&
+                            writing->text_orientation == ATHENA_CSS3_TEXT_ORIENTATION_SIDEWAYS) ||
+                        (writing->glyph_orientation == ATHENA_CSS3_GLYPH_AUTO &&
+                            writing->text_orientation == ATHENA_CSS3_TEXT_ORIENTATION_MIXED &&
+                            glyph.codepoint <= 0x7Fu))
+                        flags = (uint16_t)(flags | ATHENA_LAYOUT_GLYPH_SIDEWAYS);
+                    else flags = (uint16_t)(flags | ATHENA_LAYOUT_GLYPH_UPRIGHT);
+                    glyph.flags = flags;
+                }
+            }
+        }
     }
 
     uint8_t layout_builder::grid1_item_stretch(const semantic_builder& semantic,
@@ -30551,9 +30719,13 @@ namespace
                         uint8_t placed = 0u;
                         for (; candidate < cells; ++candidate)
                         {
+                            const uint8_t column_flow =
+                                (uint8_t)((container.flags & ATHENA_CSS3_GRID_CONTAINER_FLOW_COLUMN) != 0u);
                             const uint16_t column = item.column_line != 0u ? item.column_line :
+                                column_flow != 0u ? (uint16_t)(candidate / container.row_count + 1u) :
                                 (uint16_t)(candidate % container.column_count + 1u);
                             const uint16_t row = item.row_line != 0u ? item.row_line :
+                                column_flow != 0u ? (uint16_t)(candidate % container.row_count + 1u) :
                                 (uint16_t)(candidate / container.column_count + 1u);
                             if ((uint32_t)column + item.column_span > (uint32_t)container.column_count + 1u ||
                                 (uint32_t)row + item.row_span > (uint32_t)container.row_count + 1u) continue;
@@ -30582,8 +30754,12 @@ namespace
                             }
                         }
                         if (placed != 0u) break;
-                        if (item.row_line != 0u) return ATHENA_STATUS_OUT_OF_MEMORY;
-                        ++container.row_count;
+                        if (item.column_line == 0u &&
+                            (item.row_line != 0u ||
+                                (container.flags & ATHENA_CSS3_GRID_CONTAINER_FLOW_COLUMN) != 0u))
+                            ++container.column_count;
+                        else if (item.row_line == 0u) ++container.row_count;
+                        else return ATHENA_STATUS_OUT_OF_MEMORY;
                     }
                 }
             }
@@ -30642,10 +30818,12 @@ namespace
                 status = grid1_origins_.resize(container.first_track + track_count);
             if (status != ATHENA_STATUS_SUCCESS) return status;
             const uint8_t vertical = grid1_vertical_writing(semantic, container.node_index);
-            const float inner_width = (vertical != 0u ? box.height : box.width) - box.padding[3] - box.padding[1] -
-                flexbox1_border(container.node_index, 0u);
-            const float inner_height = (vertical != 0u ? box.width : box.height) - box.padding[0] - box.padding[2] -
-                flexbox1_border(container.node_index, 1u);
+            const float inner_width = vertical != 0u ?
+                box.height - box.padding[0] - box.padding[2] - flexbox1_border(container.node_index, 1u) :
+                box.width - box.padding[3] - box.padding[1] - flexbox1_border(container.node_index, 0u);
+            const float inner_height = vertical != 0u ?
+                box.width - box.padding[3] - box.padding[1] - flexbox1_border(container.node_index, 0u) :
+                box.height - box.padding[0] - box.padding[2] - flexbox1_border(container.node_index, 1u);
             float origins[2] = {
                 box.x + box.padding[3] + flexbox1_border(container.node_index, 0u) * 0.5f,
                 box.y + box.padding[0] + flexbox1_border(container.node_index, 1u) * 0.5f
@@ -30825,13 +31003,22 @@ namespace
                     justify, area_inline, inline_extent, inline_start, inline_end);
                 float block_offset = grid1_item_axis(semantic, item.node_index, block_axis,
                     align, area_block, block_extent, block_start, block_end);
-                if (vertical == 0u && (align == ATHENA_CSS3_GRID_ALIGNMENT_BASELINE ||
-                    align == ATHENA_CSS3_GRID_ALIGNMENT_LAST_BASELINE))
+                if (align == ATHENA_CSS3_GRID_ALIGNMENT_BASELINE ||
+                    align == ATHENA_CSS3_GRID_ALIGNMENT_LAST_BASELINE)
                 {
-                    block_offset = align == ATHENA_CSS3_GRID_ALIGNMENT_LAST_BASELINE ?
-                        grid1_sizes_[row_track] - grid1_baseline_group_size(semantic, container, item_index, 1u) : 0.0f;
-                    block_offset += grid1_baseline_offset(semantic, container, item_index,
-                        (uint8_t)(align == ATHENA_CSS3_GRID_ALIGNMENT_LAST_BASELINE));
+                    if (vertical != 0u)
+                    {
+                        float required = 0.0f;
+                        (void)grid1_vertical_baseline_group(semantic, container, item_index,
+                            area_block, block_offset, required);
+                    }
+                    else
+                    {
+                        block_offset = align == ATHENA_CSS3_GRID_ALIGNMENT_LAST_BASELINE ?
+                            grid1_sizes_[row_track] - grid1_baseline_group_size(semantic, container, item_index, 1u) : 0.0f;
+                        block_offset += grid1_baseline_offset(semantic, container, item_index,
+                            (uint8_t)(align == ATHENA_CSS3_GRID_ALIGNMENT_LAST_BASELINE));
+                    }
                 }
                 if (inline_axis == ATHENA_CSS3_GRID_AXIS_COLUMN)
                 {
@@ -30880,6 +31067,19 @@ namespace
             }
             if (vertical != 0u)
             {
+                if (flexbox1_auto_dimension(semantic, container.node_index, 0u) != 0u)
+                {
+                    const uint16_t last_track = container.first_track + container.column_count - 1u;
+                    const float resolved = grid1_origins_[last_track] + grid1_sizes_[last_track] - box.y +
+                        box.padding[2] + flexbox1_border(container.node_index, 1u) * 0.5f;
+                    const float delta = resolved - box.width;
+                    if (delta != 0.0f)
+                    {
+                        box.width = resolved;
+                        css2_page_shift(semantic, box.subtree_end, boxes_.size(), 0.0f, delta, 0.0f);
+                    }
+                }
+                grid1_vertical_text(semantic, container);
                 const float width = box.width;
                 box.width = box.height;
                 box.height = width;

@@ -1,0 +1,15 @@
+html-profile html5.0
+css-profile css3
+feature grid1
+behavior vertical-text-intrinsic-and-inline-axis-baseline-groups
+reference https://github.com/web-platform-tests/wpt/blob/4ad746aa56904f76f7ae069c404c66de1e30564d/css/css-grid/alignment/grid-align-baseline-001.html
+reference https://drafts.csswg.org/css-align-3/#baseline-rules
+input input/baseline.html
+input input/baseline.css
+input input/baseline.athbake
+input input/ahem.css
+input input/Ahem.ttf
+golden golden/baseline-v1.athb
+golden golden/baseline-v1.rgba
+golden golden/baseline-v1.json
+golden golden/baseline-manifest.txt

@@ -51,15 +51,15 @@
     "implicit_flag_serialization": true,
     "mixed_template_area_tracks": true,
     "upstream_input_supported": true,
-    "vertical_inline_axis_baseline": false
+    "vertical_inline_axis_baseline": true
   },
   "status": "PASS",
   "text_runs": 0,
   "track_records": 34,
   "upstream": {
     "excluded": 0,
-    "pending": 1,
+    "pending": 0,
     "revision": "4ad746aa56904f76f7ae069c404c66de1e30564d",
-    "supported": 1
+    "supported": 2
   }
 }

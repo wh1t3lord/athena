@@ -1316,6 +1316,7 @@ namespace
         bool flexbox1_seen = false;
         bool grid1_seen = false;
         bool transforms1_seen = false;
+        bool animations1_seen = false;
         uint8_t source_origin = ATHENA_CSS2_ORIGIN_AUTHOR_NORMAL;
         char line[1024];
         while ((status == ATHENA_STATUS_SUCCESS) && (fgets(line, sizeof(line), file) != 0))
@@ -2666,6 +2667,24 @@ namespace
                     ATHENA_FEATURE_EXTENSION_BASE) % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
             }
+            else if (strcmp(command, "animations1") == 0)
+            {
+                if (animations1_seen || (*arguments != '\0') ||
+                    (config.css_profile != ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST))
+                {
+                    status = ATHENA_STATUS_INVALID_ARGUMENT;
+                    break;
+                }
+                animations1_seen = true;
+#if !ATHENA_ANIMATIONS1_ENABLED
+                status = ATHENA_STATUS_NOT_COMPILED;
+#else
+                feature_extensions.words[(ATHENA_FEATURE_ANIMATIONS_1 -
+                    ATHENA_FEATURE_EXTENSION_BASE) / ATHENA_FEATURE_BITS_PER_WORD] |=
+                    (uint16_t)((uint16_t)1u << ((ATHENA_FEATURE_ANIMATIONS_1 -
+                    ATHENA_FEATURE_EXTENSION_BASE) % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+            }
             else if (strcmp(command, "source-origin") == 0)
             {
                 if (strcmp(arguments, "ua") == 0) source_origin = ATHENA_CSS2_ORIGIN_UA_NORMAL;
@@ -3100,6 +3119,7 @@ namespace
     {
         friend class layout_builder;
         friend class paint_builder;
+        friend class animation_builder;
 
         struct string_lookup_entry
         {
@@ -3133,6 +3153,23 @@ namespace
         athena::vector<uint16_t> classes_;
         athena::vector<athena_css3_counter_style_t> counter_styles_;
         athena::vector<athena_css3_counter_symbol_t> counter_symbols_;
+        struct keyframe_group_source
+        {
+            uint16_t name_id;
+            uint16_t first_keyframe;
+            uint16_t keyframe_count;
+            uint16_t reserved;
+        };
+        struct keyframe_source
+        {
+            uint16_t offset_q16;
+            uint16_t value_id;
+            uint16_t timing_id;
+            uint16_t reserved;
+        };
+        athena::vector<keyframe_group_source> keyframe_groups_;
+        athena::vector<keyframe_source> keyframes_;
+        uint8_t animations1_ = 0u;
         uint8_t lists3_ = 0u;
         uint8_t content3_ = 0u;
         uint8_t css_parsed_[256];
@@ -10949,6 +10986,8 @@ namespace
         athena_status_t parse_at_page(const source_file& source, uint32_t& cursor) ATHENA_NOEXCEPT;
         athena_status_t parse_at_counter_style(const source_file& source, uint32_t& cursor)
             ATHENA_NOEXCEPT;
+        athena_status_t parse_at_keyframes(const source_file& source, uint32_t& cursor)
+            ATHENA_NOEXCEPT;
         athena_status_t counter_symbol(const uint8_t* data, uint32_t size, uint32_t& cursor,
             uint16_t weight, uint16_t* text_id) ATHENA_NOEXCEPT;
         athena_status_t parse_at_namespace(const source_file& source, uint32_t& cursor,
@@ -10982,8 +11021,8 @@ namespace
               parts_(memory), css2_attributes_(memory), css3_selectors_(memory),
               css3_conditions_(memory), declarations_(memory), namespaces_(memory),
               namespace_selectors_(memory), lookup_(memory), classes_(memory),
-              counter_styles_(memory), counter_symbols_(memory),
-              html_profile_(ATHENA_HTML_PROFILE_HTML_5_3), html20_mode_(0u),
+              counter_styles_(memory), counter_symbols_(memory), keyframe_groups_(memory),
+              keyframes_(memory), html_profile_(ATHENA_HTML_PROFILE_HTML_5_3), html20_mode_(0u),
               xhtml_case_sensitive_(false), ready_(false)
         {
             html5_fragment_context_[0] = '\0';
@@ -11011,8 +11050,12 @@ namespace
                 classes_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 counter_styles_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 counter_symbols_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                keyframe_groups_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                keyframes_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 counter_styles_.reserve(16u) == ATHENA_STATUS_SUCCESS &&
                 counter_symbols_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
+                keyframe_groups_.reserve(16u) == ATHENA_STATUS_SUCCESS &&
+                keyframes_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
                 strings_.reserve(128u) == ATHENA_STATUS_SUCCESS &&
                 string_lookup_.reserve(128u) == ATHENA_STATUS_SUCCESS &&
                 pool_.reserve(1024u) == ATHENA_STATUS_SUCCESS &&
@@ -11097,6 +11140,11 @@ namespace
         void set_css2_content(uint8_t enabled) ATHENA_NOEXCEPT
         {
             css2_content_ = enabled;
+        }
+
+        void set_animations1(uint8_t enabled) ATHENA_NOEXCEPT
+        {
+            animations1_ = enabled;
         }
 
         void set_lists3(uint8_t enabled) ATHENA_NOEXCEPT
@@ -13883,6 +13931,170 @@ namespace
         return counter_styles_.push_back(style);
     }
 
+    athena_status_t semantic_builder::parse_at_keyframes(const source_file& source,
+        uint32_t& cursor) ATHENA_NOEXCEPT
+    {
+        cursor += 10u;
+        if (cursor == source.byte_size || !space(source.bytes[cursor]))
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        skip_css(source.bytes, source.byte_size, cursor);
+        const uint32_t name_begin = cursor;
+        while (cursor < source.byte_size && name_byte(source.bytes[cursor])) ++cursor;
+        if (cursor == name_begin) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        uint16_t name_id = ATHENA_INVALID_ID16;
+        athena_status_t status = intern(source.bytes + name_begin, cursor - name_begin,
+            false, &name_id);
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+        skip_css(source.bytes, source.byte_size, cursor);
+        if (cursor == source.byte_size || source.bytes[cursor] != (uint8_t)'{')
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        ++cursor;
+        keyframe_group_source group = {name_id, keyframes_.size(), 0u, 0u};
+        status = keyframe_groups_.push_back(group);
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+        keyframe_group_source& output_group = keyframe_groups_[keyframe_groups_.size() - 1u];
+        for (;;)
+        {
+            skip_css(source.bytes, source.byte_size, cursor);
+            if (cursor == source.byte_size) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            if (source.bytes[cursor] == (uint8_t)'}')
+            {
+                ++cursor;
+                break;
+            }
+            const uint32_t selector_begin = cursor;
+            while (cursor < source.byte_size && source.bytes[cursor] != (uint8_t)'{')
+            {
+                if (source.bytes[cursor] == (uint8_t)'}') return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                ++cursor;
+            }
+            if (cursor == source.byte_size) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            uint32_t selector_end = cursor++;
+            while (selector_end > selector_begin && space(source.bytes[selector_end - 1u]))
+                --selector_end;
+            uint16_t offsets[8];
+            uint8_t offset_count = 0u;
+            uint32_t part = selector_begin;
+            while (part < selector_end)
+            {
+                while (part < selector_end && space(source.bytes[part])) ++part;
+                uint32_t end = part;
+                while (end < selector_end && source.bytes[end] != (uint8_t)',') ++end;
+                uint32_t trimmed = end;
+                while (trimmed > part && space(source.bytes[trimmed - 1u])) --trimmed;
+                if (trimmed == part || offset_count == 8u) return ATHENA_STATUS_OUT_OF_MEMORY;
+                uint16_t offset = 0u;
+                if (equal_literal(source.bytes + part, trimmed - part, "from", 4u, true)) offset = 0u;
+                else if (equal_literal(source.bytes + part, trimmed - part, "to", 2u, true))
+                    offset = 65535u;
+                else
+                {
+                    if (source.bytes[trimmed - 1u] != (uint8_t)'%')
+                        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    float value = 0.0f;
+                    float scale = 0.1f;
+                    uint8_t digits = 0u;
+                    bool fraction = false;
+                    for (uint32_t index = part; index + 1u < trimmed; ++index)
+                    {
+                        const uint8_t byte = source.bytes[index];
+                        if (byte == (uint8_t)'.' && !fraction) { fraction = true; continue; }
+                        if (byte < (uint8_t)'0' || byte > (uint8_t)'9')
+                            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                        if (!fraction) value = value * 10.0f + (float)(byte - (uint8_t)'0');
+                        else { value += scale * (float)(byte - (uint8_t)'0'); scale *= 0.1f; }
+                        ++digits;
+                        if (digits > 9u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    }
+                    if (digits == 0u || value < 0.0f || value > 100.0f)
+                        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    offset = (uint16_t)floor(value * 655.35f + 0.5f);
+                }
+                for (uint8_t index = 0u; index < offset_count; ++index)
+                    if (offsets[index] == offset) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                offsets[offset_count++] = offset;
+                part = end;
+                if (part < selector_end) ++part;
+            }
+            if (offset_count == 0u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            uint16_t values[8];
+            uint16_t timings[8];
+            for (uint8_t index = 0u; index < offset_count; ++index)
+            {
+                values[index] = ATHENA_INVALID_ID16;
+                timings[index] = ATHENA_INVALID_ID16;
+            }
+            bool closed = false;
+            while (cursor < source.byte_size)
+            {
+                skip_css(source.bytes, source.byte_size, cursor);
+                if (cursor == source.byte_size) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                if (source.bytes[cursor] == (uint8_t)'}') { ++cursor; closed = true; break; }
+                uint32_t property_begin = cursor;
+                while (cursor < source.byte_size && source.bytes[cursor] != (uint8_t)':')
+                {
+                    if (source.bytes[cursor] == (uint8_t)'}' || source.bytes[cursor] == (uint8_t)';')
+                        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    ++cursor;
+                }
+                if (cursor == source.byte_size) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                uint32_t property_end = cursor++;
+                while (property_end > property_begin && space(source.bytes[property_end - 1u]))
+                    --property_end;
+                while (property_begin < property_end && space(source.bytes[property_begin]))
+                    ++property_begin;
+                skip_css(source.bytes, source.byte_size, cursor);
+                const uint32_t value_begin = cursor;
+                while (cursor < source.byte_size && source.bytes[cursor] != (uint8_t)';' &&
+                    source.bytes[cursor] != (uint8_t)'}') ++cursor;
+                if (cursor == source.byte_size) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                uint32_t value_end = cursor;
+                while (value_end > value_begin && space(source.bytes[value_end - 1u])) --value_end;
+                if (value_end == value_begin) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                uint16_t value_id = ATHENA_INVALID_ID16;
+                status = intern(source.bytes + value_begin, value_end - value_begin,
+                    false, &value_id);
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+                if (equal_literal(source.bytes + property_begin, property_end - property_begin,
+                    "background-color", 16u, true))
+                {
+                    for (uint8_t index = 0u; index < offset_count; ++index) values[index] = value_id;
+                }
+                else if (equal_literal(source.bytes + property_begin, property_end - property_begin,
+                    "animation-timing-function", 25u, true))
+                {
+                    for (uint8_t index = 0u; index < offset_count; ++index) timings[index] = value_id;
+                }
+                else return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+                if (source.bytes[cursor] == (uint8_t)';') ++cursor;
+            }
+            if (!closed) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            for (uint8_t index = 0u; index < offset_count; ++index)
+            {
+                if (values[index] == ATHENA_INVALID_ID16 || keyframes_.size() == 65535u)
+                    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                keyframe_source record = {offsets[index], values[index], timings[index], 0u};
+                uint16_t first = output_group.first_keyframe;
+                uint16_t position = (uint16_t)(first + output_group.keyframe_count);
+                for (uint16_t other = first; other < position; ++other)
+                    if (keyframes_[other].offset_q16 == offsets[index])
+                        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                status = keyframes_.push_back(record);
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+                uint16_t inserted = keyframes_.size() - 1u;
+                while (inserted > first && keyframes_[inserted - 1u].offset_q16 > offsets[index])
+                {
+                    keyframes_[inserted] = keyframes_[inserted - 1u];
+                    --inserted;
+                }
+                keyframes_[inserted] = record;
+                ++output_group.keyframe_count;
+            }
+        }
+        return output_group.keyframe_count != 0u ? (athena_status_t)ATHENA_STATUS_SUCCESS :
+            (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    }
+
     athena_status_t semantic_builder::parse_css(const source_file& source,
         uint16_t source_index) ATHENA_NOEXCEPT
     {
@@ -13935,6 +14147,13 @@ namespace
             if (cursor == source.byte_size)
             {
                 break;
+            }
+            if (animations1_ != 0u && media_depth == 0u && cursor + 10u <= source.byte_size &&
+                memcmp(source.bytes + cursor, "@keyframes", 10u) == 0)
+            {
+                const athena_status_t keyframe_status = parse_at_keyframes(source, cursor);
+                if (keyframe_status != ATHENA_STATUS_SUCCESS) return keyframe_status;
+                continue;
             }
             if (css_namespaces_ != 0u && media_depth == 0u && cursor + 10u <= source.byte_size &&
                 memcmp(source.bytes + cursor, "@namespace", 10u) == 0)
@@ -14627,6 +14846,14 @@ namespace
                 remap_[declarations_[index].property_name_id];
             declarations_[index].value_id = remap_[declarations_[index].value_id];
         }
+        for (uint16_t index = 0u; index < keyframe_groups_.size(); ++index)
+            keyframe_groups_[index].name_id = remap_[keyframe_groups_[index].name_id];
+        for (uint16_t index = 0u; index < keyframes_.size(); ++index)
+        {
+            keyframes_[index].value_id = remap_[keyframes_[index].value_id];
+            if (keyframes_[index].timing_id != ATHENA_INVALID_ID16)
+                keyframes_[index].timing_id = remap_[keyframes_[index].timing_id];
+        }
         for (uint16_t index = 0u; index < counter_symbols_.size(); ++index)
             counter_symbols_[index].text_id = remap_[counter_symbols_[index].text_id];
         for (uint16_t index = 0u; index < counter_styles_.size(); ++index)
@@ -15166,6 +15393,7 @@ namespace
     {
         friend class paint_builder;
         friend class zoom_builder;
+        friend class animation_builder;
 
     public:
         struct dimension
@@ -38954,6 +39182,7 @@ namespace
     class paint_builder
     {
         friend class zoom_builder;
+        friend class animation_builder;
         athena::vector<athena_paint_command_t> commands_;
         athena::vector<athena_paint_batch_t> batches_;
         athena::vector<athena_paint_clip_t> clips_;
@@ -40225,6 +40454,7 @@ namespace
     class zoom_builder
     {
         athena::vector<athena_zoom_variant_t> variants_;
+        athena::vector<athena_animation_variant_t> animation_variants_;
         athena::vector<athena_package_section_t> directories_;
         athena::vector<athena_layout_box_t> boxes_;
         athena::vector<athena_layout_text_t> texts_;
@@ -40282,11 +40512,12 @@ namespace
 
     public:
         explicit zoom_builder(athena::memory_resource& memory) ATHENA_NOEXCEPT
-            : variants_(memory), directories_(memory), boxes_(memory), texts_(memory),
+            : variants_(memory), animation_variants_(memory), directories_(memory), boxes_(memory), texts_(memory),
               glyphs_(memory), profiles_(memory), commands_(memory), batches_(memory),
               clips_(memory), ready_(false)
         {
             ready_ = variants_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                animation_variants_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 directories_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 boxes_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 texts_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -40296,7 +40527,8 @@ namespace
                 batches_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 clips_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 variants_.reserve(18u) == ATHENA_STATUS_SUCCESS &&
-                directories_.reserve(126u) == ATHENA_STATUS_SUCCESS &&
+                animation_variants_.reserve(32u) == ATHENA_STATUS_SUCCESS &&
+                directories_.reserve(350u) == ATHENA_STATUS_SUCCESS &&
                 boxes_.reserve(256u) == ATHENA_STATUS_SUCCESS &&
                 texts_.reserve(256u) == ATHENA_STATUS_SUCCESS &&
                 glyphs_.reserve(1024u) == ATHENA_STATUS_SUCCESS &&
@@ -40369,35 +40601,639 @@ namespace
             return status;
         }
 
+        athena_status_t append_animation(const layout_builder& layout,
+            const paint_builder& paint, uint32_t time_ms) ATHENA_NOEXCEPT
+        {
+            if (!ready_ || animation_variants_.size() == ATHENA_ANIMATION_MAX_VARIANTS)
+                return ATHENA_STATUS_OUT_OF_MEMORY;
+            athena_package_section_t records[7];
+            athena_status_t status = append_records(layout.boxes_, boxes_,
+                ATHENA_PACKAGE_SECTION_LAYOUT,
+                (uint32_t)boxes_.size() * sizeof(athena_layout_box_t), records[0]);
+            if (status == ATHENA_STATUS_SUCCESS) status = append_records(layout.texts_,
+                texts_, ATHENA_PACKAGE_SECTION_LAYOUT_TEXT,
+                (uint32_t)texts_.size() * sizeof(athena_layout_text_t), records[2]);
+            if (status == ATHENA_STATUS_SUCCESS) status = append_records(layout.glyphs_,
+                glyphs_, ATHENA_PACKAGE_SECTION_LAYOUT_GLYPHS,
+                (uint32_t)glyphs_.size() * sizeof(athena_layout_glyph_t), records[3]);
+            if (status == ATHENA_STATUS_SUCCESS)
+            {
+                memset(&records[4], 0, sizeof(records[4]));
+                records[4].id = ATHENA_PACKAGE_SECTION_LAYOUT_PROFILE;
+                records[4].stride = (uint16_t)sizeof(athena_layout_profile_t);
+                records[4].offset = (uint32_t)profiles_.size() * sizeof(athena_layout_profile_t);
+                records[4].size = (uint32_t)sizeof(athena_layout_profile_t);
+                records[4].count = 1u;
+                records[4].chunk_count = 1u;
+                records[4].alignment = 4u;
+                status = profiles_.push_back(layout.profile_);
+            }
+            if (status == ATHENA_STATUS_SUCCESS) status = append_records(paint.commands_,
+                commands_, ATHENA_PACKAGE_SECTION_PAINT,
+                (uint32_t)commands_.size() * sizeof(athena_paint_command_t), records[1]);
+            if (status == ATHENA_STATUS_SUCCESS) status = append_records(paint.batches_,
+                batches_, ATHENA_PACKAGE_SECTION_PAINT_BATCHES,
+                (uint32_t)batches_.size() * sizeof(athena_paint_batch_t), records[5]);
+            if (status == ATHENA_STATUS_SUCCESS) status = append_records(paint.clips_,
+                clips_, ATHENA_PACKAGE_SECTION_PAINT_CLIPS,
+                (uint32_t)clips_.size() * sizeof(athena_paint_clip_t), records[6]);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+            athena_animation_variant_t variant;
+            memset(&variant, 0, sizeof(variant));
+            variant.time_ms = time_ms;
+            variant.directory_offset = (uint32_t)directories_.size() *
+                sizeof(athena_package_section_t);
+            variant.directory_size = 7u * sizeof(athena_package_section_t);
+            status = animation_variants_.push_back(variant);
+            for (uint16_t index = 0u; index < 7u && status == ATHENA_STATUS_SUCCESS; ++index)
+            {
+                records[index].version = ATHENA_ANIMATION_VARIANT_VERSION;
+                status = directories_.push_back(records[index]);
+            }
+            return status;
+        }
+
         athena_status_t attach(section_storage& sections) ATHENA_NOEXCEPT
         {
-            if (variants_.size() == 0u) return ATHENA_STATUS_SUCCESS;
-            athena_status_t status = add(sections, ATHENA_PACKAGE_SECTION_ZOOM_VARIANTS,
-                variants_.data(), (uint16_t)sizeof(athena_zoom_variant_t), variants_.size());
+            if (variants_.size() == 0u && animation_variants_.size() == 0u)
+                return ATHENA_STATUS_SUCCESS;
+            athena_status_t status = ATHENA_STATUS_SUCCESS;
+            if (variants_.size() != 0u)
+            {
+                status = add(sections, ATHENA_PACKAGE_SECTION_ZOOM_VARIANTS,
+                    variants_.data(), (uint16_t)sizeof(athena_zoom_variant_t), variants_.size());
+                if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
+                    ATHENA_PACKAGE_SECTION_ZOOM_DIRECTORIES, directories_.data(),
+                    (uint16_t)sizeof(athena_package_section_t), directories_.size());
+                if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
+                    ATHENA_PACKAGE_SECTION_ZOOM_LAYOUT, boxes_.data(),
+                    (uint16_t)sizeof(athena_layout_box_t), boxes_.size());
+                if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
+                    ATHENA_PACKAGE_SECTION_ZOOM_TEXT, texts_.data(),
+                    (uint16_t)sizeof(athena_layout_text_t), texts_.size());
+                if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
+                    ATHENA_PACKAGE_SECTION_ZOOM_GLYPHS, glyphs_.data(),
+                    (uint16_t)sizeof(athena_layout_glyph_t), glyphs_.size());
+                if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
+                    ATHENA_PACKAGE_SECTION_ZOOM_PROFILE, profiles_.data(),
+                    (uint16_t)sizeof(athena_layout_profile_t), profiles_.size());
+                if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
+                    ATHENA_PACKAGE_SECTION_ZOOM_PAINT, commands_.data(),
+                    (uint16_t)sizeof(athena_paint_command_t), commands_.size());
+                if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
+                    ATHENA_PACKAGE_SECTION_ZOOM_BATCHES, batches_.data(),
+                    (uint16_t)sizeof(athena_paint_batch_t), batches_.size());
+                if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
+                    ATHENA_PACKAGE_SECTION_ZOOM_CLIPS, clips_.data(),
+                    (uint16_t)sizeof(athena_paint_clip_t), clips_.size());
+            }
+            if (status != ATHENA_STATUS_SUCCESS || animation_variants_.size() == 0u) return status;
+            status = add(sections, ATHENA_PACKAGE_SECTION_ANIMATION_VARIANTS,
+                animation_variants_.data(), (uint16_t)sizeof(athena_animation_variant_t),
+                animation_variants_.size());
             if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
-                ATHENA_PACKAGE_SECTION_ZOOM_DIRECTORIES, directories_.data(),
+                ATHENA_PACKAGE_SECTION_ANIMATION_DIRECTORIES, directories_.data(),
                 (uint16_t)sizeof(athena_package_section_t), directories_.size());
             if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
-                ATHENA_PACKAGE_SECTION_ZOOM_LAYOUT, boxes_.data(),
+                ATHENA_PACKAGE_SECTION_ANIMATION_LAYOUT, boxes_.data(),
                 (uint16_t)sizeof(athena_layout_box_t), boxes_.size());
             if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
-                ATHENA_PACKAGE_SECTION_ZOOM_TEXT, texts_.data(),
+                ATHENA_PACKAGE_SECTION_ANIMATION_TEXT, texts_.data(),
                 (uint16_t)sizeof(athena_layout_text_t), texts_.size());
             if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
-                ATHENA_PACKAGE_SECTION_ZOOM_GLYPHS, glyphs_.data(),
+                ATHENA_PACKAGE_SECTION_ANIMATION_GLYPHS, glyphs_.data(),
                 (uint16_t)sizeof(athena_layout_glyph_t), glyphs_.size());
             if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
-                ATHENA_PACKAGE_SECTION_ZOOM_PROFILE, profiles_.data(),
+                ATHENA_PACKAGE_SECTION_ANIMATION_PROFILE, profiles_.data(),
                 (uint16_t)sizeof(athena_layout_profile_t), profiles_.size());
             if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
-                ATHENA_PACKAGE_SECTION_ZOOM_PAINT, commands_.data(),
+                ATHENA_PACKAGE_SECTION_ANIMATION_PAINT, commands_.data(),
                 (uint16_t)sizeof(athena_paint_command_t), commands_.size());
             if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
-                ATHENA_PACKAGE_SECTION_ZOOM_BATCHES, batches_.data(),
+                ATHENA_PACKAGE_SECTION_ANIMATION_BATCHES, batches_.data(),
                 (uint16_t)sizeof(athena_paint_batch_t), batches_.size());
             if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
-                ATHENA_PACKAGE_SECTION_ZOOM_CLIPS, clips_.data(),
+                ATHENA_PACKAGE_SECTION_ANIMATION_CLIPS, clips_.data(),
                 (uint16_t)sizeof(athena_paint_clip_t), clips_.size());
+            return status;
+        }
+    };
+
+    class animation_builder
+    {
+        athena::vector<athena_animation_t> animations_;
+        athena::vector<athena_animation_keyframe_t> keyframes_;
+        zoom_builder& frames_;
+        bool ready_;
+
+        static uint8_t equal(const uint8_t* data, uint32_t size, const char* text)
+            ATHENA_NOEXCEPT
+        {
+            const uint32_t length = (uint32_t)strlen(text);
+            if (size != length) return 0u;
+            for (uint32_t index = 0u; index < size; ++index)
+            {
+                uint8_t value = data[index];
+                if (value >= (uint8_t)'A' && value <= (uint8_t)'Z') value += 32u;
+                if (value != (uint8_t)text[index]) return 0u;
+            }
+            return 1u;
+        }
+
+        static void trim(const uint8_t*& data, uint32_t& size) ATHENA_NOEXCEPT
+        {
+            while (size != 0u && layout_builder::space(*data)) { ++data; --size; }
+            while (size != 0u && layout_builder::space(data[size - 1u])) --size;
+        }
+
+        static bool signed_number(const uint8_t* data, uint32_t size, float& output)
+            ATHENA_NOEXCEPT
+        {
+            bool negative = false;
+            if (size != 0u && (data[0] == (uint8_t)'-' || data[0] == (uint8_t)'+'))
+            {
+                negative = data[0] == (uint8_t)'-';
+                ++data;
+                --size;
+            }
+            if (!layout_number(data, size, output)) return false;
+            if (negative) output = -output;
+            return true;
+        }
+
+        static athena_status_t time_value(const uint8_t* data, uint32_t size,
+            bool allow_negative, int32_t& output) ATHENA_NOEXCEPT
+        {
+            trim(data, size);
+            uint32_t number_size = size;
+            float multiplier = 1.0f;
+            if (size >= 2u && data[size - 2u] == (uint8_t)'m' && data[size - 1u] == (uint8_t)'s')
+            {
+                number_size -= 2u;
+            }
+            else if (size >= 1u && data[size - 1u] == (uint8_t)'s')
+            {
+                number_size -= 1u;
+                multiplier = 1000.0f;
+            }
+            else return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            float value = 0.0f;
+            if (number_size == 0u || !signed_number(data, number_size, value) ||
+                value != value || (!allow_negative && value < 0.0f) ||
+                value > 1000000.0f || value < -1000000.0f)
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            value *= multiplier;
+            output = value >= 0.0f ? (int32_t)floor(value + 0.5f) :
+                -(int32_t)floor(-value + 0.5f);
+            return ATHENA_STATUS_SUCCESS;
+        }
+
+        static athena_status_t timing_value(const uint8_t* data, uint32_t size,
+            athena_animation_timing_t& timing) ATHENA_NOEXCEPT
+        {
+            trim(data, size);
+            memset(&timing, 0, sizeof(timing));
+            timing.kind = ATHENA_ANIMATION_TIMING_LINEAR;
+            if (equal(data, size, "linear")) return ATHENA_STATUS_SUCCESS;
+            if (equal(data, size, "ease")) { timing.kind = ATHENA_ANIMATION_TIMING_EASE; return ATHENA_STATUS_SUCCESS; }
+            if (equal(data, size, "ease-in")) { timing.kind = ATHENA_ANIMATION_TIMING_EASE_IN; return ATHENA_STATUS_SUCCESS; }
+            if (equal(data, size, "ease-out")) { timing.kind = ATHENA_ANIMATION_TIMING_EASE_OUT; return ATHENA_STATUS_SUCCESS; }
+            if (equal(data, size, "ease-in-out")) { timing.kind = ATHENA_ANIMATION_TIMING_EASE_IN_OUT; return ATHENA_STATUS_SUCCESS; }
+            if (equal(data, size, "step-start") || equal(data, size, "step-end"))
+            {
+                timing.kind = ATHENA_ANIMATION_TIMING_STEPS;
+                timing.steps = 1u;
+                timing.flags = equal(data, size, "step-start") ? ATHENA_ANIMATION_TIMING_STEP_START : 0u;
+                return ATHENA_STATUS_SUCCESS;
+            }
+            const bool bezier = size >= 13u && memcmp(data, "cubic-bezier(", 13u) == 0;
+            const bool steps = size >= 6u && memcmp(data, "steps(", 6u) == 0;
+            if ((!bezier && !steps) || data[size - 1u] != (uint8_t)')')
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            uint32_t cursor = bezier ? 13u : 6u;
+            const uint32_t end = size - 1u;
+            if (bezier)
+            {
+                timing.kind = ATHENA_ANIMATION_TIMING_BEZIER;
+                for (uint8_t part = 0u; part < 4u; ++part)
+                {
+                    while (cursor < end && layout_builder::space(data[cursor])) ++cursor;
+                    uint32_t number_end = cursor;
+                    while (number_end < end && data[number_end] != (uint8_t)',') ++number_end;
+                    if (part == 3u) number_end = end;
+                    uint32_t number_size = number_end - cursor;
+                    const uint8_t* number = data + cursor;
+                    trim(number, number_size);
+                    if (number_size == 0u || !signed_number(number, number_size, timing.control[part]))
+                        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    if ((part & 1u) == 0u && (timing.control[part] < 0.0f || timing.control[part] > 1.0f))
+                        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    cursor = number_end;
+                    if (part != 3u)
+                    {
+                        if (cursor == end || data[cursor] != (uint8_t)',')
+                            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                        ++cursor;
+                    }
+                }
+                if (cursor != end) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                return ATHENA_STATUS_SUCCESS;
+            }
+            timing.kind = ATHENA_ANIMATION_TIMING_STEPS;
+            uint32_t comma = cursor;
+            while (comma < end && data[comma] != (uint8_t)',') ++comma;
+            const uint8_t* count = data + cursor;
+            uint32_t count_size = comma - cursor;
+            trim(count, count_size);
+            float numeric_steps = 0.0f;
+            if (count_size == 0u || !layout_number(count, count_size, numeric_steps) ||
+                numeric_steps < 1.0f || numeric_steps > 65535.0f ||
+                floor(numeric_steps) != numeric_steps)
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            timing.steps = (uint16_t)numeric_steps;
+            if (comma != end)
+            {
+                const uint8_t* position = data + comma + 1u;
+                uint32_t position_size = end - comma - 1u;
+                trim(position, position_size);
+                if (equal(position, position_size, "start")) timing.flags = ATHENA_ANIMATION_TIMING_STEP_START;
+                else if (!equal(position, position_size, "end") &&
+                    !equal(position, position_size, "jump-end")) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            }
+            return ATHENA_STATUS_SUCCESS;
+        }
+
+        static athena_status_t shorthand(const uint8_t* data, uint32_t size,
+            athena_animation_t& record, const uint8_t*& name, uint32_t& name_size)
+            ATHENA_NOEXCEPT
+        {
+            struct token { const uint8_t* data; uint32_t size; } tokens[16];
+            uint8_t count = 0u;
+            uint32_t cursor = 0u;
+            while (cursor < size)
+            {
+                while (cursor < size && layout_builder::space(data[cursor])) ++cursor;
+                if (cursor == size) break;
+                if (count == 16u) return ATHENA_STATUS_OUT_OF_MEMORY;
+                const uint32_t begin = cursor;
+                uint16_t parentheses = 0u;
+                while (cursor < size)
+                {
+                    const uint8_t value = data[cursor];
+                    if (value == (uint8_t)'(') ++parentheses;
+                    else if (value == (uint8_t)')')
+                    {
+                        if (parentheses == 0u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                        --parentheses;
+                    }
+                    else if (value == (uint8_t)',' && parentheses == 0u)
+                        return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+                    if (layout_builder::space(value) && parentheses == 0u) break;
+                    ++cursor;
+                }
+                if (parentheses != 0u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                tokens[count].data = data + begin;
+                tokens[count].size = cursor - begin;
+                ++count;
+            }
+            if (count == 0u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            bool has_duration = false;
+            bool has_delay = false;
+            bool has_iteration = false;
+            bool has_name = false;
+            for (uint8_t index = 0u; index < count; ++index)
+            {
+                const uint8_t* value = tokens[index].data;
+                const uint32_t value_size = tokens[index].size;
+                athena_animation_timing_t timing;
+                if (timing_value(value, value_size, timing) == ATHENA_STATUS_SUCCESS)
+                {
+                    record.timing = timing;
+                    continue;
+                }
+                if (equal(value, value_size, "normal") || equal(value, value_size, "reverse") ||
+                    equal(value, value_size, "alternate") || equal(value, value_size, "alternate-reverse"))
+                {
+                    record.flags = (uint16_t)((record.flags & ~ATHENA_ANIMATION_DIRECTION_MASK) |
+                        (equal(value, value_size, "normal") ? ATHENA_ANIMATION_DIRECTION_NORMAL :
+                        equal(value, value_size, "reverse") ? ATHENA_ANIMATION_DIRECTION_REVERSE :
+                        equal(value, value_size, "alternate") ? ATHENA_ANIMATION_DIRECTION_ALTERNATE :
+                        ATHENA_ANIMATION_DIRECTION_ALTERNATE_REVERSE));
+                    continue;
+                }
+                if (equal(value, value_size, "none") || equal(value, value_size, "forwards") ||
+                    equal(value, value_size, "backwards") || equal(value, value_size, "both"))
+                {
+                    if (equal(value, value_size, "none") && !has_name)
+                    {
+                        name = value; name_size = value_size; has_name = true; continue;
+                    }
+                    record.flags = (uint16_t)((record.flags & ~ATHENA_ANIMATION_FILL_MASK) |
+                        (equal(value, value_size, "forwards") ? ATHENA_ANIMATION_FILL_FORWARDS :
+                        equal(value, value_size, "backwards") ? ATHENA_ANIMATION_FILL_BACKWARDS :
+                        equal(value, value_size, "both") ? ATHENA_ANIMATION_FILL_BOTH : 0u));
+                    continue;
+                }
+                if (equal(value, value_size, "running") || equal(value, value_size, "paused"))
+                {
+                    if (equal(value, value_size, "paused")) record.flags |= ATHENA_ANIMATION_PAUSED;
+                    else record.flags &= (uint16_t)~ATHENA_ANIMATION_PAUSED;
+                    continue;
+                }
+                int32_t milliseconds = 0;
+                if (time_value(value, value_size, true, milliseconds) == ATHENA_STATUS_SUCCESS)
+                {
+                    if (!has_duration)
+                    {
+                        if (milliseconds < 0) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                        record.duration_ms = (uint32_t)milliseconds;
+                        has_duration = true;
+                    }
+                    else if (!has_delay) { record.delay_ms = milliseconds; has_delay = true; }
+                    else return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    continue;
+                }
+                if (equal(value, value_size, "infinite") && !has_iteration)
+                {
+                    record.flags |= ATHENA_ANIMATION_INFINITE;
+                    record.iteration_count = 1.0f;
+                    has_iteration = true;
+                    continue;
+                }
+                float iterations = 0.0f;
+                if (!has_iteration && layout_number(value, value_size, iterations) &&
+                    iterations > 0.0f && iterations <= 1000000.0f)
+                {
+                    record.iteration_count = iterations;
+                    has_iteration = true;
+                    continue;
+                }
+                if (has_name) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                name = value;
+                name_size = value_size;
+                has_name = true;
+            }
+            return has_name ? (athena_status_t)ATHENA_STATUS_SUCCESS :
+                (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+
+        template <typename T>
+        athena_status_t add(section_storage& sections, uint16_t id,
+            const athena::vector<T>& values) ATHENA_NOEXCEPT
+        {
+            const uint32_t bytes = (uint32_t)sizeof(T) * values.size();
+            athena_status_t status = sections.add(id, 0u, (uint16_t)sizeof(T), bytes,
+                values.size(), values.size() != 0u ? 1u : 0u, 4u);
+            if (status == ATHENA_STATUS_SUCCESS && bytes != 0u)
+            {
+                const uint16_t index = sections.find(id);
+                status = sections.assign(index, bytes, 4u);
+                if (status == ATHENA_STATUS_SUCCESS)
+                    memcpy(const_cast<void*>(sections.items[index].data), values.data(), bytes);
+            }
+            return status;
+        }
+
+    public:
+        explicit animation_builder(athena::memory_resource& memory, zoom_builder& frames)
+            ATHENA_NOEXCEPT : animations_(memory), keyframes_(memory), frames_(frames), ready_(false)
+        {
+            ready_ = animations_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                keyframes_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                animations_.reserve(32u) == ATHENA_STATUS_SUCCESS &&
+                keyframes_.reserve(128u) == ATHENA_STATUS_SUCCESS;
+        }
+
+        bool ready() const ATHENA_NOEXCEPT { return ready_; }
+        uint16_t count() const ATHENA_NOEXCEPT { return animations_.size(); }
+
+        athena_status_t prepare(const semantic_builder& semantic, layout_builder& layout)
+            ATHENA_NOEXCEPT
+        {
+            if (!ready_) return ATHENA_STATUS_OUT_OF_MEMORY;
+            const char* properties[8] = {"animation-name", "animation-duration",
+                "animation-timing-function", "animation-delay", "animation-iteration-count",
+                "animation-direction", "animation-fill-mode", "animation-play-state"};
+            for (uint16_t box_index = 0u; box_index < layout.boxes_.size(); ++box_index)
+            {
+                const athena_layout_box_t& box = layout.boxes_[box_index];
+                const athena_css_declaration_t* shorthand_declaration = layout.css2_find(semantic,
+                    box.node_index, 0u, "animation", 0);
+                const athena_css_declaration_t* declarations[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+                uint16_t declaration_indices[8];
+                for (uint8_t index = 0u; index < 8u; ++index)
+                    declarations[index] = layout.css2_find(semantic, box.node_index, 0u,
+                        properties[index], &declaration_indices[index]);
+                if (shorthand_declaration == 0 && declarations[0] == 0) continue;
+                athena_animation_t record;
+                memset(&record, 0, sizeof(record));
+                record.node_index = box.node_index;
+                record.name_id = ATHENA_INVALID_ID16;
+                record.declaration_index = ATHENA_INVALID_ID16;
+                record.iteration_count = 1.0f;
+                record.initial_rgba = box.background;
+                record.timing.kind = ATHENA_ANIMATION_TIMING_LINEAR;
+                const uint8_t* name = 0;
+                uint32_t name_size = 0u;
+                layout_builder::priority shorthand_priority;
+                memset(&shorthand_priority, 0, sizeof(shorthand_priority));
+                if (shorthand_declaration != 0)
+                {
+                    record.flags |= ATHENA_ANIMATION_SHORTHAND;
+                    shorthand_priority = layout.rule_priority(semantic,
+                        semantic.rules_[shorthand_declaration->rule_index], *shorthand_declaration);
+                    const athena_interned_string_t& raw = semantic.strings_[shorthand_declaration->value_id];
+                    name = semantic.bytes(raw);
+                    name_size = raw.size;
+                    athena_status_t status = shorthand(name, name_size, record, name, name_size);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                }
+                for (uint8_t index = 0u; index < 8u; ++index)
+                {
+                    const athena_css_declaration_t* declaration = declarations[index];
+                    if (declaration == 0) continue;
+                    if (shorthand_declaration != 0)
+                    {
+                        const layout_builder::priority priority = layout.rule_priority(semantic,
+                            semantic.rules_[declaration->rule_index], *declaration);
+                        const bool shorthand_better = layout.better(shorthand_priority, priority);
+                        const bool longhand_better = layout.better(priority, shorthand_priority);
+                        if (shorthand_better && (!longhand_better ||
+                            (uint16_t)(shorthand_declaration - semantic.declarations_.data()) >
+                                declaration_indices[index])) continue;
+                    }
+                    const athena_interned_string_t& raw = semantic.strings_[declaration->value_id];
+                    const uint8_t* data = semantic.bytes(raw);
+                    uint32_t size = raw.size;
+                    trim(data, size);
+                    if (equal(data, size, "inherit")) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+                    athena_status_t status = ATHENA_STATUS_SUCCESS;
+                    if (index == 0u)
+                    {
+                        name = data;
+                        name_size = size;
+                        record.declaration_index = declaration_indices[index];
+                    }
+                    else if (index == 1u || index == 3u)
+                    {
+                        int32_t value = 0;
+                        status = time_value(data, size, index == 3u, value);
+                        if (index == 1u) record.duration_ms = (uint32_t)value;
+                        else record.delay_ms = value;
+                    }
+                    else if (index == 2u) status = timing_value(data, size, record.timing);
+                    else if (index == 4u)
+                    {
+                        if (equal(data, size, "infinite")) record.flags |= ATHENA_ANIMATION_INFINITE;
+                        else
+                        {
+                            float value = 0.0f;
+                            if (!layout_number(data, size, value) || value <= 0.0f || value > 1000000.0f)
+                                status = ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                            else { record.iteration_count = value; record.flags &= (uint16_t)~ATHENA_ANIMATION_INFINITE; }
+                        }
+                    }
+                    else if (index == 5u)
+                    {
+                        uint16_t direction = 0xFFFFu;
+                        if (equal(data, size, "normal")) direction = ATHENA_ANIMATION_DIRECTION_NORMAL;
+                        else if (equal(data, size, "reverse")) direction = ATHENA_ANIMATION_DIRECTION_REVERSE;
+                        else if (equal(data, size, "alternate")) direction = ATHENA_ANIMATION_DIRECTION_ALTERNATE;
+                        else if (equal(data, size, "alternate-reverse")) direction = ATHENA_ANIMATION_DIRECTION_ALTERNATE_REVERSE;
+                        if (direction == 0xFFFFu) status = ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                        else record.flags = (uint16_t)((record.flags & ~ATHENA_ANIMATION_DIRECTION_MASK) | direction);
+                    }
+                    else if (index == 6u)
+                    {
+                        uint16_t fill = 0xFFFFu;
+                        if (equal(data, size, "none")) fill = 0u;
+                        else if (equal(data, size, "forwards")) fill = ATHENA_ANIMATION_FILL_FORWARDS;
+                        else if (equal(data, size, "backwards")) fill = ATHENA_ANIMATION_FILL_BACKWARDS;
+                        else if (equal(data, size, "both")) fill = ATHENA_ANIMATION_FILL_BOTH;
+                        if (fill == 0xFFFFu) status = ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                        else record.flags = (uint16_t)((record.flags & ~ATHENA_ANIMATION_FILL_MASK) | fill);
+                    }
+                    else if (index == 7u)
+                    {
+                        if (equal(data, size, "paused")) record.flags |= ATHENA_ANIMATION_PAUSED;
+                        else if (equal(data, size, "running")) record.flags &= (uint16_t)~ATHENA_ANIMATION_PAUSED;
+                        else status = ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                    }
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                }
+                if (name == 0 || equal(name, name_size, "none")) continue;
+                if (shorthand_declaration != 0 && declarations[0] != 0)
+                {
+                    const layout_builder::priority name_priority = layout.rule_priority(semantic,
+                        semantic.rules_[declarations[0]->rule_index], *declarations[0]);
+                    if (layout.better(shorthand_priority, name_priority) &&
+                        (!layout.better(name_priority, shorthand_priority) ||
+                            (uint16_t)(shorthand_declaration - semantic.declarations_.data()) >
+                                declaration_indices[0]))
+                        record.declaration_index = ATHENA_INVALID_ID16;
+                }
+                if (record.declaration_index == ATHENA_INVALID_ID16 && shorthand_declaration != 0)
+                    record.declaration_index = (uint16_t)(shorthand_declaration - semantic.declarations_.data());
+                const semantic_builder::keyframe_group_source* selected = 0;
+                for (uint16_t index = keyframe_group_count(semantic); index != 0u; --index)
+                {
+                    const semantic_builder::keyframe_group_source& group = semantic.keyframe_groups_[index - 1u];
+                    const athena_interned_string_t& group_name = semantic.strings_[group.name_id];
+                    if (group_name.size == name_size && memcmp(semantic.bytes(group_name), name, name_size) == 0)
+                    {
+                        selected = &group;
+                        break;
+                    }
+                }
+                if (selected == 0 || selected->keyframe_count < 2u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                if (selected->keyframe_count > ATHENA_ANIMATION_MAX_KEYFRAMES)
+                    return ATHENA_STATUS_OUT_OF_MEMORY;
+                record.name_id = selected->name_id;
+                record.first_keyframe = keyframes_.size();
+                record.keyframe_count = selected->keyframe_count;
+                for (uint16_t index = 0u; index < selected->keyframe_count; ++index)
+                {
+                    const semantic_builder::keyframe_source& source =
+                        semantic.keyframes_[selected->first_keyframe + index];
+                    athena_animation_keyframe_t keyframe;
+                    memset(&keyframe, 0, sizeof(keyframe));
+                    keyframe.name_id = selected->name_id;
+                    keyframe.offset_q16 = source.offset_q16;
+                    athena_status_t status = layout.parse_color(semantic, source.value_id, keyframe.rgba);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                    keyframe.timing = record.timing;
+                    if (source.timing_id != ATHENA_INVALID_ID16)
+                    {
+                        const athena_interned_string_t& timing = semantic.strings_[source.timing_id];
+                        status = timing_value(semantic.bytes(timing), timing.size, keyframe.timing);
+                        if (status != ATHENA_STATUS_SUCCESS) return status;
+                    }
+                    if ((index == 0u && keyframe.offset_q16 != 0u) ||
+                        (index + 1u == selected->keyframe_count && keyframe.offset_q16 != 65535u) ||
+                        (index != 0u && keyframe.offset_q16 <=
+                            semantic.keyframes_[selected->first_keyframe + index - 1u].offset_q16))
+                        return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+                    status = keyframes_.push_back(keyframe);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                }
+                if (animations_.size() != 0u &&
+                    animations_[animations_.size() - 1u].node_index >= record.node_index)
+                    return ATHENA_STATUS_INVALID_STATE;
+                const athena_status_t status = animations_.push_back(record);
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+            }
+            return ATHENA_STATUS_SUCCESS;
+        }
+
+        static uint16_t keyframe_group_count(const semantic_builder& semantic) ATHENA_NOEXCEPT
+        {
+            return semantic.keyframe_groups_.size();
+        }
+
+        athena_status_t apply(uint32_t time_ms, layout_builder& layout) const ATHENA_NOEXCEPT
+        {
+            for (uint16_t index = 0u; index < animations_.size(); ++index)
+            {
+                const athena_animation_t& animation = animations_[index];
+                athena_animation_sample_t sample;
+                const athena_status_t status = athena_animation_resolve(&animation,
+                    keyframes_.data() + animation.first_keyframe, animation.keyframe_count,
+                    time_ms, &sample);
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+                uint16_t box_index = 0u;
+                while (box_index < layout.boxes_.size() &&
+                    layout.boxes_[box_index].node_index != animation.node_index) ++box_index;
+                if (box_index == layout.boxes_.size()) return ATHENA_STATUS_INVALID_STATE;
+                layout.boxes_[box_index].background = sample.rgba;
+                for (uint16_t layer = 0u; layer < layout.background3_layers_.size(); ++layer)
+                {
+                    athena_css3_background_layer_t& record = layout.background3_layers_[layer];
+                    if (record.node_index == animation.node_index &&
+                        (record.flags & ATHENA_CSS3_BACKGROUND_SOLID) != 0u)
+                    {
+                        record.start_rgba = sample.rgba;
+                        record.end_rgba = sample.rgba;
+                    }
+                }
+                for (uint16_t color = 0u; color < layout.colors_.size(); ++color)
+                    if (layout.colors_[color].node_index == animation.node_index)
+                        layout.colors_[color].background = sample.rgba;
+            }
+            return ATHENA_STATUS_SUCCESS;
+        }
+
+        athena_status_t append(uint32_t time_ms, const layout_builder& layout,
+            const paint_builder& paint) ATHENA_NOEXCEPT
+        {
+            return frames_.append_animation(layout, paint, time_ms);
+        }
+
+        athena_status_t attach(section_storage& sections) ATHENA_NOEXCEPT
+        {
+            if (animations_.size() == 0u) return ATHENA_STATUS_SUCCESS;
+            athena_status_t status = add(sections, ATHENA_PACKAGE_SECTION_ANIMATION_1, animations_);
+            if (status == ATHENA_STATUS_SUCCESS)
+                status = add(sections, ATHENA_PACKAGE_SECTION_ANIMATION_KEYFRAME_1, keyframes_);
             return status;
         }
     };
@@ -40455,6 +41291,8 @@ namespace
         uint16_t font_size;
         uint16_t zoom_count;
         uint16_t zoom_percent[18];
+        uint16_t animation_count;
+        uint32_t animation_time[32];
     };
 
     athena_status_t build_sections(source_collection& sources,
@@ -40462,7 +41300,8 @@ namespace
         resource_sidecar& sidecar, section_storage& sections,
         semantic_builder& semantic, semantic_chunk_output& chunks,
         layout_builder& layout, paint_builder& paint, zoom_builder& zoom,
-        athena_bake_config_t& config, const athena_feature_set_t& feature_extensions,
+        animation_builder& animations, athena_bake_config_t& config,
+        const athena_feature_set_t& feature_extensions,
         bool debug_maps,
         bool runtime_sources, bool generate_semantic, uint32_t chunk_bytes,
         const layout_options& options) ATHENA_NOEXCEPT
@@ -41488,6 +42327,35 @@ namespace
                     return paint_attach;
                 }
             }
+            const uint8_t animations_enabled = (uint8_t)(
+                config.css_profile == ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST &&
+                athena_feature_set_contains_extension(&feature_extensions,
+                    ATHENA_FEATURE_ANIMATIONS_1) != 0u);
+            if (animations_enabled == 0u && options.animation_count != 0u)
+                return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+            if (animations_enabled != 0u)
+            {
+                status = animations.prepare(semantic, layout);
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+                if (options.animation_count != 0u && animations.count() == 0u)
+                    return ATHENA_STATUS_INVALID_ARGUMENT;
+                status = animations.attach(sections);
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+                for (uint16_t index = 0u; index < options.animation_count; ++index)
+                {
+                    layout.reset();
+                    paint.reset();
+                    status = layout.build(semantic, sources, options.viewport_width,
+                        options.viewport_height, options.font_size);
+                    if (status == ATHENA_STATUS_SUCCESS)
+                        status = animations.apply(options.animation_time[index], layout);
+                    if (status == ATHENA_STATUS_SUCCESS)
+                        status = paint.build(sources, semantic, layout);
+                    if (status == ATHENA_STATUS_SUCCESS)
+                        status = animations.append(options.animation_time[index], layout, paint);
+                    if (status != ATHENA_STATUS_SUCCESS) return status;
+                }
+            }
             for (uint16_t index = 0u; index < options.zoom_count; ++index)
             {
                 athena_zoom_config_t zoom_state = athena_zoom_create();
@@ -41521,10 +42389,10 @@ namespace
                     return status;
                 }
             }
+            status = zoom.attach(sections);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
             if (zoom.count() != 0u)
             {
-                status = zoom.attach(sections);
-                if (status != ATHENA_STATUS_SUCCESS) return status;
                 config.optional_features[
                     ATHENA_FEATURE_ZOOM / ATHENA_FEATURE_BITS_PER_WORD] =
                     (uint16_t)(config.optional_features[
@@ -41818,6 +42686,50 @@ namespace
         return ATHENA_STATUS_SUCCESS;
     }
 
+    athena_status_t animation_times(const char* text, layout_options& options)
+        ATHENA_NOEXCEPT
+    {
+        if (text == 0 || *text == '\0') return ATHENA_STATUS_INVALID_ARGUMENT;
+        const char* cursor = text;
+        for (;;)
+        {
+            uint32_t value = 0u;
+            uint16_t digits = 0u;
+            while (*cursor >= '0' && *cursor <= '9')
+            {
+                const uint8_t digit = (uint8_t)(*cursor - '0');
+                if (value > (0xFFFFFFFFu - digit) / 10u) return ATHENA_STATUS_INVALID_ARGUMENT;
+                value = value * 10u + digit;
+                ++cursor;
+                ++digits;
+            }
+            if (digits == 0u || (*cursor != ',' && *cursor != '\0'))
+                return ATHENA_STATUS_INVALID_ARGUMENT;
+            bool duplicate = false;
+            for (uint16_t index = 0u; index < options.animation_count; ++index)
+                if (options.animation_time[index] == value) duplicate = true;
+            if (!duplicate)
+            {
+                if (options.animation_count == 32u) return ATHENA_STATUS_OUT_OF_MEMORY;
+                options.animation_time[options.animation_count++] = value;
+            }
+            if (*cursor == '\0') break;
+            ++cursor;
+        }
+        for (uint16_t index = 1u; index < options.animation_count; ++index)
+        {
+            const uint32_t value = options.animation_time[index];
+            uint16_t position = index;
+            while (position != 0u && options.animation_time[position - 1u] > value)
+            {
+                options.animation_time[position] = options.animation_time[position - 1u];
+                --position;
+            }
+            options.animation_time[position] = value;
+        }
+        return ATHENA_STATUS_SUCCESS;
+    }
+
     int report(athena_status_t status, const char* context) ATHENA_NOEXCEPT;
 
     int run_html5_tokenize(int argc, char** argv) ATHENA_NOEXCEPT
@@ -41901,6 +42813,7 @@ namespace
                "  --html5-fragment <name>  Parse HTML5 fragment in a supported element context offline\n"
                "  --html-profile <profile>  Override manifest HTML profile\n"
                "  --css-profile <profile>   Override manifest CSS profile\n"
+               "  --animation-times <ms,...> Bake up to 32 sorted exact-time animation variants\n"
                "  --version                 Print library and format versions\n"
                "  --help                    Print this help\n"
                "Manifest commands: document <name>, default-document <name>,\n"
@@ -41953,7 +42866,7 @@ namespace
         bool generate_semantic = false;
         bool stream_semantic = false;
         uint32_t chunk_bytes = 0u;
-        layout_options layout_config = {false, false, 640u, 480u, 16u, 0u, {0u}};
+        layout_options layout_config = {false, false, 640u, 480u, 16u, 0u, {0u}, 0u, {0u}};
         bool viewport_seen = false;
         bool font_seen = false;
         for (int index = 1; index < argc; ++index)
@@ -41999,6 +42912,16 @@ namespace
                 }
                 generate_semantic = true;
                 layout_config.enabled = true;
+            }
+            else if (strcmp(argument, "--animation-times") == 0)
+            {
+                if (index + 1 >= argc) return report(ATHENA_STATUS_INVALID_ARGUMENT, argument);
+                const athena_status_t animation_status = animation_times(argv[++index], layout_config);
+                if (animation_status != ATHENA_STATUS_SUCCESS)
+                    return report(animation_status, argument);
+                generate_semantic = true;
+                layout_config.enabled = true;
+                layout_config.paint = true;
             }
             else if (strcmp(argument, "--chunk-bytes") == 0)
             {
@@ -42122,6 +43045,7 @@ namespace
         layout_builder layout(memory);
         paint_builder paint(memory);
         zoom_builder zoom(memory);
+        animation_builder animations(memory, zoom);
         athena_bake_config_t config = athena_bake_config_create();
         athena_feature_set_t feature_extensions;
         config.runtime_flags = ATHENA_BAKE_RUNTIME_WRITE;
@@ -42176,6 +43100,9 @@ namespace
                     ATHENA_FEATURE_LISTS_3) != 0u ||
                 athena_feature_set_contains_extension(&feature_extensions,
                     ATHENA_FEATURE_CONTENT_3) != 0u))));
+        semantic.set_animations1((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST &&
+            athena_feature_set_contains_extension(&feature_extensions,
+                ATHENA_FEATURE_ANIMATIONS_1) != 0u));
         semantic.set_lists3((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST &&
             athena_feature_set_contains_extension(&feature_extensions, ATHENA_FEATURE_LISTS_3) != 0u));
         semantic.set_content3((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST &&
@@ -42238,7 +43165,7 @@ namespace
             }
         }
         status = build_sections(sources, documents, resources, sidecar,
-            sections, semantic, chunks, layout, paint, zoom, config, feature_extensions,
+            sections, semantic, chunks, layout, paint, zoom, animations, config, feature_extensions,
             debug_maps, runtime_sources, generate_semantic,
             stream_semantic ? chunk_bytes : 0u, layout_config);
         if (status != ATHENA_STATUS_SUCCESS)

@@ -7592,3 +7592,37 @@
    - Committed VS2026 verifier завершил **362 native tests**, включая matrix C99 и D3D11/reference checks: `Native solution verification passed: vs26`, exit code 0.
    - Manifest gate — **1 301 case / 2 370 mappings**, solutions **5/5**, registry **1 099 / 215 PASS**, solutions **433/433/500/500/500**, native registration **362**, feature generator — zero changed files. `git diff --check` прошёл.
    - Arbitrary-angle antialiasing, visible transformed glyph rasterization, animations, transitions и complete CSS Transforms Level 1 не объявляются. До полной compiler/CI матрицы — **53 пункта**. Следующий этап — **5.13.3 Animations**.
+
+
+## 2027-01-02 — Этап 5.13.3: CSS Animations, deterministic timing и baked frame variants
+
+1. **Feature, binary schema и public C99 API.**
+   - Добавлены default-on `ATHENA_ANIMATIONS1_ENABLED`, feature **113** и append-only sections **126–136**. Compile/runtime switches используют существующий extension bitmap без изменения C ABI или старых section IDs.
+   - Section 126 содержит 48-byte timelines: node/name/declaration IDs, keyframe range, bit flags, duration, signed delay, iteration count, initial RGBA и timing. Section 127 содержит 28-byte keyframes с Q16 offset/RGBA/timing. Section 128/129 — 16-byte exact-time variant и section directory; 130–136 — precomputed layout/text/glyph/profile/paint/batches/clips.
+   - Добавлены indexed/node lookups, keyframe/variant lookups, arbitrary-time `athena_animation_sample()`, pure `athena_animation_resolve()` и `athena_paint_open_animation()`. Validation проверяет versions/strides/order/ranges/flags/timing/endpoints и string IDs через `athena_semantic_string`, включая chunked table (`strings.count` не используется как numeric ID limit).
+   - Caller-owned 8-byte `athena_animation_playback_t` хранит enabled/running flags и millisecond timestamp. Реализованы set/advance/pause/restart/enable без глобальных часов, allocations и static/global state; advance насыщается. Missing time возвращает `PROFILE_MISMATCH`, disabled feature — `UNSUPPORTED_FEATURE`, compile-disabled API — `NOT_COMPILED`.
+
+2. **Offline parser и timing resolver.**
+   - Реализован bounded `@keyframes` parser с canonical sorted Q16 offsets, from/to/percent selectors, per-keyframe timing и last-group-wins lookup. Поддержаны explicit 0%/100% endpoints и максимум 32 keyframes на timeline.
+   - Поддержаны все восемь animation longhands и shorthand: name/duration/timing/delay/iteration/direction/fill/play-state. Cascade использует существующий matcher; shorthand/longhand tie при одинаковом rule order разрешается declaration index, поэтому поздние longhands корректно перекрывают shorthand.
+   - Timing включает linear, ease/ease-in/ease-out/ease-in-out, cubic-bezier, steps, step-start/end и per-keyframe override. Signed parser покрывает negative delay и extended Bézier Y controls. Один элемент имеет одну animation; multiple animations, implicit endpoints и другие animatable properties явно отклоняются/не объявляются.
+   - Resolver общий для runtime и baker: direction parity, finite/infinite iterations, before/active/after, backwards/forwards/both/no fill, paused state и premultiplied RGBA interpolation. Bézier использует 8 Newton steps, precision early-out и до 20 bisection steps. Исправлен численный сдвиг midpoint на один RGB-квант; arbitrary sample и baked frame используют один алгоритм.
+
+3. **Deterministic frame variants и validation.**
+   - `--animation-times` принимает до 32 sorted unique millisecond values. Существующий zoom variant serializer расширен общим append path для animation directories без дублирования layout/paint writer или изменения старых package bytes.
+   - Для каждого времени baker повторяет normal layout, применяет sampled RGBA к boxes, solid Background3 layers и computed color records, затем строит обычный paint list. Matched load остаётся двумя sequential reads; exact-time open не выполняет CSS parsing, interpolation, DOM rebuild, relayout, allocations или pointer fixups.
+   - Paint validator получил ограниченный animated-solid path: Background3 layer обязан совпадать по node, command color — с variant box и существующей valid timeline. Rounded solid backgrounds используют то же правило. Обычные frames и malformed non-animated packages сохраняют прежнюю строгую проверку.
+   - Serialized animation sample использует максимум 32 keyframes, копируемые в bounded 896-byte stack buffer; previous variant records читаются через `memcpy`, без unaligned aliasing casts.
+
+4. **Case, real Brave capture и executable tests.**
+   - Добавлен `001302_css3_animations`: 12 элементов для linear/named/custom Bézier/steps, per-keyframe timing, negative/positive delay, fill modes, reverse/alternate/infinite, paused/no-fill и shorthand overrides.
+   - Package — **21 696 bytes / 41 sections / 12 timelines / 24 keyframes / 6 variants**, FNV-1a `0xC743FBCE`. Каждый frame содержит **12 commands / 12 batches / 12 draw calls**. C99 smoke проверяет **72/72 samples**, serialized colors, playback, runtime disable, malformed flags и missing time; compile-disabled test проверяет весь API.
+   - Изолированный Brave **159.1.101.68**, 640×480, DPR 1 снят через Web Animations `currentTime` для 0/250/500/750/1000/1250 ms. Все **72 computed colors** совпали; per-pixel gate — **0 / 1 843 200 pixels** при допуске 0.1%. D3D11/reference RGBA и statistics совпадают во всех шести frames.
+   - RGBA FNV-1a по времени: `0xE99FE045`, `0x56C68645`, `0xDEE5BF45`, `0x379BD645`, `0xD843BE45`, `0x9D99E945`. Repeated/reversed/CRLF bakes детерминированы; два invalid manifests отклоняются. Добавлены English README/case/docs, capture/evidence runners и machine-readable manifest/JSON.
+
+5. **Registration, gate и границы поддержки.**
+   - CMake/CTest, manifest validator и committed solutions обновлены. GUID **2A6–2A9** добавлены во все версии; native registration — **365 tests**, project counts — **437/437/504/504/504**.
+   - Focused CTest — **4/4 за 3.66 s**; полный VS2026 build и CTest — **1 666/1 666 за 79.86 s**.
+   - Committed VS2026 verifier завершил **365 native tests**, включая main/disabled/D3D11 checks: `Native solution verification passed: vs26`, exit code 0.
+   - Manifest gate — **1 302 cases / 2 370 mappings**, solutions **5/5**, registry **1 099 / 215 PASS**, feature generator — zero changed files, `git diff --check` и final evidence `--check` прошли.
+   - Одна animation per element, explicit endpoints, максимум 32 keyframes и 32 variants. Multiple animations, implicit endpoints, transform animation, transitions и complete CSS Animations Level 1 не объявляются. До полной compiler/CI матрицы — **52 пункта**. Следующий этап — **5.13.4 Transitions**.

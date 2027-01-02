@@ -1,0 +1,21 @@
+* { margin: 0; padding: 0; }
+html, body { width: 640px; height: 480px; }
+.box { position: absolute; width: 40px; height: 40px; background: #008000; }
+#linear { left: 20px; top: 40px; animation-name: rb; animation-duration: 1s; animation-timing-function: linear; animation-fill-mode: both; }
+#ease { left: 100px; top: 40px; animation: gray 1s ease-in-out both; }
+#steps { left: 180px; top: 40px; animation: rb 1s steps(2, end) both; }
+#delay { left: 260px; top: 40px; animation: rb 1s linear -250ms both; }
+#back { left: 340px; top: 40px; animation: rb 1s linear 250ms backwards; }
+#reverse { left: 420px; top: 40px; animation: rb 1s linear reverse both; }
+#alternate { left: 20px; top: 160px; animation: rb 500ms linear 2 alternate both; }
+#infinite { left: 100px; top: 160px; animation: rb 500ms linear infinite; }
+#paused { left: 180px; top: 160px; animation: rb 1s linear paused; }
+#nofill { left: 260px; top: 160px; animation: rb 500ms linear; }
+#keyed { left: 340px; top: 160px; animation: keyed-steps 1s linear both; }
+#ordered { left: 420px; top: 160px; animation: rb 2s steps(1, end) reverse paused; animation-duration: 1s; animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); animation-direction: normal; animation-play-state: running; }
+@keyframes rb { from { background-color: #ff0000; } to { background-color: #0000ff; } }
+@keyframes gray { 0% { background-color: #000000; } 100% { background-color: #ffffff; } }
+@keyframes keyed-steps {
+  from { background-color: #ff0000; animation-timing-function: steps(2, end); }
+  to { background-color: #0000ff; }
+}

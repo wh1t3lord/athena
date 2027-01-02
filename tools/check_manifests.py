@@ -185,6 +185,7 @@ from grid1_vertical_baseline_evidence import outputs as generate_grid1_vertical_
 from transform2d_translate_evidence import outputs as generate_transform2d_translate_evidence
 from transform2d_scale_evidence import outputs as generate_transform2d_scale_evidence
 from transform2d_matrix_evidence import outputs as generate_transform2d_matrix_evidence
+from animations1_evidence import outputs as generate_animations1_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -359,11 +360,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 433),
-        "vs17": ("v141", 433),
-        "vs19": ("v142", 500),
-        "vs22": ("v143", 500),
-        "vs26": ("v145", 500),
+        "vs13": ("v120", 437),
+        "vs17": ("v141", 437),
+        "vs19": ("v142", 504),
+        "vs22": ("v143", 504),
+        "vs26": ("v145", 504),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -10428,6 +10429,96 @@ def validate_transform2d_matrix():
         fail("Transform matrix implementation is missing")
 
 
+def validate_animations1():
+    directory = ROOT / "tests/cases/001302_css3_animations/golden"
+    fields = golden_fields(directory, "animations-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 113), ("animation_records", 12),
+            ("keyframe_records", 24), ("variant_records", 6), ("animation_record_bytes", 48),
+            ("keyframe_record_bytes", 28), ("variant_record_bytes", 16), ("browser_samples_exact", 72),
+            ("commands_per_frame", 12), ("batches_per_frame", 12), ("draw_calls_per_frame", 12),
+            ("negative_manifests", 2), ("runtime_disable_rejected", 1), ("compile_disable_rejected", 1),
+            ("malformed_record_rejected", 1), ("missing_time_rejected", 1), ("package_bytes", 21696),
+            ("package_sections", 41), ("sequential_reads", 2), ("raster_differing_pixels", 0),
+            ("raster_total_pixels", 1843200), ("raster_threshold_pass", 1), ("raster_exact", 1),
+            ("deterministic_repeated", 1), ("deterministic_reversed_crlf", 1), ("keyframes", 1),
+            ("longhands", 1), ("shorthand", 1), ("linear", 1), ("cubic_bezier", 1), ("steps", 1),
+            ("direction", 1), ("positive_negative_delay", 1), ("fill_modes", 1), ("playback", 1),
+            ("paused", 1), ("infinite_iterations", 1), ("deterministic_variants", 1),
+            ("multiple_animations_per_element", 0), ("implicit_endpoint_keyframes", 0),
+            ("transform_animation", 0), ("transitions", 0), ("complete_css_animations1", 0),
+            ("browser_identical_claimed", 0),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Animations manifest mismatch: " + key)
+    if fields["profile"] != "CSS_ANIMATIONS_1_BACKGROUND" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0xC743FBCE" or \
+            fields["pixel_scope"] != "solid-background-color-animation" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Animations profile/status/identity mismatch")
+    for path, content in generate_animations1_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Animations reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "animations-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_ANIMATIONS_1_BACKGROUND" or \
+            evidence["status"] != "PASS" or evidence["feature_id"] != 113 or \
+            evidence["animation_records"] != 12 or evidence["keyframe_records"] != 24 or \
+            evidence["variant_records"] != 6 or evidence["browser_samples_exact"] != 72 or \
+            not evidence["deterministic_repeated_bake"] or not evidence["deterministic_reversed_source_order"] or \
+            not evidence["deterministic_crlf_sources"] or not evidence["runtime_disable_rejected"] or \
+            not evidence["compile_disable_rejected"] or not evidence["malformed_record_rejected"] or \
+            not evidence["missing_time_rejected"]:
+        fail("Animations evidence inventory mismatch")
+    binary = (directory / "animations-v1.athb").read_bytes()
+    expected = evidence["package"]
+    if len(binary) != 21696 or len(binary) != expected["bytes"] or \
+            expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["sections"] != 41 or expected["sequential_reads"] != 2:
+        fail("Animations package identity mismatch")
+    times = (0, 250, 500, 750, 1000, 1250)
+    if len(evidence["frames"]) != 6:
+        fail("Animations frame evidence count mismatch")
+    for index, frame in enumerate(evidence["frames"]):
+        rgba = (directory / "animations-{:04d}.rgba".format(times[index])).read_bytes()
+        if frame["time_ms"] != times[index] or frame["differing_pixels"] != 0 or \
+                frame["total_pixels"] != 307200 or frame["max_channel_delta"] != 0 or \
+                not frame["threshold_pass"] or frame["commands"] != 12 or frame["batches"] != 12 or \
+                frame["draw_calls"] != 12 or len(rgba) != 640 * 480 * 4 or \
+                frame["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+            fail("Animations frame identity mismatch: " + str(times[index]))
+    metadata = json.loads((directory / "browser-animations.json").read_text(encoding="utf-8"))
+    if metadata["browser_version"] != evidence["browser"] or not metadata["from_surface"] or \
+            len(metadata["frames"]) != 6:
+        fail("Animations Brave capture metadata mismatch")
+    for frame in metadata["frames"]:
+        browser_png = (directory / frame["png"]).read_bytes()
+        if frame["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+            fail("Animations Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("keyframes", "longhands", "shorthand", "linear", "cubic_bezier", "steps",
+                "direction", "positive_negative_delay", "fill_modes", "playback", "paused",
+                "infinite_iterations", "deterministic_variants"):
+        if not scope[key]:
+            fail("Animations implemented-scope mismatch: " + key)
+    for key in ("multiple_animations_per_element", "implicit_endpoint_keyframes", "transform_animation",
+                "transitions", "complete_css_animations1", "browser_identical_claimed"):
+        if scope[key]:
+            fail("Animations scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_animations_smoke", "athena_animations_disabled_smoke",
+                   "athena_animations_d3d11_smoke", "athena_animations_corpus",
+                   "athena_implementation_animations1_disabled_cpp11"):
+        if target not in cmake:
+            fail("Animations CTest registration is incomplete: " + target)
+    source = (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8")
+    header = (ROOT / "athena.h").read_text(encoding="utf-8")
+    if "parse_at_keyframes" not in source or "class animation_builder" not in source or \
+            "ATHENA_FEATURE_ANIMATIONS_1 = 113" not in header or \
+            "ATHENA_PACKAGE_SECTION_ANIMATION_1 = 126" not in header or \
+            "athena_paint_open_animation" not in header:
+        fail("Animations implementation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -10946,8 +11037,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 362:
-        fail("VS2013 runner must invoke 362 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 365:
+        fail("VS2013 runner must invoke 365 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -11317,6 +11408,7 @@ def main():
         validate_transform2d_translate()
         validate_transform2d_scale()
         validate_transform2d_matrix()
+        validate_animations1()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

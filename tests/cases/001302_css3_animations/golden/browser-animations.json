@@ -1,0 +1,1355 @@
+{
+  "browser_version": "Brave Browser 159.1.101.68",
+  "capture": "Web Animations currentTime + Page.captureScreenshot",
+  "device_scale_factor": 1.0,
+  "frames": [
+    {
+      "png": "browser-animations-0000.png",
+      "png_bytes": 2021,
+      "png_sha256": "ce843f3843d568b63a06d4af867462163d9a0bc1027f30d984c2b3dcbb4013a9",
+      "styles": [
+        {
+          "background": "rgb(255, 0, 0)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "both",
+          "id": "linear",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 20,
+            "y": 40
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(0, 0, 0)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "both",
+          "id": "ease",
+          "iterations": "1",
+          "name": "gray",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 100,
+            "y": 40
+          },
+          "timing": "ease-in-out"
+        },
+        {
+          "background": "rgb(255, 0, 0)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "both",
+          "id": "steps",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 180,
+            "y": 40
+          },
+          "timing": "steps(2)"
+        },
+        {
+          "background": "rgb(191, 0, 64)",
+          "delay": "-0.25s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "both",
+          "id": "delay",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 260,
+            "y": 40
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(255, 0, 0)",
+          "delay": "0.25s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "backwards",
+          "id": "back",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 340,
+            "y": 40
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(0, 0, 255)",
+          "delay": "0s",
+          "direction": "reverse",
+          "duration": "1s",
+          "fill": "both",
+          "id": "reverse",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 420,
+            "y": 40
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(255, 0, 0)",
+          "delay": "0s",
+          "direction": "alternate",
+          "duration": "0.5s",
+          "fill": "both",
+          "id": "alternate",
+          "iterations": "2",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 20,
+            "y": 160
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(255, 0, 0)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "0.5s",
+          "fill": "none",
+          "id": "infinite",
+          "iterations": "infinite",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 100,
+            "y": 160
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(255, 0, 0)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "none",
+          "id": "paused",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "paused",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 180,
+            "y": 160
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(255, 0, 0)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "0.5s",
+          "fill": "none",
+          "id": "nofill",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 260,
+            "y": 160
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(255, 0, 0)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "both",
+          "id": "keyed",
+          "iterations": "1",
+          "name": "keyed-steps",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 340,
+            "y": 160
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(255, 0, 0)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "none",
+          "id": "ordered",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 420,
+            "y": 160
+          },
+          "timing": "cubic-bezier(0.42, 0, 0.58, 1)"
+        }
+      ],
+      "time_ms": 0
+    },
+    {
+      "png": "browser-animations-0250.png",
+      "png_bytes": 2053,
+      "png_sha256": "61cc7d16c42a46d2cbf74be48bdd547345b5e395efc2818aaeba16b2cc499a3b",
+      "styles": [
+        {
+          "background": "rgb(191, 0, 64)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "both",
+          "id": "linear",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 20,
+            "y": 40
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(33, 33, 33)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "both",
+          "id": "ease",
+          "iterations": "1",
+          "name": "gray",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 100,
+            "y": 40
+          },
+          "timing": "ease-in-out"
+        },
+        {
+          "background": "rgb(255, 0, 0)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "both",
+          "id": "steps",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 180,
+            "y": 40
+          },
+          "timing": "steps(2)"
+        },
+        {
+          "background": "rgb(128, 0, 128)",
+          "delay": "-0.25s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "both",
+          "id": "delay",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 260,
+            "y": 40
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(255, 0, 0)",
+          "delay": "0.25s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "backwards",
+          "id": "back",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 340,
+            "y": 40
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(64, 0, 191)",
+          "delay": "0s",
+          "direction": "reverse",
+          "duration": "1s",
+          "fill": "both",
+          "id": "reverse",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 420,
+            "y": 40
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(128, 0, 128)",
+          "delay": "0s",
+          "direction": "alternate",
+          "duration": "0.5s",
+          "fill": "both",
+          "id": "alternate",
+          "iterations": "2",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 20,
+            "y": 160
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(128, 0, 128)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "0.5s",
+          "fill": "none",
+          "id": "infinite",
+          "iterations": "infinite",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 100,
+            "y": 160
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(255, 0, 0)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "none",
+          "id": "paused",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "paused",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 180,
+            "y": 160
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(128, 0, 128)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "0.5s",
+          "fill": "none",
+          "id": "nofill",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 260,
+            "y": 160
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(255, 0, 0)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "both",
+          "id": "keyed",
+          "iterations": "1",
+          "name": "keyed-steps",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 340,
+            "y": 160
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(222, 0, 33)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "none",
+          "id": "ordered",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 420,
+            "y": 160
+          },
+          "timing": "cubic-bezier(0.42, 0, 0.58, 1)"
+        }
+      ],
+      "time_ms": 250
+    },
+    {
+      "png": "browser-animations-0500.png",
+      "png_bytes": 2043,
+      "png_sha256": "ed6d6351f86709514805523f503228fbd2a69840d0e44fd1aa4c1471dffd65af",
+      "styles": [
+        {
+          "background": "rgb(128, 0, 128)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "both",
+          "id": "linear",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 20,
+            "y": 40
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(128, 128, 128)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "both",
+          "id": "ease",
+          "iterations": "1",
+          "name": "gray",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 100,
+            "y": 40
+          },
+          "timing": "ease-in-out"
+        },
+        {
+          "background": "rgb(128, 0, 128)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "both",
+          "id": "steps",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 180,
+            "y": 40
+          },
+          "timing": "steps(2)"
+        },
+        {
+          "background": "rgb(64, 0, 191)",
+          "delay": "-0.25s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "both",
+          "id": "delay",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 260,
+            "y": 40
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(191, 0, 64)",
+          "delay": "0.25s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "backwards",
+          "id": "back",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 340,
+            "y": 40
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(128, 0, 128)",
+          "delay": "0s",
+          "direction": "reverse",
+          "duration": "1s",
+          "fill": "both",
+          "id": "reverse",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 420,
+            "y": 40
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(0, 0, 255)",
+          "delay": "0s",
+          "direction": "alternate",
+          "duration": "0.5s",
+          "fill": "both",
+          "id": "alternate",
+          "iterations": "2",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 20,
+            "y": 160
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(255, 0, 0)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "0.5s",
+          "fill": "none",
+          "id": "infinite",
+          "iterations": "infinite",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 100,
+            "y": 160
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(255, 0, 0)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "none",
+          "id": "paused",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "paused",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 180,
+            "y": 160
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(0, 128, 0)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "0.5s",
+          "fill": "none",
+          "id": "nofill",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 260,
+            "y": 160
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(128, 0, 128)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "both",
+          "id": "keyed",
+          "iterations": "1",
+          "name": "keyed-steps",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 340,
+            "y": 160
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(128, 0, 128)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "none",
+          "id": "ordered",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 420,
+            "y": 160
+          },
+          "timing": "cubic-bezier(0.42, 0, 0.58, 1)"
+        }
+      ],
+      "time_ms": 500
+    },
+    {
+      "png": "browser-animations-0750.png",
+      "png_bytes": 2059,
+      "png_sha256": "eecd3497e5f62ef9a4da1127e496aa7dc9530e36ffec683bb7d8aae69bc670e7",
+      "styles": [
+        {
+          "background": "rgb(64, 0, 191)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "both",
+          "id": "linear",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 20,
+            "y": 40
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(222, 222, 222)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "both",
+          "id": "ease",
+          "iterations": "1",
+          "name": "gray",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 100,
+            "y": 40
+          },
+          "timing": "ease-in-out"
+        },
+        {
+          "background": "rgb(128, 0, 128)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "both",
+          "id": "steps",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 180,
+            "y": 40
+          },
+          "timing": "steps(2)"
+        },
+        {
+          "background": "rgb(0, 0, 255)",
+          "delay": "-0.25s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "both",
+          "id": "delay",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 260,
+            "y": 40
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(128, 0, 128)",
+          "delay": "0.25s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "backwards",
+          "id": "back",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 340,
+            "y": 40
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(191, 0, 64)",
+          "delay": "0s",
+          "direction": "reverse",
+          "duration": "1s",
+          "fill": "both",
+          "id": "reverse",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 420,
+            "y": 40
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(128, 0, 128)",
+          "delay": "0s",
+          "direction": "alternate",
+          "duration": "0.5s",
+          "fill": "both",
+          "id": "alternate",
+          "iterations": "2",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 20,
+            "y": 160
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(128, 0, 128)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "0.5s",
+          "fill": "none",
+          "id": "infinite",
+          "iterations": "infinite",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 100,
+            "y": 160
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(255, 0, 0)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "none",
+          "id": "paused",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "paused",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 180,
+            "y": 160
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(0, 128, 0)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "0.5s",
+          "fill": "none",
+          "id": "nofill",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 260,
+            "y": 160
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(128, 0, 128)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "both",
+          "id": "keyed",
+          "iterations": "1",
+          "name": "keyed-steps",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 340,
+            "y": 160
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(33, 0, 222)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "none",
+          "id": "ordered",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 420,
+            "y": 160
+          },
+          "timing": "cubic-bezier(0.42, 0, 0.58, 1)"
+        }
+      ],
+      "time_ms": 750
+    },
+    {
+      "png": "browser-animations-1000.png",
+      "png_bytes": 2025,
+      "png_sha256": "bd99ff7c0d98d0c92e390c1724a3057b648deb5a8ab6179066b3443aadf255d9",
+      "styles": [
+        {
+          "background": "rgb(0, 0, 255)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "both",
+          "id": "linear",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 20,
+            "y": 40
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(255, 255, 255)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "both",
+          "id": "ease",
+          "iterations": "1",
+          "name": "gray",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 100,
+            "y": 40
+          },
+          "timing": "ease-in-out"
+        },
+        {
+          "background": "rgb(0, 0, 255)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "both",
+          "id": "steps",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 180,
+            "y": 40
+          },
+          "timing": "steps(2)"
+        },
+        {
+          "background": "rgb(0, 0, 255)",
+          "delay": "-0.25s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "both",
+          "id": "delay",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 260,
+            "y": 40
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(64, 0, 191)",
+          "delay": "0.25s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "backwards",
+          "id": "back",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 340,
+            "y": 40
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(255, 0, 0)",
+          "delay": "0s",
+          "direction": "reverse",
+          "duration": "1s",
+          "fill": "both",
+          "id": "reverse",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 420,
+            "y": 40
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(255, 0, 0)",
+          "delay": "0s",
+          "direction": "alternate",
+          "duration": "0.5s",
+          "fill": "both",
+          "id": "alternate",
+          "iterations": "2",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 20,
+            "y": 160
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(255, 0, 0)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "0.5s",
+          "fill": "none",
+          "id": "infinite",
+          "iterations": "infinite",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 100,
+            "y": 160
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(255, 0, 0)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "none",
+          "id": "paused",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "paused",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 180,
+            "y": 160
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(0, 128, 0)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "0.5s",
+          "fill": "none",
+          "id": "nofill",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 260,
+            "y": 160
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(0, 0, 255)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "both",
+          "id": "keyed",
+          "iterations": "1",
+          "name": "keyed-steps",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 340,
+            "y": 160
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(0, 128, 0)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "none",
+          "id": "ordered",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 420,
+            "y": 160
+          },
+          "timing": "cubic-bezier(0.42, 0, 0.58, 1)"
+        }
+      ],
+      "time_ms": 1000
+    },
+    {
+      "png": "browser-animations-1250.png",
+      "png_bytes": 2021,
+      "png_sha256": "79457a6fd847eb203d25bd5c1991d01f7a481d99cce6f8f75b05f854ef02bc3e",
+      "styles": [
+        {
+          "background": "rgb(0, 0, 255)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "both",
+          "id": "linear",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 20,
+            "y": 40
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(255, 255, 255)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "both",
+          "id": "ease",
+          "iterations": "1",
+          "name": "gray",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 100,
+            "y": 40
+          },
+          "timing": "ease-in-out"
+        },
+        {
+          "background": "rgb(0, 0, 255)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "both",
+          "id": "steps",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 180,
+            "y": 40
+          },
+          "timing": "steps(2)"
+        },
+        {
+          "background": "rgb(0, 0, 255)",
+          "delay": "-0.25s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "both",
+          "id": "delay",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 260,
+            "y": 40
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(0, 128, 0)",
+          "delay": "0.25s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "backwards",
+          "id": "back",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 340,
+            "y": 40
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(255, 0, 0)",
+          "delay": "0s",
+          "direction": "reverse",
+          "duration": "1s",
+          "fill": "both",
+          "id": "reverse",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 420,
+            "y": 40
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(255, 0, 0)",
+          "delay": "0s",
+          "direction": "alternate",
+          "duration": "0.5s",
+          "fill": "both",
+          "id": "alternate",
+          "iterations": "2",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 20,
+            "y": 160
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(128, 0, 128)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "0.5s",
+          "fill": "none",
+          "id": "infinite",
+          "iterations": "infinite",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 100,
+            "y": 160
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(255, 0, 0)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "none",
+          "id": "paused",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "paused",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 180,
+            "y": 160
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(0, 128, 0)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "0.5s",
+          "fill": "none",
+          "id": "nofill",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 260,
+            "y": 160
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(0, 0, 255)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "both",
+          "id": "keyed",
+          "iterations": "1",
+          "name": "keyed-steps",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 340,
+            "y": 160
+          },
+          "timing": "linear"
+        },
+        {
+          "background": "rgb(0, 128, 0)",
+          "delay": "0s",
+          "direction": "normal",
+          "duration": "1s",
+          "fill": "none",
+          "id": "ordered",
+          "iterations": "1",
+          "name": "rb",
+          "playState": "running",
+          "rect": {
+            "height": 40,
+            "width": 40,
+            "x": 420,
+            "y": 160
+          },
+          "timing": "cubic-bezier(0.42, 0, 0.58, 1)"
+        }
+      ],
+      "time_ms": 1250
+    }
+  ],
+  "from_surface": true,
+  "schema": 1,
+  "source": "tests/cases/001302_css3_animations/input/animations.html",
+  "viewport": "640x480"
+}

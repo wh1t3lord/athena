@@ -391,6 +391,9 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_transform_scale_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001300_css3_transform_scale\golden\scale-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_transform_matrix_smoke.exe" "%ATHENA_ROOT%\tests\cases\001301_css3_transform_matrix\golden\matrix-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\transform-matrix-pixel.rgba" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_transform_matrix_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001301_css3_transform_matrix\golden\matrix-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_animations_smoke.exe" "%ATHENA_ROOT%\tests\cases\001302_css3_animations\golden\animations-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\animations-0000.rgba" "%ATHENA_ROOT%\build\ide\vs13\animations-0250.rgba" "%ATHENA_ROOT%\build\ide\vs13\animations-0500.rgba" "%ATHENA_ROOT%\build\ide\vs13\animations-0750.rgba" "%ATHENA_ROOT%\build\ide\vs13\animations-1000.rgba" "%ATHENA_ROOT%\build\ide\vs13\animations-1250.rgba" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_animations_disabled_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_animations_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001302_css3_animations\golden\animations-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

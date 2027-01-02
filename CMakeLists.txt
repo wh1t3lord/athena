@@ -109,6 +109,11 @@ if(ATHENA_BUILD_TESTS)
     target_link_libraries(athena_implementation_transforms1_disabled_cpp11 PUBLIC athena)
     athena_configure_cxx(athena_implementation_transforms1_disabled_cpp11 11)
 
+    add_library(athena_implementation_animations1_disabled_cpp11 STATIC
+        tests/support/implementation_animations1_disabled_cpp11.cpp)
+    target_link_libraries(athena_implementation_animations1_disabled_cpp11 PUBLIC athena)
+    athena_configure_cxx(athena_implementation_animations1_disabled_cpp11 11)
+
     add_library(athena_implementation_html51_disabled_cpp11 STATIC
         tests/support/implementation_cpp11.cpp)
     target_link_libraries(athena_implementation_html51_disabled_cpp11 PUBLIC athena)
@@ -3306,6 +3311,34 @@ if(ATHENA_BUILD_TESTS)
     add_test(NAME athena_transform_matrix_d3d11_smoke COMMAND athena_transform_matrix_d3d11_smoke
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001301_css3_transform_matrix/golden/matrix-v1.athb")
 
+    add_executable(athena_animations_smoke
+        tests/cases/001302_css3_animations/animations_smoke.c)
+    target_link_libraries(athena_animations_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_animations_smoke)
+    set_target_properties(athena_animations_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_animations_smoke COMMAND athena_animations_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001302_css3_animations/golden/animations-v1.athb"
+        "${CMAKE_CURRENT_BINARY_DIR}/animations-0000.rgba"
+        "${CMAKE_CURRENT_BINARY_DIR}/animations-0250.rgba"
+        "${CMAKE_CURRENT_BINARY_DIR}/animations-0500.rgba"
+        "${CMAKE_CURRENT_BINARY_DIR}/animations-0750.rgba"
+        "${CMAKE_CURRENT_BINARY_DIR}/animations-1000.rgba"
+        "${CMAKE_CURRENT_BINARY_DIR}/animations-1250.rgba")
+    add_executable(athena_animations_disabled_smoke
+        tests/cases/001302_css3_animations/animations_disabled_smoke.c)
+    target_link_libraries(athena_animations_disabled_smoke PRIVATE athena_implementation_animations1_disabled_cpp11)
+    target_compile_definitions(athena_animations_disabled_smoke PRIVATE ATHENA_ANIMATIONS1_ENABLED=0)
+    athena_configure_c(athena_animations_disabled_smoke)
+    set_target_properties(athena_animations_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_animations_disabled_smoke COMMAND athena_animations_disabled_smoke)
+    add_executable(athena_animations_d3d11_smoke
+        tests/cases/001302_css3_animations/animations_d3d11_smoke.c)
+    target_link_libraries(athena_animations_d3d11_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_animations_d3d11_smoke)
+    set_target_properties(athena_animations_d3d11_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_animations_d3d11_smoke COMMAND athena_animations_d3d11_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001302_css3_animations/golden/animations-v1.athb")
+
     add_executable(athena_css3_inline_upstream_smoke
         tests/cases/001247_css3_inline/css3_inline_upstream_smoke.c)
     target_link_libraries(athena_css3_inline_upstream_smoke PRIVATE athena_implementation_cpp11)
@@ -4200,6 +4233,11 @@ if(ATHENA_BUILD_TESTS)
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/transform2d_matrix_evidence.py"
             --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_transform_matrix_smoke>
             --d3d-smoke $<TARGET_FILE:athena_transform_matrix_d3d11_smoke> --check)
+        add_test(NAME athena_animations_corpus COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/animations1_evidence.py"
+            --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_animations_smoke>
+            --disabled-smoke $<TARGET_FILE:athena_animations_disabled_smoke>
+            --d3d-smoke $<TARGET_FILE:athena_animations_d3d11_smoke> --check)
         add_test(NAME athena_html51_temporal_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/html51_temporal_evidence.py" --check)
         add_test(NAME athena_html52_delta_corpus COMMAND "${Python3_EXECUTABLE}"

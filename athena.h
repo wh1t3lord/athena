@@ -499,6 +499,9 @@
 #ifndef ATHENA_DIRTY_PAINT_ENABLED
     #define ATHENA_DIRTY_PAINT_ENABLED 1
 #endif
+#ifndef ATHENA_MEDIAQUERIES3_ENABLED
+    #define ATHENA_MEDIAQUERIES3_ENABLED 1
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 1
 #endif
@@ -854,6 +857,9 @@
 #ifndef ATHENA_DIRTY_PAINT_ENABLED
     #define ATHENA_DIRTY_PAINT_ENABLED 0
 #endif
+#ifndef ATHENA_MEDIAQUERIES3_ENABLED
+    #define ATHENA_MEDIAQUERIES3_ENABLED 0
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 0
 #endif
@@ -1077,7 +1083,8 @@ enum
     ATHENA_FEATURE_TRANSFORMS_1 = 112,
     ATHENA_FEATURE_ANIMATIONS_1 = 113,
     ATHENA_FEATURE_TRANSITIONS_1 = 114,
-    ATHENA_FEATURE_DIRTY_PAINT = 115
+    ATHENA_FEATURE_DIRTY_PAINT = 115,
+    ATHENA_FEATURE_MEDIA_QUERIES_3 = 116
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -1498,6 +1505,7 @@ enum
     ATHENA_PACKAGE_SECTION_TRANSITION_PAINT = 145,
     ATHENA_PACKAGE_SECTION_TRANSITION_BATCHES = 146,
     ATHENA_PACKAGE_SECTION_TRANSITION_CLIPS = 147,
+    ATHENA_PACKAGE_SECTION_MEDIA_QUERY_3 = 148,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -3122,6 +3130,67 @@ enum
     ATHENA_CSS3_CONDITION_LOCAL_MATCH = 0x01,
     ATHENA_CSS3_CONDITION_EFFECTIVE_MATCH = 0x02,
     ATHENA_CSS3_CONDITION_FLAGS_MASK = 0x03
+};
+
+typedef struct athena_media_query_t
+{
+    uint16_t group_index;
+    uint16_t source_index;
+    uint16_t flags;
+    uint16_t media_type;
+    uint16_t min_width;
+    uint16_t max_width;
+    uint16_t min_height;
+    uint16_t max_height;
+    uint16_t aspect_num;
+    uint16_t aspect_den;
+    uint16_t min_resolution_q8;
+    uint16_t max_resolution_q8;
+    uint16_t baked_width;
+    uint16_t baked_height;
+    uint16_t baked_resolution_q8;
+    uint16_t result;
+} athena_media_query_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_media_query_t) == 32u,
+    "athena_media_query_t must remain exactly 32 bytes");
+
+typedef struct athena_media_environment_t
+{
+    uint16_t width;
+    uint16_t height;
+    uint16_t resolution_q8;
+    uint16_t media_type;
+} athena_media_environment_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_media_environment_t) == 8u,
+    "athena_media_environment_t must remain exactly 8 bytes");
+
+enum
+{
+    ATHENA_MEDIA_TYPE_ALL = 0,
+    ATHENA_MEDIA_TYPE_SCREEN = 1,
+    ATHENA_MEDIA_TYPE_PRINT = 2,
+    ATHENA_MEDIA_TYPE_OTHER = 3,
+    ATHENA_MEDIA_TYPE_MAX = ATHENA_MEDIA_TYPE_OTHER
+};
+
+enum
+{
+    ATHENA_MEDIA_MIN_WIDTH = 0x0001,
+    ATHENA_MEDIA_MAX_WIDTH = 0x0002,
+    ATHENA_MEDIA_MIN_HEIGHT = 0x0004,
+    ATHENA_MEDIA_MAX_HEIGHT = 0x0008,
+    ATHENA_MEDIA_ASPECT_RATIO = 0x0010,
+    ATHENA_MEDIA_PORTRAIT = 0x0020,
+    ATHENA_MEDIA_MIN_RESOLUTION = 0x0040,
+    ATHENA_MEDIA_MAX_RESOLUTION = 0x0080,
+    ATHENA_MEDIA_NOT = 0x0100,
+    ATHENA_MEDIA_FLAGS_MASK = 0x01FF,
+    ATHENA_MEDIA_RESULT_MATCH = 0x0001,
+    ATHENA_MEDIA_RESULT_ENVIRONMENT_MASK = 0x000C,
+    ATHENA_MEDIA_RESULT_ENVIRONMENT_SHIFT = 2,
+    ATHENA_MEDIA_RESULT_MASK = 0x000F
 };
 
 typedef struct athena_css3_color_record_t
@@ -6037,6 +6106,18 @@ athena_status_t athena_css3_condition_rule_active(const athena_semantic_image_t*
     uint16_t rule_index, athena_text_view_t media, const athena_feature_extension_t* extension,
     uint8_t* matches) ATHENA_NOEXCEPT;
 
+/** Evaluates one compact media-query record without parsing or shared state. */
+athena_status_t athena_media_query_matches(const athena_media_query_t* record,
+    const athena_media_environment_t* environment, uint8_t* matches) ATHENA_NOEXCEPT;
+/** Returns one media-query OR branch from optional section 148. */
+athena_status_t athena_media_query_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_media_query_t* record) ATHENA_NOEXCEPT;
+/** Re-evaluates all OR branches and ancestors for an explicit viewport/DPR/media type. */
+athena_status_t athena_media_query_evaluate(const athena_semantic_image_t* image,
+    uint16_t group_index, const athena_media_environment_t* environment,
+    const athena_feature_extension_t* extension, uint8_t* matches) ATHENA_NOEXCEPT;
+
 /** Returns one CSS Color Level 3 computed record from versioned section 87. */
 athena_status_t athena_css3_color_record_at(const athena_semantic_image_t* image,
     uint16_t record_index, const athena_feature_extension_t* extension,
@@ -8108,6 +8189,12 @@ athena_feature_set_t athena_get_compiled_feature_extensions(void) ATHENA_NOEXCEP
     set.words[(ATHENA_FEATURE_DIRTY_PAINT - ATHENA_FEATURE_EXTENSION_BASE) /
         ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
         ((ATHENA_FEATURE_DIRTY_PAINT - ATHENA_FEATURE_EXTENSION_BASE) %
+            ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_MEDIAQUERIES3_ENABLED
+    set.words[(ATHENA_FEATURE_MEDIA_QUERIES_3 - ATHENA_FEATURE_EXTENSION_BASE) /
+        ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
+        ((ATHENA_FEATURE_MEDIA_QUERIES_3 - ATHENA_FEATURE_EXTENSION_BASE) %
             ATHENA_FEATURE_BITS_PER_WORD));
 #endif
     return set;
@@ -26184,10 +26271,155 @@ static uint8_t athena_detail_conditional_media(athena_text_view_t name,
         athena_detail_conditional_compare(name, media.data, media.size) == 0;
 }
 
+#if ATHENA_MEDIAQUERIES3_ENABLED && ATHENA_CONDITIONAL3_ENABLED
+static uint8_t athena_detail_media_evaluate(const athena_media_query_t& record,
+    const athena_media_environment_t& environment) ATHENA_NOEXCEPT
+{
+    uint8_t matches = (record.media_type == ATHENA_MEDIA_TYPE_ALL ||
+        environment.media_type == record.media_type) ? 1u : 0u;
+    if ((record.flags & ATHENA_MEDIA_MIN_WIDTH) != 0u && environment.width < record.min_width)
+        matches = 0u;
+    if ((record.flags & ATHENA_MEDIA_MAX_WIDTH) != 0u && environment.width > record.max_width)
+        matches = 0u;
+    if ((record.flags & ATHENA_MEDIA_MIN_HEIGHT) != 0u && environment.height < record.min_height)
+        matches = 0u;
+    if ((record.flags & ATHENA_MEDIA_MAX_HEIGHT) != 0u && environment.height > record.max_height)
+        matches = 0u;
+    if ((record.flags & ATHENA_MEDIA_ASPECT_RATIO) != 0u &&
+        (uint32_t)environment.width * record.aspect_den !=
+            (uint32_t)environment.height * record.aspect_num) matches = 0u;
+    if ((record.flags & ATHENA_MEDIA_PORTRAIT) != 0u)
+    {
+        const uint8_t portrait = environment.height > environment.width ? 1u : 0u;
+        if ((record.aspect_num != 0u && portrait == 0u) ||
+            (record.aspect_num == 0u && portrait != 0u)) matches = 0u;
+    }
+    if ((record.flags & ATHENA_MEDIA_MIN_RESOLUTION) != 0u &&
+        environment.resolution_q8 < record.min_resolution_q8) matches = 0u;
+    if ((record.flags & ATHENA_MEDIA_MAX_RESOLUTION) != 0u &&
+        environment.resolution_q8 > record.max_resolution_q8) matches = 0u;
+    return (record.flags & ATHENA_MEDIA_NOT) != 0u ? (uint8_t)(matches == 0u) : matches;
+}
+
+athena_status_t athena_media_query_matches(const athena_media_query_t* record,
+    const athena_media_environment_t* environment, uint8_t* matches) ATHENA_NOEXCEPT
+{
+    if (record == 0 || environment == 0 || matches == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    *matches = 0u;
+    if (environment->width == 0u || environment->height == 0u ||
+        environment->resolution_q8 == 0u || environment->media_type > ATHENA_MEDIA_TYPE_MAX ||
+        (record->flags & (uint16_t)~ATHENA_MEDIA_FLAGS_MASK) != 0u ||
+        record->media_type > ATHENA_MEDIA_TYPE_MAX || record->min_width > record->max_width ||
+        record->min_height > record->max_height ||
+        record->min_resolution_q8 > record->max_resolution_q8 ||
+        ((record->flags & ATHENA_MEDIA_ASPECT_RATIO) != 0u && record->aspect_den == 0u))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    *matches = athena_detail_media_evaluate(*record, *environment);
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_media_view(const athena_semantic_image_t* image,
+    athena_package_section_view_t* view) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_semantic_valid(image)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (!athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_MEDIA_QUERY_3, &section)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    const athena_status_t status = athena_package_section_view(
+        &image->package->header, image->package->payload, &section, view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view->version != ATHENA_PACKAGE_SECTION_VERSION ||
+        view->stride != sizeof(athena_media_query_t) || view->flags != 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    athena_package_section_view_t sources;
+    if (!athena_detail_document_section(image->package, ATHENA_PACKAGE_SECTION_SOURCE_MANIFEST,
+        (uint16_t)sizeof(athena_source_record_t), &sources)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    athena_package_section_view_t conditions;
+    if (!athena_detail_document_section(image->package, ATHENA_PACKAGE_SECTION_CONDITIONAL_3,
+        (uint16_t)sizeof(athena_css3_condition_record_t), &conditions))
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    for (uint16_t index = 0u; index < view->count; ++index)
+    {
+        athena_media_query_t record;
+        memcpy(&record, view->data + (size_t)index * sizeof(record), sizeof(record));
+        if (record.source_index >= sources.count || record.group_index >= conditions.count ||
+            (record.flags & (uint16_t)~ATHENA_MEDIA_FLAGS_MASK) != 0u ||
+            record.media_type > ATHENA_MEDIA_TYPE_MAX || record.min_width > record.max_width ||
+            record.min_height > record.max_height ||
+            record.min_resolution_q8 > record.max_resolution_q8 ||
+            ((record.flags & ATHENA_MEDIA_ASPECT_RATIO) != 0u && record.aspect_den == 0u) ||
+            ((record.flags & (ATHENA_MEDIA_ASPECT_RATIO | ATHENA_MEDIA_PORTRAIT)) == 0u &&
+                (record.aspect_num != 0u || record.aspect_den != 0u)) ||
+            (record.result & (uint16_t)~ATHENA_MEDIA_RESULT_MASK) != 0u)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        const uint16_t baked_media_type = (uint16_t)((record.result &
+            ATHENA_MEDIA_RESULT_ENVIRONMENT_MASK) >> ATHENA_MEDIA_RESULT_ENVIRONMENT_SHIFT);
+        const athena_media_environment_t environment = {record.baked_width, record.baked_height,
+            record.baked_resolution_q8, baked_media_type};
+        if (environment.media_type > ATHENA_MEDIA_TYPE_MAX ||
+            athena_detail_media_evaluate(record, environment) !=
+                (record.result & ATHENA_MEDIA_RESULT_MATCH))
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    }
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static athena_status_t athena_detail_media_local(const athena_semantic_image_t* image,
+    const athena_package_section_view_t* conditions, uint16_t group_index,
+    athena_text_view_t media, const athena_media_environment_t* environment,
+    uint8_t check_flags, uint8_t* result, uint8_t* handled) ATHENA_NOEXCEPT
+{
+    *handled = 0u;
+    athena_package_section_view_t queries;
+    const athena_status_t status = athena_detail_media_view(image, &queries);
+    if (status == ATHENA_STATUS_UNSUPPORTED_FEATURE) return ATHENA_STATUS_SUCCESS;
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    *result = 0u;
+    for (uint16_t index = 0u; index < queries.count; ++index)
+    {
+        athena_media_query_t record;
+        memcpy(&record, queries.data + (size_t)index * sizeof(record), sizeof(record));
+        if (record.group_index != group_index) continue;
+        const uint16_t baked_media_type = (uint16_t)((record.result &
+            ATHENA_MEDIA_RESULT_ENVIRONMENT_MASK) >> ATHENA_MEDIA_RESULT_ENVIRONMENT_SHIFT);
+        athena_media_environment_t selected = {record.baked_width, record.baked_height,
+            record.baked_resolution_q8, baked_media_type};
+        if (environment != 0) selected = *environment;
+        else if (athena_detail_conditional_equal(media, "screen", 6u))
+            selected.media_type = ATHENA_MEDIA_TYPE_SCREEN;
+        else if (athena_detail_conditional_equal(media, "print", 5u))
+            selected.media_type = ATHENA_MEDIA_TYPE_PRINT;
+        else if (athena_detail_conditional_equal(media, "all", 3u))
+            selected.media_type = ATHENA_MEDIA_TYPE_ALL;
+        *handled = 1u;
+        const uint8_t matches = athena_detail_media_evaluate(record, selected);
+        if (matches != 0u) *result = 1u;
+        if (check_flags != 0u)
+        {
+            const uint16_t record_media_type = (uint16_t)((record.result &
+                ATHENA_MEDIA_RESULT_ENVIRONMENT_MASK) >> ATHENA_MEDIA_RESULT_ENVIRONMENT_SHIFT);
+            const athena_media_environment_t baked = {record.baked_width, record.baked_height,
+                record.baked_resolution_q8, record_media_type};
+            if (athena_detail_media_evaluate(record, baked) !=
+                (record.result & ATHENA_MEDIA_RESULT_MATCH))
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+    }
+    (void)conditions;
+    return ATHENA_STATUS_SUCCESS;
+}
+#endif
+
 static athena_status_t athena_detail_conditional_local(const athena_semantic_image_t* image,
     const athena_package_section_view_t* view, uint16_t group_index, athena_text_view_t media,
     uint8_t check_flags, uint8_t* result) ATHENA_NOEXCEPT
 {
+#if ATHENA_MEDIAQUERIES3_ENABLED && ATHENA_CONDITIONAL3_ENABLED
+    uint8_t handled = 0u;
+    const athena_status_t media_status = athena_detail_media_local(image, view, group_index,
+        media, 0, check_flags, result, &handled);
+    if (media_status != ATHENA_STATUS_SUCCESS || handled != 0u) return media_status;
+#endif
     athena_css3_condition_record_t group;
     memcpy(&group, view->data + (size_t)group_index * sizeof(group), sizeof(group));
     uint8_t stack[32];
@@ -26374,6 +26606,109 @@ static athena_status_t athena_detail_conditional_effective(const athena_semantic
     }
     return ATHENA_STATUS_UNSUPPORTED_FORMAT;
 }
+
+#if ATHENA_MEDIAQUERIES3_ENABLED && ATHENA_CONDITIONAL3_ENABLED
+static athena_status_t athena_detail_media_extension(
+    const athena_feature_extension_t* extension) ATHENA_NOEXCEPT
+{
+    if (extension == 0) return ATHENA_STATUS_SUCCESS;
+    const athena_status_t status = athena_feature_extension_validate(extension);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    const uint16_t relative = ATHENA_FEATURE_MEDIA_QUERIES_3 - ATHENA_FEATURE_EXTENSION_BASE;
+    return (extension->enabled_features[relative / ATHENA_FEATURE_BITS_PER_WORD] &
+        (uint16_t)((uint16_t)1u << (relative % ATHENA_FEATURE_BITS_PER_WORD))) != 0u ?
+        (athena_status_t)ATHENA_STATUS_SUCCESS : (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+}
+
+static athena_status_t athena_detail_media_effective(const athena_semantic_image_t* image,
+    const athena_package_section_view_t* view, uint16_t group_index,
+    const athena_media_environment_t& environment, uint8_t* matches) ATHENA_NOEXCEPT
+{
+    *matches = 1u;
+    uint16_t current = group_index;
+    for (uint8_t depth = 0u; depth < 16u; ++depth)
+    {
+        athena_css3_condition_record_t group;
+        memcpy(&group, view->data + (size_t)current * sizeof(group), sizeof(group));
+        uint8_t local = 0u;
+        uint8_t handled = 0u;
+        const athena_text_view_t empty = {0, 0u};
+        const athena_status_t status = athena_detail_media_local(image, view, current,
+            empty, &environment, 0u, &local, &handled);
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+        if (handled == 0u)
+        {
+            const athena_text_view_t media = environment.media_type == ATHENA_MEDIA_TYPE_PRINT ?
+                athena_text_view_make("print", 5u) : athena_text_view_make("screen", 6u);
+            const athena_status_t fallback = athena_detail_conditional_local(image, view,
+                current, media, 0u, &local);
+            if (fallback != ATHENA_STATUS_SUCCESS) return fallback;
+        }
+        *matches = (uint8_t)(*matches != 0u && local != 0u);
+        if (group.parent == ATHENA_INVALID_ID16) return ATHENA_STATUS_SUCCESS;
+        current = group.parent;
+    }
+    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+}
+
+athena_status_t athena_media_query_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_media_query_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_media_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_media_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (record_index >= view.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memcpy(record, view.data + (size_t)record_index * sizeof(*record), sizeof(*record));
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_media_query_evaluate(const athena_semantic_image_t* image,
+    uint16_t group_index, const athena_media_environment_t* environment,
+    const athena_feature_extension_t* extension, uint8_t* matches) ATHENA_NOEXCEPT
+{
+    if (matches == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    *matches = 0u;
+    const athena_status_t enabled = athena_detail_media_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    if (environment == 0 || environment->width == 0u || environment->height == 0u ||
+        environment->resolution_q8 == 0u || environment->media_type > ATHENA_MEDIA_TYPE_MAX)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_conditional_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (group_index >= view.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_css3_condition_record_t group;
+    memcpy(&group, view.data + (size_t)group_index * sizeof(group), sizeof(group));
+    if (group.kind != ATHENA_CSS3_CONDITION_MEDIA_GROUP) return ATHENA_STATUS_INVALID_ARGUMENT;
+    return athena_detail_media_effective(image, &view, group_index, *environment, matches);
+}
+#else
+athena_status_t athena_media_query_matches(const athena_media_query_t* record,
+    const athena_media_environment_t* environment, uint8_t* matches) ATHENA_NOEXCEPT
+{
+    (void)record; (void)environment; (void)matches;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_media_query_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_media_query_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)record_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_media_query_evaluate(const athena_semantic_image_t* image,
+    uint16_t group_index, const athena_media_environment_t* environment,
+    const athena_feature_extension_t* extension, uint8_t* matches) ATHENA_NOEXCEPT
+{
+    (void)image; (void)group_index; (void)environment; (void)extension; (void)matches;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+#endif
 
 athena_status_t athena_css3_condition_at(const athena_semantic_image_t* image,
     uint16_t record_index, const athena_feature_extension_t* extension,

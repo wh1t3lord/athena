@@ -1139,6 +1139,15 @@ $tests = @(
     @{ Name = 'athena_damage_disabled_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_damage_d3d11_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001303_css3_transitions\golden\transitions-v1.athb')
+    ) },
+    @{ Name = 'athena_media_queries_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001305_media_queries\golden\media-v1.athb'),
+        (Join-Path $root "build\ide\$Version\athena-media.json"),
+        (Join-Path $root "build\ide\$Version\media-v1.rgba")
+    ) },
+    @{ Name = 'athena_media_queries_disabled_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_media_queries_d3d11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001305_media_queries\golden\media-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

@@ -1322,6 +1322,7 @@ namespace
         bool transforms1_seen = false;
         bool animations1_seen = false;
         bool transitions1_seen = false;
+        bool mediaqueries3_seen = false;
         uint8_t source_origin = ATHENA_CSS2_ORIGIN_AUTHOR_NORMAL;
         char line[1024];
         while ((status == ATHENA_STATUS_SUCCESS) && (fgets(line, sizeof(line), file) != 0))
@@ -2690,6 +2691,24 @@ namespace
                     ATHENA_FEATURE_EXTENSION_BASE) % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
             }
+            else if (strcmp(command, "mediaqueries3") == 0)
+            {
+                if (mediaqueries3_seen || (*arguments != '\0') || !conditional3_seen ||
+                    (config.css_profile != ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST))
+                {
+                    status = ATHENA_STATUS_INVALID_ARGUMENT;
+                    break;
+                }
+                mediaqueries3_seen = true;
+#if !ATHENA_MEDIAQUERIES3_ENABLED || !ATHENA_CONDITIONAL3_ENABLED
+                status = ATHENA_STATUS_NOT_COMPILED;
+#else
+                feature_extensions.words[(ATHENA_FEATURE_MEDIA_QUERIES_3 -
+                    ATHENA_FEATURE_EXTENSION_BASE) / ATHENA_FEATURE_BITS_PER_WORD] |=
+                    (uint16_t)((uint16_t)1u << ((ATHENA_FEATURE_MEDIA_QUERIES_3 -
+                    ATHENA_FEATURE_EXTENSION_BASE) % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+            }
             else if (strcmp(command, "transitions1") == 0)
             {
                 if (transitions1_seen || (*arguments != '\0') ||
@@ -3237,6 +3256,11 @@ namespace
         };
         athena::vector<keyframe_group_source> keyframe_groups_;
         athena::vector<keyframe_source> keyframes_;
+        athena::vector<athena_media_query_t> media_queries_;
+        uint8_t mediaqueries3_ = 0u;
+        uint16_t media_viewport_width_ = 640u;
+        uint16_t media_viewport_height_ = 480u;
+        uint16_t media_resolution_q8_ = 256u;
         uint8_t animations1_ = 0u;
         uint8_t lists3_ = 0u;
         uint8_t content3_ = 0u;
@@ -11048,6 +11072,12 @@ namespace
             uint16_t group, uint16_t source_index) ATHENA_NOEXCEPT;
         athena_status_t parse_media(const uint8_t* data, uint32_t size, uint32_t& cursor,
             uint16_t group, uint16_t source_index) ATHENA_NOEXCEPT;
+        static bool media_identifier(const uint8_t* data, uint32_t size, uint32_t& cursor,
+            uint32_t& begin, uint32_t& length) ATHENA_NOEXCEPT;
+        athena_status_t parse_media_branch(const uint8_t* data, uint32_t begin, uint32_t end,
+            uint16_t group, uint16_t source_index) ATHENA_NOEXCEPT;
+        athena_status_t parse_media_queries(const uint8_t* data, uint32_t size, uint32_t& cursor,
+            uint16_t group, uint16_t source_index) ATHENA_NOEXCEPT;
         athena_status_t evaluate_condition_group(uint16_t group, uint8_t* local) ATHENA_NOEXCEPT;
         athena_status_t parse_at_conditional(const source_file& source, uint32_t& cursor,
             uint16_t source_index, uint16_t parent, uint8_t kind, uint8_t parent_active,
@@ -11092,7 +11122,7 @@ namespace
               css3_conditions_(memory), declarations_(memory), namespaces_(memory),
               namespace_selectors_(memory), lookup_(memory), classes_(memory),
               counter_styles_(memory), counter_symbols_(memory), keyframe_groups_(memory),
-              keyframes_(memory), html_profile_(ATHENA_HTML_PROFILE_HTML_5_3), html20_mode_(0u),
+              keyframes_(memory), media_queries_(memory), html_profile_(ATHENA_HTML_PROFILE_HTML_5_3), html20_mode_(0u),
               xhtml_case_sensitive_(false), ready_(false)
         {
             html5_fragment_context_[0] = '\0';
@@ -11122,10 +11152,12 @@ namespace
                 counter_symbols_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 keyframe_groups_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 keyframes_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                media_queries_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 counter_styles_.reserve(16u) == ATHENA_STATUS_SUCCESS &&
                 counter_symbols_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
                 keyframe_groups_.reserve(16u) == ATHENA_STATUS_SUCCESS &&
                 keyframes_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
+                media_queries_.reserve(32u) == ATHENA_STATUS_SUCCESS &&
                 strings_.reserve(128u) == ATHENA_STATUS_SUCCESS &&
                 string_lookup_.reserve(128u) == ATHENA_STATUS_SUCCESS &&
                 pool_.reserve(1024u) == ATHENA_STATUS_SUCCESS &&
@@ -11180,6 +11212,15 @@ namespace
         void set_conditional3(uint8_t enabled) ATHENA_NOEXCEPT
         {
             conditional3_enabled_ = enabled;
+        }
+
+        void set_mediaqueries3(uint8_t enabled, uint16_t width, uint16_t height,
+            uint16_t resolution_q8) ATHENA_NOEXCEPT
+        {
+            mediaqueries3_ = enabled;
+            media_viewport_width_ = width;
+            media_viewport_height_ = height;
+            media_resolution_q8_ = resolution_q8;
         }
 
         void set_color3(uint8_t enabled) ATHENA_NOEXCEPT
@@ -12483,8 +12524,250 @@ namespace
         }
     }
 
+#if ATHENA_MEDIAQUERIES3_ENABLED && ATHENA_CONDITIONAL3_ENABLED
+    bool semantic_builder::media_identifier(const uint8_t* data, uint32_t size,
+        uint32_t& cursor, uint32_t& begin, uint32_t& length) ATHENA_NOEXCEPT
+    {
+        skip_css(data, size, cursor);
+        begin = cursor;
+        while (cursor < size && ((data[cursor] >= (uint8_t)'a' && data[cursor] <= (uint8_t)'z') ||
+            (data[cursor] >= (uint8_t)'A' && data[cursor] <= (uint8_t)'Z') ||
+            (data[cursor] >= (uint8_t)'0' && data[cursor] <= (uint8_t)'9') ||
+            data[cursor] == (uint8_t)'-' || data[cursor] == (uint8_t)'_')) ++cursor;
+        length = cursor - begin;
+        return length != 0u;
+    }
+
+    static bool media_dimension(const uint8_t* data, uint32_t size, uint16_t& output)
+        ATHENA_NOEXCEPT
+    {
+        if (size < 3u || data[size - 2u] != (uint8_t)'p' || data[size - 1u] != (uint8_t)'x')
+            return false;
+        uint32_t value = 0u;
+        for (uint32_t index = 0u; index + 2u < size; ++index)
+        {
+            if (data[index] < (uint8_t)'0' || data[index] > (uint8_t)'9') return false;
+            value = value * 10u + (uint8_t)(data[index] - (uint8_t)'0');
+            if (value > 65535u) return false;
+        }
+        output = (uint16_t)value;
+        return true;
+    }
+
+    static bool media_resolution(const uint8_t* data, uint32_t size, uint16_t& output)
+        ATHENA_NOEXCEPT
+    {
+        if (size < 5u || memcmp(data + size - 4u, "dppx", 4u) != 0) return false;
+        float value = 0.0f;
+        float scale = 0.1f;
+        bool fraction = false;
+        uint8_t digits = 0u;
+        for (uint32_t index = 0u; index + 4u < size; ++index)
+        {
+            const uint8_t byte = data[index];
+            if (byte == (uint8_t)'.' && !fraction) { fraction = true; continue; }
+            if (byte < (uint8_t)'0' || byte > (uint8_t)'9') return false;
+            if (!fraction) value = value * 10.0f + (float)(byte - (uint8_t)'0');
+            else { value += scale * (float)(byte - (uint8_t)'0'); scale *= 0.1f; }
+            if (++digits > 7u) return false;
+        }
+        if (digits == 0u || value <= 0.0f || value > 255.0f) return false;
+        output = (uint16_t)floor(value * 256.0f + 0.5f);
+        return output != 0u;
+    }
+
+    athena_status_t semantic_builder::parse_media_branch(const uint8_t* data, uint32_t begin,
+        uint32_t end, uint16_t group, uint16_t source_index) ATHENA_NOEXCEPT
+    {
+        if (media_queries_.size() == 32u) return ATHENA_STATUS_OUT_OF_MEMORY;
+        athena_media_query_t record;
+        memset(&record, 0, sizeof(record));
+        record.group_index = group;
+        record.source_index = source_index;
+        record.max_width = 65535u;
+        record.max_height = 65535u;
+        record.max_resolution_q8 = 65535u;
+        record.baked_width = media_viewport_width_;
+        record.baked_height = media_viewport_height_;
+        record.baked_resolution_q8 = media_resolution_q8_;
+        record.result = (uint16_t)(ATHENA_MEDIA_TYPE_SCREEN << ATHENA_MEDIA_RESULT_ENVIRONMENT_SHIFT);
+        uint32_t cursor = begin;
+        for (;;)
+        {
+            uint32_t name = 0u, length = 0u;
+            const uint32_t token_start = cursor;
+            if (!media_identifier(data, end, cursor, name, length)) break;
+            if (equal_literal(data + name, length, "not", 3u, true)) record.flags |= ATHENA_MEDIA_NOT;
+            else if (equal_literal(data + name, length, "only", 4u, true)) { ++cursor; continue; }
+            else { cursor = token_start; break; }
+            ++cursor;
+        }
+        if (cursor < end && data[cursor] != (uint8_t)'(')
+        {
+            uint32_t name = 0u, length = 0u;
+            if (!media_identifier(data, end, cursor, name, length)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            if (equal_literal(data + name, length, "screen", 6u, true)) record.media_type = ATHENA_MEDIA_TYPE_SCREEN;
+            else if (equal_literal(data + name, length, "print", 5u, true)) record.media_type = ATHENA_MEDIA_TYPE_PRINT;
+            else if (equal_literal(data + name, length, "all", 3u, true)) record.media_type = ATHENA_MEDIA_TYPE_ALL;
+            else record.media_type = ATHENA_MEDIA_TYPE_OTHER;
+            ++cursor;
+            skip_css(data, end, cursor);
+            if (cursor < end)
+            {
+                uint32_t boolean = 0u, boolean_size = 0u;
+                if (!media_identifier(data, end, cursor, boolean, boolean_size) ||
+                    !equal_literal(data + boolean, boolean_size, "and", 3u, true))
+                    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                ++cursor;
+            }
+        }
+        uint8_t features = 0u;
+        while (cursor < end)
+        {
+            skip_css(data, end, cursor);
+            if (cursor == end || data[cursor] != (uint8_t)'(') return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            ++cursor;
+            uint32_t name = 0u, name_size = 0u;
+            if (!media_identifier(data, end, cursor, name, name_size)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            skip_css(data, end, cursor);
+            if (cursor == end || data[cursor] != (uint8_t)':') return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            ++cursor;
+            skip_css(data, end, cursor);
+            uint32_t value_end = cursor;
+            while (value_end < end && data[value_end] != (uint8_t)')') ++value_end;
+            if (value_end == end) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            uint32_t value_begin = cursor;
+            while (value_begin < value_end && space(data[value_begin])) ++value_begin;
+            uint32_t trimmed = value_end;
+            while (trimmed > value_begin && space(data[trimmed - 1u])) --trimmed;
+            if (trimmed == value_begin) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            const uint8_t* value = data + value_begin;
+            const uint32_t value_size = trimmed - value_begin;
+            if (equal_literal(data + name, name_size, "orientation", 11u, true))
+            {
+                if ((record.flags & (ATHENA_MEDIA_PORTRAIT | ATHENA_MEDIA_ASPECT_RATIO)) != 0u)
+                    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                record.flags |= ATHENA_MEDIA_PORTRAIT;
+                record.aspect_den = 1u;
+                if (equal_literal(value, value_size, "portrait", 8u, true)) record.aspect_num = 1u;
+                else if (!equal_literal(value, value_size, "landscape", 9u, true))
+                    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            }
+            else if (equal_literal(data + name, name_size, "aspect-ratio", 12u, true))
+            {
+                if ((record.flags & (ATHENA_MEDIA_PORTRAIT | ATHENA_MEDIA_ASPECT_RATIO)) != 0u)
+                    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                uint32_t part = 0u;
+                uint32_t numerator = 0u;
+                uint32_t denominator = 0u;
+                while (part < value_size && value[part] >= (uint8_t)'0' && value[part] <= (uint8_t)'9')
+                    numerator = numerator * 10u + (uint8_t)(value[part++] - (uint8_t)'0');
+                while (part < value_size && space(value[part])) ++part;
+                if (part == value_size || value[part++] != (uint8_t)'/') return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                while (part < value_size && space(value[part])) ++part;
+                const uint32_t denominator_begin = part;
+                while (part < value_size && value[part] >= (uint8_t)'0' && value[part] <= (uint8_t)'9')
+                    denominator = denominator * 10u + (uint8_t)(value[part++] - (uint8_t)'0');
+                while (part < value_size && space(value[part])) ++part;
+                if (part != value_size || part == denominator_begin || numerator == 0u || denominator == 0u ||
+                    numerator > 65535u || denominator > 65535u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                record.aspect_num = (uint16_t)numerator;
+                record.aspect_den = (uint16_t)denominator;
+                record.flags |= ATHENA_MEDIA_ASPECT_RATIO;
+            }
+            else if (name_size >= 5u && memcmp(data + name, "min-", 4u) == 0 ||
+                name_size >= 5u && memcmp(data + name, "max-", 4u) == 0)
+            {
+                const bool minimum = memcmp(data + name, "min-", 4u) == 0;
+                uint16_t flag = 0u;
+                uint16_t* target = 0;
+                if (equal_literal(data + name + 4u, name_size - 4u, "width", 5u, true))
+                {
+                    flag = (uint16_t)(minimum ? ATHENA_MEDIA_MIN_WIDTH : ATHENA_MEDIA_MAX_WIDTH);
+                    target = minimum ? &record.min_width : &record.max_width;
+                }
+                else if (equal_literal(data + name + 4u, name_size - 4u, "height", 6u, true))
+                {
+                    flag = (uint16_t)(minimum ? ATHENA_MEDIA_MIN_HEIGHT : ATHENA_MEDIA_MAX_HEIGHT);
+                    target = minimum ? &record.min_height : &record.max_height;
+                }
+                else if (equal_literal(data + name + 4u, name_size - 4u, "resolution", 10u, true))
+                {
+                    flag = (uint16_t)(minimum ? ATHENA_MEDIA_MIN_RESOLUTION : ATHENA_MEDIA_MAX_RESOLUTION);
+                    target = minimum ? &record.min_resolution_q8 : &record.max_resolution_q8;
+                }
+                else return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                if ((record.flags & flag) != 0u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                const bool valid = flag == ATHENA_MEDIA_MIN_RESOLUTION || flag == ATHENA_MEDIA_MAX_RESOLUTION ?
+                    media_resolution(value, value_size, *target) : media_dimension(value, value_size, *target);
+                if (!valid) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                record.flags |= flag;
+            }
+            else return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+            ++features;
+            cursor = value_end + 1u;
+            skip_css(data, end, cursor);
+            if (cursor < end)
+            {
+                uint32_t boolean = 0u, boolean_size = 0u;
+                if (!media_identifier(data, end, cursor, boolean, boolean_size) ||
+                    !equal_literal(data + boolean, boolean_size, "and", 3u, true))
+                    return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+                ++cursor;
+            }
+        }
+        if (features == 0u && record.media_type == ATHENA_MEDIA_TYPE_ALL &&
+            (record.flags & ATHENA_MEDIA_NOT) == 0u && cursor == begin) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        const athena_media_environment_t environment = {media_viewport_width_, media_viewport_height_,
+            media_resolution_q8_, ATHENA_MEDIA_TYPE_SCREEN};
+        uint8_t matches = 0u;
+        const athena_status_t match_status = athena_media_query_matches(&record, &environment, &matches);
+        if (match_status != ATHENA_STATUS_SUCCESS) return match_status;
+        record.result |= matches;
+        const athena_status_t status = media_queries_.push_back(record);
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+        uint16_t all_id = ATHENA_INVALID_ID16;
+        athena_status_t intern_status = intern((const uint8_t*)"all", 3u, true, &all_id);
+        if (intern_status != ATHENA_STATUS_SUCCESS) return intern_status;
+        uint16_t ignored = 0u;
+        return append_condition(group, source_index, ATHENA_CSS3_CONDITION_MEDIA_TYPE,
+            all_id, ATHENA_INVALID_ID16, &ignored);
+    }
+
+    athena_status_t semantic_builder::parse_media_queries(const uint8_t* data, uint32_t size,
+        uint32_t& cursor, uint16_t group, uint16_t source_index) ATHENA_NOEXCEPT
+    {
+        for (;;)
+        {
+            const uint32_t begin = cursor;
+            uint16_t parentheses = 0u;
+            while (cursor < size)
+            {
+                const uint8_t value = data[cursor];
+                if (value == (uint8_t)'(') ++parentheses;
+                else if (value == (uint8_t)')' && parentheses != 0u) --parentheses;
+                if ((value == (uint8_t)',' && parentheses == 0u) ||
+                    (value == (uint8_t)'{' && parentheses == 0u)) break;
+                ++cursor;
+            }
+            if (cursor == size) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+            uint32_t end = cursor;
+            while (end > begin && space(data[end - 1u])) --end;
+            const athena_status_t status = parse_media_branch(data, begin, end, group, source_index);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+            if (data[cursor] == (uint8_t)',') { ++cursor; continue; }
+            ++cursor;
+            return ATHENA_STATUS_SUCCESS;
+        }
+    }
+#endif
+
     athena_status_t semantic_builder::parse_media(const uint8_t* data, uint32_t size,
         uint32_t& cursor, uint16_t group, uint16_t source_index) ATHENA_NOEXCEPT
+    {
+#if ATHENA_MEDIAQUERIES3_ENABLED && ATHENA_CONDITIONAL3_ENABLED
+        if (mediaqueries3_ != 0u) return parse_media_queries(data, size, cursor, group, source_index);
+#endif
     {
         uint16_t operands = 0u;
         for (;;)
@@ -12515,10 +12798,31 @@ namespace
             return ATHENA_STATUS_SUCCESS;
         }
     }
+    }
 
     athena_status_t semantic_builder::evaluate_condition_group(uint16_t group_index,
         uint8_t* local) ATHENA_NOEXCEPT
     {
+#if ATHENA_MEDIAQUERIES3_ENABLED && ATHENA_CONDITIONAL3_ENABLED
+        if (mediaqueries3_ != 0u)
+        {
+            uint8_t found = 0u;
+            *local = 0u;
+            const athena_media_environment_t environment = {media_viewport_width_,
+                media_viewport_height_, media_resolution_q8_, ATHENA_MEDIA_TYPE_SCREEN};
+            for (uint16_t index = 0u; index < media_queries_.size(); ++index)
+            {
+                if (media_queries_[index].group_index != group_index) continue;
+                found = 1u;
+                uint8_t matches = 0u;
+                const athena_status_t status = athena_media_query_matches(&media_queries_[index],
+                    &environment, &matches);
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+                if (matches != 0u) *local = 1u;
+            }
+            if (found != 0u) return ATHENA_STATUS_SUCCESS;
+        }
+#endif
         const athena_css3_condition_record_t group = css3_conditions_[group_index];
         uint8_t stack[32];
         uint8_t depth = 0u;
@@ -15077,6 +15381,8 @@ namespace
             ATHENA_PACKAGE_SECTION_SELECTORS_3, css3_selectors_, chunk_bytes, false);
         if (status == ATHENA_STATUS_SUCCESS && conditional3_enabled_ != 0u) status = add_stream(output, sections,
             ATHENA_PACKAGE_SECTION_CONDITIONAL_3, css3_conditions_, chunk_bytes, false);
+        if (status == ATHENA_STATUS_SUCCESS && mediaqueries3_ != 0u) status = add_stream(output, sections,
+            ATHENA_PACKAGE_SECTION_MEDIA_QUERY_3, media_queries_, chunk_bytes, false);
         if (status == ATHENA_STATUS_SUCCESS) status = add_stream(output, sections,
             ATHENA_PACKAGE_SECTION_CSS_DECLARATIONS, declarations_, chunk_bytes, false);
         if (status == ATHENA_STATUS_SUCCESS) status = add_stream(output, sections,
@@ -15126,6 +15432,8 @@ namespace
             ATHENA_PACKAGE_SECTION_SELECTORS_3, css3_selectors_);
         if (status == ATHENA_STATUS_SUCCESS && conditional3_enabled_ != 0u) status = add_records(sections,
             ATHENA_PACKAGE_SECTION_CONDITIONAL_3, css3_conditions_);
+        if (status == ATHENA_STATUS_SUCCESS && mediaqueries3_ != 0u) status = add_records(sections,
+            ATHENA_PACKAGE_SECTION_MEDIA_QUERY_3, media_queries_);
         if (status == ATHENA_STATUS_SUCCESS) status = add_records(sections,
             ATHENA_PACKAGE_SECTION_CSS_DECLARATIONS, declarations_);
         if (status == ATHENA_STATUS_SUCCESS && css_namespaces_ != 0u)
@@ -43653,6 +43961,10 @@ namespace
         semantic.set_css_cascade3((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST &&
             athena_feature_set_contains_extension(&feature_extensions,
                 ATHENA_FEATURE_CSS_CASCADE_3) != 0u));
+        semantic.set_mediaqueries3((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST &&
+            athena_feature_set_contains_extension(&feature_extensions,
+                ATHENA_FEATURE_MEDIA_QUERIES_3) != 0u), layout_config.viewport_width,
+            layout_config.viewport_height, 256u);
         semantic.set_css_namespaces((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST &&
             athena_feature_set_contains_extension(&feature_extensions,
                 ATHENA_FEATURE_CSS_NAMESPACES_3) != 0u));

@@ -7691,3 +7691,31 @@
    - Committed VS2026 verifier завершил **373 native tests**, включая main/disabled/D3D11/C++20 threads: `Native solution verification passed: vs26`, exit code 0.
    - Manifest gate — **1 304 cases / 2 370 mappings**, solutions **5/5**, registry **1 099 / 215 PASS**, feature generator — zero changed files, `git diff --check` и final evidence `--check` прошли.
    - Complex command coverage и complete damage tracking не объявляются. До полной compiler/CI матрицы — **50 пунктов**. Этап 5.13 завершён; следующий — **5.14 Media Queries и остальные Level 3 modules**.
+
+
+## 2027-01-02 — Этап 5.14.1: Media Queries Level 3 evaluator и binary records
+
+1. **Feature, binary schema и C99 API.**
+   - Добавлены default-on `ATHENA_MEDIAQUERIES3_ENABLED`, feature **116** и optional `ATHENA_PACKAGE_SECTION_MEDIA_QUERY_3=148`. Compile/runtime switches используют extension bitmap; Conditional 3 record ABI и старые packages не изменились.
+   - 32-byte `athena_media_query_t` хранит group/source IDs, flags/media type, width/height bounds, aspect numerator/denominator, resolution bounds, baked viewport/DPR и result bits. OR-ветви имеют отдельные records с общим Conditional group index.
+   - Добавлены `athena_media_query_at`, pure `athena_media_query_matches` и `athena_media_query_evaluate` для OR-ветвей и parent chains. Runtime disable возвращает `UNSUPPORTED_FEATURE`, compile-disabled APIs — `NOT_COMPILED`.
+   - Baked environment хранится в binary и revalidates result bits; arbitrary environment evaluation не выполняет CSS parsing, allocations, DOM rebuild или layout mutation.
+
+2. **Offline media grammar.**
+   - Реализованы `not`, `only`, `and`, comma OR и nested groups. Поддержаны `screen`, `print`, `all` и unknown `OTHER`, который не совпадает со screen/print.
+   - Features: min/max-width, min/max-height, orientation, aspect-ratio, min/max-resolution. Width/height — integer CSS pixels, resolution — decimal dppx в Q8, aspect ratio — exact cross multiplication, orientation — сравнение width/height. Print environment использует 300 dpi.
+   - Каждая ветвь добавляет compact media record и Conditional marker operation с прежним ABI. Conditional group IDs соответствуют record indices, поэтому OR-ветвь меняет последующие IDs; smoke проверяет фактические `[0,2,…,18,21,23,25,27,29,31]`.
+   - Optional `not/only` parser корректно откатывает cursor к media type после отсутствия ключевого слова. Private method declarations, old fallback block и public pure evaluator используются отдельно от internal header implementation, поэтому baker получает тот же numeric algorithm через C99 API.
+
+3. **Executable case и Brave oracle.**
+   - Добавлен `001305_media_queries`: 16 groups и 17 OR-records для width/height, orientation, aspect ratio, resolution, not/only/and/or, nested, print и unknown media type. Nested outer и inner groups проверяются раздельно.
+   - Package — **10 240 bytes / 32 sections / 33 conditional records / 17 media records**, FNV-1a `0x43D6D3C8`; **15 commands/batches/draw calls**, RGBA `0x7592C1C5`, два sequential reads.
+   - Brave **159.1.101.68** снял `matchMedia` для 12 стандартных разрешений, 640×480 и print. Все **224 group/environment evaluations** совпали с Athena. Baked computed colors и PNG — **0 / 307 200 pixels**, D3D11/reference parity.
+   - C99 smoke проверяет OR metadata, feature bounds, result bits, runtime/compile disable и malformed result rejection. Repeated/reversed/CRLF bakes детерминированы; два invalid manifests отклоняются. Добавлены English README/case/docs и capture/evidence runners.
+
+4. **Registration и gate.**
+   - CMake/CTest, manifest validator и committed solutions обновлены. GUID **2B4–2B7** добавлены во все версии. Project counts — **450/450/518/518/518**, VS2013 registration — **375**, VS2026 verifier — **376 tests**.
+   - Focused CTest — **4/4 за 1.15 s**; полный VS2026 build и CTest — **1 680/1 680 за 81.60 s**.
+   - Committed VS2026 verifier завершил **376 native tests**, включая main/disabled/D3D11 checks: `Native solution verification passed: vs26`, exit code 0.
+   - Manifest gate — **1 305 cases / 2 370 mappings**, solutions **5/5**, registry **1 099 / 215 PASS**, feature generator — zero changed files, `git diff --check` и final evidence `--check` прошли.
+   - Текущий frame — один baked 640×480/DPR 1. Responsive variants, dynamic relayout, all units и complete Media Queries Level 3 не объявляются. До полной compiler/CI матрицы — **49 пунктов**. Следующий этап — **5.14.2 Responsive snapshot variants**.

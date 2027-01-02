@@ -188,6 +188,7 @@ from transform2d_matrix_evidence import outputs as generate_transform2d_matrix_e
 from animations1_evidence import outputs as generate_animations1_evidence
 from transitions1_evidence import outputs as generate_transitions1_evidence
 from damage_evidence import outputs as generate_damage_evidence
+from media_queries_evidence import outputs as generate_media_queries_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -362,11 +363,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 446),
-        "vs17": ("v141", 446),
-        "vs19": ("v142", 514),
-        "vs22": ("v143", 514),
-        "vs26": ("v145", 514),
+        "vs13": ("v120", 450),
+        "vs17": ("v141", 450),
+        "vs19": ("v142", 518),
+        "vs22": ("v143", 518),
+        "vs26": ("v145", 518),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -10683,6 +10684,90 @@ def validate_damage():
         fail("Damage implementation is missing")
 
 
+def validate_media_queries():
+    directory = ROOT / "tests/cases/001305_media_queries/golden"
+    fields = golden_fields(directory, "media-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 116), ("condition_records", 33),
+            ("media_groups", 16), ("media_branches", 17), ("media_record_bytes", 32),
+            ("environment_count", 14), ("browser_evaluations_exact", 224), ("commands", 15),
+            ("batches", 15), ("draw_calls", 15), ("negative_manifests", 2),
+            ("runtime_disable_rejected", 1), ("compile_disable_rejected", 1),
+            ("malformed_record_rejected", 1), ("package_bytes", 10240), ("package_sections", 32),
+            ("rgba_fnv1a", 0x7592C1C5), ("sequential_reads", 2), ("raster_differing_pixels", 0),
+            ("raster_total_pixels", 307200), ("raster_threshold_pass", 1), ("raster_exact", 1),
+            ("deterministic_repeated", 1), ("deterministic_reversed_crlf", 1),
+            ("width", 1), ("height", 1), ("orientation", 1), ("aspect_ratio", 1), ("resolution", 1),
+            ("not_only_and_or", 1), ("nested", 1), ("print", 1), ("unknown_media_type", 1),
+            ("responsive_variants", 0), ("dynamic_relayout", 0), ("complete_mediaqueries3", 0),
+            ("browser_identical_claimed", 0),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Media manifest mismatch: " + key)
+    if fields["profile"] != "MEDIA_QUERIES_3_EVALUATOR" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0x43D6D3C8" or \
+            fields["pixel_scope"] != "media-query-background-activation" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Media profile/status/identity mismatch")
+    for path, content in generate_media_queries_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Media reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "media-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "MEDIA_QUERIES_3_EVALUATOR" or \
+            evidence["status"] != "PASS" or evidence["feature_id"] != 116 or \
+            evidence["condition_records"] != 33 or evidence["media_groups"] != 16 or \
+            evidence["media_branches"] != 17 or evidence["media_record_bytes"] != 32 or \
+            evidence["environment_count"] != 14 or evidence["browser_evaluations_exact"] != 224 or \
+            not evidence["deterministic_repeated_bake"] or not evidence["deterministic_reversed_source_order"] or \
+            not evidence["deterministic_crlf_sources"] or not evidence["runtime_disable_rejected"] or \
+            not evidence["compile_disable_rejected"] or not evidence["malformed_record_rejected"]:
+        fail("Media evidence inventory mismatch")
+    binary = (directory / "media-v1.athb").read_bytes()
+    expected = evidence["package"]
+    if len(binary) != 10240 or len(binary) != expected["bytes"] or \
+            expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["sections"] != 32 or expected["sequential_reads"] != 2:
+        fail("Media package identity mismatch")
+    rgba = (directory / "media-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("Media RGBA identity mismatch")
+    metadata = json.loads((directory / "browser-media.json").read_text(encoding="utf-8"))
+    if metadata["browser_version"] != evidence["browser"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256((directory / "browser-media.png").read_bytes()).hexdigest() or \
+            len(metadata["frames"]) != 14 or len(metadata["groups"]) != 16:
+        fail("Media Brave capture identity mismatch")
+    evaluator = json.loads((directory / "athena-media.json").read_text(encoding="utf-8"))
+    expected_evaluations = {(frame["width"], frame["height"], frame["media_type"]): frame["matches"]
+        for frame in metadata["frames"]}
+    actual_evaluations = {(frame["width"], frame["height"],
+        "print" if frame["media_type"] == 2 else "screen"): frame["matches"]
+        for frame in evaluator["environments"]}
+    if expected_evaluations != actual_evaluations:
+        fail("Media evaluator differs from matchMedia")
+    scope = evidence["scope"]
+    for key in ("width", "height", "orientation", "aspect_ratio", "resolution",
+                "not_only_and_or", "nested", "print", "unknown_media_type"):
+        if not scope[key]:
+            fail("Media implemented-scope mismatch: " + key)
+    for key in ("responsive_variants", "dynamic_relayout", "complete_mediaqueries3",
+                "browser_identical_claimed"):
+        if scope[key]:
+            fail("Media scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_media_queries_smoke", "athena_media_queries_disabled_smoke",
+                   "athena_media_queries_d3d11_smoke", "athena_media_queries_corpus",
+                   "athena_implementation_mediaqueries3_disabled_cpp11"):
+        if target not in cmake:
+            fail("Media CTest registration is incomplete: " + target)
+    source = (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8")
+    header = (ROOT / "athena.h").read_text(encoding="utf-8")
+    if "parse_media_queries" not in source or "media_queries_" not in source or \
+            "ATHENA_FEATURE_MEDIA_QUERIES_3 = 116" not in header or \
+            "ATHENA_PACKAGE_SECTION_MEDIA_QUERY_3 = 148" not in header or \
+            "athena_media_query_matches" not in header:
+        fail("Media implementation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -11201,8 +11286,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 372:
-        fail("VS2013 runner must invoke 372 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 375:
+        fail("VS2013 runner must invoke 375 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -11575,6 +11660,7 @@ def main():
         validate_animations1()
         validate_transitions1()
         validate_damage()
+        validate_media_queries()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

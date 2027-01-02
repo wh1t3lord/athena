@@ -1,0 +1,15 @@
+html-profile html5.0
+css-profile css3
+feature mediaqueries3
+behavior media-expression-evaluation-and-environment
+reference https://www.w3.org/TR/mediaqueries-3/
+input input/media.html
+input input/media.css
+input input/media.athbake
+golden golden/media-v1.athb
+golden golden/media-v1.rgba
+golden golden/athena-media.json
+golden golden/browser-media.json
+golden golden/browser-media.png
+golden golden/media-v1.json
+golden golden/media-manifest.txt

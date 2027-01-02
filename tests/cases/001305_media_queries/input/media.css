@@ -1,0 +1,35 @@
+* { margin: 0; padding: 0; }
+html, body { width: 640px; height: 480px; }
+.box { position: absolute; width: 60px; height: 30px; background: #111111; }
+#wide { left: 20px; top: 20px; }
+#narrow { left: 120px; top: 20px; }
+#portrait { left: 220px; top: 20px; }
+#landscape { left: 320px; top: 20px; }
+#ratio { left: 20px; top: 90px; }
+#ratio-other { left: 120px; top: 90px; }
+#retina { left: 220px; top: 90px; }
+#standard { left: 320px; top: 90px; }
+#not { left: 20px; top: 160px; }
+#or { left: 120px; top: 160px; }
+#only { left: 220px; top: 160px; }
+#unknown { left: 320px; top: 160px; }
+#nested { left: 20px; top: 230px; }
+#height { left: 120px; top: 230px; }
+#not-ratio { left: 220px; top: 230px; }
+@media screen and (min-width: 600px) and (max-width: 1000px) { #wide { background: #008000; } }
+@media screen and (max-width: 500px) { #narrow { background: #ffff00; } }
+@media (orientation: portrait) { #portrait { background: #0000ff; } }
+@media (orientation: landscape) { #landscape { background: #008000; } }
+@media (aspect-ratio: 4/3) { #ratio { background: #ff0000; } }
+@media (aspect-ratio: 16/9) { #ratio-other { background: #0000ff; } }
+@media (min-resolution: 2dppx) { #retina { background: #00ffff; } }
+@media (max-resolution: 1dppx) { #standard { background: #800080; } }
+@media not screen and (max-width: 500px) { #not { background: #ff8000; } }
+@media screen and (max-width: 500px), print and (orientation: landscape) { #or { background: #123456; } }
+@media only screen and (min-width: 601px) { #only { background: #abcdef; } }
+@media unknown and (orientation: landscape) { #unknown { background: #ff00ff; } }
+@media screen and (min-width: 500px) {
+  @media (max-height: 400px) { #nested { background: #008000; } }
+}
+@media (min-height: 400px) and (max-height: 500px) { #height { background: #00ff00; } }
+@media not (aspect-ratio: 16/9) { #not-ratio { background: #222222; } }

@@ -184,4 +184,18 @@ Run:
 py -3 tools/grid1_writing_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_writing_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_writing_d3d11_smoke.exe --check
 ```
 
-Vertical text intrinsic measurement and inline-axis baseline are Grid acceptance work.
+Vertical text intrinsic measurement and inline-axis baseline are Grid acceptance work. Nested acceptance is covered by `001296`.
+
+## Integrated acceptance
+
+Stage 5.12.5.1 combines nested Grid layout, explicit nested track contributions, min-content/AUTO tracks, repeated fractional minmax, spanning, auto margins, and order-modified overlap. Explicit dimensions now take precedence over intrinsic text contributions when a nested grid item sizes an outer track. This fixes serialized AUTO tracks without changing earlier packages.
+
+Case `001296_css3_grid_acceptance` has a **28,544-byte** package with 39 sections, two containers, eight tracks, five items, four clips, four text runs, six glyphs, eight commands, and six batches/draw calls. Package FNV-1a is `0x241D37DE`; reference RGBA is `0xFCA13005`. Brave confirms **6 named DOMRects**, **6/6 glyph positions**, outer tracks `158px 158px / 80px 40px`, inner tracks `32px 126px / 48px 32px`, and **0 differing pixels / 307,200**. D3D11/reference parity is byte-exact, and repeated/reversed/CRLF bakes are deterministic.
+
+Run:
+
+```bat
+py -3 tools/grid1_acceptance_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_acceptance_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_acceptance_d3d11_smoke.exe --check
+```
+
+Upstream WPT inventory, vertical text intrinsic measurement, inline-axis baseline, and complete Grid are subsequent work.

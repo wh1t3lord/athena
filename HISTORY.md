@@ -7411,3 +7411,29 @@
    - Добавлены case `001295`, evidence validator, README/docs и GUID `296/297` во все committed solutions. Manifest gate: **1 295 cases / 2 370 mappings**, solutions **5/5**, native registration **349**, projects **419/419/486/486/486**, registry **1 099 / 215 PASS**, zero changed files.
    - Committed VS2026 verifier завершил **349 native tests**, `Native solution verification passed: vs26`, exit code 0.
    - Vertical text intrinsic measurement, inline-axis baseline и complete Grid/WPT не объявляются и вынесены в **5.12.5 Grid acceptance**. Полная compiler matrix по cadence не запускалась; до неё — **59 пунктов**.
+
+
+
+
+## 2027-01-02 — Этап 5.12.5.1: Integrated nested Grid acceptance
+
+1. **Integrated fixture и Brave oracle.**
+   - Создан `tests/cases/001296_css3_grid_acceptance`: nested Grid, repeated fractional minmax, min-content/AUTO tracks, spanning, auto margins и order-modified overlap.
+   - Brave **159.1.101.68** подтвердил **6 DOMRects**, **6/6 glyph positions** и computed tracks: outer columns=158/158, rows=80/40; inner columns=32/126, rows=48/32. Bottom=(140,150), overlay имеет `order=2`.
+
+2. **Explicit nested contribution regression.**
+   - Интегральный test выявил, что explicit height 80px nested Grid item заменялась intrinsic text height 16px при вычислении outer AUTO row. Конечная координата следующего row скрывала ошибку, поэтому в Brave capture добавлены `gridTemplateColumns`, `gridTemplateRows`, `gridAutoColumns`, `gridAutoRows`, `justifyItems`, `justifySelf`.
+   - `grid1_content_size` теперь использует explicit dimension через `grid1_item_extent`, а intrinsic min/max helpers применяются только к automatic dimension. Serialized outer AUTO row исправлен на **80px**; прежние packages остаются byte-exact.
+
+3. **Executable evidence и rendering parity.**
+   - Package — **28 544 bytes / 39 sections / 2 containers / 8 tracks / 5 items / 4 clips / 4 text runs / 6 glyphs / 8 commands / 6 batches/draw calls**, FNV-1a `0x241D37DE`; RGBA — `0xFCA13005`; matched load — два sequential reads.
+   - C99 smoke проверяет все rectangles, glyphs, resolved tracks, span и order. D3D11/reference parity побайтовый; Brave comparison — **0 / 307 200 pixels**. Repeated/reversed/CRLF и два negative manifests проходят.
+   - Все 40 Grid tests — **4.83 s**, focused CTest — **3/3 за 1.03 s**, полный VS2026 CTest — **1 646/1 646 за 70.28 s**.
+
+4. **Регистрация и следующий этап.**
+   - Добавлены case `001296`, evidence validator, README/docs и GUID `298/299` во все committed solutions. Manifest gate: **1 296 cases / 2 370 mappings**, solutions **5/5**, native registration **351**, projects **421/421/488/488/488**, registry **1 099 / 215 PASS**.
+   - Vertical text intrinsic, inline-axis baseline, upstream WPT inventory и complete Grid не объявляются. До полной матрицы — **58 пунктов**. Следующий этап — **5.12.5.2 Upstream inventory и remaining intrinsic behavior**.
+
+5. **Committed verifier и publication gate.**
+   - Committed VS2026 verifier завершил **351 native test**, включая integrated C99 и D3D11/reference checks; `Native solution verification passed: vs26`, exit code 0.
+   - Повторный manifest gate и feature registry check прошли; `git diff --check` и evidence `--check` успешны. Build artifacts находятся только под `build/`.

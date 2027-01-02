@@ -30202,7 +30202,9 @@ namespace
             const uint16_t item_line = axis == ATHENA_CSS3_GRID_AXIS_ROW ? item.row_line : item.column_line;
             const uint8_t span = axis == ATHENA_CSS3_GRID_AXIS_ROW ? item.row_span : item.column_span;
             if (span != 1u || item_line != line) continue;
-            const float contribution = track.kind == ATHENA_CSS3_GRID_TRACK_MIN_CONTENT ?
+            const float contribution = flexbox1_auto_dimension(semantic, item.node_index, measure_axis) == 0u ?
+                grid1_item_extent(semantic, item.node_index, measure_axis) :
+                track.kind == ATHENA_CSS3_GRID_TRACK_MIN_CONTENT ?
                 flexbox1_min_content(semantic, item.node_index, measure_axis, 0.0f, 0u) :
                 flexbox1_intrinsic_main(semantic, item.node_index, measure_axis, 0.0f, 0u);
             if (contribution > extent) extent = contribution;

@@ -179,6 +179,7 @@ from grid1_alignment_evidence import outputs as generate_grid1_alignment_evidenc
 from grid1_auto_margins_evidence import outputs as generate_grid1_auto_margins_evidence
 from grid1_baselines_evidence import outputs as generate_grid1_baselines_evidence
 from grid1_writing_evidence import outputs as generate_grid1_writing_evidence
+from grid1_acceptance_evidence import outputs as generate_grid1_acceptance_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -353,11 +354,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 419),
-        "vs17": ("v141", 419),
-        "vs19": ("v142", 486),
-        "vs22": ("v143", 486),
-        "vs26": ("v145", 486),
+        "vs13": ("v120", 421),
+        "vs17": ("v141", 421),
+        "vs19": ("v142", 488),
+        "vs22": ("v143", 488),
+        "vs26": ("v145", 488),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -9939,6 +9940,84 @@ def validate_grid1_writing():
         fail("Grid writing implementation is missing")
 
 
+def validate_grid1_acceptance():
+    directory = ROOT / "tests/cases/001296_css3_grid_acceptance/golden"
+    fields = golden_fields(directory, "acceptance-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 111), ("container_records", 2),
+            ("track_records", 8), ("item_records", 5), ("clip_records", 4),
+            ("container_alignment_records", 2), ("item_alignment_records", 5),
+            ("named_rectangles", 6), ("text_runs", 4), ("glyphs", 6), ("commands", 8),
+            ("batches", 6), ("draw_calls", 6), ("negative_manifests", 2),
+            ("package_bytes", 28544), ("package_sections", 39), ("rgba_fnv1a", 0xFCA13005),
+            ("sequential_reads", 2), ("browser_rectangles_exact", 6), ("browser_glyphs_exact", 6),
+            ("raster_differing_pixels", 0), ("raster_total_pixels", 307200),
+            ("raster_threshold_pass", 1), ("raster_exact", 1), ("deterministic_repeated", 1),
+            ("deterministic_reversed_crlf", 1), ("nested_grid_layout", 1),
+            ("explicit_nested_track_contribution", 1), ("min_content_and_auto_tracks", 1),
+            ("repeat_minmax_fractional_tracks", 1), ("spanned_auto_margins", 1),
+            ("order_modified_overlap", 1), ("vertical_text_intrinsic", 0),
+            ("inline_axis_baseline", 0), ("upstream_wpt_inventory", 0), ("complete_css_grid1", 0),
+            ("full_w3c_suite", 0), ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Grid acceptance manifest mismatch: " + key)
+    if fields["profile"] != "CSS_GRID_1_ACCEPTANCE" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0x241D37DE" or \
+            fields["pixel_scope"] != "nested-grid-explicit-contribution-overlap-and-span" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Grid acceptance profile/status/identity mismatch")
+    for path, content in generate_grid1_acceptance_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Grid acceptance reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "acceptance-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_GRID_1_ACCEPTANCE" or \
+            evidence["status"] != "PASS" or evidence["feature_id"] != 111 or \
+            evidence["container_records"] != 2 or evidence["track_records"] != 8 or \
+            evidence["item_records"] != 5 or evidence["named_rectangles"] != 6 or \
+            evidence["commands"] != 8 or evidence["batches"] != 6 or evidence["draw_calls"] != 6 or \
+            not evidence["browser_pixel_exact"] or not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or not evidence["deterministic_crlf_sources"]:
+        fail("Grid acceptance evidence inventory mismatch")
+    binary = (directory / "acceptance-v1.athb").read_bytes()
+    expected = evidence["package"]
+    if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["sections"] != 39 or expected["sequential_reads"] != 2:
+        fail("Grid acceptance package identity mismatch")
+    rgba = (directory / "acceptance-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("Grid acceptance RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["rectangles_exact"] != 6 or browser["glyphs_exact"] != 6 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or not pixel["threshold_pass"]:
+        fail("Grid acceptance Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-acceptance.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-acceptance.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("Grid acceptance Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("nested_grid_layout", "explicit_nested_track_contribution", "min_content_and_auto_tracks",
+                "repeat_minmax_fractional_tracks", "spanned_auto_margins", "order_modified_overlap"):
+        if not scope[key]:
+            fail("Grid acceptance implemented-scope mismatch: " + key)
+    for key in ("vertical_text_intrinsic", "inline_axis_baseline", "upstream_wpt_inventory",
+                "complete_css_grid1", "full_w3c_suite", "browser_identical_claimed"):
+        if scope[key]:
+            fail("Grid acceptance scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_grid_acceptance_smoke", "athena_css3_grid_acceptance_d3d11_smoke",
+                   "athena_css3_grid_acceptance_corpus"):
+        if target not in cmake:
+            fail("Grid acceptance CTest registration is incomplete: " + target)
+    source = (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8")
+    capture = (ROOT / "tools/capture_brave.py").read_text(encoding="utf-8")
+    if "grid1_item_extent" not in source or "gridTemplateRows" not in capture:
+        fail("Grid acceptance implementation or track oracle is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -10457,8 +10536,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 349:
-        fail("VS2013 runner must invoke 349 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 351:
+        fail("VS2013 runner must invoke 351 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -10822,6 +10901,7 @@ def main():
         validate_grid1_auto_margins()
         validate_grid1_baselines()
         validate_grid1_writing()
+        validate_grid1_acceptance()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

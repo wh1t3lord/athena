@@ -1,0 +1,16 @@
+html-profile html5.0
+css-profile css3
+feature grid1
+behavior nested-explicit-contribution-overlap-and-span
+reference https://www.w3.org/TR/css-grid-1/#track-sizing-algorithm
+reference https://www.w3.org/TR/css-grid-1/#intrinsic-contributions
+reference https://www.w3.org/TR/css-grid-1/#order-property
+input input/acceptance.html
+input input/acceptance.css
+input input/acceptance.athbake
+input input/ahem.css
+input input/Ahem.ttf
+golden golden/acceptance-v1.athb
+golden golden/acceptance-v1.rgba
+golden golden/acceptance-v1.json
+golden golden/acceptance-manifest.txt

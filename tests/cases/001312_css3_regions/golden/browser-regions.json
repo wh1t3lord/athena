@@ -1,0 +1,41 @@
+{
+  "browser_version": "Brave Browser 159.1.101.68",
+  "device_scale_factor": 1.0,
+  "from_surface": true,
+  "png": "browser-regions.png",
+  "png_sha256": "cdc2122e105445f7efd687dd0e534c326fb26c52d616a5f207f6997455946307",
+  "records": [
+    {
+      "from": "undefined",
+      "id": "source",
+      "into": "undefined",
+      "overflow": "undefined",
+      "x": 20,
+      "y": 20
+    },
+    {
+      "from": "undefined",
+      "id": "target",
+      "into": "undefined",
+      "overflow": "undefined",
+      "x": 100,
+      "y": 20
+    },
+    {
+      "from": "undefined",
+      "id": "overflow",
+      "into": "undefined",
+      "overflow": "undefined",
+      "x": 180,
+      "y": 20
+    }
+  ],
+  "schema": 1,
+  "source": "tests/cases/001312_css3_regions/input/regions.html",
+  "supports": {
+    "from": false,
+    "into": false,
+    "overflow": false
+  },
+  "viewport": "640x480"
+}

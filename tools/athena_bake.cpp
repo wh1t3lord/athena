@@ -1328,6 +1328,7 @@ namespace
         bool willchange1_seen = false;
         bool multicol1_seen = false;
         bool multicol_rules_seen = false;
+        bool regions3_seen = false;
         uint8_t source_origin = ATHENA_CSS2_ORIGIN_AUTHOR_NORMAL;
         char line[1024];
         while ((status == ATHENA_STATUS_SUCCESS) && (fgets(line, sizeof(line), file) != 0))
@@ -2765,6 +2766,24 @@ namespace
                 feature_extensions.words[(ATHENA_FEATURE_MULTICOL_RULES -
                     ATHENA_FEATURE_EXTENSION_BASE) / ATHENA_FEATURE_BITS_PER_WORD] |=
                     (uint16_t)((uint16_t)1u << ((ATHENA_FEATURE_MULTICOL_RULES -
+                    ATHENA_FEATURE_EXTENSION_BASE) % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+            }
+            else if (strcmp(command, "regions3") == 0)
+            {
+                if (regions3_seen || (*arguments != '\0') ||
+                    (config.css_profile != ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST))
+                {
+                    status = ATHENA_STATUS_INVALID_ARGUMENT;
+                    break;
+                }
+                regions3_seen = true;
+#if !ATHENA_REGIONS3_ENABLED
+                status = ATHENA_STATUS_NOT_COMPILED;
+#else
+                feature_extensions.words[(ATHENA_FEATURE_REGIONS_3 -
+                    ATHENA_FEATURE_EXTENSION_BASE) / ATHENA_FEATURE_BITS_PER_WORD] |=
+                    (uint16_t)((uint16_t)1u << ((ATHENA_FEATURE_REGIONS_3 -
                     ATHENA_FEATURE_EXTENSION_BASE) % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
             }
@@ -16369,6 +16388,14 @@ namespace
             uint8_t multicol_rule_color_set;
             uint8_t parent_multicol_rule_color_set;
             uint8_t multicol_rules_profile;
+            uint16_t region_flow_name_id;
+            uint16_t parent_region_flow_name_id;
+            uint16_t region_flow_declaration;
+            uint16_t region_flow_kind;
+            uint16_t parent_region_flow_kind;
+            uint16_t region_overflow;
+            uint16_t parent_region_overflow;
+            uint8_t regions3_profile;
             athena_css3_logical_edge_t logical_edges[12];
             athena_css3_logical_edge_t parent_logical_edges[12];
             athena_css3_logical_border_t logical_borders[12];
@@ -16614,6 +16641,7 @@ namespace
         athena::vector<athena_multicol_t> multicol1_records_;
         athena::vector<athena_multicol_item_t> multicol1_items_;
         athena::vector<athena_multicol_rule_t> multicol_rule_records_;
+        athena::vector<athena_region_flow_t> region_records_;
         uint8_t content_buffer_mode_;
         uint8_t content_depth_;
         uint16_t current_content_declaration_;
@@ -16656,6 +16684,7 @@ namespace
         uint8_t willchange1_;
         uint8_t multicol1_;
         uint8_t multicol_rules_;
+        uint8_t regions3_;
         const athena_semantic_image_t* counter_image_;
         uint8_t html50_controls_;
         uint8_t css1_font_;
@@ -16801,6 +16830,9 @@ namespace
             const athena_css_declaration_t& declaration, uint16_t property,
             computed_style& style, priority* priorities) ATHENA_NOEXCEPT;
         athena_status_t apply_multicol_rule_declaration(const semantic_builder& semantic,
+            const athena_css_declaration_t& declaration, uint16_t property,
+            computed_style& style, priority* priorities) ATHENA_NOEXCEPT;
+        athena_status_t apply_region_declaration(const semantic_builder& semantic,
             const athena_css_declaration_t& declaration, uint16_t property,
             computed_style& style, priority* priorities) ATHENA_NOEXCEPT;
         static void css3_parent_context(computed_style& style,
@@ -17405,10 +17437,10 @@ namespace
               cascade3_records_(memory), color3_records_(memory), background3_layers_(memory),
               border3_radii_(memory), border3_shadows_(memory), font3_records_(memory), font3_features_(memory),
               text3_records_(memory), text3_breaks_(memory), decor3_records_(memory), emphasis3_records_(memory),
-              box3_records_(memory), sizing3_records_(memory), display3_records_(memory), inline3_records_(memory), position3_records_(memory), overflow3_records_(memory), fragmentation3_records_(memory), inline_fragments_(memory), named_strings_(memory), content3_records_(memory), content_strings_(memory), writing3_records_(memory), ruby1_records_(memory), logical1_records_(memory), logical1_edge_records_(memory), logical1_border_records_(memory), logical1_radius_records_(memory), logical1_keyword_records_(memory), flexbox1_records_(memory), flexbox1_item_records_(memory), flexbox1_order_(memory), flexbox1_sizes_(memory), flexbox1_bases_(memory), flexbox1_minimums_(memory), flexbox1_anonymous_(memory), flexbox1_frozen_(memory), grid1_containers_(memory), grid1_tracks_(memory), grid1_items_(memory), grid1_alignments_(memory), grid1_item_alignments_(memory), grid1_auto_tracks_(memory), grid1_expanded_tracks_(memory), grid1_explicit_counts_(memory), grid1_template_counts_(memory), grid1_order_(memory), grid1_flex_factors_(memory), grid1_expanded_flex_(memory), grid1_gaps_(memory), grid1_min_tracks_(memory), grid1_expanded_min_tracks_(memory), grid1_source_expansion_(memory), grid1_sizes_(memory), grid1_origins_(memory), transform2d_records_(memory), transform2d_world_records_(memory), variables1_records_(memory), variables1_uses_(memory), containment_records_(memory), willchange1_records_(memory), willchange1_properties_(memory), multicol1_records_(memory), multicol1_items_(memory), multicol_rule_records_(memory), content_buffer_mode_(0u), content_depth_(0u), current_content_declaration_(ATHENA_INVALID_ID16), text3_soft_wrap_(0u), fragmentation3_line_break_(0u), active_counters_(memory), pseudos_(memory), list_image_requests_(memory),
+              box3_records_(memory), sizing3_records_(memory), display3_records_(memory), inline3_records_(memory), position3_records_(memory), overflow3_records_(memory), fragmentation3_records_(memory), inline_fragments_(memory), named_strings_(memory), content3_records_(memory), content_strings_(memory), writing3_records_(memory), ruby1_records_(memory), logical1_records_(memory), logical1_edge_records_(memory), logical1_border_records_(memory), logical1_radius_records_(memory), logical1_keyword_records_(memory), flexbox1_records_(memory), flexbox1_item_records_(memory), flexbox1_order_(memory), flexbox1_sizes_(memory), flexbox1_bases_(memory), flexbox1_minimums_(memory), flexbox1_anonymous_(memory), flexbox1_frozen_(memory), grid1_containers_(memory), grid1_tracks_(memory), grid1_items_(memory), grid1_alignments_(memory), grid1_item_alignments_(memory), grid1_auto_tracks_(memory), grid1_expanded_tracks_(memory), grid1_explicit_counts_(memory), grid1_template_counts_(memory), grid1_order_(memory), grid1_flex_factors_(memory), grid1_expanded_flex_(memory), grid1_gaps_(memory), grid1_min_tracks_(memory), grid1_expanded_min_tracks_(memory), grid1_source_expansion_(memory), grid1_sizes_(memory), grid1_origins_(memory), transform2d_records_(memory), transform2d_world_records_(memory), variables1_records_(memory), variables1_uses_(memory), containment_records_(memory), willchange1_records_(memory), willchange1_properties_(memory), multicol1_records_(memory), multicol1_items_(memory), multicol_rule_records_(memory), region_records_(memory), content_buffer_mode_(0u), content_depth_(0u), current_content_declaration_(ATHENA_INVALID_ID16), text3_soft_wrap_(0u), fragmentation3_line_break_(0u), active_counters_(memory), pseudos_(memory), list_image_requests_(memory),
               vertical_glyphs_(memory), box_map_(memory), candidates_(memory), word_(memory), bitmap_font_id_(ATHENA_INVALID_ID16), depth_(0u),
               color3_(0u), background3_(0u), border3_(0u), font3_(0u), text3_(0u), textdecor3_(0u),
-              box3_(0u), sizing3_(0u), display3_(0u), inline3_(0u), position3_(0u), overflow3_(0u), fragmentation3_(0u), lists3_(0u), content3_(0u), writing3_(0u), ruby1_(0u), logical1_(0u), flexbox1_(0u), grid1_(0u), transforms1_(0u), variables1_(0u), containment_(0u), willchange1_(0u), multicol1_(0u), multicol_rules_(0u), counter_image_(0), html50_controls_(0u), css1_font_(0u), css1_color_(0u),
+              box3_(0u), sizing3_(0u), display3_(0u), inline3_(0u), position3_(0u), overflow3_(0u), fragmentation3_(0u), lists3_(0u), content3_(0u), writing3_(0u), ruby1_(0u), logical1_(0u), flexbox1_(0u), grid1_(0u), transforms1_(0u), variables1_(0u), containment_(0u), willchange1_(0u), multicol1_(0u), multicol_rules_(0u), regions3_(0u), counter_image_(0), html50_controls_(0u), css1_font_(0u), css1_color_(0u),
               css1_background_(0u), css1_spacing_(0u), css1_decoration_(0u), css1_transform_(0u),
               css1_align_(0u), css1_indent_(0u), css1_vertical_align_(0u), css1_margin_(0u),
               css1_padding_(0u), css1_border_(0u), css1_border_color_(0u),
@@ -17533,6 +17565,7 @@ namespace
                 multicol1_records_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 multicol1_items_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 multicol_rule_records_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                region_records_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 named_strings_.reserve(16u) == ATHENA_STATUS_SUCCESS &&
                 content3_records_.reserve(16u) == ATHENA_STATUS_SUCCESS &&
                 content_strings_.reserve(256u) == ATHENA_STATUS_SUCCESS &&
@@ -17579,6 +17612,7 @@ namespace
                 multicol1_records_.reserve(16u) == ATHENA_STATUS_SUCCESS &&
                 multicol1_items_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
                 multicol_rule_records_.reserve(16u) == ATHENA_STATUS_SUCCESS &&
+                region_records_.reserve(16u) == ATHENA_STATUS_SUCCESS &&
                 active_counters_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 pseudos_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 list_image_requests_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -17952,6 +17986,11 @@ namespace
             multicol_rules_ = enabled;
         }
 
+        void set_regions3(uint8_t enabled) ATHENA_NOEXCEPT
+        {
+            regions3_ = enabled;
+        }
+
         const athena_containment_t* containment(uint16_t node_index) const ATHENA_NOEXCEPT
         {
             for (uint16_t index = 0u; index < containment_records_.size(); ++index)
@@ -18104,6 +18143,7 @@ namespace
             multicol1_records_.clear();
             multicol1_items_.clear();
             multicol_rule_records_.clear();
+            region_records_.clear();
             content_buffer_mode_ = 0u;
             content_depth_ = 0u;
             current_content_declaration_ = ATHENA_INVALID_ID16;
@@ -20268,6 +20308,14 @@ namespace
         style.multicol_rule_color_set = 0u;
         style.parent_multicol_rule_color_set = parent_style != 0 ?
             parent_style->multicol_rule_color_set : 0u;
+        style.region_flow_name_id = ATHENA_INVALID_ID16;
+        style.parent_region_flow_name_id = parent_style != 0 ?
+            parent_style->region_flow_name_id : ATHENA_INVALID_ID16;
+        style.region_flow_declaration = ATHENA_INVALID_ID16;
+        style.region_flow_kind = 0u;
+        style.parent_region_flow_kind = parent_style != 0 ? parent_style->region_flow_kind : 0u;
+        style.region_overflow = 0u;
+        style.parent_region_overflow = parent_style != 0 ? parent_style->region_overflow : 0u;
         style.text_shadow_count = parent_style != 0 ? parent_style->text_shadow_count : 0u;
         style.parent_text_shadow_count = style.text_shadow_count;
         if (parent_style != 0)
@@ -24536,6 +24584,49 @@ namespace
         return 10u;
     }
 
+    athena_status_t layout_builder::apply_region_declaration(
+        const semantic_builder& semantic, const athena_css_declaration_t& declaration,
+        uint16_t property, computed_style& style, priority* priorities) ATHENA_NOEXCEPT
+    {
+        const athena_css_rule_t& rule = semantic.rules_[declaration.rule_index];
+        const priority next = rule_priority(semantic, rule, declaration);
+        if (!better(next, priorities[property])) return ATHENA_STATUS_SUCCESS;
+        const uint8_t inherit = (uint8_t)(string_equal(semantic, declaration.value_id, "inherit") ||
+            string_equal(semantic, declaration.value_id, "unset"));
+        const uint8_t initial = (uint8_t)string_equal(semantic, declaration.value_id, "initial");
+        if (property == 268u)
+        {
+            uint16_t overflow = 0u;
+            if (inherit != 0u) overflow = style.parent_region_overflow;
+            else if (initial == 0u)
+            {
+                if (string_equal(semantic, declaration.value_id, "break")) overflow = 1u;
+                else if (!string_equal(semantic, declaration.value_id, "auto"))
+                    return ATHENA_STATUS_SUCCESS;
+            }
+            style.region_overflow = overflow;
+            style.region_flow_kind = ATHENA_REGION_OVERFLOW;
+            style.region_flow_name_id = ATHENA_INVALID_ID16;
+        }
+        else
+        {
+            uint16_t name = ATHENA_INVALID_ID16;
+            if (inherit != 0u) name = style.parent_region_flow_name_id;
+            else if (initial == 0u && !string_equal(semantic, declaration.value_id, "none"))
+            {
+                if (string_equal(semantic, declaration.value_id, "revert") ||
+                    string_equal(semantic, declaration.value_id, "revert-layer") ||
+                    string_equal(semantic, declaration.value_id, "default")) return ATHENA_STATUS_SUCCESS;
+                name = declaration.value_id;
+            }
+            style.region_flow_name_id = name;
+            style.region_flow_kind = (uint16_t)(property == 266u ? ATHENA_REGION_FLOW_INTO : ATHENA_REGION_FLOW_FROM);
+        }
+        style.region_flow_declaration = (uint16_t)(&declaration - semantic.declarations_.data());
+        priorities[property] = next;
+        return ATHENA_STATUS_SUCCESS;
+    }
+
     athena_status_t layout_builder::apply_multicol_rule_declaration(
         const semantic_builder& semantic, const athena_css_declaration_t& declaration,
         uint16_t property, computed_style& style, priority* priorities) ATHENA_NOEXCEPT
@@ -25257,6 +25348,13 @@ namespace
             string_equal(semantic, declaration.property_name_id, "list-style")) property = 63u;
         else if (style.css1_white_space_profile != 0u &&
             string_equal(semantic, declaration.property_name_id, "white-space")) property = 66u;
+        if (style.regions3_profile != 0u)
+        {
+            if (string_equal(semantic, declaration.property_name_id, "flow-into")) property = 266u;
+            else if (string_equal(semantic, declaration.property_name_id, "flow-from")) property = 267u;
+            else if (string_equal(semantic, declaration.property_name_id, "region-overflow")) property = 268u;
+            if (property >= 266u) return apply_region_declaration(semantic, declaration, property, style, priorities);
+        }
         if (style.multicol_rules_profile != 0u)
         {
             if (string_equal(semantic, declaration.property_name_id, "column-rule-width")) property = 262u;
@@ -27578,6 +27676,7 @@ namespace
         style.willchange1_profile = previous.willchange1_profile;
         style.multicol1_profile = previous.multicol1_profile;
         style.multicol_rules_profile = previous.multicol_rules_profile;
+        style.regions3_profile = previous.regions3_profile;
         style.css3_color_profile = previous.css3_color_profile;
         style.background3_profile = previous.background3_profile;
         style.text3_profile = previous.text3_profile;
@@ -27741,7 +27840,7 @@ namespace
             if (property == 10u || property == 72u || property == 73u) continue;
             priorities[property] = all_priority;
         }
-        for (uint16_t property = 255u; property < 266u; ++property)
+        for (uint16_t property = 255u; property < 269u; ++property)
             priorities[property] = all_priority;
     }
 
@@ -28079,7 +28178,31 @@ namespace
             uint8_t duplicate = 0u;
             for (uint16_t index = 0u; index < multicol1_records_.size(); ++index)
                 if (multicol1_records_[index].node_index == node_index) duplicate = 1u;
-            if (duplicate == 0u) return multicol1_records_.push_back(record);
+            if (duplicate == 0u)
+            {
+                const athena_status_t status = multicol1_records_.push_back(record);
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+            }
+        }
+        if (style.regions3_profile != 0u && style.region_flow_declaration != ATHENA_INVALID_ID16)
+        {
+            athena_region_flow_t record;
+            memset(&record, 0, sizeof(record));
+            record.node_index = node_index;
+            record.declaration_index = style.region_flow_declaration;
+            record.flow_name_id = style.region_flow_name_id;
+            record.kind = style.region_flow_kind;
+            record.flags = style.region_flow_kind == ATHENA_REGION_OVERFLOW &&
+                style.region_overflow != 0u ? ATHENA_REGION_FLOW_BREAK : 0u;
+            uint8_t duplicate = 0u;
+            for (uint16_t index = 0u; index < region_records_.size(); ++index)
+                if (region_records_[index].node_index == node_index &&
+                    region_records_[index].kind == record.kind) duplicate = 1u;
+            if (duplicate == 0u)
+            {
+                const athena_status_t status = region_records_.push_back(record);
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+            }
         }
         return ATHENA_STATUS_SUCCESS;
     }
@@ -39479,6 +39602,7 @@ namespace
                 style.willchange1_profile = willchange1_;
                 style.multicol1_profile = multicol1_;
                 style.multicol_rules_profile = multicol_rules_;
+                style.regions3_profile = regions3_;
                 style.css3_color_profile = (uint8_t)(color3_ || background3_ || border3_);
                 style.background3_profile = background3_;
                 style.border3_profile = border3_;
@@ -39526,7 +39650,7 @@ namespace
                     css1_line_height_refresh(style);
                 }
                 if (display3_ != 0u) display3_from_legacy(style);
-                priority priorities[266];
+                priority priorities[269];
                 memset(priorities, 0, sizeof(priorities));
                 status = gather_rules(semantic, index, candidates_);
                 if (status == ATHENA_STATUS_SUCCESS)
@@ -41022,6 +41146,27 @@ namespace
             status = add_records(sections, ATHENA_PACKAGE_SECTION_MULTICOL_RULES_1,
                 multicol_rule_records_.data(), (uint16_t)sizeof(athena_multicol_rule_t),
                 multicol_rule_records_.size(), 4u);
+        if (regions3_ != 0u)
+        {
+            for (uint16_t index = 1u; index < region_records_.size(); ++index)
+            {
+                const athena_region_flow_t record = region_records_[index];
+                uint16_t position = index;
+                while (position != 0u &&
+                    (region_records_[position - 1u].node_index > record.node_index ||
+                     (region_records_[position - 1u].node_index == record.node_index &&
+                      region_records_[position - 1u].kind > record.kind)))
+                {
+                    region_records_[position] = region_records_[position - 1u];
+                    --position;
+                }
+                region_records_[position] = record;
+            }
+            if (status == ATHENA_STATUS_SUCCESS)
+                status = add_records(sections, ATHENA_PACKAGE_SECTION_REGION_FLOW_3,
+                    region_records_.data(), (uint16_t)sizeof(athena_region_flow_t),
+                    region_records_.size(), 2u);
+        }
         if (willchange1_ != 0u)
         {
             for (uint16_t index = 1u; index < willchange1_records_.size(); ++index)
@@ -44745,6 +44890,8 @@ namespace
                 athena_feature_set_contains_extension(&feature_extensions, ATHENA_FEATURE_MULTICOL_1) != 0u));
             layout.set_multicol_rules((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST &&
                 athena_feature_set_contains_extension(&feature_extensions, ATHENA_FEATURE_MULTICOL_RULES) != 0u));
+            layout.set_regions3((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST &&
+                athena_feature_set_contains_extension(&feature_extensions, ATHENA_FEATURE_REGIONS_3) != 0u));
             layout.set_html50_controls((uint8_t)((config.optional_features[
                 ATHENA_FEATURE_HTML_5_0_CONTROLS / ATHENA_FEATURE_BITS_PER_WORD] &
                 (uint16_t)(1u << (ATHENA_FEATURE_HTML_5_0_CONTROLS % ATHENA_FEATURE_BITS_PER_WORD))) != 0u));

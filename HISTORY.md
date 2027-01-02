@@ -7944,3 +7944,33 @@
    - Полный VS2026 CTest — **1 705/1 705 за 121.10 s**. Committed native verifier завершил **395 tests**: `Native solution verification passed: vs26`, exit code 0.
    - Manifest gate — **1 311 cases / 2 370 mappings**, solutions **5/5**, registry **1 099 / 215 PASS**, feature generator — zero changed files, `git diff --check` и final evidence `--check` прошли.
    - Non-solid styles, spanner rule segmentation, functional colors с embedded spaces и complete Multi-column Layout 1 не объявляются. До полной compiler/CI матрицы — **42 пункта**. Следующий этап — **5.14.4.4 Historical Regions 3**.
+
+
+## 2027-01-02 — Этап 5.14.4.4: Historical Regions declarations
+
+1. **Feature, records и C99 API.**
+   - Добавлены default-on `ATHENA_REGIONS3_ENABLED`, feature **122** и optional section **166** для historical Regions 3. Manifest directive `regions3` включает модуль под `css-profile css3`.
+   - 12-byte `athena_region_flow_t` хранит node/declaration, optional canonical flow-name ID, kind и break flags. Records отсортированы по `(node, kind)`.
+   - Добавлены `athena_region_flow_at()` и binary `athena_region_flow()` с проверкой versions/strides/order, declaration/property consistency, element kinds и name IDs.
+   - Runtime disable возвращает `UNSUPPORTED_FEATURE`, compile-disabled APIs — `NOT_COMPILED`. Records не создают region chains или reflow.
+
+2. **Cascade и invalid handling.**
+   - Поддержаны `flow-into`, `flow-from` и `region-overflow: auto|break`, включая `none`, `initial`, `inherit` и `unset`.
+   - Flow names используют существующий canonical string pool, дополнительных строк или runtime caches не требуется.
+   - Invalid values и CSS-wide keywords внешего вида `revert/revert-layer/default` не создают partial records. Multicol serializer больше не завершает `apply_rules` раньше добавления Regions records.
+
+3. **Case и executable tests.**
+   - Добавлен `001312_css3_regions`: независимые `flow-into: content`, `flow-from: content` и `region-overflow: break` на трёх элементов, чтобы один declaration slot не скрывал разные cases.
+   - Package — **3 904 bytes / 30 sections / 3 records**, FNV-1a **`0xBFC2ED50`**, RGBA **`0xB4422A85`**, два sequential reads. Emit — **3 commands/batches/draw calls**.
+   - C99 smoke проверяет canonical names, kinds, break flag, geometry, runtime disable и malformed reserved field. Disabled test проверяет extension, D3D11 — reference parity.
+   - Invalid profile/duplicate manifests и invalid values проверены. Repeated/reversed-source-order/CRLF bakes побайтово детерминированы. Добавлены English README/case/docs, capture и evidence runner.
+
+4. **Brave support oracle и итоговый gate.**
+   - Brave **159.1.101.68**, 640×480, DPR 1 сообщает `CSS.supports=false` для всех historical properties и `undefined` computed values. Pixel comparison — no-reflow baseline, не доказательство region chains.
+   - Reference и D3D11 совпали с Brave — **0 / 307 200 differing pixels** при допуске 0.1%.
+   - Полный VS2026 CTest — **1 709/1 709 за 115.47 s**. Committed native verifier завершил **398 tests**: `Native solution verification passed: vs26`, exit code 0.
+   - Manifest gate — **1 312 cases / 2 370 mappings**, solutions **5/5**, registry **1 099 / 215 PASS**, feature generator — zero changed files, `git diff --check` и final evidence `--check` прошли.
+
+5. **Registration и границы поддержки.**
+   - CMake/CTest, test manifest, manifest validator, native verifier и committed solutions получили main/disabled/D3D11/corpus targets. GUID **2D0–2D3** добавлены во все версии; project counts — **478/478/546/546/546**, native registration — **397 VS2013 tests**.
+   - Region chains, content reflow и complete historical Regions 3 остаются pending. До полной compiler/CI матрицы — **41 пункт**. Следующий этап — **5.14.4.5 Shapes/Exclusions и pagination**.

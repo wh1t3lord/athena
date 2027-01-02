@@ -1,0 +1,2 @@
+#source { flow-into: revert; }
+#target { region-overflow: invalid; }

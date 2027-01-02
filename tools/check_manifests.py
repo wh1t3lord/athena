@@ -195,6 +195,7 @@ from willchange_evidence import outputs as generate_willchange_evidence
 from multicol_evidence import outputs as generate_multicol_evidence
 from multicol_balance_evidence import outputs as generate_multicol_balance_evidence
 from multicol_rules_evidence import outputs as generate_multicol_rules_evidence
+from regions_evidence import outputs as generate_regions_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -369,11 +370,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 474),
-        "vs17": ("v141", 474),
-        "vs19": ("v142", 542),
-        "vs22": ("v143", 542),
-        "vs26": ("v145", 542),
+        "vs13": ("v120", 478),
+        "vs17": ("v141", 478),
+        "vs19": ("v142", 546),
+        "vs22": ("v143", 546),
+        "vs26": ("v145", 546),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -11178,6 +11179,69 @@ def validate_multicol_rules():
         fail("Multicol rules implementation is missing")
 
 
+def validate_regions():
+    directory = ROOT / "tests/cases/001312_css3_regions/golden"
+    fields = golden_fields(directory, "regions-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 122), ("records", 3), ("browser_records", 3),
+            ("commands", 3), ("batches", 3), ("draw_calls", 3), ("negative_manifests", 2),
+            ("invalid_values_ignored", 1), ("runtime_disable_rejected", 1),
+            ("compile_disable_rejected", 1), ("malformed_record_rejected", 1),
+            ("package_bytes", 3904), ("package_sections", 30), ("rgba_fnv1a", 0xB4422A85),
+            ("sequential_reads", 2), ("raster_differing_pixels", 0), ("raster_total_pixels", 307200),
+            ("raster_threshold_pass", 1), ("raster_exact", 1), ("deterministic_repeated", 1),
+            ("deterministic_reversed_crlf", 1), ("flow_into", 1), ("flow_from", 1),
+            ("region_overflow", 1), ("reflow", 0), ("region_chains", 0),
+            ("browser_regions_supported", 0), ("complete_regions3", 0), ("browser_identical_claimed", 0),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Regions manifest mismatch: " + key)
+    if fields["profile"] != "CSS_REGIONS_3_DECLARATIONS" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0xBFC2ED50" or fields["pixel_scope"] != "regions-declarations-no-reflow" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Regions profile/status/identity mismatch")
+    for path, content in generate_regions_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Regions reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "regions-v1.json").read_text(encoding="utf-8"))
+    expected = evidence["package"]
+    binary = (directory / "regions-v1.athb").read_bytes()
+    rgba = (directory / "regions-v1.rgba").read_bytes()
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or evidence["feature_id"] != 122 or \
+            evidence["records"] != 3 or len(binary) != 3904 or \
+            expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)) or \
+            expected["sequential_reads"] != 2 or not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or not evidence["deterministic_crlf_sources"]:
+        fail("Regions package/evidence identity mismatch")
+    metadata = json.loads((directory / "browser-regions.json").read_text(encoding="utf-8"))
+    if metadata["browser_version"] != evidence["browser"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256((directory / "browser-regions.png").read_bytes()).hexdigest() or \
+            len(metadata["records"]) != 3 or any(metadata["supports"][key] for key in ("into", "from", "overflow")):
+        fail("Regions Brave support/capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("flow_into", "flow_from", "region_overflow"):
+        if not scope[key]:
+            fail("Regions implemented-scope mismatch: " + key)
+    for key in ("reflow", "region_chains", "browser_regions_supported", "complete_regions3",
+                "browser_identical_claimed"):
+        if scope[key]:
+            fail("Regions scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_regions_smoke", "athena_regions_disabled_smoke",
+                   "athena_regions_d3d11_smoke", "athena_regions_corpus",
+                   "athena_implementation_regions3_disabled_cpp11"):
+        if target not in cmake:
+            fail("Regions CTest registration is incomplete: " + target)
+    source = (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8")
+    header = (ROOT / "athena.h").read_text(encoding="utf-8")
+    if "apply_region_declaration" not in source or "region_records_" not in source or \
+            "ATHENA_FEATURE_REGIONS_3 = 122" not in header or \
+            "ATHENA_PACKAGE_SECTION_REGION_FLOW_3 = 166" not in header or \
+            "athena_region_flow_at" not in header:
+        fail("Regions implementation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -11696,8 +11760,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 394:
-        fail("VS2013 runner must invoke 394 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 397:
+        fail("VS2013 runner must invoke 397 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -12077,6 +12141,7 @@ def main():
         validate_multicol()
         validate_multicol_balance()
         validate_multicol_rules()
+        validate_regions()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()
@@ -12188,6 +12253,7 @@ def main():
     print("CSS Multicol: 3 containers, 15 exact item DOMRects, exact Brave pixels: PASS")
     print("CSS Multicol balance: 2 auto-height containers, 7 exact DOMRects, exact Brave pixels: PASS")
     print("CSS Multicol rules: 2 exact paint records, 7 item DOMRects, exact Brave pixels: PASS")
+    print("Historical Regions: 3 flow records, no reflow claim, exact Brave pixels: PASS")
     print("CSS1 acceptance: 53 properties, 6 behaviors, 59 registry links, 23 focused cases: PASS")
     print("CSS2 selectors: 44 exact colors, 192 exact geometry, 44 exact glyph-Y, 22 commands: PASS")
     print("CSS2 origins: 5 author exact, 4 spec-golden ranks, 40 exact geometry, 9 normalized glyph-Y: PASS")

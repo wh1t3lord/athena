@@ -1219,6 +1219,15 @@ $tests = @(
     @{ Name = 'athena_multicol_rules_disabled_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_multicol_rules_d3d11_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001311_css3_multicol_rules\golden\rules-v1.athb')
+    ) },
+    @{ Name = 'athena_regions_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001312_css3_regions\golden\regions-v1.athb'),
+        (Join-Path $root "build\ide\$Version\athena-regions.json"),
+        (Join-Path $root "build\ide\$Version\regions-v1.rgba")
+    ) },
+    @{ Name = 'athena_regions_disabled_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_regions_d3d11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001312_css3_regions\golden\regions-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

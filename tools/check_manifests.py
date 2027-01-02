@@ -182,6 +182,7 @@ from grid1_writing_evidence import outputs as generate_grid1_writing_evidence
 from grid1_acceptance_evidence import outputs as generate_grid1_acceptance_evidence
 from grid1_upstream_evidence import outputs as generate_grid1_upstream_evidence
 from grid1_vertical_baseline_evidence import outputs as generate_grid1_vertical_baseline_evidence
+from transform2d_translate_evidence import outputs as generate_transform2d_translate_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -356,11 +357,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 425),
-        "vs17": ("v141", 425),
-        "vs19": ("v142", 492),
-        "vs22": ("v143", 492),
-        "vs26": ("v145", 492),
+        "vs13": ("v120", 429),
+        "vs17": ("v141", 429),
+        "vs19": ("v142", 496),
+        "vs22": ("v143", 496),
+        "vs26": ("v145", 496),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -10179,6 +10180,88 @@ def validate_grid1_vertical_baseline():
         fail("Grid vertical baseline implementation is missing")
 
 
+def validate_transform2d_translate():
+    directory = ROOT / "tests/cases/001299_css3_transform_translate/golden"
+    fields = golden_fields(directory, "translate-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 112), ("transform_records", 10),
+            ("record_bytes", 40), ("clip_records", 10), ("text_runs", 1), ("glyphs", 1),
+            ("commands", 11), ("batches", 11), ("draw_calls", 11), ("negative_manifests", 2),
+            ("runtime_disable_rejected", 1), ("compile_disable_rejected", 1),
+            ("malformed_record_rejected", 1), ("package_bytes", 30656), ("package_sections", 35),
+            ("rgba_fnv1a", 0xF1AAC345), ("sequential_reads", 2), ("browser_rectangles_exact", 10),
+            ("browser_matrices_exact", 10), ("browser_origins_exact", 10), ("browser_glyphs_exact", 1),
+            ("raster_differing_pixels", 0), ("raster_total_pixels", 307200),
+            ("raster_threshold_pass", 1), ("raster_exact", 1), ("deterministic_repeated", 1),
+            ("deterministic_reversed_crlf", 1), ("length_translation", 1),
+            ("percentage_translation", 1), ("translation_composition", 1), ("nested_translation", 1),
+            ("used_transform_origin", 1), ("none_initial_unset", 1), ("inherit", 1),
+            ("scale_rotate_skew_matrix", 0), ("animations_transitions", 0),
+            ("complete_css_transforms1", 0),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Transform translate manifest mismatch: " + key)
+    if fields["profile"] != "CSS_TRANSFORMS_1_TRANSLATE" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0x009D5EC5" or \
+            fields["pixel_scope"] != "translated-backgrounds-transparent-glyph-geometry" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Transform translate profile/status/identity mismatch")
+    for path, content in generate_transform2d_translate_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Transform translate reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "translate-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_TRANSFORMS_1_TRANSLATE" or \
+            evidence["status"] != "PASS" or evidence["feature_id"] != 112 or \
+            evidence["transform_records"] != 10 or evidence["record_bytes"] != 40 or \
+            evidence["commands"] != 11 or evidence["batches"] != 11 or evidence["draw_calls"] != 11 or \
+            not evidence["browser_pixel_exact"] or not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or not evidence["deterministic_crlf_sources"] or \
+            not evidence["runtime_disable_rejected"] or not evidence["compile_disable_rejected"] or \
+            not evidence["malformed_record_rejected"]:
+        fail("Transform translate evidence inventory mismatch")
+    binary = (directory / "translate-v1.athb").read_bytes()
+    expected = evidence["package"]
+    if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["sections"] != 35 or expected["sequential_reads"] != 2:
+        fail("Transform translate package identity mismatch")
+    rgba = (directory / "translate-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("Transform translate RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["rectangles_exact"] != 10 or browser["matrices_exact"] != 10 or \
+            browser["origins_exact"] != 10 or browser["glyphs_exact"] != 1 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or not pixel["threshold_pass"]:
+        fail("Transform translate Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-translate.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-translate.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("Transform translate Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("length_translation", "percentage_translation", "translation_composition",
+                "nested_translation", "used_transform_origin", "none_initial_unset", "inherit"):
+        if not scope[key]:
+            fail("Transform translate implemented-scope mismatch: " + key)
+    for key in ("scale_rotate_skew_matrix", "animations_transitions", "complete_css_transforms1",
+                "browser_identical_claimed"):
+        if scope[key]:
+            fail("Transform translate scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_transform_translate_smoke", "athena_transform_translate_disabled_smoke",
+                   "athena_transform_translate_d3d11_smoke", "athena_transform_translate_corpus",
+                   "athena_implementation_transforms1_disabled_cpp11"):
+        if target not in cmake:
+            fail("Transform translate CTest registration is incomplete: " + target)
+    source = (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8")
+    header = (ROOT / "athena.h").read_text(encoding="utf-8")
+    if "transform2d_apply" not in source or "ATHENA_FEATURE_TRANSFORMS_1 = 112" not in header or \
+            "ATHENA_PACKAGE_SECTION_TRANSFORM_2D_1 = 124" not in header:
+        fail("Transform translate implementation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -10697,8 +10780,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 355:
-        fail("VS2013 runner must invoke 355 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 358:
+        fail("VS2013 runner must invoke 358 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -11065,6 +11148,7 @@ def main():
         validate_grid1_acceptance()
         validate_grid1_upstream()
         validate_grid1_vertical_baseline()
+        validate_transform2d_translate()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

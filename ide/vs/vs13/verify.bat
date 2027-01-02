@@ -384,6 +384,9 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_grid_upstream_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001297_css3_grid_upstream\golden\explicit-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_grid_vertical_baseline_smoke.exe" "%ATHENA_ROOT%\tests\cases\001298_css3_grid_vertical_baseline\golden\baseline-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\grid1-vertical-baseline-pixel.rgba" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_css3_grid_vertical_baseline_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001298_css3_grid_vertical_baseline\golden\baseline-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_transform_translate_smoke.exe" "%ATHENA_ROOT%\tests\cases\001299_css3_transform_translate\golden\translate-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\transform-translate-pixel.rgba" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_transform_translate_disabled_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_transform_translate_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001299_css3_transform_translate\golden\translate-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

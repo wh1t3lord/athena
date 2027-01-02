@@ -7498,3 +7498,36 @@
    - Committed VS2026 verifier собрал solution и завершил **355 native tests**, включая новые C99 и D3D11/reference calls: `Native solution verification passed: vs26`, exit code 0.
    - Manifest gate, feature registry, evidence `--check` и `git diff --check` успешны. Build artifacts находятся только под `build/`.
    - Этапы **5.12/5.12.2/5.12.5** отмечены завершёнными как documented bounded Grid1 profile. Complete CSS Grid/WPT и visible font raster parity не объявляются. До полной compiler/CI матрицы — **56 пунктов**. Следующий этап — **5.13 Transforms/Animations/Transitions**.
+
+
+
+
+## 2027-01-02 — Этап 5.13.1: CSS 2D translation и used transform origin
+
+1. **Feature, ABI и bounded binary representation.**
+   - Добавлены `ATHENA_FEATURE_TRANSFORMS_1=112`, `ATHENA_TRANSFORMS1_ENABLED` default-on и optional `ATHENA_PACKAGE_SECTION_TRANSFORM_2D_1=124`.
+   - `athena_transform_2d_t` занимает **40 bytes** и хранит node/declaration IDs, matrix `(a,b,c,d,e,f)`, used origin и bit flags. Stride рассчитан на последующие scale/rotate/skew без breaking changes.
+   - C99 indexed/node lookups проверяют version/stride/order/flags/finite values/identity invariants/declaration IDs. Runtime disable возвращает `UNSUPPORTED_FEATURE`, compile-disabled APIs и invalid compiled extension — `NOT_COMPILED`, конфликт `NONE|TRANSLATE` — `UNSUPPORTED_FORMAT`.
+
+2. **Translation parser и computed values.**
+   - Реализованы `translate()`, `translateX()` и `translateY()` с linear bounded parsing, composition слева направо и отслеживанием nested parentheses для `calc()` без AST.
+   - `box3_atom` разрешает px, percentages, em/rem и calc через существующий evaluator; signed margins profile используется для отрицательных translations. Comma/whitespace parsing проверяет empty/trailing arguments, неподдержанные functions явно возвращают `UNSUPPORTED_FEATURE`.
+   - `transform-origin` поддерживает lengths, percentages, center/left/right/top/bottom, one/two-value forms и reorder. Used origin разрешается относительно border box. `none`, `initial`, `unset`, inherited matrices/origins сохраняют корректные records.
+   - Brave capture расширен полями `transform` и `transformOrigin`; все **10 computed matrices и 10 origins** совпадают.
+
+3. **Post-layout geometry и rendering.**
+   - Translation выполняется после normal flow, Flexbox, Grid и Writing Modes. `css2_page_shift` перемещает полное subtree: boxes, text runs, glyphs и list-image requests, поэтому sibling flow не изменяется.
+   - Nested transforms и `inherit` применяются в preorder к уже вычисленному parent record. Матрица в package остаётся собственным computed transform элемента, а layout содержит конечные координаты после всех parent transforms.
+   - Мatched load по-прежнему выполняет два sequential reads и не вызывает CSS parser, matrix evaluation, DOM rebuild или pointer fixups. Новых static/global variables нет.
+
+4. **Case и Brave/D3D11 evidence.**
+   - Добавлен `tests/cases/001299_css3_transform_translate`: lengths, percentages, composition, nested transforms, inherit/none/initial/unset и transparent Ahem glyph для geometry.
+   - Все **10 DOMRects** и glyph `(45,145)` совпадают. Package — **30 656 bytes / 35 sections / 10 records / 11 commands/batches/draw calls / 1 glyph**, FNV-1a `0x009D5EC5`; RGBA — `0xF1AAC345`.
+   - Brave **159.1.101.68**, 640×480, DPR 1: **0 / 307 200 pixels**. D3D11/reference RGBA и statistics совпадают. Repeated/reversed/CRLF bakes детерминированы; два invalid manifests отклоняются.
+   - Добавлены English README/case.txt/docs, evidence runner, CMake/CTest registration и manifest validator. GUID **29E/29F/2A0/2A1** добавлены во все solutions.
+
+5. **Gate и границы поддержки.**
+   - Focused CTest — **4/4 за 1.10 s**; полный VS2026 CTest — **1 656/1 656 за 65.14 s**.
+   - Committed VS2026 verifier завершил **358 native tests**, включая main/disabled/D3D11 checks: `Native solution verification passed: vs26`, exit code 0.
+   - Manifest gate — **1 299 cases / 2 370 mappings**, solutions **429/429/496/496/496**, solutions **5/5**, native registration **358**, registry **1 099 / 215 PASS**, zero changed files.
+   - Scale, rotation, skew, general matrix, animations, transitions и complete CSS Transforms Level 1 не объявляются. До полной compiler/CI матрицы — **55 пунктов**. Следующий этап — **5.13.2 Scale/rotate/skew и general matrix**.

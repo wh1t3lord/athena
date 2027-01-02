@@ -487,6 +487,9 @@
 #ifndef ATHENA_GRID1_ENABLED
     #define ATHENA_GRID1_ENABLED 1
 #endif
+#ifndef ATHENA_TRANSFORMS1_ENABLED
+    #define ATHENA_TRANSFORMS1_ENABLED 1
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 1
 #endif
@@ -830,6 +833,9 @@
 #ifndef ATHENA_GRID1_ENABLED
     #define ATHENA_GRID1_ENABLED 0
 #endif
+#ifndef ATHENA_TRANSFORMS1_ENABLED
+    #define ATHENA_TRANSFORMS1_ENABLED 0
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 0
 #endif
@@ -1049,7 +1055,8 @@ enum
     ATHENA_FEATURE_RUBY_1 = 108,
     ATHENA_FEATURE_LOGICAL_1 = 109,
     ATHENA_FEATURE_FLEXBOX_1 = 110,
-    ATHENA_FEATURE_GRID_1 = 111
+    ATHENA_FEATURE_GRID_1 = 111,
+    ATHENA_FEATURE_TRANSFORMS_1 = 112
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -1446,6 +1453,7 @@ enum
     ATHENA_PACKAGE_SECTION_GRID_ITEM_1 = 121,
     ATHENA_PACKAGE_SECTION_GRID_ALIGNMENT_1 = 122,
     ATHENA_PACKAGE_SECTION_GRID_ITEM_ALIGNMENT_1 = 123,
+    ATHENA_PACKAGE_SECTION_TRANSFORM_2D_1 = 124,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -4400,6 +4408,31 @@ enum
     ATHENA_CSS3_GRID_ALIGNMENT_LAST_BASELINE = 16
 };
 
+typedef struct athena_transform_2d_t
+{
+    uint16_t node_index;
+    uint16_t declaration_index;
+    float matrix[6];
+    float origin[2];
+    uint8_t flags;
+    uint8_t reserved;
+    uint16_t reserved2;
+} athena_transform_2d_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_transform_2d_t) == 40u,
+    "athena_transform_2d_t must remain exactly 40 bytes");
+
+enum
+{
+    ATHENA_TRANSFORM_2D_NONE = 1,
+    ATHENA_TRANSFORM_2D_TRANSLATE = 2,
+    ATHENA_TRANSFORM_2D_ORIGIN = 4,
+    ATHENA_TRANSFORM_2D_INHERIT = 8,
+    ATHENA_TRANSFORM_2D_INITIAL = 16,
+    ATHENA_TRANSFORM_2D_UNSET = 32,
+    ATHENA_TRANSFORM_2D_FLAGS_MASK = 63
+};
+
 enum
 {
     ATHENA_CSS3_GRID_ITEM_COLUMN_EXPLICIT = 1,
@@ -6074,6 +6107,14 @@ athena_status_t athena_css3_grid_item_alignment_at(const athena_semantic_image_t
 athena_status_t athena_css3_grid_item_alignment(const athena_semantic_image_t* image,
     uint16_t node_index, const athena_feature_extension_t* extension,
     athena_css3_grid_item_alignment_t* record) ATHENA_NOEXCEPT;
+/** Returns one baked 2D matrix and used origin from optional section 124. */
+athena_status_t athena_transform_2d_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_transform_2d_t* record) ATHENA_NOEXCEPT;
+/** Looks up a baked 2D matrix and used origin by preorder node. */
+athena_status_t athena_transform_2d(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_transform_2d_t* record) ATHENA_NOEXCEPT;
 
 /** Produces one deterministic rect fragment for a styled border side. Increasing
  * rect_index until zero enumerates the side without allocation or style caches. */
@@ -7668,6 +7709,12 @@ athena_feature_set_t athena_get_compiled_feature_extensions(void) ATHENA_NOEXCEP
     set.words[(ATHENA_FEATURE_GRID_1 - ATHENA_FEATURE_EXTENSION_BASE) /
         ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
         ((ATHENA_FEATURE_GRID_1 - ATHENA_FEATURE_EXTENSION_BASE) %
+            ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_TRANSFORMS1_ENABLED
+    set.words[(ATHENA_FEATURE_TRANSFORMS_1 - ATHENA_FEATURE_EXTENSION_BASE) /
+        ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
+        ((ATHENA_FEATURE_TRANSFORMS_1 - ATHENA_FEATURE_EXTENSION_BASE) %
             ATHENA_FEATURE_BITS_PER_WORD));
 #endif
     return set;
@@ -31623,6 +31670,121 @@ athena_status_t athena_css3_grid_item_alignment_at(const athena_semantic_image_t
 athena_status_t athena_css3_grid_item_alignment(const athena_semantic_image_t* image,
     uint16_t node_index, const athena_feature_extension_t* extension,
     athena_css3_grid_item_alignment_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)node_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+#endif
+
+#if ATHENA_TRANSFORMS1_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+static athena_status_t athena_detail_transforms1_extension(
+    const athena_feature_extension_t* extension) ATHENA_NOEXCEPT
+{
+    if (extension == 0) return ATHENA_STATUS_SUCCESS;
+    const athena_status_t status = athena_feature_extension_validate(extension);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    const uint16_t relative = ATHENA_FEATURE_TRANSFORMS_1 - ATHENA_FEATURE_EXTENSION_BASE;
+    return (extension->enabled_features[relative / ATHENA_FEATURE_BITS_PER_WORD] &
+        (uint16_t)((uint16_t)1u << (relative % ATHENA_FEATURE_BITS_PER_WORD))) != 0u ?
+        (athena_status_t)ATHENA_STATUS_SUCCESS : (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+}
+
+static athena_status_t athena_detail_transform_2d_view(const athena_semantic_image_t* image,
+    athena_package_section_view_t* view) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_semantic_valid(image)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (!athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_TRANSFORM_2D_1, &section)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    const athena_status_t status = athena_package_section_view(&image->package->header,
+        image->package->payload, &section, view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view->version != ATHENA_PACKAGE_SECTION_VERSION || view->flags != 0u ||
+        view->stride != sizeof(athena_transform_2d_t)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    uint16_t previous_node = 0u;
+    for (uint16_t index = 0u; index < view->count; ++index)
+    {
+        athena_transform_2d_t record;
+        memcpy(&record, view->data + (size_t)index * sizeof(record), sizeof(record));
+        if (record.node_index >= image->nodes.count || record.reserved != 0u || record.reserved2 != 0u ||
+            (record.flags & (uint8_t)~ATHENA_TRANSFORM_2D_FLAGS_MASK) != 0u ||
+            ((record.flags & ATHENA_TRANSFORM_2D_NONE) != 0u &&
+                (record.flags & ATHENA_TRANSFORM_2D_TRANSLATE) != 0u) ||
+            (record.declaration_index != ATHENA_INVALID_ID16 &&
+                record.declaration_index >= image->declarations.count) ||
+            (index != 0u && record.node_index <= previous_node)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        for (uint8_t part = 0u; part < 6u; ++part)
+            if (record.matrix[part] != record.matrix[part] || record.matrix[part] < -1000000.0f ||
+                record.matrix[part] > 1000000.0f) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        for (uint8_t part = 0u; part < 2u; ++part)
+            if (record.origin[part] != record.origin[part] || record.origin[part] < -1000000.0f ||
+                record.origin[part] > 1000000.0f) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        if ((record.flags & ATHENA_TRANSFORM_2D_NONE) != 0u &&
+            (record.matrix[0] != 1.0f || record.matrix[1] != 0.0f || record.matrix[2] != 0.0f ||
+                record.matrix[3] != 1.0f || record.matrix[4] != 0.0f || record.matrix[5] != 0.0f))
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        if ((record.flags & ATHENA_TRANSFORM_2D_TRANSLATE) != 0u &&
+            (record.matrix[0] != 1.0f || record.matrix[1] != 0.0f || record.matrix[2] != 0.0f ||
+                record.matrix[3] != 1.0f)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        previous_node = record.node_index;
+    }
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_transform_2d_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_transform_2d_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_transforms1_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_transform_2d_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (record_index >= view.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memcpy(record, view.data + (size_t)record_index * sizeof(*record), sizeof(*record));
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_transform_2d(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_transform_2d_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_transforms1_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    if (!athena_detail_semantic_valid(image) || node_index >= image->nodes.count)
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_transform_2d_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    uint16_t left = 0u, right = view.count;
+    while (left < right)
+    {
+        const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+        athena_transform_2d_t candidate;
+        memcpy(&candidate, view.data + (size_t)middle * sizeof(candidate), sizeof(candidate));
+        if (candidate.node_index < node_index) left = (uint16_t)(middle + 1u);
+        else right = middle;
+    }
+    if (left == view.count) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    memcpy(record, view.data + (size_t)left * sizeof(*record), sizeof(*record));
+    return record->node_index == node_index ? (athena_status_t)ATHENA_STATUS_SUCCESS :
+        (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT;
+}
+#else
+athena_status_t athena_transform_2d_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_transform_2d_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)record_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_transform_2d(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_transform_2d_t* record) ATHENA_NOEXCEPT
 {
     (void)image; (void)node_index; (void)extension; (void)record;
     return ATHENA_STATUS_NOT_COMPILED;

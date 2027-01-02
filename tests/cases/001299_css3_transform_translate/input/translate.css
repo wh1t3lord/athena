@@ -1,0 +1,15 @@
+* { margin: 0; padding: 0; font-family: Ahem; color: transparent; }
+html, body { width: 640px; height: 480px; }
+.box { position: absolute; width: 30px; height: 20px; background: #ff0000; }
+#length { left: 10px; top: 20px; width: 40px; height: 30px; transform: translate(15px, -5px); transform-origin: 5px 6px; background: #00ff00; }
+#percent { left: 100px; top: 20px; width: 40px; height: 40px; transform: translate(25%, 50%); transform-origin: 25% 50%; background: #0000ff; }
+#multiple { left: 190px; top: 20px; transform: translateX(10px) translateY(20px) translate(-5px, 5px); transform-origin: left top; background: #ffa500; }
+.parent { width: 80px; height: 60px; background: #ff69b4; }
+.child { width: 20px; height: 20px; background: #00ffff; }
+#parent { left: 10px; top: 120px; transform: translate(20px, 10px); }
+#child { left: 10px; top: 10px; transform: translate(5px, 5px); }
+#inherit-parent { left: 120px; top: 120px; width: 60px; height: 50px; transform: translate(10px, 20px); transform-origin: 10px 15px; }
+#inherit-child { left: 5px; top: 5px; transform: inherit; transform-origin: inherit; }
+#none { left: 220px; top: 120px; transform: none; transform-origin: 5px 6px; background: #808080; }
+#initial { left: 280px; top: 120px; transform: translate(20px, 20px); transform: initial; background: #008000; }
+#unset { left: 340px; top: 120px; transform: unset; background: #800080; }

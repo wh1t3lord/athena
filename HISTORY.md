@@ -7912,3 +7912,35 @@
 5. **Registration и границы поддержки.**
    - CMake/CTest, test manifest, manifest validator, native verifier и committed solutions получили main/D3D11/corpus targets. GUID **2CA/2CB** добавлены во все версии; project counts — **470/470/538/538/538**, native registration — **391 VS2013 test**.
    - General N-column balancing, child fragmentation, column rules, overflow columns и complete Multi-column Layout 1 не объявляются. До полной compiler/CI матрицы — **43 пункта**. Следующий этап — **5.14.4.3 Multicol rules**.
+
+
+## 2027-01-02 — Этап 5.14.4.3: Multi-column rule painting
+
+1. **Feature, binary schema и C99 API.**
+   - Добавлены default-on `ATHENA_MULTICOL_RULES_ENABLED`, feature **121** и optional section **165**. Manifest directive `multicol-rules` требует предварительный `multicol1`.
+   - 28-byte `athena_multicol_rule_t` хранит rect, RGBA, owner/declaration IDs, style и active flags. `athena_multicol_rule_at()` проверяет versions/strides/order, declarations, element kinds и paint geometry.
+   - Runtime disable возвращает `UNSUPPORTED_FEATURE`, compile-disabled lookup — `NOT_COMPILED`. Runtime не создаёт layers, cache или GPU resources.
+
+2. **Cascade и shorthand.**
+   - Поддержаны `column-rule`, `column-rule-width`, `column-rule-style`, `column-rule-color`, thin/medium/thick и numeric widths, `none/hidden/solid`, CSS3 colors и `currentColor` default.
+   - Priority slots 262–265 не конфликтуют с Multicol и Will Change. Shorthand tokens интернируются до canonical remap через scratch-owned source bytes.
+   - Invalid styles, negative widths и malformed declarations не создают partial records.
+
+3. **Geometry и paint validation.**
+   - Solid rules создаются после окончательного definite/balanced layout. Каждый record центрируется в gap, ограничен его шириной и не меняет track widths.
+   - Paint builder добавляет rules после содержимого в существующий batch pipeline. `athena_detail_multicol_rule_command()` разрешает rectangle только при совпадении owner, geometry, RGBA, style и active flags с section 165.
+   - Два sequential reads сохраняются; matched binary не требует parsing, allocations, DOM rebuild или relayout.
+
+4. **Case и executable tests.**
+   - Добавлен `001311_css3_multicol_rules`: definite container с red rule и balanced auto-height container с blue rule, семь non-fragmented children.
+   - Package — **7 040 bytes / 34 sections / 2 containers / 7 items / 2 rule records**, FNV-1a **`0x42304BA6`**, RGBA **`0xED9B6285`**, два sequential reads. Emit — **11 commands/batches/draw calls**.
+   - Definite record: x=173, width 4, height 100. Balanced: x=174, width 2, height 120. Gap 20px, track 145px.
+   - C99 smoke проверяет item DOMRects, rule geometry/colors, runtime disable и malformed reserved field. Disabled test проверяет extension, D3D11 — reference parity.
+   - Invalid profile/duplicate manifests и unsupported values проверены. Repeated/reversed-source-order/CRLF bakes побайтово детерминированы. Добавлены English README/case/docs, capture и evidence runner.
+
+5. **Brave, registration и итоговый gate.**
+   - Brave **159.1.101.68**, 640×480, DPR 1 подтвердил computed rule properties и все DOMRects. Reference/D3D11 PNG — **0 / 307 200 differing pixels** при допуске 0.1%.
+   - CMake/CTest, test manifest, manifest validator, native verifier и committed solutions получили main/disabled/D3D11/corpus targets. GUID **2CC–2CF** добавлены во все версии; project counts — **474/474/542/542/542**, native registration — **394 VS2013 tests**.
+   - Полный VS2026 CTest — **1 705/1 705 за 121.10 s**. Committed native verifier завершил **395 tests**: `Native solution verification passed: vs26`, exit code 0.
+   - Manifest gate — **1 311 cases / 2 370 mappings**, solutions **5/5**, registry **1 099 / 215 PASS**, feature generator — zero changed files, `git diff --check` и final evidence `--check` прошли.
+   - Non-solid styles, spanner rule segmentation, functional colors с embedded spaces и complete Multi-column Layout 1 не объявляются. До полной compiler/CI матрицы — **42 пункта**. Следующий этап — **5.14.4.4 Historical Regions 3**.

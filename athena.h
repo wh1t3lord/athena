@@ -514,6 +514,9 @@
 #ifndef ATHENA_MULTICOL1_ENABLED
     #define ATHENA_MULTICOL1_ENABLED 1
 #endif
+#ifndef ATHENA_MULTICOL_RULES_ENABLED
+    #define ATHENA_MULTICOL_RULES_ENABLED 1
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 1
 #endif
@@ -884,6 +887,9 @@
 #ifndef ATHENA_MULTICOL1_ENABLED
     #define ATHENA_MULTICOL1_ENABLED 0
 #endif
+#ifndef ATHENA_MULTICOL_RULES_ENABLED
+    #define ATHENA_MULTICOL_RULES_ENABLED 0
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 0
 #endif
@@ -1112,7 +1118,8 @@ enum
     ATHENA_FEATURE_VARIABLES_1 = 117,
     ATHENA_FEATURE_CONTAINMENT = 118,
     ATHENA_FEATURE_WILL_CHANGE_1 = 119,
-    ATHENA_FEATURE_MULTICOL_1 = 120
+    ATHENA_FEATURE_MULTICOL_1 = 120,
+    ATHENA_FEATURE_MULTICOL_RULES = 121
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -1550,6 +1557,7 @@ enum
     ATHENA_PACKAGE_SECTION_WILL_CHANGE_PROPERTIES_1 = 162,
     ATHENA_PACKAGE_SECTION_MULTICOL_1 = 163,
     ATHENA_PACKAGE_SECTION_MULTICOL_ITEMS_1 = 164,
+    ATHENA_PACKAGE_SECTION_MULTICOL_RULES_1 = 165,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -3351,6 +3359,30 @@ enum
     ATHENA_MULTICOL_FILL_AUTO = 0x0008,
     ATHENA_MULTICOL_FLAGS_MASK = 0x000F,
     ATHENA_MULTICOL_SPAN_ALL = 0x0001
+};
+
+typedef struct athena_multicol_rule_t
+{
+    float x;
+    float y;
+    float width;
+    float height;
+    uint32_t rgba;
+    uint16_t node_index;
+    uint16_t declaration_index;
+    uint16_t style;
+    uint16_t reserved;
+} athena_multicol_rule_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_multicol_rule_t) == 28u,
+    "athena_multicol_rule_t must remain exactly 28 bytes");
+
+enum
+{
+    ATHENA_MULTICOL_RULE_NONE = 0,
+    ATHENA_MULTICOL_RULE_HIDDEN = 1,
+    ATHENA_MULTICOL_RULE_SOLID = 2,
+    ATHENA_MULTICOL_RULE_ACTIVE = 0x0001
 };
 
 enum
@@ -6360,6 +6392,10 @@ athena_status_t athena_multicol_item_at(const athena_semantic_image_t* image,
 athena_status_t athena_multicol_item(const athena_semantic_image_t* image,
     uint16_t node_index, const athena_feature_extension_t* extension,
     athena_multicol_item_t* record) ATHENA_NOEXCEPT;
+/** Returns one validated column-rule paint record from optional section 165. */
+athena_status_t athena_multicol_rule_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_multicol_rule_t* record) ATHENA_NOEXCEPT;
 
 /** Returns one CSS Color Level 3 computed record from versioned section 87. */
 athena_status_t athena_css3_color_record_at(const athena_semantic_image_t* image,
@@ -8466,6 +8502,12 @@ athena_feature_set_t athena_get_compiled_feature_extensions(void) ATHENA_NOEXCEP
     set.words[(ATHENA_FEATURE_MULTICOL_1 - ATHENA_FEATURE_EXTENSION_BASE) /
         ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
         ((ATHENA_FEATURE_MULTICOL_1 - ATHENA_FEATURE_EXTENSION_BASE) %
+            ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_MULTICOL_RULES_ENABLED
+    set.words[(ATHENA_FEATURE_MULTICOL_RULES - ATHENA_FEATURE_EXTENSION_BASE) /
+        ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
+        ((ATHENA_FEATURE_MULTICOL_RULES - ATHENA_FEATURE_EXTENSION_BASE) %
             ATHENA_FEATURE_BITS_PER_WORD));
 #endif
     return set;
@@ -27318,6 +27360,99 @@ athena_status_t athena_multicol_item(const athena_semantic_image_t* image,
 }
 #endif
 
+#if ATHENA_MULTICOL_RULES_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+static athena_status_t athena_detail_multicol_rules_extension(
+    const athena_feature_extension_t* extension) ATHENA_NOEXCEPT
+{
+    if (extension == 0) return ATHENA_STATUS_SUCCESS;
+    const athena_status_t status = athena_feature_extension_validate(extension);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    const uint16_t relative = ATHENA_FEATURE_MULTICOL_RULES - ATHENA_FEATURE_EXTENSION_BASE;
+    return (extension->enabled_features[relative / ATHENA_FEATURE_BITS_PER_WORD] &
+        (uint16_t)((uint16_t)1u << (relative % ATHENA_FEATURE_BITS_PER_WORD))) != 0u ?
+        (athena_status_t)ATHENA_STATUS_SUCCESS : (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+}
+
+static athena_status_t athena_detail_multicol_rules_view(const athena_semantic_image_t* image,
+    athena_package_section_view_t* view) ATHENA_NOEXCEPT
+{
+    if (!athena_detail_semantic_valid(image)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (!athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_MULTICOL_RULES_1, &section)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    const athena_status_t status = athena_package_section_view(
+        &image->package->header, image->package->payload, &section, view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (view->version != ATHENA_PACKAGE_SECTION_VERSION ||
+        view->stride != sizeof(athena_multicol_rule_t) || view->flags != 0u)
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    uint16_t previous_node = 0u;
+    for (uint16_t index = 0u; index < view->count; ++index)
+    {
+        athena_multicol_rule_t record;
+        memcpy(&record, view->data + (size_t)index * sizeof(record), sizeof(record));
+        athena_dom_node_t node;
+        athena_css_declaration_t declaration;
+        athena_interned_string_t string;
+        athena_text_view_t property;
+        if (record.node_index >= image->nodes.count ||
+            (index != 0u && record.node_index < previous_node) || record.style > ATHENA_MULTICOL_RULE_SOLID ||
+            (record.reserved & (uint16_t)~ATHENA_MULTICOL_RULE_ACTIVE) != 0u ||
+            record.width < 0.0f || record.height < 0.0f ||
+            record.declaration_index >= image->declarations.count ||
+            !athena_dom_node(image, record.node_index, &node) ||
+            (node.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        memcpy(&declaration, image->declarations.data +
+            (size_t)record.declaration_index * sizeof(declaration), sizeof(declaration));
+        if (!athena_detail_semantic_string_at(image, declaration.property_name_id, &string, &property) ||
+            property.size < 11u || memcmp(property.data, "column-rule", 11u) != 0)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        previous_node = record.node_index;
+    }
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_multicol_rule_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_multicol_rule_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_multicol_rules_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t view;
+    const athena_status_t status = athena_detail_multicol_rules_view(image, &view);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (record_index >= view.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memcpy(record, view.data + (size_t)record_index * sizeof(*record), sizeof(*record));
+    return ATHENA_STATUS_SUCCESS;
+}
+
+static uint8_t athena_detail_multicol_rule_command(const athena_semantic_image_t* image,
+    uint16_t source_index, uint16_t node_index, float x, float y, float width, float height,
+    uint32_t rgba) ATHENA_NOEXCEPT
+{
+    athena_package_section_view_t view;
+    if (athena_detail_multicol_rules_view(image, &view) != ATHENA_STATUS_SUCCESS ||
+        source_index >= view.count) return 0u;
+    athena_multicol_rule_t record;
+    memcpy(&record, view.data + (size_t)source_index * sizeof(record), sizeof(record));
+    return (uint8_t)(record.node_index == node_index && record.x == x && record.y == y &&
+        record.width == width && record.height == height && record.rgba == rgba &&
+        record.style == ATHENA_MULTICOL_RULE_SOLID &&
+        (record.reserved & ATHENA_MULTICOL_RULE_ACTIVE) != 0u);
+}
+#else
+athena_status_t athena_multicol_rule_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_multicol_rule_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)record_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+#endif
+
 #if ATHENA_MEDIAQUERIES3_ENABLED && (ATHENA_CONDITIONAL3_ENABLED || ATHENA_LAYOUT_ENABLED) && \
     ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
 static athena_status_t athena_detail_media_extension(
@@ -45078,6 +45213,11 @@ static athena_status_t athena_detail_paint_open(const athena_package_t* package,
                 if (command.source_index != ATHENA_INVALID_ID16)
                     solid = athena_detail_background_solid(frame, command.source_index,
                         box.node_index, command.color, animated_background);
+#endif
+#if ATHENA_MULTICOL_RULES_ENABLED
+                if (command.source_index != ATHENA_INVALID_ID16 && solid == 0u)
+                    solid = athena_detail_multicol_rule_command(&semantic, command.source_index,
+                        box.node_index, command.x, command.y, command.width, command.height, command.color);
 #endif
                 if ((batch.atlas_page != ATHENA_INVALID_ID16) ||
                     (command.source_index == ATHENA_INVALID_ID16 && fragment == 0u &&

@@ -1,0 +1,93 @@
+{
+  "browser_version": "Brave Browser 159.1.101.68",
+  "cells": [
+    {
+      "height": 50,
+      "id": "d0",
+      "width": 145,
+      "x": 20,
+      "y": 20
+    },
+    {
+      "height": 50,
+      "id": "d1",
+      "width": 145,
+      "x": 20,
+      "y": 70
+    },
+    {
+      "height": 50,
+      "id": "d2",
+      "width": 145,
+      "x": 185,
+      "y": 20
+    },
+    {
+      "height": 20,
+      "id": "a0",
+      "width": 145,
+      "x": 20,
+      "y": 220
+    },
+    {
+      "height": 40,
+      "id": "a1",
+      "width": 145,
+      "x": 20,
+      "y": 240
+    },
+    {
+      "height": 60,
+      "id": "a2",
+      "width": 145,
+      "x": 20,
+      "y": 280
+    },
+    {
+      "height": 80,
+      "id": "a3",
+      "width": 145,
+      "x": 185,
+      "y": 220
+    }
+  ],
+  "containers": [
+    {
+      "count": "2",
+      "fill": "auto",
+      "gap": "20px",
+      "id": "definite",
+      "rect": {
+        "height": 100,
+        "width": 310,
+        "x": 20,
+        "y": 20
+      },
+      "ruleColor": "rgb(255, 0, 0)",
+      "ruleStyle": "solid",
+      "ruleWidth": "4px"
+    },
+    {
+      "count": "2",
+      "fill": "balance",
+      "gap": "20px",
+      "id": "balanced",
+      "rect": {
+        "height": 120,
+        "width": 310,
+        "x": 20,
+        "y": 220
+      },
+      "ruleColor": "rgb(0, 0, 255)",
+      "ruleStyle": "solid",
+      "ruleWidth": "2px"
+    }
+  ],
+  "device_scale_factor": 1.0,
+  "from_surface": true,
+  "png": "browser-rules.png",
+  "png_sha256": "48d1717889a246d2557e0314f052962b8695c536209ffd3be226aca4f79a13c0",
+  "schema": 1,
+  "source": "tests/cases/001311_css3_multicol_rules/input/rules.html",
+  "viewport": "640x480"
+}

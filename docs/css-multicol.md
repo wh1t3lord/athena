@@ -14,6 +14,12 @@ Case `001310_css3_multicol_balance` adds two-column balancing for at most 16 dir
 
 This produces a 120px/80px partition for heights 20/40/60/80 and a 50px/50px partition for heights 50/20/30. Container auto height is the taller column. General N-column balancing, fragmentation, and arbitrary nested content remain outside this bounded profile.
 
+## Column-rule profile
+
+Case `001311_css3_multicol_rules` adds feature 121 and section 165 with 28-byte paint records. `column-rule`, `column-rule-width`, `column-rule-style`, and `column-rule-color` support thin/medium/thick and numeric widths, `none/hidden/solid`, and CSS3 colors. Shorthand tokens are interned before canonical remapping.
+
+Solid rules are centered in each gap, clamped to its width, and emitted after content in the existing batch pipeline. Definite and balanced container heights are computed before creating records. Paint validation accepts a solid rectangle only when its owner, geometry, color, style, and active flags match section 165. Non-solid styles and spanner rule segmentation remain subsequent work.
+
 ## Binary and API model
 
 Default-on feature 120 and `ATHENA_MULTICOL1_ENABLED` use the extension bitmap independently of other CSS modules. A manifest enables it with `multicol1` under `css-profile css3`.

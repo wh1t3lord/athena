@@ -1,0 +1,11 @@
+* { margin: 0; padding: 0; }
+html, body { width: 640px; height: 480px; }
+.container { position: absolute; width: 310px; background-color: #111111; column-count: 2; column-gap: 20px; }
+.cell { background-color: #008000; break-inside: avoid; }
+#definite { left: 20px; top: 20px; height: 100px; column-fill: auto; column-rule: 4px solid #ff0000; }
+#balanced { left: 20px; top: 220px; column-fill: balance; column-rule: #0000ff 2px solid; }
+#d0, #d1, #d2 { height: 50px; }
+#a0 { height: 20px; }
+#a1 { height: 40px; }
+#a2 { height: 60px; }
+#a3 { height: 80px; }

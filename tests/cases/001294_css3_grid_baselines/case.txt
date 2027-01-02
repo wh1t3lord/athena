@@ -1,0 +1,15 @@
+html-profile html5.0
+css-profile css3
+feature grid1
+behavior first-last-baseline-groups-and-auto-track-stretch
+reference https://www.w3.org/TR/css-grid-1/#baseline-alignment
+reference https://www.w3.org/TR/css-grid-1/#algo-stretch
+input input/baselines.html
+input input/baselines.css
+input input/baselines.athbake
+input input/ahem.css
+input input/Ahem.ttf
+golden golden/baselines-v1.athb
+golden golden/baselines-v1.rgba
+golden golden/baselines-v1.json
+golden golden/baselines-manifest.txt

@@ -156,4 +156,18 @@ Run:
 py -3 tools/grid1_auto_margins_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_auto_margins_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_auto_margins_d3d11_smoke.exe --check
 ```
 
-Baseline alignment and writing-mode-aware logical alignment are subsequent work.
+First/last baseline sets are covered by `001294`; writing-mode-aware logical alignment is subsequent work.
+
+## Baseline alignment
+
+Stage 5.12.4.3.1 adds first/last baseline sets through alignment values 15 and 16. Items in each row share the maximum corresponding baseline. The baker grows the row to contain the shifted group, applies ordinary AUTO stretching afterward, and places last-baseline groups at the end of the stretched track. Existing record strides and two-read loading are unchanged.
+
+Case `001294_css3_grid_baselines` uses a 25px first-baseline group and a 41px last-baseline group inside a 100px AUTO row. Its **29,696-byte** package has 39 sections, two containers, eight tracks, six items, eight glyphs, fourteen commands, twelve batches/draw calls, FNV-1a `0x7E5D1F54`, and reference RGBA `0x1B3A0CE5`. Brave confirms **8 named DOMRects**, **8/8 glyph positions**, and **0 differing pixels / 307,200**. Last-baseline items start at Y=59, 83, and 75; the two-line item has glyphs at Y=59 and 79. D3D11/reference parity is byte-exact, and repeated/reversed/CRLF bakes are deterministic.
+
+Run:
+
+```bat
+py -3 tools/grid1_baselines_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_baselines_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_baselines_d3d11_smoke.exe --check
+```
+
+Inline-axis baseline and writing-mode-aware logical alignment are subsequent work.

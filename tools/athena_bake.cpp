@@ -16383,6 +16383,14 @@ namespace
         float grid1_content_size(const semantic_builder& semantic,
             const athena_css3_grid_container_t& container, const athena_css3_grid_track_t& track,
             uint16_t track_index) ATHENA_NOEXCEPT;
+        float grid1_baseline_offset(const semantic_builder& semantic,
+            const athena_css3_grid_container_t& container, uint16_t item_index,
+            uint8_t last) ATHENA_NOEXCEPT;
+        float grid1_baseline_group_size(const semantic_builder& semantic,
+            const athena_css3_grid_container_t& container, uint16_t item_index,
+            uint8_t last) ATHENA_NOEXCEPT;
+        void grid1_apply_baselines(const semantic_builder& semantic,
+            const athena_css3_grid_container_t& container) ATHENA_NOEXCEPT;
         void grid1_align_tracks(const athena_css3_grid_container_t& container,
             const athena_css3_grid_alignment_t& alignment, uint8_t axis, float available,
             float& gap, float& origin) ATHENA_NOEXCEPT;
@@ -30125,6 +30133,8 @@ namespace
         uint8_t value = initial;
         const uint8_t content = (uint8_t)(strcmp(property, "justify-content") == 0 ||
             strcmp(property, "align-content") == 0);
+        const uint8_t block = (uint8_t)(strcmp(property, "align-items") == 0 ||
+            strcmp(property, "align-self") == 0);
         for (uint16_t depth = 0u; depth < 256u && node_index != ATHENA_INVALID_ID16; ++depth)
         {
             uint16_t found_index = ATHENA_INVALID_ID16;
@@ -30155,11 +30165,17 @@ namespace
             else if (string_equal(semantic, declaration->value_id, "space-between")) value = ATHENA_CSS3_GRID_ALIGNMENT_SPACE_BETWEEN;
             else if (string_equal(semantic, declaration->value_id, "space-around")) value = ATHENA_CSS3_GRID_ALIGNMENT_SPACE_AROUND;
             else if (string_equal(semantic, declaration->value_id, "space-evenly")) value = ATHENA_CSS3_GRID_ALIGNMENT_SPACE_EVENLY;
+            else if (string_equal(semantic, declaration->value_id, "baseline") ||
+                string_equal(semantic, declaration->value_id, "first baseline")) value = ATHENA_CSS3_GRID_ALIGNMENT_BASELINE;
+            else if (string_equal(semantic, declaration->value_id, "last baseline")) value = ATHENA_CSS3_GRID_ALIGNMENT_LAST_BASELINE;
             break;
         }
         if ((content != 0u && (value == ATHENA_CSS3_GRID_ALIGNMENT_AUTO ||
-            (value >= ATHENA_CSS3_GRID_ALIGNMENT_LEFT && value <= ATHENA_CSS3_GRID_ALIGNMENT_SELF_END))) ||
-            (content == 0u && value >= ATHENA_CSS3_GRID_ALIGNMENT_SPACE_BETWEEN)) return initial;
+            (value >= ATHENA_CSS3_GRID_ALIGNMENT_LEFT && value <= ATHENA_CSS3_GRID_ALIGNMENT_SELF_END) ||
+            value > ATHENA_CSS3_GRID_ALIGNMENT_SPACE_EVENLY)) ||
+            (content == 0u && value >= ATHENA_CSS3_GRID_ALIGNMENT_SPACE_BETWEEN &&
+                value <= ATHENA_CSS3_GRID_ALIGNMENT_SPACE_EVENLY) ||
+            (block == 0u && value >= ATHENA_CSS3_GRID_ALIGNMENT_BASELINE)) return initial;
         return value;
     }
 
@@ -30187,6 +30203,87 @@ namespace
             if (contribution > extent) extent = contribution;
         }
         return extent;
+    }
+
+    float layout_builder::grid1_baseline_offset(const semantic_builder& semantic,
+        const athena_css3_grid_container_t& container, uint16_t item_index,
+        uint8_t last) ATHENA_NOEXCEPT
+    {
+        const athena_css3_grid_item_t& item = grid1_items_[item_index];
+        const athena_layout_box_t& box = boxes_[box_map_[item.node_index]];
+        const uint16_t container_index = (uint16_t)(&container - grid1_containers_.data());
+        const uint8_t required = (uint8_t)(last != 0u ? ATHENA_CSS3_GRID_ALIGNMENT_LAST_BASELINE :
+            ATHENA_CSS3_GRID_ALIGNMENT_BASELINE);
+        uint8_t mode = grid1_item_alignments_[item_index].align_self;
+        if (mode == ATHENA_CSS3_GRID_ALIGNMENT_AUTO) mode = grid1_alignments_[container_index].align_items;
+        if (mode != required) return 0.0f;
+        const float own = flexbox1_baseline(item.node_index, box, last);
+        float shared = own;
+        for (uint16_t other_index = 0u; other_index < grid1_items_.size(); ++other_index)
+        {
+            const athena_css3_grid_item_t& other = grid1_items_[other_index];
+            if (other.row_line != item.row_line ||
+                semantic.nodes_[other.node_index].parent != container.node_index) continue;
+            uint8_t other_mode = grid1_item_alignments_[other_index].align_self;
+            if (other_mode == ATHENA_CSS3_GRID_ALIGNMENT_AUTO)
+                other_mode = grid1_alignments_[container_index].align_items;
+            if (other_mode != required) continue;
+            const float baseline = flexbox1_baseline(other.node_index,
+                boxes_[box_map_[other.node_index]], last);
+            if (baseline > shared) shared = baseline;
+        }
+        return shared - own;
+    }
+
+    float layout_builder::grid1_baseline_group_size(const semantic_builder& semantic,
+        const athena_css3_grid_container_t& container, uint16_t item_index,
+        uint8_t last) ATHENA_NOEXCEPT
+    {
+        const athena_css3_grid_item_t& item = grid1_items_[item_index];
+        const uint16_t container_index = (uint16_t)(&container - grid1_containers_.data());
+        const uint8_t required = (uint8_t)(last != 0u ? ATHENA_CSS3_GRID_ALIGNMENT_LAST_BASELINE :
+            ATHENA_CSS3_GRID_ALIGNMENT_BASELINE);
+        float size = 0.0f;
+        for (uint16_t other_index = 0u; other_index < grid1_items_.size(); ++other_index)
+        {
+            const athena_css3_grid_item_t& other = grid1_items_[other_index];
+            if (other.row_line != item.row_line ||
+                semantic.nodes_[other.node_index].parent != container.node_index) continue;
+            uint8_t mode = grid1_item_alignments_[other_index].align_self;
+            if (mode == ATHENA_CSS3_GRID_ALIGNMENT_AUTO) mode = grid1_alignments_[container_index].align_items;
+            if (mode != required) continue;
+            const float extent = grid1_baseline_offset(semantic, container, other_index, last) +
+                grid1_item_extent(semantic, other.node_index, 1u) +
+                flexbox1_margin(other.node_index, 0u) + flexbox1_margin(other.node_index, 2u);
+            if (extent > size) size = extent;
+        }
+        return size;
+    }
+
+    void layout_builder::grid1_apply_baselines(const semantic_builder& semantic,
+        const athena_css3_grid_container_t& container) ATHENA_NOEXCEPT
+    {
+        const uint16_t container_index = (uint16_t)(&container - grid1_containers_.data());
+        for (uint16_t item_index = 0u; item_index < grid1_items_.size(); ++item_index)
+        {
+            const athena_css3_grid_item_t& item = grid1_items_[item_index];
+            if (semantic.nodes_[item.node_index].parent != container.node_index) continue;
+            uint8_t mode = grid1_item_alignments_[item_index].align_self;
+            if (mode == ATHENA_CSS3_GRID_ALIGNMENT_AUTO) mode = grid1_alignments_[container_index].align_items;
+            if (mode != ATHENA_CSS3_GRID_ALIGNMENT_BASELINE && mode != ATHENA_CSS3_GRID_ALIGNMENT_LAST_BASELINE)
+                continue;
+            const uint8_t last = (uint8_t)(mode == ATHENA_CSS3_GRID_ALIGNMENT_LAST_BASELINE);
+            const float offset = grid1_baseline_offset(semantic, container, item_index, last);
+            const float extent = grid1_item_extent(semantic, item.node_index, 1u) +
+                flexbox1_margin(item.node_index, 0u) + flexbox1_margin(item.node_index, 2u);
+            const uint16_t track = container.first_track + container.column_count + item.row_line - 1u;
+            const float required = offset + extent;
+            if (required <= grid1_sizes_[track]) continue;
+            grid1_sizes_[track] = required;
+            const float scaled = required * 16.0f;
+            grid1_tracks_[track].length_q4 = scaled >= 32767.0f ? 32767 :
+                scaled <= 0.0f ? (int16_t)0 : (int16_t)(scaled + 0.5f);
+        }
     }
 
     void layout_builder::grid1_align_tracks(const athena_css3_grid_container_t& container,
@@ -30536,6 +30633,7 @@ namespace
                             scaled <= 0.0f ? (int16_t)0 : (int16_t)(scaled + 0.5f);
                     }
                 }
+                if (axis == ATHENA_CSS3_GRID_AXIS_ROW) grid1_apply_baselines(semantic, container);
                 grid1_align_tracks(container, grid1_alignments_[container_index], axis, available,
                     gap_values[axis], origins[axis]);
                 if (axis != ATHENA_CSS3_GRID_AXIS_COLUMN) continue;
@@ -30614,9 +30712,18 @@ namespace
                 const float target_x = grid1_origins_[column_track] +
                     grid1_item_axis(semantic, item.node_index, 0u, justify, area_width, width,
                         margin_left, margin_right);
-                const float target_y = grid1_origins_[row_track] +
-                    grid1_item_axis(semantic, item.node_index, 1u, align, area_height, height,
-                        margin_top, margin_bottom);
+                float target_y = grid1_origins_[row_track];
+                if (align == ATHENA_CSS3_GRID_ALIGNMENT_BASELINE ||
+                    align == ATHENA_CSS3_GRID_ALIGNMENT_LAST_BASELINE)
+                {
+                    if (align == ATHENA_CSS3_GRID_ALIGNMENT_LAST_BASELINE)
+                        target_y += grid1_sizes_[row_track] -
+                            grid1_baseline_group_size(semantic, container, item_index, 1u);
+                    target_y += grid1_baseline_offset(semantic, container, item_index,
+                        (uint8_t)(align == ATHENA_CSS3_GRID_ALIGNMENT_LAST_BASELINE));
+                }
+                else target_y += grid1_item_axis(semantic, item.node_index, 1u, align,
+                    area_height, height, margin_top, margin_bottom);
                 css2_page_shift(semantic, box_map_[item.node_index], item_box.subtree_end,
                     target_x - item_box.x, target_y - item_box.y, 0.0f);
                 item_box.width = width;

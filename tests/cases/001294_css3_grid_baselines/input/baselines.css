@@ -1,0 +1,14 @@
+* { margin: 0; padding: 0; font-family: Ahem; line-height: 1; color: transparent; }
+html, body { width: 640px; height: 480px; }
+.grid { display: grid; position: absolute; top: 0; width: 180px; grid-template-columns: 60px 60px 60px; grid-template-rows: auto; }
+.grid > div:nth-child(1) { background: #ff0000; }
+.grid > div:nth-child(2) { background: #00ff00; }
+.grid > div:nth-child(3) { background: #0000ff; }
+.first { left: 0; height: 60px; align-items: first baseline; }
+#first-a { font-size: 20px; }
+#first-b { font-size: 25px; }
+#first-c { font-size: 15px; }
+.last { left: 240px; height: 100px; align-items: last baseline; }
+#last-a { font-size: 20px; width: 40px; }
+#last-b { font-size: 15px; }
+#last-c { font-size: 25px; }

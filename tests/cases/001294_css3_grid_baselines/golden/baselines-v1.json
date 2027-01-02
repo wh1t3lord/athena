@@ -1,0 +1,63 @@
+{
+  "baseline_group_bytes": 41,
+  "batches": 12,
+  "browser": {
+    "browser_version": "Brave Browser 159.1.101.68",
+    "glyphs_exact": 8,
+    "pixel": {
+      "channel_deltas": 0,
+      "differing_pixels": 0,
+      "max_channel_delta": 0,
+      "ratio": 0.0,
+      "threshold": 0.001,
+      "threshold_pass": true,
+      "total_pixels": 307200
+    },
+    "rectangles_exact": 8
+  },
+  "browser_pixel_exact": true,
+  "browser_pixel_threshold": 0.001,
+  "browser_pixel_threshold_pass": true,
+  "clip_records": 6,
+  "commands": 14,
+  "container_alignment_records": 2,
+  "container_records": 2,
+  "d3d_non_windows_rejection": false,
+  "d3d_reference_parity": true,
+  "deterministic_crlf_sources": true,
+  "deterministic_repeated_bake": true,
+  "deterministic_reversed_source_order": true,
+  "draw_calls": 12,
+  "feature_id": 111,
+  "glyphs": 8,
+  "item_alignment_records": 6,
+  "item_records": 6,
+  "last_baseline_group_offset": 59,
+  "named_rectangles": 8,
+  "negative_manifests": 2,
+  "package": {
+    "bytes": 29696,
+    "fnv1a": "0x7E5D1F54",
+    "rgba_fnv1a": "0x1B3A0CE5",
+    "sections": 39,
+    "sequential_reads": 2
+  },
+  "pixel_scope": "grid-first-last-baseline-groups-and-auto-stretch",
+  "profile": "CSS_GRID_1_BASELINES",
+  "schema": 1,
+  "scope": {
+    "auto_track_stretch_after_baseline": true,
+    "baseline_group_track_growth": true,
+    "browser_identical_claimed": false,
+    "complete_css_grid1": false,
+    "first_baseline_set": true,
+    "full_w3c_suite": false,
+    "inline_axis_baseline": false,
+    "last_baseline_group_end_alignment": true,
+    "last_baseline_set": true,
+    "writing_mode_alignment": false
+  },
+  "status": "PASS",
+  "text_runs": 8,
+  "track_records": 8
+}

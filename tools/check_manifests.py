@@ -177,6 +177,7 @@ from grid1_repeat_evidence import outputs as generate_grid1_repeat_evidence
 from grid1_intrinsic_evidence import outputs as generate_grid1_intrinsic_evidence
 from grid1_alignment_evidence import outputs as generate_grid1_alignment_evidence
 from grid1_auto_margins_evidence import outputs as generate_grid1_auto_margins_evidence
+from grid1_baselines_evidence import outputs as generate_grid1_baselines_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -351,11 +352,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 415),
-        "vs17": ("v141", 415),
-        "vs19": ("v142", 482),
-        "vs22": ("v143", 482),
-        "vs26": ("v145", 482),
+        "vs13": ("v120", 417),
+        "vs17": ("v141", 417),
+        "vs19": ("v142", 484),
+        "vs22": ("v143", 484),
+        "vs26": ("v145", 484),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -9786,6 +9787,83 @@ def validate_grid1_auto_margins():
         fail("Grid auto margins implementation is missing")
 
 
+def validate_grid1_baselines():
+    directory = ROOT / "tests/cases/001294_css3_grid_baselines/golden"
+    fields = golden_fields(directory, "baselines-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 111), ("container_records", 2),
+            ("track_records", 8), ("item_records", 6), ("clip_records", 6),
+            ("container_alignment_records", 2), ("item_alignment_records", 6),
+            ("named_rectangles", 8), ("text_runs", 8), ("glyphs", 8), ("commands", 14),
+            ("batches", 12), ("draw_calls", 12), ("negative_manifests", 2),
+            ("baseline_group_bytes", 41), ("last_baseline_group_offset", 59),
+            ("package_bytes", 29696), ("package_sections", 39), ("rgba_fnv1a", 0x1B3A0CE5),
+            ("sequential_reads", 2), ("browser_rectangles_exact", 8), ("browser_glyphs_exact", 8),
+            ("raster_differing_pixels", 0), ("raster_total_pixels", 307200),
+            ("raster_threshold_pass", 1), ("raster_exact", 1), ("deterministic_repeated", 1),
+            ("deterministic_reversed_crlf", 1), ("first_baseline_set", 1), ("last_baseline_set", 1),
+            ("baseline_group_track_growth", 1), ("last_baseline_group_end_alignment", 1),
+            ("auto_track_stretch_after_baseline", 1), ("writing_mode_alignment", 0),
+            ("inline_axis_baseline", 0), ("complete_css_grid1", 0), ("full_w3c_suite", 0),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Grid baselines manifest mismatch: " + key)
+    if fields["profile"] != "CSS_GRID_1_BASELINES" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0x7E5D1F54" or \
+            fields["pixel_scope"] != "grid-first-last-baseline-groups-and-auto-stretch" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Grid baselines profile/status/identity mismatch")
+    for path, content in generate_grid1_baselines_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Grid baselines reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "baselines-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_GRID_1_BASELINES" or \
+            evidence["status"] != "PASS" or evidence["feature_id"] != 111 or \
+            evidence["container_records"] != 2 or evidence["track_records"] != 8 or \
+            evidence["item_records"] != 6 or evidence["named_rectangles"] != 8 or \
+            evidence["commands"] != 14 or evidence["batches"] != 12 or evidence["draw_calls"] != 12 or \
+            not evidence["browser_pixel_exact"] or not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or not evidence["deterministic_crlf_sources"]:
+        fail("Grid baselines evidence inventory mismatch")
+    binary = (directory / "baselines-v1.athb").read_bytes()
+    expected = evidence["package"]
+    if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["sections"] != 39 or expected["sequential_reads"] != 2:
+        fail("Grid baselines package identity mismatch")
+    rgba = (directory / "baselines-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("Grid baselines RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["rectangles_exact"] != 8 or browser["glyphs_exact"] != 8 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or not pixel["threshold_pass"]:
+        fail("Grid baselines Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-baselines.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-baselines.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("Grid baselines Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("first_baseline_set", "last_baseline_set", "baseline_group_track_growth",
+                "last_baseline_group_end_alignment", "auto_track_stretch_after_baseline"):
+        if not scope[key]:
+            fail("Grid baselines implemented-scope mismatch: " + key)
+    for key in ("writing_mode_alignment", "inline_axis_baseline", "complete_css_grid1",
+                "full_w3c_suite", "browser_identical_claimed"):
+        if scope[key]:
+            fail("Grid baselines scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_grid_baselines_smoke", "athena_css3_grid_baselines_d3d11_smoke",
+                   "athena_css3_grid_baselines_corpus"):
+        if target not in cmake:
+            fail("Grid baselines CTest registration is incomplete: " + target)
+    source = (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8")
+    if "grid1_baseline_group_size" not in source or "grid1_baseline_offset" not in source:
+        fail("Grid baselines implementation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -10304,8 +10382,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 345:
-        fail("VS2013 runner must invoke 345 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 347:
+        fail("VS2013 runner must invoke 347 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -10667,6 +10745,7 @@ def main():
         validate_grid1_intrinsic()
         validate_grid1_alignment()
         validate_grid1_auto_margins()
+        validate_grid1_baselines()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

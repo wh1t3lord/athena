@@ -7363,3 +7363,27 @@
 4. **Регистрация и следующий этап.**
    - Добавлены case `001293`, evidence validator, README/docs и GUID `292/293` во все committed solutions. Manifest gate: **1 293 cases / 2 370 mappings**, solutions **5/5**, native registration **345**, projects **415/415/482/482/482**, registry **1 099 / 215 PASS**, zero changed files.
    - Baseline/writing-mode-aware alignment и complete Grid/WPT не объявляются. Полная compiler matrix по cadence не запускалась; до неё — **61 пункт**. Следующий этап — **5.12.4.3 Baselines и writing modes**.
+
+
+
+
+## 2027-01-02 — Этап 5.12.4.3.1: Grid first/last baseline sets
+
+1. **Fixture и Brave oracle.**
+   - Создан `tests/cases/001294_css3_grid_baselines`: first baseline для 20/25/15px Ahem items и last baseline для two-line 20px, one-line 15px и one-line 25px items.
+   - Brave **159.1.101.68** подтвердил **8 DOMRects** и **8/8 glyph positions**. First Y=4/0/8; last Y=59/83/75, two-line glyphs Y=59/79.
+
+2. **Baseline groups и AUTO stretch.**
+   - `grid1_baseline_offset` вычисляет shared first/last baseline через существующий linear text helper. `grid1_baseline_group_size` учитывает shifted extents и увеличивает row до размера группы.
+   - Last baseline group имеет размер **41px** и выравнивается в конце AUTO row после stretch до **100px**, давая group offset **59px**. Это исправляет первоначальное размещение от начала трека и сохраняет готовые координаты для matched load.
+   - Alignment values 15/16 добавлены без изменения 10/8-byte records; validation, parsing и C99 APIs сохраняют прежнюю ABI. Новых static/global variables нет.
+
+3. **Executable evidence и gate.**
+   - Package — **29 696 bytes / 39 sections / 2 containers / 8 tracks / 6 items / 6 clips / 8 text runs / 8 glyphs / 14 commands / 12 batches/draw calls**, FNV-1a `0x7E5D1F54`; RGBA — `0x1B3A0CE5`.
+   - C99/D3D11 smoke и reference parity прошли; Brave comparison — **0 / 307 200 pixels**. Repeated/reversed/CRLF и два negative manifests проходят. Все 34 Grid tests — **3.17 s**, focused CTest — **3/3 за 1.51 s**, полный VS2026 CTest — **1 640/1 640 за 83.19 s**.
+   - Добавлены case `001294`, evidence validator, README/docs и GUID `294/295`. Manifest gate: **1 294 cases / 2 370 mappings**, solutions **5/5**, native registration **347**, projects **417/417/484/484/484**, registry **1 099 / 215 PASS**.
+   - Inline-axis baseline/writing-mode-aware alignment и complete Grid/WPT не объявляются. До полной матрицы — **60 пунктов**. Следующий этап — **5.12.4.3.2 Writing modes**.
+
+4. **Committed verifier и publication gate.**
+   - Committed VS2026 verifier завершил **347 native tests**, `Native solution verification passed: vs26`, exit code 0. Новые baseline C99 и D3D11/reference calls подтверждены и в committed solution.
+   - Повторный manifest gate и feature registry check прошли; `git diff --check` и evidence `--check` успешны. Build artifacts находятся только под `build/`.

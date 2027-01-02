@@ -4394,7 +4394,9 @@ enum
     ATHENA_CSS3_GRID_ALIGNMENT_FLEX_END = 11,
     ATHENA_CSS3_GRID_ALIGNMENT_SPACE_BETWEEN = 12,
     ATHENA_CSS3_GRID_ALIGNMENT_SPACE_AROUND = 13,
-    ATHENA_CSS3_GRID_ALIGNMENT_SPACE_EVENLY = 14
+    ATHENA_CSS3_GRID_ALIGNMENT_SPACE_EVENLY = 14,
+    ATHENA_CSS3_GRID_ALIGNMENT_BASELINE = 15,
+    ATHENA_CSS3_GRID_ALIGNMENT_LAST_BASELINE = 16
 };
 
 enum
@@ -31434,12 +31436,12 @@ static athena_status_t athena_detail_grid_alignment_view(const athena_semantic_i
                 bytes[6] >= ATHENA_CSS3_GRID_ALIGNMENT_NORMAL &&
                 bytes[6] <= ATHENA_CSS3_GRID_ALIGNMENT_FLEX_END &&
                 bytes[7] >= ATHENA_CSS3_GRID_ALIGNMENT_NORMAL &&
-                bytes[7] <= ATHENA_CSS3_GRID_ALIGNMENT_FLEX_END && bytes[8] == 0u && bytes[9] == 0u);
+                bytes[7] <= ATHENA_CSS3_GRID_ALIGNMENT_LAST_BASELINE && bytes[8] == 0u && bytes[9] == 0u);
         }
         else
         {
             valid = (uint8_t)(first <= ATHENA_CSS3_GRID_ALIGNMENT_FLEX_END &&
-                second <= ATHENA_CSS3_GRID_ALIGNMENT_FLEX_END && bytes[6] == 0u && bytes[7] == 0u);
+                second <= ATHENA_CSS3_GRID_ALIGNMENT_LAST_BASELINE && bytes[6] == 0u && bytes[7] == 0u);
         }
         if (node_index >= image->nodes.count || valid == 0u ||
             (declaration_index != ATHENA_INVALID_ID16 && declaration_index >= image->declarations.count) ||

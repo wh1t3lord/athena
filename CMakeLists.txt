@@ -114,6 +114,11 @@ if(ATHENA_BUILD_TESTS)
     target_link_libraries(athena_implementation_animations1_disabled_cpp11 PUBLIC athena)
     athena_configure_cxx(athena_implementation_animations1_disabled_cpp11 11)
 
+    add_library(athena_implementation_transitions1_disabled_cpp11 STATIC
+        tests/support/implementation_transitions1_disabled_cpp11.cpp)
+    target_link_libraries(athena_implementation_transitions1_disabled_cpp11 PUBLIC athena)
+    athena_configure_cxx(athena_implementation_transitions1_disabled_cpp11 11)
+
     add_library(athena_implementation_html51_disabled_cpp11 STATIC
         tests/support/implementation_cpp11.cpp)
     target_link_libraries(athena_implementation_html51_disabled_cpp11 PUBLIC athena)
@@ -3339,6 +3344,43 @@ if(ATHENA_BUILD_TESTS)
     add_test(NAME athena_animations_d3d11_smoke COMMAND athena_animations_d3d11_smoke
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001302_css3_animations/golden/animations-v1.athb")
 
+    add_executable(athena_transitions_smoke
+        tests/cases/001303_css3_transitions/transitions_smoke.c)
+    target_link_libraries(athena_transitions_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_transitions_smoke)
+    set_target_properties(athena_transitions_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_transitions_smoke COMMAND athena_transitions_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001303_css3_transitions/golden/transitions-v1.athb"
+        "${CMAKE_CURRENT_BINARY_DIR}/transitions-0000.rgba"
+        "${CMAKE_CURRENT_BINARY_DIR}/transitions-0250.rgba"
+        "${CMAKE_CURRENT_BINARY_DIR}/transitions-0500.rgba"
+        "${CMAKE_CURRENT_BINARY_DIR}/transitions-0750.rgba"
+        "${CMAKE_CURRENT_BINARY_DIR}/transitions-1000.rgba"
+        "${CMAKE_CURRENT_BINARY_DIR}/transitions-1250.rgba"
+        "${CMAKE_CURRENT_BINARY_DIR}/transitions-1750.rgba")
+    add_executable(athena_transitions_disabled_smoke
+        tests/cases/001303_css3_transitions/transitions_disabled_smoke.c)
+    target_link_libraries(athena_transitions_disabled_smoke PRIVATE athena_implementation_transitions1_disabled_cpp11)
+    target_compile_definitions(athena_transitions_disabled_smoke PRIVATE ATHENA_TRANSITIONS1_ENABLED=0)
+    athena_configure_c(athena_transitions_disabled_smoke)
+    set_target_properties(athena_transitions_disabled_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_transitions_disabled_smoke COMMAND athena_transitions_disabled_smoke)
+    add_executable(athena_transitions_no_animations_smoke
+        tests/cases/001303_css3_transitions/transitions_no_animations_smoke.c)
+    target_link_libraries(athena_transitions_no_animations_smoke PRIVATE athena_implementation_animations1_disabled_cpp11)
+    target_compile_definitions(athena_transitions_no_animations_smoke PRIVATE ATHENA_ANIMATIONS1_ENABLED=0)
+    athena_configure_c(athena_transitions_no_animations_smoke)
+    set_target_properties(athena_transitions_no_animations_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_transitions_no_animations_smoke COMMAND athena_transitions_no_animations_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001303_css3_transitions/golden/transitions-v1.athb")
+    add_executable(athena_transitions_d3d11_smoke
+        tests/cases/001303_css3_transitions/transitions_d3d11_smoke.c)
+    target_link_libraries(athena_transitions_d3d11_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_transitions_d3d11_smoke)
+    set_target_properties(athena_transitions_d3d11_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_transitions_d3d11_smoke COMMAND athena_transitions_d3d11_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001303_css3_transitions/golden/transitions-v1.athb")
+
     add_executable(athena_css3_inline_upstream_smoke
         tests/cases/001247_css3_inline/css3_inline_upstream_smoke.c)
     target_link_libraries(athena_css3_inline_upstream_smoke PRIVATE athena_implementation_cpp11)
@@ -4238,6 +4280,12 @@ if(ATHENA_BUILD_TESTS)
             --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_animations_smoke>
             --disabled-smoke $<TARGET_FILE:athena_animations_disabled_smoke>
             --d3d-smoke $<TARGET_FILE:athena_animations_d3d11_smoke> --check)
+        add_test(NAME athena_transitions_corpus COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/transitions1_evidence.py"
+            --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_transitions_smoke>
+            --disabled-smoke $<TARGET_FILE:athena_transitions_disabled_smoke>
+            --no-animations-smoke $<TARGET_FILE:athena_transitions_no_animations_smoke>
+            --d3d-smoke $<TARGET_FILE:athena_transitions_d3d11_smoke> --check)
         add_test(NAME athena_html51_temporal_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/html51_temporal_evidence.py" --check)
         add_test(NAME athena_html52_delta_corpus COMMAND "${Python3_EXECUTABLE}"

@@ -7626,3 +7626,37 @@
    - Committed VS2026 verifier завершил **365 native tests**, включая main/disabled/D3D11 checks: `Native solution verification passed: vs26`, exit code 0.
    - Manifest gate — **1 302 cases / 2 370 mappings**, solutions **5/5**, registry **1 099 / 215 PASS**, feature generator — zero changed files, `git diff --check` и final evidence `--check` прошли.
    - Одна animation per element, explicit endpoints, максимум 32 keyframes и 32 variants. Multiple animations, implicit endpoints, transform animation, transitions и complete CSS Animations Level 1 не объявляются. До полной compiler/CI матрицы — **52 пункта**. Следующий этап — **5.13.4 Transitions**.
+
+
+## 2027-01-02 — Этап 5.13.4: CSS Transitions и event-based frame variants
+
+1. **Feature, binary schema и C99 API.**
+   - Добавлены default-on `ATHENA_TRANSITIONS1_ENABLED`, feature **114** и append-only sections **137–147**. Compile/runtime switches используют extension bitmap независимо от Animations1; старые section IDs/strides и package ABI не изменились.
+   - Section 137 хранит один 44-byte transition: node/declaration IDs, flags, duration, signed delay, initial/target RGBA и timing. Section 138 — sorted 12-byte start/cancel/restart events, 139/140 — 16-byte variants/directories, 141–147 — precomputed layout/text/glyph/profile/paint/batches/clips.
+   - Добавлены indexed/node/event/variant lookups, arbitrary-time `athena_transition_sample()`, pure `athena_transition_resolve()` и `athena_paint_open_transition()`. Validation проверяет versions/strides/node/declaration ranges/flags/timing/reserved/event ordering; максимум 32 events и 32 variants.
+   - Caller использует тот же 8-byte animation playback для deterministic time. Missing time возвращает `PROFILE_MISMATCH`, runtime disable — `UNSUPPORTED_FEATURE`, compile-disabled API — `NOT_COMPILED`.
+
+2. **Transition parser, target computation и resolver.**
+   - Поддержаны `transition-property`, `transition-duration`, `transition-timing-function`, `transition-delay` и `transition` shorthand для solid `background-color`/`all`. Duration и signed delay используют общий parser; timing — named/custom Bézier и steps из Animations1.
+   - Shorthand/longhand tie при равном rule order разрешается declaration index. Multiple properties и transform transitions не объявляются.
+   - Manifest `transition-target` участвует в `:hover` только при вычислении target color и не меняет base layout. `transition-event start|cancel|restart <ms>` сохраняется в sorted bounded events. Cancel моделирует `transition-property: none` и немедленный возврат initial value; restart начинает full-duration transition от current value на момент события.
+   - Resolver последовательно обходит events один раз, сохраняя active start/current values и phase/event flags. Положительная и отрицательная задержки проверены. General reversing-adjustment для hover reversal не входит в scope.
+   - При `ATHENA_ANIMATIONS1_ENABLED=0` используются независимые bounded easing/color helpers, при включённом — общие. Отдельный executable test подтвердил resolver/package без Animations1.
+
+3. **Deterministic baking и rendering.**
+   - `--transition-times` принимает до 32 sorted unique millisecond values через общий `sorted_times`. Для каждого времени baker повторяет layout, применяет resolver к boxes/computed colors/solid Background3 layers и сериализует обычный paint list через общий zoom/animation storage.
+   - Section 139–147 загружаются бинарным exact-time lookup с полной directory validation. Runtime open не выполняет CSS parsing, interpolation, DOM rebuild, relayout, allocations или pointer fixups; matched load — два sequential reads.
+   - Animated-solid validation принимает sampled color только при valid transition timeline и совпадении с variant box. Static sibling сохраняет исходный цвет и доказывает локальность изменений.
+
+4. **Case, Brave и executable tests.**
+   - Добавлен `001303_css3_transitions`: `background-color 1s ease-in-out` с `transition-delay:-250ms`, start 0, immediate cancel 500 и restart 750 ms. Семь кадров до 1750 ms проверяют interpolation/easing/cancel/restart/completion и static green sibling.
+   - Package — **7 936 bytes / 41 sections / 1 transition / 3 events / 7 variants**, FNV-1a `0xA275856C`; **2 commands/batches/draw calls per frame**. C99 smoke проверяет arbitrary samples, event indices/flags, positive/negative delay, runtime disable, malformed reserved field и missing time.
+   - Brave **159.1.101.68**, 640×480, DPR 1 использует `CSS.forcePseudoState` и реальный `CSSTransition.currentTime`. Для immediate cancel browser сначала показал обратный hover transition; сценарий уточнён до `transition-property:none`, соответствующего запечённой модели. Итог — **0 / 2 150 400 pixels** при допуске 0.1%. D3D11/reference RGBA и statistics совпадают во всех frames.
+   - RGBA FNV-1a по времени: `0x960617C5`, `0x5BD785C5`, `0x0893EFC5`, `0x960617C5`, `0x5BD785C5`, `0xB2C16FC5`, `0x60FA97C5`. Repeated/reversed/CRLF bakes детерминированы; два invalid manifests отклоняются. Добавлены English README/case/docs и capture/evidence runners.
+
+5. **Registration, gate и границы поддержки.**
+   - CMake/CTest, manifest validator и committed solutions обновлены. GUID **2AA–2AE** добавлены во все версии, включая independent `ANIMATIONS1=0` target. Native registration — **369 tests**, project counts — **442/442/509/509/509**.
+   - Focused CTest — **5/5 за 4.87 s**; полный VS2026 build и CTest — **1 671/1 671 за 74.43 s**.
+   - Committed VS2026 verifier завершил **369 native tests**, включая main/disabled/no-animations/D3D11 checks: `Native solution verification passed: vs26`, exit code 0.
+   - Manifest gate — **1 303 cases / 2 370 mappings**, solutions **5/5**, registry **1 099 / 215 PASS**, feature generator — zero changed files, `git diff --check` и final evidence `--check` прошли.
+   - Одна target/property, до 32 events и 32 variants. Multiple properties, transform transitions, reversing-adjustment и complete CSS Transitions Level 1 не объявляются. До полной compiler/CI матрицы — **51 пункт**. Следующий этап — **5.13.5 Dirty paint paths**.

@@ -394,6 +394,10 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_animations_smoke.exe" "%ATHENA_ROOT%\tests\cases\001302_css3_animations\golden\animations-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\animations-0000.rgba" "%ATHENA_ROOT%\build\ide\vs13\animations-0250.rgba" "%ATHENA_ROOT%\build\ide\vs13\animations-0500.rgba" "%ATHENA_ROOT%\build\ide\vs13\animations-0750.rgba" "%ATHENA_ROOT%\build\ide\vs13\animations-1000.rgba" "%ATHENA_ROOT%\build\ide\vs13\animations-1250.rgba" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_animations_disabled_smoke.exe" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_animations_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001302_css3_animations\golden\animations-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_transitions_smoke.exe" "%ATHENA_ROOT%\tests\cases\001303_css3_transitions\golden\transitions-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\transitions-0000.rgba" "%ATHENA_ROOT%\build\ide\vs13\transitions-0250.rgba" "%ATHENA_ROOT%\build\ide\vs13\transitions-0500.rgba" "%ATHENA_ROOT%\build\ide\vs13\transitions-0750.rgba" "%ATHENA_ROOT%\build\ide\vs13\transitions-1000.rgba" "%ATHENA_ROOT%\build\ide\vs13\transitions-1250.rgba" "%ATHENA_ROOT%\build\ide\vs13\transitions-1750.rgba" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_transitions_disabled_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_transitions_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001303_css3_transitions\golden\transitions-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_transitions_no_animations_smoke.exe" "%ATHENA_ROOT%\tests\cases\001303_css3_transitions\golden\transitions-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

@@ -1114,6 +1114,23 @@ $tests = @(
     @{ Name = 'athena_animations_disabled_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_animations_d3d11_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001302_css3_animations\golden\animations-v1.athb')
+    ) },
+    @{ Name = 'athena_transitions_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001303_css3_transitions\golden\transitions-v1.athb'),
+        (Join-Path $root "build\ide\$Version\transitions-0000.rgba"),
+        (Join-Path $root "build\ide\$Version\transitions-0250.rgba"),
+        (Join-Path $root "build\ide\$Version\transitions-0500.rgba"),
+        (Join-Path $root "build\ide\$Version\transitions-0750.rgba"),
+        (Join-Path $root "build\ide\$Version\transitions-1000.rgba"),
+        (Join-Path $root "build\ide\$Version\transitions-1250.rgba"),
+        (Join-Path $root "build\ide\$Version\transitions-1750.rgba")
+    ) },
+    @{ Name = 'athena_transitions_disabled_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_transitions_d3d11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001303_css3_transitions\golden\transitions-v1.athb')
+    ) },
+    @{ Name = 'athena_transitions_no_animations_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001303_css3_transitions\golden\transitions-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

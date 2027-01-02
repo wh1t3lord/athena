@@ -1,0 +1,116 @@
+{
+  "browser_version": "Brave Browser 159.1.101.68",
+  "capture": "CSS.forcePseudoState + CSSTransition.currentTime + Page.captureScreenshot",
+  "device_scale_factor": 1.0,
+  "frames": [
+    {
+      "hover": true,
+      "png": "browser-transitions-0000.png",
+      "png_bytes": 1990,
+      "png_sha256": "cb749f4102a4ad6580b27baf3ec46063d7d659736aed12b6cd1f25ebf33d2e46",
+      "style": {
+        "background": "rgb(222, 0, 33)",
+        "delay": "-0.25s",
+        "duration": "1s",
+        "property": "background-color",
+        "timing": "ease-in-out"
+      },
+      "time_ms": 0,
+      "transition_current_time_ms": 0
+    },
+    {
+      "hover": true,
+      "png": "browser-transitions-0250.png",
+      "png_bytes": 1986,
+      "png_sha256": "0fe0b50d6c683985b8db448318b7ce17b6f3c6023bfa2e64c5ebb654b9a16aa3",
+      "style": {
+        "background": "rgb(128, 0, 128)",
+        "delay": "-0.25s",
+        "duration": "1s",
+        "property": "background-color",
+        "timing": "ease-in-out"
+      },
+      "time_ms": 250,
+      "transition_current_time_ms": 250
+    },
+    {
+      "hover": false,
+      "png": "browser-transitions-0500.png",
+      "png_bytes": 1988,
+      "png_sha256": "064ad81c29a7d8f5462fa040142d2a52fea18a4441df6842a1766062b30b758e",
+      "style": {
+        "background": "rgb(255, 0, 0)",
+        "delay": "-0.25s",
+        "duration": "1s",
+        "property": "none",
+        "timing": "ease-in-out"
+      },
+      "time_ms": 500,
+      "transition_current_time_ms": null
+    },
+    {
+      "hover": true,
+      "png": "browser-transitions-0750.png",
+      "png_bytes": 1990,
+      "png_sha256": "cb749f4102a4ad6580b27baf3ec46063d7d659736aed12b6cd1f25ebf33d2e46",
+      "style": {
+        "background": "rgb(222, 0, 33)",
+        "delay": "-0.25s",
+        "duration": "1s",
+        "property": "background-color",
+        "timing": "ease-in-out"
+      },
+      "time_ms": 750,
+      "transition_current_time_ms": 0
+    },
+    {
+      "hover": true,
+      "png": "browser-transitions-1000.png",
+      "png_bytes": 1986,
+      "png_sha256": "0fe0b50d6c683985b8db448318b7ce17b6f3c6023bfa2e64c5ebb654b9a16aa3",
+      "style": {
+        "background": "rgb(128, 0, 128)",
+        "delay": "-0.25s",
+        "duration": "1s",
+        "property": "background-color",
+        "timing": "ease-in-out"
+      },
+      "time_ms": 1000,
+      "transition_current_time_ms": 250
+    },
+    {
+      "hover": true,
+      "png": "browser-transitions-1250.png",
+      "png_bytes": 1990,
+      "png_sha256": "99eeb8459c2cd854f91eebd568db5557f7a4714a508f0afa587fbdf059ea5144",
+      "style": {
+        "background": "rgb(33, 0, 222)",
+        "delay": "-0.25s",
+        "duration": "1s",
+        "property": "background-color",
+        "timing": "ease-in-out"
+      },
+      "time_ms": 1250,
+      "transition_current_time_ms": 500
+    },
+    {
+      "hover": true,
+      "png": "browser-transitions-1750.png",
+      "png_bytes": 1988,
+      "png_sha256": "439141a052725ce6ec3d6a234692674d5594526e836254446720a0d3d8c7ecf5",
+      "style": {
+        "background": "rgb(0, 0, 255)",
+        "delay": "-0.25s",
+        "duration": "1s",
+        "property": "background-color",
+        "timing": "ease-in-out"
+      },
+      "time_ms": 1750,
+      "transition_current_time_ms": 1000
+    }
+  ],
+  "from_surface": true,
+  "schema": 1,
+  "source": "tests/cases/001303_css3_transitions/input/transitions.html",
+  "viewport": "640x480"
+}

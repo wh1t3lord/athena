@@ -1,0 +1,5 @@
+* { margin: 0; padding: 0; }
+html, body { width: 640px; height: 480px; }
+#box { position: absolute; left: 100px; top: 100px; width: 80px; height: 80px; background: #ff0000; transition: background-color 1s ease-in-out 0s; transition-delay: -250ms; }
+#box:hover { background: #0000ff; }
+#static { position: absolute; left: 260px; top: 100px; width: 80px; height: 80px; background: #008000; }

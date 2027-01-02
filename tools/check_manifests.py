@@ -186,6 +186,7 @@ from transform2d_translate_evidence import outputs as generate_transform2d_trans
 from transform2d_scale_evidence import outputs as generate_transform2d_scale_evidence
 from transform2d_matrix_evidence import outputs as generate_transform2d_matrix_evidence
 from animations1_evidence import outputs as generate_animations1_evidence
+from transitions1_evidence import outputs as generate_transitions1_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -360,11 +361,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 437),
-        "vs17": ("v141", 437),
-        "vs19": ("v142", 504),
-        "vs22": ("v143", 504),
-        "vs26": ("v145", 504),
+        "vs13": ("v120", 442),
+        "vs17": ("v141", 442),
+        "vs19": ("v142", 509),
+        "vs22": ("v143", 509),
+        "vs26": ("v145", 509),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -10519,6 +10520,95 @@ def validate_animations1():
         fail("Animations implementation is missing")
 
 
+def validate_transitions1():
+    directory = ROOT / "tests/cases/001303_css3_transitions/golden"
+    fields = golden_fields(directory, "transitions-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 114), ("transition_records", 1),
+            ("event_records", 3), ("variant_records", 7), ("transition_record_bytes", 44),
+            ("event_record_bytes", 12), ("variant_record_bytes", 16), ("browser_frames_exact", 7),
+            ("static_sibling_exact", 7), ("commands_per_frame", 2), ("batches_per_frame", 2),
+            ("draw_calls_per_frame", 2), ("negative_manifests", 2), ("runtime_disable_rejected", 1),
+            ("compile_disable_rejected", 1), ("malformed_record_rejected", 1), ("missing_time_rejected", 1),
+            ("independent_feature_switches", 1), ("package_bytes", 7936), ("package_sections", 41), ("sequential_reads", 2),
+            ("raster_differing_pixels", 0), ("raster_total_pixels", 2150400),
+            ("raster_threshold_pass", 1), ("raster_exact", 1), ("deterministic_repeated", 1),
+            ("deterministic_reversed_crlf", 1), ("longhands", 1), ("shorthand", 1),
+            ("interpolation", 1), ("duration", 1), ("positive_negative_delay", 1), ("easing", 1),
+            ("cancel", 1), ("restart", 1), ("playback", 1), ("static_sibling", 1),
+            ("reversing_adjustment", 0), ("multiple_properties", 0), ("transform_transition", 0),
+            ("complete_css_transitions1", 0), ("browser_identical_claimed", 0),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Transitions manifest mismatch: " + key)
+    if fields["profile"] != "CSS_TRANSITIONS_1_BACKGROUND" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0xA275856C" or \
+            fields["pixel_scope"] != "solid-background-color-start-cancel-restart" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Transitions profile/status/identity mismatch")
+    for path, content in generate_transitions1_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Transitions reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "transitions-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_TRANSITIONS_1_BACKGROUND" or \
+            evidence["status"] != "PASS" or evidence["feature_id"] != 114 or \
+            evidence["transition_records"] != 1 or evidence["event_records"] != 3 or \
+            evidence["variant_records"] != 7 or evidence["browser_frames_exact"] != 7 or \
+            evidence["static_sibling_exact"] != 7 or not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or not evidence["deterministic_crlf_sources"] or \
+            not evidence["runtime_disable_rejected"] or not evidence["compile_disable_rejected"] or \
+            not evidence["malformed_record_rejected"] or not evidence["missing_time_rejected"] or \
+            not evidence["independent_feature_switches"]:
+        fail("Transitions evidence inventory mismatch")
+    binary = (directory / "transitions-v1.athb").read_bytes()
+    expected = evidence["package"]
+    if len(binary) != 7936 or len(binary) != expected["bytes"] or \
+            expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["sections"] != 41 or expected["sequential_reads"] != 2:
+        fail("Transitions package identity mismatch")
+    times = (0, 250, 500, 750, 1000, 1250, 1750)
+    if len(evidence["frames"]) != 7:
+        fail("Transitions frame evidence count mismatch")
+    for index, frame in enumerate(evidence["frames"]):
+        rgba = (directory / "transitions-{:04d}.rgba".format(times[index])).read_bytes()
+        if frame["time_ms"] != times[index] or frame["differing_pixels"] != 0 or \
+                frame["total_pixels"] != 307200 or frame["max_channel_delta"] != 0 or \
+                not frame["threshold_pass"] or frame["commands"] != 2 or frame["batches"] != 2 or \
+                frame["draw_calls"] != 2 or len(rgba) != 640 * 480 * 4 or \
+                frame["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+            fail("Transitions frame identity mismatch: " + str(times[index]))
+    metadata = json.loads((directory / "browser-transitions.json").read_text(encoding="utf-8"))
+    if metadata["browser_version"] != evidence["browser"] or not metadata["from_surface"] or \
+            len(metadata["frames"]) != 7:
+        fail("Transitions Brave capture metadata mismatch")
+    for frame in metadata["frames"]:
+        browser_png = (directory / frame["png"]).read_bytes()
+        if frame["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+            fail("Transitions Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("longhands", "shorthand", "interpolation", "duration", "positive_negative_delay",
+                "easing", "cancel", "restart", "playback", "static_sibling"):
+        if not scope[key]:
+            fail("Transitions implemented-scope mismatch: " + key)
+    for key in ("reversing_adjustment", "multiple_properties", "transform_transition",
+                "complete_css_transitions1", "browser_identical_claimed"):
+        if scope[key]:
+            fail("Transitions scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_transitions_smoke", "athena_transitions_disabled_smoke",
+                   "athena_transitions_d3d11_smoke", "athena_transitions_no_animations_smoke",
+                   "athena_transitions_corpus", "athena_implementation_transitions1_disabled_cpp11"):
+        if target not in cmake:
+            fail("Transitions CTest registration is incomplete: " + target)
+    source = (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8")
+    header = (ROOT / "athena.h").read_text(encoding="utf-8")
+    if "class transition_builder" not in source or "transition-event" not in source or \
+            "ATHENA_FEATURE_TRANSITIONS_1 = 114" not in header or \
+            "ATHENA_PACKAGE_SECTION_TRANSITION_1 = 137" not in header or \
+            "athena_paint_open_transition" not in header:
+        fail("Transitions implementation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -11037,8 +11127,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 365:
-        fail("VS2013 runner must invoke 365 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 369:
+        fail("VS2013 runner must invoke 369 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -11409,6 +11499,7 @@ def main():
         validate_transform2d_scale()
         validate_transform2d_matrix()
         validate_animations1()
+        validate_transitions1()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

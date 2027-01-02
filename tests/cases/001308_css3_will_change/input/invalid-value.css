@@ -1,0 +1,3 @@
+#auto { will-change: auto, transform; }
+#multiple { will-change: one, two, three, four, five; }
+#custom { will-change: will-change, opacity; }

@@ -1,0 +1,52 @@
+{
+  "browser_version": "Brave Browser 159.1.101.68",
+  "device_scale_factor": 1.0,
+  "from_surface": true,
+  "png": "browser-will-change.png",
+  "png_sha256": "cf75b3ef71c42b09f8b69331e5d7354d397def0238f8949d7766ee20d25aef3c",
+  "records": [
+    {
+      "id": "auto",
+      "value": "auto"
+    },
+    {
+      "id": "transform",
+      "value": "transform"
+    },
+    {
+      "id": "opacity",
+      "value": "opacity"
+    },
+    {
+      "id": "scroll",
+      "value": "scroll-position"
+    },
+    {
+      "id": "contents",
+      "value": "contents"
+    },
+    {
+      "id": "multiple",
+      "value": "transform, opacity"
+    },
+    {
+      "id": "custom",
+      "value": "left, background-color"
+    },
+    {
+      "id": "initial",
+      "value": "auto"
+    },
+    {
+      "id": "parent-hint",
+      "value": "transform"
+    },
+    {
+      "id": "inherit",
+      "value": "transform"
+    }
+  ],
+  "schema": 1,
+  "source": "tests/cases/001308_css3_will_change/input/will-change.html",
+  "viewport": "640x480"
+}

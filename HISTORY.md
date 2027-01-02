@@ -7819,3 +7819,35 @@
    - Полный VS2026 CTest — **1 690/1 690 за 92.88 s**. Committed native verifier завершил **384 tests**, включая containment main/disabled/D3D11: `Native solution verification passed: vs26`, exit code 0.
    - Manifest gate — **1 307 cases / 2 370 mappings**, solutions **5/5**, registry **1 099 / 215 PASS**, feature generator — zero changed files, `git diff --check` и final evidence `--check` прошли.
    - Counter/style scoping, general inline-element containment, все fragmentation/stacking effects и complete Contain 1/3 не объявляются. До полной compiler/CI матрицы — **46 пунктов**. Следующий этап — **5.14.3.3 CSS Will Change 1**.
+
+
+## 2027-01-02 — Этап 5.14.3.3: CSS Will Change 1 computed hints
+
+1. **Feature, binary schema и C99 API.**
+   - Добавлены default-on `ATHENA_WILLCHANGE1_ENABLED`, feature **119** и append-only sections **161/162**. Manifest directive `willchange1` включает модуль под `css-profile css3`.
+   - 12-byte `athena_will_change_t` хранит node/declaration, first-property range, count и flags. 4-byte `athena_will_change_property_t` хранит owner node и canonical name string ID.
+   - Добавлены `athena_will_change_at()`, binary `athena_will_change()` и `athena_will_change_property_at()`. Validation проверяет versions/strides/order, element kind, declaration/property consistency, ranges, flags, reserved и string IDs.
+   - Runtime disable возвращает `UNSUPPORTED_FEATURE`, compile-disabled APIs — `NOT_COMPILED`. Layer/cache/GPU resource creation отсутствует.
+
+2. **Bounded parser и canonical names.**
+   - Поддержаны `auto`, `transform`, `opacity`, `scroll-position`, `contents`, comma-separated custom identifiers, `initial`, `inherit`, `unset`. Transform/opacity дополнительно получают required `ATHENA_WILL_CHANGE_STACKING_CONTEXT`.
+   - Каждый property token интернируется до canonical remap через scratch-owned source bytes; pool reallocation не повреждает следующие tokens.
+   - Список публикуется только после полной валидации. `auto` в списке, CSS-wide keywords, trailing comma и более четырёх свойств не оставляют partial computed state.
+   - Отдельный priority slot 255 исключает конфликт с `contain`; arrays увеличены до 256 entries без изменения binary ABI.
+
+3. **Case и executable tests.**
+   - Добавлен `001308_css3_will_change`: десять summary records и десять property-name records для auto/known/multiple/custom-ident/initial/inherit.
+   - Package — **7 104 bytes / 31 section**, FNV-1a **`0xFF12A14A`**, RGBA **`0xD45E9A05`**, два sequential reads. Emit — **9 commands/batches/draw calls**.
+   - C99 smoke проверяет все summaries, property names, flags/counts, runtime disable, malformed reserved field и out-of-range lookups. Disabled test проверяет extension, D3D11 test — reference parity.
+   - Invalid profile и duplicate manifests отклоняются; invalid CSS lists не создают records. Repeated/reversed-source-order/CRLF bakes побайтово детерминированы.
+
+4. **Brave oracle и exact rendering.**
+   - Brave **159.1.101.68**, 640×480, DPR 1 подтвердил **10/10 computed strings**, включая `transform, opacity` и `left, background-color`.
+   - Reference и D3D11 совпали с Brave — **0 / 307 200 differing pixels** при допуске 0.1%. Hints не меняют geometry или batching.
+   - Добавлены English README/case/docs, isolated capture и evidence runner с binary/RGBA/PNG identities и deterministic checks.
+
+5. **Registration, gate и границы поддержки.**
+   - CMake/CTest, test manifest, manifest validator, native verifier и committed solutions получили main/disabled/D3D11/corpus targets. GUID **2C2–2C5** добавлены во все версии; project counts — **464/464/532/532/532**, native registration — **386 VS2013 tests**.
+   - Полный VS2026 CTest — **1 694/1 694 за 87.46 s**. Committed native verifier завершил **387 tests**, включая Will Change main/disabled/D3D11: `Native solution verification passed: vs26`, exit code 0.
+   - Manifest gate — **1 308 cases / 2 370 mappings**, solutions **5/5**, registry **1 099 / 215 PASS**, feature generator — zero changed files, `git diff --check` и final evidence `--check` прошли.
+   - `var()` substitution, compositor layer construction, полные stacking/containing-block effects и complete Will Change 1 не объявляются. Этап 5.14.3 завершён; до полной compiler/CI матрицы — **45 пунктов**. Следующий этап — **5.14.4 Multicol/Regions/Shapes**.

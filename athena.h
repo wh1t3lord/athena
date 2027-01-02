@@ -508,6 +508,9 @@
 #ifndef ATHENA_CONTAINMENT_ENABLED
     #define ATHENA_CONTAINMENT_ENABLED 1
 #endif
+#ifndef ATHENA_WILLCHANGE1_ENABLED
+    #define ATHENA_WILLCHANGE1_ENABLED 1
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 1
 #endif
@@ -872,6 +875,9 @@
 #ifndef ATHENA_CONTAINMENT_ENABLED
     #define ATHENA_CONTAINMENT_ENABLED 0
 #endif
+#ifndef ATHENA_WILLCHANGE1_ENABLED
+    #define ATHENA_WILLCHANGE1_ENABLED 0
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 0
 #endif
@@ -1098,7 +1104,8 @@ enum
     ATHENA_FEATURE_DIRTY_PAINT = 115,
     ATHENA_FEATURE_MEDIA_QUERIES_3 = 116,
     ATHENA_FEATURE_VARIABLES_1 = 117,
-    ATHENA_FEATURE_CONTAINMENT = 118
+    ATHENA_FEATURE_CONTAINMENT = 118,
+    ATHENA_FEATURE_WILL_CHANGE_1 = 119
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -1532,6 +1539,8 @@ enum
     ATHENA_PACKAGE_SECTION_VARIABLES_1 = 158,
     ATHENA_PACKAGE_SECTION_VARIABLE_USES_1 = 159,
     ATHENA_PACKAGE_SECTION_CONTAINMENT = 160,
+    ATHENA_PACKAGE_SECTION_WILL_CHANGE_1 = 161,
+    ATHENA_PACKAGE_SECTION_WILL_CHANGE_PROPERTIES_1 = 162,
     ATHENA_PACKAGE_SECTION_USER = 0x8000
 };
 
@@ -3261,6 +3270,41 @@ enum
     ATHENA_CONTAIN_CONTENT = ATHENA_CONTAIN_LAYOUT | ATHENA_CONTAIN_PAINT | ATHENA_CONTAIN_STYLE,
     ATHENA_CONTAIN_STRICT = ATHENA_CONTAIN_CONTENT | ATHENA_CONTAIN_SIZE,
     ATHENA_CONTAIN_FLAGS_MASK = 0x001F
+};
+
+#define ATHENA_WILL_CHANGE_MAX_PROPERTIES 4u
+
+typedef struct athena_will_change_t
+{
+    uint16_t node_index;
+    uint16_t declaration_index;
+    uint16_t first_property;
+    uint16_t property_count;
+    uint16_t flags;
+    uint16_t reserved;
+} athena_will_change_t;
+
+typedef struct athena_will_change_property_t
+{
+    uint16_t node_index;
+    uint16_t name_id;
+} athena_will_change_property_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_will_change_t) == 12u,
+    "athena_will_change_t must remain exactly 12 bytes");
+ATHENA_STATIC_ASSERT(sizeof(athena_will_change_property_t) == 4u,
+    "athena_will_change_property_t must remain exactly 4 bytes");
+
+enum
+{
+    ATHENA_WILL_CHANGE_TRANSFORM = 0x0001,
+    ATHENA_WILL_CHANGE_OPACITY = 0x0002,
+    ATHENA_WILL_CHANGE_SCROLL_POSITION = 0x0004,
+    ATHENA_WILL_CHANGE_CONTENTS = 0x0008,
+    ATHENA_WILL_CHANGE_CUSTOM_IDENT = 0x0010,
+    ATHENA_WILL_CHANGE_STACKING_CONTEXT = 0x0020,
+    ATHENA_WILL_CHANGE_INHERITED = 0x0040,
+    ATHENA_WILL_CHANGE_FLAGS_MASK = 0x007F
 };
 
 enum
@@ -6242,6 +6286,18 @@ athena_status_t athena_containment_at(const athena_semantic_image_t* image,
 athena_status_t athena_containment(const athena_semantic_image_t* image,
     uint16_t node_index, const athena_feature_extension_t* extension,
     athena_containment_t* record) ATHENA_NOEXCEPT;
+/** Returns one computed Will Change record from optional section 161. */
+athena_status_t athena_will_change_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_will_change_t* record) ATHENA_NOEXCEPT;
+/** Looks up computed property hints for an element without allocating a layer. */
+athena_status_t athena_will_change(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_will_change_t* record) ATHENA_NOEXCEPT;
+/** Returns one custom-ident/property name from optional section 162. */
+athena_status_t athena_will_change_property_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_will_change_property_t* record) ATHENA_NOEXCEPT;
 
 /** Returns one CSS Color Level 3 computed record from versioned section 87. */
 athena_status_t athena_css3_color_record_at(const athena_semantic_image_t* image,
@@ -8336,6 +8392,12 @@ athena_feature_set_t athena_get_compiled_feature_extensions(void) ATHENA_NOEXCEP
     set.words[(ATHENA_FEATURE_CONTAINMENT - ATHENA_FEATURE_EXTENSION_BASE) /
         ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
         ((ATHENA_FEATURE_CONTAINMENT - ATHENA_FEATURE_EXTENSION_BASE) %
+            ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_WILLCHANGE1_ENABLED
+    set.words[(ATHENA_FEATURE_WILL_CHANGE_1 - ATHENA_FEATURE_EXTENSION_BASE) /
+        ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
+        ((ATHENA_FEATURE_WILL_CHANGE_1 - ATHENA_FEATURE_EXTENSION_BASE) %
             ATHENA_FEATURE_BITS_PER_WORD));
 #endif
     return set;
@@ -26794,6 +26856,177 @@ athena_status_t athena_containment(const athena_semantic_image_t* image,
     athena_containment_t* record) ATHENA_NOEXCEPT
 {
     (void)image; (void)node_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+#endif
+
+#if ATHENA_WILLCHANGE1_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+static athena_status_t athena_detail_will_change_extension(
+    const athena_feature_extension_t* extension) ATHENA_NOEXCEPT
+{
+    if (extension == 0) return ATHENA_STATUS_SUCCESS;
+    const athena_status_t status = athena_feature_extension_validate(extension);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    const uint16_t relative = ATHENA_FEATURE_WILL_CHANGE_1 - ATHENA_FEATURE_EXTENSION_BASE;
+    return (extension->enabled_features[relative / ATHENA_FEATURE_BITS_PER_WORD] &
+        (uint16_t)((uint16_t)1u << (relative % ATHENA_FEATURE_BITS_PER_WORD))) != 0u ?
+        (athena_status_t)ATHENA_STATUS_SUCCESS : (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+}
+
+static athena_status_t athena_detail_will_change_views(const athena_semantic_image_t* image,
+    athena_package_section_view_t* records, athena_package_section_view_t* properties)
+    ATHENA_NOEXCEPT
+{
+    if (!athena_detail_semantic_valid(image)) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_package_section_t section;
+    if (!athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_WILL_CHANGE_1, &section)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+    athena_status_t status = athena_package_section_view(
+        &image->package->header, image->package->payload, &section, records);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (!athena_package_section_find(&image->package->header, image->package->payload,
+        ATHENA_PACKAGE_SECTION_WILL_CHANGE_PROPERTIES_1, &section))
+        return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    status = athena_package_section_view(&image->package->header, image->package->payload,
+        &section, properties);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (records->version != ATHENA_PACKAGE_SECTION_VERSION ||
+        properties->version != ATHENA_PACKAGE_SECTION_VERSION ||
+        records->stride != sizeof(athena_will_change_t) ||
+        properties->stride != sizeof(athena_will_change_property_t) ||
+        records->flags != 0u || properties->flags != 0u) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+    uint16_t previous_node = 0u;
+    for (uint16_t index = 0u; index < records->count; ++index)
+    {
+        athena_will_change_t record;
+        memcpy(&record, records->data + (size_t)index * sizeof(record), sizeof(record));
+        athena_dom_node_t node;
+        if (record.node_index >= image->nodes.count ||
+            (index != 0u && record.node_index <= previous_node) || record.reserved != 0u ||
+            record.property_count > ATHENA_WILL_CHANGE_MAX_PROPERTIES ||
+            (record.flags & (uint16_t)~ATHENA_WILL_CHANGE_FLAGS_MASK) != 0u ||
+            (record.property_count == 0u && record.first_property != ATHENA_INVALID_ID16) ||
+            (record.property_count != 0u && (record.first_property >= properties->count ||
+             record.property_count > properties->count - record.first_property)) ||
+            record.declaration_index >= image->declarations.count ||
+            !athena_dom_node(image, record.node_index, &node) ||
+            (node.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        athena_css_declaration_t declaration;
+        memcpy(&declaration, image->declarations.data +
+            (size_t)record.declaration_index * sizeof(declaration), sizeof(declaration));
+        athena_interned_string_t string;
+        athena_text_view_t property;
+        if (!athena_detail_semantic_string_at(image, declaration.property_name_id, &string, &property) ||
+            property.size != 11u || memcmp(property.data, "will-change", 11u) != 0)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        for (uint16_t offset = 0u; offset < record.property_count; ++offset)
+        {
+            athena_will_change_property_t name;
+            memcpy(&name, properties->data +
+                (size_t)(record.first_property + offset) * sizeof(name), sizeof(name));
+            if (name.node_index != record.node_index ||
+                !athena_detail_semantic_string_at(image, name.name_id, &string, &property) ||
+                property.size == 0u)
+                return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        }
+        previous_node = record.node_index;
+    }
+    previous_node = 0u;
+    for (uint16_t index = 0u; index < properties->count; ++index)
+    {
+        athena_will_change_property_t record;
+        memcpy(&record, properties->data + (size_t)index * sizeof(record), sizeof(record));
+        athena_interned_string_t string;
+        athena_text_view_t name;
+        if (record.node_index >= image->nodes.count ||
+            (index != 0u && record.node_index < previous_node) ||
+            !athena_detail_semantic_string_at(image, record.name_id, &string, &name) || name.size == 0u)
+            return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        previous_node = record.node_index;
+    }
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_will_change_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_will_change_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_will_change_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t records, properties;
+    const athena_status_t status = athena_detail_will_change_views(image, &records, &properties);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (record_index >= records.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memcpy(record, records.data + (size_t)record_index * sizeof(*record), sizeof(*record));
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_will_change(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_will_change_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_will_change_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t records, properties;
+    const athena_status_t status = athena_detail_will_change_views(image, &records, &properties);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    uint16_t left = 0u, right = records.count;
+    while (left < right)
+    {
+        const uint16_t middle = (uint16_t)(left + (right - left) / 2u);
+        athena_will_change_t candidate;
+        memcpy(&candidate, records.data + (size_t)middle * sizeof(candidate), sizeof(candidate));
+        if (candidate.node_index < node_index) left = (uint16_t)(middle + 1u);
+        else right = middle;
+    }
+    if (left >= records.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    athena_will_change_t candidate;
+    memcpy(&candidate, records.data + (size_t)left * sizeof(candidate), sizeof(candidate));
+    if (candidate.node_index != node_index) return ATHENA_STATUS_INVALID_ARGUMENT;
+    *record = candidate;
+    return ATHENA_STATUS_SUCCESS;
+}
+
+athena_status_t athena_will_change_property_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_will_change_property_t* record) ATHENA_NOEXCEPT
+{
+    if (record == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(record, 0, sizeof(*record));
+    const athena_status_t enabled = athena_detail_will_change_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    athena_package_section_view_t records, properties;
+    const athena_status_t status = athena_detail_will_change_views(image, &records, &properties);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    if (record_index >= properties.count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memcpy(record, properties.data + (size_t)record_index * sizeof(*record), sizeof(*record));
+    return ATHENA_STATUS_SUCCESS;
+}
+#else
+athena_status_t athena_will_change_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_will_change_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)record_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_will_change(const athena_semantic_image_t* image,
+    uint16_t node_index, const athena_feature_extension_t* extension,
+    athena_will_change_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)node_index; (void)extension; (void)record;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+athena_status_t athena_will_change_property_at(const athena_semantic_image_t* image,
+    uint16_t record_index, const athena_feature_extension_t* extension,
+    athena_will_change_property_t* record) ATHENA_NOEXCEPT
+{
+    (void)image; (void)record_index; (void)extension; (void)record;
     return ATHENA_STATUS_NOT_COMPILED;
 }
 #endif

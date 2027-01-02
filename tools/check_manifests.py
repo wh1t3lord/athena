@@ -191,6 +191,7 @@ from damage_evidence import outputs as generate_damage_evidence
 from media_queries_evidence import outputs as generate_media_queries_evidence
 from variables1_evidence import outputs as generate_variables1_evidence
 from containment_evidence import outputs as generate_containment_evidence
+from willchange_evidence import outputs as generate_willchange_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -365,11 +366,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 460),
-        "vs17": ("v141", 460),
-        "vs19": ("v142", 528),
-        "vs22": ("v143", 528),
-        "vs26": ("v145", 528),
+        "vs13": ("v120", 464),
+        "vs17": ("v141", 464),
+        "vs19": ("v142", 532),
+        "vs22": ("v143", 532),
+        "vs26": ("v145", 532),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -10925,6 +10926,68 @@ def validate_containment():
         fail("Containment implementation is missing")
 
 
+def validate_willchange():
+    directory = ROOT / "tests/cases/001308_css3_will_change/golden"
+    fields = golden_fields(directory, "will-change-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 119), ("records", 10), ("property_records", 10),
+            ("browser_records", 10), ("commands", 9), ("batches", 9), ("draw_calls", 9),
+            ("negative_manifests", 2), ("invalid_values_ignored", 1), ("runtime_disable_rejected", 1),
+            ("compile_disable_rejected", 1), ("malformed_record_rejected", 1),
+            ("package_bytes", 7104), ("package_sections", 31), ("rgba_fnv1a", 0xD45E9A05),
+            ("sequential_reads", 2), ("raster_differing_pixels", 0), ("raster_total_pixels", 307200),
+            ("raster_threshold_pass", 1), ("raster_exact", 1), ("deterministic_repeated", 1),
+            ("deterministic_reversed_crlf", 1), ("auto", 1), ("known_properties", 1),
+            ("custom_idents", 1), ("inheritance", 1), ("stacking_flag", 1), ("max_properties", 4),
+            ("var_substitution", 0), ("compositor_layers", 0), ("complete_will_change1", 0),
+            ("browser_identical_claimed", 0), ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Will Change manifest mismatch: " + key)
+    if fields["profile"] != "CSS_WILL_CHANGE_1_BOUNDED" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0xFF12A14A" or fields["pixel_scope"] != "will-change-computed-hints" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Will Change profile/status/identity mismatch")
+    for path, content in generate_willchange_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Will Change reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "will-change-v1.json").read_text(encoding="utf-8"))
+    expected = evidence["package"]
+    binary = (directory / "will-change-v1.athb").read_bytes()
+    rgba = (directory / "will-change-v1.rgba").read_bytes()
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or evidence["feature_id"] != 119 or \
+            evidence["records"] != 10 or evidence["property_records"] != 10 or len(binary) != 7104 or \
+            expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)) or \
+            expected["sequential_reads"] != 2 or not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or not evidence["deterministic_crlf_sources"]:
+        fail("Will Change package/evidence identity mismatch")
+    metadata = json.loads((directory / "browser-will-change.json").read_text(encoding="utf-8"))
+    if metadata["browser_version"] != evidence["browser"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256((directory / "browser-will-change.png").read_bytes()).hexdigest() or \
+            len(metadata["records"]) != 10:
+        fail("Will Change Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("auto", "known_properties", "custom_idents", "inheritance", "stacking_flag"):
+        if not scope[key]:
+            fail("Will Change implemented-scope mismatch: " + key)
+    for key in ("var_substitution", "compositor_layers", "complete_will_change1", "browser_identical_claimed"):
+        if scope[key]:
+            fail("Will Change scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_willchange_smoke", "athena_willchange_disabled_smoke",
+                   "athena_willchange_d3d11_smoke", "athena_willchange_corpus",
+                   "athena_implementation_willchange1_disabled_cpp11"):
+        if target not in cmake:
+            fail("Will Change CTest registration is incomplete: " + target)
+    source = (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8")
+    header = (ROOT / "athena.h").read_text(encoding="utf-8")
+    if "apply_will_change_declaration" not in source or "willchange1_properties_" not in source or \
+            "ATHENA_FEATURE_WILL_CHANGE_1 = 119" not in header or \
+            "ATHENA_PACKAGE_SECTION_WILL_CHANGE_1 = 161" not in header or \
+            "athena_will_change_at" not in header:
+        fail("Will Change implementation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -11443,8 +11506,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 383:
-        fail("VS2013 runner must invoke 383 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 386:
+        fail("VS2013 runner must invoke 386 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -11820,6 +11883,7 @@ def main():
         validate_media_queries()
         validate_variables1()
         validate_containment()
+        validate_willchange()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()
@@ -11927,6 +11991,7 @@ def main():
     print("From-memory compiler: feature 33, six targets, exact 3,008-byte parity golden: PASS")
     print("CSS Variables 1: 29 custom records, 17 resolved uses, exact Brave pixels: PASS")
     print("CSS Containment: 9 exact records/DOMRects, 15 draw calls, exact Brave pixels: PASS")
+    print("CSS Will Change: 10 records/property names, exact computed hints and Brave pixels: PASS")
     print("CSS1 acceptance: 53 properties, 6 behaviors, 59 registry links, 23 focused cases: PASS")
     print("CSS2 selectors: 44 exact colors, 192 exact geometry, 44 exact glyph-Y, 22 commands: PASS")
     print("CSS2 origins: 5 author exact, 4 spec-golden ranks, 40 exact geometry, 9 normalized glyph-Y: PASS")

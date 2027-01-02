@@ -7883,3 +7883,32 @@
    - Полный VS2026 CTest — **1 698/1 698 за 79.74 s**. Committed native verifier завершил **390 tests**, включая Multicol main/disabled/D3D11: `Native solution verification passed: vs26`, exit code 0.
    - Manifest gate — **1 309 cases / 2 370 mappings**, solutions **5/5**, registry **1 099 / 215 PASS**, feature generator — zero changed files, `git diff --check` и final evidence `--check` прошли.
    - Balanced fill, fragmentation отдельного child, column rules, overflow columns, intrinsic/auto-height cases и complete Multi-column Layout 1 не объявляются. До полной compiler/CI матрицы — **44 пункта**. Следующий этап — **5.14.4.2 Multicol balancing/rules**.
+
+
+## 2027-01-02 — Этап 5.14.4.2: Balanced auto-height Multi-column Layout
+
+1. **Balanced active profile и validation.**
+   - Feature 120 и sections 163/164 расширены без ABI changes: ACTIVE теперь допускает как definite-height `column-fill:auto`, так и balanced auto-height. Старые packages и C99 API не изменились.
+   - Runtime validator больше не отклоняет ACTIVE при `column_fill=balance`. Container flags `ACTIVE|WIDTH_AUTO=3` проверены исполняемым lookup.
+   - Для balanced используются максимум две колонки и до 16 direct non-fragmented children. Более сложные N-column/nested cases не включаются в этот профиль.
+
+2. **Optimal contiguous partition.**
+   - `multicol_balance_reflow()` вычисляет все допустимые contiguous source-order splits для двух колонок и выбирает split с минимальной максимальной высотой колонки.
+   - Перед закрытием контейнера перезаписывает child x/y, assigned column records и bounded height counters, поэтому paint получает уже окончательную геометрию без runtime relayout.
+   - Для 20/40/60/80 выбран split после третьего child: 120px/80px. Для 50/20/30 — после первого: 50px/50px. Container auto height равен большей колонке.
+   - `break-inside: avoid` явно задан в fixture через существующий Fragmentation 3 профиль, поэтому browser не объединяет фрагменты одного child в отличающийся DOMRect.
+
+3. **Case и executable tests.**
+   - Добавлен `001310_css3_multicol_balance`: два auto-height containers и семь item records с разными высотами детей.
+   - Package — **6 784 bytes / 33 sections / 2 containers / 7 items**, FNV-1a **`0xEC1C3836`**, RGBA **`0xF37E2315`**, два sequential reads. Emit — **9 commands/batches/draw calls**.
+   - C99 smoke проверяет active flags, tracks, column assignments, container/child DOMRects и pixel output. Общий `athena_multicol_disabled_smoke` подтверждает compile/runtime disable без нового duplicate target. D3D11 совпадает с reference.
+   - Invalid profile/duplicate manifests отклоняются, invalid values не создают records. Repeated/reversed-source-order/CRLF bakes побайтово детерминированы. Добавлены English README/case/docs, capture и evidence runner.
+
+4. **Brave comparison и итоговый gate.**
+   - Brave **159.1.101.68**, 640×480, DPR 1 подтвердил **2/2 container и 7/7 child DOMRects**. Reference/D3D11 PNG — **0 / 307 200 differing pixels** при допуске 0.1%.
+   - Полный VS2026 CTest — **1 701/1 701 за 77.88 s**. Committed native verifier завершил **392 tests**: `Native solution verification passed: vs26`, exit code 0.
+   - Manifest gate — **1 310 cases / 2 370 mappings**, solutions **5/5**, registry **1 099 / 215 PASS**, feature generator — zero changed files, `git diff --check` и final evidence `--check` прошли.
+
+5. **Registration и границы поддержки.**
+   - CMake/CTest, test manifest, manifest validator, native verifier и committed solutions получили main/D3D11/corpus targets. GUID **2CA/2CB** добавлены во все версии; project counts — **470/470/538/538/538**, native registration — **391 VS2013 test**.
+   - General N-column balancing, child fragmentation, column rules, overflow columns и complete Multi-column Layout 1 не объявляются. До полной compiler/CI матрицы — **43 пункта**. Следующий этап — **5.14.4.3 Multicol rules**.

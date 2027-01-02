@@ -3580,6 +3580,23 @@ if(ATHENA_BUILD_TESTS)
     add_test(NAME athena_multicol_d3d11_smoke COMMAND athena_multicol_d3d11_smoke
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001309_css3_multicol/golden/multicol-v1.athb")
 
+    add_executable(athena_multicol_balance_smoke
+        tests/cases/001310_css3_multicol_balance/balance_smoke.c)
+    target_link_libraries(athena_multicol_balance_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_multicol_balance_smoke)
+    set_target_properties(athena_multicol_balance_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_multicol_balance_smoke COMMAND athena_multicol_balance_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001310_css3_multicol_balance/golden/balance-v1.athb"
+        "${CMAKE_CURRENT_BINARY_DIR}/athena-multicol-balance.json"
+        "${CMAKE_CURRENT_BINARY_DIR}/balance-v1.rgba")
+    add_executable(athena_multicol_balance_d3d11_smoke
+        tests/cases/001310_css3_multicol_balance/balance_d3d11_smoke.c)
+    target_link_libraries(athena_multicol_balance_d3d11_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_multicol_balance_d3d11_smoke)
+    set_target_properties(athena_multicol_balance_d3d11_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_multicol_balance_d3d11_smoke COMMAND athena_multicol_balance_d3d11_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001310_css3_multicol_balance/golden/balance-v1.athb")
+
     if (ATHENA_CPP20_AVAILABLE)
         add_executable(athena_damage_threads_smoke
             tests/cases/001304_dirty_paint/damage_threads_smoke.cpp)
@@ -4527,6 +4544,11 @@ if(ATHENA_BUILD_TESTS)
             --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_multicol_smoke>
             --disabled-smoke $<TARGET_FILE:athena_multicol_disabled_smoke>
             --d3d-smoke $<TARGET_FILE:athena_multicol_d3d11_smoke> --check)
+        add_test(NAME athena_multicol_balance_corpus COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/multicol_balance_evidence.py"
+            --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_multicol_balance_smoke>
+            --disabled-smoke $<TARGET_FILE:athena_multicol_disabled_smoke>
+            --d3d-smoke $<TARGET_FILE:athena_multicol_balance_d3d11_smoke> --check)
         add_test(NAME athena_html51_temporal_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/html51_temporal_evidence.py" --check)
         add_test(NAME athena_html52_delta_corpus COMMAND "${Python3_EXECUTABLE}"

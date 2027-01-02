@@ -8,6 +8,12 @@ Track width derives from the available inline size and gap. When both width and 
 
 Balanced fill, fragmentation of an individual child, column rules, overflow columns, all intrinsic/auto-height cases, and complete [Multi-column Layout 1](https://www.w3.org/TR/css-multicol-1/) are not claimed in this stage.
 
+## Balanced auto-height profile
+
+Case `001310_css3_multicol_balance` adds two-column balancing for at most 16 direct, non-fragmented children. `break-inside: avoid` is explicit. Before closing the container, Athena evaluates contiguous source-order partitions and selects the split minimizing the maximum column height. It then rewrites child coordinates and assigned column records before painting.
+
+This produces a 120px/80px partition for heights 20/40/60/80 and a 50px/50px partition for heights 50/20/30. Container auto height is the taller column. General N-column balancing, fragmentation, and arbitrary nested content remain outside this bounded profile.
+
 ## Binary and API model
 
 Default-on feature 120 and `ATHENA_MULTICOL1_ENABLED` use the extension bitmap independently of other CSS modules. A manifest enables it with `multicol1` under `css-profile css3`.

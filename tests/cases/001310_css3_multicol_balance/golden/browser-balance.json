@@ -1,0 +1,89 @@
+{
+  "browser_version": "Brave Browser 159.1.101.68",
+  "cells": [
+    {
+      "height": 20,
+      "id": "a0",
+      "width": 150,
+      "x": 20,
+      "y": 20
+    },
+    {
+      "height": 40,
+      "id": "a1",
+      "width": 150,
+      "x": 20,
+      "y": 40
+    },
+    {
+      "height": 60,
+      "id": "a2",
+      "width": 150,
+      "x": 20,
+      "y": 80
+    },
+    {
+      "height": 80,
+      "id": "a3",
+      "width": 150,
+      "x": 180,
+      "y": 20
+    },
+    {
+      "height": 50,
+      "id": "b0",
+      "width": 150,
+      "x": 20,
+      "y": 220
+    },
+    {
+      "height": 20,
+      "id": "b1",
+      "width": 150,
+      "x": 180,
+      "y": 220
+    },
+    {
+      "height": 30,
+      "id": "b2",
+      "width": 150,
+      "x": 180,
+      "y": 240
+    }
+  ],
+  "containers": [
+    {
+      "count": "2",
+      "fill": "balance",
+      "gap": "10px",
+      "id": "balanced-a",
+      "rect": {
+        "height": 120,
+        "width": 310,
+        "x": 20,
+        "y": 20
+      },
+      "width": "auto"
+    },
+    {
+      "count": "2",
+      "fill": "balance",
+      "gap": "10px",
+      "id": "balanced-b",
+      "rect": {
+        "height": 50,
+        "width": 310,
+        "x": 20,
+        "y": 220
+      },
+      "width": "auto"
+    }
+  ],
+  "device_scale_factor": 1.0,
+  "from_surface": true,
+  "png": "browser-balance.png",
+  "png_sha256": "2ae8dcd1500ad850bc6d491aacfa3b945d9de8fe69957ffa2cce3897e115fdee",
+  "schema": 1,
+  "source": "tests/cases/001310_css3_multicol_balance/input/balance.html",
+  "viewport": "640x480"
+}

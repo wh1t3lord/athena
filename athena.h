@@ -27142,8 +27142,7 @@ static athena_status_t athena_detail_multicol_views(const athena_semantic_image_
             (index != 0u && record.node_index <= previous_node) || record.reserved != 0u ||
             record.column_count > ATHENA_MULTICOL_MAX_COLUMNS || record.column_fill > 1u ||
             (record.flags & (uint16_t)~ATHENA_MULTICOL_FLAGS_MASK) != 0u ||
-            ((record.flags & ATHENA_MULTICOL_ACTIVE) != 0u &&
-             (record.column_count == 0u || record.column_fill != 0u)) ||
+            ((record.flags & ATHENA_MULTICOL_ACTIVE) != 0u && record.column_count == 0u) ||
             record.declaration_index >= image->declarations.count ||
             !athena_dom_node(image, record.node_index, &node) ||
             (node.flags & ATHENA_DOM_NODE_KIND_MASK) != ATHENA_DOM_NODE_ELEMENT)

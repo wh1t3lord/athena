@@ -16388,6 +16388,7 @@ namespace
             float first_line_y;
             float multicol_column_top;
             float multicol_bottom;
+            float multicol_heights[ATHENA_MULTICOL_MAX_COLUMNS];
             uint16_t multicol_column;
             uint16_t multicol_item_first;
             uint8_t multicol_active;
@@ -16988,6 +16989,7 @@ namespace
             const athena_dom_node_t& node, const computed_style& style,
             uint16_t node_index) ATHENA_NOEXCEPT;
         athena_status_t close_box(const computed_style& style) ATHENA_NOEXCEPT;
+        athena_status_t multicol_balance_reflow(frame& current) ATHENA_NOEXCEPT;
         const semantic_builder::page_context* css2_page_context(const semantic_builder& semantic,
             uint16_t name_id, uint16_t page_index) const ATHENA_NOEXCEPT;
         static float css2_page_margin(const semantic_builder::page_context& context, uint8_t side,
@@ -27833,7 +27835,8 @@ namespace
             athena_multicol_t record = style.multicol;
             record.node_index = node_index;
             record.flags &= (uint16_t)~ATHENA_MULTICOL_ACTIVE;
-            if (record.column_count != 0u && record.column_fill == 0u && style.height.kind != 0u &&
+            if (record.column_count != 0u &&
+                ((record.column_fill == 0u && style.height.kind != 0u) || record.column_fill == 1u) &&
                 (style.display == ATHENA_LAYOUT_DISPLAY_BLOCK ||
                  style.display == ATHENA_LAYOUT_DISPLAY_INLINE_BLOCK ||
                  style.display == ATHENA_LAYOUT_DISPLAY_LIST_ITEM))
@@ -35350,7 +35353,7 @@ namespace
                     if (box.width < 0.0f) box.width = 0.0f;
                 }
             }
-            else
+            else if (columns.column_fill == 0u)
             {
                 const float column_height = boxes_[parent.box_index].height;
                 uint8_t advanced = 0u;
@@ -35366,6 +35369,20 @@ namespace
                 if (parent.multicol_column != 0u)
                     box.x = parent.flow_left + (float)parent.multicol_column * (track + gap) + margins[3];
                 if (advanced != 0u) box.y = parent.multicol_column_top + margin_top;
+                if (style.width.kind == 0u)
+                {
+                    box.width = track - margins[1] - margins[3];
+                    if (box.width < 0.0f) box.width = 0.0f;
+                }
+            }
+            else
+            {
+                parent.multicol_column = 0u;
+                for (uint16_t column = 1u; column < columns.column_count; ++column)
+                    if (parent.multicol_heights[column] < parent.multicol_heights[parent.multicol_column])
+                        parent.multicol_column = column;
+                box.x = parent.flow_left + (float)parent.multicol_column * (track + gap) + margins[3];
+                box.y = parent.multicol_column_top + parent.multicol_heights[parent.multicol_column] + margin_top;
                 if (style.width.kind == 0u)
                 {
                     box.width = track - margins[1] - margins[3];
@@ -35499,6 +35516,8 @@ namespace
         next.first_line_y = next.cursor_y;
         next.multicol_column_top = 0.0f;
         next.multicol_bottom = 0.0f;
+        for (uint8_t column = 0u; column < ATHENA_MULTICOL_MAX_COLUMNS; ++column)
+            next.multicol_heights[column] = 0.0f;
         next.multicol_column = 0u;
         next.multicol_item_first = 0u;
         next.multicol_active = 0u;
@@ -35620,6 +35639,73 @@ namespace
             }
     }
 
+    athena_status_t layout_builder::multicol_balance_reflow(frame& current) ATHENA_NOEXCEPT
+    {
+        if (current.style.height.kind != 0u || current.style.multicol.column_count != 2u ||
+            (current.style.multicol.flags & ATHENA_MULTICOL_ACTIVE) == 0u ||
+            current.style.multicol.column_fill != 1u) return ATHENA_STATUS_SUCCESS;
+        const uint16_t first = current.multicol_item_first;
+        const uint16_t count = (uint16_t)(multicol1_items_.size() - first);
+        if (count < 2u) return ATHENA_STATUS_SUCCESS;
+        if (count > 16u) return ATHENA_STATUS_OUT_OF_MEMORY;
+        const athena_multicol_t& columns = current.style.multicol;
+        const float available = current.flow_right - current.flow_left;
+        const float gap = (float)columns.column_gap_q4 / 16.0f;
+        const float available_track = (available - gap) / 2.0f;
+        float track = columns.column_width_q4 != 0u ?
+            (float)columns.column_width_q4 / 16.0f : available_track;
+        if (track < available_track) track = available_track;
+        if (track < 0.0f) track = 0.0f;
+        float heights[16];
+        float total = 0.0f;
+        for (uint16_t index = 0u; index < count; ++index)
+        {
+            const athena_multicol_item_t& item = multicol1_items_[first + index];
+            const athena_layout_box_t& box = boxes_[current.box_index + 1u + index];
+            if ((item.flags & ATHENA_MULTICOL_SPAN_ALL) != 0u) return ATHENA_STATUS_SUCCESS;
+            if (box.node_index != item.node_index || box.parent != current.box_index)
+                return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+            heights[index] = box.height + box.margin[0] + box.margin[2];
+            total += heights[index];
+        }
+        uint16_t best_cut = 1u;
+        float left = heights[0];
+        float right = total - left;
+        float best_max = left > right ? left : right;
+        for (uint16_t cut = 1u; cut < count; ++cut)
+        {
+            left = 0.0f;
+            right = 0.0f;
+            for (uint16_t index = 0u; index < count; ++index)
+            {
+                if (index < cut) left += heights[index];
+                else right += heights[index];
+            }
+            const float maximum = left > right ? left : right;
+            if (maximum < best_max)
+            {
+                best_max = maximum;
+                best_cut = cut;
+            }
+        }
+        float used[2] = {0.0f, 0.0f};
+        for (uint16_t index = 0u; index < count; ++index)
+        {
+            const uint16_t column = index < best_cut ? 0u : 1u;
+            athena_layout_box_t& box = boxes_[current.box_index + 1u + index];
+            box.x = current.flow_left + (float)column * (track + gap) + box.margin[3];
+            box.y = current.multicol_column_top + used[column] + box.margin[0];
+            multicol1_items_[first + index].column_index = column;
+            used[column] += heights[index];
+        }
+        for (uint8_t column = 0u; column < ATHENA_MULTICOL_MAX_COLUMNS; ++column)
+            current.multicol_heights[column] = 0.0f;
+        current.multicol_heights[0] = used[0];
+        current.multicol_heights[1] = used[1];
+        current.multicol_bottom = current.multicol_column_top + best_max;
+        return ATHENA_STATUS_SUCCESS;
+    }
+
     athena_status_t layout_builder::close_box(const computed_style& style)
         ATHENA_NOEXCEPT
     {
@@ -35647,6 +35733,8 @@ namespace
         const computed_style& current_style = current.style;
         (void)style;
         athena_layout_box_t& box = boxes_[current.box_index];
+        const athena_status_t balance_status = multicol_balance_reflow(current);
+        if (balance_status != ATHENA_STATUS_SUCCESS) return balance_status;
         if (current_style.height.kind == 0u)
         {
             const float trailing_line = (current.cursor_x > current.left) ?
@@ -35661,8 +35749,18 @@ namespace
                 box.padding[0] + box.padding[2] : (float)box.font_size +
                 box.padding[0] + box.padding[2]) + (current_style.css1_border_profile != 0u ?
                     css1_border_side(current_style, 0u) + css1_border_side(current_style, 2u) : 0.0f);
+            float balanced_height = content_height;
+            if ((current.style.multicol.flags & ATHENA_MULTICOL_ACTIVE) != 0u &&
+                current.style.multicol.column_fill == 1u)
+            {
+                float maximum = 0.0f;
+                for (uint8_t column = 0u; column < current.style.multicol.column_count; ++column)
+                    if (current.multicol_heights[column] > maximum) maximum = current.multicol_heights[column];
+                balanced_height = current.multicol_column_top + maximum - box.y + box.padding[2] +
+                    (current_style.css1_border_profile != 0u ? css1_border_side(current_style, 2u) : 0.0f);
+            }
             const float used_height = (current_style.contain_flags & ATHENA_CONTAIN_SIZE) != 0u ?
-                minimum : content_height;
+                minimum : balanced_height;
             box.height = used_height > minimum ? used_height : minimum;
         }
         if ((current_style.display == ATHENA_LAYOUT_DISPLAY_INLINE ||
@@ -35857,11 +35955,16 @@ namespace
         {
             const float bottom = flow_y + box.height + box.margin[2];
             if (bottom > parent.multicol_bottom) parent.multicol_bottom = bottom;
+            if (parent.style.multicol.column_fill == 1u && current_style.multicol_span == 0u)
+                parent.multicol_heights[parent.multicol_column] += box.height +
+                    current_style.margin[0] + current_style.margin[2];
             if (current_style.multicol_span != 0u)
             {
                 parent.multicol_column = 0u;
                 parent.multicol_column_top = parent.multicol_bottom;
                 parent.cursor_y = parent.multicol_bottom;
+                for (uint8_t column = 0u; column < ATHENA_MULTICOL_MAX_COLUMNS; ++column)
+                    parent.multicol_heights[column] = 0.0f;
             }
         }
         parent.previous_margin_bottom =
@@ -38961,6 +39064,8 @@ namespace
         memset(&frames_[0].style.multicol, 0, sizeof(frames_[0].style.multicol));
         frames_[0].multicol_column_top = 0.0f;
         frames_[0].multicol_bottom = 0.0f;
+        for (uint8_t column = 0u; column < ATHENA_MULTICOL_MAX_COLUMNS; ++column)
+            frames_[0].multicol_heights[column] = 0.0f;
         frames_[0].multicol_column = 0u;
         frames_[0].multicol_item_first = 0u;
         frames_[0].multicol_active = 0u;

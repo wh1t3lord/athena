@@ -1202,6 +1202,14 @@ $tests = @(
     @{ Name = 'athena_multicol_disabled_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_multicol_d3d11_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001309_css3_multicol\golden\multicol-v1.athb')
+    ) },
+    @{ Name = 'athena_multicol_balance_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001310_css3_multicol_balance\golden\balance-v1.athb'),
+        (Join-Path $root "build\ide\$Version\athena-multicol-balance.json"),
+        (Join-Path $root "build\ide\$Version\balance-v1.rgba")
+    ) },
+    @{ Name = 'athena_multicol_balance_d3d11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001310_css3_multicol_balance\golden\balance-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

@@ -193,6 +193,7 @@ from variables1_evidence import outputs as generate_variables1_evidence
 from containment_evidence import outputs as generate_containment_evidence
 from willchange_evidence import outputs as generate_willchange_evidence
 from multicol_evidence import outputs as generate_multicol_evidence
+from multicol_balance_evidence import outputs as generate_multicol_balance_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -367,11 +368,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 468),
-        "vs17": ("v141", 468),
-        "vs19": ("v142", 536),
-        "vs22": ("v143", 536),
-        "vs26": ("v145", 536),
+        "vs13": ("v120", 470),
+        "vs17": ("v141", 470),
+        "vs19": ("v142", 538),
+        "vs22": ("v143", 538),
+        "vs26": ("v145", 538),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -11054,6 +11055,63 @@ def validate_multicol():
         fail("Multicol implementation is missing")
 
 
+def validate_multicol_balance():
+    directory = ROOT / "tests/cases/001310_css3_multicol_balance/golden"
+    fields = golden_fields(directory, "balance-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 120), ("containers", 2), ("items", 7),
+            ("browser_cells", 7), ("commands", 9), ("batches", 9), ("draw_calls", 9),
+            ("negative_manifests", 2), ("invalid_values_ignored", 1), ("runtime_disable_rejected", 1),
+            ("compile_disable_rejected", 1), ("malformed_record_rejected", 1),
+            ("package_bytes", 6784), ("package_sections", 33), ("rgba_fnv1a", 0xF37E2315),
+            ("sequential_reads", 2), ("raster_differing_pixels", 0), ("raster_total_pixels", 307200),
+            ("raster_threshold_pass", 1), ("raster_exact", 1), ("deterministic_repeated", 1),
+            ("deterministic_reversed_crlf", 1), ("balanced_fill", 1), ("auto_height", 1),
+            ("two_columns", 1), ("contiguous_partition", 1), ("break_inside_avoid", 1),
+            ("child_fragmentation", 0), ("column_rules", 0), ("complete_multicol1", 0),
+            ("browser_identical_claimed", 0), ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Multicol balance manifest mismatch: " + key)
+    if fields["profile"] != "CSS_MULTICOL_1_BALANCED_AUTO_HEIGHT" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0xEC1C3836" or fields["pixel_scope"] != "multicol-balanced-auto-height" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Multicol balance profile/status/identity mismatch")
+    for path, content in generate_multicol_balance_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Multicol balance reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "balance-v1.json").read_text(encoding="utf-8"))
+    expected = evidence["package"]
+    binary = (directory / "balance-v1.athb").read_bytes()
+    rgba = (directory / "balance-v1.rgba").read_bytes()
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or evidence["feature_id"] != 120 or \
+            evidence["containers"] != 2 or evidence["items"] != 7 or len(binary) != 6784 or \
+            expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)) or \
+            expected["sequential_reads"] != 2 or not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or not evidence["deterministic_crlf_sources"]:
+        fail("Multicol balance package/evidence identity mismatch")
+    metadata = json.loads((directory / "browser-balance.json").read_text(encoding="utf-8"))
+    if metadata["browser_version"] != evidence["browser"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256((directory / "browser-balance.png").read_bytes()).hexdigest() or \
+            len(metadata["cells"]) != 7 or len(metadata["containers"]) != 2:
+        fail("Multicol balance Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("balanced_fill", "auto_height", "two_columns", "contiguous_partition", "break_inside_avoid"):
+        if not scope[key]:
+            fail("Multicol balance implemented-scope mismatch: " + key)
+    for key in ("child_fragmentation", "column_rules", "complete_multicol1", "browser_identical_claimed"):
+        if scope[key]:
+            fail("Multicol balance scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_multicol_balance_smoke", "athena_multicol_balance_d3d11_smoke",
+                   "athena_multicol_balance_corpus"):
+        if target not in cmake:
+            fail("Multicol balance CTest registration is incomplete: " + target)
+    source = (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8")
+    if "multicol_balance_reflow" not in source:
+        fail("Multicol balance implementation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -11572,8 +11630,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 389:
-        fail("VS2013 runner must invoke 389 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 391:
+        fail("VS2013 runner must invoke 391 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -11951,6 +12009,7 @@ def main():
         validate_containment()
         validate_willchange()
         validate_multicol()
+        validate_multicol_balance()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()
@@ -12060,6 +12119,7 @@ def main():
     print("CSS Containment: 9 exact records/DOMRects, 15 draw calls, exact Brave pixels: PASS")
     print("CSS Will Change: 10 records/property names, exact computed hints and Brave pixels: PASS")
     print("CSS Multicol: 3 containers, 15 exact item DOMRects, exact Brave pixels: PASS")
+    print("CSS Multicol balance: 2 auto-height containers, 7 exact DOMRects, exact Brave pixels: PASS")
     print("CSS1 acceptance: 53 properties, 6 behaviors, 59 registry links, 23 focused cases: PASS")
     print("CSS2 selectors: 44 exact colors, 192 exact geometry, 44 exact glyph-Y, 22 commands: PASS")
     print("CSS2 origins: 5 author exact, 4 spec-golden ranks, 40 exact geometry, 9 normalized glyph-Y: PASS")

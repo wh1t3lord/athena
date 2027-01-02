@@ -20,7 +20,7 @@ Translation is applied after normal flow, Flexbox, Grid, and Writing Modes. The 
 
 ## Executable evidence
 
-Case `001299_css3_transform_translate` covers length and percentage translations, multiple functions, nested transforms, inherited transforms and origins, `none`, `initial`, and `unset`. Its **30,656-byte** package has 35 sections, ten records, eleven commands/batches/draw calls, one glyph, and FNV-1a `0x009D5EC5`; reference RGBA is `0xF1AAC345`.
+Case `001299_css3_transform_translate` covers length and percentage translations, multiple functions, nested transforms, inherited transforms and origins, `none`, `initial`, and `unset`. Its **30,656-byte** package has 35 sections, ten records, eleven commands/batches/draw calls, one glyph, and FNV-1a `0x7C8FC5F7`; reference RGBA is `0xF1AAC345`.
 
 Brave confirms **10 DOMRects**, **10 matrices**, **10 origins**, **1/1 glyph position**, and **0 differing pixels / 307,200** for the translated backgrounds. Repeated/reversed/CRLF bakes are deterministic. Two negative manifests, runtime disabling, compile disabling, and malformed-record rejection are covered. D3D11/reference parity is byte-exact.
 
@@ -28,4 +28,18 @@ Run:
 
 ```bat
 py -3 tools/transform2d_translate_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_transform_translate_smoke.exe --disabled-smoke build/vs26/Debug/athena_transform_translate_disabled_smoke.exe --d3d-smoke build/vs26/Debug/athena_transform_translate_d3d11_smoke.exe --check
+```
+
+## Scale and nested origins
+
+Stage 5.13.2.1 adds `scale()`, `scaleX()`, and `scaleY()` with isotropic, anisotropic, and zero factors. Scale records use flag `ATHENA_TRANSFORM_2D_SCALE` (`0x40`) without changing the 40-byte record. Matrices compose as `M = M × F`: translation after scale uses current matrix columns, while scale after translation leaves translation components unchanged.
+
+All local records are computed before any matrix is applied. The baker then applies transforms in reverse preorder, resolving each child's matrix and origin before applying the parent's matrix to the complete subtree. Axis-aligned boxes transform two opposite corners and retain positive dimensions. Padding and text/glyph coordinates use the same matrix. Visible-overflow parent clips are detached consistently in both the baker and the paint validator so transformed children can extend beyond their parent; explicit overflow clips remain in effect.
+
+Case `001300_css3_transform_scale` has a **31,040-byte** package with 35 sections, eleven records, eleven commands/batches/draw calls, one glyph, and FNV-1a `0x285CA12B`; reference RGBA is `0x5C3C5FA5`. Brave confirms **11 DOMRects**, **11 matrices**, **11 origins**, **1/1 glyph position**, and **0 differing pixels / 307,200** for scaled backgrounds. D3D11/reference parity is byte-exact. Repeated/reversed/CRLF bakes and two negative manifests pass. Visible scaled glyph rasterization, rotation, skew, and general matrix operations remain subsequent work.
+
+Run:
+
+```bat
+py -3 tools/transform2d_scale_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_transform_scale_smoke.exe --d3d-smoke build/vs26/Debug/athena_transform_scale_d3d11_smoke.exe --check
 ```

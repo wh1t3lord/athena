@@ -4430,7 +4430,8 @@ enum
     ATHENA_TRANSFORM_2D_INHERIT = 8,
     ATHENA_TRANSFORM_2D_INITIAL = 16,
     ATHENA_TRANSFORM_2D_UNSET = 32,
-    ATHENA_TRANSFORM_2D_FLAGS_MASK = 63
+    ATHENA_TRANSFORM_2D_SCALE = 64,
+    ATHENA_TRANSFORM_2D_FLAGS_MASK = 127
 };
 
 enum
@@ -31709,7 +31710,7 @@ static athena_status_t athena_detail_transform_2d_view(const athena_semantic_ima
         if (record.node_index >= image->nodes.count || record.reserved != 0u || record.reserved2 != 0u ||
             (record.flags & (uint8_t)~ATHENA_TRANSFORM_2D_FLAGS_MASK) != 0u ||
             ((record.flags & ATHENA_TRANSFORM_2D_NONE) != 0u &&
-                (record.flags & ATHENA_TRANSFORM_2D_TRANSLATE) != 0u) ||
+                (record.flags & (ATHENA_TRANSFORM_2D_TRANSLATE | ATHENA_TRANSFORM_2D_SCALE)) != 0u) ||
             (record.declaration_index != ATHENA_INVALID_ID16 &&
                 record.declaration_index >= image->declarations.count) ||
             (index != 0u && record.node_index <= previous_node)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
@@ -31723,9 +31724,9 @@ static athena_status_t athena_detail_transform_2d_view(const athena_semantic_ima
             (record.matrix[0] != 1.0f || record.matrix[1] != 0.0f || record.matrix[2] != 0.0f ||
                 record.matrix[3] != 1.0f || record.matrix[4] != 0.0f || record.matrix[5] != 0.0f))
             return ATHENA_STATUS_UNSUPPORTED_FORMAT;
-        if ((record.flags & ATHENA_TRANSFORM_2D_TRANSLATE) != 0u &&
-            (record.matrix[0] != 1.0f || record.matrix[1] != 0.0f || record.matrix[2] != 0.0f ||
-                record.matrix[3] != 1.0f)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
+        if ((record.flags & (ATHENA_TRANSFORM_2D_TRANSLATE | ATHENA_TRANSFORM_2D_SCALE)) ==
+            ATHENA_TRANSFORM_2D_TRANSLATE && (record.matrix[0] != 1.0f || record.matrix[1] != 0.0f ||
+                record.matrix[2] != 0.0f || record.matrix[3] != 1.0f)) return ATHENA_STATUS_UNSUPPORTED_FORMAT;
         previous_node = record.node_index;
     }
     return ATHENA_STATUS_SUCCESS;
@@ -41537,8 +41538,31 @@ static athena_status_t athena_detail_paint_open(const athena_package_t* package,
             return athena_detail_paint_fail(frame,
                 (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FORMAT);
         }
-        const uint16_t expected_parent = box.parent == ATHENA_INVALID_ID16 ?
+        uint16_t expected_parent = box.parent == ATHENA_INVALID_ID16 ?
             ATHENA_INVALID_ID16 : athena_detail_paint_nearest_clip(frame, box.parent);
+#if ATHENA_TRANSFORMS1_ENABLED
+        if (expected_parent != ATHENA_INVALID_ID16)
+        {
+            athena_layout_box_t parent_box;
+            if (athena_layout_box(&frame->layout, box.parent, &parent_box))
+            {
+                athena_transform_2d_t transform;
+                if (athena_transform_2d(&semantic, parent_box.node_index, 0,
+                    &transform) == ATHENA_STATUS_SUCCESS)
+                {
+                    uint8_t visible = 1u;
+#if ATHENA_OVERFLOW3_ENABLED
+                    athena_css3_overflow_t overflow;
+                    if (athena_css3_overflow(&semantic, parent_box.node_index, 0,
+                        &overflow) == ATHENA_STATUS_SUCCESS)
+                        visible = (uint8_t)(overflow.overflow_x == ATHENA_CSS3_OVERFLOW_VISIBLE &&
+                            overflow.overflow_y == ATHENA_CSS3_OVERFLOW_VISIBLE);
+#endif
+                    if (visible != 0u) expected_parent = ATHENA_INVALID_ID16;
+                }
+            }
+        }
+#endif
         if (clip.parent != expected_parent)
         {
             return athena_detail_paint_fail(frame,

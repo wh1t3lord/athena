@@ -34,7 +34,7 @@
   "negative_manifests": 2,
   "package": {
     "bytes": 30656,
-    "fnv1a": "0x009D5EC5",
+    "fnv1a": "0x7C8FC5F7",
     "rgba_fnv1a": "0xF1AAC345",
     "sections": 35,
     "sequential_reads": 2

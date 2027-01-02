@@ -1087,6 +1087,13 @@ $tests = @(
     @{ Name = 'athena_transform_translate_disabled_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_transform_translate_d3d11_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001299_css3_transform_translate\golden\translate-v1.athb')
+    ) },
+    @{ Name = 'athena_transform_scale_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001300_css3_transform_scale\golden\scale-v1.athb'),
+        (Join-Path $root "build\ide\$Version\transform-scale-pixel.rgba")
+    ) },
+    @{ Name = 'athena_transform_scale_d3d11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001300_css3_transform_scale\golden\scale-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

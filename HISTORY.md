@@ -7531,3 +7531,35 @@
    - Committed VS2026 verifier завершил **358 native tests**, включая main/disabled/D3D11 checks: `Native solution verification passed: vs26`, exit code 0.
    - Manifest gate — **1 299 cases / 2 370 mappings**, solutions **429/429/496/496/496**, solutions **5/5**, native registration **358**, registry **1 099 / 215 PASS**, zero changed files.
    - Scale, rotation, skew, general matrix, animations, transitions и complete CSS Transforms Level 1 не объявляются. До полной compiler/CI матрицы — **55 пунктов**. Следующий этап — **5.13.2 Scale/rotate/skew и general matrix**.
+
+
+
+
+## 2027-01-02 — Этап 5.13.2.1: Axis-aligned scale и nested transform origins
+
+1. **Scale parser и matrix composition.**
+   - Добавлен `ATHENA_TRANSFORM_2D_SCALE=0x40` без изменения 40-byte record/section ABI. Поддержаны `scale()`, `scaleX()`, `scaleY()`, isotropic/anisotropic/zero factors и inherited matrices/origins.
+   - Parser принимает одно/два числа, отклоняет invalid arity и неподдержанные values. Matrix composition использует `M=M×F`: translation после scale учитывает текущие columns, scale после translation не меняет e/f.
+   - C99 validation расширен до flags mask `0x7F`: translation-only сохраняет identity linear part, scale records допускают произвольные a/d, NONE конфликтует с TRANSLATE/SCALE. Runtime disable и malformed flags отклоняются.
+
+2. **Correct nested origins.**
+   - Local matrices и used origins вычисляются в preorder без изменения геометрии. Затем records применяются в reverse preorder: сначала child со своим border-box origin, затем parent ко всему subtree. Это устраняет parent-first ошибку масштабирования и не требует рекурсии/secondary tree.
+   - Axis-aligned boxes преобразуют две противоположные corners и сохраняют положительные dimensions; padding, text runs, glyphs и list-image requests используют ту же matrix. Pure translation сохраняет прежний fast path через `css2_page_shift`.
+   - `001300` доказывает nested parent scale 2 + child scale 1.5: parent `(20,120,120,80)`, child `(30,130,60,60)`, glyph `(30,130)`. Composition matrices `(2,0,0,2,10,20)` и `(2,0,0,2,20,40)` различают порядок функций. Zero scale даёт `(330,130,0,0)` и отсутствие видимого background.
+
+3. **Visible-overflow clip correction.**
+   - Scale выявил nested parent clip, обрезающий child на 10px. Baker теперь открепляет visible-overflow parent clips для transformed subtrees, а явные overflow clips сохраняются.
+   - Paint validator получил согласованное правило: transformed parent с visible overflow не создаёт обязательную nearest-clip связь. Это исправляет как reference validation, так и RGBA, без игнорирования ошибок формата.
+   - Translation package перепечатан только с новыми clip links: **30 656 bytes**, FNV-1a теперь `0x7C8FC5F7`; RGBA `0xF1AAC345` и все DOMRects/matrices/origins не изменились. Manifest/README/docs обновлены соответствующе.
+
+4. **Case и executable evidence.**
+   - Добавлен `tests/cases/001300_css3_transform_scale`: 11 records, isotropic/anisotropic/zero scale, composition, nested origins и inherit.
+   - Все **11 DOMRects/matrices/origins** совпадают с Brave **159.1.101.68**. Package — **31 040 bytes / 35 sections / 11 records / 11 commands/batches/draw calls / 1 glyph**, FNV-1a `0x285CA12B`; RGBA — `0x5C3C5FA5`; matched load — два sequential reads.
+   - Brave comparison — **0 / 307 200 pixels**. D3D11/reference RGBA и statistics совпадают. Repeated/reversed/CRLF bakes детерминированы; два invalid manifests отклоняются.
+   - Добавлены English README/case.txt, evidence runner, CMake/CTest registration, manifest validator, docs и GUID **2A2/2A3** во все committed solutions.
+
+5. **Gate и границы поддержки.**
+   - Combined transform CTest — **7/7 за 4.42 s**; полный VS2026 CTest — **1 659/1 659 за 69.63 s**.
+   - Committed VS2026 verifier завершил **360 native tests**, включая scale C99 и D3D11/reference checks: `Native solution verification passed: vs26`, exit code 0.
+   - Manifest gate — **1 300 cases / 2 370 mappings**, solutions **431/431/498/498/498**, solutions **5/5**, native registration **360**, registry **1 099 / 215 PASS**, zero changed files.
+   - Visible scaled glyph rasterization, rotation, skew, general matrices, animations, transitions и complete CSS Transforms Level 1 не объявляются. До полной compiler/CI матрицы — **54 пункта**. Следующий этап — **5.13.2.2 Rotate/skew и general matrix**.

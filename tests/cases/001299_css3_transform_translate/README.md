@@ -20,7 +20,7 @@ DOMRects are `(25,15,40,30)`, `(110,40,40,40)`, `(195,45,30,20)`, `(30,130,80,60
 
 Translation vectors are `(15,-5)`, `(10,20)`, `(5,25)`, `(20,10)`, `(5,5)`, `(10,20)`, `(10,20)`, `(0,0)`, `(0,0)`, and `(0,0)`. Used origins are `(5,6)`, `(10,20)`, `(0,0)`, `(40,30)`, `(10,10)`, `(10,15)`, `(10,15)`, `(5,6)`, `(15,10)`, and `(15,10)`. All matrices and origins match Brave computed styles.
 
-The package has **30,656 bytes**, 35 sections, ten 40-byte transform records, eleven commands/batches/draw calls, and one glyph. Loading performs two sequential reads. Package FNV-1a is `0x009D5EC5`; RGBA FNV-1a is `0xF1AAC345`. Brave confirms **0 differing pixels / 307,200**. D3D11 and reference RGBA/statistics match exactly.
+The package has **30,656 bytes**, 35 sections, ten 40-byte transform records, eleven commands/batches/draw calls, and one glyph. Loading performs two sequential reads. Package FNV-1a is `0x7C8FC5F7`; RGBA FNV-1a is `0xF1AAC345`. Brave confirms **0 differing pixels / 307,200**. D3D11 and reference RGBA/statistics match exactly.
 
 ## Pass criteria
 

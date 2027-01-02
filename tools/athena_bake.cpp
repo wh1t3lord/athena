@@ -16444,9 +16444,11 @@ namespace
             uint32_t starts[2], uint32_t ends[2]) const ATHENA_NOEXCEPT;
         uint8_t transform2d_length(const computed_style& style, const uint8_t* data, uint32_t size,
             float& length, float& percentage) const ATHENA_NOEXCEPT;
-        athena_status_t transform2d_translation(const semantic_builder& semantic,
+        athena_status_t transform2d_functions(const semantic_builder& semantic,
             const athena_css_declaration_t& declaration, const computed_style& style,
             const athena_layout_box_t& box, float matrix[6], uint8_t& flags) const ATHENA_NOEXCEPT;
+        void transform2d_axis_aligned(const semantic_builder& semantic,
+            const athena_transform_2d_t& record, uint16_t box_index) ATHENA_NOEXCEPT;
         athena_status_t transform2d_origin(const semantic_builder& semantic,
             const athena_css_declaration_t& declaration, const computed_style& style,
             const athena_layout_box_t& box, float origin[2]) const ATHENA_NOEXCEPT;
@@ -16976,6 +16978,23 @@ namespace
         void set_transforms1(uint8_t enabled) ATHENA_NOEXCEPT
         {
             transforms1_ = enabled;
+        }
+
+        uint8_t transform2d_visible_overflow(uint16_t node_index) const ATHENA_NOEXCEPT
+        {
+            uint8_t transformed = 0u;
+            for (uint16_t index = 0u; index < transform2d_records_.size(); ++index)
+                if (transform2d_records_[index].node_index == node_index)
+                {
+                    transformed = 1u;
+                    break;
+                }
+            if (transformed == 0u) return 0u;
+            for (uint16_t index = 0u; index < overflow3_records_.size(); ++index)
+                if (overflow3_records_[index].node_index == node_index)
+                    return (uint8_t)(overflow3_records_[index].overflow_x == ATHENA_CSS3_OVERFLOW_VISIBLE &&
+                        overflow3_records_[index].overflow_y == ATHENA_CSS3_OVERFLOW_VISIBLE);
+            return 1u;
         }
 
         bool ready() const ATHENA_NOEXCEPT
@@ -31179,7 +31198,7 @@ namespace
         return 1u;
     }
 
-    athena_status_t layout_builder::transform2d_translation(const semantic_builder& semantic,
+    athena_status_t layout_builder::transform2d_functions(const semantic_builder& semantic,
         const athena_css_declaration_t& declaration, const computed_style& style,
         const athena_layout_box_t& box, float matrix[6], uint8_t& flags) const ATHENA_NOEXCEPT
     {
@@ -31214,6 +31233,36 @@ namespace
                 name_end - name_begin, "translateX", 10u, true) ? 1u : 0u;
             const uint8_t translate_y = semantic_builder::equal_literal(data + name_begin,
                 name_end - name_begin, "translateY", 10u, true) ? 1u : 0u;
+            const uint8_t scale = semantic_builder::equal_literal(data + name_begin,
+                name_end - name_begin, "scale", 5u, true) ? 1u : 0u;
+            const uint8_t scale_x = semantic_builder::equal_literal(data + name_begin,
+                name_end - name_begin, "scaleX", 6u, true) ? 1u : 0u;
+            const uint8_t scale_y = semantic_builder::equal_literal(data + name_begin,
+                name_end - name_begin, "scaleY", 6u, true) ? 1u : 0u;
+            if ((translate != 0u || translate_x != 0u || translate_y != 0u) &&
+                (scale != 0u || scale_x != 0u || scale_y != 0u)) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+            if (scale != 0u || scale_x != 0u || scale_y != 0u)
+            {
+                if (count == 0u || (scale != 0u && count > 2u) || (scale == 0u && count != 1u))
+                    return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+                float factors[2] = {1.0f, 1.0f};
+                for (uint8_t part = 0u; part < count; ++part)
+                    if (!layout_number(data + arguments_begin + starts[part],
+                        ends[part] - starts[part], factors[part])) return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+                if (count == 1u) factors[1] = factors[0];
+                if (scale_y == 0u)
+                {
+                    matrix[0] *= factors[0];
+                    matrix[2] *= factors[0];
+                }
+                if (scale_x == 0u)
+                {
+                    matrix[1] *= factors[1];
+                    matrix[3] *= factors[1];
+                }
+                flags |= ATHENA_TRANSFORM_2D_SCALE;
+                continue;
+            }
             if ((translate == 0u && translate_x == 0u && translate_y == 0u) || count == 0u ||
                 (translate != 0u && count > 2u) || (translate == 0u && count != 1u))
                 return ATHENA_STATUS_UNSUPPORTED_FEATURE;
@@ -31223,8 +31272,10 @@ namespace
                 if (transform2d_length(style, data + arguments_begin + starts[part],
                     ends[part] - starts[part], lengths[part], percentages[part]) == 0u)
                     return ATHENA_STATUS_UNSUPPORTED_FEATURE;
-            if (translate_y == 0u) matrix[4] += lengths[0] + percentages[0] * box.width;
-            if (translate_x == 0u) matrix[5] += lengths[count - 1u] + percentages[count - 1u] * box.height;
+            const float x = lengths[0] + percentages[0] * box.width;
+            const float y = lengths[count - 1u] + percentages[count - 1u] * box.height;
+            if (translate_y == 0u) matrix[4] += matrix[0] * x + matrix[2] * y;
+            if (translate_x == 0u) matrix[5] += matrix[1] * x + matrix[3] * y;
             flags |= ATHENA_TRANSFORM_2D_TRANSLATE;
         }
         return ATHENA_STATUS_SUCCESS;
@@ -31262,6 +31313,84 @@ namespace
             origin[axis] = length + percentage * (axis == 0u ? box.width : box.height);
         }
         return ATHENA_STATUS_SUCCESS;
+    }
+
+    void layout_builder::transform2d_axis_aligned(const semantic_builder& semantic,
+        const athena_transform_2d_t& record, uint16_t box_index) ATHENA_NOEXCEPT
+    {
+        if (box_index >= boxes_.size()) return;
+        const athena_layout_box_t& root = boxes_[box_index];
+        const float origin_x = root.x + record.origin[0];
+        const float origin_y = root.y + record.origin[1];
+        const uint16_t last_box = root.subtree_end;
+        const uint16_t first_text = root.first_text;
+        uint16_t text_end = (uint16_t)(boxes_[last_box - 1u].first_text +
+            boxes_[last_box - 1u].text_count);
+        if (boxes_[last_box - 1u].text_count == 0u)
+        {
+            const uint16_t parent = boxes_[last_box - 1u].parent;
+            const uint16_t parent_node = parent < boxes_.size() ? boxes_[parent].node_index : ATHENA_INVALID_ID16;
+            const uint16_t subtree_end = parent_node != ATHENA_INVALID_ID16 ?
+                semantic.nodes_[parent_node].subtree_end : 0u;
+            while (parent_node != ATHENA_INVALID_ID16 && text_end < texts_.size() &&
+                texts_[text_end].node_index < subtree_end &&
+                semantic.nodes_[texts_[text_end].node_index].parent == parent_node) ++text_end;
+        }
+        for (uint16_t index = box_index; index < last_box; ++index)
+        {
+            athena_layout_box_t& box = boxes_[index];
+            const float left = origin_x + record.matrix[0] * (box.x - origin_x) +
+                record.matrix[2] * (box.y - origin_y) + record.matrix[4];
+            const float top = origin_y + record.matrix[1] * (box.x - origin_x) +
+                record.matrix[3] * (box.y - origin_y) + record.matrix[5];
+            const float right = origin_x + record.matrix[0] * (box.x + box.width - origin_x) +
+                record.matrix[2] * (box.y + box.height - origin_y) + record.matrix[4];
+            const float bottom = origin_y + record.matrix[1] * (box.x + box.width - origin_x) +
+                record.matrix[3] * (box.y + box.height - origin_y) + record.matrix[5];
+            box.x = left < right ? left : right;
+            box.y = top < bottom ? top : bottom;
+            box.width = (right - left) >= 0.0f ? right - left : left - right;
+            box.height = (bottom - top) >= 0.0f ? bottom - top : top - bottom;
+            const float horizontal = record.matrix[0] >= 0.0f ? record.matrix[0] : -record.matrix[0];
+            const float vertical = record.matrix[3] >= 0.0f ? record.matrix[3] : -record.matrix[3];
+            box.padding[3] *= horizontal;
+            box.padding[1] *= horizontal;
+            box.padding[0] *= vertical;
+            box.padding[2] *= vertical;
+        }
+        for (uint16_t index = first_text; index < text_end; ++index)
+        {
+            athena_layout_text_t& text = texts_[index];
+            const float x = text.x, y = text.y;
+            text.x = origin_x + record.matrix[0] * (x - origin_x) +
+                record.matrix[2] * (y - origin_y) + record.matrix[4];
+            text.y = origin_y + record.matrix[1] * (x - origin_x) +
+                record.matrix[3] * (y - origin_y) + record.matrix[5];
+        }
+        const uint16_t first_glyph = first_text < texts_.size() ? texts_[first_text].first_glyph :
+            glyphs_.size();
+        const uint16_t glyph_end = text_end < texts_.size() ? texts_[text_end].first_glyph :
+            glyphs_.size();
+        for (uint16_t index = first_glyph; index < glyph_end; ++index)
+        {
+            athena_layout_glyph_t& glyph = glyphs_[index];
+            const float x = glyph.x, y = glyph.y;
+            glyph.x = origin_x + record.matrix[0] * (x - origin_x) +
+                record.matrix[2] * (y - origin_y) + record.matrix[4];
+            glyph.y = origin_y + record.matrix[1] * (x - origin_x) +
+                record.matrix[3] * (y - origin_y) + record.matrix[5];
+        }
+        for (uint16_t index = 0u; index < list_image_requests_.size(); ++index)
+            if (list_image_requests_[index].box_index >= box_index &&
+                list_image_requests_[index].box_index < last_box)
+            {
+                list_image_request& image = list_image_requests_[index];
+                const float x = image.x, y = image.y;
+                image.x = origin_x + record.matrix[0] * (x - origin_x) +
+                    record.matrix[2] * (y - origin_y) + record.matrix[4];
+                image.y = origin_y + record.matrix[1] * (x - origin_x) +
+                    record.matrix[3] * (y - origin_y) + record.matrix[5];
+            }
     }
 
     athena_status_t layout_builder::transform2d_apply(const semantic_builder& semantic) ATHENA_NOEXCEPT
@@ -31304,7 +31433,8 @@ namespace
                             memcpy(record.matrix, transform2d_records_[index - 1u].matrix,
                                 sizeof(record.matrix));
                             record.flags = (uint8_t)(transform2d_records_[index - 1u].flags &
-                                (ATHENA_TRANSFORM_2D_NONE | ATHENA_TRANSFORM_2D_TRANSLATE));
+                                (ATHENA_TRANSFORM_2D_NONE | ATHENA_TRANSFORM_2D_TRANSLATE |
+                                    ATHENA_TRANSFORM_2D_SCALE));
                             break;
                         }
                     record.flags |= ATHENA_TRANSFORM_2D_INHERIT;
@@ -31315,7 +31445,7 @@ namespace
                     record.flags |= ATHENA_TRANSFORM_2D_UNSET;
                 else if (!string_equal(semantic, transform->value_id, "none"))
                 {
-                    const athena_status_t status = transform2d_translation(semantic, *transform,
+                    const athena_status_t status = transform2d_functions(semantic, *transform,
                         style, box, record.matrix, record.flags);
                     if (status != ATHENA_STATUS_SUCCESS) return status;
                     record.flags = (uint8_t)(record.flags & (uint8_t)~ATHENA_TRANSFORM_2D_NONE);
@@ -31349,9 +31479,24 @@ namespace
             }
             const athena_status_t status = transform2d_records_.push_back(record);
             if (status != ATHENA_STATUS_SUCCESS) return status;
-            if (record.matrix[4] != 0.0f || record.matrix[5] != 0.0f)
-                css2_page_shift(semantic, box_index, box.subtree_end,
-                    record.matrix[4], record.matrix[5], 0.0f);
+        }
+        for (uint16_t index = transform2d_records_.size(); index > 0u; --index)
+        {
+            const athena_transform_2d_t& record = transform2d_records_[index - 1u];
+            if (record.matrix[0] == 1.0f && record.matrix[1] == 0.0f && record.matrix[2] == 0.0f &&
+                record.matrix[3] == 1.0f)
+            {
+                if (record.matrix[4] != 0.0f || record.matrix[5] != 0.0f)
+                {
+                    const uint16_t box_index = box_map_[record.node_index];
+                    css2_page_shift(semantic, box_index, boxes_[box_index].subtree_end,
+                        record.matrix[4], record.matrix[5], 0.0f);
+                }
+                continue;
+            }
+            if (record.matrix[1] != 0.0f || record.matrix[2] != 0.0f)
+                return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+            transform2d_axis_aligned(semantic, record, box_map_[record.node_index]);
         }
         return ATHENA_STATUS_SUCCESS;
     }
@@ -38803,7 +38948,9 @@ namespace
                             break;
                         }
                     }
-                    if (clip.parent != ATHENA_INVALID_ID16)
+                    if (clip.parent != ATHENA_INVALID_ID16 &&
+                        layout.transform2d_visible_overflow(
+                            layout.boxes_[clips_[clip.parent].box_index].node_index) == 0u)
                     {
                         const athena_paint_clip_t& parent = clips_[clip.parent];
                         const float right = clip.x + clip.width < parent.x + parent.width ?
@@ -38816,6 +38963,7 @@ namespace
                         clip.height = bottom > clip.y ? bottom - clip.y : 0.0f;
                         clip.depth = (uint16_t)(parent.depth + 1u);
                     }
+                    else clip.parent = ATHENA_INVALID_ID16;
                     gradient_clip = clips_.size();
                     const athena_status_t status = clips_.push_back(clip);
                     if (status != ATHENA_STATUS_SUCCESS) return status;
@@ -39562,7 +39710,9 @@ namespace
                     clip.width = right > left ? right - left : 0.0f;
                     clip.height = bottom > top ? bottom - top : 0.0f;
                 }
-                if (parent != ATHENA_INVALID_ID16)
+                if (parent != ATHENA_INVALID_ID16 &&
+                    layout.transform2d_visible_overflow(
+                        layout.boxes_[clips_[parent].box_index].node_index) == 0u)
                 {
                     const athena_paint_clip_t& parent_clip = clips_[parent];
                     const uint8_t child_axes = clip.reserved == 0u ?
@@ -39589,6 +39739,7 @@ namespace
                         (uint16_t)(child_axes | parent_axes);
                     clip.depth = (uint16_t)(parent_clip.depth + 1u);
                 }
+                else clip.parent = ATHENA_INVALID_ID16;
                 if (clips_.size() == 65535u)
                 {
                     return ATHENA_STATUS_OUT_OF_MEMORY;

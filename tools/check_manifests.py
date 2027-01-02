@@ -183,6 +183,7 @@ from grid1_acceptance_evidence import outputs as generate_grid1_acceptance_evide
 from grid1_upstream_evidence import outputs as generate_grid1_upstream_evidence
 from grid1_vertical_baseline_evidence import outputs as generate_grid1_vertical_baseline_evidence
 from transform2d_translate_evidence import outputs as generate_transform2d_translate_evidence
+from transform2d_scale_evidence import outputs as generate_transform2d_scale_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -357,11 +358,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 429),
-        "vs17": ("v141", 429),
-        "vs19": ("v142", 496),
-        "vs22": ("v143", 496),
-        "vs26": ("v145", 496),
+        "vs13": ("v120", 431),
+        "vs17": ("v141", 431),
+        "vs19": ("v142", 498),
+        "vs22": ("v143", 498),
+        "vs26": ("v145", 498),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -10202,7 +10203,7 @@ def validate_transform2d_translate():
         if int(fields[key], 0) != value:
             fail("Transform translate manifest mismatch: " + key)
     if fields["profile"] != "CSS_TRANSFORMS_1_TRANSLATE" or fields["status"] != "PASS" or \
-            fields["package_fnv1a"] != "0x009D5EC5" or \
+            fields["package_fnv1a"] != "0x7C8FC5F7" or \
             fields["pixel_scope"] != "translated-backgrounds-transparent-glyph-geometry" or \
             float(fields["raster_ratio_per_mille"]) != 0.0:
         fail("Transform translate profile/status/identity mismatch")
@@ -10260,6 +10261,85 @@ def validate_transform2d_translate():
     if "transform2d_apply" not in source or "ATHENA_FEATURE_TRANSFORMS_1 = 112" not in header or \
             "ATHENA_PACKAGE_SECTION_TRANSFORM_2D_1 = 124" not in header:
         fail("Transform translate implementation is missing")
+
+
+def validate_transform2d_scale():
+    directory = ROOT / "tests/cases/001300_css3_transform_scale/golden"
+    fields = golden_fields(directory, "scale-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 112), ("transform_records", 11),
+            ("record_bytes", 40), ("clip_records", 10), ("text_runs", 1), ("glyphs", 1),
+            ("commands", 11), ("batches", 11), ("draw_calls", 11), ("negative_manifests", 2),
+            ("runtime_disable_rejected", 1), ("compile_disable_rejected", 1),
+            ("malformed_record_rejected", 1), ("package_bytes", 31040), ("package_sections", 35),
+            ("rgba_fnv1a", 0x5C3C5FA5), ("sequential_reads", 2), ("browser_rectangles_exact", 11),
+            ("browser_matrices_exact", 11), ("browser_origins_exact", 11), ("browser_glyphs_exact", 1),
+            ("raster_differing_pixels", 0), ("raster_total_pixels", 307200),
+            ("raster_threshold_pass", 1), ("raster_exact", 1), ("deterministic_repeated", 1),
+            ("deterministic_reversed_crlf", 1), ("scale", 1), ("scale_x_y", 1),
+            ("anisotropic_scale", 1), ("scale_translate_composition", 1),
+            ("nested_transform_origin", 1), ("zero_scale", 1), ("inherit", 1),
+            ("visible_scaled_glyph_raster", 0), ("rotation_skew_general_matrix", 0),
+            ("animations_transitions", 0), ("complete_css_transforms1", 0),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Transform scale manifest mismatch: " + key)
+    if fields["profile"] != "CSS_TRANSFORMS_1_SCALE" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0x285CA12B" or \
+            fields["pixel_scope"] != "scaled-backgrounds-transparent-glyph-geometry" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Transform scale profile/status/identity mismatch")
+    for path, content in generate_transform2d_scale_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Transform scale reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "scale-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_TRANSFORMS_1_SCALE" or \
+            evidence["status"] != "PASS" or evidence["feature_id"] != 112 or \
+            evidence["transform_records"] != 11 or evidence["record_bytes"] != 40 or \
+            evidence["commands"] != 11 or evidence["batches"] != 11 or evidence["draw_calls"] != 11 or \
+            not evidence["browser_pixel_exact"] or not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or not evidence["deterministic_crlf_sources"] or \
+            not evidence["runtime_disable_rejected"] or not evidence["compile_disable_rejected"] or \
+            not evidence["malformed_record_rejected"]:
+        fail("Transform scale evidence inventory mismatch")
+    binary = (directory / "scale-v1.athb").read_bytes()
+    expected = evidence["package"]
+    if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["sections"] != 35 or expected["sequential_reads"] != 2:
+        fail("Transform scale package identity mismatch")
+    rgba = (directory / "scale-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("Transform scale RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["rectangles_exact"] != 11 or browser["matrices_exact"] != 11 or \
+            browser["origins_exact"] != 11 or browser["glyphs_exact"] != 1 or \
+            browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or not pixel["threshold_pass"]:
+        fail("Transform scale Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-scale.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-scale.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("Transform scale Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("scale", "scale_x_y", "anisotropic_scale", "scale_translate_composition",
+                "nested_transform_origin", "zero_scale", "inherit"):
+        if not scope[key]:
+            fail("Transform scale implemented-scope mismatch: " + key)
+    for key in ("visible_scaled_glyph_raster", "rotation_skew_general_matrix", "animations_transitions",
+                "complete_css_transforms1", "browser_identical_claimed"):
+        if scope[key]:
+            fail("Transform scale scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_transform_scale_smoke", "athena_transform_scale_d3d11_smoke",
+                   "athena_transform_scale_corpus"):
+        if target not in cmake:
+            fail("Transform scale CTest registration is incomplete: " + target)
+    source = (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8")
+    if "transform2d_axis_aligned" not in source or "transform2d_visible_overflow" not in source:
+        fail("Transform scale implementation is missing")
 
 
 def validate_document_nodes():
@@ -10780,8 +10860,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 358:
-        fail("VS2013 runner must invoke 358 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 360:
+        fail("VS2013 runner must invoke 360 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -11149,6 +11229,7 @@ def main():
         validate_grid1_upstream()
         validate_grid1_vertical_baseline()
         validate_transform2d_translate()
+        validate_transform2d_scale()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

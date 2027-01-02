@@ -1,0 +1,15 @@
+html-profile html5.0
+css-profile css3
+feature transforms1
+behavior scale-composition-and-nested-transform-origin
+reference https://www.w3.org/TR/css-transforms-1/#transform-property
+reference https://www.w3.org/TR/css-transforms-1/#transform-origin-property
+input input/scale.html
+input input/scale.css
+input input/scale.athbake
+input input/ahem.css
+input input/Ahem.ttf
+golden golden/scale-v1.athb
+golden golden/scale-v1.rgba
+golden golden/scale-v1.json
+golden golden/scale-manifest.txt

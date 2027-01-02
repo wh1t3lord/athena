@@ -11223,6 +11223,33 @@ namespace
             media_resolution_q8_ = resolution_q8;
         }
 
+        athena_status_t refresh_media_conditions() ATHENA_NOEXCEPT
+        {
+            if (mediaqueries3_ == 0u) return ATHENA_STATUS_SUCCESS;
+            for (uint16_t index = 0u; index < css3_conditions_.size(); ++index)
+            {
+                athena_css3_condition_record_t& group = css3_conditions_[index];
+                if (group.kind != ATHENA_CSS3_CONDITION_MEDIA_GROUP &&
+                    group.kind != ATHENA_CSS3_CONDITION_SUPPORTS_GROUP) continue;
+                uint8_t local = 0u;
+                const athena_status_t status = evaluate_condition_group(index, &local);
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+                uint8_t effective = local;
+                if (group.parent != ATHENA_INVALID_ID16)
+                    effective = (uint8_t)(effective != 0u &&
+                        (css3_conditions_[group.parent].flags & ATHENA_CSS3_CONDITION_EFFECTIVE_MATCH) != 0u);
+                group.flags = (uint8_t)((local != 0u ? ATHENA_CSS3_CONDITION_LOCAL_MATCH : 0u) |
+                    (effective != 0u ? ATHENA_CSS3_CONDITION_EFFECTIVE_MATCH : 0u));
+                for (uint16_t rule = group.first_rule;
+                    rule < group.first_rule + group.rule_count && rule < rules_.size(); ++rule)
+                {
+                    if (effective != 0u) rules_[rule].flags &= (uint16_t)~ATHENA_CSS_RULE_SUPPRESSED;
+                    else rules_[rule].flags |= ATHENA_CSS_RULE_SUPPRESSED;
+                }
+            }
+            return ATHENA_STATUS_SUCCESS;
+        }
+
         void set_color3(uint8_t enabled) ATHENA_NOEXCEPT
         {
             color3_enabled_ = enabled;
@@ -40851,6 +40878,7 @@ namespace
         athena::vector<athena_zoom_variant_t> variants_;
         athena::vector<athena_animation_variant_t> animation_variants_;
         athena::vector<athena_transition_variant_t> transition_variants_;
+        athena::vector<athena_media_variant_t> media_variants_;
         athena::vector<athena_package_section_t> directories_;
         athena::vector<athena_layout_box_t> boxes_;
         athena::vector<athena_layout_text_t> texts_;
@@ -40909,13 +40937,14 @@ namespace
     public:
         explicit zoom_builder(athena::memory_resource& memory) ATHENA_NOEXCEPT
             : variants_(memory), animation_variants_(memory), transition_variants_(memory),
-              directories_(memory), boxes_(memory), texts_(memory),
+              media_variants_(memory), directories_(memory), boxes_(memory), texts_(memory),
               glyphs_(memory), profiles_(memory), commands_(memory), batches_(memory),
               clips_(memory), ready_(false)
         {
             ready_ = variants_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 animation_variants_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 transition_variants_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                media_variants_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 directories_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 boxes_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 texts_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -40927,6 +40956,7 @@ namespace
                 variants_.reserve(18u) == ATHENA_STATUS_SUCCESS &&
                 animation_variants_.reserve(32u) == ATHENA_STATUS_SUCCESS &&
                 transition_variants_.reserve(32u) == ATHENA_STATUS_SUCCESS &&
+                media_variants_.reserve(ATHENA_MEDIA_MAX_VARIANTS) == ATHENA_STATUS_SUCCESS &&
                 directories_.reserve(574u) == ATHENA_STATUS_SUCCESS &&
                 boxes_.reserve(256u) == ATHENA_STATUS_SUCCESS &&
                 texts_.reserve(256u) == ATHENA_STATUS_SUCCESS &&
@@ -41133,6 +41163,94 @@ namespace
                 (uint16_t)sizeof(athena_paint_batch_t), batches_.size());
             if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
                 ATHENA_PACKAGE_SECTION_TRANSITION_CLIPS, clips_.data(),
+                (uint16_t)sizeof(athena_paint_clip_t), clips_.size());
+            return status;
+        }
+
+        athena_status_t append_media(const layout_builder& layout,
+            const paint_builder& paint, const athena_media_environment_t& environment) ATHENA_NOEXCEPT
+        {
+            if (!ready_ || media_variants_.size() == ATHENA_MEDIA_MAX_VARIANTS)
+                return ATHENA_STATUS_OUT_OF_MEMORY;
+            athena_package_section_t records[7];
+            athena_status_t status = append_records(layout.boxes_, boxes_,
+                ATHENA_PACKAGE_SECTION_LAYOUT,
+                (uint32_t)boxes_.size() * sizeof(athena_layout_box_t), records[0]);
+            if (status == ATHENA_STATUS_SUCCESS) status = append_records(layout.texts_,
+                texts_, ATHENA_PACKAGE_SECTION_LAYOUT_TEXT,
+                (uint32_t)texts_.size() * sizeof(athena_layout_text_t), records[2]);
+            if (status == ATHENA_STATUS_SUCCESS) status = append_records(layout.glyphs_,
+                glyphs_, ATHENA_PACKAGE_SECTION_LAYOUT_GLYPHS,
+                (uint32_t)glyphs_.size() * sizeof(athena_layout_glyph_t), records[3]);
+            if (status == ATHENA_STATUS_SUCCESS)
+            {
+                memset(&records[4], 0, sizeof(records[4]));
+                records[4].id = ATHENA_PACKAGE_SECTION_LAYOUT_PROFILE;
+                records[4].stride = (uint16_t)sizeof(athena_layout_profile_t);
+                records[4].offset = (uint32_t)profiles_.size() * sizeof(athena_layout_profile_t);
+                records[4].size = (uint32_t)sizeof(athena_layout_profile_t);
+                records[4].count = 1u;
+                records[4].chunk_count = 1u;
+                records[4].alignment = 4u;
+                status = profiles_.push_back(layout.profile_);
+            }
+            if (status == ATHENA_STATUS_SUCCESS) status = append_records(paint.commands_,
+                commands_, ATHENA_PACKAGE_SECTION_PAINT,
+                (uint32_t)commands_.size() * sizeof(athena_paint_command_t), records[1]);
+            if (status == ATHENA_STATUS_SUCCESS) status = append_records(paint.batches_,
+                batches_, ATHENA_PACKAGE_SECTION_PAINT_BATCHES,
+                (uint32_t)batches_.size() * sizeof(athena_paint_batch_t), records[5]);
+            if (status == ATHENA_STATUS_SUCCESS) status = append_records(paint.clips_,
+                clips_, ATHENA_PACKAGE_SECTION_PAINT_CLIPS,
+                (uint32_t)clips_.size() * sizeof(athena_paint_clip_t), records[6]);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+            athena_media_variant_t variant;
+            memset(&variant, 0, sizeof(variant));
+            variant.width = environment.width;
+            variant.height = environment.height;
+            variant.resolution_q8 = environment.resolution_q8;
+            variant.media_type = environment.media_type;
+            variant.directory_offset = (uint32_t)directories_.size() *
+                sizeof(athena_package_section_t);
+            variant.directory_size = 7u * sizeof(athena_package_section_t);
+            status = media_variants_.push_back(variant);
+            for (uint16_t index = 0u; index < 7u && status == ATHENA_STATUS_SUCCESS; ++index)
+            {
+                records[index].version = ATHENA_MEDIA_VARIANT_VERSION;
+                status = directories_.push_back(records[index]);
+            }
+            return status;
+        }
+
+        athena_status_t attach_media(section_storage& sections) ATHENA_NOEXCEPT
+        {
+            if (media_variants_.size() == 0u) return ATHENA_STATUS_SUCCESS;
+            athena_status_t status = add(sections, ATHENA_PACKAGE_SECTION_MEDIA_VARIANTS,
+                media_variants_.data(), (uint16_t)sizeof(athena_media_variant_t),
+                media_variants_.size());
+            if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
+                ATHENA_PACKAGE_SECTION_MEDIA_DIRECTORIES, directories_.data(),
+                (uint16_t)sizeof(athena_package_section_t), directories_.size());
+            if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
+                ATHENA_PACKAGE_SECTION_MEDIA_LAYOUT, boxes_.data(),
+                (uint16_t)sizeof(athena_layout_box_t), boxes_.size());
+            if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
+                ATHENA_PACKAGE_SECTION_MEDIA_TEXT, texts_.data(),
+                (uint16_t)sizeof(athena_layout_text_t), texts_.size());
+            if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
+                ATHENA_PACKAGE_SECTION_MEDIA_GLYPHS, glyphs_.data(),
+                (uint16_t)sizeof(athena_layout_glyph_t), glyphs_.size());
+            if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
+                ATHENA_PACKAGE_SECTION_MEDIA_PROFILE, profiles_.data(),
+                (uint16_t)sizeof(athena_layout_profile_t), profiles_.size());
+            if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
+                ATHENA_PACKAGE_SECTION_MEDIA_PAINT, commands_.data(),
+                (uint16_t)sizeof(athena_paint_command_t), commands_.size());
+            if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
+                ATHENA_PACKAGE_SECTION_MEDIA_BATCHES, batches_.data(),
+                (uint16_t)sizeof(athena_paint_batch_t), batches_.size());
+            if (status == ATHENA_STATUS_SUCCESS) status = add(sections,
+                ATHENA_PACKAGE_SECTION_MEDIA_CLIPS, clips_.data(),
                 (uint16_t)sizeof(athena_paint_clip_t), clips_.size());
             return status;
         }
@@ -42072,6 +42190,9 @@ namespace
         uint16_t transition_event_count;
         uint16_t transition_time_count;
         uint32_t transition_time[32];
+        uint16_t media_count;
+        uint16_t media_width[ATHENA_MEDIA_MAX_VARIANTS];
+        uint16_t media_height[ATHENA_MEDIA_MAX_VARIANTS];
     };
 
     athena_status_t build_sections(source_collection& sources,
@@ -43165,6 +43286,39 @@ namespace
                     if (status != ATHENA_STATUS_SUCCESS) return status;
                 }
             }
+            const uint8_t media_enabled = (uint8_t)(
+                config.css_profile == ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST &&
+                athena_feature_set_contains_extension(&feature_extensions,
+                    ATHENA_FEATURE_MEDIA_QUERIES_3) != 0u);
+            if (options.media_count != 0u && media_enabled == 0u)
+                return ATHENA_STATUS_UNSUPPORTED_FEATURE;
+            for (uint16_t index = 0u; index < options.media_count; ++index)
+            {
+                semantic.set_mediaqueries3(1u, options.media_width[index],
+                    options.media_height[index], 256u);
+                status = semantic.refresh_media_conditions();
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+                layout.reset();
+                paint.reset();
+                status = layout.build(semantic, sources, options.media_width[index],
+                    options.media_height[index], options.font_size);
+                if (status == ATHENA_STATUS_SUCCESS)
+                    status = paint.build(sources, semantic, layout);
+                if (status == ATHENA_STATUS_SUCCESS)
+                {
+                    const athena_media_environment_t environment = {options.media_width[index],
+                        options.media_height[index], 256u, ATHENA_MEDIA_TYPE_SCREEN};
+                    status = zoom.append_media(layout, paint, environment);
+                }
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+            }
+            if (options.media_count != 0u)
+            {
+                semantic.set_mediaqueries3(media_enabled, options.viewport_width,
+                    options.viewport_height, 256u);
+                status = semantic.refresh_media_conditions();
+                if (status != ATHENA_STATUS_SUCCESS) return status;
+            }
             for (uint16_t index = 0u; index < options.zoom_count; ++index)
             {
                 athena_zoom_config_t zoom_state = athena_zoom_create();
@@ -43200,6 +43354,7 @@ namespace
             }
             status = zoom.attach(sections);
             if (status == ATHENA_STATUS_SUCCESS) status = zoom.attach_transitions(sections);
+            if (status == ATHENA_STATUS_SUCCESS) status = zoom.attach_media(sections);
             if (status != ATHENA_STATUS_SUCCESS) return status;
             if (zoom.count() != 0u)
             {
@@ -43552,6 +43707,57 @@ namespace
         return sorted_times(text, options.transition_time_count, options.transition_time);
     }
 
+    athena_status_t media_viewports(const char* text, layout_options& options)
+        ATHENA_NOEXCEPT
+    {
+        if (text == 0 || *text == '\0') return ATHENA_STATUS_INVALID_ARGUMENT;
+        const char* cursor = text;
+        for (;;)
+        {
+            const char* end = cursor;
+            while (*end != '\0' && *end != ',') ++end;
+            const size_t size = (size_t)(end - cursor);
+            if (size == 0u || size >= 32u) return ATHENA_STATUS_INVALID_ARGUMENT;
+            char dimension[32];
+            memcpy(dimension, cursor, size);
+            dimension[size] = '\0';
+            uint16_t width = 0u;
+            uint16_t height = 0u;
+            const athena_status_t status = layout_viewport_size(dimension, width, height);
+            if (status != ATHENA_STATUS_SUCCESS) return status;
+            bool duplicate = false;
+            for (uint16_t index = 0u; index < options.media_count; ++index)
+                if (options.media_width[index] == width && options.media_height[index] == height)
+                    duplicate = true;
+            if (!duplicate)
+            {
+                if (options.media_count == ATHENA_MEDIA_MAX_VARIANTS) return ATHENA_STATUS_OUT_OF_MEMORY;
+                options.media_width[options.media_count] = width;
+                options.media_height[options.media_count] = height;
+                ++options.media_count;
+            }
+            if (*end == '\0') break;
+            cursor = end + 1;
+        }
+        for (uint16_t index = 1u; index < options.media_count; ++index)
+        {
+            const uint16_t width = options.media_width[index];
+            const uint16_t height = options.media_height[index];
+            uint16_t position = index;
+            while (position != 0u && (options.media_width[position - 1u] > width ||
+                (options.media_width[position - 1u] == width &&
+                    options.media_height[position - 1u] > height)))
+            {
+                options.media_width[position] = options.media_width[position - 1u];
+                options.media_height[position] = options.media_height[position - 1u];
+                --position;
+            }
+            options.media_width[position] = width;
+            options.media_height[position] = height;
+        }
+        return ATHENA_STATUS_SUCCESS;
+    }
+
     int report(athena_status_t status, const char* context) ATHENA_NOEXCEPT;
 
     int run_html5_tokenize(int argc, char** argv) ATHENA_NOEXCEPT
@@ -43637,6 +43843,7 @@ namespace
                "  --css-profile <profile>   Override manifest CSS profile\n"
                "  --animation-times <ms,...> Bake up to 32 sorted exact-time animation variants\n"
                "  --transition-times <ms,...> Bake up to 32 sorted transition variants\n"
+               "  --media-viewports <WxH,...> Bake up to 12 exact media variants\n"
                "  --version                 Print library and format versions\n"
                "  --help                    Print this help\n"
                "Manifest commands: document <name>, default-document <name>,\n"
@@ -43690,7 +43897,7 @@ namespace
         bool stream_semantic = false;
         uint32_t chunk_bytes = 0u;
         layout_options layout_config = {false, false, 640u, 480u, 16u, 0u, {0u}, 0u, {0u},
-            0, 0u, 0u, {0u}};
+            0, 0u, 0u, {0u}, 0u, {0u}, {0u}};
         bool viewport_seen = false;
         bool font_seen = false;
         for (int index = 1; index < argc; ++index)
@@ -43753,6 +43960,16 @@ namespace
                 const athena_status_t transition_status = transition_times(argv[++index], layout_config);
                 if (transition_status != ATHENA_STATUS_SUCCESS)
                     return report(transition_status, argument);
+                generate_semantic = true;
+                layout_config.enabled = true;
+                layout_config.paint = true;
+            }
+            else if (strcmp(argument, "--media-viewports") == 0)
+            {
+                if (index + 1 >= argc) return report(ATHENA_STATUS_INVALID_ARGUMENT, argument);
+                const athena_status_t media_status = media_viewports(argv[++index], layout_config);
+                if (media_status != ATHENA_STATUS_SUCCESS)
+                    return report(media_status, argument);
                 generate_semantic = true;
                 layout_config.enabled = true;
                 layout_config.paint = true;

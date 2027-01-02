@@ -33,7 +33,7 @@ int main(int argc, char** argv)
         21u, 23u, 25u, 27u, 29u, 31u};
     const uint16_t dimensions[12][2] = {{320,568},{360,800},{375,812},{390,844},{414,896},
         {768,1024},{1024,768},{1280,720},{1366,768},{1440,900},{1920,1080},{2560,1440}};
-    ATHENA_ALIGNAS(64) uint8_t bytes[16384];
+    ATHENA_ALIGNAS(64) uint8_t bytes[65536];
     ATHENA_ALIGNAS(64) uint8_t storage[64];
     athena_package_t package;
     athena_paint_frame_t frame;

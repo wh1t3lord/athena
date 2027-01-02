@@ -76,19 +76,25 @@ def main():
                 matches = json.loads(result["result"]["value"])
                 if len(matches) != len(GROUPS):
                     raise RuntimeError("matchMedia returned an invalid group count")
+                screenshot = tools.call("Page.captureScreenshot", {
+                    "format": "png", "fromSurface": True, "captureBeyondViewport": False})
+                png = base64.b64decode(screenshot["data"])
+                if png[:8] != b"\x89PNG\r\n\x1a\n" or struct.unpack(">II", png[16:24]) != (width,height):
+                    raise RuntimeError("invalid media screenshot: {}x{}".format(width,height))
+                image_name = "browser-media{}-{}x{}.png".format(
+                    "-print" if media == "print" else "", width, height)
+                (args.output / image_name).write_bytes(png)
+                colors = tools.call("Runtime.evaluate", {
+                    "expression": "JSON.stringify(Array.from(document.querySelectorAll('.box')).map(e=>getComputedStyle(e).backgroundColor))",
+                    "returnByValue": True})
+                computed_colors = json.loads(colors["result"]["value"])
                 frames.append({"width": width, "height": height, "media_type": media,
-                    "resolution_q8": 800 if media == "print" else round(dpr * 256), "matches": matches})
+                    "resolution_q8": 800 if media == "print" else round(dpr * 256), "matches": matches,
+                    "computed_colors": computed_colors, "png": image_name,
+                    "png_sha256": hashlib.sha256(png).hexdigest()})
                 if width == 640 and height == 480 and media == "screen":
-                    screenshot = tools.call("Page.captureScreenshot", {
-                        "format": "png", "fromSurface": True, "captureBeyondViewport": False})
-                    png = base64.b64decode(screenshot["data"])
-                    if png[:8] != b"\x89PNG\r\n\x1a\n" or struct.unpack(">II", png[16:24]) != (640,480):
-                        raise RuntimeError("invalid media screenshot")
                     (args.output / "browser-media.png").write_bytes(png)
-                    colors = tools.call("Runtime.evaluate", {
-                        "expression": "JSON.stringify(Array.from(document.querySelectorAll('.box')).map(e=>getComputedStyle(e).backgroundColor))",
-                        "returnByValue": True})
-                    computed = json.loads(colors["result"]["value"])
+                    computed = computed_colors
             metadata = {"schema": 1, "browser_version": version, "groups": [name for name,_ in GROUPS],
                 "frames": frames, "computed_colors_640": computed,
                 "png_sha256": hashlib.sha256((args.output / "browser-media.png").read_bytes()).hexdigest(),

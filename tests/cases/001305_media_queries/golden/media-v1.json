@@ -19,18 +19,133 @@
   "media_branches": 17,
   "media_groups": 16,
   "media_record_bytes": 32,
+  "media_variant_directories": 84,
+  "media_variant_record_bytes": 16,
+  "media_variant_records": 12,
   "negative_manifests": 2,
   "package": {
-    "bytes": 10240,
-    "fnv1a": "0x43D6D3C8",
+    "bytes": 39744,
+    "fnv1a": "0xE72DB257",
     "rgba_fnv1a": "0x7592C1C5",
-    "sections": 32,
+    "sections": 41,
     "sequential_reads": 2
   },
-  "pixel_scope": "media-query-background-activation",
+  "pixel_scope": "media-query-responsive-variants",
   "profile": "MEDIA_QUERIES_3_EVALUATOR",
   "raster_differing_pixels": 0,
   "raster_total_pixels": 307200,
+  "responsive_frames": [
+    {
+      "differing_pixels": 0,
+      "height": 568,
+      "max_channel_delta": 0,
+      "rgba_fnv1a": "0x7044B7F5",
+      "threshold_pass": true,
+      "total_pixels": 181760,
+      "width": 320
+    },
+    {
+      "differing_pixels": 0,
+      "height": 800,
+      "max_channel_delta": 0,
+      "rgba_fnv1a": "0x1F83E5B5",
+      "threshold_pass": true,
+      "total_pixels": 288000,
+      "width": 360
+    },
+    {
+      "differing_pixels": 0,
+      "height": 812,
+      "max_channel_delta": 0,
+      "rgba_fnv1a": "0x5B24C78D",
+      "threshold_pass": true,
+      "total_pixels": 304500,
+      "width": 375
+    },
+    {
+      "differing_pixels": 0,
+      "height": 844,
+      "max_channel_delta": 0,
+      "rgba_fnv1a": "0x932DB275",
+      "threshold_pass": true,
+      "total_pixels": 329160,
+      "width": 390
+    },
+    {
+      "differing_pixels": 0,
+      "height": 896,
+      "max_channel_delta": 0,
+      "rgba_fnv1a": "0xE9003895",
+      "threshold_pass": true,
+      "total_pixels": 370944,
+      "width": 414
+    },
+    {
+      "differing_pixels": 0,
+      "height": 1024,
+      "max_channel_delta": 0,
+      "rgba_fnv1a": "0x28A89E05",
+      "threshold_pass": true,
+      "total_pixels": 786432,
+      "width": 768
+    },
+    {
+      "differing_pixels": 0,
+      "height": 768,
+      "max_channel_delta": 0,
+      "rgba_fnv1a": "0x446C02C5",
+      "threshold_pass": true,
+      "total_pixels": 786432,
+      "width": 1024
+    },
+    {
+      "differing_pixels": 0,
+      "height": 720,
+      "max_channel_delta": 0,
+      "rgba_fnv1a": "0xE6A90125",
+      "threshold_pass": true,
+      "total_pixels": 921600,
+      "width": 1280
+    },
+    {
+      "differing_pixels": 0,
+      "height": 768,
+      "max_channel_delta": 0,
+      "rgba_fnv1a": "0xEFB18F15",
+      "threshold_pass": true,
+      "total_pixels": 1049088,
+      "width": 1366
+    },
+    {
+      "differing_pixels": 0,
+      "height": 900,
+      "max_channel_delta": 0,
+      "rgba_fnv1a": "0x545FB755",
+      "threshold_pass": true,
+      "total_pixels": 1296000,
+      "width": 1440
+    },
+    {
+      "differing_pixels": 0,
+      "height": 1080,
+      "max_channel_delta": 0,
+      "rgba_fnv1a": "0x341E9125",
+      "threshold_pass": true,
+      "total_pixels": 2073600,
+      "width": 1920
+    },
+    {
+      "differing_pixels": 0,
+      "height": 1440,
+      "max_channel_delta": 0,
+      "rgba_fnv1a": "0x4AE5C125",
+      "threshold_pass": true,
+      "total_pixels": 3686400,
+      "width": 2560
+    }
+  ],
+  "responsive_raster_differing_pixels": 0,
+  "responsive_raster_total_pixels": 12073916,
   "runtime_disable_rejected": true,
   "schema": 1,
   "scope": {
@@ -44,7 +159,7 @@
     "orientation": true,
     "print": true,
     "resolution": true,
-    "responsive_variants": false,
+    "responsive_variants": true,
     "unknown_media_type": true,
     "width": true
   },

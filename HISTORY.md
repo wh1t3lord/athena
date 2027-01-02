@@ -7719,3 +7719,37 @@
    - Committed VS2026 verifier завершил **376 native tests**, включая main/disabled/D3D11 checks: `Native solution verification passed: vs26`, exit code 0.
    - Manifest gate — **1 305 cases / 2 370 mappings**, solutions **5/5**, registry **1 099 / 215 PASS**, feature generator — zero changed files, `git diff --check` и final evidence `--check` прошли.
    - Текущий frame — один baked 640×480/DPR 1. Responsive variants, dynamic relayout, all units и complete Media Queries Level 3 не объявляются. До полной compiler/CI матрицы — **49 пунктов**. Следующий этап — **5.14.2 Responsive snapshot variants**.
+
+
+## 2027-01-02 — Этап 5.14.2: Responsive Media snapshot variants
+
+1. **Versioned binary schema и C99 API.**
+   - Существующий feature **116** и default-on `ATHENA_MEDIAQUERIES3_ENABLED` расширены append-only sections **149–157**. Старые section IDs/strides и base package ABI не изменились.
+   - Section 149 хранит sorted 16-byte `athena_media_variant_t` с viewport, Q8 resolution, media type и byte-range directory. Section 150 содержит seven 24-byte layout/text/glyph/profile/paint/batch/clip directory records на каждый variant; sections 151–157 содержат сами precomputed arrays.
+   - Добавлены `athena_media_variant_at()` и `athena_paint_open_media()` с independent runtime/compile switches. Exact environment lookup возвращает готовый `athena_paint_frame_t`, missing environment — `PROFILE_MISMATCH`, runtime disable — `UNSUPPORTED_FEATURE`, compile-disabled API — `NOT_COMPILED`.
+   - Binary search и directory validation проверяют ordering, versions, strides, ranges, alignments, IDs, reserved fields, chunk counts и profile compatibility. Matched load остаётся двумя sequential reads; runtime не выполняет CSS parsing, DOM rebuild, relayout, allocation или pointer fixup.
+   - Media-extension helper вынесен из Conditional-only implementation guard, поэтому полная конфигурация `ATHENA_CONDITIONAL3_ENABLED=0` компилируется с responsive variants и runtime policy.
+
+2. **Offline responsive baking.**
+   - `athena_bake --media-viewports` принимает bounded список из 12 exact environments. `refresh_media_conditions()` повторно вычисляет local/effective flags и suppressed rules для каждого viewport, после чего выполняется настоящий layout и обычный paint serializer.
+   - `zoom_builder` получил общие `append_media()`/`attach_media()` без копирования существующих zoom/animation/transition writers. Base и variant Background3 validation согласованы для media-adjusted solid colors.
+   - CLI `--media-viewports` отклоняет malformed/duplicate/unsorted/overflow profiles. Repeated, reversed-source-order и CRLF bakes побайтово детерминированы; invalid media profile и duplicate media record manifests отклоняются.
+
+3. **Responsive case и исполняемые тесты.**
+   - `001305_media_queries` теперь запекает **12 exact viewport variants**: 320×568, 360×800, 375×812, 390×844, 414×896, 768×1024, 1024×768, 1280×720, 1366×768, 1440×900, 1920×1080 и 2560×1440, все screen/DPR 1.
+   - Responsive package — **39 744 bytes / 41 sections / 33 Conditional records / 16 groups / 17 OR-branches / 12 variants / 84 directories**, FNV-1a **`0xE72DB257`**. Base RGBA — **`0x7592C1C5`**, два sequential reads.
+   - Sections содержат 204 72-byte boxes, 12 16-byte profiles и 180 32-byte commands/180 12-byte batches/180 24-byte clips; text/glyph arrays пустые, поэтому не дублируются.
+   - C99 variant smoke открывает и rasterizes все 12 frames, проверяет section descriptors, profile/batch counts, actual draw calls, missing environment и runtime disable. Отдельный D3D11 smoke сравнивает responsive RGBA/statistics с reference. Base smoke buffers увеличены до 65 536 bytes; пути вывода 12 images не пересекаются с входным package.
+
+4. **Real Brave oracle и exact pixels.**
+   - Изолированный Brave **159.1.101.68** повторно снял 12 responsive screenshots, base 640×480 и print, включая **224 `matchMedia` results** и computed colors для каждого environment. Print resolution — 800 Q8 (300 dpi).
+   - Исправлена коллизия screen/print screenshot filename: print сохраняется как `browser-media-print-640x480.png`, поэтому screen hash больше не перезаписывается print pixels. SHA-256 каждого captured PNG проверяется генератором evidence и общим manifest gate.
+   - Base frame совпал с Brave — **0 / 307 200 differing pixels**; все responsive frames — **0 / 12 073 916 differing pixels** при заданном допуске 0.1%. Reference/D3D11 parity подтверждён для base и всех variants.
+   - Golden содержит twelve PNG и twelve RGBA files, binary package, evaluator JSON и machine-readable manifest. Evidence runner повторно запекает package, вызывает C99/disabled/D3D11/variant executables, сверяет RGBA/PNG и проверяет deterministic builds.
+
+5. **Registration, gate и границы поддержки.**
+   - CMake/CTest, manifest validator, native verifier и committed VS2013/2017/2019/2022/2026 solutions получили `athena_media_variants_smoke` и `athena_media_variants_d3d11_smoke`. GUID **2B8/2B9** используются во всех версиях; project counts — **452/452/520/520/520**, native registration — **377 VS2013 tests**.
+   - Focused CTest — **6/6 за 22.20 s**. После исправления compile-guard полная VS2026 build прошла; полный CTest — **1 682/1 682 за 106.18 s**.
+   - Committed VS2026 native verifier завершил **378 tests**, включая main/disabled/no-Conditional build/D3D11/responsive checks: `Native solution verification passed: vs26`, exit code 0.
+   - Manifest gate — **1 305 cases / 2 370 mappings**, solutions **5/5**, registry **1 099 / 215 PASS**, feature generator — zero changed files, `git diff --check` и final evidence `--check` прошли.
+   - Runtime выбирает только запечённые exact environments; arbitrary viewport selection, dynamic runtime relayout, all units и complete Media Queries Level 3 не объявляются. До полной compiler/CI матрицы — **48 пунктов**. Следующий этап — **5.14.3 Containment и custom properties**.

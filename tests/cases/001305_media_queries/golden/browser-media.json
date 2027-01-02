@@ -20,6 +20,23 @@
   "device_scale_factor": 1.0,
   "frames": [
     {
+      "computed_colors": [
+        "rgb(17, 17, 17)",
+        "rgb(255, 255, 0)",
+        "rgb(0, 0, 255)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(128, 0, 128)",
+        "rgb(17, 17, 17)",
+        "rgb(18, 52, 86)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(34, 34, 34)"
+      ],
       "height": 568,
       "matches": [
         false,
@@ -40,10 +57,29 @@
         true
       ],
       "media_type": "screen",
+      "png": "browser-media-320x568.png",
+      "png_sha256": "223a053268930bcdb8f8a7e15db6943e9a3e5e1550d6587215e0b65ce7b38df9",
       "resolution_q8": 256,
       "width": 320
     },
     {
+      "computed_colors": [
+        "rgb(17, 17, 17)",
+        "rgb(255, 255, 0)",
+        "rgb(0, 0, 255)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(128, 0, 128)",
+        "rgb(17, 17, 17)",
+        "rgb(18, 52, 86)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(34, 34, 34)"
+      ],
       "height": 800,
       "matches": [
         false,
@@ -64,10 +100,29 @@
         true
       ],
       "media_type": "screen",
+      "png": "browser-media-360x800.png",
+      "png_sha256": "cf3345036acd1b9e2d7b9f4c7d5a3ea741b2cac29b0aa87f30f3a21199a549a9",
       "resolution_q8": 256,
       "width": 360
     },
     {
+      "computed_colors": [
+        "rgb(17, 17, 17)",
+        "rgb(255, 255, 0)",
+        "rgb(0, 0, 255)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(128, 0, 128)",
+        "rgb(17, 17, 17)",
+        "rgb(18, 52, 86)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(34, 34, 34)"
+      ],
       "height": 812,
       "matches": [
         false,
@@ -88,10 +143,29 @@
         true
       ],
       "media_type": "screen",
+      "png": "browser-media-375x812.png",
+      "png_sha256": "8cf4167ff39cc5f355c4d90a5924f6c9840009824e302ee178d4e9e49b0641e7",
       "resolution_q8": 256,
       "width": 375
     },
     {
+      "computed_colors": [
+        "rgb(17, 17, 17)",
+        "rgb(255, 255, 0)",
+        "rgb(0, 0, 255)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(128, 0, 128)",
+        "rgb(17, 17, 17)",
+        "rgb(18, 52, 86)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(34, 34, 34)"
+      ],
       "height": 844,
       "matches": [
         false,
@@ -112,10 +186,29 @@
         true
       ],
       "media_type": "screen",
+      "png": "browser-media-390x844.png",
+      "png_sha256": "6807737c8f2beb8931d5da84ac7a123dfcab2a6e67aa32c8feb0bdd631307d81",
       "resolution_q8": 256,
       "width": 390
     },
     {
+      "computed_colors": [
+        "rgb(17, 17, 17)",
+        "rgb(255, 255, 0)",
+        "rgb(0, 0, 255)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(128, 0, 128)",
+        "rgb(17, 17, 17)",
+        "rgb(18, 52, 86)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(34, 34, 34)"
+      ],
       "height": 896,
       "matches": [
         false,
@@ -136,10 +229,29 @@
         true
       ],
       "media_type": "screen",
+      "png": "browser-media-414x896.png",
+      "png_sha256": "6fcd5bf9bff720c5a549b5e799fd1e21cf0e97ad8604ac8313375d683f52a4a2",
       "resolution_q8": 256,
       "width": 414
     },
     {
+      "computed_colors": [
+        "rgb(0, 128, 0)",
+        "rgb(17, 17, 17)",
+        "rgb(0, 0, 255)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(128, 0, 128)",
+        "rgb(255, 128, 0)",
+        "rgb(17, 17, 17)",
+        "rgb(171, 205, 239)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(34, 34, 34)"
+      ],
       "height": 1024,
       "matches": [
         true,
@@ -160,10 +272,29 @@
         true
       ],
       "media_type": "screen",
+      "png": "browser-media-768x1024.png",
+      "png_sha256": "203a9202ca57d54528144b05f7bca84802842f6f7440e4865386866b9949ddd5",
       "resolution_q8": 256,
       "width": 768
     },
     {
+      "computed_colors": [
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(0, 128, 0)",
+        "rgb(255, 0, 0)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(128, 0, 128)",
+        "rgb(255, 128, 0)",
+        "rgb(17, 17, 17)",
+        "rgb(171, 205, 239)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(34, 34, 34)"
+      ],
       "height": 768,
       "matches": [
         false,
@@ -184,10 +315,29 @@
         true
       ],
       "media_type": "screen",
+      "png": "browser-media-1024x768.png",
+      "png_sha256": "2ad26ae8ecfc7198f95b2a0a9f27fe5a6c2d8bd047896eaa0ce905c10128e122",
       "resolution_q8": 256,
       "width": 1024
     },
     {
+      "computed_colors": [
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(0, 128, 0)",
+        "rgb(17, 17, 17)",
+        "rgb(0, 0, 255)",
+        "rgb(17, 17, 17)",
+        "rgb(128, 0, 128)",
+        "rgb(255, 128, 0)",
+        "rgb(17, 17, 17)",
+        "rgb(171, 205, 239)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)"
+      ],
       "height": 720,
       "matches": [
         false,
@@ -208,10 +358,29 @@
         false
       ],
       "media_type": "screen",
+      "png": "browser-media-1280x720.png",
+      "png_sha256": "bc882f6395cf8e4aabdee4b14bbe1c8f962627d680f7b5b8570c2bf6637023ca",
       "resolution_q8": 256,
       "width": 1280
     },
     {
+      "computed_colors": [
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(0, 128, 0)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(128, 0, 128)",
+        "rgb(255, 128, 0)",
+        "rgb(17, 17, 17)",
+        "rgb(171, 205, 239)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(34, 34, 34)"
+      ],
       "height": 768,
       "matches": [
         false,
@@ -232,10 +401,29 @@
         true
       ],
       "media_type": "screen",
+      "png": "browser-media-1366x768.png",
+      "png_sha256": "5187d5c45d642382b3b89e35ee0b42007ef03c935f7d3bd7398d1e0e1ac730b7",
       "resolution_q8": 256,
       "width": 1366
     },
     {
+      "computed_colors": [
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(0, 128, 0)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(128, 0, 128)",
+        "rgb(255, 128, 0)",
+        "rgb(17, 17, 17)",
+        "rgb(171, 205, 239)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(34, 34, 34)"
+      ],
       "height": 900,
       "matches": [
         false,
@@ -256,10 +444,29 @@
         true
       ],
       "media_type": "screen",
+      "png": "browser-media-1440x900.png",
+      "png_sha256": "24327257db55548d44747e0371b9ddab5a15118c59078a6a9a0bfaeea9f5916e",
       "resolution_q8": 256,
       "width": 1440
     },
     {
+      "computed_colors": [
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(0, 128, 0)",
+        "rgb(17, 17, 17)",
+        "rgb(0, 0, 255)",
+        "rgb(17, 17, 17)",
+        "rgb(128, 0, 128)",
+        "rgb(255, 128, 0)",
+        "rgb(17, 17, 17)",
+        "rgb(171, 205, 239)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)"
+      ],
       "height": 1080,
       "matches": [
         false,
@@ -280,10 +487,29 @@
         false
       ],
       "media_type": "screen",
+      "png": "browser-media-1920x1080.png",
+      "png_sha256": "7ac63f58fb83800ed7213453130dfeeb688a30736918d39a26cf628ba3cb0b3c",
       "resolution_q8": 256,
       "width": 1920
     },
     {
+      "computed_colors": [
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(0, 128, 0)",
+        "rgb(17, 17, 17)",
+        "rgb(0, 0, 255)",
+        "rgb(17, 17, 17)",
+        "rgb(128, 0, 128)",
+        "rgb(255, 128, 0)",
+        "rgb(17, 17, 17)",
+        "rgb(171, 205, 239)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)"
+      ],
       "height": 1440,
       "matches": [
         false,
@@ -304,10 +530,29 @@
         false
       ],
       "media_type": "screen",
+      "png": "browser-media-2560x1440.png",
+      "png_sha256": "2e73ac906da3412dea24ea81cd449af06a4b96d2dcc5529548bf18a099ccf131",
       "resolution_q8": 256,
       "width": 2560
     },
     {
+      "computed_colors": [
+        "rgb(0, 128, 0)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(0, 128, 0)",
+        "rgb(255, 0, 0)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(128, 0, 128)",
+        "rgb(255, 128, 0)",
+        "rgb(17, 17, 17)",
+        "rgb(171, 205, 239)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(0, 255, 0)",
+        "rgb(34, 34, 34)"
+      ],
       "height": 480,
       "matches": [
         true,
@@ -328,10 +573,29 @@
         true
       ],
       "media_type": "screen",
+      "png": "browser-media-640x480.png",
+      "png_sha256": "3fdbe97b2eaed606ef5104a96c04b79a31e2cad01d0943d426bd9fe061e25451",
       "resolution_q8": 256,
       "width": 640
     },
     {
+      "computed_colors": [
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(0, 128, 0)",
+        "rgb(255, 0, 0)",
+        "rgb(17, 17, 17)",
+        "rgb(0, 255, 255)",
+        "rgb(17, 17, 17)",
+        "rgb(255, 128, 0)",
+        "rgb(18, 52, 86)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(17, 17, 17)",
+        "rgb(0, 255, 0)",
+        "rgb(34, 34, 34)"
+      ],
       "height": 480,
       "matches": [
         false,
@@ -352,6 +616,8 @@
         true
       ],
       "media_type": "print",
+      "png": "browser-media-print-640x480.png",
+      "png_sha256": "541c629bc576014b985e68ab12415759ec307c6c6ff4db7f2c727999fdc7c162",
       "resolution_q8": 800,
       "width": 640
     }

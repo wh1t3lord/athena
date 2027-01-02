@@ -3437,6 +3437,33 @@ if(ATHENA_BUILD_TESTS)
     add_test(NAME athena_media_queries_d3d11_smoke COMMAND athena_media_queries_d3d11_smoke
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001305_media_queries/golden/media-v1.athb")
 
+    add_executable(athena_media_variants_smoke
+        tests/cases/001305_media_queries/media_variants_smoke.c)
+    target_link_libraries(athena_media_variants_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_media_variants_smoke)
+    set_target_properties(athena_media_variants_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_media_variants_smoke COMMAND athena_media_variants_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001305_media_queries/golden/media-v1.athb"
+        "${CMAKE_CURRENT_BINARY_DIR}/media-320x568.rgba"
+        "${CMAKE_CURRENT_BINARY_DIR}/media-360x800.rgba"
+        "${CMAKE_CURRENT_BINARY_DIR}/media-375x812.rgba"
+        "${CMAKE_CURRENT_BINARY_DIR}/media-390x844.rgba"
+        "${CMAKE_CURRENT_BINARY_DIR}/media-414x896.rgba"
+        "${CMAKE_CURRENT_BINARY_DIR}/media-768x1024.rgba"
+        "${CMAKE_CURRENT_BINARY_DIR}/media-1024x768.rgba"
+        "${CMAKE_CURRENT_BINARY_DIR}/media-1280x720.rgba"
+        "${CMAKE_CURRENT_BINARY_DIR}/media-1366x768.rgba"
+        "${CMAKE_CURRENT_BINARY_DIR}/media-1440x900.rgba"
+        "${CMAKE_CURRENT_BINARY_DIR}/media-1920x1080.rgba"
+        "${CMAKE_CURRENT_BINARY_DIR}/media-2560x1440.rgba")
+    add_executable(athena_media_variants_d3d11_smoke
+        tests/cases/001305_media_queries/media_variants_d3d11_smoke.c)
+    target_link_libraries(athena_media_variants_d3d11_smoke PRIVATE athena_implementation_cpp11)
+    athena_configure_c(athena_media_variants_d3d11_smoke)
+    set_target_properties(athena_media_variants_d3d11_smoke PROPERTIES LINKER_LANGUAGE CXX)
+    add_test(NAME athena_media_variants_d3d11_smoke COMMAND athena_media_variants_d3d11_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cases/001305_media_queries/golden/media-v1.athb")
+
     if (ATHENA_CPP20_AVAILABLE)
         add_executable(athena_damage_threads_smoke
             tests/cases/001304_dirty_paint/damage_threads_smoke.cpp)
@@ -4361,6 +4388,8 @@ if(ATHENA_BUILD_TESTS)
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/media_queries_evidence.py"
             --bake $<TARGET_FILE:athena_bake> --smoke $<TARGET_FILE:athena_media_queries_smoke>
             --disabled-smoke $<TARGET_FILE:athena_media_queries_disabled_smoke>
+            --variants-smoke $<TARGET_FILE:athena_media_variants_smoke>
+            --variants-d3d-smoke $<TARGET_FILE:athena_media_variants_d3d11_smoke>
             --d3d-smoke $<TARGET_FILE:athena_media_queries_d3d11_smoke> --check)
         add_test(NAME athena_html51_temporal_corpus COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/html51_temporal_evidence.py" --check)

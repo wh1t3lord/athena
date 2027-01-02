@@ -8,7 +8,7 @@
 
 int main(int argc, char** argv)
 {
-    ATHENA_ALIGNAS(64) uint8_t bytes[16384];
+    ATHENA_ALIGNAS(64) uint8_t bytes[65536];
     ATHENA_ALIGNAS(64) uint8_t reference_storage[64];
     athena_package_t package;
     athena_paint_frame_t frame;

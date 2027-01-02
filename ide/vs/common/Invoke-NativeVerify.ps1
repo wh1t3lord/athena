@@ -1148,6 +1148,24 @@ $tests = @(
     @{ Name = 'athena_media_queries_disabled_smoke.exe'; Arguments = @() },
     @{ Name = 'athena_media_queries_d3d11_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001305_media_queries\golden\media-v1.athb')
+    ) },
+    @{ Name = 'athena_media_variants_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001305_media_queries\golden\media-v1.athb'),
+        (Join-Path $root "build\ide\$Version\media-320x568.rgba"),
+        (Join-Path $root "build\ide\$Version\media-360x800.rgba"),
+        (Join-Path $root "build\ide\$Version\media-375x812.rgba"),
+        (Join-Path $root "build\ide\$Version\media-390x844.rgba"),
+        (Join-Path $root "build\ide\$Version\media-414x896.rgba"),
+        (Join-Path $root "build\ide\$Version\media-768x1024.rgba"),
+        (Join-Path $root "build\ide\$Version\media-1024x768.rgba"),
+        (Join-Path $root "build\ide\$Version\media-1280x720.rgba"),
+        (Join-Path $root "build\ide\$Version\media-1366x768.rgba"),
+        (Join-Path $root "build\ide\$Version\media-1440x900.rgba"),
+        (Join-Path $root "build\ide\$Version\media-1920x1080.rgba"),
+        (Join-Path $root "build\ide\$Version\media-2560x1440.rgba")
+    ) },
+    @{ Name = 'athena_media_variants_d3d11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001305_media_queries\golden\media-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

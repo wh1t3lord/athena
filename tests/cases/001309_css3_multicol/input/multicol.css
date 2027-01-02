@@ -1,0 +1,8 @@
+* { margin: 0; padding: 0; }
+html, body { width: 640px; height: 480px; }
+.container { position: absolute; background-color: #111111; }
+.cell { height: 60px; background-color: #008000; }
+.span { column-span: all; height: 20px; background-color: #ff0000; }
+#tracks { left: 20px; top: 20px; width: 320px; height: 120px; column-count: 3; column-gap: 10px; column-fill: auto; }
+#spanning { left: 20px; top: 220px; width: 310px; height: 200px; columns: 2; column-gap: 10px; column-fill: auto; }
+#shorthand { left: 380px; top: 20px; width: 320px; height: 120px; columns: 100px 2; column-gap: 10px; column-fill: auto; }

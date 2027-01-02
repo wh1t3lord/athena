@@ -192,6 +192,7 @@ from media_queries_evidence import outputs as generate_media_queries_evidence
 from variables1_evidence import outputs as generate_variables1_evidence
 from containment_evidence import outputs as generate_containment_evidence
 from willchange_evidence import outputs as generate_willchange_evidence
+from multicol_evidence import outputs as generate_multicol_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -366,11 +367,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 464),
-        "vs17": ("v141", 464),
-        "vs19": ("v142", 532),
-        "vs22": ("v143", 532),
-        "vs26": ("v145", 532),
+        "vs13": ("v120", 468),
+        "vs17": ("v141", 468),
+        "vs19": ("v142", 536),
+        "vs22": ("v143", 536),
+        "vs26": ("v145", 536),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -10988,6 +10989,71 @@ def validate_willchange():
         fail("Will Change implementation is missing")
 
 
+def validate_multicol():
+    directory = ROOT / "tests/cases/001309_css3_multicol/golden"
+    fields = golden_fields(directory, "multicol-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 120), ("containers", 3), ("items", 15),
+            ("browser_cells", 15), ("commands", 18), ("batches", 18), ("draw_calls", 18),
+            ("negative_manifests", 2), ("invalid_values_ignored", 1), ("runtime_disable_rejected", 1),
+            ("compile_disable_rejected", 1), ("malformed_record_rejected", 1),
+            ("package_bytes", 9664), ("package_sections", 31), ("rgba_fnv1a", 0x47D79F95),
+            ("sequential_reads", 2), ("raster_differing_pixels", 0), ("raster_total_pixels", 307200),
+            ("raster_threshold_pass", 1), ("raster_exact", 1), ("deterministic_repeated", 1),
+            ("deterministic_reversed_crlf", 1), ("column_count", 1), ("column_width", 1),
+            ("column_gap", 1), ("fill_auto", 1), ("span_all", 1), ("shorthand", 1),
+            ("definite_height", 1), ("balanced_fill", 0), ("child_fragmentation", 0),
+            ("column_rules", 0), ("overflow_columns", 0), ("complete_multicol1", 0),
+            ("browser_identical_claimed", 0), ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Multicol manifest mismatch: " + key)
+    if fields["profile"] != "CSS_MULTICOL_1_DEFINITE_AUTO" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0x454253ED" or fields["pixel_scope"] != "multicol-definite-auto-fill" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Multicol profile/status/identity mismatch")
+    for path, content in generate_multicol_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Multicol reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "multicol-v1.json").read_text(encoding="utf-8"))
+    expected = evidence["package"]
+    binary = (directory / "multicol-v1.athb").read_bytes()
+    rgba = (directory / "multicol-v1.rgba").read_bytes()
+    if evidence["schema"] != 1 or evidence["status"] != "PASS" or evidence["feature_id"] != 120 or \
+            evidence["containers"] != 3 or evidence["items"] != 15 or len(binary) != 9664 or \
+            expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)) or \
+            expected["sequential_reads"] != 2 or not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or not evidence["deterministic_crlf_sources"]:
+        fail("Multicol package/evidence identity mismatch")
+    metadata = json.loads((directory / "browser-multicol.json").read_text(encoding="utf-8"))
+    if metadata["browser_version"] != evidence["browser"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256((directory / "browser-multicol.png").read_bytes()).hexdigest() or \
+            len(metadata["cells"]) != 15 or len(metadata["containers"]) != 3:
+        fail("Multicol Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("column_count", "column_width", "column_gap", "fill_auto", "span_all",
+                "shorthand", "definite_height"):
+        if not scope[key]:
+            fail("Multicol implemented-scope mismatch: " + key)
+    for key in ("balanced_fill", "child_fragmentation", "column_rules", "overflow_columns",
+                "complete_multicol1", "browser_identical_claimed"):
+        if scope[key]:
+            fail("Multicol scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_multicol_smoke", "athena_multicol_disabled_smoke",
+                   "athena_multicol_d3d11_smoke", "athena_multicol_corpus",
+                   "athena_implementation_multicol1_disabled_cpp11"):
+        if target not in cmake:
+            fail("Multicol CTest registration is incomplete: " + target)
+    source = (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8")
+    header = (ROOT / "athena.h").read_text(encoding="utf-8")
+    if "apply_multicol_declaration" not in source or "multicol1_items_" not in source or \
+            "ATHENA_FEATURE_MULTICOL_1 = 120" not in header or \
+            "ATHENA_PACKAGE_SECTION_MULTICOL_1 = 163" not in header or \
+            "athena_multicol_at" not in header:
+        fail("Multicol implementation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -11506,8 +11572,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 386:
-        fail("VS2013 runner must invoke 386 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 389:
+        fail("VS2013 runner must invoke 389 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -11884,6 +11950,7 @@ def main():
         validate_variables1()
         validate_containment()
         validate_willchange()
+        validate_multicol()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()
@@ -11992,6 +12059,7 @@ def main():
     print("CSS Variables 1: 29 custom records, 17 resolved uses, exact Brave pixels: PASS")
     print("CSS Containment: 9 exact records/DOMRects, 15 draw calls, exact Brave pixels: PASS")
     print("CSS Will Change: 10 records/property names, exact computed hints and Brave pixels: PASS")
+    print("CSS Multicol: 3 containers, 15 exact item DOMRects, exact Brave pixels: PASS")
     print("CSS1 acceptance: 53 properties, 6 behaviors, 59 registry links, 23 focused cases: PASS")
     print("CSS2 selectors: 44 exact colors, 192 exact geometry, 44 exact glyph-Y, 22 commands: PASS")
     print("CSS2 origins: 5 author exact, 4 spec-golden ranks, 40 exact geometry, 9 normalized glyph-Y: PASS")

@@ -7851,3 +7851,35 @@
    - Полный VS2026 CTest — **1 694/1 694 за 87.46 s**. Committed native verifier завершил **387 tests**, включая Will Change main/disabled/D3D11: `Native solution verification passed: vs26`, exit code 0.
    - Manifest gate — **1 308 cases / 2 370 mappings**, solutions **5/5**, registry **1 099 / 215 PASS**, feature generator — zero changed files, `git diff --check` и final evidence `--check` прошли.
    - `var()` substitution, compositor layer construction, полные stacking/containing-block effects и complete Will Change 1 не объявляются. Этап 5.14.3 завершён; до полной compiler/CI матрицы — **45 пунктов**. Следующий этап — **5.14.4 Multicol/Regions/Shapes**.
+
+
+## 2027-01-02 — Этап 5.14.4.1: Definite-height CSS Multi-column Layout
+
+1. **Feature, binary schema и C99 API.**
+   - Добавлены default-on `ATHENA_MULTICOL1_ENABLED`, feature **120** и append-only sections **163/164**. Manifest directive `multicol1` включает модуль под `css-profile css3`.
+   - 16-byte `athena_multicol_t` хранит node/declaration, count, Q4 width/gap, fill и active/default flags. 8-byte `athena_multicol_item_t` хранит direct child, optional span declaration, assigned column и `SPAN_ALL`.
+   - Добавлены indexed/binary `athena_multicol_at`, `athena_multicol`, `athena_multicol_item_at` и `athena_multicol_item`. Validation проверяет versions/strides/order, active flags, parent relationships, column ranges, declarations и element kinds.
+   - Runtime disable возвращает `UNSUPPORTED_FEATURE`, compile-disabled APIs — `NOT_COMPILED`. Runtime не выполняет parsing, allocations, DOM rebuild или relayout.
+
+2. **Cascade и track computation.**
+   - Поддержаны `column-count`, `column-width`, `column-gap`, `column-fill:auto`, `column-span:none/all`, `columns` shorthand и CSS-wide `initial/inherit/unset`. Count ограничен 16, размеры используют Q4.
+   - Priority slots 256–261 исключают конфликты с Will Change и остальными свойствами. Invalid counts, negative gaps, unknown span и malformed shorthand не создают partial records.
+   - Used track при одновременных width/count равен большему из specified width и available track, что подтверждено `columns:100px 2` → 155px при доступных 310px после gap.
+
+3. **Offline column assignment и spanner.**
+   - Direct children получают track по текущему definite-height column cursor. При row overflow выполняется переход в следующую колонку; отдельный child не фрагментируется в этом профиле.
+   - `column-span:all` начинается после максимального bottom pre-spanner row и охватывает container. Bounded pre-spanner children переразмещаются по доступным колонкам, после чего flow сбрасывается в первую.
+   - ACTIVE синхронизируется обратно во frame style. Container flags, actual item assignment и serialized records остаются согласованными. Overflow columns за пределами declared count отклоняются в текущем профиле.
+
+4. **Case, Brave и executable tests.**
+   - Добавлен `001309_css3_multicol`: три containers и 15 item records для definite-height auto fill, computed gaps, `columns` shorthand и `span:all`.
+   - Package — **9 664 bytes / 31 section**, FNV-1a **`0x454253ED`**, RGBA **`0x47D79F95`**, два sequential reads. Emit — **18 commands/batches/draw calls**.
+   - Brave **159.1.101.68**, 640×480, DPR 1 подтвердил **15/15 DOMRects**: три 100px tracks, два 155px shorthand tracks, spanner и post-spanner flow. Reference и D3D11 совпали с PNG — **0 / 307 200 differing pixels** при допуске 0.1%.
+   - C99 smoke проверяет containers/items, column indices, geometry, runtime disable и malformed reserved field. Disabled test проверяет extension, D3D11 — reference parity.
+   - Invalid profile/duplicate manifests отклоняются, invalid CSS values не создают records. Repeated/reversed-source-order/CRLF bakes побайтово детерминированы. Добавлены English README/case/docs, capture и evidence runner.
+
+5. **Registration, gate и границы поддержки.**
+   - CMake/CTest, test manifest, manifest validator, native verifier и committed solutions получили main/disabled/D3D11/corpus targets. GUID **2C6–2C9** добавлены во все версии; project counts — **468/468/536/536/536**, native registration — **389 VS2013 tests**.
+   - Полный VS2026 CTest — **1 698/1 698 за 79.74 s**. Committed native verifier завершил **390 tests**, включая Multicol main/disabled/D3D11: `Native solution verification passed: vs26`, exit code 0.
+   - Manifest gate — **1 309 cases / 2 370 mappings**, solutions **5/5**, registry **1 099 / 215 PASS**, feature generator — zero changed files, `git diff --check` и final evidence `--check` прошли.
+   - Balanced fill, fragmentation отдельного child, column rules, overflow columns, intrinsic/auto-height cases и complete Multi-column Layout 1 не объявляются. До полной compiler/CI матрицы — **44 пункта**. Следующий этап — **5.14.4.2 Multicol balancing/rules**.

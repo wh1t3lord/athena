@@ -1326,6 +1326,7 @@ namespace
         bool variables1_seen = false;
         bool containment_seen = false;
         bool willchange1_seen = false;
+        bool multicol1_seen = false;
         uint8_t source_origin = ATHENA_CSS2_ORIGIN_AUTHOR_NORMAL;
         char line[1024];
         while ((status == ATHENA_STATUS_SUCCESS) && (fgets(line, sizeof(line), file) != 0))
@@ -2727,6 +2728,24 @@ namespace
                 feature_extensions.words[(ATHENA_FEATURE_CONTAINMENT -
                     ATHENA_FEATURE_EXTENSION_BASE) / ATHENA_FEATURE_BITS_PER_WORD] |=
                     (uint16_t)((uint16_t)1u << ((ATHENA_FEATURE_CONTAINMENT -
+                    ATHENA_FEATURE_EXTENSION_BASE) % ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+            }
+            else if (strcmp(command, "multicol1") == 0)
+            {
+                if (multicol1_seen || (*arguments != '\0') ||
+                    (config.css_profile != ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST))
+                {
+                    status = ATHENA_STATUS_INVALID_ARGUMENT;
+                    break;
+                }
+                multicol1_seen = true;
+#if !ATHENA_MULTICOL1_ENABLED
+                status = ATHENA_STATUS_NOT_COMPILED;
+#else
+                feature_extensions.words[(ATHENA_FEATURE_MULTICOL_1 -
+                    ATHENA_FEATURE_EXTENSION_BASE) / ATHENA_FEATURE_BITS_PER_WORD] |=
+                    (uint16_t)((uint16_t)1u << ((ATHENA_FEATURE_MULTICOL_1 -
                     ATHENA_FEATURE_EXTENSION_BASE) % ATHENA_FEATURE_BITS_PER_WORD));
 #endif
             }
@@ -16277,6 +16296,13 @@ namespace
             uint16_t will_change_names[ATHENA_WILL_CHANGE_MAX_PROPERTIES];
             uint16_t parent_will_change_names[ATHENA_WILL_CHANGE_MAX_PROPERTIES];
             uint8_t willchange1_profile;
+            athena_multicol_t multicol;
+            athena_multicol_t parent_multicol;
+            uint16_t multicol_span;
+            uint16_t parent_multicol_span;
+            uint16_t multicol_span_declaration;
+            uint8_t multicol1_profile;
+            uint8_t multicol_specified;
             athena_css3_logical_edge_t logical_edges[12];
             athena_css3_logical_edge_t parent_logical_edges[12];
             athena_css3_logical_border_t logical_borders[12];
@@ -16360,6 +16386,11 @@ namespace
             uint16_t first_glyph;
             uint16_t node_index;
             float first_line_y;
+            float multicol_column_top;
+            float multicol_bottom;
+            uint16_t multicol_column;
+            uint16_t multicol_item_first;
+            uint8_t multicol_active;
         };
 
         struct image_request
@@ -16513,6 +16544,8 @@ namespace
         athena::vector<athena_containment_t> containment_records_;
         athena::vector<athena_will_change_t> willchange1_records_;
         athena::vector<athena_will_change_property_t> willchange1_properties_;
+        athena::vector<athena_multicol_t> multicol1_records_;
+        athena::vector<athena_multicol_item_t> multicol1_items_;
         uint8_t content_buffer_mode_;
         uint8_t content_depth_;
         uint16_t current_content_declaration_;
@@ -16553,6 +16586,7 @@ namespace
         uint8_t variables1_;
         uint8_t containment_;
         uint8_t willchange1_;
+        uint8_t multicol1_;
         const athena_semantic_image_t* counter_image_;
         uint8_t html50_controls_;
         uint8_t css1_font_;
@@ -16694,6 +16728,9 @@ namespace
         athena_status_t apply_will_change_declaration(const semantic_builder& semantic,
             const athena_css_declaration_t& declaration, computed_style& style,
             priority* priorities) ATHENA_NOEXCEPT;
+        athena_status_t apply_multicol_declaration(const semantic_builder& semantic,
+            const athena_css_declaration_t& declaration, uint16_t property,
+            computed_style& style, priority* priorities) ATHENA_NOEXCEPT;
         static void css3_parent_context(computed_style& style,
             const computed_style& context) ATHENA_NOEXCEPT;
         static void css3_profiles(computed_style& style,
@@ -17295,10 +17332,10 @@ namespace
               cascade3_records_(memory), color3_records_(memory), background3_layers_(memory),
               border3_radii_(memory), border3_shadows_(memory), font3_records_(memory), font3_features_(memory),
               text3_records_(memory), text3_breaks_(memory), decor3_records_(memory), emphasis3_records_(memory),
-              box3_records_(memory), sizing3_records_(memory), display3_records_(memory), inline3_records_(memory), position3_records_(memory), overflow3_records_(memory), fragmentation3_records_(memory), inline_fragments_(memory), named_strings_(memory), content3_records_(memory), content_strings_(memory), writing3_records_(memory), ruby1_records_(memory), logical1_records_(memory), logical1_edge_records_(memory), logical1_border_records_(memory), logical1_radius_records_(memory), logical1_keyword_records_(memory), flexbox1_records_(memory), flexbox1_item_records_(memory), flexbox1_order_(memory), flexbox1_sizes_(memory), flexbox1_bases_(memory), flexbox1_minimums_(memory), flexbox1_anonymous_(memory), flexbox1_frozen_(memory), grid1_containers_(memory), grid1_tracks_(memory), grid1_items_(memory), grid1_alignments_(memory), grid1_item_alignments_(memory), grid1_auto_tracks_(memory), grid1_expanded_tracks_(memory), grid1_explicit_counts_(memory), grid1_template_counts_(memory), grid1_order_(memory), grid1_flex_factors_(memory), grid1_expanded_flex_(memory), grid1_gaps_(memory), grid1_min_tracks_(memory), grid1_expanded_min_tracks_(memory), grid1_source_expansion_(memory), grid1_sizes_(memory), grid1_origins_(memory), transform2d_records_(memory), transform2d_world_records_(memory), variables1_records_(memory), variables1_uses_(memory), containment_records_(memory), willchange1_records_(memory), willchange1_properties_(memory), content_buffer_mode_(0u), content_depth_(0u), current_content_declaration_(ATHENA_INVALID_ID16), text3_soft_wrap_(0u), fragmentation3_line_break_(0u), active_counters_(memory), pseudos_(memory), list_image_requests_(memory),
+              box3_records_(memory), sizing3_records_(memory), display3_records_(memory), inline3_records_(memory), position3_records_(memory), overflow3_records_(memory), fragmentation3_records_(memory), inline_fragments_(memory), named_strings_(memory), content3_records_(memory), content_strings_(memory), writing3_records_(memory), ruby1_records_(memory), logical1_records_(memory), logical1_edge_records_(memory), logical1_border_records_(memory), logical1_radius_records_(memory), logical1_keyword_records_(memory), flexbox1_records_(memory), flexbox1_item_records_(memory), flexbox1_order_(memory), flexbox1_sizes_(memory), flexbox1_bases_(memory), flexbox1_minimums_(memory), flexbox1_anonymous_(memory), flexbox1_frozen_(memory), grid1_containers_(memory), grid1_tracks_(memory), grid1_items_(memory), grid1_alignments_(memory), grid1_item_alignments_(memory), grid1_auto_tracks_(memory), grid1_expanded_tracks_(memory), grid1_explicit_counts_(memory), grid1_template_counts_(memory), grid1_order_(memory), grid1_flex_factors_(memory), grid1_expanded_flex_(memory), grid1_gaps_(memory), grid1_min_tracks_(memory), grid1_expanded_min_tracks_(memory), grid1_source_expansion_(memory), grid1_sizes_(memory), grid1_origins_(memory), transform2d_records_(memory), transform2d_world_records_(memory), variables1_records_(memory), variables1_uses_(memory), containment_records_(memory), willchange1_records_(memory), willchange1_properties_(memory), multicol1_records_(memory), multicol1_items_(memory), content_buffer_mode_(0u), content_depth_(0u), current_content_declaration_(ATHENA_INVALID_ID16), text3_soft_wrap_(0u), fragmentation3_line_break_(0u), active_counters_(memory), pseudos_(memory), list_image_requests_(memory),
               vertical_glyphs_(memory), box_map_(memory), candidates_(memory), word_(memory), bitmap_font_id_(ATHENA_INVALID_ID16), depth_(0u),
               color3_(0u), background3_(0u), border3_(0u), font3_(0u), text3_(0u), textdecor3_(0u),
-              box3_(0u), sizing3_(0u), display3_(0u), inline3_(0u), position3_(0u), overflow3_(0u), fragmentation3_(0u), lists3_(0u), content3_(0u), writing3_(0u), ruby1_(0u), logical1_(0u), flexbox1_(0u), grid1_(0u), transforms1_(0u), variables1_(0u), containment_(0u), willchange1_(0u), counter_image_(0), html50_controls_(0u), css1_font_(0u), css1_color_(0u),
+              box3_(0u), sizing3_(0u), display3_(0u), inline3_(0u), position3_(0u), overflow3_(0u), fragmentation3_(0u), lists3_(0u), content3_(0u), writing3_(0u), ruby1_(0u), logical1_(0u), flexbox1_(0u), grid1_(0u), transforms1_(0u), variables1_(0u), containment_(0u), willchange1_(0u), multicol1_(0u), counter_image_(0), html50_controls_(0u), css1_font_(0u), css1_color_(0u),
               css1_background_(0u), css1_spacing_(0u), css1_decoration_(0u), css1_transform_(0u),
               css1_align_(0u), css1_indent_(0u), css1_vertical_align_(0u), css1_margin_(0u),
               css1_padding_(0u), css1_border_(0u), css1_border_color_(0u),
@@ -17420,6 +17457,8 @@ namespace
                 containment_records_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 willchange1_records_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 willchange1_properties_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                multicol1_records_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
+                multicol1_items_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 named_strings_.reserve(16u) == ATHENA_STATUS_SUCCESS &&
                 content3_records_.reserve(16u) == ATHENA_STATUS_SUCCESS &&
                 content_strings_.reserve(256u) == ATHENA_STATUS_SUCCESS &&
@@ -17463,6 +17502,8 @@ namespace
                 containment_records_.reserve(32u) == ATHENA_STATUS_SUCCESS &&
                 willchange1_records_.reserve(32u) == ATHENA_STATUS_SUCCESS &&
                 willchange1_properties_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
+                multicol1_records_.reserve(16u) == ATHENA_STATUS_SUCCESS &&
+                multicol1_items_.reserve(64u) == ATHENA_STATUS_SUCCESS &&
                 active_counters_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 pseudos_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
                 list_image_requests_.enable_growth(1u) == ATHENA_STATUS_SUCCESS &&
@@ -17826,6 +17867,11 @@ namespace
             willchange1_ = enabled;
         }
 
+        void set_multicol1(uint8_t enabled) ATHENA_NOEXCEPT
+        {
+            multicol1_ = enabled;
+        }
+
         const athena_containment_t* containment(uint16_t node_index) const ATHENA_NOEXCEPT
         {
             for (uint16_t index = 0u; index < containment_records_.size(); ++index)
@@ -17975,6 +18021,8 @@ namespace
             containment_records_.clear();
             willchange1_records_.clear();
             willchange1_properties_.clear();
+            multicol1_records_.clear();
+            multicol1_items_.clear();
             content_buffer_mode_ = 0u;
             content_depth_ = 0u;
             current_content_declaration_ = ATHENA_INVALID_ID16;
@@ -20120,6 +20168,14 @@ namespace
                 parent_style->will_change_names[slot] : ATHENA_INVALID_ID16;
             style.parent_will_change_names[slot] = style.will_change_names[slot];
         }
+        memset(&style.multicol, 0, sizeof(style.multicol));
+        style.multicol.declaration_index = ATHENA_INVALID_ID16;
+        style.multicol.column_gap_q4 = (uint16_t)(font_size * 16u);
+        style.multicol.column_fill = 1u;
+        style.multicol.flags = ATHENA_MULTICOL_WIDTH_AUTO | ATHENA_MULTICOL_GAP_NORMAL;
+        style.parent_multicol = parent_style != 0 ? parent_style->multicol : style.multicol;
+        style.parent_multicol_span = parent_style != 0 ? parent_style->multicol_span : 0u;
+        style.multicol_span_declaration = ATHENA_INVALID_ID16;
         style.text_shadow_count = parent_style != 0 ? parent_style->text_shadow_count : 0u;
         style.parent_text_shadow_count = style.text_shadow_count;
         if (parent_style != 0)
@@ -24388,6 +24444,169 @@ namespace
         return 10u;
     }
 
+    athena_status_t layout_builder::apply_multicol_declaration(
+        const semantic_builder& semantic, const athena_css_declaration_t& declaration,
+        uint16_t property, computed_style& style, priority* priorities) ATHENA_NOEXCEPT
+    {
+        const athena_css_rule_t& rule = semantic.rules_[declaration.rule_index];
+        const priority next = rule_priority(semantic, rule, declaration);
+        const athena_interned_string_t& text = semantic.strings_[declaration.value_id];
+        const uint8_t* data = semantic.bytes(text);
+        const uint8_t inherit = (uint8_t)(string_equal(semantic, declaration.value_id, "inherit") ||
+            string_equal(semantic, declaration.value_id, "unset"));
+        const uint8_t initial = (uint8_t)string_equal(semantic, declaration.value_id, "initial");
+        if (property == 261u)
+        {
+            if (!better(next, priorities[256]) && !better(next, priorities[257]))
+                return ATHENA_STATUS_SUCCESS;
+            uint16_t count = 0u;
+            uint16_t width_q4 = 0u;
+            if (inherit != 0u)
+            {
+                count = style.parent_multicol.column_count;
+                width_q4 = style.parent_multicol.column_width_q4;
+            }
+            else if (initial == 0u)
+            {
+                uint32_t cursor = 0u;
+                uint8_t parts = 0u;
+                while (cursor < text.size)
+                {
+                    while (cursor < text.size && layout_space(data[cursor])) ++cursor;
+                    const uint32_t begin = cursor;
+                    while (cursor < text.size && !layout_space(data[cursor])) ++cursor;
+                    const uint32_t size = cursor - begin;
+                    if (size == 0u || parts == 2u) return ATHENA_STATUS_SUCCESS;
+                    if (semantic_builder::equal_literal(data + begin, size, "auto", 4u, true))
+                    {
+                        ++parts;
+                        continue;
+                    }
+                    uint16_t number = 0u;
+                    uint8_t digits = 1u;
+                    for (uint32_t index = 0u; index < size; ++index)
+                    {
+                        if (data[begin + index] < (uint8_t)'0' || data[begin + index] > (uint8_t)'9')
+                        {
+                            digits = 0u;
+                            break;
+                        }
+                        number = (uint16_t)(number * 10u + data[begin + index] - (uint8_t)'0');
+                    }
+                    if (digits != 0u)
+                    {
+                        if (number == 0u || number > ATHENA_MULTICOL_MAX_COLUMNS)
+                            return ATHENA_STATUS_SUCCESS;
+                        count = number;
+                    }
+                    else
+                    {
+                        dimension length;
+                        if (layout_dimension_bytes(data + begin, size, false, length) != ATHENA_STATUS_SUCCESS ||
+                            length.kind != 1u || length.value <= 0.0f || length.value > 4095.0f)
+                            return ATHENA_STATUS_SUCCESS;
+                        width_q4 = (uint16_t)(length.value * 16.0f + 0.5f);
+                    }
+                    ++parts;
+                }
+                if (parts == 0u) return ATHENA_STATUS_SUCCESS;
+            }
+            style.multicol.column_count = count;
+            style.multicol.column_width_q4 = width_q4;
+            style.multicol.flags = (uint16_t)((style.multicol.flags & ~ATHENA_MULTICOL_WIDTH_AUTO) |
+                (width_q4 == 0u ? ATHENA_MULTICOL_WIDTH_AUTO : 0u));
+            style.multicol.declaration_index = (uint16_t)(&declaration - semantic.declarations_.data());
+            style.multicol_specified = 1u;
+            priorities[256] = next;
+            priorities[257] = next;
+            return ATHENA_STATUS_SUCCESS;
+        }
+        if (!better(next, priorities[property])) return ATHENA_STATUS_SUCCESS;
+        if (property == 256u)
+        {
+            uint16_t count = 0u;
+            if (inherit != 0u) count = style.parent_multicol.column_count;
+            else if (initial == 0u && !string_equal(semantic, declaration.value_id, "auto"))
+            {
+                if (text.size == 0u || text.size > 2u) return ATHENA_STATUS_SUCCESS;
+                for (uint16_t index = 0u; index < text.size; ++index)
+                {
+                    if (data[index] < (uint8_t)'0' || data[index] > (uint8_t)'9')
+                        return ATHENA_STATUS_SUCCESS;
+                    count = (uint16_t)(count * 10u + data[index] - (uint8_t)'0');
+                }
+                if (count == 0u || count > ATHENA_MULTICOL_MAX_COLUMNS) return ATHENA_STATUS_SUCCESS;
+            }
+            style.multicol.column_count = count;
+        }
+        else if (property == 257u)
+        {
+            uint16_t width_q4 = 0u;
+            if (inherit != 0u) width_q4 = style.parent_multicol.column_width_q4;
+            else if (initial == 0u && !string_equal(semantic, declaration.value_id, "auto"))
+            {
+                dimension length;
+                if (layout_dimension_bytes(data, text.size, false, length) != ATHENA_STATUS_SUCCESS ||
+                    length.kind != 1u || length.value <= 0.0f || length.value > 4095.0f)
+                    return ATHENA_STATUS_SUCCESS;
+                width_q4 = (uint16_t)(length.value * 16.0f + 0.5f);
+            }
+            style.multicol.column_width_q4 = width_q4;
+            style.multicol.flags = (uint16_t)((style.multicol.flags & ~ATHENA_MULTICOL_WIDTH_AUTO) |
+                (width_q4 == 0u ? ATHENA_MULTICOL_WIDTH_AUTO : 0u));
+        }
+        else if (property == 258u)
+        {
+            uint16_t gap_q4 = (uint16_t)(style.font_size * 16u);
+            uint16_t flags = ATHENA_MULTICOL_GAP_NORMAL;
+            if (inherit != 0u)
+            {
+                gap_q4 = style.parent_multicol.column_gap_q4;
+                flags = (uint16_t)(style.parent_multicol.flags & ATHENA_MULTICOL_GAP_NORMAL);
+            }
+            else if (initial == 0u && !string_equal(semantic, declaration.value_id, "normal"))
+            {
+                dimension length;
+                if (layout_dimension_bytes(data, text.size, false, length) != ATHENA_STATUS_SUCCESS ||
+                    length.kind != 1u || length.value < 0.0f || length.value > 4095.0f)
+                    return ATHENA_STATUS_SUCCESS;
+                gap_q4 = (uint16_t)(length.value * 16.0f + 0.5f);
+                flags = 0u;
+            }
+            style.multicol.column_gap_q4 = gap_q4;
+            style.multicol.flags = (uint16_t)((style.multicol.flags & ~ATHENA_MULTICOL_GAP_NORMAL) | flags);
+        }
+        else if (property == 259u)
+        {
+            uint16_t fill = 1u;
+            if (inherit != 0u) fill = style.parent_multicol.column_fill;
+            else if (initial == 0u)
+            {
+                if (string_equal(semantic, declaration.value_id, "auto")) fill = 0u;
+                else if (!string_equal(semantic, declaration.value_id, "balance")) return ATHENA_STATUS_SUCCESS;
+            }
+            style.multicol.column_fill = fill;
+            style.multicol.flags = (uint16_t)((style.multicol.flags & ~ATHENA_MULTICOL_FILL_AUTO) |
+                (fill == 0u ? ATHENA_MULTICOL_FILL_AUTO : 0u));
+        }
+        else
+        {
+            uint16_t span = 0u;
+            if (inherit != 0u) span = style.parent_multicol_span;
+            else if (initial == 0u)
+            {
+                if (string_equal(semantic, declaration.value_id, "all")) span = 1u;
+                else if (!string_equal(semantic, declaration.value_id, "none")) return ATHENA_STATUS_SUCCESS;
+            }
+            style.multicol_span = span;
+            style.multicol_span_declaration = (uint16_t)(&declaration - semantic.declarations_.data());
+        }
+        style.multicol.declaration_index = (uint16_t)(&declaration - semantic.declarations_.data());
+        if (property != 260u) style.multicol_specified = 1u;
+        priorities[property] = next;
+        return ATHENA_STATUS_SUCCESS;
+    }
+
     athena_status_t layout_builder::apply_will_change_declaration(
         const semantic_builder& semantic, const athena_css_declaration_t& declaration,
         computed_style& style, priority* priorities) ATHENA_NOEXCEPT
@@ -24811,6 +25030,16 @@ namespace
             string_equal(semantic, declaration.property_name_id, "list-style")) property = 63u;
         else if (style.css1_white_space_profile != 0u &&
             string_equal(semantic, declaration.property_name_id, "white-space")) property = 66u;
+        if (style.multicol1_profile != 0u)
+        {
+            if (string_equal(semantic, declaration.property_name_id, "column-count")) property = 256u;
+            else if (string_equal(semantic, declaration.property_name_id, "column-width")) property = 257u;
+            else if (string_equal(semantic, declaration.property_name_id, "column-gap")) property = 258u;
+            else if (string_equal(semantic, declaration.property_name_id, "column-fill")) property = 259u;
+            else if (string_equal(semantic, declaration.property_name_id, "column-span")) property = 260u;
+            else if (string_equal(semantic, declaration.property_name_id, "columns")) property = 261u;
+            if (property >= 256u) return apply_multicol_declaration(semantic, declaration, property, style, priorities);
+        }
         if (style.willchange1_profile != 0u &&
             string_equal(semantic, declaration.property_name_id, "will-change"))
             return apply_will_change_declaration(semantic, declaration, style, priorities);
@@ -27112,6 +27341,7 @@ namespace
         style.variables1_profile = previous.variables1_profile;
         style.containment_profile = previous.containment_profile;
         style.willchange1_profile = previous.willchange1_profile;
+        style.multicol1_profile = previous.multicol1_profile;
         style.css3_color_profile = previous.css3_color_profile;
         style.background3_profile = previous.background3_profile;
         style.text3_profile = previous.text3_profile;
@@ -27275,7 +27505,8 @@ namespace
             if (property == 10u || property == 72u || property == 73u) continue;
             priorities[property] = all_priority;
         }
-        priorities[255] = all_priority;
+        for (uint16_t property = 255u; property < 262u; ++property)
+            priorities[property] = all_priority;
     }
 
     athena_status_t layout_builder::apply_custom_properties(const semantic_builder& semantic,
@@ -27596,6 +27827,22 @@ namespace
                     if (property_status != ATHENA_STATUS_SUCCESS) return property_status;
                 }
             }
+        }
+        if (style.multicol1_profile != 0u && style.multicol_specified != 0u)
+        {
+            athena_multicol_t record = style.multicol;
+            record.node_index = node_index;
+            record.flags &= (uint16_t)~ATHENA_MULTICOL_ACTIVE;
+            if (record.column_count != 0u && record.column_fill == 0u && style.height.kind != 0u &&
+                (style.display == ATHENA_LAYOUT_DISPLAY_BLOCK ||
+                 style.display == ATHENA_LAYOUT_DISPLAY_INLINE_BLOCK ||
+                 style.display == ATHENA_LAYOUT_DISPLAY_LIST_ITEM))
+                record.flags |= ATHENA_MULTICOL_ACTIVE;
+            style.multicol.flags = record.flags;
+            uint8_t duplicate = 0u;
+            for (uint16_t index = 0u; index < multicol1_records_.size(); ++index)
+                if (multicol1_records_[index].node_index == node_index) duplicate = 1u;
+            if (duplicate == 0u) return multicol1_records_.push_back(record);
         }
         return ATHENA_STATUS_SUCCESS;
     }
@@ -35056,6 +35303,83 @@ namespace
             const float baseline = (float)((style.font_size * 13u + 15u) / 16u);
             if (box.height < baseline) box.y += baseline - box.height;
         }
+        if (!css2_out_of_flow && style.float_mode == 0u && node.parent == parent.node_index &&
+            (parent.style.multicol.flags & ATHENA_MULTICOL_ACTIVE) != 0u)
+        {
+            if (parent.multicol_active == 0u)
+            {
+                parent.multicol_active = 1u;
+                parent.multicol_column = 0u;
+                parent.multicol_column_top = parent.cursor_y;
+                parent.multicol_bottom = parent.cursor_y;
+                parent.multicol_item_first = multicol1_items_.size();
+            }
+            const athena_multicol_t& columns = parent.style.multicol;
+            const float available = parent.flow_right - parent.flow_left;
+            const float gap = (float)columns.column_gap_q4 / 16.0f;
+            const float available_track =
+                (available - gap * (float)(columns.column_count - 1u)) / (float)columns.column_count;
+            float track = columns.column_width_q4 != 0u ?
+                (float)columns.column_width_q4 / 16.0f : available_track;
+            if (track < available_track) track = available_track;
+            if (track < 0.0f) track = 0.0f;
+            if (style.multicol_span != 0u)
+            {
+                const uint16_t previous_count = (uint16_t)(multicol1_items_.size() -
+                    parent.multicol_item_first);
+                if (previous_count != 0u && previous_count <= columns.column_count)
+                {
+                    parent.multicol_bottom = parent.multicol_column_top;
+                    for (uint16_t previous = 0u; previous < previous_count; ++previous)
+                    {
+                        athena_layout_box_t& previous_box = boxes_[parent.box_index + 1u + previous];
+                        previous_box.x = parent.flow_left + (float)previous * (track + gap) +
+                            previous_box.margin[3];
+                        previous_box.y = parent.multicol_column_top + previous_box.margin[0];
+                        multicol1_items_[parent.multicol_item_first + previous].column_index = previous;
+                        const float bottom = previous_box.y + previous_box.height + previous_box.margin[2];
+                        if (bottom > parent.multicol_bottom) parent.multicol_bottom = bottom;
+                    }
+                }
+                parent.multicol_column = 0u;
+                box.x = parent.flow_left + margins[3];
+                box.y = parent.multicol_bottom + margin_top;
+                if (style.width.kind == 0u)
+                {
+                    box.width = available - margins[1] - margins[3];
+                    if (box.width < 0.0f) box.width = 0.0f;
+                }
+            }
+            else
+            {
+                const float column_height = boxes_[parent.box_index].height;
+                uint8_t advanced = 0u;
+                if (parent.cursor_y > parent.multicol_column_top &&
+                    parent.cursor_y + box.height + margins[2] >
+                        parent.multicol_column_top + column_height)
+                {
+                    if (parent.multicol_column + 1u >= columns.column_count)
+                        return ATHENA_STATUS_OUT_OF_MEMORY;
+                    ++parent.multicol_column;
+                    advanced = 1u;
+                }
+                if (parent.multicol_column != 0u)
+                    box.x = parent.flow_left + (float)parent.multicol_column * (track + gap) + margins[3];
+                if (advanced != 0u) box.y = parent.multicol_column_top + margin_top;
+                if (style.width.kind == 0u)
+                {
+                    box.width = track - margins[1] - margins[3];
+                    if (box.width < 0.0f) box.width = 0.0f;
+                }
+            }
+            athena_multicol_item_t item;
+            item.node_index = node_index;
+            item.declaration_index = style.multicol_span_declaration;
+            item.column_index = parent.multicol_column;
+            item.flags = style.multicol_span != 0u ? ATHENA_MULTICOL_SPAN_ALL : 0u;
+            const athena_status_t item_status = multicol1_items_.push_back(item);
+            if (item_status != ATHENA_STATUS_SUCCESS) return item_status;
+        }
         if (!css2_out_of_flow && css1_block_container(style.display) &&
             (style.contain_flags & ATHENA_CONTAIN_LAYOUT) != 0u)
         {
@@ -35173,6 +35497,11 @@ namespace
         }
         next.cursor_y = box.y + box.padding[0] + border[0] + style.content_offset_y;
         next.first_line_y = next.cursor_y;
+        next.multicol_column_top = 0.0f;
+        next.multicol_bottom = 0.0f;
+        next.multicol_column = 0u;
+        next.multicol_item_first = 0u;
+        next.multicol_active = 0u;
         next.first_glyph = glyphs_.size();
         next.line_height = (float)style.line_height_q4 / 16.0f;
         next.line_base_height = next.line_height;
@@ -35522,6 +35851,18 @@ namespace
             parent.cursor_y = boxes_[parent.box_index].y;
             parent.previous_margin_bottom = 0.0f;
             return ATHENA_STATUS_SUCCESS;
+        }
+        if (box.parent == parent.box_index &&
+            (parent.style.multicol.flags & ATHENA_MULTICOL_ACTIVE) != 0u)
+        {
+            const float bottom = flow_y + box.height + box.margin[2];
+            if (bottom > parent.multicol_bottom) parent.multicol_bottom = bottom;
+            if (current_style.multicol_span != 0u)
+            {
+                parent.multicol_column = 0u;
+                parent.multicol_column_top = parent.multicol_bottom;
+                parent.cursor_y = parent.multicol_bottom;
+            }
         }
         parent.previous_margin_bottom =
             css1_block_mode(current_style.display) ? current_style.margin[2] : 0.0f;
@@ -38617,6 +38958,12 @@ namespace
         frames_[0].float_right = (float)viewport_width;
         frames_[0].float_left_bottom = 0.0f;
         frames_[0].float_right_bottom = 0.0f;
+        memset(&frames_[0].style.multicol, 0, sizeof(frames_[0].style.multicol));
+        frames_[0].multicol_column_top = 0.0f;
+        frames_[0].multicol_bottom = 0.0f;
+        frames_[0].multicol_column = 0u;
+        frames_[0].multicol_item_first = 0u;
+        frames_[0].multicol_active = 0u;
         frames_[0].cursor_x = 0.0f;
         frames_[0].cursor_y = 0.0f;
         frames_[0].line_height = (float)font_size;
@@ -38750,6 +39097,7 @@ namespace
                 style.variables1_profile = variables1_;
                 style.containment_profile = containment_;
                 style.willchange1_profile = willchange1_;
+                style.multicol1_profile = multicol1_;
                 style.css3_color_profile = (uint8_t)(color3_ || background3_ || border3_);
                 style.background3_profile = background3_;
                 style.border3_profile = border3_;
@@ -38797,7 +39145,7 @@ namespace
                     css1_line_height_refresh(style);
                 }
                 if (display3_ != 0u) display3_from_legacy(style);
-                priority priorities[256];
+                priority priorities[262];
                 memset(priorities, 0, sizeof(priorities));
                 status = gather_rules(semantic, index, candidates_);
                 if (status == ATHENA_STATUS_SUCCESS)
@@ -40253,6 +40601,41 @@ namespace
             status = add_records(sections, ATHENA_PACKAGE_SECTION_TRANSFORM_WORLD_2D_1,
                 transform2d_world_records_.data(), (uint16_t)sizeof(athena_transform_2d_world_t),
                 transform2d_world_records_.size(), 4u);
+        }
+        if (multicol1_ != 0u)
+        {
+            for (uint16_t index = 1u; index < multicol1_records_.size(); ++index)
+            {
+                const athena_multicol_t record = multicol1_records_[index];
+                uint16_t position = index;
+                while (position != 0u &&
+                    multicol1_records_[position - 1u].node_index > record.node_index)
+                {
+                    multicol1_records_[position] = multicol1_records_[position - 1u];
+                    --position;
+                }
+                multicol1_records_[position] = record;
+            }
+            for (uint16_t index = 1u; index < multicol1_items_.size(); ++index)
+            {
+                const athena_multicol_item_t record = multicol1_items_[index];
+                uint16_t position = index;
+                while (position != 0u &&
+                    multicol1_items_[position - 1u].node_index > record.node_index)
+                {
+                    multicol1_items_[position] = multicol1_items_[position - 1u];
+                    --position;
+                }
+                multicol1_items_[position] = record;
+            }
+            if (status == ATHENA_STATUS_SUCCESS)
+                status = add_records(sections, ATHENA_PACKAGE_SECTION_MULTICOL_1,
+                    multicol1_records_.data(), (uint16_t)sizeof(athena_multicol_t),
+                    multicol1_records_.size(), 2u);
+            if (status == ATHENA_STATUS_SUCCESS)
+                status = add_records(sections, ATHENA_PACKAGE_SECTION_MULTICOL_ITEMS_1,
+                    multicol1_items_.data(), (uint16_t)sizeof(athena_multicol_item_t),
+                    multicol1_items_.size(), 2u);
         }
         if (willchange1_ != 0u)
         {
@@ -43964,6 +44347,8 @@ namespace
                 athena_feature_set_contains_extension(&feature_extensions, ATHENA_FEATURE_CONTAINMENT) != 0u));
             layout.set_willchange1((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST &&
                 athena_feature_set_contains_extension(&feature_extensions, ATHENA_FEATURE_WILL_CHANGE_1) != 0u));
+            layout.set_multicol1((uint8_t)(config.css_profile == ATHENA_CSS_PROFILE_LEVEL_3_MANIFEST &&
+                athena_feature_set_contains_extension(&feature_extensions, ATHENA_FEATURE_MULTICOL_1) != 0u));
             layout.set_html50_controls((uint8_t)((config.optional_features[
                 ATHENA_FEATURE_HTML_5_0_CONTROLS / ATHENA_FEATURE_BITS_PER_WORD] &
                 (uint16_t)(1u << (ATHENA_FEATURE_HTML_5_0_CONTROLS % ATHENA_FEATURE_BITS_PER_WORD))) != 0u));

@@ -1,0 +1,155 @@
+{
+  "browser_version": "Brave Browser 159.1.101.68",
+  "cells": [
+    {
+      "height": 60,
+      "id": "a0",
+      "span": "none",
+      "width": 100,
+      "x": 20,
+      "y": 20
+    },
+    {
+      "height": 60,
+      "id": "a1",
+      "span": "none",
+      "width": 100,
+      "x": 20,
+      "y": 80
+    },
+    {
+      "height": 60,
+      "id": "a2",
+      "span": "none",
+      "width": 100,
+      "x": 130,
+      "y": 20
+    },
+    {
+      "height": 60,
+      "id": "a3",
+      "span": "none",
+      "width": 100,
+      "x": 130,
+      "y": 80
+    },
+    {
+      "height": 60,
+      "id": "a4",
+      "span": "none",
+      "width": 100,
+      "x": 240,
+      "y": 20
+    },
+    {
+      "height": 60,
+      "id": "a5",
+      "span": "none",
+      "width": 100,
+      "x": 240,
+      "y": 80
+    },
+    {
+      "height": 60,
+      "id": "b0",
+      "span": "none",
+      "width": 150,
+      "x": 20,
+      "y": 220
+    },
+    {
+      "height": 60,
+      "id": "b1",
+      "span": "none",
+      "width": 150,
+      "x": 180,
+      "y": 220
+    },
+    {
+      "height": 20,
+      "id": "b2",
+      "span": "all",
+      "width": 310,
+      "x": 20,
+      "y": 280
+    },
+    {
+      "height": 60,
+      "id": "b3",
+      "span": "none",
+      "width": 150,
+      "x": 20,
+      "y": 300
+    },
+    {
+      "height": 60,
+      "id": "b4",
+      "span": "none",
+      "width": 150,
+      "x": 20,
+      "y": 360
+    },
+    {
+      "height": 60,
+      "id": "c0",
+      "span": "none",
+      "width": 155,
+      "x": 380,
+      "y": 20
+    },
+    {
+      "height": 60,
+      "id": "c1",
+      "span": "none",
+      "width": 155,
+      "x": 380,
+      "y": 80
+    },
+    {
+      "height": 60,
+      "id": "c2",
+      "span": "none",
+      "width": 155,
+      "x": 545,
+      "y": 20
+    },
+    {
+      "height": 60,
+      "id": "c3",
+      "span": "none",
+      "width": 155,
+      "x": 545,
+      "y": 80
+    }
+  ],
+  "containers": [
+    {
+      "count": "3",
+      "fill": "auto",
+      "gap": "10px",
+      "id": "tracks",
+      "width": "auto"
+    },
+    {
+      "count": "2",
+      "fill": "auto",
+      "gap": "10px",
+      "id": "spanning",
+      "width": "auto"
+    },
+    {
+      "count": "2",
+      "fill": "auto",
+      "gap": "10px",
+      "id": "shorthand",
+      "width": "100px"
+    }
+  ],
+  "device_scale_factor": 1.0,
+  "from_surface": true,
+  "png": "browser-multicol.png",
+  "png_sha256": "69241923541c726f362084c2509c41de3a522abe1bdf6a51b425c1a582f97aea",
+  "schema": 1,
+  "source": "tests/cases/001309_css3_multicol/input/multicol.html",
+  "viewport": "640x480"
+}

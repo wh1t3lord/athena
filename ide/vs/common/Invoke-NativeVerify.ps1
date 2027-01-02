@@ -1131,6 +1131,14 @@ $tests = @(
     ) },
     @{ Name = 'athena_transitions_no_animations_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001303_css3_transitions\golden\transitions-v1.athb')
+    ) },
+    @{ Name = 'athena_damage_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001303_css3_transitions\golden\transitions-v1.athb'),
+        (Join-Path $root "build\ide\$Version\damage-0250.rgba")
+    ) },
+    @{ Name = 'athena_damage_disabled_smoke.exe'; Arguments = @() },
+    @{ Name = 'athena_damage_d3d11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001303_css3_transitions\golden\transitions-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {
@@ -1434,7 +1442,10 @@ if ($IncludeCpp20) {
         @{ Name = 'athena_pmr_string_cpp20_smoke.exe'; Arguments = @() },
         @{ Name = 'athena_json_sax_cpp20_smoke.exe'; Arguments = @() },
         @{ Name = 'athena_json_stream_cpp20_smoke.exe'; Arguments = @() },
-        @{ Name = 'athena_json_serialize_cpp20_smoke.exe'; Arguments = @() }
+        @{ Name = 'athena_json_serialize_cpp20_smoke.exe'; Arguments = @() },
+        @{ Name = 'athena_damage_threads_smoke.exe'; Arguments = @(
+            (Join-Path $root 'tests\cases\001303_css3_transitions\golden\transitions-v1.athb')
+        ) }
     )
 }
 

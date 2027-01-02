@@ -398,6 +398,9 @@ for %%P in (Win32 x64) do (
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_transitions_disabled_smoke.exe" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_transitions_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001303_css3_transitions\golden\transitions-v1.athb" || exit /b 1
         "%ATHENA_OUTPUT%\out\%%P\%%C\athena_transitions_no_animations_smoke.exe" "%ATHENA_ROOT%\tests\cases\001303_css3_transitions\golden\transitions-v1.athb" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_damage_smoke.exe" "%ATHENA_ROOT%\tests\cases\001303_css3_transitions\golden\transitions-v1.athb" "%ATHENA_ROOT%\build\ide\vs13\damage-0250.rgba" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_damage_disabled_smoke.exe" || exit /b 1
+        "%ATHENA_OUTPUT%\out\%%P\%%C\athena_damage_d3d11_smoke.exe" "%ATHENA_ROOT%\tests\cases\001303_css3_transitions\golden\transitions-v1.athb" || exit /b 1
     )
 )
 echo VS2013 four-configuration verification passed.

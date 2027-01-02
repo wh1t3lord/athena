@@ -187,6 +187,7 @@ from transform2d_scale_evidence import outputs as generate_transform2d_scale_evi
 from transform2d_matrix_evidence import outputs as generate_transform2d_matrix_evidence
 from animations1_evidence import outputs as generate_animations1_evidence
 from transitions1_evidence import outputs as generate_transitions1_evidence
+from damage_evidence import outputs as generate_damage_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -361,11 +362,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 442),
-        "vs17": ("v141", 442),
-        "vs19": ("v142", 509),
-        "vs22": ("v143", 509),
-        "vs26": ("v145", 509),
+        "vs13": ("v120", 446),
+        "vs17": ("v141", 446),
+        "vs19": ("v142", 514),
+        "vs22": ("v143", 514),
+        "vs26": ("v145", 514),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -10609,6 +10610,79 @@ def validate_transitions1():
         fail("Transitions implementation is missing")
 
 
+def validate_damage():
+    directory = ROOT / "tests/cases/001304_dirty_paint/golden"
+    fields = golden_fields(directory, "damage-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 115), ("region_records", 1),
+            ("region_x", 100), ("region_y", 100), ("region_width", 80), ("region_height", 80),
+            ("repainted_pixels", 6400), ("damage_draw_calls", 2), ("full_frame_commands", 2),
+            ("full_frame_batches", 2), ("full_frame_draw_calls", 2), ("unchanged_noop", 1),
+            ("null_previous_full_redraw", 1), ("overlap_rejected", 1), ("runtime_disable_rejected", 1),
+            ("compile_disable_rejected", 1), ("snapshot_computations", 64), ("sequential_reads", 2),
+            ("linked_package_bytes", 7936), ("raster_differing_pixels", 0),
+            ("raster_total_pixels", 307200), ("raster_threshold_pass", 1), ("raster_exact", 1),
+            ("bounded_merge", 1), ("non_overlap", 1), ("clip_intersection", 1),
+            ("full_frame_parity", 1), ("noop", 1), ("multithreaded_snapshots", 1),
+            ("complex_command_coverage", 0), ("complete_damage_tracking", 0),
+            ("browser_identical_claimed", 0),
+            ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Damage manifest mismatch: " + key)
+    if fields["profile"] != "DIRTY_PAINT_BACKGROUND_VARIANT" or fields["status"] != "PASS" or \
+            fields["linked_package_fnv1a"] != "0xA275856C" or fields["rgba_fnv1a"] != "0x5BD785C5" or \
+            fields["pixel_scope"] != "solid-background-transition-damage" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Damage profile/status/identity mismatch")
+    for path, content in generate_damage_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Damage reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "damage-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "DIRTY_PAINT_BACKGROUND_VARIANT" or \
+            evidence["status"] != "PASS" or evidence["feature_id"] != 115 or \
+            evidence["region_records"] != 1 or evidence["repainted_pixels"] != 6400 or \
+            evidence["damage_draw_calls"] != 2 or evidence["snapshot_computations"] != 64 or \
+            not evidence["unchanged_noop"] or not evidence["null_previous_full_redraw"] or \
+            not evidence["overlap_rejected"] or not evidence["runtime_disable_rejected"] or \
+            not evidence["compile_disable_rejected"]:
+        fail("Damage evidence inventory mismatch")
+    rgba = (directory / "damage-0250.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or evidence["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)) or \
+            evidence["raster_differing_pixels"] != 0 or evidence["raster_total_pixels"] != 307200 or \
+            not evidence["raster_threshold_pass"]:
+        fail("Damage RGBA identity mismatch")
+    linked = evidence["linked_package"]
+    binary = (ROOT / linked["path"]).read_bytes()
+    if linked["bytes"] != 7936 or linked["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            len(binary) != linked["bytes"]:
+        fail("Damage linked package identity mismatch")
+    browser_png = (ROOT / evidence["browser_frame"]).read_bytes()
+    browser_metadata = json.loads((ROOT / "tests/cases/001303_css3_transitions/golden/browser-transitions.json").read_text(encoding="utf-8"))
+    frame = next((item for item in browser_metadata["frames"] if item["time_ms"] == 250), None)
+    if frame is None or frame["png_sha256"] != hashlib.sha256(browser_png).hexdigest() or \
+            evidence["browser_version"] != browser_metadata["browser_version"]:
+        fail("Damage Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("bounded_merge", "non_overlap", "clip_intersection", "full_frame_parity",
+                "noop", "null_previous_full_redraw", "multithreaded_snapshots"):
+        if not scope[key]:
+            fail("Damage implemented-scope mismatch: " + key)
+    for key in ("complex_command_coverage", "complete_damage_tracking", "browser_identical_claimed"):
+        if scope[key]:
+            fail("Damage scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_damage_smoke", "athena_damage_disabled_smoke",
+                   "athena_damage_d3d11_smoke", "athena_damage_threads_smoke", "athena_damage_corpus",
+                   "athena_implementation_dirty_paint_disabled_cpp11"):
+        if target not in cmake:
+            fail("Damage CTest registration is incomplete: " + target)
+    header = (ROOT / "athena.h").read_text(encoding="utf-8")
+    if "ATHENA_FEATURE_DIRTY_PAINT = 115" not in header or "athena_damage_compute" not in header or \
+            "athena_detail_reference_draw_region" not in header or \
+            "athena_detail_d3d_draw_region" not in header:
+        fail("Damage implementation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -11127,8 +11201,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 369:
-        fail("VS2013 runner must invoke 369 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 372:
+        fail("VS2013 runner must invoke 372 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -11500,6 +11574,7 @@ def main():
         validate_transform2d_matrix()
         validate_animations1()
         validate_transitions1()
+        validate_damage()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

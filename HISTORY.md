@@ -7660,3 +7660,34 @@
    - Committed VS2026 verifier завершил **369 native tests**, включая main/disabled/no-animations/D3D11 checks: `Native solution verification passed: vs26`, exit code 0.
    - Manifest gate — **1 303 cases / 2 370 mappings**, solutions **5/5**, registry **1 099 / 215 PASS**, feature generator — zero changed files, `git diff --check` и final evidence `--check` прошли.
    - Одна target/property, до 32 events и 32 variants. Multiple properties, transform transitions, reversing-adjustment и complete CSS Transitions Level 1 не объявляются. До полной compiler/CI матрицы — **51 пункт**. Следующий этап — **5.13.5 Dirty paint paths**.
+
+
+## 2027-01-02 — Этап 5.13.5: Bounded dirty regions и incremental repainting
+
+1. **Feature и caller-owned snapshot/damage model.**
+   - Добавлены default-on `ATHENA_DIRTY_PAINT_ENABLED`, feature **115** и independent runtime switch. Новых global/static state и binary ABI changes нет; feature не требует новых package sections.
+   - `athena_paint_snapshot()` копирует compact frame view в caller-owned state, сохраняя immutable borrowed sections. `athena_damage_compute()` не имеет shared tracker и безопасно вызывается параллельно для independent frames.
+   - Добавлены 8-byte `athena_damage_rect_t` с uint16 x/y/width/height, versioned `athena_damage_t` и `athena_render_damage_stats_t`. Caller предоставляет до 32 regions; переполнение capacity выбирает один full-viewport region вместо allocation или потери damage.
+
+2. **Damage calculation.**
+   - Changed command/text/glyph/clip bounds объединяются при overlap/touch. Background/color-only layout changes не вызывают full redraw, структурные layout-box changes и command-count changes консервативно выбирают full redraw.
+   - Transform и box-shadow commands также выбирают safe full redraw, поэтому source rect не ошибочно используется как финальный raster bounds. Null previous создаёт full region, identical frames — zero regions и zero pixels.
+   - Реализованы merge overflow fallback, pixel-count accumulation, non-overlap invariants и `ATHENA_DAMAGE_FULL_REDRAW`. Compile-disabled compute возвращает `NOT_COMPILED`, runtime disable — `UNSUPPORTED_FEATURE`.
+
+3. **Reference и D3D11 incremental paths.**
+   - Существующие draw loops получили optional region без изменения full `athena_render_draw`. Region clear выполняется только в damaged bounds; region пересекается с исходными paint clips по их axis flags.
+   - Очевидные non-intersecting solid rectangles пропускаются; остальные commands используют прежний raster path с clip intersection. D3D11 clear формируется одним quad, reference очищает только нужные pixels. Region clear учитывается как один draw call в обоих backends.
+   - `athena_render_draw_damage()` проверяет version/capacity/bounds/non-overlap/pixel_count и суммирует actual draw calls/pixels по всем regions. Overlapping caller regions отклоняются как `INVALID_ARGUMENT`.
+
+4. **Case, exact pixels и multithreading.**
+   - Добавлен `001304_dirty_paint`, использующий reviewed transition package и настоящий Brave frame из `001303`. Damage между 0 и 250 ms — ровно `(100,100,80,80)`, **6 400 pixels**, **2 draw calls** (clear + changed solid); static sibling не изменяется.
+   - Reference и D3D11 incremental RGBA побайтово совпадает с full-frame RGBA и Brave: **0 / 307 200 pixels**, RGBA FNV-1a `0x5BD785C5`. Linked package — **7 936 bytes**, FNV-1a `0xA275856C`, два sequential reads.
+   - No-op возвращает zero draw calls, null previous — full-viewport damage, overlap отклоняется, runtime/compile switches проверены. Четыре C++20 workers выполнили **64 independent snapshot/damage computations** без shared mutable state и data races.
+   - Добавлены English README/case/docs и reproducible evidence runner с package/RGBA/Brave hash validation. Complex command coverage и complete damage tracking не объявляются.
+
+5. **Registration и gate.**
+   - CMake/CTest, manifest validator и committed solutions обновлены. GUID **2AF–2B3** добавлены во все применимые версии; C++20 thread target присутствует только в поддерживающих solutions. Project counts — **446/446/514/514/514**, VS2013 registration — **372**, VS2026 verifier — **373 tests**.
+   - Focused CTest — **5/5 за 0.90 s**; полный VS2026 build и CTest — **1 676/1 676 за 76.03 s**.
+   - Committed VS2026 verifier завершил **373 native tests**, включая main/disabled/D3D11/C++20 threads: `Native solution verification passed: vs26`, exit code 0.
+   - Manifest gate — **1 304 cases / 2 370 mappings**, solutions **5/5**, registry **1 099 / 215 PASS**, feature generator — zero changed files, `git diff --check` и final evidence `--check` прошли.
+   - Complex command coverage и complete damage tracking не объявляются. До полной compiler/CI матрицы — **50 пунктов**. Этап 5.13 завершён; следующий — **5.14 Media Queries и остальные Level 3 modules**.

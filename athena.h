@@ -496,6 +496,9 @@
 #ifndef ATHENA_TRANSITIONS1_ENABLED
     #define ATHENA_TRANSITIONS1_ENABLED 1
 #endif
+#ifndef ATHENA_DIRTY_PAINT_ENABLED
+    #define ATHENA_DIRTY_PAINT_ENABLED 1
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 1
 #endif
@@ -848,6 +851,9 @@
 #ifndef ATHENA_TRANSITIONS1_ENABLED
     #define ATHENA_TRANSITIONS1_ENABLED 0
 #endif
+#ifndef ATHENA_DIRTY_PAINT_ENABLED
+    #define ATHENA_DIRTY_PAINT_ENABLED 0
+#endif
 #ifndef ATHENA_STRING_ENABLED
     #define ATHENA_STRING_ENABLED 0
 #endif
@@ -1070,7 +1076,8 @@ enum
     ATHENA_FEATURE_GRID_1 = 111,
     ATHENA_FEATURE_TRANSFORMS_1 = 112,
     ATHENA_FEATURE_ANIMATIONS_1 = 113,
-    ATHENA_FEATURE_TRANSITIONS_1 = 114
+    ATHENA_FEATURE_TRANSITIONS_1 = 114,
+    ATHENA_FEATURE_DIRTY_PAINT = 115
 };
 
 /* ======================== END SECTION 04 ================================== */
@@ -5492,6 +5499,39 @@ typedef struct athena_render_stats_t
     uint16_t reserved;
 } athena_render_stats_t;
 
+#define ATHENA_DAMAGE_VERSION 1u
+#define ATHENA_DAMAGE_MAX_REGIONS 32u
+#define ATHENA_DAMAGE_FULL_REDRAW 0x0001u
+
+typedef struct athena_damage_rect_t
+{
+    uint16_t x;
+    uint16_t y;
+    uint16_t width;
+    uint16_t height;
+} athena_damage_rect_t;
+
+ATHENA_STATIC_ASSERT(sizeof(athena_damage_rect_t) == 8u,
+    "athena_damage_rect_t must remain exactly 8 bytes");
+
+typedef struct athena_damage_t
+{
+    uint16_t struct_version;
+    uint16_t capacity;
+    uint16_t count;
+    uint16_t flags;
+    uint32_t pixel_count;
+    const athena_damage_rect_t* rects;
+} athena_damage_t;
+
+typedef struct athena_render_damage_stats_t
+{
+    athena_render_stats_t render;
+    uint32_t repainted_pixels;
+    uint16_t region_count;
+    uint16_t reserved;
+} athena_render_damage_stats_t;
+
 /* ======================== END SECTION 07F ================================= */
 
 /* ========================================================================== */
@@ -7132,6 +7172,19 @@ athena_status_t athena_render_draw(athena_render_context_t* context,
     const athena_paint_frame_t* frame, athena_render_target_t* target,
     athena_render_stats_t* stats) ATHENA_NOEXCEPT;
 
+/** Copies an immutable frame view into independent caller-owned snapshot state. */
+athena_status_t athena_paint_snapshot(const athena_paint_frame_t* source,
+    athena_paint_frame_t* snapshot) ATHENA_NOEXCEPT;
+/** Computes merged changed rectangles without shared state. Null previous means full redraw. */
+athena_status_t athena_damage_compute(const athena_paint_frame_t* previous,
+    const athena_paint_frame_t* current, athena_damage_rect_t* rects, uint16_t capacity,
+    const athena_feature_extension_t* extension, athena_damage_t* damage) ATHENA_NOEXCEPT;
+/** Repaints only damaged regions and intersects them with ordinary paint clips. */
+athena_status_t athena_render_draw_damage(athena_render_context_t* context,
+    const athena_paint_frame_t* frame, athena_render_target_t* target,
+    const athena_feature_extension_t* extension, const athena_damage_t* damage,
+    athena_render_damage_stats_t* stats) ATHENA_NOEXCEPT;
+
 /** Reads the offscreen texture into caller pixels. The reference backend already
  * writes pixels during draw and therefore performs no copy. */
 athena_status_t athena_render_readback(athena_render_context_t* context,
@@ -8049,6 +8102,12 @@ athena_feature_set_t athena_get_compiled_feature_extensions(void) ATHENA_NOEXCEP
     set.words[(ATHENA_FEATURE_TRANSITIONS_1 - ATHENA_FEATURE_EXTENSION_BASE) /
         ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
         ((ATHENA_FEATURE_TRANSITIONS_1 - ATHENA_FEATURE_EXTENSION_BASE) %
+            ATHENA_FEATURE_BITS_PER_WORD));
+#endif
+#if ATHENA_DIRTY_PAINT_ENABLED
+    set.words[(ATHENA_FEATURE_DIRTY_PAINT - ATHENA_FEATURE_EXTENSION_BASE) /
+        ATHENA_FEATURE_BITS_PER_WORD] |= (uint16_t)((uint16_t)1u <<
+        ((ATHENA_FEATURE_DIRTY_PAINT - ATHENA_FEATURE_EXTENSION_BASE) %
             ATHENA_FEATURE_BITS_PER_WORD));
 #endif
     return set;
@@ -46008,9 +46067,9 @@ static athena_status_t athena_detail_d3d_square_radius(athena_detail_d3d_state* 
 #endif
 }
 
-static athena_status_t athena_detail_d3d_draw(athena_render_context_t* context,
+static athena_status_t athena_detail_d3d_draw_region(athena_render_context_t* context,
     const athena_paint_frame_t* frame, athena_render_target_t* target,
-    athena_render_stats_t* stats) ATHENA_NOEXCEPT
+    const athena_damage_rect_t* damage, athena_render_stats_t* stats) ATHENA_NOEXCEPT
 {
     if (!athena_detail_d3d_valid(context) || !athena_detail_paint_valid(frame) ||
         (target == 0) || (target->struct_size != sizeof(athena_render_target_t)) ||
@@ -46113,7 +46172,7 @@ static athena_status_t athena_detail_d3d_draw(athena_render_context_t* context,
     ID3D11RenderTargetView* view =
         (ID3D11RenderTargetView*)target->native_render_target_view;
     state->device_context->OMSetRenderTargets(1u, &view, 0);
-    state->device_context->ClearRenderTargetView(view, clear);
+    if (damage == 0) state->device_context->ClearRenderTargetView(view, clear);
     const float viewport_data[4] = {(float)target->width, (float)target->height,
         2.0f / (float)target->width, 2.0f / (float)target->height};
     D3D11_MAPPED_SUBRESOURCE viewport_mapped;
@@ -46145,6 +46204,40 @@ static athena_status_t athena_detail_d3d_draw(athena_render_context_t* context,
         (float)target->height, 0.0f, 1.0f};
     state->device_context->RSSetViewports(1u, &viewport);
     uint16_t draw_calls = 0u;
+    if (damage != 0)
+    {
+        uint16_t clear_count = 0u;
+        const athena_status_t clear_status = athena_detail_d3d_quad(state, &clear_count,
+            (float)damage->x, (float)damage->y, (float)damage->width, (float)damage->height,
+            0.0f, 0.0f, 1.0f, 1.0f, state->config.clear_color);
+        if (clear_status != ATHENA_STATUS_SUCCESS) return clear_status;
+        D3D11_MAPPED_SUBRESOURCE clear_mapped;
+        const HRESULT clear_hr = state->device_context->Map(state->vertex_buffer, 0u,
+            D3D11_MAP_WRITE_DISCARD, 0u, &clear_mapped);
+        if (FAILED(clear_hr))
+        {
+            athena_detail_d3d_target_free(target);
+            return ATHENA_STATUS_IO_ERROR;
+        }
+        memcpy(clear_mapped.pData, state->scratch, (size_t)clear_count * 24u);
+        state->device_context->Unmap(state->vertex_buffer, 0u);
+        const uint32_t clear_mode[4] = {0u, 0u, 0u, 0u};
+        const HRESULT clear_mode_hr = state->device_context->Map(state->mode_buffer, 0u,
+            D3D11_MAP_WRITE_DISCARD, 0u, &clear_mapped);
+        if (FAILED(clear_mode_hr))
+        {
+            athena_detail_d3d_target_free(target);
+            return ATHENA_STATUS_IO_ERROR;
+        }
+        memcpy(clear_mapped.pData, clear_mode, sizeof(clear_mode));
+        state->device_context->Unmap(state->mode_buffer, 0u);
+        state->device_context->PSSetShaderResources(0u, 1u, &state->white_view);
+        const D3D11_RECT clear_scissor = {(LONG)damage->x, (LONG)damage->y,
+            (LONG)damage->x + damage->width, (LONG)damage->y + damage->height};
+        state->device_context->RSSetScissorRects(1u, &clear_scissor);
+        state->device_context->Draw(clear_count, 0u);
+        draw_calls = 1u;
+    }
     for (uint16_t batch_index = 0u; batch_index < frame->batches.count; ++batch_index)
     {
         athena_paint_batch_t batch;
@@ -46163,6 +46256,11 @@ static athena_status_t athena_detail_d3d_draw(athena_render_context_t* context,
             athena_paint_command_t command;
             memcpy(&command, commands.data + (size_t)index * sizeof(command),
                 sizeof(command));
+            if (damage != 0 && command.kind == ATHENA_PAINT_RECT &&
+                (command.x + command.width <= (float)damage->x ||
+                    command.x >= (float)damage->x + damage->width ||
+                    command.y + command.height <= (float)damage->y ||
+                    command.y >= (float)damage->y + damage->height)) continue;
             athena_detail_render_zoom_rect(frame, &command.x, &command.y,
                 &command.width, &command.height);
             if (command.kind == ATHENA_PAINT_RECT)
@@ -46313,6 +46411,15 @@ static athena_status_t athena_detail_d3d_draw(athena_render_context_t* context,
                 athena_detail_d3d_ceil(clip.x + clip.width, target->width) : (LONG)target->width;
             scissor.bottom = (axes & ATHENA_CSS3_OVERFLOW_CLIP_VERTICAL) != 0u ?
                 athena_detail_d3d_ceil(clip.y + clip.height, target->height) : (LONG)target->height;
+        }
+        if (damage != 0)
+        {
+            if (scissor.left < (LONG)damage->x) scissor.left = (LONG)damage->x;
+            if (scissor.top < (LONG)damage->y) scissor.top = (LONG)damage->y;
+            if (scissor.right > (LONG)damage->x + damage->width)
+                scissor.right = (LONG)damage->x + damage->width;
+            if (scissor.bottom > (LONG)damage->y + damage->height)
+                scissor.bottom = (LONG)damage->y + damage->height;
         }
         if ((scissor.right <= scissor.left) || (scissor.bottom <= scissor.top))
         {
@@ -46537,16 +46644,236 @@ athena_status_t athena_render_target_init(athena_render_target_t* target,
     return (athena_status_t)ATHENA_STATUS_SUCCESS;
 }
 
-athena_status_t athena_render_draw(athena_render_context_t* context,
+athena_status_t athena_paint_snapshot(const athena_paint_frame_t* source,
+    athena_paint_frame_t* snapshot) ATHENA_NOEXCEPT
+{
+#if ATHENA_PAINT_ENABLED && ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && \
+    ATHENA_PACKAGE_LOADER_ENABLED
+    if (!athena_detail_paint_valid(source) || snapshot == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    if (source != snapshot) memcpy(snapshot, source, sizeof(*snapshot));
+    return ATHENA_STATUS_SUCCESS;
+#else
+    (void)source; (void)snapshot;
+    return ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
+#if ATHENA_DIRTY_PAINT_ENABLED && ATHENA_PAINT_ENABLED && ATHENA_LAYOUT_ENABLED && \
+    ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+static athena_status_t athena_detail_dirty_extension(
+    const athena_feature_extension_t* extension) ATHENA_NOEXCEPT
+{
+    if (extension == 0) return ATHENA_STATUS_SUCCESS;
+    const athena_status_t status = athena_feature_extension_validate(extension);
+    if (status != ATHENA_STATUS_SUCCESS) return status;
+    const uint16_t relative = ATHENA_FEATURE_DIRTY_PAINT - ATHENA_FEATURE_EXTENSION_BASE;
+    return (extension->enabled_features[relative / ATHENA_FEATURE_BITS_PER_WORD] &
+        (uint16_t)((uint16_t)1u << (relative % ATHENA_FEATURE_BITS_PER_WORD))) != 0u ?
+        (athena_status_t)ATHENA_STATUS_SUCCESS : (athena_status_t)ATHENA_STATUS_UNSUPPORTED_FEATURE;
+}
+
+static void athena_detail_damage_full(const athena_paint_frame_t* current,
+    athena_damage_t* damage) ATHENA_NOEXCEPT
+{
+    athena_damage_rect_t* rects = (athena_damage_rect_t*)damage->rects;
+    damage->count = 1u;
+    damage->flags = ATHENA_DAMAGE_FULL_REDRAW;
+    damage->pixel_count = (uint32_t)current->layout.profile.viewport_width *
+        current->layout.profile.viewport_height;
+    rects[0].x = 0u;
+    rects[0].y = 0u;
+    rects[0].width = current->layout.profile.viewport_width;
+    rects[0].height = current->layout.profile.viewport_height;
+}
+
+static void athena_detail_damage_add(const athena_paint_frame_t* current,
+    athena_damage_t* damage, float x, float y, float width, float height) ATHENA_NOEXCEPT
+{
+    if (width <= 0.0f || height <= 0.0f || x != x || y != y ||
+        x + width <= 0.0f || y + height <= 0.0f) return;
+    float right = x + width;
+    float bottom = y + height;
+    if (x < 0.0f) x = 0.0f;
+    if (y < 0.0f) y = 0.0f;
+    if (right > (float)current->layout.profile.viewport_width)
+        right = (float)current->layout.profile.viewport_width;
+    if (bottom > (float)current->layout.profile.viewport_height)
+        bottom = (float)current->layout.profile.viewport_height;
+    if (right <= x || bottom <= y) return;
+    athena_damage_rect_t value;
+    value.x = (uint16_t)floor(x);
+    value.y = (uint16_t)floor(y);
+    value.width = (uint16_t)(right > (float)value.x ?
+        (uint16_t)ceil(right) - value.x : 0u);
+    value.height = (uint16_t)(bottom > (float)value.y ?
+        (uint16_t)ceil(bottom) - value.y : 0u);
+    if (value.width == 0u || value.height == 0u) return;
+    athena_damage_rect_t* rects = (athena_damage_rect_t*)damage->rects;
+    uint16_t index = 0u;
+    while (index < damage->count)
+    {
+        athena_damage_rect_t& other = rects[index];
+        const uint32_t left = other.x < value.x ? other.x : value.x;
+        const uint32_t top = other.y < value.y ? other.y : value.y;
+        const uint32_t right_edge = (uint32_t)other.x + other.width >
+            (uint32_t)value.x + value.width ? (uint32_t)other.x + other.width :
+            (uint32_t)value.x + value.width;
+        const uint32_t bottom_edge = (uint32_t)other.y + other.height >
+            (uint32_t)value.y + value.height ? (uint32_t)other.y + other.height :
+            (uint32_t)value.y + value.height;
+        if ((uint32_t)other.x + other.width < value.x ||
+            (uint32_t)value.x + value.width < other.x ||
+            (uint32_t)other.y + other.height < value.y ||
+            (uint32_t)value.y + value.height < other.y)
+        {
+            ++index;
+            continue;
+        }
+        other.x = (uint16_t)left;
+        other.y = (uint16_t)top;
+        other.width = (uint16_t)(right_edge - left);
+        other.height = (uint16_t)(bottom_edge - top);
+        value = other;
+        if (index + 1u < damage->count)
+        {
+            memmove(rects + index, rects + index + 1u,
+                (size_t)(damage->count - index - 1u) * sizeof(rects[0]));
+        }
+        --damage->count;
+        index = 0u;
+    }
+    if (damage->count == damage->capacity)
+    {
+        athena_detail_damage_full(current, damage);
+        return;
+    }
+    rects[damage->count++] = value;
+}
+
+static void athena_detail_damage_command(const athena_paint_frame_t* current,
+    athena_damage_t* damage, const athena_paint_command_t& command) ATHENA_NOEXCEPT
+{
+    if (command.kind == ATHENA_PAINT_TRANSFORM_RECT || command.kind == ATHENA_PAINT_BOX_SHADOW)
+    {
+        athena_detail_damage_full(current, damage);
+        return;
+    }
+    athena_detail_damage_add(current, damage, command.x, command.y, command.width, command.height);
+}
+
+athena_status_t athena_damage_compute(const athena_paint_frame_t* previous,
+    const athena_paint_frame_t* current, athena_damage_rect_t* rects, uint16_t capacity,
+    const athena_feature_extension_t* extension, athena_damage_t* damage) ATHENA_NOEXCEPT
+{
+    if (damage == 0) return ATHENA_STATUS_INVALID_ARGUMENT;
+    memset(damage, 0, sizeof(*damage));
+    const athena_status_t enabled = athena_detail_dirty_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    if (!athena_detail_paint_valid(current) || rects == 0 || capacity == 0u ||
+        capacity > ATHENA_DAMAGE_MAX_REGIONS || (previous != 0 && !athena_detail_paint_valid(previous)))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    damage->struct_version = ATHENA_DAMAGE_VERSION;
+    damage->capacity = capacity;
+    damage->rects = rects;
+    if (previous == 0)
+    {
+        athena_detail_damage_full(current, damage);
+        return ATHENA_STATUS_SUCCESS;
+    }
+    if (previous == current) return ATHENA_STATUS_SUCCESS;
+    if (previous->layout.profile.viewport_width != current->layout.profile.viewport_width ||
+        previous->layout.profile.viewport_height != current->layout.profile.viewport_height ||
+        previous->flags != current->flags || previous->reserved != current->reserved)
+        return ATHENA_STATUS_PROFILE_MISMATCH;
+    if (previous->layout.boxes.count != current->layout.boxes.count ||
+        previous->layout.texts.count != current->layout.texts.count ||
+        previous->layout.glyphs.count != current->layout.glyphs.count ||
+        previous->commands.count != current->commands.count || previous->clips.count != current->clips.count)
+    {
+        athena_detail_damage_full(current, damage);
+        return ATHENA_STATUS_SUCCESS;
+    }
+    for (uint16_t index = 0u; index < current->layout.boxes.count; ++index)
+    {
+        athena_layout_box_t before;
+        athena_layout_box_t after;
+        memcpy(&before, previous->layout.boxes.data + (size_t)index * sizeof(before), sizeof(before));
+        memcpy(&after, current->layout.boxes.data + (size_t)index * sizeof(after), sizeof(after));
+        before.background = after.background = 0u;
+        before.color = after.color = 0u;
+        if (memcmp(&before, &after, sizeof(before)) != 0)
+        {
+            athena_detail_damage_full(current, damage);
+            return ATHENA_STATUS_SUCCESS;
+        }
+    }
+    for (uint16_t index = 0u; index < current->layout.texts.count; ++index)
+    {
+        athena_layout_text_t before;
+        athena_layout_text_t after;
+        memcpy(&before, previous->layout.texts.data + (size_t)index * sizeof(before), sizeof(before));
+        memcpy(&after, current->layout.texts.data + (size_t)index * sizeof(after), sizeof(after));
+        if (memcmp(&before, &after, sizeof(before)) == 0) continue;
+        const float before_width = (float)before.glyph_count * before.font_size * 0.5f;
+        const float after_width = (float)after.glyph_count * after.font_size * 0.5f;
+        athena_detail_damage_add(current, damage, before.x, before.y, before_width, before.font_size);
+        athena_detail_damage_add(current, damage, after.x, after.y, after_width, after.font_size);
+    }
+    for (uint16_t index = 0u; index < current->layout.glyphs.count; ++index)
+    {
+        athena_layout_glyph_t before;
+        athena_layout_glyph_t after;
+        memcpy(&before, previous->layout.glyphs.data + (size_t)index * sizeof(before), sizeof(before));
+        memcpy(&after, current->layout.glyphs.data + (size_t)index * sizeof(after), sizeof(after));
+        if (memcmp(&before, &after, sizeof(before)) == 0) continue;
+        athena_detail_damage_add(current, damage, before.x, before.y, 16.0f, 16.0f);
+        athena_detail_damage_add(current, damage, after.x, after.y, 16.0f, 16.0f);
+    }
+    for (uint16_t index = 0u; index < current->commands.count; ++index)
+    {
+        athena_paint_command_t before;
+        athena_paint_command_t after;
+        memcpy(&before, previous->commands.data + (size_t)index * sizeof(before), sizeof(before));
+        memcpy(&after, current->commands.data + (size_t)index * sizeof(after), sizeof(after));
+        if (memcmp(&before, &after, sizeof(before)) == 0) continue;
+        athena_detail_damage_command(current, damage, before);
+        athena_detail_damage_command(current, damage, after);
+    }
+    for (uint16_t index = 0u; index < current->clips.count; ++index)
+    {
+        athena_paint_clip_t before;
+        athena_paint_clip_t after;
+        memcpy(&before, previous->clips.data + (size_t)index * sizeof(before), sizeof(before));
+        memcpy(&after, current->clips.data + (size_t)index * sizeof(after), sizeof(after));
+        if (memcmp(&before, &after, sizeof(before)) == 0) continue;
+        athena_detail_damage_add(current, damage, before.x, before.y, before.width, before.height);
+        athena_detail_damage_add(current, damage, after.x, after.y, after.width, after.height);
+    }
+    damage->pixel_count = 0u;
+    for (uint16_t index = 0u; index < damage->count; ++index)
+        damage->pixel_count += (uint32_t)rects[index].width * rects[index].height;
+    return ATHENA_STATUS_SUCCESS;
+}
+#else
+athena_status_t athena_damage_compute(const athena_paint_frame_t* previous,
+    const athena_paint_frame_t* current, athena_damage_rect_t* rects, uint16_t capacity,
+    const athena_feature_extension_t* extension, athena_damage_t* damage) ATHENA_NOEXCEPT
+{
+    (void)previous; (void)current; (void)rects; (void)capacity; (void)extension; (void)damage;
+    return ATHENA_STATUS_NOT_COMPILED;
+}
+#endif
+
+static athena_status_t athena_detail_reference_draw_region(athena_render_context_t* context,
     const athena_paint_frame_t* frame, athena_render_target_t* target,
-    athena_render_stats_t* stats) ATHENA_NOEXCEPT
+    const athena_damage_rect_t* damage, athena_render_stats_t* stats) ATHENA_NOEXCEPT
 {
 #if ATHENA_BACKEND_D3D11_ENABLED && ATHENA_PAINT_ENABLED && \
     ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED && \
     defined(_WIN32)
     if ((context != 0) && (context->backend == ATHENA_RENDER_BACKEND_D3D11))
     {
-        return athena_detail_d3d_draw(context, frame, target, stats);
+        return athena_detail_d3d_draw_region(context, frame, target, 0, stats);
     }
 #endif
 #if ATHENA_BACKEND_REFERENCE_ENABLED && ATHENA_PAINT_ENABLED && \
@@ -46601,9 +46928,13 @@ athena_status_t athena_render_draw(athena_render_context_t* context,
         }
 #endif
     }
-    for (uint16_t y = 0u; y < target->height; ++y)
+    const uint16_t clear_x0 = damage != 0 ? damage->x : 0u;
+    const uint16_t clear_y0 = damage != 0 ? damage->y : 0u;
+    const uint16_t clear_x1 = damage != 0 ? (uint16_t)(damage->x + damage->width) : target->width;
+    const uint16_t clear_y1 = damage != 0 ? (uint16_t)(damage->y + damage->height) : target->height;
+    for (uint16_t y = clear_y0; y < clear_y1; ++y)
     {
-        for (uint16_t x = 0u; x < target->width; ++x)
+        for (uint16_t x = clear_x0; x < clear_x1; ++x)
         {
             uint8_t* pixel = target->pixels + (size_t)y * target->stride_bytes +
                 (size_t)x * 4u;
@@ -46613,12 +46944,13 @@ athena_status_t athena_render_draw(athena_render_context_t* context,
             pixel[3] = (uint8_t)state->config.clear_color;
         }
     }
-    uint16_t draw_calls = 0u;
+    uint16_t draw_calls = damage != 0 ? 1u : 0u;
     for (uint16_t batch_index = 0u; batch_index < frame->batches.count; ++batch_index)
     {
         athena_paint_batch_t batch;
         athena_package_section_view_t commands;
-        athena_paint_clip_t clip;
+        athena_paint_clip_t clip = {0};
+        athena_paint_clip_t damage_clip = {0};
         const athena_paint_clip_t* clip_pointer = 0;
         uint8_t has_geometry = 0u;
         if (!athena_paint_batch(frame, batch_index, &batch) ||
@@ -46648,11 +46980,46 @@ athena_status_t athena_render_draw(athena_render_context_t* context,
                 &clip.width, &clip.height);
             clip_pointer = &clip;
         }
+        if (damage != 0)
+        {
+            float left = (float)damage->x;
+            float top = (float)damage->y;
+            float right = left + damage->width;
+            float bottom = top + damage->height;
+            if (clip_pointer != 0)
+            {
+                const uint8_t axes = clip.reserved == 0u ?
+                    (uint8_t)ATHENA_CSS3_OVERFLOW_CLIP_BOTH : (uint8_t)clip.reserved;
+                if ((axes & ATHENA_CSS3_OVERFLOW_CLIP_HORIZONTAL) != 0u)
+                {
+                    if (left < clip.x) left = clip.x;
+                    if (right > clip.x + clip.width) right = clip.x + clip.width;
+                }
+                if ((axes & ATHENA_CSS3_OVERFLOW_CLIP_VERTICAL) != 0u)
+                {
+                    if (top < clip.y) top = clip.y;
+                    if (bottom > clip.y + clip.height) bottom = clip.y + clip.height;
+                }
+            }
+            if (right <= left || bottom <= top) continue;
+            memset(&damage_clip, 0, sizeof(damage_clip));
+            damage_clip.x = left;
+            damage_clip.y = top;
+            damage_clip.width = right - left;
+            damage_clip.height = bottom - top;
+            damage_clip.reserved = ATHENA_CSS3_OVERFLOW_CLIP_BOTH;
+            clip_pointer = &damage_clip;
+        }
         for (uint16_t index = 0u; index < commands.count; ++index)
         {
             athena_paint_command_t command;
             memcpy(&command, commands.data + (size_t)index * sizeof(command),
                 sizeof(command));
+            if (damage != 0 && command.kind == ATHENA_PAINT_RECT &&
+                (command.x + command.width <= (float)damage->x ||
+                    command.x >= (float)damage->x + damage->width ||
+                    command.y + command.height <= (float)damage->y ||
+                    command.y >= (float)damage->y + damage->height)) continue;
             athena_detail_render_zoom_rect(frame, &command.x, &command.y,
                 &command.width, &command.height);
             if (command.kind == ATHENA_PAINT_RECT)
@@ -46801,8 +47168,96 @@ athena_status_t athena_render_draw(athena_render_context_t* context,
     (void)context;
     (void)frame;
     (void)target;
+    (void)damage;
     (void)stats;
     return (athena_status_t)ATHENA_STATUS_NOT_COMPILED;
+#endif
+}
+
+athena_status_t athena_render_draw(athena_render_context_t* context,
+    const athena_paint_frame_t* frame, athena_render_target_t* target,
+    athena_render_stats_t* stats) ATHENA_NOEXCEPT
+{
+#if ATHENA_BACKEND_D3D11_ENABLED && ATHENA_PAINT_ENABLED && \
+    ATHENA_LAYOUT_ENABLED && ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED && \
+    defined(_WIN32)
+    if ((context != 0) && (context->backend == ATHENA_RENDER_BACKEND_D3D11))
+        return athena_detail_d3d_draw_region(context, frame, target, 0, stats);
+#endif
+    return athena_detail_reference_draw_region(context, frame, target, 0, stats);
+}
+
+athena_status_t athena_render_draw_damage(athena_render_context_t* context,
+    const athena_paint_frame_t* frame, athena_render_target_t* target,
+    const athena_feature_extension_t* extension, const athena_damage_t* damage,
+    athena_render_damage_stats_t* stats) ATHENA_NOEXCEPT
+{
+#if ATHENA_DIRTY_PAINT_ENABLED && ATHENA_PAINT_ENABLED && ATHENA_LAYOUT_ENABLED && \
+    ATHENA_SEMANTIC_ENABLED && ATHENA_PACKAGE_LOADER_ENABLED
+    if (stats != 0) memset(stats, 0, sizeof(*stats));
+    const athena_status_t enabled = athena_detail_dirty_extension(extension);
+    if (enabled != ATHENA_STATUS_SUCCESS) return enabled;
+    if (damage == 0 || damage->struct_version != ATHENA_DAMAGE_VERSION ||
+        damage->capacity == 0u || damage->capacity > ATHENA_DAMAGE_MAX_REGIONS ||
+        damage->count > damage->capacity || (damage->count != 0u && damage->rects == 0) ||
+        damage->flags > ATHENA_DAMAGE_FULL_REDRAW ||
+        (damage->count != 1u && (damage->flags & ATHENA_DAMAGE_FULL_REDRAW) != 0u))
+        return ATHENA_STATUS_INVALID_ARGUMENT;
+    if (damage->count == 0u)
+    {
+        if (damage->pixel_count != 0u) return ATHENA_STATUS_INVALID_ARGUMENT;
+        return ATHENA_STATUS_SUCCESS;
+    }
+    uint32_t expected_pixels = 0u;
+    for (uint16_t index = 0u; index < damage->count; ++index)
+    {
+        const athena_damage_rect_t& rect = damage->rects[index];
+        if (rect.width == 0u || rect.height == 0u ||
+            (uint32_t)rect.x + rect.width > frame->layout.profile.viewport_width ||
+            (uint32_t)rect.y + rect.height > frame->layout.profile.viewport_height)
+            return ATHENA_STATUS_INVALID_ARGUMENT;
+        for (uint16_t other = 0u; other < index; ++other)
+        {
+            const athena_damage_rect_t& previous = damage->rects[other];
+            if (rect.x < (uint32_t)previous.x + previous.width &&
+                previous.x < (uint32_t)rect.x + rect.width &&
+                rect.y < (uint32_t)previous.y + previous.height &&
+                previous.y < (uint32_t)rect.y + rect.height)
+                return ATHENA_STATUS_INVALID_ARGUMENT;
+        }
+        expected_pixels += (uint32_t)rect.width * rect.height;
+    }
+    if (expected_pixels != damage->pixel_count) return ATHENA_STATUS_INVALID_ARGUMENT;
+    for (uint16_t index = 0u; index < damage->count; ++index)
+    {
+        athena_render_stats_t current;
+        athena_status_t status;
+#if ATHENA_BACKEND_D3D11_ENABLED && defined(_WIN32)
+        if ((context != 0) && (context->backend == ATHENA_RENDER_BACKEND_D3D11))
+            status = athena_detail_d3d_draw_region(context, frame, target,
+                damage->rects + index, &current);
+        else
+#endif
+            status = athena_detail_reference_draw_region(context, frame, target,
+                damage->rects + index, &current);
+        if (status != ATHENA_STATUS_SUCCESS) return status;
+        if (stats != 0)
+        {
+            stats->render.batch_count = current.batch_count;
+            stats->render.command_count = current.command_count;
+            stats->render.draw_call_count = (uint16_t)(stats->render.draw_call_count +
+                current.draw_call_count);
+        }
+    }
+    if (stats != 0)
+    {
+        stats->repainted_pixels = damage->pixel_count;
+        stats->region_count = damage->count;
+    }
+    return ATHENA_STATUS_SUCCESS;
+#else
+    (void)context; (void)frame; (void)target; (void)extension; (void)damage; (void)stats;
+    return ATHENA_STATUS_NOT_COMPILED;
 #endif
 }
 

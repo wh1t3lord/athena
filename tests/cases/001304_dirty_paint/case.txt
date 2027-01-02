@@ -1,0 +1,10 @@
+feature dirty-paint
+behavior bounded-damage-incremental-repaint-and-snapshots
+reference tests/cases/001303_css3_transitions/README.md
+reference docs/dirty-paint.md
+input input/transitions.html
+input input/transitions.css
+input input/transitions.athbake
+golden golden/damage-0250.rgba
+golden golden/damage-v1.json
+golden golden/damage-manifest.txt

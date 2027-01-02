@@ -1,0 +1,13 @@
+html-profile html5.0
+css-profile css3
+feature grid1
+behavior automatic-inline-block-margins-and-negative-free-space
+reference https://www.w3.org/TR/css-grid-1/#auto-margins
+reference https://www.w3.org/TR/css-grid-1/#item-align
+input input/margins.html
+input input/margins.css
+input input/margins.athbake
+golden golden/margins-v1.athb
+golden golden/margins-v1.rgba
+golden golden/margins-v1.json
+golden golden/margins-manifest.txt

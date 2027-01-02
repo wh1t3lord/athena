@@ -16388,6 +16388,11 @@ namespace
             float& gap, float& origin) ATHENA_NOEXCEPT;
         float grid1_item_extent(const semantic_builder& semantic, uint16_t node_index,
             uint8_t axis) ATHENA_NOEXCEPT;
+        uint8_t grid1_item_stretch(const semantic_builder& semantic, uint16_t node_index,
+            uint8_t axis, uint8_t mode) ATHENA_NOEXCEPT;
+        float grid1_item_axis(const semantic_builder& semantic, uint16_t node_index,
+            uint8_t axis, uint8_t mode, float area, float extent,
+            float& margin_start, float& margin_end) ATHENA_NOEXCEPT;
         static float grid1_item_offset(uint8_t mode, float area, float extent,
             float margin_start, float margin_end) ATHENA_NOEXCEPT;
         athena_status_t grid1_apply(const semantic_builder& semantic) ATHENA_NOEXCEPT;
@@ -30252,6 +30257,39 @@ namespace
         return axis == ATHENA_CSS3_GRID_AXIS_COLUMN ? box.width : box.height;
     }
 
+    uint8_t layout_builder::grid1_item_stretch(const semantic_builder& semantic,
+        uint16_t node_index, uint8_t axis, uint8_t mode) ATHENA_NOEXCEPT
+    {
+        if (flexbox1_auto_dimension(semantic, node_index, axis) == 0u ||
+            (mode != ATHENA_CSS3_GRID_ALIGNMENT_NORMAL && mode != ATHENA_CSS3_GRID_ALIGNMENT_STRETCH))
+            return 0u;
+        const uint8_t mask = (uint8_t)(axis == ATHENA_CSS3_GRID_AXIS_COLUMN ?
+            (1u << 3u) | (1u << 1u) : (1u << 0u) | (1u << 2u));
+        return (uint8_t)((flexbox1_auto_sides(node_index) & mask) == 0u);
+    }
+
+    float layout_builder::grid1_item_axis(const semantic_builder& semantic,
+        uint16_t node_index, uint8_t axis, uint8_t mode, float area, float extent,
+        float& margin_start, float& margin_end) ATHENA_NOEXCEPT
+    {
+        (void)semantic;
+        const uint8_t start_side = axis == ATHENA_CSS3_GRID_AXIS_COLUMN ? 3u : 0u;
+        const uint8_t end_side = axis == ATHENA_CSS3_GRID_AXIS_COLUMN ? 1u : 2u;
+        const uint8_t automatic = flexbox1_auto_sides(node_index);
+        const uint8_t start_auto = (uint8_t)(automatic & (uint8_t)(1u << start_side));
+        const uint8_t end_auto = (uint8_t)(automatic & (uint8_t)(1u << end_side));
+        const float free = area - margin_start - margin_end - extent;
+        if (free > 0.0f)
+        {
+            if (start_auto != 0u && end_auto != 0u)
+                margin_start = margin_end = free * 0.5f;
+            else if (start_auto != 0u) margin_start = free;
+            else if (end_auto != 0u) margin_end = free;
+        }
+        if (start_auto != 0u || end_auto != 0u) return margin_start;
+        return grid1_item_offset(mode, area, extent, margin_start, margin_end);
+    }
+
     float layout_builder::grid1_item_offset(uint8_t mode, float area, float extent,
         float margin_start, float margin_end) ATHENA_NOEXCEPT
     {
@@ -30515,7 +30553,7 @@ namespace
                     uint8_t mode = grid1_item_alignments_[item_index].justify_self;
                     if (mode == ATHENA_CSS3_GRID_ALIGNMENT_AUTO)
                         mode = grid1_alignments_[container_index].justify_items;
-                    if (mode == ATHENA_CSS3_GRID_ALIGNMENT_NORMAL || mode == ATHENA_CSS3_GRID_ALIGNMENT_STRETCH)
+                    if (grid1_item_stretch(semantic, item.node_index, 0u, mode) != 0u)
                     {
                         width -= flexbox1_margin(item.node_index, 3u) + flexbox1_margin(item.node_index, 1u);
                         if (width < 0.0f) width = 0.0f;
@@ -30549,16 +30587,15 @@ namespace
                     justify = grid1_alignments_[container_index].justify_items;
                 if (align == ATHENA_CSS3_GRID_ALIGNMENT_AUTO)
                     align = grid1_alignments_[container_index].align_items;
-                const float margin_left = flexbox1_margin(item.node_index, 3u);
-                const float margin_right = flexbox1_margin(item.node_index, 1u);
-                const float margin_top = flexbox1_margin(item.node_index, 0u);
-                const float margin_bottom = flexbox1_margin(item.node_index, 2u);
+                float margin_left = flexbox1_margin(item.node_index, 3u);
+                float margin_right = flexbox1_margin(item.node_index, 1u);
+                float margin_top = flexbox1_margin(item.node_index, 0u);
+                float margin_bottom = flexbox1_margin(item.node_index, 2u);
                 float width = item_box.width;
                 float height = item_box.height;
                 if (flexbox1_auto_dimension(semantic, item.node_index, 0u) != 0u)
                 {
-                    if (justify == ATHENA_CSS3_GRID_ALIGNMENT_NORMAL ||
-                        justify == ATHENA_CSS3_GRID_ALIGNMENT_STRETCH)
+                    if (grid1_item_stretch(semantic, item.node_index, 0u, justify) != 0u)
                     {
                         width = area_width - margin_left - margin_right;
                         if (width < 0.0f) width = 0.0f;
@@ -30567,8 +30604,7 @@ namespace
                 }
                 if (flexbox1_auto_dimension(semantic, item.node_index, 1u) != 0u)
                 {
-                    if (align == ATHENA_CSS3_GRID_ALIGNMENT_NORMAL ||
-                        align == ATHENA_CSS3_GRID_ALIGNMENT_STRETCH)
+                    if (grid1_item_stretch(semantic, item.node_index, 1u, align) != 0u)
                     {
                         height = area_height - margin_top - margin_bottom;
                         if (height < 0.0f) height = 0.0f;
@@ -30576,13 +30612,19 @@ namespace
                     else height = grid1_item_extent(semantic, item.node_index, 1u);
                 }
                 const float target_x = grid1_origins_[column_track] +
-                    grid1_item_offset(justify, area_width, width, margin_left, margin_right);
+                    grid1_item_axis(semantic, item.node_index, 0u, justify, area_width, width,
+                        margin_left, margin_right);
                 const float target_y = grid1_origins_[row_track] +
-                    grid1_item_offset(align, area_height, height, margin_top, margin_bottom);
+                    grid1_item_axis(semantic, item.node_index, 1u, align, area_height, height,
+                        margin_top, margin_bottom);
                 css2_page_shift(semantic, box_map_[item.node_index], item_box.subtree_end,
                     target_x - item_box.x, target_y - item_box.y, 0.0f);
                 item_box.width = width;
                 item_box.height = height;
+                item_box.margin[0] = margin_top;
+                item_box.margin[1] = margin_right;
+                item_box.margin[2] = margin_bottom;
+                item_box.margin[3] = margin_left;
             }
         }
         return ATHENA_STATUS_SUCCESS;

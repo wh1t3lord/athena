@@ -176,6 +176,7 @@ from grid1_fraction_evidence import outputs as generate_grid1_fraction_evidence
 from grid1_repeat_evidence import outputs as generate_grid1_repeat_evidence
 from grid1_intrinsic_evidence import outputs as generate_grid1_intrinsic_evidence
 from grid1_alignment_evidence import outputs as generate_grid1_alignment_evidence
+from grid1_auto_margins_evidence import outputs as generate_grid1_auto_margins_evidence
 from document_evidence import outputs as generate_document_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -350,11 +351,11 @@ def validate_standards():
 
 def validate_ide_solutions():
     expected = {
-        "vs13": ("v120", 413),
-        "vs17": ("v141", 413),
-        "vs19": ("v142", 480),
-        "vs22": ("v143", 480),
-        "vs26": ("v145", 480),
+        "vs13": ("v120", 415),
+        "vs17": ("v141", 415),
+        "vs19": ("v142", 482),
+        "vs22": ("v143", 482),
+        "vs26": ("v145", 482),
     }
     absolute_posix = ROOT.as_posix()
     absolute_windows = absolute_posix.replace("/", "\\")
@@ -9709,6 +9710,82 @@ def validate_grid1_alignment():
         fail("Grid alignment implementation is missing")
 
 
+def validate_grid1_auto_margins():
+    directory = ROOT / "tests/cases/001293_css3_grid_auto_margins/golden"
+    fields = golden_fields(directory, "margins-manifest.txt")
+    for key, value in (("schema", 1), ("feature_id", 111), ("container_records", 4),
+            ("track_records", 14), ("item_records", 10), ("clip_records", 9),
+            ("container_alignment_records", 4), ("item_alignment_records", 10),
+            ("named_rectangles", 14), ("commands", 9), ("batches", 9), ("draw_calls", 9),
+            ("negative_manifests", 2), ("package_bytes", 10112), ("package_sections", 36),
+            ("rgba_fnv1a", 0x6310CDC5), ("sequential_reads", 2), ("browser_rectangles_exact", 14),
+            ("raster_differing_pixels", 0), ("raster_total_pixels", 307200),
+            ("raster_threshold_pass", 1), ("raster_exact", 1), ("deterministic_repeated", 1),
+            ("deterministic_reversed_crlf", 1), ("single_auto_margins", 1),
+            ("paired_auto_margins", 1), ("auto_margin_self_alignment_precedence", 1),
+            ("auto_margin_disables_stretch", 1), ("spanned_area_margins", 1),
+            ("negative_free_space_clamp", 1), ("used_margin_serialization", 1),
+            ("baseline_alignment", 0), ("writing_mode_alignment", 0), ("complete_css_grid1", 0),
+            ("full_w3c_suite", 0), ("d3d_reference_parity", 1 if sys.platform == "win32" else 0),
+            ("d3d_non_windows_rejection", 1 if sys.platform != "win32" else 0)):
+        if int(fields[key], 0) != value:
+            fail("Grid auto margins manifest mismatch: " + key)
+    if fields["profile"] != "CSS_GRID_1_AUTO_MARGINS" or fields["status"] != "PASS" or \
+            fields["package_fnv1a"] != "0x134E0F13" or \
+            fields["pixel_scope"] != "grid-inline-block-auto-margins-negative-free-space" or \
+            float(fields["raster_ratio_per_mille"]) != 0.0:
+        fail("Grid auto margins profile/status/identity mismatch")
+    for path, content in generate_grid1_auto_margins_evidence().items():
+        if not path.is_file() or path.read_bytes() != content:
+            fail("Grid auto margins reproducible evidence mismatch: " + str(path))
+    evidence = json.loads((directory / "margins-v1.json").read_text(encoding="utf-8"))
+    if evidence["schema"] != 1 or evidence["profile"] != "CSS_GRID_1_AUTO_MARGINS" or \
+            evidence["status"] != "PASS" or evidence["feature_id"] != 111 or \
+            evidence["container_records"] != 4 or evidence["track_records"] != 14 or \
+            evidence["item_records"] != 10 or evidence["named_rectangles"] != 14 or \
+            evidence["commands"] != 9 or evidence["batches"] != 9 or evidence["draw_calls"] != 9 or \
+            not evidence["browser_pixel_exact"] or not evidence["deterministic_repeated_bake"] or \
+            not evidence["deterministic_reversed_source_order"] or not evidence["deterministic_crlf_sources"]:
+        fail("Grid auto margins evidence inventory mismatch")
+    binary = (directory / "margins-v1.athb").read_bytes()
+    expected = evidence["package"]
+    if len(binary) != expected["bytes"] or expected["fnv1a"] != "0x{:08X}".format(fnv1a(binary)) or \
+            expected["sections"] != 36 or expected["sequential_reads"] != 2:
+        fail("Grid auto margins package identity mismatch")
+    rgba = (directory / "margins-v1.rgba").read_bytes()
+    if len(rgba) != 640 * 480 * 4 or expected["rgba_fnv1a"] != "0x{:08X}".format(fnv1a(rgba)):
+        fail("Grid auto margins RGBA identity mismatch")
+    browser = evidence["browser"]
+    pixel = browser["pixel"]
+    if browser["rectangles_exact"] != 14 or browser["browser_version"] != "Brave Browser 159.1.101.68" or \
+            pixel["differing_pixels"] != 0 or pixel["total_pixels"] != 307200 or \
+            pixel["max_channel_delta"] != 0 or not pixel["threshold_pass"]:
+        fail("Grid auto margins Brave comparison mismatch")
+    metadata = json.loads((directory / "browser-margins.json").read_text(encoding="utf-8"))
+    browser_png = (directory / "browser-margins.png").read_bytes()
+    if metadata["browser_version"] != browser["browser_version"] or not metadata["from_surface"] or \
+            metadata["png_sha256"] != hashlib.sha256(browser_png).hexdigest():
+        fail("Grid auto margins Brave capture identity mismatch")
+    scope = evidence["scope"]
+    for key in ("single_auto_margins", "paired_auto_margins", "auto_margin_self_alignment_precedence",
+                "auto_margin_disables_stretch", "spanned_area_margins", "negative_free_space_clamp",
+                "used_margin_serialization"):
+        if not scope[key]:
+            fail("Grid auto margins implemented-scope mismatch: " + key)
+    for key in ("baseline_alignment", "writing_mode_alignment", "complete_css_grid1",
+                "full_w3c_suite", "browser_identical_claimed"):
+        if scope[key]:
+            fail("Grid auto margins scope exceeds implemented behavior: " + key)
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    for target in ("athena_css3_grid_auto_margins_smoke", "athena_css3_grid_auto_margins_d3d11_smoke",
+                   "athena_css3_grid_auto_margins_corpus"):
+        if target not in cmake:
+            fail("Grid auto margins CTest registration is incomplete: " + target)
+    source = (ROOT / "tools/athena_bake.cpp").read_text(encoding="utf-8")
+    if "grid1_item_axis" not in source or "grid1_item_stretch" not in source:
+        fail("Grid auto margins implementation is missing")
+
+
 def validate_document_nodes():
     case = "001187_html50_document_nodes"
     directory = ROOT / "tests/cases" / case / "golden"
@@ -10227,8 +10304,8 @@ def validate_feature_registry(case_entries, coverage_entries):
 def validate_native_runners():
     legacy = (ROOT / "ide/vs/vs13/verify.bat").read_text(encoding="utf-8")
     legacy_tests = set(re.findall(r"athena_[a-z0-9_]+_smoke\.exe", legacy))
-    if len(legacy_tests) != 343:
-        fail("VS2013 runner must invoke 343 unique tests, got {}".format(len(legacy_tests)))
+    if len(legacy_tests) != 345:
+        fail("VS2013 runner must invoke 345 unique tests, got {}".format(len(legacy_tests)))
     legacy_render = (
         "athena_reference_offscreen_smoke.exe",
         "athena_reference_text_cpp11_smoke.exe",
@@ -10589,6 +10666,7 @@ def main():
         validate_grid1_repeat()
         validate_grid1_intrinsic()
         validate_grid1_alignment()
+        validate_grid1_auto_margins()
         validate_document_nodes()
         validate_html51_temporal()
         validate_html52_delta()

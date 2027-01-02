@@ -142,4 +142,18 @@ Run:
 py -3 tools/grid1_alignment_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_alignment_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_alignment_d3d11_smoke.exe --check
 ```
 
-Automatic margins, baseline alignment, writing-mode-aware logical alignment, and complete CSS Grid Level 1/WPT are subsequent work.
+Automatic margins are covered by `001293`; baseline alignment, writing-mode-aware logical alignment, and complete CSS Grid Level 1/WPT are subsequent work.
+
+## Automatic margins
+
+Stage 5.12.4.2 resolves inline and block automatic margins during baking and stores used values in the existing 72-byte layout boxes. Single margins consume positive free space, opposing margins split it equally, and negative free space produces zero automatic margins. Automatic margins take precedence over self alignment and disable stretch on their axis, so an empty auto-width item uses its zero intrinsic width before its margins are resolved.
+
+Case `001293_css3_grid_auto_margins` covers single/paired margins, a two-column span, `margin-right:auto` with `justify-self:center`, stretch suppression, and negative free space. Its **10,112-byte** package has 36 sections, four containers, fourteen tracks, ten items, nine clips/commands/batches/draw calls, FNV-1a `0x134E0F13`, and reference RGBA `0x6310CDC5`. Brave confirms **14 named DOMRects** and **0 differing pixels / 307,200**. D3D11/reference parity is byte-exact. Repeated/reversed/CRLF determinism and two negative manifests are covered; earlier packages remain byte-exact.
+
+Run:
+
+```bat
+py -3 tools/grid1_auto_margins_evidence.py --bake build/vs26/Debug/athena_bake.exe --smoke build/vs26/Debug/athena_css3_grid_auto_margins_smoke.exe --d3d-smoke build/vs26/Debug/athena_css3_grid_auto_margins_d3d11_smoke.exe --check
+```
+
+Baseline alignment and writing-mode-aware logical alignment are subsequent work.

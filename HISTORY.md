@@ -7340,3 +7340,26 @@
    - Committed VS2026 verifier завершил **343 native tests**, включая новые C99 alignment и D3D11/reference checks; `Native solution verification passed: vs26`, exit code 0.
    - Повторный manifest gate и feature registry check прошли; `git diff --check` и evidence `--check` успешны. Build artifacts находятся только под `build/`.
    - Полная compiler matrix с VS2013, WSL GCC/Clang, sanitizers и hosted CI по cadence не запускалась; до неё — **62 пункта**. Следующий этап — **5.12.4.2 Automatic margins**.
+
+
+
+
+## 2027-01-02 — Этап 5.12.4.2: Grid automatic margins
+
+1. **Brave oracle и bounded fixture.**
+   - Создан `tests/cases/001293_css3_grid_auto_margins`: horizontal/vertical margins, self-alignment override, two-column span, empty auto-width item и negative free space.
+   - Brave **159.1.101.68** подтвердил **14 DOMRects**: single left=30, paired left/right=15/15, single top=22, paired top/bottom=11/11, span margins=35/35, negative free margins=0.
+   - `margin-right:auto` оставляет item в начале даже при `justify-self:center`. Auto margin отключает stretch: empty auto-width item имеет **0×8px** и left margin **40px**, а не растянутую область.
+
+2. **Linear used-margin algorithm.**
+   - `grid1_item_stretch` запрещает stretch на оси с automatic margin. `grid1_item_axis` вычисляет positive free space после fixed margins и item extent, распределяет его между auto sides и применяет precedence над self alignment.
+   - Negative free space даёт нулевые auto margins. Used values записываются в существующие 72-byte `athena_layout_box_t.margin`; новых sections, runtime calculations, secondary trees или static/global state нет.
+
+3. **Executable evidence и rendering parity.**
+   - Package — **10 112 bytes / 36 sections / 4 containers / 14 tracks / 10 items / 9 clips/commands/batches/draw calls**, FNV-1a `0x134E0F13`; RGBA — `0x6310CDC5`; matched load — два sequential reads.
+   - C99 smoke проверяет все rectangles и used margins, self-alignment record и render statistics. D3D11/reference parity побайтовый; Brave comparison — **0 / 307 200 pixels**. Repeated/reversed/CRLF и два negative manifests проходят.
+   - Все 31 Grid tests — **3.03 s**, focused CTest — **3/3 за 0.90 s**, полный VS2026 CTest — **1 637/1 637 за 69.08 s**. Committed verifier завершил **345 native tests**, exit code 0.
+
+4. **Регистрация и следующий этап.**
+   - Добавлены case `001293`, evidence validator, README/docs и GUID `292/293` во все committed solutions. Manifest gate: **1 293 cases / 2 370 mappings**, solutions **5/5**, native registration **345**, projects **415/415/482/482/482**, registry **1 099 / 215 PASS**, zero changed files.
+   - Baseline/writing-mode-aware alignment и complete Grid/WPT не объявляются. Полная compiler matrix по cadence не запускалась; до неё — **61 пункт**. Следующий этап — **5.12.4.3 Baselines и writing modes**.

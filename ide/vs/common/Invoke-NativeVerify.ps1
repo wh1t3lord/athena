@@ -1037,6 +1037,13 @@ $tests = @(
     ) },
     @{ Name = 'athena_css3_grid_alignment_d3d11_smoke.exe'; Arguments = @(
         (Join-Path $root 'tests\cases\001292_css3_grid_alignment\golden\alignment-v1.athb')
+    ) },
+    @{ Name = 'athena_css3_grid_auto_margins_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001293_css3_grid_auto_margins\golden\margins-v1.athb'),
+        (Join-Path $root "build\ide\$Version\grid1-auto-margins-pixel.rgba")
+    ) },
+    @{ Name = 'athena_css3_grid_auto_margins_d3d11_smoke.exe'; Arguments = @(
+        (Join-Path $root 'tests\cases\001293_css3_grid_auto_margins\golden\margins-v1.athb')
     ) }
 )
 foreach ($percent in @('50', '75', '100', '125', '150', '200', '250', '300', '400', '500')) {

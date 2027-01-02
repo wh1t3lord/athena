@@ -40,4 +40,4 @@ py -3 tools/grid1_alignment_evidence.py --bake build/vs26/Debug/athena_bake.exe 
 ctest --test-dir build/vs26 -C Debug -R "^athena_css3_grid_alignment" --output-on-failure
 ```
 
-Automatic margins, baseline alignment, writing-mode-aware logical alignment, and complete CSS Grid/WPT are subsequent work. See [`docs/css-grid-1.md`](../../../docs/css-grid-1.md).
+Automatic margins are covered by `001293`; baseline alignment, writing-mode-aware logical alignment, and complete CSS Grid/WPT are subsequent work. See [`docs/css-grid-1.md`](../../../docs/css-grid-1.md).
